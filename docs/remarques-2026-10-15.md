@@ -9046,3 +9046,35 @@ CE QUI A ÉTÉ REGARDÉ, ET CE QUI A CHANGÉ À CAUSE DE CELA :
 - La sonde `tools/sondeDroites.mjs` passe en 1280 et en 390 : une phrase fausse
   au premier morceau marque ce morceau seul, la carte fermée ne vide que lui,
   la phrase juste passe à la suivante ; zéro erreur, zéro fenêtre native.
+
+### 30. « fais qqch de plus réaliste et joli ! » — le plan du quartier, 28 novembre
+
+> Rémy, une capture de la marche 5 (« Le chemin des Vignes et le boulevard de
+> la Gare sont… ») : « fais qqch de plus réaliste et joli ! »
+
+CE QU'IL A VU : quatre bandes orange posées sur le quadrillage du cahier, et
+rien d'autre. Un schéma, pas un plan : aucune maison, aucun pâté, aucun jardin,
+et des rues toutes pareilles, qu'on soit sur un boulevard ou sur un chemin.
+
+CE QUI NE DOIT PAS BOUGER : la règle de l'exercice. Les rues restent des
+DROITES (aucune courbe qui ferait douter), le croisement à angle droit garde
+son petit carré, et c'est lui seul qui permet de dire « perpendiculaires ».
+
+> Puis, sur le premier essai : « l'angle droit là est bizarre non peut faire
+> les lignes de milieu de route »
+
+IL A RAISON : le carré était posé au coin du trottoir, alors que l'angle droit
+est celui des deux RUES — de leurs axes. Les lignes du milieu sont justement
+les droites dont on parle : on les trace en tirets, d'un bord du plan à
+l'autre et à travers les carrefours, et le petit carré se pose là où elles se
+croisent, au milieu du carrefour.
+
+CE QUI A ÉTÉ FAIT, ET REGARDÉ (écran en 1280 par la sonde, fiche en couleur et
+en noir) : un sol, des maisons alignées le long de chaque rue (et tournées le
+long de la rue en biais), un square et ses arbres, des arbres dans les jardins,
+une rose des vents. Les grandes voies (avenues, boulevards) sont plus larges
+et dorées. Les lignes du milieu en tirets traversent les carrefours ; le carré,
+rempli de rouge léger, est à leur croisement. Sur le papier, les rues sont des
+rectangles découpés au bord du plan — tracées en traits épais, elles
+dépassaient. Et dans l'application, une règle générale vidait les maisons :
+corrigé, et gardé par une épreuve.

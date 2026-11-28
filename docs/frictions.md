@@ -8507,3 +8507,26 @@ deux** — 19 novembre
 - *Combien de fois* — |
 - *Ce qui manque* — une aide `texteTourne(doc, texte, x, y, degres)` dans
   `fiches/socle.js`, qui centre à la main (voir `dessinerDroitesPdf`).
+
+**Une page d'essai qui ne charge qu'un bloc de la feuille de style ment** — 28 novembre
+
+- *Ce que je voulais faire* — regarder vite six plans du quartier côte à côte.
+- *Ce qui a coûté* — une page d'essai faite à la main n'emportait que le bloc
+  `.drp-*` de `css/modules.css` ; dans l'application, une règle plus générale
+  (`.dr-svg path { fill: none }`) vidait maisons, square et flèche. Trois
+  rendus regardés et jugés justes, faux tous les trois. C'est la sonde, sur
+  le chemin de l'élève, qui l'a montré.
+- *Combien de fois* — |
+- *Ce qui manque* — un `tools/voirFigures.mjs` qui monte des SVG de figures
+  dans une page chargeant TOUTES les feuilles de l'application (`css/*.css`),
+  pour comparer des tirages sans ouvrir un exercice à chaque fois.
+
+**jsPDF ne découpe rien** — 28 novembre
+
+- *Ce que je voulais faire* — des rues qui s'arrêtent au bord du plan imprimé.
+- *Ce qui a coûté* — un rendu : un trait épais en biais dépasse du cadre par
+  ses coins, et une ligne en tirets aussi. Il a fallu faire de chaque rue un
+  rectangle et le découper soi-même (`bandeDecoupee`, Sutherland–Hodgman).
+- *Combien de fois* — |
+- *Ce qui manque* — la même aide dans `fiches/socle.js`, pour la prochaine
+  figure qui déborde.

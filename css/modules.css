@@ -20025,7 +20025,10 @@ body.visite-en-cours .modal-overlay > * {
    quadrillage est celui du cahier : présent, mais en retrait. */
 .dr-svg { display: block; width: 100%; height: auto; max-width: 340px; color: var(--text-main); }
 .dr-figure { display: flex; justify-content: center; }
-.dr-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+/* PAS SUR LE PLAN : cette règle, plus précise qu'une classe seule, vidait les
+   maisons, le square et la flèche du nord — vu dans l'application, pas sur la
+   page d'essai, qui ne la chargeait pas. */
+.dr-svg:not(.dr-plan) path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .dr-grille { stroke: color-mix(in srgb, var(--text-main) 14%, transparent); stroke-width: .8; }
 .dr-trait { stroke: currentColor; stroke-width: 2.4; }
 .dr-rouge { stroke: #d62728; stroke-width: 4.4; }
@@ -20035,3 +20038,33 @@ body.visite-en-cours .modal-overlay > * {
 .dr-texte { fill: currentColor; font-weight: 700; font-family: Helvetica, Arial, sans-serif; }
 .dr-texte--rouge { fill: #d62728; }
 .dr-texte--rue { font-weight: 600; font-style: italic; }
+
+/* ── LE PLAN DU QUARTIER ─────────────────────────────────────────────────────
+   Rémy : « fais qqch de plus réaliste et joli ! ». Les couleurs d'une carte
+   imprimée, fixes : un plan est un objet qu'on regarde, et il reste une feuille
+   claire en thème sombre. Le bord des rues est assez foncé pour qu'une rue
+   blanche se lise sur un sol clair, même sur un écran pâle. */
+.dr-plan { max-width: 380px; }
+.drp-sol { fill: #f2eee4; }
+.drp-parc { fill: #cfe6b3; }
+.drp-arbre { fill: #9fcf7f; stroke: #6fa552; stroke-width: .8; }
+.drp-bati { fill: #ddd2c4; stroke: #bfae9a; stroke-width: .7; stroke-linejoin: round; }
+.drp-bord, .drp-chaussee { fill: none; stroke-linecap: butt; }
+.drp-bord { stroke: #a99f92; }
+.drp-bord--grande { stroke: #c9a24a; }
+.drp-chaussee { stroke: #ffffff; }
+.drp-chaussee--grande { stroke: #fbe39a; }
+.drp-nom { fill: #3b352d; font-weight: 600; font-family: Helvetica, Arial, sans-serif; letter-spacing: .02em;
+    paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+.drp-nom--grande { stroke: #fbe39a; }
+/* Les lignes du milieu : les DROITES dont on parle, en tirets, à travers les
+   carrefours. */
+.drp-axe { fill: none; stroke: #8f8577; stroke-width: 1.1; stroke-dasharray: 5 4; }
+.drp-axe--grande { stroke: #b08a30; }
+.drp-lieu { fill: #35621f; font-style: italic; font-weight: 600; font-family: Helvetica, Arial, sans-serif;
+    paint-order: stroke; stroke: #cfe6b3; stroke-width: 3px; stroke-linejoin: round; }
+.drp-codage { fill: none; stroke: #b3261e; stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; }
+.drp-coin { fill: rgba(179, 38, 30, .28); }
+.drp-nord { fill: #3b352d; }
+.drp-nord-n { fill: #3b352d; font-weight: 700; font-family: Helvetica, Arial, sans-serif; }
+.drp-cadre { fill: none; stroke: #c4b8a8; stroke-width: 1.5; }

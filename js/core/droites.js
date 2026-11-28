@@ -326,6 +326,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
  * elles suivent le thème et le contraste de la roue d'affichage.
  */
 export function droitesSvg(traces, { aria = 'Une figure de droites', taille = 300 } = {}) {
+    // Le plan du quartier a son propre rendu : un sol, des maisons, des rues.
+    if (traces[0] && traces[0].k === 'fond') return planSvg(traces, { aria, taille });
     const k = taille / 100;
     const T = (v) => arr(v * k);
     let d = '';
@@ -702,19 +704,68 @@ function questionRaisonner(rng) {
 
 // ── MARCHE 5 — LE PLAN DU QUARTIER ─────────────────────────────────────────
 //
-// Rémy : « j'adore le plan, bonne idée ». Le même vocabulaire, hors du cahier :
-// des rues dessinées sur un plan quadrillé. La règle ne change pas : les rues
-// parallèles se lisent sur le quadrillage, les croisements à angle droit
-// portent leur petit carré.
+// Rémy : « j'adore le plan, bonne idée », puis, devant la première version —
+// quatre bandes orange sur le quadrillage du cahier : « fais qqch de plus
+// réaliste et joli ! »
+//
+// UN VRAI PLAN, DONC : un sol, des maisons rangées le long des rues, un square
+// et ses arbres, une rose des vents. Les rues ont un bord et une chaussée,
+// comme sur une carte, et l'on reconnaît les GRANDES voies — avenues et
+// boulevards, plus larges et dorées — des petites rues blanches.
+//
+// CE QUI NE BOUGE PAS, C'EST LA RÈGLE. Les rues restent des DROITES (aucune
+// courbe qui ferait hésiter), et le croisement à angle droit porte son petit
+// carré : c'est lui seul qui permet de dire « perpendiculaires ». Les
+// parallèles se voient sans quadrillage : elles gardent le même écart d'un
+// bord à l'autre, et les maisons s'alignent entre elles.
 
 const NOMS_DE_RUES = ['rue des Lilas', 'rue Pasteur', 'avenue Victor-Hugo', 'boulevard de la Gare',
     'rue du Moulin', 'rue des Écoles', 'avenue Jean-Jaurès', 'rue de la Poste', 'chemin des Vignes',
     'rue Voltaire'];
+const NOMS_DE_SQUARES = ['Square', 'Jardin public', 'Parc', 'Square des Tilleuls'];
+
+/** Demi-largeur d'une chaussée, en centièmes du plan : les grandes voies sont plus larges. */
+export const grandeVoie = (nom) => /^(avenue|boulevard)/.test(nom);
+const demiChaussee = (nom) => (grandeVoie(nom) ? 3.5 : 2.8);
+export const BORD = 0.75;
+
+/** La distance SIGNÉE d'un point à l'axe d'une rue. */
+const cote = (q, r) => (q.x - r.p.x) * -r.u.y + (q.y - r.p.y) * r.u.x;
+
+/**
+ * UN RECTANGLE EST-IL À L'ÉCART DE TOUTES LES RUES ? Ses quatre coins doivent
+ * être du même côté de chaque axe, et assez loin : sans cela, une rue en biais
+ * passerait entre deux coins sans qu'aucun ne la touche.
+ */
+function aLEcart(coins, rues, marge) {
+    for (const r of rues) {
+        const s = coins.map(q => cote(q, r));
+        const tous = s.every(v => v > 0) || s.every(v => v < 0);
+        if (!tous || Math.min(...s.map(Math.abs)) < demiChaussee(r.nom) + BORD + marge) return false;
+    }
+    return true;
+}
+const coinsDuRect = (x0, y0, x1, y1) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+const arrPts = (pts) => pts.map(p => ({ x: arr(p.x), y: arr(p.y) }));
+
+/** Deux quadrilatères convexes se chevauchent-ils ? (séparation par les côtés) */
+function chevauchent(a, b) {
+    for (const poly of [a, b]) {
+        for (let i = 0; i < poly.length; i++) {
+            const p = poly[i], q = poly[(i + 1) % poly.length];
+            const ax = { x: -(q.y - p.y), y: q.x - p.x };
+            const proj = (pts) => pts.map(m => m.x * ax.x + m.y * ax.y);
+            const pa = proj(a), pb = proj(b);
+            if (Math.max(...pa) <= Math.min(...pb) || Math.max(...pb) <= Math.min(...pa)) return false;
+        }
+    }
+    return true;
+}
 
 export function planDuQuartier(rng) {
     const noms = rng.shuffle([...NOMS_DE_RUES]).slice(0, 4);
-    // Deux rues parallèles horizontales, une rue perpendiculaire, une rue en
-    // biais. Le plan peut être retourné d'un quart de tour.
+    // Deux rues parallèles, une rue perpendiculaire, une rue en biais. Le plan
+    // peut être retourné d'un quart de tour.
     const tourne = rng.int(0, 1) === 1;
     const T = (p) => (tourne ? { x: 100 - p.y, y: p.x } : p);
     const H = (dx, dy) => (tourne ? directionGrille([dy, dx]) : directionGrille([dx, dy]));
@@ -728,39 +779,181 @@ export function planDuQuartier(rng) {
         // jamais sur la rue perpendiculaire.
         { nom: noms[3], p: T({ x: x3 === 50 ? rng.pick([40, 60]) : 50, y: 50 }), u: H(1, rng.pick([1, -1])), role: 'b' }
     ];
-    const traces = quadrillage();
+    const traces = [{ k: 'fond' }];
+
+    // LE SQUARE : un pâté de quatre cases à l'écart des rues, s'il en est un.
+    const S = 7.5;
+    const cases = [];
+    for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) cases.push([i, j]);
+    const prises = new Set();
+    const libresPourSquare = cases.filter(([i, j]) => i < 12 && j < 12
+        && aLEcart(coinsDuRect(i * S + 1.2, j * S + 1.2, (i + 2) * S - 0.4, (j + 2) * S - 0.4), rues, 0.8)
+        && (i + 2) * S < 99 && (j + 2) * S < 99);
+    let square = null;
+    if (libresPourSquare.length) {
+        const [i, j] = rng.pick(libresPourSquare);
+        const x0 = i * S + 1.2, y0 = j * S + 1.2, x1 = (i + 2) * S - 0.4, y1b = (j + 2) * S - 0.4;
+        square = { x0, y0, x1, y1: y1b };
+        for (const [a, b] of [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]]) prises.add(`${a},${b}`);
+        traces.push({ k: 'parc', pts: arrPts(coinsDuRect(x0, y0, x1, y1b)) });
+        // Des arbres en quinconce, un peu dérangés : une rangée trop régulière
+        // fait un damier, pas un jardin.
+        for (let ax = x0 + 2.2; ax < x1 - 1.4; ax += 3.6) {
+            for (let ay = y0 + 2.2; ay < y1b - 1.4; ay += 3.4) {
+                if (rng.int(0, 5) === 0) continue;
+                // La bande du milieu reste à l'herbe : le nom du square s'y écrit.
+                if (x1 - x0 > 12 && Math.abs(ay - (y0 + y1b) / 2) < 2.2) continue;
+                traces.push({ k: 'arbre', x: arr(ax + rng.int(-6, 6) / 10), y: arr(ay + rng.int(-6, 6) / 10),
+                    r: arr(1.2 + rng.int(0, 6) / 10) });
+            }
+        }
+    }
+
+    // LA ROSE DES VENTS, dans le coin le plus dégagé.
+    const coins = [{ x: 8, y: 9 }, { x: 92, y: 9 }, { x: 8, y: 91 }, { x: 92, y: 91 }];
+    const nord = coins.map(c => ({ c, ok: aLEcart(coinsDuRect(c.x - 4.5, c.y - 6, c.x + 4.5, c.y + 5), rues, 0.6)
+        && !(square && c.x + 5 > square.x0 && c.x - 5 < square.x1 && c.y + 6 > square.y0 && c.y - 6 < square.y1) }))
+        .filter(o => o.ok).map(o => o.c)[0] || null;
+
+    // LES MAISONS BORDENT LES RUES, façade tournée vers elles — y compris le
+    // long de la rue en biais. Regardé : une maison par case du quadrillage
+    // faisait un damier, pas un quartier. Les grandes voies d'abord, puis les
+    // petites rues comblent ce qui reste ; une parcelle sur sept reste vide.
+    const occupe = [];
+    if (square) occupe.push(coinsDuRect(square.x0 - 0.6, square.y0 - 0.6, square.x1 + 0.6, square.y1 + 0.6));
+    if (nord) occupe.push(coinsDuRect(nord.x - 4, nord.y - 6.5, nord.x + 4, nord.y + 6.5));
+    const dedans = (pts, m = 1) => pts.every(q => q.x > m && q.x < 100 - m && q.y > m && q.y < 100 - m);
+    for (const r of [...rues.filter(x => grandeVoie(x.nom)), ...rues.filter(x => !grandeVoie(x.nom))]) {
+        const n = { x: -r.u.y, y: r.u.x };
+        for (const s of [1, -1]) {
+            let t = -75 + rng.int(0, 30) / 10;
+            while (t < 75) {
+                const w = 3.8 + rng.int(0, 30) / 10, prof = 3.4 + rng.int(0, 22) / 10;
+                const recul = demiChaussee(r.nom) + BORD + 0.8 + rng.int(0, 6) / 10;
+                const avant = plus(plus(r.p, r.u, t), n, s * recul);
+                const pts = [avant, plus(avant, r.u, w), plus(plus(avant, r.u, w), n, s * prof), plus(avant, n, s * prof)];
+                t += w + 0.7 + rng.int(0, 8) / 10;
+                if (rng.int(0, 6) === 0 || !dedans(pts) || !aLEcart(pts, rues, 0.4)) continue;
+                if (occupe.some(o => chevauchent(o, pts))) continue;
+                occupe.push(pts);
+                traces.push({ k: 'bati', pts: arrPts(pts) });
+            }
+        }
+    }
+    // DES ARBRES DANS LES JARDINS DE DERRIÈRE, là où rien d'autre ne tient.
+    for (let essai = 0, poses = 0; essai < 160 && poses < 16; essai++) {
+        const c = { x: rng.int(30, 970) / 10, y: rng.int(30, 970) / 10 };
+        const ray = 1.1 + rng.int(0, 6) / 10;
+        const boite = coinsDuRect(c.x - ray - 0.3, c.y - ray - 0.3, c.x + ray + 0.3, c.y + ray + 0.3);
+        if (!aLEcart(boite, rues, 0.2) || occupe.some(o => chevauchent(o, boite))) continue;
+        occupe.push(boite);
+        traces.push({ k: 'arbre', x: arr(c.x), y: arr(c.y), r: arr(ray) });
+        poses++;
+    }
+
+    // LES RUES, d'un bord du plan à l'autre.
     for (const r of rues) {
-        const seg = couperAuCadre(r.p, r.u);
-        traces.push({ k: 'ligne', pts: seg, rue: true });
+        const seg = couperAuCadre(r.p, r.u, { min: -1, max: 101 });
+        traces.push({ k: 'route', pts: arrPts(seg), l: demiChaussee(r.nom), grande: grandeVoie(r.nom) });
     }
     // LE NOM S'ÉCRIT SUR LA RUE, comme sur un vrai plan, et dans le plus long
     // tronçon entre deux croisements. Posé à côté, à une place fixe, il
     // chevauchait la rue voisine : regardé sur la fiche, « rue Pasteur » et
     // « rue des Écoles » se croisaient au même carrefour que leurs rues.
     for (const r of rues) {
-        const [a, b] = couperAuCadre(r.p, r.u);
+        const [a, b] = couperAuCadre(r.p, r.u, { min: 0, max: 100 });
         const long = Math.hypot(b.x - a.x, b.y - a.y);
         const coupes = [0, long];
         for (const o of rues) {
             if (o === r) continue;
             const X = intersection(r.p, r.u, o.p, o.u);
-            if (X && dansLeCadre(X)) coupes.push((X.x - a.x) * r.u.x + (X.y - a.y) * r.u.y);
+            if (X && X.x >= 0 && X.x <= 100 && X.y >= 0 && X.y <= 100) coupes.push((X.x - a.x) * r.u.x + (X.y - a.y) * r.u.y);
         }
         coupes.sort((m, n) => m - n);
         let g = 0;
         for (let i = 1; i < coupes.length; i++) if (coupes[i] - coupes[i - 1] > coupes[g + 1] - coupes[g]) g = i - 1;
-        const libre = coupes[g + 1] - coupes[g] - 6;
-        const taille = Math.max(2.4, Math.min(3.4, libre / (r.nom.length * 0.52)));
+        const libre = coupes[g + 1] - coupes[g] - 8;
+        const taille = Math.max(2.2, Math.min(demiChaussee(r.nom) * 1.15, libre / (r.nom.length * 0.5)));
         const q = plus(a, r.u, (coupes[g] + coupes[g + 1]) / 2);
         let rot = Math.atan2(r.u.y, r.u.x) * 180 / Math.PI;
         if (rot > 90) rot -= 180;
         if (rot < -90) rot += 180;
-        traces.push({ k: 'texte', x: arr(q.x), y: arr(q.y), t: r.nom, taille: arr(taille), rot, rue: true });
+        traces.push({ k: 'texte', x: arr(q.x), y: arr(q.y), t: r.nom, taille: arr(taille), rot, rue: true, grande: grandeVoie(r.nom) });
     }
-    // Le petit carré au croisement de la rue perpendiculaire et d'une parallèle.
+    if (square && square.x1 - square.x0 > 12) {
+        const nomSquare = rng.pick(NOMS_DE_SQUARES.filter(n => n.length * 1.3 < square.x1 - square.x0));
+        if (nomSquare) traces.push({ k: 'texte', x: arr((square.x0 + square.x1) / 2), y: arr((square.y0 + square.y1) / 2),
+            t: nomSquare, taille: 2.4, lieu: true });
+    }
+    // Le petit carré au croisement de la rue perpendiculaire et d'une parallèle,
+    // posé SUR la chaussée : c'est là qu'on regarde.
     const v = rues[2], h = rues[rng.int(0, 1)];
-    traces.push(carre(intersection(v.p, v.u, h.p, h.u), h.u, v.u, 4));
+    // LES LIGNES DU MILIEU, puis le petit carré là où elles se croisent.
+    // Rémy : « l'angle droit là est bizarre non peut faire les lignes de
+    // milieu de route ». Posé au coin du trottoir, le carré codait l'angle de
+    // deux trottoirs ; or les droites dont on parle sont les AXES des rues. Ils
+    // traversent les carrefours, et le carré tient DANS le carrefour.
+    for (const r of rues) {
+        traces.push({ k: 'axe', pts: arrPts(couperAuCadre(r.p, r.u, { min: 0, max: 100 })), grande: grandeVoie(r.nom) });
+    }
+    const cote2 = 0.9 * Math.min(demiChaussee(v.nom), demiChaussee(h.nom));
+    const I = intersection(v.p, v.u, h.p, h.u);
+    const angle = { ...carre(I, h.u, v.u, cote2), plan: true };
+    // Rempli d'un rouge léger : tenu dans le carrefour, un carré au trait seul
+    // ne faisait que huit pixels, et l'œil le cherchait.
+    traces.push({ k: 'coin', pts: [{ x: arr(I.x), y: arr(I.y) }, ...angle.pts] }, angle);
+    if (nord) traces.push({ k: 'nord', x: nord.x, y: nord.y });
     return { rues, traces, carreAvec: h.role };
+}
+
+/** Un identifiant par plan : deux plans sur une page ne partagent pas leur découpe. */
+let numeroDePlan = 0;
+
+/**
+ * LE PLAN EN SVG. Les couleurs sont celles d'une carte imprimée et ne suivent
+ * pas le thème : un plan est un objet qu'on regarde, comme une photo — en
+ * thème sombre, il reste une feuille claire posée sur l'écran.
+ */
+export function planSvg(traces, { aria = 'Le plan d\'un quartier', taille = 300 } = {}) {
+    const k = taille / 100;
+    const T = (v) => arr(v * k);
+    const id = `drp-${++numeroDePlan}`;
+    const chemin = (pts, ferme) => pts.map((p, i) => `${i ? 'L' : 'M'}${T(p.x)} ${T(p.y)}`).join(' ') + (ferme ? ' Z' : '');
+    const de = (sorte) => traces.filter(t => t.k === sorte);
+    const routes = de('route');
+    let d = `<rect class="drp-sol" x="0" y="0" width="${taille}" height="${taille}"/>`;
+    for (const t of de('parc')) d += `<path class="drp-parc" d="${chemin(t.pts, true)}"/>`;
+    for (const t of de('arbre')) d += `<circle class="drp-arbre" cx="${T(t.x)}" cy="${T(t.y)}" r="${T(t.r)}"/>`;
+    for (const t of de('bati')) d += `<path class="drp-bati" d="${chemin(t.pts, true)}"/>`;
+    // LES BORDS D'ABORD, TOUTES LES CHAUSSÉES ENSUITE : ainsi les carrefours se
+    // fondent, au lieu qu'une rue barre l'autre d'un trait. Et les grandes
+    // voies passent par-dessus les petites, comme sur une vraie carte.
+    for (const t of routes) d += `<path class="drp-bord${t.grande ? ' drp-bord--grande' : ''}" d="${chemin(t.pts)}" stroke-width="${T(2 * (t.l + BORD))}"/>`;
+    for (const t of [...routes.filter(r => !r.grande), ...routes.filter(r => r.grande)]) {
+        d += `<path class="drp-chaussee${t.grande ? ' drp-chaussee--grande' : ''}" d="${chemin(t.pts)}" stroke-width="${T(2 * t.l)}"/>`;
+    }
+    for (const t of de('axe')) d += `<path class="drp-axe${t.grande ? ' drp-axe--grande' : ''}" d="${chemin(t.pts)}"/>`;
+    for (const t of traces) {
+        if (t.k === 'texte') {
+            const rot = t.rot ? ` transform="rotate(${arr(t.rot)} ${T(t.x)} ${T(t.y)})"` : '';
+            // Le nom d'une rue s'écrit sur sa ligne du milieu : un liseré de la
+            // couleur de la chaussée interrompt les tirets sous les lettres.
+            d += `<text class="${t.lieu ? 'drp-lieu' : `drp-nom${t.grande ? ' drp-nom--grande' : ''}`}" x="${T(t.x)}" y="${T(t.y)}" font-size="${T(t.taille)}"
+                text-anchor="middle" dominant-baseline="central"${rot}>${esc(t.t)}</text>`;
+        } else if (t.k === 'coin') {
+            d += `<path class="drp-coin" d="${chemin(t.pts, true)}"/>`;
+        } else if (t.k === 'ligne' && t.codage) {
+            d += `<path class="drp-codage" d="${chemin(t.pts)}"/>`;
+        } else if (t.k === 'nord') {
+            const x = t.x, y = t.y;
+            d += `<path class="drp-nord" d="${chemin([{ x, y: y - 4.6 }, { x: x + 2.2, y: y + 1.6 }, { x, y: y + 0.4 }, { x: x - 2.2, y: y + 1.6 }], true)}"/>`
+                + `<text class="drp-nord-n" x="${T(x)}" y="${T(y + 4.4)}" font-size="${T(3.2)}" text-anchor="middle" dominant-baseline="central">N</text>`;
+        }
+    }
+    return `<svg class="dr-svg dr-plan" viewBox="0 0 ${taille} ${taille}" role="img" aria-label="${esc(aria)}">`
+        + `<defs><clipPath id="${id}"><rect x="0" y="0" width="${taille}" height="${taille}" rx="${T(4)}"/></clipPath></defs>`
+        + `<g clip-path="url(#${id})">${d}</g>`
+        + `<rect class="drp-cadre" x="0.5" y="0.5" width="${taille - 1}" height="${taille - 1}" rx="${T(4)}"/></svg>`;
 }
 
 function questionPlan(rng) {
@@ -778,7 +971,7 @@ function questionPlan(rng) {
             choix: [juste, v, b].map(r => ({ value: r.nom, label: Maj(r.nom), correct: r === juste,
                 why: r === juste ? undefined : (r === v ? 'Elle croise la rue à angle droit : elle lui est perpendiculaire.' : 'Elle la croise en biais : elles sont sécantes.') })),
             explication: `${Maj(juste.nom)} et ${cible.nom} ont la même direction sur le plan : elles ne se croisent jamais. Elles sont parallèles.`,
-            indices: ['Des rues parallèles ne se croisent jamais, même prolongées.', 'Sur le quadrillage, elles suivent la même ligne de carreaux.', `${Maj(juste.nom)}.`],
+            indices: ['Des rues parallèles ne se croisent jamais, même prolongées.', 'Suis-les du regard d\'un bord à l\'autre du plan : l\'écart entre elles reste le même, et les maisons s\'alignent entre elles.', `${Maj(juste.nom)}.`],
             papier: `${enonce} ………………`, reponsePapier: Maj(juste.nom)
         };
     }

@@ -16,7 +16,7 @@ import './helpers.mjs';
 import { makeRng } from '../js/core/ids.js';
 import {
     deuxDroitesSurGrille, deuxDroitesLibres, angleEntre, intersection, CADRE,
-    figureRouge, jugerPhrase, CAS_ROUGE, MARCHES_DROITES
+    figureRouge, jugerPhrase, CAS_ROUGE, MARCHES_DROITES, planDuQuartier
 } from '../js/core/droites.js';
 import { droitesGenerator as G, droiteRougeGenerator as R } from '../js/core/generators/droites.js';
 
@@ -165,4 +165,61 @@ test('LE RÉGLAGE « MÉDIATRICE » SE DÉCOCHE POUR LA SIXIÈME', () => {
         const it = R.generate({ natures: ['perpendiculaire', 'parallele'] }, { rng: makeRng(g), index: 0 });
         assert.notEqual(it.meta.juste.nature, 'mediatrice');
     }
+});
+
+// ── LE PLAN DU QUARTIER ─────────────────────────────────────────────────────
+// Rémy : « fais qqch de plus réaliste et joli ! », puis « l'angle droit là
+// est bizarre non peut faire les lignes de milieu de route ».
+
+test('LE PETIT CARRÉ DU PLAN EST AU CROISEMENT DES LIGNES DU MILIEU, ET TIENT DANS LE CARREFOUR', () => {
+    for (const g of GRAINES.slice(0, 150)) {
+        const { traces } = planDuQuartier(makeRng(g));
+        const axes = traces.filter(t => t.k === 'axe');
+        assert.equal(axes.length, 4, 'chaque rue a sa ligne du milieu');
+        const coin = traces.find(t => t.k === 'coin');
+        const angle = traces.find(t => t.k === 'ligne' && t.codage);
+        assert.ok(coin && angle, 'pas de petit carré');
+        const I = coin.pts[0];
+        // Le sommet du carré est sur deux lignes du milieu.
+        const sur = axes.filter(a => distDroite(I, a) < 0.05);
+        assert.equal(sur.length, 2, `graine ${g} : le sommet du carré n'est pas au croisement de deux axes`);
+        // Et ses trois autres coins restent DANS le carrefour, pas au trottoir.
+        // Les deux rues DU CARREFOUR, et non la plus étroite du plan.
+        const duCarrefour = traces.filter(t => t.k === 'route' && distDroite(I, t) < 0.05);
+        const plusEtroite = Math.min(...duCarrefour.map(r => r.l));
+        for (const p of angle.pts) {
+            assert.ok(Math.hypot(p.x - I.x, p.y - I.y) <= plusEtroite * 1.45,
+                `graine ${g} : le carré déborde du carrefour`);
+        }
+    }
+});
+
+test('AUCUNE MAISON, AUCUN ARBRE NE MORD SUR UNE RUE', () => {
+    for (const g of GRAINES.slice(0, 120)) {
+        const { traces } = planDuQuartier(makeRng(g));
+        const routes = traces.filter(t => t.k === 'route');
+        for (const t of traces.filter(x => x.k === 'bati' || x.k === 'arbre')) {
+            const pts = t.k === 'bati' ? t.pts : [{ x: t.x, y: t.y }];
+            const marge = t.k === 'arbre' ? t.r : 0;
+            for (const r of routes) {
+                for (const p of pts) {
+                    assert.ok(distDroite(p, r) - marge > r.l + 0.7,
+                        `graine ${g} : un ${t.k === 'bati' ? 'bâtiment' : 'arbre'} est sur une rue`);
+                }
+            }
+        }
+    }
+});
+
+test('LA RÈGLE GÉNÉRALE DES FIGURES NE VIDE PAS LE PLAN', async () => {
+    // VU DANS L'APPLICATION, PAS SUR LA PAGE D'ESSAI : `.dr-svg path { fill:
+    // none }`, plus précise qu'une classe seule, vidait les maisons, le square
+    // et la flèche du nord. Elle doit laisser le plan de côté.
+    const { readFileSync } = await import('node:fs');
+    const { sansCommentaires } = await import('./helpers.mjs');
+    const css = sansCommentaires(readFileSync(new URL('../css/modules.css', import.meta.url), 'utf8'));
+    const regle = css.match(/([^{}]*)\{[^}]*fill:\s*none[^}]*\}/g).map(r => r.split('{')[0].trim())
+        .filter(sel => /\.dr-svg\b[^,]*\bpath\b/.test(sel));
+    assert.ok(regle.length, 'la règle des traits de droites a disparu');
+    for (const sel of regle) assert.match(sel, /:not\(\.dr-plan\)/, `« ${sel} » s'applique aussi au plan`);
 });

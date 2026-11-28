@@ -16,6 +16,7 @@ import { ETAPES_EXACTES as DISQUE_EXACTES, ecrireNombre as ecrireNombreDisque } 
 import { MONDE as MONDE_PC, couperAuMonde } from '../../core/programmeConstruction.js';
 import { R as R_HEXA, SOMMETS as SOMMETS_HEXA, cadreHexagrille, centre as centreHexa, repereFleche as repereFlecheHexa } from '../../core/hexagrilleFigure.js';
 import { TAILLE_CROIX, branchesCroix, tracesDe } from '../../core/cercleFigure.js';
+import { BORD as BORD_DE_RUE } from '../../core/droites.js';
 import { aretesCachees as aretesCacheesNoyau, dessiner as dessinerNoyau, facesVisibles as facesVisiblesNoyau } from '../../core/solides.js';
 import { boite as boiteTangram } from '../../core/tangram.js';
 import { etendueTriangle, sommetsBruts } from '../../core/perimetreTriangle.js';
@@ -85,6 +86,153 @@ function dessinerAnglesNommerPdf(doc, item, slot, solution, champ) {
 // perpendiculaires à une même droite, alors elles sont parallèles » ne tient
 // pas sur une seule.
 
+// --- LE PLAN DU QUARTIER, SUR LE PAPIER ------------------------------------
+//
+// Rémy : « fais qqch de plus réaliste et joli ! ». La fiche dessine le MÊME
+// plan que l'écran — sol, square, maisons, rues à bord et chaussée — dans des
+// teintes douces qui restent lisibles photocopiées en gris : une rue blanche
+// bordée de gris foncé se lit sur un sol clair, en couleur comme en noir.
+//
+// UNE LISTE DE FORMES, DEUX RENDUS. `formesDuPlan` dit quoi peindre et dans
+// quel ordre ; l'aperçu en fait du SVG, la fiche du jsPDF. Les deux ne peuvent
+// donc pas diverger sur l'ordre — c'est lui qui fond les carrefours.
+
+const estUnPlan = (m) => !!(m.traces && m.traces[0] && m.traces[0].k === 'fond');
+
+/**
+ * UNE RUE EST UN RECTANGLE, DÉCOUPÉ AU CARRÉ DU PLAN. Regardé sur la fiche :
+ * tracée comme un trait épais, la rue en biais dépassait du plan par ses
+ * coins — jsPDF ne découpe pas. On la découpe donc soi-même
+ * (Sutherland–Hodgman, sur les quatre bords du carré de 100).
+ */
+function bandeDecoupee([a, b], demi) {
+    const L = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const n = { x: -(b.y - a.y) / L * demi, y: (b.x - a.x) / L * demi };
+    let poly = [{ x: a.x + n.x, y: a.y + n.y }, { x: b.x + n.x, y: b.y + n.y }, { x: b.x - n.x, y: b.y - n.y }, { x: a.x - n.x, y: a.y - n.y }];
+    for (const [axe, borne, garde] of [['x', 0, 1], ['x', 100, -1], ['y', 0, 1], ['y', 100, -1]]) {
+        const dedans = (p) => (p[axe] - borne) * garde >= 0;
+        const sortie = [];
+        poly.forEach((p, i) => {
+            const q = poly[(i + 1) % poly.length];
+            if (dedans(p)) sortie.push(p);
+            if (dedans(p) !== dedans(q)) {
+                const t = (borne - p[axe]) / (q[axe] - p[axe]);
+                sortie.push({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+            }
+        });
+        poly = sortie;
+    }
+    return poly;
+}
+
+function formesDuPlan(traces) {
+    const de = (sorte) => traces.filter(t => t.k === sorte);
+    const routes = de('route');
+    const rouge = polycopieEnCouleur() ? [179, 38, 30] : ENCRE.trait;
+    const f = [{ forme: 'poly', pts: [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }], fond: [244, 241, 234] }];
+    for (const t of de('parc')) f.push({ forme: 'poly', pts: t.pts, fond: [214, 234, 196] });
+    for (const t of de('arbre')) f.push({ forme: 'cercle', x: t.x, y: t.y, r: t.r, fond: [168, 210, 142], trait: [104, 158, 76], ep: 0.25 });
+    for (const t of de('bati')) f.push({ forme: 'poly', pts: t.pts, fond: [222, 212, 199], trait: [170, 156, 140], ep: 0.25 });
+    for (const t of routes) f.push({ forme: 'poly', pts: bandeDecoupee(t.pts, t.l + BORD_DE_RUE), fond: t.grande ? [184, 150, 70] : [140, 132, 122] });
+    for (const t of [...routes.filter(r => !r.grande), ...routes.filter(r => r.grande)]) {
+        f.push({ forme: 'poly', pts: bandeDecoupee(t.pts, t.l), fond: t.grande ? [250, 228, 156] : [255, 255, 255] });
+    }
+    // Les lignes du milieu, à travers les carrefours — les droites dont on parle.
+    for (const t of de('axe')) f.push({ forme: 'trait', pts: t.pts, trait: t.grande ? [176, 138, 48] : [143, 133, 119], ep: 0.3, tirets: [1.7, 1.3] });
+    for (const t of traces) {
+        if (t.k === 'texte') {
+            f.push({ forme: 'texte', x: t.x, y: t.y, t: t.t, taille: t.taille, rot: t.rot || 0, gras: !t.lieu,
+                couleur: t.lieu ? [53, 98, 31] : [59, 53, 45],
+                // Sous un nom de rue, un fond de chaussée coupe les tirets.
+                fond: t.rue ? (t.grande ? [250, 228, 156] : [255, 255, 255]) : null });
+        } else if (t.k === 'coin') f.push({ forme: 'poly', pts: t.pts, fond: polycopieEnCouleur() ? [236, 190, 184] : [205, 205, 205] });
+        else if (t.k === 'ligne' && t.codage) f.push({ forme: 'trait', pts: t.pts, trait: rouge, ep: 0.45 });
+        else if (t.k === 'nord') {
+            f.push({ forme: 'poly', pts: [{ x: t.x, y: t.y - 4.6 }, { x: t.x + 2.2, y: t.y + 1.6 }, { x: t.x, y: t.y + 0.4 }, { x: t.x - 2.2, y: t.y + 1.6 }], fond: [59, 53, 45] });
+            f.push({ forme: 'texte', x: t.x, y: t.y + 4.4, t: 'N', taille: 3.2, rot: 0, gras: true, couleur: [59, 53, 45] });
+        }
+    }
+    return f;
+}
+
+function planApercuSvg(g, T) {
+    const c = (pts) => pts.map((p, i) => { const q = g.P(p); return `${i ? 'L' : 'M'}${T(q.x)} ${T(q.y)}`; }).join(' ');
+    let d = '';
+    for (const f of formesDuPlan(g.m.traces)) {
+        if (f.forme === 'poly') {
+            d += `<path d="${c(f.pts)} Z" fill="${rvbCss(f.fond)}"${f.trait ? ` stroke="${rvbCss(f.trait)}" stroke-width="${T(f.ep)}"` : ''}/>`;
+        } else if (f.forme === 'cercle') {
+            const q = g.P(f);
+            d += `<circle cx="${T(q.x)}" cy="${T(q.y)}" r="${T(f.r * g.u)}" fill="${rvbCss(f.fond)}" stroke="${rvbCss(f.trait)}" stroke-width="${T(f.ep)}"/>`;
+        } else if (f.forme === 'trait') {
+            const tirets = f.tirets ? ` stroke-dasharray="${f.tirets.map(v => T(v * g.u)).join(' ')}"` : '';
+            d += `<path d="${c(f.pts)}" fill="none" stroke="${rvbCss(f.trait)}" stroke-width="${T(f.unites ? f.ep * g.u : f.ep)}" stroke-linecap="butt"${tirets}/>`;
+        } else if (f.forme === 'texte') {
+            const q = g.P(f);
+            const rot = f.rot ? ` transform="rotate(${f.rot.toFixed(1)} ${T(q.x)} ${T(q.y)})"` : '';
+            const halo = f.fond ? ` stroke="${rvbCss(f.fond)}" stroke-width="${T(f.taille * g.u * 0.5)}" paint-order="stroke"` : '';
+            d += `<text x="${T(q.x)}" y="${T(q.y)}" fill="${rvbCss(f.couleur)}" font-weight="${f.gras ? 700 : 400}"${halo}
+                font-size="${T(f.taille * g.u)}" text-anchor="middle" dominant-baseline="central"${rot}
+                font-family="Helvetica, Arial, sans-serif">${echapperSheet(f.t)}</text>`;
+        }
+    }
+    return d;
+}
+
+/**
+ * UN TEXTE TOURNÉ SE CENTRE À LA MAIN. Avec un angle, jsPDF applique
+ * `align: 'center'` comme si le texte était horizontal : regardé sur la fiche,
+ * chaque nom de rue verticale sortait de sa rue d'une demi-longueur. On part
+ * donc du début, reculé d'une demi-largeur LE LONG du texte. Et jsPDF tourne
+ * dans le sens trigonométrique, le SVG dans l'autre.
+ */
+function texteCentrePdf(doc, texte, x, y, rot = 0) {
+    if (!rot) { doc.text(texte, x, y, { align: 'center', baseline: 'middle' }); return; }
+    const w = doc.getTextWidth(texte), r = (rot * Math.PI) / 180;
+    doc.text(texte, x - (w / 2) * Math.cos(r), y - (w / 2) * Math.sin(r), { baseline: 'middle', angle: -rot });
+}
+
+function dessinerPlanPdf(doc, g) {
+    for (const f of formesDuPlan(g.m.traces)) {
+        if (f.forme === 'poly') {
+            doc.setFillColor(...f.fond);
+            if (f.trait) { doc.setDrawColor(...f.trait); doc.setLineWidth(f.ep); }
+            const pts = f.pts.map(p => g.P(p));
+            const suite = pts.slice(1).map((p, j) => [p.x - pts[j].x, p.y - pts[j].y]);
+            doc.lines(suite, pts[0].x, pts[0].y, [1, 1], f.trait ? 'FD' : 'F', true);
+        } else if (f.forme === 'cercle') {
+            const q = g.P(f);
+            doc.setFillColor(...f.fond); doc.setDrawColor(...f.trait); doc.setLineWidth(f.ep);
+            doc.circle(q.x, q.y, f.r * g.u, 'FD');
+        } else if (f.forme === 'trait') {
+            doc.setDrawColor(...f.trait);
+            doc.setLineWidth(f.unites ? f.ep * g.u : f.ep);
+            doc.setLineCap('butt');
+            if (f.tirets && doc.setLineDashPattern) doc.setLineDashPattern(f.tirets.map(v => v * g.u), 0);
+            for (let i = 1; i < f.pts.length; i++) {
+                const a = g.P(f.pts[i - 1]), b = g.P(f.pts[i]);
+                doc.line(a.x, a.y, b.x, b.y);
+            }
+            if (f.tirets && doc.setLineDashPattern) doc.setLineDashPattern([], 0);
+        } else if (f.forme === 'texte') {
+            const q = g.P(f);
+            doc.setFont('helvetica', f.gras ? 'bold' : 'normal');
+            doc.setFontSize(Math.max(4.5, f.taille * g.u * 2.7));
+            doc.setTextColor(...f.couleur);
+            if (f.fond) {
+                // Le fond de chaussée sous le nom, tourné avec lui.
+                const w = doc.getTextWidth(pourPdf(f.t)) / 2 + 0.6, h = f.taille * g.u * 0.62;
+                const r = (f.rot * Math.PI) / 180, ux = Math.cos(r), uy = Math.sin(r);
+                const pts = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([a, b]) => ({ x: q.x + a * ux - b * uy, y: q.y + a * uy + b * ux }));
+                doc.setFillColor(...f.fond);
+                doc.lines(pts.slice(1).map((p, j) => [p.x - pts[j].x, p.y - pts[j].y]), pts[0].x, pts[0].y, [1, 1], 'F', true);
+            }
+            texteCentrePdf(doc, pourPdf(f.t), q.x, q.y, f.rot);
+        }
+    }
+    doc.setTextColor(...ENCRE.texte);
+}
+
 function geoDroites(item, slot) {
     const b = boiteDe(slot);
     const marge = 2;
@@ -125,7 +273,8 @@ function droitesPreviewHtml(item, slot, k, solution) {
         d += `<text x="${T(g.b.x)}" y="${T(g.b.y + g.corpsQ * (1 + i * 1.3))}" fill="#1a202c"
             font-size="${T(g.corpsQ)}" font-family="Helvetica, Arial, sans-serif">${echapperSheet(ligne)}</text>`;
     });
-    for (const t of g.m.traces || []) {
+    if (estUnPlan(g.m)) d += planApercuSvg(g, T);
+    for (const t of estUnPlan(g.m) ? [] : (g.m.traces || [])) {
         if (t.k === 'ligne') {
             d += `<path d="${t.pts.map((p, i) => { const q = g.P(p); return `${i ? 'L' : 'M'}${T(q.x)} ${T(q.y)}`; }).join(' ')}"
                 fill="none" stroke="${rvbCss(teinteDroite(t))}" stroke-width="${T(epaisDroite(t, g.u))}"
@@ -165,7 +314,8 @@ function dessinerDroitesPdf(doc, item, slot, solution, champ) {
     doc.setFontSize(g.corpsQ * 2.6);
     doc.setTextColor(...ENCRE.texte);
     g.lignesQ.forEach((ligne, i) => doc.text(pourPdf(ligne), g.b.x, g.b.y + g.corpsQ * (1 + i * 1.3)));
-    for (const t of g.m.traces || []) {
+    if (estUnPlan(g.m)) dessinerPlanPdf(doc, g);
+    for (const t of estUnPlan(g.m) ? [] : (g.m.traces || [])) {
         if (t.k === 'ligne') {
             doc.setDrawColor(...teinteDroite(t));
             doc.setLineWidth(epaisDroite(t, g.u));
@@ -187,20 +337,7 @@ function dessinerDroitesPdf(doc, item, slot, solution, champ) {
             doc.setFont('helvetica', t.rue ? 'normal' : 'bold');
             doc.setFontSize(Math.max(5, t.taille * g.u * 2.7));
             doc.setTextColor(...ENCRE.texte);
-            const texte = pourPdf(t.t);
-            if (!t.rot) {
-                doc.text(texte, c.x, c.y, { align: 'center', baseline: 'middle' });
-                continue;
-            }
-            // UN TEXTE TOURNÉ SE CENTRE À LA MAIN. Avec un angle, jsPDF
-            // applique `align: 'center'` comme si le texte était horizontal :
-            // regardé sur la fiche, chaque nom de rue verticale sortait de sa
-            // rue d'une demi-longueur. On part donc du début, reculé d'une
-            // demi-largeur LE LONG de la rue. Et jsPDF tourne dans le sens
-            // trigonométrique, le SVG dans l'autre.
-            const w = doc.getTextWidth(texte), r = (t.rot * Math.PI) / 180;
-            doc.text(texte, c.x - (w / 2) * Math.cos(r), c.y - (w / 2) * Math.sin(r),
-                { baseline: 'middle', angle: -t.rot });
+            texteCentrePdf(doc, pourPdf(t.t), c.x, c.y, t.rot || 0);
         }
     }
     doc.setLineCap('butt');
