@@ -9012,3 +9012,37 @@ peu, il faut leur montrer visuellement ».
   point-virgule à l'unité — corrigés avant de livrer. Au navigateur
   (`node tools/sondeArrondiMontre.mjs`) : indice dessiné, dessin qui reste,
   correction dessinée avec sa flèche.
+
+### 29. « On n'a fait aucun exercice sur les parallèles et perpendiculaires » — 28 novembre
+
+Rémy, mot à mot : « Je ne veux pas de tracé. Rien ne remplace l'usage des outils
+mais par contre, je veux bien qu'on apprenne à écrire les notations à dire, la
+droite en rouge est la perpendiculaire à (d) passant par A. Idem pour les
+parallèles. Que l'on utilise le vocabulaire parallèles, perpendiculaires,
+sécantes. Tu penses à d'autres choses, ne code rien. » Proposition faite (cinq
+marches, et des idées autour) ; sa réponse : « Oui pour les 5, médiatrice
+aussi. Oui pour LA plutôt que une, j'adore le plan, bonne idée ».
+
+DÉCIDÉ EN CONSTRUISANT : deux exercices et non un, parce que composer la phrase
+mot à mot est un autre écran que choisir une réponse, et qu'un exercice n'a
+qu'un écran. « Parallèles, Perpendiculaires, Sécantes » (le mot juste, lire le
+codage, les notations et « LA perpendiculaire », raisonner, le plan du
+quartier) ; « La Droite Rouge » (la phrase en trois morceaux, la médiatrice
+comprise). La règle commune, dite partout : PERPENDICULAIRES seulement si un
+petit carré le code ; PARALLÈLES se lit sur le quadrillage ou dans l'énoncé.
+
+CE QUI A ÉTÉ REGARDÉ, ET CE QUI A CHANGÉ À CAUSE DE CELA :
+
+- Sur la fiche (`ficheEnPdf`), un « (d') » posé à un bout fixe de sa droite
+  tombait contre une AUTRE droite. Chaque nom cherche maintenant sa place
+  (`placerLesNoms`), et l'épreuve exige qu'il soit plus près de sa droite que
+  de toute autre — elle tombe quand on rend l'ancien placement.
+- Sur la même fiche, la perpendiculaire rouge à (d') passait par le croisement
+  de (d) et (d') : le petit carré ne disait plus à qui. Interdit, et gardé.
+- Les noms de rues sortaient de leur rue sur le papier : jsPDF centre un texte
+  tourné comme s'il était droit. Le nom s'écrit maintenant SUR la rue, dans son
+  plus long tronçon, centré à la main.
+- En 390 px, « la perpendiculaire » sortait de son étiquette : le mot se coupe.
+- La sonde `tools/sondeDroites.mjs` passe en 1280 et en 390 : une phrase fausse
+  au premier morceau marque ce morceau seul, la carte fermée ne vide que lui,
+  la phrase juste passe à la suivante ; zéro erreur, zéro fenêtre native.

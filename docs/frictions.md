@@ -8495,3 +8495,15 @@ deux** — 19 novembre
 - *Ce qui manque* — le harnais photographie maintenant la page et dit son état
   quand ce pas tombe (`tools/tmp/boutEnBout-prof-bloque.png`). Il faudra lire
   cette photo au prochain échec, au lieu de relancer jusqu'à ce que ça passe.
+
+**Un texte tourné sur la fiche PDF sort de sa place** — 28 novembre
+
+- *Ce que je voulais faire* — écrire le nom d'une rue le long de la rue, sur la
+  fiche de « Parallèles, Perpendiculaires, Sécantes ».
+- *Ce qui a coûté* — un aller-retour de rendu : avec `angle`, jsPDF applique
+  `align: 'center'` comme si le texte était horizontal, et chaque nom de rue
+  verticale tombait une demi-longueur à côté. Rien ne le signale ; seule
+  l'image le montre.
+- *Combien de fois* — |
+- *Ce qui manque* — une aide `texteTourne(doc, texte, x, y, degres)` dans
+  `fiches/socle.js`, qui centre à la main (voir `dessinerDroitesPdf`).

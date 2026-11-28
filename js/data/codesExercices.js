@@ -269,6 +269,11 @@ export const CODES_EXERCICES = {
     'geo-cubes-compter':          'CS',   // Combien de Cubes ?
     'geo-solides-denombrer':      'CL',   // Compter sur un solide
     'geo-solides-nommer':         'SV',   // les Solides et leur Vocabulaire
+    // Parallèles, perpendiculaires, sécantes : PS, PP, PD, SC étaient pris. DY
+    // pour les DroYtes — le Y est le croisement de deux sécantes.
+    'geo-droites':                'DY',   // Parallèles, Perpendiculaires, Sécantes
+    // La Droite Rouge : DR, RD, RG, RE, RU étaient pris. RZ, le Rouge.
+    'geo-droite-rouge':           'RZ',   // La Droite Rouge
     'geo-automate':               'AU',   // L'Automate
     'geo-dedale-forme':           'DA',   // Les Dédales
     'geo-mat-echecs':             'EM',   // Échecs : mat en un, mat en deux

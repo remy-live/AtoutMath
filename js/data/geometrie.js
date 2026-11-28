@@ -464,6 +464,51 @@ export const geometrieExercises = [
         instruction: 'Deux questions différentes reviennent en alternance : dire ce que REPRÉSENTE un objet nommé — « que représente le segment [OA] ? » —, et TROUVER lequel des tracés porte le nom demandé. La seconde est la plus dure, parce que la corde et le diamètre sont alors sous les yeux en même temps. Pour t\'y retrouver, pose-toi toujours les deux mêmes questions : OÙ commence et où finit le tracé (au centre ? sur le cercle ? de part et d\'autre ?), et est-il DROIT ou COURBE. Et donne toujours le nom le plus précis : un diamètre est bien une corde, mais on l\'appelle un diamètre. Enfin, quand tu ÉCRIS la réponse, écris-la comme on l\'écrit en mathématiques : [AB] est le SEGMENT qui joint A et B, alors que AB tout seul est une LONGUEUR, c\'est-à-dire un nombre. Un rayon est un segment : il s\'écrit [OA]. Un arc, lui, se nomme avec son mot — arc AB — parce qu\'il est courbe. Les touches sous le champ posent tout cela, pour ne pas le chercher au clavier.'
     },
 
+    // PARALLÈLES, PERPENDICULAIRES, SÉCANTES — ET LA DROITE ROUGE.
+    //
+    // Rémy, 28 novembre : « On a fait aucun exercice sur les parallèles et
+    // perpendiculaires. Je ne veux pas de tracé. Rien ne remplace l'usage des
+    // outils mais par contre, je veux bien qu'on apprenne à écrire les
+    // notations à dire, la droite en rouge est la perpendiculaire à (d)
+    // passant par A. » Puis : « Oui pour les 5, médiatrice aussi. Oui pour LA
+    // plutôt que une, j'adore le plan ».
+    //
+    // DEUX EXERCICES QUI VONT PAR PAIRE, parce qu'un exercice n'a qu'un écran :
+    // le QCM en cinq marches, et la phrase à composer. Tout est dans
+    // `core/droites.js`. On n'y trace rien : on REGARDE et on DIT.
+    {
+        id: 'geo-droites',
+        title: 'Parallèles, Perpendiculaires, Sécantes',
+        cree: '2026-11-28',
+        generatorId: 'geo.droites', activityId: 'buttons',
+        printable: 'droites',
+        consignePapier: 'Réponds sous chaque figure.',
+        skills: ['geo.droites.vocabulaire'],
+        motsClefs: ['parallèles', 'perpendiculaires', 'sécantes', 'droites', 'codage', 'angle droit',
+            'petit carré', 'notation', '//', '⊥', 'propriétés', 'plan', 'rues', 'vocabulaire'],
+        tags: {
+            chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.REPERAGE],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME]
+        },
+        instruction: "Cinq marches. D'abord LE MOT JUSTE, sur quadrillage : parallèles, perpendiculaires ou sécantes — et toujours le plus précis, car deux perpendiculaires sont aussi sécantes. Puis ON LIT LE CODAGE, PAS L'ALLURE : sans petit carré, on ne peut pas affirmer qu'un angle est droit, même s'il en a l'air ; et deux droites qui semblent ne pas se couper peuvent se couper plus loin que le dessin. Ensuite LES NOTATIONS : (d) // (d') se lit « est parallèle à », (AB) ⊥ (CD) « est perpendiculaire à », et une droite garde ses parenthèses. On y apprend aussi pourquoi l'on dit LA perpendiculaire passant par A : il n'y en a qu'une. Puis RAISONNER SANS TRACER, avec les trois propriétés du cours. Enfin LE PLAN DU QUARTIER : les mêmes mots, sur des rues."
+    },
+    {
+        id: 'geo-droite-rouge',
+        title: 'La Droite Rouge',
+        cree: '2026-11-28',
+        generatorId: 'geo.droite-rouge', activityId: 'droite-rouge',
+        printable: 'droites',
+        consignePapier: 'Complète : la droite en gras est…',
+        skills: ['geo.droites.vocabulaire'],
+        motsClefs: ['perpendiculaire', 'parallèle', 'médiatrice', 'passant par', 'droite rouge',
+            'phrase', 'rédaction', 'vocabulaire', 'droites'],
+        tags: {
+            chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.REPERAGE],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME]
+        },
+        instruction: "Une figure déjà tracée, et une droite en rouge. Tu dis ce qu'elle est, en trois morceaux : CE QU'ELLE EST (la parallèle, la perpendiculaire, la médiatrice), PAR RAPPORT À QUOI (à (d), à (d'), de [AB]) et PAR QUEL POINT. Le petit carré dit « perpendiculaire » ; la même pente sur le quadrillage dit « parallèle » ; le carré ET les deux codages du milieu disent « médiatrice ». On dit LA perpendiculaire, et non « une » : par un point donné, il n'en passe qu'une. C'est aussi pour cela qu'il faut dire le point — sans lui, il y en aurait une infinité. La médiatrice, elle, est déjà unique : rien à ajouter."
+    },
+
     // --- La notation des objets de base (fiche 4ᵉ § G) ---
     // [AB], (AB), [AB) : une notation ne se devine pas, et c'est pour cela
     // qu'on la perd. Des points partent chaque année sur « (AB) » écrit à la

@@ -20017,3 +20017,21 @@ body.visite-en-cours .modal-overlay > * {
     font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92rem;
     white-space: pre-wrap;
 }
+
+/* ── PARALLÈLES, PERPENDICULAIRES, SÉCANTES — et LA DROITE ROUGE ─────────────
+   Les figures de `core/droites.js`. L'encre suit le thème (`currentColor`) ; le
+   rouge est celui des figures du cercle, ÉPAISSI : sur une photocopie comme
+   sur un écran pâle, la droite dont on parle se repère sans la couleur. Le
+   quadrillage est celui du cahier : présent, mais en retrait. */
+.dr-svg { display: block; width: 100%; height: auto; max-width: 340px; color: var(--text-main); }
+.dr-figure { display: flex; justify-content: center; }
+.dr-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dr-grille { stroke: color-mix(in srgb, var(--text-main) 14%, transparent); stroke-width: .8; }
+.dr-trait { stroke: currentColor; stroke-width: 2.4; }
+.dr-rouge { stroke: #d62728; stroke-width: 4.4; }
+.dr-codage { stroke: currentColor; stroke-width: 1.8; stroke-linecap: butt; }
+.dr-croix { stroke: currentColor; stroke-width: 2; }
+.dr-rue { stroke: color-mix(in srgb, var(--warning) 55%, var(--bg-panel, #fff)); stroke-width: 11; stroke-linecap: butt; }
+.dr-texte { fill: currentColor; font-weight: 700; font-family: Helvetica, Arial, sans-serif; }
+.dr-texte--rouge { fill: #d62728; }
+.dr-texte--rue { font-weight: 600; font-style: italic; }

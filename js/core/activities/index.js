@@ -99,6 +99,7 @@ import { elementsGeometrieGenerator } from '../generators/elementsGeometrie.js';
 import { anglesManquantsGenerator } from '../generators/anglesManquants.js';
 import { anglesNommerGenerator } from '../generators/anglesNommer.js';
 import { nomDesSolidesGenerator } from '../generators/nomDesSolides.js';
+import { droitesGenerator, droiteRougeGenerator } from '../generators/droites.js';
 import { graduationsGenerator } from '../generators/graduations.js';
 import { graduerAxeGenerator } from '../generators/graduerAxe.js';
 import { graduationFractionGenerator } from '../generators/graduationFraction.js';
@@ -249,6 +250,7 @@ import {
     pythagoreGenerator, vitesseGenerator, vocabulaireGenerator, notationGenerator,
     elementsGeometrieGenerator,
     anglesManquantsGenerator, anglesNommerGenerator, nomDesSolidesGenerator,
+    droitesGenerator, droiteRougeGenerator,
     graduationsGenerator, graduerAxeGenerator,
     graduationFractionGenerator, encadrementGenerator,
     euclidienneGenerator, dureesGenerator,
@@ -1159,6 +1161,19 @@ registerActivity({
     requiresMeta: ['deuxTemps'],
     supports: { timed: true, autonomous: false, demo: true },
     load: () => import('./scientifiqueDeuxTemps.js')
+});
+
+// LA DROITE ROUGE : la phrase « la perpendiculaire à (d) passant par A » se
+// COMPOSE en trois morceaux, et la correction désigne le morceau faux. Rien ne
+// se trace — la figure est donnée, on la dit.
+registerActivity({
+    id: 'droite-rouge',
+    unite: 'figure',
+    label: 'Dire la droite rouge',
+    accepts: ['text'],
+    requiresMeta: ['phraseRouge'],
+    supports: { timed: true, autonomous: false, demo: true },
+    load: () => import('./droiteRouge.js')
 });
 
 registerActivity({

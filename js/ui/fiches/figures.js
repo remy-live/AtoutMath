@@ -66,6 +66,165 @@ function dessinerAnglesNommerPdf(doc, item, slot, solution, champ) {
     ligneReponsePdf(doc, g, 'Nom :', solution ? g.m.nom : '', champ);
 }
 
+// --- PARALLÈLES, PERPENDICULAIRES, SÉCANTES — ET LA DROITE ROUGE, SUR LE PAPIER
+//
+// Rémy, 28 novembre : « Je ne veux pas de tracé. » La fiche non plus ne fait
+// rien tracer : la figure est imprimée, on écrit sous elle ce qu'elle DIT.
+//
+// LES TRACÉS SONT CEUX DE L'ÉCRAN (`core/droites.js`), lus tels quels — la même
+// garantie que pour le cercle : le petit carré imprimé est au même croisement
+// que celui qu'on a vu.
+//
+// LE ROUGE DEVIENT UN TRAIT NOIR ÉPAIS, comme pour le cercle : une photocopie
+// n'a pas de couleur, et la consigne dit « la droite en gras ». Le quadrillage
+// reste, pâle : c'est sur lui que se lisent les parallèles, l'ôter rendrait
+// la marche 1 sans réponse possible. Les rues du plan deviennent des bandes
+// grises, et leurs noms tournent avec elles.
+//
+// DEUX LIGNES D'ÉCRITURE ET NON UNE : « (d₁) // (d₂), car si deux droites sont
+// perpendiculaires à une même droite, alors elles sont parallèles » ne tient
+// pas sur une seule.
+
+function geoDroites(item, slot) {
+    const b = boiteDe(slot);
+    const marge = 2;
+    const hLigne = Math.max(4.5, Math.min(b.h * 0.1, 6.2));
+    const ligneH = hLigne * 2;
+    const corpsQ = Math.max(2.3, Math.min(b.w / 28, 3.2));
+    const question = String(item.meta.enoncePapier || '').replace(/\s*…+\s*$/, '').trim();
+    const lignesQ = couperEnLignes(question, Math.floor(b.w / (corpsQ * 0.46)), 3);
+    const hQuestion = lignesQ.length * corpsQ * 1.3 + 1;
+    const cote = Math.min(b.w - marge * 2, b.h - ligneH - hQuestion - marge);
+    const x0 = b.x + (b.w - cote) / 2;
+    const y0 = b.y + hQuestion;
+    const P = (p) => ({ x: x0 + (p.x / 100) * cote, y: y0 + (p.y / 100) * cote });
+    return {
+        m: item.meta, b, cote, x0, y0, P, u: cote / 100, hLigne, ligneH, corpsQ, lignesQ,
+        taille: Math.max(2.4, Math.min(hLigne * 0.55, 3.4))
+    };
+}
+
+/** L'épaisseur d'un tracé de droites sur le papier, en millimètres. */
+function epaisDroite(t, u) {
+    if (t.pale) return 0.12;
+    if (t.rue) return Math.max(1.6, 3.6 * u);
+    if (t.rouge) return Math.max(0.7, 1.2 * u);
+    if (t.codage) return 0.3;
+    return Math.max(0.3, 0.55 * u);
+}
+const teinteDroite = (t) => (t.pale ? [200, 205, 215] : t.rue ? [214, 218, 226] : ENCRE.trait);
+
+/** La réponse attendue, coupée en deux lignes au plus. */
+const reponseDroites = (g) => couperEnLignes(g.m.reponse || '', Math.floor(g.b.w / (g.taille * 0.5)), 2);
+
+function droitesPreviewHtml(item, slot, k, solution) {
+    const g = geoDroites(item, slot);
+    const T = (v) => (v * k).toFixed(2);
+    let d = '';
+    g.lignesQ.forEach((ligne, i) => {
+        d += `<text x="${T(g.b.x)}" y="${T(g.b.y + g.corpsQ * (1 + i * 1.3))}" fill="#1a202c"
+            font-size="${T(g.corpsQ)}" font-family="Helvetica, Arial, sans-serif">${echapperSheet(ligne)}</text>`;
+    });
+    for (const t of g.m.traces || []) {
+        if (t.k === 'ligne') {
+            d += `<path d="${t.pts.map((p, i) => { const q = g.P(p); return `${i ? 'L' : 'M'}${T(q.x)} ${T(q.y)}`; }).join(' ')}"
+                fill="none" stroke="${rvbCss(teinteDroite(t))}" stroke-width="${T(epaisDroite(t, g.u))}"
+                stroke-linecap="${t.rue || t.codage ? 'butt' : 'round'}" stroke-linejoin="round"/>`;
+        } else if (t.k === 'croix') {
+            for (const br of branchesCroix(t.x, t.y, TAILLE_CROIX)) {
+                d += `<path d="${br.map((p, i) => { const q = g.P(p); return `${i ? 'L' : 'M'}${T(q.x)} ${T(q.y)}`; }).join(' ')}"
+                    fill="none" stroke="#1a202c" stroke-width="${T(0.4)}"/>`;
+            }
+        } else if (t.k === 'texte') {
+            const c = g.P(t);
+            const rot = t.rot ? ` transform="rotate(${t.rot.toFixed(1)} ${T(c.x)} ${T(c.y)})"` : '';
+            d += `<text x="${T(c.x)}" y="${T(c.y)}" fill="#1a202c" font-weight="${t.rue ? 400 : 700}"
+                font-size="${T(t.taille * g.u)}" text-anchor="middle" dominant-baseline="central"${rot}
+                font-family="Helvetica, Arial, sans-serif">${echapperSheet(t.t)}</text>`;
+        }
+    }
+    let lignes = '';
+    const rep = solution ? reponseDroites(g) : [];
+    for (let i = 0; i < 2; i++) {
+        const y = g.b.y + g.b.h - g.ligneH + (i + 0.8) * g.hLigne;
+        lignes += `<div style="position:absolute; left:${T(g.b.x + 1)}px; top:${T(y)}px;
+            width:${T(g.b.w - 2)}px; height:0; border-top:${Math.max(1, 0.35 * k)}px dotted #a8b0bf"></div>`;
+        if (rep[i]) {
+            lignes += `<div style="position:absolute; left:${T(g.b.x + 1)}px; top:${T(y - g.hLigne * 0.85)}px;
+                height:${T(g.hLigne * 0.8)}px; display:flex; align-items:flex-end; white-space:nowrap;
+                font-size:${T(g.taille)}px; font-weight:700; color:#2f855a">${echapperSheet(rep[i])}</div>`;
+        }
+    }
+    return `<svg style="position:absolute; left:0; top:0; width:100%; height:100%;
+        overflow:visible; pointer-events:none">${d}</svg>${lignes}`;
+}
+
+function dessinerDroitesPdf(doc, item, slot, solution, champ) {
+    const g = geoDroites(item, slot);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(g.corpsQ * 2.6);
+    doc.setTextColor(...ENCRE.texte);
+    g.lignesQ.forEach((ligne, i) => doc.text(pourPdf(ligne), g.b.x, g.b.y + g.corpsQ * (1 + i * 1.3)));
+    for (const t of g.m.traces || []) {
+        if (t.k === 'ligne') {
+            doc.setDrawColor(...teinteDroite(t));
+            doc.setLineWidth(epaisDroite(t, g.u));
+            doc.setLineCap(t.rue || t.codage ? 'butt' : 'round');
+            for (let i = 1; i < t.pts.length; i++) {
+                const a = g.P(t.pts[i - 1]), c = g.P(t.pts[i]);
+                doc.line(a.x, a.y, c.x, c.y);
+            }
+        } else if (t.k === 'croix') {
+            doc.setDrawColor(...ENCRE.trait);
+            doc.setLineWidth(0.3);
+            doc.setLineCap('round');
+            for (const br of branchesCroix(t.x, t.y, TAILLE_CROIX)) {
+                const a = g.P(br[0]), c = g.P(br[1]);
+                doc.line(a.x, a.y, c.x, c.y);
+            }
+        } else if (t.k === 'texte') {
+            const c = g.P(t);
+            doc.setFont('helvetica', t.rue ? 'normal' : 'bold');
+            doc.setFontSize(Math.max(5, t.taille * g.u * 2.7));
+            doc.setTextColor(...ENCRE.texte);
+            const texte = pourPdf(t.t);
+            if (!t.rot) {
+                doc.text(texte, c.x, c.y, { align: 'center', baseline: 'middle' });
+                continue;
+            }
+            // UN TEXTE TOURNÉ SE CENTRE À LA MAIN. Avec un angle, jsPDF
+            // applique `align: 'center'` comme si le texte était horizontal :
+            // regardé sur la fiche, chaque nom de rue verticale sortait de sa
+            // rue d'une demi-longueur. On part donc du début, reculé d'une
+            // demi-largeur LE LONG de la rue. Et jsPDF tourne dans le sens
+            // trigonométrique, le SVG dans l'autre.
+            const w = doc.getTextWidth(texte), r = (t.rot * Math.PI) / 180;
+            doc.text(texte, c.x - (w / 2) * Math.cos(r), c.y - (w / 2) * Math.sin(r),
+                { baseline: 'middle', angle: -t.rot });
+        }
+    }
+    doc.setLineCap('butt');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(g.taille / 0.3528);
+    const rep = solution ? reponseDroites(g) : [];
+    for (let i = 0; i < 2; i++) {
+        const y = g.b.y + g.b.h - g.ligneH + (i + 0.8) * g.hLigne;
+        if (rep[i]) {
+            doc.setTextColor(47, 133, 90);
+            doc.text(pourPdf(rep[i]), g.b.x + 1, y - 0.6);
+            continue;
+        }
+        if (solution) continue;
+        doc.setDrawColor(...ENCRE.grille);
+        doc.setLineWidth(0.25);
+        if (doc.setLineDashPattern) doc.setLineDashPattern([0.6, 0.9], 0);
+        doc.line(g.b.x + 1, y, g.b.x + g.b.w - 1, y);
+        if (doc.setLineDashPattern) doc.setLineDashPattern([], 0);
+        if (i === 0 && typeof champ === 'function') champ(g.b.x + 1, y - g.hLigne * 0.85, g.b.w - 2, g.hLigne * 1.8);
+    }
+    doc.setTextColor(...ENCRE.texte);
+}
+
 // --- LE VOCABULAIRE DU CERCLE, SUR LE PAPIER ----------------------------------
 //
 // Rémy : « j'aimerai bien un exercice sur le vocabulaire du cercle ».
@@ -2405,6 +2564,23 @@ export const RENDUS_FIGURES = {
         // centimètres et les numéros des tracés se marchent dessus : vérifié
         // sur l'aperçu. Une figure qu'on ne lit pas ne sert à rien.
         disposition: { cols: 3, rows: 2, maxCols: 4, maxRows: 4 },
+        parLigneDefaut: 3
+    },
+    droites: {
+        titre: 'Parallèles, perpendiculaires, sécantes',
+        consigne: () => 'RÉPONDS SOUS CHAQUE FIGURE, sans rien tracer. On n\'affirme que ce que '
+            + 'la figure DIT : un angle droit seulement si un PETIT CARRÉ le code, des parallèles '
+            + 'seulement si le quadrillage ou l\'énoncé le montrent. La droite EN GRAS est celle '
+            + 'dont on parle. On écrit (d) // (d\') et (d) ⊥ (d\'), et l\'on dit LA perpendiculaire '
+            + 'à (d) passant par A : par un point, il n\'en passe qu\'une.',
+        previewGrille: droitesPreviewHtml,
+        pdfGrille: dessinerDroitesPdf,
+        nomBloc: 'Figure', nomBlocs: 'figures',
+        // Plus haut que large : la question, la figure carrée, deux lignes.
+        proportions: { w: 1, h: 1.34 },
+        // SIX PAR PAGE : à neuf, le quadrillage tombe à trois millimètres par
+        // carreau, et l'on ne compte plus une pente.
+        disposition: { cols: 3, rows: 2, maxCols: 3, maxRows: 3 },
         parLigneDefaut: 3
     },
     anglesNommer: {

@@ -2005,6 +2005,18 @@ const BASE = {
         descriptor: 'Passer de la probabilité d\'un événement à celle de son contraire.',
         lesson: 'Un événement arrive, ou il n\'arrive pas : il n\'y a pas de troisième possibilité. Les deux probabilités font donc 1 à elles deux, et celle du contraire vaut 1 MOINS celle de l\'événement. C\'est souvent le chemin le plus court : « au moins une rouge » est long à compter, « aucune rouge » ne l\'est pas.'
     },
+    // PARALLÈLES, PERPENDICULAIRES, SÉCANTES. Rémy, 28 novembre : « On a fait
+    // aucun exercice sur les parallèles et perpendiculaires. Je ne veux pas de
+    // tracé. » Rangé avec le vocabulaire du cercle : c'est le même travail —
+    // dire juste ce qu'on a sous les yeux, et l'écrire comme en mathématiques.
+    'geo.droites.vocabulaire': {
+        label: 'Parallèles, perpendiculaires, sécantes',
+        chemin: [D.GEOMETRIQUE, SD.REPERAGE],
+        niveaux: [N.SIXIEME, N.CINQUIEME],
+        prereqs: [],
+        descriptor: 'Dire si deux droites sont parallèles, perpendiculaires ou sécantes, lire le codage, écrire // et ⊥, et nommer « la perpendiculaire à (d) passant par A ».',
+        lesson: 'Deux droites qui se COUPENT sont SÉCANTES. Si elles se coupent à angle droit, elles sont PERPENDICULAIRES, et l\'on écrit (d) ⊥ (d\') : c\'est le mot le plus précis, et on le préfère. Deux droites qui ne se coupent JAMAIS, même prolongées, sont PARALLÈLES : (d) // (d\'). MAIS ON N\'AFFIRME QUE CE QUE LA FIGURE DIT : un angle droit seulement si un PETIT CARRÉ le code, des parallèles seulement si le quadrillage ou l\'énoncé le montrent. « Ça se voit » n\'est pas une preuve. Par un point A, il passe UNE SEULE perpendiculaire à (d), et une seule parallèle : c\'est pour cela qu\'on dit LA perpendiculaire à (d) passant par A. La MÉDIATRICE de [AB] est la perpendiculaire à [AB] qui passe par son milieu. Trois propriétés : deux droites perpendiculaires à une même droite sont parallèles ; deux droites parallèles à une même droite sont parallèles ; si deux droites sont parallèles, toute perpendiculaire à l\'une est perpendiculaire à l\'autre.'
+    },
     'geo.cercle.vocabulaire': {
         label: 'Le vocabulaire du cercle',
         // Rangé avec la notation des segments et des droites : c'est le même
