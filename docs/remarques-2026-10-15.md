@@ -9078,3 +9078,18 @@ rempli de rouge léger, est à leur croisement. Sur le papier, les rues sont des
 rectangles découpés au bord du plan — tracées en traits épais, elles
 dépassaient. Et dans l'application, une règle générale vidait les maisons :
 corrigé, et gardé par une épreuve.
+
+### 31. « des épreuves à automatismes comme c'est demandé » — 28 novembre
+
+> « On pourrait faire des épreuves à automatismes comme c'est demandé. 10
+> questions de 10 thèmes différents, comment pourrait on procéder ? »
+
+Le cadre officiel (brevet 2026) : la première partie de l'épreuve de
+mathématiques s'appelle « automatismes » — 20 minutes, sans calculatrice,
+6 points, seule la réponse compte. Une proposition lui est faite, rien n'est
+codé avant sa réponse.
+
+Ce qui existe déjà et servira : la séance (des étapes, chacune un exercice),
+le mode évaluation de la politique, le minuteur, la fiche d'un parcours avec
+barème et page des solutions (`printParcours.js`), la session express comme
+modèle d'une séance « en un clic ».
