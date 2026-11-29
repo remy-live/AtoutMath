@@ -9159,3 +9159,20 @@ CE QUI A ÉTÉ FAIT (v1264) — LE SUJET SUR PAPIER :
   (flou), les tailles d'écran faisaient déborder sur deux pages (« 46/10 »
   occupait une demi-case), les cases des fractions portaient un « ? »
   invisible, et les numéros 1 à 5 du corrigé étaient rognés par les colonnes.
+
+### 32. « Comment un élève qui se plante à une question peut s'améliorer ? » — 29 novembre
+
+> « Comment un élève qui se plante à une question peut s améliorer ? »
+
+Question posée, rien de codé avant sa réponse.
+
+MESURÉ AVANT DE RÉPONDRE (`tools/tmp/essaiAmeliorer.mjs`) : « M'améliorer »,
+après une épreuve d'automatismes, ne rejoue PAS la question ratée. Toutes les
+questions de l'épreuve portent l'exercice « Épreuve d'Automatismes » ; le
+parcours de révision en fait donc une étape « auto-epreuve » de deux
+questions, SANS réglage — une nouvelle mini-épreuve tirée au hasard, de
+niveau 3e par défaut, même pour un élève de 6e. Pour « … × 3 = 15 » (exercice
+d'origine : Facteur Manquant), la révision proposait autre chose.
+
+Et sur la copie corrigée, l'élève ne lit que « La réponse était : 5 » : ni la
+méthode, ni le dessin que l'exercice d'origine sait pourtant montrer.
