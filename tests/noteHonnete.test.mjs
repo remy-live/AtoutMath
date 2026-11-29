@@ -213,5 +213,8 @@ test('DANS UN JEU D\'ARCADE, « ESSAIS AUTORISÉS » FIXE LE PRIX D\'UNE ERREUR'
     // Et ce qui produit ce prix : la ligne du moteur qui clôt une question dès
     // que les essais sont épuisés.
     const run = readFileSync(new URL('../js/core/runner.js', import.meta.url), 'utf8');
-    assert.match(run, /const resolved = payload\.correct \|\| \(payload\.attemptIndex \+ 1\) >= maxTries;/);
+    // UNE EXCEPTION, ET UNE SEULE : la réponse DÉFINITIVE d'une copie rendue
+    // (l'épreuve d'automatismes) clôt sa question sans attendre d'essai. Elle
+    // ne touche pas aux jeux, qui n'envoient jamais `definitif`.
+    assert.match(run, /const resolved = payload\.correct \|\| payload\.definitif \|\| \(payload\.attemptIndex \+ 1\) >= maxTries;/);
 });

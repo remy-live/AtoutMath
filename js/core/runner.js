@@ -1825,7 +1825,7 @@ export class Runner {
 
         const key = payload.itemSeed || `auto_${this.autonomousCounter}`;
         const maxTries = this.policy.maxAttemptsPerItem;
-        const resolved = payload.correct || (payload.attemptIndex + 1) >= maxTries;
+        const resolved = payload.correct || payload.definitif || (payload.attemptIndex + 1) >= maxTries;
 
         if (resolved) {
             this.itemsResolved.add(key);

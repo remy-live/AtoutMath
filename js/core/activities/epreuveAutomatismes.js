@@ -1,0 +1,299 @@
+// LA COPIE D'AUTOMATISMES — dix questions sur une seule feuille.
+//
+// RÉMY, 28 novembre : « des épreuves à automatismes comme c'est demandé.
+// 10 questions de 10 thèmes différents », et, sur la proposition : réponses
+// « tapé », note « sur 10 ».
+//
+// UNE FEUILLE, ET NON DIX ÉCRANS. Au brevet, l'élève a les dix questions sous
+// les yeux : il commence par ce qu'il sait, saute ce qui le bloque, et y
+// revient. Dix écrans à la suite lui retireraient exactement ce geste-là — le
+// premier qu'on enseigne avant une épreuve.
+//
+// RIEN NE SE CORRIGE EN COURS DE ROUTE. On tape, on corrige soi-même, on rend.
+// La correction de la copie entière arrive d'un coup, avec la note.
+//
+// LE CHRONO EST CELUI DE LA FEUILLE : vingt minutes, et la copie se rend
+// toute seule quand il arrive à zéro — ce qui est écrit compte.
+//
+// COMMENT LES DIX QUESTIONS PASSENT PAR LA SESSION. La session ne tient
+// qu'une question à la fois ; la feuille les veut toutes. Le générateur de
+// l'épreuve est donc DÉTERMINISTE — la question du rang i se tire de la
+// graine du sujet et de i (voir `core/automatismes.js`). La feuille les tire
+// d'avance pour les montrer, puis, au moment de rendre, demande à la session
+// les mêmes, dans l'ordre, et lui donne chaque réponse : la note, le relevé
+// et les compétences passent par le chemin de toutes les autres questions.
+
+import { automatismesGenerator, nouvelleGraine, casesDe, MINUTES_EPREUVE } from '../automatismes.js';
+import { evaluate } from '../items.js';
+
+const STYLE = `
+<style>
+    .au-copie { display: flex; flex-direction: column; gap: 14px; width: min(100%, 1100px); margin: 0 auto; }
+    .au-tete {
+        position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px 18px;
+        align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 14px;
+        background: var(--bg-panel, #fff); border: 2px solid var(--border, #e2e8f0);
+    }
+    .au-chrono { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .au-chrono--presse { color: var(--warning, #d97706); }
+    .au-chrono--fini { color: var(--danger, #b91c1c); }
+    .au-compte { font-weight: 700; color: var(--text-muted, #64748b); }
+    .au-note { font-size: 1.5rem; font-weight: 800; }
+    .au-feuille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; }
+    .au-q {
+        display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px;
+        background: var(--bg-panel, #fff); border: 2px solid var(--border, #e2e8f0);
+    }
+    .au-q--juste { border-color: var(--success, #16a34a); }
+    .au-q--faux { border-color: var(--danger, #dc2626); }
+    .au-num { display: flex; gap: 8px; align-items: baseline; font-size: .8rem; font-weight: 700;
+        color: var(--text-muted, #64748b); text-transform: uppercase; letter-spacing: .04em; }
+    .au-num b { font-size: 1.05rem; color: var(--text-main, #0f172a); }
+    .au-enonce .game-question { font-size: 1.05rem; font-weight: 700; margin: 0; text-align: left; }
+    /* LA FIGURE PREND LA LARGEUR DE LA CARTE. Regardé : à sa taille d'origine,
+       la droite graduée de la question 2 tenait en un trait de deux
+       centimètres, et ses graduations ne se comptaient plus. */
+    .au-enonce .figure-wrap { width: 100%; max-width: 300px; margin: 6px auto 0; }
+    .au-enonce .figure-wrap svg { width: 100%; height: auto; max-width: 100%; }
+    .au-champ, .au-trou {
+        font: inherit; font-size: 1.1rem; font-weight: 700; padding: 6px 10px; border-radius: 10px;
+        border: 2px solid var(--border, #cbd5e1); background: var(--bg-hover, #f8fafc);
+        color: var(--text-main, #0f172a); min-width: 0;
+    }
+    .au-champ { width: 100%; }
+    .au-trou { width: 4.2em; text-align: center; padding: 2px 4px; }
+    .au-champ:focus, .au-trou:focus { outline: 3px solid var(--primary, #4f46e5); outline-offset: 1px; }
+    .au-champ:disabled, .au-trou:disabled { opacity: 1; }
+    .au-corrige { font-weight: 700; }
+    .au-corrige--juste { color: var(--success, #15803d); }
+    .au-corrige--faux { color: var(--danger, #b91c1c); }
+    .au-pied { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; padding-bottom: 8px; }
+    .au-touche, .au-rendre {
+        font: inherit; font-weight: 800; border-radius: 12px; cursor: pointer; min-height: 44px;
+    }
+    .au-touche { min-width: 48px; border: 1px solid var(--border, #cbd5e1); background: var(--bg-panel, #fff); color: var(--text-main, #0f172a); }
+    .au-rendre { padding: 0 24px; border: 0; background: var(--primary, #4f46e5); color: #fff; }
+    .au-rendre--sur { background: var(--danger, #b91c1c); }
+    .au-rendre:focus-visible, .au-touche:focus-visible { outline: 3px solid var(--primary, #4f46e5); outline-offset: 2px; }
+</style>`;
+
+/** « 19:58 » */
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, '0')}`;
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+/** La réponse telle que l'élève la lit : virgule, vrai signe moins, fraction. */
+const lisible = (rep) => {
+    const m = String(rep).split('|').map(x => x.replace('.', ',').replace(/^-/, '−'));
+    return m.length === 2 ? `${m[0]}/${m[1]}` : m[0];
+};
+
+export function mount(container, session, opts = {}) {
+    let destroyed = false;
+    let rendue = false;
+    let minuteur = null;
+    let surLePointDeRendre = null;
+
+    // LE SUJET A TOUJOURS UNE GRAINE. Donnée par le professeur, elle fait la
+    // même copie pour toute la classe ; absente — l'élève s'entraîne seul —,
+    // on en tire une ici, et c'est elle que la session relira en rendant.
+    if (!session.params.graine) session.params.graine = nouvelleGraine();
+    const n = Number(session.nbItems) || (session.params.themes || []).length || 10;
+    const questions = [];
+    for (let i = 0; i < n; i++) questions.push(automatismesGenerator.generate(session.params, { index: i }));
+
+    const minutes = Number(session.params.minutes) || MINUTES_EPREUVE;
+    const fin = Date.now() + minutes * 60 * 1000;
+
+    function render() {
+        container.innerHTML = `${STYLE}
+            <div class="au-copie">
+                <div class="au-tete">
+                    <span class="au-chrono" data-chrono role="timer" aria-live="off">${mmss(minutes * 60)}</span>
+                    <span class="au-compte" data-compte></span>
+                    <span class="ec-note">Sans calculatrice · seule la réponse compte</span>
+                </div>
+                <div class="au-feuille">
+                    ${questions.map((q, i) => `
+                        <section class="au-q" data-q="${i}" aria-label="Question ${i + 1}">
+                            <div class="au-num"><b>${i + 1}.</b> ${esc(q.meta.automatisme.nom)}</div>
+                            <div class="au-enonce">${q.prompt.html || `<div class="game-question">${esc(q.prompt.text)}</div>`}</div>
+                            ${casesDe(q) > 1 ? '' : `<input class="au-champ" data-champ="${i}" type="text" inputmode="decimal"
+                                autocomplete="off" spellcheck="false" aria-label="Réponse à la question ${i + 1}">`}
+                            <div class="au-corrige" data-corrige="${i}" hidden></div>
+                        </section>`).join('')}
+                </div>
+                <div class="au-pied">
+                    <button type="button" class="au-touche" data-symbole="−" aria-label="Signe moins">−</button>
+                    <button type="button" class="au-touche" data-symbole="π" aria-label="Pi">π</button>
+                    <button type="button" class="au-rendre" data-rendre>Je rends ma copie</button>
+                </div>
+            </div>`;
+        // UNE FRACTION A SES DEUX CASES DANS L'ÉNONCÉ MÊME — numérateur au-
+        // dessus, dénominateur au-dessous —, là où le pavé les remplit. On y
+        // pose un champ chacune, à la même place.
+        questions.forEach((q, i) => {
+            if (casesDe(q) < 2) return;
+            container.querySelectorAll(`[data-q="${i}"] [data-trou]`).forEach((t, k) => {
+                t.innerHTML = `<input class="au-trou" data-champ="${i}" data-case="${k}" type="text"
+                    inputmode="numeric" autocomplete="off" aria-label="Question ${i + 1}, case ${k + 1}">`;
+            });
+        });
+        brancher();
+        compter();
+    }
+
+    const champsDe = (i) => [...container.querySelectorAll(`[data-champ="${i}"]`)];
+    const valeurDe = (i) => champsDe(i).map(c => c.value.trim().replace(/−/g, '-').replace(/\s+/g, ' ')).join('|');
+    const remplie = (i) => champsDe(i).every(c => c.value.trim() !== '');
+
+    function compter() {
+        const el = container.querySelector('[data-compte]');
+        if (!el || rendue) return;
+        const faites = questions.filter((_, i) => remplie(i)).length;
+        el.textContent = `${faites} / ${n} réponses`;
+    }
+
+    let dernierChamp = null;
+    function brancher() {
+        container.querySelectorAll('[data-champ]').forEach(c => {
+            c.addEventListener('focus', () => { dernierChamp = c; });
+            c.addEventListener('input', () => { compter(); desarmer(); });
+            c.addEventListener('keydown', (ev) => {
+                if (ev.key !== 'Enter') return;
+                ev.preventDefault();
+                // Entrée passe au champ suivant : on ne rend pas une copie par mégarde.
+                const tous = [...container.querySelectorAll('[data-champ]')];
+                const k = tous.indexOf(c);
+                if (tous[k + 1]) tous[k + 1].focus();
+            });
+        });
+        // LES TOUCHES QUE LE CLAVIER D'UNE TABLETTE CACHE : le vrai signe moins
+        // et π. On écrit dans le dernier champ touché, à la place du curseur.
+        container.querySelectorAll('[data-symbole]').forEach(b => {
+            b.addEventListener('pointerdown', (ev) => ev.preventDefault());
+            b.addEventListener('click', () => {
+                const c = dernierChamp;
+                if (!c || c.disabled) return;
+                const a = c.selectionStart ?? c.value.length, z = c.selectionEnd ?? c.value.length;
+                c.value = c.value.slice(0, a) + b.dataset.symbole + c.value.slice(z);
+                c.focus();
+                c.setSelectionRange(a + 1, a + 1);
+                compter();
+            });
+        });
+        container.querySelector('[data-rendre]').addEventListener('click', demanderARendre);
+    }
+
+    // RENDRE EN DEUX TOUCHERS, SANS FENÊTRE. « Aucune fenêtre native » — et une
+    // copie rendue par un doigt qui glisse ne se reprend pas. Le premier
+    // toucher dit ce qui manque ; le second, dans les quatre secondes, rend.
+    function demanderARendre() {
+        if (rendue) return;
+        const b = container.querySelector('[data-rendre]');
+        if (surLePointDeRendre) { rendre(); return; }
+        const vides = questions.filter((_, i) => !remplie(i)).length;
+        b.classList.add('au-rendre--sur');
+        b.textContent = vides
+            ? `${vides} sans réponse — toucher encore pour rendre`
+            : 'Toucher encore pour rendre';
+        surLePointDeRendre = setTimeout(desarmer, 4000);
+    }
+    function desarmer() {
+        if (!surLePointDeRendre) return;
+        clearTimeout(surLePointDeRendre);
+        surLePointDeRendre = null;
+        const b = container.querySelector('[data-rendre]');
+        if (b) { b.classList.remove('au-rendre--sur'); b.textContent = 'Je rends ma copie'; }
+    }
+
+    function tic() {
+        if (destroyed || rendue) return;
+        const reste = Math.max(0, Math.round((fin - Date.now()) / 1000));
+        const el = container.querySelector('[data-chrono]');
+        if (el) {
+            el.textContent = mmss(reste);
+            el.classList.toggle('au-chrono--presse', reste <= 120 && reste > 0);
+            el.classList.toggle('au-chrono--fini', reste === 0);
+        }
+        if (reste === 0) rendre();
+    }
+
+    /**
+     * RENDRE : chaque réponse passe à la session, dans l'ordre de la feuille.
+     * La dernière attend que l'élève ait lu sa correction — la donner tout de
+     * suite ferait conclure l'étape par-dessus la copie corrigée.
+     */
+    function rendre() {
+        if (rendue || destroyed) return;
+        rendue = true;
+        desarmer();
+        clearInterval(minuteur);
+        container.querySelectorAll('[data-champ]').forEach(c => { c.disabled = true; });
+        const verdicts = [];
+        const donner = (i) => {
+            const item = session.next();
+            // La session tire la MÊME question que la feuille : même graine, même
+            // rang. Si ce n'était plus le cas, on le dirait plutôt que de noter
+            // une réponse contre une autre question.
+            if (!item || item.meta.clef !== questions[i].meta.clef || String(item.answer) !== String(questions[i].answer)) {
+                console.warn('[automatismes] la session ne repose pas la question de la feuille', i);
+            }
+            const r = session.submit(valeurDe(i), { copie: true, element: container.querySelector(`[data-q="${i}"]`) });
+            verdicts[i] = !!r.correct;
+        };
+        for (let i = 0; i < n - 1; i++) donner(i);
+        // LA DERNIÈRE : on la juge ici pour l'afficher, la session la recevra
+        // quand l'élève quittera sa copie corrigée.
+        const derniere = n - 1;
+        const valeurDerniere = valeurDe(derniere);
+        const itemDernier = session.next();
+        // LE MÊME JUGE QUE LA SESSION : `evaluate`, et non une comparaison
+        // écrite ici, qui finirait par ne pas dire la même chose.
+        verdicts[derniere] = evaluate(itemDernier || questions[derniere], valeurDerniere).correct;
+        montrerLaCorrection(verdicts, () => {
+            session.submit(valeurDerniere, { copie: true, element: container.querySelector(`[data-q="${derniere}"]`) });
+        });
+    }
+
+    function montrerLaCorrection(verdicts, terminer) {
+        const montrer = session.policy.correction !== 'aucune';
+        const bonnes = verdicts.filter(Boolean).length;
+        questions.forEach((q, i) => {
+            const carte = container.querySelector(`[data-q="${i}"]`);
+            carte.classList.add(verdicts[i] ? 'au-q--juste' : 'au-q--faux');
+            const c = container.querySelector(`[data-corrige="${i}"]`);
+            c.hidden = false;
+            c.className = `au-corrige au-corrige--${verdicts[i] ? 'juste' : 'faux'}`;
+            c.textContent = verdicts[i] ? '✓ Juste'
+                : montrer ? `✗ La réponse était : ${lisible(q.answer)}` : '✗';
+        });
+        const tete = container.querySelector('[data-compte]');
+        if (tete) {
+            tete.className = 'au-note';
+            tete.textContent = `${bonnes} / ${n}`;
+        }
+        const pied = container.querySelector('.au-pied');
+        pied.innerHTML = '<button type="button" class="au-rendre" data-terminer>Voir mon bilan</button>';
+        const b = pied.querySelector('[data-terminer]');
+        b.addEventListener('click', () => { b.disabled = true; terminer(); }, { once: true });
+        container.querySelector('.au-copie').scrollIntoView({ block: 'start' });
+    }
+
+    render();
+    minuteur = setInterval(tic, 500);
+    tic();
+    const premier = container.querySelector('[data-champ]');
+    if (premier && !('ontouchstart' in window)) premier.focus();
+
+    return {
+        showNext() {},
+        showPrevious() {},
+        montrerSolution() {},
+        destroy() {
+            destroyed = true;
+            clearInterval(minuteur);
+            desarmer();
+            container.innerHTML = '';
+            session.finish();
+        }
+    };
+}

@@ -6263,3 +6263,11 @@ body.classe-ouverte #bottom-nav { display: none !important; }
    appuie. Voir `boutonToutOuvrir` dans js/ui/espaceClasses.js. */
 .ec-pilote-tout { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
 .ec-pilote-tout .ec-champ--court { width: auto; }
+
+/* L'ÉPREUVE D'AUTOMATISMES : les thèmes en colonnes qu'on parcourt d'un œil,
+   chaque case assez grande pour le doigt. */
+.ec-auto-niveau { display: flex; gap: 10px; align-items: center; font-weight: 700; margin: 8px 0; }
+.ec-auto-niveau select { font: inherit; padding: 4px 8px; border-radius: 8px; }
+.ec-auto-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; margin: 8px 0; }
+.ec-auto-theme { display: flex; gap: 8px; align-items: center; min-height: 36px; cursor: pointer; }
+.ec-auto-theme input { width: 20px; height: 20px; }

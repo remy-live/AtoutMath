@@ -100,6 +100,7 @@ import { anglesManquantsGenerator } from '../generators/anglesManquants.js';
 import { anglesNommerGenerator } from '../generators/anglesNommer.js';
 import { nomDesSolidesGenerator } from '../generators/nomDesSolides.js';
 import { droitesGenerator, droiteRougeGenerator } from '../generators/droites.js';
+import { automatismesGenerator } from '../automatismes.js';
 import { graduationsGenerator } from '../generators/graduations.js';
 import { graduerAxeGenerator } from '../generators/graduerAxe.js';
 import { graduationFractionGenerator } from '../generators/graduationFraction.js';
@@ -250,7 +251,7 @@ import {
     pythagoreGenerator, vitesseGenerator, vocabulaireGenerator, notationGenerator,
     elementsGeometrieGenerator,
     anglesManquantsGenerator, anglesNommerGenerator, nomDesSolidesGenerator,
-    droitesGenerator, droiteRougeGenerator,
+    droitesGenerator, droiteRougeGenerator, automatismesGenerator,
     graduationsGenerator, graduerAxeGenerator,
     graduationFractionGenerator, encadrementGenerator,
     euclidienneGenerator, dureesGenerator,
@@ -1161,6 +1162,19 @@ registerActivity({
     requiresMeta: ['deuxTemps'],
     supports: { timed: true, autonomous: false, demo: true },
     load: () => import('./scientifiqueDeuxTemps.js')
+});
+
+// L'ÉPREUVE D'AUTOMATISMES : dix questions sur UNE copie, comme au brevet —
+// on répond dans l'ordre qu'on veut, on rend, et la correction arrive d'un
+// coup. Aucune question ne se corrige en cours de route.
+registerActivity({
+    id: 'epreuve-automatismes',
+    unite: 'question',
+    label: 'Copie d\'automatismes',
+    accepts: ['text', 'numeric'],
+    requiresMeta: ['automatisme'],
+    supports: { timed: false, autonomous: false, demo: false },
+    load: () => import('./epreuveAutomatismes.js')
 });
 
 // LA DROITE ROUGE : la phrase « la perpendiculaire à (d) passant par A » se

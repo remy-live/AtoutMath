@@ -466,7 +466,8 @@ export class ItemSession {
                 hintsUsed: this.hintIndex,
                 misconception: verdict.misconception,
                 explanation: this.item.explanation,
-                points
+                points,
+                definitif: !!opts.copie
             });
         }
 
@@ -483,7 +484,12 @@ export class ItemSession {
             && laMemeBetiseQuAvant(verdict.misconception);
         if (verdict.misconception) this.diagnosticDeLaQuestion = verdict.misconception;
 
-        const exhausted = !verdict.correct && this.attemptIndex >= this.policy.maxAttemptsPerItem;
+        // UNE COPIE RENDUE NE SE REPREND PAS. `copie` : la réponse vient d'une
+        // feuille qu'on vient de rendre (l'épreuve d'automatismes) — un seul
+        // essai, quel que soit le réglage, et rien ne s'annonce : la correction
+        // de la copie entière s'affiche d'un coup, à la fin.
+        const exhausted = !verdict.correct
+            && (!!opts.copie || this.attemptIndex >= this.policy.maxAttemptsPerItem);
         const result = {
             ...verdict,
             points,
@@ -498,7 +504,7 @@ export class ItemSession {
         // `dismissed` est résolu quand l'élève a fermé le retour ; les
         // activités s'en servent pour enchaîner, au lieu d'un minuteur.
         let dismissed = Promise.resolve();
-        if (!this.isDemo) {
+        if (!this.isDemo && !opts.copie) {
             if (verdict.correct) {
                 dismissed = announce({ kind: 'success', points, element: opts.element });
             } else if (this.policy.showCorrection) {

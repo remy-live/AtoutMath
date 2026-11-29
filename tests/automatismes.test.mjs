@@ -1,0 +1,129 @@
+// L'ÉPREUVE D'AUTOMATISMES — dix questions, dix thèmes, une copie.
+//
+// Rémy, 28 novembre : « des épreuves à automatismes comme c'est demandé. 10
+// questions de 10 thèmes différents », puis « Tous niveau », « Propose 10
+// thèmes et je peux choisir », le même sujet pour toute la classe, réponses
+// « tapé », note « sur 10 ». Mesuré dans le navigateur
+// (`tools/sondeAutomatismes.mjs`, `tools/sondeAutomatismesClasse.mjs`) ; ce
+// fichier garde les règles qui l'ont été.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { sansCommentaires } from './helpers.mjs';
+import '../js/core/activities/index.js';
+import {
+    THEMES, NIVEAUX, themesParDefaut, themesDuNiveau, questionDuTheme, seTape, renvoieAuxChoix,
+    automatismesGenerator as G, faireUneEpreuve, niveauDe
+} from '../js/core/automatismes.js';
+import { ItemSession } from '../js/core/itemSession.js';
+import { makeItem } from '../js/core/items.js';
+import { makeRng } from '../js/core/ids.js';
+
+const GRAINES = Array.from({ length: 25 }, (_, i) => `g${i * 7 + 1}`);
+
+test('À CHAQUE NIVEAU : DIX THÈMES COCHÉS, ET D\'AUTRES À CHOISIR', () => {
+    for (const n of NIVEAUX) {
+        assert.equal(themesParDefaut(n).length, 10, `${n} : ${themesParDefaut(n).length} thèmes par défaut`);
+        assert.ok(themesDuNiveau(n).length > 10, `${n} : rien à choisir au-delà des dix proposés`);
+    }
+});
+
+test('CHAQUE THÈME, À CHAQUE NIVEAU, DONNE UNE QUESTION QUI SE TAPE', () => {
+    for (const n of NIVEAUX) {
+        for (const t of THEMES.filter(x => x.niveaux.includes(n))) {
+            for (const [k, g] of GRAINES.entries()) {
+                const q = questionDuTheme(t.id, n, g, k % 10);
+                assert.ok(q, `${n} « ${t.id} » graine ${g} : aucune question`);
+                assert.ok(seTape(q.item), `${n} « ${t.id} » : « ${q.item.answer} » ne se tape pas`);
+                // UN CHOIX DÉGUISÉ a plusieurs bonnes réponses une fois tapé.
+                assert.ok(!renvoieAuxChoix(q.item), `${n} « ${t.id} » : « ${q.item.prompt.text} » renvoie à des propositions`);
+                // SANS CALCULATRICE : pas d'aire de disque « arrondie au cm² ».
+                // La règle ne dépend PAS de `exclure` — écrite d'abord ainsi,
+                // l'épreuve se taisait dès qu'on retirait ce qu'elle gardait.
+                // Seul le thème « Arrondir » a le droit au mot : c'est sa question.
+                if (t.id !== 'arrondi') assert.ok(!/arrondi/i.test(q.item.prompt.text), `${n} « ${t.id} » demande une calculatrice : « ${q.item.prompt.text} »`);
+            }
+        }
+    }
+});
+
+test('LE MÊME SUJET POUR TOUTE LA CLASSE : la question ne dépend que de la graine et du rang', () => {
+    for (const n of NIVEAUX) {
+        const params = { niveau: n, graine: 'sujet-du-jour' };
+        for (let i = 0; i < 10; i++) {
+            const a = G.generate(params, { index: i, rng: makeRng(1) });
+            const b = G.generate(params, { index: i, rng: makeRng(987654) });
+            assert.equal(a.prompt.text, b.prompt.text, `${n} rang ${i} : deux élèves, deux questions`);
+            assert.equal(String(a.answer), String(b.answer));
+            assert.equal(a.meta.clef, `auto-${i}`, 'une clef par rang, pour que la session ne re-tire rien');
+        }
+        // Et deux sujets différents ne se ressemblent pas.
+        const autre = Array.from({ length: 10 }, (_, i) => G.generate({ niveau: n, graine: 'autre' }, { index: i }).prompt.text);
+        const meme = Array.from({ length: 10 }, (_, i) => G.generate(params, { index: i }).prompt.text);
+        assert.ok(autre.some((t, i) => t !== meme[i]), `${n} : deux graines, le même sujet`);
+    }
+});
+
+test('DIX THÈMES DIFFÉRENTS, DANS L\'ORDRE COCHÉ', () => {
+    const themes = themesParDefaut('4ème');
+    const vus = themes.map((_, i) => G.generate({ niveau: '4ème', themes, graine: 'x' }, { index: i }).meta.automatisme.theme);
+    assert.deepEqual(vus, themes);
+});
+
+test('LA SÉANCE DU PROFESSEUR : une copie, notée sur 10, corrigée une fois rendue', () => {
+    const p = faireUneEpreuve({ niveau: '5ème' });
+    assert.equal(p.steps.length, 1);
+    assert.equal(p.steps[0].exerciseId, 'auto-epreuve');
+    assert.equal(p.steps[0].nbItems, 10);
+    assert.ok(p.steps[0].overrides.graine, 'pas de graine : chaque élève aurait son sujet');
+    assert.equal(p.policy.mode, 'evaluation');
+    assert.equal(p.policy.grading.scale, 10, 'Rémy : « sur 10 »');
+    assert.equal(p.policy.correction, 'reponse');
+    const choisis = faireUneEpreuve({ niveau: '3ème', themes: ['fractions', 'thales', 'inconnu'] });
+    assert.deepEqual(choisis.steps[0].overrides.themes, ['fractions', 'thales']);
+    assert.equal(choisis.steps[0].nbItems, 2);
+});
+
+test('LE NIVEAU DE LA CLASSE SE LIT COMME ON L\'ÉCRIT', () => {
+    assert.equal(niveauDe('6e B'), '6ème');
+    assert.equal(niveauDe('4ème A'), '4ème');
+    assert.equal(niveauDe('Cinquième'), '5ème');
+    assert.equal(niveauDe(''), '3ème');
+});
+
+// ── UNE COPIE RENDUE NE SE REPREND PAS ──────────────────────────────────────
+
+const genSomme = () => ({
+    id: 'test.copie', label: 'Copie', answerKinds: ['numeric'], resolvedSkills: ['num.add.entiers'], params: [],
+    generate(params, ctx) {
+        const a = ctx.rng.int(1, 9);
+        return makeItem({ seed: ctx.rng.seed, generatorId: 'test.copie', skillId: 'num.add.entiers',
+            answerKind: 'numeric', prompt: { text: `${a} + ${a}`, html: '' }, answer: a * 2 });
+    }
+});
+
+test('UNE RÉPONSE FAUSSE RENDUE SUR LA COPIE EST DÉFINITIVE, MÊME À DEUX ESSAIS PERMIS', async () => {
+    const { journal } = await import('../js/core/journal.js');
+    const s = new ItemSession({ generator: genSomme(), params: {}, policy: { maxAttemptsPerItem: 2 } });
+    s.next();
+    const r = s.submit('999', { copie: true });
+    assert.equal(r.correct, false);
+    assert.equal(r.done, true, 'la question reste ouverte : la copie attendrait un second essai');
+    const dernier = journal.all().filter(e => e.payload && e.payload.generatorId === 'test.copie').pop();
+    assert.ok(dernier && dernier.payload.definitif, 'le meneur ne saura pas que la question est close');
+    // LA CONTRE-ÉPREUVE : sans `copie`, le second essai reste dû.
+    const t = new ItemSession({ generator: genSomme(), params: {}, policy: { maxAttemptsPerItem: 2 } });
+    t.next();
+    assert.equal(t.submit('999').done, false);
+});
+
+test('LE MENEUR CLÔT UNE QUESTION RENDUE SUR UNE COPIE', () => {
+    // Sans cela, la copie corrigée restait affichée et « Voir mon bilan » ne
+    // menait nulle part : l'étape attendait trois questions qui ne
+    // reviendraient jamais. Vu par la sonde.
+    const src = sansCommentaires(readFileSync(new URL('../js/core/runner.js', import.meta.url), 'utf8'));
+    assert.match(src, /const resolved = payload\.correct \|\| payload\.definitif \|\|/);
+    const copie = sansCommentaires(readFileSync(new URL('../js/core/activities/epreuveAutomatismes.js', import.meta.url), 'utf8'));
+    assert.match(copie, /session\.submit\([^)]*\{ copie: true/);
+});

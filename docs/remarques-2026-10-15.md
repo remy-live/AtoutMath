@@ -9093,3 +9093,35 @@ Ce qui existe déjà et servira : la séance (des étapes, chacune un exercice),
 le mode évaluation de la politique, le minuteur, la fiche d'un parcours avec
 barème et page des solutions (`printParcours.js`), la session express comme
 modèle d'une séance « en un clic ».
+
+LES RÉPONSES DE RÉMY : « 1. Tous niveau 2. Propose 10 thèmes et je peux
+choisir 3. oui 4. oui je suis d'accord tapé 5. sur 10 ». Donc : de la 6e à la
+3e ; dix thèmes proposés par niveau, qu'il coche ; le MÊME sujet pour toute la
+classe (on corrige ensemble au tableau) ; des réponses TAPÉES ; une note sur 10.
+
+CE QUI A ÉTÉ FAIT (v1262) :
+
+- `core/automatismes.js` : 20 thèmes, dont 10 cochés d'office par niveau, de
+  la 6e à la 3e, et au moins trois de plus à cocher. Chaque thème tire sa
+  question dans des exercices DU CATALOGUE ; on ne garde que ce qui se TAPE
+  (un nombre, une fraction en deux cases, une valeur exacte en π), ni choix
+  déguisé (« Lequel de ces nombres divise 32 ? » a trois bonnes réponses une
+  fois tapé), ni calculatrice (l'aire d'un disque « arrondie »).
+- Le même sujet pour toute la classe : la question du rang i se tire de la
+  graine de la séance et de i. Mesuré : deux appareils, la même copie mot pour
+  mot.
+- Une copie sur un seul écran (`activities/epreuveAutomatismes.js`) : dix
+  questions, un chrono de 20 minutes qui rend la copie tout seul, l'ordre
+  libre, rien de corrigé avant de rendre ; « Je rends ma copie » en deux
+  touchers, sans fenêtre ; puis la copie corrigée d'un coup — la bonne
+  réponse sous chaque erreur — et la note sur 10.
+- Sur la classe, onglet « Les séances », à côté de la session express :
+  « 📝 Épreuve d'automatismes » — le niveau de la classe, les thèmes à
+  cocher, « Lancer l'épreuve ».
+- DEUX DÉFAUTS TROUVÉS EN MESURANT : une réponse fausse rendue sur la copie
+  laissait la question « ouverte » au meneur (deux essais permis), et l'étape
+  ne finissait jamais — « Voir mon bilan » ne menait nulle part. La session
+  dit maintenant au meneur qu'une réponse de copie est définitive.
+
+PAS ENCORE FAIT, À PROPOSER : la version papier de l'épreuve, et le tableau
+élèves × thèmes d'une épreuve à l'autre.

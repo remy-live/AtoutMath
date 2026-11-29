@@ -39,6 +39,9 @@ import { ficheDe } from './rechercheUI.js';
 import { makeStep } from '../core/path.js';
 import { PAR_DEFAUT as BAC_PAR_DEFAUT, jeuxDuBac } from '../core/bacASable.js';
 import { faireUneSessionExpress, MINUTES_PAR_DEFAUT } from '../core/sessionExpress.js';
+import {
+    faireUneEpreuve, themesDuNiveau, themesParDefaut, niveauDe, NIVEAUX, MINUTES_EPREUVE
+} from '../core/automatismes.js';
 import { Shortcodes } from '../core/shortcodes.js';
 // LE DEVOIR À LA MAISON — ses dates, ses mots, et le tableau de qui l'a rendu.
 // Tout ce qui se dit et se calcule est dans `core/devoir.js` ; cet écran ne
@@ -1839,7 +1842,11 @@ function boutonExpressHtml() {
     return `<button type="button" class="ec-bouton ec-bouton--express"
             data-session-express="${MINUTES_PAR_DEFAUT}">⚡ Session express</button>
         <span class="ec-note">${MINUTES_PAR_DEFAUT} minutes de jeux de maths, en un clic —
-            avec son code à dicter.</span>`;
+            avec son code à dicter.</span>
+        <button type="button" class="ec-bouton ec-bouton--express"
+            data-epreuve-auto="1">📝 Épreuve d'automatismes</button>
+        <span class="ec-note">Dix questions de dix thèmes, ${MINUTES_EPREUVE} minutes, sans
+            calculatrice, notée sur 10 — le même sujet pour toute la classe.</span>`;
 }
 
 function seancesHtml() {
@@ -4253,7 +4260,7 @@ async function brancher(e, redessiner) {
         + '[data-profs], [data-reessayer], [data-poste], [data-mur-postes],'
         + '[data-mode-libre], [data-inscription-libre],'
         + '[data-imposer-rien], [data-mettre-en-cours], [data-ecran-seance],'
-        + '[data-session-express], [data-echeance],'
+        + '[data-session-express], [data-epreuve-auto], [data-echeance],'
         + '[data-profils-classe], [data-profil-eleve],'
         + '[data-maison], [data-maison-mot], [data-defi-go], [data-defi-stop], [data-defi-voir],'
         // LES DEUX ÉCRANS D'APRÈS LE DÉFI. Un crochet absent de cette liste
@@ -4661,6 +4668,67 @@ async function brancher(e, redessiner) {
              <p class="ec-note">${seance.steps.length} jeu${seance.steps.length > 1 ? 'x' : ''}
                 de mathématiques. Rien n'est noté : c'est du jeu, pas une interrogation.</p>`,
             { width: '460px' });
+        return;
+    }
+
+    // ── L'ÉPREUVE D'AUTOMATISMES ───────────────────────────────────────────
+    //
+    // RÉMY, 28 novembre : « des épreuves à automatismes comme c'est demandé.
+    // 10 questions de 10 thèmes différents », puis « Propose 10 thèmes et je
+    // peux choisir ».
+    //
+    // UNE FENÊTRE, TROIS DÉCISIONS : le niveau (celui de la classe d'office),
+    // les thèmes (les dix proposés déjà cochés), et lancer. La séance part au
+    // serveur et s'impose comme la session express — même chemin, même code.
+    if (d.epreuveAuto !== undefined) {
+        const deLaClasse = (vue.liste && vue.liste.classe && vue.liste.classe.level)
+            || (vue.classe && vue.classe.level) || '';
+        let niveau = niveauDe(deLaClasse);
+        const cases = (n) => themesDuNiveau(n).map(t => `
+            <label class="ec-auto-theme"><input type="checkbox" data-epreuve-auto-theme value="${esc(t.id)}"
+                ${themesParDefaut(n).includes(t.id) ? 'checked' : ''}> ${esc(t.nom)}</label>`).join('');
+        const m = showModal('Épreuve d\'automatismes',
+            `<p>Une question par thème coché, sur une seule copie : ${MINUTES_EPREUVE} minutes, sans
+                calculatrice, réponses tapées, une note sur 10. <b>Le même sujet pour toute la
+                classe</b> : vous pouvez corriger ensemble au tableau.</p>
+             <label class="ec-auto-niveau">Niveau
+                <select data-epreuve-auto-niveau>${NIVEAUX.map(n => `<option value="${n}"${n === niveau ? ' selected' : ''}>${n}</option>`).join('')}</select>
+             </label>
+             <div class="ec-auto-themes" data-epreuve-auto-liste>${cases(niveau)}</div>
+             <p class="ec-note" data-epreuve-auto-compte></p>
+             <button type="button" class="ec-bouton" data-epreuve-auto-go>Lancer l'épreuve</button>`,
+            { width: '560px' });
+        const boite = m && m.element;
+        if (!boite) return;
+        const coches = () => [...boite.querySelectorAll('[data-epreuve-auto-theme]:checked')].map(c => c.value);
+        const compter = () => {
+            const k = coches().length;
+            boite.querySelector('[data-epreuve-auto-compte]').textContent = k === 10
+                ? 'Dix thèmes, dix questions — comme au brevet.'
+                : `${k} thème${k > 1 ? 's' : ''} coché${k > 1 ? 's' : ''} : ${k} question${k > 1 ? 's' : ''}.`;
+        };
+        boite.querySelector('[data-epreuve-auto-niveau]').onchange = (ev) => {
+            niveau = ev.target.value;
+            boite.querySelector('[data-epreuve-auto-liste]').innerHTML = cases(niveau);
+            compter();
+        };
+        boite.querySelector('[data-epreuve-auto-liste]').onchange = compter;
+        compter();
+        boite.querySelector('[data-epreuve-auto-go]').onclick = async () => {
+            const themes = coches();
+            if (!themes.length) { showToast('Cochez au moins un thème.', 'error'); return; }
+            const seance = faireUneEpreuve({ niveau, themes });
+            const ecran = !!(document.querySelector('[data-ecran-seance]') || {}).checked;
+            const r = await fait(donnerAuServeur(seance, vue.classe.id), null);
+            if (!r) return;
+            await fait(imposerLaSeance(vue.classe.id, seance.id, ecran), () => {
+                if (vue.liste && vue.liste.classe) {
+                    vue.liste.classe.impose_path_id = seance.id;
+                    vue.liste.classe.impose_ecran_seance = ecran;
+                }
+            }, `${seance.name} : l'épreuve est en cours.`);
+            if (m.close) m.close();
+        };
         return;
     }
 

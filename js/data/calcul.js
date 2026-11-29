@@ -28,6 +28,26 @@ import { paramMarches } from '../core/progression.js';
 // aucun développement, seulement une ligne de plus dans ce fichier.
 
 export const calculExercises = [
+    // L'ÉPREUVE D'AUTOMATISMES. Rémy, 28 novembre : « On pourrait faire des
+    // épreuves à automatismes comme c'est demandé. 10 questions de 10 thèmes
+    // différents ». Dix questions tirées des exercices du catalogue, une par
+    // thème, sur une seule copie : vingt minutes, sans calculatrice, réponses
+    // tapées, une note sur 10. Voir `core/automatismes.js`.
+    {
+        id: 'auto-epreuve',
+        cree: '2026-11-28',
+        title: 'Épreuve d\'Automatismes',
+        generatorId: 'auto.epreuve', activityId: 'epreuve-automatismes',
+        skills: ['auto.automatismes'],
+        params: { niveau: '3ème' },
+        motsClefs: ['automatismes', 'brevet', 'DNB', 'questions flash', 'sans calculatrice',
+            'rituel', 'épreuve', 'interrogation', 'révisions'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Comme la première partie du brevet : dix questions de dix thèmes différents, vingt minutes, sans calculatrice. Tout est sur une seule copie : réponds dans l'ordre que tu veux, saute une question qui te bloque et reviens-y. Seule la réponse compte — pas de justification. Quand tu as fini, ou quand le temps est écoulé, tu rends ta copie, et la correction arrive d'un coup, avec ta note sur 10."
+    },
     {
         id: 'calc-add',
         cree: '2026-07-26',

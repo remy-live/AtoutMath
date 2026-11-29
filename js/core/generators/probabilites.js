@@ -403,10 +403,15 @@ export function question(etape, rng) {
         const i = rng.int(0, h.couleurs.length - 2);
         const j = i + 1;
         return {
-            // « TOUTES DE MÊME TAILLE » DEVANT DES ZONES. Lu sur la sortie :
-            // « Une cible est partagée en 10 zones TOUS DE MÊME TAILLE ».
+            // « ÉGALES » DEVANT DES ZONES, « ÉGAUX » DEVANT DES SECTEURS. Lu sur
+            // la sortie : « Une cible est partagée en 10 zones TOUS DE MÊME
+            // TAILLE ». Puis raccourci : « TOUTES DE MÊME TAILLE » portait
+            // l'énoncé à 171 caractères, au-delà du plafond de 160 — vu par
+            // l'épreuve d'automatismes, qui tire ses rangs plus loin que les six
+            // premiers. Le mot reste en capitales : c'est lui qui rend juste la
+            // règle « favorables sur possibles ».
             enonce: `${h.nom} est partagée en ${total} ${h.secteurs} ${
-                h.genre === 'f' ? 'TOUTES DE MÊME TAILLE' : 'TOUS DE MÊME TAILLE'} : `
+                h.genre === 'f' ? 'ÉGALES' : 'ÉGAUX'} : `
                 + `${favorables} sont ${h.couleurs[i]} et ${autres} sont ${h.couleurs[j]}. `
                 + 'On la fait tourner.',
             question: `Quelle est la probabilité de s'arrêter sur ${h.genre === 'f' ? 'une' : 'un'} ${

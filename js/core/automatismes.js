@@ -1,0 +1,268 @@
+// L'ÉPREUVE D'AUTOMATISMES — dix questions, dix thèmes, une copie.
+//
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// RÉMY, 28 novembre : « On pourrait faire des épreuves à automatismes comme
+// c'est demandé. 10 questions de 10 thèmes différents ». Puis, sur la
+// proposition : « 1. Tous niveau 2. Propose 10 thèmes et je peux choisir
+// 3. oui 4. oui je suis d'accord tapé 5. sur 10 ».
+//
+// LE CADRE EST CELUI DU BREVET 2026 : la première partie de l'épreuve de
+// mathématiques s'appelle « automatismes » — vingt minutes, sans calculatrice,
+// et seule la réponse compte. On en reprend la forme, à tous les niveaux.
+//
+// ── UNE ÉPREUVE N'INVENTE AUCUNE QUESTION ────────────────────────────────
+//
+// Chaque thème est une poignée d'exercices DU CATALOGUE, déjà regardés, déjà
+// gardés par leurs épreuves. On y tire UNE question. Écrire de nouveaux
+// énoncés pour l'épreuve donnerait deux versions de chaque notion, qui
+// finiraient par ne plus dire la même chose.
+//
+// ── LE MÊME SUJET POUR TOUTE LA CLASSE ───────────────────────────────────
+//
+// Rémy veut corriger ensemble au tableau : tout le monde doit avoir les mêmes
+// questions. Le sujet tient donc dans une GRAINE posée à la création de
+// l'épreuve, et la question du rang i se tire de la graine et de i — jamais
+// du hasard de l'élève. Deux élèves, deux appareils : la même copie.
+//
+// ── CE QUI SE TAPE, ET CE QUI NE SE TAPE PAS ─────────────────────────────
+//
+// « tapé », a dit Rémy : choisir parmi quatre fait RECONNAÎTRE la réponse sans
+// jamais l'écrire. On garde donc les questions dont la réponse est un nombre,
+// une fraction (ses deux cases) ou une valeur exacte en π ; on écarte celles
+// qui attendent « oui », « non » ou « positif », qui sont des choix déguisés.
+//
+// Aucun DOM ici : on reçoit des réglages, on rend des questions.
+
+import { makeRng } from './ids.js';
+import { getGenerator } from './registry.js';
+import { getExerciseById } from '../data/catalog.js';
+import { makePath, makeStep } from './path.js';
+import { evaluationPolicy, CORRECTIONS } from './policy.js';
+
+/** Les niveaux de l'épreuve, tels que le catalogue les écrit. */
+export const NIVEAUX = ['6ème', '5ème', '4ème', '3ème'];
+export const NIVEAU_PAR_DEFAUT = '3ème';
+
+/** Vingt minutes : la durée du brevet, et une bonne durée de rituel. */
+export const MINUTES_EPREUVE = 20;
+
+/**
+ * LES THÈMES. Chacun nomme ce qu'on travaille, les niveaux où il a sa place,
+ * et les exercices où l'on tire sa question — un exercice n'est retenu pour un
+ * niveau que si le catalogue le range à ce niveau.
+ *
+ * `defaut` : les niveaux où le thème est coché d'office. Dix par niveau, comme
+ * Rémy l'a demandé ; les autres restent proposés, à cocher.
+ */
+export const THEMES = [
+    { id: 'nombres', nom: 'Écrire les nombres', niveaux: ['6ème', '5ème'], defaut: ['6ème'],
+        exercices: ['num-lettres', 'num-decomposition', 'num-zeros'] },
+    { id: 'decimaux', nom: 'Décimaux et fractions décimales', niveaux: ['6ème', '5ème'], defaut: ['6ème'],
+        exercices: ['num-fraction-decimale', 'num-graduations'] },
+    { id: 'calcul', nom: 'Calcul mental', niveaux: ['6ème', '5ème'], defaut: ['6ème', '5ème'],
+        exercices: ['calc-mult-missing', 'calc-division'] },
+    { id: 'arrondi', nom: 'Arrondir, encadrer', niveaux: ['6ème', '5ème', '4ème'], defaut: ['6ème', '5ème'],
+        exercices: ['num-arrondi'] },
+    // En 6e, la fraction se LIT sur une droite graduée ; on calcule avec en 5e.
+    { id: 'fractions', nom: 'Fractions', niveaux: NIVEAUX, defaut: ['5ème', '4ème', '3ème'],
+        exercices: ['frac-graduation', 'frac-add', 'frac-produit', 'frac-division'] },
+    { id: 'problemes', nom: 'Petits problèmes d\'argent', niveaux: ['6ème', '5ème'], defaut: [],
+        exercices: ['num-argent-problemes', 'num-argent'] },
+    { id: 'espace', nom: 'Compter dans l\'espace', niveaux: ['6ème', '5ème'], defaut: [],
+        exercices: ['geo-cubes-compter'] },
+    { id: 'relatifs', nom: 'Nombres relatifs', niveaux: ['5ème', '4ème', '3ème'], defaut: ['5ème', '4ème'],
+        exercices: ['num-relatifs', 'num-relatifs-addition'] },
+    { id: 'pourcentages', nom: 'Pourcentages', niveaux: NIVEAUX, defaut: NIVEAUX,
+        exercices: ['num-pourcentages'] },
+    { id: 'perimetres', nom: 'Périmètres et aires', niveaux: NIVEAUX, defaut: ['6ème', '5ème', '4ème'],
+        exercices: ['mes-perimetre', 'mes-perimetre-triangle', 'mes-aires', 'mes-disque'],
+        // SANS CALCULATRICE : l'aire d'un disque « arrondie au cm² » demande
+        // 3,14 × 144 de tête. On garde la valeur exacte, en π.
+        exclure: /arrondi/i },
+    { id: 'volumes', nom: 'Volumes', niveaux: NIVEAUX, defaut: NIVEAUX,
+        exercices: ['mes-volumes'] },
+    { id: 'angles', nom: 'Angles', niveaux: ['6ème', '5ème', '4ème'], defaut: ['6ème', '5ème'],
+        exercices: ['geo-angles-manquants'] },
+    { id: 'durees', nom: 'Durées, vitesses, grandeurs', niveaux: NIVEAUX, defaut: NIVEAUX,
+        exercices: ['mes-duree', 'mes-vitesse', 'mes-grandeurs-composees'] },
+    { id: 'donnees', nom: 'Lire et résumer des données', niveaux: NIVEAUX, defaut: NIVEAUX,
+        exercices: ['don-diagrammes', 'don-statistiques'] },
+    { id: 'probabilites', nom: 'Probabilités', niveaux: ['4ème', '3ème'], defaut: ['4ème', '3ème'],
+        exercices: ['don-probabilites'] },
+    { id: 'equations', nom: 'Équations et programmes de calcul', niveaux: ['4ème', '3ème'], defaut: ['4ème', '3ème'],
+        exercices: ['alg-equations'] },
+    { id: 'fonctions', nom: 'Fonctions : image et antécédent', niveaux: ['4ème', '3ème'], defaut: ['3ème'],
+        exercices: ['alg-fonctions'] },
+    { id: 'pythagore', nom: 'Le théorème de Pythagore', niveaux: ['4ème', '3ème'], defaut: ['4ème', '3ème'],
+        exercices: ['geo-pythagore'] },
+    { id: 'thales', nom: 'Le théorème de Thalès', niveaux: ['3ème'], defaut: ['3ème'],
+        exercices: ['geo-thales'] },
+    { id: 'arithmetique', nom: 'Diviseurs, PGCD', niveaux: ['3ème'], defaut: [],
+        exercices: ['num-pgcd-ppcm'] }
+];
+
+const PAR_ID = new Map(THEMES.map(t => [t.id, t]));
+export const themeDe = (id) => PAR_ID.get(id) || null;
+
+/** Les thèmes proposés à un niveau, dans l'ordre de la liste. */
+export const themesDuNiveau = (niveau) => THEMES.filter(t => t.niveaux.includes(niveau));
+
+/** Les dix thèmes cochés d'office à un niveau. */
+export const themesParDefaut = (niveau) => THEMES.filter(t => t.defaut.includes(niveau)).map(t => t.id);
+
+/** Le niveau d'une classe (« 4e », « 4ème B », « Quatrième »…) ramené à la liste. */
+export function niveauDe(texte) {
+    const s = String(texte || '').toLowerCase();
+    const m = s.match(/([3-6])\s*(e|è|ème|eme)\b/) || s.match(/^([3-6])/);
+    if (m) return `${m[1]}ème`;
+    const mots = { sixi: '6ème', cinqui: '5ème', quatri: '4ème', troisi: '3ème' };
+    for (const [k, v] of Object.entries(mots)) if (s.includes(k)) return v;
+    return NIVEAU_PAR_DEFAUT;
+}
+
+/** Les exercices d'un thème qui ont leur place à ce niveau (tous, à défaut). */
+export function exercicesDuTheme(theme, niveau) {
+    const t = typeof theme === 'string' ? themeDe(theme) : theme;
+    if (!t) return [];
+    const ok = t.exercices.filter(id => {
+        const e = getExerciseById(id);
+        return e && (!niveau || ((e.tags && e.tags.niveaux) || []).includes(niveau));
+    });
+    return ok.length ? ok : t.exercices.filter(id => getExerciseById(id));
+}
+
+/** Combien de cases la question attend : une, ou deux pour une fraction. */
+export const casesDe = (item) => {
+    const h = (item && item.prompt && item.prompt.html) || '';
+    return Math.max(1, (h.match(/data-trou=/g) || []).length);
+};
+
+/**
+ * UNE RÉPONSE QUI SE TAPE. Un nombre (virgule, signe), une fraction en deux
+ * cases, ou une valeur exacte en π. Pas « oui », pas « positif », pas une
+ * phrase : ce sont des choix, et l'épreuve est tapée.
+ */
+export function seTape(item) {
+    if (!item || item.answer === undefined || item.answer === null) return false;
+    const morceaux = String(item.answer).split('|');
+    if (morceaux.length !== casesDe(item)) return false;
+    return morceaux.every(m => /^\s*[-−+]?\d+([.,]\d+)?\s*(π)?\s*$/.test(m) || /^\s*[-−]?π\s*$/.test(m));
+}
+
+/**
+ * LA QUESTION DU RANG i, tirée de la graine du sujet — la même pour tous.
+ *
+ * On essaie plusieurs sous-graines, et l'on garde la première question qui se
+ * tape. Le rang dans la progression de l'exercice est tiré lui aussi : une
+ * progression posée au rang 0 reposerait toujours sa première marche.
+ *
+ * @returns {{item, exerciseId, theme}|null}
+ */
+export function questionDuTheme(themeId, niveau, graine, rang = 0) {
+    const t = themeDe(themeId);
+    if (!t) return null;
+    const exos = exercicesDuTheme(t, niveau);
+    const rng = makeRng(`${graine}:${rang}:${themeId}`);
+    for (let essai = 0; essai < 40; essai++) {
+        const exerciseId = rng.pick(exos);
+        const exo = getExerciseById(exerciseId);
+        const gen = exo && getGenerator(exo.generatorId);
+        if (!gen) continue;
+        let item;
+        try {
+            item = gen.generate({ ...(exo.params || {}) }, {
+                rng: makeRng(`${graine}:${rang}:${essai}`), index: rng.int(0, 9), total: 10,
+                preferredKind: 'numeric', weakTables: []
+            });
+        } catch (e) { continue; }
+        if (!seTape(item) || renvoieAuxChoix(item)) continue;
+        if (t.exclure && t.exclure.test(String(item.prompt && item.prompt.text))) continue;
+        return { item, exerciseId, theme: t };
+    }
+    return null;
+}
+
+/**
+ * UN CHOIX DÉGUISÉ. « Lequel de ces nombres divise 32 ? » se pose parmi des
+ * propositions ; tapé, il a plusieurs bonnes réponses — 2, 4, 8 — et une seule
+ * serait comptée juste. On l'écarte.
+ */
+export function renvoieAuxChoix(item) {
+    const t = String((item && item.prompt && item.prompt.text) || '');
+    return /\b(lequel|laquelle|lesquels|lesquelles|parmi|ces (nombres|valeurs|propositions|réponses))\b/i.test(t);
+}
+
+/** Une graine de sujet, lisible et courte. */
+export const nouvelleGraine = () => Math.random().toString(36).slice(2, 8);
+
+// ── LA SÉANCE QUE LE PROFESSEUR DONNE À SA CLASSE ────────────────────────
+
+/**
+ * UNE ÉPREUVE, PRÊTE À IMPOSER. Une seule étape — la copie —, autant de
+ * questions que de thèmes cochés, et la graine qui fait le même sujet pour
+ * toute la classe.
+ *
+ * LE RÉGIME EST CELUI D'UNE INTERROGATION, avec ce qu'a choisi Rémy : une note
+ * SUR 10, et la correction de la copie — la bonne réponse sous chaque erreur —
+ * une fois la copie rendue. Rien en cours de route : la copie ne le permet pas.
+ */
+export function faireUneEpreuve({ niveau = NIVEAU_PAR_DEFAUT, themes = null, graine = null, nom = '' } = {}) {
+    const n = NIVEAUX.includes(niveau) ? niveau : NIVEAU_PAR_DEFAUT;
+    const choisis = (Array.isArray(themes) && themes.length ? themes : themesParDefaut(n)).filter(id => themeDe(id));
+    const g = graine || nouvelleGraine();
+    const pas = makeStep('auto-epreuve', { niveau: n, themes: choisis, graine: g }, {
+        stepId: 'auto', nbItems: choisis.length, threshold: null, timeLimit: null
+    });
+    const base = evaluationPolicy();
+    const p = makePath(nom || `Automatismes ${n}`, [pas], evaluationPolicy({
+        correction: CORRECTIONS.REPONSE,
+        grading: { ...base.grading, scale: 10, arrondi: 0.5 }
+    }));
+    p.automatismes = { niveau: n, themes: choisis, graine: g };
+    return p;
+}
+
+// ── LE GÉNÉRATEUR ────────────────────────────────────────────────────────
+
+export const automatismesGenerator = {
+    id: 'auto.epreuve',
+    label: 'Épreuve d\'automatismes',
+    skills: ['auto.automatismes'],
+    answerKinds: ['text', 'numeric'],
+    params: [
+        { id: 'niveau', type: 'select', label: 'Niveau', default: NIVEAU_PAR_DEFAUT,
+            options: NIVEAUX.map(n => ({ value: n, label: n })) },
+        { id: 'themes', type: 'multiselect', label: 'Les thèmes de l\'épreuve',
+            options: THEMES.map(t => ({ value: t.id, label: t.nom })),
+            default: themesParDefaut(NIVEAU_PAR_DEFAUT),
+            aide: 'Une question par thème coché, dans cet ordre. Dix, comme au brevet ; '
+                + 'on peut en cocher plus ou moins.' }
+    ],
+
+    generate(params, ctx) {
+        const p = params || {};
+        const niveau = NIVEAUX.includes(p.niveau) ? p.niveau : NIVEAU_PAR_DEFAUT;
+        const themes = (Array.isArray(p.themes) && p.themes.length ? p.themes : themesParDefaut(niveau))
+            .filter(id => themeDe(id));
+        const rang = ctx.index ?? 0;
+        const themeId = themes[rang % themes.length];
+        // SANS GRAINE DE SUJET — l'élève qui s'entraîne seul depuis le
+        // catalogue —, chaque partie tire son propre sujet.
+        const graine = p.graine || (ctx.rng ? `libre-${ctx.rng.int(0, 1e9)}` : nouvelleGraine());
+        const q = questionDuTheme(themeId, niveau, graine, rang);
+        if (!q) throw new Error(`[automatismes] aucune question tapée pour « ${themeId} » en ${niveau}`);
+        const item = q.item;
+        return {
+            ...item,
+            meta: {
+                ...(item.meta || {}),
+                automatisme: { theme: themeId, nom: q.theme.nom, exercice: q.exerciseId, rang, cases: casesDe(item) },
+                // UNE CLEF PAR RANG : la session ne doit jamais re-tirer une
+                // question du sujet sous prétexte qu'une autre lui ressemble —
+                // la copie de l'élève ne serait plus celle du tableau.
+                clef: `auto-${rang}`, theme: `auto-${rang}`
+            }
+        };
+    }
+};

@@ -30,6 +30,16 @@ const SD = TAGS.SOUS_DOMAINE;
 
 /** @type {Record<string, Skill>} */
 const BASE = {
+    // L'ÉPREUVE D'AUTOMATISMES : chaque question garde la compétence de son
+    // exercice d'origine ; celle-ci ne nomme que l'épreuve elle-même.
+    'auto.automatismes': {
+        label: 'Automatismes',
+        chemin: [D.NUMERIQUE, SD.CALCUL_MENTAL],
+        niveaux: [N.SIXIEME, N.CINQUIEME, N.QUATRIEME, N.TROISIEME],
+        prereqs: [],
+        descriptor: 'Répondre vite et juste, sans calculatrice, à des questions courtes de tous les thèmes de l\'année.',
+        lesson: 'Une épreuve d\'automatismes ne demande pas de justification : seule la réponse compte. Commence par ce que tu sais faire tout de suite, saute ce qui te bloque, et reviens-y à la fin. Relis chaque réponse : une virgule oubliée ou un signe moins perdu coûtent autant qu\'une erreur de méthode.'
+    },
     'num.add.entiers': {
         label: 'Additionner des entiers',
         chemin: [D.NUMERIQUE, SD.CALCUL_MENTAL],

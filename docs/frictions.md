@@ -8530,3 +8530,27 @@ deux** — 19 novembre
 - *Combien de fois* — |
 - *Ce qui manque* — la même aide dans `fiches/socle.js`, pour la prochaine
   figure qui déborde.
+
+**Une épreuve conditionnée par ce qu'elle garde ne garde rien** — 29 novembre
+
+- *Ce que je voulais faire* — garder « sans calculatrice » dans l'épreuve
+  d'automatismes.
+- *Ce qui a coûté* — une épreuve verte écrite `if (t.exclure) assert(…)` :
+  retirer la règle `exclure` retirait aussi la vérification. `epreuveTombe`
+  l'a dit (« ne garde rien ») ; sans lui, elle aurait été crue.
+- *Combien de fois* — |
+- *Ce qui manque* — une ligne dans CLAUDE.md §4 : une épreuve ne lit jamais
+  la règle qu'elle garde pour décider si elle vérifie.
+
+**Faire entrer un élève dans sa séance imposée, encore à la main** — 29 novembre
+
+- *Ce que je voulais faire* — mesurer l'épreuve chez l'élève tom.b.
+- *Ce qui a coûté* — quatre essais : le premier bouton « Commencer » trouvé
+  par son texte était celui de la carte (`.world-map-play`), pas celui de
+  l'annonce d'évaluation (`#btn-run-begin`) ; un clic Playwright sur un
+  élément mal choisi attendait trente secondes par tour, et la sonde est
+  tombée sur le délai de 300 s. Déjà réécrit dans `tools/toutOuvrir.mjs`.
+- *Combien de fois* — ||
+- *Ce qui manque* — `s.entrerCommeEleve(login, code)` dans `tools/sonde.mjs`,
+  qui ouvre un second navigateur, passe la porte, la carte et l'annonce, et
+  rend la page de l'élève dans sa séance.

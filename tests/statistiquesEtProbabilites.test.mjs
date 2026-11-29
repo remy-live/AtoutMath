@@ -394,6 +394,9 @@ test('LES ÉNONCÉS SE LISENT — accords et élisions compris', () => {
         /l'[bcdfgjklmnpqrstvwxz]/i,
         /zones TOUS/,
         /(secteurs|jetons|stylos) TOUTES/,
+        // Et depuis « ÉGALES » / « ÉGAUX », l'accord reste à garder.
+        /zones ÉGAUX/,
+        /secteurs ÉGALES/,
         /\bils sont\b/,
         /undefined|NaN|\[object/,
         // DEUX ESPACES, OU UN ESPACE DEVANT UNE PONCTUATION BASSE : c'est ce

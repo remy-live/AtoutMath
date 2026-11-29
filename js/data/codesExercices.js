@@ -269,6 +269,8 @@ export const CODES_EXERCICES = {
     'geo-cubes-compter':          'CS',   // Combien de Cubes ?
     'geo-solides-denombrer':      'CL',   // Compter sur un solide
     'geo-solides-nommer':         'SV',   // les Solides et leur Vocabulaire
+    // L'épreuve d'automatismes : AT, AM, EA, AU étaient pris. UT, aUTomatismes.
+    'auto-epreuve':               'UT',   // Épreuve d'Automatismes
     // Parallèles, perpendiculaires, sécantes : PS, PP, PD, SC étaient pris. DY
     // pour les DroYtes — le Y est le croisement de deux sécantes.
     'geo-droites':                'DY',   // Parallèles, Perpendiculaires, Sécantes

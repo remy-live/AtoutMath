@@ -366,7 +366,12 @@ export const state = {
             points: a.points || 0,
             // Une ÉTAPE d'une opération posée : elle compte aux statistiques
             // et au carnet, jamais au compteur de questions du parcours.
-            partiel: !!a.partiel
+            partiel: !!a.partiel,
+            // UNE RÉPONSE DÉFINITIVE : rendue sur une copie, elle clôt la question
+            // quel que soit le nombre d'essais permis (voir `copie` dans
+            // itemSession.submit). Sans ce drapeau, le meneur attendait un
+            // second essai qui ne viendrait jamais, et l'étape ne finissait pas.
+            definitif: !!a.definitif
         };
         journal.emit(EventTypes.ATTEMPT, payload);
         // Le chronomètre du contexte REPART à zéro.
