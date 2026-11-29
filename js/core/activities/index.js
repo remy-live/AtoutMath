@@ -86,6 +86,7 @@ import { enqueteFicheGenerator } from '../generators/enqueteFiche.js';
 import { treflesFicheGenerator } from '../generators/treflesFiche.js';
 import { mosaiqueFicheGenerator } from '../generators/mosaiqueFiche.js';
 import { arrondiGenerator } from '../generators/arrondi.js';
+import { arrondiDroiteGenerator } from '../generators/arrondiDroite.js';
 import { fractionDecimaleGenerator } from '../generators/fractionDecimale.js';
 import { redactionGenerator } from '../generators/redaction.js';
 import { CONSIGNES } from '../geoConstruction.js';
@@ -246,7 +247,7 @@ import {
     // joue en coloriant, la fiche se fait au crayon.
     balanceFicheGenerator, serpentsFicheGenerator, enqueteFicheGenerator,
     treflesFicheGenerator, mosaiqueFicheGenerator,
-    arrondiGenerator, fractionDecimaleGenerator,
+    arrondiGenerator, arrondiDroiteGenerator, fractionDecimaleGenerator,
     redactionGenerator, logigrammeGenerator, dominosGenerator,
     pythagoreGenerator, vitesseGenerator, vocabulaireGenerator, notationGenerator,
     elementsGeometrieGenerator,
@@ -1175,6 +1176,18 @@ registerActivity({
     requiresMeta: ['automatisme'],
     supports: { timed: false, autonomous: false, demo: false },
     load: () => import('./epreuveAutomatismes.js')
+});
+
+// L'ARRONDI SUR LA DROITE : la valeur arrondie se TOUCHE sur une droite
+// graduée, après avoir encadré le nombre entre deux traits. Rien ne se tape.
+registerActivity({
+    id: 'arrondi-droite',
+    unite: 'figure',
+    label: 'Arrondir sur la droite',
+    accepts: ['numeric'],
+    requiresMeta: ['arrondiDroite'],
+    supports: { timed: true, autonomous: false, demo: true },
+    load: () => import('./arrondiDroite.js')
 });
 
 // LA DROITE ROUGE : la phrase « la perpendiculaire à (d) passant par A » se

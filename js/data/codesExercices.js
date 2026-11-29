@@ -37,6 +37,7 @@ export const CODES_EXERCICES = {
     'num-egypte-qcm':             'HE',   // Hiéroglyphes Express
     'num-ordre-grandeur':         'PP',   // À Peu Près
     'num-arrondi':                'VA',   // Valeur Approchée
+    'num-arrondi-droite':         'ZR',   // aRrondi en Zoom (AD, AR, AY, RA, DA… pris)
     'num-fraction-decimale':      'VF',   // Virgule ou Fraction ?
     'num-graduations':            'LD',   // La Loupe sur la Droite
     'num-graduer-axe':            'GY',   // Graduer un Axe (GA, GD, GR sont pris)

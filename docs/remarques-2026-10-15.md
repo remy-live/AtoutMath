@@ -9237,3 +9237,30 @@ aux bonnes réponses puis au temps, un exempt par tour si la classe est impaire,
 le nom de l'adversaire affiché, podium + sa place pour l'élève (la règle du
 défi), classement complet pour le professeur. Deux questions posées à Rémy :
 un exercice pour tout le tournoi ou un par tour ? des points de classe ?
+
+#### 33, suite — ce qui a été fait (L'Arrondi sur la Droite)
+
+Réponse de Rémy sur le duel, entre-temps : « Le même » — un seul exercice
+pour tout le tournoi.
+
+L'exercice `num-arrondi-droite` (code ZR), quatre étapes, dans l'ordre de sa
+phrase :
+1. **Je vois** — la loupe 2,5 → 2,6 en centièmes, la croix sur 2,52, le milieu
+   2,55 en pointillé ; on touche 2,5 ou 2,6.
+2. **J'encadre, puis je choisis** — la droite des dixièmes 2 → 3, aucun nom aux
+   petits traits ; on touche le trait juste AVANT la croix (2,5 s'écrit), puis
+   juste APRÈS (2,6) ; la loupe s'ouvre alors en dessous, et la question
+   devient « lequel est le plus proche ? », avec le rappel « pile au milieu, à
+   2,55, on prend celle du DESSUS — 2,6 ». Un trait faux se corrige sur place
+   et ne compte pas : ce qui se note, c'est l'arrondi.
+3. **Près du milieu** — 2,54, 2,55, 2,56 ; pile au milieu une fois sur deux.
+4. **Sans le milieu dessiné**.
+
+Après chaque réponse, juste ou fausse, deux flèches de la croix aux bornes,
+avec leur longueur (0,02 et 0,08), la plus courte en vert : le plus proche se
+voit. Rangs : dixième par défaut, unité et centième au réglage.
+
+Mesuré (`tools/sondeArrondiDroite.mjs`, en 1280 et 390, au doigt) : tout
+passe, zéro erreur. Vu sur la photo et corrigé : le rappel était illisible
+(contraste 1,41, `--warning-fond` est un fond plein) → 5,88. Pas de fiche
+papier : le geste est de toucher un trait.

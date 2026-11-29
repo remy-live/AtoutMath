@@ -453,6 +453,33 @@ export const numerationExercises = [
             + 'même résultat une fois sur deux, ce qui laisse croire longtemps qu\'on sait faire.'
     },
 
+    // --- L'arrondi sur la droite graduée ---
+    //
+    // Rémy, 29 novembre : « clique sur la valeur arrondie de 2,52 au dixième et
+    // sur l'axe on voit le 2,52 placé entre 2,5 et 2,6 […] il faut que
+    // visuellement l'élève comprenne ». Un exercice À CÔTÉ du précédent, pas à
+    // sa place : celui-là fait écrire la valeur, celui-ci la fait VOIR. Rien
+    // ne se tape — on touche des traits déjà tracés. Voir core/arrondiDroite.js.
+    //
+    // PAS DE FICHE PAPIER pour l'instant : l'exercice est le geste de toucher
+    // le trait, et un polycopié en ferait « entoure la bonne réponse ».
+    {
+        id: 'num-arrondi-droite',
+        cree: '2026-11-29',
+        title: 'L\'Arrondi sur la Droite',
+        generatorId: 'num.arrondi-droite', activityId: 'arrondi-droite',
+        skills: ['num.arrondi'],
+        motsClefs: ['arrondi', 'arrondir', 'droite graduée', 'axe', 'encadrement', 'milieu',
+            'le plus proche', 'dixième', 'centième', 'unité', 'valeur approchée'],
+        tags: { chemin: [D, NUM], niveaux: [SIXIEME, CINQUIEME] },
+        instruction: 'Le nombre est placé sur une droite graduée, entre deux traits. Arrondir, '
+            + 'c\'est choisir celui des deux traits qui est le plus PROCHE du nombre. D\'abord tu '
+            + 'encadres : tu touches le trait juste avant, puis celui juste après — 2,52 est entre '
+            + '2,5 et 2,6. Ensuite la loupe agrandit ce morceau, et tu VOIS lequel est le plus près : '
+            + '2,52 est à 0,02 de 2,5 et à 0,08 de 2,6, donc 2,52 arrondi au dixième, c\'est 2,5. '
+            + 'Pile au milieu — 2,55 —, on prend celui du DESSUS : 2,6.'
+    },
+
     // --- Les critères de divisibilité (sixième, bloc 8) ---
     //
     // RÉMY, dans sa progression de sixième : « les critères de divisibilité

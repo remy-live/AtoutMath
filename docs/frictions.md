@@ -8583,3 +8583,16 @@ deux** — 19 novembre
   (`page.on('requestfailed')`) pour nommer LE fichier perdu ; puis essayer
   `PHP_CLI_SERVER_WORKERS=4` dans `tools/siteEssai.php`. Si la panne disparaît,
   c'était le serveur d'essai, pas l'application.
+
+## Un jeton « -fond » qui n'est pas un fond clair — 2026-11-29
+
+- **Ce que je voulais faire** : un encadré de rappel doux (« pile au milieu,
+  on prend celle du dessus ») sous la droite graduée.
+- **Ce qui a coûté** : `--warning-fond` lu comme « fond pâle, texte
+  `--warning-texte` dessus » ; c'est un fond PLEIN fait pour du blanc
+  (`#b45309`). Contraste mesuré 1,41 sur la photo, une passe de sonde de plus.
+  `--success-fond` et `--danger-fond` suivent sans doute la même règle.
+- **Combien de fois** : |
+- **Ce qui manque** : que `nouvelExercice.mjs` signale un `color:
+  var(--x-texte)` posé sur un `background: var(--x-fond)` — ou un jeton
+  `--x-pale` qui dise son nom.
