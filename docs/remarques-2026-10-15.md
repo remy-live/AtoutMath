@@ -9143,3 +9143,19 @@ CE QUI A ÉTÉ FAIT (v1263) — LE TABLEAU ÉLÈVES × THÈMES :
   classe et ce qui tient — jamais sur moins de trois questions.
 - Regardé : les noms de thèmes se chevauchaient dans l'en-tête (la règle des
   tableaux les tenait sur une ligne) ; ils passent maintenant à la ligne.
+
+CE QUI A ÉTÉ FAIT (v1264) — LE SUJET SUR PAPIER :
+
+- Dans la fenêtre « Épreuve d'automatismes », « 🖨 Imprimer ce sujet » à côté
+  de « Lancer l'épreuve ». La graine est tirée à l'ouverture de la fenêtre :
+  imprimer et lancer donnent le MÊME sujet (mesuré : les dix questions
+  imprimées sont celles que reçoit l'élève, mot pour mot).
+- Une page du navigateur et non une fiche jsPDF : les figures sont des SVG
+  que la fiche ne sait pas poser. Une feuille : en-tête (nom, classe, note
+  sur 10, consigne « sans calculatrice »), les dix questions avec leur
+  figure et une ligne de réponse, les fractions avec leurs deux cases vides ;
+  le corrigé sur une page à part.
+- Regardé sur le PDF, et corrigé : le texte gardait l'ombre de l'écran
+  (flou), les tailles d'écran faisaient déborder sur deux pages (« 46/10 »
+  occupait une demi-case), les cases des fractions portaient un « ? »
+  invisible, et les numéros 1 à 5 du corrigé étaient rognés par les colonnes.

@@ -171,3 +171,27 @@ test('LE TABLEAU ÉLÈVES × THÈMES : colonnes dans l\'ordre des thèmes, la cl
     assert.equal(niveauDuTaux(0, 3), 'fragile');
     assert.equal(niveauDuTaux(0, 0), '');
 });
+
+// ── LE SUJET SUR PAPIER ─────────────────────────────────────────────────────
+
+test('LE SUJET IMPRIMÉ EST CELUI DE L\'ÉCRAN, AVEC SON CORRIGÉ', async () => {
+    const { sujetDeLEpreuve, reponseLisible } = await import('../js/core/automatismes.js');
+    const themes = themesParDefaut('5ème');
+    const papier = sujetDeLEpreuve({ niveau: '5ème', themes, graine: 'imprime' });
+    assert.equal(papier.length, 10);
+    papier.forEach((q, i) => {
+        const ecran = G.generate({ niveau: '5ème', themes, graine: 'imprime' }, { index: i });
+        assert.equal(q.texte, ecran.prompt.text, `question ${i + 1} : le papier et l'écran divergent`);
+        assert.equal(q.reponse, reponseLisible(ecran.answer));
+    });
+    // Le corrigé s'écrit comme on l'écrit à la main.
+    assert.equal(reponseLisible('3|8'), '3/8');
+    assert.equal(reponseLisible('-2.5'), '−2,5');
+    assert.equal(reponseLisible('24π'), '24π');
+});
+
+test('LA PAGE IMPRIMÉE N\'A AUCUN GESTIONNAIRE D\'ATTRIBUT (la CSP les refuse)', async () => {
+    const src = sansCommentaires(readFileSync(new URL('../js/ui/sujetAutomatismes.js', import.meta.url), 'utf8'));
+    assert.doesNotMatch(src, /\son[a-z]+="/, 'un onclick dans la page serait mort chez Rémy, vivant chez nous');
+    assert.doesNotMatch(src, /<script/, 'aucun script dans la page : on branche depuis l\'ouvreur');
+});

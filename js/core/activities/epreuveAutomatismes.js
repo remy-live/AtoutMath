@@ -23,7 +23,7 @@
 // les mêmes, dans l'ordre, et lui donne chaque réponse : la note, le relevé
 // et les compétences passent par le chemin de toutes les autres questions.
 
-import { automatismesGenerator, nouvelleGraine, casesDe, MINUTES_EPREUVE } from '../automatismes.js';
+import { automatismesGenerator, nouvelleGraine, casesDe, MINUTES_EPREUVE, reponseLisible as lisible } from '../automatismes.js';
 import { evaluate } from '../items.js';
 
 const STYLE = `
@@ -80,11 +80,6 @@ const STYLE = `
 /** « 19:58 » */
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, '0')}`;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-/** La réponse telle que l'élève la lit : virgule, vrai signe moins, fraction. */
-const lisible = (rep) => {
-    const m = String(rep).split('|').map(x => x.replace('.', ',').replace(/^-/, '−'));
-    return m.length === 2 ? `${m[0]}/${m[1]}` : m[0];
-};
 
 export function mount(container, session, opts = {}) {
     let destroyed = false;

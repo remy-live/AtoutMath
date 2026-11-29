@@ -62,6 +62,20 @@ try {
         return [...document.querySelectorAll('[data-epreuve-auto-theme]:checked')].map(c => c.value);
     });
     exiger(!choix.includes('angles') && choix.length === 10, 'le professeur choisit ses thèmes', choix.join(', '));
+    // ── LE SUJET SUR PAPIER, depuis la même fenêtre ─────────────────────────
+    await s.doitExister('[data-epreuve-auto-imprimer]', 'le bouton « Imprimer ce sujet »');
+    const [feuille] = await Promise.all([s.page.waitForEvent('popup'), s.page.click('[data-epreuve-auto-imprimer]')]);
+    await feuille.waitForLoadState('load');
+    await dormir(600);
+    const imprime = await feuille.evaluate(() => ({
+        q: document.querySelectorAll('.sj-q').length,
+        figures: [...document.querySelectorAll('.sj-q svg')].filter(s => s.getBoundingClientRect().width > 120).length,
+        corrige: document.querySelectorAll('.sj-corrige li').length,
+        textes: [...document.querySelectorAll('.sj-q .sj-enonce')].map(e => e.innerText.replace(/\s+/g, ' ').trim())
+    }));
+    exiger(imprime.q === 10 && imprime.corrige === 10, 'le sujet imprimé a dix questions et son corrigé', `${imprime.q} / ${imprime.corrige}`);
+    await feuille.pdf({ path: 'tools/tmp/auto-sujet.pdf', format: 'A4', printBackground: true });
+    await feuille.close();
     await s.page.click('[data-epreuve-auto-go]');
     await dormir(2000);
 
@@ -111,6 +125,12 @@ try {
         const deux = await ouvrirCopie(null);
         const memes = !!deux && deux.vus.length === 10 && deux.vus.every((t, i) => t === un.vus[i]);
         exiger(memes, "un second appareil reçoit la même copie, mot pour mot", deux ? deux.vus[0].slice(0, 60) : "pas de copie");
+        // ET LE PAPIER EST LE MÊME SUJET que l'écran, quand on part de la même fenêtre.
+        exiger(imprime.textes.length === 10 && imprime.textes.every((t, i) => t === un.vus[i]),
+            'le sujet imprimé est celui que reçoit l\'élève', (() => {
+                const k = imprime.textes.findIndex((t, i) => t !== un.vus[i]);
+                return k < 0 ? imprime.textes[0].slice(0, 50) : `question ${k + 1} : papier « ${imprime.textes[k]} » / écran « ${un.vus[k]} »`;
+            })());
     }
     // ── L'ÉLÈVE REND SA COPIE, ET LE BILAN SE REMPLIT ─────────────────────
     //

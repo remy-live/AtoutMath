@@ -8566,3 +8566,20 @@ deux** — 19 novembre
 - *Ce qui manque* — rien : `tools/remplacer.mjs --depuis` remplace par
   `split`/`join` et ne connaît pas ce piège. C'est lui qu'il faut prendre,
   même pour un gros bloc.
+
+**Le rechargement du professeur dans `boutEnBout` : on a enfin son écran** — 29 novembre
+
+- *Ce que je voulais faire* — lire le verdict du harnais avant de committer la
+  v1264.
+- *Ce qui a coûté* — un passage de cinq minutes à refaire. La photo laissée
+  par le harnais (`tools/tmp/boutEnBout-prof-bloque.png`) montre l'écran
+  « L'application n'a pas démarré — un fichier au moins manque ou n'a pas pu
+  être lu ». Aucun import ne vise un fichier absent (vérifié sur les fichiers
+  touchés), et le second passage est vert. HYPOTHÈSE, NON VÉRIFIÉE : le
+  serveur d'essai `php -S` ne sert qu'une requête à la fois, et la rafale des
+  modules d'un rechargement en perd une.
+- *Combien de fois* — |||
+- *Ce qui manque* — relever, à ce pas, la console et les requêtes échouées
+  (`page.on('requestfailed')`) pour nommer LE fichier perdu ; puis essayer
+  `PHP_CLI_SERVER_WORKERS=4` dans `tools/siteEssai.php`. Si la panne disparaît,
+  c'était le serveur d'essai, pas l'application.

@@ -41,8 +41,9 @@ import { PAR_DEFAUT as BAC_PAR_DEFAUT, jeuxDuBac } from '../core/bacASable.js';
 import { faireUneSessionExpress, MINUTES_PAR_DEFAUT } from '../core/sessionExpress.js';
 import {
     faireUneEpreuve, themesDuNiveau, themesParDefaut, niveauDe, NIVEAUX, MINUTES_EPREUVE,
-    bilanDesAutomatismes, niveauDuTaux, themeDe
+    bilanDesAutomatismes, niveauDuTaux, themeDe, nouvelleGraine
 } from '../core/automatismes.js';
+import { imprimerLeSujet } from './sujetAutomatismes.js';
 import { Shortcodes } from '../core/shortcodes.js';
 // LE DEVOIR À LA MAISON — ses dates, ses mots, et le tableau de qui l'a rendu.
 // Tout ce qui se dit et se calcule est dans `core/devoir.js` ; cet écran ne
@@ -4732,6 +4733,10 @@ async function brancher(e, redessiner) {
         const deLaClasse = (vue.liste && vue.liste.classe && vue.liste.classe.level)
             || (vue.classe && vue.classe.level) || '';
         let niveau = niveauDe(deLaClasse);
+        // LA GRAINE EST TIRÉE À L'OUVERTURE : « Lancer » et « Imprimer » s'en
+        // servent tous deux, et la classe sans ordinateurs compose sur le même
+        // sujet que celle qui en a.
+        const graine = nouvelleGraine();
         const cases = (n) => themesDuNiveau(n).map(t => `
             <label class="ec-auto-theme"><input type="checkbox" data-epreuve-auto-theme value="${esc(t.id)}"
                 ${themesParDefaut(n).includes(t.id) ? 'checked' : ''}> ${esc(t.nom)}</label>`).join('');
@@ -4744,7 +4749,11 @@ async function brancher(e, redessiner) {
              </label>
              <div class="ec-auto-themes" data-epreuve-auto-liste>${cases(niveau)}</div>
              <p class="ec-note" data-epreuve-auto-compte></p>
-             <button type="button" class="ec-bouton" data-epreuve-auto-go>Lancer l'épreuve</button>`,
+             <div class="ec-echeance-gestes">
+                <button type="button" class="ec-bouton" data-epreuve-auto-go>Lancer l'épreuve</button>
+                <button type="button" class="ec-bouton ec-bouton--doux" data-epreuve-auto-imprimer>🖨 Imprimer ce sujet</button>
+             </div>
+             <p class="ec-note">Le même sujet à l'écran et sur papier, avec son corrigé sur une page à part.</p>`,
             { width: '560px' });
         const boite = m && m.element;
         if (!boite) return;
@@ -4762,10 +4771,18 @@ async function brancher(e, redessiner) {
         };
         boite.querySelector('[data-epreuve-auto-liste]').onchange = compter;
         compter();
+        boite.querySelector('[data-epreuve-auto-imprimer]').onclick = () => {
+            const themes = coches();
+            if (!themes.length) { showToast('Cochez au moins un thème.', 'error'); return; }
+            if (!imprimerLeSujet({ niveau, themes, graine })) {
+                showToast("Le navigateur a bloqué la fenêtre d'impression. "
+                    + 'Autorisez les fenêtres pour ce site, puis réessayez.', 'error');
+            }
+        };
         boite.querySelector('[data-epreuve-auto-go]').onclick = async () => {
             const themes = coches();
             if (!themes.length) { showToast('Cochez au moins un thème.', 'error'); return; }
-            const seance = faireUneEpreuve({ niveau, themes });
+            const seance = faireUneEpreuve({ niveau, themes, graine });
             const ecran = !!(document.querySelector('[data-ecran-seance]') || {}).checked;
             const r = await fait(donnerAuServeur(seance, vue.classe.id), null);
             if (!r) return;

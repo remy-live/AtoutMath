@@ -322,3 +322,28 @@ export function niveauDuTaux(justes, posees) {
     const t = justes / posees;
     return t >= SEUIL_ACQUIS ? 'acquis' : t >= SEUIL_FRAGILE ? 'moyen' : 'fragile';
 }
+
+// ── LE SUJET, POUR LE PAPIER ─────────────────────────────────────────────
+
+/** La réponse telle qu'on l'écrit : virgule, vrai signe moins, fraction a/b. */
+export function reponseLisible(rep) {
+    const m = String(rep).split('|').map(x => x.replace('.', ',').replace(/^-/, '−'));
+    return m.length === 2 ? `${m[0]}/${m[1]}` : m.join(' ; ');
+}
+
+/**
+ * LE SUJET ENTIER — les mêmes questions que l'écran pour la même graine.
+ * Imprimer et lancer depuis la même fenêtre donnent donc la même épreuve :
+ * la classe sans ordinateurs et celle qui en a composent sur le même sujet.
+ */
+export function sujetDeLEpreuve({ niveau = NIVEAU_PAR_DEFAUT, themes = null, graine } = {}) {
+    const n = NIVEAUX.includes(niveau) ? niveau : NIVEAU_PAR_DEFAUT;
+    const choisis = (Array.isArray(themes) && themes.length ? themes : themesParDefaut(n)).filter(id => themeDe(id));
+    const params = { niveau: n, themes: choisis, graine };
+    return choisis.map((_, i) => {
+        const it = automatismesGenerator.generate(params, { index: i });
+        return { numero: i + 1, theme: it.meta.automatisme.theme, nom: it.meta.automatisme.nom,
+            html: it.prompt.html || '', texte: it.prompt.text, cases: it.meta.automatisme.cases,
+            reponse: reponseLisible(it.answer) };
+    });
+}
