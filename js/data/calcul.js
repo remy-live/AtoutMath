@@ -38,6 +38,11 @@ export const calculExercises = [
         cree: '2026-11-28',
         title: 'Épreuve d\'Automatismes',
         generatorId: 'auto.epreuve', activityId: 'epreuve-automatismes',
+        // UNE ÉPREUVE, MÊME DANS UN PARCOURS D'ENTRAÎNEMENT : elle se note et ne
+        // se recommence pas. Lu par l'écran de fin d'étape et par la carte
+        // d'encouragement ; sa forme d'étape (dix questions, aucun seuil, un
+        // sujet pour la classe) vient de `etapeImposee`, dans son générateur.
+        epreuve: true,
         skills: ['auto.automatismes'],
         params: { niveau: '3ème' },
         motsClefs: ['automatismes', 'brevet', 'DNB', 'questions flash', 'sans calculatrice',

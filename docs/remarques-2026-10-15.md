@@ -9264,3 +9264,38 @@ Mesuré (`tools/sondeArrondiDroite.mjs`, en 1280 et 390, au doigt) : tout
 passe, zéro erreur. Vu sur la photo et corrigé : le rappel était illisible
 (contraste 1,41, `--warning-fond` est un fond plein) → 5,88. Pas de fiche
 papier : le geste est de toucher un trait.
+
+#### 34, suite — ce qui a été fait (l'épreuve comme étape)
+
+Rémy : « Les automatismes comme étape ça me plaît ».
+
+MESURÉ AVANT (parcours d'entraînement : l'épreuve en 6ème, puis
+« Soustractions Éclair ») : l'étape recevait le seuil de 7 sur 10 ; une copie
+blanche donnait « Presque… il en faut 7 », la carte « On reprend calmement »
+et « Recommencer avec le robot » — un robot que l'épreuve n'a pas —, et la
+suite restait fermée. Chaque élève tirait son propre sujet.
+
+Vu ensuite dans l'atelier : sous « Niveau : 6ème », la liste des thèmes était
+celle de la 3ème (Pythagore, Thalès, fonctions cochés), et le premier réglage
+touché l'enregistrait. Puis, une fois la liste coupée par niveau, les QUATRE
+listes s'empilaient : le panneau des étapes ignorait `visibleSi`, que seule
+la fenêtre des fiches respectait. Et l'étape s'annonçait « ≈ 2 à 5 min ».
+
+CE QUI A ÉTÉ FAIT :
+- `etapeImposee` sur le générateur, appliquée par `formeImposee` à la création
+  de l'étape ET au lancement (un parcours importé ou retouché ne la défait
+  pas) : une question par thème, aucun seuil, une graine pour la classe (tirée
+  à la création, sinon déduite du parcours et de l'étape — le même sujet sur
+  tous les appareils) ;
+- `epreuve: true` au catalogue : ni carte « Recommencer avec le robot », ni
+  « Refaire pour m'améliorer » (ce serait le même sujet, déjà corrigé) ;
+- une liste de thèmes par niveau, et le panneau des étapes respecte désormais
+  `visibleSi` pour tous les exercices ;
+- dans l'atelier, « Longueur de l'étape » dit la règle au lieu de montrer deux
+  poignées muettes, la ligne de l'étape dit « 📝 10 q. · notée », la durée est
+  celle de la copie (8 à 15 min pour 8 questions) ; une épreuve dupliquée a son
+  propre sujet.
+
+MESURÉ APRÈS : `tools/sondeAutomatismesParcours.mjs` — copie blanche, aucune
+carte de reprise, la carte ouvre l'étape 2 et « Continuer » la lance ; les deux
+sondes d'automatismes d'avant passent toujours.

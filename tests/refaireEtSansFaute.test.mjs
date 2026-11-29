@@ -247,7 +247,7 @@ test('LE COMPTE DU PREMIER COUP SE FAIT DANS onAttempt, pas dans l\'écran', () 
 });
 
 test('« REFAIRE » NE PARAÎT QUE LÀ OÙ IL A UN SENS', () => {
-    const cond = /const peutRefaire = passed && !sansFaute && !jeu\s*\n\s*&& this\.policy\.mode !== 'evaluation' && rang >= 0;/;
+    const cond = /const peutRefaire = passed && !sansFaute && !jeu\s*\n\s*&& this\.policy\.mode !== 'evaluation' && rang >= 0\s*\n\s*&& !\(step && step\.exercise && step\.exercise\.epreuve\);/;
     assert.match(RUNNER, cond, 'les conditions du bouton ont changé');
 
     // Les quatre, nommément — parce que chacune répare ou évite une bêtise :
@@ -259,7 +259,9 @@ test('« REFAIRE » NE PARAÎT QUE LÀ OÙ IL A UN SENS', () => {
     //                  recommence jusqu'à ce qu'elle tombe juste ne mesure
     //                  plus rien.
     // · `rang >= 0`  : sans l'étape, on ne sait pas où revenir.
-    ['passed', '!sansFaute', "this.policy.mode !== 'evaluation'", 'rang >= 0']
+    // · `!epreuve`   : une épreuve d'automatismes posée dans un parcours
+    //                  d'entraînement reposerait le MÊME sujet, déjà corrigé.
+    ['passed', '!sansFaute', "this.policy.mode !== 'evaluation'", 'rang >= 0', 'step.exercise.epreuve']
         .forEach(c => assert.ok(RUNNER.includes(c), `condition perdue : ${c}`));
 });
 

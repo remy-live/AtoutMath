@@ -8596,3 +8596,15 @@ deux** — 19 novembre
 - **Ce qui manque** : que `nouvelExercice.mjs` signale un `color:
   var(--x-texte)` posé sur un `background: var(--x-fond)` — ou un jeton
   `--x-pale` qui dise son nom.
+
+## Le panneau des étapes et la fenêtre des fiches ne lisent pas le même schéma — 2026-11-29
+
+- **Ce que je voulais faire** : une liste de thèmes qui dépend du niveau, dans
+  le réglage d'une étape.
+- **Ce qui a coûté** : `visibleSi` existait, documenté, employé par cinq
+  générateurs — mais seule `reglagesFiche.js` le lisait ; `configUI.js`
+  dessinait tout. Une photo de plus pour le voir, une passe pour le brancher.
+- **Combien de fois** : |
+- **Ce qui manque** : une liste, en tête de `configUI.js` ou dans
+  `nouvelExercice.mjs`, des clés de schéma que CHAQUE panneau respecte — et un
+  avertissement quand un générateur en emploie une qu'un panneau ignore.

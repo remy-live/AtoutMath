@@ -134,6 +134,12 @@ export function initBilanExercice() {
             lecon: d.lecon || ''
         });
         if (bilan.verdict === 'court') return;
+        // NI APRÈS UNE ÉPREUVE, même posée dans un parcours d'entraînement : la
+        // copie corrigée vient de donner la note, question par question, et
+        // « Recommencer avec le robot » proposerait un robot que l'épreuve n'a
+        // pas — mesuré, après un 0/10 dans un parcours. La règle de Rémy pour
+        // l'interrogation vaut ici : une épreuve ne se recommence pas.
+        if (exo && exo.epreuve) return;
 
         // LE BILAN NE DESSINE PLUS SA PROPRE FENÊTRE.
         //

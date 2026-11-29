@@ -7,6 +7,7 @@
 
 import { calculatricePermise } from '../core/calculatrice.js';
 import { paramSchemaOf, getExerciseById } from '../data/catalog.js';
+import { formeImposee } from '../core/path.js';
 import { seuilDe } from '../core/recompenses.js';
 import { natureDe } from '../core/duree.js';
 import { estimerEtape, mesuresParExercice, direDuree } from '../core/dureeParcours.js';
@@ -3112,7 +3113,13 @@ export function renderGameConfigUI(step, onSave, containerId = 'builder-config-c
     const schema = selonLesFormes(paramSchemaOf(exo), exo);
     const current = { ...(exo.params || {}), ...(step.overrides || {}) };
     const nbEtape = step.nbItems || conseilEtape(step);
-    const blocLongueur = glissiereDouble({
+    // UNE ÉPREUVE N'A NI CURSEUR NI SEUIL : une question par thème coché, et
+    // l'élève passe à la suite quelle que soit sa note (voir `etapeImposee`
+    // dans core/automatismes.js). Deux poignées qui ne peuvent rien changer
+    // seraient deux réglages à lire pour rien.
+    const blocLongueur = exo.epreuve
+        ? `<p class="cfg-desc" data-longueur-imposee>Une question par thème coché — ${formeImposee(step).nbItems} ici. Aucune note n'est exigée : l'élève rend sa copie, la note est gardée, et il passe à la suite.</p>`
+        : glissiereDouble({
         idQuestions: 'cfg-nbitems', idExigees: 'cfg-threshold',
         label: evaluation ? 'Nombre de questions' : 'Questions et réussite exigée',
         aideId: 'cfg-threshold-tip',
@@ -3347,7 +3354,11 @@ export function renderGameConfigUI(step, onSave, containerId = 'builder-config-c
         const scope = ici('cfg-timescope');
         const bonusEl = ici('cfg-bonus');
         const bonus = !!(bonusEl && bonusEl.checked);
-        onSave({
+        // UNE ÉPREUVE GARDE SA FORME ET SON SUJET : la graine n'est pas un
+        // réglage du panneau, `reglagesQuiChangent` la laisserait tomber, et
+        // le sujet imprimé ne serait plus celui de l'écran. Voir `formeImposee`.
+        if (exo.epreuve && step.overrides && step.overrides.graine) overrides.graine = step.overrides.graine;
+        onSave(formeImposee({
             ...step,
             overrides,
             // Ni l'évaluation ni la récompense n'exigent de bonnes réponses :
@@ -3371,14 +3382,32 @@ export function renderGameConfigUI(step, onSave, containerId = 'builder-config-c
             // doit pas pouvoir le rendre obligatoire par inadvertance.
             facultatif: bonus || !!(ici('cfg-facultatif')
                 && ici('cfg-facultatif').checked)
-        });
+        }));
     };
 
+    // UN RÉGLAGE QUI N'A PAS SON MOT SE CACHE — `visibleSi`, que la fenêtre des
+    // fiches respectait déjà (`aSonMot`, core/reglagesFiche.js) et que ce
+    // panneau-ci ignorait. VU DANS L'ATELIER : les quatre listes de thèmes de
+    // l'épreuve d'automatismes, une par niveau, s'empilaient sous « Niveau :
+    // 6ème ». On relit les réglages à chaque changement, et l'on cache le
+    // champ ENTIER de ceux qui n'ont plus de sens. Caché, il reste relu : à sa
+    // valeur d'usine, `reglagesQuiChangent` ne l'écrit pas.
+    const appliquerVisibleSi = () => {
+        const r = { ...current, ...readParams(content, schema) };
+        schema.forEach(p => {
+            if (typeof p.visibleSi !== 'function') return;
+            const el = content.querySelector(`[data-param="${p.id}"]`);
+            const champ = el && el.closest('.cfg-field');
+            if (champ) champ.style.display = p.visibleSi(r) ? '' : 'none';
+        });
+    };
+    appliquerVisibleSi();
     describeThreshold();
     toggleScope();
     toggleBonus();
     rafraichirApercu(content);
     wireTips(content);
+    content.addEventListener('change', appliquerVisibleSi);
     content.addEventListener('change', commit);
     content.addEventListener('keyup', e => {
         if (e.target.tagName === 'INPUT' && e.target.type === 'number') commit();

@@ -111,6 +111,23 @@ export const themesDuNiveau = (niveau) => THEMES.filter(t => t.niveaux.includes(
 /** Les dix thèmes cochés d'office à un niveau. */
 export const themesParDefaut = (niveau) => THEMES.filter(t => t.defaut.includes(niveau)).map(t => t.id);
 
+/** Le réglage qui porte les thèmes d'un niveau, dans le panneau de l'étape. */
+export const champDesThemes = (niveau) => `themes${String(niveau).charAt(0)}`;
+
+/**
+ * LES THÈMES D'UNE ÉPREUVE, d'où qu'ils viennent : `themes` (la fenêtre de la
+ * classe, le sujet papier), puis la liste du niveau (le panneau de l'étape),
+ * puis les dix du niveau. TOUJOURS FILTRÉS PAR LE NIVEAU : un thème d'un
+ * autre niveau, resté d'un ancien réglage, n'a pas de question tapée là.
+ */
+export function themesDesParams(p = {}) {
+    const niveau = NIVEAUX.includes(p.niveau) ? p.niveau : NIVEAU_PAR_DEFAUT;
+    const permis = new Set(themesDuNiveau(niveau).map(t => t.id));
+    const garder = (l) => (Array.isArray(l) ? l : []).filter(id => permis.has(id));
+    const choisis = [p.themes, p[champDesThemes(niveau)]].map(garder).find(l => l.length);
+    return choisis || themesParDefaut(niveau);
+}
+
 /** Le niveau d'une classe (« 4e », « 4ème B », « Quatrième »…) ramené à la liste. */
 export function niveauDe(texte) {
     const s = String(texte || '').toLowerCase();
@@ -236,21 +253,46 @@ export const automatismesGenerator = {
     label: 'Épreuve d\'automatismes',
     skills: ['auto.automatismes'],
     answerKinds: ['text', 'numeric'],
+    // Sa durée se lit au chronomètre de la copie — voir FOURCHETTES dans
+    // core/dureeParcours.js.
+    duree: 'epreuve',
     params: [
         { id: 'niveau', type: 'select', label: 'Niveau', default: NIVEAU_PAR_DEFAUT,
             options: NIVEAUX.map(n => ({ value: n, label: n })) },
-        { id: 'themes', type: 'multiselect', label: 'Les thèmes de l\'épreuve',
-            options: THEMES.map(t => ({ value: t.id, label: t.nom })),
-            default: themesParDefaut(NIVEAU_PAR_DEFAUT),
+        // UNE LISTE DE THÈMES PAR NIVEAU, et seule celle du niveau choisi se
+        // montre. VU DANS L'ATELIER : une seule liste, réglée sur la troisième,
+        // montrait Pythagore et Thalès cochés sous « Niveau : 6ème » — et le
+        // premier réglage touché les enregistrait, c'est-à-dire une épreuve de
+        // sixième avec Pythagore. Le niveau change la liste, et ses défauts.
+        ...NIVEAUX.map(n => ({
+            id: champDesThemes(n), type: 'multiselect', label: 'Les thèmes de l\'épreuve',
+            options: themesDuNiveau(n).map(t => ({ value: t.id, label: t.nom })),
+            default: themesParDefaut(n),
+            visibleSi: (r) => ((r && r.niveau) || NIVEAU_PAR_DEFAUT) === n,
             aide: 'Une question par thème coché, dans cet ordre. Dix, comme au brevet ; '
-                + 'on peut en cocher plus ou moins.' }
+                + 'on peut en cocher plus ou moins.'
+        }))
     ],
+
+    // DANS UN PARCOURS, L'ÉPREUVE GARDE SA FORME — voir `formeImposee` dans
+    // core/path.js. Une question par thème ; AUCUN seuil (zéro : on rend sa
+    // copie, la note est gardée, et l'on passe à la suite quelle qu'elle
+    // soit) ; et UNE graine pour toute la classe, sans quoi le tableau élèves
+    // × thèmes comparerait trente sujets différents.
+    etapeImposee(params, { graine }) {
+        const p = params || {};
+        const themes = themesDesParams(p);
+        return {
+            nbItems: themes.length || 10,
+            threshold: 0,
+            overrides: p.graine ? {} : { graine }
+        };
+    },
 
     generate(params, ctx) {
         const p = params || {};
         const niveau = NIVEAUX.includes(p.niveau) ? p.niveau : NIVEAU_PAR_DEFAUT;
-        const themes = (Array.isArray(p.themes) && p.themes.length ? p.themes : themesParDefaut(niveau))
-            .filter(id => themeDe(id));
+        const themes = themesDesParams(p);
         const rang = ctx.index ?? 0;
         const themeId = themes[rang % themes.length];
         // SANS GRAINE DE SUJET — l'élève qui s'entraîne seul depuis le

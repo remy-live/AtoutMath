@@ -97,7 +97,7 @@ export function questionsConseilleesDe(exerciseId) {
 }
 
 export function makeStep(exerciseId, overrides = {}, opts = {}) {
-    return {
+    return formeImposee({
         stepId: opts.stepId || 's_' + shortId(6),
         exerciseId,
         overrides: { ...overrides },
@@ -193,7 +193,45 @@ export function makeStep(exerciseId, overrides = {}, opts = {}) {
         // C'est ce qui permet de distribuer la séquence entière d'avance et de
         // la laisser s'ouvrir séance après séance.
         ouvertureLe: opts.ouvertureLe || null
-    };
+    }, { tirerLaGraine: true });
+}
+
+/**
+ * UNE ÉTAPE DONT L'EXERCICE IMPOSE LA FORME.
+ *
+ * Rémy : « est-ce qu'on peut intégrer les automatismes dans un parcours avec
+ * 10 questions et après on passe à la suite du parcours ? » MESURÉ avant :
+ * l'épreuve posée comme étape ordinaire recevait le seuil de toutes les
+ * étapes — sept sur dix — et un élève à 0/10 lisait « Presque… il en faut 7 »
+ * avec « Recommencer avec le robot ». Une épreuve se NOTE, elle ne se valide
+ * pas ; et son nombre de questions est celui de ses thèmes, pas celui du
+ * curseur.
+ *
+ * LE GÉNÉRATEUR LE DIT LUI-MÊME (`etapeImposee`), et cela s'applique deux
+ * fois : à la création de l'étape, pour que l'atelier montre la vérité, et à
+ * l'hydratation, pour qu'un parcours importé, dupliqué ou retouché à la main
+ * ne puisse pas la défaire.
+ *
+ * @param {Object} step
+ * @param {{tirerLaGraine?: boolean, pathId?: string}} o
+ */
+export function formeImposee(step, o = {}) {
+    const exo = step && step.exerciseId ? getExerciseById(step.exerciseId) : null;
+    const gen = exo && exo.generatorId ? getGenerator(exo.generatorId) : null;
+    if (!gen || typeof gen.etapeImposee !== 'function') return step;
+    const params = { ...(exo.params || {}), ...(step.overrides || {}) };
+    const f = gen.etapeImposee(params, {
+        // LA GRAINE TIRÉE À LA CRÉATION voyage avec le parcours : toute la
+        // classe a le même sujet. À défaut — un parcours fabriqué ailleurs —,
+        // on la DÉDUIT du parcours et de l'étape, ce qui donne encore le même
+        // sujet sur tous les appareils.
+        graine: o.tirerLaGraine ? shortId(6) : `${o.pathId || 'p'}-${step.stepId}`
+    });
+    const out = { ...step };
+    if (f.nbItems) out.nbItems = f.nbItems;
+    if (f.threshold !== undefined) out.threshold = f.threshold;
+    if (f.overrides) out.overrides = { ...(step.overrides || {}), ...f.overrides };
+    return out;
 }
 
 export function makePath(name = 'Nouveau parcours', steps = [], policy = null) {
@@ -386,12 +424,13 @@ export function hydratePath(path) {
             missing.push(step.exerciseId);
             continue;
         }
+        const pas = formeImposee(step, { pathId: normalized.id });
         steps.push({
-            ...step,
+            ...pas,
             exercise: exo,
-            title: step.titre || exo.title,
-            params: { ...(exo.params || {}), ...(step.overrides || {}) },
-            threshold: step.threshold === null ? step.nbItems : step.threshold
+            title: pas.titre || exo.title,
+            params: { ...(exo.params || {}), ...(pas.overrides || {}) },
+            threshold: pas.threshold === null ? pas.nbItems : pas.threshold
         });
     }
 

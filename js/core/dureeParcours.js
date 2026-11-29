@@ -30,7 +30,12 @@
 // mesure les remplace dès qu'elle existe : elle, elle ne se discute pas.
 export const FOURCHETTES = {
     reflexe: [4, 10],
-    notion: [15, 35]
+    notion: [15, 35],
+    // UNE ÉPREUVE D'AUTOMATISMES se compte au chronomètre de la copie : vingt
+    // minutes pour dix questions, et ceux qui rendent tôt en mettent dix. VU
+    // DANS L'ATELIER : comptée comme une « notion », elle s'annonçait « 2 à
+    // 5 min », et la séance qui la portait semblait tenir dans l'heure.
+    epreuve: [60, 120]
 };
 
 /** Un jeu ne se compte pas en questions : on y joue une manche. */

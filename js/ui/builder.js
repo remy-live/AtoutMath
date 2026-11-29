@@ -14,7 +14,7 @@
 
 import { exercices, getExerciseById, paramSchemaOf, estNotable } from '../data/catalog.js';
 import { state } from '../core/state.js';
-import { makePath, makeStep, makeMessage, estUnMessage, normalizePath, totalItems, memeContenu }
+import { makePath, makeStep, formeImposee, makeMessage, estUnMessage, normalizePath, totalItems, memeContenu }
     from '../core/path.js';
 import { TITRE_MAX, LONGUEUR_MAX, inviteDuMot } from '../core/messageEtape.js';
 import { resolvePolicy, isEvaluation, describePolicy, MODES } from '../core/policy.js';
@@ -399,7 +399,10 @@ function openPresentation(steps, buildWorldMap) {
         const src = state.currentPath.steps[i] || {};
         const nb = src.nbItems ?? step.nbItems;
         const seuil = src.threshold ?? nb;
-        regle.textContent = nb ? `${nb} question${nb > 1 ? 's' : ''} · ✔ ${seuil} pour valider` : '';
+        regle.textContent = !nb ? ''
+            : (getExerciseById(src.exerciseId || step.exerciseId) || {}).epreuve
+                ? `${nb} questions · épreuve notée`
+                : `${nb} question${nb > 1 ? 's' : ''} · ✔ ${seuil} pour valider`;
         pos.textContent = `${i + 1} / ${steps.length}`;
         prev.disabled = i === 0;
         next.disabled = i === steps.length - 1;
@@ -1504,7 +1507,13 @@ function stepRow(step, index, policy) {
     rule.title = `${seuil} bonne${seuil > 1 ? 's' : ''} réponse${seuil > 1 ? 's' : ''} exigée${seuil > 1 ? 's' : ''} sur ${step.nbItems}`
         + (step.timeLimit ? ` • chronomètre ${step.timeLimit} s` : '')
         + (policy.grading && step.weight > 1 ? ` • poids ×${step.weight} dans la note` : '');
-    rule.innerHTML = `<b class="path-step-seuil">✔ ${seuil}/${step.nbItems}</b>`
+    // UNE ÉPREUVE N'A PAS DE SEUIL : « ✔ 0/10 » se lirait « zéro exigée »,
+    // vrai et illisible. Elle se NOTE — on le dit.
+    const epreuve = (getExerciseById(step.exerciseId) || {}).epreuve;
+    if (epreuve) rule.title = `Épreuve notée : ${step.nbItems} questions, aucune note exigée pour passer à la suite.`;
+    rule.innerHTML = (epreuve
+        ? `<b class="path-step-seuil">📝 ${step.nbItems} q. · notée</b>`
+        : `<b class="path-step-seuil">✔ ${seuil}/${step.nbItems}</b>`)
         + (extras.length ? `<span class="path-step-extras"> • ${escapeHtml(extras.join(' • '))}</span>` : '');
     head.appendChild(rule);
 
@@ -1795,6 +1804,12 @@ export function duplicateStep(stepId) {
     const i = steps.findIndex(s => s.stepId === stepId);
     if (i === -1) return;
     const clone = { ...steps[i], stepId: makeStep(steps[i].exerciseId).stepId, overrides: { ...steps[i].overrides } };
+    // UNE ÉPREUVE DUPLIQUÉE A SON PROPRE SUJET : la copie de la graine aurait
+    // reposé, deux étapes plus loin, les dix questions déjà corrigées.
+    if (clone.overrides.graine) {
+        delete clone.overrides.graine;
+        Object.assign(clone, formeImposee(clone, { tirerLaGraine: true }));
+    }
     steps.splice(i + 1, 0, clone);
     renderTeacherPath();
 }

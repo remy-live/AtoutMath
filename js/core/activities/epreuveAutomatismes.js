@@ -23,7 +23,7 @@
 // les mêmes, dans l'ordre, et lui donne chaque réponse : la note, le relevé
 // et les compétences passent par le chemin de toutes les autres questions.
 
-import { automatismesGenerator, nouvelleGraine, casesDe, MINUTES_EPREUVE, reponseLisible as lisible } from '../automatismes.js';
+import { automatismesGenerator, nouvelleGraine, casesDe, MINUTES_EPREUVE, reponseLisible as lisible, themesDesParams } from '../automatismes.js';
 import { evaluate } from '../items.js';
 
 const STYLE = `
@@ -97,7 +97,7 @@ export function mount(container, session, opts = {}) {
     // même copie pour toute la classe ; absente — l'élève s'entraîne seul —,
     // on en tire une ici, et c'est elle que la session relira en rendant.
     if (!session.params.graine) session.params.graine = nouvelleGraine();
-    const n = Number(session.nbItems) || (session.params.themes || []).length || 10;
+    const n = Number(session.nbItems) || themesDesParams(session.params).length || 10;
     const questions = [];
     for (let i = 0; i < n; i++) questions.push(automatismesGenerator.generate(session.params, { index: i }));
 

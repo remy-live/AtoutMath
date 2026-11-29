@@ -2526,8 +2526,13 @@ export class Runner {
         // cette garantie, le bouton serait un piège tendu aux plus
         // consciencieux.
         const rang = step ? this.steps.indexOf(step) : -1;
+        // NI APRÈS UNE ÉPREUVE (voir `epreuve` au catalogue) : refaite, elle
+        // reposerait le MÊME sujet — la graine est celle de la classe —, déjà
+        // corrigé sous ses yeux. Ce qui l'améliore, c'est « M'améliorer » au
+        // bilan, qui rouvre chaque question ratée dans son exercice.
         const peutRefaire = passed && !sansFaute && !jeu
-            && this.policy.mode !== 'evaluation' && rang >= 0;
+            && this.policy.mode !== 'evaluation' && rang >= 0
+            && !(step && step.exercise && step.exercise.epreuve);
 
         this.canvas.innerHTML = `
             <div class="run-screen">
