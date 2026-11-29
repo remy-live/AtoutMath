@@ -266,3 +266,59 @@ export const automatismesGenerator = {
         };
     }
 };
+
+// ── LE BILAN, THÈME PAR THÈME ────────────────────────────────────────────
+//
+// Rémy, sur la proposition du tableau élèves × thèmes : « reprends ». Le
+// serveur rend, pour chaque élève, ses questions d'automatismes comptées par
+// thème, toutes épreuves confondues (`automatismes` dans /teacher/report).
+// Ici, on en fait le tableau, et ce que la classe doit reprendre.
+
+/** Le taux en dessous duquel un thème est à reprendre, au-dessus duquel il tient. */
+export const SEUIL_FRAGILE = 0.5;
+export const SEUIL_ACQUIS = 0.75;
+/** Pas de verdict sur moins de questions que cela : deux réponses ne disent rien. */
+export const QUESTIONS_MINIMUM = 3;
+
+/**
+ * @param {Array} lignes les élèves du bilan : { firstName, automatismes: { epreuves, themes } }
+ * @returns {{themes, eleves, classe, aReprendre, tient, epreuves}}
+ */
+export function bilanDesAutomatismes(lignes = []) {
+    const vus = new Set();
+    const eleves = lignes.map(l => {
+        const a = (l && l.automatismes) || {};
+        const cases = (a.themes && !Array.isArray(a.themes)) ? a.themes : {};
+        Object.keys(cases).forEach(t => vus.add(t));
+        return { prenom: l.firstName || '', epreuves: Number(a.epreuves) || 0, cases };
+    });
+    // LES COLONNES DANS L'ORDRE DES THÈMES, et non dans l'ordre d'arrivée :
+    // d'une semaine à l'autre, « Fractions » reste à la même place.
+    const ordre = THEMES.map(t => t.id);
+    const themes = [...vus].sort((a, b) => (ordre.indexOf(a) + 1 || 99) - (ordre.indexOf(b) + 1 || 99));
+    const classe = {};
+    for (const t of themes) {
+        let posees = 0, justes = 0;
+        for (const e of eleves) {
+            const c = e.cases[t];
+            if (c) { posees += Number(c.posees) || 0; justes += Number(c.justes) || 0; }
+        }
+        classe[t] = { posees, justes, taux: posees ? justes / posees : null };
+    }
+    const fiables = themes.filter(t => classe[t].posees >= QUESTIONS_MINIMUM);
+    const aReprendre = fiables.filter(t => classe[t].taux < SEUIL_FRAGILE)
+        .sort((a, b) => classe[a].taux - classe[b].taux).slice(0, 3);
+    const tient = fiables.filter(t => classe[t].taux >= SEUIL_ACQUIS)
+        .sort((a, b) => classe[b].taux - classe[a].taux).slice(0, 3);
+    return {
+        themes, eleves, classe, aReprendre, tient,
+        epreuves: Math.max(0, ...eleves.map(e => e.epreuves))
+    };
+}
+
+/** La couleur d'une case : 'acquis', 'moyen', 'fragile', ou '' sans verdict. */
+export function niveauDuTaux(justes, posees) {
+    if (!posees) return '';
+    const t = justes / posees;
+    return t >= SEUIL_ACQUIS ? 'acquis' : t >= SEUIL_FRAGILE ? 'moyen' : 'fragile';
+}

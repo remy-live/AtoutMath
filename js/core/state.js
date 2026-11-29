@@ -371,7 +371,10 @@ export const state = {
             // quel que soit le nombre d'essais permis (voir `copie` dans
             // itemSession.submit). Sans ce drapeau, le meneur attendait un
             // second essai qui ne viendrait jamais, et l'étape ne finissait pas.
-            definitif: !!a.definitif
+            definitif: !!a.definitif,
+            // Le thème d'une question d'automatismes — voir itemSession.submit.
+            // Absent partout ailleurs : on ne l'écrit pas pour rien.
+            ...(a.theme ? { theme: a.theme } : {})
         };
         journal.emit(EventTypes.ATTEMPT, payload);
         // Le chronomètre du contexte REPART à zéro.

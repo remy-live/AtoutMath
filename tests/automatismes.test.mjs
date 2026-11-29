@@ -127,3 +127,47 @@ test('LE MENEUR CLÔT UNE QUESTION RENDUE SUR UNE COPIE', () => {
     const copie = sansCommentaires(readFileSync(new URL('../js/core/activities/epreuveAutomatismes.js', import.meta.url), 'utf8'));
     assert.match(copie, /session\.submit\([^)]*\{ copie: true/);
 });
+
+// ── LE BILAN, THÈME PAR THÈME ───────────────────────────────────────────────
+// Rémy : « reprends », sur le tableau élèves × thèmes proposé.
+
+test('CHAQUE RÉPONSE D\'AUTOMATISMES EMPORTE SON THÈME JUSQU\'AU JOURNAL', async () => {
+    const { journal } = await import('../js/core/journal.js');
+    const gen = {
+        id: 'test.theme', label: 'Thème', answerKinds: ['numeric'], resolvedSkills: ['num.add.entiers'], params: [],
+        generate(params, ctx) {
+            const it = makeItem({ seed: ctx.rng.seed, generatorId: 'test.theme', skillId: 'num.add.entiers',
+                answerKind: 'numeric', prompt: { text: '1 + 1', html: '' }, answer: 2 });
+            return { ...it, meta: { ...(it.meta || {}), automatisme: { theme: 'fractions' } } };
+        }
+    };
+    const s = new ItemSession({ generator: gen, params: {} });
+    s.next();
+    s.submit('2', { copie: true });
+    const e = journal.all().filter(x => x.payload && x.payload.generatorId === 'test.theme').pop();
+    assert.equal(e && e.payload.theme, 'fractions', 'sans thème, le bilan ne saurait pas QUOI reprendre');
+});
+
+test('LE TABLEAU ÉLÈVES × THÈMES : colonnes dans l\'ordre des thèmes, la classe en bas, ce qu\'il faut reprendre', async () => {
+    const { bilanDesAutomatismes, niveauDuTaux } = await import('../js/core/automatismes.js');
+    const lignes = [
+        { firstName: 'Léa', automatismes: { epreuves: 2, themes: {
+            volumes: { posees: 2, justes: 2 }, fractions: { posees: 2, justes: 0 } } } },
+        { firstName: 'Tom', automatismes: { epreuves: 1, themes: {
+            fractions: { posees: 1, justes: 0 }, pourcentages: { posees: 1, justes: 1 } } } },
+        // L'élève sans épreuve : le serveur rend une LISTE vide, pas une table.
+        { firstName: 'Zoé', automatismes: { epreuves: 0, themes: [] } }
+    ];
+    const b = bilanDesAutomatismes(lignes);
+    assert.deepEqual(b.themes, ['fractions', 'pourcentages', 'volumes'], 'les colonnes suivent la liste des thèmes');
+    assert.deepEqual(b.classe.fractions, { posees: 3, justes: 0, taux: 0 });
+    assert.deepEqual(b.aReprendre, ['fractions']);
+    // DEUX QUESTIONS NE FONT PAS UN VERDICT : « volumes » (2/2) ne « tient » pas encore.
+    assert.deepEqual(b.tient, []);
+    assert.equal(b.eleves[2].epreuves, 0);
+    assert.equal(b.epreuves, 2);
+    assert.equal(niveauDuTaux(3, 4), 'acquis');
+    assert.equal(niveauDuTaux(1, 2), 'moyen');
+    assert.equal(niveauDuTaux(0, 3), 'fragile');
+    assert.equal(niveauDuTaux(0, 0), '');
+});

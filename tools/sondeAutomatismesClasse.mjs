@@ -71,6 +71,7 @@ try {
     // ouvrent la séance, et les deux copies doivent être identiques mot pour
     // mot. Le sujet ne dépend que de la séance, jamais de qui la compose.
     const erreursEleve = [];
+    const pagesEleve = [];
     const ouvrirCopie = async (photo) => {
         const c = await s.nav.newContext({ viewport: { width: 1200, height: 1400 } });
         ctxs.push(c);
@@ -96,6 +97,7 @@ try {
         }
         if (!copie) { await eleve.screenshot({ path: "tools/tmp/auto-eleve-bloque.png" }); return null; }
         if (photo) await eleve.screenshot({ path: photo });
+        pagesEleve.push(eleve);
         return eleve.evaluate(() => ({
             vus: [...document.querySelectorAll("#game-layer .au-q .au-enonce")].map(e => e.innerText.replace(/\s+/g, " ").trim()),
             themes: [...document.querySelectorAll("#game-layer .au-num")].map(e => e.textContent.replace(/\s+/g, " ").trim())
@@ -109,6 +111,49 @@ try {
         const deux = await ouvrirCopie(null);
         const memes = !!deux && deux.vus.length === 10 && deux.vus.every((t, i) => t === un.vus[i]);
         exiger(memes, "un second appareil reçoit la même copie, mot pour mot", deux ? deux.vus[0].slice(0, 60) : "pas de copie");
+    }
+    // ── L'ÉLÈVE REND SA COPIE, ET LE BILAN SE REMPLIT ─────────────────────
+    //
+    // Rémy, sur le tableau élèves × thèmes : « reprends ». On répond « 1 »
+    // partout — le sujet n'est jamais envoyé en clair à l'élève, et c'est
+    // voulu —, on rend, et le professeur doit trouver la ligne de Tom remplie,
+    // thème par thème, dans « Bilans › Automatismes ».
+    if (pagesEleve[0]) {
+        const e = pagesEleve[0];
+        for (const c of await e.$$("#game-layer [data-champ]")) await c.fill("1");
+        await e.click("#game-layer [data-rendre]");
+        await e.click("#game-layer [data-rendre]");
+        await dormir(600);
+        await e.click("#game-layer [data-terminer]");
+        let rendu = null;
+        for (let i = 0; i < 40 && !rendu; i++) {
+            await dormir(1000);
+            rendu = await s.page.evaluate(async () => {
+                const { mesClasses, auServeur } = await import("./js/core/espaceProf.js");
+                const r = await mesClasses();
+                const c = ((r && r.classes) || r || []).find((x) => /6e B/.test(x.name || ""));
+                const b = await auServeur("/teacher/report", { classId: c.id });
+                const tom = (b.students || []).find(x => /tom/i.test(x.firstName || ""));
+                return tom && tom.automatismes && tom.automatismes.epreuves ? tom.automatismes : null;
+            });
+        }
+        exiger(!!rendu, "le serveur compte la copie de Tom, thème par thème",
+            rendu ? Object.entries(rendu.themes).map(([t, v]) => `${t} ${v.justes}/${v.posees}`).join(" ") : "rien après 40 s");
+        if (rendu) exiger(Object.keys(rendu.themes).length === 10, "dix thèmes comptés", `${Object.keys(rendu.themes).length}`);
+        await s.doitExister("#ec-racine [data-onglet=\"bilans\"]", "l'onglet « Bilans »");
+        await s.page.click("#ec-racine [data-onglet=\"bilans\"]");
+        await dormir(2500);
+        await s.doitExister("[data-sous-bilan=\"automatismes\"]", "le sous-onglet « Automatismes »");
+        await s.page.click("[data-sous-bilan=\"automatismes\"]");
+        await dormir(800);
+        await s.doitExister("[data-auto-tableau]", "le tableau élèves × thèmes");
+        const tab = await s.page.evaluate(() => {
+            const t = document.querySelector("[data-auto-tableau]");
+            return { colonnes: t.querySelectorAll("thead .ec-auto-th").length,
+                tom: [...t.querySelectorAll("tbody tr")].map(r => r.innerText.replace(/\s+/g, " ")).find(x => /Tom/i.test(x)) || "" };
+        });
+        exiger(tab.colonnes === 10 && /\d\s*\/\s*1/.test(tab.tom), "le tableau montre les dix thèmes et la ligne de Tom", tab.tom.slice(0, 120));
+        await s.photo("[data-auto-tableau]", "tools/tmp/auto-bilan-classe.png");
     }
     exiger(!s.erreurs.length && !erreursEleve.length, 'erreurs de page : 0', [...s.erreurs, ...erreursEleve].join(' | '));
     exiger(!s.fenetresNatives.length, 'aucune fenêtre native');

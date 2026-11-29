@@ -8554,3 +8554,15 @@ deux** — 19 novembre
 - *Ce qui manque* — `s.entrerCommeEleve(login, code)` dans `tools/sonde.mjs`,
   qui ouvre un second navigateur, passe la porte, la carte et l'annonce, et
   rend la page de l'élève dans sa séance.
+
+**Un `$$` avalé par `String.replace`** — 29 novembre
+
+- *Ce que je voulais faire* — insérer dans une sonde un bloc de code
+  Playwright (`page.$$(…)`) avec un `node -e` et `s.replace(ancre, bloc)`.
+- *Ce qui a coûté* — un passage de sonde de quatre minutes : dans la chaîne de
+  remplacement, `$$` vaut `$`, et `e.$$(…)` est devenu `e.$(…)` — « is not
+  iterable », à une ligne sans rapport apparent.
+- *Combien de fois* — |
+- *Ce qui manque* — rien : `tools/remplacer.mjs --depuis` remplace par
+  `split`/`join` et ne connaît pas ce piège. C'est lui qu'il faut prendre,
+  même pour un gros bloc.

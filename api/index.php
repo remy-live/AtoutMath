@@ -1403,6 +1403,31 @@ function handleTeacherReport(): void
             }
         }
 
+        // ── LES AUTOMATISMES, THÈME PAR THÈME, D'UNE ÉPREUVE À L'AUTRE ─────
+        //
+        // RÉMY : « des épreuves à automatismes comme c'est demandé. 10
+        // questions de 10 thèmes différents ». Toutes les questions portent
+        // le même exercice ; c'est leur `theme` qui les range. On cumule TOUTES
+        // les épreuves de l'élève : c'est la suite des épreuves qui dit si un
+        // thème tient, pas une épreuve seule.
+        //
+        // UNE QUESTION = UNE TENTATIVE ICI : la copie se rend en une fois, sans
+        // second essai (`definitif`). On compte quand même la première
+        // tentative seule, comme partout ailleurs dans ce fichier.
+        $auto = ['epreuves' => 0, 'themes' => []];
+        $runsAuto = [];
+        foreach ($attempts as $a) {
+            $th = (string) ($a['theme'] ?? '');
+            if ($th === '' || (int) ($a['attemptIndex'] ?? 0) !== 0) continue;
+            if (!isset($auto['themes'][$th])) $auto['themes'][$th] = ['posees' => 0, 'justes' => 0];
+            $auto['themes'][$th]['posees']++;
+            if (!empty($a['correct'])) $auto['themes'][$th]['justes']++;
+            $runsAuto[(string) ($a['runId'] ?? '')] = true;
+        }
+        $auto['epreuves'] = count($runsAuto);
+        // Voir la remarque sur `[]` et `{}` plus bas : un élève sans épreuve
+        // reçoit une LISTE vide, que l'écran lit comme une table vide.
+
         // LES ERREURS JAMAIS REPRISES, ET LES NOTIONS QU'ELLES DÉSIGNENT.
         //
         // RÉMY, devant la colonne des conseils : « il faut plutôt préciser en
@@ -1458,6 +1483,7 @@ function handleTeacherReport(): void
             // c'est la deuxième fois que cette règle de PHP coûte une heure
             // dans ce fichier (voir `exercices` dans `handleTeacherPaths`).
             'parSeance' => $parSeance,
+            'automatismes' => $auto,
             'lastNote' => $graded ? ['note' => $graded[0]['note'], 'sur' => $graded[0]['sur'], 'pathName' => $graded[0]['pathName']] : null,
             'notes' => array_map(fn($b) => [
                 'runId' => $b['runId'], 'pathName' => $b['pathName'],

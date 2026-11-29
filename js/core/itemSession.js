@@ -467,7 +467,12 @@ export class ItemSession {
                 misconception: verdict.misconception,
                 explanation: this.item.explanation,
                 points,
-                definitif: !!opts.copie
+                definitif: !!opts.copie,
+                // LE THÈME D'UNE QUESTION D'AUTOMATISMES. Toutes portent le même
+                // exercice, « Épreuve d'Automatismes » : sans le thème, le bilan
+                // ne saurait pas dire que la classe tient les fractions et rate
+                // les conversions — ce que Rémy veut lire d'une épreuve à l'autre.
+                theme: (this.item.meta && this.item.meta.automatisme && this.item.meta.automatisme.theme) || null
             });
         }
 

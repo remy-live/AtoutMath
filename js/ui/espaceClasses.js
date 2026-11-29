@@ -40,7 +40,8 @@ import { makeStep } from '../core/path.js';
 import { PAR_DEFAUT as BAC_PAR_DEFAUT, jeuxDuBac } from '../core/bacASable.js';
 import { faireUneSessionExpress, MINUTES_PAR_DEFAUT } from '../core/sessionExpress.js';
 import {
-    faireUneEpreuve, themesDuNiveau, themesParDefaut, niveauDe, NIVEAUX, MINUTES_EPREUVE
+    faireUneEpreuve, themesDuNiveau, themesParDefaut, niveauDe, NIVEAUX, MINUTES_EPREUVE,
+    bilanDesAutomatismes, niveauDuTaux, themeDe
 } from '../core/automatismes.js';
 import { Shortcodes } from '../core/shortcodes.js';
 // LE DEVOIR À LA MAISON — ses dates, ses mots, et le tableau de qui l'a rendu.
@@ -2147,6 +2148,10 @@ function quandLisible(quand) {
 const SOUS_BILANS = [
     ['ensemble', 'D\'ensemble'],
     ['seance', 'Par séance'],
+    // AUTOMATISMES — RÉMY : « des épreuves à automatismes comme c'est
+    // demandé », puis « reprends » sur le tableau élèves × thèmes. Une épreuve
+    // seule dit une note ; la suite des épreuves dit QUEL THÈME reprendre.
+    ['automatismes', 'Automatismes'],
     ['conseils', 'Conseils'],
     // CONNEXIONS — RÉMY : « J'aimerai aussi que tu enregistres les connexions
     // que je puisse suivre ce qu'ils font ». Il est dans les bilans parce que
@@ -2173,6 +2178,7 @@ function bilansHtml() {
     </nav>`;
 
     if (quel === 'seance') return barre + detailParExerciceHtml(lignes);
+    if (quel === 'automatismes') return barre + automatismesHtml(lignes);
     if (quel === 'conseils') return barre + conseilsHtml(lignes);
     if (quel === 'connexions') return barre + connexionsHtml();
 
@@ -2184,6 +2190,48 @@ function bilansHtml() {
         + reprendreHtml(notions, r.eleves)
         + comprisHtml(notionsComprises(lignes), r.eleves)
         + tableauBilanHtml(lignes);
+}
+
+/**
+ * LES AUTOMATISMES, ÉLÈVE PAR ÉLÈVE ET THÈME PAR THÈME.
+ *
+ * UNE CASE DIT « 2 / 3 » ET NON « 67 % » : sur trois questions, un
+ * pourcentage fait croire à une mesure fine. La couleur porte le verdict,
+ * le nombre dit sur combien il repose. La dernière ligne est la classe, et
+ * c'est elle qui décide de la prochaine séance : en tête, les thèmes à
+ * reprendre, puis ceux qui tiennent.
+ */
+function automatismesHtml(lignes) {
+    const b = bilanDesAutomatismes(lignes);
+    if (!b.themes.length) {
+        return `<div class="ec-vide ec-vide--invite">
+            <p class="ec-vide-grand">Aucune épreuve d'automatismes rendue pour l'instant.</p>
+            <p class="ec-note">Lancez-en une depuis « Les séances » : le tableau élèves × thèmes
+                se remplit à chaque copie rendue, d'une épreuve à l'autre.</p></div>`;
+    }
+    const nom = (t) => (themeDe(t) || { nom: t }).nom;
+    const pct = (c) => (c && c.posees ? Math.round((c.justes / c.posees) * 100) : null);
+    const liste = (ids) => ids.map(t => `<b>${esc(nom(t))}</b> (${pct(b.classe[t])} %)`).join(', ');
+    const tete = `<p class="ec-note ec-note--bloc">${b.epreuves} épreuve${b.epreuves > 1 ? 's' : ''}
+            au plus par élève, toutes comptées ensemble.
+            ${b.aReprendre.length ? `<br>À reprendre en classe : ${liste(b.aReprendre)}.` : ''}
+            ${b.tient.length ? `<br>Ce qui tient : ${liste(b.tient)}.` : ''}</p>`;
+    const cellule = (c) => {
+        if (!c || !c.posees) return '<td class="ec-auto-case">—</td>';
+        return `<td class="ec-auto-case ec-auto-case--${niveauDuTaux(c.justes, c.posees)}">${c.justes}&nbsp;/&nbsp;${c.posees}</td>`;
+    };
+    return `<section class="ec-bloc">
+        <h3 class="ec-h3">Automatismes, thème par thème</h3>
+        ${tete}
+        <div class="ec-table-cadre"><table class="ec-table ec-table--auto" data-auto-tableau>
+            <thead><tr><th scope="col">Élève</th><th scope="col">Épreuves</th>
+                ${b.themes.map(t => `<th scope="col" class="ec-auto-th">${esc(nom(t))}</th>`).join('')}</tr></thead>
+            <tbody>${b.eleves.map(e => `<tr><th scope="row">${esc(e.prenom)}</th><td>${e.epreuves || '—'}</td>
+                ${b.themes.map(t => cellule(e.cases[t])).join('')}</tr>`).join('')}</tbody>
+            <tfoot><tr><th scope="row">La classe</th><td></td>
+                ${b.themes.map(t => cellule(b.classe[t])).join('')}</tr></tfoot>
+        </table></div>
+    </section>`;
 }
 
 /**

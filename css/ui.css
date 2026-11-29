@@ -6271,3 +6271,21 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .ec-auto-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; margin: 8px 0; }
 .ec-auto-theme { display: flex; gap: 8px; align-items: center; min-height: 36px; cursor: pointer; }
 .ec-auto-theme input { width: 20px; height: 20px; }
+
+/* LE TABLEAU ÉLÈVES × THÈMES. La couleur porte le verdict, le nombre dit sur
+   combien de questions il repose. Teintes mêlées au fond : elles suivent le
+   thème et la roue de contraste. */
+.ec-table--auto td, .ec-table--auto th { text-align: center; white-space: nowrap; }
+.ec-table--auto tbody th, .ec-table--auto tfoot th { text-align: left; }
+/* PLUS PRÉCIS QUE LA RÈGLE DES TABLEAUX, qui tient les en-têtes sur une
+   ligne : regardé, « Écrire les nombres » et « Décimaux et fractions
+   décimales » se chevauchaient. Le nom passe à la ligne, dans sa colonne. */
+.ec-table.ec-table--auto thead th.ec-auto-th {
+    font-size: .74rem; white-space: normal; line-height: 1.2; min-width: 6.5em; max-width: 8.5em;
+    vertical-align: bottom; overflow-wrap: break-word; hyphens: auto;
+}
+.ec-auto-case { font-variant-numeric: tabular-nums; font-weight: 700; }
+.ec-auto-case--acquis { background: color-mix(in srgb, var(--success) 22%, var(--bg-panel)); }
+.ec-auto-case--moyen { background: color-mix(in srgb, var(--warning) 24%, var(--bg-panel)); }
+.ec-auto-case--fragile { background: color-mix(in srgb, var(--danger) 24%, var(--bg-panel)); }
+.ec-table--auto tfoot th, .ec-table--auto tfoot td { border-top: 2px solid var(--border); }

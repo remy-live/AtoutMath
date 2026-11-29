@@ -484,6 +484,20 @@ $aPousser[] = [
     'payload' => ['exerciseId' => 'num-frac', 'skillId' => 'num.frac.comparer',
                   'correct' => true, 'attemptIndex' => 1, 'runId' => 'run-detail'],
 ];
+// DEUX ÉPREUVES D'AUTOMATISMES : le bilan doit compter THÈME PAR THÈME, toutes
+// épreuves ensemble. Rémy : « reprends », sur le tableau élèves × thèmes.
+// Fractions : juste à la première, fausse à la seconde ; Volumes : faux une fois.
+foreach ([['run-auto-1', 'fractions', true], ['run-auto-1', 'volumes', false],
+          ['run-auto-2', 'fractions', false]] as $k => [$run, $theme, $juste]) {
+    $aPousser[] = [
+        'id' => sprintf('%08x-6666-4222-8333-%012x', $k, $k),
+        'type' => 'attempt',
+        'ts' => (int) (microtime(true) * 1000),
+        'payload' => ['exerciseId' => 'auto-epreuve', 'skillId' => 'num.frac.comparer',
+                      'correct' => $juste, 'attemptIndex' => 0, 'runId' => $run,
+                      'theme' => $theme, 'definitif' => true],
+    ];
+}
 json('/sync', ['deviceId' => 'essai', 'cursor' => 0, 'events' => $aPousser], $lea);
 
 $bilan = json('/teacher/report', ['classId' => $classe['id']], $jetonProf);
@@ -493,6 +507,12 @@ foreach ($bilan['json']['students'] ?? [] as $ligne) {
 }
 $faibles = array_column($sienne['weakSkills'] ?? [], 'skillId');
 $fortes  = array_column($sienne['strongSkills'] ?? [], 'skillId');
+$auto = $sienne['automatismes'] ?? [];
+verifier('les automatismes se comptent thème par thème, d\'une épreuve à l\'autre',
+    ($auto['epreuves'] ?? 0) === 2
+    && ($auto['themes']['fractions'] ?? null) === ['posees' => 2, 'justes' => 1]
+    && ($auto['themes']['volumes'] ?? null) === ['posees' => 1, 'justes' => 0],
+    json_encode($auto));
 verifier('le bilan rend aussi les notions SOLIDES, pas seulement les fragiles',
     in_array('calc.add.entiers', $fortes, true),
     'solides : ' . implode(', ', $fortes));

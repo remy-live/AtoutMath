@@ -9125,3 +9125,21 @@ CE QUI A ÉTÉ FAIT (v1262) :
 
 PAS ENCORE FAIT, À PROPOSER : la version papier de l'épreuve, et le tableau
 élèves × thèmes d'une épreuve à l'autre.
+
+> « reprends »
+
+Pris comme : la suite, dans l'ordre recommandé — d'abord le tableau élèves ×
+thèmes d'une épreuve à l'autre, puis la version papier.
+
+CE QUI A ÉTÉ FAIT (v1263) — LE TABLEAU ÉLÈVES × THÈMES :
+
+- Chaque réponse d'automatismes emporte son THÈME jusqu'au serveur (toutes
+  portent le même exercice ; sans le thème, on ne saurait pas quoi reprendre).
+- `/teacher/report` compte, par élève, les questions et les réussites de
+  chaque thème, toutes épreuves confondues, et le nombre d'épreuves.
+- Bilans › « Automatismes » : une ligne par élève, une colonne par thème
+  (dans l'ordre de la liste des thèmes), « 2 / 3 » dans la case et la couleur
+  pour le verdict, la classe en bas ; au-dessus, ce qu'il faut reprendre en
+  classe et ce qui tient — jamais sur moins de trois questions.
+- Regardé : les noms de thèmes se chevauchaient dans l'en-tête (la règle des
+  tableaux les tenait sur une ligne) ; ils passent maintenant à la ligne.
