@@ -41,7 +41,7 @@ import { PAR_DEFAUT as BAC_PAR_DEFAUT, jeuxDuBac } from '../core/bacASable.js';
 import { faireUneSessionExpress, MINUTES_PAR_DEFAUT } from '../core/sessionExpress.js';
 import {
     faireUneEpreuve, themesDuNiveau, themesParDefaut, niveauDe, NIVEAUX, MINUTES_EPREUVE,
-    bilanDesAutomatismes, niveauDuTaux, themeDe, nouvelleGraine
+    bilanDesAutomatismes, niveauDuTaux, themeDe, nouvelleGraine, correctionDeLaDerniere
 } from '../core/automatismes.js';
 import { imprimerLeSujet } from './sujetAutomatismes.js';
 import { Shortcodes } from '../core/shortcodes.js';
@@ -2194,6 +2194,40 @@ function bilansHtml() {
 }
 
 /**
+ * LA DERNIÈRE ÉPREUVE, QUESTION PAR QUESTION — pour corriger au tableau.
+ *
+ * Rémy : « Comment un élève qui se plante à une question peut s'améliorer ? »,
+ * puis « les 4 ». Toute la classe a composé sur le même sujet : on dit, pour
+ * chaque question, combien l'ont réussie, et l'on nomme celles à corriger
+ * D'ABORD — moins de la moitié de justes. La question se déplie, figure
+ * comprise, pour la projeter.
+ */
+function correctionAuTableauHtml(lignes) {
+    const c = correctionDeLaDerniere(lignes);
+    if (!c || !c.questions.length) return '';
+    const taux = (q) => (q.posees ? q.justes / q.posees : 1);
+    // TROIS AU PLUS, les plus ratées : regardé, une épreuve toute ratée
+    // énumérait les dix questions, ce qui ne dit plus par où commencer.
+    const dabord = c.questions.filter(q => q.posees && taux(q) < 0.5)
+        .sort((a, b) => taux(a) - taux(b) || a.rang - b.rang).slice(0, 3);
+    return `<section class="ec-bloc" data-auto-correction>
+        <h3 class="ec-h3">La dernière épreuve, question par question</h3>
+        <p class="ec-note ec-note--bloc">Automatismes ${esc(c.niveau)} — ${c.copies} copie${c.copies > 1 ? 's' : ''} rendue${c.copies > 1 ? 's' : ''}.
+            ${dabord.length ? `À corriger d'abord au tableau : ${dabord.map(q => `<b>question ${q.rang + 1}</b>`).join(', ')}.`
+        : 'Aucune question n\'a été ratée par la moitié de la classe.'}</p>
+        <ol class="ec-auto-questions">${c.questions.map(q => `
+            <li class="ec-auto-question ec-auto-question--${niveauDuTaux(q.justes, q.posees)}" value="${q.rang + 1}">
+                <details>
+                    <summary><span class="ec-auto-q-nom">${esc(q.nom)}</span>
+                        <span class="ec-auto-q-texte">${esc(q.texte)}</span>
+                        <span class="ec-auto-q-score">${q.justes}&nbsp;/&nbsp;${q.posees}</span></summary>
+                    <div class="ec-auto-q-corps">${q.html}<p>Réponse : <b>${esc(q.reponse)}</b></p></div>
+                </details>
+            </li>`).join('')}</ol>
+    </section>`;
+}
+
+/**
  * LES AUTOMATISMES, ÉLÈVE PAR ÉLÈVE ET THÈME PAR THÈME.
  *
  * UNE CASE DIT « 2 / 3 » ET NON « 67 % » : sur trois questions, un
@@ -2221,7 +2255,7 @@ function automatismesHtml(lignes) {
         if (!c || !c.posees) return '<td class="ec-auto-case">—</td>';
         return `<td class="ec-auto-case ec-auto-case--${niveauDuTaux(c.justes, c.posees)}">${c.justes}&nbsp;/&nbsp;${c.posees}</td>`;
     };
-    return `<section class="ec-bloc">
+    return correctionAuTableauHtml(lignes) + `<section class="ec-bloc">
         <h3 class="ec-h3">Automatismes, thème par thème</h3>
         ${tete}
         <div class="ec-table-cadre"><table class="ec-table ec-table--auto" data-auto-tableau>
@@ -4747,6 +4781,7 @@ async function brancher(e, redessiner) {
              <label class="ec-auto-niveau">Niveau
                 <select data-epreuve-auto-niveau>${NIVEAUX.map(n => `<option value="${n}"${n === niveau ? ' selected' : ''}>${n}</option>`).join('')}</select>
              </label>
+             <p class="ec-note ec-note--bloc" data-epreuve-auto-reprendre hidden></p>
              <div class="ec-auto-themes" data-epreuve-auto-liste>${cases(niveau)}</div>
              <p class="ec-note" data-epreuve-auto-compte></p>
              <div class="ec-echeance-gestes">
@@ -4771,6 +4806,44 @@ async function brancher(e, redessiner) {
         };
         boite.querySelector('[data-epreuve-auto-liste]').onchange = compter;
         compter();
+        // ── À L'ÉPREUVE SUIVANTE, CE QUE LA CLASSE A RATÉ ─────────────────────
+        //
+        // Rémy : « Comment un élève qui se plante à une question peut
+        // s'améliorer ? », puis « les 4 ». Une erreur retravaillée puis REVUE
+        // quelques jours plus tard est celle qui reste corrigée : la fenêtre
+        // propose donc les thèmes que la classe rate le plus — ceux du
+        // tableau des bilans, avec la même règle (trois questions au moins).
+        const proposerLaReprise = (lignes) => {
+            const b = bilanDesAutomatismes(lignes || []);
+            const zone = boite.querySelector('[data-epreuve-auto-reprendre]');
+            const offerts = new Set(themesDuNiveau(niveau).map(t => t.id));
+            const aReprendre = b.aReprendre.filter(t => offerts.has(t));
+            if (!zone || !aReprendre.length) { if (zone) zone.hidden = true; return; }
+            zone.hidden = false;
+            zone.innerHTML = `Ce que la classe rate le plus : ${aReprendre.map(t => `<b>${esc((themeDe(t) || {}).nom || t)}</b>`).join(', ')}.
+                <button type="button" class="ec-bouton ec-bouton--doux" data-epreuve-auto-reprendre-go>Les reprendre dans cette épreuve</button>`;
+            zone.querySelector('[data-epreuve-auto-reprendre-go]').onclick = () => {
+                const box = (id) => boite.querySelector(`[data-epreuve-auto-theme][value="${id}"]`);
+                aReprendre.forEach(id => { const c = box(id); if (c) c.checked = true; });
+                // DIX QUESTIONS RESTENT DIX : on décoche d'abord ce que la classe
+                // TIENT, puis les derniers cochés — jamais un thème à reprendre.
+                const enTrop = () => coches().length - 10;
+                for (const id of [...b.tient, ...coches().slice().reverse()]) {
+                    if (enTrop() <= 0) break;
+                    if (aReprendre.includes(id)) continue;
+                    const c = box(id); if (c && c.checked) c.checked = false;
+                }
+                compter();
+            };
+        };
+        // LE BILAN SE REDEMANDE À CHAQUE OUVERTURE. Mesuré par la sonde : le
+        // bilan gardé en mémoire depuis l'onglet « Bilans » datait d'avant les
+        // dernières copies, et la fenêtre ne proposait rien. On montre l'ancien
+        // tout de suite s'il existe, puis le frais dès qu'il arrive.
+        if (vue.bilans && vue.bilans.students) proposerLaReprise(vue.bilans.students);
+        auServeur('/teacher/report', { classId: vue.classe && vue.classe.id })
+            .then(r => { if (r && r.students && boite.isConnected) proposerLaReprise(r.students); })
+            .catch(() => {});
         boite.querySelector('[data-epreuve-auto-imprimer]').onclick = () => {
             const themes = coches();
             if (!themes.length) { showToast('Cochez au moins un thème.', 'error'); return; }

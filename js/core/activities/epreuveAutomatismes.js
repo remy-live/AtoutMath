@@ -67,6 +67,12 @@ const STYLE = `
     .au-corrige { font-weight: 700; }
     .au-corrige--juste { color: var(--success, #15803d); }
     .au-corrige--faux { color: var(--danger, #b91c1c); }
+    .au-methode { border-top: 1px dashed var(--border, #cbd5e1); padding-top: 6px; }
+    .au-methode summary { cursor: pointer; font-weight: 700; color: var(--primary, #4f46e5); min-height: 32px;
+        display: flex; align-items: center; }
+    .au-methode p { margin: 6px 0 0; line-height: 1.45; }
+    .au-methode-dessin { margin-top: 6px; max-width: 320px; }
+    .au-methode-dessin svg { width: 100%; height: auto; }
     .au-pied { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; padding-bottom: 8px; }
     .au-touche, .au-rendre {
         font: inherit; font-weight: 800; border-radius: 12px; cursor: pointer; min-height: 44px;
@@ -260,6 +266,28 @@ export function mount(container, session, opts = {}) {
             c.className = `au-corrige au-corrige--${verdicts[i] ? 'juste' : 'faux'}`;
             c.textContent = verdicts[i] ? '✓ Juste'
                 : montrer ? `✗ La réponse était : ${lisible(q.answer)}` : '✗';
+            // « VOIR COMMENT FAIRE », REPLIÉ. Rémy : « Comment un élève qui se
+            // plante à une question peut s'améliorer ? ». La réponse seule lui
+            // dit QU'il s'est trompé, pas POURQUOI ; l'exercice d'origine sait
+            // dire sa méthode, et parfois la dessiner (la loupe des arrondis).
+            // Replié : la copie reste courte, celui qui veut comprendre ouvre.
+            if (!verdicts[i] && montrer && (q.explanation || (q.meta && q.meta.schemaCorrection))) {
+                const d = document.createElement('details');
+                d.className = 'au-methode';
+                d.innerHTML = '<summary>Voir comment faire</summary>';
+                if (q.explanation) {
+                    const p = document.createElement('p');
+                    p.textContent = q.explanation;   // du texte : « 87,451 < 87,452 » n'est pas une balise
+                    d.appendChild(p);
+                }
+                if (q.meta && q.meta.schemaCorrection) {
+                    const s = document.createElement('div');
+                    s.className = 'au-methode-dessin';
+                    s.innerHTML = q.meta.schemaCorrection;   // produit par le générateur, jamais par l'élève
+                    d.appendChild(s);
+                }
+                c.after(d);
+            }
         });
         const tete = container.querySelector('[data-compte]');
         if (tete) {

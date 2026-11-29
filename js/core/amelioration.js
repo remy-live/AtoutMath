@@ -80,23 +80,35 @@ export function etapesDAmelioration(bilan) {
     // qu'en dernier recours.
     const parCompetenceVue = new Map();
     for (const q of ((bilan && bilan.aRetravailler) || [])) {
-        if (q && q.skillId && q.exerciseId && !parCompetenceVue.has(q.skillId)
-            && getExerciseById(q.exerciseId)) {
-            parCompetenceVue.set(q.skillId, q.exerciseId);
+        // L'exercice OÙ ELLE A ÉTÉ VUE est, pour une question d'automatismes,
+        // son exercice d'origine — pas l'épreuve, qui les porte toutes.
+        const vu = (q && q.origine && q.origine.exerciseId) || (q && q.exerciseId);
+        if (q && q.skillId && vu && !parCompetenceVue.has(q.skillId) && getExerciseById(vu)) {
+            parCompetenceVue.set(q.skillId, vu);
         }
     }
 
     const parExo = new Map();
     for (const q of ((bilan && bilan.aRetravailler) || []).filter(x => x && !x.resolue)) {
         if (steps.length >= AU_PLUS_DETAPES) break;
-        const exoId = exerciseForQuestion(q);
+        // UNE QUESTION D'AUTOMATISMES SE RETRAVAILLE DANS SON EXERCICE
+        // D'ORIGINE. Mesuré (`tools/tmp/essaiAmeliorer.mjs`) : sans cela, la
+        // révision d'une épreuve ouvrait une NOUVELLE mini-épreuve au hasard,
+        // de niveau 3e par défaut — pour « … × 3 = 15 » raté en 6e, autre
+        // chose que « Facteur Manquant ». On y rejoue la question exacte
+        // (`rejeu` : sa graine, son rang, sa série), puis une semblable, avec
+        // les indices et le robot de l'exercice.
+        const origine = q.origine && q.origine.exerciseId && getExerciseById(q.origine.exerciseId) ? q.origine : null;
+        const exoId = origine ? origine.exerciseId : exerciseForQuestion(q);
         if (!exoId || vus.has(exoId)) continue;
         vus.add(exoId);
         parExo.set(exoId, steps.length);
+        const rejeu = origine && origine.rejeu;
         steps.push(makeStep(exoId, {}, {
             nbItems: 2,        // la question ratée, puis une similaire
             threshold: 2,
-            forceSeed: q.seed || null,
+            forceSeed: (rejeu && rejeu.seed) || q.seed || null,
+            rejeu: rejeu ? { index: rejeu.index, total: rejeu.total, preferredKind: 'numeric' } : null,
             titre: q.skillLabel || ''
         }));
     }

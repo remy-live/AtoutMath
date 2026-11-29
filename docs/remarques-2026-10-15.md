@@ -9176,3 +9176,22 @@ d'origine : Facteur Manquant), la révision proposait autre chose.
 
 Et sur la copie corrigée, l'élève ne lit que « La réponse était : 5 » : ni la
 méthode, ni le dessin que l'exercice d'origine sait pourtant montrer.
+
+LA RÉPONSE DE RÉMY : « les 4 ». CE QUI A ÉTÉ FAIT (v1265) :
+
+1. Sur la copie corrigée, « Voir comment faire » sous chaque réponse fausse,
+   replié : l'explication de l'exercice d'origine, et son dessin quand il en
+   a un (la loupe des arrondis).
+2. « M'améliorer » après une épreuve rouvre LA question ratée, dans son
+   exercice d'origine (indices, essais, « Montre-moi »), puis une semblable.
+   Il fallait garder où elle avait été tirée : la graine ne suffisait pas, un
+   exercice à progression la tirait au rang k d'une série de dix (`rejeu`).
+   Mesuré : 424 rejeux sur 424 identiques ; dans le navigateur, la révision
+   s'ouvre sur « Une paire de baskets… −15 % », la question même.
+3. La fenêtre de l'épreuve propose « Ce que la classe rate le plus » et le
+   reprend d'un toucher, en gardant dix questions (elle décoche d'abord ce qui
+   tient). Mesuré, et corrigé en route : elle lisait un bilan gardé en mémoire,
+   antérieur aux dernières copies.
+4. Bilans › Automatismes : « La dernière épreuve, question par question »,
+   l'énoncé, la réponse (dépliable, figure comprise, pour la projeter), le
+   nombre de justes, et les trois questions à corriger d'abord.

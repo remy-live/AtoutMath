@@ -6289,3 +6289,24 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .ec-auto-case--moyen { background: color-mix(in srgb, var(--warning) 24%, var(--bg-panel)); }
 .ec-auto-case--fragile { background: color-mix(in srgb, var(--danger) 24%, var(--bg-panel)); }
 .ec-table--auto tfoot th, .ec-table--auto tfoot td { border-top: 2px solid var(--border); }
+
+/* LA DERNIÈRE ÉPREUVE, QUESTION PAR QUESTION. Une ligne par question, la
+   couleur du taux de réussite sur le bord, et la question se déplie pour la
+   projeter. */
+.ec-auto-questions { list-style: decimal; padding-left: 1.8em; display: flex; flex-direction: column; gap: 6px; }
+.ec-auto-question { border-left: 6px solid var(--border); padding: 4px 10px; border-radius: 6px; background: var(--bg-panel); }
+.ec-auto-question--acquis { border-left-color: var(--success); }
+.ec-auto-question--moyen { border-left-color: var(--warning); }
+.ec-auto-question--fragile { border-left-color: var(--danger); }
+.ec-auto-question summary { display: grid; grid-template-columns: 11em 1fr auto; gap: 10px; align-items: baseline;
+    cursor: pointer; min-height: 32px; }
+.ec-auto-q-nom { font-size: .8rem; font-weight: 700; color: var(--text-muted); }
+.ec-auto-q-texte { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ec-auto-q-score { font-weight: 800; font-variant-numeric: tabular-nums; }
+.ec-auto-q-corps { padding: 8px 0; max-width: 520px; }
+.ec-auto-q-corps .figure-wrap { max-width: 320px; }
+.ec-auto-q-corps svg { width: 100%; height: auto; }
+@media (max-width: 640px) {
+    .ec-auto-question summary { grid-template-columns: 1fr auto; }
+    .ec-auto-q-nom { grid-column: 1 / -1; }
+}

@@ -1442,6 +1442,7 @@ export class Runner {
             runId: this.runId,
             stepId: step.stepId,
             forceSeed: step.forceSeed || null,
+            rejeu: step.rejeu || null,
             preferredKind: activity.accepts[0],
             // COMBIEN DE QUESTIONS COMPTE L'ÉTAPE. La session ne le savait
             // pas : c'est le Runner qui arrête l'étape. Une activité qui

@@ -71,7 +71,8 @@ try {
         q: document.querySelectorAll('.sj-q').length,
         figures: [...document.querySelectorAll('.sj-q svg')].filter(s => s.getBoundingClientRect().width > 120).length,
         corrige: document.querySelectorAll('.sj-corrige li').length,
-        textes: [...document.querySelectorAll('.sj-q .sj-enonce')].map(e => e.innerText.replace(/\s+/g, ' ').trim())
+        textes: [...document.querySelectorAll('.sj-q .sj-enonce')].map(e => e.innerText.replace(/\s+/g, ' ').trim()),
+        graine: (document.title.match(/sujet (\S+)/) || [])[1] || ''
     }));
     exiger(imprime.q === 10 && imprime.corrige === 10, 'le sujet imprimé a dix questions et son corrigé', `${imprime.q} / ${imprime.corrige}`);
     await feuille.pdf({ path: 'tools/tmp/auto-sujet.pdf', format: 'A4', printBackground: true });
@@ -174,6 +175,69 @@ try {
         });
         exiger(tab.colonnes === 10 && /\d\s*\/\s*1/.test(tab.tom), "le tableau montre les dix thèmes et la ligne de Tom", tab.tom.slice(0, 120));
         await s.photo("[data-auto-tableau]", "tools/tmp/auto-bilan-classe.png");
+
+        // ── LA CORRECTION AU TABLEAU : la dernière épreuve, question par question.
+        await s.doitExister("[data-auto-correction]", "la correction de la dernière épreuve");
+        const corr = await s.page.evaluate(() => {
+            const z = document.querySelector("[data-auto-correction]");
+            return { n: z.querySelectorAll(".ec-auto-question").length,
+                note: (z.querySelector(".ec-note") || {}).textContent || "",
+                textes: [...z.querySelectorAll(".ec-auto-q-texte")].map(e => e.textContent.replace(/\s+/g, " ").trim()) };
+        });
+        exiger(corr.n === 10, "la dernière épreuve, ses dix questions", `${corr.n}`);
+        exiger(/À corriger d.abord/.test(corr.note), "elle nomme les questions à corriger d'abord", corr.note.replace(/\s+/g, " ").slice(0, 120));
+        // LE SUJET, RECALCULÉ DE SA GRAINE (lue sur la page imprimée), et comparé
+        // texte pour texte : l'énoncé mis en forme à l'écran ne se compare pas
+        // au texte brut.
+        const attendus = await s.page.evaluate(async ([graine, themes]) => {
+            const { sujetDeLEpreuve } = await import("./js/core/automatismes.js");
+            return sujetDeLEpreuve({ niveau: "6ème", themes, graine }).map(q => q.texte.replace(/\s+/g, " ").trim());
+        }, [imprime.graine, choix]);
+        exiger(corr.textes.length === 10 && corr.textes.every((t, i) => t === attendus[i]),
+            "ce sont les questions du sujet", `${corr.textes[0] || ""} / ${attendus[0] || ""}`.slice(0, 90));
+        await s.photo("[data-auto-correction]", "tools/tmp/auto-correction-classe.png");
+
+        // ── À L'ÉPREUVE SUIVANTE : ce que la classe rate le plus. Tom rate deux
+        // questions de plus en Fractions — par SON application, qui les envoie
+        // au serveur comme toutes les autres —, et la fenêtre doit le proposer.
+        await e.evaluate(async () => {
+            const { state } = await import("./js/core/state.js");
+            // CHACUNE SON ÉNONCÉ : `recordAttempt` reconnaît la même question à son
+            // texte, et trois réponses identiques passaient pour des seconds essais.
+            for (let i = 0; i < 3; i++) state.recordAttempt({ exerciseId: "auto-epreuve", skillId: "num.frac.comparer",
+                questionText: `${i + 2}/7 × 3/5 = ?`, itemSeed: `essai-fractions-${i}`,
+                correct: false, attemptIndex: 0, theme: "fractions",
+                automatisme: { theme: "fractions", rang: 4, graine: `ancien${i}`, niveau: "6ème", exercice: "frac-produit" } });
+            const { syncNow } = await import("./js/core/sync.js");
+            await syncNow({ silent: true });
+        });
+        await dormir(1500);
+        const recu = await s.page.evaluate(async () => {
+            const { mesClasses, auServeur } = await import("./js/core/espaceProf.js");
+            const r = await mesClasses();
+            const c = ((r && r.classes) || r || []).find((x) => /6e B/.test(x.name || ""));
+            const b = await auServeur("/teacher/report", { classId: c.id });
+            const tom = (b.students || []).find(x => /tom/i.test(x.firstName || ""));
+            return tom && tom.automatismes ? tom.automatismes.themes.fractions : null;
+        });
+        console.log("   (le serveur compte pour Tom, en Fractions :", JSON.stringify(recu), ")");
+        await s.page.click("#ec-racine [data-onglet=\"seances\"]");
+        await dormir(900);
+        await s.page.click("[data-epreuve-auto]");
+        let reprise = "";
+        for (let i = 0; i < 10 && !reprise; i++) {
+            await dormir(600);
+            reprise = await s.page.evaluate(() => { const z = document.querySelector("[data-epreuve-auto-reprendre]"); return z && !z.hidden ? z.textContent.replace(/\s+/g, " ").trim() : ""; });
+        }
+        exiger(/Fractions/.test(reprise), "la fenêtre propose de reprendre ce que la classe rate", reprise.slice(0, 100));
+        if (reprise) {
+            await s.page.evaluate(() => { const b = document.querySelector("[data-epreuve-auto-theme][value=\"fractions\"]"); if (b) b.checked = false; });
+            await s.page.click("[data-epreuve-auto-reprendre-go]");
+            const apres = await s.page.evaluate(() => ({
+                fractions: !!(document.querySelector("[data-epreuve-auto-theme][value=\"fractions\"]") || {}).checked,
+                n: document.querySelectorAll("[data-epreuve-auto-theme]:checked").length }));
+            exiger(apres.fractions && apres.n === 10, "d'un toucher, Fractions revient, et l'épreuve reste à dix", JSON.stringify(apres));
+        }
     }
     exiger(!s.erreurs.length && !erreursEleve.length, 'erreurs de page : 0', [...s.erreurs, ...erreursEleve].join(' | '));
     exiger(!s.fenetresNatives.length, 'aucune fenêtre native');

@@ -1425,6 +1425,24 @@ function handleTeacherReport(): void
             $runsAuto[(string) ($a['runId'] ?? '')] = true;
         }
         $auto['epreuves'] = count($runsAuto);
+        // LES COPIES, SUJET PAR SUJET — pour la correction au tableau. Toute la
+        // classe compose sur le même sujet (la même graine) : en rassemblant
+        // les copies par graine, l'écran dit, question par question, combien
+        // d'élèves l'ont réussie, et donc laquelle corriger d'abord. Les cinq
+        // dernières suffisent : on corrige l'épreuve de la semaine.
+        $copies = [];
+        foreach ($attempts as $a) {
+            $au = $a['automatisme'] ?? null;
+            if (!is_array($au) || (int) ($a['attemptIndex'] ?? 0) !== 0) continue;
+            $g = (string) ($au['graine'] ?? '');
+            if ($g === '') continue;
+            if (!isset($copies[$g])) $copies[$g] = ['graine' => $g, 'niveau' => (string) ($au['niveau'] ?? ''), 'ts' => 0, 'reponses' => []];
+            $copies[$g]['ts'] = max($copies[$g]['ts'], (int) ($a['ts'] ?? 0));
+            $copies[$g]['reponses'][(string) (int) ($au['rang'] ?? 0)] = [
+                'theme' => (string) ($au['theme'] ?? ''), 'juste' => !empty($a['correct'])];
+        }
+        usort($copies, fn ($x, $y) => $y['ts'] <=> $x['ts']);
+        $auto['copies'] = array_slice(array_values($copies), 0, 5);
         // Voir la remarque sur `[]` et `{}` plus bas : un élève sans épreuve
         // reçoit une LISTE vide, que l'écran lit comme une table vide.
 

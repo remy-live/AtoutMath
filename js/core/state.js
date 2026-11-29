@@ -374,7 +374,8 @@ export const state = {
             definitif: !!a.definitif,
             // Le thème d'une question d'automatismes — voir itemSession.submit.
             // Absent partout ailleurs : on ne l'écrit pas pour rien.
-            ...(a.theme ? { theme: a.theme } : {})
+            ...(a.theme ? { theme: a.theme } : {}),
+            ...(a.automatisme ? { automatisme: a.automatisme } : {})
         };
         journal.emit(EventTypes.ATTEMPT, payload);
         // Le chronomètre du contexte REPART à zéro.

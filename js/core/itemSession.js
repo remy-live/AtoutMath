@@ -73,6 +73,12 @@ export class ItemSession {
         // 45 démonstrations lancées en même temps rameraient sur une tablette.
         this.frozen = !!cfg.frozen;
         this.forceSeed = cfg.forceSeed || null;
+        // LE REJEU D'UNE QUESTION TIRÉE AILLEURS — l'épreuve d'automatismes :
+        // elle a été tirée au rang `index` d'une série de `total`, et non au
+        // rang 0. Avec la graine seule, un exercice à progression reposait une
+        // autre marche, donc une autre question. Ne vaut que pour la question
+        // à graine imposée, comme `forceSeed`.
+        this.rejeu = (cfg.rejeu && this.forceSeed) ? cfg.rejeu : null;
         this.preferredKind = cfg.preferredKind || null;
         // Le nombre de questions prévu pour l'étape, quand on le connaît. La
         // session ne l'utilise pas elle-même — c'est le Runner qui arrête —,
@@ -206,6 +212,7 @@ export class ItemSession {
         const forcee = !!this.forceSeed;
         let seed = this.forceSeed || randomSeed();
         this.forceSeed = null; // le rejeu ne vaut que pour la première question
+        const rejeuPose = !!this.rejeu;
         // LE RANG SE CALCULE AVANT D'EMPILER. `history` ne contient pas encore
         // la question en cours : le rang vaut donc sa longueur, là où il valait
         // longueur − 1 quand on empilait d'abord. Un générateur à progression
@@ -215,13 +222,14 @@ export class ItemSession {
         let item = null;
         for (let tirage = 0; tirage < (forcee ? 1 : TIRAGES_MAX); tirage++) {
             if (tirage) seed = randomSeed();
-            item = this._tirer(seed, rang);
+            item = this._tirer(seed, rang, forcee ? this.rejeu : null);
             const clef = this._clefDe(item);
             // UNE GRAINE IMPOSÉE NE SE REDISCUTE PAS : c'est un retour en
             // arrière (`rewind`), ou la question que le professeur veut voir
             // telle que l'élève l'a eue sous les yeux. La reposer est le but.
             if (forcee || !clef || !this.dejaPosees.has(clef)) break;
         }
+        if (rejeuPose) this.rejeu = null;
         this.history.push(seed);
         const clefPosee = this._clefDe(item);
         if (clefPosee) this.dejaPosees.add(clefPosee);
@@ -256,11 +264,13 @@ export class ItemSession {
      * d'événement. On peut donc l'appeler douze fois sans rien salir — c'est
      * exactement ce que fait `next()` quand la question tombe déjà posée.
      */
-    _tirer(seed, rang) {
+    _tirer(seed, rang, rejeu = null) {
         const rng = makeRng(seed);
         let item = this.generator.generate(this.params, {
             rng,
-            weakTables: this.policy.adaptive ? getWeakTables() : [],
+            // Un rejeu se tire comme il l'a été : sans le biais des tables
+            // faibles, qui changerait le tirage.
+            weakTables: (this.policy.adaptive && !rejeu) ? getWeakTables() : [],
             difficulty: this.params.difficulty || null,
             // Rang de la question dans la série, à partir de 0.
             //
@@ -270,7 +280,7 @@ export class ItemSession {
             // où l'on en est, sinon il repose éternellement la première.
             // `history` contient déjà la graine de la question en cours, et
             // `depuis` dit à quel rang on est entré — voir le constructeur.
-            index: rang,
+            index: rejeu ? rejeu.index : rang,
             // ET COMBIEN IL Y EN AURA EN TOUT, quand on le sait.
             //
             // Rémy, sur le réglage des progressions : « le nombre de questions
@@ -280,10 +290,10 @@ export class ItemSession {
             // marches. En lui donnant le TOTAL, les marches peuvent se le
             // partager, et c'est le professeur qui règle la longueur. Voir
             // core/progression.js.
-            total: this.nbItems || null,
+            total: rejeu ? rejeu.total : (this.nbItems || null),
             // Certains générateurs posent une question différente selon ce que
             // l'activité sait afficher (placer un point vs lire ses coordonnées).
-            preferredKind: this.preferredKind,
+            preferredKind: (rejeu && rejeu.preferredKind) || this.preferredKind,
             // C'EST LE ROBOT QUI JOUE, et un générateur peut vouloir le savoir.
             //
             // Rémy, sur les Fonctions : « Commence par des calculs d'images
@@ -472,7 +482,12 @@ export class ItemSession {
                 // exercice, « Épreuve d'Automatismes » : sans le thème, le bilan
                 // ne saurait pas dire que la classe tient les fractions et rate
                 // les conversions — ce que Rémy veut lire d'une épreuve à l'autre.
-                theme: (this.item.meta && this.item.meta.automatisme && this.item.meta.automatisme.theme) || null
+                theme: (this.item.meta && this.item.meta.automatisme && this.item.meta.automatisme.theme) || null,
+                // ET DE QUOI LA RETROUVER : le sujet (graine, niveau, rang) pour la
+                // correction au tableau, l'exercice d'origine et son rejeu pour
+                // « M'améliorer ».
+                automatisme: (this.item.meta && this.item.meta.automatisme) ? (({ theme, rang, graine, niveau, exercice, rejeu }) =>
+                    ({ theme, rang, graine, niveau, exercice, rejeu }))(this.item.meta.automatisme) : null
             });
         }
 

@@ -42,6 +42,10 @@ export function gradeRun(run, policyOverride = null) {
             items.set(key, {
                 key, stepId: a.stepId || null, skillId: a.skillId || null,
                 itemSeed: a.itemSeed || null, exerciseId: a.exerciseId || null,
+                // UNE QUESTION D'AUTOMATISMES SAIT D'OÙ ELLE VIENT : son
+                // exercice d'origine et son rejeu. C'est là qu'on la retravaille.
+                origine: (a.automatisme && a.automatisme.exercice)
+                    ? { exerciseId: a.automatisme.exercice, rejeu: a.automatisme.rejeu || null } : null,
                 questionText: a.questionText || '', expected: a.expected,
                 tries: 0, hintsUsed: 0, solved: false, firstTry: false,
                 msElapsed: 0, given: a.given, misconception: null,
@@ -234,7 +238,8 @@ export function gradeRun(run, policyOverride = null) {
                 resolue: it.solved,
                 // De quoi régénérer exactement la question pour la rejouer.
                 seed: it.itemSeed,
-                exerciseId: it.exerciseId
+                exerciseId: it.exerciseId,
+                origine: it.origine || null
             }))
     };
 }

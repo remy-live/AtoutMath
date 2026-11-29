@@ -170,15 +170,21 @@ export function questionDuTheme(themeId, niveau, graine, rang = 0) {
         const gen = exo && getGenerator(exo.generatorId);
         if (!gen) continue;
         let item;
+        // LA QUESTION SE REJOUE À L'IDENTIQUE DANS SON EXERCICE D'ORIGINE : la
+        // graine, le rang et la longueur de série sont gardés (`rejeu`). C'est
+        // ce que « M'améliorer » demande à la session — voir `rejeu` dans
+        // itemSession.js. Rejouer la graine seule, au rang 0, donnait une autre
+        // marche donc une autre question.
+        const rejeu = { seed: `${graine}:${rang}:${essai}`, index: rng.int(0, 9), total: 10 };
         try {
             item = gen.generate({ ...(exo.params || {}) }, {
-                rng: makeRng(`${graine}:${rang}:${essai}`), index: rng.int(0, 9), total: 10,
+                rng: makeRng(rejeu.seed), index: rejeu.index, total: rejeu.total,
                 preferredKind: 'numeric', weakTables: []
             });
         } catch (e) { continue; }
         if (!seTape(item) || renvoieAuxChoix(item)) continue;
         if (t.exclure && t.exclure.test(String(item.prompt && item.prompt.text))) continue;
-        return { item, exerciseId, theme: t };
+        return { item, exerciseId, theme: t, rejeu };
     }
     return null;
 }
@@ -257,7 +263,11 @@ export const automatismesGenerator = {
             ...item,
             meta: {
                 ...(item.meta || {}),
-                automatisme: { theme: themeId, nom: q.theme.nom, exercice: q.exerciseId, rang, cases: casesDe(item) },
+                // TOUT CE QU'IL FAUT POUR LA RETROUVER : le sujet (graine, niveau,
+                // rang) pour la correction au tableau, l'exercice d'origine et
+                // son `rejeu` pour « M'améliorer ».
+                automatisme: { theme: themeId, nom: q.theme.nom, exercice: q.exerciseId, rang, cases: casesDe(item),
+                    graine, niveau, rejeu: q.rejeu },
                 // UNE CLEF PAR RANG : la session ne doit jamais re-tirer une
                 // question du sujet sous prétexte qu'une autre lui ressemble —
                 // la copie de l'élève ne serait plus celle du tableau.
@@ -346,4 +356,47 @@ export function sujetDeLEpreuve({ niveau = NIVEAU_PAR_DEFAUT, themes = null, gra
             html: it.prompt.html || '', texte: it.prompt.text, cases: it.meta.automatisme.cases,
             reponse: reponseLisible(it.answer) };
     });
+}
+
+// ── LA CORRECTION AU TABLEAU ─────────────────────────────────────────────
+//
+// Rémy, sur « comment un élève qui se plante peut s'améliorer ? » : « les 4 »
+// — dont la correction ensemble, en classe. Toute la classe a composé sur le
+// même sujet : on rassemble les copies de la dernière épreuve et l'on dit,
+// question par question, combien l'ont réussie. L'énoncé et la réponse se
+// régénèrent de la graine — le serveur n'a pas à les garder.
+
+/**
+ * @param {Array} lignes les élèves du bilan : { automatismes: { copies: [...] } }
+ * @returns {null | {graine, niveau, copies, questions: Array<{rang, theme, nom, texte, html, reponse, justes, posees}>}}
+ */
+export function correctionDeLaDerniere(lignes = []) {
+    const parGraine = new Map();
+    for (const l of lignes) {
+        const copies = (l && l.automatismes && Array.isArray(l.automatismes.copies)) ? l.automatismes.copies : [];
+        for (const c of copies) {
+            if (!c || !c.graine) continue;
+            const g = parGraine.get(c.graine) || { graine: c.graine, niveau: c.niveau, ts: 0, copies: 0, rangs: new Map() };
+            g.ts = Math.max(g.ts, Number(c.ts) || 0);
+            g.copies++;
+            for (const [r, rep] of Object.entries(c.reponses || {})) {
+                if (!rep || !rep.theme) continue;
+                const q = g.rangs.get(Number(r)) || { theme: rep.theme, justes: 0, posees: 0 };
+                q.posees++;
+                if (rep.juste) q.justes++;
+                g.rangs.set(Number(r), q);
+            }
+            parGraine.set(c.graine, g);
+        }
+    }
+    const derniere = [...parGraine.values()].sort((a, b) => b.ts - a.ts)[0];
+    if (!derniere) return null;
+    const niveau = NIVEAUX.includes(derniere.niveau) ? derniere.niveau : NIVEAU_PAR_DEFAUT;
+    const questions = [...derniere.rangs.entries()].sort((a, b) => a[0] - b[0]).map(([rang, q]) => {
+        const sujet = questionDuTheme(q.theme, niveau, derniere.graine, rang);
+        return { rang, theme: q.theme, nom: (themeDe(q.theme) || { nom: q.theme }).nom,
+            texte: sujet ? sujet.item.prompt.text : '', html: sujet ? (sujet.item.prompt.html || '') : '',
+            reponse: sujet ? reponseLisible(sujet.item.answer) : '', justes: q.justes, posees: q.posees };
+    });
+    return { graine: derniere.graine, niveau, copies: derniere.copies, questions };
 }

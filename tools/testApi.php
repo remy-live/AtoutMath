@@ -495,7 +495,9 @@ foreach ([['run-auto-1', 'fractions', true], ['run-auto-1', 'volumes', false],
         'ts' => (int) (microtime(true) * 1000),
         'payload' => ['exerciseId' => 'auto-epreuve', 'skillId' => 'num.frac.comparer',
                       'correct' => $juste, 'attemptIndex' => 0, 'runId' => $run,
-                      'theme' => $theme, 'definitif' => true],
+                      'theme' => $theme, 'definitif' => true,
+                      'automatisme' => ['theme' => $theme, 'rang' => $k, 'graine' => $run === 'run-auto-1' ? 'sujet-a' : 'sujet-b',
+                                        'niveau' => '5ème', 'exercice' => 'frac-add']],
     ];
 }
 json('/sync', ['deviceId' => 'essai', 'cursor' => 0, 'events' => $aPousser], $lea);
@@ -513,6 +515,13 @@ verifier('les automatismes se comptent thème par thème, d\'une épreuve à l\'
     && ($auto['themes']['fractions'] ?? null) === ['posees' => 2, 'justes' => 1]
     && ($auto['themes']['volumes'] ?? null) === ['posees' => 1, 'justes' => 0],
     json_encode($auto));
+// ET LES COPIES, SUJET PAR SUJET — la correction au tableau en a besoin.
+$graines = array_column($auto['copies'] ?? [], 'graine');
+sort($graines);
+verifier('les copies se rangent par sujet, question par question',
+    $graines === ['sujet-a', 'sujet-b']
+    && count(array_values(array_filter($auto['copies'], fn ($c) => $c['graine'] === 'sujet-a'))[0]['reponses'] ?? []) === 2,
+    json_encode($auto['copies'] ?? null));
 verifier('le bilan rend aussi les notions SOLIDES, pas seulement les fragiles',
     in_array('calc.add.entiers', $fortes, true),
     'solides : ' . implode(', ', $fortes));

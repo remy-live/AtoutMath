@@ -195,3 +195,65 @@ test('LA PAGE IMPRIMÉE N\'A AUCUN GESTIONNAIRE D\'ATTRIBUT (la CSP les refuse)'
     assert.doesNotMatch(src, /\son[a-z]+="/, 'un onclick dans la page serait mort chez Rémy, vivant chez nous');
     assert.doesNotMatch(src, /<script/, 'aucun script dans la page : on branche depuis l\'ouvreur');
 });
+
+// ── S'AMÉLIORER APRÈS UNE QUESTION RATÉE ────────────────────────────────────
+// Rémy : « Comment un élève qui se plante à une question peut s'améliorer ? »,
+// puis « les 4 ».
+
+test('UNE QUESTION RATÉE SE REJOUE À L\'IDENTIQUE DANS SON EXERCICE D\'ORIGINE', async () => {
+    const { questionDuTheme } = await import('../js/core/automatismes.js');
+    const { getExerciseById } = await import('../js/data/catalog.js');
+    const { getGenerator } = await import('../js/core/registry.js');
+    let vus = 0;
+    for (const n of NIVEAUX) {
+        for (const t of THEMES.filter(x => x.niveaux.includes(n))) {
+            for (let g = 0; g < 5; g++) {
+                const q = questionDuTheme(t.id, n, `rejeu${g}`, g);
+                const exo = getExerciseById(q.exerciseId);
+                const s = new ItemSession({ generator: getGenerator(exo.generatorId), params: { ...(exo.params || {}) },
+                    nbItems: 2, sansTrace: true, forceSeed: q.rejeu.seed,
+                    rejeu: { index: q.rejeu.index, total: q.rejeu.total, preferredKind: 'numeric' } });
+                const it = s.next();
+                assert.equal(it.prompt.text, q.item.prompt.text, `${n} « ${t.id} » (${q.exerciseId}) : le rejeu pose une autre question`);
+                vus++;
+            }
+        }
+    }
+    assert.ok(vus > 200, `${vus} rejeux seulement`);
+});
+
+test('« M\'AMÉLIORER » APRÈS UNE ÉPREUVE OUVRE L\'EXERCICE D\'ORIGINE, PAS UNE AUTRE ÉPREUVE', async () => {
+    const { gradeRun } = await import('../js/core/grading.js');
+    const { etapesDAmelioration } = await import('../js/core/amelioration.js');
+    const ratee = G.generate({ niveau: '6ème', graine: 'm' }, { index: 2 });
+    const a = ratee.meta.automatisme;
+    const run = { attempts: [{ itemSeed: 's1', stepId: 'auto', skillId: ratee.skillId, exerciseId: 'auto-epreuve',
+        questionText: ratee.prompt.text, expected: ratee.answer, given: '999', correct: false, attemptIndex: 0,
+        automatisme: { theme: a.theme, rang: a.rang, graine: a.graine, niveau: a.niveau, exercice: a.exercice, rejeu: a.rejeu } }] };
+    const bilan = gradeRun(run, faireUneEpreuve({ niveau: '6ème' }).policy);
+    const etapes = etapesDAmelioration(bilan);
+    assert.ok(etapes.length >= 1);
+    assert.ok(etapes.every(e => e.exerciseId !== 'auto-epreuve'), 'la révision rouvre une épreuve au hasard');
+    assert.equal(etapes[0].exerciseId, a.exercice);
+    assert.equal(etapes[0].forceSeed, a.rejeu.seed);
+    assert.deepEqual(etapes[0].rejeu, { index: a.rejeu.index, total: a.rejeu.total, preferredKind: 'numeric' });
+});
+
+test('LA CORRECTION AU TABLEAU : la dernière épreuve, question par question, toute la classe ensemble', async () => {
+    const { correctionDeLaDerniere, questionDuTheme } = await import('../js/core/automatismes.js');
+    const copie = (graine, ts, reps) => ({ graine, niveau: '5ème', ts, reponses: reps });
+    const lignes = [
+        { automatismes: { copies: [copie('neuve', 200, { 0: { theme: 'calcul', juste: true }, 1: { theme: 'fractions', juste: false } }),
+            copie('ancienne', 100, { 0: { theme: 'calcul', juste: false } })] } },
+        // Le serveur rend une LISTE quand les rangs se suivent depuis 0.
+        { automatismes: { copies: [copie('neuve', 210, [{ theme: 'calcul', juste: true }, { theme: 'fractions', juste: true }])] } },
+        { automatismes: { copies: [] } }
+    ];
+    const c = correctionDeLaDerniere(lignes);
+    assert.equal(c.graine, 'neuve', 'la DERNIÈRE épreuve, pas la plus ancienne');
+    assert.equal(c.copies, 2);
+    assert.deepEqual(c.questions.map(q => [q.rang, q.theme, q.justes, q.posees]), [[0, 'calcul', 2, 2], [1, 'fractions', 1, 2]]);
+    // L'énoncé se régénère de la graine : c'est celui que la classe a eu.
+    assert.equal(c.questions[1].texte, questionDuTheme('fractions', '5ème', 'neuve', 1).item.prompt.text);
+    assert.equal(correctionDeLaDerniere([{ automatismes: { copies: [] } }]), null);
+});
