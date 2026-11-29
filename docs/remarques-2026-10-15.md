@@ -9195,3 +9195,45 @@ LA RÉPONSE DE RÉMY : « les 4 ». CE QUI A ÉTÉ FAIT (v1265) :
 4. Bilans › Automatismes : « La dernière épreuve, question par question »,
    l'énoncé, la réponse (dépliable, figure comprise, pour la projeter), le
    nombre de justes, et les trois questions à corriger d'abord.
+
+### 33. « clique sur la valeur arrondie de 2,52 au dixième » — 29 novembre
+
+> « J'aimerais bien un exercice où on dit clique sur la valeur arrondie de 2,52
+> au dixième et sur l'axe on voit le 2,52 placé entre 2,5 et 2,6 et on clique
+> sur 2,5. On pourrait avoir plusieurs étapes où c'est à l'élève d'encadrer le
+> nombre et de placer la valeur 2,5 et 2,6, puis on lui demande lequel est le
+> plus proche en rappelant que à 2,55 on prend 2,6. Il faut que visuellement
+> l'élève comprenne, est-ce clair ? »
+
+Compris ainsi : un exercice NEUF, à part de « Par Défaut, par Excès, Arrondi »
+(qui se répond au pavé) et de « Pose la Loupe » (qui fait lire une abscisse).
+Rien ne se tape : tout se TOUCHE sur une droite graduée — ce n'est pas une
+construction, on désigne un point qui existe déjà.
+
+(En cours : le cœur du dessin est écrit, mis de côté dans `tools/tmp/encours/`
+le temps de répondre aux deux remarques suivantes.)
+
+### 34. « intégrer les automatismes dans un parcours » — 29 novembre
+
+> « Est-ce qu'on peut intégrer les automatismes dans un parcours avec 10
+> questions et après on passe à la suite du parcours ? »
+
+Lu dans le code, pas encore mesuré : l'épreuve est déjà au catalogue, donc
+ajoutable comme étape, mais trois choses iraient mal — le nombre de questions
+viendrait du réglage de l'étape (15 reposerait cinq thèmes), le seuil de 70 %
+par défaut bloquerait un élève à 5/10 alors qu'une épreuve se note et ne se
+valide pas, et sans graine fixée à la création chaque élève aurait son sujet.
+
+### 35. « un mode duel » — 29 novembre
+
+> « On pourrait faire un mode défi où on oppose les élèves deux par deux, et
+> ceux qui gagnent on les oppose aux gagnants et les perdants contre les
+> perdants, et on fait un classement. Ce serait un mode du défi, qu'en
+> penses-tu ? On peut donner le nom de l'adversaire. »
+
+Proposé : le système suisse (appariement par nombre de victoires), cinq tours
+pour trente élèves, les mêmes questions pour les deux adversaires, victoire
+aux bonnes réponses puis au temps, un exempt par tour si la classe est impaire,
+le nom de l'adversaire affiché, podium + sa place pour l'élève (la règle du
+défi), classement complet pour le professeur. Deux questions posées à Rémy :
+un exercice pour tout le tournoi ou un par tour ? des points de classe ?
