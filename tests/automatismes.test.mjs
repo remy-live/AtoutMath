@@ -14,7 +14,7 @@ import { sansCommentaires } from './helpers.mjs';
 import '../js/core/activities/index.js';
 import {
     THEMES, NIVEAUX, themesParDefaut, themesDuNiveau, questionDuTheme, seTape, renvoieAuxChoix,
-    automatismesGenerator as G, faireUneEpreuve, niveauDe
+    automatismesGenerator as G, faireUneEpreuve, niveauDe, PROGRAMME
 } from '../js/core/automatismes.js';
 import { ItemSession } from '../js/core/itemSession.js';
 import { makeItem } from '../js/core/items.js';
@@ -210,7 +210,9 @@ test('UNE QUESTION RATÉE SE REJOUE À L\'IDENTIQUE DANS SON EXERCICE D\'ORIGINE
             for (let g = 0; g < 5; g++) {
                 const q = questionDuTheme(t.id, n, `rejeu${g}`, g);
                 const exo = getExerciseById(q.exerciseId);
-                const s = new ItemSession({ generator: getGenerator(exo.generatorId), params: { ...(exo.params || {}) },
+                // LES RÉGLAGES DU REJEU, comme « M'améliorer » les pose (les
+                // marches du niveau) : sans eux, l'exercice tirerait dans toutes.
+                const s = new ItemSession({ generator: getGenerator(exo.generatorId), params: { ...(exo.params || {}), ...(q.rejeu.params || {}) },
                     nbItems: 2, sansTrace: true, forceSeed: q.rejeu.seed,
                     rejeu: { index: q.rejeu.index, total: q.rejeu.total, preferredKind: 'numeric' } });
                 const it = s.next();
@@ -237,6 +239,26 @@ test('« M\'AMÉLIORER » APRÈS UNE ÉPREUVE OUVRE L\'EXERCICE D\'ORIGINE, PAS 
     assert.equal(etapes[0].exerciseId, a.exercice);
     assert.equal(etapes[0].forceSeed, a.rejeu.seed);
     assert.deepEqual(etapes[0].rejeu, { index: a.rejeu.index, total: a.rejeu.total, preferredKind: 'numeric' });
+    assert.deepEqual(etapes[0].overrides, a.rejeu.params || {}, 'les marches du niveau voyagent avec le rejeu');
+});
+
+test('RIEN AU-DESSUS DU NIVEAU : pas de cône en sixième', async () => {
+    // Rémy : « il y a des choses un peu chaudes pour le niveau 6ème, volume
+    // d'un cône ! » Mesuré avant : 45 questions de volume sur 60.
+    const rangDe = (nom) => { const m = String(nom || '').match(/\((\d)ème\)/); return m ? NIVEAUX.indexOf(`${m[1]}ème`) : -1; };
+    for (const n of NIVEAUX) {
+        for (const t of THEMES.filter(x => x.niveaux.includes(n))) {
+            for (let g = 0; g < 30; g++) {
+                const q = questionDuTheme(t.id, n, `niv${g}`, g);
+                if (!q) continue;
+                assert.ok(rangDe(q.item.meta && q.item.meta.titre) <= NIVEAUX.indexOf(n),
+                    `${n} « ${t.id} » : ${q.item.meta.titre} — ${q.item.prompt.text}`);
+                const interdit = (PROGRAMME[n] || {})[q.exerciseId];
+                assert.ok(!Array.isArray(interdit) || interdit.length, `${n} : ${q.exerciseId} ne se pose pas à ce niveau`);
+                if (n === '6ème') assert.doesNotMatch(q.item.prompt.text, /cône|cylindre|pyramide|boule|TVA|vitesse/i);
+            }
+        }
+    }
 });
 
 test('LA CORRECTION AU TABLEAU : la dernière épreuve, question par question, toute la classe ensemble', async () => {

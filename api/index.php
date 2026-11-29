@@ -45,6 +45,7 @@ require_once __DIR__ . '/lib/db.php';
 require_once __DIR__ . '/lib/projections.php';
 require_once __DIR__ . '/lib/grading.php';
 require_once __DIR__ . '/lib/seance.php';
+require_once __DIR__ . '/lib/duel.php';
 require_once __DIR__ . '/lib/jeu.php';
 require_once __DIR__ . '/lib/coffre.php';
 require_once __DIR__ . '/lib/eleves.php';
@@ -1957,11 +1958,14 @@ function handleTeacherClass(): void
             // qu'on vient de jouer pour les corriger ensemble. Arrêter un défi
             // n'efface que les instants qui le rendaient vivant — `defiEnCours`
             // s'en tient d'ailleurs à `defi_fin`, donc il s'éteint bien.
+            // ARRÊTER, C'EST AUSSI ARRÊTER LE DUEL : sans cela, le battement
+            // suivant poserait le tour d'après, et le défi repartirait seul.
             db()->prepare('UPDATE classes SET defi_mode = NULL,
                                   defi_debut = NULL, defi_fin = NULL,
                                   defi_manches = NULL, defi_duree = NULL,
                                   defi_but = NULL, defi_equipes = 0,
-                                  defi_malus = NULL
+                                  defi_malus = NULL,
+                                  duel_json = NULL, duel_tour = NULL
                            WHERE id = ?')->execute([$classe['id']]);
             respond(['ok' => true, 'defi' => null, 'dit' => 'Défi arrêté.']);
         }
@@ -2048,6 +2052,25 @@ function handleTeacherClass(): void
         // ON NE REJOUE QUE CE QUI EXISTE : sans graine en base (aucun défi
         // n'a jamais été lancé dans cette classe), on en tire une neuve
         // plutôt que de refuser le clic.
+        // ── LE DUEL : UN TOURNOI À LA SUISSE, JOUÉ EN DÉFIS ──────────────
+        //
+        // RÉMY : « on oppose les élèves deux par deux […] ce serait un mode du
+        // défi ». Il part du même bouton et des mêmes réglages : l'exercice,
+        // la marche, la durée (celle d'UN tour), QCM ou saisie, ce que coûte
+        // une faute. « Manches » devient le nombre de TOURS ; une seule veut
+        // dire « assez pour départager » (cinq pour trente). Le but et les
+        // équipes n'ont pas de sens ici. Voir lib/duel.php.
+        if (!empty($body['duel'])) {
+            $r = lancerUnDuel($classe, $exo, $secondes, (int) ($body['manches'] ?? 0), $mode, $malus, $params);
+            if (empty($r['ok'])) {
+                fail(400, 'duel', (string) $r['dit']);
+            }
+            respond($r);
+        }
+        // UN DÉFI ORDINAIRE CLÔT LE DUEL qui traînait : sinon le battement
+        // suivant poserait par-dessus le tour d'après.
+        db()->prepare('UPDATE classes SET duel_json = NULL, duel_tour = NULL WHERE id = ?')
+            ->execute([$classe['id']]);
         $ancienne = trim((string) ($classe['defi_graine'] ?? ''));
         $rejoue = !empty($body['memeGraine']) && $ancienne !== '';
         // LA GRAINE EST TIRÉE ICI, PAS PAR L'ÉCRAN : c'est la seule façon
@@ -2521,6 +2544,13 @@ function handleTeacherLive(): void
     $teacher = requireTeacher();
     $body = jsonBody();
     $classe = classeDuProf($teacher, $body);
+    // LE DIRECT FAIT AVANCER LE DUEL, comme le battement des ardoises : si
+    // tous les élèves ont perdu le réseau, l'écran du professeur, lui, tourne
+    // encore — et le tournoi ne doit pas rester coincé entre deux tours.
+    if (($classe['duel_tour'] ?? null) !== null) {
+        avancerLeDuel((string) $classe['id']);
+        $classe = array_merge($classe, lireUne('SELECT * FROM classes WHERE id = ?', [$classe['id']]) ?: []);
+    }
 
     // L'IDENTITÉ DE LA SÉANCE EN COURS, s'il y en a une imposée.
     //
@@ -2626,6 +2656,10 @@ function handleTeacherLive(): void
             return is_array($p) ? $p : [];
         })(),
         'classement' => classementDuDefi($classe),
+        // LE DUEL, ENTIER : chaque match de chaque tour, et le classement de
+        // tout le monde — le professeur voit tout, les élèves le podium et
+        // leur place. Voir `duelPourLeProf`.
+        'duel' => duelPourLeProf($classe),
         // ── CE QUE LA CLASSE A FAIT ENSEMBLE, ET SON RECORD ──────────────
         //
         // RÉMY, après l'avoir lancé en classe : « Le défi ca cartonne, des

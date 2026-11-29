@@ -55,6 +55,37 @@ export const MINUTES_EPREUVE = 20;
  * `defaut` : les niveaux où le thème est coché d'office. Dix par niveau, comme
  * Rémy l'a demandé ; les autres restent proposés, à cocher.
  */
+// ── CE QUE CHAQUE NIVEAU A DÉJÀ VU ───────────────────────────────────────
+//
+// RÉMY, 29 novembre : « il y a des choses un peu chaudes pour le niveau
+// 6ème, volume d'un cône ! » MESURÉ (tools/tmp/mesureNiveaux.mjs, 60 tirages
+// par thème) : en 6ème, 45 questions de volume sur 60 portaient sur un solide
+// d'un niveau au-dessus — prisme, cylindre, pyramide, cône, boule. Et, sans
+// étiquette de niveau pour le dire : le produit de deux fractions, la TVA, le
+// coefficient multiplicateur, l'aire du disque avec π, la vitesse moyenne.
+//
+// DEUX COUCHES. D'abord une règle générale : une marche étiquetée « (5ème) »,
+// « (4ème) »… n'est jamais tirée au-dessous (`marchesDuNiveau`). Puis cette
+// table, pour ce qu'aucune étiquette ne dit : la liste des marches permises
+// à un niveau, et `[]` pour un exercice qu'on n'y pose pas. Un exercice ou un
+// niveau absent veut dire « tout ce que la règle générale laisse ».
+//
+// C'EST UNE PROPOSITION, À RELIRE PAR RÉMY : le choix de ce qui est vu en
+// sixième est son métier, et cette table est l'endroit unique où il change.
+export const PROGRAMME = {
+    '6ème': {
+        'frac-produit': [], 'frac-division': [], 'mes-vitesse': [], 'mes-disque': [],
+        'num-pourcentages': ['part', 'reduction', 'prix-reduit', 'prix-augmente'],
+        'geo-angles-manquants': ['0', '1', '2'],
+        'don-diagrammes': ['batons-un', 'batons-echelle', 'batons-entre', 'batons-comparer',
+            'batons-total', 'batons-record', 'circulaire-part', 'circulaire-effectif']
+    },
+    '5ème': {
+        'num-pourcentages': ['part', 'reduction', 'prix-reduit', 'prix-augmente', 'taxe'],
+        'mes-disque': ['perimetre-exact', 'aire-exacte', 'diametre']
+    }
+};
+
 export const THEMES = [
     { id: 'nombres', nom: 'Écrire les nombres', niveaux: ['6ème', '5ème'], defaut: ['6ème'],
         exercices: ['num-lettres', 'num-decomposition', 'num-zeros'] },
@@ -142,11 +173,42 @@ export function niveauDe(texte) {
 export function exercicesDuTheme(theme, niveau) {
     const t = typeof theme === 'string' ? themeDe(theme) : theme;
     if (!t) return [];
+    // UN EXERCICE SANS MARCHE PERMISE À CE NIVEAU N'EN EST PAS : voir PROGRAMME.
+    const permis = (id) => !niveau || marchesDuNiveau(id, niveau) !== false;
     const ok = t.exercices.filter(id => {
         const e = getExerciseById(id);
-        return e && (!niveau || ((e.tags && e.tags.niveaux) || []).includes(niveau));
+        return e && permis(id) && (!niveau || ((e.tags && e.tags.niveaux) || []).includes(niveau));
     });
-    return ok.length ? ok : t.exercices.filter(id => getExerciseById(id));
+    return ok.length ? ok : t.exercices.filter(id => getExerciseById(id) && permis(id));
+}
+
+/** Le rang d'un niveau écrit dans un nom de marche — « (4ème) » rend 2. */
+const niveauDuNom = (nom) => {
+    const m = String(nom || '').match(/\((\d)\s*(?:e|ème|ᵉ)\)/);
+    return m ? NIVEAUX.indexOf(`${m[1]}ème`) : -1;
+};
+
+/**
+ * LES MARCHES D'UN EXERCICE QU'ON PEUT POSER À CE NIVEAU.
+ *
+ * @returns {string[]|null|false} la liste des marches permises ; `null` si
+ *   l'exercice n'a pas de marches ou si toutes passent (on ne règle rien) ;
+ *   `false` si aucune ne passe — l'exercice n'est pas de ce niveau.
+ */
+export function marchesDuNiveau(exerciseId, niveau) {
+    const exo = getExerciseById(exerciseId);
+    const gen = exo && getGenerator(exo.generatorId);
+    const p = gen && (gen.params || []).find(x => x.type === 'marches');
+    const table = (PROGRAMME[niveau] || {})[exerciseId];
+    if (Array.isArray(table) && !table.length) return false;
+    if (!p || !Array.isArray(p.marches)) return Array.isArray(table) ? table : null;
+    const rang = NIVEAUX.indexOf(niveau);
+    const toutes = p.marches.map(m => String(m.id));
+    const garde = p.marches.filter(m => niveauDuNom(m.nom) <= rang)
+        .map(m => String(m.id))
+        .filter(id => !Array.isArray(table) || table.includes(id));
+    if (!garde.length) return false;
+    return garde.length === toutes.length ? null : garde;
 }
 
 /** Combien de cases la question attend : une, ou deux pour une fraction. */
@@ -192,9 +254,14 @@ export function questionDuTheme(themeId, niveau, graine, rang = 0) {
         // ce que « M'améliorer » demande à la session — voir `rejeu` dans
         // itemSession.js. Rejouer la graine seule, au rang 0, donnait une autre
         // marche donc une autre question.
-        const rejeu = { seed: `${graine}:${rang}:${essai}`, index: rng.int(0, 9), total: 10 };
+        // LES MARCHES DU NIVEAU VOYAGENT AVEC LE REJEU : « M'améliorer »
+        // rouvre la question dans son exercice, et sans elles il tirerait dans
+        // toutes les marches — donc une autre question.
+        const marches = marchesDuNiveau(exerciseId, niveau);
+        const params = marches ? { marches } : {};
+        const rejeu = { seed: `${graine}:${rang}:${essai}`, index: rng.int(0, 9), total: 10, params };
         try {
-            item = gen.generate({ ...(exo.params || {}) }, {
+            item = gen.generate({ ...(exo.params || {}), ...params }, {
                 rng: makeRng(rejeu.seed), index: rejeu.index, total: rejeu.total,
                 preferredKind: 'numeric', weakTables: []
             });

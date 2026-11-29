@@ -9299,3 +9299,45 @@ CE QUI A ÉTÉ FAIT :
 MESURÉ APRÈS : `tools/sondeAutomatismesParcours.mjs` — copie blanche, aucune
 carte de reprise, la carte ouvre l'étape 2 et « Continuer » la lance ; les deux
 sondes d'automatismes d'avant passent toujours.
+
+#### 35, suite — le serveur du duel
+
+Rémy : « Le même » (un exercice pour tout le tournoi), puis « un moment de jeu
+à part » (aucun point de classe).
+
+Fait au serveur (`api/lib/duel.php`) : chaque tour est un défi ordinaire d'une
+manche, posé dans les colonnes `defi_*` — annonce, minute commune, envoi des
+scores et reprises sont ceux du défi, déjà mesurés à trente ardoises. Le duel y
+ajoute l'appariement suisse (par victoires, sans revanche tant que c'est
+possible, un exempt par tour — jamais le même), le jugement de chaque match
+(points du défi, malus compris ; à égalité le plus rapide ; un absent perd
+contre celui qui a joué), et le passage au tour suivant par le premier
+battement qui arrive après la fin (écriture conditionnée sur `duel_tour`). Les
+joueurs sont les présents au lancement. Les tours de duel ne comptent pas dans
+le record de la classe. `tools/testApi.php` : sept joueurs, trois tours,
+exempts, réciprocité des noms, jugement, aucune revanche, classement, arrêt.
+
+Il reste l'écran : l'option dans le défi, les cartes de l'élève, le tableau du
+professeur.
+
+### 36. « des choses un peu chaudes pour le niveau 6ème » — 29 novembre
+
+> « Les automatismes, c'est génial mais il y a qqch à repenser dans ce que
+> l'on met dedans, j'ai du mal, un drag drop ? et puis il y a des choses un
+> peu chaudes pour le niveau 6ème, volume d'un cône ! »
+
+MESURÉ (tools/tmp/mesureNiveaux.mjs et mesure6e.mjs) : en 6ème, 45 questions de
+volume sur 60 portaient sur un solide d'un niveau au-dessus (prisme, cylindre,
+pyramide, cône, boule) ; et, sans étiquette pour le dire, le produit de deux
+fractions, la TVA, le coefficient multiplicateur, l'aire du disque avec π,
+l'aire du parallélogramme, la vitesse moyenne.
+
+FAIT : une marche étiquetée d'un niveau supérieur (« Le cône (4ème) ») n'est
+plus jamais tirée au-dessous ; et une table `PROGRAMME` dans
+core/automatismes.js dit, pour ce qu'aucune étiquette ne dit, les marches
+permises en 6ème et en 5ème — une proposition à relire par Rémy. Les marches du
+niveau voyagent avec le rejeu de « M'améliorer ». Mesuré après : rien
+au-dessus du niveau.
+
+LE « DRAG DROP » : question posée à Rémy — ce qu'il a du mal à faire (choisir
+les thèmes ? savoir ce qu'il y a dans chacun ?) et ce qu'il glisserait où.

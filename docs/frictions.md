@@ -8608,3 +8608,17 @@ deux** — 19 novembre
 - **Ce qui manque** : une liste, en tête de `configUI.js` ou dans
   `nouvelExercice.mjs`, des clés de schéma que CHAQUE panneau respecte — et un
   avertissement quand un générateur en emploie une qu'un panneau ignore.
+
+## Le disque plein se déguise en base qui ne voit pas ses écritures — 2026-11-29
+
+- **Ce que je voulais faire** : avancer le duel d'un tour dans `testApi.php`.
+- **Ce qui a coûté** : quarante minutes. Le serveur ne voyait pas la fin du
+  tour reculée en base ; j'ai soupçonné le code, puis les lectures restées
+  ouvertes, avant de lire « disk I/O error ». Cause : 177 sites d'essai
+  laissés dans /tmp (2,3 Go) par les sondes, et le bloc placé APRÈS la section
+  qui remplace le fichier de la base.
+- **Combien de fois** : |
+- **Ce qui manque** : que `siteEssai.php` et `testApi.php` effacent leur
+  dossier en sortant (ou purgent les plus vieux au démarrage) ; et, en tête
+  de la section d'administration de `testApi.php`, une phrase « plus aucune
+  écriture directe en base après ce point ».

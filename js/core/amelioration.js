@@ -104,7 +104,9 @@ export function etapesDAmelioration(bilan) {
         vus.add(exoId);
         parExo.set(exoId, steps.length);
         const rejeu = origine && origine.rejeu;
-        steps.push(makeStep(exoId, {}, {
+        // LES RÉGLAGES DE LA QUESTION D'ORIGINE — les marches du niveau, pour
+        // une épreuve d'automatismes. Sans eux, le rejeu tirerait dans toutes.
+        steps.push(makeStep(exoId, (rejeu && rejeu.params) || {}, {
             nbItems: 2,        // la question ratée, puis une similaire
             threshold: 2,
             forceSeed: (rejeu && rejeu.seed) || q.seed || null,

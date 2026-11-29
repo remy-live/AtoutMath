@@ -243,9 +243,15 @@ function etatDeSeance(array $eleve): array
                               hors_seance, hors_seance_mot,
                               defi_exo, defi_graine, defi_mode, defi_debut, defi_fin,
                               defi_manches, defi_duree, defi_but, defi_equipes, defi_malus,
-                              defi_params,
+                              defi_params, duel_json, duel_tour,
                               jeu_type, jeu_graine, jeu_debut, jeu_fin, jeu_reglages
                          FROM classes WHERE id = ?');
+    // LE BATTEMENT FAIT AVANCER LE DUEL : si le tour est fini et ses scores
+    // arrivés, il juge les matchs et pose le tour suivant AVANT qu'on lise la
+    // classe — l'ardoise reçoit donc tout de suite son nouvel adversaire.
+    if (function_exists('avancerLeDuel') && !empty($eleve['class_id'])) {
+        avancerLeDuel((string) $eleve['class_id']);
+    }
     $s->execute([$eleve['class_id']]);
     $classe = $s->fetch() ?: ['id' => '', 'name' => '', 'join_code' => '', 'locked' => 0,
                               'notice' => null, 'impose_path_id' => null,
@@ -555,6 +561,9 @@ function etatDeSeance(array $eleve): array
             ]
         ) : null,
         'defiTableau' => tableauDuDefi($classe, $eleve['id']),
+        // LE DUEL : son tour, son adversaire NOMMÉ, son dernier match, et à la
+        // fin le podium et sa place. Voir lib/duel.php.
+        'duel' => function_exists('duelPourLEleve') ? duelPourLEleve($classe, (string) $eleve['id']) : null,
         'maintenant' => time(),
     ];
 }
@@ -898,7 +907,7 @@ function enregistrerScoreDefi(array $eleve, int $bonnes, int $total, int $ms,
     // avant l'écriture qui suit. Sans cela, l'INSERT plus bas doit faire MONTER
     // cette lecture en écriture, et SQLite refuse net dès qu'une autre ardoise a
     // écrit entre-temps — ce qui, dans un défi, est le cas par construction.
-    $classe = lireUne('SELECT id, defi_debut, defi_fin, defi_exo FROM classes WHERE id = ?',
+    $classe = lireUne('SELECT id, defi_debut, defi_fin, defi_exo, duel_tour FROM classes WHERE id = ?',
         [$eleve['class_id']]);
     $debut = (int) ($classe['defi_debut'] ?? 0);
     $fin = (int) ($classe['defi_fin'] ?? 0);
@@ -918,6 +927,13 @@ function enregistrerScoreDefi(array $eleve, int $bonnes, int $total, int $ms,
     // et il ne peut venir que d'ici : le client ne le dit pas, et il n'a pas à
     // le dire. Voir `recordDeLaClasse`.
     $exo = trim((string) ($classe['defi_exo'] ?? ''));
+    // UN TOUR DE DUEL NE COMPTE PAS DANS LE RECORD DE LA CLASSE : Rémy veut le
+    // duel « un moment de jeu à part ». Rangé sous un autre nom d'exercice, il
+    // reste lisible par le duel (qui lit `defi_debut`) et invisible du record
+    // (qui lit `exo`).
+    if (($classe['duel_tour'] ?? null) !== null) {
+        $exo = 'duel:' . $exo;
+    }
 
     $deja = lireUne('SELECT id, COALESCE(points, bonnes) AS points FROM defi_scores
                       WHERE class_id = ? AND defi_debut = ? AND student_id = ?',

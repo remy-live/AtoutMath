@@ -58,6 +58,7 @@ putenv('ATOUTMATH_CONFIG=' . $CONFIG);
 
 require_once $API . '/lib/schema.php';
 require_once $API . '/lib/seance.php';
+require_once $API . '/lib/duel.php';
 require_once $API . '/lib/coffre.php';
 require_once $API . '/lib/sante.php';
 
@@ -3963,6 +3964,7 @@ $r = $defiProf(['exo' => 'calc-add', 'secondes' => 60, 'mode' => 'qcm',
 verifier('« OBJECTIF AUTO » VAUT LE RECORD DE LA CLASSE PLUS DIX POUR CENT',
     ($r['json']['defi']['but'] ?? 0) === $attendu,
     'rendu ' . json_encode($r['json']['defi']['but'] ?? null) . ', attendu ' . $attendu);
+
 verifier('ET LE PROFESSEUR LIT CE NOMBRE DANS LA RÉPONSE, pour l\'annoncer',
     str_contains((string) ($r['json']['dit'] ?? ''), (string) $attendu)
     && str_contains((string) ($r['json']['dit'] ?? ''), 'quipes'),
@@ -4057,6 +4059,144 @@ $defiProf(['secondes' => 0]);
 $r = json('/defi/score', ['bonnes' => 99, 'total' => 99, 'ms' => 1000], $jetonZoe);
 verifier('SANS DÉFI OUVERT, UN SCORE N\'EST PAS ENREGISTRÉ',
     ($r['json']['ok'] ?? true) === false, json_encode($r['json']));
+
+// ─────────────────────────────────────────────────────────── Le duel ───
+//
+// RÉMY : « on oppose les élèves deux par deux, et ceux qui gagnent on les
+// oppose aux gagnants et les perdants contre les perdants, et on fait un
+// classement […] On peut donner le nom de l'adversaire. » Un tournoi à la
+// suisse, joué en défis. CE QUI SE GARDE ICI, et qu'aucun navigateur ne peut
+// garder : les paires, les jugements, le passage d'un tour à l'autre, le
+// classement — tout vient du serveur.
+//
+// SEPT ÉLÈVES, pour qu'il y ait un exempt à chaque tour ; un huitième qui ne
+// s'est pas connecté, et qui ne doit pas être apparié.
+json('/teacher/classes', ['action' => 'create', 'name' => 'Le duel'], $jetonNotre);
+$idDuel = (string) enBase()->query("SELECT id FROM classes WHERE name = 'Le duel'")->fetchColumn();
+$nomsDuel = ['Alma', 'Basile', 'Chloe', 'Dario', 'Elsa', 'Firmin', 'Gaspard', 'Hector'];
+json('/teacher/roster', ['classId' => $idDuel, 'action' => 'importer',
+    'liste' => implode("\n", array_map(fn ($n, $i) => "$n Duel ; " . strtolower(substr($n, 0, 3)) . ".duel ; DUEL0$i",
+        $nomsDuel, array_keys($nomsDuel)))], $jetonNotre);
+$jetonsDuel = [];
+foreach (array_slice($nomsDuel, 0, 7) as $i => $n) {
+    $jetonsDuel[$i] = json('/login', ['login' => strtolower(substr($n, 0, 3)) . '.duel', 'code' => "DUEL0$i"])['json']['token'] ?? '';
+}
+verifier('LES SEPT JOUEURS DU DUEL SONT ENTRÉS', count(array_filter($jetonsDuel)) === 7);
+$duelProf = fn (array $corps) => json('/teacher/class',
+    array_merge(['classId' => $idDuel, 'action' => 'defi'], $corps), $jetonNotre);
+$r = $duelProf(['exo' => 'calc-add', 'secondes' => 30, 'mode' => 'qcm', 'manches' => 3, 'duel' => true]);
+verifier('LE PROFESSEUR LANCE UN DUEL : LES PRÉSENTS SEULS, TROIS TOURS',
+    ($r['json']['ok'] ?? false) === true && ($r['json']['duel']['joueurs'] ?? 0) === 7
+    && ($r['json']['duel']['tours'] ?? 0) === 3, json_encode($r['json']));
+
+$sessionDuel = fn (int $i) => json('/session', [], $jetonsDuel[$i])['json']['session'] ?? [];
+// LE TOUR SE FINIT EN RECULANT SA FIN, en base : c'est la seule horloge qu'on
+// puisse avancer. Le défi et la ronde du duel portent la même fin.
+$finirLeTour = function () use ($idDuel) {
+    // `fetchAll` ET NON `fetch` : une lecture laissée ouverte sur la même
+    // connexion RETARDE la validation de l'écriture qui suit, et le serveur
+    // ne voyait jamais la fin reculée — vingt minutes à chercher dans duel.php.
+    $l = enBase()->query('SELECT duel_json FROM classes WHERE id = ' . enBase()->quote($idDuel))->fetchAll()[0];
+    $d = json_decode((string) $l['duel_json'], true);
+    $d['rondes'][count($d['rondes']) - 1]['fin'] = time() - 10;
+    enBase()->prepare('UPDATE classes SET duel_json = ?, defi_fin = ? WHERE id = ?')
+        ->execute([json_encode($d), time() - 10, $idDuel]);
+};
+$vus = [];
+$exempts = [];
+$rencontres = [];
+for ($tour = 1; $tour <= 3; $tour++) {
+    $etats = [];
+    foreach ($jetonsDuel as $i => $_) {
+        $etats[$i] = $sessionDuel($i);
+    }
+    $duels = array_column($etats, 'duel');
+    verifier("TOUR $tour : CHACUN CONNAÎT SON TOUR ET LE DÉFI QUI LE PORTE",
+        count(array_filter($duels, fn ($d) => ($d['tour'] ?? 0) === $tour)) === 7
+        && count(array_filter($etats, fn ($e) => ($e['defi']['exo'] ?? '') === 'calc-add')) === 7,
+        json_encode(array_column($duels, 'tour')));
+    $sansAdversaire = array_keys(array_filter($duels, fn ($d) => !empty($d['exempt'])));
+    verifier("TOUR $tour : UN SEUL EXEMPT, ET JAMAIS LE MÊME", count($sansAdversaire) === 1
+        && !in_array($sansAdversaire[0], $exempts, true), json_encode([$sansAdversaire, $exempts]));
+    $exempts[] = $sansAdversaire[0] ?? -1;
+    // LE NOM DE L'ADVERSAIRE, ET LES DEUX SE VOIENT L'UN L'AUTRE.
+    $symetrique = true;
+    foreach ($duels as $i => $d) {
+        if (!empty($d['exempt'])) continue;
+        $j = array_search(($d['adversaire'] ?? '') , array_map(fn ($n) => "$n Duel", $nomsDuel), true);
+        if ($j === false || (($duels[$j]['adversaire'] ?? '') !== $nomsDuel[$i] . ' Duel')) $symetrique = false;
+        // UNE FOIS PAR MATCH, et non une fois par joueur.
+        if ($i < (int) $j) $rencontres[] = "$i-$j";
+    }
+    verifier("TOUR $tour : CHACUN LIT LE PRÉNOM DE SON ADVERSAIRE, ET C'EST RÉCIPROQUE", $symetrique,
+        json_encode(array_column($duels, 'adversaire')));
+    // LES SCORES : l'élève i marque 2i points, sauf au tour 2 où l'ordre s'inverse.
+    foreach ($jetonsDuel as $i => $jeton) {
+        $pts = $tour === 2 ? 20 - 2 * $i : 2 * $i;
+        json('/defi/score', ['bonnes' => $pts, 'total' => $pts + 1, 'ms' => 30000, 'points' => $pts], $jeton);
+    }
+    $finirLeTour();
+    $apres = $sessionDuel(0)['duel'] ?? [];
+    $d0 = $duels[0];
+    if (empty($d0['exempt'])) {
+        $j = array_search($d0['adversaire'], array_map(fn ($n) => "$n Duel", $nomsDuel), true);
+        $attendu = (($tour === 2 ? 20 : 0) - 0) > ($tour === 2 ? 20 - 2 * $j : 2 * $j) ? 'gagne' : 'perdu';
+        verifier("TOUR $tour : LE MATCH D'ALMA EST JUGÉ SUR LES POINTS", ($apres['dernier']['res'] ?? '') === $attendu
+            && ($apres['dernier']['tour'] ?? 0) === $tour, json_encode($apres['dernier'] ?? null));
+    } else {
+        verifier("TOUR $tour : L'EXEMPTION COMPTE COMME UNE VICTOIRE",
+            ($apres['dernier']['res'] ?? '') === 'gagne' && !empty($apres['dernier']['exempt']));
+    }
+    if ($tour < 3) {
+        verifier("TOUR $tour FINI : LE SERVEUR A POSÉ LE TOUR SUIVANT, ANNONCÉ À L'AVANCE",
+            ($apres['tour'] ?? 0) === $tour + 1 && ($sessionDuel(1)['defi']['debut'] ?? 0) > time() + 5);
+    }
+}
+verifier('AUCUNE REVANCHE EN TROIS TOURS À SEPT', count($rencontres) === count(array_unique($rencontres)),
+    implode(' ', $rencontres));
+$fin = array_map(fn ($i) => $sessionDuel($i)['duel'] ?? [], array_keys($jetonsDuel));
+$rangs = array_column($fin, 'rang');
+sort($rangs);
+verifier('LE TOURNOI EST CLOS : CHACUN A SA PLACE, ET UNE SEULE PAR RANG',
+    count(array_filter($fin, fn ($d) => !empty($d['fini']))) === 7 && $rangs === range(1, 7), json_encode($rangs));
+verifier('L\'ÉLÈVE VOIT LE PODIUM, PAS LES SEPT PRÉNOMS', count($fin[0]['podium'] ?? []) === 3);
+$live = json('/teacher/live', ['classId' => $idDuel], $jetonNotre)['json']['duel'] ?? [];
+verifier('LE PROFESSEUR VOIT CHAQUE MATCH ET LE CLASSEMENT ENTIER',
+    count($live['classement'] ?? []) === 7 && count($live['rondes'] ?? []) === 3
+    && count($live['rondes'][0]['matchs'] ?? []) === 4
+    && ($live['classement'][0]['victoires'] ?? 0) >= ($live['classement'][6]['victoires'] ?? 99),
+    json_encode(array_column($live['classement'] ?? [], 'victoires')));
+verifier('LE HUITIÈME, ABSENT, N\'A PAS ÉTÉ APPARIÉ',
+    !str_contains(json_encode($live), 'Hector'));
+$q = enBase()->prepare("SELECT COUNT(*) FROM defi_scores WHERE class_id = ? AND exo <> 'duel:calc-add'");
+$q->execute([$idDuel]);
+verifier('UN TOUR DE DUEL NE COMPTE PAS DANS LE RECORD DE LA CLASSE', (int) $q->fetchColumn() === 0);
+$duelProf(['secondes' => 0]);
+$apresArret = $sessionDuel(0);
+verifier('ARRÊTER LE DÉFI ARRÊTE LE DUEL',
+    array_key_exists('duel', $apresArret) && $apresArret['duel'] === null && ($apresArret['defi'] ?? null) === null);
+verifier('À UN SEUL ÉLÈVE CONNECTÉ, LE DUEL EST REFUSÉ EN CLAIR',
+    (function () use ($idDuel, $duelProf) {
+        enBase()->prepare("UPDATE students SET last_seen_at = '2000-01-01 00:00:00' WHERE class_id = ?")->execute([$idDuel]);
+        $r = $duelProf(['exo' => 'calc-add', 'secondes' => 30, 'duel' => true]);
+        return ($r['code'] ?? 0) === 400 && str_contains((string) ($r['json']['message'] ?? $r['json']['dit'] ?? json_encode($r['json'])), 'deux élèves');
+    })());
+
+// L'EXEMPTION NE REVIENT PAS AU MÊME : un tournoi construit à la main, où le
+// dernier classé (E) a DÉJÀ été exempt. Dans le tournoi joué plus haut, celui
+// qui reçoit l'exemption gagne une victoire et ne se retrouve jamais dernier —
+// la règle n'y était donc jamais mise à l'épreuve, et `epreuveTombe` l'a dit.
+$r = fn ($contre, $res, $pts) => ['contre' => $contre, 'res' => $res, 'pts' => $pts, 'lui' => 0];
+$duelMain = ['id' => 'main', 'joueurs' => ['A', 'B', 'C', 'D', 'E'], 'rondes' => [
+    ['tour' => 1, 'juge' => true, 'paires' => [], 'resultats' => [
+        'A' => $r('B', 1, 9), 'B' => $r('A', 0, 5), 'C' => $r('D', 1, 8), 'D' => $r('C', 0, 3), 'E' => $r(null, 1, 0)]],
+    ['tour' => 2, 'juge' => true, 'paires' => [], 'resultats' => [
+        'A' => $r('C', 1, 9), 'C' => $r('A', 0, 5), 'D' => $r('E', 1, 4), 'E' => $r('D', 0, 0), 'B' => $r(null, 1, 0)]],
+]];
+$paires3 = appariementsDuDuel($duelMain, 3);
+$exempt3 = array_values(array_filter($paires3, fn ($p) => $p[1] === null))[0][0] ?? '?';
+verifier('L\'EXEMPTION VA AU DERNIER QUI NE L\'A PAS ENCORE EUE', !in_array($exempt3, ['E', 'B'], true),
+    'exempt au tour 3 : ' . $exempt3);
 
 // --- Conduire la classe ---
 verifier('renommer une classe',

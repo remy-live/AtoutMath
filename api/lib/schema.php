@@ -481,6 +481,19 @@ function lesTablesDuSchema(bool $sqlite): array
         --     battement. Vide ou NULL veut dire « les réglages de l'exercice »,
         --     c'est-à-dire le défi d'avant cette version.
         defi_params    $txtNull,
+        -- ── LE DUEL : un tournoi à la suisse, joué en défis ───────────────
+        --
+        -- RÉMY : « on oppose les élèves deux par deux, et ceux qui gagnent on
+        -- les oppose aux gagnants et les perdants contre les perdants ».
+        --
+        --   · duel_json : tout le tournoi — les joueurs, chaque tour, ses
+        --     paires et ses résultats. Voir lib/duel.php.
+        --   · duel_tour : le tour en cours. C'est la colonne sur laquelle
+        --     l'écriture se CONDITIONNE (`WHERE duel_tour = ?`) : trente
+        --     battements arrivent dans la même seconde, un seul pose le tour
+        --     suivant. Au-delà du dernier tour, le tournoi est clos.
+        duel_json      $txtNull,
+        duel_tour      " . ($sqlite ? 'INTEGER' : 'INT') . " NULL,
         -- ── LE JEU DE CLASSE EN COURS ─────────────────────────────────────
         --
         -- RÉMY : « Fais tout » — c'est-à-dire : les quatre jeux de classe,
