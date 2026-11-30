@@ -23,6 +23,7 @@
 // les mêmes, dans l'ordre, et lui donne chaque réponse : la note, le relevé
 // et les compétences passent par le chemin de toutes les autres questions.
 
+import { afficherEnColonnes } from '../maths/fractionColonne.js';
 import { automatismesGenerator, nouvelleGraine, casesDe, MINUTES_EPREUVE, reponseLisible as lisible, themesDesParams } from '../automatismes.js';
 import { evaluate } from '../items.js';
 
@@ -264,8 +265,11 @@ export function mount(container, session, opts = {}) {
             const c = container.querySelector(`[data-corrige="${i}"]`);
             c.hidden = false;
             c.className = `au-corrige au-corrige--${verdicts[i] ? 'juste' : 'faux'}`;
-            c.textContent = verdicts[i] ? '✓ Juste'
-                : montrer ? `✗ La réponse était : ${lisible(q.answer)}` : '✗';
+            // LA FRACTION EN COLONNE, ici comme partout — Rémy, 30 novembre :
+            // « pour les fractions mets-les toujours en colonne et considère ce
+            // réglage par défaut ». `afficherEnColonnes` échappe tout le reste.
+            c.innerHTML = verdicts[i] ? '✓ Juste'
+                : montrer ? `✗ La réponse était : ${afficherEnColonnes(lisible(q.answer))}` : '✗';
             // « VOIR COMMENT FAIRE », REPLIÉ. Rémy : « Comment un élève qui se
             // plante à une question peut s'améliorer ? ». La réponse seule lui
             // dit QU'il s'est trompé, pas POURQUOI ; l'exercice d'origine sait
@@ -277,7 +281,9 @@ export function mount(container, session, opts = {}) {
                 d.innerHTML = '<summary>Voir comment faire</summary>';
                 if (q.explanation) {
                     const p = document.createElement('p');
-                    p.textContent = q.explanation;   // du texte : « 87,451 < 87,452 » n'est pas une balise
+                    // Échappé (« 87,451 < 87,452 » n'est pas une balise), et les
+                    // fractions empilées : voir `afficherEnColonnes`.
+                    p.innerHTML = afficherEnColonnes(q.explanation);
                     d.appendChild(p);
                 }
                 if (q.meta && q.meta.schemaCorrection) {

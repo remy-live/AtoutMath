@@ -6335,6 +6335,9 @@ body.classe-ouverte #bottom-nav { display: none !important; }
     width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
     background: var(--bg-panel); color: var(--text-main); font: inherit; font-size: 1.15rem; cursor: pointer;
 }
+/* « PLEIN ÉCRAN » EN TOUTES LETTRES : Rémy l'a demandé alors qu'il existait —
+   un pictogramme seul ne s'était pas fait voir. */
+.dp-outil--dit { width: auto; padding: 0 14px; font-size: .9rem; font-weight: 800; color: var(--primary-texte); }
 .dp-titre { margin: 0; font-size: clamp(1.15rem, 3.4vw, 1.6rem); font-weight: 800; text-align: center; color: var(--text-main); }
 .dp-scene {
     border-radius: 16px; border: 1px solid var(--border); background: var(--bg-panel);

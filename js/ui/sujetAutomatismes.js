@@ -19,6 +19,8 @@
 // l'ouvreur — voir `brancherLesBoutons` dans `ui/billets.js`.
 
 import { sujetDeLEpreuve, MINUTES_EPREUVE } from '../core/automatismes.js';
+// Les fractions du corrigé s'écrivent en colonne, comme sur la copie.
+import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -92,7 +94,7 @@ ${liens}
     </main>
     <section class="sj-corrige">
         <h2>Corrigé — Automatismes ${esc(niveau)} (sujet ${esc(graine)})</h2>
-        <ol>${sujet.map(q => `<li><b>${esc(q.reponse)}</b> <small>— ${esc(q.nom)}</small></li>`).join('')}</ol>
+        <ol>${sujet.map(q => `<li><b>${afficherEnColonnes(q.reponse)}</b> <small>— ${esc(q.nom)}</small></li>`).join('')}</ol>
     </section>
 </body></html>`;
 }

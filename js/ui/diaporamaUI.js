@@ -41,7 +41,7 @@ export function monterDiaporama(conteneur, diaporama, opts = {}) {
                 <div class="dp-tete">
                     <span class="dp-notion">${esc(diaporama.titre)}</span>
                     <span class="dp-compte" data-dp-compte>${i + 1} / ${n}</span>
-                    ${opts.pleinEcran ? '<button type="button" class="dp-outil" data-dp-grand title="Plein écran, pour le projeter" aria-label="Plein écran">⛶</button>' : ''}
+                    ${opts.pleinEcran ? '<button type="button" class="dp-outil dp-outil--dit" data-dp-grand title="Tout l\'écran, pour le montrer à la classe">⛶ Plein écran</button>' : ''}
                     ${opts.fermer ? '<button type="button" class="dp-outil" data-dp-fermer aria-label="Fermer">×</button>' : ''}
                 </div>
                 <h3 class="dp-titre" data-dp-titre>${esc(v.titre)}</h3>
@@ -81,12 +81,30 @@ let ouvert = null;
 /** LE DIAPORAMA EN PLEIN ÉCRAN — pour le vidéoprojecteur, ou pour mieux voir. */
 export function ouvrirDiaporama(diaporama, depuis = 0) {
     fermerDiaporama();
+    // ── LE VRAI PLEIN ÉCRAN ──────────────────────────────────────────────
+    //
+    // RÉMY, 30 novembre : « il faudrait pouvoir les mettre en plein écran pour
+    // pouvoir montrer aux élèves ». Le voile couvrait déjà la PAGE ; sur sa
+    // tablette, les onglets et la barre d'adresse du navigateur restaient
+    // au-dessus — un cinquième de la hauteur. On demande donc l'écran entier
+    // au navigateur, sur ce clic (il ne l'accorde que sur un geste).
+    //
+    // SI L'EXERCICE EST DÉJÀ EN PLEIN ÉCRAN, le voile se pose DEDANS : hors de
+    // l'élément plein écran, rien ne se voit. Et l'on ne sortira pas du plein
+    // écran en fermant — ce n'est pas nous qui l'avons demandé.
+    const dejaPlein = document.fullscreenElement || null;
     const voile = document.createElement('div');
     voile.className = 'dp-voile';
     voile.setAttribute('role', 'dialog');
     voile.setAttribute('aria-modal', 'true');
     voile.setAttribute('aria-label', diaporama.titre);
-    document.body.appendChild(voile);
+    (dejaPlein || document.body).appendChild(voile);
+    let demande = false;
+    if (!dejaPlein && voile.requestFullscreen) {
+        demande = true;
+        // Refusé (un iPhone, un cadre) : le voile couvre quand même la page.
+        Promise.resolve(voile.requestFullscreen()).catch(() => { demande = false; });
+    }
     const lecteur = monterDiaporama(voile, diaporama, { fermer: fermerDiaporama });
     if (depuis) lecteur.aller(depuis);
     // LES FLÈCHES DU CLAVIER, comme tout diaporama : c'est avec elles — ou avec
@@ -97,14 +115,23 @@ export function ouvrirDiaporama(diaporama, depuis = 0) {
         else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); lecteur.aller(lecteur.rang() - 1); }
     };
     document.addEventListener('keydown', touches);
-    ouvert = { voile, touches };
+    // SORTI DU PLEIN ÉCRAN PAR LE GESTE DU SYSTÈME (Échap, le bouton retour de
+    // la tablette) : c'est qu'on a fini de montrer. On referme.
+    const sorti = () => { if (demande && !document.fullscreenElement) fermerDiaporama(); };
+    document.addEventListener('fullscreenchange', sorti);
+    ouvert = { voile, touches, sorti, aNous: () => demande };
     const b = voile.querySelector('[data-dp-suiv]');
     if (b) b.focus();
 }
 
 export function fermerDiaporama() {
     if (!ouvert) return;
-    document.removeEventListener('keydown', ouvert.touches);
-    ouvert.voile.remove();
+    const o = ouvert;
     ouvert = null;
+    document.removeEventListener('keydown', o.touches);
+    document.removeEventListener('fullscreenchange', o.sorti);
+    if (o.aNous() && document.fullscreenElement === o.voile && document.exitFullscreen) {
+        Promise.resolve(document.exitFullscreen()).catch(() => {});
+    }
+    o.voile.remove();
 }

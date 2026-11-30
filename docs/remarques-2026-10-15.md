@@ -9417,3 +9417,61 @@ clavier, aucun texte hors du cadre, zéro erreur. Vu sur les photos et
 corrigé : « √ = 7 » n'était pas une écriture (→ « √49 = 7 ») ; dans l'aide,
 « Suivant » passait sous le pli du panneau (→ barre collée en bas, vérifiée
 par `elementFromPoint`).
+
+### 39. Retour sur les diaporamas, et quatre autres points — 30 novembre
+
+> « J'aime beaucoup les diaporamas animés il faudrait pouvoir les mettre en
+> plein écran pour pouvoir montrer aux élèves. Sur les deux images que je
+> t'envoie la première on voit bien que le texte pour les longueurs du
+> rectangle est trop petit et pour la seconde c'est dommage qu'il faille
+> scroller. Pour le polycopié évidemment c'est en option. Pour les fractions
+> mets-les toujours en colonne et considère ce réglage par défaut. Pour le
+> réglage des automatismes peux-tu me proposer plusieurs maquettes s'il te
+> plaît »
+
+Cinq choses : (a) le plein écran du diaporama — il existe (« ⛶ »), donc il ne
+se voit pas, ou il ne cache pas la barre du navigateur ; (b) « 7 cm », « 9 cm »
+trop petits sur le rectangle de « L'Aire des Figures » (capture : tablette en
+paysage) ; (c) l'onglet « Un exemple » de l'aide oblige à faire défiler ;
+(d) le polycopié : oui, en option ; (e) les fractions toujours en colonne, par
+défaut ; (f) plusieurs maquettes pour composer l'épreuve d'automatismes.
+
+#### 39, suite — ce qui a été fait
+
+(e) LES FRACTIONS EN COLONNE. La règle existait dans la carte de correction
+(`afficherEnColonnes`) ; mes écrans récents ne la suivaient pas. Mesuré avant
+(tools/tmp/fractionsEnLigne.mjs) : 36 exercices avec une fraction à plat dans
+l'explication, 18 dans les indices — presque toujours la DERNIÈRE de la phrase,
+parce que le motif refusait le point qui la suit ; et « 1/25 000 » s'empilait
+« 1 sur 25 », les trois zéros à côté. Corrigé dans le motif (fin de phrase,
+grands nombres par tranches, racines « √6/2 »), et la fonction est branchée sur
+l'épreuve d'automatismes (réponse, « Voir comment faire »), son corrigé papier,
+la correction au tableau, et l'exemple de l'aide. Mesuré après : 0 exercice.
+Écrit dans CLAUDE.md comme règle par défaut.
+
+(b) LES COTES. Reproduit à 1280 × 615 (sa tablette, barres du navigateur
+comprises) : le plateau fait 545 px de haut, sous le seuil de 620 du palier
+« grand écran » ; la figure retombait sur les bornes du téléphone — rectangle
+de 106 × 61 px, cotes de 9 px, à côté d'une moitié d'écran vide. Un palier
+« tablette en paysage » élargit la colonne de la figure : rectangle 192 × 160,
+cotes 17 px. Vérifié à 1280×615, 1024×560, 960×520 et 1280×800 sur six
+exercices : « Valider » dans l'écran, rien ne défile.
+
+(c) L'AIDE. Même écran : panneau de 560 × 492, 284 px pour le contenu ; 11
+onglets sur 15 défilaient. Le panneau passe à 940 px sur écran large, l'exemple
+se met en deux colonnes (énoncé et figure à gauche, étapes à droite), et quand
+la hauteur manque « Compris ! » remonte sur la ligne du titre. Après : 1 sur 15
+(l'exemple d'arrondi entièrement déroulé, avec ses trois dessins).
+
+(a) LE PLEIN ÉCRAN. Le bouton s'appelle « ⛶ Plein écran » en toutes lettres, et
+demande le VRAI plein écran au navigateur (les barres disparaissent) ; si
+l'exercice y est déjà, le voile se pose dedans.
+
+Gardé : `tools/sondeTabletteEnPaysage.mjs`.
+
+(d) et (f) : le polycopié en option et les maquettes, à suivre.
+
+(f) LES MAQUETTES : quatre façons de composer l'épreuve, publiées pour Rémy —
+A, glisser les thèmes dans dix cases ; B, régler la vraie feuille question par
+question ; C, doser par domaine ; D, cocher ce que la classe a déjà vu. Rien
+n'est construit dans le logiciel : on attend son choix.

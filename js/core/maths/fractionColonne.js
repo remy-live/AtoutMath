@@ -63,9 +63,20 @@ export const fractionColonne = (haut, bas) => '<span class="fraction">'
 //     minuscules, et une unité ne s'empile pas au tableau ;
 //   · « g6/3/1/2/5 », la sérialisation d'une grille de sudoku, qui voyage dans
 //     `answer` et ne s'affiche jamais — trois barres de suite, donc écartée.
-const COTE = String.raw`(?:\d+(?:[.,]\d+)?)|(?:[A-Z]['′]?[A-Z]?['′]?)`;
+// (ET UNE RACINE : « √6/2 », « 3/√6 » — le chapitre des racines les écrivait
+// encore à plat dans ses indices, vu le 30 novembre.)
+const COTE = String.raw`(?:\d*√\d+)|(?:\d+(?:[.,]\d+)?)|(?:[A-Z]['′]?[A-Z]?['′]?)`;
+// LE DÉNOMINATEUR PEUT ÊTRE UN GRAND NOMBRE ÉCRIT PAR TRANCHES : « 1/25 000 »,
+// l'échelle d'une carte. MESURÉ le 30 novembre : sans cela, on empilait « 1 sur
+// 25 » et les trois zéros restaient à côté — une échelle fausse de mille fois.
+const BAS = String.raw`(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?!\d))|` + COTE;
+// UNE FRACTION EN FIN DE PHRASE EST UNE FRACTION. Le motif refusait tout point
+// et toute virgule derrière — pour ne pas couper « 3/4,5 » — et laissait donc
+// à plat « = 9/8. », c'est-à-dire la dernière fraction de presque toutes les
+// corrections. MESURÉ : 36 exercices. On ne refuse plus que le signe SUIVI
+// D'UN CHIFFRE, qui seul fait un nombre décimal.
 const FRACTION = new RegExp(
-    '(^|[\\s(=≈<>+×÷−-])(' + COTE + ')\\s*/\\s*(' + COTE + ')(?![\\w/.,])', 'g');
+    '(^|[\\s(=≈<>+×÷−-])(' + COTE + ')\\s*/\\s*(' + BAS + ')(?![\\w/]|[.,]\\d)', 'g');
 
 /**
  * ÉCRIT EN COLONNE LES FRACTIONS D'UN TEXTE ORDINAIRE.

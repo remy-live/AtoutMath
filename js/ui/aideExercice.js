@@ -27,6 +27,8 @@ import { makeRng } from '../core/ids.js';
 import { decouperConsigne, meilleurExemple, peutMontrerUnExemple, leconsDe, ongletsPour } from '../core/aideExercice.js';
 // La leçon mise en page — voir `ui/leconHtml.js`.
 import { leconHtml } from './leconHtml.js';
+// LES FRACTIONS EN COLONNE, dans l'exemple comme dans la carte de correction.
+import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 
 let onglet = 'consigne';
 let exemple = null;          // l'exemple engendré, gardé tant qu'on ne change pas d'exercice
@@ -165,25 +167,36 @@ function vueExemple(exo, corps, lecons) {
             ? (total ? 'Montre-moi la première étape' : 'Montre-moi la réponse')
             : `Étape suivante (${devoiles + 1}/${total})`)
         : 'Voir la réponse';
+    // DEUX BLOCS : L'ÉNONCÉ, ET CE QU'ON EN FAIT. Empilés sur un téléphone ;
+    // CÔTE À CÔTE dès que l'écran est large (voir `.aide-exemple` dans
+    // components.css). Rémy, capture d'une tablette en paysage : « c'est
+    // dommage qu'il faille scroller » — la question et sa figure remplissaient
+    // le panneau, et les étapes commençaient sous le pli.
     corps.innerHTML = `
+      <div class="aide-exemple">
+       <div class="aide-exemple-enonce">
         <p class="aide-exemple-intro">Une question comme celles de cet exercice, résolue pas à pas.</p>
-        <div class="aide-question">${esc(exemple.question)}</div>
+        <div class="aide-question">${afficherEnColonnes(exemple.question)}</div>
         ${exemple.figures
         ? `<div class="aide-figure">${exemple.figures}</div>` : ''}
+       </div>
+       <div class="aide-exemple-suite">
         <ol class="aide-etapes">${exemple.etapes.slice(0, devoiles)
-        .map((e, i) => `<li>${esc(e)}${(exemple.dessins || [])[i]
+        .map((e, i) => `<li>${afficherEnColonnes(e)}${(exemple.dessins || [])[i]
             ? `<span class="aide-etape-figure">${(exemple.dessins || [])[i]}</span>` : ''}</li>`).join('')}</ol>
         ${montreReponse ? `<div class="aide-reponse">
                 <span class="aide-reponse-etiq">Réponse</span>
-                <strong>${esc(exemple.reponse)}</strong>
-                ${exemple.explication ? `<p>${esc(exemple.explication)}</p>` : ''}
+                <strong>${afficherEnColonnes(exemple.reponse)}</strong>
+                ${exemple.explication ? `<p>${afficherEnColonnes(exemple.explication)}</p>` : ''}
             </div>` : ''}
         <div class="aide-actions">
             ${montreReponse ? '' : `<button type="button" class="aide-btn aide-btn--fort" data-suivant>
                 ${libelle}
             </button>`}
             <button type="button" class="aide-btn" data-autre>Un autre exemple</button>
-        </div>`;
+        </div>
+       </div>
+      </div>`;
 
     const suivant = corps.querySelector('[data-suivant]');
     if (suivant) suivant.onclick = () => { devoiles++; peindre(exo, lecons); };

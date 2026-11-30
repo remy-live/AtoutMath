@@ -20,6 +20,11 @@ Voir `docs/architecture.md` §0. Le reste du logiciel peut être discuté ; pas 
 - **Aucune fenêtre native.** Rémy : « tu utilises des alert et prompt, on
   évite ! ». `showModal`, `showAlert`, `showToast` — jamais `alert`, `confirm`,
   `prompt`.
+- **Aucune fraction à plat.** Rémy, quatre fois : « je ne veux que des fractions
+  en colonnes », puis « considère ce réglage par défaut ». Tout texte MONTRÉ à
+  l'écran — indice, correction, réponse, exemple — passe par
+  `afficherEnColonnes` (`js/core/maths/fractionColonne.js`), qui échappe le
+  reste. Le texte lui-même reste du texte : il part aussi dans le PDF et la voix.
 - **Ne jamais committer** `api/config.php`, `api/*.sqlite*`, `api/data/`,
   `api/.derniere-purge` : ils portent un secret et les données d'élèves réels.
   Ils sont dans `.gitignore`, qu'on ne contourne pas.

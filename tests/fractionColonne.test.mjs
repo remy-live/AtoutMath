@@ -113,3 +113,35 @@ test('LA COLONNE SE RELIT EN LIGNE POUR LE PAPIER ET L’APERÇU', () => {
         assert.equal(texteDeChoix(enColonnes('sin(B) = CA / BC')), 'sin(B) = (CA/BC)');
     });
 });
+
+// ── 30 NOVEMBRE : « mets-les toujours en colonne, et considère ce réglage par défaut »
+//
+// MESURÉ avant (tools/tmp/fractionsEnLigne.mjs) : 36 exercices écrivaient
+// encore une fraction à plat dans leur correction — presque toujours la
+// DERNIÈRE, celle que suit le point de la phrase.
+test('une fraction en fin de phrase, ou avant une virgule, s\'empile aussi', async () => {
+    const { enColonnes } = await import('../js/core/maths/fractionColonne.js');
+    const combien = (t) => (enColonnes(t).match(/class="fraction"/g) || []).length;
+    assert.equal(combien('3/4 ÷ 2/3 = 3/4 × 3/2 = 9/8.'), 5);
+    assert.equal(combien('donc 45/75 = 3/5, puis on simplifie'), 2);
+    // Un nombre décimal reste entier dans son étage : « 3/4,5 » est UNE fraction.
+    assert.match(enColonnes('3/4,5'), /fraction-den">4,5</);
+    // Une date n'est pas une fraction.
+    assert.equal(combien('le 12/03/2026'), 0);
+});
+
+test('l\'échelle d\'une carte garde ses trois zéros sous le trait', async () => {
+    const { enColonnes } = await import('../js/core/maths/fractionColonne.js');
+    assert.match(enColonnes('au 1/25 000, 4 cm font 1 km'), /fraction-num">1<\/span><span class="fraction-den">25 000<\/span><\/span>, 4 cm/);
+});
+
+test('les écrans des automatismes et de l\'aide empilent leurs fractions', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { sansCommentaires } = await import('./helpers.mjs');
+    for (const f of ['js/core/activities/epreuveAutomatismes.js', 'js/ui/sujetAutomatismes.js', 'js/ui/aideExercice.js']) {
+        const src = sansCommentaires(readFileSync(f, 'utf8'));
+        assert.match(src, /afficherEnColonnes\(/, `${f} n'empile pas`);
+    }
+    const aide = sansCommentaires(readFileSync('js/ui/aideExercice.js', 'utf8'));
+    assert.doesNotMatch(aide, /esc\(exemple\.(question|reponse|explication)\)/);
+});

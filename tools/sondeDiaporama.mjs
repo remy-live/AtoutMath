@@ -69,12 +69,17 @@ try {
     await s.doitExister('.dp-voile [data-diaporama]', 'le plein écran');
     const enGrand = await s.page.evaluate(() => document.querySelector('.dp-voile [data-dp-compte]').textContent.trim());
     exiger(enGrand === compte, 'le plein écran s\'ouvre à la même vue', enGrand);
+    // LE VRAI PLEIN ÉCRAN, celui qui cache les barres du navigateur — demandé
+    // sur le clic. (Un téléphone peut le refuser : le voile couvre alors la page.)
+    const vrai = await s.page.evaluate(() => !!document.fullscreenElement && document.fullscreenElement.classList.contains('dp-voile'));
+    exiger(vrai || largeur < 768, 'le navigateur passe en plein écran sur le diaporama', String(vrai));
+    exiger(/Plein écran/.test(await s.page.evaluate(() => document.querySelector('#aide-corps [data-dp-grand]').textContent)), 'le bouton dit « Plein écran » en toutes lettres');
     await s.page.keyboard.press('ArrowRight');
     await dormir(300);
     exiger(/^3 \//.test(await s.page.evaluate(() => document.querySelector('.dp-voile [data-dp-compte]').textContent.trim())), 'la flèche du clavier avance');
     await s.page.keyboard.press('Escape');
     await dormir(300);
-    exiger(await s.page.evaluate(() => !document.querySelector('.dp-voile')), 'Échap referme le plein écran');
+    exiger(await s.page.evaluate(() => !document.querySelector('.dp-voile') && !document.fullscreenElement), 'Échap referme le diaporama et rend l\'écran');
     await s.page.click('#btn-instruction-close');
 
     console.log('── Chaque vue, finie, en plein écran');

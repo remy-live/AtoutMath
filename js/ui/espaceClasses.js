@@ -217,6 +217,7 @@ import { getSkill as laCompetence } from '../data/skills.js';
 import { VUE, dessinDeLAngle, estUneEstimation } from '../core/anglesDessin.js';
 import { compteEnPoints } from './defiUI.js';
 
+import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 /**
  * LE NOM DE L'EXERCICE, PAS SON IDENTIFIANT.
  *
@@ -2221,7 +2222,7 @@ function correctionAuTableauHtml(lignes) {
                     <summary><span class="ec-auto-q-nom">${esc(q.nom)}</span>
                         <span class="ec-auto-q-texte">${esc(q.texte)}</span>
                         <span class="ec-auto-q-score">${q.justes}&nbsp;/&nbsp;${q.posees}</span></summary>
-                    <div class="ec-auto-q-corps">${q.html}<p>Réponse : <b>${esc(q.reponse)}</b></p></div>
+                    <div class="ec-auto-q-corps">${q.html}<p>Réponse : <b>${afficherEnColonnes(q.reponse)}</b></p></div>
                 </details>
             </li>`).join('')}</ol>
     </section>`;
