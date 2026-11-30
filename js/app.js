@@ -551,6 +551,11 @@ function initMenuBarreHaute() {
     window.addEventListener('resize', () => { if (!liste.hidden) rentrerDansLEcran(); });
     btn.onclick = (e) => { e.stopPropagation(); poser(liste.hidden); };
     liste.addEventListener('click', () => poser(false));
+    // LES NOTIONS EN IMAGES — la planche des diaporamas. Chargée au premier
+    // clic : l'élève, qui n'a pas ce bouton, ne télécharge pas vingt-trois
+    // dessins pour rien.
+    const notions = document.getElementById('btn-notions-images');
+    if (notions) notions.onclick = () => import('./ui/galerieDiaporamas.js').then(m => m.ouvrirLaGalerie());
     document.addEventListener('click', (e) => {
         if (!liste.hidden && !e.target.closest('.nav-menu')) poser(false);
     });

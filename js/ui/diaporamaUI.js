@@ -29,7 +29,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g,
  *
  * @param {HTMLElement} conteneur
  * @param {{titre:string, vues:Array}} diaporama
- * @param {{pleinEcran?:Function, fermer?:Function}} opts
+ * @param {{pleinEcran?:Function, fermer?:Function, fin?:Function, finDit?:string, rangDit?:string, surVue?:Function}} opts
+ *   `fin` et `finDit` : ce que fait et dit le bouton à la DERNIÈRE vue quand
+ *   une autre notion suit ; `rangDit` : « Notion 3 / 23 », devant le titre ;
+ *   `surVue(i, n)` : appelé à chaque vue montrée.
  * @returns {{aller:Function, detruire:Function}}
  */
 export function monterDiaporama(conteneur, diaporama, opts = {}) {
@@ -42,7 +45,7 @@ export function monterDiaporama(conteneur, diaporama, opts = {}) {
         conteneur.innerHTML = `
             <div class="dp" data-diaporama="${esc(diaporama.id || '')}">
                 <div class="dp-tete">
-                    <span class="dp-notion">${esc(diaporama.titre)}</span>
+                    <span class="dp-notion">${opts.rangDit ? `<span class="dp-rang" data-dp-rang>${esc(opts.rangDit)}</span> · ` : ''}${esc(diaporama.titre)}</span>
                     <span class="dp-compte" data-dp-compte>${i + 1} / ${n}</span>
                     ${opts.pleinEcran ? '<button type="button" class="dp-outil dp-outil--dit" data-dp-grand title="Tout l\'écran, pour le montrer à la classe">⛶ Plein écran</button>' : ''}
                     ${opts.fermer ? '<button type="button" class="dp-outil" data-dp-fermer aria-label="Fermer">×</button>' : ''}
@@ -55,7 +58,7 @@ export function monterDiaporama(conteneur, diaporama, opts = {}) {
                     <span class="dp-points" aria-hidden="true">${diaporama.vues.map((_, k) =>
                         `<i class="dp-point${k === i ? ' dp-point--ici' : ''}"></i>`).join('')}</span>
                     <button type="button" class="dp-btn" data-dp-revoir title="Rejouer cette vue" aria-label="Rejouer cette vue">↻</button>
-                    <button type="button" class="dp-btn dp-btn--fort" data-dp-suiv>${dernier ? (opts.fermer ? 'Terminé' : 'Revoir depuis le début') : 'Suivant →'}</button>
+                    <button type="button" class="dp-btn dp-btn--fort" data-dp-suiv>${dernier ? (opts.finDit || (opts.fermer ? 'Terminé' : 'Revoir depuis le début')) : 'Suivant →'}</button>
                 </div>
             </div>`;
         const sur = (sel, f) => { const b = conteneur.querySelector(sel); if (b) b.onclick = f; };
@@ -63,11 +66,13 @@ export function monterDiaporama(conteneur, diaporama, opts = {}) {
         sur('[data-dp-revoir]', () => peindre());
         sur('[data-dp-suiv]', () => {
             if (!dernier) return aller(i + 1);
+            if (opts.fin) return opts.fin();
             if (opts.fermer) return opts.fermer();
             aller(0);
         });
         sur('[data-dp-grand]', () => opts.pleinEcran(i));
         sur('[data-dp-fermer]', () => opts.fermer());
+        if (opts.surVue) opts.surVue(i, n);
     }
 
     function aller(k) {
@@ -76,14 +81,37 @@ export function monterDiaporama(conteneur, diaporama, opts = {}) {
     }
 
     peindre();
-    return { aller, rang: () => i, detruire() { conteneur.innerHTML = ''; } };
+    return { aller, rang: () => i, combien: () => n, detruire() { conteneur.innerHTML = ''; } };
 }
 
 let ouvert = null;
 
 /** LE DIAPORAMA EN PLEIN ÉCRAN — pour le vidéoprojecteur, ou pour mieux voir. */
 export function ouvrirDiaporama(diaporama, depuis = 0) {
+    ouvrirLaSuite([diaporama], 0, { vue: depuis });
+}
+
+/**
+ * PLUSIEURS NOTIONS À LA SUITE, DANS LE MÊME PLEIN ÉCRAN.
+ *
+ * RÉMY, 30 novembre : « il faudrait que tu me fasse un parcours diaporama
+ * pour que je puiss vérifier tout ce que tu as fait ». Vingt-trois notions :
+ * la dernière vue de l'une mène à la première de la suivante, au bouton comme
+ * à la flèche du clavier — et la flèche gauche revient à la fin de la
+ * précédente, pour ne pas la reparcourir quand on a cliqué une fois de trop.
+ *
+ * UN SEUL VOILE POUR TOUTE LA SUITE. Fermer puis rouvrir à chaque notion
+ * ferait sortir du plein écran et y rentrer vingt-deux fois — et le navigateur
+ * ne l'accorde que sur un geste : la flèche du clavier n'en est pas toujours un.
+ *
+ * @param {Array} liste   des diaporamas ({id, titre, vues})
+ * @param {number} depart le rang de la notion par laquelle on commence
+ * @param {{vue?:number, surVue?:Function, surFermer?:Function}} opts
+ *   `surVue(diaporama, i, n)` à chaque vue montrée ; `surFermer()` une fois refermé.
+ */
+export function ouvrirLaSuite(liste, depart = 0, opts = {}) {
     fermerDiaporama();
+    if (!Array.isArray(liste) || !liste.length) return;
     // ── LE VRAI PLEIN ÉCRAN ──────────────────────────────────────────────
     //
     // RÉMY, 30 novembre : « il faudrait pouvoir les mettre en plein écran pour
@@ -100,7 +128,6 @@ export function ouvrirDiaporama(diaporama, depuis = 0) {
     voile.className = 'dp-voile';
     voile.setAttribute('role', 'dialog');
     voile.setAttribute('aria-modal', 'true');
-    voile.setAttribute('aria-label', diaporama.titre);
     (dejaPlein || document.body).appendChild(voile);
     let demande = false;
     if (!dejaPlein && voile.requestFullscreen) {
@@ -108,23 +135,46 @@ export function ouvrirDiaporama(diaporama, depuis = 0) {
         // Refusé (un iPhone, un cadre) : le voile couvre quand même la page.
         Promise.resolve(voile.requestFullscreen()).catch(() => { demande = false; });
     }
-    const lecteur = monterDiaporama(voile, diaporama, { fermer: fermerDiaporama });
-    if (depuis) lecteur.aller(depuis);
+    const seul = liste.length === 1;
+    let k = Math.max(0, Math.min(liste.length - 1, depart));
+    let lecteur = null;
+    const monter = (vue = 0) => {
+        const d = liste[k];
+        const reste = k < liste.length - 1;
+        voile.setAttribute('aria-label', d.titre);
+        lecteur = monterDiaporama(voile, d, {
+            fermer: fermerDiaporama,
+            rangDit: seul ? '' : `Notion ${k + 1} / ${liste.length}`,
+            finDit: reste ? 'Notion suivante →' : '',
+            fin: reste ? () => { k++; monter(); } : null,
+            surVue: opts.surVue ? (i, n) => opts.surVue(d, i, n) : null
+        });
+        // « à la dernière vue » se demande par un rang trop grand : `aller` borne.
+        if (vue) lecteur.aller(vue);
+        const b = voile.querySelector('[data-dp-suiv]');
+        if (b) b.focus();
+    };
+    monter(opts.vue || 0);
     // LES FLÈCHES DU CLAVIER, comme tout diaporama : c'est avec elles — ou avec
     // la télécommande, qui les envoie — qu'on avance au tableau.
     const touches = (e) => {
         if (e.key === 'Escape') fermerDiaporama();
-        else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); lecteur.aller(lecteur.rang() + 1); }
-        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); lecteur.aller(lecteur.rang() - 1); }
+        else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+            e.preventDefault();
+            if (lecteur.rang() < lecteur.combien() - 1) lecteur.aller(lecteur.rang() + 1);
+            else if (k < liste.length - 1) { k++; monter(); }
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            if (lecteur.rang() > 0) lecteur.aller(lecteur.rang() - 1);
+            else if (k > 0) { k--; monter(Infinity); }
+        }
     };
     document.addEventListener('keydown', touches);
     // SORTI DU PLEIN ÉCRAN PAR LE GESTE DU SYSTÈME (Échap, le bouton retour de
     // la tablette) : c'est qu'on a fini de montrer. On referme.
     const sorti = () => { if (demande && !document.fullscreenElement) fermerDiaporama(); };
     document.addEventListener('fullscreenchange', sorti);
-    ouvert = { voile, touches, sorti, aNous: () => demande };
-    const b = voile.querySelector('[data-dp-suiv]');
-    if (b) b.focus();
+    ouvert = { voile, touches, sorti, aNous: () => demande, surFermer: opts.surFermer || null };
 }
 
 export function fermerDiaporama() {
@@ -137,4 +187,5 @@ export function fermerDiaporama() {
         Promise.resolve(document.exitFullscreen()).catch(() => {});
     }
     o.voile.remove();
+    if (o.surFermer) o.surFermer();
 }

@@ -92,3 +92,37 @@ test('une fraction dessinée en grand écarte ses chiffres de sa barre', async (
     assert.ok(basG - 200 >= 46, `le dénominateur descend d'au moins sa hauteur (${basG - 200})`);
     assert.ok(basP - 200 < 34, 'et la petite fraction reste serrée');
 });
+
+// ── LA PLANCHE DES NOTIONS ───────────────────────────────────────────────
+//
+// Rémy : « il faudrait que tu me fasse un parcours diaporama pour que je puiss
+// vérifier tout ce que tu as fait ». La planche annonce, sous chaque notion,
+// les exercices qu'elle sert : elle doit le demander au MÊME guichet que
+// l'aide, sans quoi elle promettrait une image que l'exercice n'offre pas.
+test('la planche range toutes les notions, chacune avec les exercices que l\'aide sert vraiment', async () => {
+    const { notionsEnImages, ouReprendre, regardeesLues, direLesExercices } = await import('../js/core/galerieDiaporamas.js');
+    const notions = notionsEnImages();
+    assert.deepEqual(notions.map(n => n.id), DIAPORAMAS.map(d => d.id));
+    for (const n of notions) {
+        assert.ok(n.exercices.length >= 1, `${n.id} ne sert aucun exercice`);
+        assert.equal(n.vues, diaporamaDe(n.id).vues.length);
+        for (const e of n.exercices) {
+            const exo = exercices.find(x => x.id === e.id);
+            assert.equal(diaporamaPour(exo).id, n.id, `${e.id} est annoncé sous ${n.id}`);
+            assert.ok(ongletsPour({ exo }).some(o => o.id === 'notion'), `${e.id} : l'onglet « En images »`);
+        }
+    }
+    // « 5. Fraction × fraction » est rangé sous le PRODUIT, pas sous l'addition.
+    const sous = (id) => notions.find(n => n.exercices.some(e => e.id === id)).id;
+    assert.equal(sous('cf-5'), 'produit-fractions');
+    assert.equal(sous('cf-2'), 'somme-fractions');
+
+    // REPRENDRE OÙ L'ON EN ÉTAIT, et ne jamais tomber sur une mémoire abîmée.
+    assert.equal(ouReprendre(notions, {}), 0);
+    assert.equal(ouReprendre(notions, { [notions[0].id]: true, [notions[1].id]: true }), 2);
+    assert.equal(ouReprendre(notions, Object.fromEntries(notions.map(n => [n.id, true]))), 0, 'tout regardé : on repart du début');
+    assert.deepEqual(regardeesLues('{"arrondir":true,"disparue":true,"pythagore":false}'), { arrondir: true });
+    assert.deepEqual(regardeesLues('pas du json'), {});
+    assert.equal(direLesExercices([{ titre: 'A' }, { titre: 'B' }, { titre: 'C' }, { titre: 'D' }, { titre: 'E' }]), 'A, B, C, et 2 autres');
+    assert.equal(direLesExercices([{ titre: 'A' }]), 'A');
+});

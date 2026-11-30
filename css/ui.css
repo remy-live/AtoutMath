@@ -6540,6 +6540,35 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .dp-saut { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; }
 .dp-quadrillage { stroke: color-mix(in srgb, var(--text-muted) 32%, transparent); stroke-width: 1.2; }
 
+/* LA PLANCHE DES NOTIONS — « Les notions en images », dans le menu du
+   professeur. Chaque vignette est la DERNIÈRE vue, figée à son état fini : les
+   mêmes règles que « sans mouvement », plus bas. Voir ui/galerieDiaporamas.js. */
+.dp-rang { color: var(--text-muted); font-weight: 700; }
+.gd { display: flex; flex-direction: column; gap: 14px; }
+.gd-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.gd-resume { margin: 0; flex: 1 1 320px; color: var(--text-muted); }
+.gd-tete .ec-bouton { min-height: 44px; }
+.gd-planche { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.gd-carte { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.gd-ouvrir { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 8px; cursor: pointer; text-align: left;
+    border: 2px solid var(--border); border-radius: 14px; background: var(--bg-panel); color: var(--text-main); font: inherit; }
+.gd-ouvrir:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+@media (hover: hover) { .gd-ouvrir:hover { border-color: var(--primary); } }
+.gd-carte--vue .gd-ouvrir { border-color: color-mix(in srgb, var(--success) 55%, var(--border)); }
+.gd-vignette { display: block; border-radius: 8px; overflow: hidden; background: var(--bg-panel); pointer-events: none; }
+.gd-vignette .dp-svg { display: block; width: 100%; height: auto; }
+.gd-vignette .dp-app { animation: none; opacity: 1; transform: none; }
+.gd-vignette .dp-trace { animation: none; stroke-dashoffset: 0; }
+.gd-vignette .dp-part { animation: none; opacity: .14; }
+.gd-vignette .dp-sort { animation: none; opacity: 0; }
+.gd-nom { font-weight: 800; line-height: 1.25; }
+.gd-rang { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px;
+    border-radius: 999px; font-size: .85rem; background: color-mix(in srgb, var(--primary) 14%, var(--bg-panel)); }
+.gd-detail { margin: 0 4px; font-size: .86rem; color: var(--text-muted); }
+.gd-vu { color: var(--success-texte); font-weight: 800; }
+.gd-sert { margin: 0 4px; font-size: .84rem; line-height: 1.35; color: var(--text-muted); }
+
 /* LES TROIS MOUVEMENTS : apparaître, se tracer, s'effacer. Chaque morceau
    porte son instant dans animation-delay — posé par le dessin lui-même. */
 .dp-app { opacity: 0; animation: dp-app .5s ease-out forwards; }

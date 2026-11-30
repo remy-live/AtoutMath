@@ -9643,3 +9643,42 @@ de la table PROGRAMME.
 RESTE : l'étape « Épreuve d'automatismes » posée dans un PARCOURS garde ses
 cases à cocher par niveau — un parcours n'a pas de classe, donc pas de liste
 « déjà vu ».
+
+### 42. « un parcours diaporama pour que je puisse vérifier tout ce que tu as fait » — 30 novembre
+
+> « il faudrait que tu me fasse un parcours diaporama pour que je puiss
+> vérifier tout ce que tu as fait »
+
+Vingt-trois notions, 95 vues, réparties sous 72 exercices : pour les relire il
+devait ouvrir un exercice, toucher « ? », puis « ▶ En images », vingt-trois
+fois — et deviner quels exercices en ont une. Il lui faut UN endroit où tout
+est rangé et s'enchaîne.
+
+CE QUE JE CONSTRUIS : « Les notions en images », dans le menu « ⋯ » du
+professeur. Une planche des 23 notions (l'image finie, le titre, les exercices
+servis), et « ▶ Tout regarder à la suite » : le plein écran passe de la
+dernière vue d'une notion à la première de la suivante, à la flèche du
+clavier aussi. Ce qu'il a regardé jusqu'au bout est marqué, pour reprendre
+où il en était. Et cela lui servira après la relecture : projeter une notion
+à la classe sans ouvrir un exercice.
+
+CE QUI EST FAIT (v1276). Menu « ⋯ » du professeur → « Les notions en images ».
+
+- LA PLANCHE : les 23 notions, chacune par sa dernière image finie, son nombre
+  de vues et les exercices qu'elle sert — demandés au même guichet que l'aide,
+  pour ne pas annoncer une image qu'un exercice n'offrirait pas.
+- LA SUITE : « ▶ Tout regarder à la suite » ouvre le plein écran sur « Notion
+  1 / 23 » ; à la dernière vue le bouton dit « Notion suivante → ». La flèche
+  droite enchaîne, la gauche revient à la DERNIÈRE vue de la notion d'avant.
+  Un seul plein écran pour toute la suite : on n'en sort pas vingt-deux fois.
+- OÙ L'ON EN EST : une notion regardée jusqu'à sa dernière vue est marquée
+  (sur cet appareil), et le bouton devient « ▶ Reprendre à la notion 12 — … ».
+- Toucher une notion ouvre la suite à partir d'elle.
+
+MESURÉ (`tools/sondeGalerieDiaporamas.mjs`, à 1280 et à 390, 18 exigences) :
+23 vignettes, aucune vide ; l'enchaînement au bouton et au clavier ; la marque
+« ✓ regardée » sur la seule notion finie ; « Terminé » à la dernière. L'épreuve
+de la planche tombe si elle range les exercices par générateur au lieu de
+passer par l'aide (« 5. Fraction × fraction » repartait sous l'addition).
+
+Au professeur seulement : l'élève trouve chaque notion sous son exercice.
