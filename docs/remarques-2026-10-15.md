@@ -9898,3 +9898,15 @@ feuille) ; les rechargements, 0 panne sur 80 (40 en profil privé, 40 sur
 disque), prêts en 832 et 872 ms de médiane. La sonde animée des 64 diaporamas
 a été interrompue deux fois par un commit (elle dure vingt-cinq minutes par
 largeur) : elle repart après celui-ci.
+
+**46. « Comment ça les 64 règles à retenir ? » — puis : « Oui fais moi une seule feuille qui les liste toutes ».**
+
+Rémy, 30 novembre. J'avais écrit « les 64 règles "À retenir" : c'est votre
+cours » sans dire ce que c'était. Ce sont les textes que J'AI rédigés, un par
+notion, et qui s'impriment dans l'encadré en haut de chaque page de cours ;
+ils ne s'affichent nulle part ailleurs. Il ne peut pas les relire en
+feuilletant 64 pages : il lui faut la liste.
+
+LA SONDE ANIMÉE DES 64 DIAPORAMAS A FINI, seule, sur la v1280 : à 1280 comme à
+390, 64 notions, 269 vues, 139 exigences, aucun échec — aucun texte hors du
+cadre, « Terminé » referme, 0 erreur de page, 0 fenêtre native.
