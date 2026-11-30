@@ -8675,3 +8675,18 @@ deux** — 19 novembre
 - *Ce qui manque* — rien à fabriquer : un pavé blanc qui DÉBORDE d'une vue sur
   sa voisine ne vient pas du dessin (chaque vue rogne le sien). On refait la
   planche avant de relire le code.
+
+**Un harnais lancé pendant qu'une sonde longue tourne tombe sur un délai** — 30 novembre
+
+- *Ce que je voulais faire* — committer la v1280 (le décor au téléphone)
+  pendant que la sonde animée des 64 diaporamas (25 minutes par largeur)
+  finissait à côté.
+- *Ce qui a coûté* — `boutEnBout` est tombé sur un délai de 20 s, à un pas qui
+  marche seul (rejoué à part, puis harnais entier repassé seul : vert). Dix
+  minutes, et un doute de plus sur un harnais qu'on venait de rendre fiable.
+  La sonde longue, elle, a été tuée trois fois par un commit et n'a jamais fini.
+- *Combien de fois* — |
+- *Ce qui manque* — un verrou d'une ligne : que `boutEnBout` refuse de partir
+  (ou le dise en tête de son verdict) quand un autre navigateur de sonde tourne
+  déjà ; et que la sonde des diaporamas sache ne rejouer que les notions
+  qu'on lui nomme, pour ne pas coûter cinquante minutes à chaque série.

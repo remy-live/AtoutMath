@@ -519,16 +519,64 @@ export function barreDeStyles(onChange, policy = null) {
         // boutons tiennent sur deux lignes.
         const choisir = id => { memoriserDecor(id); onChange(id); };
         const actif = getPathDecor();
-        groupes.push(groupeDeBoutons(
-            [DECORS[0], ...decorsDeLaFamille('fete')], 'Décor', actif, choisir));
-        groupes.push(groupeDeBoutons(
-            decorsDeLaFamille('monde'), 'Monde', actif, choisir, 'path-style-groupe--mondes'));
+        groupes.push(tiroirDuDecor(actif, [
+            groupeDeBoutons([DECORS[0], ...decorsDeLaFamille('fete')], 'Décor', actif, choisir),
+            groupeDeBoutons(decorsDeLaFamille('monde'), 'Monde', actif, choisir, 'path-style-groupe--mondes')
+        ]));
     }
     if (!groupes.length) return null;
     const box = document.createElement('div');
     box.className = 'path-style-switcher';
     groupes.forEach(g => box.appendChild(g));
     return box;
+}
+
+/**
+ * LE DÉCOR SE CHOISIT UNE FOIS, LA CARTE SE REGARDE À CHAQUE ÉTAPE.
+ *
+ * RÉMY, capture de son téléphone, devant l'écran « Prochaine étape » : « Sur
+ * téléphone on ne voit presque rien ». Mesuré à 390 × 700 : les vingt-trois
+ * pastilles de décor prenaient 208 px, et la carte — l'étape où l'on est, celle
+ * qui vient — 178. Le réglage occupait la place de ce qu'il règle.
+ *
+ * Sur un écran étroit, les pastilles se rangent donc derrière UN bouton, qui
+ * montre le décor en cours ; on l'ouvre quand on veut en changer, et choisir
+ * le referme (la carte se redessine). Sur un grand écran rien ne change : la
+ * feuille de style efface le bouton et laisse les rangées à plat.
+ *
+ * C'EST LA FEUILLE DE STYLE QUI DÉCIDE DE « ÉTROIT », pas ce code : la boîte
+ * naît toujours « repliée », et ce mot n'a d'effet que sous 768 px. Un
+ * téléphone qu'on tourne passe ainsi de l'un à l'autre sans rien recalculer.
+ *
+ * UN BOUTON ET UNE CLASSE, PAS UN <details> : le professeur et les élèves
+ * n'ont pas tous un navigateur récent, et un <details> ne se laisse mettre à
+ * plat (rangées côte à côte sur grand écran) que depuis peu.
+ */
+function tiroirDuDecor(actif, rangees) {
+    const boite = document.createElement('div');
+    boite.className = 'path-style-decor path-style-decor--replie';
+    const courant = DECORS.find(d => d.id === actif) || DECORS[0];
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'path-style-resume';
+    bouton.setAttribute('aria-expanded', 'false');
+    bouton.setAttribute('aria-label', `Changer le décor (en ce moment : ${courant.label})`);
+    const icone = document.createElement('span');
+    icone.className = 'path-style-resume-icone';
+    icone.textContent = courant.icon;
+    const mot = document.createElement('span');
+    mot.textContent = 'Décor';
+    const fleche = document.createElement('span');
+    fleche.className = 'path-style-resume-fleche';
+    fleche.setAttribute('aria-hidden', 'true');
+    fleche.textContent = '▾';
+    bouton.append(icone, mot, fleche);
+    bouton.onclick = () => {
+        const replie = boite.classList.toggle('path-style-decor--replie');
+        bouton.setAttribute('aria-expanded', replie ? 'false' : 'true');
+    };
+    boite.append(bouton, ...rangees);
+    return boite;
 }
 
 /**

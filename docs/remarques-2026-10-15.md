@@ -9854,3 +9854,47 @@ et sont tombées sur un logiciel sain quand le calcul de tête a reçu la sienne
 la sonde des diaporamas (corrigée dans la v1278) et celle de la galerie
 (corrigée dans la v1279). Leur témoin est maintenant « Les Nombres des
 Pharaons ».
+
+**45. « Sur téléphone on ne voit presque rien » — l'écran d'entre-deux étapes.**
+
+Rémy, 30 novembre, capture de son téléphone à l'appui (une séance ouverte par
+`?code=…`, écran « Prochaine étape : L'Arrondi sur la Droite ») : « J ai envoyé
+cela […] Sur téléphone on ne voit presque rien ».
+
+CE QUE MONTRE SA CAPTURE : sous la phrase et la règle de la séance, DEUX
+panneaux de pastilles — les quatre décors de fête, puis les dix-neuf mondes sur
+trois lignes — et, tout en bas, une bande de carte où l'on devine « C'est
+ici ! » et un titre coupé. Le choix du décor, qu'on fait une fois, occupe la
+place de la carte, qu'on regarde à chaque étape.
+
+MESURÉ AVANT (tools/sondeCarteAuTelephone.mjs, 390 × 700, le même parcours de
+deux étapes) : les pastilles de décor prennent 208 px, la carte 178 px.
+
+CE QUI CHANGE (v1280) : sur un écran étroit (moins de 768 px de large, ou
+moins de 560 de haut — un téléphone couché), les pastilles de décor se rangent
+derrière UN bouton, « 🎨 Décor ▾ », qui montre le décor en cours. On l'ouvre
+pour en changer ; choisir le referme. La présentation (cinq pastilles) reste à
+plat : elle tient sur la ligne du bouton. Sur un grand écran rien ne change —
+pas de bouton, les rangées comme avant. Même chose dans « Mon Parcours », qui
+porte la même barre.
+
+MESURÉ APRÈS (tools/sondeCarteAuTelephone.mjs, 27 exigences) : à 390 × 700, le
+décor prend 46 px au lieu de 208, la carte 339 px au lieu de 178 — ses deux
+étapes se voient sans défiler, « C'est parti ! » aussi. Le bouton ouvre les 23
+pastilles, sans débordement ; en choisir une change le décor et referme. À
+1280 × 800 : aucun bouton, 23 pastilles sur une ligne de 44 px. Trois épreuves
+gardent le code et la feuille de style, vues tomber deux fois.
+
+CE QUE JE N'AI PAS TOUCHÉ, ET QUI SE VOIT SUR SA CAPTURE : la pastille
+« v1275 » et la languette sombre à droite sont SES outils d'auteur (la palette
+repliée) — un élève ne les a pas ; et l'en-tête (le nom de la séance, puis
+quatre boutons sur une seconde ligne) prend 140 px au téléphone, sur tous les
+écrans de jeu. C'est une autre décision que celle du décor : à lui de dire.
+
+LES SONDES LONGUES DE LA v1279, pendant ce temps : la tablette hors ligne passe
+(0 erreur — la lecture entière du cache n'a rien cassé hors ligne) ; la galerie
+passe (64 pages de cours, 64 règles, 269 étapes, aucune plus haute qu'une
+feuille) ; les rechargements, 0 panne sur 80 (40 en profil privé, 40 sur
+disque), prêts en 832 et 872 ms de médiane. La sonde animée des 64 diaporamas
+a été interrompue deux fois par un commit (elle dure vingt-cinq minutes par
+largeur) : elle repart après celui-ci.

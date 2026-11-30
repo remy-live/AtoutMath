@@ -4765,6 +4765,34 @@ html[data-theme="dark"] .medal-chip--platine { background: linear-gradient(160de
 .path-style-groupe--mondes {
     flex-wrap: wrap; border-radius: 22px; max-width: 100%;
 }
+/* LE DÉCOR DERRIÈRE UN BOUTON, SUR UN ÉCRAN ÉTROIT. Rémy, capture de son
+   téléphone : « Sur téléphone on ne voit presque rien ». Mesuré à 390 × 700 :
+   les pastilles de décor prenaient 208 px et la carte 178. Sur grand écran la
+   boîte s'efface (ses rangées restent à plat, comme avant) et le bouton
+   n'existe pas. Voir tiroirDuDecor dans ui/pathView.js. */
+.path-style-decor { display: contents; }
+.path-style-resume { display: none; }
+@media (max-width: 767px), (max-height: 560px) {
+    .path-style-decor { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 auto; min-width: 0; }
+    .path-style-resume {
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 44px; padding: 4px 16px 4px 6px;
+        background: var(--bg-app); color: var(--text-main);
+        border: 1px solid var(--border); border-radius: 999px;
+        font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .path-style-resume-icone {
+        width: 36px; height: 36px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--bg-panel); box-shadow: var(--shadow-sm); font-size: 1.05rem;
+    }
+    .path-style-resume-fleche { color: var(--text-muted); transition: transform .15s; }
+    .path-style-resume[aria-expanded="true"] .path-style-resume-fleche { transform: rotate(180deg); }
+    .path-style-decor--replie > .path-style-groupe { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .path-style-resume-fleche { transition: none; }
+}
 .path-style-btn {
     width: 36px; height: 36px; border-radius: 50%; border: none;
     background: transparent; font-size: 1.05rem; cursor: pointer;
