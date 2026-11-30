@@ -9840,3 +9840,17 @@ logiciel, c'était cela, et recharger suffisait. Le quart de seconde de plus au
 démarrage est le prix de la réparation ; il se discute.
 
 MESURÉ (v1278) : planches des 64 notions sans texte hors cadre ni recouvrement.
+
+RECTIFICATION — le message du commit v1278 dit de boutEnBout : « au premier
+passage, pour la première fois depuis le 27 novembre ». C'EST TROP DIRE, et ce
+n'était pas mesuré : le harnais est passé du premier coup plusieurs fois entre-
+temps (v1273, v1274, v1276, v1277). Ce qui est vrai : il était tombé trois fois
+de suite juste avant, et il est passé du premier coup une fois sw.js réparé.
+Un message de commit ne se réécrit pas sur une branche poussée ; la phrase
+juste est ici.
+
+DEUX SONDES S'APPUYAIENT SUR « Additions Mystères » COMME TÉMOIN SANS NOTION,
+et sont tombées sur un logiciel sain quand le calcul de tête a reçu la sienne :
+la sonde des diaporamas (corrigée dans la v1278) et celle de la galerie
+(corrigée dans la v1279). Leur témoin est maintenant « Les Nombres des
+Pharaons ».

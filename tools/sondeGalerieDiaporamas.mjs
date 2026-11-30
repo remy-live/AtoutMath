@@ -182,7 +182,10 @@ try {
     c = await lireCours(() => s.page.click('#fq-notion'));
     exiger(c.vu.pages === 1 && /Additionner deux fractions/.test(c.vu.titre), 'et c\'est le cours de SA notion', c.vu.titre);
     await c.f.close();
-    exiger(!(await fiche('calc-add')), 'un exercice sans notion n\'a pas ce bouton');
+    // LE TÉMOIN ÉTAIT « calc-add », jusqu'à ce que le calcul de tête reçoive sa
+    // notion (v1278) : la sonde est alors tombée ICI, sur un logiciel sain. Les
+    // nombres des pharaons, eux, n'en ont pas.
+    exiger(!(await fiche('num-egypte')), 'un exercice sans notion n\'a pas ce bouton');
 
     exiger(!s.erreurs.length, 'erreurs de page : 0', s.erreurs.join(' | '));
     exiger(!s.fenetresNatives.length, 'aucune fenêtre native');
