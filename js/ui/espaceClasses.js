@@ -3459,6 +3459,7 @@ function outilDefi(info, ch, enCours, defiCourt) {
                     <option value="1">1 manche</option>
                     <option value="2">2 manches</option>
                     <option value="3">3 manches</option>
+                    <option value="4">4 manches</option>
                     <option value="5">5 manches</option>
                 </select>
                 <!-- COMMENT ON COMPTE, ET C'EST LE RÉGLAGE QUI CHANGE LE PLUS
@@ -3485,6 +3486,15 @@ function outilDefi(info, ch, enCours, defiCourt) {
                     <option value="200">🎯 Objectif 200</option>
                     <option value="500">🎯 Objectif 500</option>
                     <option value="equipes">🤝 Deux équipes</option>
+                    <!-- LE DUEL. Rémy : « on oppose les élèves deux par deux, et
+                         ceux qui gagnent on les oppose aux gagnants et les
+                         perdants contre les perdants ». Un tournoi à la suisse :
+                         « manches » devient le nombre de TOURS, la durée celle
+                         d'un tour ; « 1 manche » veut dire « assez pour
+                         départager » (cinq pour trente). Les présents seuls
+                         jouent, et aucun point de classe : « un moment de jeu
+                         à part ». -->
+                    <option value="duel">⚔️ Duels (tournoi)</option>
                 </select>
                 <button type="button" class="ec-pilote-btn" data-defi-go>Lancer</button>
                 ${defiCourt
@@ -5789,7 +5799,8 @@ async function brancher(e, redessiner) {
         // record. Voir `butDuDefi`.
         const ensemble = (zone.querySelector('[data-defi-ensemble]') || {}).value || '';
         const equipes = ensemble === 'equipes';
-        const but = (!ensemble || equipes) ? 0
+        const duel = ensemble === 'duel';
+        const but = (!ensemble || equipes || duel) ? 0
             : (ensemble === 'auto' ? 'auto' : Number(ensemble) || 0);
         if (!exo) {
             if (rejoue) showToast('Aucun défi à rejouer dans cette classe.', 'info');
@@ -5805,7 +5816,7 @@ async function brancher(e, redessiner) {
         const marche = (zone.querySelector('[data-defi-marche]') || {}).value || '';
         const params = marche ? { marches: [marche] } : {};
         await fait(lancerLeDefi(cid, exo, secondes, mode,
-            { manches, memeGraine: rejoue, but, equipes, malus, params }), () => {
+            { manches, memeGraine: rejoue, but, equipes, malus, params, duel }), () => {
             const info = (vue.liste && vue.liste.classe);
             if (info) info.defi_exo = exo;
         });
@@ -6601,7 +6612,32 @@ function ensembleDuDirectHtml(direct) {
     return bouts.join('');
 }
 
+/**
+ * LE DUEL, CHEZ LE PROFESSEUR : les matchs du tour en cours, et le classement
+ * ENTIER — lui voit tout, les élèves le podium et leur place.
+ */
+export function duelHtml(duel) {
+    if (!duel || !Array.isArray(duel.rondes) || !duel.rondes.length) return '';
+    const r = duel.rondes[duel.rondes.length - 1];
+    const v = (x) => String(Number(x) || 0).replace('.', ',');
+    const match = (m) => {
+        if (!m.b) return `<li class="ec-duel-match"><b>${esc(m.a)}</b> <small>exempt — victoire offerte</small></li>`;
+        const fait = m.res !== null && m.res !== undefined;
+        const gagne = (cote) => fait && ((cote === 'a' && m.res === 1) || (cote === 'b' && m.res === 0));
+        return `<li class="ec-duel-match"><span class="${gagne('a') ? 'ec-duel-gagnant' : ''}">${esc(m.a)}</span>`
+            + ` <b>${fait ? `${m.pa ?? '–'} – ${m.pb ?? '–'}` : 'contre'}</b> `
+            + `<span class="${gagne('b') ? 'ec-duel-gagnant' : ''}">${esc(m.b)}</span></li>`;
+    };
+    return `<div class="ec-duel" data-duel-prof>
+        <div class="ec-duel-tete">⚔️ ${duel.fini ? 'Tournoi fini' : `Tour ${r.tour} sur ${duel.tours}`}</div>
+        ${duel.fini ? '' : `<ul class="ec-duel-matchs">${r.matchs.map(match).join('')}</ul>`}
+        <ol class="ec-defi-classement ec-duel-classement">${(duel.classement || []).map(l =>
+            `<li><span>${esc(l.prenom)}</span><b>${v(l.victoires)}</b><small>vict. · ${l.points} pts</small></li>`).join('')}</ol>
+    </div>`;
+}
+
 function classementDuDefiHtml(direct) {
+    if (direct && direct.duel) return duelHtml(direct.duel);
     const liste = (direct && direct.classement) || [];
     const df = direct && direct.defi;
     const ensemble = ensembleDuDirectHtml(direct);

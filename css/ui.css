@@ -5909,6 +5909,14 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 }
 .ec-defi-classement li::before { content: counter(rang) "."; color: var(--text-muted); }
 .ec-defi-classement b { color: var(--primary-texte); }
+/* LE DUEL CHEZ LE PROFESSEUR : les matchs du tour, puis le classement entier. */
+.ec-duel { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.ec-duel-tete { font-weight: 800; }
+.ec-duel-matchs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ec-duel-match { background: var(--bg-hover); border-radius: 8px; padding: 4px 10px; font-size: .85rem; font-weight: 600; }
+.ec-duel-match b { color: var(--primary-texte); margin: 0 4px; }
+.ec-duel-gagnant { font-weight: 800; color: var(--success-texte); }
+.ec-duel-classement { max-height: 160px; }
 .ec-defi-classement small { color: var(--text-muted); font-weight: 600; }
 .ec-defi-vide { color: var(--text-muted); font-size: .85rem; font-weight: 600; }
 /* CE QUE LA CLASSE FAIT ENSEMBLE, SUR L'ÉCRAN DU PROFESSEUR.

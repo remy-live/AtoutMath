@@ -41,7 +41,7 @@
 // il identifie le défi — dans `sessionStorage`, pour qu'un rechargement de page
 // au milieu de la minute ne le redonne pas non plus.
 
-import { cumulDuDefi, defiEnCours, tableauDuDefi } from '../core/seanceDistante.js';
+import { cumulDuDefi, defiEnCours, tableauDuDefi, etatSeance } from '../core/seanceDistante.js';
 import { poserLeScoreDuDefi } from '../core/scoreDuDefi.js';
 import { state } from '../core/state.js';
 import { apiEleve, rafraichirSeance } from '../core/sync.js';
@@ -181,9 +181,21 @@ function regarder() {
     // que pour les mots, et elle est écrite une seule fois dans le noyau.
     if (state.isTeacherMode || enCours) return;
     const d = defiEnCours();
+    const duel = duelDeLaSeance();
     if (d && !dejaVu('d' + d.debut)) {
         noter('d' + d.debut);
-        jouer(d);
+        fermerLeDuel();
+        jouer(d, duel);
+        return;
+    }
+    // ── LE DUEL REMPLACE LE TABLEAU DU DÉFI ──────────────────────────────
+    //
+    // Entre deux tours, l'élève ne regarde pas le podium d'UN tour : il
+    // regarde SON match — « gagné contre Léa, 7 à 5 » — et attend le suivant.
+    // Voir `montrerLeDuel`. Un spectateur (arrivé après le début) garde le
+    // tableau ordinaire.
+    if (duel && !duel.spectateur) {
+        if (!dejaVu('df' + duel.id)) montrerLeDuel(duel);
         return;
     }
     const t = tableauDuDefi();
@@ -358,9 +370,10 @@ function ligneDuRecord(record) {
     return `<div class="defi-record">🏅 record de la classe : <b>${pts(record.points)}</b></div>`;
 }
 
-async function jouer(defi) {
+async function jouer(defi, duel = null) {
     enCours = true;
     const exo = getExerciseById(defi.exo);
+    if (duel) return jouerLeTour(defi, duel, exo);
     // ── ON DIT LA RÈGLE AVANT QUE ÇA COMMENCE ────────────────────────────
     //
     // Un but commun, deux équipes : ces deux-là changent ce que l'élève doit
@@ -416,7 +429,129 @@ async function jouer(defi) {
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function questionner(defi, exo) {
+/* ------------------------------------------------------------ Le duel --- */
+//
+// RÉMY : « on oppose les élèves deux par deux, et ceux qui gagnent on les
+// oppose aux gagnants et les perdants contre les perdants, et on fait un
+// classement […] On peut donner le nom de l'adversaire. » Le serveur apparie,
+// juge et pose les tours (api/lib/duel.php) ; l'ardoise dit trois choses :
+// CONTRE QUI on joue, CE QU'A DONNÉ le match d'avant, et, à la fin, le podium
+// et SA place — la règle du défi, « podium + ta place à toi ».
+//
+// CHAQUE TOUR SE JOUE COMME UN DÉFI : on ne change que l'annonce et le titre.
+// Les questions, le chronomètre, l'envoi du score et ses reprises sont ceux de
+// `questionner`, mesurés à trente ardoises.
+
+const duelDeLaSeance = () => {
+    const d = etatSeance().duel;
+    return d && typeof d === 'object' ? d : null;
+};
+
+const pluriel = (n, mot) => `${n} ${mot}${Math.abs(n) >= 2 ? 's' : ''}`;
+/** « 2,5 victoires » : un nul vaut une demie, et s'écrit à la française. */
+const victoires = (v) => {
+    const n = Number(v) || 0;
+    return `${String(n).replace('.', ',')} victoire${n >= 2 ? 's' : ''}`;
+};
+
+/** « ✅ Gagné contre Léa — 7 à 5 », pour le tour qui vient d'être jugé. */
+export function ligneDuMatch(dernier) {
+    if (!dernier) return '';
+    if (dernier.exempt) return `Tour ${dernier.tour} : pas d'adversaire — la victoire t'est offerte.`;
+    const score = (dernier.moi === null || dernier.moi === undefined) ? '' : ` — ${dernier.moi} à ${dernier.lui ?? 0}`;
+    const contre = echapper(dernier.adversaire || '');
+    if (dernier.res === 'gagne') return `✅ Tour ${dernier.tour} : gagné contre <b>${contre}</b>${score}`;
+    if (dernier.res === 'perdu') return `Tour ${dernier.tour} : perdu contre <b>${contre}</b>${score}`;
+    return `🤝 Tour ${dernier.tour} : égalité avec <b>${contre}</b>${score}`;
+}
+
+/** L'annonce d'un tour : le match d'avant, puis le nom de l'adversaire. */
+async function jouerLeTour(defi, duel, exo) {
+    const adversaire = duel.spectateur
+        ? 'Tu es arrivé après le début du tournoi : tu joues les mêmes questions, hors classement.'
+        : (duel.exempt
+            ? 'Pas d\'adversaire ce tour-ci (la classe est impaire) : la victoire t\'est offerte. Joue quand même !'
+            : `Tu affrontes <b class="defi-adversaire" data-adversaire>${echapper(duel.adversaire || '')}</b>`);
+    const voile = plateau(`
+        <div class="defi-carte defi-carte--duel" data-duel-annonce>
+            <div class="defi-titre">⚔️ DUEL — TOUR ${duel.tour} SUR ${duel.tours}</div>
+            <div class="defi-exo">${echapper(exo ? exo.title : defi.exo)}</div>
+            ${duel.dernier ? `<div class="defi-regle" data-duel-dernier>${ligneDuMatch(duel.dernier)}</div>` : ''}
+            <div class="defi-regle defi-regle--duel">${adversaire}</div>
+            ${duel.spectateur ? '' : `<div class="defi-sous">${victoires(duel.victoires || 0)} en ${pluriel(duel.joues || 0, 'match')}</div>`}
+            <div class="defi-compte" data-compte>${Math.max(1, defi.avant)}</div>
+            <div class="defi-sous">Les mêmes questions pour vous deux, en même temps.</div>
+        </div>`, 'defi-voile--annonce');
+    const compte = voile.querySelector('[data-compte]');
+    for (;;) {
+        const d = defiEnCours();
+        if (!d) { voile.remove(); enCours = false; return; }
+        if (d.avant <= 0) break;
+        compte.textContent = String(d.avant);
+        await dormir(250);
+    }
+    voile.remove();
+    await questionner(defi, exo, duel);
+    enCours = false;
+    regarder();
+}
+
+let duelOuvert = null;
+let relance = null;
+
+function fermerLeDuel() {
+    if (duelOuvert && duelOuvert.voile) duelOuvert.voile.remove();
+    duelOuvert = null;
+    if (relance) { clearInterval(relance); relance = null; }
+}
+
+function corpsDuDuel(duel) {
+    if (duel.fini) {
+        const marches = ['🥇', '🥈', '🥉'];
+        const podium = (duel.podium || []).map((p, i) =>
+            `<div class="defi-marche"><span class="defi-medaille">${marches[i] || ''}</span>`
+            + `<span class="defi-prenom">${echapper(p.prenom)}</span>`
+            + `<span class="defi-pts">${String(p.victoires).replace('.5', ',5')}</span></div>`).join('');
+        return `
+            <div class="defi-carte defi-carte--fin" data-duel-fin>
+                <div class="defi-titre">🏆 FIN DU TOURNOI</div>
+                ${duel.dernier ? `<div class="defi-regle">${ligneDuMatch(duel.dernier)}</div>` : ''}
+                <div class="defi-podium">${podium}</div>
+                <div class="defi-moi" data-duel-rang>Toi : <b>${duel.rang}<sup>${duel.rang === 1 ? 'er' : 'e'}</sup></b> sur ${duel.joueurs} — ${victoires(duel.victoires || 0)}</div>
+                <button type="button" class="defi-valider" data-fermer>On continue !</button>
+            </div>`;
+    }
+    const juge = duel.tourJuge && duel.dernier && duel.dernier.tour === duel.tour;
+    return `
+        <div class="defi-carte defi-carte--duel" data-duel-attente>
+            <div class="defi-titre">⚔️ DUEL — TOUR ${duel.tour} SUR ${duel.tours}</div>
+            <div class="defi-regle" data-duel-dernier>${juge ? ligneDuMatch(duel.dernier) : 'On compare vos scores…'}</div>
+            <div class="defi-sous">${victoires(duel.victoires || 0)} en ${pluriel(duel.joues || 0, 'match')}</div>
+            <div class="defi-sous">${duel.tour < duel.tours ? 'Le tour suivant arrive dans un instant.' : 'Le classement arrive dans un instant.'}</div>
+        </div>`;
+}
+
+/**
+ * LA CARTE D'ENTRE DEUX TOURS, puis celle de la fin.
+ *
+ * ELLE REDEMANDE L'ÉTAT TOUTES LES TROIS SECONDES : le battement ordinaire en
+ * met dix, et le tour suivant est annoncé quinze secondes avant de partir —
+ * l'élève qui attendrait le battement ne verrait que cinq secondes d'annonce.
+ */
+function montrerLeDuel(duel) {
+    const corps = corpsDuDuel(duel);
+    if (duelOuvert && document.body.contains(duelOuvert.voile)) {
+        if (duelOuvert.corps !== corps) { duelOuvert.voile.innerHTML = corps; duelOuvert.corps = corps; }
+    } else {
+        duelOuvert = { voile: plateau(corps), corps };
+    }
+    const b = duelOuvert.voile.querySelector('[data-fermer]');
+    if (b) b.onclick = () => { noter('df' + duel.id); fermerLeDuel(); };
+    if (duel.fini) { if (relance) { clearInterval(relance); relance = null; } return; }
+    if (!relance) relance = setInterval(() => { rafraichirSeance().catch(() => {}); }, 3000);
+}
+
+async function questionner(defi, exo, duel = null) {
     // EN POINTS OU EN BONNES RÉPONSES ? On le décide AVANT de bâtir la carte :
     // le compteur du haut, la place du dessin et la taille de l'énoncé en
     // dépendent, et l'exercice ne change pas en cours de défi.
@@ -447,7 +582,9 @@ async function questionner(defi, exo) {
             <!-- ON DIT CE QUE C'EST, MÊME PENDANT. Les trois secondes de départ
                  l'annoncent, mais un élève qui lève les yeux dix secondes plus
                  tard ne sait plus pourquoi son écran a changé. -->
-            <div class="defi-titre">⚡ DÉFI DE LA CLASSE<span class="defi-manche"
+            <div class="defi-titre">${duel
+                ? (duel.adversaire ? `⚔️ TOI CONTRE ${echapper(duel.adversaire).toUpperCase()}` : `⚔️ DUEL — TOUR ${duel.tour}`)
+                : '⚡ DÉFI DE LA CLASSE'}<span class="defi-manche"
                  data-manche hidden></span></div>
             <div class="defi-barre"><div class="defi-jauge" data-jauge></div></div>
             <!-- CE QUE LA CLASSE FAIT ENSEMBLE — la barre du but commun, ou les

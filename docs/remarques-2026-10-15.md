@@ -9341,3 +9341,32 @@ au-dessus du niveau.
 
 LE « DRAG DROP » : question posée à Rémy — ce qu'il a du mal à faire (choisir
 les thèmes ? savoir ce qu'il y a dans chacun ?) et ce qu'il glisserait où.
+
+#### 35, fin — l'écran du duel
+
+Dans la barre du défi, « Comment on compte » offre « ⚔️ Duels (tournoi) » ;
+« manches » y devient le nombre de tours (« 1 manche » = assez pour départager,
+cinq pour trente). L'élève lit, à chaque annonce : « DUEL — TOUR 2 SUR 5 », le
+résultat du match d'avant (« ✅ Tour 1 : gagné contre Inès — 7 à 5 ») et
+« Tu affrontes Sami » en grand ; pendant le tour, « TOI CONTRE SAMI » ; entre
+deux tours, une carte « On compare vos scores… » qui redemande l'état toutes
+les trois secondes (au lieu du podium du défi) ; à la fin, le podium et SA
+place. Le professeur voit les matchs du tour et le classement entier.
+
+Mesuré (`tools/sondeDuel.mjs`, trois ardoises et un professeur, deux tours de
+dix secondes) : annonces, prénoms réciproques, exempt, tour 2 posé tout seul,
+places 1-2-3, classement du professeur, zéro erreur, zéro fenêtre native.
+Le lancement y passe par `lancerLeDefi` et non par un clic dans la barre.
+
+### 37. « un diaporama animé qui présente la notion » — 30 novembre
+
+> « Ce qui serait bien c'est pour les exercices de rajouter une sorte de
+> diaporama animé qui présente la notion. Il faut éviter trop de textes mais
+> faire quelque chose de joli, sobre et qui explique. Tu me le fais pour
+> quelques-uns et je valide. (et surtout, on met cela où) penses-tu qu'il
+> faille l'intégrer dans le polycopié aussi ? »
+
+### 38. « Racines : les quatre premiers barreaux, définir le carré maximum » — 30 novembre
+
+> « pour Racines : les quatre premiers barreaux, il faudrait pouvoir définir
+> le carré maximum »

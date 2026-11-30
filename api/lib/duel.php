@@ -375,7 +375,7 @@ function duelPourLEleve(array $classe, string $eleveId): ?array
         return null;
     }
     if (!in_array($eleveId, $duel['joueurs'], true)) {
-        return ['spectateur' => true, 'tours' => (int) $duel['tours'],
+        return ['spectateur' => true, 'id' => (string) $duel['id'], 'tours' => (int) $duel['tours'],
                 'tour' => count($duel['rondes'])];
     }
     $noms = prenomsDuDuel((string) $classe['id']);
@@ -406,6 +406,9 @@ function duelPourLEleve(array $classe, string $eleveId): ?array
         }
     }
     $out = [
+        // L'IDENTITÉ DU TOURNOI : l'ardoise s'en sert pour ne pas rouvrir la
+        // carte de fin qu'on vient de fermer.
+        'id' => (string) $duel['id'],
         'tours' => (int) $duel['tours'],
         'tour' => (int) $courante['tour'],
         'tourJuge' => !empty($courante['juge']),

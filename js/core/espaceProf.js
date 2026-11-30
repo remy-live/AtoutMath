@@ -438,7 +438,10 @@ export const lancerLeDefi = (classId, exo, secondes, mode = 'qcm', opts = {}) =>
         // LES RÉGLAGES DE L'EXERCICE POUR CE DÉFI — la marche choisie, le plus
         // souvent. Rémy : « quand ce sont des exercices à pas, je ne peux
         // choisir le pas ». Vide veut dire « ceux de l'exercice ».
-        ...(opts.params ? { params: opts.params } : {})
+        ...(opts.params ? { params: opts.params } : {}),
+        // LE DUEL : un tournoi à la suisse, joué en défis — voir api/lib/duel.php.
+        // `manches` y devient le nombre de tours.
+        ...(opts.duel ? { duel: true } : {})
     });
 
 /**
