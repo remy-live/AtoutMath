@@ -476,26 +476,34 @@ function vuesDistributivite() {
 
 export const DIAPORAMAS_CALCULS = [
     { id: 'multiplication', titre: 'La multiplication',
+        retenir: 'Multiplier, c\'est ajouter plusieurs fois le même nombre : 3 × 4 = 4 + 4 + 4. On peut échanger les deux facteurs, 3 × 4 = 4 × 3, et couper un produit en deux pour le calculer.',
         generateurs: ['calc.mult.fact', 'calc.mult.missing'], vues: vuesMultiplication },
     { id: 'detour', titre: 'Le détour par le nombre rond',
+        retenir: 'Pour ajouter 9, on ajoute 10 puis on retire 1. Pour retirer 9, on retire 10 puis on rend 1. Le même détour par le nombre rond marche avec 19, 29, 99…',
         generateurs: ['calc.detour'], vues: vuesDetour },
     { id: 'division-euclidienne', titre: 'La division euclidienne',
+        retenir: 'Diviser a par b, c\'est chercher combien de fois b tient dans a, et ce qui reste : dividende = diviseur × quotient + reste. Le reste est toujours plus petit que le diviseur.',
         generateurs: ['num.euclidienne'], vues: vuesEuclidienne },
     { id: 'produit-fractions', titre: 'Multiplier deux fractions',
+        retenir: 'Pour multiplier deux fractions, on multiplie les numérateurs entre eux et les dénominateurs entre eux : 1/2 × 3/4 = 3/8.',
         generateurs: ['frac.produit', 'frac.produit-pose', 'nb.calculFractions'],
         // Barreaux 4 à 6 du calcul fractionnaire : fraction × entier, fraction
         // × fraction, plusieurs facteurs.
         si: { 'nb.calculFractions': (p) => ['4', '5', '6'].includes(String(p.barreau)) },
         vues: vuesProduitFractions },
     { id: 'division-fractions', titre: 'Diviser par une fraction',
+        retenir: 'Diviser par une fraction, c\'est multiplier par son inverse. L\'inverse de 3/4 est 4/3 : on échange le numérateur et le dénominateur.',
         generateurs: ['frac.division', 'nb.calculFractions'],
         si: { 'nb.calculFractions': (p) => ['7', '8'].includes(String(p.barreau)) },
         vues: vuesDivisionFractions },
     { id: 'relatifs-produit', titre: 'Multiplier des relatifs',
+        retenir: 'Le produit de deux nombres de même signe est positif ; le produit de deux nombres de signes contraires est négatif. Avec plusieurs facteurs, on compte les signes moins : un nombre pair donne un produit positif, un nombre impair un produit négatif.',
         generateurs: ['num.relatifs.produit', 'num.relatifs.melange'], vues: vuesProduitRelatifs },
     { id: 'puissances-10', titre: 'Les puissances de 10',
+        retenir: 'L\'exposant d\'une puissance de 10 compte les zéros : 10³ = 1 000. Un exposant négatif compte les rangs après la virgule : 0,001 est 10 exposant −3. En écriture scientifique, un nombre s\'écrit a × 10ⁿ avec un seul chiffre non nul avant la virgule.',
         generateurs: ['num.puissances-reconnaitre', 'num.puissances-transformer', 'num.puissances-produit',
             'num.puissances-deux-temps', 'num.puissances-prefixes'], vues: vuesPuissances10 },
     { id: 'distributivite', titre: 'La distributivité',
+        retenir: 'Multiplier une somme par un nombre, c\'est multiplier chaque terme par ce nombre : k × (a + b) = k × a + k × b. Lue de droite à gauche, cette égalité factorise.',
         generateurs: ['lit.developpement', 'lit.factorisation'], vues: vuesDistributivite }
 ];

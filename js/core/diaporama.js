@@ -259,10 +259,20 @@ function vuesRacine() {
 // leurs questions du même générateur travaillent la même notion, et un
 // exercice ajouté demain la reçoit sans qu'on y pense.
 
+// CHAQUE NOTION PORTE SA RÈGLE : `retenir`. Rémy, sur le polycopié : « je veux
+// juste des parties cours bien illustrés ». Un diaporama MONTRE, il ne formule
+// pas ; la page de cours imprimée (ui/polycopieNotions.js) pose cette règle
+// dans son encadré « À retenir », au-dessus des étapes illustrées.
 export const DIAPORAMAS = [
-    { id: 'arrondir', titre: 'Arrondir un nombre', generateurs: ['num.arrondi', 'num.arrondi-droite'], vues: vuesArrondi },
-    { id: 'aire-triangle', titre: 'L\'aire du triangle', generateurs: ['mes.aires'], vues: vuesTriangle },
-    { id: 'racine-carree', titre: 'La racine carrée', generateurs: ['nb.racines'], vues: vuesRacine },
+    { id: 'arrondir', titre: 'Arrondir un nombre',
+        retenir: 'Arrondir un nombre, c\'est le remplacer par la graduation la plus proche. On regarde le chiffre qui suit le rang demandé : de 0 à 4 on garde, de 5 à 9 on passe à la graduation du dessus.',
+        generateurs: ['num.arrondi', 'num.arrondi-droite'], vues: vuesArrondi },
+    { id: 'aire-triangle', titre: 'L\'aire du triangle',
+        retenir: 'Un triangle occupe la moitié du rectangle qui l\'entoure : aire = (base × hauteur) ÷ 2. La hauteur est perpendiculaire à la base.',
+        generateurs: ['mes.aires'], vues: vuesTriangle },
+    { id: 'racine-carree', titre: 'La racine carrée',
+        retenir: '√a est le nombre positif dont le carré vaut a : √49 = 7 car 7 × 7 = 49. Pour simplifier une racine, on fait apparaître le plus grand carré parfait : √72 = √36 × √2 = 6√2.',
+        generateurs: ['nb.racines'], vues: vuesRacine },
     // LA SÉRIE DU 30 NOVEMBRE, une fois la forme validée — par familles.
     ...DIAPORAMAS_NOMBRES, ...DIAPORAMAS_MESURES, ...DIAPORAMAS_GEOMETRIE,
     // LA DEUXIÈME SÉRIE, le même jour : le calcul, l'espace, les données.
@@ -292,10 +302,10 @@ export const aUnDiaporama = (exo) => !!notionDe(exo);
 /** Le diaporama d'un exercice, ou null. Les vues sont dessinées à la demande. */
 export function diaporamaPour(exo) {
     const d = notionDe(exo);
-    return d ? { id: d.id, titre: d.titre, vues: d.vues() } : null;
+    return d ? { id: d.id, titre: d.titre, retenir: d.retenir || '', vues: d.vues() } : null;
 }
 
 export const diaporamaDe = (id) => {
     const d = DIAPORAMAS.find(x => x.id === id);
-    return d ? { id: d.id, titre: d.titre, vues: d.vues() } : null;
+    return d ? { id: d.id, titre: d.titre, retenir: d.retenir || '', vues: d.vues() } : null;
 };

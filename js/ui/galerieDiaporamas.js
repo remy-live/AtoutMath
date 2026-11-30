@@ -16,10 +16,11 @@
 // ouvrir un exercice — « il faudrait pouvoir les mettre en plein écran pour
 // pouvoir montrer aux élèves ».
 
-import { showModal } from './modal.js';
 import { diaporamaDe } from '../core/diaporama.js';
 import { notionsEnImages, regardeesLues, ouReprendre, direLesExercices, CLEF_REGARDEES } from '../core/galerieDiaporamas.js';
 import { ouvrirLaSuite } from './diaporamaUI.js';
+import { showModal, showToast } from './modal.js';
+import { imprimerLeCours } from './polycopieNotions.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -43,6 +44,7 @@ export function ouvrirLaGalerie() {
                 <p class="gd-resume">${notions.length} notions, ${vues} vues, sous ${servis} exercices. Chacune s'ouvre aussi
                     depuis son exercice : « ? », puis « ▶ En images ».</p>
                 <button type="button" class="ec-bouton" data-gd-suite></button>
+                <button type="button" class="ec-bouton ec-bouton--doux" data-gd-polys>🖨 Tous les cours</button>
             </div>
             <ol class="gd-planche" data-gd-planche></ol>
         </div>`, { width: '1120px' });
@@ -74,12 +76,25 @@ export function ouvrirLaGalerie() {
                     <span class="gd-vignette" aria-hidden="true">${fin.svg}</span>
                     <span class="gd-nom"><span class="gd-rang">${i + 1}</span> ${esc(n.titre)}</span>
                 </button>
-                <p class="gd-detail">${n.vues} vues${regardees[n.id] ? ' · <b class="gd-vu">✓ regardée</b>' : ''}</p>
+                <p class="gd-detail">${n.vues} vues${regardees[n.id] ? ' · <b class="gd-vu">✓ regardée</b>' : ''}
+                    <button type="button" class="gd-poly" data-gd-poly="${esc(n.id)}" aria-label="Imprimer le cours « ${esc(n.titre)} »">🖨 Cours</button></p>
                 <p class="gd-sert" title="${esc(n.exercices.map(e => e.titre).join(' · '))}">${esc(direLesExercices(n.exercices))}</p>
             </li>`;
         }).join('');
     };
+    // LE POLYCOPIÉ — Rémy : « tu me fait les polycopiés ». Une notion, ou les
+    // vingt-trois d'un coup (une page chacune) ; le format se choisit dans la
+    // fenêtre d'impression. Voir ui/polycopieNotions.js.
+    const imprimer = (ids) => {
+        if (!imprimerLeCours(ids)) {
+            showToast("Le navigateur a bloqué la fenêtre d'impression. "
+                + 'Autorisez les fenêtres pour ce site, puis réessayez.', 'error');
+        }
+    };
+    boite.querySelector('[data-gd-polys]').onclick = () => imprimer(notions.map(n => n.id));
     boite.querySelector('[data-gd-planche]').onclick = (ev) => {
+        const p = ev.target.closest('[data-gd-poly]');
+        if (p) return imprimer([p.dataset.gdPoly]);
         const b = ev.target.closest('[data-gd-ouvrir]');
         if (b) lancer(Number(b.dataset.gdOuvrir));
     };

@@ -24,7 +24,7 @@
 // manœuvrer — sont ANNONCÉES comme telles plutôt que silencieusement omises.
 
 import { hydratePath } from '../core/path.js';
-import { replierApercuSiEtroit } from './modal.js';
+import { replierApercuSiEtroit, showToast } from './modal.js';
 import { ficheSvg, refaireSvg, telechargerSvg } from './icones.js';
 import { generateurDeFiche } from '../core/registry.js';
 import { paramSchemaOf } from '../data/catalog.js';
@@ -553,6 +553,10 @@ function assurerModale() {
             <div class="fp-note" id="pp-note"></div>
             <div class="modal-actions-center">
                 <button type="button" class="btn-toggle glass-btn modal-btn-flex modal-btn-flex--neutral" id="pp-fermer">Fermer</button>
+                <!-- LES NOTIONS DU PARCOURS, EN OPTION — voir le même bouton dans
+                     ui/printQuestions.js. Ici il imprime d'un geste les
+                     polycopiés de toutes les notions de la séance. -->
+                <button type="button" class="btn-toggle glass-btn modal-btn-flex modal-btn-flex--neutral" id="pp-notions" hidden>🖨 Le cours des notions</button>
                 <button type="button" class="btn-toggle glass-btn primary active modal-btn-flex" id="pp-dl">${telechargerSvg(19)} Télécharger le PDF</button>
             </div>
         </div>`;
@@ -1778,6 +1782,24 @@ export function ouvrirFicheParcours(chemin) {
     // Le panneau vit sur le corps du document : il resterait à l'écran après
     // la fermeture de la fiche, orphelin et sans rien à régler.
     m.querySelector('#pp-fermer').onclick = () => { fermerRoue(); m.style.display = 'none'; };
+    // L'ESSENTIEL EN IMAGES : les notions des exercices de CE parcours, dans
+    // l'ordre des étapes. Rémy : « Pour le polycopié évidemment c'est en
+    // option » — une feuille à part, qu'on choisit d'imprimer.
+    const btnNotions = m.querySelector('#pp-notions');
+    if (btnNotions) {
+        btnNotions.hidden = true;
+        import('../core/galerieDiaporamas.js').then(({ notionsDuParcours }) => {
+            const ids = notionsDuParcours(hydratePath(chemin).steps);
+            btnNotions.hidden = !ids.length;
+            btnNotions.textContent = ids.length > 1 ? `🖨 Le cours des ${ids.length} notions` : '🖨 Le cours de la notion';
+            btnNotions.onclick = async () => {
+                const { imprimerLeCours } = await import('./polycopieNotions.js');
+                if (!imprimerLeCours(ids)) {
+                    showToast("Le navigateur a bloqué la fenêtre d'impression. Autorisez les fenêtres pour ce site, puis réessayez.", 'error');
+                }
+            };
+        });
+    }
     m.querySelector('#pp-dl').onclick = () => telecharger(m, chemin, () => ({
         exos: derniers ? derniers.exos : [],
         toutes: derniers ? derniers.toutes : [],

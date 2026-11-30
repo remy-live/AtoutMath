@@ -301,8 +301,10 @@ function vuesPourcentages() {
 
 export const DIAPORAMAS_NOMBRES = [
     { id: 'fractions-egales', titre: 'Les fractions égales',
+        retenir: 'On ne change pas une fraction en multipliant, ou en divisant, son numérateur et son dénominateur par un même nombre non nul : 1/2 = 3/6.',
         generateurs: ['frac.egalite', 'frac.facteur', 'frac.egales'], vues: vuesFractionsEgales },
     { id: 'somme-fractions', titre: 'Additionner deux fractions',
+        retenir: 'Pour additionner deux fractions de même dénominateur, on ajoute les numérateurs et on garde le dénominateur. Si les dénominateurs sont différents, on commence par mettre les fractions au même dénominateur.',
         generateurs: ['frac.add', 'frac.somme-progressive', 'frac.probleme', 'nb.calculFractions'],
         // DES DOUZE BARREAUX DU CALCUL FRACTIONNAIRE, LES TROIS PREMIERS SEULS
         // ADDITIONNENT (même dénominateur, multiple, quelconques). Les autres
@@ -310,9 +312,12 @@ export const DIAPORAMAS_NOMBRES = [
         si: { 'nb.calculFractions': (p) => ['1', '2', '3'].includes(String(p.barreau)) },
         vues: vuesSommeFractions },
     { id: 'relatifs-addition', titre: 'Additionner des relatifs',
+        retenir: 'Ajouter un nombre positif, c\'est avancer sur la droite graduée ; ajouter un nombre négatif, c\'est reculer. Deux nombres de même signe : on ajoute leurs distances à zéro et on garde le signe.',
         generateurs: ['num.relatifs', 'num.relatifs.addition'], vues: vuesRelatifs },
     { id: 'priorites', titre: 'Les priorités de calcul',
+        retenir: 'Dans un calcul, on effectue d\'abord les parenthèses, puis les multiplications et les divisions, enfin les additions et les soustractions. À priorité égale, on calcule de gauche à droite.',
         generateurs: ['calc.priorites', 'num.arbre-calcul'], vues: vuesPriorites },
     { id: 'pourcentages', titre: 'Les pourcentages',
+        retenir: 'Un pourcentage est une fraction de dénominateur 100 : 25 % = 25/100 = 1/4. Prendre 50 % d\'une quantité, c\'est en prendre la moitié ; 25 %, le quart ; 10 %, le dixième.',
         generateurs: ['num.pourcentages'], vues: vuesPourcentages }
 ];

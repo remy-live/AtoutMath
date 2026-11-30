@@ -9682,3 +9682,55 @@ de la planche tombe si elle range les exercices par générateur au lieu de
 passer par l'aide (« 5. Fraction × fraction » repartait sous l'addition).
 
 Au professeur seulement : l'élève trouve chaque notion sous son exercice.
+
+### 43. « Tu fais toutes les autres diaporamas et tu me fait les polycopiés » — 30 novembre
+
+> « Tu fais toutes les autres diaporamas et tu me fait les polycopiés »
+
+DEUX CHANTIERS.
+
+LES POLYCOPIÉS. Il l'avait demandé le 29 (« penses tu qu'il faille l'intégrer
+dans le polycopié aussi ? »), puis précisé : « Pour le polycopié évidemment
+c'est en option ». Reporté deux fois ; il le redemande.
+
+LES AUTRES DIAPORAMAS. 23 notions servent 72 exercices sur 296. Restent, hors
+jeux et grilles de logique : la numération (tableau, décimaux, droite graduée,
+compléments, ordre de grandeur), lire et comparer des fractions, la division
+et les diviseurs, les règles des puissances, le calcul littéral, les
+équations, les fonctions, les intervalles de seconde, l'aire par carreaux, le
+disque, les durées, la vitesse, les angles, le cercle, le codage, les droites,
+les notations, les solides, Thalès, la trigonométrie, les transformations, les
+diagrammes, les probabilités.
+
+> « Ah non je veux juste des parties cours bien illustrés en fait »
+
+IL CORRIGE, en lisant où j'allais : une page par notion AVEC un format
+« bandes à découper », des boutons dans chaque fenêtre de fiche. Trop. Ce
+qu'il veut tient en quatre mots : une PARTIE COURS, bien illustrée.
+
+CE QUE J'EN FAIS. Le polycopié d'une notion est une page de cours : le titre,
+un encadré « À retenir » (la règle, en une ou deux phrases — elle manquait :
+un diaporama montre, il ne formule pas), puis les étapes illustrées, chacune
+avec son dessin fini et sa phrase. Plus de bandes, plus de bascule de format.
+
+CE QUI EST FAIT (v1277) — LA PARTIE COURS.
+
+Une page A4 par notion : « Cours », le titre, l'encadré « À retenir » (la
+règle), puis les étapes numérotées, chacune avec son dessin fini et sa phrase,
+fractions en colonne. Les 23 notions ont reçu leur règle (`retenir`) — À
+RELIRE PAR RÉMY : ce sont des énoncés de cours, donc son métier.
+
+D'où on l'imprime : la planche « Les notions en images » (« 🖨 Cours » sous
+chaque notion, « 🖨 Tous les cours » en haut : 23 pages) ; et, en option, la
+fenêtre d'une fiche d'exercice ou de parcours, quand l'exercice a sa notion.
+
+C'est une feuille À PART de la fiche d'exercices, et non une partie du même
+PDF : la fiche redessine chaque figure à la main, alors qu'ici on imprime le
+dessin de l'écran tel quel.
+
+MESURÉ (sondeGalerieDiaporamas, 26 exigences) : une notion → une page, sa
+règle, ses étapes, dessins finis ; « Tous les cours » → 23 pages, 23 règles,
+95 étapes, aucune page plus haute qu'une feuille ; le bouton de la fiche
+n'existe que si l'exercice a sa notion. Regardé sur le PDF : le premier jet
+superposait deux notions (le corps de l'application ne défile pas), et une
+parenthèse se coupait en fin de ligne — corrigés.

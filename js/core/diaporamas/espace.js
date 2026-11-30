@@ -198,13 +198,16 @@ function vuesStatistiques() {
 
 export const DIAPORAMAS_ESPACE = [
     { id: 'symetrie-axiale', titre: 'La symétrie axiale',
+        retenir: 'Le symétrique d\'un point par rapport à une droite est de l\'autre côté de cette droite, à la même distance, sur la perpendiculaire à l\'axe. Une figure et sa symétrique se superposent par pliage le long de l\'axe.',
         generateurs: ['geo.transfo.quadrillage'],
         // SEULEMENT QUAND L'EXERCICE NE FAIT QUE DES SYMÉTRIES AXIALES : le même
         // générateur fait aussi glisser et tourner, et cette image n'en dit rien.
         si: { 'geo.transfo.quadrillage': (p) => Array.isArray(p.genres) && p.genres.length === 1 && p.genres[0] === 'axiale' },
         vues: vuesSymetrie },
     { id: 'repere', titre: 'Se repérer dans le plan',
+        retenir: 'Dans un repère, un point se repère par deux nombres : son abscisse, lue sur l\'axe horizontal, puis son ordonnée, lue sur l\'axe vertical. On écrit A(3 ; 2), l\'abscisse en premier.',
         generateurs: ['geo.repere'], vues: vuesRepere },
     { id: 'statistiques', titre: 'Moyenne, médiane, étendue',
+        retenir: 'La moyenne est la somme des valeurs divisée par leur nombre. La médiane partage la série rangée en deux groupes de même effectif. L\'étendue est la différence entre la plus grande et la plus petite valeur.',
         generateurs: ['don.statistiques'], vues: vuesStatistiques }
 ];

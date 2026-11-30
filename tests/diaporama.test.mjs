@@ -126,3 +126,31 @@ test('la planche range toutes les notions, chacune avec les exercices que l\'aid
     assert.equal(direLesExercices([{ titre: 'A' }, { titre: 'B' }, { titre: 'C' }, { titre: 'D' }, { titre: 'E' }]), 'A, B, C, et 2 autres');
     assert.equal(direLesExercices([{ titre: 'A' }]), 'A');
 });
+
+// ── LA PARTIE COURS, SUR PAPIER ──────────────────────────────────────────
+//
+// Rémy : « Ah non je veux juste des parties cours bien illustrés en fait ».
+// Une page par notion : le titre, la RÈGLE (« À retenir »), les étapes
+// illustrées. Un diaporama montre, il ne formule pas — sans `retenir` la
+// feuille ne serait qu'une suite d'images.
+test('chaque notion porte sa règle, et la page de cours la pose au-dessus des étapes illustrées', async () => {
+    const { htmlDuCours } = await import('../js/ui/polycopieNotions.js');
+    for (const d of tous) {
+        assert.ok(d.retenir && d.retenir.length >= 60 && d.retenir.length <= 330, `${d.id} : la règle (${(d.retenir || '').length} caractères)`);
+        assert.match(d.retenir, /[.…]$/, `${d.id} : la règle est une phrase finie`);
+        assert.equal(diaporamaPour(exercices.find(e => diaporamaPour(e)?.id === d.id)).retenir, d.retenir);
+    }
+    const html = htmlDuCours({ ids: ['somme-fractions', 'statistiques', 'inconnue'] });
+    assert.equal((html.match(/<section class="cdn-page">/g) || []).length, 2, 'une page par notion connue');
+    assert.equal((html.match(/class="cdn-retenir"/g) || []).length, 2);
+    assert.equal((html.match(/<figure class="cdn-etape">/g) || []).length, 4 + 5, 'chaque vue est une étape illustrée');
+    assert.equal((html.match(/<svg class="dp-svg"/g) || []).length, 9);
+    // AUCUNE FRACTION À PLAT sur la feuille : ni dans la règle, ni dans les phrases.
+    const texte = html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<svg[\s\S]*?<\/svg>/g, '');
+    assert.ok(!/\d\/\d/.test(texte.replace(/<\/[a-z0-9]+>/g, '')), 'une fraction est restée à plat');
+    // ET LE CORPS REDEVIENT UNE PAGE QUI COULE : les feuilles de l'application
+    // en font un écran qui ne défile pas, et la deuxième notion se posait sur
+    // la première (vu sur le premier PDF).
+    assert.match(html, /html, body \{ display: block !important; height: auto !important;/);
+    assert.ok(!/onclick=/.test(html), 'aucun gestionnaire dans la page : la CSP le refuserait');
+});

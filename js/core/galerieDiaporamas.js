@@ -57,3 +57,23 @@ export function direLesExercices(liste, combien = 3) {
     const reste = liste.length - combien;
     return reste > 0 ? `${noms}, et ${reste} autre${reste > 1 ? 's' : ''}` : noms;
 }
+
+/**
+ * LES NOTIONS D'UN PARCOURS, dans l'ordre de ses étapes et sans doublon —
+ * pour imprimer d'un geste les polycopiés d'une séance. Une étape sans
+ * exercice (un mot du professeur) n'en a pas.
+ * @param {Array} etapes des étapes hydratées : { exercise, overrides }
+ * @returns {string[]} les identifiants des diaporamas
+ */
+export function notionsDuParcours(etapes = []) {
+    const ids = [];
+    for (const s of etapes) {
+        const exo = s && s.exercise;
+        if (!exo) continue;
+        // LES RÉGLAGES DE L'ÉTAPE COMPTENT : c'est le barreau choisi qui dit si
+        // le calcul fractionnaire additionne ou multiplie.
+        const d = diaporamaPour({ ...exo, params: { ...(exo.params || {}), ...(s.overrides || {}) } });
+        if (d && !ids.includes(d.id)) ids.push(d.id);
+    }
+    return ids;
+}

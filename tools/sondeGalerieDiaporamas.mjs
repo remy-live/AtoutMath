@@ -133,6 +133,57 @@ try {
     await dormir(400);
     exiger(await s.page.evaluate(() => !document.querySelector('.dp-voile') && !document.fullscreenElement), '« Terminé » referme et rend l\'écran');
 
+    // ── LA PARTIE COURS, SUR PAPIER ───────────────────────────────────────
+    //
+    // Rémy : « je veux juste des parties cours bien illustrés ». Depuis la
+    // planche : le cours d'UNE notion, puis de toutes ; depuis la fenêtre
+    // d'une fiche : le cours de la notion de l'exercice, s'il en a une.
+    const lireCours = async (clic) => {
+        const [f] = await Promise.all([s.page.waitForEvent('popup'), clic()]);
+        await f.waitForLoadState('load');
+        await dormir(500);
+        const vu = await f.evaluate(() => ({
+            pages: document.querySelectorAll('.cdn-page').length,
+            regles: [...document.querySelectorAll('.cdn-retenir p')].filter(p => p.textContent.trim().length > 40).length,
+            etapes: document.querySelectorAll('.cdn-etape').length,
+            // UNE IMAGE FINIE : rien n'est resté invisible faute d'animation.
+            caches: [...document.querySelectorAll('.cdn-dessin .dp-app')].filter(g => Number(getComputedStyle(g).opacity) < 0.99).length,
+            coule: getComputedStyle(document.body).display === 'block' && getComputedStyle(document.body).overflowY !== 'hidden',
+            titre: (document.querySelector('.cdn-titre') || {}).textContent || '',
+            // Chaque page tient-elle sur UNE feuille ? (277 mm utiles, à 96 px par pouce)
+            hautes: [...document.querySelectorAll('.cdn-page')].filter(p => p.getBoundingClientRect().height > 275 / 25.4 * 96).length
+        }));
+        return { f, vu };
+    };
+    let c = await lireCours(() => s.page.click('[data-gd-poly="somme-fractions"]'));
+    exiger(c.vu.pages === 1 && c.vu.regles === 1 && c.vu.etapes === 4 && /fractions/.test(c.vu.titre), 'la planche imprime le cours d\'une notion : sa règle et ses étapes', JSON.stringify(c.vu));
+    exiger(c.vu.caches === 0 && c.vu.coule, 'les dessins sont finis, et la page coule');
+    await c.f.pdf({ path: 'tools/tmp/cours-une-notion.pdf', format: 'A4', printBackground: true });
+    await c.f.close();
+    c = await lireCours(() => s.page.click('[data-gd-polys]'));
+    exiger(c.vu.pages === total && c.vu.regles === total, '« Tous les cours » : une page par notion, chacune avec sa règle', `${c.vu.pages} pages, ${c.vu.regles} règles, ${c.vu.etapes} étapes`);
+    exiger(c.vu.hautes === 0, 'chaque cours tient sur une feuille', `${c.vu.hautes} trop haute(s)`);
+    await c.f.pdf({ path: 'tools/tmp/cours-toutes.pdf', format: 'A4', printBackground: true });
+    await c.f.close();
+    // LA FENÊTRE D'UNE FICHE : le bouton n'existe que si l'exercice a sa notion.
+    await s.page.evaluate(() => { const x = document.querySelector('.modal-close-btn'); if (x) x.click(); });
+    await dormir(400);
+    const fiche = async (id) => {
+        await s.page.evaluate(async (id) => {
+            const { getExerciseById } = await import('./js/data/catalog.js');
+            const { ouvrirFicheModal } = await import('./js/ui/printSheet.js');
+            ouvrirFicheModal(getExerciseById(id), {});
+        }, id);
+        await s.page.waitForSelector('#fq-notion', { state: 'attached', timeout: 8000 }).catch(() => {});
+        await dormir(700);
+        return s.page.evaluate(() => { const b = document.getElementById('fq-notion'); return !!b && !b.hidden && b.getBoundingClientRect().width > 0; });
+    };
+    exiger(await fiche('frac-add'), 'la fiche d\'un exercice qui a sa notion offre « Le cours de la notion »');
+    c = await lireCours(() => s.page.click('#fq-notion'));
+    exiger(c.vu.pages === 1 && /Additionner deux fractions/.test(c.vu.titre), 'et c\'est le cours de SA notion', c.vu.titre);
+    await c.f.close();
+    exiger(!(await fiche('calc-add')), 'un exercice sans notion n\'a pas ce bouton');
+
     exiger(!s.erreurs.length, 'erreurs de page : 0', s.erreurs.join(' | '));
     exiger(!s.fenetresNatives.length, 'aucune fenêtre native');
 } finally {

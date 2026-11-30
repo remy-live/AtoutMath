@@ -8636,7 +8636,7 @@ deux** — 19 novembre
   dit les textes qui sortent du cadre ou se recouvrent. La sonde animée reste
   pour le chemin de l'élève.
 
-## Un préfixe CSS déjà pris, et rien pour le dire — 2026-11-30
+## ~~Un préfixe CSS déjà pris, et rien pour le dire~~ — 2026-11-30
 
 - **Ce que je voulais faire** : poser les styles d'une fenêtre neuve (`ea-`,
   « épreuve d'automatismes »).
@@ -8644,7 +8644,7 @@ deux** — 19 novembre
   `ea-` est le préfixe de l'atelier d'échecs ; sa règle `.ea-corps` (un flex),
   dans une autre feuille, l'emportait sur la mienne. Deux colonnes égales au
   lieu de 330 px et le reste — rien n'était « cassé », donc rien ne criait.
-- **Combien de fois** : |
-- **Ce qui manque** : que `tools/nouvelExercice.mjs` (ou un petit
-  `tools/prefixeLibre.mjs <préfixe>`) dise si un préfixe de classe existe déjà
-  dans `css/` avant qu'on écrive la première règle.
+- **Combien de fois** : ||  (le même jour : « pn- », le polycopié des notions, était au pavé numérique)
+- **Ce qui manque** : fait — `node tools/prefixeLibre.mjs <préfixe> […]` dit si
+  un préfixe de classe est pris, dans `css/` et dans les gabarits de `js/`,
+  et par qui. Premier emploi : « cn- » était pris lui aussi, « cdn- » libre.

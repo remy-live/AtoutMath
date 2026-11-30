@@ -218,6 +218,18 @@ fichier de `js/data/` importe-t-il un module de `js/games/` (ce qui fait tomber
 TOUS les tests sur « document is not defined »), et les jetons de couleur
 employés sont-ils déclarés quelque part.
 
+## 4 ter. Avant d'écrire la première règle d'un écran neuf
+
+```sh
+node tools/prefixeLibre.mjs <préfixe> [préfixe …]     # sans le tiret
+```
+
+Il dit si un préfixe de classe est déjà pris — dans `css/` et dans les
+gabarits de `js/` — et par qui. Deux fois le même jour, une règle d'une autre
+feuille (`.ea-corps`, celle de l'atelier d'échecs ; `pn-`, celle du pavé
+numérique) gagnait sur une règle neuve : rien n'est « cassé » dans ce cas-là,
+l'écran est seulement faux, et l'on cherche le défaut dans son propre CSS.
+
 ## 5. Les commentaires sont la moitié du travail
 
 Ce dépôt explique chaque décision non évidente, à la place où elle se prend. Un

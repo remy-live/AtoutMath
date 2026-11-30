@@ -136,7 +136,9 @@ function vuesAngles() {
 
 export const DIAPORAMAS_GEOMETRIE = [
     { id: 'pythagore', titre: 'Le théorème de Pythagore',
+        retenir: 'Dans un triangle rectangle, le carré de l\'hypoténuse est égal à la somme des carrés des deux autres côtés. Si ABC est rectangle en A, alors BC² = AB² + AC².',
         generateurs: ['geo.pythagore', 'geo.pythagore-reciproque'], vues: vuesPythagore },
     { id: 'angles-triangle', titre: 'Les angles d\'un triangle',
+        retenir: 'La somme des mesures des trois angles d\'un triangle vaut 180°. Quand on connaît deux angles, on trouve le troisième en les retirant de 180°.',
         generateurs: ['geo.angles-manquants'], vues: vuesAngles }
 ];

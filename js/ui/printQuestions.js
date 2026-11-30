@@ -20,7 +20,7 @@
 //    qui sort de l'imprimante.
 
 import { generateurDeFiche } from '../core/registry.js';
-import { replierApercuSiEtroit } from './modal.js';
+import { replierApercuSiEtroit, showToast } from './modal.js';
 import { crayonSvg, refaireSvg, telechargerSvg } from './icones.js';
 import { equiperFenetre } from './flottant.js';
 // Le détachement est un outil d'auteur : l'interrupteur vit dans la palette.
@@ -351,6 +351,12 @@ function assurerModale() {
             <div class="fp-note" id="fq-note"></div>
             <div class="modal-actions-center">
                 <button type="button" class="btn-toggle glass-btn modal-btn-flex modal-btn-flex--neutral" id="fq-fermer">Fermer</button>
+                <!-- L'ESSENTIEL EN IMAGES, EN OPTION. Rémy : « Pour le polycopié
+                     évidemment c'est en option ». Le bouton n'existe que si
+                     l'exercice a sa notion ; il ouvre une feuille À PART — les
+                     dessins de l'écran, qu'un PDF de fiche ne sait pas poser.
+                     Voir ui/polycopieNotions.js. -->
+                <button type="button" class="btn-toggle glass-btn modal-btn-flex modal-btn-flex--neutral" id="fq-notion" hidden>🖨 Le cours de la notion</button>
                 <button type="button" class="btn-toggle glass-btn primary active modal-btn-flex" id="fq-telecharger">${telechargerSvg(19)} Télécharger le PDF</button>
             </div>
         </div>`;
@@ -665,6 +671,24 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
         rendre();
     });
     modal.querySelector('#fq-fermer').onclick = () => { modal.style.display = 'none'; };
+    // LA NOTION DE CET EXERCICE, avec les réglages qu'on vient de choisir —
+    // c'est le barreau qui dit si le calcul fractionnaire additionne ou divise.
+    const btnNotion = modal.querySelector('#fq-notion');
+    if (btnNotion) {
+        btnNotion.hidden = true;
+        import('../core/diaporama.js').then(({ diaporamaPour }) => {
+            const notion = () => diaporamaPour({ ...exo, params: { ...(exo.params || {}), ...reglages } });
+            btnNotion.hidden = !notion();
+            btnNotion.onclick = async () => {
+                const d = notion();
+                if (!d) return;
+                const { imprimerLeCours } = await import('./polycopieNotions.js');
+                if (!imprimerLeCours([d.id])) {
+                    showToast("Le navigateur a bloqué la fenêtre d'impression. Autorisez les fenêtres pour ce site, puis réessayez.", 'error');
+                }
+            };
+        });
+    }
 
     const btnDl = modal.querySelector('#fq-telecharger');
     btnDl.onclick = () => {

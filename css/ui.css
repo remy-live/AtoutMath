@@ -6565,7 +6565,11 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .gd-nom { font-weight: 800; line-height: 1.25; }
 .gd-rang { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px;
     border-radius: 999px; font-size: .85rem; background: color-mix(in srgb, var(--primary) 14%, var(--bg-panel)); }
-.gd-detail { margin: 0 4px; font-size: .86rem; color: var(--text-muted); }
+.gd-detail { margin: 0 4px; font-size: .86rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.gd-poly { margin-left: auto; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--border);
+    background: var(--bg-app); color: var(--text-main); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
+.gd-poly:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.gd-tete .ec-bouton--doux { min-height: 44px; }
 .gd-vu { color: var(--success-texte); font-weight: 800; }
 .gd-sert { margin: 0 4px; font-size: .84rem; line-height: 1.35; color: var(--text-muted); }
 
