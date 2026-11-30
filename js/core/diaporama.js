@@ -32,6 +32,12 @@ import { DIAPORAMAS_MESURES } from './diaporamas/mesures.js';
 import { DIAPORAMAS_GEOMETRIE } from './diaporamas/geometrie.js';
 import { DIAPORAMAS_CALCULS } from './diaporamas/calculs.js';
 import { DIAPORAMAS_ESPACE } from './diaporamas/espace.js';
+import { DIAPORAMAS_NUMERATION } from './diaporamas/numeration.js';
+import { DIAPORAMAS_FRACTIONS_DIVISION } from './diaporamas/fractionsEtDivision.js';
+import { DIAPORAMAS_ALGEBRE } from './diaporamas/algebre.js';
+import { DIAPORAMAS_GRANDEURS } from './diaporamas/grandeurs.js';
+import { DIAPORAMAS_FIGURES } from './diaporamas/figures.js';
+import { DIAPORAMAS_DONNEES } from './diaporamas/donnees.js';
 
 export { PAS };
 
@@ -276,7 +282,13 @@ export const DIAPORAMAS = [
     // LA SÉRIE DU 30 NOVEMBRE, une fois la forme validée — par familles.
     ...DIAPORAMAS_NOMBRES, ...DIAPORAMAS_MESURES, ...DIAPORAMAS_GEOMETRIE,
     // LA DEUXIÈME SÉRIE, le même jour : le calcul, l'espace, les données.
-    ...DIAPORAMAS_CALCULS, ...DIAPORAMAS_ESPACE
+    ...DIAPORAMAS_CALCULS, ...DIAPORAMAS_ESPACE,
+    // LA TROISIÈME SÉRIE — Rémy : « Tu fais toutes les autres diaporamas ».
+    ...DIAPORAMAS_NUMERATION, ...DIAPORAMAS_FRACTIONS_DIVISION,
+    // LA FIN DE LA TROISIÈME SÉRIE. « transformations » vient APRÈS
+    // « symetrie-axiale » : le filtre de la seconde gagne quand l'exercice ne
+    // demande que des symétries axiales, et la première sert tout le reste.
+    ...DIAPORAMAS_ALGEBRE, ...DIAPORAMAS_GRANDEURS, ...DIAPORAMAS_FIGURES, ...DIAPORAMAS_DONNEES
 ];
 
 /**

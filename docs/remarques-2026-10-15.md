@@ -9734,3 +9734,109 @@ règle, ses étapes, dessins finis ; « Tous les cours » → 23 pages, 23 règl
 n'existe que si l'exercice a sa notion. Regardé sur le PDF : le premier jet
 superposait deux notions (le corps de l'application ne défile pas), et une
 parenthèse se coupait en fin de ligne — corrigés.
+
+LA TROISIÈME SÉRIE DE DIAPORAMAS (v1278) — quarante et une notions, soixante-
+quatre en tout, chacune avec sa règle « À retenir » et donc sa page de cours.
+153 exercices sur 296 ont maintenant leur onglet « ▶ En images » ; les 143
+autres sont des jeux, des grilles de logique, Python, Scratch, les nombres des
+pharaons et les quatre derniers barreaux du calcul fractionnaire.
+
+| Notion | Exercices servis |
+| --- | --- |
+| La valeur des chiffres | Des Lettres aux Chiffres, Chasse au Chiffre, Décomposer, Dizaines Centaines Milliers, Entière ou Décimale, La Chasse aux Zéros |
+| Les fractions décimales | Virgule ou Fraction ? |
+| Comparer des nombres décimaux | Plus Petit, Plus Grand… ou Égal ; Ranger, et le Mot Apparaît ; Décimaux en Duel |
+| Lire une droite graduée | La Loupe sur la Droite, Graduer un Axe, Le Dessin Gradué, Pose la Loupe, L'Axe au Centième |
+| L'ordre de grandeur | À Peu Près |
+| Les compléments à 10 et à 100 | Amis de 10, Amis de 100 et 1000 |
+| Le vocabulaire des opérations | Le Mot Juste |
+| Pair ou impair | Pair ou Impair |
+| Lire une fraction | Lis la Fraction |
+| Une fraction sur la droite graduée | La Fraction sur la Droite |
+| Comparer deux fractions | Duel de Fractions |
+| La division | Divisions Express |
+| Diviseurs, nombres premiers, PGCD | les trois exercices de PGCD et de divisibilité |
+| Les règles des puissances | Calculer avec des Puissances (×3) |
+| L'opposé, et les parenthèses | La règle du signe, Enlever les parenthèses |
+| Réduire une expression | Simplifier et Réduire ; Carrés, Cubes et Réduction |
+| Résoudre une équation | Tester, Programmes et Équations |
+| Les fonctions : image et antécédent | Les Fonctions : Image et Antécédent, Tracer une Fonction |
+| Les intervalles | les trois exercices d'intervalles |
+| Réunion et intersection | Union et intersection d'intervalles, Quand l'intersection est vide |
+| Les ensembles de nombres | Le plus petit ensemble de nombres |
+| La valeur absolue | Valeur absolue : représenter sur un axe |
+| L'aire : compter les carreaux | Carreaux et Surfaces |
+| Le cercle et le disque | Le Périmètre et l'Aire du Disque |
+| Les durées | Heures et Minutes |
+| Lire l'heure | Quelle heure est-il ? |
+| La vitesse | Les Grandeurs Composées ; Temps, Distance, Vitesse |
+| Les angles | À vue d'œil, Angle Master |
+| Les angles et les parallèles | Le Nom des Angles |
+| Le cercle | Le Vocabulaire du Cercle |
+| Le codage d'une figure | Code la figure, Lire un codage, Le milieu d'un segment |
+| Sécantes, perpendiculaires, parallèles | Parallèles, Perpendiculaires, Sécantes ; La Droite Rouge ; Rédiger une Justification |
+| Segment, demi-droite, droite | les trois exercices de notations, Le point est-il dessus ? (×2) |
+| Les solides | Le Nom des Solides, Compter sur un solide |
+| Le théorème de Thalès | Le Théorème de Thalès |
+| La trigonométrie | Trigonométrie : la Longueur et l'Angle |
+| Translation, symétrie centrale, rotation | Tracer l'Image d'une Figure, La Flèche qui Glisse, La Mosaïque des Transformations, Symétrique par Rapport à Quoi ? |
+| Lire un diagramme | Lire un Diagramme |
+| Les probabilités | Les Probabilités |
+| Additionner et soustraire de tête | Additions Mystères, Soustractions Éclair, Sprint Chrono, Attrape le Résultat |
+| Les euros et les centimes | Compter l'Argent, Histoires d'Argent |
+
+VU SUR LES PLANCHES, PUIS CORRIGÉ : des cadres posés sur un nombre écrit d'un
+seul tenant tombaient à côté des chiffres (comparer des décimaux, le PGCD,
+la simplification de puissances) — le nombre est maintenant écrit en morceaux,
+et c'est la COULEUR ou un soulignement qui désigne le chiffre ; « × 10 »
+recouvrait ses flèches dans le tableau des rangs.
+
+ET SUR LES VINGT-SEPT SUIVANTES : les exemples des ensembles de nombres écrits
+à cheval sur le bord de leur boîte ; « rayon » écrit sur le diamètre (deux
+fois : le disque et le cercle) ; la grande aiguille qui recouvrait le chiffre
+qu'elle montre ; le côté de l'angle qui barrait le « 60 » du rapporteur ; deux
+traits de codage fondus en un seul ; un triangle de 29° sous l'étiquette
+« 40° » ; la flèche de la rotation qui tournait à l'envers de la figure ; et
+les deux axes des diagrammes, qui dessinaient un grand triangle noir par-dessus
+les barres (un chemin se remplit ; deux traits, non).
+
+UNE IMAGE JUSTE SOUS LA MAUVAISE QUESTION EST UNE IMAGE FAUSSE — trouvé en
+listant les exercices servis : « Lire un codage » et « Le milieu d'un segment »
+recevaient les images du segment et de la droite (un même générateur sert
+trois notions) ; « Combien de Cubes ? » celles des faces et des arêtes. Chacun
+a maintenant la sienne, ou aucune ; une épreuve le garde, vue tomber deux fois.
+
+« ADDITIONS MYSTÈRES » A MAINTENANT UNE NOTION, alors qu'il servait de témoin
+« sans notion » à l'épreuve et à la sonde : le témoin est devenu le Sudoku
+(épreuve) et les nombres des pharaons (sonde).
+
+**44. « L'application n'a pas démarré » : la cause est dans `sw.js`, et elle est réparée.**
+
+Personne ne l'a demandé : c'est le harnais de bout en bout qui est tombé trois
+fois de suite avant cette livraison, au rechargement du professeur — la panne
+« intermittente » notée depuis le 27 novembre et relancée cinq fois. Cette fois
+on l'a cherchée au lieu de la relancer.
+
+- MESURÉ, un seul onglet, aucun instrument (`tools/sondeRechargements.mjs`) :
+  6 à 9 rechargements sur 40 finissaient sur « L'application n'a pas démarré »
+  dans un profil privé, 2 sur 40 dans un profil sur disque, 0 sur 60 sans
+  service worker. Ce n'était donc ni le harnais, ni le serveur d'essai, ni les
+  deux onglets : un élève qui rouvre AtoutMath pouvait tomber dessus.
+- LA CAUSE : une réponse rendue telle quelle depuis le cache est lue APRÈS
+  COUP par le navigateur ; quand cette lecture est coupée, il n'y a plus
+  personne pour se rabattre sur le réseau, et un seul module perdu fait tomber
+  tout le graphe des imports — sans une ligne rouge.
+- LA RÉPARATION : le service worker lit le fichier EN ENTIER avant de le
+  rendre ; une lecture qui casse devient un rejet, rattrapé par le réseau.
+  0 panne sur 170 rechargements depuis. COÛT MESURÉ : la page est prête en
+  830 ms au lieu de 575 (médianes).
+- ÉCARTÉ, essai par essai : le message « garnir », les cinq cents ouvertures
+  du cache, la copie de la page pendant le chargement.
+- Deux épreuves gardent le geste (vues tomber sur l'ancien code), et le
+  harnais dit maintenant ce qu'il voit s'il retombe.
+
+CE QUE RÉMY DOIT SAVOIR : si un élève a déjà vu cet écran en rouvrant le
+logiciel, c'était cela, et recharger suffisait. Le quart de seconde de plus au
+démarrage est le prix de la réparation ; il se discute.
+
+MESURÉ (v1278) : planches des 64 notions sans texte hors cadre ni recouvrement.

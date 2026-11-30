@@ -8567,7 +8567,7 @@ deux** — 19 novembre
   `split`/`join` et ne connaît pas ce piège. C'est lui qu'il faut prendre,
   même pour un gros bloc.
 
-**Le rechargement du professeur dans `boutEnBout` : on a enfin son écran** — 29 novembre
+**~~Le rechargement du professeur dans `boutEnBout` : on a enfin son écran~~** — 29 novembre — CAUSE TROUVÉE le 30
 
 - *Ce que je voulais faire* — lire le verdict du harnais avant de committer la
   v1264.
@@ -8578,11 +8578,26 @@ deux** — 19 novembre
   touchés), et le second passage est vert. HYPOTHÈSE, NON VÉRIFIÉE : le
   serveur d'essai `php -S` ne sert qu'une requête à la fois, et la rafale des
   modules d'un rechargement en perd une.
-- *Combien de fois* — ||||  (encore le 30 novembre, avant la v1275 ; second passage vert)
+- *Combien de fois* — |||||  (encore le 30 novembre, avant la v1275 puis avant la v1278 ; second passage vert)
 - *Ce qui manque* — relever, à ce pas, la console et les requêtes échouées
   (`page.on('requestfailed')`) pour nommer LE fichier perdu ; puis essayer
   `PHP_CLI_SERVER_WORKERS=4` dans `tools/siteEssai.php`. Si la panne disparaît,
   c'était le serveur d'essai, pas l'application.
+- *Ce que c'était* (30 novembre, trois échecs d'affilée avant la v1278) — ni
+  le harnais, ni le serveur d'essai, ni les deux onglets : UN BOGUE DU
+  LOGICIEL, dans `sw.js`. Une réponse rendue telle quelle depuis le cache
+  pouvait être coupée pendant sa lecture, et un module perdu fait tomber tout
+  le graphe. Un onglet nu suffit : 6 à 9 rechargements sur 40 en panne, 2 sur
+  40 dans un profil sur disque, 0 sur 60 sans service worker ; 0 sur 170 une
+  fois le fichier lu en entier avant d'être rendu. L'HYPOTHÈSE DU SERVEUR
+  D'ESSAI ÉTAIT FAUSSE, et l'avoir écrite « non vérifiée » ne l'a pas empêchée
+  de coûter cinq relances : UNE PANNE QU'ON RELANCE CINQ FOIS EST UNE PANNE
+  QU'ON N'A PAS CHERCHÉE. `tools/sondeRechargements.mjs` la remesure en deux
+  minutes.
+- *Deux fausses pistes à ne pas reprendre* — `performance.getEntriesByType(
+  'resource').length` plafonne à 250 (ce n'est pas « le graphe s'est arrêté au
+  250e fichier ») ; et dans le protocole du navigateur, `canceled: true` veut
+  seulement dire `ERR_ABORTED`, pas « la page a annulé ».
 
 ## Un jeton « -fond » qui n'est pas un fond clair — 2026-11-29
 
@@ -8648,3 +8663,15 @@ deux** — 19 novembre
 - **Ce qui manque** : fait — `node tools/prefixeLibre.mjs <préfixe> […]` dit si
   un préfixe de classe est pris, dans `css/` et dans les gabarits de `js/`,
   et par qui. Premier emploi : « cn- » était pris lui aussi, « cdn- » libre.
+
+**Une planche capturée pendant qu'un harnais tourne porte des pavés blancs** — 30 novembre
+
+- *Ce que je voulais faire* — relire la planche du diaporama des équations
+  pendant que `boutEnBout` tournait à côté.
+- *Ce qui a coûté* — dix minutes à chercher dans le dessin un rectangle blanc
+  qui n'y était pas : deux zones vides, à cheval sur deux vues, que la capture
+  avait laissées. Refaite seule, la planche est entière.
+- *Combien de fois* — |
+- *Ce qui manque* — rien à fabriquer : un pavé blanc qui DÉBORDE d'une vue sur
+  sa voisine ne vient pas du dessin (chaque vue rogne le sien). On refait la
+  planche avant de relire le code.

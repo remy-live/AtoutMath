@@ -31,7 +31,10 @@ try {
     await s.identifier();
 
     console.log('── Dans l\'aide de l\'exercice');
-    await s.ouvrirExercice('calc-add', {}, { questions: 3 });
+    // LE TÉMOIN SANS NOTION ÉTAIT « calc-add », jusqu'à ce que le calcul de tête
+    // reçoive son diaporama (troisième série). Les nombres des pharaons n'en
+    // ont pas : la numération égyptienne n'est pas une notion du programme.
+    await s.ouvrirExercice('num-egypte', {}, { questions: 3 });
     await s.page.click('#btn-show-instruction');
     await dormir(600);
     exiger(await s.page.evaluate(() => !document.querySelector('[data-onglet="notion"]')), 'un exercice sans notion n\'a pas l\'onglet');

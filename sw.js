@@ -9,18 +9,18 @@
 //     toujours la dernière version — le cache ne sert que hors ligne.
 //
 // À incrémenter à chaque déploiement pour purger l'ancien cache.
-const CACHE = 'atoutmath-v1216';
+const CACHE = 'atoutmath-v1217';
 
 const NOYAU = [
     './',
     './index.html',
     './manifest.webmanifest',
-    './css/base.css?v=1277',
-    './css/layout.css?v=1277',
-    './css/ui.css?v=1277',
-    './css/games.css?v=1277',
-    './css/components.css?v=1277',
-    './css/modules.css?v=1277',
+    './css/base.css?v=1278',
+    './css/layout.css?v=1278',
+    './css/ui.css?v=1278',
+    './css/games.css?v=1278',
+    './css/components.css?v=1278',
+    './css/modules.css?v=1278',
     './icones/icon-192.png',
     './icones/icon-512.png',
     // LES BIBLIOTHÈQUES, désormais servies avec l'application. Elles sont dans
@@ -317,8 +317,38 @@ self.addEventListener('fetch', (e) => {
     // `caches.match(req)` cherche dans TOUS les caches, y compris celui d'une
     // version qu'on vient d'effacer — il ne sert qu'au secours hors ligne,
     // jamais au chemin ordinaire. `caches.open(CACHE)` nomme la version.
+    //
+    // ON LIT LE FICHIER EN ENTIER ICI, AVANT DE LE RENDRE.
+    //
+    // MESURÉ le 30 novembre (tools/sondeRechargements.mjs), un seul onglet et
+    // aucun instrument : sur 40 rechargements servis par ce cache, 6 à 9
+    // finissaient sur « L'application n'a pas démarré » dans un profil privé,
+    // 2 dans un profil sur disque — et 0 sur 60 sans service worker. Le
+    // navigateur disait « Failed to fetch dynamically imported module », sans
+    // une ligne rouge : une vingtaine de réponses en cours de lecture étaient
+    // coupées au même instant (`ERR_ABORTED`), et un seul module perdu fait
+    // tomber tout le graphe des imports.
+    //
+    // LA RAISON : une réponse sortie du cache est une PROMESSE de contenu. Le
+    // navigateur ne la lit qu'après coup, hors de notre vue, et si cette
+    // lecture casse il n'y a plus personne pour se rabattre sur le réseau —
+    // `respondWith` a déjà rendu la main. En la lisant ici, la casse devient
+    // un rejet, et le `catch` d'en dessous va chercher le fichier au réseau.
+    //
+    // CE QUI N'ÉTAIT PAS LA CAUSE, essayé et mesuré : le message « garnir »
+    // (8 pannes sur 36 sans lui), les cinq cents `caches.open` d'une page (9
+    // sur 40 avec un seul), la copie de la page écrite pendant le chargement
+    // (11 sur 50 sans elle), le serveur d'essai (il répondait en 5 ms pendant
+    // la panne).
+    //
+    // CE QUE CELA COÛTE, mesuré aussi : la page est prête en 830 ms au lieu de
+    // 575 (médianes de 60 et 30 rechargements). Un quart de seconde contre un
+    // écran mort une fois sur dix : 0 panne sur 170 rechargements depuis.
+    const entier = (hit) => hit.arrayBuffer().then(corps => new Response(corps, {
+        status: hit.status, statusText: hit.statusText, headers: hit.headers
+    }));
     e.respondWith(page ? duReseau() : caches.open(CACHE)
         .then(cache => cache.match(req))
-        .then(hit => hit || duReseau())
+        .then(hit => (hit ? entier(hit) : duReseau()))
         .catch(() => duReseau()));
 });

@@ -793,7 +793,16 @@ ok('le code a disparu de la barre d\'adresse', !côtéÉlève.adresse.includes('
 // ET LE PROFESSEUR, LUI, EST TOUJOURS PROFESSEUR. C'est LA vérification : on
 // recharge sa page, dans le même navigateur, après que l'élève s'est connecté.
 await prof.reload();
-// CE RECHARGEMENT TOMBE PARFOIS EN 20 s, SANS RIEN DIRE DE CE QU'IL VOIT.
+// CE RECHARGEMENT TOMBAIT PARFOIS EN 20 s, SANS RIEN DIRE DE CE QU'IL VOYAIT.
+//
+// LA CAUSE EST TROUVÉE ET RÉPARÉE le 30 novembre, dans sw.js : une réponse
+// rendue telle quelle depuis le cache pouvait être coupée pendant que le
+// navigateur la lisait, et un seul module perdu fait tomber tout le graphe.
+// Ce n'était ni ce harnais, ni les deux onglets, ni le serveur d'essai — un
+// seul onglet nu suffit (tools/sondeRechargements.mjs : 6 à 9 pannes sur 40
+// avant, 0 sur 170 après). Ce qui suit reste comme on l'avait écrit en la
+// cherchant, relevé compris : si elle revient, elle parlera.
+//
 //
 // Mesuré le 27 novembre : 3 échecs sur 5 essais, toujours ici ; la même sonde
 // munie d'écouteurs de console n'a JAMAIS échoué (4 sur 4) — l'observer change
@@ -807,6 +816,20 @@ try {
     await prof.screenshot({ path: 'tools/tmp/boutEnBout-prof-bloque.png' }).catch(() => {});
     const etat = await prof.evaluate(() => ({
         pret: window.__atoutmathPret, adresse: location.href,
+        // LE PANNEAU DE PANNE DISAIT « Aucun détail » le 30 novembre, deux fois de
+        // suite : aucun fichier n'a échoué, c'est donc le démarrage qui reste en
+        // suspens. On relève APRÈS COUP — sans écouteur, puisque observer change
+        // la course — de quoi départager : le graphe des modules s'est-il arrêté
+        // en chemin (peu de ressources, et la dernière nomme l'endroit), ou tout
+        // est-il chargé et c'est le code qui attend (service worker, base locale) ?
+        demarre: window.__atoutmathDemarre, erreurs: (window.__atoutmathErreurs || []).slice(0, 6),
+        // 250 EST LE PLAFOND DE CE RELEVÉ, PAS UN COMPTE : le navigateur n'en
+        // garde pas davantage. Lu comme « le graphe s'est arrêté au 250e
+        // fichier », ce nombre a coûté une fausse piste. Il n'apprend quelque
+        // chose qu'en dessous.
+        ressources: performance.getEntriesByType('resource').length,
+        dernieres: performance.getEntriesByType('resource').slice(-3).map(r => r.name.replace(location.origin, '')),
+        sw: navigator.serviceWorker && navigator.serviceWorker.controller ? navigator.serviceWorker.controller.state : 'aucun',
         fenetres: [...document.querySelectorAll('.modal-overlay, [role="dialog"]')]
             .filter(x => x.getBoundingClientRect().width)
             .map(x => x.textContent.replace(/\s+/g, ' ').slice(0, 120)),

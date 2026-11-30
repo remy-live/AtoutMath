@@ -50,8 +50,17 @@ class Rep {
         this.statusText = init.statusText || '';
         this.corps = corps;
         this.type = init.type || 'basic';
+        this.headers = init.headers || {};
+        // `illisible` : une réponse du cache dont la lecture casse en route.
+        this.illisible = !!init.illisible;
+        this.lectures = 0;
     }
     clone() { return new Rep(this.corps, { status: this.status, type: this.type }); }
+    async arrayBuffer() {
+        this.lectures++;
+        if (this.illisible) throw new TypeError('lecture coupée');
+        return this.corps;
+    }
 }
 
 /**
@@ -165,6 +174,39 @@ test('CE QUI EST DÉJÀ EN CACHE NE REPART PAS AU RÉSEAU', async () => {
     assert.equal(rep.corps, 'du code déjà rangé', 'le cache de la version n\'a pas servi');
     assert.deepEqual(journal.fetches, [],
         'le fichier était en cache et le worker est quand même allé au réseau');
+});
+
+// UNE RÉPONSE DU CACHE EST LUE EN ENTIER AVANT D'ÊTRE RENDUE.
+//
+// MESURÉ le 30 novembre au navigateur (tools/sondeRechargements.mjs) : rendue
+// telle quelle, 6 à 9 rechargements sur 40 finissaient sur « L'application n'a
+// pas démarré » — la lecture, faite après coup par le navigateur, était coupée
+// et plus personne ne pouvait se rabattre sur le réseau. Lue ici, la casse
+// devient un rejet que le worker rattrape. Une sonde de deux minutes ne passe
+// pas à chaque commit ; ces deux épreuves gardent le geste qui a réparé.
+test('UN FICHIER DU CACHE EST LU EN ENTIER AVANT D\'ÊTRE RENDU', async () => {
+    const url = `${ORIGINE}/js/core/state.js`;
+    const rangee = new Rep('du code déjà rangé', { headers: { 'content-type': 'application/javascript' } });
+    const { demander, journal } = monter({ bac: new Map([[url, rangee]]) });
+
+    const rep = await demander(url);
+    assert.equal(rangee.lectures, 1, 'la réponse du cache est rendue sans avoir été lue');
+    assert.equal(rep.corps, 'du code déjà rangé');
+    assert.notEqual(rep, rangee, 'c\'est la promesse de contenu qui est rendue, pas le contenu');
+    assert.equal(rep.headers['content-type'], 'application/javascript', 'le type du fichier s\'est perdu');
+    assert.deepEqual(journal.fetches, []);
+});
+
+test('ET S\'IL NE SE LIT PLUS, ON VA LE CHERCHER AU RÉSEAU', async () => {
+    const url = `${ORIGINE}/js/core/state.js`;
+    const cassee = new Rep('du code déjà rangé', { illisible: true });
+    const { demander, journal } = monter({
+        bac: new Map([[url, cassee]]), reseau: () => new Rep('le même, du réseau')
+    });
+
+    const rep = await demander(url);
+    assert.equal(rep.corps, 'le même, du réseau', 'une lecture coupée a laissé la page sans son fichier');
+    assert.equal(journal.fetches.length, 1);
 });
 
 test('MAIS LA PAGE, ELLE, VA TOUJOURS AU RÉSEAU', async () => {

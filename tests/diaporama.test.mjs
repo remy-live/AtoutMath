@@ -60,7 +60,11 @@ test('les générateurs cités existent, et leurs exercices reçoivent l\'onglet
         if (a) servis++;
     }
     assert.ok(servis >= 5, `${servis} exercices servis`);
-    assert.equal(diaporamaPour({ generatorId: 'calc.addition' }), null);
+    // UNE GRILLE DE LOGIQUE N'A PAS DE NOTION À MONTRER, et n'en aura pas.
+    // L'exemple était « calc.addition » jusqu'à ce que le calcul de tête reçoive
+    // la sienne ; un jeu, lui, restera sans.
+    assert.equal(diaporamaPour({ generatorId: 'logique.sudoku' }), null);
+    assert.equal(diaporamaPour({ generatorId: 'calc.addition' })?.id, 'calcul-de-tete');
 });
 
 // UNE IMAGE JUSTE SOUS LA MAUVAISE QUESTION EST UNE IMAGE FAUSSE. Mesuré le
@@ -79,6 +83,22 @@ test('un générateur à plusieurs notions ne donne son diaporama qu\'aux régla
         assert.equal(diaporamaPour(exo(id)), null, `${id} n'additionne pas`);
         assert.ok(!ongletsPour({ exo: exo(id) }).some(o => o.id === 'notion'), `${id} : pas d'onglet`);
     }
+});
+
+// « geo.elements » SERT TROIS NOTIONS, et une quatrième exercice n'en a aucune.
+// Mesuré en listant les exercices servis par la troisième série : « Lire un
+// codage » recevait les images du segment et de la droite, et « Combien de
+// Cubes ? » celles des faces et des arêtes.
+test('le codage, le milieu et l\'appartenance reçoivent chacun leur notion', () => {
+    const exo = (id) => exercices.find(e => e.id === id);
+    assert.equal(diaporamaPour(exo('geo-codage-lire'))?.id, 'codage');
+    assert.equal(diaporamaPour(exo('geo-milieu'))?.id, 'codage');
+    assert.equal(diaporamaPour(exo('geo-appartenance'))?.id, 'notations');
+    assert.equal(diaporamaPour(exo('geo-appartenance-demi'))?.id, 'notations');
+    assert.equal(diaporamaPour(exo('geo-cubes-compter')), null, 'compter des cubes n\'est pas compter des faces');
+    // Et la symétrie axiale seule garde SA notion ; les autres transformations ont la leur.
+    assert.equal(diaporamaPour(exo('geo-symetrie-quadrillage'))?.id, 'symetrie-axiale');
+    assert.equal(diaporamaPour(exo('geo-transfo-quadrillage'))?.id, 'transformations');
 });
 
 // LA FRACTION DESSINÉE SUIT LA TAILLE DE SES CHIFFRES. Vu sur la planche : en
