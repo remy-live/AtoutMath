@@ -9370,3 +9370,25 @@ Le lancement y passe par `lancerLeDefi` et non par un clic dans la barre.
 
 > « pour Racines : les quatre premiers barreaux, il faudrait pouvoir définir
 > le carré maximum »
+
+#### 38, suite — ce qui a été fait (le carré maximum des Racines)
+
+Un réglage « Le plus grand carré à connaître » (16, 25, 36, 49, 64, 81, 100,
+144, 225) sur le générateur des racines, donc sur « Racines : les quatre premiers
+barreaux » comme sur « Racines carrées pas à pas ». Il borne LE CARRÉ, jamais
+le nombre sous la racine : barreau 1, √c avec c ≤ max ; barreau 2, a et b ≤ max
+(et jamais au-delà de 81, comme avant) ; barreau 3, le carré caché (jamais
+au-delà de 25, comme avant) ; barreau 4, le plus grand carré caché (√72 = 6√2
+cache 36). Les barreaux 5 à 8 ne changent pas.
+
+Mesuré : à chaque valeur, 400 tirages par barreau, aucun carré au-dessus du
+maximum, et le maximum est atteint au barreau 1. Sans réglage (225), 1200
+tirages sur 1200 identiques au code d'avant : un parcours enregistré rejoue
+les mêmes questions. Vu dans l'atelier : le menu est là, « 100 (10²) »
+s'enregistre.
+
+`ficheReglages.test.mjs` a refusé la première écriture (« ces boutons ne
+changent rien à la feuille ») : le réglage se montrait aussi sur les exercices
+des barreaux 5 à 8, où il ne peut rien, et sur le barreau 3 seul, qui ne monte
+jamais au-delà de 25 alors que le plus petit choix était 25. Corrigé : il ne
+se montre que si un des barreaux 1 à 4 est coché, et 16 est offert.

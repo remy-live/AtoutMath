@@ -480,3 +480,33 @@ test('LE JUGE DE LA RÉPONSE REFUSE CE QUI N\'EST PAS SIMPLIFIÉ', () => {
     }
     assert.ok(vus > 0, 'aucune écriture non simplifiée mesurée');
 });
+
+// ── LE PLUS GRAND CARRÉ À CONNAÎTRE ────────────────────────────────────────
+//
+// Rémy, 30 novembre : « pour Racines : les quatre premiers barreaux, il
+// faudrait pouvoir définir le carré maximum ».
+test('LE CARRÉ MAXIMUM BORNE LES QUATRE PREMIERS BARREAUX — et 225 ne change rien', async () => {
+    const { CARRES_MAX } = await import('../js/core/generators/racines.js');
+    const plusGrandCarre = (n) => { let k = Math.floor(Math.sqrt(n)); while (n % (k * k)) k--; return k * k; };
+    const tirer = (b, p, i) => racinesGenerator.generate({ marches: [b], ...p },
+        { rng: makeRng(`cm${i}`), index: 0, total: 1 }).prompt.text;
+    for (const max of CARRES_MAX) {
+        const vus = { 1: 0, 4: 0 };
+        for (const b of ['1', '2', '3', '4']) {
+            for (let i = 0; i < 150; i++) {
+                const enonce = tirer(b, { carreMax: max }, i);
+                const pire = Math.max(...(enonce.match(/\d+/g) || []).map(Number).map(plusGrandCarre));
+                assert.ok(pire <= max, `barreau ${b}, maximum ${max} : ${enonce} cache le carré ${pire}`);
+                if (b === '1' || b === '4') vus[b] = Math.max(vus[b], pire);
+            }
+        }
+        // LE MAXIMUM EST ATTEINT, pas seulement respecté : un réglage à 100 qui
+        // ne poserait jamais √100 ne réglerait rien.
+        assert.equal(vus[1], max, `barreau 1 : le carré ${max} n'est jamais posé`);
+    }
+    // SANS RÉGLAGE, C'EST LE TIRAGE D'AVANT : un parcours enregistré rejoue
+    // exactement les mêmes questions.
+    for (const b of ['1', '2', '3', '4']) {
+        for (let i = 0; i < 60; i++) assert.equal(tirer(b, {}, i), tirer(b, { carreMax: 225 }, i));
+    }
+});

@@ -242,8 +242,42 @@ function sousLaBarreHtml(a, b) {
 
 const CARRES = [4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225];
 
-function barreau1(rng) {
-    const c = CARRES[rng.int(0, CARRES.length - 1)];
+// ── LE PLUS GRAND CARRÉ PARFAIT À CONNAÎTRE ────────────────────────────────
+//
+// RÉMY, 30 novembre : « pour Racines : les quatre premiers barreaux, il
+// faudrait pouvoir définir le carré maximum ». Une classe qui connaît ses
+// carrés jusqu'à 100 n'a rien à apprendre de √196 : elle bute sur la table,
+// pas sur la racine.
+//
+// CE QUE LE RÉGLAGE BORNE, barreau par barreau — toujours LE CARRÉ, jamais le
+// nombre sous la racine :
+//   1. √c : c ne dépasse pas le maximum ;
+//   2. √a × √b : a et b non plus (et jamais au-delà de 81, comme avant) ;
+//   3. √(carré × reste) : le carré caché (et jamais au-delà de 25, comme avant) ;
+//   4. √72 = 6√2 : le plus grand carré caché — 36 ici.
+//
+// 225 EST LA VALEUR D'AVANT : à ce réglage, chaque barreau tire exactement
+// dans les mêmes listes, donc une question déjà posée se rejoue à l'identique.
+//
+// 16 EST LE PLUS PETIT CHOIX, et il est là pour le barreau 3, qui ne monte
+// jamais au-delà de 25 : sans lui, le réglage n'y changeait rien — et
+// `ficheReglages.test.mjs` l'a dit (« ces boutons ne changent rien à la
+// feuille »). En dessous de 16, le barreau 4 n'aurait plus aucun nombre.
+export const CARRES_MAX = [16, 25, 36, 49, 64, 81, 100, 144, 225];
+export const CARRE_MAX_PAR_DEFAUT = 225;
+const carreMaxDe = (p) => {
+    const v = Number(p && p.carreMax);
+    return CARRES_MAX.includes(v) ? v : CARRE_MAX_PAR_DEFAUT;
+};
+/** Les carrés d'une liste qui tiennent sous le maximum — jamais moins de deux. */
+const jusqua = (liste, max) => {
+    const ok = liste.filter(c => c <= max);
+    return ok.length >= 2 ? ok : liste.slice(0, 2);
+};
+
+function barreau1(rng, max = CARRE_MAX_PAR_DEFAUT) {
+    const carres = jusqua(CARRES, max);
+    const c = carres[rng.int(0, carres.length - 1)];
     const r = Math.round(Math.sqrt(c));
     return {
         enonce: `√${c}`, valeur: entier(r),
@@ -268,12 +302,12 @@ function barreau1(rng) {
     };
 }
 
-function barreau2(rng) {
+function barreau2(rng, max = CARRE_MAX_PAR_DEFAUT) {
     // a ≠ b, et c'est la même raison qu'au barreau 8 : √49 × √49 vaut 49,
     // c'est-à-dire le nombre déjà écrit deux fois dans la question. L'élève
     // recopie sans rien calculer, et retient « racine fois racine, ça redonne
     // le nombre » — vrai ici, faux partout ailleurs.
-    const dispo = CARRES.slice(0, 8);
+    const dispo = jusqua(CARRES.slice(0, 8), max);
     const a = dispo[rng.int(0, dispo.length - 1)];
     const restants = dispo.filter(c => c !== a);
     const b = restants[rng.int(0, restants.length - 1)];
@@ -302,8 +336,9 @@ function barreau2(rng) {
 }
 
 /** Extraire un carré, en un seul pas : √8, √12, √18, √20. */
-function barreau3(rng) {
-    const carre = [4, 9, 16, 25][rng.int(0, 3)];
+function barreau3(rng, max = CARRE_MAX_PAR_DEFAUT) {
+    const caches = jusqua([4, 9, 16, 25], max);
+    const carre = caches[rng.int(0, caches.length - 1)];
     const libres = [2, 3, 5, 6, 7, 10, 11].filter(v => v * carre <= 250);
     const libre = libres[rng.int(0, libres.length - 1)];
     const n = carre * libre;
@@ -369,8 +404,12 @@ const NOMBRES_B4 = (() => {
     return out;
 })();
 
-function barreau4(rng) {
-    const n = NOMBRES_B4[rng.int(0, NOMBRES_B4.length - 1)];
+function barreau4(rng, max = CARRE_MAX_PAR_DEFAUT) {
+    // LE PLUS GRAND CARRÉ CACHÉ est le carré de ce qui sort : √72 = 6√2 cache
+    // 36. À 225, la liste entière passe — c'est le tirage d'avant.
+    const permis = NOMBRES_B4.filter(x => { const k = racineDe(x).n; return k * k <= max; });
+    const nombres = permis.length ? permis : NOMBRES_B4;
+    const n = nombres[rng.int(0, nombres.length - 1)];
     const v = racineDe(n);
     const f = facteurs(n);
     return {
@@ -732,6 +771,21 @@ export const racinesGenerator = {
             marches: LISTE_MARCHES, groupes: TEMPS, mot: 'barreau', ancien: ANCIEN
         }),
         {
+            // Rémy : « les quatre premiers barreaux, il faudrait pouvoir
+            // définir le carré maximum ». Voir CARRES_MAX, plus haut, qui dit
+            // ce que le réglage borne dans chaque barreau.
+            id: 'carreMax', type: 'select', label: 'Le plus grand carré à connaître',
+            default: CARRE_MAX_PAR_DEFAUT,
+            // IL NE SE MONTRE QUE S'IL PEUT QUELQUE CHOSE : sur un exercice des
+            // barreaux 5 à 8, il ne changerait ni l'écran ni la feuille.
+            visibleSi: (r) => marchesCochees(r, LISTE_MARCHES, ANCIEN)
+                .some(m => ['1', '2', '3', '4'].includes(String(m.id))),
+            aide: 'Borne les carrés parfaits des barreaux 1 à 4 : avec 100, on pose √81 '
+                + 'ou √72 = 6√2 (le carré caché est 36), jamais √196. Les barreaux 5 à 8 '
+                + 'ne changent pas.',
+            options: CARRES_MAX.map(c => ({ value: c, label: `${c} (${Math.round(Math.sqrt(c))}²)` }))
+        },
+        {
             id: 'etapes', type: 'select', label: 'Pas à pas', default: 'non',
             // PAS SUR LA FICHE PAPIER : le découpage est une affaire d'écran.
             // Sur une feuille, la question et son corrigé sont les mêmes avec
@@ -766,7 +820,7 @@ export const racinesGenerator = {
         const tire = possibles[rng.int(0, possibles.length - 1)];
         const rang = BARREAUX[tire] ? tire : 1;
         const pasAPas = String(params.etapes || 'non') === 'oui';
-        const q = BARREAUX[rang].faire(rng);
+        const q = BARREAUX[rang].faire(rng, carreMaxDe(params));
         // LES LIGNES DE LA CHAÎNE, s'il y en a. Les barreaux 1 et 2 n'en ont
         // pas : leur réponse s'écrit d'un trait, et découper « √49 » en deux
         // lignes ferait passer pour compliqué ce qui ne l'est pas.
