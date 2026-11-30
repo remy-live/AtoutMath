@@ -8622,3 +8622,16 @@ deux** — 19 novembre
   dossier en sortant (ou purgent les plus vieux au démarrage) ; et, en tête
   de la section d'administration de `testApi.php`, une phrase « plus aucune
   écriture directe en base après ce point ».
+
+## ~~Regarder un diaporama prend cinq secondes par vue~~ — 2026-11-30
+
+- **Ce que je voulais faire** : juger du dessin de neuf diaporamas neufs
+  (36 vues), puis rejuger après chaque retouche.
+- **Ce qui a coûté** : `sondeDiaporama.mjs` attend la fin de l'animation de
+  chaque vue — plus de quatre minutes le tour complet, 49 images à ouvrir une
+  par une ; et pas de PIL ici pour les assembler.
+- **Combien de fois** : ||
+- **Ce qui manque** : fait — `tools/planchesDiaporamas.mjs [id …]` pose toutes
+  les vues d'une notion sur UNE image, animations coupées, en dix secondes, et
+  dit les textes qui sortent du cadre ou se recouvrent. La sonde animée reste
+  pour le chemin de l'élève.

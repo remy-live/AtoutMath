@@ -17,6 +17,9 @@
 // ou en plein écran pour le vidéoprojecteur (`ouvrirDiaporama`).
 
 import { PAS } from '../core/diaporama.js';
+// LES FRACTIONS D'UNE PHRASE S'ÉCRIVENT EN COLONNE — la règle du logiciel
+// (« je ne veux que des fractions en colonnes ») vaut pour la légende.
+import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -46,7 +49,7 @@ export function monterDiaporama(conteneur, diaporama, opts = {}) {
                 </div>
                 <h3 class="dp-titre" data-dp-titre>${esc(v.titre)}</h3>
                 <div class="dp-scene" data-dp-scene>${v.svg}</div>
-                <p class="dp-legende" data-dp-legende style="animation-delay:${((v.pas || 4) * PAS).toFixed(2)}s">${esc(v.legende)}</p>
+                <p class="dp-legende" data-dp-legende style="animation-delay:${((v.pas || 4) * PAS).toFixed(2)}s">${afficherEnColonnes(v.legende)}</p>
                 <div class="dp-barre">
                     <button type="button" class="dp-btn" data-dp-prec ${i === 0 ? 'disabled' : ''} aria-label="Vue précédente">←</button>
                     <span class="dp-points" aria-hidden="true">${diaporama.vues.map((_, k) =>

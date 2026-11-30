@@ -29,7 +29,7 @@
 // Module pur : pas de DOM. C'est ui/aideExercice.js qui peint.
 
 import { figuresDe } from './visuelQuestion.js';
-import { DIAPORAMAS } from './diaporama.js';
+import { aUnDiaporama } from './diaporama.js';
 
 /** Coupe un texte en phrases, en respectant les abréviations courantes. */
 /**
@@ -366,7 +366,7 @@ export function ongletsPour({ exo, lecons = [] } = {}) {
     // LA NOTION EN IMAGES, quand elle existe — voir core/diaporama.js. Rémy :
     // « une sorte de diaporama animé qui présente la notion ». AVANT la leçon :
     // l'image d'abord, le texte ensuite pour qui veut le détail.
-    if (exo && exo.generatorId && DIAPORAMAS.some(d => d.generateurs.includes(exo.generatorId))) {
+    if (aUnDiaporama(exo)) {
         onglets.push({ id: 'notion', label: '▶ En images' });
     }
     if (lecons.length) onglets.push({ id: 'lecon', label: 'La leçon' });

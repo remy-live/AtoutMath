@@ -26,41 +26,14 @@
 // que la feuille de style relie aux jetons du thème : le diaporama suit le
 // mode sombre et la roue d'affichage sans rien savoir d'eux.
 
-/** La durée d'un pas d'animation, en secondes. */
-export const PAS = 0.55;
+import { PAS, L, app, trace, pose, texte, scene, quand, droite, croix, fleche } from './diaporamaOutils.js';
+import { DIAPORAMAS_NOMBRES } from './diaporamas/nombres.js';
+import { DIAPORAMAS_MESURES } from './diaporamas/mesures.js';
+import { DIAPORAMAS_GEOMETRIE } from './diaporamas/geometrie.js';
 
-const L = 800, H = 420;
-const quand = (t) => `style="animation-delay:${(t * PAS).toFixed(2)}s"`;
-/** Un morceau qui APPARAÎT à l'instant t. */
-const app = (t, dedans, cls = '') => `<g class="dp-app ${cls}" ${quand(t)}>${dedans}</g>`;
-/** Un trait qui SE TRACE à l'instant t. */
-const trace = (t, d, cls = '') => `<path class="dp-trace ${cls}" pathLength="1" d="${d}" ${quand(t)}/>`;
-/** Un trait en pointillés qui apparaît — il ne peut pas « se tracer » : le
- *  tracé anime justement les pointillés du trait. */
-const pose = (t, d, cls) => app(t, `<path class="${cls}" d="${d}"/>`);
-const texte = (x, y, mot, cls = '', ancre = 'middle') =>
-    `<text x="${x}" y="${y}" text-anchor="${ancre}" class="dp-txt ${cls}">${mot}</text>`;
-const scene = (dedans, aria) =>
-    `<svg class="dp-svg" viewBox="0 0 ${L} ${H}" role="img" aria-label="${aria}">${dedans}</svg>`;
+export { PAS };
 
 // ── ARRONDIR ─────────────────────────────────────────────────────────────
-
-/** Une droite graduée de x1 à x2, dix crans. */
-function droite(y, x1, x2, { grands = true } = {}) {
-    let s = `<line class="dp-axe" x1="${x1 - 26}" y1="${y}" x2="${x2 + 26}" y2="${y}"/>`;
-    for (let c = 0; c <= 10; c++) {
-        const x = x1 + (x2 - x1) * c / 10;
-        const g = grands && (c === 0 || c === 10);
-        s += `<line class="dp-cran" x1="${x}" y1="${y - (g ? 16 : 9)}" x2="${x}" y2="${y + (g ? 16 : 9)}"/>`;
-    }
-    return s;
-}
-const croix = (x, y) => `<path class="dp-croix" d="M${x - 9} ${y - 9} L${x + 9} ${y + 9} M${x - 9} ${y + 9} L${x + 9} ${y - 9}"/>`;
-const fleche = (x1, x2, y, cls) => {
-    const s = x2 > x1 ? 1 : -1;
-    return `<line class="dp-fleche ${cls}" x1="${x1}" y1="${y}" x2="${x2 - s * 10}" y2="${y}"/>`
-        + `<path class="dp-pointe ${cls}" d="M${x2} ${y} l${-s * 13} -7 l0 14 Z"/>`;
-};
 
 function vuesArrondi() {
     const X1 = 100, X2 = 700;
@@ -287,13 +260,34 @@ function vuesRacine() {
 export const DIAPORAMAS = [
     { id: 'arrondir', titre: 'Arrondir un nombre', generateurs: ['num.arrondi', 'num.arrondi-droite'], vues: vuesArrondi },
     { id: 'aire-triangle', titre: 'L\'aire du triangle', generateurs: ['mes.aires'], vues: vuesTriangle },
-    { id: 'racine-carree', titre: 'La racine carrée', generateurs: ['nb.racines'], vues: vuesRacine }
+    { id: 'racine-carree', titre: 'La racine carrée', generateurs: ['nb.racines'], vues: vuesRacine },
+    // LA SÉRIE DU 30 NOVEMBRE, une fois la forme validée — par familles.
+    ...DIAPORAMAS_NOMBRES, ...DIAPORAMAS_MESURES, ...DIAPORAMAS_GEOMETRIE
 ];
+
+/**
+ * LA NOTION D'UN EXERCICE, ou rien.
+ *
+ * UN GÉNÉRATEUR NE FAIT PAS TOUJOURS UNE SEULE NOTION. Mesuré le 30 novembre,
+ * en listant les exercices servis par chaque diaporama : « nb.calculFractions »
+ * porte douze barreaux, et « 5. Fraction × fraction » recevait le diaporama de
+ * l'ADDITION — une image juste posée sous la mauvaise question, donc fausse.
+ * Un diaporama peut donc dire, générateur par générateur, à quels réglages il
+ * convient (« si ») ; sans cela il convient à tous.
+ */
+function notionDe(exo) {
+    const g = exo && exo.generatorId;
+    if (!g) return null;
+    return DIAPORAMAS.find(x => x.generateurs.includes(g)
+        && (!x.si || !x.si[g] || x.si[g](exo.params || {}))) || null;
+}
+
+/** Cet exercice a-t-il sa notion en images ? (l'onglet de l'aide le demande) */
+export const aUnDiaporama = (exo) => !!notionDe(exo);
 
 /** Le diaporama d'un exercice, ou null. Les vues sont dessinées à la demande. */
 export function diaporamaPour(exo) {
-    const g = exo && exo.generatorId;
-    const d = g && DIAPORAMAS.find(x => x.generateurs.includes(g));
+    const d = notionDe(exo);
     return d ? { id: d.id, titre: d.titre, vues: d.vues() } : null;
 }
 

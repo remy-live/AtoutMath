@@ -9475,3 +9475,58 @@ Gardé : `tools/sondeTabletteEnPaysage.mjs`.
 A, glisser les thèmes dans dix cases ; B, régler la vraie feuille question par
 question ; C, doser par domaine ; D, cocher ce que la classe a déjà vu. Rien
 n'est construit dans le logiciel : on attend son choix.
+
+### 40. « ton avis pour les automatismes », et « les autres diaporamas » — 30 novembre
+
+> « J'aimerais avoir ton avis sur ce qui est le mieux pour les automatismes et
+> du coup tu n'as pas fait les autres diaporama pour les autres exercices »
+
+Il avait validé la forme (« J'aime beaucoup les diaporamas animés ») ; j'avais
+demandé une liste de priorités au lieu de continuer. On continue donc, en
+commençant par les notions qui servent le plus d'exercices.
+
+CE QUI EST FAIT : neuf notions de plus, soit douze en tout — 48 exercices du
+catalogue sur 296 ont maintenant leur onglet « ▶ En images ».
+
+| Notion | Exercices servis |
+| --- | --- |
+| Les fractions égales | L'Égalité à Compléter, Par Combien ?, Est-ce la Même Fraction ? |
+| Additionner deux fractions | Addition de Fractions, Poser une Addition, Histoires de Fractions, barreaux 1 à 3 du calcul fractionnaire |
+| Additionner des relatifs | Nombres Relatifs, Additionner des Relatifs pas à pas |
+| Les priorités de calcul | les trois Prio-Bot, L'Arbre de Calculs |
+| Les pourcentages | Pourcentages |
+| Le périmètre | Le Tour du Rectangle, son QCM, Le Tour du Triangle |
+| Le volume du pavé | Volumes |
+| Pythagore | Pythagore, sa réciproque |
+| La somme des angles | Angles manquants |
+
+CE QUE LA LISTE A MONTRÉ, et que je n'aurais pas vu en lisant le code : rangés
+par générateur, les diaporamas donnaient celui de l'ADDITION à « 5. Fraction ×
+fraction », « 8. Diviser par une fraction » et aux sept autres barreaux du
+calcul fractionnaire, qui sortent du même générateur. Un diaporama peut
+maintenant dire à quels réglages il convient (`si`), et une épreuve le garde —
+vue tomber.
+
+CE QUE LES PLANCHES ONT MONTRÉ (`tools/planchesDiaporamas.mjs`, gardé : toutes
+les vues d'une notion sur une image, animations coupées) :
+
+- la fraction de « la règle », écrite en grand, avait ses chiffres SUR sa
+  barre — les écarts étaient faits pour la petite taille. `frac` suit
+  maintenant la taille de ses chiffres ; épreuve vue tomber ;
+- un texte posé sur un aplat (« 20 € » dans le quart, « 9 », « 16 », « 25 »
+  dans les carrés de Pythagore) portait un halo blanc : c'est le liseré qui
+  protège les textes posés sur des traits. Classe `dp-nu` ;
+- les mesures « 3 » et « 4 » du triangle de Pythagore se serraient DEDANS :
+  elles sont dehors, le long de leur côté ;
+- le cadre vert des priorités touchait le « 10 ».
+
+RESTE À FAIRE, dit à Rémy : le polycopié en option ; et les notions sans
+image — symétrie axiale, division euclidienne, puissances de 10, moyenne et
+médiane, disque et π, équations, distributivité, Thalès, proportionnalité,
+produit et quotient de fractions.
+
+MON AVIS SUR LES AUTOMATISMES, donné à Rémy : D pour le quotidien (cocher ce
+que la classe a vu, une fois ; l'épreuve se compose seule, récent et ancien
+mêlés), avec la feuille de B en aperçu pour changer UNE question quand elle ne
+convient pas. Ni A ni C : dans les deux, c'est lui qui refait le tri à chaque
+épreuve — ce qu'il a dit trouver pénible (« j'ai du mal »).

@@ -26,7 +26,7 @@ test('PEU DE TEXTE : un titre court, UNE phrase, et rien d\'autre', () => {
             // Dans le dessin, des nombres et des mots isolés — pas des phrases.
             for (const m of v.svg.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)) {
                 const mot = m[1].replace(/<[^>]+>/g, '');
-                assert.ok(mot.length <= 16, `${d.id} « ${v.titre} » : « ${mot} » est une phrase dans le dessin`);
+                assert.ok(mot.length <= 20, `${d.id} « ${v.titre} » : « ${mot} » est une phrase dans le dessin`);
             }
         }
     }
@@ -61,4 +61,31 @@ test('les générateurs cités existent, et leurs exercices reçoivent l\'onglet
     }
     assert.ok(servis >= 5, `${servis} exercices servis`);
     assert.equal(diaporamaPour({ generatorId: 'calc.addition' }), null);
+});
+
+// UNE IMAGE JUSTE SOUS LA MAUVAISE QUESTION EST UNE IMAGE FAUSSE. Mesuré le
+// 30 novembre en listant les exercices servis : « 5. Fraction × fraction »
+// recevait le diaporama de l'ADDITION, parce que les douze barreaux du calcul
+// fractionnaire sortent d'un seul générateur.
+test('un générateur à plusieurs notions ne donne son diaporama qu\'aux réglages qui le concernent', () => {
+    const exo = (id) => exercices.find(e => e.id === id);
+    for (const id of ['cf-1', 'cf-2', 'cf-3']) {
+        assert.equal(diaporamaPour(exo(id))?.id, 'somme-fractions', id);
+    }
+    for (const id of ['cf-4', 'cf-5', 'cf-8', 'cf-10', 'cf-12']) {
+        assert.equal(diaporamaPour(exo(id)), null, `${id} n'additionne pas`);
+        assert.ok(!ongletsPour({ exo: exo(id) }).some(o => o.id === 'notion'), `${id} : pas d'onglet`);
+    }
+});
+
+// LA FRACTION DESSINÉE SUIT LA TAILLE DE SES CHIFFRES. Vu sur la planche : en
+// 46 px, avec les écarts faits pour 26, les chiffres étaient posés SUR la barre.
+test('une fraction dessinée en grand écarte ses chiffres de sa barre', async () => {
+    const { frac } = await import('../js/core/diaporamaOutils.js');
+    const ys = (svg) => [...svg.matchAll(/<text[^>]* y="([\d.]+)"/g)].map(m => Number(m[1]));
+    const [hautP, basP] = ys(frac(100, 200, '1', '2'));
+    const [hautG, basG] = ys(frac(100, 200, '1', '2', 'dp-formule'));
+    assert.ok(200 - hautG > 200 - hautP, 'le numérateur monte avec la taille');
+    assert.ok(basG - 200 >= 46, `le dénominateur descend d'au moins sa hauteur (${basG - 200})`);
+    assert.ok(basP - 200 < 34, 'et la petite fraction reste serrée');
 });

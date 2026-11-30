@@ -6394,6 +6394,10 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 }
 .dp-svg tspan[class] { fill: var(--c); }
 .dp-gras { font-weight: 800; }
+/* UN TEXTE POSÉ SUR UNE PART COLORIÉE n'a pas de liseré : le liseré est de la
+   couleur du panneau, et sur un aplat il dessine un halo blanc autour des
+   chiffres. Vu sur la planche des pourcentages (« 20 € » dans le quart). */
+.dp-nu { stroke: none; }
 .dp-petit { font-size: 20px; }
 .dp-grand { font-size: 34px; }
 .dp-formule { font-size: 46px; font-weight: 700; }
@@ -6415,6 +6419,20 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .dp-plein { fill: color-mix(in srgb, var(--c) 34%, transparent); stroke: none; }
 .dp-pale { fill: color-mix(in srgb, var(--c) 14%, transparent); }
 .dp-coupe { fill: none; stroke: var(--danger); stroke-width: 4.5; stroke-linecap: round; }
+/* LA SÉRIE DU 30 NOVEMBRE : la fraction en colonne, le tour d'une figure, les
+   faces d'un cube, le point d'arrivée, le secteur d'angle. */
+.dp-trait-frac { stroke: var(--c); stroke-width: 3; stroke-linecap: round; }
+.dp-formule + .dp-trait-frac, .dp-grand + .dp-trait-frac { stroke-width: 4; }
+.dp-tour { fill: none; stroke: var(--c); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+/* LES FACES SONT OPAQUES : mélangées au fond du panneau et non à du
+   transparent, sinon les cubes de derrière se lisent à travers ceux de devant. */
+.dp-face { stroke: var(--text-main); stroke-width: 1.6; stroke-linejoin: round; }
+.dp-face--dessus { fill: color-mix(in srgb, var(--c) 22%, var(--bg-panel)); }
+.dp-face--devant { fill: color-mix(in srgb, var(--c) 40%, var(--bg-panel)); }
+.dp-face--cote { fill: color-mix(in srgb, var(--c) 60%, var(--bg-panel)); }
+.dp-point-arrivee { fill: var(--success-texte); stroke: var(--bg-panel); stroke-width: 3; }
+.dp-secteur { stroke: var(--c); stroke-width: 2; stroke-linejoin: round; }
+.dp-droit { stroke-dasharray: none; stroke: var(--text-main); stroke-width: 2.5; }
 
 /* LES TROIS MOUVEMENTS : apparaître, se tracer, s'effacer. Chaque morceau
    porte son instant dans animation-delay — posé par le dessin lui-même. */
