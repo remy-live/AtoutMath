@@ -119,12 +119,12 @@
     <!-- Le suffixe ?v= force le navigateur à retélécharger la feuille après
          une modification : une URL jamais vue ne peut pas venir du cache.
          À incrémenter quand on touche au CSS. -->
-    <link rel="stylesheet" href="css/base.css?v=1282">
-    <link rel="stylesheet" href="css/layout.css?v=1282">
-    <link rel="stylesheet" href="css/ui.css?v=1282">
-    <link rel="stylesheet" href="css/games.css?v=1282">
-    <link rel="stylesheet" href="css/components.css?v=1282">
-    <link rel="stylesheet" href="css/modules.css?v=1282">
+    <link rel="stylesheet" href="css/base.css?v=1283">
+    <link rel="stylesheet" href="css/layout.css?v=1283">
+    <link rel="stylesheet" href="css/ui.css?v=1283">
+    <link rel="stylesheet" href="css/games.css?v=1283">
+    <link rel="stylesheet" href="css/components.css?v=1283">
+    <link rel="stylesheet" href="css/modules.css?v=1283">
     <!-- LES BIBLIOTHÈQUES SONT SERVIES AVEC L'APPLICATION, plus depuis un CDN.
          Une classe derrière un filtre d'établissement, un réseau qui tombe, un
          bloqueur de publicité : il suffisait de l'un des trois pour que le
@@ -850,15 +850,15 @@
                         <path d="M3 16h3a2 2 0 0 1 2 2v3" /><path d="M16 21v-3a2 2 0 0 1 2-2h3" />
                     </svg>
                 </button>
-                <!-- LES PARAMÈTRES D'AFFICHAGE. Un seul réglage pour l'instant —
-                     la marque d'un point — mais il vaut d'être ici : on le change
-                     une fois, et toutes les figures suivent. -->
-                <button id="btn-open-config" class="btn-icon btn-icon--sm" title="Paramètres d'affichage" aria-label="Paramètres d'affichage">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="3" />
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                    </svg>
-                </button>
+                <!-- UNE SEULE ROUE DANS CETTE BARRE. Rémy, capture à l'appui : « il
+                     y a deux roues de paramètres en haut ». Il y en avait deux
+                     en effet, au même dessin : celle-ci ouvrait les NOTATIONS
+                     (la marque d'un point, le signe de multiplication), l'autre
+                     — celle qu'il avait demandée — le contraste et les couleurs.
+                     Deux boutons identiques, c'est une question posée à chaque
+                     clic. Les notations s'ouvrent maintenant DEPUIS le panneau
+                     de la roue qui reste : « Points, signe × : autres
+                     réglages ». Voir ui/affichage.js et initReglagesAffichage. -->
                 <!-- LES ETOILES MENENT AU PROFIL. C'etait un <span> : un
                      compteur qu'on regarde grimper sans jamais pouvoir demander
                      d'ou il vient. Le meme chiffre vit dans la page profil, avec

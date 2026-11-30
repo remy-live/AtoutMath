@@ -9949,3 +9949,43 @@ nombre premier n'a que deux diviseurs » laissait passer 1 ; c'est maintenant
 MESURÉ : les six règles tiennent sous la limite (303 caractères au plus pour
 330) ; la galerie repasse — 64 pages de cours, aucune plus haute qu'une
 feuille ; la feuille des règles tient toujours sur un recto verso.
+
+**48. « je ne trouve pas et aussi un autre point , il y a deux roues de paramètres en haut ».**
+
+Rémy, 30 novembre, capture de son écran d'ordinateur en v1282 (mode
+professeur, « Préparer », onglet « Mes parcours ») : il ne trouve pas « Les
+notions en images », que j'avais dit être dans le menu ☰ ; et la barre du haut
+porte DEUX roues dentées — une à gauche des trois points, une à droite du
+plein écran.
+
+CE QUE J'AI TROUVÉ (tools/sondeBarreDuHaut.mjs, 2000 × 990, professeur) :
+
+- « LES NOTIONS EN IMAGES » : JE LUI AVAIS INDIQUÉ LE MAUVAIS BOUTON. Elle
+  n'est pas sous ☰ — ce bouton replie le tiroir de gauche et n'ouvre aucun
+  menu — mais sous « ⋯ » (« Autres outils »), entre « Sauvegarder / Restaurer »
+  et « Quitter le mode professeur ». J'avais écrit « menu ☰ » dans deux
+  réponses sans l'avoir cliqué : le commentaire d'index.html dit « le menu », et
+  j'ai mis le dessin du mauvais. Vérifié cette fois au clic : « ⋯ » la montre,
+  et la galerie s'ouvre.
+- LES DEUX ROUES : « Affichage : contraste et couleurs » à 1763 px, et
+  « Paramètres d'affichage » à 1881 px — le même dessin, presque le même nom,
+  deux fenêtres différentes. La première est la « petite roue d'option » qu'il
+  avait demandée ; je l'avais ajoutée à côté d'une roue qui existait déjà (les
+  notations : marque des points, signe ×) sans voir qu'il y en aurait deux.
+
+CE QUI CHANGE (v1283) : UNE SEULE ROUE dans la barre du haut. Celle des
+notations en sort ; sa fenêtre s'ouvre depuis le panneau de la roue qui reste,
+par un bouton « Points, signe × : autres réglages… ». Rien n'est perdu, pour
+l'élève comme pour le professeur. Pendant un exercice, la roue de l'en-tête du
+jeu ne propose pas ce bouton : on n'ouvre pas une fenêtre de réglages par-
+dessus une question posée.
+
+MESURÉ APRÈS (22 exigences, à 1440 × 900 et 390 × 844) : une seule roue dans la
+barre ; son panneau offre « autres réglages », à l'écran ; il ouvre la fenêtre
+des notations et se referme ; « ⋯ » montre « Les notions en images » et la
+galerie s'ouvre ; la roue de l'exercice ouvre son panneau sans ce bouton ;
+0 erreur de page, 0 fenêtre native. La sonde de la roue d'affichage repasse.
+Trois épreuves gardent le tout, vues tomber deux fois.
+
+RESTE À LUI DE DIRE : « ⋯ » est-il le bon endroit pour la galerie ? Il l'a
+cherchée deux fois sans la trouver, et a proposé l'atelier.

@@ -608,7 +608,10 @@ html.volet-atelier .modal-overlay .glass-panel {
 .aff-pastille-nom { font-size: .74rem; }
 .aff-case { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .aff-case input { width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--primary); }
-.aff-pied { display: flex; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 12px; }
+/* DEUX BOUTONS AU PIED : « autres réglages » à gauche, « remettre » à droite.
+   Ils passent à la ligne sur un téléphone étroit plutôt que de se serrer. */
+.aff-pied { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 12px; }
+.aff-autres { margin-right: auto; }
 .aff-remettre {
     font: inherit; font-size: .88rem; padding: 8px 12px; border-radius: 10px;
     border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); cursor: pointer;

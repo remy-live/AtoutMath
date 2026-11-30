@@ -939,9 +939,8 @@ function blocOutilsAuteur() {
 function initReglagesAffichage() {
     const modal = document.getElementById('config-modal');
     const contenu = document.getElementById('config-content');
-    const ouvrir = document.getElementById('btn-open-config');
     const fermer = document.getElementById('btn-config-cancel');
-    if (!modal || !contenu || !ouvrir) return;
+    if (!modal || !contenu) return;
 
     const dessiner = () => {
         contenu.innerHTML = `
@@ -998,7 +997,14 @@ function initReglagesAffichage() {
         };
     };
 
-    ouvrir.onclick = () => { dessiner(); modal.style.display = 'flex'; };
+    // CETTE FENÊTRE N'A PLUS SA ROUE DANS LA BARRE DU HAUT. Rémy : « il y a deux
+    // roues de paramètres en haut ». Elle s'ouvre depuis le panneau de la roue
+    // qui reste (ui/affichage.js), qui le demande par cet événement : les deux
+    // modules ne s'importent pas l'un l'autre, et aucun bouton caché ne traîne
+    // dans la page pour faire le relais.
+    document.addEventListener('atoutmath:ouvrir-les-reglages', () => {
+        dessiner(); modal.style.display = 'flex';
+    });
     if (fermer) fermer.onclick = () => { modal.style.display = 'none'; };
     modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
 }

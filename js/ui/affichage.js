@@ -85,6 +85,12 @@ export function appliquerAffichage(r = lireReglages(window.localStorage)) {
 
 /** Le panneau, dessiné à neuf à chaque ouverture : il dit l'état du moment. */
 function panneauHtml(r) {
+    // « AUTRES RÉGLAGES » N'EST OFFERT QUE DEPUIS LA BARRE DU HAUT. Rémy : « il y
+    // a deux roues de paramètres en haut » — la seconde ouvrait les notations
+    // (marque des points, signe ×) ; elle est partie, et sa fenêtre s'ouvre
+    // d'ici. Pendant un exercice, la roue de l'en-tête ne la propose pas : on
+    // n'ouvre pas une fenêtre de réglages par-dessus une question posée.
+    const avecLesReglages = !!bouton && bouton.id === 'btn-affichage';
     const theme = themeConnu(r.theme);
     const pastilles = THEMES.map(t => `
         <button type="button" class="aff-pastille${t.id === theme.id ? ' aff-pastille--choisie' : ''}"
@@ -123,6 +129,7 @@ function panneauHtml(r) {
                 <span class="aff-note aff-note--bloc">Plus d'espace entre les lettres et les lignes.</span></span>
         </label>
         <div class="aff-pied">
+            ${avecLesReglages ? '<button type="button" class="aff-remettre aff-autres" data-aff-reglages>Points, signe × : autres réglages…</button>' : ''}
             <button type="button" class="aff-remettre" data-aff-remettre>Remettre comme avant</button>
         </div>`;
 }
@@ -211,6 +218,11 @@ export function initAffichage() {
             panneau.innerHTML = panneauHtml(lireReglages(window.localStorage));
             const ici = panneau.querySelector(`[data-aff-theme="${p.dataset.affTheme}"]`);
             if (ici) ici.focus();
+            return;
+        }
+        if (e.target.closest('[data-aff-reglages]')) {
+            fermer();
+            document.dispatchEvent(new CustomEvent('atoutmath:ouvrir-les-reglages'));
             return;
         }
         if (e.target.closest('[data-aff-remettre]')) {
