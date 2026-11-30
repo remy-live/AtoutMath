@@ -88,9 +88,25 @@ function peindre(exo, lecons) {
 
     if (onglet === 'consigne') corps.innerHTML = vueConsigne(exo);
     else if (onglet === 'lecon') corps.innerHTML = vueLecon(lecons);
+    else if (onglet === 'notion') vueNotion(exo, corps);
     else vueExemple(exo, corps, lecons);
 
     corps.scrollTop = 0;
+}
+
+/**
+ * LA NOTION EN IMAGES — le diaporama, posé dans l'onglet.
+ *
+ * « ⛶ » l'ouvre en plein écran, à la vue où l'on en est : c'est le chemin du
+ * professeur qui veut le projeter, et celui de l'élève sur un petit écran.
+ */
+async function vueNotion(exo, corps) {
+    const [{ diaporamaPour }, { monterDiaporama, ouvrirDiaporama }] = await Promise.all([
+        import('../core/diaporama.js'), import('./diaporamaUI.js')
+    ]);
+    const d = diaporamaPour(exo);
+    if (!d || onglet !== 'notion') return;
+    monterDiaporama(corps, d, { pleinEcran: (rang) => ouvrirDiaporama(d, rang) });
 }
 
 function vueConsigne(exo) {

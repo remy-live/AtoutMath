@@ -9392,3 +9392,28 @@ changent rien à la feuille ») : le réglage se montrait aussi sur les exercice
 des barreaux 5 à 8, où il ne peut rien, et sur le barreau 3 seul, qui ne monte
 jamais au-delà de 25 alors que le plus petit choix était 25. Corrigé : il ne
 se montre que si un des barreaux 1 à 4 est coché, et 16 est offert.
+
+#### 37, suite — trois diaporamas à valider
+
+TROIS NOTIONS, pour que Rémy valide la forme avant d'en écrire d'autres :
+« Arrondir un nombre » (5 vues), « L'aire du triangle » (4), « La racine
+carrée » (4). Une vue = un titre de quelques mots, un dessin qui se construit
+(apparaître, se tracer, s'effacer), puis UNE phrase qui n'arrive qu'après le
+dessin. C'est l'élève ou le professeur qui avance ; « ↻ » rejoue la vue.
+
+OÙ : dans le « ? » de l'exercice, un onglet « ▶ En images » entre « Un
+exemple » et « La leçon » ; « ⛶ » l'ouvre en plein écran pour le projeter
+(flèches du clavier, Échap). Rangés par générateur : les exercices
+d'arrondi, d'aires et tous les exercices de racines le reçoivent.
+
+Proposé à Rémy, pas fait : l'ouvrir d'office au premier lancement en mode
+Apprentissage ; un bouton « Présenter la notion » sur la fiche du catalogue ;
+et, pour le polycopié, la DERNIÈRE image de chaque vue en bandeau « L'essentiel
+en images », en option — l'animation ne s'imprime pas, son image finale si.
+
+Mesuré (`tools/sondeDiaporama.mjs`, 1280 et 390) : onglet présent ou absent
+selon l'exercice, la phrase après le dessin, plein écran à la même vue,
+clavier, aucun texte hors du cadre, zéro erreur. Vu sur les photos et
+corrigé : « √ = 7 » n'était pas une écriture (→ « √49 = 7 ») ; dans l'aide,
+« Suivant » passait sous le pli du panneau (→ barre collée en bas, vérifiée
+par `elementFromPoint`).

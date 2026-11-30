@@ -6318,3 +6318,116 @@ body.classe-ouverte #bottom-nav { display: none !important; }
     .ec-auto-question summary { grid-template-columns: 1fr auto; }
     .ec-auto-q-nom { grid-column: 1 / -1; }
 }
+
+/* ── LE DIAPORAMA DE NOTION ─────────────────────────────────────────────────
+   Rémy : « une sorte de diaporama animé qui présente la notion […] quelque
+   chose de joli, sobre et qui explique ». Les vues sont dessinées dans
+   core/diaporama.js ; ici, leurs couleurs et leurs trois mouvements.
+
+   UNE COULEUR = UNE CLASSE QUI POSE --c, et chaque forme la lit. Le dessin ne
+   connaît que « bleu », « chaud », « vert », « rouge », « gris » : c'est cette
+   feuille qui les relie aux jetons du thème, donc au mode sombre. */
+.dp { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.dp-tete { display: flex; align-items: center; gap: 10px; }
+.dp-notion { font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--primary-texte); }
+.dp-compte { margin-left: auto; font-size: .85rem; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dp-outil {
+    width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg-panel); color: var(--text-main); font: inherit; font-size: 1.15rem; cursor: pointer;
+}
+.dp-titre { margin: 0; font-size: clamp(1.15rem, 3.4vw, 1.6rem); font-weight: 800; text-align: center; color: var(--text-main); }
+.dp-scene {
+    border-radius: 16px; border: 1px solid var(--border); background: var(--bg-panel);
+    padding: 6px; display: flex; justify-content: center;
+}
+.dp-svg { display: block; width: 100%; height: auto; max-height: 62vh; }
+.dp-legende {
+    margin: 0; min-height: 2.7em; text-align: center; font-weight: 700; color: var(--text-main);
+    font-size: clamp(1rem, 3vw, 1.3rem); opacity: 0; animation: dp-app .5s ease-out forwards;
+}
+.dp-barre { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.dp-btn {
+    min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--border);
+    background: var(--bg-panel); color: var(--text-main); font: inherit; font-weight: 800; cursor: pointer;
+}
+.dp-btn:disabled { opacity: .35; cursor: default; }
+.dp-btn--fort { border-color: transparent; background: var(--primary); color: #fff; padding: 0 22px; }
+.dp-btn:focus-visible, .dp-outil:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.dp-points { display: flex; gap: 6px; }
+.dp-point { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+.dp-point--ici { background: var(--primary); }
+
+/* DANS L'AIDE, « SUIVANT » RESTE SOUS LE DOIGT. Vu sur la photo : le panneau
+   est borné en hauteur, la barre passait sous le pli et l'élève devait faire
+   défiler pour avancer. Le dessin se borne, et la barre colle au bas. */
+.aide-corps .dp-svg { max-height: 32vh; }
+.aide-corps .dp-titre { font-size: 1.15rem; }
+.aide-corps .dp-legende { min-height: 0; font-size: 1.02rem; }
+.aide-corps .dp-barre { position: sticky; bottom: 0; padding: 6px 0 2px; background: var(--bg-panel); }
+
+/* EN PLEIN ÉCRAN, pour le vidéoprojecteur : tout grandit avec la fenêtre. */
+.dp-voile {
+    position: fixed; inset: 0; z-index: 500000; background: var(--bg-panel);
+    display: flex; align-items: center; justify-content: center; padding: clamp(10px, 3vmin, 32px);
+}
+.dp-voile .dp { width: min(1180px, 100%); gap: clamp(8px, 2vmin, 18px); }
+.dp-voile .dp-svg { max-height: 64vh; }
+.dp-voile .dp-titre { font-size: clamp(1.4rem, 4.4vmin, 2.6rem); }
+.dp-voile .dp-legende { font-size: clamp(1.1rem, 3.4vmin, 2rem); }
+.dp-voile .dp-scene { border: 0; }
+
+/* LES COULEURS. */
+.dp-svg { --c: var(--text-main); }
+.dp-bleu { --c: var(--primary); }
+.dp-chaud { --c: var(--warning-texte); }
+.dp-vert { --c: var(--success-texte); }
+.dp-rouge { --c: var(--danger); }
+.dp-gris { --c: var(--text-muted); }
+
+/* LES FORMES. */
+.dp-txt {
+    font-family: inherit; font-size: 26px; font-weight: 600; fill: var(--c);
+    paint-order: stroke; stroke: var(--bg-panel); stroke-width: 6px; stroke-linejoin: round;
+}
+.dp-svg tspan[class] { fill: var(--c); }
+.dp-gras { font-weight: 800; }
+.dp-petit { font-size: 20px; }
+.dp-grand { font-size: 34px; }
+.dp-formule { font-size: 46px; font-weight: 700; }
+.dp-axe { stroke: var(--text-main); stroke-width: 3; stroke-linecap: round; }
+.dp-cran { stroke: var(--text-main); stroke-width: 2.5; }
+.dp-cran--fort { stroke: var(--c); stroke-width: 6; stroke-linecap: round; }
+.dp-croix { stroke: var(--danger); stroke-width: 5; stroke-linecap: round; fill: none; }
+.dp-fleche { stroke: var(--c); stroke-width: 4.5; stroke-linecap: round; }
+.dp-pointe { fill: var(--c); }
+.dp-cadre { fill: none; stroke: var(--c); stroke-width: 4.5; }
+.dp-zone { fill: color-mix(in srgb, var(--c) 18%, transparent); }
+.dp-loupe { fill: none; stroke: var(--text-muted); stroke-width: 2.5; stroke-dasharray: 3 8; stroke-linecap: round; }
+.dp-milieu { fill: none; stroke: var(--text-main); stroke-width: 3; stroke-dasharray: 9 7; }
+.dp-pointille { fill: none; stroke: var(--text-muted); stroke-width: 2.5; stroke-dasharray: 8 7; }
+.dp-hauteur { fill: none; stroke: var(--danger); stroke-width: 3.5; stroke-dasharray: 7 6; }
+.dp-case { fill: color-mix(in srgb, var(--primary) 8%, transparent); stroke: color-mix(in srgb, var(--text-muted) 45%, transparent); stroke-width: 1.2; }
+.dp-forme { fill: none; stroke: var(--text-main); stroke-width: 3.5; stroke-linejoin: round; }
+.dp-forme--fort { stroke-width: 4.5; }
+.dp-plein { fill: color-mix(in srgb, var(--c) 34%, transparent); stroke: none; }
+.dp-pale { fill: color-mix(in srgb, var(--c) 14%, transparent); }
+.dp-coupe { fill: none; stroke: var(--danger); stroke-width: 4.5; stroke-linecap: round; }
+
+/* LES TROIS MOUVEMENTS : apparaître, se tracer, s'effacer. Chaque morceau
+   porte son instant dans animation-delay — posé par le dessin lui-même. */
+.dp-app { opacity: 0; animation: dp-app .5s ease-out forwards; }
+.dp-trace { stroke-dasharray: 1; stroke-dashoffset: 1; animation: dp-trace .8s ease-in-out forwards; }
+.dp-part { animation: dp-part .7s ease-in forwards; }
+.dp-sort { animation: dp-sort .4s ease-in forwards; }
+@keyframes dp-app { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes dp-trace { to { stroke-dashoffset: 0; } }
+@keyframes dp-part { to { opacity: .14; } }
+@keyframes dp-sort { to { opacity: 0; } }
+/* SANS MOUVEMENT, L'IMAGE FINIE : celui qui a coupé les animations lit la
+   dernière image de chaque vue, qui dit la même chose. */
+@media (prefers-reduced-motion: reduce) {
+    .dp-app, .dp-legende { animation: none; opacity: 1; }
+    .dp-trace { animation: none; stroke-dashoffset: 0; }
+    .dp-part { animation: none; opacity: .14; }
+    .dp-sort { animation: none; opacity: 0; }
+}
