@@ -231,6 +231,16 @@ export const fermerLeCatalogue = (classId, ferme) =>
     auServeur('/teacher/class', { classId, action: 'lock', locked: ferme });
 
 /**
+ * CE QUE LA CLASSE A DÉJÀ VU, pour l'épreuve d'automatismes.
+ *
+ * Rémy : « Ok allons-y pour les automatismes je te fais confiance ». Le
+ * professeur coche un chapitre une fois ; la liste est gardée pour la classe.
+ * Voir core/compositionAutomatismes.js pour sa forme.
+ */
+export const garderLesAutomatismes = (classId, reglage) =>
+    auServeur('/teacher/class', { classId, action: 'automatismes', reglage });
+
+/**
  * TOUT OUVRIR À LA CLASSE, POUR QUELQUES MINUTES — zéro referme tout de suite.
  *
  * Rémy : « quand on est en direct, les élèves font leur exercice et j'aimerais

@@ -40,10 +40,10 @@ import { makeStep } from '../core/path.js';
 import { PAR_DEFAUT as BAC_PAR_DEFAUT, jeuxDuBac } from '../core/bacASable.js';
 import { faireUneSessionExpress, MINUTES_PAR_DEFAUT } from '../core/sessionExpress.js';
 import {
-    faireUneEpreuve, themesDuNiveau, themesParDefaut, niveauDe, NIVEAUX, MINUTES_EPREUVE,
-    bilanDesAutomatismes, niveauDuTaux, themeDe, nouvelleGraine, correctionDeLaDerniere
+    faireUneEpreuve, niveauDe, MINUTES_EPREUVE,
+    bilanDesAutomatismes, niveauDuTaux, themeDe, correctionDeLaDerniere
 } from '../core/automatismes.js';
-import { imprimerLeSujet } from './sujetAutomatismes.js';
+import { ouvrirLaFenetreDAutomatismes } from './fenetreAutomatismes.js';
 import { Shortcodes } from '../core/shortcodes.js';
 // LE DEVOIR À LA MAISON — ses dates, ses mots, et le tableau de qui l'a rendu.
 // Tout ce qui se dit et se calcule est dans `core/devoir.js` ; cet écran ne
@@ -71,7 +71,7 @@ import {
     mesClasses, creerClasse, listeDeClasse, apercuDeListe, importerListe,
     nouveauCode, refaireLesCodes, retirerEleve, ecarterEleve, renommerLEleve,
     corrigerLePrenom, leDirect,
-    renommerClasse, fermerLeCatalogue, toutOuvrir, mettreLaClasseEnPause, rendreLaMain,
+    renommerClasse, fermerLeCatalogue, garderLesAutomatismes, toutOuvrir, mettreLaClasseEnPause, rendreLaMain,
     poserConsigne, viderClasse, supprimerClasse,
     seancesDeLaClasse,
     envoyerUnMot, soufflerUnIndice, reglerLeBac,
@@ -1848,8 +1848,8 @@ function boutonExpressHtml() {
             avec son code à dicter.</span>
         <button type="button" class="ec-bouton ec-bouton--express"
             data-epreuve-auto="1">📝 Épreuve d'automatismes</button>
-        <span class="ec-note">Dix questions de dix thèmes, ${MINUTES_EPREUVE} minutes, sans
-            calculatrice, notée sur 10 — le même sujet pour toute la classe.</span>`;
+        <span class="ec-note">Dix questions tirées de ce que la classe a déjà vu, ${MINUTES_EPREUVE} minutes,
+            sans calculatrice, notée sur 10 — le même sujet pour toute la classe.</span>`;
 }
 
 function seancesHtml() {
@@ -4771,113 +4771,45 @@ async function brancher(e, redessiner) {
     // 10 questions de 10 thèmes différents », puis « Propose 10 thèmes et je
     // peux choisir ».
     //
-    // UNE FENÊTRE, TROIS DÉCISIONS : le niveau (celui de la classe d'office),
-    // les thèmes (les dix proposés déjà cochés), et lancer. La séance part au
-    // serveur et s'impose comme la session express — même chemin, même code.
+    // La séance part au serveur et s'impose comme la session express — même
+    // chemin, même code.
     if (d.epreuveAuto !== undefined) {
-        const deLaClasse = (vue.liste && vue.liste.classe && vue.liste.classe.level)
-            || (vue.classe && vue.classe.level) || '';
-        let niveau = niveauDe(deLaClasse);
-        // LA GRAINE EST TIRÉE À L'OUVERTURE : « Lancer » et « Imprimer » s'en
-        // servent tous deux, et la classe sans ordinateurs compose sur le même
-        // sujet que celle qui en a.
-        const graine = nouvelleGraine();
-        const cases = (n) => themesDuNiveau(n).map(t => `
-            <label class="ec-auto-theme"><input type="checkbox" data-epreuve-auto-theme value="${esc(t.id)}"
-                ${themesParDefaut(n).includes(t.id) ? 'checked' : ''}> ${esc(t.nom)}</label>`).join('');
-        const m = showModal('Épreuve d\'automatismes',
-            `<p>Une question par thème coché, sur une seule copie : ${MINUTES_EPREUVE} minutes, sans
-                calculatrice, réponses tapées, une note sur 10. <b>Le même sujet pour toute la
-                classe</b> : vous pouvez corriger ensemble au tableau.</p>
-             <label class="ec-auto-niveau">Niveau
-                <select data-epreuve-auto-niveau>${NIVEAUX.map(n => `<option value="${n}"${n === niveau ? ' selected' : ''}>${n}</option>`).join('')}</select>
-             </label>
-             <p class="ec-note ec-note--bloc" data-epreuve-auto-reprendre hidden></p>
-             <div class="ec-auto-themes" data-epreuve-auto-liste>${cases(niveau)}</div>
-             <p class="ec-note" data-epreuve-auto-compte></p>
-             <div class="ec-echeance-gestes">
-                <button type="button" class="ec-bouton" data-epreuve-auto-go>Lancer l'épreuve</button>
-                <button type="button" class="ec-bouton ec-bouton--doux" data-epreuve-auto-imprimer>🖨 Imprimer ce sujet</button>
-             </div>
-             <p class="ec-note">Le même sujet à l'écran et sur papier, avec son corrigé sur une page à part.</p>`,
-            { width: '560px' });
-        const boite = m && m.element;
-        if (!boite) return;
-        const coches = () => [...boite.querySelectorAll('[data-epreuve-auto-theme]:checked')].map(c => c.value);
-        const compter = () => {
-            const k = coches().length;
-            boite.querySelector('[data-epreuve-auto-compte]').textContent = k === 10
-                ? 'Dix thèmes, dix questions — comme au brevet.'
-                : `${k} thème${k > 1 ? 's' : ''} coché${k > 1 ? 's' : ''} : ${k} question${k > 1 ? 's' : ''}.`;
-        };
-        boite.querySelector('[data-epreuve-auto-niveau]').onchange = (ev) => {
-            niveau = ev.target.value;
-            boite.querySelector('[data-epreuve-auto-liste]').innerHTML = cases(niveau);
-            compter();
-        };
-        boite.querySelector('[data-epreuve-auto-liste]').onchange = compter;
-        compter();
-        // ── À L'ÉPREUVE SUIVANTE, CE QUE LA CLASSE A RATÉ ─────────────────────
-        //
-        // Rémy : « Comment un élève qui se plante à une question peut
-        // s'améliorer ? », puis « les 4 ». Une erreur retravaillée puis REVUE
-        // quelques jours plus tard est celle qui reste corrigée : la fenêtre
-        // propose donc les thèmes que la classe rate le plus — ceux du
-        // tableau des bilans, avec la même règle (trois questions au moins).
-        const proposerLaReprise = (lignes) => {
-            const b = bilanDesAutomatismes(lignes || []);
-            const zone = boite.querySelector('[data-epreuve-auto-reprendre]');
-            const offerts = new Set(themesDuNiveau(niveau).map(t => t.id));
-            const aReprendre = b.aReprendre.filter(t => offerts.has(t));
-            if (!zone || !aReprendre.length) { if (zone) zone.hidden = true; return; }
-            zone.hidden = false;
-            zone.innerHTML = `Ce que la classe rate le plus : ${aReprendre.map(t => `<b>${esc((themeDe(t) || {}).nom || t)}</b>`).join(', ')}.
-                <button type="button" class="ec-bouton ec-bouton--doux" data-epreuve-auto-reprendre-go>Les reprendre dans cette épreuve</button>`;
-            zone.querySelector('[data-epreuve-auto-reprendre-go]').onclick = () => {
-                const box = (id) => boite.querySelector(`[data-epreuve-auto-theme][value="${id}"]`);
-                aReprendre.forEach(id => { const c = box(id); if (c) c.checked = true; });
-                // DIX QUESTIONS RESTENT DIX : on décoche d'abord ce que la classe
-                // TIENT, puis les derniers cochés — jamais un thème à reprendre.
-                const enTrop = () => coches().length - 10;
-                for (const id of [...b.tient, ...coches().slice().reverse()]) {
-                    if (enTrop() <= 0) break;
-                    if (aReprendre.includes(id)) continue;
-                    const c = box(id); if (c && c.checked) c.checked = false;
-                }
-                compter();
-            };
-        };
-        // LE BILAN SE REDEMANDE À CHAQUE OUVERTURE. Mesuré par la sonde : le
-        // bilan gardé en mémoire depuis l'onglet « Bilans » datait d'avant les
-        // dernières copies, et la fenêtre ne proposait rien. On montre l'ancien
-        // tout de suite s'il existe, puis le frais dès qu'il arrive.
-        if (vue.bilans && vue.bilans.students) proposerLaReprise(vue.bilans.students);
-        auServeur('/teacher/report', { classId: vue.classe && vue.classe.id })
-            .then(r => { if (r && r.students && boite.isConnected) proposerLaReprise(r.students); })
-            .catch(() => {});
-        boite.querySelector('[data-epreuve-auto-imprimer]').onclick = () => {
-            const themes = coches();
-            if (!themes.length) { showToast('Cochez au moins un thème.', 'error'); return; }
-            if (!imprimerLeSujet({ niveau, themes, graine })) {
-                showToast("Le navigateur a bloqué la fenêtre d'impression. "
-                    + 'Autorisez les fenêtres pour ce site, puis réessayez.', 'error');
+        // LA FENÊTRE A ÉTÉ REPENSÉE LE 30 NOVEMBRE — Rémy : « il y a qqch à
+        // repenser dans ce que l'on met dedans, j'ai du mal », puis, les
+        // maquettes vues : « Ok allons-y pour les automatismes je te fais
+        // confiance ». Elle vit dans ui/fenetreAutomatismes.js : à gauche ce
+        // que la classe a vu (coché une fois, gardé au serveur), à droite les
+        // dix QUESTIONS, que l'on peut changer une à une. Ici, on ne fait que
+        // lui donner la classe et les trois portes vers le serveur.
+        const info = (vue.liste && vue.liste.classe) || vue.classe || {};
+        const classId = vue.classe && vue.classe.id;
+        ouvrirLaFenetreDAutomatismes({
+            nomDeLaClasse: info.name || (vue.classe && vue.classe.name) || '',
+            niveau: niveauDe(info.level || (vue.classe && vue.classe.level) || ''),
+            reglage: info.automatismes || null,
+            bilans: (vue.bilans && vue.bilans.students) || [],
+            garder: async (reglage) => {
+                const r = await garderLesAutomatismes(classId, reglage);
+                // LA LISTE EN MÉMOIRE SUIT : la fenêtre rouverte dans la minute
+                // doit montrer ce qu'on vient de cocher, sans recharger la classe.
+                if (r && !r.erreur && vue.liste && vue.liste.classe) vue.liste.classe.automatismes = r.reglage || reglage;
+                return r;
+            },
+            bilanFrais: () => auServeur('/teacher/report', { classId }).then(r => (r && r.students) || null),
+            lancer: async ({ niveau, themes, clefs, graine }) => {
+                const seance = faireUneEpreuve({ niveau, themes, clefs, graine });
+                const ecran = !!(document.querySelector('[data-ecran-seance]') || {}).checked;
+                const r = await fait(donnerAuServeur(seance, classId), null);
+                if (!r) return false;
+                const ok = await fait(imposerLaSeance(classId, seance.id, ecran), () => {
+                    if (vue.liste && vue.liste.classe) {
+                        vue.liste.classe.impose_path_id = seance.id;
+                        vue.liste.classe.impose_ecran_seance = ecran;
+                    }
+                }, `${seance.name} : l'épreuve est en cours.`);
+                return !!ok;
             }
-        };
-        boite.querySelector('[data-epreuve-auto-go]').onclick = async () => {
-            const themes = coches();
-            if (!themes.length) { showToast('Cochez au moins un thème.', 'error'); return; }
-            const seance = faireUneEpreuve({ niveau, themes, graine });
-            const ecran = !!(document.querySelector('[data-ecran-seance]') || {}).checked;
-            const r = await fait(donnerAuServeur(seance, vue.classe.id), null);
-            if (!r) return;
-            await fait(imposerLaSeance(vue.classe.id, seance.id, ecran), () => {
-                if (vue.liste && vue.liste.classe) {
-                    vue.liste.classe.impose_path_id = seance.id;
-                    vue.liste.classe.impose_ecran_seance = ecran;
-                }
-            }, `${seance.name} : l'épreuve est en cours.`);
-            if (m.close) m.close();
-        };
+        });
         return;
     }
 

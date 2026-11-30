@@ -8578,7 +8578,7 @@ deux** — 19 novembre
   touchés), et le second passage est vert. HYPOTHÈSE, NON VÉRIFIÉE : le
   serveur d'essai `php -S` ne sert qu'une requête à la fois, et la rafale des
   modules d'un rechargement en perd une.
-- *Combien de fois* — |||
+- *Combien de fois* — ||||  (encore le 30 novembre, avant la v1275 ; second passage vert)
 - *Ce qui manque* — relever, à ce pas, la console et les requêtes échouées
   (`page.on('requestfailed')`) pour nommer LE fichier perdu ; puis essayer
   `PHP_CLI_SERVER_WORKERS=4` dans `tools/siteEssai.php`. Si la panne disparaît,
@@ -8635,3 +8635,16 @@ deux** — 19 novembre
   les vues d'une notion sur UNE image, animations coupées, en dix secondes, et
   dit les textes qui sortent du cadre ou se recouvrent. La sonde animée reste
   pour le chemin de l'élève.
+
+## Un préfixe CSS déjà pris, et rien pour le dire — 2026-11-30
+
+- **Ce que je voulais faire** : poser les styles d'une fenêtre neuve (`ea-`,
+  « épreuve d'automatismes »).
+- **Ce qui a coûté** : une photo fausse et dix minutes à douter de ma grille.
+  `ea-` est le préfixe de l'atelier d'échecs ; sa règle `.ea-corps` (un flex),
+  dans une autre feuille, l'emportait sur la mienne. Deux colonnes égales au
+  lieu de 330 px et le reste — rien n'était « cassé », donc rien ne criait.
+- **Combien de fois** : |
+- **Ce qui manque** : que `tools/nouvelExercice.mjs` (ou un petit
+  `tools/prefixeLibre.mjs <préfixe>`) dise si un préfixe de classe existe déjà
+  dans `css/` avant qu'on écrive la première règle.

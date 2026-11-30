@@ -1439,8 +1439,12 @@ function handleTeacherReport(): void
             if ($g === '') continue;
             if (!isset($copies[$g])) $copies[$g] = ['graine' => $g, 'niveau' => (string) ($au['niveau'] ?? ''), 'ts' => 0, 'reponses' => []];
             $copies[$g]['ts'] = max($copies[$g]['ts'], (int) ($a['ts'] ?? 0));
+            // LA CLEF DE LA QUESTION : le professeur peut changer UNE question
+            // de la feuille ou la déplacer, et l'énoncé se régénère de sa clef,
+            // non de son rang. Vide pour les copies d'avant — le rang suffit.
             $copies[$g]['reponses'][(string) (int) ($au['rang'] ?? 0)] = [
-                'theme' => (string) ($au['theme'] ?? ''), 'juste' => !empty($a['correct'])];
+                'theme' => (string) ($au['theme'] ?? ''), 'juste' => !empty($a['correct']),
+                'clef' => mb_substr((string) ($au['clef'] ?? ''), 0, 12)];
         }
         usort($copies, fn ($x, $y) => $y['ts'] <=> $x['ts']);
         $auto['copies'] = array_slice(array_values($copies), 0, 5);
@@ -1670,6 +1674,32 @@ function handleTeacherClass(): void
             ->execute([mb_substr($nom, 0, 80),
                        ($body['level'] ?? null) ?: null, $classe['id']]);
         respond(['ok' => true, 'dit' => 'Classe renommée.']);
+    }
+
+    // ── LES AUTOMATISMES : CE QUE LA CLASSE A DÉJÀ VU ──────────────────────
+    //
+    // RÉMY : « Ok allons-y pour les automatismes je te fais confiance ». Une
+    // case cochée dans la fenêtre de l'épreuve est gardée tout de suite : pas
+    // de bouton « Enregistrer » à oublier.
+    //
+    // ON N'ÉCRIT QUE CE QUI A LA FORME ATTENDUE : un identifiant de thème en
+    // minuscules, une date AAAA-MM-JJ, quarante thèmes au plus. Le serveur ne
+    // connaît pas la liste des thèmes — elle vit dans le logiciel — et n'a pas
+    // à la connaître : un thème disparu est simplement ignoré à la lecture.
+    if ($action === 'automatismes') {
+        $brut = is_array($body['reglage'] ?? null) ? $body['reglage'] : [];
+        $themes = [];
+        foreach ((is_array($brut['themes'] ?? null) ? $brut['themes'] : []) as $id => $jour) {
+            if (count($themes) >= 40) break;
+            if (!preg_match('/^[a-z][a-z0-9-]{0,30}$/', (string) $id)) continue;
+            if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $jour)) continue;
+            $themes[(string) $id] = (string) $jour;
+        }
+        $recentes = (int) ($brut['recentes'] ?? 6);
+        $reglage = ['themes' => (object) $themes, 'recentes' => max(0, min(10, $recentes))];
+        db()->prepare('UPDATE classes SET auto_reglage = ? WHERE id = ?')
+            ->execute([json_encode($reglage, JSON_UNESCAPED_UNICODE), $classe['id']]);
+        respond(['ok' => true, 'reglage' => $reglage]);
     }
 
     if ($action === 'lock') {
@@ -2469,6 +2499,9 @@ function handleTeacherRoster(): void
             // chaque heure sans savoir si elle l'était déjà — c'est la leçon
             // écrite deux lignes plus haut, et elle vaut pour tout réglage.
             'impose_ecran_seance' => (bool) ($classe['impose_ecran_seance'] ?? 1),
+            // CE QUE LA CLASSE A VU, pour l'épreuve d'automatismes — rendu tel
+            // qu'il a été gardé, ou null : c'est le logiciel qui le nettoie.
+            'automatismes' => json_decode((string) ($classe['auto_reglage'] ?? ''), true) ?: null,
             // ET SI LES PROFILS ONT ÉTÉ RENDUS À TOUTE LA CLASSE. Même leçon
             // encore : un bouton qui ne montre pas son état se reclique.
             'impose_profil_ouvert' => (bool) ($classe['impose_profil_ouvert'] ?? 0),

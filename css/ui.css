@@ -6280,6 +6280,106 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .ec-auto-theme { display: flex; gap: 8px; align-items: center; min-height: 36px; cursor: pointer; }
 .ec-auto-theme input { width: 20px; height: 20px; }
 
+/* LA FENÊTRE DE L'ÉPREUVE, REPENSÉE LE 30 NOVEMBRE — deux colonnes : ce que la
+   classe a vu, et la feuille. Voir js/ui/fenetreAutomatismes.js.
+
+   LE PRÉFIXE EST « epa- », ET PAS « ea- » : « ea- » est celui de l'atelier
+   d'échecs, dont la règle .ea-corps (un flex) l'emportait sur la grille d'ici —
+   mesuré sur la première photo, deux colonnes égales au lieu de 340 px et le
+   reste.
+
+   CHAQUE COLONNE DÉFILE POUR ELLE-MÊME, et les boutons « Lancer » et
+   « Imprimer » restent sous le doigt : Rémy, sur l'aide, « c'est dommage que
+   il faille de voir scroller ». Sous 860 px les colonnes s'empilent et la
+   fenêtre défile d'un bloc. Tout ce qu'on touche fait 44 px. */
+.epa { display: flex; flex-direction: column; gap: 12px; }
+.epa-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
+.epa-tete .ec-auto-niveau { margin: 0; }
+.epa-tete select { min-height: 44px; }
+.epa-resume { margin: 0; flex: 1 1 320px; color: var(--text-muted); font-size: .92rem; }
+.epa-corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+@media (min-width: 860px) {
+    .epa { max-height: calc(90vh - 112px); }
+    .epa-corps { grid-template-columns: minmax(0, 330px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+        flex: 1 1 auto; min-height: 0; }
+    .epa-vus, .epa-feuille { min-height: 0; overflow-y: auto; padding: 2px 6px 2px 2px; }
+}
+.epa-h { margin: 0 0 8px; font-size: 1rem; font-weight: 800; color: var(--text-main);
+    display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.epa-compte { margin-left: auto; font-size: .86rem; color: var(--success-texte); }
+.epa-liste { display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; }
+.epa-theme { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 2px 12px; cursor: pointer;
+    border: 2px dashed var(--border); border-radius: 12px; color: var(--text-muted); font-weight: 600; }
+.epa-theme--vu { border-style: solid; background: var(--bg-panel); color: var(--text-main); font-weight: 700; }
+.epa-theme input { flex: none; width: 22px; height: 22px; accent-color: var(--primary); }
+.epa-theme-nom { flex: 1; min-width: 0; }
+.epa-theme-date { flex: none; font-weight: 600; color: var(--text-muted); }
+.epa-taux { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; padding: 2px 8px; border-radius: 999px;
+    background: color-mix(in srgb, var(--text-muted) 14%, var(--bg-panel)); color: var(--text-main); }
+.epa-taux--acquis { background: color-mix(in srgb, var(--success) 22%, var(--bg-panel)); }
+.epa-taux--moyen { background: color-mix(in srgb, var(--warning) 24%, var(--bg-panel)); }
+.epa-taux--fragile { background: color-mix(in srgb, var(--danger) 24%, var(--bg-panel)); }
+.epa-feuille-tete { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.epa-feuille-tete .epa-h { margin: 0; flex: 1; }
+.epa-feuille-tete .ec-bouton { min-height: 44px; }
+.epa-dose { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 2px 12px; border-radius: 12px;
+    background: color-mix(in srgb, var(--text-muted) 10%, var(--bg-panel)); font-weight: 700; margin-bottom: 8px; }
+/* LE CURSEUR VA VERS « RÉCENT » QUAND ON LE POUSSE À GAUCHE, du côté du mot. */
+.epa-dose input[type="range"] { flex: 1 1 140px; min-height: 44px; accent-color: var(--primary); direction: rtl; }
+.epa-dose b { font-weight: 600; color: var(--text-muted); }
+.epa-questions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (min-width: 1000px) { .epa-questions { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.epa-q { border: 2px solid var(--border); border-radius: 12px; padding: 8px 10px; background: var(--bg-panel);
+    display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.epa-q--choisie { grid-column: 1 / -1; border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent); }
+.epa-q--manque { border-color: var(--danger); }
+.epa-q-tete { display: flex; align-items: center; gap: 8px; }
+.epa-q-num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; background: color-mix(in srgb, var(--primary) 14%, var(--bg-panel)); color: var(--text-main); }
+/* LE NOM DU CHAPITRE ET SA DATE TIENNENT SUR UNE OU DEUX LIGNES. Vu sur la
+   première photo : en capitales, serré contre le bouton, « Durées, vitesses,
+   grandeurs — vu en novembre » en prenait cinq. */
+.epa-q-theme { flex: 1; min-width: 0; font-size: .86rem; font-weight: 800; line-height: 1.25; color: var(--text-main); }
+.epa-q-theme small { display: block; font-size: .8rem; font-weight: 600; }
+.epa-q-recent { color: var(--primary-texte, var(--primary)); }
+.epa-q-ancien { color: var(--text-muted); }
+.epa-q-modifier { flex: none; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 2px solid var(--border);
+    background: var(--bg-app); color: var(--text-main); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
+.epa-q-modifier:focus-visible, .epa-q-choix:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+/* L'ÉNONCÉ EST CELUI DE LA COPIE, ramené à la taille d'une ligne de liste : à
+   sa taille d'écran, une seule question remplirait la fenêtre. La figure est
+   bornée en hauteur, comme sur le sujet papier. */
+.epa-q-enonce, .epa-q-enonce * { font-size: 15px !important; line-height: 1.35 !important; text-shadow: none !important; }
+.epa-q-enonce * { margin-top: 0 !important; margin-bottom: 0 !important; min-height: 0 !important; }
+.epa-q-enonce > * + * { margin-top: 4px !important; }
+.epa-q-enonce .game-question { text-align: left; font-weight: 700; color: var(--text-main); padding: 0 !important; }
+.epa-q-enonce .figure-wrap { width: 100%; max-width: 200px; margin: 0 auto; display: flex; justify-content: center; }
+.epa-q-enonce svg { max-width: 100%; max-height: 96px; width: auto; height: auto; }
+.epa-q--choisie .epa-q-enonce .figure-wrap { max-width: 320px; }
+.epa-q--choisie .epa-q-enonce svg { max-height: 190px; }
+.epa-q-gestes { display: flex; flex-wrap: wrap; gap: 8px; }
+.epa-q-gestes .ec-bouton { min-height: 44px; }
+.epa-fleche { min-width: 44px; font-weight: 800; }
+.epa-q-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.epa-q-themes .ec-note { grid-column: 1 / -1; margin: 0; }
+.epa-q-choix { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 12px;
+    border: 2px solid var(--border); border-radius: 10px; background: var(--bg-app); color: var(--text-main);
+    font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.epa-q-choix--ici { border-color: var(--primary); }
+.epa-pied { align-items: center; flex: none; }
+/* EN PORTRAIT ET AU TÉLÉPHONE, LES DEUX BOUTONS COLLENT AU BAS DE LA FENÊTRE.
+   Mesuré : colonnes empilées, « Lancer l'épreuve » était 2 800 px plus bas que
+   l'écran. Le -20 px rattrape la marge intérieure de la fenêtre, sans quoi la
+   feuille se lirait dessous. Et la liste des chapitres passe sur deux colonnes
+   dès qu'il y a la place. */
+@media (max-width: 859.98px) {
+    .epa-pied { position: sticky; bottom: -20px; z-index: 2; margin: 0 -20px -20px; padding: 10px 20px 14px;
+        background: var(--bg-panel); border-top: 1px solid var(--border); }
+    .epa-pied .ec-note { display: none; }
+}
+@media (min-width: 600px) and (max-width: 859.98px) { .epa-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.epa-pied .ec-bouton { min-height: 44px; }
+
 /* LE TABLEAU ÉLÈVES × THÈMES. La couleur porte le verdict, le nombre dit sur
    combien de questions il repose. Teintes mêlées au fond : elles suivent le
    thème et la roue de contraste. */

@@ -9567,3 +9567,79 @@ durées, aire par carreaux, disque et π, angles (nommer, mesurer), droites
 parallèles et perpendiculaires, Thalès, trigonométrie, translation et
 rotation, solides, probabilités, intervalles (seconde). Les jeux et les
 grilles de logique n'en ont pas besoin.
+
+### 41. « Ok allons-y pour les automatismes je te fais confiance » — 30 novembre
+
+> « Ok allons-y pour les automatismes je te fais confiance »
+
+Il répond aux quatre maquettes du 29 (A glisser les thèmes, B régler la vraie
+feuille, C doser par domaine, D cocher ce qu'on a vu), et me laisse choisir.
+
+CE QUE JE CONSTRUIS : D + B.
+
+- D, parce que son reproche n'était pas la manière de choisir dix thèmes mais
+  d'avoir à refaire le tri à chaque épreuve — et d'y trouver « volume d'un
+  cône » en sixième. On coche un chapitre le jour où il est fait, UNE FOIS,
+  pour la classe ; l'épreuve ne pioche que là et se compose seule.
+- B, parce que le cône ne se voyait pas dans une liste de thèmes : il fallait
+  lancer pour le lire. La fenêtre montre les dix QUESTIONS ; chacune se
+  remplace, change de thème, monte ou descend.
+- Pas A : au doigt, devant la classe, un glisser-déposer dans une liste qui
+  défile rate souvent, et il faut le refaire à chaque épreuve. Pas C : un
+  domaine entier (« Grandeurs et mesures ») contient encore le cône.
+
+LA RÈGLE DE COMPOSITION : dix questions ; six sur ce qu'on vient de faire,
+quatre de révision (réglable) ; jamais plus de deux du même chapitre tant
+qu'il y en a d'autres. « Récent » ne se règle pas : c'est la date du jour où
+le chapitre a été coché, et un chapitre glisse seul en révision six semaines
+après le dernier coché. Les révisions commencent par ce que la classe rate.
+
+CE QUI EST FAIT (v1275).
+
+- LA LISTE « DÉJÀ VU EN 6e B » est gardée par classe au serveur
+  (`classes.auto_reglage`, action `automatismes` de `/teacher/class`), chaque
+  chapitre avec la date du jour où on le coche. Une case cochée est gardée
+  tout de suite : pas de bouton « Enregistrer » à oublier. Le serveur n'écrit
+  que des identifiants et des dates qui en sont.
+- LA FEUILLE montre les dix QUESTIONS, avec leur figure. « Modifier » ouvre
+  quatre gestes : « Autre question », « Changer de thème » (parmi les
+  chapitres vus, avec la réussite de la classe), ↑ et ↓.
+- LA CLEF FAIT LA QUESTION. Jusqu'ici une question se régénérait de son RANG
+  (graine : rang : thème) ; déplacée ou changée, elle serait devenue une autre
+  question sur la copie de l'élève. Chaque case porte maintenant une clef, qui
+  voyage dans la séance, sur le papier, dans la réponse de l'élève et jusqu'à
+  la correction au tableau. Sans clef, c'est le rang : les sujets d'avant se
+  retrouvent à l'identique.
+- Rien de coché (toutes ses classes aujourd'hui) : la fenêtre propose les dix
+  thèmes d'office, comme avant, et dit de cocher.
+
+MESURÉ, sur le chemin du professeur puis de l'élève
+(`tools/sondeAutomatismesClasse.mjs`, 34 exigences) : huit chapitres datés →
+six récentes et quatre révisions, deux par chapitre au plus, aucune question
+hors des chapitres cochés ; un chapitre coché est gardé, daté du jour ; une
+question changée, une passée à un autre thème, une descendue — et la copie de
+l'élève, le sujet imprimé et la correction au tableau sont CETTE feuille, mot
+pour mot ; après trois échecs en fractions, les révisions commencent par
+Fractions.
+
+DEUX CHOSES TROUVÉES EN MESURANT :
+
+- le préfixe CSS `ea-` était pris par l'atelier d'échecs, dont `.ea-corps`
+  écrasait ma grille (deux colonnes égales). Préfixe `epa-` ; friction notée ;
+- deux clefs différentes tirent parfois le même énoncé — 210 doublons sur
+  12 720 questions tirées quatre par thème. `sansDoublon` retire, épreuve vue
+  tomber sur un cas réel (« la croix rouge », sujet g4).
+
+À TROIS TAILLES (1180 × 620, 820 × 1100, 390 × 844) : « Lancer l'épreuve »
+reste sous le doigt, rien ne fait moins de 44 px, pas de défilement de côté.
+En portrait, les deux boutons collent au bas de la fenêtre — sans cela
+« Lancer » était 2 800 px sous l'écran.
+
+CE QUE LA FEUILLE FAIT VOIR, et que Rémy tranchera : en 6ème, « 28,80477 :
+quelle est la valeur arrondie au millième ? » sort du thème « Arrondir ». Il
+peut maintenant la changer d'un geste ; la retirer du niveau reste une ligne
+de la table PROGRAMME.
+
+RESTE : l'étape « Épreuve d'automatismes » posée dans un PARCOURS garde ses
+cases à cocher par niveau — un parcours n'a pas de classe, donc pas de liste
+« déjà vu ».

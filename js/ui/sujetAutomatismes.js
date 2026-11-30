@@ -25,8 +25,8 @@ import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** La page entière : le sujet, puis le corrigé sur une page à part. */
-export function htmlDuSujet({ niveau, themes, graine, feuilles = [] }) {
-    const sujet = sujetDeLEpreuve({ niveau, themes, graine });
+export function htmlDuSujet({ niveau, themes, clefs = null, graine, feuilles = [] }) {
+    const sujet = sujetDeLEpreuve({ niveau, themes, clefs, graine });
     const liens = feuilles.map(h => `<link rel="stylesheet" href="${esc(h)}">`).join('\n');
     return `<!doctype html>
 <html lang="fr" data-theme="light"><head><meta charset="utf-8">
@@ -88,7 +88,7 @@ ${liens}
     <main class="sj-grille">
         ${sujet.map(q => `<section class="sj-q">
             <div class="sj-num"><b>${q.numero}.</b> ${esc(q.nom)}</div>
-            <div class="sj-enonce">${q.html || `<div class="game-question">${esc(q.texte)}</div>`}</div>
+            <div class="sj-enonce">${q.html || `<div class="game-question">${afficherEnColonnes(q.texte)}</div>`}</div>
             ${q.cases > 1 ? '' : '<div class="sj-rep">Réponse : <span>&nbsp;</span></div>'}
         </section>`).join('')}
     </main>
@@ -103,11 +103,11 @@ ${liens}
  * OUVRIR LE SUJET DANS UNE FENÊTRE À IMPRIMER.
  * @returns {Window|null} la fenêtre, ou null si le navigateur l'a bloquée
  */
-export function imprimerLeSujet({ niveau, themes, graine }) {
+export function imprimerLeSujet({ niveau, themes, clefs = null, graine }) {
     const f = window.open('', '_blank');
     if (!f) return null;
     const feuilles = [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.href);
-    f.document.write(htmlDuSujet({ niveau, themes, graine, feuilles }));
+    f.document.write(htmlDuSujet({ niveau, themes, clefs, graine, feuilles }));
     f.document.close();
     // LES CASES D'UNE FRACTION SE VIDENT : à l'écran elles portent un « ? »,
     // sur le papier c'est l'élève qui les remplit au stylo.

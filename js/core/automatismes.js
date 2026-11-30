@@ -152,11 +152,32 @@ export const champDesThemes = (niveau) => `themes${String(niveau).charAt(0)}`;
  * autre niveau, resté d'un ancien réglage, n'a pas de question tapée là.
  */
 export function themesDesParams(p = {}) {
+    return casesDesParams(p).map(c => c.theme);
+}
+
+/**
+ * LES CASES D'UNE ÉPREUVE : un thème ET UNE CLEF par question.
+ *
+ * LA CLEF FAIT LA QUESTION — même graine, même thème, même clef : même
+ * énoncé, à l'écran, sur le papier et à la correction au tableau. Sans clef
+ * donnée, c'est le rang, et les sujets d'avant le 30 novembre se retrouvent à
+ * l'identique. La fenêtre du professeur en donne (`clefs`) depuis qu'on peut
+ * y changer UNE question ou la déplacer : déplacée, elle garde sa clef, donc
+ * son énoncé — voir core/compositionAutomatismes.js.
+ *
+ * Thèmes et clefs se filtrent ENSEMBLE : un thème écarté par le niveau ne
+ * doit pas décaler les clefs des suivants.
+ */
+export function casesDesParams(p = {}) {
     const niveau = NIVEAUX.includes(p.niveau) ? p.niveau : NIVEAU_PAR_DEFAUT;
     const permis = new Set(themesDuNiveau(niveau).map(t => t.id));
-    const garder = (l) => (Array.isArray(l) ? l : []).filter(id => permis.has(id));
-    const choisis = [p.themes, p[champDesThemes(niveau)]].map(garder).find(l => l.length);
-    return choisis || themesParDefaut(niveau);
+    const clefs = Array.isArray(p.clefs) ? p.clefs : [];
+    const paires = (l, avecClefs) => (Array.isArray(l) ? l : [])
+        .map((theme, i) => ({ theme, clef: avecClefs && clefs[i] != null && clefs[i] !== '' ? String(clefs[i]) : null }))
+        .filter(c => permis.has(c.theme));
+    const choisies = [paires(p.themes, true), paires(p[champDesThemes(niveau)], false)].find(l => l.length)
+        || themesParDefaut(niveau).map(theme => ({ theme, clef: null }));
+    return choisies.map((c, i) => ({ theme: c.theme, clef: c.clef ?? String(i) }));
 }
 
 /** Le niveau d'une classe (« 4e », « 4ème B », « Quatrième »…) ramené à la liste. */
@@ -236,6 +257,9 @@ export function seTape(item) {
  * tape. Le rang dans la progression de l'exercice est tiré lui aussi : une
  * progression posée au rang 0 reposerait toujours sa première marche.
  *
+ * LE QUATRIÈME ARGUMENT EST LA CLEF de la question — son rang, à défaut. Voir
+ * `casesDesParams`.
+ *
  * @returns {{item, exerciseId, theme}|null}
  */
 export function questionDuTheme(themeId, niveau, graine, rang = 0) {
@@ -297,11 +321,11 @@ export const nouvelleGraine = () => Math.random().toString(36).slice(2, 8);
  * SUR 10, et la correction de la copie — la bonne réponse sous chaque erreur —
  * une fois la copie rendue. Rien en cours de route : la copie ne le permet pas.
  */
-export function faireUneEpreuve({ niveau = NIVEAU_PAR_DEFAUT, themes = null, graine = null, nom = '' } = {}) {
+export function faireUneEpreuve({ niveau = NIVEAU_PAR_DEFAUT, themes = null, clefs = null, graine = null, nom = '' } = {}) {
     const n = NIVEAUX.includes(niveau) ? niveau : NIVEAU_PAR_DEFAUT;
-    const choisis = (Array.isArray(themes) && themes.length ? themes : themesParDefaut(n)).filter(id => themeDe(id));
+    const { choisis, lesClefs } = themesEtClefs(themes, clefs, n);
     const g = graine || nouvelleGraine();
-    const pas = makeStep('auto-epreuve', { niveau: n, themes: choisis, graine: g }, {
+    const pas = makeStep('auto-epreuve', { niveau: n, themes: choisis, graine: g, ...lesClefs }, {
         stepId: 'auto', nbItems: choisis.length, threshold: null, timeLimit: null
     });
     const base = evaluationPolicy();
@@ -309,8 +333,19 @@ export function faireUneEpreuve({ niveau = NIVEAU_PAR_DEFAUT, themes = null, gra
         correction: CORRECTIONS.REPONSE,
         grading: { ...base.grading, scale: 10, arrondi: 0.5 }
     }));
-    p.automatismes = { niveau: n, themes: choisis, graine: g };
+    p.automatismes = { niveau: n, themes: choisis, graine: g, ...lesClefs };
     return p;
+}
+
+/** Les thèmes demandés (ou les dix du niveau), et leurs clefs s'il y en a — filtrés ensemble. */
+function themesEtClefs(themes, clefs, niveau) {
+    const paires = (Array.isArray(themes) && themes.length ? themes : themesParDefaut(niveau))
+        .map((id, i) => ({ id, clef: Array.isArray(clefs) ? clefs[i] : null }))
+        .filter(x => themeDe(x.id));
+    return {
+        choisis: paires.map(x => x.id),
+        lesClefs: Array.isArray(clefs) ? { clefs: paires.map((x, i) => String(x.clef ?? i)) } : {}
+    };
 }
 
 // ── LE GÉNÉRATEUR ────────────────────────────────────────────────────────
@@ -359,13 +394,15 @@ export const automatismesGenerator = {
     generate(params, ctx) {
         const p = params || {};
         const niveau = NIVEAUX.includes(p.niveau) ? p.niveau : NIVEAU_PAR_DEFAUT;
-        const themes = themesDesParams(p);
+        const cases = casesDesParams(p);
         const rang = ctx.index ?? 0;
-        const themeId = themes[rang % themes.length];
+        const themeId = cases[rang % cases.length].theme;
+        // LA CLEF DONNÉE PAR LE PROFESSEUR, sinon le rang — comme avant.
+        const clef = (Array.isArray(p.clefs) && rang < cases.length) ? cases[rang].clef : rang;
         // SANS GRAINE DE SUJET — l'élève qui s'entraîne seul depuis le
         // catalogue —, chaque partie tire son propre sujet.
         const graine = p.graine || (ctx.rng ? `libre-${ctx.rng.int(0, 1e9)}` : nouvelleGraine());
-        const q = questionDuTheme(themeId, niveau, graine, rang);
+        const q = questionDuTheme(themeId, niveau, graine, clef);
         if (!q) throw new Error(`[automatismes] aucune question tapée pour « ${themeId} » en ${niveau}`);
         const item = q.item;
         return {
@@ -376,7 +413,7 @@ export const automatismesGenerator = {
                 // rang) pour la correction au tableau, l'exercice d'origine et
                 // son `rejeu` pour « M'améliorer ».
                 automatisme: { theme: themeId, nom: q.theme.nom, exercice: q.exerciseId, rang, cases: casesDe(item),
-                    graine, niveau, rejeu: q.rejeu },
+                    graine, niveau, rejeu: q.rejeu, clef: String(clef) },
                 // UNE CLEF PAR RANG : la session ne doit jamais re-tirer une
                 // question du sujet sous prétexte qu'une autre lui ressemble —
                 // la copie de l'élève ne serait plus celle du tableau.
@@ -455,10 +492,10 @@ export function reponseLisible(rep) {
  * Imprimer et lancer depuis la même fenêtre donnent donc la même épreuve :
  * la classe sans ordinateurs et celle qui en a composent sur le même sujet.
  */
-export function sujetDeLEpreuve({ niveau = NIVEAU_PAR_DEFAUT, themes = null, graine } = {}) {
+export function sujetDeLEpreuve({ niveau = NIVEAU_PAR_DEFAUT, themes = null, clefs = null, graine } = {}) {
     const n = NIVEAUX.includes(niveau) ? niveau : NIVEAU_PAR_DEFAUT;
-    const choisis = (Array.isArray(themes) && themes.length ? themes : themesParDefaut(n)).filter(id => themeDe(id));
-    const params = { niveau: n, themes: choisis, graine };
+    const { choisis, lesClefs } = themesEtClefs(themes, clefs, n);
+    const params = { niveau: n, themes: choisis, graine, ...lesClefs };
     return choisis.map((_, i) => {
         const it = automatismesGenerator.generate(params, { index: i });
         return { numero: i + 1, theme: it.meta.automatisme.theme, nom: it.meta.automatisme.nom,
@@ -490,7 +527,10 @@ export function correctionDeLaDerniere(lignes = []) {
             g.copies++;
             for (const [r, rep] of Object.entries(c.reponses || {})) {
                 if (!rep || !rep.theme) continue;
-                const q = g.rangs.get(Number(r)) || { theme: rep.theme, justes: 0, posees: 0 };
+                // LA CLEF DE LA QUESTION voyage avec la copie : sans elle, une
+                // question changée ou déplacée par le professeur serait
+                // régénérée d'après son rang — donc une AUTRE question au tableau.
+                const q = g.rangs.get(Number(r)) || { theme: rep.theme, clef: rep.clef || null, justes: 0, posees: 0 };
                 q.posees++;
                 if (rep.juste) q.justes++;
                 g.rangs.set(Number(r), q);
@@ -502,7 +542,7 @@ export function correctionDeLaDerniere(lignes = []) {
     if (!derniere) return null;
     const niveau = NIVEAUX.includes(derniere.niveau) ? derniere.niveau : NIVEAU_PAR_DEFAUT;
     const questions = [...derniere.rangs.entries()].sort((a, b) => a[0] - b[0]).map(([rang, q]) => {
-        const sujet = questionDuTheme(q.theme, niveau, derniere.graine, rang);
+        const sujet = questionDuTheme(q.theme, niveau, derniere.graine, q.clef ?? rang);
         return { rang, theme: q.theme, nom: (themeDe(q.theme) || { nom: q.theme }).nom,
             texte: sujet ? sujet.item.prompt.text : '', html: sujet ? (sujet.item.prompt.html || '') : '',
             reponse: sujet ? reponseLisible(sujet.item.answer) : '', justes: q.justes, posees: q.posees };

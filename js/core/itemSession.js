@@ -486,8 +486,8 @@ export class ItemSession {
                 // ET DE QUOI LA RETROUVER : le sujet (graine, niveau, rang) pour la
                 // correction au tableau, l'exercice d'origine et son rejeu pour
                 // « M'améliorer ».
-                automatisme: (this.item.meta && this.item.meta.automatisme) ? (({ theme, rang, graine, niveau, exercice, rejeu }) =>
-                    ({ theme, rang, graine, niveau, exercice, rejeu }))(this.item.meta.automatisme) : null
+                automatisme: (this.item.meta && this.item.meta.automatisme) ? (({ theme, rang, graine, niveau, exercice, rejeu, clef }) =>
+                    ({ theme, rang, graine, niveau, exercice, rejeu, clef }))(this.item.meta.automatisme) : null
             });
         }
 

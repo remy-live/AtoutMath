@@ -494,6 +494,19 @@ function lesTablesDuSchema(bool $sqlite): array
         --     suivant. Au-delà du dernier tour, le tournoi est clos.
         duel_json      $txtNull,
         duel_tour      " . ($sqlite ? 'INTEGER' : 'INT') . " NULL,
+        -- ── LES AUTOMATISMES : ce que la classe a déjà vu ─────────────────
+        --
+        -- RÉMY : « il y a qqch à repenser dans ce que l'on met dedans, j'ai du
+        -- mal », puis « Ok allons-y pour les automatismes je te fais
+        -- confiance ». Le professeur coche un chapitre le jour où il est fait,
+        -- UNE FOIS ; c'est gardé ICI, par classe, pour que la fenêtre se
+        -- rouvre réglée la semaine suivante, sur n'importe quelle machine.
+        --
+        --   · auto_reglage : du JSON — { themes: { <thème>: 'AAAA-MM-JJ' },
+        --     recentes: 0..10 }. La date est celle du jour où l'on a coché :
+        --     c'est elle qui fait d'un chapitre une question « récente » ou
+        --     une révision. NULL veut dire « rien de coché ».
+        auto_reglage   $txtNull,
         -- ── LE JEU DE CLASSE EN COURS ─────────────────────────────────────
         --
         -- RÉMY : « Fais tout » — c'est-à-dire : les quatre jeux de classe,

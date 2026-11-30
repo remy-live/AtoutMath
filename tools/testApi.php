@@ -596,6 +596,33 @@ json('/teacher/class', ['classId' => $classId, 'action' => 'lock', 'locked' => f
 $r = json('/session', [], $lea);
 verifier('et le déverrouillage aussi', ($r['json']['session']['locked'] ?? null) === false);
 
+// ── LES AUTOMATISMES : CE QUE LA CLASSE A DÉJÀ VU ──────────────────────────
+//
+// RÉMY : « Ok allons-y pour les automatismes je te fais confiance ». Le
+// professeur coche un chapitre une fois ; c'est gardé pour la classe, avec la
+// date du jour. On vérifie que c'est gardé, rendu avec la liste, et que ce qui
+// n'a pas la forme attendue n'est jamais écrit.
+$r = json('/teacher/roster', ['classId' => $classId, 'action' => 'list'], $jetonProf);
+verifier('une classe neuve n\'a rien de coché', array_key_exists('automatismes', $r['json']['classe'] ?? [])
+    && $r['json']['classe']['automatismes'] === null, $r['brut']);
+$r = json('/teacher/class', ['classId' => $classId, 'action' => 'automatismes', 'reglage' => [
+    'recentes' => 4,
+    'themes' => ['fractions' => '2026-11-12', 'durees' => '2026-11-20',
+        'volumes' => 'demain', 'Pas Un Thème' => '2026-11-12', 'angles' => '2026-13-99x']]], $jetonProf);
+verifier('le professeur garde ce que la classe a vu', $r['code'] === 200 && ($r['json']['ok'] ?? false) === true, $r['brut']);
+verifier('SEULS LES THÈMES DATÉS SONT ÉCRITS : ni « demain », ni un nom avec des espaces',
+    ($r['json']['reglage']['themes'] ?? null) === ['fractions' => '2026-11-12', 'durees' => '2026-11-20']
+    && ($r['json']['reglage']['recentes'] ?? null) === 4, $r['brut']);
+$r = json('/teacher/roster', ['classId' => $classId, 'action' => 'list'], $jetonProf);
+verifier('LA LISTE DE LA CLASSE REND CE QUI A ÉTÉ GARDÉ — la fenêtre se rouvre réglée',
+    ($r['json']['classe']['automatismes']['themes'] ?? null) === ['fractions' => '2026-11-12', 'durees' => '2026-11-20']);
+$r = json('/teacher/class', ['classId' => $classId, 'action' => 'automatismes', 'reglage' => ['recentes' => 99, 'themes' => 'tout']], $jetonProf);
+verifier('un réglage abîmé ne casse rien : dosage borné, aucun thème',
+    $r['code'] === 200 && ($r['json']['reglage']['recentes'] ?? null) === 10 && empty((array) ($r['json']['reglage']['themes'] ?? ['x'])), $r['brut']);
+$r = json('/teacher/class', ['classId' => $classId, 'action' => 'automatismes', 'reglage' => ['themes' => ['fractions' => '2026-11-12']]], $lea);
+verifier('UN ÉLÈVE NE PEUT PAS L\'ÉCRIRE', $r['code'] !== 200, $r['brut']);
+json('/teacher/class', ['classId' => $classId, 'action' => 'automatismes', 'reglage' => ['themes' => []]], $jetonProf);
+
 // ── TOUT OUVRIR, POUR QUELQUES MINUTES ─────────────────────────────────────
 //
 // Rémy : « 10 minutes avant la fin ouvrir tous les exercices ». Ouvert, il
