@@ -30,6 +30,8 @@ import { PAS, L, app, trace, pose, texte, scene, quand, droite, croix, fleche } 
 import { DIAPORAMAS_NOMBRES } from './diaporamas/nombres.js';
 import { DIAPORAMAS_MESURES } from './diaporamas/mesures.js';
 import { DIAPORAMAS_GEOMETRIE } from './diaporamas/geometrie.js';
+import { DIAPORAMAS_CALCULS } from './diaporamas/calculs.js';
+import { DIAPORAMAS_ESPACE } from './diaporamas/espace.js';
 
 export { PAS };
 
@@ -262,7 +264,9 @@ export const DIAPORAMAS = [
     { id: 'aire-triangle', titre: 'L\'aire du triangle', generateurs: ['mes.aires'], vues: vuesTriangle },
     { id: 'racine-carree', titre: 'La racine carrée', generateurs: ['nb.racines'], vues: vuesRacine },
     // LA SÉRIE DU 30 NOVEMBRE, une fois la forme validée — par familles.
-    ...DIAPORAMAS_NOMBRES, ...DIAPORAMAS_MESURES, ...DIAPORAMAS_GEOMETRIE
+    ...DIAPORAMAS_NOMBRES, ...DIAPORAMAS_MESURES, ...DIAPORAMAS_GEOMETRIE,
+    // LA DEUXIÈME SÉRIE, le même jour : le calcul, l'espace, les données.
+    ...DIAPORAMAS_CALCULS, ...DIAPORAMAS_ESPACE
 ];
 
 /**

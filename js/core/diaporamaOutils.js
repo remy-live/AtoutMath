@@ -22,6 +22,10 @@ export const trace = (t, d, cls = '') => `<path class="dp-trace ${cls}" pathLeng
 /** Un trait en pointillés qui apparaît — il ne peut pas « se tracer » : le
  *  tracé anime justement les pointillés du trait. */
 export const pose = (t, d, cls) => app(t, `<path class="${cls}" d="${d}"/>`);
+/** Un exposant NÉGATIF, en fin de texte : « 10 » puis « −2 » monté et réduit.
+ *  Les exposants positifs s'écrivent directement (10³) ; le « moins » en
+ *  exposant, lui, manque à la police et sortait décollé de ses voisins. */
+export const puissance = (base, e) => `${base}<tspan class="dp-exposant" dy="-0.75em">${e}</tspan>`;
 export const texte = (x, y, mot, cls = '', ancre = 'middle') =>
     `<text x="${x}" y="${y}" text-anchor="${ancre}" class="dp-txt ${cls}">${mot}</text>`;
 export const scene = (dedans, aria) =>
@@ -39,7 +43,12 @@ export function frac(x, y, haut, bas, cls = '') {
     // posés SUR la barre. Les trois tailles sont celles de la feuille de
     // style (dp-txt, dp-grand, dp-formule) : on les change aux deux endroits.
     const t = /\bdp-formule\b/.test(cls) ? 46 : /\bdp-grand\b/.test(cls) ? 34 : 26;
-    const demi = t * 0.3 * Math.max(String(haut).length, String(bas).length) + t * 0.3;
+    // LA BARRE A LA LARGEUR DU PLUS LONG DES DEUX, estimée caractère par
+    // caractère : une espace est bien plus étroite qu'un chiffre. Vu sur la
+    // planche de la moyenne — comptée à 0,3 em par caractère, la barre de
+    // « 2 + 6 + 3 + 5 » dépassait la somme de 50 px de chaque côté.
+    const large = (m) => [...String(m)].reduce((s, c) => s + (c === ' ' ? 0.25 : 0.58), 0);
+    const demi = t * (Math.max(large(haut), large(bas)) / 2 + 0.28);
     return texte(x, y - t * 0.36, haut, `dp-gras ${cls}`)
         + `<line class="dp-trait-frac ${cls}" x1="${x - demi}" y1="${y}" x2="${x + demi}" y2="${y}"/>`
         + texte(x, y + t * 1.06, bas, `dp-gras ${cls}`);
@@ -89,3 +98,28 @@ export function secteur(cx, cy, r, a1, a2, cls) {
     const p = (a) => `${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy - r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
     return `<path class="dp-plein dp-secteur ${cls}" d="M${cx} ${cy} L${p(a1)} A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 0 ${p(a2)} Z"/>`;
 }
+
+/**
+ * UN SAUT : un arc de x1 à x2, qui monte de `haut` et finit par une pointe.
+ * C'est le bond sur la droite graduée (+ 10, − 2), et le rang qu'on franchit
+ * dans le tableau de numération. La pointe suit la tangente de l'arc à
+ * l'arrivée, sinon elle a l'air posée à côté.
+ */
+export function saut(x1, x2, y, haut, cls) {
+    const mx = (x1 + x2) / 2;
+    const n = Math.hypot(x2 - mx, haut) || 1, ux = (x2 - mx) / n, uy = haut / n;
+    const bx = x2 - 13 * ux, by = y - 13 * uy;
+    const f = (v) => v.toFixed(1);
+    return `<path class="dp-saut ${cls}" d="M${x1} ${y} Q${mx} ${y - haut} ${f(x2 - 7 * ux)} ${f(y - 7 * uy)}"/>`
+        + `<path class="dp-pointe ${cls}" d="M${x2} ${y} L${f(bx - 7 * uy)} ${f(by + 7 * ux)} L${f(bx + 7 * uy)} ${f(by - 7 * ux)} Z"/>`;
+}
+
+/** Une flèche verticale, de y1 à y2 (vers le haut quand y2 < y1). */
+export const flecheV = (x, y1, y2, cls) => {
+    const s = y2 > y1 ? 1 : -1;
+    return `<line class="dp-fleche ${cls}" x1="${x}" y1="${y1}" x2="${x}" y2="${y2 - s * 10}"/>`
+        + `<path class="dp-pointe ${cls}" d="M${x} ${y2} l-7 ${-s * 13} l14 0 Z"/>`;
+};
+
+/** Un jeton : le point qu'on compte, qu'on range, qu'on place. */
+export const jeton = (x, y, cls = 'dp-bleu', r = 13) => `<circle class="dp-jeton ${cls}" cx="${x}" cy="${y}" r="${r}"/>`;

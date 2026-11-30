@@ -6400,6 +6400,7 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .dp-nu { stroke: none; }
 .dp-petit { font-size: 20px; }
 .dp-grand { font-size: 34px; }
+.dp-exposant { font-size: 58%; }
 .dp-formule { font-size: 46px; font-weight: 700; }
 .dp-axe { stroke: var(--text-main); stroke-width: 3; stroke-linecap: round; }
 .dp-cran { stroke: var(--text-main); stroke-width: 2.5; }
@@ -6433,6 +6434,11 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .dp-point-arrivee { fill: var(--success-texte); stroke: var(--bg-panel); stroke-width: 3; }
 .dp-secteur { stroke: var(--c); stroke-width: 2; stroke-linejoin: round; }
 .dp-droit { stroke-dasharray: none; stroke: var(--text-main); stroke-width: 2.5; }
+/* LA DEUXIÈME SÉRIE : le jeton qu'on compte, le saut sur la droite, le
+   quadrillage léger d'un repère ou d'une symétrie. */
+.dp-jeton { fill: var(--c); }
+.dp-saut { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; }
+.dp-quadrillage { stroke: color-mix(in srgb, var(--text-muted) 32%, transparent); stroke-width: 1.2; }
 
 /* LES TROIS MOUVEMENTS : apparaître, se tracer, s'effacer. Chaque morceau
    porte son instant dans animation-delay — posé par le dessin lui-même. */

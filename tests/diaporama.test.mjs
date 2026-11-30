@@ -72,7 +72,10 @@ test('un générateur à plusieurs notions ne donne son diaporama qu\'aux régla
     for (const id of ['cf-1', 'cf-2', 'cf-3']) {
         assert.equal(diaporamaPour(exo(id))?.id, 'somme-fractions', id);
     }
-    for (const id of ['cf-4', 'cf-5', 'cf-8', 'cf-10', 'cf-12']) {
+    // Les barreaux qui multiplient et divisent ont reçu LEUR notion ensuite.
+    for (const id of ['cf-4', 'cf-5', 'cf-6']) assert.equal(diaporamaPour(exo(id))?.id, 'produit-fractions', id);
+    for (const id of ['cf-7', 'cf-8']) assert.equal(diaporamaPour(exo(id))?.id, 'division-fractions', id);
+    for (const id of ['cf-9', 'cf-10', 'cf-12']) {
         assert.equal(diaporamaPour(exo(id)), null, `${id} n'additionne pas`);
         assert.ok(!ongletsPour({ exo: exo(id) }).some(o => o.id === 'notion'), `${id} : pas d'onglet`);
     }

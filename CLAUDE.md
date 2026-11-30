@@ -103,6 +103,14 @@ qu'il n'est pas vide, jamais qu'il est juste :
 node tools/pdfEnImage.mjs <fiche.pdf> <image.png> [échelle] [page]
 ```
 
+Et pour **regarder** un diaporama de notion — toutes ses vues sur UNE image,
+animations coupées, dix secondes au lieu de cinq par vue ; il dit aussi les
+textes qui sortent du cadre ou se recouvrent :
+
+```sh
+node tools/planchesDiaporamas.mjs [id …]     # → tools/tmp/planche-<id>.png
+```
+
 Et pour mesurer ce qui passe par la **caméra** — le scanner de QR code —, une
 caméra de papier : un fichier que Chromium sert à la place de l'appareil.
 

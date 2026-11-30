@@ -9530,3 +9530,40 @@ que la classe a vu, une fois ; l'épreuve se compose seule, récent et ancien
 mêlés), avec la feuille de B en aperçu pour changer UNE question quand elle ne
 convient pas. Ni A ni C : dans les deux, c'est lui qui refait le tri à chaque
 épreuve — ce qu'il a dit trouver pénible (« j'ai du mal »).
+
+LA DEUXIÈME SÉRIE, le même jour (v1274) — onze notions de plus, vingt-trois en
+tout, 95 vues ; 72 exercices sur 296 ont leur onglet (48 après la première
+série, 13 avant).
+
+| Notion | Exercices servis |
+| --- | --- |
+| La multiplication (le rectangle de points) | Flash Mult, Table de Pythagore, Facteur Manquant, Attrape le Produit |
+| Le détour par le nombre rond | les trois « Détour » |
+| La division euclidienne | Quotient et Reste |
+| Multiplier deux fractions | Multiplier des Fractions, Poser un Produit, barreaux 4 à 6 |
+| Diviser par une fraction | Diviser par une Fraction, barreaux 7 et 8 |
+| Multiplier des relatifs | Multiplier pas à pas, Somme ou Produit ?, les trois jeux de signes |
+| Les puissances de 10 | reconnaître, écriture scientifique, multiplier, deux temps, préfixes |
+| La distributivité | Développer (×2), Factoriser (×2) — la dernière vue la relit à l'envers |
+| La symétrie axiale | Le Symétrique aux Carreaux (seulement quand l'exercice ne fait QUE l'axiale) |
+| Se repérer dans le plan | Placer un Point, Lire des Coordonnées, Coordonnées Négatives |
+| Moyenne, médiane, étendue | Moyenne Médiane Étendue, La Médiane au Doigt |
+
+LA LIGNE ROUGE : la symétrie se MONTRE (un point, son image, puis un triangle
+sommet par sommet) ; rien ne s'y trace à la souris.
+
+CE QUE LES PLANCHES ONT ENCORE MONTRÉ : le « moins » en exposant manque à la
+police et sortait décollé (« 10 ⁻ ² ») — `puissance()` le dessine monté et
+réduit ; la barre d'une fraction longue (« 2 + 6 + 3 + 5 » sur 4) dépassait de
+50 px de chaque côté — sa largeur est estimée caractère par caractère ; « B »
+recouvrait la graduation −2 du repère ; « 3 carreaux » serrait l'axe de
+symétrie.
+
+LES NOTIONS QUI RESTENT SANS IMAGE, dites à Rémy : comparer des fractions, la
+fraction sur la droite, les décimaux et le tableau de numération, les
+compléments à 10, PGCD et divisibilité, les règles des puissances, réduire
+une expression littérale, équations, fonctions, proportionnalité et vitesse,
+durées, aire par carreaux, disque et π, angles (nommer, mesurer), droites
+parallèles et perpendiculaires, Thalès, trigonométrie, translation et
+rotation, solides, probabilités, intervalles (seconde). Les jeux et les
+grilles de logique n'en ont pas besoin.
