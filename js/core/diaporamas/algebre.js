@@ -421,7 +421,7 @@ function vuesValeurAbsolue() {
 
 export const DIAPORAMAS_ALGEBRE = [
     { id: 'opposes', titre: 'L\'opposé, et les parenthèses',
-        retenir: 'L\'opposé d\'un nombre est à la même distance de zéro, de l\'autre côté : l\'opposé de 3 est −3, celui de −7 est 7. Soustraire un nombre, c\'est ajouter son opposé.',
+        retenir: 'L\'opposé d\'un nombre est à la même distance de zéro, de l\'autre côté : l\'opposé de 3 est −3, celui de −7 est 7. Soustraire un nombre, c\'est ajouter son opposé. Devant une parenthèse, le signe − change le signe du nombre : −(−7) = 7 et −(+5) = −5 ; le signe + ne le change pas : +(−4) = −4.',
         generateurs: ['num.oppose.regle', 'num.oppose.enlever'], vues: vuesOpposes },
     { id: 'reduire', titre: 'Réduire une expression',
         retenir: 'Réduire une expression, c\'est regrouper les termes de même nature : les x avec les x, les x² avec les x², les nombres entre eux. 3x + 2x = 5x, mais 3x + 2 ne se réduit pas.',

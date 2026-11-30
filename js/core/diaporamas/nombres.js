@@ -312,7 +312,7 @@ export const DIAPORAMAS_NOMBRES = [
         si: { 'nb.calculFractions': (p) => ['1', '2', '3'].includes(String(p.barreau)) },
         vues: vuesSommeFractions },
     { id: 'relatifs-addition', titre: 'Additionner des relatifs',
-        retenir: 'Ajouter un nombre positif, c\'est avancer sur la droite graduée ; ajouter un nombre négatif, c\'est reculer. Deux nombres de même signe : on ajoute leurs distances à zéro et on garde le signe.',
+        retenir: 'Ajouter un nombre positif, c\'est avancer sur la droite graduée ; ajouter un nombre négatif, c\'est reculer. Deux nombres de même signe : on ajoute leurs distances à zéro et on garde le signe. De signes contraires : on soustrait les distances à zéro et on garde le signe du nombre le plus éloigné de zéro.',
         generateurs: ['num.relatifs', 'num.relatifs.addition'], vues: vuesRelatifs },
     { id: 'priorites', titre: 'Les priorités de calcul',
         retenir: 'Dans un calcul, on effectue d\'abord les parenthèses, puis les multiplications et les divisions, enfin les additions et les soustractions. À priorité égale, on calcule de gauche à droite.',

@@ -9910,3 +9910,42 @@ feuilletant 64 pages : il lui faut la liste.
 LA SONDE ANIMÉE DES 64 DIAPORAMAS A FINI, seule, sur la v1280 : à 1280 comme à
 390, 64 notions, 269 vues, 139 exigences, aucun échec — aucun texte hors du
 cadre, « Terminé » referme, 0 erreur de page, 0 fenêtre native.
+
+**47. Une relecture des 64 règles par Gemini, transmise par Rémy.**
+
+Rémy, 30 novembre : « retour ce gemini », suivi de la relecture de la feuille
+des règles. Deux familles : trois « coquilles » (une ligne parasite entre les
+règles 17 et 18 ; un « + » à la place du « ÷ » à la règle 62 ; des symboles
+qui disparaissent aux règles 15, 43 et 59) et cinq imprécisions mathématiques
+(règles 6, 9, 13, 36, 38).
+
+C'EST UNE RELECTURE, PAS UN ORDRE : chaque point se vérifie dans la source et
+sur la feuille rendue avant d'être corrigé — un lecteur de PDF lit le TEXTE
+extrait, pas la page.
+
+LES TROIS « COQUILLES » N'EN SONT PAS — vérifié dans la source et dans le
+texte du PDF (`pdftotext`) : le « ÷ » de la règle 62, le « × » de la 15, le
+« ∩ » de la 43, le « ÷ » de la 59, « π » et « 10³ » y sont tous ; et la
+« ligne parasite entre 17 et 18 » est la note de l'en-tête, en haut à droite
+de la feuille, que la lecture en colonnes a glissée au milieu du texte. Gemini
+le disait d'ailleurs lui-même pour la 62 : « si ce n'est pas un artefact de
+lecture ». C'en était un.
+
+LES CINQ IMPRÉCISIONS, ELLES, SONT JUSTES, et corrigées (v1282) :
+  · 6, additionner des relatifs — le cas des signes contraires manquait à la
+    règle (les images, elles, le montraient déjà : (−2) + 5 et 4 + (−6)) ;
+  · 9, le périmètre — « il se mesure en cm » devient « avec des longueurs en
+    cm, il s'exprime en cm ; une aire, en cm² » ;
+  · 13, la multiplication — « couper un produit en deux » devient « décomposer
+    un facteur : 7 × 6 = 5 × 6 + 2 × 6 », ce que montre la quatrième image ;
+  · 36, diviseurs et PGCD — « tout entier SUPÉRIEUR OU ÉGAL À 2 se décompose »,
+    et « le PRODUIT des facteurs premiers communs est leur PGCD » ;
+  · 38, l'opposé et les parenthèses — la règle ne disait rien des parenthèses
+    que son titre annonce : ajouté, avec les exemples de la quatrième image.
+ET UNE SIXIÈME, QU'IL N'AVAIT PAS RELEVÉE, de la même famille que la 36 : « un
+nombre premier n'a que deux diviseurs » laissait passer 1 ; c'est maintenant
+« a exactement deux diviseurs », dans la règle et sous l'image.
+
+MESURÉ : les six règles tiennent sous la limite (303 caractères au plus pour
+330) ; la galerie repasse — 64 pages de cours, aucune plus haute qu'une
+feuille ; la feuille des règles tient toujours sur un recto verso.

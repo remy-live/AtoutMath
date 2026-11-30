@@ -223,7 +223,7 @@ function vuesDiviseurs() {
         },
         {
             titre: 'Les nombres premiers',
-            legende: 'Un nombre premier n\'a que deux diviseurs : 1 et lui-même.',
+            legende: 'Un nombre premier a exactement deux diviseurs : 1 et lui-même.',
             pas: 5,
             svg: scene([2, 3, 5, 7, 11, 13, 17, 19].map((p, i) => app(0.6 + i * 0.4,
                 `<circle class="dp-pale dp-bleu" cx="${120 + i * 80}" cy="150" r="32"/>` + texte(120 + i * 80, 160, String(p), 'dp-grand dp-gras dp-nu'))).join('')
@@ -316,7 +316,7 @@ export const DIAPORAMAS_FRACTIONS_DIVISION = [
         retenir: 'Diviser, c\'est chercher le nombre qui manque dans une multiplication : 56 ÷ 7 = 8 parce que 7 × 8 = 56. On vérifie une division par la multiplication.',
         generateurs: ['calc.division'], vues: vuesDivision },
     { id: 'diviseurs', titre: 'Diviseurs, nombres premiers, PGCD',
-        retenir: 'Un nombre b est un diviseur de a quand la division de a par b tombe juste. Un nombre premier n\'a que deux diviseurs : 1 et lui-même. Tout entier se décompose en produit de facteurs premiers ; les facteurs communs à deux nombres donnent leur PGCD.',
+        retenir: 'Un nombre b est un diviseur de a quand la division de a par b tombe juste. Un nombre premier a exactement deux diviseurs : 1 et lui-même. Tout entier supérieur ou égal à 2 se décompose en produit de facteurs premiers ; le produit des facteurs premiers communs à deux nombres est leur PGCD.',
         generateurs: ['num.pgcd-ppcm'], vues: vuesDiviseurs },
     { id: 'regles-puissances', titre: 'Les règles des puissances',
         retenir: 'Une puissance est un produit de facteurs égaux : 10³ = 10 × 10 × 10. Pour multiplier deux puissances d\'un même nombre, on ajoute les exposants ; pour les diviser, on les soustrait ; pour une puissance de puissance, on les multiplie.',

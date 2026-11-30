@@ -476,7 +476,7 @@ function vuesDistributivite() {
 
 export const DIAPORAMAS_CALCULS = [
     { id: 'multiplication', titre: 'La multiplication',
-        retenir: 'Multiplier, c\'est ajouter plusieurs fois le même nombre : 3 × 4 = 4 + 4 + 4. On peut échanger les deux facteurs, 3 × 4 = 4 × 3, et couper un produit en deux pour le calculer.',
+        retenir: 'Multiplier, c\'est ajouter plusieurs fois le même nombre : 3 × 4 = 4 + 4 + 4. On peut échanger les deux facteurs, 3 × 4 = 4 × 3, et décomposer un facteur pour calculer : 7 × 6 = 5 × 6 + 2 × 6.',
         generateurs: ['calc.mult.fact', 'calc.mult.missing'], vues: vuesMultiplication },
     { id: 'detour', titre: 'Le détour par le nombre rond',
         retenir: 'Pour ajouter 9, on ajoute 10 puis on retire 1. Pour retirer 9, on retire 10 puis on rend 1. Le même détour par le nombre rond marche avec 19, 29, 99…',

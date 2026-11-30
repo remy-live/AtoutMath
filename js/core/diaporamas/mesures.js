@@ -136,7 +136,7 @@ function vuesVolume() {
 
 export const DIAPORAMAS_MESURES = [
     { id: 'perimetre', titre: 'Le périmètre',
-        retenir: 'Le périmètre d\'une figure est la longueur de son tour : on ajoute les longueurs de tous ses côtés. Pour un rectangle : 2 × (longueur + largeur). Il se mesure en cm, l\'aire en cm².',
+        retenir: 'Le périmètre d\'une figure est la longueur de son tour : on ajoute les longueurs de tous ses côtés. Pour un rectangle : 2 × (longueur + largeur). Avec des longueurs en cm, il s\'exprime en cm ; une aire, en cm².',
         generateurs: ['mes.perimetre', 'mes.perimetre-triangle'], vues: vuesPerimetre },
     { id: 'volume-pave', titre: 'Le volume du pavé',
         retenir: 'Le volume d\'un pavé droit est le nombre de cubes unités qu\'il contient : volume = longueur × largeur × hauteur. Avec des longueurs en cm, il s\'exprime en cm³.',
