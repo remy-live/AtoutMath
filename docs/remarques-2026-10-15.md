@@ -10338,3 +10338,49 @@ LE VERDICT, en deux passages. PREMIER : npm test 6285 / 6286 (l'épreuve du
 corrigé, ci-dessus), testApi 630, boutEnBout vert. SECOND, sur l'arbre committé :
 6286 / 6286, 630 vérifications, « fenêtres natives et erreurs de page : 0 »,
 « TOUT SE SYNCHRONISE ».
+
+#### CE QUI A ÉTÉ FAIT POUR LE DIRECT — C sur un grand écran, A sinon, v1288
+
+SON MESSAGE DISAIT « A pour large et C pour petit » ; je l'ai lu comme une
+inversion (C est une colonne, elle ne tient pas sur un petit écran), je le lui
+ai écrit, et j'ai fait C en large, A en étroit. S'il voulait l'autre sens, il
+faudra y revenir.
+
+MESURÉ AVANT (`tools/sondeCommandesDuDirect.mjs`, 1440 × 900, en lignes) : une
+barre de 1388 × 175 px au-dessus de la liste, le premier élève à 497 px ;
+treize boutons, AUCUN plein ; neuf onglets portant chacun son pictogramme.
+
+MES MAQUETTES ÉTAIENT FAUSSES SUR UN POINT, et je le lui dis : j'y avais
+dessiné quatre ou cinq outils. Il y en a NEUF — À la maison, Défi de la classe,
+Le plateau, Jeux vifs, Compte à rebours, Calculatrice, Bac à sable, La liste,
+Le mot au tableau. Et je n'ai PAS sorti « À la maison » des onglets comme la
+maquette A le montrait : une épreuve garde les outils de l'heure comme « de
+vrais onglets », nommés un par un, et c'est l'écran qu'il a le plus corrigé.
+
+FAIT :
+  · la pause est le SEUL bouton plein de la barre ; le mot à la classe la suit ;
+  · le catalogue et « tout ouvrir » sont des interrupteurs, dont le nom ne
+    change plus (« Catalogue fermé », allumé ou éteint) ;
+  · les neuf outils se nomment, sans image ; leur état reste en ambre ;
+  · à partir de 1180 px, en lignes, la barre est une colonne de 300 px à
+    droite de la liste, qui reste à l'écran quand on défile ; ses outils y
+    sont une liste, le nom à gauche, l'état à droite — le dessin du téléphone ;
+  · en dessous, c'est le bandeau (A) ; en tuiles, rien ne change : la barre
+    reste en bas, à portée de pouce.
+Les crochets n'ont pas bougé : ce sont les mêmes gestes.
+
+MESURÉ APRÈS : à 1440 × 900, la colonne fait 300 px et le premier élève est à
+318 px (497 avant) ; un bouton plein ; deux interrupteurs qui disent leur
+état. À 1024 × 768 et 390 × 844, la barre est au-dessus, rien ne déborde. La
+pause se pose et se lève, un outil ouvre son panneau, aux trois tailles.
+
+CE QUE JE N'AI PAS RÉGLÉ : sur un téléphone, en lignes, la barre fait 626 px
+de haut et le premier élève est à 1178 px. C'était déjà le cas ; les tuiles y
+sont la bonne forme (la barre y est en bas).
+
+SONDES EXISTANTES REPASSÉES : toutOuvrir (elle exigeait le mot « Refermer »
+sur le bouton — je l'avais retiré, il est revenu), fermeHorsSeance,
+piloteAuDoigt, murDeLaClasse : vertes. chronoQuiFinit jetait déjà avant ce
+changement (vérifié en remettant l'ancien code) : notée aux frictions.
+
+Cinq épreuves (`tests/commandesDuDirect.test.mjs`), chacune vue tomber.

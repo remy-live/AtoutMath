@@ -3196,6 +3196,10 @@ function chronoQuiTourne(ch) {
  * la calculatrice son « accordée », le bac son « ouvert ». Replier ne doit
  * jamais cacher ce qui AGIT sur la classe.
  */
+// ILS SE NOMMENT, SANS IMAGE. Neuf onglets portaient chacun son pictogramme,
+// de neuf couleurs : c'est ce qui faisait de la barre une rangée de boutons
+// disparates. Rémy, capture à l'appui : « Qqch me dérange ». Le nom suffit, et
+// l'état — « · fermée », « · en cours » — reste en ambre à côté de lui.
 const OUTILS_DE_LHEURE = [
     // LE NOM EST CELUI DE LA QUESTION QU'IL SE POSE, PAS CELUI DU RÉGLAGE.
     //
@@ -3209,12 +3213,12 @@ const OUTILS_DE_LHEURE = [
     // ici, « ouvert » est la réponse qui le gêne, et c'est le défaut. Ne
     // marquer que « fermé » laissait la porte grande ouverte sans un mot.
     { cle: 'maison',
-      titre: (info, ch, enCours, defiCourt) => `🏠 À la maison${info.hors_seance
+      titre: (info, ch, enCours, defiCourt) => `À la maison${info.hors_seance
                 ? ' <b class="ec-pilote-outil-vif">· fermée</b>'
                 : ' <b class="ec-pilote-outil-vif">· ouverte</b>'}`,
       corps: outilMaison },
     { cle: 'defi',
-      titre: (info, ch, enCours, defiCourt) => `⚡ Défi de la classe${defiCourt
+      titre: (info, ch, enCours, defiCourt) => `Défi de la classe${defiCourt
                 ? ' <b class="ec-pilote-outil-vif">· en cours</b>' : ''}`,
       corps: outilDefi },
     // LE PLATEAU DES NOMBRES. Rémy : « on est sur un plateau avec des nombres
@@ -3226,34 +3230,34 @@ const OUTILS_DE_LHEURE = [
     // les deux choses qui prennent l'écran de toute la classe, et on les
     // cherche au même endroit.
     { cle: 'plateau',
-      titre: () => `🎲 Le plateau${jeuDeLaClasse('plateau')
+      titre: () => `Le plateau${jeuDeLaClasse('plateau')
                 ? ' <b class="ec-pilote-outil-vif">· en jeu</b>' : ''}`,
       corps: outilPlateau },
     // LES TROIS JEUX VIFS. Rémy : « Je préfère un jeu assez rapide fun »,
     // puis « Les 3 sont top tu peux y aller ». Ils sont rangés avec le défi
     // et le plateau : ce sont les choses qui prennent l'écran de la classe.
     { cle: 'vifs',
-      titre: () => '⚡ Jeux vifs',
+      titre: () => 'Jeux vifs',
       corps: outilJeuxVifs },
     { cle: 'chrono',
-      titre: (info, ch, enCours, defiCourt) => `⏱ Compte à rebours${enCours
+      titre: (info, ch, enCours, defiCourt) => `Compte à rebours${enCours
                 ? ` <b class="ec-pilote-outil-vif ec-chrono-reste">${enMinutes(resteDuChrono(ch))}</b>`
                 : ''}`,
       corps: outilChrono },
     { cle: 'calc',
-      titre: (info, ch, enCours, defiCourt) => `🧮 Calculatrice${(vue.reglages || []).some(x => x.mode === 'calculatrice')
+      titre: (info, ch, enCours, defiCourt) => `Calculatrice${(vue.reglages || []).some(x => x.mode === 'calculatrice')
                 ? ' <b class="ec-pilote-outil-vif">· accordée</b>' : ''}`,
       corps: outilCalc },
     { cle: 'bac',
-      titre: (info, ch, enCours, defiCourt) => `🧰 Bac à sable${bacDeLaClasse()
+      titre: (info, ch, enCours, defiCourt) => `Bac à sable${bacDeLaClasse()
                 ? '' : ' <b class="ec-pilote-outil-vif">· ouvert</b>'}`,
       corps: outilBac },
     { cle: 'liste',
-      titre: (info, ch, enCours, defiCourt) => `👥 La liste${(vue.liste && vue.liste.eleves)
+      titre: (info, ch, enCours, defiCourt) => `La liste${(vue.liste && vue.liste.eleves)
                 ? ` <b class="ec-pilote-outil-vif">· ${vue.liste.eleves.length}</b>` : ''}`,
       corps: outilListe },
     { cle: 'tableau',
-      titre: (info, ch, enCours, defiCourt) => `✍ Le mot au tableau · dispenses${info.notice
+      titre: (info, ch, enCours, defiCourt) => `Le mot au tableau · dispenses${info.notice
                 ? ' <b class="ec-pilote-outil-vif">· affiché</b>' : ''}`,
       corps: outilTableau }
 ];
@@ -3326,46 +3330,61 @@ function boutonToutOuvrir(info) {
     if (toutEstOuvert(info)) {
         const fin = new Date(info.toutOuvertJusqua * 1000);
         const heure = `${fin.getHours()} h ${String(fin.getMinutes()).padStart(2, '0')}`;
-        return `<button type="button" class="ec-pilote-btn ec-pilote-btn--actif" data-tout-ouvrir="0"
+        return `<button type="button" class="ec-pilote-btn ec-bascule ec-pilote-btn--actif" data-tout-ouvrir="0"
+                    aria-pressed="true"
                     title="Les élèves retrouvent tout de suite ce que vous leur donnez.">
-                🔒 Refermer les exercices (ouverts jusqu'à ${heure})
+                <i class="ec-bascule-i" aria-hidden="true"></i>Tout ouvert jusqu'à ${heure} · Refermer
             </button>`;
     }
     const choix = [5, 10, 15, 20, 30].map(m =>
         `<option value="${m}"${m === 10 ? ' selected' : ''}>${m} min</option>`).join('');
     return `<span class="ec-pilote-tout">
-            <button type="button" class="ec-pilote-btn" data-tout-ouvrir="1"
+            <button type="button" class="ec-pilote-btn ec-bascule" data-tout-ouvrir="1" aria-pressed="false"
                     title="Tout le catalogue s'ouvre à cette classe, même pendant une séance imposée, puis se referme seul.">
-                🔓 Tout ouvrir
+                <i class="ec-bascule-i" aria-hidden="true"></i>Tout ouvrir
             </button>
             <select id="ec-tout-minutes" class="ec-champ ec-champ--court" aria-label="Pendant combien de minutes">${choix}</select>
         </span>`;
 }
 
+/**
+ * ── UN BOUTON PLEIN, DEUX INTERRUPTEURS ────────────────────────────────────
+ *
+ * RÉMY, capture de cette barre : « tu pourrais me maquette différents design
+ * pour cette partie. Qqch me dérange ». MESURÉ : treize boutons, AUCUN qui se
+ * détache — la pause, qu'on touche dix fois par heure, avait le poids de « À
+ * la maison », qu'on règle une fois par trimestre. Et un ÉTAT (le catalogue
+ * fermé) avait le dessin d'une ACTION (envoyer un mot).
+ *
+ * La pause est donc le seul bouton plein de la barre. Le mot à la classe la
+ * suit. Le catalogue et « tout ouvrir » sont des interrupteurs : leur nom ne
+ * change plus — « Catalogue fermé », allumé ou éteint —, et l'on lit d'un coup
+ * d'œil où en est la classe. Les crochets (`data-pause`, `data-tout-ouvrir`,
+ * `data-pause-classe`) n'ont pas bougé : ce sont les mêmes gestes.
+ */
 function rangeeDuHaut(info) {
-    // LA PAUSE VIENT DU DIRECT, pas de la fiche de classe : c'est un état de
-    // l'instant, et c'est le battement du direct qui le rapporte.
     const p = vue.direct && vue.direct.pause;
     const enPause = !!(p && p.mot);
     return `<div class="ec-pilote-rangee">
-            <button type="button" class="ec-pilote-btn${enPause ? ' ec-pilote-btn--actif' : ''}"
+            <button type="button" class="ec-pilote-btn ec-pilote-btn--plein${enPause ? ' ec-pilote-btn--actif' : ''}"
                     data-pause-classe="${enPause ? '0' : '1'}"
                     title="L'écran de chaque élève se couvre, et son travail reste dessous : il le retrouvera exactement où il l'a laissé.">
                 ${enPause ? '▶ Rendre la main' : '⏸ Mettre la classe en pause'}
             </button>
-            <button type="button" class="ec-pilote-btn${info.locked ? ' ec-pilote-btn--actif' : ''}"
-                    data-pause="${info.locked ? '0' : '1'}"
-                    title="Les élèves ne voient plus que ce que vous leur donnez : le catalogue disparaît de leur écran.">
-                ${info.locked ? '📚 Rouvrir le catalogue' : '📕 Fermer le catalogue'}
-            </button>
-            ${boutonToutOuvrir(info)}
-
             <span class="ec-pilote-mot">
                 <input type="text" id="ec-mot" class="ec-champ" maxlength="500"
                        placeholder="Un mot à toute la classe…"
                        aria-label="Un mot à toute la classe"
                        data-valide-sur-entree="data-mot-classe">
                 <button type="button" class="ec-pilote-btn" data-mot-classe>Envoyer</button>
+            </span>
+            <span class="ec-pilote-etats">
+            <button type="button" class="ec-pilote-btn ec-bascule${info.locked ? ' ec-pilote-btn--actif' : ''}"
+                    data-pause="${info.locked ? '0' : '1'}" aria-pressed="${info.locked ? 'true' : 'false'}"
+                    title="Fermé, les élèves ne voient plus que ce que vous leur donnez : le catalogue disparaît de leur écran.">
+                <i class="ec-bascule-i" aria-hidden="true"></i>Catalogue fermé
+            </button>
+            ${boutonToutOuvrir(info)}
             </span>
         </div>`;
 }

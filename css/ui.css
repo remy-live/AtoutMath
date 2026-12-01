@@ -647,6 +647,108 @@
         margin-top: 8px;
     }
 }
+/* ── UN BOUTON PLEIN, DEUX INTERRUPTEURS ─────────────────────────────────────
+   Voir `rangeeDuHaut`, dans espaceClasses.js, qui dit ce qui a été mesuré.
+   LA PAUSE EST LE SEUL BOUTON PLEIN DE LA BARRE. Allumée, elle garde l'ambre
+   de `.ec-pilote-btn--actif` : c'est l'état qu'on ne doit pas oublier. */
+.ec-pilote-btn--plein:not(.ec-pilote-btn--actif) {
+    background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700;
+}
+.ec-pilote-btn--plein { padding: 9px 16px; min-height: 40px; }
+@media (hover: hover) {
+    .ec-pilote-btn--plein:not(.ec-pilote-btn--actif):hover { color: #fff; filter: brightness(1.08); }
+}
+/* L'INTERRUPTEUR : un état, pas une action. Son nom ne change pas ; c'est la
+   pastille qui glisse, et le fond ambre de l'état allumé qui se voit de loin. */
+.ec-pilote-etats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ec-pilote-tout { display: inline-flex; align-items: center; gap: 6px; }
+.ec-bascule { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; }
+.ec-bascule:not(.ec-pilote-btn--actif) { background: none; border-color: transparent; padding-left: 4px; }
+.ec-bascule-i {
+    position: relative; flex: 0 0 auto; width: 34px; height: 20px; border-radius: 999px;
+    background: var(--border); transition: background .15s ease;
+}
+.ec-bascule-i::after {
+    content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--bg-panel); box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    transition: left .15s ease;
+}
+.ec-bascule[aria-pressed="true"] .ec-bascule-i { background: var(--warning); }
+.ec-bascule[aria-pressed="true"] .ec-bascule-i::after { left: 16px; }
+@media (prefers-reduced-motion: reduce) {
+    .ec-bascule-i, .ec-bascule-i::after { transition: none; }
+}
+@media (max-width: 560px) {
+    .ec-pilote-etats { flex-direction: column; align-items: stretch; }
+    .ec-pilote-etats .ec-bascule { min-height: 44px; }
+}
+
+/* ── SUR UN GRAND ÉCRAN, LES COMMANDES SONT UNE COLONNE À CÔTÉ DES ÉLÈVES ────
+   RÉMY, devant les maquettes : il hésitait entre A — un bandeau — et C — une
+   colonne. Ce sont les mêmes commandes, couchées ou debout selon la place.
+
+   MESURÉ AVANT (tools/sondeCommandesDuDirect.mjs, 1440 × 900) : la barre
+   faisait 1388 × 175 px au-dessus de la liste, et le premier élève n'arrivait
+   qu'à 497 px. C'est lui qu'on vient voir.
+
+   EN LIGNES SEULEMENT : en tuiles, la barre est déjà en bas de l'écran, à
+   portée de pouce — son choix, « j'aime bien le C » d'une maquette plus
+   ancienne —, et on ne la lui reprend pas.
+
+   LA LISTE DES OUTILS REPREND LE DESSIN DU TÉLÉPHONE (le bloc « max-width:
+   560px », plus haut) : le nom à gauche, l'état à droite, une ligne par outil.
+   Une colonne de 300 px est un téléphone posé à côté de la liste. Les deux
+   blocs disent la même chose à deux endroits ; une épreuve les tient ensemble
+   (tests/commandesDuDirect.test.mjs). */
+@media (min-width: 1180px) {
+    .ec-direct:not(.ec-direct--tuiles) {
+        display: grid; grid-template-columns: minmax(0, 1fr) 300px;
+        column-gap: 18px; align-items: start;
+    }
+    .ec-direct:not(.ec-direct--tuiles) > * { grid-column: 1; }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote {
+        grid-column: 2; grid-row: 1 / span 12;
+        /* ELLE RESTE À L'ÉCRAN QUAND ON DÉFILE : la liste d'une classe de
+           trente dépasse l'écran, et la pause doit rester sous la main. */
+        position: sticky; top: 8px; margin: 0;
+        max-height: calc(100vh - 24px); overflow-y: auto;
+    }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote > .ec-pilote-rangee { flex-direction: column; align-items: stretch; }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote > .ec-pilote-rangee > .ec-pilote-btn { width: 100%; min-height: 44px; }
+    /* `flex: 0 0 auto` : dans une colonne, la base de 280 px que le bandeau
+       donne au mot à la classe deviendrait une HAUTEUR. */
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-mot { flex: 0 0 auto; }
+    /* ET LE CHAMP CÈDE LA PLACE AU BOUTON : il gardait sa largeur de vingt
+       signes et poussait « Envoyer » hors de la colonne — vu sur la première
+       capture, où il n'en restait que le « E ». */
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-mot .ec-champ { flex: 1 1 0; width: 0; min-width: 0; }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-etats { flex-direction: column; align-items: stretch; gap: 2px; }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-onglets {
+        display: flex; flex-direction: column; align-items: stretch; gap: 0;
+        border: 1px solid var(--border); border-radius: 10px;
+        padding-bottom: 0; overflow: hidden;
+    }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-onglet {
+        width: 100%; border-radius: 0; border: 0;
+        border-bottom: 1px solid var(--border);
+        justify-content: space-between; text-align: left; gap: 10px;
+        padding: 0 12px; background: var(--bg-panel); color: var(--text-main);
+        white-space: normal; min-height: 40px;
+    }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-onglet:last-child { border-bottom: 0; }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-onglet--actif {
+        margin-bottom: 0; padding-bottom: 0;
+        background: var(--bg-app);
+        box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-panneau {
+        border-top: 1px solid var(--border); border-radius: 10px;
+        margin-top: 8px;
+    }
+    /* Dans 300 px, un cadre de commande passe à la ligne au lieu de déborder. */
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-cadre { flex-wrap: wrap; }
+}
+
 /* LE CADRE INTÉRIEUR PERD SON SECOND BORD : la pastille en porte déjà un, et
    deux traits à deux pixels l'un de l'autre font une bordure sale. */
 .ec-pilote-panneau > .ec-pilote-cadre { border: 0; background: none; padding: 0; }

@@ -8751,3 +8751,18 @@ deux** — 19 novembre
   ce que la question soit posée, et dit ce que l'écran montrait si elle ne
   vient pas. À faire : relire les AUTRES `waitForTimeout` du harnais avec la
   même question — « qu'est-ce qu'on attend, au juste ? ».
+
+**Une sonde gardée « pour remesurer » ne tourne plus, et personne ne le sait** — 1er décembre
+
+- *Ce que je voulais faire* — repasser les sondes existantes de la barre de
+  pilotage après l'avoir redessinée.
+- *Ce qui a coûté* — quinze minutes à me demander si j'avais cassé le compte à
+  rebours : `tools/chronoQuiFinit.mjs` jette « Cannot set properties of null ».
+  Remis l'ancien code : elle jette pareil. Elle date d'avant les onglets et
+  cherche le champ des minutes sans ouvrir le sien. Les quatre autres sondes
+  de la barre passent.
+- *Combien de fois* — |
+- *Ce qui manque* — `node tools/toutesLesSondes.mjs` : lancer chaque sonde
+  gardée, une par une, et dire lesquelles ne tournent plus. Une sonde morte
+  est pire qu'une sonde absente : on la relance le jour où l'on doute, et elle
+  répond « cassé » pour une raison qui n'a rien à voir.
