@@ -1844,12 +1844,86 @@ function tuileHtml(v) {
 function boutonExpressHtml() {
     return `<button type="button" class="ec-bouton ec-bouton--express"
             data-session-express="${MINUTES_PAR_DEFAUT}">⚡ Session express</button>
+        <button type="button" class="ec-bouton ec-bouton--doux"
+            data-express-apercu="${MINUTES_PAR_DEFAUT}"
+            title="Voir les jeux de la session, et l'essayer comme un élève, avant de la lancer">👁 Aperçu</button>
         <span class="ec-note">${MINUTES_PAR_DEFAUT} minutes de jeux de maths, en un clic —
             avec son code à dicter.</span>
         <button type="button" class="ec-bouton ec-bouton--express"
             data-epreuve-auto="1">📝 Épreuve d'automatismes</button>
         <span class="ec-note">Dix questions tirées de ce que la classe a déjà vu, ${MINUTES_EPREUVE} minutes,
-            sans calculatrice, notée sur 10 — le même sujet pour toute la classe.</span>`;
+            sans calculatrice, notée sur 10 — le même sujet pour toute la classe.
+            On voit le sujet, et on peut l'essayer, avant de lancer.</span>`;
+}
+
+/**
+ * LA SESSION EXPRESS DE CETTE CLASSE — une seule fabrique, pour l'aperçu et
+ * pour le lancement. Deux copies auraient fini par montrer une liste et en
+ * lancer une autre.
+ *
+ * LE NIVEAU DE LA CLASSE TRIE LES JEUX, il ne les filtre pas — voir
+ * `jeuxExpress`. Une classe sans niveau renseigné reçoit la liste telle
+ * quelle, ce qui est le bon repli : on ne refuse pas de jouer parce qu'une
+ * case est vide.
+ */
+function sessionExpressDeLaClasse(minutes) {
+    const niveau = (vue.liste && vue.liste.classe && vue.liste.classe.level)
+        || (vue.classe && vue.classe.level) || '';
+    return faireUneSessionExpress({ jeux: jeuxDuBac(getExerciseById), minutes, niveau });
+}
+
+/**
+ * VOIR UNE SÉANCE COMME UN ÉLÈVE, SANS LA DONNER À PERSONNE.
+ *
+ * RÉMY : « on pourrait avoir des apercus pour automatisme et session
+ * express ». Les deux se lancent chez toute la classe ; on veut les regarder
+ * avant.
+ *
+ * `sansTrace` : RIEN N'EST ENREGISTRÉ, rien ne part au serveur — le professeur
+ * qui regarde ne doit pas apparaître dans son propre direct, ni rendre une
+ * copie d'automatismes à sa propre classe.
+ *
+ * ET PAS `essai`, qui est le réglage de « voir la question de l'élève » plus
+ * bas : un essai de professeur SAUTE la carte de la séance et montre ses
+ * commandes à lui (voir `avecCarte` dans core/runner.js). Mesuré par la sonde :
+ * avec `essai`, l'aperçu de la session express s'ouvrait dans le premier jeu,
+ * sans la carte où l'élève choisit le sien — c'est-à-dire sans ce qu'on venait
+ * voir. « Comme un élève » veut dire son écran, pas le nôtre sans écriture.
+ *
+ * @param {object} seance  le parcours à jouer
+ * @param {Function} [retour] appelé quand on quitte l'aperçu
+ */
+async function voirCommeUnEleve(seance, retour) {
+    const { Runner } = await import('../core/runner.js');
+    // ON ÉCOUTE LE FAIT, PAS LE CHEMIN. La croix rouge (`#btn-close-game`)
+    // n'appelle pas `exit()` : elle abandonne le meneur et cache la couche de
+    // jeu elle-même — le piège qu'ont déjà payé la boîte à jeux et l'écran de
+    // séance (voir `remettreLeVoileALaFin` dans ui/seanceDistanteUI.js). Avec
+    // `onExit` seul, mesuré par la sonde, on quittait l'aperçu par la croix et
+    // l'on ne revenait nulle part. On regarde donc la couche disparaître, et
+    // l'on revient UNE fois, quelle que soit la porte.
+    const gl = document.getElementById('game-layer');
+    let revenu = false;
+    let obs = null;
+    const revenir = () => {
+        if (revenu) return;
+        revenu = true;
+        if (obs) obs.disconnect();
+        if (retour) retour();
+    };
+    new Runner({
+        path: seance, deviceMode: 'none', sansTrace: true,
+        onExit: () => {
+            import('./navigation.js').then(m => m.setTopNavMode('path'));
+            revenir();
+        }
+    }).start();
+    if (gl) {
+        obs = new MutationObserver(() => {
+            if (getComputedStyle(gl).display === 'none') revenir();
+        });
+        obs.observe(gl, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
 }
 
 function seancesHtml() {
@@ -4354,7 +4428,7 @@ async function brancher(e, redessiner) {
         + '[data-profs], [data-reessayer], [data-poste], [data-mur-postes],'
         + '[data-mode-libre], [data-inscription-libre],'
         + '[data-imposer-rien], [data-mettre-en-cours], [data-ecran-seance],'
-        + '[data-session-express], [data-epreuve-auto], [data-echeance],'
+        + '[data-session-express], [data-express-apercu], [data-epreuve-auto], [data-echeance],'
         + '[data-profils-classe], [data-profil-eleve],'
         + '[data-maison], [data-maison-mot], [data-defi-go], [data-defi-stop], [data-defi-voir],'
         // LES DEUX ÉCRANS D'APRÈS LE DÉFI. Un crochet absent de cette liste
@@ -4722,17 +4796,59 @@ async function brancher(e, redessiner) {
     // ET LE CODE S'AFFICHE APRÈS, pas avant : il ne sert qu'à ceux qui ne sont
     // PAS dans la classe — la tablette prêtée, le groupe du fond, la classe du
     // collègue. Ceux qui sont inscrits l'ont déjà reçue sans rien taper.
+    // ── L'APERÇU DE LA SESSION EXPRESS ─────────────────────────────────────
+    //
+    // RÉMY, 1er décembre : « on pourrait avoir des apercus pour automatisme et
+    // session express ». Le bouton d'à côté lance chez TOUTE la classe en un
+    // clic — c'est sa raison d'être, « je clique session express et hop » —,
+    // et l'on ne savait donc quels jeux partaient qu'une fois partis.
+    //
+    // L'APERÇU DIT CE QUI PARTIRA, ET LE LAISSE ESSAYER. La liste des jeux est
+    // EXACTEMENT celle du lancement : `sessionExpressDeLaClasse` est la même
+    // fabrique pour les deux, et elle ne tire rien au hasard. « Voir comme un
+    // élève » ouvre la séance en ESSAI — rien n'est donné à la classe, rien
+    // n'est écrit — et l'on revient ici en la quittant, le bouton de lancement
+    // sous la main.
+    if (d.expressApercu !== undefined) {
+        const minutes = Number(d.expressApercu) || MINUTES_PAR_DEFAUT;
+        const seance = sessionExpressDeLaClasse(minutes);
+        if (!seance.steps.length) {
+            showToast('Aucun jeu disponible pour une session express.', 'error');
+            return;
+        }
+        const jeux = seance.steps.map(p => getExerciseById(p.exerciseId)).filter(Boolean);
+        const m = showModal(`Aperçu — ${seance.name}`,
+            `<p>Voici ce que la classe recevra : ${jeux.length} jeu${jeux.length > 1 ? 'x' : ''} de mathématiques,
+                <b>tous ouverts dès le départ</b>. Rien n'est noté.</p>
+             <ol class="ec-express-jeux">${jeux.map(e => `<li><b>${esc(e.title)}</b>${e.instruction
+                ? `<span class="ec-note ec-note--bloc">${esc(String(e.instruction).split(/(?<=[.!?])\s/)[0])}</span>` : ''}</li>`).join('')}</ol>
+             <div class="ec-echeance-gestes">
+                <button type="button" class="ec-bouton ec-bouton--doux" data-apercu-voir>👁 Voir comme un élève</button>
+                <button type="button" class="ec-bouton ec-bouton--express" data-apercu-lancer>⚡ Lancer pour la classe</button>
+             </div>
+             <p class="ec-note">« Voir comme un élève » ne donne rien à la classe et n'enregistre rien.</p>`,
+            { width: '520px' });
+        const boite = m && m.element;
+        if (!boite) return;
+        boite.querySelector('[data-apercu-voir]').onclick = () => {
+            m.close();
+            // ON REVIENT À L'APERÇU EN QUITTANT : c'est de là qu'on lance.
+            voirCommeUnEleve(seance, () => {
+                const b = document.querySelector('[data-express-apercu]');
+                if (b) b.click();
+            });
+        };
+        boite.querySelector('[data-apercu-lancer]').onclick = () => {
+            m.close();
+            const b = document.querySelector('[data-session-express]');
+            if (b) b.click();
+        };
+        return;
+    }
+
     if (d.sessionExpress !== undefined) {
         const minutes = Number(d.sessionExpress) || MINUTES_PAR_DEFAUT;
-        // LE NIVEAU DE LA CLASSE TRIE LES JEUX, il ne les filtre pas — voir
-        // `jeuxExpress`. Une classe sans niveau renseigné reçoit la liste
-        // telle quelle, ce qui est le bon repli : on ne refuse pas de jouer
-        // parce qu'une case est vide.
-        const niveau = (vue.liste && vue.liste.classe && vue.liste.classe.level)
-            || (vue.classe && vue.classe.level) || '';
-        const seance = faireUneSessionExpress({
-            jeux: jeuxDuBac(getExerciseById), minutes, niveau
-        });
+        const seance = sessionExpressDeLaClasse(minutes);
         if (!seance.steps.length) {
             showToast('Aucun jeu disponible pour une session express.', 'error');
             return;
@@ -4796,6 +4912,10 @@ async function brancher(e, redessiner) {
                 return r;
             },
             bilanFrais: () => auServeur('/teacher/report', { classId }).then(r => (r && r.students) || null),
+            // L'APERÇU : le MÊME sujet que celui de la fenêtre — mêmes thèmes,
+            // mêmes clefs, même graine —, joué en essai. Rien ne part au serveur.
+            apercu: ({ niveau, themes, clefs, graine }, retour) =>
+                voirCommeUnEleve(faireUneEpreuve({ niveau, themes, clefs, graine }), retour),
             lancer: async ({ niveau, themes, clefs, graine }) => {
                 const seance = faireUneEpreuve({ niveau, themes, clefs, graine });
                 const ecran = !!(document.querySelector('[data-ecran-seance]') || {}).checked;

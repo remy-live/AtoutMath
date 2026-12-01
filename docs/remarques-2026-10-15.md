@@ -9989,3 +9989,111 @@ Trois épreuves gardent le tout, vues tomber deux fois.
 
 RESTE À LUI DE DIRE : « ⋯ » est-il le bon endroit pour la galerie ? Il l'a
 cherchée deux fois sans la trouver, et a proposé l'atelier.
+
+**49. « on pourrait avoir des apercus pour automatisme et session express ».**
+
+Rémy, 1er décembre, capture du bandeau de « La classe » (« En ce moment :
+Puissances — triangle », puis les boutons « Ne plus rien imposer »,
+« ⚡ Session express » et « 📝 Épreuve d'automatismes »). Les deux derniers
+lancent quelque chose chez TOUTE la classe en un clic ; il veut pouvoir
+regarder avant.
+
+CE QUE « APERÇU » VEUT DIRE ICI : voir la séance COMME UN ÉLÈVE, sans la donner
+à personne. C'est le sens du mot partout ailleurs dans le logiciel (l'aperçu
+d'une étape, dans « Préparer »).
+
+AVANT : « ⚡ Session express » lançait chez toute la classe en un clic — c'est
+sa raison d'être, « je clique session express et hop » — et l'on ne savait
+quels jeux partaient qu'une fois partis. La fenêtre des automatismes montrait
+déjà les dix QUESTIONS ; elle ne montrait pas l'ÉCRAN que l'élève aura.
+
+CE QUI CHANGE (v1284) :
+- SESSION EXPRESS — un bouton « 👁 Aperçu » collé au bouton de lancement, qui
+  reste à un clic. Il ouvre la liste des jeux qui partiront (les mêmes : une
+  seule fabrique pour l'aperçu et le lancement, et elle ne tire rien au
+  hasard), avec « 👁 Voir comme un élève » et « ⚡ Lancer pour la classe ».
+- ÉPREUVE D'AUTOMATISMES — dans sa fenêtre, « 👁 Voir comme un élève » joue le
+  MÊME sujet (mêmes thèmes, mêmes clefs, même graine). La fenêtre se cache et
+  revient intacte, « Lancer » sous la main.
+- DANS LES DEUX CAS : rien n'est donné à la classe, rien n'est écrit, et l'on
+  revient d'où l'on vient en quittant.
+
+DEUX CHOSES APPRISES EN LE MESURANT (tools/sondeApercusDeClasse.mjs) :
+- avec le réglage « essai » du professeur, l'aperçu de la session express
+  s'ouvrait DANS le premier jeu, sans la carte où l'élève choisit le sien — un
+  essai de professeur saute la carte. « Comme un élève » se joue donc « sans
+  trace », pas « en essai » ;
+- quitté par la croix rouge, l'aperçu ne revenait nulle part : la croix
+  n'appelle pas la sortie du meneur. Le piège était déjà écrit deux fois dans
+  le dépôt (la boîte à jeux, l'écran de séance) ; on écoute la couche de jeu
+  disparaître.
+
+MESURÉ APRÈS (25 exigences, classe « 6e B » du site d'essai) : le bouton
+« Aperçu » à l'écran, à 3 px de « Session express » ; trois jeux listés ;
+ouvrir l'aperçu ne donne rien à la classe (lu AU SERVEUR) ; « Voir comme un
+élève » ouvre la séance avec ces jeux-là, tous ouverts ; un jeu s'ouvre ; en
+quittant on revient à l'aperçu ; « Lancer pour la classe » lance et montre le
+code ; pour l'épreuve, l'écran de départ de l'élève (dix questions, noté sur
+10), puis sa copie ; la fenêtre revient avec le même sujet ; 0 tentative
+écrite au journal du professeur ; 0 erreur de page, 0 fenêtre native. Les
+sondes de la session express et des automatismes de classe repassent. Quatre
+épreuves gardent le tout, vues tomber deux fois.
+
+**50. « tu pourrais me maquette différents design pour cette partie. Qqch me dérange ».**
+
+Rémy, 1er décembre, capture de « Le direct » d'une classe (4A, 30 élèves) : le
+bloc des commandes — « Mettre la classe en pause », « Fermer le catalogue »,
+« Tout ouvrir », « 10 min », le mot à la classe —, puis la rangée d'onglets
+(À la maison, Défi de la classe, Le plateau, Jeux vifs, Compte à rebours,
+Calculatrice, Bac à sable, La liste, Le mot au tableau) et le panneau de
+l'onglet ouvert. Il ne dit pas CE qui le dérange : il demande des maquettes
+pour le trouver. On ne touche donc pas au code avant qu'il ait choisi.
+
+**51. « idem pour la fiche de parcours ».**
+
+Même jour, capture de la fenêtre « Fiche du parcours » : deux cases en tête,
+la ligne de compte (« 666 questions · 667 grilles · 175 pages »), puis le
+bloc « Papier, numéros et corrigé » — format, impression, présentation,
+couleur du filet, couleur de l'alternance, champs remplissables, numéros,
+corrigé, solutions, colonnes. Des maquettes aussi.
+
+**52. La fiche coupe une question : « Combien de trousses » sans sa fin.**
+
+Rémy, même jour, en recopiant sa fiche (« Exercice 9 — Problèmes de PGCD et
+de PPCM ») : « Un libraire a 9 stylos et 12 cahiers. Il fait des trousses
+TOUTES IDENTIQUES, sans rien laisser.Combien de trousses » — puis le numéro
+suivant. « Pour le poly tu mets cela mais la question n'est pas finie. Combien
+de trousses identiques peut-il faire au maximum ? » Sa copie montre aussi
+« au maximum ? » remonté à côté de la consigne, et « laisser.Combien » collés.
+
+**53. « tu peux peut être écrire les bornes et le lettres plus grandes ».**
+
+Même jour, capture de la fiche « Exercice 23 — Ranger, et le Mot Apparaît » :
+les bornes des trois droites (0 et 10, 0 et 1, 1 et 2) et les lettres dans les
+pastilles (P, E, S, I, L) sont minuscules à côté du titre de l'exercice.
+
+**54. « par la peine de deux lignes car la réponse est + ou - ».**
+
+Même jour, capture de la fiche « Exercice 33 — Réflexe des Signes » : chaque
+question (« Signe de (−8) + (−2) : ») est suivie d'une ligne de pointillés
+entière, sur une seconde ligne. La réponse tient en un signe.
+
+**55. « pour les kakuro , il fuadrai mettre les lignes verticals et horizontales en gris (comme l'image 2) ».**
+
+Rémy, 1er décembre, deux captures. La première, sa fiche (« Exercice 84 —
+Kakuro ») : les cases noires forment un seul aplat, traversé de longues
+diagonales blanches ; on ne voit plus où finit une case noire et où commence
+la suivante. La seconde, un Kakuro du commerce : chaque case noire a son bord
+— des traits GRIS, verticaux et horizontaux — et sa propre diagonale.
+
+**56. « on ne comprends rien sur le poly et une illustration (optionnelle) serait bien » — Le Pont et la lampe.**
+
+Rémy, 1er décembre, capture de sa fiche (« Exercice 91 — Le Pont et la
+lampe ») : sous la consigne, chaque question tient en « Léa 1 · Tom 2 · Zoé 5 ·
+Noé 10 », puis « Deux au plus, et la lampe revient. Objectif : 17 min. ».
+Rien ne dit que les nombres sont des MINUTES pour traverser, ni où écrire ;
+et aucun dessin. Il veut qu'on comprenne, et un dessin qu'on puisse couper.
+
+**57. « idem pour le loup le chou et la chèvre ».**
+
+Même jour : la fiche de « La Traversée », même défaut, même demande.

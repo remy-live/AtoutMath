@@ -189,7 +189,14 @@ test('LE BOUTON EXISTE LÀ OÙ RÉMY VA, ET IL EST BRANCHÉ', () => {
     // manque un et la séance existe sans être ouverte, ou s'ouvre sans exister.
     const i = EC.indexOf('if (d.sessionExpress !== undefined)');
     const corps = EC.slice(i, EC.indexOf('\n    }', i));
-    assert.match(corps, /faireUneSessionExpress\(/, 'la séance doit se fabriquer');
+    // LA FABRIQUE EST PASSÉE DANS UNE FONCTION À PART le 1er décembre, quand
+    // l'aperçu est arrivé : il montre les jeux qui partiront, donc il doit
+    // sortir de la MÊME fabrique que le lancement. Le geste l'appelle, et elle
+    // fabrique — les deux moitiés se gardent ici.
+    assert.match(corps, /sessionExpressDeLaClasse\(/, 'la séance doit se fabriquer');
+    const j = EC.indexOf('function sessionExpressDeLaClasse(');
+    assert.ok(j >= 0, 'la fabrique commune a disparu');
+    assert.match(EC.slice(j, EC.indexOf('\n}', j)), /faireUneSessionExpress\(/, 'la fabrique ne fabrique plus');
     assert.match(corps, /donnerAuServeur\(/, 'elle doit monter au serveur');
     assert.match(corps, /imposerLaSeance\(/, 'et s\'ouvrir chez les élèves');
     assert.match(corps, /Shortcodes\.encodePath\(/, 'et montrer son code');

@@ -51,6 +51,7 @@ function tauxDit(classe, id) {
  * @param {Function} o.garder      (reglage) => Promise — garde la liste pour la classe
  * @param {Function} [o.bilanFrais] () => Promise<Array> — le bilan à jour
  * @param {Function} o.lancer      ({niveau, themes, clefs, graine}) => Promise<boolean>
+ * @param {Function} [o.apercu]    ({niveau, themes, clefs, graine}, retour) : jouer ce sujet en essai
  */
 export function ouvrirLaFenetreDAutomatismes(o) {
     const etat = {
@@ -95,6 +96,7 @@ export function ouvrirLaFenetreDAutomatismes(o) {
             </div>
             <div class="ec-echeance-gestes epa-pied">
                 <button type="button" class="ec-bouton" data-epreuve-auto-go>Lancer l'épreuve</button>
+                ${o.apercu ? '<button type="button" class="ec-bouton ec-bouton--doux" data-epreuve-auto-apercu>👁 Voir comme un élève</button>' : ''}
                 <button type="button" class="ec-bouton ec-bouton--doux" data-epreuve-auto-imprimer>🖨 Imprimer ce sujet</button>
                 <span class="ec-note">Le même sujet à l'écran et sur papier, avec son corrigé sur une page à part.</span>
             </div>
@@ -265,6 +267,23 @@ export function ouvrirLaFenetreDAutomatismes(o) {
                 + 'Autorisez les fenêtres pour ce site, puis réessayez.', 'error');
         }
     };
+    // L'APERÇU — Rémy : « on pourrait avoir des apercus pour automatisme et
+    // session express ». On voyait déjà les dix QUESTIONS ; on ne voyait pas
+    // l'ÉCRAN que l'élève aura devant lui — la copie, le pavé, le temps.
+    //
+    // LA FENÊTRE SE CACHE, ELLE NE SE FERME PAS : le sujet qu'on vient de
+    // régler question par question doit être là au retour, avec « Lancer »
+    // sous la main. Elle passerait sinon PAR-DESSUS le jeu (elle est plus
+    // haute dans l'empilement), et la refermer perdrait le réglage.
+    const voir = q('[data-epreuve-auto-apercu]');
+    if (voir) voir.onclick = () => {
+        const s = sujet();
+        if (!s) return;
+        const voile = boite.closest('.modal-overlay');
+        if (voile) voile.style.display = 'none';
+        o.apercu(s, () => { if (voile && voile.isConnected) voile.style.display = 'flex'; });
+    };
+
     q('[data-epreuve-auto-go]').onclick = async () => {
         const s = sujet();
         if (!s) return;

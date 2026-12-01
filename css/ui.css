@@ -989,6 +989,13 @@
    « on pourrait même donner un code express » : il est dicté devant une
    classe, souvent en tenant la tablette à bout de bras. Chiffres tabulaires et
    lettres espacées — « MHC-MML-CTM » s'épelle groupe par groupe. */
+/* L'APERÇU DE LA SESSION EXPRESS : la liste des jeux qui partiront. Rémy : « on
+   pourrait avoir des apercus pour automatisme et session express ». Des lignes
+   numérotées et aérées — on la lit en trois secondes, avant de lancer. */
+.ec-express-jeux { margin: 10px 0 14px; padding-left: 1.6em; display: flex; flex-direction: column; gap: 8px; }
+.ec-express-jeux li::marker { font-weight: 800; color: var(--primary-texte); }
+/* La phrase du jeu SOUS son titre : collée à lui, on lisait « Math TetrisCombine ». */
+.ec-express-jeux .ec-note { display: block; margin-top: 2px; }
 .ec-express-code {
     font-size: 1.9rem; font-weight: 800; letter-spacing: .12em;
     text-align: center; margin: 14px 0; color: var(--primary-texte);
