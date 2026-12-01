@@ -27,7 +27,6 @@ import { getActiveProfile } from './profile.js';
 // requête cachée derrière un appel qui a l'air gratuit.
 import { reglageSite } from './reglagesSite.js';
 import { copieDEssai } from './copieDEssai.js';
-import { toutOuvert } from './seanceDistante.js';
 
 /**
  * LE MODE LIBRE, QUAND IL N'Y A PAS DE SERVEUR DU TOUT.
@@ -62,10 +61,9 @@ export function modeLibre() {
         if (v === '1') return true;
         if (v === '0') return false;
     } catch (e) { /* stockage refusé : on passe à l'autorité suivante */ }
-    // LE PROFESSEUR DEVANT SA CLASSE PASSE AVANT LE RÉGLAGE DU SITE. Rémy :
-    // « 10 minutes avant la fin ouvrir tous les exercices » — c'est ouvert pour
-    // SA classe, pour quelques minutes, même quand le site est fermé à tous.
-    if (toutOuvert()) return true;
+    // « TOUT OUVRIR » N'OUVRE PLUS LE CATALOGUE. Il le faisait du 27 novembre
+    // au 1er décembre ; Rémy : « ca voulait dire autoriser tous les exercices
+    // du parcours pas rouvrir leur session ». Voir `ordreLibreMaintenant`.
     const duServeur = reglageSite('modeLibre');
     if (typeof duServeur === 'boolean') return duServeur;
     // SUR UNE COPIE D'ESSAI, LE REPLI EST « OUVERT », et il faut dire pourquoi.

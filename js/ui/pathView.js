@@ -44,6 +44,7 @@ import { prendreOuverture, ouvrirLaRoute, recompensesNouvelles } from './ouvertu
 import {
     LONGUEUR_CLE, normaliserCle, verifierCle, finDe, etatVerrou, clefOuverture, direFermeture
 } from '../core/verrou.js';
+import { ordreLibreMaintenant } from '../core/seanceDistante.js';
 import { showModal, showToast, showAlert } from './modal.js';
 import { laCameraEstPossible } from './scannerQr.js';
 import { scannerUnCodeDeSeance } from './studentCodeUI.js';
@@ -945,8 +946,9 @@ function assignedSection() {
         resultats: assigned.resultats || {},
         recompenses: parJeu,
         seuilRecompense: etatJeux.seuil,
-        // L'élève choisit-il son ordre ? C'est une règle de la séance.
-        ordreLibre: !!policy.ordreLibre,
+        // L'élève choisit-il son ordre ? C'est une règle de la séance — ou,
+        // pour quelques minutes, le professeur qui vient de tout ouvrir.
+        ordreLibre: ordreLibreMaintenant(policy),
         // ET SON HABILLAGE AUSSI. `styleDeLaSeance` rend celui que la séance
         // impose, ou celui du poste quand elle laisse le choix.
         style: styleDeLaSeance(policy),

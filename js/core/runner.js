@@ -41,7 +41,9 @@ import { reglerCalculatrice, signalerNouvelleQuestion } from '../ui/calculatrice
 import { reglerBrouillon, oublierLeBrouillon } from '../ui/brouillon.js';
 import { surveillerEnonces } from '../ui/enonce.js';
 import { oublierLaSeance } from './memoireCourte.js';
-import { filtrerEtapes, peutSauter, estRetire, calculatriceAccordee } from './seanceDistante.js';
+import {
+    filtrerEtapes, peutSauter, estRetire, calculatriceAccordee, ordreLibreMaintenant, toutOuvert
+} from './seanceDistante.js';
 import { majFilSeance, cacherFilSeance } from '../ui/filSeance.js';
 
 // --- LE RÉGIME DU ✓ ET DU ✗ : UNE CASE COCHÉE, PAS UN AUTOMATE ----------------
@@ -314,6 +316,12 @@ export class Runner {
         // que l'élève CHOISIT par où il commence. Sans elle, le logiciel
         // choisirait à sa place une séance dont tout l'intérêt est qu'il
         // choisisse. L'accueil, lui, ne fait que montrer.
+        // (C'EST BIEN `policy.ordreLibre` ICI, ET NON `ordreLibreMaintenant` :
+        // quand le professeur vient d'ouvrir toutes les étapes, l'élève a DÉJÀ
+        // choisi la sienne sur le plan de l'accueil. Lui remontrer une carte
+        // pour qu'il la choisisse une seconde fois — VU avec
+        // tools/toutOuvrir.mjs : il cliquait la troisième étape et retombait
+        // sur la carte.)
         else if (this.avecCarte && !(this.sansCarteDOuverture && !this.policy.ordreLibre)) {
             this.showPathMap();
         } else this.runStep();
@@ -1000,6 +1008,46 @@ export class Runner {
         return true;
     }
 
+    /**
+     * LA DERNIÈRE DE LA LISTE N'EST PAS LA DERNIÈRE À FAIRE.
+     *
+     * Rémy, 1er décembre, sur « Ouvrir toutes les étapes » : « ca voulait dire
+     * autoriser tous les exercices du parcours ». Les étapes ouvertes, un
+     * élève prend celle qu'il veut — la troisième d'abord, par exemple. Or le
+     * meneur avance d'UN CRAN après chaque étape validée : parti de la
+     * troisième sur trois, il tombait hors de la liste, lisait « c'était la
+     * dernière » et proposait « Voir mon bilan » à un élève à qui il restait
+     * deux étapes. MESURÉ dans deux navigateurs (tools/toutOuvrir.mjs) avant
+     * la correction : « Voir mon bilan », puis le bilan.
+     *
+     * Le même défaut dormait dans les séances à ordre libre depuis toujours ;
+     * il ne se voyait pas parce que la carte, elle, compte ce qui reste
+     * (prochaineObligatoire) et que presque personne ne commence par la fin.
+     *
+     * DONC : quand l'étape suivante n'existe pas ou est déjà faite, et qu'il
+     * en reste une obligatoire, c'est elle la suivante.
+     *
+     * ON NE LE FAIT QUE SI L'ORDRE A ÉTÉ LIBRE pendant cette séance — et l'on
+     * s'en SOUVIENT (ordreLibreVu, posé au lancement de chaque étape) plutôt
+     * que de le redemander à l'instant : le professeur ouvre dix minutes
+     * avant la sonnerie, l'élève lance la dernière étape, la fenêtre se
+     * referme pendant qu'il travaille. À la validation l'ordre n'est plus
+     * libre, et l'élève se retrouverait devant le même « Voir mon bilan ».
+     *
+     * ET JAMAIS DANS UNE SÉANCE EN ORDRE IMPOSÉ : en évaluation, une étape
+     * ratée fait avancer quand même (allowRetryStep à faux). Y revenir
+     * d'office après la dernière la ferait repasser, ce que ce réglage
+     * existe pour interdire.
+     */
+    revenirSurCeQuiReste() {
+        if (!this.ordreLibreVu && !ordreLibreMaintenant(this.policy)) return;
+        const faites = this.etapesFaites();
+        const visee = this.steps[this.index];
+        if (visee && !faites.has(visee.stepId)) return;
+        const reste = prochaineObligatoire(this.steps, faites);
+        if (reste !== -1) this.index = reste;
+    }
+
     /** Ce qui est fait : la mémoire de la séance ET celle du parcours assigné. */
     etapesFaites() {
         const assigne = this.isStudentPath ? state.studentPath : null;
@@ -1048,8 +1096,14 @@ export class Runner {
             - travailCarte.filter(s => faites.has(s.stepId)).length;
         const legende = fini
             ? 'Toutes les étapes sont faites. Il ne reste qu\'à voir ton bilan.'
-            : (this.policy.ordreLibre
-                ? 'Choisis l\'étape que tu veux faire : l\'ordre est libre.'
+            : (ordreLibreMaintenant(this.policy)
+                // DEUX FAÇONS D'ÊTRE LIBRE, DEUX PHRASES : la séance qui le veut
+                // depuis le début, et le professeur qui vient de tout ouvrir —
+                // l'élève doit savoir que c'est LUI qui a ouvert, et que cela
+                // se refermera.
+                ? (toutOuvert() && !this.policy.ordreLibre
+                    ? 'Ton professeur a ouvert toutes les étapes : choisis celle que tu veux.'
+                    : 'Choisis l\'étape que tu veux faire : l\'ordre est libre.')
                 // LE POINT NE SE POSE PAS SUR UN TITRE QUI EN A DÉJÀ UN.
                 // « Prochaine étape : Segment, Droite ou Demi-droite ?. » —
                 // vu à l'écran d'un élève. Un titre d'exercice finit souvent
@@ -1093,7 +1147,7 @@ export class Runner {
             currentIndex: prochaine,
             recompenses: parJeu,
             seuilRecompense: etat.seuil,
-            ordreLibre: !!this.policy.ordreLibre,
+            ordreLibre: ordreLibreMaintenant(this.policy),
             ouverture,
             gagnes,
             onNodeClick: (i, statut) => {
@@ -1170,6 +1224,11 @@ export class Runner {
         if (this.index >= this.steps.length) return this.finish();
 
         const step = this.steps[this.index];
+
+        // On retient que l'ordre a été libre au moins une fois : voir
+        // revenirSurCeQuiReste, qui en a besoin quand la fenêtre se referme
+        // pendant que l'élève travaille.
+        if (ordreLibreMaintenant(this.policy)) this.ordreLibreVu = true;
 
         // LA FENÊTRE D'UN MOT NE SURVIT PAS À L'ÉTAPE QU'ELLE SURMONTAIT.
         this.effacerLeMot();
@@ -2222,6 +2281,7 @@ export class Runner {
                 && (this.steps[this.index].bonus || this.steps[this.index].facultatif)) {
                 this.index++;
             }
+            if (passed) this.revenirSurCeQuiReste();
             this.showStepResult(passed, solved, required, cadeau, step);
         } else {
             this.showStepResult(false, solved, required, null, step);

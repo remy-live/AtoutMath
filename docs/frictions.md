@@ -8873,3 +8873,19 @@ deux** — 19 novembre
   professeur — un défi lancé, des scores qui montent, un battement qui change
   quelque chose. `tools/sondeAutomatismesClasse.mjs` sait déjà ouvrir des
   pages d'élèves : il faudrait le sortir en aide.
+
+**Un clic lancé par le script traverse ce qui recouvre l'écran** — 1er décembre 2026
+
+- *Ce que je voulais faire* — suivre l'élève jusqu'à la fin d'une étape, dans
+  la sonde à deux navigateurs de « Ouvrir toutes les étapes ».
+- *Ce qui a coûté* — trois lancements de la sonde (une minute chacun) et un
+  détour par `elementFromPoint` : la fenêtre « Début de la séance » recouvrait
+  l'écran de l'élève depuis sa connexion, et la sonde ne l'avait jamais su,
+  parce qu'elle cliquait par `evaluate(() => b.click())`. Tout ce qu'elle
+  avait « mesuré » jusque-là l'était sur un élève qui n'existe pas.
+- *Combien de fois* — | (et la même famille que « forcer le clic ne coche
+  rien », déjà payée).
+- *Ce qui manque* — `await s.cliquerCommeUnDoigt(page, sélecteur)` pour les
+  pages d'élèves ouvertes à côté de la sonde : un vrai clic, qui nomme QUI est
+  dessus quand il n'aboutit pas, au lieu d'un `.click()` de script qui passe
+  à travers.

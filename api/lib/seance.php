@@ -266,12 +266,21 @@ function etatDeSeance(array $eleve): array
 
     // ── TOUT EST-IL OUVERT, MAINTENANT ? ────────────────────────────────────
     //
-    // RÉMY : « 10 minutes avant la fin ouvrir tous les exercices ». TANT QU'IL
-    // DURE, il passe par-dessus tout ce qui ferme : le catalogue fermé, la
-    // porte « hors séance », le plein écran et le profil fermé de la séance
-    // imposée — fermer le catalogue pendant ces minutes n'y change rien, c'est
-    // son propre bouton (« Refermer les exercices ») qui le referme. La séance,
-    // elle, reste là : l'élève qui veut la finir la retrouve.
+    // RÉMY, 27 novembre : « 10 minutes avant la fin ouvrir tous les
+    // exercices ». Je l'avais lu « tout le catalogue », et ce réglage passait
+    // par-dessus tout ce qui ferme : catalogue, porte « hors séance », plein
+    // écran et profil fermé de la séance imposée.
+    //
+    // RÉMY, 1er décembre, après l'avoir essayé en classe : « ca ne fonctionne
+    // pas chez les élèves » — puis : « en fait le tout ouvrir ca voulait dire
+    // autoriser tous les exercices du PARCOURS pas rouvrir leur session (qui
+    // peut être à part du coup) ».
+    //
+    // IL N'OUVRE DONC PLUS RIEN ICI. Le serveur ne fait plus que PORTER
+    // l'heure de fin ; c'est l'ardoise qui s'en sert, pour ouvrir toutes les
+    // étapes du parcours à la fois (`ordreLibreMaintenant`, côté élève). Le
+    // catalogue garde son propre interrupteur, et la séance imposée ses
+    // propres règles : `$toutOuvert` ne sert plus qu'à rendre l'heure.
     //
     // ON ENVOIE L'INSTANT DE FIN, comme pour le compte à rebours : une
     // ardoise qui perd le réseau referme la porte toute seule à l'heure dite,
@@ -391,7 +400,7 @@ function etatDeSeance(array $eleve): array
                        // côté d'elle : c'est elle que l'élève reçoit, et un
                        // drapeau rangé ailleurs serait à retrouver au bon
                        // moment. Rémy : « oui si la séance est imposée ».
-                       'pleinEcran' => !$toutOuvert && (bool) ($classe['impose_ecran_seance'] ?? 1),
+                       'pleinEcran' => (bool) ($classe['impose_ecran_seance'] ?? 1),
                        // ── LE PROFIL EST-IL FERMÉ POUR CET ÉLÈVE-CI ? ───────
                        //
                        // RÉMY : « il ne peut accéder à son profil que si je
@@ -415,7 +424,7 @@ function etatDeSeance(array $eleve): array
                        // doit retrouver son profil TOUT DE SUITE — pas au
                        // prochain aller-retour réseau, et pas jamais s'il
                        // travaille dans le train.
-                       'profilFerme' => !$toutOuvert && (bool) ($classe['impose_ecran_seance'] ?? 1)
+                       'profilFerme' => (bool) ($classe['impose_ecran_seance'] ?? 1)
                            && empty($classe['impose_profil_ouvert'])
                            && !$profilRenduALui,
                        'path' => json_decode($p['data'], true)];
@@ -458,7 +467,7 @@ function etatDeSeance(array $eleve): array
     return [
         'className' => $classe['name'],
         'classCode' => $classe['join_code'],
-        'locked'    => !$toutOuvert && (bool) $classe['locked'],
+        'locked'    => (bool) $classe['locked'],
         'toutOuvertJusqua' => $toutOuvert ? $toutOuvertJusqua : null,
         'pause'     => $enPause,
         'notice'    => $classe['notice'] !== null && $classe['notice'] !== '' ? $classe['notice'] : null,
@@ -475,7 +484,7 @@ function etatDeSeance(array $eleve): array
         // CONCLUSION — « c'est fermé pour toi, en ce moment ». C'est la même
         // raison que pour le compte à rebours : une règle recalculée sur trente
         // appareils finit par diverger de celle du serveur.
-        'horsSeance' => !$toutOuvert && !empty($classe['hors_seance']) && !$imposeId,
+        'horsSeance' => !empty($classe['hors_seance']) && !$imposeId,
         'horsSeanceMot' => trim((string) ($classe['hors_seance_mot'] ?? '')) !== ''
             ? (string) $classe['hors_seance_mot']
             : 'Pour l\'instant, AtoutMath ne s\'ouvre qu\'au collège, '

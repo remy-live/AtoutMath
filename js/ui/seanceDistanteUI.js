@@ -21,6 +21,7 @@
 import { ceQueVoitLEleve, direLu } from '../core/seanceDistante.js';
 import { state } from '../core/state.js';
 import { showModal, showToast } from './modal.js';
+import { renderStudentPathView } from './pathView.js';
 
 export function initSeanceDistanteUI() {
     document.addEventListener('seance_distante', () => rendre());
@@ -55,22 +56,41 @@ function rendre() {
 
 /* ------------------------------------------------------------ Tout ouvert */
 
+/** Le plan de l'accueil, et la carte du meneur si c'est elle qu'on regarde. */
+function redessinerLesCartes() {
+    try { renderStudentPathView(); } catch (e) { /* pas d'accueil à l'écran */ }
+    const meneur = state.activeSequenceRunner;
+    // `.run-carte` : la carte entre deux étapes. Pendant une question on ne
+    // touche à rien — la carte se dessinera, à jour, quand il y reviendra.
+    if (meneur && typeof meneur.showPathMap === 'function'
+        && document.querySelector('#game-layer .run-carte')) {
+        meneur.showPathMap();
+    }
+}
+
 // ON LE DIT UNE FOIS, À L'OUVERTURE. Rémy : « 10 minutes avant la fin ouvrir
-// tous les exercices ». Le catalogue réapparaît dans la barre sans un bruit ;
-// sans ce mot, l'élève penché sur sa séance ne saurait pas qu'il peut aller
-// ailleurs — et celui qui s'en aperçoit croirait à une erreur. On ne le
-// redit pas à chaque battement : seulement quand la porte s'ouvre, et quand
-// elle se referme.
+// tous les exercices » — ceux du PARCOURS, il l'a précisé le 1er décembre. Les
+// cadenas tombent sans un bruit ; sans ce mot, l'élève penché sur son étape ne
+// saurait pas qu'il peut en choisir une autre. On ne le redit pas à chaque
+// battement : seulement quand les étapes s'ouvrent, et quand elles se
+// referment.
+//
+// ET LES DEUX CARTES SE REDESSINENT À CET INSTANT. Le plan de l'accueil et la
+// carte du meneur calculent le cadenas de chaque étape AU MOMENT où ils se
+// dessinent : sans cela, l'élève lirait « toutes les étapes sont ouvertes »
+// devant une carte encore cadenassée, jusqu'à son prochain clic. VU avec
+// tools/toutOuvrir.mjs avant d'ajouter ces lignes.
 let ouvertAvant = false;
 function annoncerToutOuvert(secondes) {
     const ouvert = secondes > 0;
     if (ouvert === ouvertAvant) return;
     ouvertAvant = ouvert;
+    redessinerLesCartes();
     if (ouvert) {
         const min = Math.max(1, Math.round(secondes / 60));
-        showToast(`Tous les exercices sont ouverts pendant ${min} minute${min > 1 ? 's' : ''} : va jouer à ce que tu veux !`, 'success', 6000);
+        showToast(`Toutes les étapes de ton parcours sont ouvertes pendant ${min} minute${min > 1 ? 's' : ''} : choisis celle que tu veux.`, 'success', 6000);
     } else {
-        showToast('Les exercices se referment : retour à ta séance.', 'info', 5000);
+        showToast('Les étapes se referment : ton parcours reprend son ordre.', 'info', 5000);
     }
 }
 

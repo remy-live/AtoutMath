@@ -625,8 +625,8 @@ json('/teacher/class', ['classId' => $classId, 'action' => 'automatismes', 'regl
 
 // ── TOUT OUVRIR, POUR QUELQUES MINUTES ─────────────────────────────────────
 //
-// Rémy : « 10 minutes avant la fin ouvrir tous les exercices ». Ouvert, il
-// passe par-dessus le catalogue fermé ; zéro le referme ; et l'heure de fin
+// Rémy : « 10 minutes avant la fin ouvrir tous les exercices » — ceux du
+// parcours. Le serveur porte l'heure de fin ; zéro referme ; et l'heure de fin
 // est bornée à une heure.
 json('/teacher/class', ['classId' => $classId, 'action' => 'lock', 'locked' => true], $jetonProf);
 $r = json('/teacher/class', ['classId' => $classId, 'action' => 'toutOuvrir', 'minutes' => 10], $jetonProf);
@@ -635,7 +635,11 @@ verifier('le professeur ouvre tout pour dix minutes', $r['code'] === 200 && abs(
 $s = json('/session', [], $lea)['json']['session'] ?? [];
 verifier('L\'OUVERTURE ARRIVE À L\'ÉLÈVE, avec son heure de fin',
     (int) ($s['toutOuvertJusqua'] ?? 0) === $fin);
-verifier('et elle passe par-dessus le catalogue fermé', ($s['locked'] ?? null) === false);
+// LE 1er DÉCEMBRE, RÉMY : « en fait le tout ouvrir ca voulait dire autoriser
+// tous les exercices du parcours pas rouvrir leur session ». L'ouverture ne
+// touche donc plus au catalogue : il reste fermé s'il l'était.
+verifier('MAIS ELLE NE ROUVRE PLUS LE CATALOGUE : ce sont les étapes du parcours qui s\'ouvrent',
+    ($s['locked'] ?? null) === true);
 $r = json('/teacher/class', ['classId' => $classId, 'action' => 'toutOuvrir', 'minutes' => 500], $jetonProf);
 verifier('une ouverture ne dure pas plus d\'une heure',
     (int) ($r['json']['jusqua'] ?? 0) <= time() + 3600);

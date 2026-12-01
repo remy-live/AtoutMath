@@ -10828,3 +10828,57 @@ les exercices du parcours par rouvri leur session (aqui peut être à aprt du
 cuop) » — c'est-à-dire : OUVRIR TOUTES LES ÉTAPES DU PARCOURS aux élèves (sans
 attendre qu'ils aient réussi la précédente), et NON rouvrir leur session, qui
 peut être un réglage à part.
+
+#### CE QUI A ÉTÉ FAIT POUR LA REMARQUE 77
+
+**J'AVAIS MAL LU LA DEMANDE DU 27 NOVEMBRE**, et c'est ce qui « ne
+fonctionnait pas ». « ouvrir tous les exercices » : j'avais ouvert le
+CATALOGUE à la classe, en levant au passage la séance qui retient l'élève
+(plein écran, profil fermé, verrou). Rémy parlait des exercices DU PARCOURS.
+Devant une séance imposée, l'élève voyait donc revenir son profil et le mode
+libre — et ses étapes garder leurs cadenas, la seule chose demandée.
+
+Ce que fait maintenant le bouton, qui s'appelle « Ouvrir toutes les étapes » :
+
+- il LÈVE L'ORDRE des étapes pour la durée choisie : toutes celles du parcours
+  s'ouvrent, sur la carte de l'accueil comme sur celle de la séance, au
+  battement suivant (dix secondes au plus) et sans recharger. Un mot le dit à
+  l'élève — « Toutes les étapes de ton parcours sont ouvertes pendant
+  10 minutes : choisis celle que tu veux. » —, un autre quand elles se
+  referment ;
+- il ne touche PLUS au catalogue, ni à la séance imposée : l'élève reste
+  retenu dans sa séance, plein écran et profil fermé compris. Au serveur,
+  `toutOuvertJusqua` ne porte plus que l'heure ; `locked`, `pleinEcran`,
+  `profilFerme` et `horsSeance` gardent leurs propres règles ;
+- un JEU DE RÉCOMPENSE ne s'ouvre pas pour autant, ni une étape « à clé » :
+  ouvrir les étapes n'est pas offrir ce qui se gagne.
+
+**MESURÉ dans deux navigateurs** (`node tools/toutOuvrir.mjs` : le professeur
+dans « Le direct », l'élève entré par la porte, séance de trois étapes en
+ordre imposé) : avant l'appui, 2 cadenas sur 3 ; après, 0 ; le professeur
+referme, 2 ; le catalogue reste caché du début à la fin, et la séance retient
+toujours l'élève.
+
+**UN DÉFAUT TROUVÉ EN ALLANT AU BOUT DU GESTE.** Les étapes ouvertes, l'élève
+prend la troisième d'abord. Le meneur avance d'un cran après chaque étape
+validée : il tombait hors de la liste et proposait « Voir mon bilan » — puis
+le bilan — à un élève à qui il restait deux étapes. Vu de mes yeux avant de
+corriger. Le même défaut dormait dans les séances à ordre libre depuis
+toujours. Désormais, quand l'étape suivante n'existe pas ou est déjà faite et
+qu'il en reste une obligatoire, c'est elle la suivante (`revenirSurCeQuiReste`)
+— y compris si la fenêtre s'est refermée pendant que l'élève travaillait, ce
+qui arrive par construction « dix minutes avant la fin ». Après : « Voir ma
+carte », et la carte dit « Continuer ».
+
+**CE QUE JE N'AI PAS FAIT.** « leur session (qui peut être à part du coup) » :
+rouvrir le catalogue en fin d'heure n'a plus de bouton dans le direct. S'il le
+veut, ce sera un second interrupteur, distinct de celui-ci.
+
+Épreuves : `tests/toutOuvrir.test.mjs` (15), onze remises de défaut vues
+tomber ; `php tools/testApi.php` vérifie que le verrou de la classe tient
+pendant l'ouverture.
+
+### 78. « on pourrait jouer au multi kart à 15 ? » — 1er décembre
+
+Une question, pendant que je travaillais sur « Tout ouvrir » : la course de
+karts à plusieurs peut-elle se jouer à quinze ?

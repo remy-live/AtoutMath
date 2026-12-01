@@ -3323,16 +3323,21 @@ function barrePiloteHtml() {
  * d'une main, en parlant.
  */
 /**
- * TOUT OUVRIR, POUR QUELQUES MINUTES — le geste de fin d'heure.
+ * OUVRIR TOUTES LES ÉTAPES DU PARCOURS, POUR QUELQUES MINUTES — le geste de fin
+ * d'heure.
  *
- * RÉMY : « quand on est en direct, les élèves font leur exercice et j'aimerais
- * par exemple 10 minutes avant la fin ouvrir tous les exercices ».
+ * RÉMY, 27 novembre : « quand on est en direct, les élèves font leur exercice
+ * et j'aimerais par exemple 10 minutes avant la fin ouvrir tous les
+ * exercices ». Je l'avais compris « tout le catalogue », et le bouton
+ * s'appelait « Tout ouvrir ». RÉMY, 1er décembre, après l'avoir essayé en
+ * classe : « ca ne fonctionne pas chez les élèves », puis « en fait le tout
+ * ouvrir ca voulait dire autoriser tous les exercices du parcours pas rouvrir
+ * leur session (qui peut être à part du coup) ».
  *
- * À CÔTÉ DE « Fermer le catalogue », parce que c'est son contraire et que l'on
- * cherche l'un là où l'on a vu l'autre. Mais ce n'est pas le même geste : le
- * verrou est un état qu'on pose pour l'heure, celui-ci une récréation qui se
- * referme d'elle-même — d'où la durée, et l'heure de fin écrite sur le bouton
- * une fois ouvert, pour qu'on sache sans calculer quand les élèves reviendront.
+ * LE BOUTON DIT DONC CE QU'IL OUVRE — « les étapes » —, pour qu'on ne le
+ * prenne plus pour le contraire de « Catalogue fermé », qui reste juste
+ * au-dessus avec son propre interrupteur. Il se referme de lui-même : d'où la
+ * durée, et l'heure de fin écrite dessus une fois ouvert.
  */
 function toutEstOuvert(info) {
     return !!(info && info.toutOuvertJusqua && info.toutOuvertJusqua * 1000 > Date.now());
@@ -3343,16 +3348,16 @@ function boutonToutOuvrir(info) {
         const heure = `${fin.getHours()} h ${String(fin.getMinutes()).padStart(2, '0')}`;
         return `<button type="button" class="ec-pilote-btn ec-bascule ec-pilote-btn--actif" data-tout-ouvrir="0"
                     aria-pressed="true"
-                    title="Les élèves retrouvent tout de suite ce que vous leur donnez.">
-                <i class="ec-bascule-i" aria-hidden="true"></i>Tout ouvert jusqu'à ${heure} · Refermer
+                    title="Les étapes du parcours reprennent tout de suite leur ordre : il faut de nouveau réussir l'une pour ouvrir la suivante.">
+                <i class="ec-bascule-i" aria-hidden="true"></i>Étapes ouvertes jusqu'à ${heure} · Refermer
             </button>`;
     }
     const choix = [5, 10, 15, 20, 30].map(m =>
         `<option value="${m}"${m === 10 ? ' selected' : ''}>${m} min</option>`).join('');
     return `<span class="ec-pilote-tout">
             <button type="button" class="ec-pilote-btn ec-bascule" data-tout-ouvrir="1" aria-pressed="false"
-                    title="Tout le catalogue s'ouvre à cette classe, même pendant une séance imposée, puis se referme seul.">
-                <i class="ec-bascule-i" aria-hidden="true"></i>Tout ouvrir
+                    title="Toutes les étapes du parcours s'ouvrent aux élèves, sans attendre qu'ils aient réussi la précédente, puis se referment seules. Le catalogue, lui, ne change pas.">
+                <i class="ec-bascule-i" aria-hidden="true"></i>Ouvrir toutes les étapes
             </button>
             <select id="ec-tout-minutes" class="ec-champ ec-champ--court" aria-label="Pendant combien de minutes">${choix}</select>
         </span>`;

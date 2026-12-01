@@ -183,16 +183,40 @@ export function resteOuvert(maintenant = Math.floor(Date.now() / 1000)) {
 }
 
 /**
- * LE PROFESSEUR A-T-IL OUVERT TOUS LES EXERCICES, MAINTENANT ?
+ * LE PROFESSEUR A-T-IL OUVERT TOUTES LES ÉTAPES DU PARCOURS, MAINTENANT ?
  *
- * Rémy : « quand on est en direct, les élèves font leur exercice et j'aimerais
- * par exemple 10 minutes avant la fin ouvrir tous les exercices ». Le serveur
- * a déjà levé ce qui fermait (catalogue, plein écran, profil) ; reste à ouvrir
- * le catalogue même quand le libre accès du site est éteint — c'est
- * `modeLibre` qui demande ici.
+ * Rémy, 27 novembre : « quand on est en direct, les élèves font leur exercice
+ * et j'aimerais par exemple 10 minutes avant la fin ouvrir tous les
+ * exercices ». Je l'avais compris « tout le catalogue ». Rémy, 1er décembre,
+ * après l'avoir essayé : « ca ne fonctionne pas chez les élèves », puis « en
+ * fait le tout ouvrir ca voulait dire autoriser tous les exercices du
+ * parcours pas rouvrir leur session (qui peut être à part du coup) ».
+ *
+ * C'EST DONC LE PARCOURS QUI S'OUVRE : pendant ces minutes, l'élève choisit
+ * n'importe quelle étape sans avoir réussi la précédente — voir
+ * `ordreLibreMaintenant`. Le catalogue, le plein écran et le profil ne
+ * bougent plus : ils ont leurs propres réglages.
  */
 export function toutOuvert(maintenant) {
     return resteOuvert(maintenant) > 0;
+}
+
+/**
+ * L'ÉLÈVE CHOISIT-IL SON ÉTAPE, LÀ, TOUT DE SUITE ?
+ *
+ * Deux raisons de dire oui : la SÉANCE le veut (`policy.ordreLibre`, un
+ * réglage du parcours), ou le PROFESSEUR vient de tout ouvrir pour quelques
+ * minutes. Les trois endroits qui posaient la question — le plan de
+ * l'accueil, la carte du meneur, sa légende — passent par ici : une copie
+ * oubliée, et l'étape serait ouverte sur un écran et fermée sur l'autre.
+ *
+ * CE QUI NE S'OUVRE PAS POUR AUTANT : une étape sous clé (une interrogation
+ * fermée par le professeur) et un jeu de récompense. `statutEtape` les traite
+ * avant de regarder l'ordre, et c'est voulu — « tout ouvrir » lève la
+ * chronologie, pas les portes qu'il a posées lui-même.
+ */
+export function ordreLibreMaintenant(policy, maintenant) {
+    return !!(policy && policy.ordreLibre) || toutOuvert(maintenant);
 }
 
 // LA PORTE SE REFERME À L'HEURE, MÊME SANS RÉSEAU. Le battement suivant le
