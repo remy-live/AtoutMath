@@ -52,6 +52,7 @@ import { relire as relirePriorites } from '../core/priorites.js';
 import { GLYPHES, egyptianSvgCadre, placerGlyphes } from '../core/figures.js';
 import { tracesDe, branchesCroix, TAILLE_CROIX } from '../core/cercleFigure.js';
 import { pourPdf, texteRiche, polycopieEnCouleur, modePolycopie, reglerModePolycopie,
+    polycopieIllustre, reglerPolycopieIllustre,
     optionsPolycopie, teindreDoc, poserTeinte, teindreHtml, encre, crayonDeChamps,
     ficheEnPortrait, reglerFichePortrait, fermerAutreFiche, mesureur, deposerLesRendus
 } from './ficheRendu.js';
@@ -383,6 +384,11 @@ function assurerModale() {
                         </select></label>
                     <label>Impression
                         <select id="fp-couleur" class="cfg-input"></select></label>
+                    <!-- Le dessin des enigmes, en option : voir printParcours.js,
+                         qui porte la meme case et dit pourquoi. -->
+                    <label class="fq-case" id="fp-dessins-champ" hidden
+                        title="Le pont, la barque, ceux qui attendent : le dessin prend le tiers de la case. Sans lui, les lignes sont plus hautes.">
+                        <input type="checkbox" id="fp-dessins"> Illustrer les énigmes</label>
                     <!-- LA TROISIÈME PORTE VERS LE PAPIER AVAIT CE TROU.
                          Rémy : « je voudrais que tous les exercices qui peuvent
                          prétendre à un champ remplissable puissent y avoir le
@@ -885,6 +891,10 @@ export function ouvrirFicheModal(exo, params, atelier = null, opts = {}) {
         rendre();
     };
     poserTeinte(modal.querySelector('#fp-apercu'));
+    const dessinsEl = modal.querySelector('#fp-dessins');
+    modal.querySelector('#fp-dessins-champ').hidden = !(rendu && rendu.illustre);
+    dessinsEl.checked = polycopieIllustre();
+    dessinsEl.onchange = () => { reglerPolycopieIllustre(dessinsEl.checked); rendre(); };
     // L'ORIENTATION DE LA FEUILLE. Comme la couleur : elle vaut pour celle-ci,
     // et devient le défaut des suivantes.
     const orientEl = modal.querySelector('#fp-orientation');

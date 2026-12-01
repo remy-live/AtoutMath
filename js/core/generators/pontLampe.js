@@ -105,8 +105,20 @@ export const pontLampeGenerator = {
                 // du PREMIER item et le pose en tête, alors qu'une feuille de
                 // quatre énigmes en porte quatre. Les vitesses de chacune sont
                 // écrites dans son propre bloc.
-                papier: 'Deux au plus sur le pont, et la lampe doit revenir. Deux qui '
-                    + 'traversent vont au rythme du plus lent. Écris les traversées et le total.',
+                //
+                // ET ELLE DIT LA NUIT ET LA LAMPE. Rémy, sur sa fiche : « on
+                // ne comprends rien sur le poly ». L'ancienne commençait par
+                // « Deux au plus sur le pont » : ni la nuit, ni la lampe unique,
+                // ni que les nombres sont des minutes. À l'écran le décor le
+                // dit ; sur une feuille, il n'y a que les mots.
+                //
+                // ET ELLE TIENT DANS LE PLAFOND DES ÉNONCÉS (160 signes — « les
+                // énoncés doivent être plus court, vraiment sans exception »). Ma
+                // première version en faisait 343 : l'épreuve des énoncés courts
+                // l'a refusée, à raison. Qui met combien, et l'objectif, sont
+                // dans la case de chaque énigme ; ici, seulement la règle.
+                papier: 'Il fait nuit, et il n\'y a qu\'UNE lampe. Deux au plus sur le pont, jamais '
+                    + 'sans la lampe : il faut donc la rapporter. À deux, on avance au pas du plus lent.',
                 html: `<div class="game-question pl-consigne">${consigne}</div>`
             },
             // LE TOTAL, ET NON LE CHEMIN : plusieurs chemins coûtent 17 minutes.

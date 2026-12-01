@@ -8690,3 +8690,35 @@ deux** — 19 novembre
   (ou le dise en tête de son verdict) quand un autre navigateur de sonde tourne
   déjà ; et que la sonde des diaporamas sache ne rejouer que les notions
   qu'on lui nomme, pour ne pas coûter cinquante minutes à chaque série.
+
+**Un verdict de harnais PÉRIMÉ se lit comme un verdict frais** — 1er décembre
+
+- *Ce que je voulais faire* — lire les trois verdicts de la v1284 avant de la
+  committer, pendant que d'autres remarques arrivaient.
+- *Ce qui a coûté* — un commit poussé avec une phrase fausse. Les harnais
+  écrivent toujours dans les mêmes fichiers (`tools/tmp/npm-test.txt`,
+  `api.txt`, `bout.txt`) ; j'ai lu ceux du passage d'AVANT — « HARNAIS FINIS
+  0 », « Tout passe » — alors que le nouveau en était à l'épreuve 5219. Le
+  `grep` des épreuves n'a rien rendu, et je ne l'ai pas vu : trois lignes
+  vertes sur quatre attendues ressemblent à quatre.
+- *Combien de fois* — | (et deux fois évité de justesse le 30 novembre, par un
+  `-nt` écrit à la main)
+- *Ce qui manque* — UNE commande pour les trois harnais, qui efface les
+  anciens verdicts en partant, écrit le commit et l'heure en tête du sien, et
+  rend UNE ligne finale — « TOUT EST VERT sur <commit> » ou la liste de ce qui
+  ne l'est pas. On ne lirait plus trois fichiers, et un verdict absent ne
+  pourrait plus passer pour un verdict vert.
+
+**Un défaut qui dépend du TIRAGE ne se reproduit pas en tirant une fois** — 1er décembre
+
+- *Ce que je voulais faire* — reproduire « la question n'est pas finie » de
+  Rémy (PGCD) sur la fiche du parcours.
+- *Ce qui a coûté* — quarante minutes et sept feuilles tirées (liste, tableau,
+  zébré, une, deux, trois colonnes), toutes justes : le défaut n'apparaît que
+  lorsque les SIX questions tirées finissent pareil. C'est son copier-coller,
+  relu mot à mot, qui a donné la piste — pas une mesure.
+- *Combien de fois* — |
+- *Ce qui manque* — `ficheParcoursEnPdf.mjs --cherche="au maximum"
+  --tirages=30` : retirer les questions N fois et dire dans combien de tirages
+  un texte manque, ou apparaît dans la consigne. Et, plus largement, lire le
+  texte collé par Rémy AVANT de choisir l'étage où chercher.

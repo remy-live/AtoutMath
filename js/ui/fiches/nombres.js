@@ -7,7 +7,7 @@
 import {
     ENCRE, champSurLePointille, TEINTES_FIGURE, blocsVoisins, boiteDe, dessinerMarque,
     echapperSheet, largeurTexte, largeurTrigo, ligneReponsePdf, rangDuBloc,
-    unite
+    rvbCss, unite
 } from './socle.js';
 // `texteRiche` DESSINE CE QUE LA POLICE DU PDF N'A PAS : les exposants, les
 // racines, le « ≈ ». « 10⁻¹² m » s'imprimerait vide sans lui.
@@ -22,7 +22,7 @@ import { ecrire as ecrireProp } from '../../core/proportion.js';
 // EXACTEMENT celle de l'écran, sans quoi la figure imprimée n'est plus la
 // figure vue — on prend donc la fonction du générateur, pas une copie.
 import { colonnesPour } from '../../core/generators/lireUneFraction.js';
-import { encre, polycopieEnCouleur, pourPdf } from '../ficheRendu.js';
+import { encre, polycopieEnCouleur, polycopieEnVraieCouleur, pourPdf } from '../ficheRendu.js';
 import { marqueSvg as marqueSvgRelier } from '../../core/relier.js';
 import { relire as relirePriorites } from '../../core/priorites.js';
 
@@ -2938,9 +2938,18 @@ function geoRanger(item, slot) {
     // qu'un crayon y tienne.
     const hautAxes = b.h * 0.66;
     const bande = hautAxes / Math.max(1, axes.length);
+    const rayon = Math.min(bande * 0.2, 3.4);
     return {
         m, axes, points, boite: b, x0, larg, pt,
-        rayon: Math.min(bande * 0.2, 3.4),
+        // LES BORNES ET LES LETTRES SE LISENT D'ABORD : ce sont elles qu'on
+        // regarde pour ranger. Rémy, sur sa fiche : « tu peux peut être écrire
+        // les bornes et le lettres plus grandes ». Mesuré sur la feuille : elles
+        // sortaient à la taille du reste (5,5 à 9,5 pt), soit une lettre de
+        // 2 mm dans une pastille de 7. La lettre remplit maintenant sa
+        // pastille, et la borne fait une fois et demie le corps.
+        ptBorne: Math.min(12, pt * 1.5),
+        ptLettre: Math.min(13, rayon * 3.4),
+        rayon,
         cran: Math.min(bande * 0.1, 1.8),
         intervalles: m.intervalles || 10,
         yDe: (i) => b.y + bande * (i + 0.62),
@@ -2948,6 +2957,16 @@ function geoRanger(item, slot) {
         px: (c) => x0 + (c / (m.intervalles || 10)) * larg
     };
 }
+
+/**
+ * UNE TEINTE PAR DROITE, EN VRAIE COULEUR. Les droites n'ont PAS la même
+ * échelle — c'est toute la difficulté de l'exercice —, et la couleur le dit
+ * avant qu'on ait lu les bornes : trois droites, trois teintes, et chaque
+ * lettre porte celle de sa droite. En noir et blanc, rien ne change.
+ */
+const TEINTES_RANGER = [[37, 99, 235], [234, 88, 12], [22, 163, 74], [147, 51, 234]];
+const teinteRanger = (axe) => (polycopieEnVraieCouleur() ? TEINTES_RANGER[axe % TEINTES_RANGER.length] : null);
+const pastelRanger = (c) => c.map(v => Math.round(v + (255 - v) * 0.8));
 
 function rangerPreviewHtml(item, slot, k, solution) {
     const g = geoRanger(item, slot);
@@ -2957,18 +2976,20 @@ function rangerPreviewHtml(item, slot, k, solution) {
 
     g.axes.forEach((a, i) => {
         const y = g.yDe(i);
+        const t = teinteRanger(i);
+        const trait = t ? rvbCss(t) : '#1a202c';
         html += `<div style="position:absolute; left:${g.x0 * k}px; top:${y * k}px;
-            width:${g.larg * k}px; height:${Math.max(1, 0.5 * k)}px; background:#1a202c"></div>`;
+            width:${g.larg * k}px; height:${Math.max(1, 0.5 * k)}px; background:${trait}"></div>`;
         for (let c = 0; c <= g.intervalles; c++) {
             const h = (c === 0 || c === g.intervalles) ? g.cran : g.cran * 0.6;
             html += `<div style="position:absolute; left:${g.px(c) * k}px;
                 top:${(y - h) * k}px; width:${Math.max(1, 0.45 * k)}px;
-                height:${2 * h * k}px; background:#1a202c"></div>`;
+                height:${2 * h * k}px; background:${trait}"></div>`;
         }
         [[0, a.min], [g.intervalles, a.max]].forEach(([c, v]) => {
             html += `<div style="position:absolute; left:${(g.px(c) - g.larg * 0.08) * k}px;
                 top:${(y + g.cran * 1.2) * k}px; width:${g.larg * 0.16 * k}px;
-                text-align:center; font-size:${police}px; font-weight:700;
+                text-align:center; font-size:${g.ptBorne * 0.3528 * k}px; font-weight:700;
                 color:#1a202c">${echapperSheet(ecrireDecimal(v, 3))}</div>`;
         });
     });
@@ -2977,13 +2998,15 @@ function rangerPreviewHtml(item, slot, k, solution) {
         const y = g.yDe(p.axe);
         const cx = g.px(p.cran);
         const cy = y - g.rayon - g.cran * 0.6;
+        const t = teinteRanger(p.axe);
         svg += `<circle cx="${(cx * k).toFixed(1)}" cy="${(cy * k).toFixed(1)}"
-            r="${(g.rayon * k).toFixed(1)}" fill="none" stroke="#1a202c"
+            r="${(g.rayon * k).toFixed(1)}" fill="${t ? rvbCss(pastelRanger(t)) : 'none'}"
+            stroke="${t ? rvbCss(t) : '#1a202c'}"
             stroke-width="${Math.max(1, 0.45 * k)}"/>`;
         html += `<div style="position:absolute; left:${(cx - g.rayon) * k}px;
             top:${(cy - g.rayon) * k}px; width:${2 * g.rayon * k}px;
             height:${2 * g.rayon * k}px; display:flex; align-items:center;
-            justify-content:center; font-size:${police * 0.95}px; font-weight:800;
+            justify-content:center; font-size:${g.ptLettre * 0.3528 * k}px; font-weight:800;
             color:#1a202c">${echapperSheet(p.lettre)}</div>`;
     });
 
@@ -3033,7 +3056,7 @@ function dessinerRangerPdf(doc, item, slot, solution) {
 
     g.axes.forEach((a, i) => {
         const y = g.yDe(i);
-        doc.setDrawColor(...ENCRE.trait);
+        doc.setDrawColor(...(teinteRanger(i) || ENCRE.trait));
         doc.setLineWidth(0.5);
         doc.line(g.x0, y, g.x0 + g.larg, y);
         doc.setLineWidth(0.45);
@@ -3042,22 +3065,29 @@ function dessinerRangerPdf(doc, item, slot, solution) {
             doc.line(g.px(c), y - h, g.px(c), y + h);
         }
         doc.setTextColor(...ENCRE.texte);
-        doc.setFontSize(g.pt);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(g.ptBorne);
         doc.text(pourPdf(ecrireDecimal(a.min, 3)), g.px(0),
-            y + g.cran * 1.2 + g.pt * 0.3528 * 0.8, { align: 'center' });
+            y + g.cran * 1.2 + g.ptBorne * 0.3528 * 0.8, { align: 'center' });
         doc.text(pourPdf(ecrireDecimal(a.max, 3)), g.px(g.intervalles),
-            y + g.cran * 1.2 + g.pt * 0.3528 * 0.8, { align: 'center' });
+            y + g.cran * 1.2 + g.ptBorne * 0.3528 * 0.8, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
     });
 
     g.points.forEach((p) => {
         const y = g.yDe(p.axe);
         const cx = g.px(p.cran);
         const cy = y - g.rayon - g.cran * 0.6;
-        doc.setDrawColor(...ENCRE.trait);
+        const t = teinteRanger(p.axe);
+        doc.setDrawColor(...(t || ENCRE.trait));
         doc.setLineWidth(0.45);
-        doc.circle(cx, cy, g.rayon, 'S');
-        doc.setFontSize(g.pt * 0.95);
-        doc.text(pourPdf(p.lettre), cx, cy + g.pt * 0.3528 * 0.35, { align: 'center' });
+        if (t) doc.setFillColor(...pastelRanger(t));
+        doc.circle(cx, cy, g.rayon, t ? 'FD' : 'S');
+        doc.setTextColor(...ENCRE.texte);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(g.ptLettre);
+        doc.text(pourPdf(p.lettre), cx, cy + g.ptLettre * 0.3528 * 0.35, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
     });
 
     const n = g.points.length;

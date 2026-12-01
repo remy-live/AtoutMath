@@ -2318,6 +2318,12 @@ export function degagerLePrefixe(textes) {
     const liste = (textes || []).map(t => String(t ?? ''));
     const rien = { prefixe: '', suffixe: '', textes: liste };
     if (liste.length < 2) return rien;
+    // DES QUESTIONS TOUTES IDENTIQUES N'ONT RIEN À DÉGAGER. « Écris l'abscisse
+    // de chaque point. », six fois, sous six axes différents : tout est commun,
+    // et comme « il doit rester quelque chose », on coupait n'importe où — il
+    // restait « Écris » sous chaque numéro. C'est le dessin qui change ici, pas
+    // la phrase ; on la laisse entière.
+    if (liste.every(t => t === liste[0])) return rien;
 
     // ── LE DÉBUT COMMUN ────────────────────────────────────────────────────
     let n = 0;
@@ -2352,13 +2358,54 @@ export function degagerLePrefixe(textes) {
     let suffixe = '';
     if (k) {
         const queue = reste0[0].slice(reste0[0].length - k);
-        // ON AVANCE JUSQU'AU PREMIER DÉBUT DE MOT : une fin commune commence
-        // rarement sur une limite propre — « …ppartient. » est commun à toutes
-        // sans être une phrase.
-        const m2 = queue.match(/[\s\u00a0]([^\s\u00a0].*)$/s);
-        const candidat = m2 ? m2[1] : '';
+        // OÙ COMMENCE LA FIN COMMUNE ? Rarement sur une limite propre :
+        // « …ppartient. » est commun à toutes sans être une phrase. On avance
+        // donc jusqu'au premier SÉPARATEUR — « , » « ; » « : » « . » « — » —,
+        // comme la tête recule jusqu'au sien.
+        //
+        // ── LE POLY DE RÉMY, 1er DÉCEMBRE ──────────────────────────────────
+        //
+        // « Pour le poly tu mets cela mais la question n'est pas finie. » On
+        // avançait jusqu'au premier DÉBUT DE MOT, sans exiger de séparateur.
+        // Trois problèmes finissaient par « Combien de trousses au maximum ? »,
+        // « …de sachets au maximum ? », « …de bouquets au maximum ? » : la queue
+        // commune était « s au maximum ? », et « au maximum ? » — douze signes,
+        // juste le plancher — montait derrière la consigne. Chaque question
+        // s'arrêtait à « Combien de trousses ».
+        //
+        // MESURÉ SUR LE CATALOGUE (135 exercices à fiche écrite, 40 tirages de
+        // six questions) : dix-neuf exercices pouvaient perdre ainsi un bout
+        // de leur question — « 29 dizaines | de mille = ? », « Combien | de
+        // cubes en tout ? », « Écris | l'abscisse de chaque point. ».
+        // (Un saut de ligne en est un aussi : sous un programme Python, « Que
+        // va afficher ce programme ? » est bien une phrase à part.)
+        const avecSep = queue.match(/(?:[,;:.\u2014][\s\u00a0]+|\n\s*)([^\s\u00a0].*)$/s);
+        const auMot = queue.match(/[\s\u00a0]([^\s\u00a0].*)$/s);
+        // SANS SÉPARATEUR, ON NE COUPE QUE DERRIÈRE UN NOMBRE. « 24 | est-il
+        // pair ou impair ? » se dégage très bien : ce qui reste est l'objet de
+        // la question, entier. « 29 dizaines | de mille = ? » non : ce qui
+        // reste est un bout de groupe nominal.
+        const sansLettres = (c) => reste0.every(t => !/\p{L}/u.test(t.slice(0, t.length - c.length)));
+        let candidat = avecSep ? avecSep[1].trim() : '';
+        if (!candidat && auMot && sansLettres(auMot[1])) candidat = auMot[1].trim();
+        // UNE CONSIGNE TIENT EN UNE PHRASE. Six fois le même libraire, aux
+        // nombres près : la fin commune est alors « Il fait des trousses
+        // TOUTES IDENTIQUES, sans rien laisser. Combien de trousses au
+        // maximum ? » — la moitié de l'histoire, qu'on ne hisse pas.
+        const PHRASE_DEDANS = /[.!?][\s\u00a0]+\S/;
+        if (PHRASE_DEDANS.test(candidat)) candidat = '';
+        // ET LA QUESTION D'UNE HISTOIRE RESTE AVEC L'HISTOIRE. « 2/3 et 5/9 —
+        // OUI ou NON ? » peut perdre sa question, qui est la même pour tous et
+        // ne dit rien de plus en tête. Un problème de deux phrases, non : sous
+        // son numéro il ne demanderait plus rien.
+        const histoire = candidat && /\?[\s\u00a0\u00bb"]*$/.test(candidat)
+            && reste0.some(t => PHRASE_DEDANS.test(t.slice(0, t.length - candidat.length)));
+        // ET UNE CONSIGNE EST FAITE DE MOTS. « = ………… × 10⸱ », commun à toutes
+        // les lignes d'un exercice à trous, n'en est pas une : la hisser
+        // retirait à chaque ligne son dernier trou.
+        const desMots = /\p{L}{2,}/u.test(candidat);
         // Assez long pour valoir la peine, et il doit rester la question.
-        if (candidat.trim().length >= 12) suffixe = candidat.trim();
+        if (candidat.length >= 12 && desMots && !histoire) suffixe = candidat;
     }
 
     const restes = reste0.map(t => (suffixe ? t.slice(0, t.length - suffixe.length) : t)

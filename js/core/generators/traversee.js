@@ -394,8 +394,8 @@ export const traverseeGenerator = {
                 // d'une énigme de renard et de poule. Vu sur la fiche imprimée.
                 // La règle de chaque histoire est écrite SOUS son titre, dans
                 // son propre bloc.
-                papier: 'Fais passer tout le monde sur l\'autre rive. Une traversée par '
-                    + 'ligne ; la flèche dit le sens.',
+                papier: 'Fais passer tout le monde sur l\'autre rive. Écris UNE traversée par ligne : '
+                    + 'qui est dans la barque. La règle de chaque histoire est au-dessus de son tableau.',
                 html: `<div class="game-question tv-consigne">${consigne}</div>`
             },
             // LA RÉPONSE EST « TOUT LE MONDE EST PASSÉ », PAS UN CHEMIN

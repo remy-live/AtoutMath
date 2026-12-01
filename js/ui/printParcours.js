@@ -117,7 +117,8 @@ import {
 import {
     mesureur, echapper, apercuItems, apercuEntete, entetePdf, pdfItems, pourPdf, ENCRE,
     cartoucheDe, hauteurEntete1, apercuSolutions, pdfSolutions,
-    polycopieEnCouleur, modePolycopie, reglerModePolycopie, teindreDoc, poserTeinte, teindreHtml, optionsPolycopie
+    polycopieEnCouleur, modePolycopie, reglerModePolycopie, teindreDoc, poserTeinte, teindreHtml, optionsPolycopie,
+    polycopieIllustre, reglerPolycopieIllustre
 } from './ficheRendu.js';
 
 /**
@@ -478,6 +479,14 @@ function assurerModale() {
                         </select></label>
                     <label>Impression
                         <select id="pp-couleur" class="cfg-input"></select></label>
+                    <!-- LE DESSIN DES ENIGMES, EN OPTION. Remy, sur la fiche du
+                         Pont et de la lampe : « on ne comprends rien sur le poly
+                         et une illustration (optionnelle) serait bien ». La case
+                         n'existe que si la feuille porte une enigme qui sait
+                         s'illustrer : ailleurs elle ne changerait rien. -->
+                    <label class="fq-case" id="pp-dessins-champ" hidden
+                        title="Le pont, la barque, ceux qui attendent : le dessin prend le tiers de la case. Sans lui, les lignes sont plus hautes.">
+                        <input type="checkbox" id="pp-dessins"> Illustrer les énigmes</label>
                     <!-- EN TABLEAU, comme sur la fiche d'un exercice seul.
                          Remy : « pour les calculs sur les impressions, n'hesite
                          a proposer une option tableau ou c'est presente sous
@@ -1694,6 +1703,12 @@ export function ouvrirFicheParcours(chemin) {
     };
     poserTeinte(apercu);
     majRepli();
+    // « ILLUSTRER LES ÉNIGMES » : offert seulement si une étape sait le faire.
+    const dessinsEl = m.querySelector('#pp-dessins');
+    m.querySelector('#pp-dessins-champ').hidden =
+        !papier.some(e => e.grille && RENDUS[e.grille] && RENDUS[e.grille].illustre);
+    dessinsEl.checked = polycopieIllustre();
+    dessinsEl.onchange = () => { reglerPolycopieIllustre(dessinsEl.checked); rendre(); };
     champsEl.onchange = rendre;
     numEl.onchange = rendre;
     // MESURÉ : sans cette ligne, le menu changeait de valeur et la feuille

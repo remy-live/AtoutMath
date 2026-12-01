@@ -335,13 +335,25 @@ export const relatifsMelangeGenerator = {
                 // entier, les deux calculs à la suite.
                 papier: q.paire
                     ? `${q.choix[0]} ou ${q.choix[1]} : lequel est ${q.question.includes('POSITIF') ? 'positif' : 'négatif'} ?`
-                    : (etape.calcul ? `${q.enonce} =` : `Signe de ${q.enonce} :`),
+                    // SANS LES DEUX-POINTS AU BOUT. Mesuré sur la fiche de Rémy, à
+                    // trois colonnes : « Signe de (-5) + (+7) : » laissait 7,99 mm
+                    // derrière lui quand la feuille en exige 8 pour y poser la
+                    // réponse — treize microns, et chaque question recevait une
+                    // ligne de pointillés dessous. Les pointillés qui suivent
+                    // disent déjà où l'on écrit ; sans « : », il en reste 9,9.
+                    : (etape.calcul ? `${q.enonce} =` : `Signe de ${q.enonce}`),
                 html: `<div class="game-question"><span class="lit-expr">${q.enonce}`
                     + (etape.calcul ? ' = ?' : '') + '</span>'
                     + (etape.calcul ? '' : `<span class="rel-q">${q.question}</span>`)
                     + '</div>'
             },
             answer: q.reponse,
+            // SUR LE PAPIER, LE SIGNE S'ÉCRIT D'UN SIGNE. Rémy, sur sa fiche : « pas
+            // la peine de deux lignes car la réponse est + ou - ». La feuille
+            // mesure la réponse attendue pour décider si elle tient au bout de
+            // la question ; « négatif » demandait onze millimètres et renvoyait
+            // les pointillés à la ligne du dessous, « − » en demande huit.
+            ...(q.paire || etape.calcul ? {} : { reponsePapier: q.reponse === 'négatif' ? '−' : '+' }),
             choices,
             hints: [
                 q.paire

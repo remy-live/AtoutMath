@@ -95,3 +95,78 @@ test('LE RENDU DE FICHE EMPLOIE BIEN LE DÉGAGEMENT', async () => {
     assert.match(src, /degagerLePrefixe\(/, 'printParcours doit dégager l\'énoncé répété');
     assert.match(src, /consigneAvecPrefixe\(/, 'et le remettre dans la consigne');
 });
+
+// ── LE POLY DE RÉMY, 1er DÉCEMBRE ─────────────────────────────────────────
+//
+// « Pour le poly tu mets cela mais la question n'est pas finie. » Son
+// copier-coller montrait la consigne de l'exercice suivie de « au maximum ? »,
+// puis des questions qui s'arrêtaient à « Combien de trousses ».
+//
+// CE N'ÉTAIT PAS UNE LIGNE COUPÉE PAR LA MISE EN PAGE — cherchée d'abord là,
+// en liste, en tableau, à une, deux et trois colonnes : la question y sortait
+// entière à chaque fois. C'était cette fonction-ci : quand toutes les
+// questions tirées finissent par « …s au maximum ? », la fin commune partait
+// en tête, et « au maximum ? » atterrissait derrière « Lis bien, écris ton
+// calcul, puis la réponse. ».
+
+test('UN BOUT DE PHRASE N\'EST PAS UNE CONSIGNE — le poly de Rémy', () => {
+    const avant = [
+        'Un libraire a 9 stylos et 12 cahiers. Il fait des trousses TOUTES IDENTIQUES, sans rien laisser. Combien de trousses au maximum ?',
+        'Une pâtissière a 15 bonbons et 20 chocolats. Elle fait des sachets TOUS IDENTIQUES, sans rien laisser. Combien de sachets au maximum ?',
+        'Une fleuriste a 12 roses et 18 tulipes. Elle fait des bouquets TOUS IDENTIQUES, sans rien laisser. Combien de bouquets au maximum ?'
+    ];
+    const r = degagerLePrefixe(avant);
+    assert.equal(r.suffixe, '', '« au maximum ? » n\'est pas une phrase : elle ne monte pas en tête');
+    assert.deepEqual(r.textes, avant, 'et chaque question garde sa fin');
+});
+
+test('LA QUESTION RESTE DANS LA QUESTION, même répétée mot pour mot', () => {
+    // Six fois le même libraire, aux nombres près : la fin commune est alors
+    // une suite de phrases entières — et la dernière est la QUESTION. La
+    // hisser laisserait sous chaque numéro un énoncé qui ne demande rien.
+    const avant = [
+        'Un libraire a 9 stylos et 12 cahiers. Il fait des trousses TOUTES IDENTIQUES, sans rien laisser. Combien de trousses au maximum ?',
+        'Un libraire a 16 stylos et 24 cahiers. Il fait des trousses TOUTES IDENTIQUES, sans rien laisser. Combien de trousses au maximum ?'
+    ];
+    const r = degagerLePrefixe(avant);
+    assert.equal(r.suffixe, '');
+    assert.deepEqual(r.textes, avant);
+});
+
+test('une fin commune ne commence qu\'après un vrai séparateur', () => {
+    // « …de 12 dans le tableau de valeurs » et « …de 7 dans le tableau de
+    // valeurs » : la queue est longue, mais elle commence au milieu d'une
+    // proposition. La couper là donnerait « Donne l'image de 12 ».
+    const avant = ['Donne l\'image de 12 dans le tableau de valeurs', 'Donne l\'image de 7 dans le tableau de valeurs'];
+    assert.deepEqual(degagerLePrefixe(avant).textes, avant);
+});
+
+test('des questions toutes identiques restent entières', () => {
+    // Six axes, six fois « Écris l'abscisse de chaque point. » : c'est le
+    // dessin qui change. On coupait n'importe où — il restait « Écris ».
+    const avant = ['Écris l\'abscisse de chaque point.', 'Écris l\'abscisse de chaque point.'];
+    const r = degagerLePrefixe(avant);
+    assert.equal(r.suffixe, '');
+    assert.deepEqual(r.textes, avant);
+});
+
+test('derrière un NOMBRE, la question commune se dégage toujours', () => {
+    // Ce que la règle ne doit pas casser : « 24 est-il pair ou impair ? »,
+    // dix fois, se donne une fois en tête et laisse dix nombres.
+    const r = degagerLePrefixe(['24 est-il pair ou impair ?', '37 est-il pair ou impair ?']);
+    assert.equal(r.suffixe, 'est-il pair ou impair ?');
+    assert.deepEqual(r.textes, ['24', '37']);
+});
+
+test('mais pas derrière un bout de groupe nominal', () => {
+    // « 29 dizaines | de mille = ? » : le tirage avait donné deux fois « de
+    // mille », et la feuille demandait « 29 dizaines ».
+    const avant = ['29 dizaines de mille = ?', '4 centaines de mille = ?'];
+    assert.deepEqual(degagerLePrefixe(avant).textes, avant);
+});
+
+test('une fin sans un mot n\'est pas une consigne', () => {
+    // Le dernier trou d'une ligne à trous, commun à toutes les lignes.
+    const avant = ['380 × 10³ = ………… × 10⸱ × 10³ = ………… × 10⸱', '52 × 10⁴ = ………… × 10⸱ × 10⁴ = ………… × 10⸱'];
+    assert.deepEqual(degagerLePrefixe(avant).textes, avant);
+});

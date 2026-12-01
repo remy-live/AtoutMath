@@ -10097,3 +10097,120 @@ et aucun dessin. Il veut qu'on comprenne, et un dessin qu'on puisse couper.
 **57. « idem pour le loup le chou et la chèvre ».**
 
 Même jour : la fiche de « La Traversée », même défaut, même demande.
+
+**58. « en couleur pour le poly, ca ne change pas grand chose […] il faudrait un vrai contraste en noir et blanc et couleur ».**
+
+Rémy, 1er décembre : « en couleur pour le poly, ca ne change pas grand chose,
+les pentaminos par exemple restent noir et blanc, il faudrait un vrai
+contraste en noir et blanc et couleur ». Le réglage « Impression » de la fiche
+(noir et blanc / couleur) ne se voit pas assez sur la feuille.
+
+RECTIFICATION — le message du commit v1284 dit : « MESURÉ AVANT DE COMMITTER
+(sur une copie figée de cet arbre) : npm test 6259 / 6259 ». C'EST FAUX TEL
+QU'ÉCRIT. J'ai lu les fichiers de verdict du passage PRÉCÉDENT (le harnais de
+bout en bout et l'API y étaient verts, les épreuves à 6258 sur 6259) pendant
+que le nouveau passage tournait encore, puis j'ai supprimé la copie sous lui.
+Ce qui était vrai à ce moment : une seule épreuve tombée sur ce code, corrigée
+(l'épreuve, pas le code) et repassée seule. Le passage complet a été relancé
+sur le commit poussé aussitôt la faute vue ; son verdict est noté plus bas.
+
+**59. « pour l'énigme des cavaliers sur le poly, dessine des cavaliers ».**
+
+Rémy, 1er décembre. La fiche de « L'énigme des cavaliers » ne dessine pas la
+pièce d'échecs : il veut de vrais cavaliers sur la feuille.
+
+LE VERDICT FRAIS de la v1284, relancé sur le commit poussé (5359361), anciens
+fichiers effacés d'abord : npm test 6259 / 6259 ; testApi 630 vérifications ;
+boutEnBout « fenêtres natives et erreurs de page : 0 », « TOUT SE
+SYNCHRONISE ». La phrase du commit est donc vraie APRÈS coup ; elle ne l'était
+pas au moment où je l'ai écrite.
+
+#### CE QUI A ÉTÉ FAIT POUR LES REMARQUES 52 À 59 — la feuille imprimée, v1285
+
+L'OUTIL D'ABORD : `tools/ficheParcoursEnPdf.mjs` fabrique le PDF d'une « Fiche
+du parcours » (pas celle d'un exercice seul : ce n'est pas le même code), le
+texte qu'on en extrait et ses pages en images. Il règle l'encre (`--encre=`)
+et la case des dessins (`--dessins=non`) dans la fenêtre, comme Rémy.
+
+**La question de PGCD « pas finie » — ce n'était pas une ligne coupée.**
+CHERCHÉ D'ABORD AU MAUVAIS ÉTAGE : en liste, en tableau, zébré, à une, deux et
+trois colonnes, la question sortait entière. Son copier-coller disait pourtant
+la vérité, et dans l'ordre : la consigne, PUIS « au maximum ? », puis des
+questions arrêtées à « Combien de trousses ». C'est `degagerLePrefixe`
+(core/fiche.js) : quand toutes les questions tirées finissent pareil, la fin
+commune monte dans la consigne — et elle avançait jusqu'au premier début de
+MOT, sans exiger de séparateur. « …trousses au maximum ? », « …sachets au
+maximum ? » : la queue commune était « s au maximum ? ».
+  MESURÉ AVANT, sur la vraie feuille (six problèmes de paquets) : consigne
+  « Lis bien, écris ton calcul, puis la réponse. au maximum ? », six questions
+  finissant par « Combien de sachets » ou « Combien de trousses ».
+  MESURÉ SUR LE CATALOGUE (135 exercices à fiche écrite, 40 tirages de six) :
+  dix-neuf exercices pouvaient perdre ainsi un bout de question — « 29 dizaines
+  | de mille = ? », « Combien | de cubes en tout ? », « Écris | l'abscisse de
+  chaque point. », « Quelle | affirmation est vraie ? ».
+  LA RÈGLE, maintenant : une fin commune commence après un vrai séparateur (ou
+  derrière un nombre seul : « 24 | est-il pair ou impair ? » se dégage
+  toujours) ; elle tient en une phrase ; elle est faite de mots ; la question
+  d'une histoire de deux phrases reste avec l'histoire ; des questions toutes
+  identiques ne perdent rien.
+  MESURÉ APRÈS : quatorze de ces exercices gardent leur question entière, sept
+  dégagent toujours une vraie consigne (parité, priorités, « OUI ou NON ? »,
+  Python, cf-ensemble). Sept épreuves neuves, six vues tomber sur l'ancien code
+  (la septième garde ce qui ne devait pas casser).
+  JE N'AI PAS repris sa formulation « Combien de trousses identiques peut-il
+  faire au maximum ? » : la question du générateur était entière, c'est la
+  feuille qui la coupait. S'il la préfère, c'est une ligne à changer.
+
+**Ranger, et le Mot Apparaît** — bornes en gras, une fois et demie plus
+grandes (12 points au plus) ; lettres à 1,2 fois le rayon de leur rond (13
+points au plus). Vu sur la page.
+
+**Réflexe des Signes** — la réponse de papier est « + » ou « − », plus
+« positif » / « négatif ». Et ça ne suffisait pas : MESURÉ dans la page, à
+trois colonnes, il restait 7,99 mm derrière « Signe de (-5) + (+7) : » pour 8
+exigés. L'énoncé de papier perd ses deux-points (9,9 mm). Six questions
+tenaient sur quatre lignes de feuille, elles en prennent deux.
+
+**Kakuro** — chaque case noire cernée de gris (94a3b8), diagonale du même
+gris, dans l'aperçu et dans le PDF. Vu sur la page, à côté de son image 2.
+
+**L'énigme des cavaliers** — la silhouette de l'écran, relevée en polygone :
+un cavalier plein, un cavalier creux. La consigne dit « la case foncée ».
+
+**Le Pont et la lampe, La Traversée** — refaits. Avant : « Léa 1 · Tom 2 · Zoé
+5 · Noé 10 », « Deux au plus, et la lampe revient. Objectif : 17 min. », sept
+lignes « 1. → ». Maintenant : un dessin (la nuit, ceux qui attendent avec
+« 1 min » sous leur prénom, la lampe, le pont, l'arrivée ; ou la rive, les
+étiquettes, la barque et celui qui rame), la règle en phrases, « Objectif :
+tout le monde est passé en 17 min, pas une de plus. », un tableau « aller → »
+/ « retour ← » avec l'entête « Qui traverse ? » et une colonne « Temps … min ».
+La consigne du haut dit la nuit, la lampe unique et la règle — en 154 signes :
+ma première version en faisait 343, et l'épreuve des énoncés courts (« plus
+court, vraiment sans exception », plafond 160) l'a refusée au premier passage
+des harnais. Qui met combien, et l'objectif, sont dans la case.
+  LE DESSIN EST OPTIONNEL : case « Illustrer les énigmes », dans « Papier,
+  numéros et corrigé », offerte seulement si la feuille porte une énigme. Sans
+  lui la case redevient carrée et les temps s'écrivent en toutes lettres.
+  UNE SEULE DESCRIPTION, DEUX INTERPRÈTES : la case est décrite une fois en
+  formes ; l'aperçu et le PDF la traduisent. Une épreuve exige qu'ils écrivent
+  les mêmes mots, corrigé compris.
+  VU ET CORRIGÉ EN ROUTE : à 1,2 de haut, deux rangées ne tenaient plus sur la
+  page (quatre énigmes, quatre pages à moitié blanches) → 1,12. Les rives de
+  la Traversée étaient deux grands rectangles vides → des dalles.
+
+**La couleur** — `tools/couleurDesFiches.mjs` compte les rendus qui n'écrivent
+que du noir et du gris : leurs quatre encres donnent la même feuille. MESURÉ
+AVANT ce lot : les pentaminos, les cavaliers, le Pont, la Traversée en étaient.
+De vraies teintes maintenant, en « Couleur » et en « Affiche » seulement :
+pentaminos (la teinte de chaque pièce à l'écran, corrigé colorié), cavaliers
+(bleu plein, creux cerné d'orange, damier de bois), Pont et Traversée (nuit
+bleue, lune, eau, rives, un personnage par teinte), « Ranger » (une teinte par
+droite), Kakuro (indigo). En noir et blanc, rien ne change.
+  CE QUI RESTE, ET JE LE DIS : 47 rendus de grilles n'écrivent encore que du
+  noir et du gris. Beaucoup à raison (Sudoku, mots croisés) ; d'autres
+  gagneraient à la couleur (Colorier par les Nombres, Hashi, Serpents,
+  Puissance 4, Thalès, les angles, les intervalles). À choisir avec lui.
+
+`tools/sondeFichesDuPoly.mjs` passe par la fenêtre du professeur : la case,
+décochée puis recochée, l'encre, une feuille sans énigme — TOUT PASSE, zéro
+erreur de page.

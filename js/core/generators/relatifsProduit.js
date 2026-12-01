@@ -357,13 +357,16 @@ export const relatifsProduitGenerator = {
                 // seul se lit comme un calcul à faire. Et les points de
                 // suspension sont de trop : la fiche trace elle-même la ligne
                 // où l'on écrit.
-                papier: surLeSigne ? `Signe de ${q.enonce} :` : `${q.enonce} =`,
+                // Sans « : » au bout — voir relatifsMelange.js, qui porte la mesure.
+                papier: surLeSigne ? `Signe de ${q.enonce}` : `${q.enonce} =`,
                 html: `<div class="game-question"><span class="lit-expr">${q.enonce}`
                     + (surLeSigne ? '' : ' = ?') + '</span>'
                     + (surLeSigne ? `<span class="rel-q">${q.question}</span>` : '')
                     + '</div>'
             },
             answer: q.reponse,
+            // LE SIGNE S'ÉCRIT D'UN SIGNE, sur le papier : voir relatifsMelange.js.
+            ...(surLeSigne ? { reponsePapier: q.reponse === 'négatif' ? '−' : '+' } : {}),
             choices,
             hints: [
                 surLeSigne

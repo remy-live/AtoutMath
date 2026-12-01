@@ -194,6 +194,35 @@ export function polycopieEnVraieCouleur() {
     return ['couleur', 'intense'].includes(modePolycopie());
 }
 
+/**
+ * LES ÉNIGMES PORTENT-ELLES LEUR DESSIN ?
+ *
+ * Rémy, sur la fiche du Pont et de la lampe : « on ne comprends rien sur le
+ * poly et une illustration (optionnelle) serait bien ». OPTIONNELLE : le
+ * dessin prend le tiers d'une case, et un professeur qui a raconté l'histoire
+ * au tableau préfère des lignes plus hautes.
+ *
+ * C'est un réglage de FEUILLE, comme l'encre : il vit ici, au même endroit et
+ * de la même façon — une valeur en mémoire, gardée d'une fois sur l'autre. Les
+ * rendus qui savent s'illustrer le déclarent (`illustre: true`), et la fiche
+ * n'offre la case que s'il y en a un sur la page.
+ */
+const CLE_ILLUSTRE = 'mathbox-polycopie-dessins';
+let illustreEnMemoire = null;
+
+export function polycopieIllustre() {
+    if (illustreEnMemoire !== null) return illustreEnMemoire;
+    let v = null;
+    try { v = window.localStorage.getItem(CLE_ILLUSTRE); } catch (e) { v = null; }
+    illustreEnMemoire = v !== 'non';
+    return illustreEnMemoire;
+}
+
+export function reglerPolycopieIllustre(oui) {
+    illustreEnMemoire = !!oui;
+    try { window.localStorage.setItem(CLE_ILLUSTRE, oui ? 'oui' : 'non'); } catch (e) { /* privé */ }
+}
+
 // Les coefficients de la luminance sRGB — les mêmes que ceux des filtres CSS
 // `grayscale()` et `saturate()`, pour que l'aperçu à l'écran et le PDF
 // tombent sur la même nuance.

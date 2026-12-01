@@ -5,7 +5,7 @@
 // ce qui sert à plusieurs vit dans `socle.js`.
 
 import {
-    ENCRE, boiteDe, echapperSheet, enPoints, largeurTexte
+    ENCRE, boiteDe, echapperSheet, enPoints, largeurTexte, rvbCss
 } from './socle.js';
 import { ajusterAuCarre, boiteDe as boiteCaseDomino, cellulesDe, cheminSerpentin, insecable } from '../../core/dominos.js';
 // AUCUN DÉCOR DE PENDU N'EST IMPORTÉ ICI, ET C'EST LE SUJET : la fiche laisse
@@ -15,7 +15,7 @@ import { ajusterAuCarre, boiteDe as boiteCaseDomino, cellulesDe, cheminSerpentin
 import { COLONNES, nombreFr } from '../../core/dessinsGradues.js';
 // LES FORMES DES PENTAMINOS VIENNENT DU NOYAU : la feuille et l'écran dessinent
 // les mêmes douze pièces, et rien ne peut diverger.
-import { FORMES as PENTA_FORMES } from '../../core/pentaminos.js';
+import { FORMES as PENTA_FORMES, TEINTES as PENTA_TEINTES } from '../../core/pentaminos.js';
 // LA SOLUTION IMPRIMÉE EST CELLE DU NOYAU : la feuille de correction et l'écran
 // comptent les mêmes gestes, et rien ne peut diverger.
 import { resoudre as resoudreTransvasement } from '../../core/transvasements.js';
@@ -26,7 +26,7 @@ import * as ALLU from '../../core/allumettesDessin.js';
 // des droites graduées garde le trait d'union. Deux fonctions du même nom
 // dans deux noyaux, et c'est voulu — on les distingue ici, à l'import.
 import { nombreFr as nombreArbre } from '../../core/arbresDeCalculs.js';
-import { encre, polycopieEnVraieCouleur, pourPdf } from '../ficheRendu.js';
+import { encre, polycopieEnVraieCouleur, polycopieIllustre, pourPdf } from '../ficheRendu.js';
 
 // --- Dessin d'une grille Mathdoku -------------------------------------------
 
@@ -1955,10 +1955,16 @@ function grilleNombresPreviewHtml(item, slot, k, solution) {
                 // elle, les cases noires voisines se collent et la grille se
                 // lit comme une tache. C'est ce que Rémy a vu.
                 const diag = `<span style="position:absolute; inset:0; background:linear-gradient(
-                         to top right, transparent calc(50% - .5px), #fff calc(50% - .5px),
-                         #fff calc(50% + .5px), transparent calc(50% + .5px));"></span>`;
+                         to top right, transparent calc(50% - .5px), #94a3b8 calc(50% - .5px),
+                         #94a3b8 calc(50% + .5px), transparent calc(50% + .5px));"></span>`;
+                // LE BORD DE CHAQUE CASE NOIRE SE VOIT, EN GRIS. Rémy, sa fiche et
+                // un Kakuro du commerce côte à côte : « il faudrait mettre les
+                // lignes verticales et horizontales en gris (comme l'image 2) ».
+                // Bordées de leur propre noir, les cases voisines ne faisaient
+                // qu'un aplat, et leurs diagonales se rejoignaient en de longs
+                // traits qui traversaient toute la grille.
                 html += boite(c + mg, r + mh, sommes + diag,
-                    'background:#0f172a; border:1px solid #0f172a; position:absolute;');
+                    `background:${rvbCss(noirDeLaGrille())}; border:1px solid #94a3b8; position:absolute;`);
                 continue;
             }
             const donnee = t.type === 'donnee';
@@ -1984,7 +1990,7 @@ function dessinerGrilleNombresPdf(doc, item, slot, solution) {
     };
 
     // Les cases noires d'abord : tout le reste se dessine par-dessus.
-    doc.setFillColor(15, 23, 42);
+    doc.setFillColor(...noirDeLaGrille());
     for (let r = 0; r < lignes; r++) {
         for (let c = 0; c < colonnes; c++) {
             const t = par.get(`${r},${c}`) || {};
@@ -2037,10 +2043,23 @@ function dessinerGrilleNombresPdf(doc, item, slot, solution) {
     (marges.gauche || []).forEach((v, r) => etiq(v, 0, r + mh));
     (marges.droite || []).forEach((v, r) => etiq(v, colonnes + mg, r + mh));
 
+    // LE BORD GRIS DE CHAQUE CASE NOIRE, et sa diagonale du même gris. Rémy :
+    // « il faudrait mettre les lignes verticales et horizontales en gris (comme
+    // l'image 2) ». Le quadrillage tracé plus haut est sombre et fin (0,12 mm) :
+    // sur du noir il ne se voit pas, et les cases noires ne faisaient qu'un
+    // aplat que de longues diagonales blanches traversaient. On repasse donc
+    // sur les cases noires, APRÈS l'aplat, d'un gris qui se lit sur le noir.
+    doc.setLineWidth(0.2);
+    doc.setDrawColor(148, 163, 184);
+    for (let r = 0; r < lignes; r++) {
+        for (let c = 0; c < colonnes; c++) {
+            const t = par.get(`${r},${c}`) || {};
+            if (t.type !== 'indice' && t.type !== 'mur') continue;
+            doc.rect(x + (c + mg) * s, y + (r + mh) * s, s, s, 'S');
+        }
+    }
     // Les deux sommes d'une case noire, en blanc sur le noir.
     doc.setTextColor(255, 255, 255);
-    doc.setLineWidth(0.18);
-    doc.setDrawColor(255, 255, 255);
     for (let r = 0; r < lignes; r++) {
         for (let c = 0; c < colonnes; c++) {
             const t = par.get(`${r},${c}`) || {};
@@ -2204,79 +2223,297 @@ RENDUS_GRILLES.allumettesEgalite = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LA TRAVERSÉE, SUR LE PAPIER — et c'est le plus honnête des deux.
+// LES DEUX ÉNIGMES DE TRAVERSÉE, SUR LE PAPIER — refaites le 1er décembre.
 //
-// ON N'IMPRIME PAS UNE BARQUE QUI GLISSE : on imprime le TABLEAU que l'élève
-// remplirait de toute façon au brouillon, une ligne par traversée, avec le
-// sens de la flèche déjà écrit. C'est la forme sous laquelle on demande ce
-// travail à l'écrit depuis toujours, et c'est elle qui fait voir que les
-// allers et les retours alternent.
+// RÉMY, capture de la fiche du Pont : « on ne comprends rien sur le poly et une
+// illustration (optionnelle) serait bien ». Puis : « idem pour le loup le chou
+// et la chèvre ».
+//
+// MESURÉ SUR SA FEUILLE (tools/ficheParcoursEnPdf.mjs logi-pont-lampe) : la
+// case disait « Léa 1 · Tom 2 · Zoé 5 · Noé 10 », « Deux au plus, et la lampe
+// revient. Objectif : 17 min. », puis sept lignes « 1. → ». Rien ne disait que
+// les nombres sont des MINUTES, qu'il fait NUIT, ni ce qu'on écrit sur une
+// ligne. À l'écran, le décor raconte tout cela ; la feuille l'avait retiré —
+// « un ciel étoilé photocopié est un aplat gris » — sans rien mettre à la
+// place. La Traversée ne nommait ni la barque, ni celui qui rame.
+//
+// CE QUE LA CASE PORTE MAINTENANT :
+//   · un DESSIN (qu'on peut retirer : « Illustrer les énigmes », dans les
+//     réglages de la feuille) — la rive de départ, ceux qui attendent avec
+//     leur temps écrit sous eux, le pont ou la barque, l'autre rive ;
+//   · la règle de CETTE énigme-là, en une ou deux phrases entières ;
+//   · un tableau dont la première colonne dit « aller → » et « retour ← », et
+//     dont l'entête dit ce qu'on écrit.
+//
+// ── UNE LISTE DE FORMES, DEUX INTERPRÈTES ──────────────────────────────────
+//
+// Chaque rendu de ce fichier est écrit DEUX fois : une fois en HTML pour
+// l'aperçu, une fois en jsPDF pour la feuille, et les deux finissent par
+// différer d'un demi-millimètre ici ou là. Un dessin de vingt formes écrit
+// deux fois différerait partout. La case est donc décrite UNE fois, en
+// millimètres — rectangles, ronds, traits, polygones, mots —, et deux petites
+// fonctions la traduisent : `formesEnSvg` pour l'aperçu, `formesEnPdf` pour la
+// feuille. Ce qu'on voit est ce qui s'imprime, par construction.
+
+const F = {
+    rect: (x, y, w, h, o = {}) => ({ t: 'rect', x, y, w, h, ...o }),
+    rond: (x, y, r, o = {}) => ({ t: 'rond', x, y, r, ...o }),
+    trait: (x1, y1, x2, y2, o = {}) => ({ t: 'trait', x1, y1, x2, y2, ...o }),
+    poly: (pts, o = {}) => ({ t: 'poly', pts, ...o }),
+    mot: (texte, x, y, taille, o = {}) => ({ t: 'mot', texte, x, y, taille, ...o })
+};
+
+const BLANC = [255, 255, 255];
+const BLEU_CORRIGE = [29, 78, 216];
+/** Une teinte par personnage — elles ne servent qu'en VRAIE couleur. */
+const TEINTES_ENIGME = [[37, 99, 235], [234, 88, 12], [22, 163, 74], [147, 51, 234],
+    [219, 39, 119], [202, 138, 4]];
+const pastelEnigme = (c) => c.map(v => Math.round(v + (255 - v) * 0.74));
+/** Le noir des cases d'un Kakuro : un indigo profond quand la feuille sort en vraie couleur. */
+const noirDeLaGrille = () => (polycopieEnVraieCouleur() ? [49, 46, 129] : [15, 23, 42]);
+const echapperMot = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/**
+ * La taille d'un mot qui doit tenir dans une largeur. Helvetica avance d'un
+ * demi-cadratin par lettre en moyenne (un peu plus en gras) : c'est une
+ * estimation, prise large — un mot trop petit se lit, un mot coupé non.
+ */
+const tailleQuiTient = (texte, large, voulue, gras = false) =>
+    Math.min(voulue, large / (String(texte).length * (gras ? 0.56 : 0.5)));
+
+/** Les formes, pour l'aperçu : un seul dessin posé aux coordonnées de la page. */
+function formesEnSvg(formes, k) {
+    const P = (v) => (v * k).toFixed(2);
+    const peint = (f) => `fill="${f.fond ? rvbCss(f.fond) : 'none'}" stroke="${f.bord ? rvbCss(f.bord) : 'none'}"`
+        + ` stroke-width="${Math.max(0.6, (f.ep || 0.25) * k).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"`;
+    let s = '';
+    for (const f of formes) {
+        if (f.t === 'rect') {
+            s += `<rect x="${P(f.x)}" y="${P(f.y)}" width="${P(f.w)}" height="${P(f.h)}" rx="${P(f.r || 0)}" ${peint(f)}/>`;
+        } else if (f.t === 'rond') {
+            s += `<circle cx="${P(f.x)}" cy="${P(f.y)}" r="${P(f.r)}" ${peint(f)}/>`;
+        } else if (f.t === 'trait') {
+            s += `<line x1="${P(f.x1)}" y1="${P(f.y1)}" x2="${P(f.x2)}" y2="${P(f.y2)}" ${peint(f)}/>`;
+        } else if (f.t === 'poly') {
+            s += `<${f.ouvert ? 'polyline' : 'polygon'} points="${f.pts.map(([a, b]) => `${P(a)},${P(b)}`).join(' ')}" ${peint(f)}/>`;
+        } else if (f.t === 'mot') {
+            s += `<text x="${P(f.x)}" y="${P(f.y)}" font-size="${P(f.taille)}" font-weight="${f.gras ? 800 : 500}"
+                text-anchor="${f.ancre || 'start'}" fill="${rvbCss(f.encre || ENCRE.texte)}"
+                font-family="Helvetica, Arial, sans-serif">${echapperMot(f.texte)}</text>`;
+        }
+    }
+    return `<svg width="1" height="1" data-dessin-enigme
+        style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;">${s}</svg>`;
+}
+
+/** Les mêmes formes, sur la feuille. */
+function formesEnPdf(doc, formes) {
+    const ANCRE = { start: 'left', middle: 'center', end: 'right' };
+    for (const f of formes) {
+        if (f.t === 'mot') {
+            doc.setFont('helvetica', f.gras ? 'bold' : 'normal');
+            // Un millimètre de corps vaut 1 / 0,3528 point.
+            doc.setFontSize(f.taille / 0.3528);
+            doc.setTextColor(...(f.encre || ENCRE.texte));
+            doc.text(pourPdf(f.texte), f.x, f.y, { align: ANCRE[f.ancre || 'start'] });
+            continue;
+        }
+        const style = f.fond && f.bord ? 'FD' : (f.fond ? 'F' : 'S');
+        if (f.fond) doc.setFillColor(...f.fond);
+        if (f.bord) doc.setDrawColor(...f.bord);
+        doc.setLineWidth(f.ep || 0.25);
+        if (f.t === 'rect') {
+            if (f.r) doc.roundedRect(f.x, f.y, f.w, f.h, f.r, f.r, style);
+            else doc.rect(f.x, f.y, f.w, f.h, style);
+        } else if (f.t === 'rond') {
+            doc.circle(f.x, f.y, f.r, style);
+        } else if (f.t === 'trait') {
+            doc.line(f.x1, f.y1, f.x2, f.y2);
+        } else if (f.t === 'poly') {
+            const pas = f.pts.slice(1).map(([a, b], i) => [a - f.pts[i][0], b - f.pts[i][1]]);
+            doc.lines(pas, f.pts[0][0], f.pts[0][1], [1, 1], f.ouvert ? 'S' : style, !f.ouvert);
+        }
+    }
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...ENCRE.texte);
+    doc.setLineWidth(0.2);
+}
+
+/**
+ * UNE CASE ILLUSTRÉE EST UN PEU PLUS HAUTE QUE LARGE. Le dessin prend un gros
+ * quart de la largeur ; pris sur un carré, il aurait ramené les lignes
+ * d'écriture à cinq millimètres.
+ *
+ * ET PAS DAVANTAGE QUE 1,12 — MESURÉ : à 1,2, deux rangées ne tenaient plus
+ * sous la consigne, et quatre énigmes prenaient quatre pages au lieu de deux,
+ * chacune à moitié blanche.
+ */
+const HAUT_ILLUSTRE = 1.12;
+const PART_DU_DESSIN = 0.27;
+const proportionsEnigme = () => ({ w: 1, h: polycopieIllustre() ? HAUT_ILLUSTRE : 1 });
+
+/** Une silhouette debout : une tête, un corps en trapèze. `pied` est au sol. */
+function silhouette(f, cx, pied, r, style) {
+    const epaule = pied - r * 3.6;
+    f.push(F.poly([[cx - r * 0.9, epaule], [cx + r * 0.9, epaule], [cx + r * 1.35, pied], [cx - r * 1.35, pied]], style));
+    f.push(F.rond(cx, epaule - r * 1.05, r, style));
+}
+
+/** Deux ou trois vaguelettes entre deux abscisses. */
+function vagues(f, x1, x2, ys, amplitude, encreVague) {
+    for (const y of ys) {
+        const n = 10, pts = [];
+        for (let i = 0; i <= n; i++) pts.push([x1 + (x2 - x1) * i / n, y + (i % 2 ? -amplitude : amplitude)]);
+        f.push(F.poly(pts, { ouvert: true, bord: encreVague, ep: 0.22 }));
+    }
+}
+
+/**
+ * LE TABLEAU DES TRAVERSÉES, commun aux deux énigmes.
+ *
+ * « ALLER → » ET « RETOUR ← », EN TOUTES LETTRES. La flèche seule était juste
+ * et muette : il fallait avoir vu l'écran pour savoir qu'une flèche vers la
+ * gauche est un retour. Et l'entête dit ce qu'on écrit sur la ligne.
+ *
+ * @param {Array<{qui:string, minutes?:(number|string)}>|null} ecrit - le corrigé
+ */
+function tableauDesTraversees(f, o) {
+    const { x, yTab, haut, large, lignes, entete, avecMinutes, ecrit } = o;
+    const tNum = Math.min(haut * 0.42, 3.0);
+    const tSens = Math.min(haut * 0.40, 2.8);
+    const xNum = x + tNum * 1.7;
+    const xSens = xNum + tNum * 0.6;
+    const xQui = xSens + tSens * 4.9;
+    const wMin = avecMinutes ? tSens * 6.2 : 0;
+    const filet = { bord: ENCRE.grille, ep: 0.18 };
+    f.push(F.mot(entete, xQui, yTab - haut * 0.22, tSens * 0.9, { encre: ENCRE.gris }));
+    if (avecMinutes) f.push(F.mot('Temps', x + large, yTab - haut * 0.22, tSens * 0.9, { encre: ENCRE.gris, ancre: 'end' }));
+    f.push(F.trait(x, yTab, x + large, yTab, filet));
+    for (let i = 0; i < lignes; i++) {
+        const bas = yTab + (i + 1) * haut, ligne = bas - haut * 0.3;
+        f.push(F.trait(x, bas, x + large, bas, filet));
+        f.push(F.mot(`${i + 1}.`, xNum, ligne, tNum, { encre: ENCRE.gris, ancre: 'end' }));
+        // UN ÉLÈVE QUI ÉCRIT DEUX ALLERS DE SUITE voit que quelque chose
+        // cloche : c'est le retour — de la lampe, de la barque — qu'il a oublié.
+        f.push(F.mot(i % 2 === 0 ? 'aller →' : 'retour ←', xSens, ligne, tSens, { encre: ENCRE.texte, gras: i % 2 === 0 }));
+        if (avecMinutes) f.push(F.mot('min', x + large - 0.4, ligne, tSens * 0.9, { encre: ENCRE.gris, ancre: 'end' }));
+        const dit = ecrit && ecrit[i];
+        if (dit) {
+            f.push(F.mot(dit.qui, xQui, ligne, tailleQuiTient(dit.qui, x + large - wMin - xQui - 1, tSens), { encre: BLEU_CORRIGE }));
+            if (avecMinutes && dit.minutes != null) {
+                f.push(F.mot(String(dit.minutes), x + large - tSens * 2.4, ligne, tSens, { encre: BLEU_CORRIGE, ancre: 'end', gras: true }));
+            }
+        }
+    }
+    if (avecMinutes) f.push(F.trait(x + large - wMin, yTab, x + large - wMin, yTab + lignes * haut, filet));
+}
+
+// ── LA TRAVERSÉE ───────────────────────────────────────────────────────────
 
 function poseTraversee(item, slot) {
+    const T = slot.taille;
+    const dessin = polycopieIllustre();
+    const hDessin = dessin ? T * PART_DU_DESSIN : 0;
     // Une ligne par traversée minimale, plus deux de marge pour les élèves
     // qui s'y reprennent — et au moins huit, pour que le tableau ne soit pas
     // ridicule quand le minimum est petit.
     const lignes = Math.max(8, (item.meta.minimum || 7) + 2);
-    const haut = Math.min(slot.taille / (lignes + 1.6), slot.taille * 0.11);
-    return { lignes, haut, x: slot.x, y: slot.y + haut * 0.8, large: slot.taille };
+    const haut = Math.min((T * (dessin ? HAUT_ILLUSTRE : 1) - hDessin) / (lignes + 3.3), T * 0.11);
+    const y0 = slot.y + hDessin;
+    return { T, dessin, hDessin, lignes, haut, x: slot.x, large: T,
+        yTitre: y0 + haut * 0.7, yRegle1: y0 + haut * 1.4, yRegle2: y0 + haut * 2.0,
+        yTab: y0 + haut * 3.0 };
+}
+
+/**
+ * LES DEUX PHRASES DE LA RÈGLE. La consigne du haut de feuille est commune à
+ * quatre histoires qui ne racontent pas la même chose : ce qui est propre à
+ * celle-ci s'écrit dans sa case — QUI rame, combien la barque emporte, et ce
+ * qu'il ne faut pas laisser seul.
+ */
+function reglesDeLaTraversee(meta) {
+    const pass = meta.passagers || [];
+    const pourquoi = String(meta.pourquoi || '');
+    if (meta.passeur >= 0 && pass[meta.passeur]) {
+        const combien = Math.max(1, (meta.places || 2) - 1);
+        return [
+            `${pass[meta.passeur].nom} rame, et n'emmène que ${combien === 1 ? 'UN passager' : `${combien} passagers`} à la fois.`,
+            `Laissés seuls : ${pourquoi.charAt(0).toLowerCase()}${pourquoi.slice(1)}`
+        ];
+    }
+    return ['Tout le monde sait ramer, et la barque ne revient pas toute seule.', pourquoi];
+}
+
+function sceneTraversee(f, item, X, Y, W, H) {
+    const vrai = polycopieEnVraieCouleur();
+    const N = ENCRE.trait, G = ENCRE.gris;
+    const meta = item.meta;
+    const pass = meta.passagers || [];
+    // LES RIVES SONT DES DALLES, PAS DES BOÎTES. Vu sur la première épreuve :
+    // deux grands rectangles vides sous les étiquettes, qu'on prenait pour des
+    // cases à remplir.
+    const sol = Y + H * 0.62, bas = Y + H * 0.96, eb = H * 0.08;
+    const xg = X + W * 0.36, xd = X + W * 0.74;
+    const rive = vrai ? { fond: [167, 211, 150], bord: [74, 124, 62], ep: 0.25 } : { fond: BLANC, bord: N, ep: 0.3 };
+    if (vrai) f.push(F.rect(xg, sol + H * 0.07, xd - xg, bas - sol - H * 0.07, { fond: [191, 219, 254] }));
+    f.push(F.rect(X, sol, xg - X, eb, rive), F.rect(xd, sol, X + W - xd, eb, rive));
+    vagues(f, xg + W * 0.02, xd - W * 0.02, [sol + H * 0.21, sol + H * 0.29], H * 0.012, vrai ? [59, 130, 246] : G);
+
+    // LA BARQUE, amarrée à la rive de départ — et celui qui rame dedans.
+    const bx = xg + W * 0.015, bw = W * 0.17, by = sol + H * 0.03, bh = H * 0.12;
+    const r = H * 0.045;
+    if (meta.passeur >= 0 && pass[meta.passeur]) {
+        silhouette(f, bx + bw * 0.4, by + bh * 0.3, r, vrai ? { fond: [71, 85, 105], bord: N, ep: 0.2 } : { fond: BLANC, bord: N, ep: 0.3 });
+        f.push(F.trait(bx + bw * 0.55, by - r * 2.4, bx + bw * 1.08, by + bh * 1.25, { bord: N, ep: 0.3 }));
+        f.push(F.mot(pass[meta.passeur].nom, bx + bw * 0.5, by - r * 6.6, H * 0.1, { ancre: 'middle', gras: true, encre: N }));
+    } else {
+        f.push(F.mot('la barque', bx + bw * 0.5, by - H * 0.05, H * 0.1, { ancre: 'middle', gras: true, encre: N }));
+    }
+    f.push(F.poly([[bx, by], [bx + bw, by], [bx + bw * 0.84, by + bh], [bx + bw * 0.16, by + bh]],
+        vrai ? { fond: [180, 124, 76], bord: N, ep: 0.25 } : { fond: BLANC, bord: N, ep: 0.35 }));
+    // La flèche de l'aller, au ras de l'eau.
+    const fy = sol - H * 0.06, fx1 = bx + bw + W * 0.03, fx2 = xd - W * 0.02;
+    f.push(F.trait(fx1, fy, fx2, fy, { bord: G, ep: 0.3 }));
+    f.push(F.poly([[fx2, fy], [fx2 - H * 0.05, fy - H * 0.03], [fx2 - H * 0.05, fy + H * 0.03]], { fond: G }));
+
+    // CEUX QUI ATTENDENT, sur la rive de départ : une étiquette chacun.
+    const autres = pass.filter((p, i) => i !== meta.passeur);
+    const marge = H * 0.015;
+    const hp = Math.min(H * 0.15, (sol - Y - H * 0.03) / Math.max(1, autres.length) - marge);
+    const lp = xg - X - W * 0.03;
+    autres.forEach((p, i) => {
+        const py = sol - H * 0.02 - (autres.length - i) * (hp + marge) + marge;
+        const teinte = TEINTES_ENIGME[i % TEINTES_ENIGME.length];
+        f.push(F.rect(X + W * 0.01, py, lp, hp, { r: hp * 0.3,
+            ...(vrai ? { fond: pastelEnigme(teinte), bord: teinte, ep: 0.3 } : { fond: BLANC, bord: N, ep: 0.3 }) }));
+        f.push(F.mot(p.nom, X + W * 0.01 + lp / 2, py + hp * 0.72, tailleQuiTient(p.nom, lp - 1.5, hp * 0.62, true),
+            { ancre: 'middle', gras: true, encre: N }));
+    });
+    f.push(F.mot('l\'autre rive', (xd + X + W) / 2, sol - H * 0.07, H * 0.1, { ancre: 'middle', gras: true, encre: G }));
+}
+
+function formesDeLaTraversee(item, slot, solution) {
+    const p = poseTraversee(item, slot);
+    const f = [];
+    if (p.dessin) sceneTraversee(f, item, p.x, slot.y, p.large, p.hDessin * 0.94);
+    f.push(F.mot(item.meta.titre, p.x, p.yTitre, tailleQuiTient(item.meta.titre, p.large, Math.min(p.haut * 0.5, 3.4), true),
+        { gras: true, encre: ENCRE.texte }));
+    const [r1, r2] = reglesDeLaTraversee(item.meta);
+    const tRegle = Math.min(p.haut * 0.4, 2.8);
+    f.push(F.mot(r1, p.x, p.yRegle1, tailleQuiTient(r1, p.large, tRegle), { encre: ENCRE.texte }));
+    f.push(F.mot(r2, p.x, p.yRegle2, tailleQuiTient(r2, p.large, tRegle), { encre: ENCRE.texte }));
+    tableauDesTraversees(f, { x: p.x, yTab: p.yTab, haut: p.haut, large: p.large, lignes: p.lignes,
+        entete: 'Qui est dans la barque ?', avecMinutes: false,
+        ecrit: solution ? (item.meta.solution || []).map(s => ({ qui: String(s).replace(/^\d+\.\s*/, '') })) : null });
+    return f;
 }
 
 function traverseePreviewHtml(item, slot, k, solution) {
-    const { lignes, haut, x, y, large } = poseTraversee(item, slot);
-    const px = (v) => `${v * k}px`;
-    let html = `<div style="position:absolute; left:${px(x)}; top:${px(slot.y)};
-        width:${px(large)}; font-size:${px(haut * 0.44)}; font-weight:700;
-        color:#2d3748;">${item.meta.titre}</div>
-        <div style="position:absolute; left:${px(x)}; top:${px(slot.y + haut * 0.52)};
-        width:${px(large)}; font-size:${px(haut * 0.34)};
-        color:#6e7684;">${item.meta.pourquoi}</div>`;
-    for (let i = 0; i < lignes; i++) {
-        const ly = y + i * haut;
-        const sens = i % 2 === 0 ? '→' : '←';
-        html += `<div style="position:absolute; left:${px(x)}; top:${px(ly)};
-            width:${px(large)}; height:${px(haut)}; box-sizing:border-box;
-            border-bottom:1px solid #b0b6c5; display:flex; align-items:center;
-            gap:${px(haut * 0.3)}; font-size:${px(haut * 0.42)}; color:#6e7684;">
-            <span style="width:${px(haut * 0.9)}; text-align:right;">${i + 1}.</span>
-            <span style="font-size:${px(haut * 0.6)}; color:#2d3748;">${sens}</span>
-            <span style="color:#2d3748;">${solution
-        ? (item.meta.solution[i] || '').replace(/^\d+\.\s*/, '') : ''}</span>
-        </div>`;
-    }
-    return html;
+    return formesEnSvg(formesDeLaTraversee(item, slot, solution), k);
 }
 
 function dessinerTraverseePdf(doc, item, slot, solution) {
-    const { lignes, haut, x, y, large } = poseTraversee(item, slot);
-    doc.setTextColor(...ENCRE.texte);
-    doc.setFontSize(Math.min(10, haut * 2.6));
-    doc.text(pourPdf(item.meta.titre), x, slot.y + haut * 0.4);
-    // LA RÈGLE DE CETTE HISTOIRE-LÀ, sous son titre : la consigne du haut de
-    // feuille est commune à quatre énigmes qui ne racontent pas la même chose.
-    doc.setTextColor(...ENCRE.gris);
-    doc.setFontSize(Math.min(7.5, haut * 2));
-    doc.text(pourPdf(item.meta.pourquoi), x, slot.y + haut * 0.95);
-    doc.setTextColor(...ENCRE.texte);
-    doc.setDrawColor(...ENCRE.grille);
-    doc.setLineWidth(0.18);
-    for (let i = 0; i < lignes; i++) {
-        const ly = y + (i + 1) * haut;
-        doc.line(x, ly, x + large, ly);
-        doc.setTextColor(...ENCRE.gris);
-        doc.setFontSize(Math.min(8, haut * 2.2));
-        doc.text(`${i + 1}.`, x + haut * 0.9, ly - haut * 0.25, { align: 'right' });
-        // LA FLÈCHE DIT LE SENS, et c'est elle qui fait voir l'alternance :
-        // on part, on revient, on repart. Un élève qui écrit deux allers de
-        // suite voit tout de suite que quelque chose cloche.
-        doc.setTextColor(...ENCRE.texte);
-        doc.text(i % 2 === 0 ? '→' : '←', x + haut * 1.5, ly - haut * 0.25);
-        if (solution && item.meta.solution[i]) {
-            doc.setTextColor(29, 78, 216);
-            doc.text(pourPdf(item.meta.solution[i].replace(/^\d+\.\s*/, '')),
-                x + haut * 2.4, ly - haut * 0.25);
-        }
-    }
-    doc.setTextColor(...ENCRE.texte);
+    formesEnPdf(doc, formesDeLaTraversee(item, slot, solution));
 }
 
 RENDUS_GRILLES.traversee = {
@@ -2285,6 +2522,9 @@ RENDUS_GRILLES.traversee = {
     consigne: (items) => (items[0].prompt && items[0].prompt.papier) || '',
     previewGrille: traverseePreviewHtml,
     pdfGrille: dessinerTraverseePdf,
+    // `illustre` : la feuille offre alors la case « Illustrer les énigmes ».
+    illustre: true,
+    proportions: proportionsEnigme,
     // DEUX PAR LIGNE : le tableau est HAUT, et il faut de la place pour écrire
     // des noms à la main sur chaque ligne.
     parLigneDefaut: 2
@@ -2681,6 +2921,25 @@ function rangerLesPieces(g) {
     return { rangees: [], up: g.u * 0.2, sousLeNom: 0 };
 }
 
+/**
+ * LES PENTAMINOS EN COULEUR. Rémy : « en couleur pour le poly, ca ne change pas
+ * grand chose, les pentaminos par exemple restent noir et blanc, il faudrait un
+ * vrai contraste en noir et blanc et couleur ».
+ *
+ * MESURÉ (tools/couleurDesFiches.mjs) : le rendu n'écrivait que du noir et du
+ * gris, donc les quatre encres donnaient la même feuille au pixel près.
+ *
+ * En VRAIE couleur, chaque pièce prend la teinte qu'elle a à l'écran — la
+ * même partout, « pour qu'on reconnaisse la même » — et le corrigé colorie.
+ * En noir et blanc et en niveaux de gris, rien ne change : douze teintes
+ * passées au gris tombent sur quatre gris, et le corrigé écrit la lettre.
+ */
+const hexEnRvb = (h) => [1, 3, 5].map(i => parseInt(String(h).slice(i, i + 2), 16));
+const teintePenta = (id, force = 0.45) => {
+    if (!polycopieEnVraieCouleur() || !PENTA_TEINTES[id]) return null;
+    return hexEnRvb(PENTA_TEINTES[id]).map(v => Math.round(v + (255 - v) * force));
+};
+
 function pentaminosPreviewHtml(item, slot, k, solution) {
     const g = posePentaminos(item, slot);
     const px = (v) => `${v * k}px`;
@@ -2701,12 +2960,14 @@ function pentaminosPreviewHtml(item, slot, k, solution) {
     // deviennent six gris qu'on ne distingue plus.
     if (solution && item.meta.solution) {
         for (const s of item.meta.solution) {
+            const t = teintePenta(s.id);
             for (const [a, b] of s.cells) {
                 html += `<div style="position:absolute;
                     left:${px(g.x + (s.x + a) * g.u)}; top:${px(g.y + (s.y + b) * g.u)};
                     width:${px(g.u)}; height:${px(g.u)}; display:flex;
-                    align-items:center; justify-content:center;
-                    font-size:${px(g.u * 0.5)}; font-weight:800; color:#1d4ed8;
+                    align-items:center; justify-content:center; box-sizing:border-box;
+                    ${t ? `background:${rvbCss(t)}; border:1px solid #475569;` : ''}
+                    font-size:${px(g.u * 0.5)}; font-weight:800; color:${t ? '#1a202c' : '#1d4ed8'};
                     ">${s.id}</div>`;
             }
         }
@@ -2716,11 +2977,12 @@ function pentaminosPreviewHtml(item, slot, k, solution) {
     const { rangees, up } = g.rangees;
     for (const r of rangees) {
         for (const p of r.pieces) {
+            const t = teintePenta(p.id);
             for (const [a, b] of p.cells) {
                 html += `<div style="position:absolute;
                     left:${px(g.x + p.dx + a * up)};
                     top:${px(g.yPieces + p.y + b * up)};
-                    width:${px(up)}; height:${px(up)};
+                    width:${px(up)}; height:${px(up)}; ${t ? `background:${rvbCss(t)};` : ''}
                     border:1.5px solid #1a202c; box-sizing:border-box;"></div>`;
             }
             html += `<div style="position:absolute; left:${px(g.x + p.dx)};
@@ -2748,6 +3010,14 @@ function dessinerPentaminosPdf(doc, item, slot, solution) {
         doc.setTextColor(29, 78, 216);
         doc.setFontSize(Math.min(11, g.u * 1.6));
         for (const s of item.meta.solution) {
+            const t = teintePenta(s.id);
+            if (t) {
+                doc.setFillColor(...t);
+                doc.setDrawColor(71, 85, 105);
+                doc.setLineWidth(0.2);
+                doc.setTextColor(...ENCRE.trait);
+                for (const [a, b] of s.cells) doc.rect(g.x + (s.x + a) * g.u, g.y + (s.y + b) * g.u, g.u, g.u, 'FD');
+            }
             for (const [a, b] of s.cells) {
                 doc.text(pourPdf(s.id), g.x + (s.x + a + 0.5) * g.u,
                     g.y + (s.y + b + 0.68) * g.u, { align: 'center' });
@@ -2761,8 +3031,10 @@ function dessinerPentaminosPdf(doc, item, slot, solution) {
     doc.setLineWidth(0.35);
     for (const r of rangees) {
         for (const p of r.pieces) {
+            const t = teintePenta(p.id);
+            if (t) doc.setFillColor(...t);
             for (const [a, b] of p.cells) {
-                doc.rect(g.x + p.dx + a * up, g.yPieces + p.y + b * up, up, up, 'S');
+                doc.rect(g.x + p.dx + a * up, g.yPieces + p.y + b * up, up, up, t ? 'FD' : 'S');
             }
             doc.setFontSize(Math.min(9, up * 1.9));
             doc.text(pourPdf(p.id), g.x + p.dx + p.w / 2,
@@ -3248,6 +3520,79 @@ RENDUS_GRILLES.arbreCalcul = {
 // cavalier creux. Deux gris ne se distinguent pas sur une photocopie, et c'est
 // une photocopie que les élèves recevront.
 
+// ON DESSINE DES CAVALIERS, PAS DES PIONS. Rémy, sur sa fiche : « pour l'énigme
+// des cavaliers sur le poly, dessine des cavaliers ». La feuille posait un
+// disque plein et un disque creux — juste pour la photocopie, muet pour
+// l'énigme : rien ne disait que ces ronds sautent en L.
+//
+// C'EST LA SILHOUETTE DE L'ÉCRAN (`CAVALIER`, dans core/activities/cavaliers.js),
+// relevée en polygone : l'élève retrouve sur le papier la pièce qu'il a
+// déplacée au doigt. La police du PDF n'a pas le signe ♞ ; un tracé, si.
+//
+// ET LA RÈGLE DE LA PHOTOCOPIE TIENT TOUJOURS : un cavalier PLEIN, un cavalier
+// CREUX — jamais deux gris.
+const CAVALIER_CORPS = [[8.5, 17], [17, 17], [16.66, 13.13], [15.69, 10.27], [14, 8], [15, 5.5], [13, 4],
+    [12.2, 5.6], [10.3, 4.4], [8.2, 4], [6, 7.5], [4.6, 9.3], [4.4, 10.1], [5, 10.7], [7.1, 11.4],
+    [8.4, 9.7], [9.3, 10.4], [7.7, 12.6], [7.15, 13.8], [6.9, 15.1], [6.9, 17]];
+const CAVALIER_SOCLE = { x: 7, y: 19, w: 11, h: 2 };
+const CAVALIER_OEIL = { x: 9.4, y: 7.4, r: 0.9 };
+/** L'échelle et le coin de la pièce dans une case de côté `u` : centrée, 85 % de haut. */
+const poseDuCavalier = (x, y, u) => {
+    const e = u * 0.05;                 // 17 unités de haut → 0,85 u
+    return { e, ox: x + u / 2 - 11.2 * e, oy: y + u / 2 - 12.5 * e };
+};
+
+/**
+ * LES DEUX CAMPS. En noir et blanc : un plein, un creux, jamais deux gris —
+ * c'est une photocopie. EN VRAIE COULEUR, le plein devient bleu et le creux
+ * garde son blanc, cerné d'orange : la consigne dit toujours « pleins » et
+ * « creux », et elle reste vraie dans les deux tirages.
+ */
+const campDuCavalier = (plein) => {
+    if (!polycopieEnVraieCouleur()) {
+        return plein ? { fond: ENCRE.trait, bord: ENCRE.trait, oeil: [255, 255, 255] }
+            : { fond: [255, 255, 255], bord: ENCRE.trait, oeil: ENCRE.trait };
+    }
+    return plein ? { fond: [37, 99, 235], bord: [30, 58, 138], oeil: [255, 255, 255] }
+        : { fond: [255, 247, 237], bord: [234, 88, 12], oeil: [234, 88, 12] };
+};
+/** Le damier : gris sur la photocopie, bois clair en vraie couleur. */
+const caseDuDamier = (morte, sombre) => {
+    const vrai = polycopieEnVraieCouleur();
+    if (morte) return vrai ? [148, 121, 96] : [154, 163, 178];
+    if (sombre) return vrai ? [232, 211, 178] : [215, 221, 230];
+    return [255, 255, 255];
+};
+
+/** Un cavalier dans l'aperçu : le même tracé que le PDF, en SVG. */
+function cavalierSvg(x, y, u, plein, k) {
+    const { e, ox, oy } = poseDuCavalier(x, y, u);
+    const P = (v) => (v * k).toFixed(2);
+    const pts = CAVALIER_CORPS.map(([a, b]) => `${P(ox + a * e)},${P(oy + b * e)}`).join(' ');
+    const trait = Math.max(0.8, u * 0.045 * k).toFixed(2);
+    const c = campDuCavalier(plein);
+    const fond = rvbCss(c.fond), bord = rvbCss(c.bord);
+    return `<polygon points="${pts}" fill="${fond}" stroke="${bord}" stroke-width="${trait}" stroke-linejoin="round"/>`
+        + `<rect x="${P(ox + CAVALIER_SOCLE.x * e)}" y="${P(oy + CAVALIER_SOCLE.y * e)}" width="${P(CAVALIER_SOCLE.w * e)}"
+            height="${P(CAVALIER_SOCLE.h * e)}" fill="${fond}" stroke="${bord}" stroke-width="${trait}"/>`
+        + `<circle cx="${P(ox + CAVALIER_OEIL.x * e)}" cy="${P(oy + CAVALIER_OEIL.y * e)}" r="${P(CAVALIER_OEIL.r * e)}"
+            fill="${rvbCss(c.oeil)}"/>`;
+}
+
+/** Un cavalier dans le PDF. */
+function cavalierPdf(doc, x, y, u, plein) {
+    const { e, ox, oy } = poseDuCavalier(x, y, u);
+    const pas = CAVALIER_CORPS.slice(1).map(([a, b], i) => [(a - CAVALIER_CORPS[i][0]) * e, (b - CAVALIER_CORPS[i][1]) * e]);
+    const c = campDuCavalier(plein);
+    doc.setDrawColor(...c.bord);
+    doc.setLineWidth(Math.max(0.18, u * 0.045));
+    doc.setFillColor(...c.fond);
+    doc.lines(pas, ox + CAVALIER_CORPS[0][0] * e, oy + CAVALIER_CORPS[0][1] * e, [1, 1], 'FD', true);
+    doc.rect(ox + CAVALIER_SOCLE.x * e, oy + CAVALIER_SOCLE.y * e, CAVALIER_SOCLE.w * e, CAVALIER_SOCLE.h * e, 'FD');
+    doc.setFillColor(...c.oeil);
+    doc.circle(ox + CAVALIER_OEIL.x * e, oy + CAVALIER_OEIL.y * e, CAVALIER_OEIL.r * e, 'F');
+}
+
 function poseCavaliers(item, slot) {
     const T = slot.taille;
     const { colonnes, lignes } = item.meta;
@@ -3289,24 +3634,20 @@ function cavaliersPreviewHtml(item, slot, k, solution) {
     const { colonnes, lignes, mortes } = item.meta;
     const morte = new Set(mortes || []);
     let html = '';
+    // Les pièces vont dans UN dessin posé par-dessus les cases, aux mêmes
+    // coordonnées : il déborde exprès de son cadre d'un pixel.
+    let pieces = '';
 
     const damier = (etat, x0, y0, u, avecNoms) => {
         for (let i = 0; i < colonnes * lignes; i++) {
             const c = i % colonnes, l = Math.floor(i / colonnes);
             const x = x0 + c * u, y = y0 + l * u;
             const sombre = (c + l) % 2;
-            const fond = morte.has(i) ? '#9aa3b2' : (sombre ? '#d7dde6' : '#ffffff');
+            const fond = rvbCss(caseDuDamier(morte.has(i), sombre));
             html += `<div style="position:absolute; left:${px(x)}; top:${px(y)};
                 width:${px(u)}; height:${px(u)}; box-sizing:border-box;
                 border:1px solid #1a202c; background:${fond};"></div>`;
-            if (etat[i]) {
-                const plein = etat[i] === 'A';
-                html += `<div style="position:absolute; left:${px(x + u * 0.18)};
-                    top:${px(y + u * 0.18)}; width:${px(u * 0.64)}; height:${px(u * 0.64)};
-                    box-sizing:border-box; border-radius:50%;
-                    border:${px(u * 0.09)} solid #1a202c;
-                    background:${plein ? '#1a202c' : 'transparent'};"></div>`;
-            }
+            if (etat[i]) pieces += cavalierSvg(x, y, u, etat[i] === 'A', k);
         }
         if (!avecNoms) return;
         for (let c = 0; c < colonnes; c++) {
@@ -3325,6 +3666,8 @@ function cavaliersPreviewHtml(item, slot, k, solution) {
 
     damier(item.meta.depart, g.xJeu, g.yJeu, g.u, true);
     damier(item.meta.arrivee, g.xBut, g.yBut, g.uBut, false);
+    html += `<svg width="1" height="1" aria-hidden="true" data-cavaliers
+        style="position:absolute; left:0; top:0; overflow:visible; pointer-events:none;">${pieces}</svg>`;
     html += `<div style="position:absolute; left:${px(g.xBut)};
         top:${px(g.yBut + lignes * g.uBut + g.uBut * 0.1)}; width:${px(colonnes * g.uBut)};
         text-align:center; font-size:${px(g.uBut * 0.42)}; font-weight:800;
@@ -3362,23 +3705,13 @@ function dessinerCavaliersPdf(doc, item, slot, solution) {
         for (let i = 0; i < colonnes * lignes; i++) {
             const c = i % colonnes, l = Math.floor(i / colonnes);
             const x = x0 + c * u, y = y0 + l * u;
-            if (morte.has(i)) doc.setFillColor(154, 163, 178);
-            else if ((c + l) % 2) doc.setFillColor(215, 221, 230);
-            else doc.setFillColor(255, 255, 255);
+            doc.setFillColor(...caseDuDamier(morte.has(i), (c + l) % 2));
             doc.setDrawColor(...ENCRE.trait);
             doc.setLineWidth(0.3);
             doc.rect(x, y, u, u, 'FD');
             if (!etat[i]) continue;
             // PLEIN OU CREUX, jamais deux gris : c'est une photocopie.
-            const r = u * 0.30;
-            doc.setLineWidth(u * 0.09);
-            doc.setDrawColor(...ENCRE.trait);
-            if (etat[i] === 'A') {
-                doc.setFillColor(...ENCRE.trait);
-                doc.circle(x + u / 2, y + u / 2, r, 'FD');
-            } else {
-                doc.circle(x + u / 2, y + u / 2, r, 'D');
-            }
+            cavalierPdf(doc, x, y, u, etat[i] === 'A');
             doc.setLineWidth(0.3);
         }
         if (!avecNoms) return;
@@ -3441,7 +3774,9 @@ RENDUS_GRILLES.cavaliers = {
     consigne: () => 'Échange les cavaliers pleins et les cavaliers creux. Un cavalier '
         + 'saute en L : deux cases d\'un côté, une de l\'autre. Note tes coups : « A1 > C2 ». '
         + 'Regarde bien où un cavalier peut aller : tu trouveras toujours DEUX cases. '
-        + 'La case grise foncée du milieu ne sert jamais — aucun saut n\'y mène.',
+        // « FONCÉE », ET PLUS « GRISE FONCÉE » : en vraie couleur le damier est
+        // de bois, et la case du milieu est brune. Le mot vaut pour les deux.
+        + 'La case foncée du milieu ne sert jamais — aucun saut n\'y mène.',
     previewGrille: cavaliersPreviewHtml,
     pdfGrille: dessinerCavaliersPdf,
     // DEUX PAR LIGNE : il faut le damier, celui d'arrivée à côté, et la liste
@@ -3465,79 +3800,118 @@ RENDUS_GRILLES.cavaliers = {
 // retour de trop se paie deux fois.
 
 function posePont(item, slot) {
-    const n = (item.meta.marcheurs || []).length;
+    const T = slot.taille;
+    const dessin = polycopieIllustre();
+    const hDessin = dessin ? T * PART_DU_DESSIN : 0;
     // Une ligne par traversée minimale, plus deux pour ceux qui s'y
     // reprennent, et jamais moins de sept : un tableau de trois lignes a l'air
     // d'une erreur d'impression.
     const lignes = Math.max(7, (item.meta.trajets || []).length + 2);
-    const haut = Math.min(slot.taille / (lignes + 3.4), slot.taille * 0.1);
-    return { n, lignes, haut, x: slot.x, y: slot.y + haut * 2.6, large: slot.taille };
+    // SANS DESSIN, LES TEMPS S'ÉCRIVENT EN TOUTES LETTRES au-dessus du
+    // tableau : c'est une ligne de plus, que le dessin porte sinon lui-même.
+    const tete = dessin ? 0 : 1;
+    const haut = Math.min((T * (dessin ? HAUT_ILLUSTRE : 1) - hDessin) / (lignes + tete + 3.2), T * 0.1);
+    const y0 = slot.y + hDessin;
+    return { T, dessin, hDessin, lignes, haut, x: slot.x, large: T,
+        yNoms: y0 + haut * 0.75, yObjectif: y0 + (tete + 0.8) * haut,
+        yTab: y0 + (tete + 1.9) * haut };
 }
 
-/** « Léa 1 · Tom 2 · Zoé 5 · Noé 10 » — l'entête qu'on relit à chaque ligne. */
-function qui(item) {
-    return (item.meta.marcheurs || []).map(m => `${m.nom} ${m.minutes}`).join('  ·  ');
+function scenePont(f, item, X, Y, W, H) {
+    const vrai = polycopieEnVraieCouleur();
+    const N = ENCRE.trait, G = ENCRE.gris;
+    const m = item.meta.marcheurs || [];
+    const sol = Y + H * 0.56, eb = H * 0.07;
+    const xg = X + W * 0.52, xd = X + W * 0.82;
+
+    // LA NUIT. Un aplat bleu sombre en vraie couleur seulement : photocopié,
+    // c'est un pavé gris qui mange l'encre et ne dit rien. En noir et blanc,
+    // la lune et les étoiles suffisent à dire l'heure qu'il est.
+    if (vrai) f.push(F.rect(X, Y, W, H * 0.22, { fond: [30, 41, 99], r: 1.2 }));
+    f.push(F.rond(X + W * 0.91, Y + H * 0.11, H * 0.062, vrai ? { fond: [253, 224, 71] } : { fond: BLANC, bord: G, ep: 0.3 }));
+    for (const [a, b] of [[0.07, 0.08], [0.2, 0.15], [0.33, 0.06], [0.46, 0.14], [0.6, 0.07], [0.75, 0.15]]) {
+        const sx = X + W * a, sy = Y + H * b, e = H * 0.02;
+        const o = { bord: vrai ? [253, 224, 71] : G, ep: 0.22 };
+        f.push(F.trait(sx - e, sy, sx + e, sy, o), F.trait(sx, sy - e, sx, sy + e, o));
+    }
+
+    // LES DEUX RIVES, ET L'EAU ENTRE ELLES.
+    const rive = vrai ? { fond: [167, 211, 150], bord: [74, 124, 62], ep: 0.25 } : { fond: BLANC, bord: N, ep: 0.3 };
+    if (vrai) f.push(F.rect(xg, sol + eb * 0.5, xd - xg, H * 0.32, { fond: [191, 219, 254] }));
+    f.push(F.rect(X, sol, xg - X, eb, rive), F.rect(xd, sol, X + W - xd, eb, rive));
+    vagues(f, xg + W * 0.02, xd - W * 0.02, [sol + H * 0.17, sol + H * 0.27], H * 0.012, vrai ? [59, 130, 246] : G);
+
+    // LE PONT : un tablier, deux poteaux, une corde qui pend, ses suspentes.
+    const bois = vrai ? [146, 98, 58] : N;
+    const hp = H * 0.2;
+    const corde = [];
+    for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        corde.push([xg + (xd - xg) * t, sol - hp + hp * 0.7 * (1 - (2 * t - 1) ** 2)]);
+    }
+    f.push(F.poly(corde, { ouvert: true, bord: bois, ep: 0.3 }));
+    for (const i of [2, 4, 6, 8]) f.push(F.trait(corde[i][0], corde[i][1], corde[i][0], sol, { bord: bois, ep: 0.22 }));
+    f.push(F.trait(xg, sol, xg, sol - hp, { bord: bois, ep: 0.5 }), F.trait(xd, sol, xd, sol - hp, { bord: bois, ep: 0.5 }));
+    f.push(F.trait(xg, sol, xd, sol, { bord: bois, ep: 0.8 }));
+
+    // CEUX QUI ATTENDENT — et sous chacun, SON TEMPS, avec l'unité. C'est le
+    // mot « min » qui manquait : « Léa 1 » ne disait pas un temps.
+    const debut = X + W * 0.01, zone = (xg - W * 0.1) - debut;
+    const pas = zone / Math.max(1, m.length);
+    const r = Math.min(H * 0.052, pas * 0.2);
+    m.forEach((p, i) => {
+        const cx = debut + pas * (i + 0.5);
+        const teinte = TEINTES_ENIGME[i % TEINTES_ENIGME.length];
+        silhouette(f, cx, sol, r, vrai ? { fond: teinte, bord: N, ep: 0.2 } : { fond: BLANC, bord: N, ep: 0.3 });
+        f.push(F.mot(p.nom, cx, sol + eb + H * 0.115, Math.min(H * 0.105, pas / 2.1), { gras: true, ancre: 'middle', encre: N }));
+        f.push(F.mot(`${p.minutes} min`, cx, sol + eb + H * 0.225, Math.min(H * 0.095, pas / 3.4),
+            { ancre: 'middle', gras: true, encre: vrai ? teinte : ENCRE.texte }));
+    });
+
+    // LA LAMPE, à l'entrée du pont : il n'y en a qu'une, et c'est toute l'énigme.
+    const lx = xg - W * 0.05, lr = H * 0.038, ly = sol - lr * 1.6;
+    for (let a = 0; a < 6; a++) {
+        const c = Math.cos(a * Math.PI / 3 + Math.PI / 6), s = Math.sin(a * Math.PI / 3 + Math.PI / 6);
+        f.push(F.trait(lx + c * lr * 1.45, ly + s * lr * 1.45, lx + c * lr * 2.1, ly + s * lr * 2.1,
+            { bord: vrai ? [217, 119, 6] : N, ep: 0.22 }));
+    }
+    f.push(F.rond(lx, ly, lr, vrai ? { fond: [250, 204, 21], bord: N, ep: 0.2 } : { fond: BLANC, bord: N, ep: 0.3 }));
+    f.push(F.mot('lampe', lx, sol + eb + H * 0.115, H * 0.085, { ancre: 'middle', encre: G }));
+    f.push(F.mot('arrivée', (xd + X + W) / 2, sol + eb + H * 0.115, H * 0.095, { ancre: 'middle', gras: true, encre: G }));
+}
+
+function formesDuPont(item, slot, solution) {
+    const p = posePont(item, slot);
+    const m = item.meta.marcheurs || [];
+    const f = [];
+    if (p.dessin) {
+        scenePont(f, item, p.x, slot.y, p.large, p.hDessin * 0.96);
+    } else {
+        const noms = m.map(q => `${q.nom} : ${q.minutes} min`).join('   ·   ');
+        f.push(F.mot(noms, p.x, p.yNoms, tailleQuiTient(noms, p.large, Math.min(p.haut * 0.46, 3.3), true),
+            { gras: true, encre: ENCRE.texte }));
+    }
+    const objectif = `Objectif : tout le monde est passé en ${item.meta.minutes} min, pas une de plus.`;
+    f.push(F.mot(objectif, p.x, p.yObjectif, tailleQuiTient(objectif, p.large, Math.min(p.haut * 0.42, 3.0), true),
+        { gras: true, encre: ENCRE.texte }));
+    const trajets = item.meta.trajets || [];
+    tableauDesTraversees(f, { x: p.x, yTab: p.yTab, haut: p.haut, large: p.large, lignes: p.lignes,
+        entete: 'Qui traverse ?', avecMinutes: true,
+        ecrit: solution ? trajets.map(t => ({ qui: t.qui.map(i => m[i].nom).join(' et '), minutes: t.minutes })) : null });
+    // LE TOTAL EST LA RÉPONSE : c'est lui qu'on vient chercher, pas la liste.
+    const yTotal = p.yTab + (p.lignes + 0.95) * p.haut;
+    const tTotal = Math.min(p.haut * 0.5, 3.5);
+    f.push(F.mot(`Total : ${solution ? item.meta.minutes : '..........'} min`, p.x + p.large, yTotal, tTotal,
+        { gras: true, ancre: 'end', encre: solution ? BLEU_CORRIGE : ENCRE.texte }));
+    return f;
 }
 
 function pontPreviewHtml(item, slot, k, solution) {
-    const { lignes, haut, x, y, large } = posePont(item, slot);
-    const px = (v) => `${v * k}px`;
-    let html = `<div style="position:absolute; left:${px(x)}; top:${px(slot.y)};
-        width:${px(large)}; font-size:${px(haut * 0.46)}; font-weight:700;
-        color:#2d3748;">${qui(item)}</div>
-        <div style="position:absolute; left:${px(x)}; top:${px(slot.y + haut * 0.7)};
-        width:${px(large)}; font-size:${px(haut * 0.36)}; color:#6e7684;">
-        Deux au plus, et la lampe revient. Objectif : ${item.meta.minutes} min.</div>`;
-    for (let i = 0; i < lignes; i++) {
-        const ly = y + i * haut;
-        html += `<div style="position:absolute; left:${px(x)}; top:${px(ly)};
-            width:${px(large)}; height:${px(haut)}; box-sizing:border-box;
-            border-bottom:1px solid #b0b6c5; display:flex; align-items:center;
-            gap:${px(haut * 0.3)}; font-size:${px(haut * 0.42)}; color:#6e7684;">
-            <span style="width:${px(haut * 0.9)}; text-align:right;">${i + 1}.</span>
-            <span style="font-size:${px(haut * 0.6)}; color:#2d3748;">${i % 2 === 0 ? '→' : '←'}</span>
-            <span style="flex:1; color:#1d4ed8;">${solution
-        ? ((item.meta.solution || [])[i] || '') : ''}</span>
-        </div>`;
-    }
-    html += `<div style="position:absolute; left:${px(x)}; top:${px(y + lignes * haut + haut * 0.3)};
-        width:${px(large)}; font-size:${px(haut * 0.46)}; font-weight:700; color:#2d3748;
-        text-align:right;">Total : ${solution ? item.meta.minutes : '......'} min</div>`;
-    return html;
+    return formesEnSvg(formesDuPont(item, slot, solution), k);
 }
 
 function dessinerPontPdf(doc, item, slot, solution) {
-    const { lignes, haut, x, y, large } = posePont(item, slot);
-    doc.setTextColor(...ENCRE.texte);
-    doc.setFontSize(Math.min(10, haut * 2.7));
-    doc.text(pourPdf(qui(item)), x, slot.y + haut * 1.1);
-    doc.setTextColor(...ENCRE.gris);
-    doc.setFontSize(Math.min(7.5, haut * 2));
-    doc.text(pourPdf(`Deux au plus, et la lampe revient. Objectif : ${item.meta.minutes} min.`),
-        x, slot.y + haut * 1.9);
-    doc.setDrawColor(...ENCRE.grille);
-    doc.setLineWidth(0.18);
-    for (let i = 0; i < lignes; i++) {
-        const ly = y + (i + 1) * haut;
-        doc.line(x, ly, x + large, ly);
-        doc.setTextColor(...ENCRE.gris);
-        doc.setFontSize(Math.min(8, haut * 2.2));
-        doc.text(`${i + 1}.`, x + haut * 0.9, ly - haut * 0.25, { align: 'right' });
-        // LA FLÈCHE DIT LE SENS : on part, on revient, on repart. Un élève qui
-        // écrit deux allers de suite voit tout de suite que quelque chose
-        // cloche — c'est le retour de la lampe qu'il a oublié.
-        doc.setTextColor(...ENCRE.texte);
-        doc.text(i % 2 === 0 ? '→' : '←', x + haut * 1.5, ly - haut * 0.25);
-        if (solution && (item.meta.solution || [])[i]) {
-            doc.setTextColor(29, 78, 216);
-            doc.text(pourPdf(item.meta.solution[i]), x + haut * 2.4, ly - haut * 0.25);
-        }
-    }
-    // LE TOTAL EST LA RÉPONSE : c'est lui qu'on vient chercher, pas la liste.
-    doc.setTextColor(...ENCRE.texte);
-    doc.setFontSize(Math.min(10, haut * 2.7));
-    doc.text(pourPdf(`Total : ${solution ? item.meta.minutes : '......'} min`),
-        x + large, y + (lignes + 0.9) * haut, { align: 'right' });
+    formesEnPdf(doc, formesDuPont(item, slot, solution));
 }
 
 // ── « À VUE D'ŒIL » SUR LE PAPIER ─────────────────────────────────────────
@@ -3675,6 +4049,8 @@ RENDUS_GRILLES.pontLampe = {
     consigne: (items) => (items[0].prompt && items[0].prompt.papier) || '',
     previewGrille: pontPreviewHtml,
     pdfGrille: dessinerPontPdf,
+    illustre: true,
+    proportions: proportionsEnigme,
     // DEUX PAR LIGNE : le tableau est haut, et il faut de quoi écrire des noms
     // à la main sur chaque ligne.
     parLigneDefaut: 2
