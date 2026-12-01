@@ -1959,6 +1959,12 @@ function handleTeacherClass(): void
     //
     // `secondes = 0` ARRÊTE, comme pour le défi : c'est la même convention
     // dans tout le logiciel, et en changer ici ferait chercher pourquoi.
+    // LA COURSE DE KARTS, LUE PAR L'ÉCRAN PROJETÉ — voir `courseDeLaClasse`.
+    // Une lecture, rien d'autre : elle ne lance ni n'arrête rien.
+    if ($action === 'course') {
+        respond(courseDeLaClasse($classe));
+    }
+
     if ($action === 'jeu') {
         $secondes = (int) ($body['secondes'] ?? 0);
         if ($secondes <= 0) {
@@ -2769,6 +2775,13 @@ function handleJeu(): void
         'scores' => $monde['scores'],
         'moi' => $monde['moi'],
         'maintenant' => time(),
+        // L'HEURE D'ICI AU MILLIÈME, pour la course de karts : trente tablettes
+        // doivent passer au vert ENSEMBLE, et `maintenant`, à la seconde, les
+        // laissait partir à une seconde les unes des autres. MESURÉ avec trois
+        // élèves connectés à quelques secondes d'intervalle : 830 ms, puis
+        // 454 ms d'écart entre les départs. L'ardoise en déduit l'écart de son
+        // horloge avec celle-ci (voir `ecartDHorloge`, côté client).
+        'ms' => (int) round(microtime(true) * 1000),
     ]);
 }
 

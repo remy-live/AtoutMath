@@ -35,7 +35,10 @@
 // prise pour les questions du défi.
 
 /** Les quatre jeux, et rien d'autre. */
-const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie'];
+// LE KART EST LE CINQUIÈME. Rémy, 1er décembre : « on pourrait jouer au multi
+// kart à 15 ? ». Il emprunte les rails du plateau — un pion par élève, écrasé à
+// chaque battement — et n'y ajoute qu'une colonne : le temps d'arrivée.
+const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart'];
 
 /**
  * LE JEU EN COURS DANS CETTE CLASSE, ou rien.
@@ -131,7 +134,7 @@ function mondeDuJeu(array $classe, string $eleveId): array
 {
     $debut = (int) ($classe['jeu_debut'] ?? 0);
     $s = db()->prepare(
-        'SELECT p.student_id, p.x, p.y, p.nombre, p.points, p.fige, p.malus, e.first_name
+        'SELECT p.student_id, p.x, p.y, p.nombre, p.points, p.fige, p.malus, p.temps, e.first_name
            FROM jeu_pions p JOIN students e ON e.id = p.student_id
           WHERE p.class_id = ? AND p.jeu_debut = ?'
     );
@@ -154,6 +157,14 @@ function mondeDuJeu(array $classe, string $eleveId): array
             'nombre' => (int) $l['nombre'],
             'fige' => max(0, ((int) $l['fige']) - $maintenant),
         ];
+        // LA COURSE A BESOIN DE DEUX NOMBRES DE PLUS PAR KART, et elle seule :
+        // les bonnes réponses et le temps d'arrivée. Le plateau ne les reçoit
+        // pas — sa route est appelée trente fois par seconde, et l'on n'y
+        // ajoute rien qu'il ne lise.
+        if (($classe['jeu_type'] ?? '') === 'kart') {
+            $pion['points'] = (int) $l['points'];
+            $pion['temps'] = (int) $l['temps'];
+        }
         $scores[$equipe] += (int) $l['points'];
         // CE QU'IL A FAIT PERDRE À SON ÉQUIPE. Rémy : « si on ne trompe on a une
         // pénalité ». La pénalité en points est COLLECTIVE au plateau — c'est
@@ -247,7 +258,7 @@ function poserMonPion(array $eleve, array $classe, array $corps): void
     $plafond = max(0, $maintenant - $debut) + 10;
     $points = max(0, min($plafond, (int) ($corps['points'] ?? 0)));
 
-    $deja = lireUne('SELECT id, fige, malus FROM jeu_pions
+    $deja = lireUne('SELECT id, fige, malus, temps FROM jeu_pions
                       WHERE class_id = ? AND jeu_debut = ? AND student_id = ?',
         [$classe['id'], $debut, $eleve['id']]);
     // LA PÉNALITÉ EST TENUE PAR LE SERVEUR, et elle ne fait que MONTER : une
@@ -264,20 +275,39 @@ function poserMonPion(array $eleve, array $classe, array $corps): void
     // vingt erreurs à vingt points — au-delà, c'est une bêtise, pas une partie.
     $malus = (int) ($deja['malus'] ?? 0);
     $malus = max($malus, max(0, min(400, (int) ($corps['malus'] ?? 0))));
+    // ── LE TEMPS D'ARRIVÉE : UNE FOIS, ET BORNÉ PAR L'HORLOGE D'ICI ───────
+    //
+    // L'ARDOISE LE MESURE, parce qu'elle seule le sait au centième : ici on
+    // n'apprend l'arrivée qu'au battement, donc à la seconde près, et huit
+    // élèves arrivés dans la même seconde seraient ex æquo.
+    //
+    // MAIS ON NE LA CROIT QUE DANS UNE FENÊTRE. Une course partie à `debut`
+    // et finie maintenant a duré « maintenant − debut », moins les feux et le
+    // temps d'ouvrir l'écran : un temps annoncé plus de dix secondes en deçà,
+    // ou au-delà de l'heure, n'est pas un temps de course. On le ramène au
+    // bord — l'élève reste classé, simplement pas devant ceux qui ont couru.
+    //
+    // ET IL NE SE RÉÉCRIT PAS : une arrivée ne s'améliore pas en rechargeant.
+    $temps = (int) ($deja['temps'] ?? 0);
+    $annonce = (int) ($corps['temps'] ?? 0);
+    if ($temps === 0 && $annonce > 0) {
+        $ecoule = max(0, $maintenant - $debut) * 1000;
+        $temps = max(max(1, $ecoule - 10000), min($ecoule + 1000, $annonce));
+    }
     if ($deja) {
         ecrireMalgreLaRuee(
             'UPDATE jeu_pions SET x = ?, y = ?, nombre = ?, points = ?, fige = ?,
-                    malus = ?, maj = ? WHERE id = ?',
-            [$x, $y, $nombre, $points, $fige, $malus, $maintenant, $deja['id']]
+                    malus = ?, temps = ?, maj = ? WHERE id = ?',
+            [$x, $y, $nombre, $points, $fige, $malus, $temps, $maintenant, $deja['id']]
         );
         return;
     }
     ecrireMalgreLaRuee(
         'INSERT INTO jeu_pions (id, class_id, student_id, jeu_debut, x, y, nombre,
-                                points, fige, malus, maj)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                                points, fige, malus, temps, maj)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [uuidv4(), $classe['id'], $eleve['id'], $debut, $x, $y, $nombre,
-         $points, $fige, $malus, $maintenant]
+         $points, $fige, $malus, $temps, $maintenant]
     );
 }
 
@@ -341,7 +371,14 @@ function resumeDuJeu(array $classe): ?array
     $n = lireUne('SELECT COUNT(*) AS n FROM jeu_pions WHERE class_id = ? AND jeu_debut = ?',
         [$classe['id'], $debut]);
     $monde = mondeDuJeu($classe, '');
+    $arrives = 0;
+    foreach ($monde['pions'] as $pion) {
+        if (($pion['temps'] ?? 0) > 0) {
+            $arrives++;
+        }
+    }
     return [
+        'arrives' => $arrives,
         'type' => $j['type'],
         'reste' => $j['reste'],
         'avant' => $j['avant'],
@@ -350,3 +387,50 @@ function resumeDuJeu(array $classe): ?array
         'prises' => count($monde['prises']),
     ];
 }
+
+/**
+ * LA COURSE, TELLE QUE LE PROFESSEUR LA PROJETTE.
+ *
+ * RÉMY, 1er décembre, à « un classement suffit-il, ou voulez-vous voir la
+ * course ? » : « pour le 3 l'écran projeté ». Son écran lit donc, une fois par
+ * seconde, où en est chaque kart — la même table que les ardoises, sans rien
+ * y écrire.
+ *
+ * ELLE RÉPOND ENCORE APRÈS LA FIN, et c'est voulu : la course s'arrête à
+ * l'heure dite, le tableau des arrivées reste au mur le temps de le commenter.
+ * `jeu` vaut alors null et `finie` vrai. C'est « Arrêter » qui l'efface — il
+ * vide `jeu_type`, et il n'y a plus de course à montrer.
+ *
+ * LES PRÉNOMS SEULS, comme au classement du défi : c'est ce qui s'écrit déjà
+ * au tableau de cette classe.
+ */
+function courseDeLaClasse(array $classe): array
+{
+    $debut = (int) ($classe['jeu_debut'] ?? 0);
+    if (($classe['jeu_type'] ?? '') !== 'kart' || !$debut) {
+        return ['jeu' => null, 'finie' => false, 'karts' => [], 'maintenant' => time()];
+    }
+    $jeu = jeuEnCours($classe);
+    $karts = [];
+    foreach (mondeDuJeu($classe, '')['pions'] as $pion) {
+        $karts[] = [
+            'id' => $pion['id'],
+            'prenom' => $pion['prenom'],
+            'x' => $pion['x'],
+            'y' => $pion['y'],
+            'justes' => (int) ($pion['points'] ?? 0),
+            'portiques' => (int) ($pion['nombre'] ?? 0),
+            'temps' => (int) ($pion['temps'] ?? 0),
+        ];
+    }
+    $reglages = json_decode((string) ($classe['jeu_reglages'] ?? ''), true);
+    return [
+        'jeu' => $jeu,
+        'finie' => $jeu === null,
+        'graine' => (string) ($classe['jeu_graine'] ?? ''),
+        'reglages' => is_array($reglages) ? $reglages : [],
+        'karts' => $karts,
+        'maintenant' => time(),
+    ];
+}
+

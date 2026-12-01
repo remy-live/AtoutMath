@@ -40,13 +40,29 @@ import { monIdentifiantEleve } from '../core/sync.js';
 import { state } from '../core/state.js';
 
 /** Les jeux que cet écran sait jouer en réseau, aujourd'hui. */
-const EN_RESEAU = ['plateau'];
+// LE KART EST LE SECOND. Rémy, 1er décembre : « on pourrait jouer au multi kart
+// à 15 ? » — voir `lancerLaCourse` plus bas.
+const EN_RESEAU = ['plateau', 'kart'];
 
 const NOMS = {
     plateau: 'Le plateau des nombres',
     chat: 'Le chat perché',
     ruee: 'La ruée',
-    pluie: 'La pluie de nombres'
+    pluie: 'La pluie de nombres',
+    kart: 'MultiKart — la course de la classe'
+};
+
+/**
+ * CE QU'ON LIT PENDANT LES DOUZE SECONDES D'ATTENTE.
+ *
+ * Pour la course, c'est LA RÈGLE, et il n'y a pas d'autre endroit où la dire :
+ * seul, le jeu s'ouvre sur un écran de départ qu'on lit à son rythme ; en
+ * classe, tout le monde part ensemble et les feux s'allument dès l'ouverture.
+ * La phrase qui compte est « chacun a le sien » — sans elle, un élève suit le
+ * kart de devant, et c'est précisément ce que les cinq arches empêchent.
+ */
+const AIDES = {
+    kart: 'Ton calcul sera écrit en haut — chacun a le sien. Place ton kart sous l\'arche de son résultat.'
 };
 
 const CLE_FAITS = 'atoutmath-jeux-joues';
@@ -96,7 +112,7 @@ function attendreLeDepart(j) {
         <div class="jdc-carte">
             <div class="jdc-quoi">${echapper(NOMS[j.type] || 'Un jeu')}</div>
             <div class="jdc-compte" data-compte>${Math.max(1, j.avant)}</div>
-            <div class="jdc-aide">Tenez votre tablette à deux mains.</div>
+            <div class="jdc-aide">${echapper(AIDES[j.type] || 'Tenez votre tablette à deux mains.')}</div>
         </div>`;
     document.body.appendChild(voile);
     const jusqua = Date.now() + j.avant * 1000;
@@ -127,6 +143,7 @@ function quitterLAttente() {
 /* ────────────────────────── OUVRIR LE TERRAIN ─────────────────────────── */
 
 async function lancer(j) {
+    if (j.type === 'kart') return lancerLaCourse(j);
     const r = j.reglages || {};
     // LE MODULE EST CHARGÉ AU MOMENT OÙ IL SERT, et non au démarrage de la
     // page : un élève qui ne joue aucune partie de l'année ne doit pas
@@ -195,6 +212,58 @@ async function lancer(j) {
                 return;
             }
             if (!partie) ouvrir(monde); else partie.recevoirLeMonde(monde);
+        }
+    });
+}
+
+/**
+ * LA COURSE DE KARTS — le même fil que le plateau, un autre écran au bout.
+ *
+ * ELLE S'OUVRE TOUT DE SUITE, sans attendre le premier monde : le plateau a
+ * besoin du serveur pour savoir dans quelle équipe on joue, la course n'a
+ * besoin de rien — la graine et l'identifiant suffisent à poser mon premier
+ * calcul. Les karts des autres arrivent pendant les feux.
+ *
+ * QUAND LE SERVEUR DIT « PLUS DE JEU », on ne ferme pas : on montre le bilan,
+ * et c'est l'élève qui ferme. Un écran qui disparaît à l'heure dite, au milieu
+ * d'un calcul, ne dit ni la place ni ce qu'il fallait revoir.
+ */
+/**
+ * QUATRE SECONDES APRÈS L'HEURE DITE, LE VERT — pour tout le monde.
+ *
+ * Il faut ce délai : les écrans s'ouvrent à une seconde près, puis il faut un
+ * battement pour connaître l'heure du serveur, puis trois feux rouges que
+ * chacun doit avoir le temps de voir s'allumer.
+ */
+const VERT_APRES_MS = 4000;
+
+async function lancerLaCourse(j) {
+    const { ouvrirLaCourseDeClasse } = await import('./kartDeClasseUI.js');
+    partie = ouvrirLaCourseDeClasse({
+        graine: j.graine,
+        reglages: j.reglages || {},
+        monId: monIdentifiantEleve(),
+        surLaFermeture: () => fermer()
+    });
+    fil = ouvrirLeLien({
+        monEtat: () => (partie ? partie.monEtat() : { x: 0.5, y: 0, nombre: 0, points: 0, malus: 0 }),
+        surLeMonde: (monde) => {
+            if (!monde || !partie) return;
+            if (!monde.jeu) {
+                if (fil) { fil.fermer(); fil = null; }
+                partie.terminer();
+                return;
+            }
+            // LE FEU VERT, À L'HEURE DU SERVEUR. Chaque tablette ouvre son
+            // écran à une seconde près ; le vert, lui, est fixé à
+            // `debut + VERT_APRES_MS` sur l'horloge du serveur, que chacune
+            // traduit dans la sienne. On le redit à chaque battement : la
+            // mesure de l'écart s'affine, et la course ignore ce qui arrive
+            // après son départ.
+            if (typeof monde.ecartMs === 'number' && monde.jeu.debut) {
+                partie.partirA(monde.jeu.debut * 1000 + VERT_APRES_MS - monde.ecartMs);
+            }
+            partie.recevoirLeMonde(monde);
         }
     });
 }

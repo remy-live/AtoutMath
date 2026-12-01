@@ -40,6 +40,28 @@ const PAS_MS = 1000;
  *   non celle d'il y a une seconde.
  * @param {number} [o.pasMs]
  */
+/**
+ * DE COMBIEN L'HORLOGE DU SERVEUR AVANCE SUR CELLE D'ICI, en millisecondes.
+ *
+ * La question est partie à `parti`, la réponse est revenue à `revenu`, et le
+ * serveur y a écrit son heure quelque part entre les deux : on suppose que
+ * c'était AU MILIEU. L'erreur est au plus la moitié de l'aller-retour — une
+ * vingtaine de millisecondes sur le réseau d'un collège, contre une seconde
+ * entière quand on compare des heures arrondies à la seconde.
+ */
+export function ecartDHorloge(parti, revenu, msServeur) {
+    return { ecart: msServeur - (parti + revenu) / 2, allerRetour: revenu - parti };
+}
+
+/**
+ * ON GARDE LA MESURE DU PLUS COURT ALLER-RETOUR : c'est la plus sûre, et un
+ * battement qui a traîné dans le réseau ne doit pas déplacer l'heure qu'on
+ * tenait d'un battement rapide.
+ */
+export function meilleurEcart(ancien, neuf) {
+    return !ancien || neuf.allerRetour < ancien.allerRetour ? neuf : ancien;
+}
+
 export function ouvrirLeLien(o) {
     let vivant = true;
     let enVol = false;
@@ -50,6 +72,8 @@ export function ouvrirLeLien(o) {
     const aReclamer = [];
     // CE QUI EST FIGÉ PAR LE SERVEUR, à demander au prochain envoi.
     let figePour = 0;
+    // L'ÉCART D'HORLOGE AVEC LE SERVEUR, affiné à chaque battement.
+    let horloge = null;
 
     const envoyer = async () => {
         if (!vivant || enVol) return;
@@ -67,6 +91,10 @@ export function ouvrirLeLien(o) {
                 // envoyée « en différence » disparaîtrait avec la requête.
                 malus: Math.max(0, Math.round(Number(etat.malus) || 0))
             };
+            // LE TEMPS D'ARRIVÉE DE LA COURSE DE KARTS, en millièmes de
+            // seconde. Il ne part que s'il existe : le plateau n'en a pas, et
+            // sa route est appelée chaque seconde par trente ardoises.
+            if (Number(etat.temps) > 0) corps.temps = Math.round(Number(etat.temps));
             if (figePour > 0) { corps.figePour = figePour; figePour = 0; }
             // ON SORT LA PRISE DE LA FILE AVANT L'ENVOI, et on la remet en cas
             // de panne réseau : une prise perdue en silence, c'est un élève qui
@@ -74,7 +102,14 @@ export function ouvrirLeLien(o) {
             const prise = aReclamer.shift() || null;
             if (prise) corps.prise = prise;
             try {
+                const parti = Date.now();
                 const r = await apiEleve('/jeu', corps);
+                // L'ÉCART D'HORLOGE VOYAGE AVEC LE MONDE : qui en a besoin (la
+                // course, pour passer au vert avec les autres) le lit là.
+                if (r && Number(r.ms) > 0) {
+                    horloge = meilleurEcart(horloge, ecartDHorloge(parti, Date.now(), Number(r.ms)));
+                    r.ecartMs = horloge.ecart;
+                }
                 if (o.surLeMonde) o.surLeMonde(r || {});
             } catch (e) {
                 if (prise) aReclamer.unshift(prise);

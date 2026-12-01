@@ -389,3 +389,85 @@ export function fabriquerPortiques({ familles = ['mul'], tables, sens = 'resulta
     }
     return liste;
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * LA COURSE DE CLASSE : LE PORTIQUE EST COMMUN, LE CALCUL EST PERSONNEL
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * RÉMY, 1er décembre : « on pourrait jouer au multi kart à 15 ? » Je proposais
+ * des calculs sans rapport d'un élève à l'autre, pour qu'on ne puisse pas
+ * suivre le kart de devant. Sa réponse est meilleure :
+ *
+ *   « Ou bien on mets plusieurs arches (genre 5) et chacun a un calcul qui
+ *     donne un des résultats de l'arche. Comme cela, il ne se se suive pas. »
+ *
+ * DONC DEUX HASARDS, ET ILS NE SE MÉLANGENT JAMAIS :
+ *
+ *   · le hasard COMMUN tire, pour chaque portique, cinq calculs aux cinq
+ *     résultats DIFFÉRENTS, et range ces résultats sous les arches. Toutes les
+ *     tablettes lui donnent la même graine : toute la classe voit le même
+ *     portique, et le professeur peut le projeter ;
+ *   · le hasard PERSONNEL — la graine et l'identifiant de l'élève — ne décide
+ *     qu'une chose : lequel des cinq calculs est le mien.
+ *
+ * Le second ne consomme rien du premier. C'est la règle de `cleDesTirages` au
+ * plateau, payée là-bas : un tirage personnel qui avancerait le dé commun
+ * donnerait trente portiques différents à partir du deuxième.
+ *
+ * LES LEURRES SONT LES RÉPONSES DES AUTRES. Ils sont moins vicieux que ceux
+ * d'une course seul (7 × 8 = 54, 48, 63), et c'est le prix de l'idée : ce qui
+ * la rend juste, c'est que les cinq calculs sortent du même vivier — même
+ * famille, mêmes tables —, donc que personne n'a un portique plus facile.
+ *
+ * TOUJOURS DANS LE SENS « on donne le calcul » : cinq calculs sous cinq arches
+ * ne tiendraient pas sur un téléphone, et le portique commun doit se lire du
+ * fond de la classe.
+ */
+export const ARCHES_DE_CLASSE = 5;
+
+export function fabriquerPortiquesDeClasse({ familles = ['mul'], tables } = {}, combien, rngCommun, rngPerso,
+    arches = ARCHES_DE_CLASSE) {
+    const ops = familles.filter((o) => FAMILLES[o]);
+    if (!ops.length) ops.push('mul');
+    const liste = [];
+    let avant = new Set();
+    for (let i = 0; i < combien; i++) {
+        const faits = [];
+        const valeurs = new Set();
+        // ON ÉVITE DE REPOSER UN CALCUL DU PORTIQUE D'AVANT tant qu'on a le
+        // choix : avec une seule table (neuf calculs), on ne l'a plus, et la
+        // seconde moitié des essais le permet.
+        for (let essais = 0; faits.length < arches && essais < 400; essais++) {
+            const f = tirerFait(rngCommun.pick(ops), rngCommun, tables);
+            if (valeurs.has(f.valeur)) continue;
+            if (avant.has(f.calcul) && essais < 200) continue;
+            valeurs.add(f.valeur);
+            faits.push(f);
+        }
+        // LE SECOURS, qui ne sert pas avec les réglages offerts (une table
+        // seule donne déjà neuf résultats) : des arches que personne n'a.
+        const choix = faits.map((f) => f.resultat);
+        if (faits.length && choix.length < arches) {
+            for (const t of leurresDeResultat(faits[0], rngCommun)) {
+                if (choix.length >= arches) break;
+                if (!choix.includes(t)) choix.push(t);
+            }
+        }
+        const rangees = rngCommun.shuffle(choix);
+        const mien = faits[rngPerso.int(0, faits.length - 1)];
+        liste.push({
+            index: i, fait: mien, sens: 'resultat',
+            affiche: mien.calcul, question: `${mien.calcul} = ?`,
+            choix: rangees, voies: rangees.length,
+            juste: mien.resultat, voieJuste: rangees.indexOf(mien.resultat),
+            verites: null, egalite: mien.egalite, barre: [],
+            // Les cinq égalités du portique, pour qui le montre à la classe.
+            communs: faits.map((f) => f.egalite),
+            passe: false, reussi: false, donne: null
+        });
+        avant = new Set(faits.map((f) => f.calcul));
+    }
+    return liste;
+}
+

@@ -42,7 +42,7 @@
 
 import { makeRng } from './ids.js';
 import {
-    fabriquerPortiques, centresDesVoies, voieDe
+    fabriquerPortiques, fabriquerPortiquesDeClasse, ARCHES_DE_CLASSE, centresDesVoies, voieDe
 } from './multiKartCalculs.js';
 
 export { voieDe, centresDesVoies };
@@ -150,6 +150,139 @@ export const DUREES = {
 /** Sous le sablier, tout le monde roule à cette part de sa vitesse. */
 export const LENTEUR_DU_SABLIER = 0.5;
 
+/**
+ * L'ÉLAN D'UNE BONNE RÉPONSE EN CLASSE, en secondes de turbo : du plus tardif
+ * au plus précoce. Seul, c'est `DUREES.ELAN_JUSTE` (1,35 s) pour tout le
+ * monde ; voir `elanDeClasse` pour la raison de l'écart.
+ */
+export const ELAN_DE_CLASSE = { MIN: 0.7, MAX: 2.3 };
+
+/**
+ * LES HABITS DES AUTRES ÉLÈVES. Douze, tirés par l'identifiant : un camarade
+ * garde sa couleur d'un battement à l'autre et d'une tablette à l'autre. Le
+ * rouge n'y est pas — c'est le nôtre, et il doit rester le seul.
+ */
+export const HABITS_DE_CLASSE = [
+    { coque: '#06b6d4', lisere: '#ecfeff', casque: '#0891b2', echarpe: '#f43f5e' },
+    { coque: '#f59e0b', lisere: '#fef3c7', casque: '#d97706', echarpe: '#38bdf8' },
+    { coque: '#a855f7', lisere: '#f3e8ff', casque: '#7e22ce', echarpe: '#34d399' },
+    { coque: '#22c55e', lisere: '#dcfce7', casque: '#15803d', echarpe: '#fde047' },
+    { coque: '#3b82f6', lisere: '#dbeafe', casque: '#1d4ed8', echarpe: '#fb923c' },
+    { coque: '#ec4899', lisere: '#fce7f3', casque: '#be185d', echarpe: '#a3e635' },
+    { coque: '#14b8a6', lisere: '#ccfbf1', casque: '#0f766e', echarpe: '#f472b6' },
+    { coque: '#eab308', lisere: '#fef9c3', casque: '#a16207', echarpe: '#60a5fa' },
+    { coque: '#8b5cf6', lisere: '#ede9fe', casque: '#6d28d9', echarpe: '#fbbf24' },
+    { coque: '#f97316', lisere: '#ffedd5', casque: '#c2410c', echarpe: '#22d3ee' },
+    { coque: '#64748b', lisere: '#f1f5f9', casque: '#334155', echarpe: '#facc15' },
+    { coque: '#84cc16', lisere: '#ecfccb', casque: '#4d7c0f', echarpe: '#c084fc' }
+];
+
+/** L'habit d'un élève : le même sur sa tablette voisine et à l'écran projeté. */
+export function habitDeClasse(id) {
+    return HABITS_DE_CLASSE[empreinte(String(id)) % HABITS_DE_CLASSE.length];
+}
+
+/**
+ * COMBIEN DE TEMPS LE SERVEUR LAISSE À LA COURSE, en secondes.
+ *
+ * LE PROFESSEUR RÈGLE DES PORTIQUES, PAS DES MINUTES : « douze portiques » dit
+ * ce qu'on va calculer, « deux minutes » ne dit rien — et une course coupée à
+ * l'heure au milieu du peloton ne serait pas une course. On calcule donc le
+ * temps du PLUS LENT possible — celui qui se trompe à chaque portique et roule
+ * à l'allure de la toux tout du long —, on y ajoute les feux et une marge, et
+ * c'est la durée. Les autres auront fini bien avant ; la course s'arrête pour
+ * eux quand ils franchissent la ligne, pas à cette heure-là.
+ *
+ * ENTRE UNE ET DIX MINUTES : ce sont les bornes du serveur pour tout jeu de
+ * classe.
+ */
+export function dureeDeLaCourse(portiques, allure = 'tranquille') {
+    const A = ALLURES[allure] || ALLURES.tranquille;
+    const n = Math.max(1, Math.round(Number(portiques) || 10));
+    const segments = (PISTE.PREMIER_PORTIQUE - PISTE.DEPART) + (n - 1) * PISTE.SEGMENTS_PAR_PORTIQUE + 38;
+    const auPlusLent = (segments * PISTE.LONGUEUR_SEGMENT) / A.toux;
+    return Math.max(60, Math.min(600, Math.ceil(auPlusLent + 12)));
+}
+
+/**
+ * LA PISTE VUE DE CÔTÉ, pour l'écran projeté : où sont le départ et chaque
+ * portique, en part de la distance jusqu'à la ligne (0 à 1). C'est la même
+ * arithmétique que `tracer`, et une épreuve vérifie qu'elles s'accordent.
+ */
+export function reperesDeLaPiste(portiques) {
+    const n = Math.max(1, Math.round(Number(portiques) || 10));
+    const arrivee = PISTE.PREMIER_PORTIQUE + (n - 1) * PISTE.SEGMENTS_PAR_PORTIQUE + 38;
+    return {
+        depart: PISTE.DEPART / arrivee,
+        portiques: Array.from({ length: n },
+            (_, i) => (PISTE.PREMIER_PORTIQUE + i * PISTE.SEGMENTS_PAR_PORTIQUE) / arrivee)
+    };
+}
+
+/**
+ * L'ORDRE DE LA COURSE, tel que le serveur rend les karts (`courseDeLaClasse`) :
+ * les arrivés au temps, les autres à la distance. C'est la règle de
+ * `classement`, écrite pour qui n'a pas de course sous la main — l'écran du
+ * professeur ne court pas, il regarde.
+ *
+ * @param {Array<{temps:number, y:number}>} karts  `temps` en millièmes, 0 = en route
+ * @returns les mêmes, rangés, chacun avec son `rang` et sa `part` de piste (0 à 1)
+ */
+export function classerLesKarts(karts) {
+    const cle = (k) => (Number(k.temps) > 0 ? -1e12 + Number(k.temps) : -(Number(k.y) || 0));
+    return [...(karts || [])].sort((a, b) => cle(a) - cle(b)).map((k, i) => ({
+        ...k, rang: i + 1, arrive: Number(k.temps) > 0,
+        part: Math.max(0, Math.min(1, (Number(k.y) || 0) / ARRIVEE_SUR_LE_FIL))
+    }));
+}
+
+/**
+ * CE QUI VOYAGE SUR LE FIL, ET SON ÉCHELLE.
+ *
+ * Le serveur range un pion en millièmes, dans un carré de trente de côté — la
+ * route est celle du plateau des nombres, et l'on n'en ouvre pas une seconde.
+ * LA LIGNE D'ARRIVÉE Y VAUT 20 : la distance d'un kart se lit donc au
+ * vingt-millième de la piste (une dizaine d'unités sur deux cent mille), et il
+ * reste de la place au-delà pour le tour d'honneur. La voie, de −1 à 1 ici,
+ * y va de 0 à 1.
+ *
+ * LES DEUX SENS SONT ICI, côte à côte, parce que l'ardoise et l'écran projeté
+ * doivent lire la même échelle — deux traductions séparées finissent par ne
+ * plus dire la même chose.
+ */
+export const ARRIVEE_SUR_LE_FIL = 20;
+
+/** Mon kart, tel qu'il part vers le serveur à chaque battement. */
+export function kartVersLeFil(course) {
+    const j = course.joueur;
+    return {
+        x: (j.x + 1) / 2,
+        y: Math.max(0, Math.min(29, (j.z / course.arriveeZ) * ARRIVEE_SUR_LE_FIL)),
+        nombre: course.actif,
+        points: course.reussis.length,
+        malus: 0,
+        // En millièmes de seconde ; zéro tant qu'on n'est pas arrivé.
+        temps: j.arrive !== null ? Math.max(1, Math.round(j.arrive * 1000)) : 0
+    };
+}
+
+/** Le kart d'un autre, tel que le serveur le rend, remis à l'échelle de la piste. */
+export function kartDuFil(course, pion) {
+    return {
+        id: String(pion.id), nom: String(pion.prenom || ''),
+        z: (Number(pion.y) || 0) / ARRIVEE_SUR_LE_FIL * course.arriveeZ,
+        x: (Number(pion.x) || 0) * 2 - 1,
+        temps: (Number(pion.temps) || 0) / 1000
+    };
+}
+
+/** Un entier stable tiré d'un identifiant — le même sur toutes les tablettes. */
+function empreinte(texte) {
+    let h = 2166136261;
+    for (let i = 0; i < texte.length; i++) { h ^= texte.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+}
+
 /** Sur combien de segments le relief s'installe après la grille, et s'efface avant la ligne. */
 export const FONDU_DU_RELIEF = 90;
 
@@ -183,7 +316,11 @@ const versZero = (t, dt) => Math.max(0, t - dt);
  */
 export class Course {
     constructor({ tables = [2, 3, 4, 5, 6, 7, 8, 9, 10], familles = ['mul'], sens = 'resultat',
-        voies = 3, portiques = 10, allure = 'tranquille', graine = 'mk', faits = null } = {}) {
+        voies = 3, portiques = 10, allure = 'tranquille', graine = 'mk', faits = null,
+        classe = null } = {}) {
+        // LA COURSE DE CLASSE (voir plus bas, « À QUINZE ») : `classe` porte
+        // l'identifiant de l'élève, qui décide de SON calcul à chaque portique.
+        this.classe = classe ? { monId: String(classe.monId || 'moi') } : null;
         this.rng = makeRng(graine);
         this.allure = ALLURES[allure] || ALLURES.tranquille;
         this.nomAllure = ALLURES[allure] ? allure : 'tranquille';
@@ -194,7 +331,13 @@ export class Course {
             ? Math.max(5, Math.min(15, faits.length * 2)) : portiques;
         this.revision = !!(faits && faits.length);
         this.reglageVoies = voies;
-        this.portiques = fabriquerPortiques({ familles, tables, sens, voies }, this.total, this.rng, faits);
+        this.portiques = this.classe
+            // DEUX HASARDS QUI NE SE MÉLANGENT PAS : le commun pose le portique
+            // de toute la classe, le personnel choisit mon calcul parmi les
+            // cinq. Voir `fabriquerPortiquesDeClasse`.
+            ? fabriquerPortiquesDeClasse({ familles, tables }, this.total,
+                makeRng(`${graine}-commun`), makeRng(`${graine}-moi-${this.classe.monId}`), ARCHES_DE_CLASSE)
+            : fabriquerPortiques({ familles, tables, sens, voies }, this.total, this.rng, faits);
         this.tracer();
 
         this.etat = 'attente';
@@ -222,7 +365,10 @@ export class Course {
         // par le nôtre. Vu deux fois sur la photo du départ : rangé en file,
         // puis posé trois longueurs devant, Sacha restait derrière notre casque.
         const grille = [380, 380, 1500];
-        this.rivaux = PILOTES.slice(1).map((p, i) => ({
+        // EN CLASSE, LES RIVAUX SONT LES AUTRES ÉLÈVES : la liste part vide et
+        // se remplit au premier battement (`recevoirLesDistants`). Ils ont la
+        // même forme que Léo, Mia et Sacha, ce qui laisse le dessin intact.
+        this.rivaux = this.classe ? [] : PILOTES.slice(1).map((p, i) => ({
             ...p, z: this.joueur.z + grille[i], x: (p.voie - 1) * 0.66,
             cible: (p.voie - 1) * 0.66,
             vitesse: 0, portique: 0, voieAuPortique: null, arrive: null, rangee: i,
@@ -355,6 +501,9 @@ export class Course {
         const v = Math.max(0, Math.min(this.voiesIci - 1, voie));
         if (v === this.joueur.voie) return false;
         this.joueur.voie = v;
+        // OÙ L'ON S'EST DÉCIDÉ : c'est ce que la course de classe récompense
+        // (voir `elanDeClasse`).
+        this.joueur.viseZ = this.joueur.z;
         return true;
     }
 
@@ -373,6 +522,16 @@ export class Course {
     /* ── LES BONUS ─────────────────────────────────────────────────────── */
 
     lancerRoulette() {
+        // EN CLASSE, LE SEUL BONUS EST LE TURBO. Rémy : « Turbo est une bonne
+        // idée car elles n'engagent pas un autre joueur ». Une carapace lancée
+        // sur un camarade, c'est un élève qui perd sa place pour une raison
+        // qui n'a rien à voir avec ses calculs — et qui le sait. La roulette
+        // n'a donc plus rien à tirer : le champi-turbo arrive tout de suite.
+        if (this.classe) {
+            this.bonus = 'turbo';
+            this.evenements.push({ quoi: 'bonus', id: 'turbo' });
+            return;
+        }
         this.roulette = DUREES.ROULETTE;
         this.rouletteCran = this.rng.int(0, 5);
         this.bonus = null;
@@ -479,7 +638,7 @@ export class Course {
             this.meilleureSerie = Math.max(this.meilleureSerie, this.serie);
             this.fete = DUREES.FETE;
             this.toux = 0;
-            this.turbo = Math.max(this.turbo, DUREES.ELAN_JUSTE);
+            this.turbo = Math.max(this.turbo, this.classe ? this.elanDeClasse(p) : DUREES.ELAN_JUSTE);
             this.reussis.push(fait);
             if (this.serie % SERIE_BONUS === 0) this.lancerRoulette();
         } else {
@@ -663,15 +822,124 @@ export class Course {
             }
             if (avant < this.arriveeZ && j.z >= this.arriveeZ) {
                 this.etat = 'arrivee';
-                j.arrive = this.horloge;
-                this.rangFinal = this.rang();
-                this.evenements.push({ quoi: 'arrivee', rang: this.rangFinal });
+                // EN CLASSE, L'ARRIVÉE SE COMPTE EN TEMPS DE COURSE — celui de
+                // SA course, feux exclus —, parce que c'est lui qu'on compare
+                // d'une tablette à l'autre : l'horloge, elle, a commencé à
+                // tourner à l'ouverture de l'écran, qui n'est pas la même
+                // partout. ET LE RANG N'EST PAS FIGÉ : il se relit à chaque
+                // battement, quand les temps des autres arrivent.
+                j.arrive = this.classe ? this.temps : this.horloge;
+                const rang = this.rang();
+                if (!this.classe) this.rangFinal = rang;
+                this.evenements.push({ quoi: 'arrivee', rang });
             }
         }
 
         this.avancerCarapaces(dt);
-        this.avancerRivaux(dt);
+        if (this.classe) this.avancerLesDistants(dt); else this.avancerRivaux(dt);
         return this.evenements;
+    }
+
+    /* ── À QUINZE : LA COURSE DE CLASSE ─────────────────────────────────── */
+
+    /**
+     * CE QUE VAUT UNE BONNE RÉPONSE, EN CLASSE : D'AUTANT PLUS QU'ON S'EST
+     * DÉCIDÉ TÔT.
+     *
+     * Seul contre l'ordinateur, une bonne réponse donne toujours le même élan,
+     * et cela suffit : Léo, Mia et Sacha se trompent, donc on les double. À
+     * QUINZE ÉLÈVES QUI CALCULENT JUSTE, CELA NE DÉPARTAGE PLUS PERSONNE : la
+     * vitesse ne dépend que de la justesse, et huit sans-faute franchiraient
+     * la ligne au même centième. Le classement serait tiré par le bruit des
+     * horloges.
+     *
+     * On mesure donc OÙ le kart s'est rangé pour la dernière fois avant le
+     * portique : dès la sortie du précédent, l'élan est entier ; au dernier
+     * mètre, il est au plus bas. C'est « calculer vite » qui fait gagner, et
+     * non « taper vite » : changer d'avis coûte, puisque c'est le DERNIER
+     * changement de voie qui compte.
+     *
+     * LA CHANCE EXISTE ET ELLE EST LA MÊME POUR TOUS : une fois sur cinq, la
+     * bonne arche est droit devant, et celui qui ne bouge pas touche l'élan
+     * entier.
+     */
+    elanDeClasse(p) {
+        const depuis = Math.max(p.debutZ, this.joueur.viseZ || 0);
+        const avance = Math.max(0, Math.min(1, (p.z - depuis) / Math.max(1, p.z - p.debutZ)));
+        return ELAN_DE_CLASSE.MIN + (ELAN_DE_CLASSE.MAX - ELAN_DE_CLASSE.MIN) * avance;
+    }
+
+    /**
+     * LES AUTRES ÉLÈVES, TELS QUE LE SERVEUR VIENT DE LES DIRE.
+     *
+     * UNE POSITION PAR SECONDE, et un kart parcourt trois à quatre mille
+     * unités dans cette seconde : posé où le serveur le dit, il sauterait ; vu
+     * avec une seconde de retard (ce que fait le plateau, où cela ne change
+     * rien), il serait dessiné derrière des karts qu'il précède. On ESTIME
+     * donc sa vitesse sur les deux derniers battements et on le prolonge —
+     * une seconde et demie au plus : un élève dont la tablette s'est tue ne
+     * doit pas continuer à rouler tout seul.
+     *
+     * @param {Array<{id:string, nom:string, z:number, x:number, temps:number}>} liste
+     *        `temps` vaut 0 tant que l'élève n'est pas arrivé, puis son temps
+     *        de course en secondes.
+     */
+    recevoirLesDistants(liste) {
+        if (!this.classe) return;
+        // MON TEMPS EST CELUI QUE LE SERVEUR A RETENU, dès qu'il me le rend :
+        // il l'a peut-être borné (voir `poserMonPion`), et c'est le sien qui
+        // classe sur toutes les tablettes. Garder le mien me ferait lire une
+        // place que personne d'autre ne voit.
+        const moi = (liste || []).find((d) => d && String(d.id) === this.classe.monId);
+        if (moi && Number(moi.temps) > 0 && this.joueur.arrive !== null) this.joueur.arrive = Number(moi.temps);
+        const connus = new Map(this.rivaux.map((r) => [r.id, r]));
+        const suite = [];
+        for (const d of liste || []) {
+            if (!d || String(d.id) === this.classe.monId) continue;
+            const z = Math.max(0, Number(d.z) || 0);
+            const x = Math.max(-1, Math.min(1, Number(d.x) || 0));
+            let r = connus.get(String(d.id));
+            if (!r) {
+                const habit = habitDeClasse(d.id);
+                r = {
+                    ...habit, id: String(d.id), num: '', z, x, cible: x, zRecu: z, allureVue: 0,
+                    recuA: this.horloge, vitesse: 0, portique: 0, voieAuPortique: null, arrive: null,
+                    rangee: suite.length % 3, elan: 0, toux: 0, tete: 0, ralenti: 0, gel: 0
+                };
+            } else {
+                const dt = this.horloge - r.recuA;
+                if (dt > 0.2) {
+                    r.allureVue = Math.max(0, Math.min(this.allure.turbo * 1.2, (z - r.zRecu) / dt));
+                    r.zRecu = z;
+                    r.recuA = this.horloge;
+                }
+                r.cible = x;
+            }
+            r.nom = String(d.nom || '').slice(0, 14);
+            r.arrive = Number(d.temps) > 0 ? Number(d.temps) : null;
+            suite.push(r);
+        }
+        this.rivaux = suite;
+    }
+
+    /**
+     * LA COURSE EST FINIE POUR TOUT LE MONDE — le serveur vient de le dire.
+     * Celui qui roulait encore ne franchira plus de portique : il est classé
+     * à la distance, derrière tous les arrivés.
+     */
+    arreter() {
+        if (this.etat === 'course' || this.etat === 'attente') this.etat = 'arrivee';
+    }
+
+    avancerLesDistants(dt) {
+        for (const r of this.rivaux) {
+            const depuis = Math.min(1.5, this.horloge - r.recuA);
+            const vise = r.zRecu + r.allureVue * depuis;
+            r.z += (vise - r.z) * Math.min(1, 5 * dt);
+            r.x += (r.cible - r.x) * Math.min(1, 6 * dt);
+            r.vitesse = r.allureVue;
+            r.elan = r.allureVue > this.allure.croisiere * 1.25 ? 1 : 0;
+        }
     }
 
     /* ── LE CLASSEMENT ET LE BILAN ─────────────────────────────────────── */
@@ -684,6 +952,9 @@ export class Course {
      * vainqueur, arrêté après la ligne, celui qui arrive lancé derrière lui.
      */
     classement() {
+        // EN CLASSE COMME SEUL : les arrivés d'abord, du plus rapide au plus
+        // lent, puis les autres selon la distance. Seul, `arrive` est une
+        // heure ; en classe, un temps de course — voir `avancer`.
         const cle = (p) => (p.arrive !== null ? -1e9 + p.arrive : -p.z);
         return [{ id: 'joueur', nom: 'Toi', z: this.joueur.z, arrive: this.joueur.arrive, joueur: true },
             ...this.rivaux.map((r) => ({ id: r.id, nom: r.nom, z: r.z, arrive: r.arrive, joueur: false }))]
@@ -846,5 +1117,10 @@ export const ARCHES = [
     { trait: '#38bdf8', lueur: 'rgba(56, 189, 248, 0.45)', voile: 'rgba(56, 189, 248, 0.16)' },
     { trait: '#fbbf24', lueur: 'rgba(251, 191, 36, 0.45)', voile: 'rgba(251, 191, 36, 0.16)' },
     { trait: '#c084fc', lueur: 'rgba(192, 132, 252, 0.45)', voile: 'rgba(192, 132, 252, 0.16)' },
-    { trait: '#f9a8d4', lueur: 'rgba(249, 168, 212, 0.45)', voile: 'rgba(249, 168, 212, 0.16)' }
+    { trait: '#f9a8d4', lueur: 'rgba(249, 168, 212, 0.45)', voile: 'rgba(249, 168, 212, 0.16)' },
+    // LA CINQUIÈME, pour la course de classe : « plusieurs arches (genre 5) ».
+    // BLANCHE, parce que ni vert ni rouge — les couleurs de la correction — et
+    // que les quatre autres teintes franches sont prises : un orange se
+    // confondrait avec l'ambre, un turquoise avec le bleu.
+    { trait: '#f1f5f9', lueur: 'rgba(241, 245, 249, 0.45)', voile: 'rgba(241, 245, 249, 0.16)' }
 ];

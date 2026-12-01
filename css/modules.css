@@ -19029,6 +19029,104 @@ body.visite-en-cours .modal-overlay > * {
 }
 .jdc-aide { color: var(--text-muted); font-size: clamp(.85rem, 2.2vmin, 1.05rem); }
 
+/* ── MULTIKART, LA COURSE DE LA CLASSE ───────────────────────────────────
+   Un voile plein écran, juste sous l'annonce du départ (cent de moins) : le
+   compte à rebours doit le couvrir, et lui doit couvrir tout le reste. Le jeu
+   apporte son propre style ; ici on ne lui donne que la place. */
+.kdc-voile { position: fixed; inset: 0; z-index: 2147479000; background: #0b1220; }
+.kdc-scene { position: absolute; inset: 0; }
+
+/* ── MULTIKART À L'ÉCRAN PROJETÉ : LA COURSE VUE DE CÔTÉ ──────────────────
+   Une ligne par élève, le départ à gauche, le damier à droite. C'est une
+   SCÈNE, comme le jeu lui-même : elle garde ses couleurs de nuit quel que soit
+   le thème, parce qu'un vidéoprojecteur délave tout ce qui est clair et que
+   les karts sont dessinés pour ce fond-là.
+
+   LA HAUTEUR D'UNE LIGNE SE DÉDUIT DU NOMBRE DE KARTS (--kpj-lignes, posé par
+   le script) : à quinze elle est large, à trente elle tient encore sur un
+   écran de 1080 lignes sans ascenseur — un tableau qu'il faut faire défiler
+   ne montre plus la course. */
+.kpj-voile {
+    position: fixed; inset: 0; z-index: 2147478900;
+    display: flex; flex-direction: column; gap: 10px;
+    padding: max(12px, env(safe-area-inset-top, 0px)) clamp(12px, 2vw, 32px) 14px;
+    background: #0b1220; color: #f8fafc; overflow: hidden;
+}
+.kpj-tete { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.kpj-titre { margin: 0; font-size: clamp(1.1rem, 2.4vw, 1.9rem); font-weight: 900; }
+.kpj-etat { margin: 0; flex: 1; font-size: clamp(.95rem, 1.9vw, 1.45rem); font-weight: 700; color: #cbd5e1; }
+.kpj-fermer {
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer; align-self: center;
+    border: 2px solid #64748b; background: #1e293b; color: #f8fafc; font-size: 1.1rem; font-weight: 800;
+}
+.kpj-fermer:focus-visible { border-color: #f8fafc; outline: none; }
+/* Le survol, seulement là où l'on survole : sur une tablette il resterait
+   collé au bouton après le doigt (tests/survolTactile.test.mjs). */
+@media (hover: hover) { .kpj-fermer:hover { border-color: #f8fafc; } }
+.kpj-piste {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center;
+    --kpj-h: clamp(20px, calc((100vh - 130px) / var(--kpj-lignes, 15)), 72px);
+}
+.kpj-piste--vide::before {
+    content: 'Les karts s\'alignent dès que les tablettes s\'ouvrent.';
+    text-align: center; color: #94a3b8; font-size: clamp(1rem, 2vw, 1.4rem); font-weight: 700;
+}
+.kpj-ligne {
+    display: grid; grid-template-columns: minmax(0, 11em) 1fr 6.5em; align-items: center; gap: 12px;
+    height: var(--kpj-h); font-size: clamp(.7rem, calc(var(--kpj-h) * .46), 1.5rem);
+}
+.kpj-nom { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.kpj-voie {
+    position: relative; height: 100%;
+    border-bottom: 2px solid #334155;
+    background: linear-gradient(180deg, transparent 55%, rgba(51, 65, 85, .45) 55%);
+}
+.kpj-portique, .kpj-depart { position: absolute; top: 12%; bottom: 0; width: 2px; background: #475569; }
+.kpj-depart { background: #38bdf8; }
+.kpj-damier {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 10px;
+    background: repeating-conic-gradient(#f8fafc 0 25%, #0b1220 0 50%) 0 0 / 10px 10px;
+}
+.kpj-kart {
+    position: absolute; bottom: 1px; height: 88%; aspect-ratio: 64 / 34;
+    transform: translateX(-100%);
+    /* UNE SECONDE, LINÉAIRE : c'est l'écart entre deux lectures du serveur. Le
+       kart arrive où on l'a dit au moment où la lecture suivante le fait
+       repartir — il ne s'arrête jamais, et ne saute jamais. */
+    transition: left 1s linear;
+}
+.kpj-kart svg { display: block; width: 100%; height: 100%; }
+.kpj-rang { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kpj-ligne--arrivee .kpj-nom { color: #fde047; }
+.kpj-compte {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; background: rgba(11, 18, 32, .82); text-align: center; pointer-events: none;
+}
+/* « hidden » NE CACHE PAS UN ÉLÉMENT À QUI L'ON A DONNÉ « display » : la règle
+   de l'auteur l'emporte sur celle du navigateur. Vu sur la première capture du
+   mur : le « 1 » du compte à rebours restait par-dessus toute la course, et la
+   sonde, qui lisait l'attribut, le disait caché. */
+.kpj-compte[hidden], .kpj-podium[hidden] { display: none; }
+.kpj-compte b { font-size: clamp(6rem, 30vmin, 18rem); line-height: 1; font-weight: 900; color: #fde047; font-variant-numeric: tabular-nums; }
+.kpj-compte span { font-size: clamp(1.1rem, 3vmin, 2.2rem); font-weight: 800; }
+.kpj-podium {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(680px, calc(100% - 32px)); padding: clamp(16px, 3vmin, 32px);
+    border-radius: 20px; border: 2px solid #475569; background: rgba(15, 23, 42, .96);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .55); text-align: center;
+}
+.kpj-podium h3 { margin: 0 0 12px; font-size: clamp(1.3rem, 3.4vmin, 2.4rem); font-weight: 900; }
+.kpj-podium ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.kpj-marche {
+    display: grid; grid-template-columns: 2.2em 1fr auto; align-items: center; gap: 12px; text-align: left;
+    padding: 8px 16px; border-radius: 12px; background: #1e293b;
+    font-size: clamp(1.1rem, 3vmin, 2rem);
+}
+.kpj-marche--1 { background: #fde047; color: #0b1220; }
+.kpj-marche i { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
+.kpj-podium p { margin: 12px 0 0; color: #cbd5e1; font-size: clamp(.9rem, 2vmin, 1.2rem); }
+@media (prefers-reduced-motion: reduce) { .kpj-kart { transition: none; } }
+
 /* ── UN JEU DE CLASSE POSÉ DANS LE CADRE DU MENEUR ───────────────────────
    RÉMY : « j'aimerai bien avoir les jeux plateaux dispo/demo dans les derniers
    jeux ». Lancé à la classe, le terrain DOIT prendre l'écran — c'est un voile

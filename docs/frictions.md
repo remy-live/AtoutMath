@@ -8889,3 +8889,42 @@ deux** — 19 novembre
   pages d'élèves ouvertes à côté de la sonde : un vrai clic, qui nomme QUI est
   dessus quand il n'aboutit pas, au lieu d'un `.click()` de script qui passe
   à travers.
+
+**Lire l'attribut `hidden` au lieu de ce qui se voit** — 1er décembre 2026
+
+- *Ce que je voulais faire* — vérifier que le compte à rebours quitte l'écran
+  projeté quand la course part.
+- *Ce qui a coûté* — une sonde verte sur un écran faux : `c.hidden` valait
+  vrai, et le « 1 » jaune couvrait toute la course (une règle `display: flex`
+  l'emporte sur l'attribut). Trouvé en regardant la capture, pas par la
+  mesure. Deux lancements de quatre minutes.
+- *Combien de fois* — | (même famille que le `<details>` fermé qui se mesure
+  « visible » : l'inverse exact).
+- *Ce qui manque* — `await s.seVoit(sélecteur)` et `s.neSeVoitPas(…)` : une
+  boîte non nulle ET le point du centre qui lui appartient. Qu'on n'écrive
+  plus jamais `.hidden` ni `getComputedStyle` à la main dans une sonde.
+
+**Des élèves d'essai connectés d'un seul geste battent à l'unisson** — 1er décembre 2026
+
+- *Ce que je voulais faire* — mesurer si trois tablettes partent ensemble.
+- *Ce qui a coûté* — une première mesure rassurante et fausse (67 ms, 119 ms)
+  : `Promise.all` sur trois connexions aligne leurs battements de séance, et
+  elles apprennent tout au même dixième de seconde. Connectées à trois
+  secondes d'intervalle : 830 ms. Quatre lancements pour le voir.
+- *Combien de fois* — |
+- *Ce qui manque* — dans la sonde, `await s.classeQuiArrive(n)` qui connecte
+  les élèves en décalé par défaut (et dit de combien) — c'est le même outil
+  que `classeQuiTravaille`, déjà demandé plus haut.
+
+**Une retouche sur plusieurs fichiers s'arrête au milieu** — 1er décembre 2026
+
+- *Ce que je voulais faire* — greffer le mode « classe » dans quatre fichiers
+  d'un coup.
+- *Ce qui a coûté* — deux fois le même accident : le script écrit le premier
+  fichier, bute sur un texte du second (lu sans ses commentaires, donc
+  introuvable), et laisse le dépôt à moitié retouché. Dix minutes à chaque
+  fois pour savoir ce qui était passé.
+- *Combien de fois* — ||
+- *Ce qui manque* — `node tools/remplacer.mjs --depuis <paires.json>` acceptant
+  PLUSIEURS fichiers, et n'écrivant aucun d'eux tant qu'un seul texte manque.
+

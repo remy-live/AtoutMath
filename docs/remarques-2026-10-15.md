@@ -10882,3 +10882,96 @@ pendant l'ouverture.
 
 Une question, pendant que je travaillais sur « Tout ouvrir » : la course de
 karts à plusieurs peut-elle se jouer à quinze ?
+
+**Ce que j'ai répondu (1er décembre).** Aujourd'hui non : on y court seul
+contre trois rivaux de l'ordinateur, rien ne passe par le serveur. Faisable
+sur les rails du jeu de plateau (une position par seconde, les autres dessinés
+en glissant). Trois choix lui étaient posés : les calculs, les bonus, l'écran
+projeté.
+
+### 79. MultiKart en classe : ses trois réponses — 1er décembre
+
+« Ou bien on mets plusieurs arches (genre 5) et chacun a un calcul qui donne
+un des résultats de l'arche. Comme cela, il ne se se suive pas., Turbo est une
+bonne idée car elles n'engagent pas un autre joueur, pour le 3 l'écran
+projeté »
+
+Donc :
+
+1. LE PORTIQUE EST COMMUN, LE CALCUL EST PERSONNEL. Cinq arches, cinq
+   résultats, les mêmes pour toute la classe ; chaque élève reçoit un calcul
+   dont le résultat est l'UNE des cinq. Suivre le kart de devant ne donne plus
+   rien : il ne va pas sous la même arche. C'est mieux que ma proposition (des
+   calculs sans rapport d'un élève à l'autre) : tout le monde regarde le même
+   portique.
+2. TURBO SEULEMENT : « elles n'engagent pas un autre joueur ». Ni carapace, ni
+   banane, ni éclair entre élèves.
+3. « pour le 3 l'écran projeté » : je le lis « la course se voit sur l'écran
+   projeté », avec le classement. À lui redire, la phrase peut se lire des
+   deux façons.
+
+#### CE QUI A ÉTÉ FAIT POUR LES REMARQUES 78 ET 79 — MultiKart, la course de la classe
+
+**CE QU'IL Y A MAINTENANT.** Dans « Le direct », un outil « MultiKart » : on
+règle les calculs, les tables, le nombre de portiques (8, 12 ou 16), l'allure,
+les prénoms ; « Lancer la course » ouvre la piste sur toutes les tablettes
+douze secondes plus tard, et la course au mur tout de suite.
+
+1. **LE PORTIQUE EST COMMUN, LE CALCUL EST PERSONNEL** — son idée, telle
+   quelle. Cinq arches, cinq résultats différents, les mêmes sur toutes les
+   tablettes ; chacun reçoit un calcul dont le résultat est l'un des cinq. Deux
+   hasards qui ne se mélangent pas (`fabriquerPortiquesDeClasse`) : le commun
+   pose le portique, le personnel — la graine du serveur et l'identifiant de
+   l'élève — choisit le calcul. Mesuré à quinze élèves d'essai sur douze
+   portiques : à chaque portique au moins trois arches prises, plus de quatre en
+   moyenne, et pas deux élèves avec la même suite d'arches.
+2. **TURBO SEUL.** Ni carapace, ni banane, ni éclair, ni roulette : trois
+   bonnes réponses d'affilée ou une boîte donnent le champi-turbo.
+3. **LA COURSE AU MUR**, vue de côté : une ligne par élève, rangée par prénom
+   et qui ne change pas de place, les portiques en traits, le damier à droite.
+   À quinze, 58 px par ligne dans une fenêtre de 1000 px, sans ascenseur.
+
+**TROIS DÉCISIONS QUE J'AI PRISES, À LUI DIRE.**
+
+- *Qui se range tôt sous la bonne arche prend plus d'élan.* Sans cela, la
+  vitesse ne dépend que de la justesse : huit élèves sans faute franchiraient
+  la ligne au même centième, et le classement serait tiré par le bruit des
+  horloges. C'est le DERNIER changement de voie qui compte — hésiter coûte.
+  Mesuré : à huit portiques, juste et tôt 28,0 s ; juste mais au dernier
+  moment 31,3 s ; faux partout 40,4 s.
+- *« Podium + ta place à toi »*, la règle qu'il a posée pour le défi : le mur
+  nomme les trois premiers avec leur temps, les autres arrivés ont un drapeau
+  sans rang, et chacun lit SA place sur SA tablette. « Sans les prénoms » rend
+  le peloton anonyme au mur comme sur les tablettes.
+- *La course ne s'écrit pas au carnet de l'élève* : elle n'est l'étape d'aucun
+  parcours, comme les autres jeux de classe.
+
+**DEUX DÉFAUTS VUS EN MESURANT, ET CORRIGÉS AVANT LIVRAISON.**
+
+- *Le compte à rebours restait par-dessus la course, au mur.* L'attribut
+  `hidden` ne cache pas un élément à qui le style a donné `display`. La sonde
+  lisait l'attribut et le disait caché ; c'est la capture qui l'a montré.
+- *Les tablettes ne partaient pas ensemble.* Chacune comptait ses secondes à
+  partir d'une heure arrondie à la seconde : 830 ms puis 454 ms d'écart entre
+  trois élèves connectés à quelques secondes d'intervalle — et au mur, un kart
+  parti plus tôt roule devant sans être devant au classement. Le vert est
+  maintenant fixé sur l'horloge du serveur, au millième (`ecartDHorloge`,
+  `partirA`) : 18 ms, 19 ms et 2 ms. Trois élèves connectés d'un seul geste ne
+  montraient rien (67 ms) : ils battaient à l'unisson par accident.
+
+**MESURÉ dans quatre navigateurs** (`node tools/kartDeClasse.mjs`) : le
+professeur passe par « Le direct » et l'outil ; trois élèves courent au doigt,
+douze karts de plus sont tenus par la sonde. Mêmes cinq arches sur les trois
+tablettes, calculs différents, quinze karts vus par chacun, turbo pour seul
+bonus, Tom devant Léa devant Sam sur les tablettes, au mur et au serveur.
+
+**CE QUI N'EST PAS FAIT.** La course ne se joue pas « en démo » depuis le
+direct (seul, c'est l'exercice du catalogue). Le sens « on donne le résultat,
+trouve le calcul » n'existe pas en classe. Je n'ai pas mesuré trente vraies
+tablettes : la route est celle du plateau, mesurée à trente à l'époque, et la
+course n'y ajoute qu'une colonne. Et sa troisième réponse (« pour le 3 l'écran
+projeté ») se lit de deux façons : j'ai fait la course au mur.
+
+Épreuves : `tests/multiKartDeClasse.test.mjs` (24), vingt-sept remises de
+défaut vues tomber ; `php tools/testApi.php` (dix vérifications de plus).
+

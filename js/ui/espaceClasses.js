@@ -426,6 +426,7 @@ export async function ouvrirEspaceClasses() {
         // CE QU'IL RÈGLE POUR LE DÉFI SE RETIENT, avant toute autre branche :
         // voir `retenirLeDefi`.
         retenirLeDefi(e.target);
+        retenirLaCourse(e.target);
         // LE DÉCOR DU MOMENT — un menu, pas un interrupteur : il a cinq états.
         // On croit le SERVEUR et non le menu, comme pour les trois
         // interrupteurs au-dessus : la route rend ce qu'elle a écrit.
@@ -3244,6 +3245,13 @@ const OUTILS_DE_LHEURE = [
       titre: () => `Le plateau${jeuDeLaClasse('plateau')
                 ? ' <b class="ec-pilote-outil-vif">· en jeu</b>' : ''}`,
       corps: outilPlateau },
+    // LA COURSE DE KARTS DE LA CLASSE. Rémy, 1er décembre : « on pourrait
+    // jouer au multi kart à 15 ? ». Rangée avec le défi et le plateau : ce
+    // sont les choses qui prennent l'écran de toute la classe.
+    { cle: 'kart',
+      titre: () => `MultiKart${jeuDeLaClasse('kart')
+                ? ' <b class="ec-pilote-outil-vif">· en course</b>' : ''}`,
+      corps: outilKart },
     // LES TROIS JEUX VIFS. Rémy : « Je préfère un jeu assez rapide fun »,
     // puis « Les 3 sont top tu peux y aller ». Ils sont rangés avec le défi
     // et le plateau : ce sont les choses qui prennent l'écran de la classe.
@@ -3774,6 +3782,114 @@ function combienDeJoueursParDefaut() {
     }
     const liste = (vue.liste && vue.liste.eleves) || [];
     return liste.length >= 2 ? Math.min(40, liste.length) : 12;
+}
+
+/**
+ * CE QUE LE DÉROULANT « quels calculs » VEUT DIRE — familles et tables.
+ *
+ * UN SEUL ENDROIT TRADUIT, comme `filtreDuPlateau` pour le plateau : ce que le
+ * professeur lit dans le déroulant est ce qui part vers les tablettes.
+ */
+function calculsDuKart(quoi, tables) {
+    const familles = {
+        mul: ['mul'], muldiv: ['mul', 'div'], addsub: ['add', 'sub'],
+        dix: ['dix', 'dixieme'], tout: ['mul', 'div', 'add', 'sub']
+    }[quoi] || ['mul'];
+    const lesTables = /^t[2-9]$/.test(tables) ? [Number(tables.slice(1))]
+        : (tables === 'dures' ? [6, 7, 8, 9] : (tables === 'petites' ? [2, 3, 4, 5] : [2, 3, 4, 5, 6, 7, 8, 9, 10]));
+    return { operations: familles, tables: lesTables };
+}
+
+/**
+ * 🏎 MULTIKART, LA COURSE DE LA CLASSE — corps de l'onglet.
+ *
+ * RÉMY, 1er décembre : « on pourrait jouer au multi kart à 15 ? », puis, à mes
+ * trois questions : « Ou bien on mets plusieurs arches (genre 5) et chacun a un
+ * calcul qui donne un des résultats de l'arche. Comme cela, il ne se se suive
+ * pas., Turbo est une bonne idée car elles n'engagent pas un autre joueur, pour
+ * le 3 l'écran projeté ».
+ *
+ * ON RÈGLE DES PORTIQUES, PAS DES MINUTES : « douze portiques » dit ce qu'on va
+ * calculer. La durée accordée par le serveur s'en déduit (`dureeDeLaCourse`) —
+ * c'est celle du plus lent possible, pour que personne ne soit coupé avant la
+ * ligne.
+ *
+ * LE BOUTON « PROJETER » RESTE LÀ APRÈS LA COURSE : le podium se commente une
+ * fois les tablettes reposées, et c'est « Arrêter » qui l'efface.
+ */
+function outilKart() {
+    const enCourse = jeuDeLaClasse('kart');
+    return `<span class="ec-pilote-dit">Toute la classe court en même temps. Le
+               portique est le même pour tous — <b>cinq arches, cinq résultats</b> —
+               mais <b>chacun a son calcul</b> : suivre le kart de devant ne sert à
+               rien. Qui se range tôt sous la bonne arche prend plus d'élan.</span>
+            <span class="ec-pilote-cadre" role="group" aria-label="Régler la course">
+                <select class="ec-champ ec-champ--mince" data-kart-quoi aria-label="Quels calculs">
+                    <option value="mul">7 × 8 — les tables</option>
+                    <option value="muldiv">7 × 8 et 56 ÷ 7</option>
+                    <option value="addsub">47 + 8 et 53 − 7</option>
+                    <option value="dix">3,4 × 100 et 340 ÷ 100</option>
+                    <option value="tout">tout mélangé (× ÷ + −)</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-kart-tables aria-label="Quelles tables">
+                    <option value="tout">toutes les tables</option>
+                    <option value="petites">les petites (2 à 5)</option>
+                    <option value="dures">les dures (6 à 9)</option>
+                    <option value="t2">table de 2</option>
+                    <option value="t3">table de 3</option>
+                    <option value="t4">table de 4</option>
+                    <option value="t5">table de 5</option>
+                    <option value="t6">table de 6</option>
+                    <option value="t7">table de 7</option>
+                    <option value="t8">table de 8</option>
+                    <option value="t9">table de 9</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-kart-portiques aria-label="Combien de portiques">
+                    <option value="12">12 portiques</option>
+                    <option value="8">8 portiques</option>
+                    <option value="16">16 portiques</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-kart-allure aria-label="À quelle allure">
+                    <option value="tranquille">allure tranquille</option>
+                    <option value="normale">allure normale</option>
+                    <option value="rapide">allure rapide</option>
+                </select>
+                <!-- LES PRÉNOMS, UNE OPTION — la même question que pour le
+                     plateau. « Sans » : les karts sont anonymes sur les
+                     tablettes comme au mur, et seuls les trois premiers sont
+                     nommés à l'arrivée. -->
+                <select class="ec-champ ec-champ--mince" data-kart-noms aria-label="Afficher les prénoms">
+                    <option value="oui">avec les prénoms</option>
+                    <option value="non">sans les prénoms</option>
+                </select>
+                <button type="button" class="ec-pilote-btn ec-pilote-btn--go" data-kart-go
+                        title="Ouvrir la course sur les tablettes de toute la classe, et au mur"
+                        >🏎 Lancer la course</button>
+                ${enCourse ? `
+                <button type="button" class="ec-pilote-btn" data-kart-stop>■ Arrêter</button>` : ''}
+                <button type="button" class="ec-pilote-btn" data-kart-projeter
+                        title="Montrer la course à toute la classe, sur cet écran"
+                        >📽 Projeter la course</button>
+            </span>
+            ${resumeDeLaCourseHtml()}
+            <span class="ec-pilote-dit">Le seul bonus est le <b>turbo</b> : il
+               n'engage que celui qui le prend. Au mur, la course se voit de côté,
+               une ligne par élève ; à l'arrivée, le podium nomme les trois
+               premiers et chacun lit sa place sur sa tablette.</span>`;
+}
+
+/** Ce que le professeur lit pendant que ça court : combien de karts, combien d'arrivés. */
+function resumeDeLaCourseHtml() {
+    const j = jeuDeLaClasse('kart');
+    if (!j) return '';
+    if (j.avant > 0) {
+        return `<span class="ec-pilote-dit ec-jeu-vivant">Course annoncée —
+                   <b>départ dans ${j.avant} s</b>. Les tablettes l'apprennent à
+                   leur battement, puis la piste s'ouvre toute seule.</span>`;
+    }
+    return `<span class="ec-pilote-dit ec-jeu-vivant">En course —
+               <b>${j.joueurs}</b> kart(s) sur la piste,
+               <b>${j.arrives || 0}</b> arrivé(s), ${j.reste} s au plus.</span>`;
 }
 
 function outilPlateau() {
@@ -4473,6 +4589,7 @@ async function brancher(e, redessiner) {
         // passe quoi que ce soit — ni fenêtre, ni message, ni erreur.
         + '[data-defi-rejouer], [data-defi-tableau], [data-plateau-demo],'
         + '[data-plateau-go], [data-plateau-stop],'
+        + '[data-kart-go], [data-kart-stop], [data-kart-projeter],'
         + '[data-vif-demo],'
         + '[data-chrono], [data-chrono-off], [data-bac], [data-supprimer-carte],'
         + '[data-annuler-reglage], [data-fiche], [data-saut-eleve], [data-voir-exo],'
@@ -5949,6 +6066,40 @@ async function brancher(e, redessiner) {
     // LA GRAINE N'EST PAS ENVOYÉE : le serveur la tire. C'est la seule façon
     // que le terrain soit le même pour les trente, et personne ne peut la
     // choisir pour retomber sur un terrain qu'il connaît déjà.
+    // ── MULTIKART, LA COURSE DE LA CLASSE ─────────────────────────────────
+    //
+    // LA GRAINE N'EST PAS ENVOYÉE, comme pour le plateau : le serveur la tire,
+    // et les trente tablettes en sortent le même portique.
+    //
+    // LA COURSE S'OUVRE AU MUR EN MÊME TEMPS QU'ELLE PART : Rémy la veut à
+    // l'écran projeté, et les douze secondes d'annonce sont justement le
+    // moment où la classe lève les yeux. Le compte à rebours y est écrit en
+    // grand, avec la règle.
+    if (d.kartProjeter !== undefined) {
+        const { ouvrirLaCourseProjetee } = await import('./kartProjeteUI.js');
+        ouvrirLaCourseProjetee(cid);
+        return;
+    }
+    if (d.kartGo !== undefined || d.kartStop !== undefined) {
+        if (d.kartStop !== undefined) {
+            await fait(lancerUnJeuDeClasse(cid, 'kart', 0));
+            return;
+        }
+        const zone = el.closest('.ec-pilote') || document;
+        const lu = (sel, defaut) => ((zone.querySelector(sel) || {}).value || defaut);
+        const portiques = Number(lu('[data-kart-portiques]', '12')) || 12;
+        const allure = lu('[data-kart-allure]', 'tranquille');
+        const [{ dureeDeLaCourse }, { ouvrirLaCourseProjetee }] = await Promise.all([
+            import('../core/multiKart.js'), import('./kartProjeteUI.js')]);
+        const r = await fait(lancerUnJeuDeClasse(cid, 'kart', dureeDeLaCourse(portiques, allure), {
+            ...calculsDuKart(lu('[data-kart-quoi]', 'mul'), lu('[data-kart-tables]', 'tout')),
+            portiques, allure,
+            noms: lu('[data-kart-noms]', 'oui') === 'oui'
+        }), null, 'Course annoncée : départ dans 12 secondes.');
+        if (r) ouvrirLaCourseProjetee(cid);
+        return;
+    }
+
     if (d.plateauGo !== undefined || d.plateauStop !== undefined) {
         if (d.plateauStop !== undefined) {
             await fait(lancerUnJeuDeClasse(cid, 'plateau', 0));
@@ -6470,7 +6621,7 @@ const BATTEMENT_MS = 5000;
 function signatureDuJeu() {
     const j = vue.direct && vue.direct.jeu;
     if (!j) return '';
-    return `${j.type}:${j.avant}:${j.reste}:${(j.scores || []).join('-')}:${j.joueurs}`;
+    return `${j.type}:${j.avant}:${j.reste}:${(j.scores || []).join('-')}:${j.joueurs}:${j.arrives || 0}`;
 }
 
 function signatureDuPilote() {
@@ -6575,6 +6726,7 @@ function redessinerSurPlace(racine, dessiner) {
     dessiner();
     if (!racine) return;
     reposerLeDefi(racine);
+    reposerLaCourse(racine);
     mesurerLaVue(racine);
     const apres = racine.querySelector('.ec-pilote');
     if (apres && defile) apres.scrollTop = defile;
@@ -6608,6 +6760,37 @@ function mesurerLaVue(racine) {
 const CHAMPS_DU_DEFI = ['exo', 'marche', 'duree', 'mode', 'manches', 'malus', 'ensemble'];
 /** `vue.classe` est la classe elle-même, pas son identifiant : c'est lui, la clé. */
 const classeDuDefi = () => String((vue && vue.classe && vue.classe.id) || '');
+
+/**
+ * LES RÉGLAGES DE LA COURSE TIENNENT D'UN DESSIN À L'AUTRE — la leçon du défi.
+ *
+ * Rémy, sur le défi : « quand je regarde en bas, ca remonte tout seul », et les
+ * déroulants revenaient à leur premier choix. La colonne se redessine à chaque
+ * changement du direct — donc à chaque kart qui arrive. Sans cette mémoire,
+ * « 8 portiques, table de 7 » redeviendrait « 12 portiques, toutes les tables »
+ * avant qu'il ait relancé.
+ */
+const CHAMPS_DU_KART = ['quoi', 'tables', 'portiques', 'allure', 'noms'];
+
+function retenirLaCourse(el) {
+    if (!vue || !el || !el.matches) return;
+    const champ = CHAMPS_DU_KART.find(c => el.matches(`[data-kart-${c}]`));
+    if (!champ) return;
+    const tout = (vue.kartVoulu = vue.kartVoulu || {});
+    const cle = classeDuDefi();
+    tout[cle] = { ...(tout[cle] || {}), [champ]: el.value };
+}
+
+function reposerLaCourse(racine) {
+    const voulu = vue && vue.kartVoulu && vue.kartVoulu[classeDuDefi()];
+    if (!voulu || !racine) return;
+    for (const champ of CHAMPS_DU_KART) {
+        const el = racine.querySelector(`[data-kart-${champ}]`);
+        if (!el || voulu[champ] === undefined) continue;
+        if (el.options && ![...el.options].some(o => o.value === voulu[champ])) continue;
+        el.value = voulu[champ];
+    }
+}
 
 function retenirLeDefi(el) {
     if (!vue || !el || !el.matches) return;

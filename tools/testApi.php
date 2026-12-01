@@ -3961,6 +3961,69 @@ verifier('ET UNE PARTIE NEUVE REPART D\'UN TERRAIN VIERGE',
     json_encode([$neuf['json']['prises'] ?? null, $neuf['json']['scores'] ?? null]));
 $jeuProf(['secondes' => 0]);
 
+// ── LA COURSE DE KARTS DE LA CLASSE ────────────────────────────────────────
+//
+// RÉMY, 1er décembre : « on pourrait jouer au multi kart à 15 ? ». Elle
+// emprunte les rails du plateau et n'y ajoute qu'un nombre : le temps
+// d'arrivée, que l'ardoise mesure et que le serveur borne.
+$plateauSansTemps = !array_key_exists('temps', ($b['json']['pions'][0] ?? []));
+verifier('LE PLATEAU, LUI, NE TRANSPORTE PAS DE TEMPS D\'ARRIVÉE', $plateauSansTemps,
+    json_encode($b['json']['pions'][0] ?? null));
+$r = $jeuProf(['jeu' => 'kart', 'secondes' => 120,
+               'reglages' => ['operations' => ['mul'], 'portiques' => 12]]);
+verifier('LE PROFESSEUR LANCE LA COURSE DE KARTS', ($r['json']['ok'] ?? false) === true
+    && ($r['json']['jeu']['type'] ?? '') === 'kart', json_encode($r['json']));
+$battre($jetonZoe, ['x' => 0.5, 'y' => 6.5, 'nombre' => 3, 'points' => 3]);
+$vu = $battre($jetonYanis, ['x' => 0.25, 'y' => 4.0, 'nombre' => 2, 'points' => 1]);
+$kartDeZoe = null;
+foreach (($vu['json']['pions'] ?? []) as $pion) {
+    if (abs(($pion['y'] ?? 0) - 6.5) < 0.01) { $kartDeZoe = $pion; }
+}
+// L'HEURE DU SERVEUR AU MILLIÈME : c'est elle qui fait passer trente tablettes
+// au vert ensemble.
+verifier('LE BATTEMENT REND L\'HEURE D\'ICI AU MILLIÈME',
+    abs(($vu['json']['ms'] ?? 0) - microtime(true) * 1000) < 5000, (string) ($vu['json']['ms'] ?? 'rien'));
+verifier('CHAQUE KART PORTE SES BONNES RÉPONSES, ET PAS ENCORE DE TEMPS',
+    $kartDeZoe && ($kartDeZoe['points'] ?? -1) === 3 && ($kartDeZoe['temps'] ?? -1) === 0,
+    json_encode($kartDeZoe));
+// LA COURSE N'EST PAS ENCORE PARTIE (le départ est douze secondes après le
+// lancement) : un temps de quarante-cinq secondes annoncé maintenant n'est pas
+// un temps de course, et le serveur le ramène au bord de ce qu'il peut croire.
+$arrive = $battre($jetonZoe, ['x' => 0.5, 'y' => 20.0, 'nombre' => 12, 'points' => 9, 'temps' => 45000]);
+$tempsDeZoe = 0;
+foreach (($arrive['json']['pions'] ?? []) as $pion) {
+    if (($pion['temps'] ?? 0) > 0) { $tempsDeZoe = (int) $pion['temps']; }
+}
+verifier('UN TEMPS D\'ARRIVÉE EST BORNÉ PAR L\'HORLOGE DU SERVEUR',
+    $tempsDeZoe > 0 && $tempsDeZoe <= 1000, (string) $tempsDeZoe);
+$encore = $battre($jetonZoe, ['x' => 0.5, 'y' => 20.0, 'nombre' => 12, 'points' => 9, 'temps' => 1]);
+$relu = 0;
+foreach (($encore['json']['pions'] ?? []) as $pion) {
+    if (($pion['temps'] ?? 0) > 0) { $relu = (int) $pion['temps']; }
+}
+verifier('ET IL NE S\'ÉCRIT QU\'UNE FOIS : on n\'améliore pas son arrivée', $relu === $tempsDeZoe,
+    $relu . ' après ' . $tempsDeZoe);
+// L'ÉCRAN PROJETÉ DU PROFESSEUR.
+$course = json('/teacher/class', ['classId' => $idDefi, 'action' => 'course'], $jetonNotre)['json'];
+$prenoms = array_map(fn ($k) => $k['prenom'] ?? '', $course['karts'] ?? []);
+sort($prenoms);
+verifier('LE PROFESSEUR LIT LA COURSE POUR LA PROJETER : deux karts, leurs prénoms, une arrivée',
+    count($course['karts'] ?? []) === 2 && !in_array('', $prenoms, true)
+    && count(array_filter($course['karts'], fn ($k) => ($k['temps'] ?? 0) > 0)) === 1
+    && ($course['jeu']['type'] ?? '') === 'kart' && ($course['finie'] ?? true) === false,
+    json_encode($course));
+$live = json('/teacher/live', ['classId' => $idDefi], $jetonNotre)['json'];
+verifier('ET SON DIRECT COMPTE LES ARRIVÉS', ($live['jeu']['type'] ?? '') === 'kart'
+    && ($live['jeu']['joueurs'] ?? 0) === 2 && ($live['jeu']['arrives'] ?? -1) === 1,
+    json_encode($live['jeu'] ?? null));
+verifier('UN AUTRE PROFESSEUR NE LIT PAS CETTE COURSE',
+    (json('/teacher/class', ['classId' => $idDefi, 'action' => 'course'], $jetonAutre)['code'] ?? 0) >= 400);
+$jeuProf(['secondes' => 0]);
+$course = json('/teacher/class', ['classId' => $idDefi, 'action' => 'course'], $jetonNotre)['json'];
+verifier('ARRÊTÉE, IL N\'Y A PLUS DE COURSE À MONTRER',
+    ($course['karts'] ?? null) === [] && array_key_exists('jeu', $course) && $course['jeu'] === null,
+    json_encode($course));
+
 // ── ON NE MARQUE PAS UN POINT SUR UN DÉFI QUI N'EXISTE PAS ─────────────────
 // ── CE QUE LA CLASSE FAIT ENSEMBLE : LE BUT, LES DEUX ÉQUIPES, LE RECORD ──
 //

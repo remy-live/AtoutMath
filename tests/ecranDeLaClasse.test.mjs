@@ -71,7 +71,9 @@ test('LES OUTILS DE L\'HEURE SONT DE VRAIS ONGLETS', () => {
     // chose : on n'ajoute pas une commande à la barre de pilotage sans s'en
     // apercevoir. C'est l'écran que Rémy a le plus corrigé.
     assert.deepEqual(cles,
-        ['maison', 'defi', 'plateau', 'vifs', 'chrono', 'calc', 'bac', 'liste', 'tableau'],
+        // « kart » : MultiKart, la course de la classe (1er décembre). Rémy :
+        // « on pourrait jouer au multi kart à 15 ? ».
+        ['maison', 'defi', 'plateau', 'kart', 'vifs', 'chrono', 'calc', 'bac', 'liste', 'tableau'],
         'la barre de pilotage a changé d\'onglets');
     assert.equal(corps.length, cles.length, 'un onglet n\'a pas de corps');
     // ET UN SECOND CLIC REFERME : c'est ce qui rend la barre à deux lignes

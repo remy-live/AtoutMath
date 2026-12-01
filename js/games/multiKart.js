@@ -66,7 +66,7 @@ import { makeRng } from '../core/ids.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
 import {
-    Course, PISTE, ALLURES, CIRCUITS, ARCHES, BONUS, PILOTES, SERIE_BONUS,
+    Course, PISTE, ALLURES, CIRCUITS, ARCHES, BONUS, PILOTES, SERIE_BONUS, kartVersLeFil, kartDuFil,
     centresDesVoies, tempsEcrit, rangEcrit
 } from '../core/multiKart.js';
 import { FAMILLES, SENS } from '../core/multiKartCalculs.js';
@@ -78,6 +78,9 @@ import { peindreObjet } from './multiKartObjets.js';
  * ───────────────────────────────────────────────────────────────────────── */
 
 const borner = (v, a, b) => Math.max(a, Math.min(b, v));
+/** Un prénom venu du serveur n'entre dans la page qu'échappé. */
+const escapeHtml = (t) => String(t === undefined || t === null ? '' : t)
+    .replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const entre = (a, b, t) => a + (b - a) * t;
 
 function rvb(hex) {
@@ -165,6 +168,20 @@ class MultiKart extends BaseGame {
         // « 10 portiques » en haut de l'écran : la course en a dix, et chacun
         // compte pour une question. Hors parcours, dix.
         this.combien = borner(Math.round(Number(this.params.nbQuestions) || 10), 3, 30);
+        // ── LA COURSE DE CLASSE ───────────────────────────────────────────
+        //
+        // RÉMY, 1er décembre : « on pourrait jouer au multi kart à 15 ? ». Le
+        // même jeu, le même dessin ; ce qui change tient en quatre lignes et
+        // se décide dans le cœur (`Course`, mode `classe`) :
+        //   · un portique COMMUN à cinq arches, un calcul PERSONNEL ;
+        //   · les rivaux sont les autres élèves, reçus du serveur ;
+        //   · le turbo pour seul bonus ;
+        //   · pas d'écran de départ ni de « Rejouer » : tout le monde part
+        //     ensemble, et c'est le professeur qui relance.
+        // `classe` porte l'identifiant de l'élève, `noms` (les prénoms sur les
+        // karts) et `fermer` (ce que fait le bouton du bilan).
+        this.classe = this.params.classe && typeof this.params.classe === 'object'
+            ? this.params.classe : null;
         this.alea = makeRng(`${this.graine}-gerbes`);
     }
 
@@ -527,10 +544,9 @@ class MultiKart extends BaseGame {
         this.cam = null;
         this.panneaux = null;
 
-        // La ligne de course : un point par pilote.
-        this.el.ligne.innerHTML = PILOTES.map((p, i) =>
-            `<i${i === 0 ? ' class="mk-moi"' : ''} style="background:${p.coque}"></i>`).join('');
-        this.points = [...this.el.ligne.children];
+        // La ligne de course : un point par pilote. En classe, elle part avec
+        // le nôtre seul et se complète quand les autres arrivent (`majHud`).
+        this.poserLaLigne(this.classe ? [PILOTES[0]] : PILOTES);
 
         // LA RÈGLE SUIT LE SENS. Écrire « le calcul est en haut » à l'élève à
         // qui l'on va montrer « 56 = ? », c'est lui faire lire le contraire de
@@ -540,6 +556,10 @@ class MultiKart extends BaseGame {
             : (this.sens === 'mixte'
                 ? 'Un calcul — ou un résultat — est écrit en haut. <b>Place ton kart dans la voie du panneau qui va avec</b> avant de passer sous le portique.'
                 : 'Le calcul est écrit en haut. <b>Place ton kart dans la voie du bon résultat</b> avant de passer sous le portique.');
+        if (this.classe) {
+            q('mk-regle').innerHTML = 'Ton calcul est écrit en haut — <b>chacun a le sien</b>. '
+                + 'Place ton kart sous l\'arche de son résultat avant de passer le portique.';
+        }
         q('mk-tables').innerHTML = this.programme();
         const circuits = q('mk-circuits');
         circuits.innerHTML = Object.entries(CIRCUITS).map(([cle, c]) =>
@@ -553,7 +573,12 @@ class MultiKart extends BaseGame {
         });
         q('mk-go').addEventListener('click', () => this.lancerLesFeux());
         this.el.encore.addEventListener('click', () => this.rejouer());
-        this.el.suite.addEventListener('click', () => this.continuer());
+        this.el.suite.addEventListener('click', () => {
+            // EN CLASSE, CE BOUTON FERME L'ÉCRAN : il n'y a pas d'étape à
+            // valider derrière, et rejouer est l'affaire du professeur.
+            if (this.classe) { if (this.classe.fermer) this.classe.fermer(); return; }
+            this.continuer();
+        });
 
         // POUR LES SONDES, ET POUR ELLES SEULES. Les trois panneaux ne sont que
         // des pixels sur une toile : sans cette porte, une sonde ne peut pas
@@ -562,6 +587,10 @@ class MultiKart extends BaseGame {
         this.wrap.mesure = () => ({
             phase: this.phase, voie: this.course.joueur.voie,
             panneaux: this.panneaux ? this.panneaux.map(Math.round) : null,
+            question: this.course.portiqueActif ? this.course.portiqueActif.question : null,
+            karts: this.course.rivaux.length + 1, rang: this.course.rang(),
+            arrive: this.course.joueur.arrive, approche: this.course.approche, vertLe: this.vertLe || null,
+            portique: this.course.actif, bonus: this.course.bonus,
             choix: this.course.portiqueActif ? this.course.portiqueActif.choix.slice() : null,
             // La bonne voie est donnée À LA SONDE, qui doit jouer juste sans
             // savoir calculer six familles dans les deux sens. Elle n'est
@@ -574,8 +603,20 @@ class MultiKart extends BaseGame {
         this.choisirCircuit(this.circuit);
         this.nouvelleCourse(null);
         this.phase = this.isDemo ? 'course' : 'accueil';
-        this.el.depart.classList.toggle('mk-voile--vu', !this.isDemo);
+        this.el.depart.classList.toggle('mk-voile--vu', !this.isDemo && !this.classe);
         if (this.isDemo) this.course.demarrer();
+        // EN CLASSE, LES FEUX PARTENT TOUT DE SUITE : l'écran s'ouvre à
+        // l'instant que le serveur a fixé pour tous, après douze secondes de
+        // compte à rebours où la règle était écrite. Un bouton « Départ ! »
+        // laisserait partir chacun quand il veut — ce ne serait plus une
+        // course.
+        if (this.classe) {
+            // LE VERT EST À UNE HEURE, pas à une durée : `partirA` la dira dès
+            // le premier battement. En attendant, on se donne quatre secondes
+            // et demie — une tablette sans réseau part quand même.
+            this.vertA = Date.now() + 4500;
+            this.lancerLesFeux();
+        }
         this.dernier = null;
         this.raf = requestAnimationFrame(this.boucle);
     }
@@ -617,7 +658,7 @@ class MultiKart extends BaseGame {
             if (!bas) return;
             if (e.key === 'ArrowLeft') { e.preventDefault(); k.viser(k.joueur.voie - 1); }
             else if (e.key === 'ArrowRight') { e.preventDefault(); k.viser(k.joueur.voie + 1); }
-            else if (/^[1-4]$/.test(e.key)) k.viser(Number(e.key) - 1);
+            else if (/^[1-5]$/.test(e.key)) k.viser(Number(e.key) - 1);
             else if (e.code === 'Space' || e.key === ' ') {
                 e.preventDefault();
                 if (!e.repeat) k.utiliserBonus();
@@ -686,7 +727,12 @@ class MultiKart extends BaseGame {
 
     nouvelleCourse(faits) {
         this.numero = (this.numero || 0) + 1;
-        this.course = new Course({
+        // EN CLASSE, LA GRAINE NUE, sans numéro de manche : c'est celle du
+        // serveur, et les trente tablettes doivent en tirer le même portique.
+        this.course = this.classe ? new Course({
+            tables: this.tables, familles: this.familles, portiques: this.combien,
+            allure: this.allure, graine: this.graine, classe: { monId: this.classe.monId }
+        }) : new Course({
             tables: this.tables, familles: this.familles, sens: this.sens,
             // La démonstration se joue à trois voies : elle montre le geste,
             // et le geste est le même à deux ou à quatre.
@@ -734,7 +780,12 @@ class MultiKart extends BaseGame {
      * est déjà affiché.
      */
     avancerFeux(dt) {
-        this.feux += dt;
+        // EN CLASSE, LES FEUX SUIVENT L'HORLOGE : le vert tombe à `vertA` sur
+        // toutes les tablettes, quel que soit l'instant où chacune a ouvert
+        // son écran. Compter des secondes depuis l'ouverture (ce que fait la
+        // course seul) ferait partir chacun à son heure.
+        if (this.classe && this.vertA) this.feux = 2.8 - (this.vertA - Date.now()) / 1000;
+        else this.feux += dt;
         const allumes = Math.min(3, Math.floor(this.feux / 0.7));
         const vert = this.feux >= 2.8;
         const lampes = this.el.feux.querySelectorAll('i');
@@ -745,6 +796,9 @@ class MultiKart extends BaseGame {
         this.el.feux.lastElementChild.textContent = vert ? 'Partez !' : 'Prêt ?';
         if (vert && this.phase === 'feux') {
             this.phase = 'course';
+            // L'heure du vert, pour les sondes : à plusieurs tablettes, c'est
+            // elle qu'on compare.
+            this.vertLe = Date.now();
             this.course.demarrer();
         }
         if (this.feux >= 3.6) this.el.feux.classList.remove('mk-feux--vu');
@@ -825,7 +879,7 @@ class MultiKart extends BaseGame {
             this.gerbe(46, ['#fde047', '#4ade80', '#38bdf8', '#f472b6', '#ffffff']);
             this.freiner(false);
             this.phase = 'arrivee';
-            this.dire(this.el.annonce, `Arrivée ! ${rangEcrit(ev.rang)} sur 4`, 2400);
+            this.dire(this.el.annonce, `Arrivée ! ${rangEcrit(ev.rang)} sur ${this.course.rivaux.length + 1}`, 2400);
             // Pas de bilan dans une démonstration : on y montre le geste, on
             // n'y note personne.
             if (!this.isDemo) this.finDans = 2.4;
@@ -848,6 +902,10 @@ class MultiKart extends BaseGame {
      */
     rapporter(p) {
         if (this.isDemo) return;
+        // LA COURSE DE CLASSE NE S'ÉCRIT PAS AU CARNET : elle n'est l'étape
+        // d'aucun parcours, et il n'y a derrière elle ni séance ni barème à
+        // qui la rapporter — comme les autres jeux de classe.
+        if (this.classe) return;
         const dernier = p.index === this.course.total - 1;
         const envoi = () => {
             const partiel = !this.comptee;
@@ -894,6 +952,70 @@ class MultiKart extends BaseGame {
 
     /* ── LE TABLEAU DE BORD ────────────────────────────────────────────── */
 
+    /**
+     * LA LIGNE DE COURSE : un point par pilote, le nôtre en premier.
+     *
+     * Elle se repose quand le nombre de karts change — en classe, les autres
+     * arrivent au premier battement, et un retardataire une minute après. Ce
+     * qu'on avait écrit pour les anciens points est oublié avec eux, sans quoi
+     * `poser` croirait le nouveau point déjà à sa place.
+     */
+    poserLaLigne(pilotes) {
+        this.el.ligne.innerHTML = pilotes.map((p, i) =>
+            `<i${i === 0 ? ' class="mk-moi"' : ''} style="background:${p.coque}"></i>`).join('');
+        this.points = [...this.el.ligne.children];
+        for (const cle of Object.keys(this.ecrit)) if (/^pt\d+$/.test(cle)) delete this.ecrit[cle];
+    }
+
+    /* ── EN CLASSE : CE QUI PART, CE QUI ARRIVE ────────────────────────── */
+
+    /**
+     * L'HEURE DU FEU VERT, dans l'horloge de cette tablette.
+     *
+     * Elle n'est écoutée qu'AVANT le départ : une fois parti, on ne revient
+     * pas aux feux. ET UNE HEURE DÉJÀ PASSÉE NE FAIT PAS PARTIR SUR-LE-CHAMP :
+     * l'élève qui arrive au milieu de la course a droit à ses trois feux,
+     * comme les autres — et les battements suivants, qui rediront la même
+     * heure passée, ne les lui reprennent pas.
+     */
+    partirA(ms) {
+        if (!this.classe || this.phase !== 'feux' || this.vertTardif) return;
+        const heure = Number(ms) || 0;
+        if (!this.vertFixe && heure < Date.now() + 1200) {
+            this.vertA = Date.now() + 2800;
+            this.vertTardif = true;
+        } else {
+            this.vertA = heure;
+        }
+        this.vertFixe = true;
+    }
+
+    /** Mon kart, pour le battement — voir `kartVersLeFil`. */
+    etatDeClasse() {
+        return kartVersLeFil(this.course);
+    }
+
+    /**
+     * LE MONDE VIENT D'ARRIVER : les karts des autres, et les temps de ceux
+     * qui ont fini. Si le bilan est ouvert, il se relit — ma place peut encore
+     * changer tant que tout le monde n'est pas arrivé.
+     */
+    recevoirLeMonde(monde) {
+        if (!this.classe || !this.course) return;
+        const k = this.course;
+        k.recevoirLesDistants(((monde && monde.pions) || []).map((p) => kartDuFil(k, p)));
+        if (this.phase === 'bilan') this.montrerBilan();
+    }
+
+    /** Le serveur dit que la course est finie : on range, et on montre le bilan. */
+    finDeLaClasse() {
+        if (!this.classe || !this.course) return;
+        this.course.arreter();
+        this.freiner(false);
+        this.finDans = null;
+        if (this.phase !== 'bilan') this.montrerBilan();
+    }
+
     /** N'écrit dans la page que ce qui a changé : soixante fois par seconde, sinon. */
     poser(cle, valeur, fn) {
         if (this.ecrit[cle] === valeur) return;
@@ -917,11 +1039,16 @@ class MultiKart extends BaseGame {
             e.rang.firstElementChild.textContent = rangEcrit(v);
             e.rang.className = `mk-pastille mk-rang--${v}`;
         });
+        // « SUR 4 » ÉTAIT ÉCRIT EN DUR, et c'était vrai : seul, on est toujours
+        // quatre. En classe, on est autant qu'il y a de tablettes.
+        this.poser('surCombien', k.rivaux.length + 1,
+            (v) => { e.rang.lastElementChild.textContent = `sur ${v}`; });
         this.poser('compte', `${Math.min(k.actif + 1, k.total)}/${k.total}`,
             (v) => { e.compte.firstElementChild.textContent = v; });
         this.poser('chrono', tempsEcrit(k.temps), (v) => { e.compte.lastElementChild.textContent = v; });
 
         const tous = [k.joueur, ...k.rivaux];
+        if (this.points.length !== tous.length) this.poserLaLigne([PILOTES[0], ...k.rivaux]);
         tous.forEach((q, i) => this.poser(`pt${i}`,
             Math.round(borner(q.z / k.arriveeZ, 0, 1) * 1000) / 10,
             (v) => { this.points[i].style.left = `${v}%`; }));
@@ -960,27 +1087,49 @@ class MultiKart extends BaseGame {
      * quatre.
      */
     montrerBilan() {
+        const dejaOuvert = this.phase === 'bilan';
         this.phase = 'bilan';
         const b = this.course.bilan();
         this.aRevoir = b.aRevoir;
         const q = (id) => this.container.querySelector(`#${id}`);
         const s = b.justes > 1 ? 's' : '';
         q('mk-fin-titre').textContent = `${b.justes} résultat${s} juste${s} sur ${b.total}`;
-        q('mk-fin-texte').textContent = b.aRevoir.length === 0
-            ? `Sans faute — et tu finis ${rangEcrit(b.rang)} sur 4 !`
-            : `Tu finis ${rangEcrit(b.rang)} sur 4. `
-                + (b.aRevoir.length > 1
-                    ? 'Ces calculs sont à revoir : refais la course sur eux seuls.'
-                    : 'Ce calcul est à revoir : refais la course sur lui seul.');
+        if (this.classe) {
+            // « PODIUM + TA PLACE À TOI » — la règle que Rémy a posée pour le
+            // défi : chacun lit SA place sur SA tablette, et seuls les trois
+            // premiers sont nommés.
+            //
+            // ON NE DIT PAS « ta place peut changer ». Je l'avais écrit, et la
+            // première capture le montrait au PREMIER arrivé : c'était faux.
+            // Le vert tombe au même instant pour tous (`partirA`) et le temps
+            // est un temps de course : qui franchit la ligne après moi a mis
+            // plus longtemps que moi. La place d'un arrivé est acquise.
+            const combien = b.classement.length;
+            const fini = this.course.joueur.arrive !== null;
+            q('mk-fin-texte').textContent = fini
+                ? `Tu es ${rangEcrit(b.rang)} sur ${combien}, en ${this.course.joueur.arrive.toFixed(1).replace('.', ',')} s.`
+                : `La course est finie : tu es ${rangEcrit(b.rang)} sur ${combien}.`;
+        } else {
+            q('mk-fin-texte').textContent = b.aRevoir.length === 0
+                ? `Sans faute — et tu finis ${rangEcrit(b.rang)} sur 4 !`
+                : `Tu finis ${rangEcrit(b.rang)} sur 4. `
+                    + (b.aRevoir.length > 1
+                        ? 'Ces calculs sont à revoir : refais la course sur eux seuls.'
+                        : 'Ce calcul est à revoir : refais la course sur lui seul.');
+        }
 
         // Le podium : 2e, 1er, 3e — comme une vraie remise de coupes.
         const haut = { 0: 68, 1: 48, 2: 32 };
         const fond = ['#fde047', '#e2e8f0', '#fdba74'];
-        q('mk-podium').innerHTML = [1, 0, 2].map((i) => {
+        // À DEUX, LE PODIUM N'A QUE DEUX MARCHES : on ne dessine que celles
+        // qui ont quelqu'un dessus. Et un prénom vient du serveur : il passe
+        // par l'échappement avant d'entrer dans la page.
+        q('mk-podium').innerHTML = [1, 0, 2].filter((i) => b.classement[i]).map((i) => {
             const p = b.classement[i];
-            const pilote = PILOTES.find((x) => x.id === p.id);
+            const pilote = p.joueur ? PILOTES[0]
+                : (PILOTES.find((x) => x.id === p.id) || this.course.rivaux.find((x) => x.id === p.id) || PILOTES[0]);
             return `<div class="mk-colonne${p.joueur ? ' mk-colonne--moi' : ''}">
-                <span style="border-color:${pilote.coque}">${p.nom}</span>
+                <span style="border-color:${pilote.coque}">${escapeHtml(p.nom)}</span>
                 <div class="mk-marche" style="height:${haut[i]}%; background:${fond[i]}">${
     rangEcrit(i + 1)}</div></div>`;
         }).join('');
@@ -1003,11 +1152,15 @@ class MultiKart extends BaseGame {
 
         // EN ÉVALUATION, ON NE REJOUE PAS : une interrogation qu'on refait
         // jusqu'à la réussir n'en est plus une.
-        this.el.encore.hidden = this.enEvaluation;
-        this.el.encore.style.display = this.enEvaluation ? 'none' : '';
+        const sansRejouer = this.enEvaluation || !!this.classe;
+        this.el.encore.hidden = sansRejouer;
+        this.el.encore.style.display = sansRejouer ? 'none' : '';
+        if (this.classe) { this.el.suite.disabled = false; this.el.suite.textContent = 'Fermer'; }
         this.el.encore.textContent = b.aRevoir.length ? 'Réviser mes erreurs' : 'Rejouer';
         this.el.fin.classList.add('mk-voile--vu');
-        this.el.fin.scrollTop = 0;
+        // RELU À CHAQUE BATTEMENT en classe, il ne doit pas remonter sous le
+        // doigt de l'élève qui lit ses calculs à revoir.
+        if (!dejaOuvert) this.el.fin.scrollTop = 0;
     }
 
     /* ── LES GERBES ────────────────────────────────────────────────────── */
@@ -1550,7 +1703,9 @@ class MultiKart extends BaseGame {
                     pilote: ref, tour: ref.tete > 0 ? (1 - ref.tete / 1.4) * Math.PI * 4 : 0,
                     turbo: ref.elan > 0, etoile: false, bouclier: false, frein: false,
                     fete: false, toux: ref.toux > 0,
-                    saut: ref.gel > 0 ? 0 : Math.sin(t * 20 + ref.rangee * 2) * l * 0.012, nom: true,
+                    saut: ref.gel > 0 ? 0 : Math.sin(t * 20 + ref.rangee * 2) * l * 0.012,
+                    // EN CLASSE, LES PRÉNOMS SONT UN RÉGLAGE DU PROFESSEUR.
+                    nom: !this.classe || this.classe.noms !== false,
                     avance: ref.z
                 });
                 if (ref.gel > 0) this.glacer(c, pos.x, pos.y, l);

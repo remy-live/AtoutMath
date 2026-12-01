@@ -782,10 +782,10 @@ test('SUR CHAQUE CIRCUIT, LA PISTE SE DÉTACHE ET LE LOINTAIN SE FOND DANS LE CI
         // La brume est le bas du ciel : c'est ce qui fait fondre le lointain.
         assert.ok(contrasteCouleurs(c.brume, c.ciel[2]) < 1.25, `${nom} : la brume n'est pas de la couleur du ciel`);
     }
-    // Quatre arches, quatre couleurs — et ni vert ni rouge, qui sont les
-    // couleurs de la correction.
-    assert.equal(ARCHES.length, 4);
-    assert.equal(new Set(ARCHES.map((a) => a.trait)).size, 4);
+    // Cinq arches, cinq couleurs — la cinquième sert à la course de classe —,
+    // et ni vert ni rouge, qui sont les couleurs de la correction.
+    assert.equal(ARCHES.length, 5);
+    assert.equal(new Set(ARCHES.map((a) => a.trait)).size, 5);
     for (const a of ARCHES) {
         assert.ok(contrasteCouleurs(a.trait, '#0f172a') >= 4.5, `arche ${a.trait} sur le panneau`);
         const [r, v, b] = [1, 3, 5].map((i) => parseInt(a.trait.slice(i, i + 2), 16));

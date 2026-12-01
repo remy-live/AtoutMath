@@ -137,7 +137,12 @@ test('LA VEILLE N\'OUVRE QUE LES JEUX QU\'ELLE SAIT JOUER EN RÉSEAU', () => {
     // Les trois jeux vifs remettent leur terrain en place au hasard LOCAL :
     // trente ardoises tireraient trente terrains différents. Mieux vaut ne rien
     // ouvrir qu'ouvrir un jeu qui ne serait pas le même pour tous.
-    assert.match(VEILLE, /const EN_RESEAU = \['plateau'\]/,
+    //
+    // LE KART Y EST ENTRÉ LE 1er DÉCEMBRE, et il a le droit d'y être pour la
+    // raison même que les jeux vifs n'y sont pas : son portique sort de la
+    // graine du SERVEUR, donc il est le même sur les trente tablettes
+    // (tests/multiKartDeClasse.test.mjs le vérifie à quinze).
+    assert.match(VEILLE, /const EN_RESEAU = \['plateau', 'kart'\]/,
         'la liste des jeux jouables en réseau doit être explicite');
     assert.match(VEILLE, /if \(!EN_RESEAU\.includes\(j\.type\)\) return/,
         'et un jeu absent de la liste ne doit rien ouvrir du tout');

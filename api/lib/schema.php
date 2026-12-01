@@ -992,6 +992,11 @@ function lesTablesDuSchema(bool $sqlite): array
         -- battement suivant. Comme `fige`, ce nombre ne fait que MONTER — sans
         -- quoi un élève figé effacerait sa punition en rechargeant sa page.
         malus      " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'INT NOT NULL DEFAULT 0') . ",
+        -- LE TEMPS D'ARRIVÉE, en millièmes de seconde de course — la course de
+        -- karts de la classe. Zéro tant que l'élève n'a pas franchi la ligne.
+        -- IL NE S'ÉCRIT QU'UNE FOIS : une arrivée ne s'améliore pas en
+        -- rechargeant sa page, et c'est sur lui que se fait le classement.
+        temps      " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'INT NOT NULL DEFAULT 0') . ",
         maj        " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'BIGINT NOT NULL DEFAULT 0') . ",
         FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";
 
