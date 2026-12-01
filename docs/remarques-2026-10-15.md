@@ -10715,3 +10715,44 @@ d'un vert sombre sur lequel le texte noir se lit mal : une couleur libre
 s'emploie telle quelle (c'est écrit dans `styleTableau`), et je n'y ai pas
 touché — à lui de dire s'il veut qu'on l'éclaircisse d'office. Le pavé de
 l'exercice des volumes, lui, garde sa touche π en bas à gauche.
+
+### 73. « y pas la bonne réponse non ? » — 1er décembre
+
+Capture d'une question à quatre propositions : « Calcule (2 × 10⁻²) × (5 × 10⁴).
+Donne le résultat sous la forme a × 10ⁿ. » Les propositions : 1 × 10⁻⁸,
+7 × 10², 1 × 10⁻⁶, 1 × 10². Le produit vaut 10 × 10² = 1 × 10³ : AUCUNE des
+quatre n'est juste. (La plus proche, « 1 × 10² », a perdu un facteur dix : le
+2 × 5 = 10 du produit des deux nombres.)
+
+#### CE QUI A ÉTÉ FAIT POUR LA REMARQUE 73 — la question sans bonne réponse, v1293
+
+Il avait raison. `scientifiqueTexte` prend des CHIFFRES (« 34 » veut dire 3,4)
+et le générateur du produit de deux écritures lui passait un NOMBRE : tant que
+la mantisse n'avait qu'un chiffre, cela ne se voyait pas ; sur la paire
+[2, 5], 2 × 5 = 10 devenait « 10 », donc « 1,0 », donc « 1 ».
+
+MESURÉ en recalculant chaque question à partir de son énoncé
+(`tests/produitDePuissancesJuste.test.mjs`) : **101 produits sur 600 — un sur
+six — avaient une réponse « juste » dix fois trop petite, et aucune des quatre
+propositions ne valait le calcul.** Les quotients, eux, étaient justes. Après :
+0 sur 600, une proposition et une seule vaut le calcul, c'est celle qu'on
+compte, et elle a un seul chiffre devant.
+
+Deux corrections :
+
+- le nombre de devant s'écrit tel qu'on le calcule (`forme`), pour la bonne
+  réponse comme pour les leurres — le leurre « il a multiplié au lieu de
+  diviser », 6 × 3 = 18, sortait « 1,8 × 10ⁿ », une faute que personne ne fait ;
+  il sort maintenant « 18 × 10ⁿ » ;
+- la paire [2, 5] est retirée : l'en-tête de ces deux marches promet « un seul
+  chiffre devant », et 10 ne le tient pas. Il reste cinq paires pour le produit.
+
+Cherché ailleurs : plus aucun `scientifiqueTexte(String(…))` dans `js/`.
+
+À l'écran (`tools/sondeProduitDePuissances.mjs`, huit ouvertures, produit et
+quotient) : la bonne proposition est là, et le logiciel la compte juste.
+
+**CE QUE JE NE SAIS PAS.** Combien d'élèves ont rencontré cette question, ni
+combien de réponses justes — celui qui cliquait « rien de tout cela » n'avait
+pas de bouton — ont été comptées fausses : le journal des réponses garde
+l'énoncé, donc cela se retrouverait, mais je ne l'ai pas cherché.

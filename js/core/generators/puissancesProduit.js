@@ -181,6 +181,28 @@ function etapeRetrouver(rng) {
  * des exposants voisins — toujours distincts, et plausibles : c'est la faute
  * de celui qui a compté un rang de travers.
  */
+/**
+ * « a × 10ⁿ » AVEC LE NOMBRE `a` TEL QU'IL EST.
+ *
+ * RÉMY, capture à l'appui : « y pas la bonne réponse non ? » — sur
+ * (2 × 10⁻²) × (5 × 10⁴), les quatre propositions étaient 1 × 10⁻⁸, 7 × 10²,
+ * 1 × 10⁻⁶ et 1 × 10², et le produit vaut 10 × 10², soit 1 × 10³.
+ *
+ * `scientifiqueTexte` PREND DES CHIFFRES, PAS UN NOMBRE : « 34 » y veut dire
+ * 3,4. On lui passait `String(mantisse)` ; tant que la mantisse n'avait qu'un
+ * chiffre, un nombre et sa suite de chiffres s'écrivent pareil, et personne ne
+ * voyait rien. Mais 2 × 5 = 10 devenait « 10 », donc « 1,0 », donc « 1 » : la
+ * réponse comptée juste était dix fois trop petite. MESURÉ : 101 produits sur
+ * 600 — un sur six, toute la paire [2, 5] — sans aucune bonne proposition.
+ *
+ * Et les leurres y passaient aussi : « il a multiplié au lieu de diviser »,
+ * 6 × 3 = 18, sortait « 1,8 × 10ⁿ » — une faute que personne ne fait.
+ *
+ * Ici le nombre de devant s'écrit comme on le calcule. C'est le seul endroit
+ * des marches 4 et 5 qui écrit une proposition.
+ */
+const forme = (a, n) => `${String(a).replace('.', ',')} × ${puissanceTexte(n)}`;
+
 function completerQuatre(liste, mantisse, exposant) {
     const vus = new Set();
     const out = [];
@@ -192,7 +214,7 @@ function completerQuatre(liste, mantisse, exposant) {
     }
     for (const d of [1, -1, 2, -2, 3, -3]) {
         if (out.length >= 4) break;
-        const v = scientifiqueTexte(String(mantisse), exposant + d);
+        const v = forme(mantisse, exposant + d);
         if (vus.has(v)) continue;
         vus.add(v);
         out.push({ value: v, why: 'Un rang de travers : recompte les exposants.' });
@@ -207,8 +229,13 @@ function etapeCombiner(rng, produit) {
     // correction : 2 + 2 et 2 × 2 font tous les deux 4, donc le distracteur
     // « il a additionné les nombres de devant » valait la bonne réponse et se
     // faisait écarter. Il restait trois choix, dont la bonne.
+    // ET [2, 5] A ÉTÉ RETIRÉE LE 1er DÉCEMBRE : 2 × 5 = 10, et l'en-tête de ces
+    // deux marches promet « un seul chiffre devant ». C'est elle qui donnait
+    // la question sans bonne réponse — voir `forme`. Elle n'est pas remplacée :
+    // avec deux entiers d'au moins 2 dont le produit reste sous 10, et sans
+    // [2, 2], il n'existe que ces cinq paires.
     const paires = produit
-        ? [[2, 3], [2, 4], [3, 3], [4, 2], [3, 2], [2, 5]]
+        ? [[2, 3], [2, 4], [3, 3], [4, 2], [3, 2]]
         : [[6, 3], [8, 2], [9, 3], [8, 4], [6, 2], [4, 2]];
     const [a, b] = rng.pick(paires);
     const na = rng.pick(GRANDS.concat(PETITS));
@@ -217,7 +244,7 @@ function etapeCombiner(rng, produit) {
     const exposant = produit ? na + nb : na - nb;
     const signe = produit ? '×' : '÷';
     const ecriture = `(${a} × ${puissanceTexte(na)}) ${signe} (${b} × ${puissanceTexte(nb)})`;
-    const bonne = scientifiqueTexte(String(mantisse), exposant);
+    const bonne = forme(mantisse, exposant);
     return {
         prompt: `Calcule ${ecriture}, et donne le résultat sous la forme a × 10ⁿ.`,
         // SUR LE PAPIER, LA CONSIGNE NE SE RÉPÈTE PAS NEUF FOIS.
@@ -246,16 +273,16 @@ function etapeCombiner(rng, produit) {
             { value: bonne, correct: true },
             // LA FAUTE UNIVERSELLE : on applique aux exposants l'opération
             // qu'on voit écrite entre les deux nombres.
-            { value: scientifiqueTexte(String(mantisse), produit ? na * nb : na),
+            { value: forme(mantisse, produit ? na * nb : na),
                 why: produit
                     ? 'Le signe × porte sur les NOMBRES. Un produit de puissances AJOUTE '
                       + 'les exposants, il ne les multiplie pas.'
                     : 'On ne garde pas l\u2019exposant du premier : un quotient de puissances '
                       + 'SOUSTRAIT les exposants.' },
-            { value: scientifiqueTexte(String(produit ? a + b : a * b), exposant),
+            { value: forme(produit ? a + b : a * b, exposant),
                 why: `Les nombres de devant se ${produit ? 'multiplient' : 'divisent'} : `
                     + `${a} ${signe} ${b} = ${mantisse}.` },
-            { value: scientifiqueTexte(String(mantisse), produit ? na - nb : na + nb),
+            { value: forme(mantisse, produit ? na - nb : na + nb),
                 why: produit
                     ? 'Un PRODUIT de puissances ajoute les exposants, il ne les soustrait pas.'
                     : 'Un QUOTIENT de puissances soustrait les exposants, il ne les ajoute pas.' }

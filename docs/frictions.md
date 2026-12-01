@@ -8838,3 +8838,19 @@ deux** — 19 novembre
   les écrans qui peuvent afficher cet énoncé, et pour chacun la façon dont on
   y répond. Une ligne à lui citer avant de commencer : « dans l'exercice, ou
   dans l'épreuve ? »
+
+**Jouer DEUX questions de suite dans une sonde : le voile de verdict** — 1er décembre
+
+- *Ce que je voulais faire* — jouer douze questions d'un exercice à
+  propositions, en cliquant la bonne à chaque fois.
+- *Ce qui a coûté* — trois essais et dix minutes : `.fb-veil` recouvre l'écran
+  après une réponse, le clic suivant attend trente secondes puis échoue, et
+  rien dans `tools/sonde.mjs` ne dit comment passer à la question suivante.
+  J'ai fini par rouvrir l'exercice à chaque question. Et les propositions sont
+  des `div.prio-btn`, pas des `<button>` : zéro élément trouvé, donc « 0
+  question jouée », au premier essai.
+- *Combien de fois* — | | (`boutEnBout` a sa propre boucle pour cela)
+- *Ce qui manque* — `await s.repondre(texteOuValeur)` et
+  `await s.questionSuivante()` dans la sonde : cliquer une proposition (ou
+  taper au pavé) comme un élève, attendre le verdict, le passer, et rendre la
+  question suivante avec ses propositions lues.
