@@ -10756,3 +10756,75 @@ quotient) : la bonne proposition est là, et le logiciel la compte juste.
 combien de réponses justes — celui qui cliquait « rien de tout cela » n'avait
 pas de bouton — ont été comptées fausses : le journal des réponses garde
 l'énoncé, donc cela se retrouverait, mais je ne l'ai pas cherché.
+
+### 74. Défi de la classe : « les marches ne sont pas sélectionnables » — 1er décembre
+
+Capture du direct (v1291, une vraie classe, 1279 × 752), le défi ouvert dans
+la colonne, le menu des marches déroulé sur « 5. Le quotient de deux
+écritures » : « j'ai deux suggestions pour les défis de la classe, les marches
+ne sont pas sélectionnables ». Sur la seconde capture le menu dit toujours
+« toutes les marches ».
+
+### 75. « je n'arrive pas à accéder là où je montre la flèche, le scrolling vertical s'arrête » — 1er décembre
+
+Même écran : la colonne des commandes est coupée en bas de la fenêtre. Sous
+« toutes les marches / 1 min » il y a encore des réglages et le bouton qui
+lance le défi ; la flèche qu'il a dessinée les montre, et le défilement
+s'arrête avant.
+
+### 76. « et aussi quand je regarde en bas, ca remonte tout seul » — 1er décembre
+
+Deux captures de plus, un duel en cours (« Tour 1 sur 4 ») : il a fait défiler
+la colonne jusqu'aux matchs et au classement, et elle remonte toute seule en
+haut. Sur la seconde capture, le classement du duel a en plus SON propre
+ascenseur, en bas à droite, dans la colonne qui en a déjà un.
+
+#### CE QUI A ÉTÉ FAIT POUR LES REMARQUES 74, 75 ET 76 — le défi dans la colonne, v1294
+
+Sur ma classe d'essai, où personne ne joue, AUCUN des trois défauts ne se
+voyait : la marche choisie tenait douze secondes, le bas s'atteignait. Il a
+fallu LANCER un défi dans la sonde pour les voir. `tools/sondeDefiDansLaColonne.mjs`,
+page de 632 px de haut (sa fenêtre de 752, moins le navigateur) :
+
+| | avant | après |
+| --- | --- | --- |
+| marche « 5. Le quotient » et « 2 min » choisis, puis un redessin | « toutes les marches », « 1 min » | « 5. Le quotient », « 2 min » |
+| colonne défilée de 100 px, puis un redessin | 0 px | 100 px |
+| hauteur que la colonne peut prendre, dans un bloc qui en montre 572 | 608 px | 548 px |
+| ascenseur du classement, dans la colonne | le sien (120 px, 160 en duel) | celui de la colonne |
+
+**UNE SEULE CAUSE POUR 74 ET 76.** La colonne se réécrit en entier dès que sa
+forme change — un défi qui démarre ou finit, le temps qui reste d'un jeu de
+classe, les scores. Le gabarit du défi écrivait alors ses sept réglages à leur
+défaut, et un bloc réécrit revient en haut. Les marches ÉTAIENT sélectionnables
+— le temps d'un battement. Ce qu'il règle pour le défi est maintenant retenu
+(par classe, le temps de l'écran ; rien au serveur) et reposé après chaque
+dessin, avec l'endroit où la colonne était défilée.
+
+**75.** La colonne collée était bornée à « la fenêtre moins 24 px », alors
+qu'elle vit sous l'en-tête, dans un bloc plus bas que la fenêtre : son bas
+passait sous le bord, et son propre ascenseur ne le rattrapait pas. Aucune
+unité CSS ne dit « la hauteur du bloc qui me fait défiler » : elle est mesurée
+(`mesurerLaVue`) et posée dans `--ec-vue`, à chaque dessin et quand la fenêtre
+change de taille. Le classement, lui, n'a plus d'ascenseur à lui dans la
+colonne.
+
+**CE QUI RESTE VRAI ET QUE JE N'AI PAS CHANGÉ.** Pendant un défi, la colonne
+se redessine toujours à chaque changement : un menu DÉROULÉ à cet instant se
+referme. Le choix déjà fait tient ; le geste en cours, non. Le vrai remède
+serait de ne plus réécrire que les morceaux qui bougent (le classement, le
+bouton « Arrêter ») — c'est ce que fait déjà la liste des élèves —, et c'est
+un chantier à part.
+
+Épreuves : `tests/defiDansLaColonne.test.mjs` (6), sept remises de défaut vues
+tomber.
+
+### 77. « Tout ouvrir » : « ca ne fonctionne pas chez les élèves » — 1er décembre
+
+Capture de la colonne, la bascule allumée : « Tout ouvert jusqu'à 14 h 35 ·
+Refermer ». « ca ne fonctionne pas chez les élèves ». Puis, ce qu'il voulait
+dire depuis le début : « en fait le tout ouvrir ca voulait dire autoriser tous
+les exercices du parcours par rouvri leur session (aqui peut être à aprt du
+cuop) » — c'est-à-dire : OUVRIR TOUTES LES ÉTAPES DU PARCOURS aux élèves (sans
+attendre qu'ils aient réussi la précédente), et NON rouvrir leur session, qui
+peut être un réglage à part.

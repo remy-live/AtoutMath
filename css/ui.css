@@ -718,7 +718,21 @@
         /* ELLE RESTE À L'ÉCRAN QUAND ON DÉFILE : la liste d'une classe de
            trente dépasse l'écran, et la pause doit rester sous la main. */
         position: sticky; top: 8px; margin: 0;
-        max-height: calc(100vh - 24px); overflow-y: auto;
+        /* `--ec-vue` : LA HAUTEUR QU'ON VOIT VRAIMENT, mesurée par
+           `mesurerLaVue` (js/ui/espaceClasses.js). « La fenêtre moins 24 px »
+           oubliait l'en-tête de l'application : la colonne dépassait sous le
+           bord, et son bas — « Lancer » — ne s'atteignait pas. Rémy : « le
+           scrolling vertical s'arrête ». */
+        max-height: calc(var(--ec-vue, 100vh) - 24px); overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    /* UN SEUL ASCENSEUR DANS LA COLONNE. Le classement avait le sien — 120 px,
+       160 pour un duel — du temps où il tenait dans une rangée du bandeau :
+       dans une colonne qui défile déjà, c'est un ascenseur dans un ascenseur,
+       et la molette s'arrête sur le premier qu'elle rencontre. VU sur la
+       capture de Rémy, en bas à droite. */
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-defi-classement {
+        max-height: none; overflow: visible;
     }
     .ec-direct:not(.ec-direct--tuiles) > .ec-pilote > .ec-pilote-rangee { flex-direction: column; align-items: stretch; }
     .ec-direct:not(.ec-direct--tuiles) > .ec-pilote > .ec-pilote-rangee > .ec-pilote-btn { width: 100%; min-height: 44px; }

@@ -8854,3 +8854,22 @@ deux** — 19 novembre
   `await s.questionSuivante()` dans la sonde : cliquer une proposition (ou
   taper au pavé) comme un élève, attendre le verdict, le passer, et rendre la
   question suivante avec ses propositions lues.
+
+**Une classe d'essai où personne ne joue cache les défauts du direct** — 1er décembre
+
+- *Ce que je voulais faire* — reproduire « les marches ne sont pas
+  sélectionnables » et « ça remonte tout seul », vus par Rémy sur une vraie
+  classe.
+- *Ce qui a coûté* — une première mesure qui disait « tout va bien » (la
+  marche tient douze secondes, le bas s'atteint) : la colonne ne se redessine
+  que quand quelque chose BOUGE, et dans `siteEssai` rien ne bouge. Puis
+  quatre essais pour faire tourner un défi dans la sonde (mode « Saisie »
+  refusé par l'exercice, espace insécable dans « en cours », lecture trop
+  précoce).
+- *Combien de fois* — | | (le mot à la classe effacé toutes les dix secondes,
+  en novembre, était le même piège)
+- *Ce qui manque* — `await s.classeQuiTravaille({ eleves: 6 })` dans la sonde :
+  des élèves d'essai qui répondent vraiment pendant qu'on mesure l'écran du
+  professeur — un défi lancé, des scores qui montent, un battement qui change
+  quelque chose. `tools/sondeAutomatismesClasse.mjs` sait déjà ouvrir des
+  pages d'élèves : il faudrait le sortir en aide.

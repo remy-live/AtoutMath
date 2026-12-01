@@ -371,7 +371,7 @@ export async function ouvrirEspaceClasses() {
     // exactement ce qu'on veut.
     document.addEventListener('fermer_la_classe', partir, { once: true });
     const racine = zone.querySelector('#ec-racine');
-    const redessiner = () => { racine.innerHTML = ecranHtml(); };
+    const redessiner = () => redessinerSurPlace(racine, () => { racine.innerHTML = ecranHtml(); });
 
     racine.addEventListener('click', (e) => {
         if (e.target.closest('[data-fermer]')) { partir(); return; }
@@ -414,7 +414,18 @@ export async function ouvrirEspaceClasses() {
     // AVANT que sa valeur ne change : branché sur le clic délégué, le tableau
     // se redessinerait avec l'ancienne séance. On écoute donc « change », et
     // seulement pour lui.
+    // LA FENÊTRE CHANGE DE TAILLE : la hauteur qu'on voit aussi. L'écoute se
+    // retire d'elle-même dès que l'écran des classes n'est plus dans la page.
+    const surTaille = () => {
+        if (!racine.isConnected) { window.removeEventListener('resize', surTaille); return; }
+        mesurerLaVue(racine);
+    };
+    window.addEventListener('resize', surTaille);
+
     racine.addEventListener('change', (e) => {
+        // CE QU'IL RÈGLE POUR LE DÉFI SE RETIENT, avant toute autre branche :
+        // voir `retenirLeDefi`.
+        retenirLeDefi(e.target);
         // LE DÉCOR DU MOMENT — un menu, pas un interrupteur : il a cinq états.
         // On croit le SERVEUR et non le menu, comme pour les trois
         // interrupteurs au-dessus : la route rend ce qu'elle a écrit.
@@ -6518,6 +6529,114 @@ function signatureDuPilote() {
  * une table écrite ici : une seconde liste finirait par ne plus dire la même
  * chose que la première, et ce dépôt a payé cette leçon quatre fois.
  */
+/**
+ * LES RÉGLAGES DU DÉFI TIENNENT D'UN DESSIN AU SUIVANT.
+ *
+ * ───────────────────────────────────────────────────────────────────────────
+ *
+ * RÉMY, sur une vraie classe au travail : « les marches ne sont pas
+ * sélectionnables ». Elles l'étaient — le temps d'un battement. La colonne
+ * des commandes se redessine en entier dès que sa forme change (un défi qui
+ * démarre ou finit, un chrono, un jeu de classe, la porte qui se referme),
+ * et le gabarit du défi écrivait ses sept réglages À LEUR DÉFAUT : l'exercice
+ * du dernier défi lancé, « toutes les marches », une minute, QCM.
+ *
+ * MESURÉ (tools/sondeDefiDansLaColonne.mjs) : exercice, marche « 5. Le
+ * quotient » et « 2 min » choisis ; un redessin plus tard, « toutes les
+ * marches » et « 1 min ». Sur ma classe d'essai, immobile, rien ne bougeait
+ * et le défaut ne se voyait pas : il faut une classe qui travaille.
+ *
+ * On retient donc ce qu'il choisit, par classe, et on le repose après chaque
+ * dessin. Rien n'est enregistré au serveur : c'est le réglage du défi qu'il
+ * PRÉPARE, et il s'en va quand il quitte l'écran des classes.
+ */
+/**
+ * REDESSINER SANS RIEN DÉFAIRE DE CE QU'IL ÉTAIT EN TRAIN DE FAIRE.
+ *
+ * RÉMY, un duel en cours, la colonne défilée jusqu'aux matchs : « et aussi
+ * quand je regarde en bas, ca remonte tout seul ». Pendant un défi ou un jeu
+ * de classe, la forme de la colonne change à CHAQUE battement (le temps qui
+ * reste, les scores) : elle est donc réécrite toutes les dix secondes, et un
+ * bloc réécrit revient en haut. MESURÉ (tools/sondeDefiDansLaColonne.mjs) :
+ * colonne défilée de 100 px, un redessin, 0 px.
+ *
+ * Trois choses se gardent d'un dessin au suivant : où la colonne était
+ * défilée, ce qu'il avait réglé pour le défi (`reposerLeDefi`), et la hauteur
+ * qu'on voit vraiment (`mesurerLaVue`).
+ */
+function redessinerSurPlace(racine, dessiner) {
+    const avant = racine && racine.querySelector('.ec-pilote');
+    const defile = avant ? avant.scrollTop : 0;
+    dessiner();
+    if (!racine) return;
+    reposerLeDefi(racine);
+    mesurerLaVue(racine);
+    const apres = racine.querySelector('.ec-pilote');
+    if (apres && defile) apres.scrollTop = defile;
+}
+
+/**
+ * LA HAUTEUR QU'ON VOIT, DITE À LA FEUILLE DE STYLE.
+ *
+ * RÉMY, une flèche dessinée sur le bas de la colonne : « je n'arrive pas à
+ * accéder là où je montre la flèche, le scrolling vertical s'arrête ». La
+ * colonne collée était bornée à « la fenêtre moins 24 px » ; mais elle vit
+ * SOUS l'en-tête de l'application, dans un bloc qui défile, et ce bloc est
+ * plus bas que la fenêtre. MESURÉ sur une page de 632 px de haut : la
+ * colonne pouvait en faire 608, dans un bloc qui n'en montre que 572 — 36 px
+ * sous le bord, que son propre ascenseur ne rattrape pas puisque, pour lui,
+ * rien ne dépasse. Sur sa capture, c'est « Lancer » qui s'y trouvait.
+ *
+ * Aucune unité CSS ne dit « la hauteur du bloc qui me fait défiler » : on la
+ * mesure, et on la pose dans `--ec-vue`, que la règle de la colonne lit.
+ */
+function mesurerLaVue(racine) {
+    const direct = racine && racine.querySelector('.ec-direct');
+    if (!direct) return;
+    let bloc = direct.parentElement;
+    while (bloc && bloc !== document.documentElement
+        && !/auto|scroll/.test(getComputedStyle(bloc).overflowY)) bloc = bloc.parentElement;
+    const vue_ = (bloc && bloc !== document.documentElement) ? bloc.clientHeight : window.innerHeight;
+    direct.style.setProperty('--ec-vue', `${Math.round(vue_)}px`);
+}
+
+const CHAMPS_DU_DEFI = ['exo', 'marche', 'duree', 'mode', 'manches', 'malus', 'ensemble'];
+/** `vue.classe` est la classe elle-même, pas son identifiant : c'est lui, la clé. */
+const classeDuDefi = () => String((vue && vue.classe && vue.classe.id) || '');
+
+function retenirLeDefi(el) {
+    if (!vue || !el || !el.matches) return;
+    const champ = CHAMPS_DU_DEFI.find(c => el.matches(`[data-defi-${c}]`));
+    if (!champ) return;
+    const tout = (vue.defiVoulu = vue.defiVoulu || {});
+    const cle = classeDuDefi();
+    tout[cle] = { ...(tout[cle] || {}), [champ]: el.value };
+    // La marche d'un exercice ne dit rien d'un autre.
+    if (champ === 'exo') delete tout[cle].marche;
+}
+
+function reposerLeDefi(racine) {
+    const voulu = vue && vue.defiVoulu && vue.defiVoulu[classeDuDefi()];
+    if (!voulu || !racine) return;
+    const poser = (champ) => {
+        const el = racine.querySelector(`[data-defi-${champ}]`);
+        if (!el || voulu[champ] === undefined) return;
+        // UNE VALEUR QUI N'EST PLUS OFFERTE NE SE POSE PAS : un menu réglé sur
+        // une option absente s'affiche vide, et l'on ne sait plus ce qu'on lance.
+        if (el.options && ![...el.options].some(o => o.value === voulu[champ])) return;
+        el.value = voulu[champ];
+    };
+    poser('exo');
+    const exo = racine.querySelector('[data-defi-exo]');
+    const marche = racine.querySelector('[data-defi-marche]');
+    if (exo && marche) {
+        const options = marchesPourLeDefi(exo.value, voulu.marche || '');
+        marche.innerHTML = options;
+        marche.hidden = !options;
+    }
+    CHAMPS_DU_DEFI.filter(c => c !== 'exo').forEach(poser);
+}
+
 function marchesPourLeDefi(exoId, choisie = '') {
     const exo = exoId ? getExerciseById(exoId) : null;
     // LES RÉGLAGES VIVENT SUR LE GÉNÉRATEUR, PAS SUR L'EXERCICE, et c'est ce
@@ -6766,9 +6885,12 @@ function rafraichirLeDirect(zone) {
     const pilote = zone.querySelector('.ec-pilote');
     // Pas encore la bonne structure — on vient d'arriver sur l'onglet : on
     // dessine tout, une fois.
-    if (!haut || !rangs || !pilote) { zone.innerHTML = directHtml(); return; }
+    if (!haut || !rangs || !pilote) { redessinerSurPlace(zone, () => { zone.innerHTML = directHtml(); }); return; }
 
-    if (pilote.dataset.forme !== signatureDuPilote()) { zone.innerHTML = directHtml(); return; }
+    if (pilote.dataset.forme !== signatureDuPilote()) {
+        redessinerSurPlace(zone, () => { zone.innerHTML = directHtml(); });
+        return;
+    }
 
     // On redessine le direct entier dans une boîte de côté, et l'on ne prend
     // que les deux morceaux vivants. Écrire deux fois le même gabarit — un pour
