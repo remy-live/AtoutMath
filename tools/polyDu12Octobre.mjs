@@ -62,8 +62,8 @@ async function pdfDe(id, { champs = false, questions = 6, couleur = null } = {})
     }
     // La case « remplissable » n'existe que sur la fiche de QUESTIONS.
     if (champs) {
-        const coche = await s.page.$('#fq-champs');
-        if (coche) { await coche.check(); await dormir(1800); }
+        // Un réglage rare, depuis la v1289 : il faut ouvrir ses deux replis.
+        if (await s.page.$('#fq-champs')) { await s.deplier('#fq-champs'); await s.page.check('#fq-champs'); await dormir(1800); }
     }
     const bouton = await s.page.$('#fp-telecharger') || await s.page.$('#fq-telecharger');
     if (!bouton) return null;

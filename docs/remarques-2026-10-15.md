@@ -10384,3 +10384,52 @@ piloteAuDoigt, murDeLaClasse : vertes. chronoQuiFinit jetait déjà avant ce
 changement (vérifié en remettant l'ancien code) : notée aux frictions.
 
 Cinq épreuves (`tests/commandesDuDirect.test.mjs`), chacune vue tomber.
+
+### 62. « Oui je pense qu il faut absolument de la cohérence » — 1er décembre
+
+Je lui demandais si les deux autres fenêtres d'impression — la fiche d'un
+exercice seul, la fiche de questions — devaient prendre la disposition E comme
+celle du parcours. Rémy : « Oui je pense qu il faut absolument de la
+cohérence ». Les trois fenêtres doivent donc se ressembler : la feuille
+d'abord, les réglages dans une colonne, les mêmes noms de groupes, le même
+repli des réglages rares.
+
+#### CE QUI A ÉTÉ FAIT POUR LA REMARQUE 62 — les trois fenêtres d'impression, v1289
+
+FAIT : la fiche d'exercices et la fiche à imprimer ont la disposition de la
+fiche du parcours. À partir de 1180 px de large : les réglages dans une
+colonne à gauche, la feuille à droite sur toute la hauteur, « Télécharger le
+PDF » en haut à droite. Les mêmes noms de groupes — Le papier, La
+présentation, Le corrigé — et le même repli « Réglages rares », qui nomme ce
+qui n'est pas à sa valeur habituelle.
+
+UNE SEULE RÈGLE POUR LES TROIS : la condition « en colonne » est écrite une
+fois (`ui/repli.js`), et chaque règle de la feuille de style nomme les trois
+fenêtres ensemble. Une épreuve refuse une règle qui en oublierait une.
+
+DANS LA FICHE D'EXERCICES : le corrigé est maintenant en un seul endroit
+(« Corrigé » était en haut du repli, « Solutions » et « Colonnes » en bas —
+le doublon qu'il avait signalé sur le parcours existait ici aussi) ;
+« Proposer les réponses », « Champs remplissables » et « Numéroter les
+questions » sont des réglages rares. DANS LA FICHE À IMPRIMER : « Champs
+remplissables » est un réglage rare — il n'y en a qu'un.
+
+MESURÉ (`tools/sondeTroisFiches.mjs`, 1440 × 900) : dans les trois, la feuille
+commence à 129 px et l'on en voit 682 — 76 % de l'écran ; le bouton du PDF est
+au même endroit, à (1126, 76). À 1024 × 768 et 390 × 844, les trois
+s'empilent, rien ne déborde.
+
+CE QUE J'AI RESPECTÉ SANS LE CHANGER : l'atelier emprunte des blocs entiers de
+réglages à ces deux fenêtres, en les nommant ; les noms n'ont pas bougé. Une
+fenêtre DÉTACHÉE garde son repli : elle est petite, on n'y ouvre pas de force
+les réglages.
+
+CE QUE JE N'AI PAS MESURÉ : l'atelier avec la fiche ouverte à côté. Les
+épreuves qui gardent ses emprunts passent ; je ne l'ai pas ouvert à l'écran.
+
+OUTILS : trois outils cochaient « Champs remplissables » sans ouvrir son
+repli ; adaptés (ficheEnPdf, polyDu12Octobre) ou déjà bons (champsSurLeVraiPdf).
+`polyDu12Octobre` expire par ailleurs en attendant son téléchargement — déjà
+sur la v1285, vérifié dans une copie à part : ce n'est pas ce changement.
+
+Trois épreuves de plus dans `tests/ficheEnColonne.test.mjs`, vues tomber.

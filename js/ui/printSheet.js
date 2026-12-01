@@ -58,7 +58,7 @@ import { pourPdf, texteRiche, polycopieEnCouleur, modePolycopie, reglerModePolyc
 } from './ficheRendu.js';
 import { equiperFenetre } from './flottant.js';
 // Les réglages qu'on ne règle qu'une fois se rangent derrière un repli.
-import { retenirRepli } from './repli.js';
+import { deplierSiEnColonne, retenirRepli } from './repli.js';
 // Le détachement est un outil d'auteur : l'interrupteur vit dans la palette.
 import { fenetresDetachables } from './debugBar.js';
 import { paramSchemaOf } from '../data/catalog.js';
@@ -356,6 +356,10 @@ function assurerModale() {
                  Rémy : « peut-on demander des sudokus autres que 6 × 6 pour
                  les PDF ? ». On le pouvait — mais seulement en ressortant de
                  la fiche pour aller régler l'exercice, puis en y revenant. -->
+            <!-- LA COLONNE DES REGLAGES : la meme disposition que la fiche du
+                 parcours — voir printParcours.js. Remy : « Oui je pense qu il
+                 faut absolument de la coherence ». -->
+            <div class="pp-rail">
             <div class="fp-contenu" id="fp-contenu" hidden></div>
 
             <!-- ② COMBIEN — un seul nombre, et la taille qui en découle. -->
@@ -376,6 +380,7 @@ function assurerModale() {
                  changent pas d'une fiche à l'autre : on les règle une fois. -->
             <details class="fp-repli" id="fp-plus">
                 <summary>Papier et impression</summary>
+                <div class="pp-rail-titre">Le papier</div>
                 <div class="fp-controles">
                     <label>Format
                         <select id="fp-orientation" class="cfg-input">
@@ -398,10 +403,19 @@ function assurerModale() {
                          sudoku ou un tableau de conversion SEUL n'avait aucun
                          moyen de l'obtenir : le champ était posé et jamais
                          demandé. -->
+                </div>
+            <!-- LES REGLAGES RARES — le meme repli, au meme endroit, que sur
+                     les deux autres fiches. -->
+                <details class="fp-repli pp-rares" id="fp-rares">
+                    <summary>Réglages rares
+                        <span class="fp-repli-etat" id="fp-rares-etat"></span></summary>
+                    <div class="fp-controles pp-rares-corps">
                     <label class="fq-case" title="Des cases où l'élève peut écrire directement dans le PDF, sur ordinateur ou sur tablette.">
                         <input type="checkbox" id="fp-champs"> Champs remplissables (PDF)</label>
-                </div>
+                    </div>
+                </details>
             </details>
+            </div>
             <details class="fp-apercu-repli" open>
                 <summary>L’aperçu de la feuille</summary>
             <div class="fp-apercu-cadre">
@@ -880,6 +894,14 @@ export function ouvrirFicheModal(exo, params, atelier = null, opts = {}) {
     // blanc le fait pour toute l'année, pas pour une feuille.
     const couleurEl = modal.querySelector('#fp-couleur');
     retenirRepli(modal.querySelector('#fp-plus'), 'grilles');
+    retenirRepli(modal.querySelector('#fp-rares'), 'grilles-rares');
+    // Ce que les réglages rares ont de particulier, écrit à côté de leur titre
+    // replié — voir `majRares`, dans printParcours.js. Ici il n'y en a qu'un.
+    const champsRares = modal.querySelector('#fp-champs');
+    const etatRares = modal.querySelector('#fp-rares-etat');
+    const majRares = () => { if (etatRares) etatRares.textContent = champsRares.checked ? 'champs remplissables' : ''; };
+    champsRares.onchange = majRares;
+    majRares();
     // LES QUATRE MODES SONT ÉNUMÉRÉS UNE FOIS, dans ficheRendu.js : trois
     // listes recopiées à la main dériveraient, et un mode absent d'une liste
     // serait un réglage impossible à choisir sur cette fiche-là.
@@ -1015,5 +1037,7 @@ export function ouvrirFicheModal(exo, params, atelier = null, opts = {}) {
     fenetreFiche.majDetachable();
     if (fenetresDetachables() && lireModeFenetre() === 'detache') fenetreFiche.detacher();
     else fenetreFiche.ancrer();
+    // APRÈS avoir décidé si elle se détache : détachée, elle garde son repli.
+    deplierSiEnColonne(modal, modal.querySelector('#fp-plus'));
     rendre();
 }

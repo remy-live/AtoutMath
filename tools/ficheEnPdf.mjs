@@ -255,8 +255,12 @@ for (const id of ids) {
         if (b) { await b.click(); await dormir(1800); }
     }
     if (CHAMPS) {
-        const c = await s.page.$('#fp-champs') || await s.page.$('#fq-champs');
-        if (c) { await c.check(); await dormir(1800); }
+        // « CHAMPS REMPLISSABLES » EST UN RÉGLAGE RARE, DEPUIS LA v1289 : il vit
+        // dans un repli, lui-même dans celui du papier. `deplier` ouvre les
+        // deux ; sans lui, Playwright répétait « element is not visible »
+        // pendant trente secondes, puis jetait.
+        const quel = await s.page.$('#fp-champs') ? '#fp-champs' : (await s.page.$('#fq-champs') ? '#fq-champs' : null);
+        if (quel) { await s.deplier(quel); await s.page.check(quel); await dormir(1800); }
     }
 
     const bouton = await s.page.$('#fp-telecharger') || await s.page.$('#fq-telecharger');

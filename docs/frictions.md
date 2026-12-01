@@ -8761,7 +8761,10 @@ deux** — 19 novembre
   Remis l'ancien code : elle jette pareil. Elle date d'avant les onglets et
   cherche le champ des minutes sans ouvrir le sien. Les quatre autres sondes
   de la barre passent.
-- *Combien de fois* — |
+- *Combien de fois* — || (le même jour, `tools/polyDu12Octobre.mjs` : il
+  expire en attendant son téléchargement ; repassé sur la v1285 dans une copie
+  à part, il expirait déjà au même endroit — encore dix minutes pour savoir
+  que ce n'était pas moi)
 - *Ce qui manque* — `node tools/toutesLesSondes.mjs` : lancer chaque sonde
   gardée, une par une, et dire lesquelles ne tournent plus. Une sonde morte
   est pire qu'une sonde absente : on la relance le jour où l'on doute, et elle

@@ -26,7 +26,7 @@ import { equiperFenetre } from './flottant.js';
 // Le détachement est un outil d'auteur : l'interrupteur vit dans la palette.
 import { fenetresDetachables } from './debugBar.js';
 // Les réglages qu'on ne règle qu'une fois se rangent derrière un repli.
-import { retenirRepli } from './repli.js';
+import { deplierSiEnColonne, retenirRepli } from './repli.js';
 import { brancherFicheDirecte } from './ficheDirecte.js';
 // LE BLOC « CONTENU », le même que sur la fiche de grilles. Il manquait ici, et
 // c'est trente-quatre exercices dont on ne pouvait rien choisir une fois la
@@ -223,17 +223,17 @@ function assurerModale() {
                  pourtant fait pour lui. Chaque groupe porte donc son nom, du
                  même petit capitale grise que « CONTENU » qui existait déjà et
                  restait tout seul de son espèce. -->
+            <!-- LA COLONNE DES REGLAGES : la meme disposition que la fiche du
+                 parcours. Remy : « Oui je pense qu il faut absolument de la
+                 coherence ». Sur un ecran etroit elle se dissout. -->
+            <div class="pp-rail">
             <div class="fp-groupe">
                 <div class="fp-contenu" id="fq-contenu" hidden></div>
-                <div class="fp-controles fp-controles--qcm">
-                    <!-- PAS DE SECOND « CONTENU » ICI. Le bloc des réglages
-                         au-dessus porte déjà ce titre, et je l'avais répété :
-                         deux fois le même mot dans deux lignes qui se suivent.
-                         La case appartient au même groupe et s'aligne dessous,
-                         d'où le décalage vide plutôt qu'un titre. -->
-                    <span class="fp-groupe-titre" aria-hidden="true"></span>
-                    <label class="fq-case"><input type="checkbox" id="fq-choix"> Proposer les réponses (QCM)</label>
-                </div>
+                <!-- CE BLOC EST VIDE, ET IL RESTE : l'atelier deplace les reglages
+                     de cette fenetre en les nommant (voir MODALES_FICHE, dans
+                     ui/atelier.js), et celui-ci est sur sa liste. La case
+                     « Proposer les reponses » a rejoint les reglages rares. -->
+                <div class="fp-controles fp-controles--qcm"></div>
             </div>
 
             <!-- ② COMBIEN -->
@@ -256,17 +256,7 @@ function assurerModale() {
                  Le repli se souvient d'être ouvert. -->
             <details class="fp-repli" id="fq-plus">
                 <summary class="fp-repli-groupe">Papier et corrigé</summary>
-            <div class="fp-controles">
-                <label class="pp-consigne">Consigne
-                    <input type="text" id="fq-consigne" class="cfg-input"
-                        placeholder="Écrite en tête de la feuille — facultatif"></label>
-                <label>Corrigé
-                    <select id="fq-sol-ou" class="cfg-input">
-                        <option value="ensemble">Un seul PDF, solutions à la fin</option>
-                        <option value="separe">Deux PDF séparés</option>
-                        <option value="sans">Sans solutions</option>
-                    </select></label>
-            </div>
+            <div class="pp-rail-titre">Le papier</div>
             <div class="fp-controles pp-mep">
                 <label>Format
                     <select id="fq-orientation" class="cfg-input">
@@ -275,6 +265,12 @@ function assurerModale() {
                     </select></label>
                 <label>Impression
                     <select id="fq-couleur" class="cfg-input"></select></label>
+            </div>
+            <div class="pp-rail-titre">La présentation</div>
+            <div class="fp-controles pp-mep">
+                <label class="pp-consigne">Consigne
+                    <input type="text" id="fq-consigne" class="cfg-input"
+                        placeholder="Écrite en tête de la feuille — facultatif"></label>
                 <label>Colonnes
                     <select id="fq-colonnes" class="cfg-input">
                         <option value="auto">auto</option>
@@ -319,12 +315,15 @@ function assurerModale() {
                      a alors pas de filet a habiller.
                      (Sans accent grave ici : il fermerait le gabarit.) -->
                 ${champsStyleTableau('fq')}
-                <label class="fq-case"><input type="checkbox" id="fq-champs">
-                    Champs remplissables (PDF)</label>
-                <label class="fq-case"><input type="checkbox" id="fq-numeroter" checked>
-                    Numéroter les questions</label>
             </div>
+            <div class="pp-rail-titre">Le corrigé</div>
             <div class="fp-controles pp-sol-reglages">
+                <label>Corrigé
+                    <select id="fq-sol-ou" class="cfg-input">
+                        <option value="ensemble">Un seul PDF, solutions à la fin</option>
+                        <option value="separe">Deux PDF séparés</option>
+                        <option value="sans">Sans solutions</option>
+                    </select></label>
                 <label>Solutions
                     <select id="fq-sol-mode" class="cfg-input">
                         <option value="ultra">Ultra compact — réponses tassées, barème en couleur</option>
@@ -341,7 +340,23 @@ function assurerModale() {
                         <option value="5">5</option><option value="6">6</option>
                     </select></label>
             </div>
+            <!-- LES REGLAGES RARES, DERRIERE UN SEUL TITRE — les memes que sur
+                 la fiche du parcours, au meme endroit, et pour la meme raison :
+                 voir printParcours.js. Replie, le titre nomme ceux qui ne
+                 sont pas a leur valeur habituelle. -->
+            <details class="fp-repli pp-rares" id="fq-rares">
+                <summary>Réglages rares
+                    <span class="fp-repli-etat" id="fq-rares-etat"></span></summary>
+                <div class="fp-controles pp-rares-corps">
+                    <label class="fq-case"><input type="checkbox" id="fq-choix"> Proposer les réponses (QCM)</label>
+                <label class="fq-case"><input type="checkbox" id="fq-champs">
+                    Champs remplissables (PDF)</label>
+                <label class="fq-case"><input type="checkbox" id="fq-numeroter" checked>
+                    Numéroter les questions</label>
+                </div>
             </details>
+            </details>
+            </div>
             <details class="fp-apercu-repli" open>
                 <summary>L’aperçu de la feuille</summary>
             <div class="fp-apercu-cadre">
@@ -416,6 +431,7 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
     const orientEl = modal.querySelector('#fq-orientation');
     const couleurEl = modal.querySelector('#fq-couleur');
     retenirRepli(modal.querySelector('#fq-plus'), 'questions');
+    retenirRepli(modal.querySelector('#fq-rares'), 'questions-rares');
     const colsEl = modal.querySelector('#fq-colonnes');
     const tabEl = modal.querySelector('#fq-tableau');
     const champsEl = modal.querySelector('#fq-champs');
@@ -444,9 +460,9 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
     // Le QCM n'a de sens que si le générateur produit des choix : sur un
     // exercice à réponse libre, la case n'aurait rien à cocher.
     const aDesChoix = (generator.answerKinds || []).includes('choice');
-    // La RANGÉE entière disparaît, pas seulement l'étiquette : une bande vide
-    // entre les réglages et le compteur se voit, et n'explique rien.
-    choixEl.closest('.fp-controles').style.display = aDesChoix ? '' : 'none';
+    // L'ÉTIQUETTE, ET ELLE SEULE : la case vit maintenant parmi les réglages
+    // rares, et cacher sa rangée entière les cacherait tous.
+    choixEl.closest('label').hidden = !aDesChoix;
     if (!aDesChoix) choixEl.checked = false;
 
     let questions = [];
@@ -585,7 +601,19 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
             rendre();
         };
     });
-    choixEl.onchange = rendre;
+    // Ce que les réglages rares ont de particulier, écrit à côté de leur titre
+    // replié — voir `majRares`, dans printParcours.js.
+    const etatRares = modal.querySelector('#fq-rares-etat');
+    const majRares = () => {
+        if (!etatRares) return;
+        etatRares.textContent = [
+            choixEl.checked && 'réponses proposées',
+            champsEl.checked && 'champs remplissables',
+            !numEl.checked && 'questions sans numéro'
+        ].filter(Boolean).join(' · ');
+    };
+    majRares();
+    choixEl.onchange = () => { majRares(); rendre(); };
     modeSol.onchange = rendre;
     colSol.onchange = rendre;
     orientEl.onchange = rendre;
@@ -601,8 +629,8 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
     };
     poserTeinte(apercu);
     colsEl.onchange = rendre;
-    champsEl.onchange = rendre;
-    numEl.onchange = rendre;
+    champsEl.onchange = () => { majRares(); rendre(); };
+    numEl.onchange = () => { majRares(); rendre(); };
     ouSol.onchange = rendre;
     // ── LE MENU « Présentation » NE REFAISAIT PAS L'APERÇU ──────────────────
     //
@@ -794,5 +822,7 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
     fenetreFiche.majDetachable();
     if (fenetresDetachables() && lireModeFenetre() === 'detache') fenetreFiche.detacher();
     else fenetreFiche.ancrer();
+    // APRÈS avoir décidé si elle se détache : détachée, elle garde son repli.
+    deplierSiEnColonne(modal, modal.querySelector('#fq-plus'));
     rendre();
 }

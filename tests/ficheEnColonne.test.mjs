@@ -26,10 +26,12 @@ test('LA MÊME CONDITION DES DEUX CÔTÉS : la feuille de style et le script', (
     // Le script OUVRE le repli quand la fenêtre est en colonne, parce que la
     // feuille de style y efface son titre. Deux conditions qui divergent, et
     // l'on obtient une colonne vide — le repli fermé, sans rien pour l'ouvrir.
-    const m = JS.match(/const EN_COLONNE = '([^']+)';/);
-    assert.ok(m, 'la condition EN_COLONNE a disparu de printParcours.js');
+    // LA CONDITION EST ÉCRITE UNE FOIS, dans ui/repli.js, pour les trois fenêtres.
+    const REPLI = readFileSync(new URL('../js/ui/repli.js', import.meta.url), 'utf8');
+    const m = REPLI.match(/export const EN_COLONNE = '([^']+)';/);
+    assert.ok(m, 'la condition EN_COLONNE a disparu de ui/repli.js');
     assert.ok(CSS.includes(`@media ${m[1]}`), `la feuille de style n'a pas de bloc « @media ${m[1]} »`);
-    assert.match(JS, /deplierSiEnColonne\(m\);/, 'la fenêtre n\'ouvre plus son repli en colonne');
+    assert.match(JS, /deplierSiEnColonne\(m, m\.querySelector\('#pp-plus'\)\);/, 'la fenêtre n\'ouvre plus son repli en colonne');
 });
 
 test('la colonne porte TOUS les réglages, et la feuille n\'y est pas', () => {
@@ -70,7 +72,11 @@ test('la fenêtre DÉTACHÉE garde sa propre disposition', () => {
     const regles = CSS.split('\n').filter(l => l.includes('#print-parcours-modal')
         && !/^#print-parcours-modal \.fp-apercu-cadre \{ max-height: min\(50vh/.test(l.trim()));
     assert.ok(regles.length >= 12, `${regles.length} règles seulement pour la colonne`);
-    for (const r of regles) assert.ok(r.includes('#print-parcours-modal:not(.flot-detache)'), `sans l'exclusion : ${r.trim().slice(0, 80)}`);
+    // ET LES TROIS FENÊTRES SONT NOMMÉES ENSEMBLE, dans chaque règle : une
+    // fenêtre oubliée d'une seule ligne, et elle ne ressemble plus aux deux
+    // autres à cet endroit-là. Rémy : « il faut absolument de la cohérence ».
+    const LES_TROIS = ':is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache)';
+    for (const r of regles) assert.ok(r.includes(LES_TROIS), `une règle n'est pas pour les trois fenêtres : ${r.trim().slice(0, 90)}`);
 });
 
 // ── LA COLONNE N'EST PAS UN INVENTAIRE ─────────────────────────────────────
@@ -127,4 +133,65 @@ test('UNE PASTILLE CACHÉE EST CACHÉE', () => {
     // `.st-champ { display: flex }` l'emportait sur `hidden` : en « En liste »,
     // deux rangées de couleurs restaient peintes pour un tableau qui n'existe pas.
     assert.match(CSS, /\.st-champ\[hidden\]\s*\{\s*display:\s*none;\s*\}/);
+});
+
+// ── LES TROIS FENÊTRES D'IMPRESSION SE RESSEMBLENT ─────────────────────────
+//
+// RÉMY : « Oui je pense qu il faut absolument de la cohérence ». La fiche
+// d'exercices et la fiche à imprimer ont pris la disposition de la fiche du
+// parcours ; `tools/sondeTroisFiches.mjs` les ouvre toutes les trois.
+
+const FENETRES = [
+    ['printParcours.js', 'pp'], ['printQuestions.js', 'fq'], ['printSheet.js', 'fp']
+].map(([fichier, prefixe]) => {
+    const src = readFileSync(new URL(`../js/ui/${fichier}`, import.meta.url), 'utf8');
+    return { fichier, prefixe, src, gabarit: src.slice(src.indexOf('fp-panel">'), src.indexOf('document.body.appendChild(')) };
+});
+
+test('LES TROIS ONT UNE COLONNE DE RÉGLAGES, ET LA FEUILLE DEHORS', () => {
+    for (const f of FENETRES) {
+        const a = f.gabarit.indexOf('<div class="pp-rail">');
+        const b = f.gabarit.indexOf('class="fp-apercu-repli"');
+        assert.ok(a > 0 && b > a, `${f.fichier} : pas de colonne avant la feuille`);
+        const colonne = f.gabarit.slice(a, b);
+        assert.ok(colonne.includes(`id="${f.prefixe}-plus"`), `${f.fichier} : le repli du papier n'est pas dans la colonne`);
+        assert.ok(colonne.includes('>Le papier</div>'), `${f.fichier} : le groupe « Le papier » n'est pas nommé`);
+        // Les balises s'équilibrent : une colonne mal fermée avalerait la feuille.
+        const ouvre = (colonne.match(/<div\b/g) || []).length, ferme = (colonne.match(/<\/div>/g) || []).length;
+        assert.equal(ouvre, ferme, `${f.fichier} : ${ouvre} <div> pour ${ferme} </div> dans la colonne`);
+        assert.match(f.src, new RegExp(`deplierSiEnColonne\\((m|modal), (m|modal)\\.querySelector\\('#${f.prefixe}-plus'\\)\\)`),
+            `${f.fichier} n'ouvre pas son repli en colonne`);
+    }
+});
+
+test('LES TROIS REPLIENT LES MÊMES RÉGLAGES RARES', () => {
+    for (const f of FENETRES) {
+        const a = f.gabarit.indexOf(`<details class="fp-repli pp-rares" id="${f.prefixe}-rares">`);
+        assert.ok(a > 0, `${f.fichier} : pas de repli « Réglages rares »`);
+        const rares = f.gabarit.slice(a, f.gabarit.indexOf('</details>', a));
+        assert.match(rares, /<summary>Réglages rares/);
+        assert.ok(rares.includes(`id="${f.prefixe}-champs"`), `${f.fichier} : « Champs remplissables » n'est pas un réglage rare`);
+        assert.ok(rares.includes(`id="${f.prefixe}-rares-etat"`), `${f.fichier} : le titre ne peut rien signaler`);
+        // Et le témoin est branché : un réglage rare coché doit se nommer.
+        assert.match(f.src, /'champs remplissables'/, `${f.fichier} : le témoin ne sait pas dire « champs remplissables »`);
+    }
+    // « Proposer les réponses » est rare dans les deux fenêtres qui l'ont.
+    for (const f of FENETRES.slice(0, 2)) {
+        const a = f.gabarit.indexOf(`id="${f.prefixe}-rares"`);
+        assert.ok(f.gabarit.slice(a, f.gabarit.indexOf('</details>', a)).includes(`id="${f.prefixe}-choix"`),
+            `${f.fichier} : « Proposer les réponses » n'est pas avec les réglages rares`);
+    }
+});
+
+test('UNE FENÊTRE DÉTACHÉE GARDE SON REPLI', () => {
+    // Détachée, elle est petite : on n'y ouvre pas de force les réglages, qui
+    // repousseraient la feuille. `deplierSiEnColonne` le vérifie lui-même, et
+    // il est appelé APRÈS la décision de détacher.
+    const REPLI = readFileSync(new URL('../js/ui/repli.js', import.meta.url), 'utf8');
+    assert.match(REPLI, /large\.matches && !fenetre\.classList\.contains\('flot-detache'\)/);
+    for (const f of FENETRES.slice(1)) {
+        const detache = f.src.indexOf('fenetreFiche.detacher();');
+        const deplie = f.src.indexOf('deplierSiEnColonne(modal');
+        assert.ok(detache > 0 && deplie > detache, `${f.fichier} : le repli s'ouvre avant qu'on sache si la fenêtre se détache`);
+    }
 });

@@ -105,7 +105,7 @@ export function rapportDuBloc(rendu, tire) {
 // règle, même fonction — deux copies auraient divergé au premier ajustement.
 import { premierePhrase } from './printQuestions.js';
 // Les réglages qu'on ne règle qu'une fois se rangent derrière un repli.
-import { retenirRepli } from './repli.js';
+import { deplierSiEnColonne, retenirRepli } from './repli.js';
 import { brancherFicheDirecte } from './ficheDirecte.js';
 import { MODES, resolvePolicy } from '../core/policy.js';
 import { chargerJsPDF } from './printSheet.js';
@@ -624,27 +624,6 @@ function assurerModale() {
     return m;
 }
 
-/**
- * LA FENÊTRE EST-ELLE EN DEUX COLONNES ? La même condition que la feuille de
- * style (`css/modules.css`, « LA FICHE DU PARCOURS, EN DEUX COLONNES ») : assez
- * large pour une colonne de réglages ET une feuille de 700 px, assez haute pour
- * qu'une colonne vaille mieux qu'un bandeau.
- */
-const EN_COLONNE = '(min-width: 1180px) and (min-height: 620px)';
-function deplierSiEnColonne(m) {
-    const plus = m.querySelector('#pp-plus');
-    const large = typeof window.matchMedia === 'function' ? window.matchMedia(EN_COLONNE) : null;
-    if (!plus || !large) return;
-    if (large.matches) plus.open = true;
-    // UNE SEULE ÉCOUTE par fenêtre : celle-ci est créée une fois et rouverte
-    // cent. Sans cette garde, chaque ouverture en poserait une de plus.
-    if (m.dataset.colonneEcoutee) return;
-    m.dataset.colonneEcoutee = '1';
-    // Une fenêtre qu'on élargit passe en colonne : le repli fermé y serait une
-    // colonne vide, puisque son titre n'y est plus dessiné.
-    large.addEventListener('change', () => { if (large.matches) plus.open = true; });
-}
-
 export function ouvrirFicheParcours(chemin) {
     const { papier, ecran, total } = analyserParcours(chemin);
     const m = assurerModale();
@@ -692,7 +671,7 @@ export function ouvrirFicheParcours(chemin) {
     // ouvrir, la colonne défile. Le repli garde son rôle sur un écran étroit,
     // où il rend sa place à la feuille. (La mémoire du repli vient de le
     // remettre comme on l'avait laissé : on passe donc APRÈS elle.)
-    deplierSiEnColonne(m);
+    deplierSiEnColonne(m, m.querySelector('#pp-plus'));
     retenirRepli(m.querySelector('#pp-rares'), 'parcours-rares');
     const champsEl = m.querySelector('#pp-champs');
     const noteSurEl = m.querySelector('#pp-note-sur');

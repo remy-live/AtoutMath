@@ -9616,7 +9616,14 @@ html[data-theme="dark"] .ad-col--moins .ad-col-titre { color: #93c5fd; }
 .fx-consigne { position: absolute; font-style: italic; color: #6e7684; white-space: nowrap; overflow: hidden; }
 #print-parcours-modal .fp-apercu-cadre { max-height: min(50vh, 560px); overflow-y: auto; padding: 4px 0 10px; }
 
-/* ── LA FICHE DU PARCOURS, EN DEUX COLONNES ─────────────────────────────────
+/* ── LES FICHES, EN DEUX COLONNES ───────────────────────────────────────────
+   LES TROIS FENÊTRES D'IMPRESSION, ET LA MÊME RÈGLE POUR LES TROIS — la fiche
+   du parcours d'abord (v1286), puis la fiche d'exercices et la fiche à
+   imprimer. Rémy : « Oui je pense qu il faut absolument de la cohérence ».
+   Une seule liste de fenêtres, écrite dans chaque sélecteur : une quatrième
+   s'y ajoute en un mot, et aucune ne peut dériver des autres.
+
+   CE QUI SUIT A ÉTÉ ÉCRIT POUR LA FICHE DU PARCOURS, et reste vrai des trois.
    RÉMY, devant sept maquettes : « Le E » — la feuille d'abord, les réglages
    dans une colonne. Il avait dit, bien avant : « on pourrait améliorer cela en
    passant par l'apercu plutôt que des options ».
@@ -9647,7 +9654,7 @@ html[data-theme="dark"] .ad-col--moins .ad-col-titre { color: #93c5fd; }
 @media (min-width: 1180px) and (min-height: 620px) {
     /* PAS QUAND LA FENÊTRE EST DÉTACHÉE : elle est alors petite et flottante,
        et elle a sa propre disposition (voir `.flot-detache`, dans ui.css). */
-    #print-parcours-modal:not(.flot-detache) > .fp-panel {
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) > .fp-panel {
         width: min(1220px, calc(100vw - 32px)); max-width: none;
         height: 90vh; max-height: 90vh; overflow: hidden;
         display: grid; gap: 14px 24px;
@@ -9655,51 +9662,66 @@ html[data-theme="dark"] .ad-col--moins .ad-col-titre { color: #93c5fd; }
         grid-template-rows: auto minmax(0, 1fr) auto;
         grid-template-areas: "titre actions" "rail feuille" "note feuille";
     }
-    #print-parcours-modal:not(.flot-detache) > .fp-panel > .modal-title { grid-area: titre; margin: 0; align-self: center; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) > .fp-panel > .modal-title { grid-area: titre; margin: 0; align-self: center; }
     /* LE BOUTON DU PDF EST EN HAUT À DROITE, toujours à l'écran : la colonne
        défile, la feuille défile, lui non. Il n'est donc plus collé au bas d'un
        panneau qui ne défile plus. */
-    #print-parcours-modal:not(.flot-detache) > .fp-panel > .modal-actions-center {
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) > .fp-panel > .modal-actions-center {
         grid-area: actions; position: static; margin: 0; padding: 0; border: 0;
         background: none; border-radius: 0; justify-content: flex-end; gap: 10px;
     }
-    #print-parcours-modal:not(.flot-detache) > .fp-panel > .modal-actions-center .modal-btn-flex { flex: 0 0 auto; }
-    #print-parcours-modal:not(.flot-detache) > .fp-panel > .fp-note { grid-area: note; text-align: left; margin: 0; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) > .fp-panel > .modal-actions-center .modal-btn-flex { flex: 0 0 auto; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) > .fp-panel > .fp-note { grid-area: note; text-align: left; margin: 0; }
 
     /* LA COLONNE : un réglage par ligne, son nom à gauche, sa commande à droite. */
-    #print-parcours-modal:not(.flot-detache) .pp-rail {
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail {
         grid-area: rail; display: flex; flex-direction: column; gap: 10px;
         min-height: 0; overflow-y: auto; padding: 2px 8px 8px 2px;
     }
-    #print-parcours-modal:not(.flot-detache) .pp-rail .pp-rail-titre { display: block; margin: 12px 0 0; }
-    #print-parcours-modal:not(.flot-detache) .pp-rail .pp-rail-titre--tete { margin-top: 0; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail .pp-rail-titre { display: block; margin: 12px 0 0; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail .pp-rail-titre--tete { margin-top: 0; }
     /* `nowrap`, ET IL FAUT L'ÉCRIRE : `.fp-controles` passe à la ligne, ce
        qui est juste en bandeau. En colonne, « passer à la ligne » veut dire
        ouvrir une seconde colonne — vu sur la première épreuve : « D'autres
        questions » coupé à mi-mot à droite de deux cases. */
-    #print-parcours-modal:not(.flot-detache) .pp-rail .fp-controles {
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail .fp-controles {
         flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; margin: 0; padding: 0;
     }
     /* L'annonce des activités qui ne s'impriment pas : rien à dire, rien à
        dessiner — vide, elle laissait son filet gris seul dans la colonne. */
-    #print-parcours-modal:not(.flot-detache) .pp-rail .pp-ecran:empty { display: none; }
-    #print-parcours-modal:not(.flot-detache) .pp-rail .fp-controles > label { justify-content: space-between; gap: 10px; }
-    #print-parcours-modal:not(.flot-detache) .pp-rail .fp-controles > label.fq-case { justify-content: flex-start; }
-    #print-parcours-modal:not(.flot-detache) .pp-rail .fp-controles select.cfg-input { min-width: 0; width: 204px; flex: 0 0 auto; }
-    #print-parcours-modal:not(.flot-detache) .pp-rail .fp-total { margin: 0; order: 9; }
-    #print-parcours-modal:not(.flot-detache) .pp-rail #pp-regen { align-self: flex-start; order: 8; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail .pp-ecran:empty { display: none; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail .fp-controles > label { justify-content: space-between; gap: 10px; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail .fp-controles > label.fq-case { justify-content: flex-start; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail .fp-controles select.cfg-input { min-width: 0; width: 204px; flex: 0 0 auto; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail .fp-total { margin: 0; order: 9; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail .btn-hint { align-self: flex-start; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail #pp-regen { order: 8; }
     /* Le repli n'en est plus un : son titre s'efface, son contenu est la suite
        de la colonne (printParcours.js l'ouvre — `deplierSiEnColonne`). */
-    #print-parcours-modal:not(.flot-detache) .pp-rail #pp-plus { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-    #print-parcours-modal:not(.flot-detache) .pp-rail #pp-plus > summary { display: none; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail > details.fp-repli { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+    /* OUVERT, son titre s'efface. FERMÉ — une fenêtre qu'on vient de rattacher,
+       un écran qu'on vient d'élargir sans que le script l'ait vu —, il reste :
+       un repli sans titre serait une colonne vide que rien ne peut rouvrir.
+       ET PAS CELUI DE L'ATELIER, qui range ici ses propres options et doit
+       pouvoir se refermer. */
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail > details.fp-repli:not(#atl-options-fiche)[open] > summary { display: none; }
+    /* Les groupes « quoi » et « combien » de la fiche d'exercices s'empilent
+       comme le reste de la colonne. */
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail .fp-groupe { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; }
+    /* Les réglages de l'exercice — « CONTENU » — s'empilent eux aussi : en
+       bandeau ils se suivent sur une ligne, et dans 340 px leur titre se
+       retrouvait à gauche du premier menu, à mi-hauteur. */
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .pp-rail .fp-contenu {
+        max-width: 100%; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px;
+    }
 
     /* LA FEUILLE PREND TOUTE LA HAUTEUR. Sa hauteur est écrite, et non laissée
        à la grille : le contenu d'un <details> vit dans une boîte que le
        navigateur fabrique, et un `flex: 1` posé sur son enfant n'y prend pas.
        128 px = les deux marges du panneau (60), la rangée du titre (54), une
        gouttière (14). */
-    #print-parcours-modal:not(.flot-detache) > .fp-panel > .fp-apercu-repli { grid-area: feuille; min-height: 0; overflow: hidden; }
-    #print-parcours-modal:not(.flot-detache) .fp-apercu-cadre {
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) > .fp-panel > .fp-apercu-repli { grid-area: feuille; min-height: 0; overflow: hidden; }
+    :is(#print-parcours-modal, #print-questions-modal, #print-sheet-modal):not(.flot-detache) .fp-apercu-cadre {
         height: calc(90vh - 128px); max-height: none; overflow: auto;
         padding: 14px 14px 20px; border-radius: 14px; background: var(--bg-hover);
     }

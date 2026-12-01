@@ -38,3 +38,38 @@ export function retenirRepli(details, cle, ouvertParDefaut = false) {
         try { window.localStorage.setItem(PREFIXE + cle, details.open ? '1' : '0'); } catch (e) { /* privé */ }
     });
 }
+
+/**
+ * LES FENÊTRES D'IMPRESSION SONT-ELLES EN DEUX COLONNES ?
+ *
+ * La même condition que la feuille de style (`css/modules.css`, « LES FICHES,
+ * EN DEUX COLONNES ») : assez large pour une colonne de réglages ET une feuille
+ * de 700 px, assez haute pour qu'une colonne vaille mieux qu'un bandeau.
+ *
+ * Elle vit ici, une fois, pour les trois fenêtres — la fiche du parcours, la
+ * fiche d'exercices, la fiche à imprimer. Rémy : « Oui je pense qu il faut
+ * absolument de la cohérence ».
+ */
+export const EN_COLONNE = '(min-width: 1180px) and (min-height: 620px)';
+
+/**
+ * EN COLONNE, LES RÉGLAGES SONT TOUJOURS LÀ : il n'y a plus de repli à ouvrir,
+ * la colonne défile. Le repli garde son rôle sur un écran étroit, et dans une
+ * fenêtre DÉTACHÉE — petite, flottante —, où il rend sa place à la feuille.
+ *
+ * À appeler APRÈS la mémoire du repli (`retenirRepli`), qui vient de le
+ * remettre comme on l'avait laissé, et après avoir décidé si la fenêtre se
+ * détache.
+ */
+export function deplierSiEnColonne(fenetre, details) {
+    const large = (typeof window !== 'undefined' && typeof window.matchMedia === 'function')
+        ? window.matchMedia(EN_COLONNE) : null;
+    if (!fenetre || !details || !large) return;
+    const enColonne = () => large.matches && !fenetre.classList.contains('flot-detache');
+    if (enColonne()) details.open = true;
+    // UNE SEULE ÉCOUTE par fenêtre : elle est créée une fois et rouverte cent.
+    if (fenetre.dataset.colonneEcoutee) return;
+    fenetre.dataset.colonneEcoutee = '1';
+    // Une fenêtre qu'on élargit passe en colonne ; on l'y ouvre.
+    large.addEventListener('change', () => { if (enColonne()) details.open = true; });
+}
