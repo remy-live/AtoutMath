@@ -11,7 +11,7 @@
 import { A4, morceauxReponse, typographieFr, couperEnLignes } from '../core/fiche.js';
 import { refaireSvg, croixSvg } from './icones.js';
 import {
-    RE_FRACTION, etageEstUnTrou, pasDeLigne, hauteurDesLignes
+    RE_FRACTION, etageEstUnTrou, pasDeLigne, hauteurDesLignes, CORPS_DES_CHOIX, CASE_DES_CHOIX
 } from '../core/fiche.js';
 // LE RADICAL DE L'ÉCRAN, RÉUTILISÉ TEL QUEL SUR L'APERÇU.
 //
@@ -1837,8 +1837,28 @@ export function apercuItems(page, k, o) {
                 width:${it.texteW * k}px; font-size:${o.taille * k}px">${ligneHtml(ligne, it.fractions, o)}</div>`;
         });
         if (it.choix) {
-            html += `<div class="fq-choix" style="left:${it.texteX * k}px; top:${it.choixY * k}px;
-                font-size:${o.taille * k * .9}px">${it.choix.map(c => '☐ ' + echapper(c)).join('&nbsp;&nbsp;')}</div>`;
+            // CHAQUE RÉPONSE À SA PLACE, celle que la mise en page a calculée
+            // (`rangerLesChoix`). On les écrivait toutes dans un seul bloc,
+            // bout à bout : le navigateur ne passait jamais à la ligne
+            // (`white-space: pre`), et la quatrième réponse d'une case étroite
+            // s'écrivait sur la question voisine. Rémy : « les réponses se
+            // chevauchent (du coup mettre sur deux ligne) ».
+            const lignesDeChoix = it.choixLignes || [it.choix.map((c) => ({ texte: c, x: null }))];
+            lignesDeChoix.forEach((ligne, iLigne) => {
+                if (ligne[0] && ligne[0].x === null) {
+                    // Une fiche composée avant ce changement : comme avant.
+                    html += `<div class="fq-choix" style="left:${it.texteX * k}px; top:${it.choixY * k}px;
+                        font-size:${o.taille * k * CORPS_DES_CHOIX}px">${ligne.map(c => '☐ ' + echapper(c.texte)).join('&nbsp;&nbsp;')}</div>`;
+                    return;
+                }
+                for (const c of ligne) {
+                    html += `<div class="fq-choix" style="left:${(it.texteX + c.x) * k}px;
+                        top:${(it.choixY + iLigne * o.interligne) * k}px;
+                        font-size:${o.taille * k * CORPS_DES_CHOIX}px"><span class="fq-choix-case"
+                        style="width:${CASE_DES_CHOIX.cote * o.taille * k}px; height:${CASE_DES_CHOIX.cote * o.taille * k}px;
+                        margin-right:${CASE_DES_CHOIX.blanc * k}px"></span>${echapper(c.texte)}</div>`;
+                }
+            });
         }
         if (it.tableau) html += tableauApercu(it.tableau, k, o);
         if (it.bonds) html += bondsApercu(it.bonds, k, o);
@@ -2697,24 +2717,34 @@ export function pdfItems(pdf, page, o) {
             // n'existe pas dans les polices standard du PDF : il sortait en
             // deux glyphes de hasard, et emportait toute la ligne de choix
             // avec lui. Un carré tracé s'imprime partout et se coche mieux.
-            pdf.setFontSize(o.taille * 2.5);
-            const cote = o.taille * 0.82;
+            //
+            // ET CHACUNE EST À LA PLACE QUE LA MISE EN PAGE LUI A DONNÉE
+            // (`rangerLesChoix`) : plusieurs lignes quand une seule déborderait
+            // de la case. Rémy : « les réponses se chevauchent (du coup mettre
+            // sur deux ligne) ». Sans `choixLignes` — une fiche composée avant
+            // —, on les enchaîne comme autrefois.
+            pdf.setFontSize(o.taille * CORPS_DES_CHOIX * 2.83);
+            const cote = o.taille * CASE_DES_CHOIX.cote;
+            const groupe = `choix_${it.n ?? ++nChamp}`;
             let cx = it.texteX;
-            for (const choix of it.choix) {
-                const mot = pourPdf(String(choix));
+            const poser = (texte, x, yLigne) => {
+                const mot = pourPdf(String(texte));
                 pdf.setDrawColor(...ENCRE.gris);
                 pdf.setLineWidth(0.22);
-                pdf.rect(cx, it.choixY + o.taille - cote, cote, cote, 'S');
+                pdf.rect(x, yLigne + o.taille - cote, cote, cote, 'S');
                 // Voir `champCoche` : le carré est le dessin, la case est le
                 // champ, et les deux se superposent. Le nom porte le rang de
                 // la question, donc les choix d'une même question s'excluent.
-                if (o.champs && !o.solution) {
-                    champCoche(pdf, cx, it.choixY + o.taille - cote, cote,
-                        `choix_${it.n ?? ++nChamp}`, mot);
-                }
+                if (o.champs && !o.solution) champCoche(pdf, x, yLigne + o.taille - cote, cote, groupe, mot);
                 pdf.setTextColor(...ENCRE.gris);
-                pdf.text(mot, cx + cote + 1.4, it.choixY + o.taille);
-                cx += cote + 1.4 + pdf.getTextWidth(mot) + 4;
+                pdf.text(mot, x + cote + CASE_DES_CHOIX.blanc, yLigne + o.taille);
+                return cote + CASE_DES_CHOIX.blanc + pdf.getTextWidth(mot) + CASE_DES_CHOIX.ecart;
+            };
+            if (it.choixLignes) {
+                it.choixLignes.forEach((ligne, iLigne) => ligne.forEach((c) =>
+                    poser(c.texte, it.texteX + c.x, it.choixY + iLigne * o.interligne)));
+            } else {
+                for (const choix of it.choix) cx += poser(choix, cx, it.choixY);
             }
             pdf.setTextColor(...ENCRE.texte);
         }

@@ -224,6 +224,36 @@ export const pasDeLigne = (o, fractions) => o.interligne * (fractions ? 1.85 : 1
  */
 export const ENCRE_FRACTION = { dessus: 1, dessous: 1.04 };
 
+/**
+ * LES RÉPONSES D'UN QCM, RANGÉES EN LIGNES.
+ *
+ * Une réponse, c'est une case à cocher, un blanc, son texte, puis un écart
+ * avant la suivante. On remplit la ligne tant que ça tient dans `largeur`, et
+ * l'on passe à la suivante sinon. Une réponse plus large que la case à elle
+ * seule reste entière sur sa ligne : on ne coupe pas « 3/4 » ni « un losange »
+ * en deux.
+ *
+ * LES CHIFFRES SONT CEUX DU PDF (`pdfItems`) : un carré de 0,82 corps, 1,4 mm
+ * avant le texte, 4 mm entre deux réponses, le texte à 0,883 corps.
+ *
+ * @returns {Array<Array<{texte:string, x:number}>>} `x` en mm depuis le début
+ *          de l'énoncé
+ */
+export const CORPS_DES_CHOIX = 0.883;
+export const CASE_DES_CHOIX = { cote: 0.82, blanc: 1.4, ecart: 4 };
+export function rangerLesChoix(choix, largeur, mesurerTexte, taille) {
+    const lignes = [[]];
+    let x = 0;
+    for (const c of choix) {
+        const w = CASE_DES_CHOIX.cote * taille + CASE_DES_CHOIX.blanc + mesurerTexte(c);
+        let ligne = lignes[lignes.length - 1];
+        if (ligne.length && x + w > largeur) { ligne = []; lignes.push(ligne); x = 0; }
+        ligne.push({ texte: String(c), x });
+        x += w + CASE_DES_CHOIX.ecart;
+    }
+    return lignes;
+}
+
 /** La hauteur occupée par les lignes d'une cellule, pas compris. */
 export const hauteurDesLignes = (o, combien, fractions) =>
     Math.max(0, combien - 1) * pasDeLigne(o, fractions) + o.interligne;
@@ -1494,6 +1524,19 @@ export function composerBlocs(exos, opts, mesurer) {
             // trois pages.
             const lignesVoulues = brut.split('\n').length;
             const choix = (o.avecChoix && q.choix && q.choix.length) ? q.choix.slice() : null;
+            // LES RÉPONSES PROPOSÉES SE RANGENT DANS LA LARGEUR DE LA CASE.
+            //
+            // Rémy : « quand tu mets proposer les réponses (donc un qcm),
+            // parfois, les réponses se chevauchent (du coup mettre sur deux
+            // ligne) ». Elles étaient écrites d'un trait, à la suite, sans
+            // regarder où la case finissait : sur trois ou quatre colonnes,
+            // la quatrième réponse passait sur l'énoncé de la question
+            // voisine. Voir `rangerLesChoix` : autant de lignes qu'il en faut,
+            // et la hauteur de la cellule les compte.
+            const choixLignes = choix
+                ? rangerLesChoix(choix, texteW, (t) => mes(String(t), o.taille * CORPS_DES_CHOIX), o.taille)
+                : null;
+            const hChoix = choixLignes ? choixLignes.length * o.interligne : 0;
             // LE TROU DANS L'ÉNONCÉ. « 82 041 = 80 000 +      + 40 + 1 » porte
             // déjà la place où l'on écrit : lui ajouter des pointillés au bout
             // ferait deux endroits pour une seule réponse.
@@ -1653,7 +1696,20 @@ export function composerBlocs(exos, opts, mesurer) {
             // tableau des fonctions : sous un tableau qu'on remplit, elles ne
             // sont pas seulement inutiles, elles proposent un second endroit
             // pour la même réponse.
-            const sansPointilles = trou || trouDessine || memeLigne || (tableau && tableau.aRemplir);
+            // ET UN QCM NON PLUS : LA RÉPONSE EST LA CASE QU'ON COCHE. Rémy : « tu
+            // laisses les pointillés qui servaient auparavant à écrire la
+            // réponse mais du coup, là ce n'est plus utile ». (On les gardait
+            // exprès — « sur du papier, on écrit encore à la main à côté des
+            // cases » — : deux endroits pour une réponse, et sept millimètres
+            // de plus à chaque question.) Ils ne restent que si le professeur
+            // a DEMANDÉ des lignes sur la FEUILLE (`o.lignesReponse`) : c'est
+            // alors de la place pour chercher, pas pour répondre. Les lignes
+            // qu'un exercice déclare pour lui-même (`q.lignes` — « écris ton
+            // calcul, puis la réponse ») cèdent : elles disaient où RÉPONDRE,
+            // et l'on répond maintenant en cochant.
+            const lignesDeLaFeuille = Math.round(Number(o.lignesReponse) || 0) > 0;
+            const sansPointilles = trou || trouDessine || memeLigne || (tableau && tableau.aRemplir)
+                || (!!choix && !lignesDeLaFeuille);
             // LES MÊMES MARGES QUE LE TABLEAU, et pas deux réglages de plus :
             // un dessin posé sous un énoncé a le même besoin d'air qu'un
             // tableau posé sous un énoncé, et deux boutons pour une seule
@@ -1661,7 +1717,7 @@ export function composerBlocs(exos, opts, mesurer) {
             const hBonds = bonds ? o.avantTableau + bonds.h + o.apresTableau : 0;
             const hFigure = figure ? o.avantTableau + figure.h + o.apresTableau : 0;
             const h = supp + hauteurDesLignes(o, lignes.length, !!q.fractions)
-                + (choix ? o.interligne : 0)
+                + hChoix
                 + (tableau ? o.avantTableau + tableau.h + o.apresTableau : 0)
                 + hBonds + hFigure
                 + (sansPointilles ? 0 : hRep);
@@ -1671,7 +1727,7 @@ export function composerBlocs(exos, opts, mesurer) {
             // sur toute la feuille et saute les exercices non numérotés.
             return { lignes, coupee: lignes.length > lignesVoulues,
                 casse: coupureCasseUneExpression(lignes),
-                choix, memeLigne, trou, trous, trouDessine, tableau, bonds, hBonds,
+                choix, choixLignes, hChoix, memeLigne, trou, trous, trouDessine, tableau, bonds, hBonds,
                 figure, hFigure, sansPointilles, h,
                 // CE QUE LA QUESTION A DEMANDÉ voyage avec sa cellule : le
                 // traceur, plus bas, n'a plus accès à `q`.
@@ -1850,6 +1906,9 @@ export function composerBlocs(exos, opts, mesurer) {
                     // a deux. Ils ne portent pas de champ de formulaire pour
                     // l'instant : voir `pdfItems`, qui les dessine.
                     repsSup = (cell.trous || []).slice(1).map(place);
+                } else if (cell.choix && cell.sansPointilles) {
+                    // Rien : sur un QCM, on répond en cochant. Voir
+                    // `sansPointilles` dans `mesurerCellules`.
                 } else if (cell.memeLigne) {
                     // Les pointillés continuent la ligne d'écriture : même
                     // hauteur que la ligne de base du texte.
@@ -1881,7 +1940,7 @@ export function composerBlocs(exos, opts, mesurer) {
                         // rectangles de la page. Tout canal de dessin qu'on
                         // ajoutera ensuite devra s'écrire ICI aussi.
                         y: y + cell.sousLesLignes
-                            + (cell.choix ? o.interligne : 0)
+                            + (cell.hChoix || 0)
                             + (cell.hBonds || 0) + (cell.hFigure || 0) + pas * 0.72,
                         w: texteW, lignes: nRep, pas
                     };
@@ -1908,7 +1967,7 @@ export function composerBlocs(exos, opts, mesurer) {
                     ...cell.tableau,
                     x: texteX,
                     y: y + cell.sousLesLignes
-                        + (cell.choix ? o.interligne : 0) + o.avantTableau
+                        + (cell.hChoix || 0) + o.avantTableau
                 } : null;
                 // LE SCHÉMA, POSÉ. Même coin que le tableau — ils ne cohabitent
                 // pas sur une même question, et le jour où ça arriverait, c'est
@@ -1917,7 +1976,7 @@ export function composerBlocs(exos, opts, mesurer) {
                     ...cell.bonds,
                     x: texteX,
                     y: y + cell.sousLesLignes
-                        + (cell.choix ? o.interligne : 0) + o.avantTableau
+                        + (cell.hChoix || 0) + o.avantTableau
                 } : null;
                 // LE SCHÉMA DE LA FIGURE, POSÉ. Sous le texte comme les
                 // bonds, et APRÈS eux si jamais les deux se croisaient.
@@ -1925,7 +1984,7 @@ export function composerBlocs(exos, opts, mesurer) {
                     ...cell.figure,
                     x: texteX,
                     y: y + cell.sousLesLignes
-                        + (cell.choix ? o.interligne : 0) + cell.hBonds + o.avantTableau
+                        + (cell.hChoix || 0) + cell.hBonds + o.avantTableau
                 } : null;
                 page.items.push({
                     type: 'q', n: numerote ? numero : null,
@@ -1937,6 +1996,11 @@ export function composerBlocs(exos, opts, mesurer) {
                     lignes: cell.lignes, x, y, dy: cell.dy, texteX, texteW,
                     fractions: cell.fractions,
                     choix: cell.choix,
+                    // OÙ CHAQUE RÉPONSE S'ÉCRIT : une liste par ligne, et pour
+                    // chacune son décalage depuis `texteX`. Les deux rendus
+                    // n'ont plus à décider où passer à la ligne — c'est
+                    // précisément ce qu'ils faisaient chacun à sa façon.
+                    choixLignes: cell.choixLignes,
                     choixY: cell.choix
                         ? y + cell.sousLesLignes
                         : null,

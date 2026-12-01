@@ -8823,3 +8823,18 @@ deux** — 19 novembre
   `.run-bulle-fermer` sur le code d'avant aussi).
 - *Combien de fois* — | | | (avec `chronoQuiFinit` et `polyDu12Octobre`)
 - *Ce qui manque* — toujours `node tools/toutesLesSondes.mjs`.
+
+**J'ai ouvert et mesuré le mauvais écran avant qu'il précise** — 1er décembre
+
+- *Ce que je voulais faire* — mettre la touche π « à côté », comme Rémy le
+  demandait en citant un énoncé (« Calcule le volume de ce cône… »).
+- *Ce qui a coûté* — dix minutes sur le pavé de l'exercice des volumes
+  (sonde, trois captures, lecture de `numeric.js`), alors qu'il parlait de
+  l'épreuve d'automatismes, qui pose le même énoncé avec une autre saisie.
+  Rien d'écrit, heureusement : il a précisé avant.
+- *Combien de fois* — | (mais le cas se reproduira : un même énoncé sort de
+  quatre écrans — l'exercice, l'épreuve, le défi, la fiche)
+- *Ce qui manque* — `node tools/ouSePoseCetteQuestion.mjs "valeur EXACTE, avec π"` :
+  les écrans qui peuvent afficher cet énoncé, et pour chacun la façon dont on
+  y répond. Une ligne à lui citer avant de commencer : « dans l'exercice, ou
+  dans l'épreuve ? »

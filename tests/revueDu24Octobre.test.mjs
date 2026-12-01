@@ -647,8 +647,16 @@ test('ET LA LIGNE DE RÉPONSE PASSE SOUS LE SCHÉMA, PAS DEDANS', () => {
     // réponse commence : les pointillés se posaient alors EN PLEIN MILIEU du
     // dessin.
     const F = readFileSync(new URL('../js/core/fiche.js', import.meta.url), 'utf8');
-    assert.match(F, /const sansPointilles = trou \|\| trouDessine \|\| memeLigne \|\| \(tableau && tableau\.aRemplir\);/,
+    // (L'expression s'est allongée le 1er décembre — un QCM ne garde plus son
+    // pointillé, Rémy : « là ce n'est plus utile ». On la relit donc ENTIÈRE,
+    // jusqu'à son point-virgule, et l'on exige ce que cette épreuve a toujours
+    // voulu dire : ni les bonds ni la figure n'y sont.)
+    const debut = F.indexOf('const sansPointilles = ');
+    assert.ok(debut > 0, '`sansPointilles` est introuvable');
+    const expression = F.slice(debut, F.indexOf(';', debut));
+    assert.match(expression, /^const sansPointilles = trou \|\| trouDessine \|\| memeLigne \|\| \(tableau && tableau\.aRemplir\)/,
         'le schéma a pris la place de la ligne de réponse');
+    assert.ok(!/bonds|figure/i.test(expression), 'le schéma a pris la place de la ligne de réponse');
     // ET LE MÊME DÉFAUT S'EST REFAIT LE 17 NOVEMBRE, À LA MÊME LIGNE : le
     // schéma des FIGURES (`hFigure`) est arrivé — Rémy : « avec des shémas
     // évidemment » — et sa hauteur manquait au même endroit. VU SUR LA FEUILLE

@@ -1256,6 +1256,21 @@ export function ouvrirFicheParcours(chemin) {
         if (!e) return;
         const unite = e.grille ? 'Grilles' : 'Questions';
         const schema = schemaPapier(e);
+        // UN SEUL ASCENSEUR, CELUI DU PANNEAU. Rémy, capture à l'appui : « c'est
+        // bizarre la partie droite avec le bareme et cette zone centrale
+        // scrollable ». Le bloc du tableau et celui du contenu défilaient
+        // chacun pour soi (`max-height` + `overflow`), et le panneau, borné à
+        // la hauteur de l'écran, les ÉCRASAIT : le menu « Comme la feuille »
+        // coupé en haut, « Teinte d'une ligne sur deux » coupé en bas, puis le
+        // barème posé entre deux fenêtres à ascenseur, puis une troisième pour
+        // les marches. Voir `.pp-roue-panneau` dans css/ui.css.
+        //
+        // ET LE BARÈME EST AVEC LES DEUX AUTRES NOMBRES — Questions, Colonnes —
+        // au lieu de tomber entre deux blocs. (Il s'affichait d'ailleurs hors
+        // du mode interrogation : `display: flex` l'emportait sur `hidden`.)
+        //
+        // « FILET » N'EST PLUS ÉCRIT NULLE PART : Rémy, sur la fenêtre, « je
+        // trouve que couleur de filet ne veut rien dire ». Ici aussi, donc.
         panneau = document.createElement('div');
         panneau.className = 'pp-roue-panneau';
         panneau.dataset.pour = id;
@@ -1269,22 +1284,22 @@ export function ouvrirFicheParcours(chemin) {
                     ${colonnesPossibles(id).map(v => `<option value="${v}"
                         ${String(colonnes[id]) === String(v) ? 'selected' : ''}>${v === 'auto' ? 'auto' : v}</option>`).join('')}
                 </select>`)}</label>
+            <label class="pp-roue-champ" data-r-bareme ${interro.checked ? '' : 'hidden'}>Barème
+                ${pas('pts', id, `<input type="number" class="cfg-input cfg-input--num" data-r-pts
+                    min="0" max="40" value="${points[id]}">`)}</label>
             <label class="pp-roue-case">
                 <input type="checkbox" data-r-num ${numeroter[id] ? 'checked' : ''}> Numéroter</label>
             <label class="pp-roue-case" title="Cet exercice commence alors en haut d'une page plutôt que d'être coupé en deux.">
                 <input type="checkbox" data-r-insec ${estInsecable(id) ? 'checked' : ''}> Ne pas couper l'exercice</label>
             ${tabEl.value === 'liste' ? '' : `<div class="pp-roue-contenu">
-                <div class="pp-roue-sous-titre">Le filet de cet exercice</div>
-                <label class="pp-roue-champ">Présentation
+                <div class="pp-roue-sous-titre">Le tableau de cet exercice</div>
+                <label class="pp-roue-champ pp-roue-champ--large">Présentation
                     <select class="cfg-input" id="ppx-presence">
                         <option value="">Comme la feuille</option>
-                        <option value="sans">Sans filet</option>
+                        <option value="sans">En liste, sans traits</option>
                     </select></label>
                 ${champsStyleTableau('ppx', { heritage: true, valeurs: presentations[id] || {} })}
             </div>`}
-            <label class="pp-roue-champ" data-r-bareme ${interro.checked ? '' : 'hidden'}>Barème
-                ${pas('pts', id, `<input type="number" class="cfg-input cfg-input--num" data-r-pts
-                    min="0" max="40" value="${points[id]}">`)}</label>
             ${schema.length ? `<div class="pp-roue-contenu" data-r-contenu>
                 <div class="pp-roue-sous-titre">Contenu des questions</div>
                 ${schema.map(p => fieldHtml(p, valeurDeChamp(p, e.params))).join('')}

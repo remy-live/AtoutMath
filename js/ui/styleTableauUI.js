@@ -246,10 +246,14 @@ export function brancherStyleTableau(racine, prefixe, quoiFaire) {
 export function montrerEncreTableau(racine, prefixe, encre) {
     if (!racine) return;
     const enGris = encre === 'nb' || encre === 'gris';
+    // LA NOTE NE SE DIT QU'UNE FOIS, sous la première palette. Deux palettes
+    // l'une sous l'autre (les traits, la ligne teintée) la répétaient mot pour
+    // mot à dix lignes d'écart — VU dans la roue d'un exercice.
+    let dite = false;
     racine.querySelectorAll(`.${prefixe}-style-tableau.st-champ`).forEach(el => {
         el.classList.toggle('st-champ--gris', enGris);
         const note = el.querySelector('.st-note');
-        if (note) note.hidden = !enGris;
+        if (note) { note.hidden = !enGris || dite; dite = dite || enGris; }
     });
 }
 

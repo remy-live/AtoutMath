@@ -164,7 +164,8 @@ test('« LA COULEUR DES TRAITS NE CHANGE RIEN » — les pastilles suivent l\'en
     const ST = sansCommentaires(lire('js/ui/styleTableauUI.js'));
     assert.match(ST, /const enGris = encre === 'nb' \|\| encre === 'gris';/);
     assert.match(ST, /el\.classList\.toggle\('st-champ--gris', enGris\);/);
-    assert.match(ST, /note\.hidden = !enGris;/);
+    // (Elle ne se dit qu'une fois : voir tests/roueDeLExercice.test.mjs.)
+    assert.match(ST, /note\.hidden = !enGris \|\| dite;/);
     assert.match(ST, /menuEncre\.value = 'couleur';/);
     assert.match(css('css/modules.css'), /\.st-champ--gris \.st-pastille \{ filter: grayscale\(1\); \}/);
     // ET LES DEUX FENÊTRES LE DISENT AUX PASTILLES quand l'encre change.

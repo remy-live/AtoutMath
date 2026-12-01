@@ -10618,3 +10618,100 @@ réessayé à la souris (la sonde passe par « Monter » et « Descendre »). Et
 `tools/motDansLeParcours.mjs` ne tourne plus — elle attend une bulle
 `.run-bulle-fermer` qui ne vient pas, sur le code d'avant comme sur celui-ci :
 ce n'est pas ce changement, et je ne l'ai pas réparée.
+
+### 70. « c'est bizarre la partie droite avec le bareme et cette zone centrale scrollable » — 1er décembre
+
+Capture de la fiche du parcours (666 questions, présentation « En tableau, une
+ligne sur deux »), la roue de l'exercice « Histoires d'Argent » ouverte : sous
+« Ne pas couper l'exercice », le bloc du filet est une petite zone qui défile
+toute seule — le menu « Comme la feuille » y est coupé en haut, « Teinte d'une
+ligne sur deux » coupé en bas —, puis vient « Barème », puis « Contenu des
+questions », qui défile lui aussi, avec une troisième zone à l'intérieur pour
+les marches. Trois ascenseurs dans un panneau.
+
+(Sur la même capture, « Mode interrogation » est décoché et le barème est
+affiché quand même.)
+
+### 71. QCM : « les réponses se chevauchent », et les pointillés restent — 1er décembre
+
+« Aussi quand tu mets proposer les réponses (donc un qcm), parfois, les
+réponses se chevauchent (du coup mettre sur deux ligne) et aussi tu laisses les
+pointillés qui servaient auparavant à écrire la réponse mais du coup, là ce
+n'est plus utile ».
+
+### 72. « Comment fait on pour faire Pi ? […] il ne faudrait pas le mettre à côté ? » — 1er décembre
+
+« quand tu pose cette question : Calcule le volume de ce cône. Donne la valeur
+EXACTE, avec π. Comment fait on pour faire Pi ? Je vois qu'il est tout en bas
+mais c'est pas pratique, il ne faudrait pas le mettre à côté ? »
+
+La touche π existe, mais elle est tout en bas du pavé : il l'a cherchée avant
+de la trouver. Il la veut À CÔTÉ — du champ de réponse, ou des chiffres.
+
+Précision, une minute après : « je parlais du pi pour les automatistmes ».
+C'est donc l'écran de l'ÉPREUVE D'AUTOMATISMES (`epreuveAutomatismes.js`), pas
+le pavé de l'exercice des volumes — que j'avais ouvert et mesuré, et que je
+n'ai pas touché.
+
+#### CE QUI A ÉTÉ FAIT POUR LES REMARQUES 70, 71 ET 72 — la roue, le QCM, la touche π, v1292
+
+**70, la roue d'un exercice.** MESURÉ sur une fenêtre de 730 px, « Histoires
+d'Argent », avec `tools/sondeRoueEtQcm.mjs` :
+
+| | avant | après |
+| --- | --- | --- |
+| zones qui défilent DANS le panneau | trois — 201 px pour 485, 236 pour 570, 232 pour 252 | aucune : le panneau défile seul |
+| le barème | entre deux blocs, et affiché hors interrogation | avec Questions et Colonnes, seulement en interrogation |
+| le menu « Comme la feuille » | 92 px : « Comm » | toute la largeur |
+| les huit pastilles | sept, puis une seule sur une seconde rangée | une rangée |
+
+La cause : le panneau est une colonne bornée à l'écran, ses blocs avaient
+chacun leur hauteur maximale et leur ascenseur, et `flex-shrink` les écrasait
+tous à la fois. « Autres questions » reste collé au bas du panneau. Le mot
+« filet » n'y est plus (« Le tableau de cet exercice », « En liste, sans
+traits »), et la note « En noir et blanc… » ne se dit plus qu'une fois.
+
+**71, le QCM sur papier.** MESURÉ dans le moteur (huit questions, quatre
+réponses dont « un parallélogramme ») et dans la vraie fenêtre (« La Chasse aux
+Zéros », trois colonnes) :
+
+| | avant | après |
+| --- | --- | --- |
+| la ligne de réponses, sur deux colonnes | 34 mm de trop | tient, sur deux lignes |
+| sur trois colonnes | 66 mm de trop | tient, sur quatre lignes |
+| dans la fenêtre | deux lignes sorties de leur case, de 71 px, sur la question voisine | aucune |
+| pointillés de réponse sous un QCM | 8 sur 8 | aucun |
+
+La mise en page range maintenant les réponses (`rangerLesChoix`) et les deux
+rendus la suivent — ils écrivaient chacun la ligne d'un trait. La case compte
+chaque ligne dans sa hauteur.
+
+**JE SUIS REVENU SUR UNE DÉCISION ÉCRITE.** Un commentaire disait : « La ligne
+pointillée, elle, reste dessinée : sur du papier, on écrit encore à la main à
+côté des cases. » Rémy dit l'inverse aujourd'hui ; c'est lui qui tranche.
+**Et un choix que j'ai fait seul** : les lignes qu'un EXERCICE déclare pour
+lui-même (« Histoires d'Argent » en veut deux : « écris ton calcul, puis la
+réponse ») cèdent aussi quand on propose les réponses. Seules des lignes
+demandées sur la FEUILLE restent. S'il veut garder la place du calcul sous un
+QCM, il faut qu'il le dise.
+
+**72, la touche π de l'épreuve d'automatismes.** J'ai d'abord ouvert le mauvais
+écran (le pavé de l'exercice des volumes) ; il a précisé avant que j'y touche.
+Dans l'épreuve, « − » et « π » étaient au pied de la copie, à côté de « Je
+rends ma copie ». MESURÉ sur un téléphone, six questions de volumes : la touche
+π jusqu'à 1 272 px du champ où l'on en a besoin ; maintenant sur la ligne du
+champ. « π » n'est qu'aux questions dont la réponse en porte (leur énoncé le
+dit déjà) ; « − » est à côté de CHAQUE champ, sans quoi il dirait le signe.
+Chaque touche écrit dans SA question, même si l'on vient d'en toucher une
+autre ; une copie rendue n'a plus de touches.
+
+Épreuves : `tests/qcmSurPapier.test.mjs` (6), `tests/roueDeLExercice.test.mjs`
+(6), `tests/piDesAutomatismes.test.mjs` (5) — seize remises de défaut, seize
+chutes. Sondes : `tools/sondeRoueEtQcm.mjs` (11 mesures),
+`tools/sondePiDesAutomatismes.mjs` (11 par largeur).
+
+**CE QUE JE N'AI PAS FAIT.** Sur sa capture, la ligne teintée d'un tableau est
+d'un vert sombre sur lequel le texte noir se lit mal : une couleur libre
+s'emploie telle quelle (c'est écrit dans `styleTableau`), et je n'y ai pas
+touché — à lui de dire s'il veut qu'on l'éclaircisse d'office. Le pavé de
+l'exercice des volumes, lui, garde sa touche π en bas à gauche.

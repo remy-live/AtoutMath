@@ -3248,8 +3248,13 @@ body.teacher-mode .exo-list-item:active { cursor: grabbing; }
        qu'il n'est pas posé, puis se replie — et se retrouve plus haut qu'on ne
        l'avait cru. Les panneaux mesurés font 224 à 247 px : 320 ne change
        donc rien à ce qu'on voit, seulement à ce qu'on mesure. */
+    /* 356 ET PLUS 320, depuis que le panneau porte les pastilles du tableau :
+       huit pastilles de 34 px et leurs écarts font 328 px, et à 320 la
+       dernière — « une autre couleur » — tombait seule sur une seconde
+       rangée. VU sur la capture de Rémy. On élargit le panneau plutôt que de
+       rétrécir des cibles que le doigt doit toucher. */
     position: fixed; z-index: 1000001;
-    min-width: 190px; max-width: min(320px, calc(100vw - 16px));
+    min-width: 190px; max-width: min(356px, calc(100vw - 16px));
     display: flex; flex-direction: column; gap: 8px;
     /* PLUS HAUT QUE L'ÉCRAN : ALORS IL DÉFILE.
        Les réglages en listes à cocher — « les étapes travaillées », « les
@@ -3272,16 +3277,47 @@ body.teacher-mode .exo-list-item:active { cursor: grabbing; }
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px; font-weight: 600;
 }
+/* UN `display` D'AUTEUR L'EMPORTE SUR `hidden` : le barème d'un exercice
+   s'affichait hors du mode interrogation — VU sur la capture de Rémy, « Mode
+   interrogation » décoché et « Barème 6 » dans la roue. */
+.pp-roue-champ[hidden] { display: none; }
+/* UN SEUL ASCENSEUR : CELUI DU PANNEAU. Rémy : « c'est bizarre la partie droite
+   avec le bareme et cette zone centrale scrollable ».
+
+   Le panneau est une colonne `flex` bornée à la hauteur de l'écran. Ses blocs
+   avaient chacun leur `max-height` et leur `overflow` ; quand la place
+   manquait, `flex-shrink` les écrasait TOUS, et chacun sortait son ascenseur —
+   MESURÉ sur une fenêtre de 730 px : trois zones qui défilent l'une dans
+   l'autre, dont celle du tableau réduite à 170 px pour 290 de contenu.
+
+   Plus rien ne rétrécit et plus rien ne défile à l'intérieur : c'est le
+   panneau entier qui défile, et le bouton du bas reste collé en bas. */
+.pp-roue-panneau > * { flex-shrink: 0; }
+.pp-roue-panneau .cfg-liste-corps { max-height: none; overflow: visible; }
+.pp-roue-panneau > .pp-roue-autres {
+    position: sticky; bottom: 0; z-index: 1;
+    /* UN ÉCRAN DE LA COULEUR DU PANNEAU, DESSUS ET SURTOUT DESSOUS : le bouton
+       colle au bas de la zone qui défile, et les douze pixels de marge du
+       panneau restent SOUS lui — VU : le haut de « Les marches travaillées »
+       y passait, coupé à mi-lettre. */
+    box-shadow: 0 14px 0 var(--bg-panel), 0 -6px 0 var(--bg-panel);
+}
+/* UN MENU QUI DIT UNE PHRASE PREND TOUTE LA LARGEUR. « Comme la feuille » dans
+   92 px se lisait « Comm » — VU sur la capture de Rémy. L'étiquette au-dessus,
+   le menu dessous, comme « Épaisseur des traits » juste après lui. */
+.pp-roue-champ--large { flex-direction: column; align-items: stretch; gap: 4px; }
+.pp-roue-champ.pp-roue-champ--large .cfg-input { max-width: none; width: 100%; }
+.pp-roue-panneau .st-palette { justify-content: flex-start; }
 .pp-roue-champ .cfg-input { max-width: 92px; }
 .pp-roue-case { display: flex; align-items: center; gap: 7px; font-weight: 600; cursor: pointer; }
 /* LE CONTENU DES QUESTIONS, dans le même panneau que la mise en page. Les
    champs viennent du panneau de configuration : ils savent déjà se dessiner,
-   on ne leur donne ici qu'une largeur et une hauteur maximale — un exercice à
-   dix tables et quatre difficultés ferait sinon un panneau plus haut que
-   l'écran, et le bouton du bas deviendrait inatteignable. */
+   on ne leur donne ici qu'une largeur. (Ils avaient aussi une hauteur maximale
+   et leur propre ascenseur, « sinon le bouton du bas deviendrait
+   inatteignable » : c'est le panneau qui défile maintenant, et le bouton du
+   bas y est collé. Voir plus haut.) */
 .pp-roue-contenu {
     display: flex; flex-direction: column; gap: 8px;
-    max-width: 300px; max-height: min(46vh, 340px); overflow-y: auto;
     padding-top: 8px; border-top: 1px solid var(--border);
 }
 .pp-roue-sous-titre {
@@ -3530,6 +3566,14 @@ body.teacher-mode .exo-list-item:active { cursor: grabbing; }
 .fq-num { position: absolute; font-weight: 700; color: #1a202c; line-height: 1.307; }
 .fq-ligne { position: absolute; line-height: 1.307; white-space: pre; }
 .fq-choix { position: absolute; color: #5a6270; line-height: 1.307; white-space: pre; }
+/* LA CASE À COCHER D'UNE RÉPONSE PROPOSÉE : un carré tracé, comme dans le PDF
+   (qui n'a pas le caractère « ☐ » dans ses polices). Sa taille et le blanc qui
+   la suit viennent de `CASE_DES_CHOIX`, dans core/fiche.js : c'est ce qui fait
+   tomber l'aperçu sur la mise en page, donc sur le retour à la ligne. */
+.fq-choix-case {
+    display: inline-block; box-sizing: border-box; vertical-align: -.06em;
+    border: 1px solid #8b93a7;
+}
 
 /* LE RADICAL DE L'APERÇU DE FICHE n'a PLUS de style à lui.
 

@@ -62,6 +62,14 @@ const STYLE = `
         color: var(--text-main, #0f172a); min-width: 0;
     }
     .au-champ { width: 100%; }
+    /* LES TOUCHES SONT A COTE DU CHAMP, PLUS AU PIED DE LA COPIE. Remy : « Je vois
+       qu'il est tout en bas mais c'est pas pratique, il ne faudrait pas le
+       mettre a cote ? ». (Sans accent grave ici : il fermerait le gabarit.) */
+    .au-saisie { display: flex; gap: 6px; align-items: stretch; }
+    .au-saisie .au-champ { flex: 1 1 0; width: auto; min-width: 0; }
+    .au-saisie--seule { justify-content: flex-end; }
+    .au-touche.au-touche--pi { color: var(--primary-texte, #4338ca); border-color: var(--primary, #4f46e5); font-size: 1.15rem; }
+    .au-touche[hidden] { display: none; }
     .au-trou { width: 4.2em; text-align: center; padding: 2px 4px; }
     .au-champ:focus, .au-trou:focus { outline: 3px solid var(--primary, #4f46e5); outline-offset: 1px; }
     .au-champ:disabled, .au-trou:disabled { opacity: 1; }
@@ -105,6 +113,31 @@ export function mount(container, session, opts = {}) {
     const minutes = Number(session.params.minutes) || MINUTES_EPREUVE;
     const fin = Date.now() + minutes * 60 * 1000;
 
+    // ── LES TOUCHES QUE LE CLAVIER NE DONNE PAS, À CÔTÉ DE CHAQUE RÉPONSE ───
+    //
+    // Rémy, devant une question de l'épreuve — « Calcule le volume de ce cône.
+    // Donne la valeur EXACTE, avec π. » — : « Comment fait on pour faire Pi ?
+    // Je vois qu'il est tout en bas mais c'est pas pratique, il ne faudrait pas
+    // le mettre à côté ? »
+    //
+    // Les deux touches, « − » et « π », étaient au PIED de la copie, à côté de
+    // « Je rends ma copie » : pour écrire π à la troisième question d'une
+    // feuille de dix, il fallait descendre tout en bas, toucher, remonter.
+    // MESURÉ (tools/sondePiDesAutomatismes.mjs, téléphone de 390 px) : la
+    // touche jusqu'à 1 272 px du champ où l'on en a besoin — un écran et demi.
+    //
+    // « − » EST À CÔTÉ DE CHAQUE CHAMP, et non des seules réponses négatives :
+    // une touche qui n'apparaîtrait que là dirait le signe de la réponse.
+    // « π », lui, n'est qu'aux questions qui le demandent — leur énoncé le dit
+    // déjà (« valeur exacte, avec π »), et sur « 7 × 8 » il ferait chercher
+    // un piège qui n'existe pas.
+    const veutPi = (q) => /π/.test(String(q.answer ?? '')) || !!(q.meta && q.meta.pi);
+    const touches = (q, i) => `
+        <button type="button" class="au-touche" data-symbole="−" data-pour="${i}"
+            aria-label="Signe moins, question ${i + 1}">−</button>
+        ${veutPi(q) ? `<button type="button" class="au-touche au-touche--pi" data-symbole="π" data-pour="${i}"
+            aria-label="Pi, question ${i + 1}">π</button>` : ''}`;
+
     function render() {
         container.innerHTML = `${STYLE}
             <div class="au-copie">
@@ -118,14 +151,15 @@ export function mount(container, session, opts = {}) {
                         <section class="au-q" data-q="${i}" aria-label="Question ${i + 1}">
                             <div class="au-num"><b>${i + 1}.</b> ${esc(q.meta.automatisme.nom)}</div>
                             <div class="au-enonce">${q.prompt.html || `<div class="game-question">${esc(q.prompt.text)}</div>`}</div>
-                            ${casesDe(q) > 1 ? '' : `<input class="au-champ" data-champ="${i}" type="text" inputmode="decimal"
-                                autocomplete="off" spellcheck="false" aria-label="Réponse à la question ${i + 1}">`}
+                            <div class="au-saisie${casesDe(q) > 1 ? ' au-saisie--seule' : ''}">
+                                ${casesDe(q) > 1 ? '' : `<input class="au-champ" data-champ="${i}" type="text" inputmode="decimal"
+                                    autocomplete="off" spellcheck="false" aria-label="Réponse à la question ${i + 1}">`}
+                                ${touches(q, i)}
+                            </div>
                             <div class="au-corrige" data-corrige="${i}" hidden></div>
                         </section>`).join('')}
                 </div>
                 <div class="au-pied">
-                    <button type="button" class="au-touche" data-symbole="−" aria-label="Signe moins">−</button>
-                    <button type="button" class="au-touche" data-symbole="π" aria-label="Pi">π</button>
                     <button type="button" class="au-rendre" data-rendre>Je rends ma copie</button>
                 </div>
             </div>`;
@@ -169,11 +203,17 @@ export function mount(container, session, opts = {}) {
             });
         });
         // LES TOUCHES QUE LE CLAVIER D'UNE TABLETTE CACHE : le vrai signe moins
-        // et π. On écrit dans le dernier champ touché, à la place du curseur.
+        // et π. Chacune écrit dans le champ de SA question, à la place du
+        // curseur — et non dans « le dernier champ touché » : posée à côté
+        // d'une réponse, une touche qui écrirait dans une autre serait un
+        // piège. Une fraction a deux cases : c'est celle qu'on vient de
+        // toucher, sinon la première restée vide.
         container.querySelectorAll('[data-symbole]').forEach(b => {
             b.addEventListener('pointerdown', (ev) => ev.preventDefault());
             b.addEventListener('click', () => {
-                const c = dernierChamp;
+                const siens = champsDe(b.dataset.pour);
+                const c = (dernierChamp && siens.includes(dernierChamp)) ? dernierChamp
+                    : (siens.find(x => x.value === '') || siens[0]);
                 if (!c || c.disabled) return;
                 const a = c.selectionStart ?? c.value.length, z = c.selectionEnd ?? c.value.length;
                 c.value = c.value.slice(0, a) + b.dataset.symbole + c.value.slice(z);
@@ -230,6 +270,8 @@ export function mount(container, session, opts = {}) {
         desarmer();
         clearInterval(minuteur);
         container.querySelectorAll('[data-champ]').forEach(c => { c.disabled = true; });
+        // Une copie rendue ne s'écrit plus : ses touches s'en vont avec.
+        container.querySelectorAll('[data-symbole]').forEach(b => { b.hidden = true; });
         const verdicts = [];
         const donner = (i) => {
             const item = session.next();
