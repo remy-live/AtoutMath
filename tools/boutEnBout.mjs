@@ -205,16 +205,44 @@ for (const i of [0, 1]) {
             isStudentPath: true, startIndex: k });
         window.__r.start();
     }, i);
-    await eleve.waitForTimeout(900);
-    for (const mot of ['C\'est parti', 'Commencer', 'Continuer', 'À moi de jouer']) {
-        const b = eleve.getByRole('button', { name: new RegExp(mot, 'i') }).first();
-        if (await b.count() && await b.isVisible().catch(() => false)) {
-            await b.click({ timeout: 3000 }).catch(() => {});
-            await eleve.waitForTimeout(700);
+    // ON CHERCHE LE BOUTON DE DÉPART JUSQU'À CE QUE LA QUESTION SOIT POSÉE —
+    // pas une fois, 0,9 s après le départ.
+    //
+    // TOMBÉ LE 1er DÉCEMBRE, une fois sur quatre passages : « page.waitForFunction:
+    // Timeout » ici même, sans un mot de plus, juste après quatre minutes
+    // d'épreuves et l'API sur la même machine. Relancé seul trois fois : vert
+    // trois fois. La carte d'entre-deux étapes arrivait après la seule passe
+    // sur les boutons ; plus personne ne cliquait « C'est parti ! », et l'on
+    // attendait vingt secondes une question que rien n'allait poser.
+    //
+    // C'est la règle écrite plus bas, appliquée au seul endroit de cette
+    // boucle qui l'ignorait encore : on attend une CONDITION, pas une durée.
+    // Et si elle ne vient pas, on dit ce que l'écran montrait — un harnais qui
+    // jette sans rien dire fait chercher la panne dans le logiciel.
+    const DEPARTS = ['C\'est parti', 'Commencer', 'Continuer', 'À moi de jouer'];
+    const posee = () => eleve.evaluate(() => !!(window.__r && window.__r.session && window.__r.session.item)).catch(() => false);
+    const limite = Date.now() + 40000;
+    let clics = 0;
+    while (!(await posee()) && Date.now() < limite) {
+        for (const mot of DEPARTS) {
+            const b = eleve.getByRole('button', { name: new RegExp(mot, 'i') }).first();
+            if (await b.count() && await b.isVisible().catch(() => false)) {
+                await b.click({ timeout: 3000 }).then(() => { clics++; }).catch(() => {});
+                break;
+            }
         }
+        await eleve.waitForTimeout(400);
     }
-    await eleve.waitForFunction(() => window.__r && window.__r.session && window.__r.session.item,
-        { timeout: 20000 });
+    if (!(await posee())) {
+        const vu = await eleve.evaluate(() => ({
+            boutons: [...document.querySelectorAll('button')].filter(b => b.getBoundingClientRect().width > 0)
+                .map(b => b.textContent.trim().replace(/\s+/g, ' ').slice(0, 30)).filter(Boolean).slice(0, 12),
+            jeu: (() => { const g = document.getElementById('game-layer'); return g ? !g.hidden && getComputedStyle(g).display !== 'none' : null; })(),
+            meneur: !!window.__r, session: !!(window.__r && window.__r.session)
+        })).catch(e => ({ illisible: String(e.message).slice(0, 80) }));
+        throw new Error(`étape ${i + 1} : aucune question posée en 40 s, après ${clics} clic(s) de départ. `
+            + `L'écran de l'élève montrait : ${JSON.stringify(vu)}`);
+    }
     // ON ATTEND UNE CONDITION, PAS UNE DURÉE.
     //
     // Cette boucle attendait 1,7 s après chaque réponse. Elle a marché tant que

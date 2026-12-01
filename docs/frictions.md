@@ -8722,3 +8722,32 @@ deux** — 19 novembre
   --tirages=30` : retirer les questions N fois et dire dans combien de tirages
   un texte manque, ou apparaît dans la consigne. Et, plus largement, lire le
   texte collé par Rémy AVANT de choisir l'étage où chercher.
+
+**`sansCommentaires` appliquée à une feuille de style rend une feuille fausse** — 1er décembre
+
+- *Ce que je voulais faire* — garder par une épreuve que toutes les règles
+  d'une fenêtre excluent sa forme détachée.
+- *Ce qui a coûté* — trois lancers et dix minutes : l'épreuve comptait « 0
+  règle » sur du code sain. `sansCommentaires` lit du JavaScript ; passée sur
+  `css/modules.css`, elle fait disparaître les règles qui commencent par « # ».
+  Les autres assertions du même fichier passaient, ce qui masquait la cause.
+- *Combien de fois* — |
+- *Ce qui manque* — `sansCommentairesCss` dans `tests/helpers.mjs` (une
+  ligne : tout ce qui est entre « /* » et « */ »), et que `sansCommentaires`
+  REFUSE un texte qui ressemble à du CSS au lieu de le rendre abîmé.
+
+**Le harnais de bout en bout tombe encore, ailleurs : une passe unique sur les boutons de départ** — 1er décembre
+
+- *Ce que je voulais faire* — lire le verdict des trois harnais avant de
+  committer la v1286.
+- *Ce qui a coûté* — un passage complet perdu (cinq minutes), trois relances
+  pour savoir si c'était reproductible (vert trois fois), et la lecture du
+  harnais : `page.waitForFunction: Timeout`, sans un mot sur ce que l'écran
+  montrait. La boucle attendait 0,9 s, cherchait « C'est parti ! » UNE fois,
+  puis attendait vingt secondes une question que plus rien ne pouvait poser.
+- *Combien de fois* — | (la panne du rechargement, réglée en v1278, était une
+  autre cause ; celle-ci est dans le harnais)
+- *Ce qui manque* — fait pour cette boucle : elle cherche le bouton jusqu'à
+  ce que la question soit posée, et dit ce que l'écran montrait si elle ne
+  vient pas. À faire : relire les AUTRES `waitForTimeout` du harnais avec la
+  même question — « qu'est-ce qu'on attend, au juste ? ».

@@ -452,6 +452,20 @@ function assurerModale() {
                  peut pas cliquer parce qu'elles ne sont pas dessinées : le
                  format du papier, l'encre de l'imprimante, les champs
                  remplissables du PDF, l'endroit où va le corrigé. -->
+            <!-- LA COLONNE DES REGLAGES. Remy, devant sept maquettes : « Le E » —
+                 la feuille d'abord, les reglages dans une colonne.
+
+                 MESURE AVANT (tools/sondeFenetreDeLaFiche.mjs), reglages
+                 deplies : on voyait 23 % de hauteur de feuille a 1440 x 900, et
+                 10 % a 1280 x 720. On reglait sans voir ce qu'on reglait.
+
+                 Sur un grand ecran, ce bloc est la colonne de gauche et la
+                 feuille prend toute la hauteur a droite. Sur un ecran etroit il
+                 se dissout (display: contents) et la fenetre s'empile comme
+                 avant. Les identifiants ne changent pas. (Sans accent grave
+                 dans ce commentaire : il fermerait le gabarit.) -->
+            <div class="pp-rail">
+            <div class="pp-rail-titre pp-rail-titre--tete">Les questions</div>
             <div class="fp-controles">
                 <label class="fq-case"><input type="checkbox" id="pp-interro"> Mode interrogation</label>
                 <label class="fq-case"><input type="checkbox" id="pp-choix"> Proposer les réponses</label>
@@ -471,6 +485,7 @@ function assurerModale() {
                      la question sans qu'on ait à ouvrir. -->
                 <summary>Papier, numéros et corrigé
                     <span class="fp-repli-etat" id="pp-plus-etat"></span></summary>
+                <div class="pp-rail-titre">Le papier</div>
                 <div class="fp-controles pp-mep">
                     <label>Format
                         <select id="pp-orientation" class="cfg-input">
@@ -487,6 +502,11 @@ function assurerModale() {
                     <label class="fq-case" id="pp-dessins-champ" hidden
                         title="Le pont, la barque, ceux qui attendent : le dessin prend le tiers de la case. Sans lui, les lignes sont plus hautes.">
                         <input type="checkbox" id="pp-dessins"> Illustrer les énigmes</label>
+                    <label class="fq-case"><input type="checkbox" id="pp-champs">
+                        Champs remplissables (PDF)</label>
+                </div>
+                <div class="pp-rail-titre">La présentation</div>
+                <div class="fp-controles pp-mep">
                     <!-- EN TABLEAU, comme sur la fiche d'un exercice seul.
                          Remy : « pour les calculs sur les impressions, n'hesite
                          a proposer une option tableau ou c'est presente sous
@@ -508,8 +528,6 @@ function assurerModale() {
                          deux endroits, ecrites une fois dans ui/styleTableauUI.js.
                          (Sans accent grave : il fermerait le gabarit.) -->
                     ${champsStyleTableau('pp')}
-                    <label class="fq-case"><input type="checkbox" id="pp-champs">
-                        Champs remplissables (PDF)</label>
                     <label>Numéros
                         <select id="pp-numerotation" class="cfg-input">
                             <option value="continue">Qui se suivent (1, 2, 3… sur toute la feuille)</option>
@@ -529,6 +547,7 @@ function assurerModale() {
                      qu'on venait de voir en haut. Ils sont maintenant sur la
                      même ligne, et la rangée du haut ne garde que ce qui
                      décide de la FEUILLE. -->
+                <div class="pp-rail-titre">Le corrigé</div>
                 <div class="fp-controles pp-sol-reglages">
                     <label>Corrigé
                         <select id="pp-sol-ou" class="cfg-input">
@@ -553,6 +572,7 @@ function assurerModale() {
                         </select></label>
                 </div>
             </details>
+            </div>
             <details class="fp-apercu-repli" open>
                 <summary>L’aperçu de la feuille</summary>
             <div class="fp-apercu-cadre">
@@ -572,6 +592,27 @@ function assurerModale() {
     document.body.appendChild(m);
     replierApercuSiEtroit(m);
     return m;
+}
+
+/**
+ * LA FENÊTRE EST-ELLE EN DEUX COLONNES ? La même condition que la feuille de
+ * style (`css/modules.css`, « LA FICHE DU PARCOURS, EN DEUX COLONNES ») : assez
+ * large pour une colonne de réglages ET une feuille de 700 px, assez haute pour
+ * qu'une colonne vaille mieux qu'un bandeau.
+ */
+const EN_COLONNE = '(min-width: 1180px) and (min-height: 620px)';
+function deplierSiEnColonne(m) {
+    const plus = m.querySelector('#pp-plus');
+    const large = typeof window.matchMedia === 'function' ? window.matchMedia(EN_COLONNE) : null;
+    if (!plus || !large) return;
+    if (large.matches) plus.open = true;
+    // UNE SEULE ÉCOUTE par fenêtre : celle-ci est créée une fois et rouverte
+    // cent. Sans cette garde, chaque ouverture en poserait une de plus.
+    if (m.dataset.colonneEcoutee) return;
+    m.dataset.colonneEcoutee = '1';
+    // Une fenêtre qu'on élargit passe en colonne : le repli fermé y serait une
+    // colonne vide, puisque son titre n'y est plus dessiné.
+    large.addEventListener('change', () => { if (large.matches) plus.open = true; });
 }
 
 export function ouvrirFicheParcours(chemin) {
@@ -617,6 +658,11 @@ export function ouvrirFicheParcours(chemin) {
     const orientEl = m.querySelector('#pp-orientation');
     const couleurEl = m.querySelector('#pp-couleur');
     retenirRepli(m.querySelector('#pp-plus'), 'parcours');
+    // EN COLONNE, LES RÉGLAGES SONT TOUJOURS LÀ : il n'y a plus de repli à
+    // ouvrir, la colonne défile. Le repli garde son rôle sur un écran étroit,
+    // où il rend sa place à la feuille. (La mémoire du repli vient de le
+    // remettre comme on l'avait laissé : on passe donc APRÈS elle.)
+    deplierSiEnColonne(m);
     const champsEl = m.querySelector('#pp-champs');
     const noteSurEl = m.querySelector('#pp-note-sur');
     const noteSurChamp = m.querySelector('#pp-note-sur-champ');

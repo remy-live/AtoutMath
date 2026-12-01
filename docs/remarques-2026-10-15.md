@@ -10214,3 +10214,74 @@ droite), Kakuro (indigo). En noir et blanc, rien ne change.
 `tools/sondeFichesDuPoly.mjs` passe par la fenêtre du professeur : la case,
 décochée puis recochée, l'encre, une feuille sans énigme — TOUT PASSE, zéro
 erreur de page.
+
+### 60. Les maquettes : « Le E mais j hésite entre le A et le C » — 1er décembre
+
+Rémy, devant les sept maquettes (commandes de « Le direct » : A à D ; fenêtre
+« Fiche du parcours » : E à G) : « C est quoi ton point de vue sur les
+maquettes ? Tu prendrais quoi », puis : « Le E mais j hésite entre le A et le C ».
+
+DÉCIDÉ : E pour la fiche — la feuille d'abord, les réglages dans une colonne.
+PAS ENCORE DÉCIDÉ : le direct. Je lui ai proposé C sur un écran large et A
+quand la fenêtre est étroite (ce sont les mêmes commandes, en colonne ou en
+bandeau). On ne touche pas au direct avant sa réponse.
+
+#### CE QUI A ÉTÉ FAIT POUR LA MAQUETTE E — la fenêtre « Fiche du parcours », v1286
+
+MESURÉ AVANT (`tools/sondeFenetreDeLaFiche.mjs`, réglages dépliés comme sur sa
+capture) : la feuille commençait à 697 px sur 900 et l'on en voyait 203 px —
+23 % de l'écran ; à 1280 × 720, 69 px (10 %), et le menu « Impression » n'était
+plus visible en même temps qu'elle.
+
+FAIT : à partir de 1180 px de large (et 620 de haut), la fenêtre est en deux
+colonnes. À gauche, les réglages en quatre groupes nommés — Les questions, Le
+papier, La présentation, Le corrigé —, un par ligne, dans une colonne qui
+défile seule. À droite, la feuille sur toute la hauteur. « Télécharger le
+PDF » est en haut à droite, toujours à l'écran. Le repli « Papier, numéros et
+corrigé » n'existe plus dans cette disposition : tout est là.
+
+MESURÉ APRÈS : 78 % de hauteur de feuille visible à 1920 × 1080, 76 % à
+1440 × 900, 72 % à 1280 × 720 ; la feuille garde ses 700 px de large ; passer
+en couleur la redessine sous les yeux, sans défiler.
+
+CE QUI NE CHANGE PAS : sous 1180 px, la fenêtre s'empile comme avant (mesuré à
+1024 × 768 et 390 × 844). Aucun identifiant n'a bougé ; « Champs
+remplissables » a rejoint le papier.
+
+VU ET CORRIGÉ EN ROUTE : le premier bloc se mettait sur deux colonnes et
+coupait « D'autres questions » (`flex-wrap`, juste en bandeau, faux en
+colonne) ; les titres de groupe coûtaient 71 px au-dessus de la feuille sur
+un écran étroit — ils n'existent plus qu'en colonne.
+
+CE QUE JE N'AI PAS FAIT : les deux autres fenêtres d'impression (la fiche d'un
+exercice seul, la fiche de questions) gardent leur disposition. Il a demandé
+celle du parcours ; les deux autres se font de la même façon s'il le veut.
+Et les pastilles « Couleur du filet » restent visibles quand la présentation
+est « En liste », où elles ne servent pas — c'était déjà le cas.
+
+Cinq épreuves (`tests/ficheEnColonne.test.mjs`), chacune vue tomber.
+
+LE VERDICT DE LA v1286, et il a fallu deux passages. PREMIER : npm test 6282 /
+6282, testApi 630, boutEnBout TOMBÉ — « page.waitForFunction: Timeout », l'élève
+n'atteignait pas sa première question. Relancé seul trois fois : vert trois
+fois. La cause est dans le harnais (une seule passe sur les boutons de départ,
+0,9 s après le lancement), pas dans la fenêtre de la fiche ; il attend
+maintenant une condition et dit ce que l'écran montrait. SECOND passage, sur
+l'arbre committé : 6282 / 6282, 630 vérifications, « fenêtres natives et
+erreurs de page : 0 », « TOUT SE SYNCHRONISE ».
+
+### 61. « Ça ne reste pas trop lourd niveau option pour le poly ? » — 1er décembre
+
+Rémy, après avoir choisi E : « Ah mais oui c est parfait le À pour large et C
+pour petit / Ça ne reste pas trop lourd niveau option pour le poly ? / Et puis
+je trouve que couleur de filet ne veut rien dire. Comment fait on alors pour
+réduire est ce que l on fait des accordéons d option ou autre ».
+
+LE DIRECT : il écrit « A pour large et C pour petit », l'inverse de ce que je
+proposais (C en large, A en étroit). Je le lis comme une inversion — C est une
+colonne, elle ne tient pas sur un petit écran — et je le lui ai dit. À confirmer.
+
+LA FICHE : trop lourde, oui — quatorze réglages au même niveau. Proposé : ne
+montrer que ce qui s'applique, renommer « Couleur du filet », replier les
+réglages rares derrière un seul titre qui dit lesquels ne sont pas à leur
+valeur habituelle.

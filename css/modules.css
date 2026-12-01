@@ -9616,6 +9616,95 @@ html[data-theme="dark"] .ad-col--moins .ad-col-titre { color: #93c5fd; }
 .fx-consigne { position: absolute; font-style: italic; color: #6e7684; white-space: nowrap; overflow: hidden; }
 #print-parcours-modal .fp-apercu-cadre { max-height: min(50vh, 560px); overflow-y: auto; padding: 4px 0 10px; }
 
+/* ── LA FICHE DU PARCOURS, EN DEUX COLONNES ─────────────────────────────────
+   RÉMY, devant sept maquettes : « Le E » — la feuille d'abord, les réglages
+   dans une colonne. Il avait dit, bien avant : « on pourrait améliorer cela en
+   passant par l'apercu plutôt que des options ».
+
+   MESURÉ AVANT (tools/sondeFenetreDeLaFiche.mjs), réglages dépliés : la feuille
+   commençait à 697 px sur 900 et l'on en voyait 203 px — 23 % de l'écran ; à
+   1280 × 720, 69 px. On changeait l'encre sans voir la feuille changer.
+
+   SOUS 1180 PX DE LARGE, RIEN NE CHANGE : il n'y a pas la place d'une colonne
+   de réglages à côté d'une feuille de 700 px, et la fenêtre s'empile comme
+   avant. `.pp-rail` s'y dissout — `display: contents` — pour que ses enfants
+   restent les lignes du panneau. */
+.pp-rail { display: contents; }
+/* Les lignes d'un panneau qui défile ne se laissent pas écraser : la règle
+   vise ses enfants directs, et ceux-ci n'en sont plus — voir
+   `.modal-panel-lg > *`, qui dit ce que ça coûte. */
+.pp-rail > * { flex-shrink: 0; }
+/* LES TITRES DE GROUPE N'EXISTENT QU'EN COLONNE. Empilée, la fenêtre range
+   déjà ses réglages en rangées ; les titres y coûtaient 71 px de plus au-dessus
+   de la feuille — mesuré à 1024 × 768, réglages dépliés : elle descendait de
+   653 à 724 px. Un écran étroit ne doit rien perdre à ce changement. */
+.pp-rail-titre {
+    display: none;
+    font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+@media (min-width: 1180px) and (min-height: 620px) {
+    /* PAS QUAND LA FENÊTRE EST DÉTACHÉE : elle est alors petite et flottante,
+       et elle a sa propre disposition (voir `.flot-detache`, dans ui.css). */
+    #print-parcours-modal:not(.flot-detache) > .fp-panel {
+        width: min(1220px, calc(100vw - 32px)); max-width: none;
+        height: 90vh; max-height: 90vh; overflow: hidden;
+        display: grid; gap: 14px 24px;
+        grid-template-columns: 340px minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        grid-template-areas: "titre actions" "rail feuille" "note feuille";
+    }
+    #print-parcours-modal:not(.flot-detache) > .fp-panel > .modal-title { grid-area: titre; margin: 0; align-self: center; }
+    /* LE BOUTON DU PDF EST EN HAUT À DROITE, toujours à l'écran : la colonne
+       défile, la feuille défile, lui non. Il n'est donc plus collé au bas d'un
+       panneau qui ne défile plus. */
+    #print-parcours-modal:not(.flot-detache) > .fp-panel > .modal-actions-center {
+        grid-area: actions; position: static; margin: 0; padding: 0; border: 0;
+        background: none; border-radius: 0; justify-content: flex-end; gap: 10px;
+    }
+    #print-parcours-modal:not(.flot-detache) > .fp-panel > .modal-actions-center .modal-btn-flex { flex: 0 0 auto; }
+    #print-parcours-modal:not(.flot-detache) > .fp-panel > .fp-note { grid-area: note; text-align: left; margin: 0; }
+
+    /* LA COLONNE : un réglage par ligne, son nom à gauche, sa commande à droite. */
+    #print-parcours-modal:not(.flot-detache) .pp-rail {
+        grid-area: rail; display: flex; flex-direction: column; gap: 10px;
+        min-height: 0; overflow-y: auto; padding: 2px 8px 8px 2px;
+    }
+    #print-parcours-modal:not(.flot-detache) .pp-rail .pp-rail-titre { display: block; margin: 12px 0 0; }
+    #print-parcours-modal:not(.flot-detache) .pp-rail .pp-rail-titre--tete { margin-top: 0; }
+    /* `nowrap`, ET IL FAUT L'ÉCRIRE : `.fp-controles` passe à la ligne, ce
+       qui est juste en bandeau. En colonne, « passer à la ligne » veut dire
+       ouvrir une seconde colonne — vu sur la première épreuve : « D'autres
+       questions » coupé à mi-mot à droite de deux cases. */
+    #print-parcours-modal:not(.flot-detache) .pp-rail .fp-controles {
+        flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; margin: 0; padding: 0;
+    }
+    /* L'annonce des activités qui ne s'impriment pas : rien à dire, rien à
+       dessiner — vide, elle laissait son filet gris seul dans la colonne. */
+    #print-parcours-modal:not(.flot-detache) .pp-rail .pp-ecran:empty { display: none; }
+    #print-parcours-modal:not(.flot-detache) .pp-rail .fp-controles > label { justify-content: space-between; gap: 10px; }
+    #print-parcours-modal:not(.flot-detache) .pp-rail .fp-controles > label.fq-case { justify-content: flex-start; }
+    #print-parcours-modal:not(.flot-detache) .pp-rail .fp-controles select.cfg-input { min-width: 0; width: 204px; flex: 0 0 auto; }
+    #print-parcours-modal:not(.flot-detache) .pp-rail .fp-total { margin: 0; order: 9; }
+    #print-parcours-modal:not(.flot-detache) .pp-rail #pp-regen { align-self: flex-start; order: 8; }
+    /* Le repli n'en est plus un : son titre s'efface, son contenu est la suite
+       de la colonne (printParcours.js l'ouvre — `deplierSiEnColonne`). */
+    #print-parcours-modal:not(.flot-detache) .pp-rail #pp-plus { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+    #print-parcours-modal:not(.flot-detache) .pp-rail #pp-plus > summary { display: none; }
+
+    /* LA FEUILLE PREND TOUTE LA HAUTEUR. Sa hauteur est écrite, et non laissée
+       à la grille : le contenu d'un <details> vit dans une boîte que le
+       navigateur fabrique, et un `flex: 1` posé sur son enfant n'y prend pas.
+       128 px = les deux marges du panneau (60), la rangée du titre (54), une
+       gouttière (14). */
+    #print-parcours-modal:not(.flot-detache) > .fp-panel > .fp-apercu-repli { grid-area: feuille; min-height: 0; overflow: hidden; }
+    #print-parcours-modal:not(.flot-detache) .fp-apercu-cadre {
+        height: calc(90vh - 128px); max-height: none; overflow: auto;
+        padding: 14px 14px 20px; border-radius: 14px; background: var(--bg-hover);
+    }
+}
+
 /* --- Réglage OUI / NON ----------------------------------------------
    Un booléen n'a jamais à s'écrire « true ». Sans commande dédiée, il
    tombait dans le champ texte : l'élève lisait un mot anglais, et en
