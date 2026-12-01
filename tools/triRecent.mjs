@@ -53,7 +53,9 @@ try {
     exiger(ouvert.dates['Tri A'] === avant.dates['Tri A'], 'ouvrir A a changé sa date');
 
     // Une VRAIE modification : le nombre de questions de sa première étape.
-    await s.page.evaluate(() => document.querySelector('.path-step').click());
+    // LA ROUE, PLUS LA LIGNE : depuis le 1er décembre, cliquer une étape l'ouvre
+    // sur place (Rémy : « le B ») ; ce sont ses « Réglages » qui ouvrent la fenêtre.
+    await s.page.evaluate(() => document.querySelector('.path-step .path-step-head [aria-label="Réglages"]').click());
     await dormir(1400);
     await s.page.click('#cfg-nbitems', { clickCount: 3 });
     await s.page.keyboard.type('12');

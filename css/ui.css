@@ -2245,8 +2245,7 @@ body.plein-ecran .pe-sortir { display: block; }
     /* `.cfg-on` A DISPARU AVEC LES DEUX BOUTONS « Oui / Non » : l'interrupteur
        qui les remplace porte ses 44 px dans sa propre règle, pour TOUTES les
        largeurs et pas seulement sur un téléphone. Voir `.cfg-bascule`. */
-    #sidebar-search-input, #custom-niveau-select, #path-name-input,
-    .path-step-actions button { min-height: 44px; }
+    #sidebar-search-input, #custom-niveau-select, #path-name-input { min-height: 44px; }
     #drawer-handle { min-height: 44px; }
     /* LA PORTE D'ENTRÉE DE L'ÉLÈVE, mesurée sur un téléphone de 390 : deux
        cibles trop petites, et ce sont les deux SEULES portes de secours —
@@ -2515,15 +2514,10 @@ details[open] > summary .custom-chevron { transform: rotate(90deg); }
     max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
-/* LES DEUX FLECHES D'ORDRE. Le meme chevron que partout, retourne pour celle
-   du haut : deux dessins pour deux sens, ce sont deux choses a tenir d'accord.
-   44 px, parce que le premier public de ces boutons est le doigt — sur
-   tablette, l'ordre des etapes ne pouvait pas changer du tout. */
-.pstep-ordre { min-width: 44px; min-height: 44px; }
-.pstep-ordre--haut svg { transform: rotate(180deg); }
-/* Desactivee, elle reste VISIBLE : elle dit ou l'on est dans la liste. La
-   faire disparaitre decalerait les autres boutons d'une rangee a l'autre. */
-.pstep-ordre:disabled { opacity: .3; cursor: default; }
+/* LES DEUX FLECHES D'ORDRE ONT QUITTE LA LIGNE le 1er decembre : « Monter » et
+   « Descendre » sont ecrits, dans le detail de l'etape ouverte — voir
+   `.path-geste` dans modules.css. Elles y gardent leurs 40 px, parce que leur
+   premier public reste le doigt. */
 
 /* LE PRENOM DE L'ALARME EST UN BOUTON. Il garde l'allure du texte qui
    l'entoure — c'est une phrase, pas une barre d'outils — et se souligne pour
@@ -4177,6 +4171,15 @@ body.teacher-mode .exo-list-item:active { cursor: grabbing; }
     /* Écrit après, donc il l'emporte : « Tout sélectionner » reprend sa place
        en haut à droite, et perd le `margin-left: auto` qui le faisait fuir. */
     .path-selection-btn--fin { grid-area: 1 / 3 / 2 / 4; margin-left: 0; }
+    /* SANS RIEN DE COCHÉ, TOUT TIENT SUR LA PREMIÈRE RANGÉE. La phrase « Régler
+       plusieurs étapes à la fois » est devenue un bouton (il montre les
+       cases) : rangé avec les rôles, il tombait seul sur une seconde rangée,
+       sous un grand vide — VU sur un téléphone de 390 px. Il prend la place de
+       la phrase ; armé, « Terminer » se glisse entre elle et « Tout
+       sélectionner ». */
+    .path-selection--vide .path-selection-btn { grid-row: 1; }
+    .path-selection--vide .path-selection-armer { grid-column: 1 / 3; justify-content: flex-start; padding-left: 10px; }
+    .path-selection--vide .path-selection-compte { grid-area: 1 / 1 / 2 / 2; font-size: .72rem; line-height: 1.2; }
 
     /* DEUX COLONNES, MAIS PAS PLUS LARGES QU'IL NE FAUT. Sans le plafond, une
        barre de tablette étalait « Questions » à gauche et son champ à cent

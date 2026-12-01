@@ -10554,3 +10554,67 @@ défaut remis (onze remises). Sonde : `node tools/sondeFicheEnTableau.mjs`
 **CE QUE JE N'AI PAS FAIT.** La page des solutions, qui écrit aussi des
 fractions, n'a pas été regardée de près. Et l'atelier, qui déplace les blocs
 de ces fenêtres, n'a pas été ouvert à l'écran.
+
+### 69. « le B » — 1er décembre
+
+Devant la maquette des lignes du parcours (trois variantes, publiée) : « le B ».
+B : une seule ligne par étape — poignée, titre, durée, règle, œil, roue — et
+l'étape cliquée s'ouvre sur place : niveau, chapitre, bande, et les six gestes
+écrits en toutes lettres. Une seule ouverte à la fois.
+
+Il n'a pas répondu aux deux autres questions (lit-il le niveau, le chapitre et
+la bande dans la liste ? la durée sur chaque ligne ?). Je fais donc B TEL QUE
+DESSINÉ : niveau, chapitre et bande dans le détail, durée sur chaque ligne.
+
+Puis, aux deux questions : « 2 non », « 3 non plus ». Il ne lit dans la liste
+ni le niveau, ni le chapitre, ni la bande — et pas davantage la durée de chaque
+étape. LA DURÉE QUITTE DONC LA LIGNE elle aussi (le total de la séance reste en
+haut) et rejoint le détail de l'étape ouverte, avec le niveau, le chapitre et
+la bande.
+
+#### CE QUI A ÉTÉ FAIT POUR LES REMARQUES 67 ET 69 — une ligne par étape, v1291
+
+La maquette (trois variantes sur la même séance de huit étapes, publiée) a été
+tranchée en trois messages : « le B », « 2 non », « 3 non plus ».
+
+| | avant | après |
+| --- | --- | --- |
+| une étape, écran de 1500 px | 86 px | 46 px |
+| d'une étape à la suivante | 96 px | 52 px |
+| dix étapes | 960 px | 514 px |
+| sur un téléphone de 390 px | 86 à 96 px | 50 px |
+| boutons sur chaque ligne | six, dont la corbeille | l'œil, la roue, le chevron |
+
+**La ligne fermée** : poignée, marques (🎁, facultative, hors note), numéro et
+titre, ce qu'on y a réglé (⚙), la règle de passage (✔ 7/10, ⏱ 90 s), l'œil, la
+roue, le chevron. **Le détail**, sous l'étape qu'on clique : niveau, chapitre,
+durée, bande, et les six gestes écrits — Monter, Descendre, Aperçu, Réglages,
+Dupliquer, Supprimer —, 40 px de haut chacun. Une seule étape ouverte à la
+fois ; elle le reste quand on la déplace.
+
+**CE QUI CHANGE DANS LES HABITUDES, ET QU'IL FAUT LUI DIRE :**
+
+- **Cliquer une étape n'ouvre plus la fenêtre des réglages** : cela ouvre
+  l'étape sur place. Les réglages s'ouvrent par la roue.
+- **Les cases à cocher ont quitté les lignes.** « Régler plusieurs étapes à la
+  fois » est devenu un bouton qui les montre ; « Terminer » les range. « Tout
+  sélectionner » reste là où il était.
+- **Sur un téléphone**, l'œil et la roue ne sont plus sur la ligne (ils
+  prenaient la moitié de la place du titre) : ils sont dans le détail. Et le
+  titre d'une étape ouverte s'écrit en entier.
+
+Rien n'a été retiré du logiciel : tout ce qui était sur la ligne est dans le
+détail.
+
+Épreuves : `tests/lignesDuParcours.test.mjs` (8), chacune VUE TOMBER.
+Sonde : `node tools/sondeLignesDuParcours.mjs` — 20 mesures par largeur, grand
+écran et téléphone : la hauteur, ce que le clic ouvre, une seule ouverte, les
+six gestes qui agissent, les cases, la roue. Trois sondes anciennes cliquaient
+la LIGNE pour ouvrir les réglages (`nombreQuiRevient`, `seuilQuiSuit`,
+`triRecent`) : elles cliquent la roue, et repassent.
+
+**CE QUE JE N'AI PAS FAIT.** Le glisser d'une étape par sa poignée n'a pas été
+réessayé à la souris (la sonde passe par « Monter » et « Descendre »). Et
+`tools/motDansLeParcours.mjs` ne tourne plus — elle attend une bulle
+`.run-bulle-fermer` qui ne vient pas, sur le code d'avant comme sur celui-ci :
+ce n'est pas ce changement, et je ne l'ai pas réparée.

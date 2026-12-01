@@ -8798,3 +8798,28 @@ deux** — 19 novembre
 - *Ce qui manque* — que `s.photo` le fasse lui-même quand l'élément dépasse :
   `locator.screenshot` sait déjà photographier un élément plus grand que la
   fenêtre.
+
+**Une sonde qui pose un parcours « à la main » oublie le `stepId`, et conclut que le logiciel est cassé** — 1er décembre
+
+- *Ce que je voulais faire* — charger une séance de huit étapes dans
+  « Préparer » pour mesurer ses lignes.
+- *Ce qui a coûté* — quinze minutes : `state.currentPath = { steps: [{ exerciseId,
+  nbItems }] }` donne des lignes à `data-step-id="undefined"`, donc aucun geste
+  qui désigne une étape n'agit — et la sonde disait « le clic n'ouvre pas
+  l'étape » sur un logiciel sain. `tools/apercuRecompense.mjs` pose son
+  parcours de la même façon.
+- *Combien de fois* — | |
+- *Ce qui manque* — `await s.poserParcours([['calc-add', { nbItems: 6 }], …])`
+  dans `tools/sonde.mjs` : il passe par `makeStep` et `makePath`, pose
+  `state.currentPath` et redessine la liste. Une ligne au lieu de douze, et
+  des étapes faites comme le logiciel les fait.
+
+**Encore une sonde gardée qui ne tourne plus : `motDansLeParcours`** — 1er décembre
+
+- *Ce que je voulais faire* — vérifier que la liste des étapes n'avait rien
+  cassé pour le mot du professeur.
+- *Ce qui a coûté* — trente secondes d'attente, puis un aller-retour par
+  `git stash` pour savoir que ce n'était pas moi (elle expire sur
+  `.run-bulle-fermer` sur le code d'avant aussi).
+- *Combien de fois* — | | | (avec `chronoQuiFinit` et `polyDu12Octobre`)
+- *Ce qui manque* — toujours `node tools/toutesLesSondes.mjs`.

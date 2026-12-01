@@ -54,7 +54,9 @@ try {
         renderTeacherPath();
     });
     await dormir(700);
-    await s.page.click('.path-step');
+    // LA ROUE, PLUS LA LIGNE : depuis le 1er décembre, cliquer une étape l'ouvre
+    // sur place (Rémy : « le B ») ; ce sont ses « Réglages » qui ouvrent la fenêtre.
+    await s.page.click('.path-step .path-step-head [aria-label="Réglages"]');
     await dormir(1400);
     // LA fenêtre d'étape, par ce qu'elle seule contient : le panneau d'étape.
     const fen = '[id^="re-config-"]';

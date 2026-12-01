@@ -993,6 +993,41 @@ export function renderTeacherPath() {
 let coches = new Set();
 
 /**
+ * LES CASES NE SE MONTRENT QUE QUAND ON RÈGLE PLUSIEURS ÉTAPES.
+ *
+ * Rémy, sur la liste : « on pourrait revoir les lignes qui sont hautes et
+ * toutes les infos ne sont pas utiles ». La case à cocher ne sert qu'à la barre
+ * « Régler plusieurs étapes à la fois » : posée en tête de chaque ligne en
+ * permanence, elle prenait la place du titre pour un geste qu'on fait une fois
+ * par séance. On l'arme donc depuis la barre, et « Terminer » la range.
+ */
+let modeCocher = false;
+
+/**
+ * L'ÉTAPE OUVERTE SUR PLACE — une seule à la fois, ou aucune.
+ *
+ * Gardée ICI et non sur la ligne : `renderTeacherPath` refait toutes les
+ * rangées à chaque geste, et une étape qu'on monte de trois crans doit rester
+ * ouverte entre deux clics sur « Monter ».
+ */
+let etapeOuverte = null;
+
+/** Ouvrir cette étape, refermer les autres ; la refermer si elle l'était. */
+function ouvrirEtape(stepId) {
+    etapeOuverte = etapeOuverte === stepId ? null : stepId;
+    document.querySelectorAll('.path-step').forEach(el => {
+        const ouvert = el.dataset.stepId === etapeOuverte;
+        el.classList.toggle('path-step--ouvert', ouvert);
+        const chevron = el.querySelector('.path-step-toggle');
+        if (chevron) {
+            chevron.setAttribute('aria-expanded', String(ouvert));
+            chevron.setAttribute('aria-label', ouvert
+                ? 'Refermer cette étape' : 'Ouvrir cette étape');
+        }
+    });
+}
+
+/**
  * LA PART EXIGÉE RESTE CE QUE LE PROFESSEUR A ÉCRIT.
  *
  * Rémy : « le taux de réussite n'a pas de rapport, il peut rester à 70 % et ne
@@ -1018,6 +1053,11 @@ function majBarreSelection() {
     if (!pathBox) return;
     const ancienne = pathBox.querySelector('.path-selection');
     if (ancienne) ancienne.remove();
+    // UNE CASE COCHÉE ARME LE MODE, et il le reste quand on la décoche : des
+    // cases qui disparaîtraient sous le curseur à la dernière décochée
+    // feraient croire qu'on a cliqué à côté.
+    if (coches.size) modeCocher = true;
+    pathBox.classList.toggle('path-container--cocher', modeCocher);
     const barre = barreDeSelection((state.currentPath && state.currentPath.steps) || []);
     if (barre) pathBox.insertBefore(barre, pathBox.firstChild);
 }
@@ -1049,10 +1089,27 @@ function barreDeSelection(steps) {
 
     if (!coches.size) {
         barre.classList.add('path-selection--vide');
-        const dis = document.createElement('span');
-        dis.className = 'path-selection-compte';
-        dis.textContent = 'Régler plusieurs étapes à la fois';
-        barre.appendChild(dis);
+        if (!modeCocher) {
+            // LA PHRASE EST DEVENUE UN BOUTON : c'est lui qui montre les cases.
+            const armer = document.createElement('button');
+            armer.type = 'button';
+            armer.className = 'path-selection-btn path-selection-armer';
+            armer.textContent = 'Régler plusieurs étapes à la fois';
+            armer.title = 'Montre une case devant chaque étape : coche celles à régler ensemble.';
+            armer.onclick = () => { modeCocher = true; majBarreSelection(); };
+            barre.appendChild(armer);
+        } else {
+            const dis = document.createElement('span');
+            dis.className = 'path-selection-compte';
+            dis.textContent = 'Coche les étapes à régler';
+            barre.appendChild(dis);
+            const finir = document.createElement('button');
+            finir.type = 'button';
+            finir.className = 'path-selection-btn';
+            finir.textContent = 'Terminer';
+            finir.onclick = () => { modeCocher = false; partVoulue = null; majBarreSelection(); };
+            barre.appendChild(finir);
+        }
         barre.appendChild(tout);
         return barre;
     }
@@ -1441,6 +1498,30 @@ function stepRow(step, index, policy) {
     const head = document.createElement('div');
     head.className = 'path-step-head';
 
+    // ── UNE LIGNE, ET L'ÉTAPE CLIQUÉE S'OUVRE SUR PLACE ─────────────────────
+    //
+    // Rémy, devant sa liste : « on pourrait revoir les lignes qui sont hautes
+    // et toutes les infos ne sont pas utiles, tu me fais une maquette » ; puis,
+    // devant les trois maquettes : « le B ». Et aux deux questions — lit-il le
+    // niveau, le chapitre et la bande dans la liste ? la durée de chaque
+    // étape ? — : « 2 non », « 3 non plus ».
+    //
+    // MESURÉ AVANT : 86 px par étape, 96 de l'une à la suivante, dix étapes
+    // en 960 px — plus qu'un écran —, et six boutons toujours visibles sur
+    // chaque ligne, dont une corbeille rouge.
+    //
+    // LA LIGNE NE PORTE PLUS QUE CE QU'IL RELIT : la poignée, le titre et ses
+    // marques (cadeau, facultative, hors note, ce qu'il a réglé), la règle de
+    // passage, l'œil et la roue. Tout le reste — niveau, chapitre, durée,
+    // bande, et les six gestes écrits en toutes lettres — est dans le détail,
+    // qu'un clic sur la ligne ouvre. Rien n'a été retiré du logiciel.
+    //
+    // LE CLIC SUR LA LIGNE N'OUVRE DONC PLUS LES RÉGLAGES : c'est la roue qui
+    // le fait, sur la ligne comme dans le détail.
+    row.classList.add('path-step--exo');
+    if (step.stepId === etapeOuverte) row.classList.add('path-step--ouvert');
+    row.onclick = () => ouvrirEtape(step.stepId);
+
     const title = document.createElement('div');
     title.className = 'path-step-title';
     // LE CADEAU SE VOIT DANS LA LISTE, pas seulement dans le panneau. Rémy, sur
@@ -1556,10 +1637,15 @@ function stepRow(step, index, policy) {
     // Et la pastille ne s'affiche que s'il y a VRAIMENT quelque chose de réglé :
     // depuis `reglagesQuiChangent`, `step.overrides` ne garde que les écarts
     // réels, ce qui la rendrait bavarde si on la posait sur tout.
+    // (Elle est sur la LIGNE, à côté du titre, et non dans le détail : c'est
+    // la seule chose de cette ligne que le professeur a décidée lui-même.)
     const regle = direLesReglages(step.overrides, paramSchemaOf(exo));
     if (regle) {
-        morceaux.push(`<span class="pstep-regle" title="${escapeHtml(regle)}">`
-            + `⚙ ${escapeHtml(regle)}</span>`);
+        const pastille = document.createElement('span');
+        pastille.className = 'pstep-regle';
+        pastille.title = regle;
+        pastille.textContent = `⚙ ${regle}`;
+        head.insertBefore(pastille, rule);
     }
     dessous.innerHTML = morceaux.join('');
 
@@ -1576,62 +1662,67 @@ function stepRow(step, index, policy) {
     const bande = miniBande(exo, step);
     if (bande) dessous.appendChild(bande);
 
-    const actions = document.createElement('div');
-    actions.className = 'path-step-actions';
-
+    // L'ŒIL ET LA ROUE RESTENT SUR LA LIGNE : essayer l'étape et la régler
+    // sont les deux gestes qu'on fait sans vouloir rien lire d'autre.
     const preview = iconButton('Aperçu', ICONS.eye);
     preview.onclick = (e) => { e.stopPropagation(); testStep(index); };
 
     // « RÉGLAGES », PAS « PROPRIÉTÉS ». Rémy parle d'« un bouton réglages
     // dédié » ; la fenêtre qui s'ouvre s'appelle « Réglages » dans son premier
-    // onglet, et la pastille sous l'étape porte déjà une roue crantée avec ce
+    // onglet, et la pastille de l'étape porte déjà une roue crantée avec ce
     // mot. Trois noms pour une roue crantée, c'était deux de trop.
     const props = iconButton('Réglages', ICONS.gear);
     props.onclick = (e) => { e.stopPropagation(); selectStep(step.stepId); };
 
-    const dup = iconButton('Dupliquer', ICONS.copy);
-    dup.onclick = (e) => { e.stopPropagation(); duplicateStep(step.stepId); };
+    // LE CHEVRON DIT QUE LA LIGNE S'OUVRE, et il porte le clavier : la ligne
+    // est un `div`, lui est un vrai bouton avec `aria-expanded`.
+    const ouvert = step.stepId === etapeOuverte;
+    const toggle = iconButton(ouvert ? 'Refermer cette étape' : 'Ouvrir cette étape', ICONS.chevron);
+    toggle.classList.add('path-step-toggle');
+    toggle.setAttribute('aria-expanded', String(ouvert));
+    toggle.onclick = (e) => { e.stopPropagation(); ouvrirEtape(step.stepId); };
 
-    const del = iconButton('Supprimer', ICONS.trash, 'danger');
-    del.onclick = (e) => { e.stopPropagation(); removeStep(step.stepId); };
+    [preview, props, toggle].forEach(b => head.appendChild(b));
 
-    // LES DEUX FLÈCHES D'ORDRE, en tête : c'est le geste qu'on fait le plus
-    // souvent sur une étape déjà posée, et le seul qui n'existait pas au doigt.
-    const monter = iconButton('Monter cette étape', ICONS.chevron);
-    monter.classList.add('pstep-ordre', 'pstep-ordre--haut');
+    // ── LE DÉTAIL, SOUS LA LIGNE ────────────────────────────────────────────
+    //
+    // LES SIX GESTES SONT ÉCRITS. Six icônes de 28 px côte à côte, dont une
+    // corbeille, c'était la partie de la ligne qu'on visait mal au doigt (voir
+    // la feuille de style : « on supprimait l'étape en voulant l'ouvrir »).
+    // Ici ils ont un mot et 40 px de haut.
+    const detail = document.createElement('div');
+    detail.className = 'path-step-detail';
+    // Un clic dans le détail ne referme pas l'étape : seul la ligne bascule.
+    detail.onclick = (e) => e.stopPropagation();
+
+    const geste = (mot, traits, faire, variante) => {
+        const b = boutonNomme(mot, traits, variante);
+        b.onclick = (e) => { e.stopPropagation(); faire(); };
+        return b;
+    };
+    // `data-sens` : `deplacerEtape` rend le clavier à la flèche qu'on vient
+    // d'utiliser, et il la retrouve par là.
+    const monter = geste('Monter', ICONS.chevron, () => deplacerEtape(step.stepId, -1));
+    monter.classList.add('path-geste--haut');
     monter.dataset.sens = 'haut';
     monter.disabled = index === 0;
-    monter.onclick = (e) => { e.stopPropagation(); deplacerEtape(step.stepId, -1); };
-
-    const descendre = iconButton('Descendre cette étape', ICONS.chevron);
-    descendre.classList.add('pstep-ordre');
+    const descendre = geste('Descendre', ICONS.chevron, () => deplacerEtape(step.stepId, 1));
     descendre.dataset.sens = 'bas';
     descendre.disabled = index === state.currentPath.steps.length - 1;
-    descendre.onclick = (e) => { e.stopPropagation(); deplacerEtape(step.stepId, 1); };
 
-    [monter, descendre, preview, props, dup, del].forEach(b => actions.appendChild(b));
+    const gestes = document.createElement('div');
+    gestes.className = 'path-step-gestes';
+    [monter, descendre,
+        geste('Aperçu', ICONS.eye, () => testStep(index)),
+        geste('Réglages', ICONS.gear, () => selectStep(step.stepId)),
+        geste('Dupliquer', ICONS.copy, () => duplicateStep(step.stepId)),
+        geste('Supprimer', ICONS.trash, () => removeStep(step.stepId), 'danger')
+    ].forEach(b => gestes.appendChild(b));
 
-    // Chevron de dépliage — visible seulement sur téléphone.
-    //
-    // Sur un écran de 390 px, les quatre boutons d'action et la règle prenaient
-    // toute la ligne : il ne restait que trois caractères au titre, et on lisait
-    // « 1. Li… » sans savoir de quelle activité il s'agissait. Le titre passe
-    // donc SEUL sur la première ligne, en entier ; les actions (aperçu,
-    // réglages, duplication, suppression) se déplient sous lui à la demande.
-    const toggle = iconButton('Afficher les options de l\'étape', ICONS.chevron);
-    toggle.classList.add('path-step-toggle');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.onclick = (e) => {
-        e.stopPropagation();
-        const ouvert = row.classList.toggle('path-step--ouvert');
-        toggle.setAttribute('aria-expanded', String(ouvert));
-        toggle.setAttribute('aria-label', ouvert
-            ? 'Masquer les options de l\'étape' : 'Afficher les options de l\'étape');
-    };
-    head.appendChild(toggle);
-    head.appendChild(actions);
+    detail.appendChild(dessous);
+    detail.appendChild(gestes);
     row.appendChild(head);
-    row.appendChild(dessous);
+    row.appendChild(detail);
     // La couleur du liseré dit le DOMAINE : dans une liste de vingt étapes,
     // c'est ce qui montre d'un coup d'œil qu'on a empilé six exercices de
     // calcul et aucun de géométrie.
@@ -1796,6 +1887,7 @@ export function selectStep(stepId) {
 export function removeStep(stepId) {
     state.currentPath.steps = state.currentPath.steps.filter(s => s.stepId !== stepId);
     if (selectedStepId === stepId) selectedStepId = null;
+    if (etapeOuverte === stepId) etapeOuverte = null;
     renderTeacherPath();
 }
 
@@ -2888,6 +2980,17 @@ const ICONS = {
     share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>',
     chevron: '<polyline points="6 9 12 15 18 9"/>'
 };
+
+/** Un geste ÉCRIT : son icône et son mot, pour le détail d'une étape. */
+function boutonNomme(mot, paths, variant) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'path-geste' + (variant ? ` path-geste--${variant}` : '');
+    btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`
+        + `<span>${escapeHtml(mot)}</span>`;
+    return btn;
+}
 
 function iconButton(title, paths, variant) {
     const btn = document.createElement('button');

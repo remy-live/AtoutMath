@@ -64,7 +64,9 @@ async function essai(nb, seuil, vers) {
     }, [nb, seuil]);
     await dormir(700);
     await s.page.evaluate(() => {
-        const c = document.querySelector('.path-step');
+        // LA ROUE, PLUS LA LIGNE : cliquer une étape l'ouvre sur place depuis le
+        // 1er décembre ; ce sont ses « Réglages » qui ouvrent la fenêtre.
+        const c = document.querySelector('.path-step .path-step-head [aria-label="Réglages"]');
         if (c) c.click();
     });
     await dormir(1400);
@@ -153,7 +155,9 @@ async function parCrans(nb, seuil, crans) {
         renderTeacherPath();
     }, [nb, seuil]);
     await dormir(700);
-    await s.page.evaluate(() => document.querySelector('.path-step').click());
+    // LA ROUE, PLUS LA LIGNE : depuis le 1er décembre, cliquer une étape l'ouvre
+    // sur place (Rémy : « le B ») ; ce sont ses « Réglages » qui ouvrent la fenêtre.
+    await s.page.evaluate(() => document.querySelector('.path-step .path-step-head [aria-label="Réglages"]').click());
     await dormir(1400);
     const bouton = await s.page.evaluateHandle((sens) => document.getElementById('cfg-nbitems')
         .closest('[data-stepper]').querySelector(`[data-step="${sens}"]`), crans < 0 ? '-1' : '1');
