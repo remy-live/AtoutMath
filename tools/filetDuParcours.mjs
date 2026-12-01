@@ -40,7 +40,7 @@ await dormir(3500);
 // LES CROCHETS QU'ON N'A PAS LUS DANS LA SOURCE SE DÉCLARENT : un sélecteur
 // inventé rend `false`, c'est-à-dire la même réponse qu'un logiciel cassé.
 await s.doitExister('#pp-tableau', 'le menu « Présentation » du parcours');
-await s.doitExister('#pp-trait', 'le menu « Épaisseur du filet » du parcours');
+await s.doitExister('#pp-trait', 'le menu « Épaisseur des traits » du parcours');
 
 /** Les cases du tableau, rangées par allure de filet. */
 const cadres = () => s.page.evaluate(() => {
@@ -87,7 +87,7 @@ console.log('   roues d\'étape :', roues.length);
 await roues[0].click();
 await dormir(900);
 await s.doitExister('#ppx-presence', 'le menu « Présentation » de la roue');
-await s.doitExister('#ppx-filet', 'la valeur « Couleur du filet » de la roue');
+await s.doitExister('#ppx-filet', 'la valeur « Couleur des traits » de la roue');
 // ET LA ROUE D'UN EXERCICE GARDE SON « COMME LA FEUILLE », en pastille : un
 // réglage d'exercice AFFINE celui de la feuille, il ne le remplace pas. Sans
 // cette pastille-là, ouvrir une roue sans rien toucher figerait l'exercice sur

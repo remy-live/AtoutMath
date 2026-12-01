@@ -141,6 +141,10 @@ function champCouleur(prefixe, id, nom, choisie, heritage, classe, role) {
  * mais ne se règle qu'en JavaScript et ne se voit pas : personne ne devine
  * qu'on peut la mettre dans cet état-là.
  */
+// « FILET » EST UN MOT D'IMPRIMEUR. Rémy : « je trouve que couleur de filet ne
+// veut rien dire ». Ce sont les TRAITS du tableau, et « l'alternance » est la
+// teinte d'une ligne sur deux : on les nomme par ce qu'on voit sur la feuille.
+// (Les identifiants gardent « filet » et « bande » : ils ne se lisent pas.)
 export function champsStyleTableau(prefixe, o = {}) {
     const v = o.valeurs || {};
     const heritage = !!o.heritage;
@@ -154,13 +158,13 @@ export function champsStyleTableau(prefixe, o = {}) {
             <input type="checkbox" id="${prefixe}-bords"${v.bords === false ? '' : ' checked'}>
             Bords extérieurs</label>`;
     return `
-        <label class="${classe}">Épaisseur du filet
+        <label class="${classe}">Épaisseur des traits
             <select id="${prefixe}-trait" class="cfg-input">
                 ${options(LES_EPAISSEURS, v.trait ?? (heritage ? '' : 0.2), heritage)}
             </select></label>
-        ${champCouleur(prefixe, 'filet', 'Couleur du filet',
+        ${champCouleur(prefixe, 'filet', 'Couleur des traits',
         v.couleur ?? (heritage ? '' : 'gris'), heritage, classe, 'filet')}
-        ${champCouleur(prefixe, 'bande', 'Couleur de l\'alternance',
+        ${champCouleur(prefixe, 'bande', 'Teinte d\'une ligne sur deux',
         v.couleurBande ?? (heritage ? '' : 'gris'), heritage, classe, 'bande')}
         ${bords}`;
 }

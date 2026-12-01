@@ -72,3 +72,59 @@ test('la fenêtre DÉTACHÉE garde sa propre disposition', () => {
     assert.ok(regles.length >= 12, `${regles.length} règles seulement pour la colonne`);
     for (const r of regles) assert.ok(r.includes('#print-parcours-modal:not(.flot-detache)'), `sans l'exclusion : ${r.trim().slice(0, 80)}`);
 });
+
+// ── LA COLONNE N'EST PAS UN INVENTAIRE ─────────────────────────────────────
+//
+// RÉMY, devant la colonne : « Ça ne reste pas trop lourd niveau option pour le
+// poly ? », « je trouve que couleur de filet ne veut rien dire ». MESURÉ :
+// quinze commandes visibles en « En liste » ; sept après.
+
+test('les réglages RARES sont dans un seul repli, et les courants n\'y sont pas', () => {
+    const debut = GABARIT.indexOf('<details class="fp-repli pp-rares" id="pp-rares">');
+    assert.ok(debut > 0, 'le repli des réglages rares a disparu');
+    const rares = GABARIT.slice(debut, GABARIT.indexOf('</details>', debut));
+    for (const id of ['pp-choix', 'pp-champs', 'pp-numerotation', 'pp-insecable']) {
+        assert.ok(rares.includes(`id="${id}"`), `« ${id} » devrait être un réglage rare`);
+    }
+    // CE QUI SERT À CHAQUE FICHE RESTE DEHORS : si l'un d'eux glissait dans le
+    // repli, il faudrait l'ouvrir à chaque impression.
+    // ET LE CORRIGÉ NE S'Y COUPE PAS EN DEUX : ses trois réglages restent
+    // ensemble, dehors — c'est la remarque de Rémy sur les « doublons », que
+    // `ficheDirecte.test.mjs` garde et qui a fait tomber ma première version.
+    for (const id of ['pp-interro', 'pp-regen', 'pp-orientation', 'pp-couleur', 'pp-tableau', 'pp-dessins',
+        'pp-sol-ou', 'pp-sol-mode', 'pp-sol-colonnes']) {
+        assert.ok(!rares.includes(`id="${id}"`), `« ${id} » sert à chaque fiche : il ne se replie pas`);
+    }
+});
+
+test('UN RÉGLAGE RARE CHANGÉ SE NOMME — rien n\'est caché en silence', () => {
+    const debut = JS.indexOf('const majRares = () => {');
+    assert.ok(debut > 0, 'le témoin des réglages rares a disparu');
+    const corps = JS.slice(debut, JS.indexOf('const majRepli = () => {'));
+    for (const mot of ['réponses proposées', 'champs remplissables', 'numéros par exercice', 'exercices non coupés']) {
+        assert.ok(corps.includes(mot), `le témoin ne sait plus dire « ${mot} »`);
+    }
+    // Chaque réglage rare rappelle le témoin quand il change.
+    for (const el of ['choixEl', 'champsEl', 'numEl', 'insecEl']) {
+        assert.match(JS, new RegExp(`${el}\\.onchange = \\(\\) => \\{ majRares\\(\\);`), `« ${el} » change sans prévenir le témoin`);
+    }
+});
+
+test('« FILET » N\'EST PLUS ÉCRIT : ce sont des traits, et une ligne sur deux', () => {
+    const ST = readFileSync(new URL('../js/ui/styleTableauUI.js', import.meta.url), 'utf8');
+    const gabarit = ST.slice(ST.indexOf('export function champsStyleTableau'), ST.indexOf('/** Les commandes du filet'));
+    assert.ok(gabarit.includes('Épaisseur des traits') && gabarit.includes('\'Couleur des traits\''));
+    assert.ok(gabarit.includes('Teinte d\\\'une ligne sur deux'));
+    // LES TROIS ANCIENS LIBELLÉS, mot pour mot — et non « le mot filet » : les
+    // identifiants le gardent ('filet', 'bande'), ils ne se lisent pas à l'écran,
+    // et une épreuve qui le cherchait partout est tombée sur eux.
+    for (const ancien of ['Épaisseur du filet', 'Couleur du filet', 'Couleur de l\\\'alternance']) {
+        assert.ok(!gabarit.includes(ancien), `le libellé « ${ancien} » est encore là`);
+    }
+});
+
+test('UNE PASTILLE CACHÉE EST CACHÉE', () => {
+    // `.st-champ { display: flex }` l'emportait sur `hidden` : en « En liste »,
+    // deux rangées de couleurs restaient peintes pour un tableau qui n'existe pas.
+    assert.match(CSS, /\.st-champ\[hidden\]\s*\{\s*display:\s*none;\s*\}/);
+});

@@ -48,8 +48,8 @@ await dormir(2500);
 await s.doitExister('#fq-apercu', 'l\'aperçu de la fiche');
 await s.doitExister('#fq-couleur', 'le menu du mode d\'impression');
 await s.doitExister('#fq-tableau', 'le menu « Présentation »');
-await s.doitExister('#fq-trait', 'le menu « Épaisseur du filet »');
-await s.doitExister('#fq-filet', 'la valeur « Couleur du filet »');
+await s.doitExister('#fq-trait', 'le menu « Épaisseur des traits »');
+await s.doitExister('#fq-filet', 'la valeur « Couleur des traits »');
 await s.doitExister('#fq-bande', 'la valeur « Couleur de l\'alternance »');
 
 let ratés = 0;

@@ -10285,3 +10285,56 @@ LA FICHE : trop lourde, oui — quatorze réglages au même niveau. Proposé : n
 montrer que ce qui s'applique, renommer « Couleur du filet », replier les
 réglages rares derrière un seul titre qui dit lesquels ne sont pas à leur
 valeur habituelle.
+
+#### CE QUI A ÉTÉ FAIT POUR LA REMARQUE 61 — alléger la colonne, v1287
+
+MESURÉ AVANT (fenêtre de 1440 × 900, présentation « En liste ») : QUINZE
+commandes visibles dans la colonne, haute de 796 px pour 627 d'écran — elle
+défilait.
+
+UN DÉFAUT TROUVÉ EN CHEMIN, qui explique une partie de « ne veut rien dire » :
+« Couleur du filet » et « Couleur de l'alternance » restaient affichées « En
+liste », où il n'y a ni trait ni ligne teintée. Le script les cachait bien
+(`hidden`), la feuille de style les remontrait (`.st-champ { display: flex }`).
+Les deux menus voisins disparaissaient, eux. Corrigé pour les trois fenêtres
+d'impression et la roue d'un exercice.
+
+FAIT :
+  · ce qui ne s'applique pas ne se montre pas — les couleurs n'apparaissent
+    qu'« En tableau », la teinte d'une ligne sur deux qu'en zébré ;
+  · « filet » n'est plus écrit : « Épaisseur des traits », « Couleur des
+    traits », « Teinte d'une ligne sur deux » ;
+  · UN repli « Réglages rares » : proposer les réponses, champs remplissables,
+    numéros, ne pas couper un exercice. Replié, son titre NOMME ceux qui ne
+    sont pas à leur valeur habituelle (« champs remplissables · numéros par
+    exercice ») ;
+  · restent visibles : mode interrogation, d'autres questions, format, encre,
+    illustrer les énigmes (quand il y en a), présentation, et les trois
+    réglages du corrigé, ENSEMBLE.
+
+LE CORRIGÉ, ET UNE ÉPREUVE QUI A EU RAISON CONTRE MOI. J'avais replié
+« Solutions » et « Colonnes » en laissant « Corrigé » dehors. Au passage des
+harnais, `ficheDirecte.test.mjs` est tombée : « LE CORRIGÉ SE RÈGLE EN UN SEUL
+ENDROIT » — elle garde sa remarque d'octobre, « pour la fiche du parcours,
+j'ai l'impression d'avoir du doublon ». Je refaisais exactement ce doublon. Les
+trois sont revenus ensemble.
+
+PAS D'ACCORDÉON PAR GROUPE, et je lui ai dit pourquoi : fermé, il cache
+l'état, on l'ouvre pour vérifier, et l'on retombe sur les « doublons ».
+
+MESURÉ APRÈS : NEUF commandes visibles (sept sans corrigé), la colonne tient à
+l'écran sans défiler (1440 × 900 et 1920 × 1080). Sur un écran étroit, réglages dépliés, la
+feuille remonte de 653 à environ 400 px à 1024 × 768 : elle se voit.
+
+CE QUE J'AI DÉCIDÉ SANS LUI, et qu'il peut défaire d'un mot : « Proposer les
+réponses » est passé dans les réglages rares. S'il s'en sert souvent, il
+remonte.
+
+`tools/sonde.mjs` : `deplier` ouvre maintenant les replis emboîtés, du plus
+proche au plus lointain. Quatre épreuves de plus dans
+`tests/ficheEnColonne.test.mjs`, chacune vue tomber.
+
+LE VERDICT, en deux passages. PREMIER : npm test 6285 / 6286 (l'épreuve du
+corrigé, ci-dessus), testApi 630, boutEnBout vert. SECOND, sur l'arbre committé :
+6286 / 6286, 630 vérifications, « fenêtres natives et erreurs de page : 0 »,
+« TOUT SE SYNCHRONISE ».

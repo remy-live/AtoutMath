@@ -86,6 +86,62 @@ for (const [largeur, hauteur] of [[1920, 1080], [1440, 900], [1280, 720], [1024,
                 teinte: [...document.querySelectorAll('#pp-apercu [data-dessin-enigme] rect')].some(e => /rgb\(30, 41, 99\)/.test(getComputedStyle(e).fill)) }));
             exiger(apres.teinte, 'passer en couleur redessine la feuille sous les yeux', `aperçu ${avant} → ${apres.n} signes`);
             await s.page.selectOption('#pp-couleur', 'nb');
+
+            // ── LA COLONNE N'EST PAS UN INVENTAIRE ──────────────────────────
+            // RÉMY : « Ça ne reste pas trop lourd niveau option pour le poly ? »,
+            // « couleur de filet ne veut rien dire ». MESURÉ AVANT : quinze
+            // commandes visibles en « En liste », une colonne de 796 px pour 627.
+            const colonne = () => s.page.evaluate(() => {
+                const rail = document.querySelector('#print-parcours-modal .pp-rail');
+                // `checkVisibility` : un réglage dans un repli fermé garde une
+                // boîte, et se compterait « visible ».
+                const vu = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.checkVisibility(); };
+                return {
+                    commandes: [...rail.querySelectorAll('input:not([type=hidden]), select, #pp-regen')].filter(vu).length,
+                    pastilles: [...rail.querySelectorAll('.st-champ')].filter(vu).map(e => e.querySelector('.st-eti').textContent.trim()),
+                    defile: rail.scrollHeight > rail.clientHeight + 2,
+                    rares: { ouvert: document.querySelector('#pp-rares').open, dit: document.querySelector('#pp-rares-etat').textContent.trim() },
+                    texte: rail.innerText
+                };
+            });
+            const enListe = await colonne();
+            // NEUF : les sept de tous les jours, et les deux qui précisent le
+            // corrigé — ils restent avec lui, c'est une remarque de Rémy.
+            exiger(enListe.commandes <= 9, 'en liste, la colonne montre neuf commandes au plus', `${enListe.commandes} (quinze avant)`);
+            exiger(enListe.pastilles.length === 0, 'aucune pastille de couleur tant qu\'il n\'y a pas de tableau', enListe.pastilles.join(' · '));
+            if (hauteur >= 900) exiger(!enListe.defile, 'la colonne tient à l\'écran sans défiler');
+            exiger(!/filet|alternance/i.test(enListe.texte), 'le mot « filet » n\'est plus écrit nulle part');
+            exiger(!enListe.rares.ouvert && enListe.rares.dit === '', 'les réglages rares sont repliés, et n\'ont rien à signaler');
+
+            await s.page.selectOption('#pp-tableau', 'zebre');
+            await dormir(900);
+            const zebre = await colonne();
+            exiger(zebre.pastilles.join(' | ') === 'Couleur des traits | Teinte d\'une ligne sur deux',
+                'en tableau zébré, les deux couleurs apparaissent, nommées par ce qu\'on voit', zebre.pastilles.join(' | '));
+            await s.page.selectOption('#pp-tableau', 'tableau');
+            await dormir(700);
+            exiger((await colonne()).pastilles.join(' | ') === 'Couleur des traits', 'en tableau simple, seulement celle des traits');
+            await s.page.selectOption('#pp-tableau', 'liste');
+            await dormir(700);
+
+            // Un réglage rare qu'on change se NOMME à côté du titre replié.
+            await s.deplier('#pp-numerotation');
+            await s.page.selectOption('#pp-numerotation', 'exercice');
+            await s.page.setChecked('#pp-champs', true);
+            await dormir(900);
+            await s.page.click('#pp-rares > summary');
+            await dormir(400);
+            const rares = (await colonne()).rares;
+            exiger(!rares.ouvert && /champs remplissables/.test(rares.dit) && /numéros par exercice/.test(rares.dit),
+                'replié, le titre nomme les réglages rares qui ne sont pas à leur valeur habituelle', `« ${rares.dit} »`);
+            await s.page.screenshot({ path: `tools/tmp/fenetre-rares-${largeur}.png` });
+            await s.deplier('#pp-numerotation');
+            await s.page.selectOption('#pp-numerotation', 'continue');
+            await s.page.setChecked('#pp-champs', false);
+            await dormir(500);
+            await s.page.click('#pp-rares > summary');
+            await dormir(300);
+            exiger((await colonne()).rares.dit === '', 'remis à leur valeur, ils ne disent plus rien');
         }
         exiger(m.bouton.visible > 20, '« Télécharger le PDF » est à l\'écran sans défiler', `à ${m.bouton.y} px`);
         exiger(!m.deborde, 'rien ne déborde en largeur');

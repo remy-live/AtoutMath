@@ -369,10 +369,17 @@ export async function ouvrirSonde(o = {}) {
             }, selecteur);
             const quel = await ferme();
             if (!quel) return false;
-            await page.evaluate((s) => {
-                document.querySelector(s).closest('details:not([open])')
-                    .querySelector('summary').click();
-            }, selecteur);
+            // UN REPLI PEUT EN CONTENIR UN AUTRE — les « réglages rares » de la
+            // fiche du parcours, dans « Papier, numéros et corrigé ». On ouvre
+            // donc du plus proche au plus lointain, tant qu'il en reste un de
+            // fermé (quatre niveaux au plus : au-delà, c'est qu'il ne s'ouvre pas).
+            for (let n = 0; n < 4 && await ferme(); n++) {
+                await page.evaluate((s) => {
+                    document.querySelector(s).closest('details:not([open])')
+                        .querySelector(':scope > summary').click();
+                }, selecteur);
+                await dormir(250);
+            }
             await dormir(700);
             const encore = await ferme();
             if (encore) {

@@ -468,7 +468,6 @@ function assurerModale() {
             <div class="pp-rail-titre pp-rail-titre--tete">Les questions</div>
             <div class="fp-controles">
                 <label class="fq-case"><input type="checkbox" id="pp-interro"> Mode interrogation</label>
-                <label class="fq-case"><input type="checkbox" id="pp-choix"> Proposer les réponses</label>
                 <label class="pp-note-sur" id="pp-note-sur-champ">Note sur
                     <input type="number" id="pp-note-sur" class="cfg-input cfg-input--num"
                         min="5" max="100" step="1" value="20"></label>
@@ -502,8 +501,6 @@ function assurerModale() {
                     <label class="fq-case" id="pp-dessins-champ" hidden
                         title="Le pont, la barque, ceux qui attendent : le dessin prend le tiers de la case. Sans lui, les lignes sont plus hautes.">
                         <input type="checkbox" id="pp-dessins"> Illustrer les énigmes</label>
-                    <label class="fq-case"><input type="checkbox" id="pp-champs">
-                        Champs remplissables (PDF)</label>
                 </div>
                 <div class="pp-rail-titre">La présentation</div>
                 <div class="fp-controles pp-mep">
@@ -528,13 +525,6 @@ function assurerModale() {
                          deux endroits, ecrites une fois dans ui/styleTableauUI.js.
                          (Sans accent grave : il fermerait le gabarit.) -->
                     ${champsStyleTableau('pp')}
-                    <label>Numéros
-                        <select id="pp-numerotation" class="cfg-input">
-                            <option value="continue">Qui se suivent (1, 2, 3… sur toute la feuille)</option>
-                            <option value="exercice">Qui repartent à 1 à chaque exercice</option>
-                        </select></label>
-                    <label class="fq-case" title="Un exercice qui ne tient pas dans le bas de la page commence alors en haut de la suivante, quitte à laisser du blanc.">
-                        <input type="checkbox" id="pp-insecable"> Ne pas couper un exercice entre deux pages</label>
                 </div>
                 <!-- LE CORRIGÉ SE RÈGLE EN UN SEUL ENDROIT.
                      Rémy : « pour la fiche du parcours, j'ai l'impression
@@ -571,6 +561,46 @@ function assurerModale() {
                             <option value="5">5</option><option value="6">6</option>
                         </select></label>
                 </div>
+                <!-- LES REGLAGES RARES, DERRIERE UN SEUL TITRE.
+                     Remy, devant la colonne : « Ça ne reste pas trop lourd
+                     niveau option pour le poly ? […] Comment fait on alors pour
+                     réduire est ce que l on fait des accordéons d option ou
+                     autre ».
+
+                     MESURE AVANT : quinze commandes visibles en « En liste »,
+                     et une colonne de 796 px pour 627 d'ecran — elle defilait.
+
+                     UN SEUL REPLI, ET NON UN PAR GROUPE : un accordeon ferme
+                     cache l'etat, on l'ouvre pour verifier, et l'on retombe sur
+                     les « doublons » qu'il avait deja signales. Ce qui sert
+                     presque a chaque fiche reste visible — le format, l'encre,
+                     la presentation, le corrige. Le reste est ici, et le
+                     titre NOMME ceux qui ne sont pas a leur valeur habituelle :
+                     rien n'est cache en silence.
+
+                     LE CORRIGE N'Y EST PAS, ET C'EST UNE EPREUVE QUI L'A DIT.
+                     J'y avais mis « Solutions » et « Colonnes », en laissant
+                     « Corrige » dehors : c'etait refaire le doublon qu'il avait
+                     signale — « pour la fiche du parcours, j'ai l'impression
+                     d'avoir du doublon » —, et l'epreuve qui garde sa remarque
+                     est tombee. Les trois restent ensemble, visibles. (Sans
+                     accent grave : il fermerait le gabarit.) -->
+                <details class="fp-repli pp-rares" id="pp-rares">
+                    <summary>Réglages rares
+                        <span class="fp-repli-etat" id="pp-rares-etat"></span></summary>
+                    <div class="fp-controles pp-rares-corps">
+                    <label class="fq-case"><input type="checkbox" id="pp-choix"> Proposer les réponses</label>
+                    <label class="fq-case"><input type="checkbox" id="pp-champs">
+                        Champs remplissables (PDF)</label>
+                    <label>Numéros
+                        <select id="pp-numerotation" class="cfg-input">
+                            <option value="continue">Qui se suivent (1, 2, 3… sur toute la feuille)</option>
+                            <option value="exercice">Qui repartent à 1 à chaque exercice</option>
+                        </select></label>
+                    <label class="fq-case" title="Un exercice qui ne tient pas dans le bas de la page commence alors en haut de la suivante, quitte à laisser du blanc.">
+                        <input type="checkbox" id="pp-insecable"> Ne pas couper un exercice entre deux pages</label>
+                    </div>
+                </details>
             </details>
             </div>
             <details class="fp-apercu-repli" open>
@@ -663,6 +693,7 @@ export function ouvrirFicheParcours(chemin) {
     // où il rend sa place à la feuille. (La mémoire du repli vient de le
     // remettre comme on l'avait laissé : on passe donc APRÈS elle.)
     deplierSiEnColonne(m);
+    retenirRepli(m.querySelector('#pp-rares'), 'parcours-rares');
     const champsEl = m.querySelector('#pp-champs');
     const noteSurEl = m.querySelector('#pp-note-sur');
     const noteSurChamp = m.querySelector('#pp-note-sur-champ');
@@ -1711,17 +1742,34 @@ export function ouvrirFicheParcours(chemin) {
         // questions n'ont aucune raison de changer sous les yeux.
         rendre();
     };
-    choixEl.onchange = rendre;
-    insecEl.onchange = () => rendre();
+    choixEl.onchange = () => { majRares(); rendre(); };
+    insecEl.onchange = () => { majRares(); rendre(); };
     // LES RÉGLAGES DU CORRIGÉ DISPARAISSENT QUAND IL N'Y EN A PAS. « Compact —
     // juste les réponses » sur une fiche imprimée « Sans solutions » est une
     // commande qui ne commande rien : la laisser, c'est laisser croire qu'il y
     // aura un corrigé quelque part.
     const etatRepli = m.querySelector('#pp-plus-etat');
+    /**
+     * CE QUE LES RÉGLAGES RARES ONT DE PARTICULIER, écrit à côté de leur titre.
+     * Replié et silencieux, un réglage oublié d'une fiche à l'autre ferait une
+     * feuille qu'on ne s'explique pas : des numéros qui repartent à 1, un
+     * corrigé sur une colonne. Rien à dire quand tout est à sa valeur habituelle.
+     */
+    const etatRares = m.querySelector('#pp-rares-etat');
+    const majRares = () => {
+        if (!etatRares) return;
+        etatRares.textContent = [
+            choixEl.checked && 'réponses proposées',
+            champsEl.checked && 'champs remplissables',
+            numEl.value !== 'continue' && 'numéros par exercice',
+            insecEl.checked && 'exercices non coupés'
+        ].filter(Boolean).join(' · ');
+    };
     const majRepli = () => {
         m.querySelectorAll('[data-si-corrige]').forEach(el => {
             el.hidden = ouSol.value === 'sans';
         });
+        majRares();
         if (!etatRepli) return;
         const corrige = ouSol.value === 'sans' ? 'sans corrigé'
             : (ouSol.value === 'separe' ? 'corrigé à part' : 'corrigé à la fin');
@@ -1755,8 +1803,8 @@ export function ouvrirFicheParcours(chemin) {
         !papier.some(e => e.grille && RENDUS[e.grille] && RENDUS[e.grille].illustre);
     dessinsEl.checked = polycopieIllustre();
     dessinsEl.onchange = () => { reglerPolycopieIllustre(dessinsEl.checked); rendre(); };
-    champsEl.onchange = rendre;
-    numEl.onchange = rendre;
+    champsEl.onchange = () => { majRares(); rendre(); };
+    numEl.onchange = () => { majRares(); rendre(); };
     // MESURÉ : sans cette ligne, le menu changeait de valeur et la feuille
     // restait en liste. Un réglage qui se souvient de son choix sans le
     // montrer est pire qu'un réglage absent — le professeur croit que le

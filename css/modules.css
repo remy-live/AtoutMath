@@ -18206,6 +18206,13 @@ body.visite-en-cours .modal-overlay > * {
    select color) ». Le menu déroulant DISAIT les couleurs au lieu de les
    montrer, sur un réglage dont le seul juge est l'œil. */
 .st-champ { display: flex; flex-direction: column; gap: 6px; }
+/* UN `display` D'AUTEUR L'EMPORTE SUR `hidden`. La ligne ci-dessus rendait
+   visibles deux rangées de pastilles qu'on venait de cacher : en présentation
+   « En liste », où il n'y a ni trait ni ligne teintée, « Couleur du filet » et
+   « Couleur de l'alternance » restaient affichées — MESURÉ dans la fenêtre du
+   parcours, `hidden: true` et 89 px de pastilles peintes. Les deux menus
+   voisins, eux, disparaissaient bien : ce sont des `label`, qui ont leur règle. */
+.st-champ[hidden] { display: none; }
 .st-eti {
     font-size: .82rem; font-weight: 700; color: var(--text-muted);
 }
