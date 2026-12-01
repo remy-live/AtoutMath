@@ -112,7 +112,7 @@ import { chargerJsPDF } from './printSheet.js';
 import { poserContre } from './poserContre.js';
 import {
     champsStyleTableau, brancherStyleTableau, lireStyleTableau,
-    lireAffinageTableau, montrerStyleTableau
+    lireAffinageTableau, montrerStyleTableau, brancherEncreTableau, montrerEncreTableau
 } from './styleTableauUI.js';
 import {
     mesureur, echapper, apercuItems, apercuEntete, entetePdf, pdfItems, pourPdf, ENCRE,
@@ -1327,6 +1327,16 @@ export function ouvrirFicheParcours(chemin) {
             };
             presence.onchange = relireFilet;
             brancherStyleTableau(panneau, 'ppx', relireFilet);
+            // LA ROUE DIT LA MÊME CHOSE QUE LA FENÊTRE : pastilles grises et
+            // note en noir et blanc. « Imprimer en couleur » règle le menu de
+            // la fenêtre, puis la roue se relit sur lui.
+            brancherEncreTableau(panneau, couleurEl);
+            const encreDeLaRoue = () => montrerEncreTableau(panneau, 'ppx', couleurEl.value);
+            panneau.querySelectorAll('.st-vers-couleur').forEach(b => {
+                const regler = b.onclick;
+                b.onclick = () => { regler(); encreDeLaRoue(); };
+            });
+            encreDeLaRoue();
         }
         const pts = panneau.querySelector('[data-r-pts]');
         pts.oninput = () => {
@@ -1772,6 +1782,9 @@ export function ouvrirFicheParcours(chemin) {
         reglerModePolycopie(couleurEl.value);
         poserTeinte(apercu);
         majRepli();
+        // LES PASTILLES SUIVENT L'ENCRE : grises en noir et blanc, parce que
+        // c'est ce qui sortira. Voir `montrerStyleTableau`.
+        montrerStyleTableau(m, 'pp', tabEl.value, couleurEl.value);
         rendre();
     };
     poserTeinte(apercu);
@@ -1794,11 +1807,12 @@ export function ouvrirFicheParcours(chemin) {
     // avait été posée ici et nulle part ailleurs. Mesuré là-bas avant de la
     // reporter : zéro cadre avant, zéro cadre après être passé à « zébré ».
     tabEl.onchange = () => {
-        montrerStyleTableau(m, 'pp', tabEl.value);
+        montrerStyleTableau(m, 'pp', tabEl.value, couleurEl.value);
         rendre();
     };
     brancherStyleTableau(m, 'pp', rendre);
-    montrerStyleTableau(m, 'pp', tabEl.value);
+    brancherEncreTableau(m, couleurEl);
+    montrerStyleTableau(m, 'pp', tabEl.value, couleurEl.value);
     noteSurEl.oninput = () => {
         // LA NOTE TAPÉE EST LA SIENNE : on cesse de la recalculer. Sans cela,
         // le premier changement de quantité l'écrasait par le total du barème,

@@ -9965,10 +9965,14 @@ html[data-theme="dark"] .ad-col--moins .ad-col-titre { color: #93c5fd; }
 /* LE CHAMP REMPLISSABLE, dans l'aperçu. Un cadre léger là où le lecteur PDF
    posera sa boîte de saisie : le professeur voit la place que prendra la
    réponse avant de distribuer le fichier. */
+/* LA MÊME TEINTE QUE LE TROU DANS L'ÉNONCÉ (`.fx-trou--champ`, ui.css) : un
+   champ est un champ, qu'il suive le calcul ou qu'il soit dedans. Il était
+   gris pâle à 9 % — sur une feuille en tableau, un trait de plus parmi les
+   traits. */
 .fx-champ {
     position: absolute; box-sizing: border-box;
-    border: 1px solid #8b93a7; border-radius: 1.5px;
-    background: rgba(139, 147, 167, .09);
+    border: 1px solid #6366f1; border-radius: 1.5px;
+    background: rgba(99, 102, 241, .14);
 }
 
 /* --- RÉDIGER UN RAISONNEMENT, SUR LE PAPIER -------------------------------
@@ -18235,6 +18239,23 @@ body.visite-en-cours .modal-overlay > * {
    parcours, `hidden: true` et 89 px de pastilles peintes. Les deux menus
    voisins, eux, disparaissaient bien : ce sont des `label`, qui ont leur règle. */
 .st-champ[hidden] { display: none; }
+/* EN NOIR ET BLANC, LES PASTILLES SONT GRISES — parce que les traits le seront.
+   Rémy : « La couleur des traits ne change rien. » L'impression est par défaut
+   celle de la photocopieuse, et l'aperçu passe alors par `grayscale(1)` (voir
+   `.fx-teinte--nb`) : six pastilles vives promettaient une couleur que la
+   feuille ne tiendrait pas. Le MÊME filtre ici, donc la même nuance qu'à
+   l'aperçu, et la note dit le geste qui change la réponse. */
+.st-champ--gris .st-pastille { filter: grayscale(1); }
+.st-note {
+    margin: 0; font-size: .8rem; line-height: 1.35; color: var(--text-muted);
+}
+.st-note[hidden] { display: none; }
+.st-vers-couleur {
+    display: inline; padding: 0; border: 0; background: none; cursor: pointer;
+    font: inherit; font-weight: 700; color: var(--primary-texte);
+    text-decoration: underline; text-underline-offset: 2px;
+}
+.st-vers-couleur:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
 .st-eti {
     font-size: .82rem; font-weight: 700; color: var(--text-muted);
 }

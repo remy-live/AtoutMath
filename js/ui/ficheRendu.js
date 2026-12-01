@@ -642,11 +642,16 @@ export function teindreDoc(doc) {
  * `cotes` à `null` veut dire les quatre côtés : voir le commentaire du cadre
  * dans `core/fiche.js`.
  */
-function styleDuCadre(cadre, k) {
+/** L'épaisseur du trait d'une case, en pixels d'aperçu. */
+const traitDuCadre = (cadre, k) => Math.max(0.5, (cadre.trait || 0.2) * k);
+
+function styleDuCadre(cadre, k, aTracer) {
     const rvb = (c, defaut) => `rgb(${(c || defaut).join(',')})`;
-    const px = Math.max(0.5, (cadre.trait || 0.2) * k);
+    const px = traitDuCadre(cadre, k);
     const filet = `${px}px solid ${rvb(cadre.filet, ENCRE.bandeauTrait)}`;
-    const cote = (ou) => (!cadre.cotes || cadre.cotes[ou] ? filet : '0');
+    // `aTracer` : les côtés que CETTE case trace elle-même. L'aperçu ne trace
+    // chaque trait qu'une fois — voir `apercuItems`.
+    const cote = (ou) => ((aTracer ? aTracer[ou] : (!cadre.cotes || cadre.cotes[ou])) ? filet : '0');
     const bords = `border-top:${cote('h')}; border-bottom:${cote('b')};`
         + ` border-left:${cote('g')}; border-right:${cote('d')};`;
     return bords + (cadre.bande ? ` background:${rvb(cadre.fond, ENCRE.bandeZebre)}` : '');
@@ -1617,6 +1622,8 @@ function bondsApercu(b, k, o) {
 
 export function apercuItems(page, k, o) {
     let html = '';
+    // Les bords de case déjà tracés sur cette page : voir le cadre, plus bas.
+    const traitsPoses = new Set();
     for (const it of page.items) {
         if (it.type === 'exo') {
             // L'ENGRENAGE N'EXISTE QUE DANS L'APERÇU.
@@ -1737,10 +1744,47 @@ export function apercuItems(page, k, o) {
             // `box-sizing: border-box` est dans la feuille de style : le
             // rectangle garde sa taille quelle que soit l'épaisseur, donc deux
             // cases voisines continuent de partager exactement leur filet.
-            html += `<div class="fq-cellule" style="left:${it.cadre.x * k}px;
-                top:${it.cadre.y * k}px; width:${it.cadre.w * k}px;
-                height:${it.cadre.h * k}px; ${styleDuCadre(it.cadre, k)}"></div>`;
+            //
+            // ET CHAQUE TRAIT N'EST TRACÉ QU'UNE FOIS, À CHEVAL SUR SON BORD —
+            // comme dans le PDF. Rémy : « tu dessine des rectangles et non des
+            // lignes ». Une bordure CSS se trace EN DEDANS de sa boîte : deux
+            // cases voisines posaient donc leurs deux bordures côte à côte, et
+            // tout trait intérieur du tableau sortait DEUX FOIS plus épais que
+            // le tour. VU sur l'aperçu agrandi : des boîtes rangées, pas un
+            // quadrillage. `pdf.rect`, lui, centre son trait sur le bord, et
+            // les voisines repassent sur LE MÊME trait.
+            //
+            // Centrer les deux bordures l'une sur l'autre ne suffit pas — le
+            // navigateur arrondit chaque bordure au pixel de l'écran, et deux
+            // bordures arrondies chacune de son côté redonnent un trait plus
+            // gras, une fois sur deux. On retient donc les bords déjà tracés
+            // sur la page (`traitsPoses`), et une case ne trace que ceux qui
+            // manquent : sa boîte déborde d'un demi-trait du côté qu'elle
+            // trace, et s'arrête un demi-trait AVANT le trait d'une voisine —
+            // sans quoi le fond d'une ligne teintée en mangerait la moitié.
+            const c = it.cadre;
+            const demi = traitDuCadre(c, k) / 2;
+            const cle = (...v) => v.map(n => Math.round(n * 20)).join(' ');
+            const bords = {
+                h: cle(c.x, c.y, c.x + c.w, c.y), b: cle(c.x, c.y + c.h, c.x + c.w, c.y + c.h),
+                g: cle(c.x, c.y, c.x, c.y + c.h), d: cle(c.x + c.w, c.y, c.x + c.w, c.y + c.h)
+            };
+            const aTracer = {};
+            for (const ou of ['h', 'g', 'b', 'd']) {
+                const voulu = !c.cotes || c.cotes[ou];
+                aTracer[ou] = voulu && !traitsPoses.has(bords[ou]);
+                if (voulu) traitsPoses.add(bords[ou]);
+            }
+            const vers = (ou) => (aTracer[ou] ? -demi : demi);
+            const gauche = c.x * k + vers('g'), haut = c.y * k + vers('h');
+            const droite = (c.x + c.w) * k - vers('d'), bas = (c.y + c.h) * k - vers('b');
+            html += `<div class="fq-cellule" style="left:${gauche}px;
+                top:${haut}px; width:${droite - gauche}px;
+                height:${bas - haut}px; ${styleDuCadre(it.cadre, k, aTracer)}"></div>`;
         }
+        // UNE CASE VIDE, QUI FINIT LA DERNIÈRE RANGÉE D'UN TABLEAU : elle n'a
+        // que son cadre, qu'on vient de tracer. Voir `composerBlocs`.
+        if (it.type === 'case') continue;
         if (it.n != null) {
             // LE NUMÉRO EST SUR LA LIGNE DE L'ÉNONCÉ, pas au-dessus. Il était
             // posé à `y` quand le texte commençait à `y + dy` : dès qu'une
@@ -2629,6 +2673,8 @@ export function pdfItems(pdf, page, o) {
                 if (c.cotes.d) pdf.line(c.x + c.w, c.y, c.x + c.w, c.y + c.h);
             }
         }
+        // UNE CASE VIDE : rien d'autre que son cadre. Voir `composerBlocs`.
+        if (it.type === 'case') continue;
         pdf.setTextColor(...ENCRE.texte);
         pdf.setFont('helvetica', 'bold');
         pdf.setFontSize(o.taille * 2.83);

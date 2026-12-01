@@ -146,7 +146,9 @@ test('LES DEUX RENDUS DESSINENT LA CASE, ET DERRIÈRE LE TEXTE', () => {
     // ET LES DEUX LISENT LE MÊME CADRE. L'épaisseur et les couleurs étaient
     // écrites en dur aux deux endroits ; c'est `styleTableau` qui les calcule
     // maintenant, une fois, et les pose dans la cellule.
-    assert.match(FR, /\$\{styleDuCadre\(it\.cadre, k\)\}/);
+    // (Troisième argument depuis le 1er décembre : les côtés que CETTE case
+    // trace, l'aperçu ne traçant plus chaque trait qu'une fois.)
+    assert.match(FR, /\$\{styleDuCadre\(it\.cadre, k, aTracer\)\}/);
     assert.match(FR, /pdf\.setLineWidth\(c\.trait \|\| 0\.2\);/);
     assert.match(FR, /if \(!c\.cotes\) pdf\.rect\(c\.x, c\.y, c\.w, c\.h, 'S'\);/);
     // DERRIÈRE LE TEXTE, et c'est une question d'ORDRE : les blocs de l'aperçu

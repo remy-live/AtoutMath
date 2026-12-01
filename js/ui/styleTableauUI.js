@@ -118,10 +118,25 @@ function palette(prefixe, nom, choisie, heritage, role) {
 }
 
 /** Le champ complet : son étiquette, ses pastilles, et la valeur en dessous. */
+//
+// ET, SOUS LES PASTILLES, CE QUE L'IMPRESSION EN FERA. Rémy, sur sa fiche de
+// parcours : « La couleur des traits ne change rien. » Il avait raison, et le
+// logiciel aussi : l'impression est par défaut en noir et blanc — « la
+// photocopieuse » —, et une feuille en noir et blanc n'a pas de trait orange.
+// MESURÉ dans l'aperçu : « gris » sort à 199, « bleu » à 133, « orange » à
+// 137 — trois gris, dont deux qu'on ne distingue pas. Six pastilles de couleur
+// vive pour deux nuances de gris : le réglage promettait ce que la feuille ne
+// tiendrait pas.
+//
+// Voir `montrerStyleTableau` : en gris, les pastilles se montrent GRISES —
+// elles disent ce qui sortira — et cette ligne propose le seul geste qui
+// change la réponse.
 function champCouleur(prefixe, id, nom, choisie, heritage, classe, role) {
     return `<div class="${classe} st-champ" data-champ="${prefixe}-${id}">
         <span class="st-eti">${echapper(nom)}</span>
         ${palette(prefixe, nom, choisie, heritage, role)}
+        <p class="st-note" hidden>En noir et blanc, les couleurs sortent en gris.
+            <button type="button" class="st-vers-couleur">Imprimer en couleur</button></p>
         <input type="hidden" id="${prefixe}-${id}" value="${echapper(String(choisie ?? ''))}">
     </div>`;
 }
@@ -218,6 +233,48 @@ export function brancherStyleTableau(racine, prefixe, quoiFaire) {
 }
 
 /**
+ * LES PASTILLES DISENT CE QUI SORTIRA DE L'IMPRIMANTE.
+ *
+ * « nb » et « gris » rendent toute la feuille en gris, traits du tableau
+ * compris : les pastilles passent alors en gris elles aussi (le MÊME filtre
+ * que l'aperçu, `grayscale(1)`), et la note sous elles se montre. En couleur,
+ * tout redevient ce que c'était.
+ *
+ * À part de `montrerStyleTableau` parce que la roue d'un exercice en a besoin
+ * sans rien cacher d'autre : elle n'a pas de menu « Présentation ».
+ */
+export function montrerEncreTableau(racine, prefixe, encre) {
+    if (!racine) return;
+    const enGris = encre === 'nb' || encre === 'gris';
+    racine.querySelectorAll(`.${prefixe}-style-tableau.st-champ`).forEach(el => {
+        el.classList.toggle('st-champ--gris', enGris);
+        const note = el.querySelector('.st-note');
+        if (note) note.hidden = !enGris;
+    });
+}
+
+/**
+ * « IMPRIMER EN COULEUR », depuis la note sous les pastilles.
+ *
+ * Le bouton ne règle rien lui-même : il pose « couleur » dans le menu
+ * « Impression » de la fenêtre et lui fait dire `change`, comme si le
+ * professeur l'avait fait. Un seul chemin, donc une seule mémoire — celle du
+ * menu — et l'aperçu, les pastilles et le PDF suivent ensemble.
+ *
+ * @param {Element} racine     là où vivent les pastilles (fenêtre ou roue)
+ * @param {HTMLSelectElement} menuEncre  le menu « Impression » de la fenêtre
+ */
+export function brancherEncreTableau(racine, menuEncre) {
+    if (!racine || !menuEncre) return;
+    racine.querySelectorAll('.st-vers-couleur').forEach(b => {
+        b.onclick = () => {
+            menuEncre.value = 'couleur';
+            menuEncre.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+    });
+}
+
+/**
  * CE QUE LA FEUILLE A RÉGLÉ — des valeurs pour `composerBlocs`.
  *
  * Les noms sont ceux de `DEFAUTS_BLOCS` : l'objet se répand tel quel dans les
@@ -267,8 +324,9 @@ export function lireAffinageTableau(racine, prefixe) {
  * `core/reglagesFiche.js` existe pour empêcher ailleurs. Et « Couleur de
  * l'alternance » ne sort qu'avec l'alternance, pour la même raison.
  */
-export function montrerStyleTableau(racine, prefixe, presentation) {
+export function montrerStyleTableau(racine, prefixe, presentation, encre) {
     if (!racine) return;
+    if (encre !== undefined) montrerEncreTableau(racine, prefixe, encre);
     const enTableau = presentation !== 'liste' && presentation !== 'sans';
     racine.querySelectorAll(`.${prefixe}-style-tableau`).forEach(el => {
         el.hidden = !enTableau;

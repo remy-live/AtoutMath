@@ -93,6 +93,29 @@ for (const [largeur, hauteur] of [[1440, 900], [1024, 768], [390, 844]]) {
         await s.page.evaluate(() => { const b = [...document.querySelectorAll('.ec-pilote-onglet')].find(x => /Compte à rebours/.test(x.textContent)); if (b) b.click(); });
         await dormir(900);
         exiger(await s.page.evaluate(() => { const p = document.querySelector('.ec-pilote-panneau'); return !!p && p.getBoundingClientRect().height > 30; }), 'ouvrir « Compte à rebours » ouvre son panneau');
+        if (largeur >= 1180) {
+            // ── LE PANNEAU D'UN OUTIL EST RANGÉ ─────────────────────────────
+            // RÉMY, sur une vraie classe : « regarde comment c'est moche à
+            // droite ». MESURÉ dans 300 px : le défi sur sept lignes à six
+            // largeurs, le plateau sur neuf lignes à sept largeurs.
+            for (const outil of ['defi', 'plateau']) {
+                await s.page.evaluate((o) => { const b = document.querySelector(`[data-outil="${o}"]`); if (b && !b.classList.contains('ec-pilote-onglet--actif')) b.click(); }, outil);
+                await dormir(900);
+                const p = await s.page.evaluate(() => {
+                    const col = document.querySelector('.ec-pilote').getBoundingClientRect();
+                    const pan = document.querySelector('.ec-pilote-panneau');
+                    const els = [...pan.querySelectorAll('.ec-pilote-cadre > select, .ec-pilote-cadre > input, .ec-pilote-cadre > button')].filter(e => e.getBoundingClientRect().width > 0);
+                    return { colonne: Math.round(col.width),
+                        largeurs: [...new Set(els.map(e => Math.round(e.getBoundingClientRect().width / 10) * 10))].sort((a, b) => a - b),
+                        deborde: els.some(e => e.getBoundingClientRect().right > col.right - 4),
+                        haut: Math.round(pan.getBoundingClientRect().top), ecran: innerHeight };
+                });
+                exiger(p.largeurs.length <= 2, `« ${outil} » : ses commandes n'ont que deux largeurs`, `${p.largeurs.join(' et ')} px dans une colonne de ${p.colonne}`);
+                exiger(!p.deborde, `« ${outil} » : rien ne dépasse de la colonne`);
+                exiger(p.haut < p.ecran * 0.85, `« ${outil} » : son panneau s'ouvre à l'écran`, `à ${p.haut} px sur ${p.ecran}`);
+                await s.page.screenshot({ path: `tools/tmp/direct-${largeur}-${outil}.png` });
+            }
+        }
         await s.page.screenshot({ path: `tools/tmp/direct-${largeur}-outil.png` });
         // La pause se pose, et se lève.
         // Ouvrir un outil fait défiler jusqu'à son panneau : sur un téléphone,

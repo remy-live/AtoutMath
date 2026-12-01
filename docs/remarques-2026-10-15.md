@@ -10433,3 +10433,124 @@ repli ; adaptés (ficheEnPdf, polyDu12Octobre) ou déjà bons (champsSurLeVraiPd
 sur la v1285, vérifié dans une copie à part : ce n'est pas ce changement.
 
 Trois épreuves de plus dans `tests/ficheEnColonne.test.mjs`, vues tomber.
+
+### 63. « sur grand écran la partie droite est trop petite et regarde comment c'est moche à droite » — 1er décembre
+
+Rémy, capture du direct en v1289 (une vraie classe, le défi ouvert dans la
+colonne) : « en fait sur greand ecran la partie droite est trop petite et
+regarde comment c'est moche à droite. On pourrait réduire à gauche et
+réoganiser à droite. » Sur sa capture : le menu « 1. Les carrés parfaits »
+déborde de la colonne, les réglages du défi s'empilent un par ligne à des
+largeurs différentes, et la liste des élèves garde un grand vide au milieu.
+
+### 64. « tu dessine des rtectangles et non des lignes et surtout ca déborde » — 1er décembre
+
+Capture de la fiche du parcours en présentation « En tableau » (exercices 129
+et 130, des égalités de fractions) : « Dans les présentations en tableau, tu
+dessine des rtectangles et non des lignes et surtout ca déborde ». Chaque
+question est une boîte ; la dernière rangée, incomplète, s'arrête au milieu ;
+et le tableau dépasse du bandeau de l'exercice, à gauche comme à droite.
+
+### 65. « La couleur des traits ne change rien. » — 1er décembre
+
+Même fenêtre : le réglage « Couleur des traits » n'a pas d'effet visible.
+
+### 66. « Ce serait bien quand on met champs remplissables de voir les champs » — 1er décembre
+
+Quand il coche « Champs remplissables », il veut les voir sur l'aperçu.
+
+### 67. Les lignes du parcours, dans « Préparer » — 1er décembre
+
+Capture de la liste des étapes d'un parcours (« 1. Des Lettres aux Chiffres »,
+« ✔ 1/6 », flèches, œil, roue, copie, corbeille ; dessous : niveau, chapitre,
+durée, une barre rayée) : « pareil pour le parcours on pourrait revoir les
+lignes qui sont hautes et toutes les infos ne sont pas utiles, tu me fias une
+maquette ». UNE MAQUETTE : on ne touche pas au code avant qu'il choisisse.
+
+### 68. « pour les fractions pour le poly, ce n'est carrément pas centré verticalement » — 1er décembre
+
+Pendant que je corrigeais le tableau (64) : « mias pour les fractions pour le
+poly, ce n'est carrément pas centré verticalement ». Dans une case de tableau,
+la fraction est collée en bas — sur le PDF, le dénominateur est même barré par
+le trait de la rangée — et un grand blanc reste au-dessus d'elle.
+
+#### CE QUI A ÉTÉ FAIT POUR LES REMARQUES 63 À 66 ET 68 — le direct et la fiche en tableau, v1290
+
+**63, le direct sur un grand écran.** La colonne des commandes passe de 300 à
+400 px (la classe garde `minmax(0, 1fr)`), les neuf outils se rangent sur deux
+colonnes de pastilles, et le panneau d'un outil est une grille de deux colonnes
+égales : un réglage court en prend une, un long les deux. MESURÉ sur le défi
+ouvert, 1500 × 900 : avant, sept commandes à sept largeurs différentes et le
+menu « 1. Les carrés parfaits » coupé ; après, deux largeurs (170 et 350 px) sur
+six lignes, rien ne déborde. `tools/sondeCommandesDuDirect.mjs` : TOUT PASSE.
+
+**64, « des rectangles et non des lignes et surtout ça déborde ».** Trois
+défauts sous une phrase, mesurés dans la vraie fenêtre sur trois exercices de
+six questions :
+
+| | avant | après |
+| --- | --- | --- |
+| cases par rangée | « 4 2 4 2 4 2 » — un escalier | « 4 4 4 4 4 4 » |
+| tableau / bandeau | + 5,7 px de chaque côté (1,7 mm) | ± 0,3 px (un demi-trait) |
+| trait intérieur de l'aperçu | deux bordures côte à côte, deux fois le tour | un trait, tracé une fois |
+
+Le moteur (`composerBlocs`) rentre les cases d'un `padTableau` et finit la
+dernière rangée avec des cases VIDES (`type: 'case'`, ni numéro ni réponse,
+`nbQuestions` inchangé) ; l'aperçu retient les bords déjà tracés sur la page et
+une case ne trace que ceux qui manquent. Le PDF, lui, centrait déjà son trait.
+
+**J'AI LU « des lignes » COMME « un quadrillage entier »**, pas comme « des
+traits horizontaux seulement ». Si c'est la seconde lecture qui est la bonne,
+c'est une présentation de plus à ajouter au menu, et il faut qu'il le dise.
+
+**65, « La couleur des traits ne change rien. »** Elle changeait — en couleur.
+L'impression est par défaut en noir et blanc, et là « gris » sort à 199,
+« bleu » à 133, « orange » à 137 : six pastilles vives pour deux gris. (Un
+commentaire de `tools/filetDuTableau.mjs` raconte que j'étais tombé dans le
+même piège le jour où j'ai écrit le réglage : « j'ai cru dix minutes que le
+réglage n'arrivait pas ».) Les pastilles passent maintenant par le même filtre
+que l'aperçu — grises en noir et blanc, donc honnêtes — et une ligne dessous
+dit « En noir et blanc, les couleurs sortent en gris. Imprimer en couleur » ;
+le lien règle le menu « Impression » de la fenêtre. Dans la fenêtre du
+parcours, dans celle d'un exercice, et dans la roue d'un exercice.
+
+**JE N'AI PAS FAIT PASSER L'IMPRESSION EN COULEUR TOUT SEUL** au clic d'une
+pastille : le noir et blanc est le réglage de la photocopieuse du collège, et
+un réglage de trait n'a pas à le changer derrière son dos.
+
+**66, « voir les champs ».** Les douze trous de fraction portaient la classe du
+champ et mesuraient ZÉRO pixel de haut, avec un fond à 10 % que le noir et
+blanc rendait presque blanc. Un cadre indigo (`box-shadow: inset`, qui ne
+change pas la largeur du trou) et 0,92 em de haut pour l'étage vide ; la boîte
+de fin de ligne prend la même teinte. MESURÉ : 12 px au plus bas.
+
+**68, « ce n'est carrément pas centré verticalement ».** Vu sur le PDF avant
+qu'il l'écrive : le dénominateur barré par le trait de la rangée. La place
+réservée à une ligne à fractions va de 0 à 9,62 mm ; l'encre allait de 4,42 à
+12,38. Le décalage datait du temps où la fraction était centrée sur la hauteur
+des caractères ; depuis que son trait est la ligne d'écriture, il était de trop.
+
+| | avant | après |
+| --- | --- | --- |
+| PDF, blanc au-dessus / dessous de la fraction dans sa case | 6,1 / −1,1 mm | 2,53 / 2,53 mm |
+| aperçu, trait de fraction depuis le haut de la case | 9,35 mm | 6,41 mm (PDF : 6,43) |
+| aperçu, blanc au-dessus / dessous de la boîte de la fraction | 5,0 / −0,4 mm | 1,8 / 2,3 mm |
+
+La HAUTEUR de la cellule n'a pas bougé (une épreuve le garde) : une feuille
+garde son nombre de pages. Et l'aperçu a été accordé au PDF en deux endroits
+qui valent pour toutes les fiches : la ligne de base à un corps du haut
+(`line-height: 1.307` — elle était 0,5 mm trop haut pour TOUT le texte), et les
+deux étages de la fraction à la distance du PDF (0,13 em au lieu de 0,04).
+
+**TROUVÉ EN CHEMIN, sur « Histoires de Fractions »** : le pointillé d'un trou
+placé sur la SECONDE ligne d'une cellule à fractions flottait 4,4 mm au-dessus
+d'elle (`o.interligne` là où il fallait `pasDeLigne`). Corrigé.
+
+Épreuves : `tests/tableauEnLignes.test.mjs` (12), chacune VUE TOMBER avec le
+défaut remis (onze remises). Sonde : `node tools/sondeFicheEnTableau.mjs`
+(13 mesures, les deux fenêtres et la roue). Les deux anciennes sondes du filet
+(`filetDuTableau`, `filetDuParcours`) passent toujours.
+
+**CE QUE JE N'AI PAS FAIT.** La page des solutions, qui écrit aussi des
+fractions, n'a pas été regardée de près. Et l'atelier, qui déplace les blocs
+de ces fenêtres, n'a pas été ouvert à l'écran.

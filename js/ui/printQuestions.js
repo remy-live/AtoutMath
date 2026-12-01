@@ -33,7 +33,8 @@ import { brancherFicheDirecte } from './ficheDirecte.js';
 // feuille ouverte — ni les tables, ni la difficulté, ni le niveau.
 import { monterPanneauContenu } from './panneauContenu.js';
 import {
-    champsStyleTableau, brancherStyleTableau, lireStyleTableau, montrerStyleTableau
+    champsStyleTableau, brancherStyleTableau, lireStyleTableau, montrerStyleTableau,
+    brancherEncreTableau
 } from './styleTableauUI.js';
 import { paramSchemaOf } from '../data/catalog.js';
 import { makeRng } from '../core/ids.js';
@@ -625,6 +626,8 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
     couleurEl.onchange = () => {
         reglerModePolycopie(couleurEl.value);
         poserTeinte(apercu);
+        // LES PASTILLES SUIVENT L'ENCRE : voir `montrerStyleTableau`.
+        montrerStyleTableau(modal, 'fq', tabEl.value, couleurEl.value);
         rendre();
     };
     poserTeinte(apercu);
@@ -645,12 +648,13 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
     // demandait de quoi régler le filet, et le réglage qui existait déjà ne se
     // voyait pas agir.
     const majTableau = () => {
-        montrerStyleTableau(modal, 'fq', tabEl.value);
+        montrerStyleTableau(modal, 'fq', tabEl.value, couleurEl.value);
         rendre();
     };
     tabEl.onchange = majTableau;
     brancherStyleTableau(modal, 'fq', rendre);
-    montrerStyleTableau(modal, 'fq', tabEl.value);
+    brancherEncreTableau(modal, couleurEl);
+    montrerStyleTableau(modal, 'fq', tabEl.value, couleurEl.value);
     modal.querySelector('#fq-regen').onclick = () => { questions = []; rendre(); };
 
     // --- ① QUOI : LES RÉGLAGES DE L'EXERCICE, sur la feuille elle-même -------

@@ -8769,3 +8769,32 @@ deux** — 19 novembre
   gardée, une par une, et dire lesquelles ne tournent plus. Une sonde morte
   est pire qu'une sonde absente : on la relance le jour où l'on doute, et elle
   répond « cassé » pour une raison qui n'a rien à voir.
+
+**L'aperçu et le PDF ne disent pas la même hauteur, et rien ne les compare** — 1er décembre
+
+- *Ce que je voulais faire* — centrer une fraction dans sa case de tableau.
+- *Ce qui a coûté* — le défaut était invisible sur l'aperçu que je mesurais
+  (la fraction touchait le trait sans le couper) et criant sur le PDF (le
+  dénominateur barré) : je ne l'ai vu qu'en convertissant le PDF en image pour
+  une autre raison, une heure après avoir commencé. Puis vingt minutes pour
+  comprendre que l'aperçu avait DEUX écarts à lui (ligne de base 0,5 mm trop
+  haut pour tout le texte, étages de fraction plus serrés) qui masquaient en
+  partie le défaut du moteur.
+- *Combien de fois* — | | (le radical, déjà : « celui qu'on oublie diverge au
+  premier réglage »)
+- *Ce qui manque* — `node tools/apercuContrePdf.mjs <exercice …>` : la même
+  fiche rendue des deux façons, et pour chaque question l'écart vertical entre
+  l'encre de l'aperçu et celle du PDF, en millimètres. Au-dessus de 0,3 mm, il
+  le dit.
+
+**`s.photo` refuse un élément plus haut que la fenêtre, et je repasse à Playwright nu** — 1er décembre
+
+- *Ce que je voulais faire* — photographier l'aperçu entier d'une fiche (deux
+  pages l'une sous l'autre).
+- *Ce qui a coûté* — « photo COUPÉE : 1134 px manquent en bas », trois fois ;
+  à chaque fois je remplace par `s.page.locator(…).screenshot()`, qui défile
+  tout seul.
+- *Combien de fois* — | | |
+- *Ce qui manque* — que `s.photo` le fasse lui-même quand l'élément dépasse :
+  `locator.screenshot` sait déjà photographier un élément plus grand que la
+  fenêtre.

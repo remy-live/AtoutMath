@@ -71,7 +71,7 @@ test('SUR UN GRAND ÉCRAN, LA BARRE EST UNE COLONNE — en lignes seulement', ()
     const a = CSS.indexOf('@media (min-width: 1180px) {\n    .ec-direct:not(.ec-direct--tuiles) {');
     assert.ok(a > 0, 'le bloc de la colonne a disparu de css/ui.css');
     const bloc = CSS.slice(a, CSS.indexOf('\n}\n', a));
-    assert.match(bloc, /grid-template-columns: minmax\(0, 1fr\) 300px;/);
+    assert.match(bloc, /grid-template-columns: minmax\(0, 1fr\) \d+px;/);
     assert.match(bloc, /> \.ec-pilote \{[^}]*grid-column: 2;[^}]*position: sticky;/s,
         'la colonne doit rester à l\'écran quand la liste défile');
     // EN TUILES, LA BARRE EST EN BAS, et elle y reste : chaque règle de la
@@ -83,30 +83,25 @@ test('SUR UN GRAND ÉCRAN, LA BARRE EST UNE COLONNE — en lignes seulement', ()
     }
 });
 
-test('LA COLONNE ET LE TÉLÉPHONE DESSINENT LA LISTE DES OUTILS DE LA MÊME FAÇON', () => {
-    // Une colonne de 300 px est un téléphone posé à côté de la liste. Les deux
-    // blocs écrivent donc les mêmes déclarations à deux endroits — et deux
-    // endroits dérivent. On compare ce qu'ils disent des trois mêmes objets.
-    // (Une expression, et non un texte exact : entre l'accolade et la première
-    // règle il y avait un commentaire, dont il reste les lignes blanches.)
-    const debutTel = CSS.search(/@media \(max-width: 560px\) \{\s*\.ec-pilote > \.ec-pilote-rangee/);
-    assert.ok(debutTel > 0, 'le bloc du téléphone a disparu de css/ui.css');
-    const tel = CSS.slice(debutTel);
-    const col = CSS.slice(CSS.indexOf('@media (min-width: 1180px) {\n    .ec-direct:not(.ec-direct--tuiles) {'));
-    const dit = (bloc, selecteur) => {
+test('DANS LA COLONNE, LES OUTILS SONT SUR DEUX COLONNES ET LE PANNEAU EST UNE GRILLE', () => {
+    // RÉMY, capture d'une vraie classe en v1289 : « sur grand écran la partie
+    // droite est trop petite et regarde comment c'est moche à droite. On
+    // pourrait réduire à gauche et réorganiser à droite. »
+    //
+    // MESURÉ dans 300 px : les huit réglages du défi sur sept lignes, à six
+    // largeurs ; neuf outils l'un sous l'autre, et le panneau sous l'écran.
+    // Après, dans 400 px : deux largeurs, six lignes, le panneau sous les yeux.
+    const a = CSS.indexOf('@media (min-width: 1180px) {');
+    const bloc = CSS.slice(a, CSS.indexOf('\n}\n', a));
+    const dit = (selecteur) => {
         const m = bloc.match(new RegExp(`${selecteur.replace(/[.\\-]/g, '\\$&')} \\{([^}]*)\\}`));
-        assert.ok(m, `« ${selecteur} » introuvable`);
-        return m[1].split(';').map(d => d.trim().replace(/\s+/g, ' ')).filter(Boolean);
+        assert.ok(m, `« ${selecteur} » introuvable dans le bloc de la colonne`);
+        return m[1].replace(/\s+/g, ' ');
     };
-    for (const [objet, communes] of [
-        ['.ec-pilote-onglets', ['flex-direction: column', 'align-items: stretch', 'border-radius: 10px', 'overflow: hidden']],
-        ['.ec-pilote-onglet', ['width: 100%', 'justify-content: space-between', 'text-align: left', 'white-space: normal']],
-        ['.ec-pilote-onglet--actif', ['margin-bottom: 0', 'box-shadow: inset 3px 0 0 var(--primary)']]
-    ]) {
-        const t = dit(tel, objet).join(' ; '), c = dit(col, objet).join(' ; ');
-        for (const d of communes) {
-            assert.ok(t.includes(d), `téléphone, ${objet} : « ${d} » manque`);
-            assert.ok(c.includes(d), `colonne, ${objet} : « ${d} » manque — elle ne suit plus le téléphone`);
-        }
-    }
+    assert.match(bloc, /grid-template-columns: minmax\(0, 1fr\) 400px;/, 'la colonne des commandes fait 400 px');
+    assert.match(dit('.ec-pilote-onglets'), /display: grid; grid-template-columns: 1fr 1fr;/, 'les outils ne sont plus sur deux colonnes');
+    assert.match(dit('.ec-pilote-onglet--actif'), /box-shadow: inset 3px 0 0 var\(--primary\)/, 'l\'outil ouvert ne se marque plus');
+    // LE PANNEAU : deux colonnes ÉGALES, et chaque commande y prend toute sa case.
+    assert.match(dit('.ec-pilote-panneau .ec-pilote-cadre'), /grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/);
+    assert.match(bloc, /\.ec-pilote-cadre > \.ec-pilote-btn \{ width: 100%; \}/);
 });

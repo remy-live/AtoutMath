@@ -212,6 +212,18 @@ export function mesureurFractions(mesurer) {
  */
 export const pasDeLigne = (o, fractions) => o.interligne * (fractions ? 1.85 : 1);
 
+/**
+ * L'ENCRE D'UNE FRACTION EN COLONNE, en corps (`o.taille`), de part et d'autre
+ * de la ligne d'écriture — qui est son trait.
+ *
+ * Le numérateur est écrit 0,28 corps au-dessus du trait et une capitale monte
+ * de 0,72 corps : un corps en tout. Le dénominateur est écrit 0,98 corps sous
+ * le trait, et le pointillé d'un étage vide 0,06 plus bas. Ce sont les chiffres
+ * de `dessinerLigne` (ui/ficheRendu.js) ; la mise en page s'en sert pour poser
+ * la fraction au milieu de sa place.
+ */
+export const ENCRE_FRACTION = { dessus: 1, dessous: 1.04 };
+
 /** La hauteur occupée par les lignes d'une cellule, pas compris. */
 export const hauteurDesLignes = (o, combien, fractions) =>
     Math.max(0, combien - 1) * pasDeLigne(o, fractions) + o.interligne;
@@ -1154,6 +1166,20 @@ export function composerBlocs(exos, opts, mesurer) {
         // LE FILET DE CET EXERCICE-LÀ : celui de la feuille, affiné par
         // `exo.presentation`. Voir `styleTableau`.
         const styleT = styleTableau(o, exo);
+        // LE TABLEAU TIENT DANS LA LARGEUR DU BANDEAU. Rémy, devant sa fiche de
+        // parcours : « surtout ca déborde ». Chaque cadre déborde de
+        // `padTableau` autour de sa case — c'est ce qui fait que deux voisines
+        // partagent leur trait —, donc la première et la dernière colonne
+        // sortaient de la zone de ce même `padTableau`. MESURÉ dans l'aperçu,
+        // trois exercices en tableau : 5,7 px de trop à gauche et autant à
+        // droite du bandeau « Exercice 1 », soit 1,7 mm de chaque côté.
+        //
+        // On rentre donc les CASES d'un `padTableau` de chaque côté ; leur
+        // cadre retombe alors exactement sur les bords de la zone. La consigne
+        // et le bandeau, eux, ne bougent pas.
+        const retraitT = styleT ? o.padTableau : 0;
+        const zoneX = zone.x + retraitT;
+        const zoneW = zone.w - retraitT * 2;
         // Le premier numéro que CET exercice va poser sur la feuille. En
         // numérotation par exercice, on repart à 1 : c'est dit juste après.
         departsParExo[iExo] = numerote
@@ -1360,7 +1386,7 @@ export function composerBlocs(exos, opts, mesurer) {
         } else {
             for (let c = maxCols; c >= 2; c--) {
                 if (questions.length < c) continue;
-                const cellW = (zone.w - o.gouttiere * (c - 1)) / c;
+                const cellW = (zoneW - o.gouttiere * (c - 1)) / c;
                 const texteW = cellW - gouttiere(cellW) - o.repMin - 2;
                 // Un générateur peut PROPOSER des choix sans que la fiche les
                 // imprime : seuls les choix réellement imprimés comptent ici.
@@ -1392,7 +1418,7 @@ export function composerBlocs(exos, opts, mesurer) {
         // mélangés, la réponse sous l'énoncé est de toute façon la règle.
         let cellW, texteW, cellules;
         for (;;) {
-            cellW = (zone.w - o.gouttiere * (cols - 1)) / cols;
+            cellW = (zoneW - o.gouttiere * (cols - 1)) / cols;
             gouttiereNum = gouttiere(cellW);
             texteW = cellW - gouttiereNum;
             cellules = mesurerCellules();
@@ -1597,6 +1623,32 @@ export function composerBlocs(exos, opts, mesurer) {
             // d'autant pour que le numérateur ne monte pas dans la question du
             // dessus.
             const supp = q.fractions ? o.interligne * 0.85 : 0;
+            // ET LA FRACTION SE POSE AU MILIEU DE LA PLACE QU'ON LUI A FAITE.
+            //
+            // Rémy, sur le polycopié en tableau : « pour les fractions pour le
+            // poly, ce n'est carrément pas centré verticalement ». MESURÉ sur
+            // le PDF : la place réservée va de 0 à 9,62 mm (`supp` + une
+            // ligne), et l'encre de la fraction allait de 4,42 à 12,38 —
+            // 4,4 mm de blanc au-dessus du numérateur, et le dénominateur
+            // 2,8 mm SOUS la place, barré par le trait de la rangée.
+            //
+            // `supp` descendait le texte d'autant « pour que le numérateur ne
+            // monte pas dans la question du dessus » : c'était juste du temps
+            // où la fraction était centrée sur la hauteur des caractères.
+            // Depuis que SON TRAIT EST LA LIGNE D'ÉCRITURE, elle descend d'un
+            // corps sous cette ligne, et le décalage est devenu de trop.
+            //
+            // L'encre d'une fraction court d'un corps au-dessus de la ligne
+            // d'écriture à 1,04 corps dessous (`ENCRE_FRACTION`, ce que trace
+            // `dessinerLigne`). On la centre dans `supp + interligne` : la
+            // HAUTEUR de la cellule ne change pas — donc ni les pages, ni le
+            // nombre de questions par feuille —, seul le texte remonte.
+            // Tout ce qui vient SOUS les lignes (réponse, choix, tableau)
+            // garde sa place : voir `sousLesLignes`.
+            const dy = q.fractions
+                ? Math.max(0, (supp + o.interligne
+                    - (ENCRE_FRACTION.dessus + ENCRE_FRACTION.dessous) * o.taille) / 2)
+                : 0;
             // « Des lignes en pointillé qui ne servent à rien », disait Rémy du
             // tableau des fonctions : sous un tableau qu'on remplit, elles ne
             // sont pas seulement inutiles, elles proposent un second endroit
@@ -1624,7 +1676,8 @@ export function composerBlocs(exos, opts, mesurer) {
                 // CE QUE LA QUESTION A DEMANDÉ voyage avec sa cellule : le
                 // traceur, plus bas, n'a plus accès à `q`.
                 nRep, hRep,
-                dy: supp, mes, iQ, fractions: !!q.fractions };
+                dy, sousLesLignes: supp + hauteurDesLignes(o, lignes.length, !!q.fractions),
+                mes, iQ, fractions: !!q.fractions };
         }); }
 
         /** Vingt questions du même moule : une ligne, pas de trou, pas de QCM. */
@@ -1727,10 +1780,45 @@ export function composerBlocs(exos, opts, mesurer) {
                 nouvellePage();
                 poserBandeau(true);
             }
+            // LE CADRE D'UNE CASE DE CETTE RANGÉE, dit une fois pour les cases
+            // pleines ET pour les vides qui finissent la rangée (plus bas). Il
+            // déborde de `padTableau` de chaque côté : deux cases voisines
+            // partagent alors exactement leur trait.
+            //
+            // `bande` COMPTE LES RANGÉES, PAS LES QUESTIONS. Alterner par
+            // question teindrait une case sur deux en damier sur une feuille à
+            // trois colonnes — on ne suivrait plus une ligne, qui est
+            // précisément ce que l'alternance sert à faire.
+            const xDeLaCase = (iCell) => zoneX + iCell * (cellW + o.gouttiere);
+            const cadreDeLaCase = (iCell) => (styleT ? {
+                x: xDeLaCase(iCell) - o.padTableau, y: y - o.padTableau,
+                w: cellW + o.padTableau * 2, h: rangeeH + o.padTableau * 2,
+                bande: styleT.zebre ? Math.floor(debut / cols) % 2 : 0,
+                // CE QU'IL FAUT POUR LE TRACER, et les deux rendus n'ont plus
+                // rien à savoir : l'épaisseur en mm, les deux couleurs en RVB.
+                trait: styleT.trait, filet: styleT.filet, fond: styleT.fond,
+                // QUELS CÔTÉS TRACER — `null` veut dire les quatre.
+                //
+                // « bords extérieurs ou non » : sans eux, il ne reste que les
+                // traits qui SÉPARENT deux cases. Un côté est extérieur quand
+                // il n'a pas de voisin — première rangée en haut, dernière en
+                // bas, première colonne à gauche, dernière à droite. La
+                // dernière colonne est celle du TABLEAU (`cols`), plus celle
+                // de la rangée : une rangée incomplète est finie par des cases
+                // vides, qui sont des voisines comme les autres.
+                //
+                // ET UNE PAGE QUI SE COUPE OUVRE LE TABLEAU EN BAS. C'est ce
+                // qu'on veut : le tableau n'a pas de cadre, donc il n'en a pas
+                // davantage au bord d'une page.
+                cotes: styleT.bords ? null : {
+                    h: debut > 0, b: debut + cols < cellules.length,
+                    g: iCell > 0, d: iCell < cols - 1
+                }
+            } : null);
             rangee.forEach((cell, iCell) => {
                 total++;
                 if (numerote) numero++;
-                const x = zone.x + iCell * (cellW + o.gouttiere);
+                const x = xDeLaCase(iCell);
                 const texteX = x + gouttiereNum;
                 let rep = null, repsSup = [];
                 if (cell.tableau && cell.tableau.aRemplir) {
@@ -1746,7 +1834,13 @@ export function composerBlocs(exos, opts, mesurer) {
                         const ligne = cell.lignes[t.ligne];
                         return {
                             x: texteX + cell.mes(ligne.slice(0, t.debut), o.taille),
-                            y: y + cell.dy + o.taille + t.ligne * o.interligne + 0.9,
+                            // `pasDeLigne`, ET NON `o.interligne` : dans une
+                            // cellule à fractions les lignes sont à 1,85
+                            // interligne l'une de l'autre. VU sur la feuille
+                            // « Histoires de Fractions » : le pointillé d'un
+                            // trou de la SECONDE ligne flottait 4,4 mm
+                            // au-dessus d'elle, entre le « = » et la parenthèse.
+                            y: y + cell.dy + o.taille + t.ligne * pasDeLigne(o, cell.fractions) + 0.9,
                             w: cell.mes(ligne.slice(t.debut, t.fin), o.taille),
                             dansLeTexte: true
                         };
@@ -1786,7 +1880,7 @@ export function composerBlocs(exos, opts, mesurer) {
                         // IMPRIMÉE : le trait de réponse traversait les huit
                         // rectangles de la page. Tout canal de dessin qu'on
                         // ajoutera ensuite devra s'écrire ICI aussi.
-                        y: y + cell.dy + hauteurDesLignes(o, cell.lignes.length, cell.fractions)
+                        y: y + cell.sousLesLignes
                             + (cell.choix ? o.interligne : 0)
                             + (cell.hBonds || 0) + (cell.hFigure || 0) + pas * 0.72,
                         w: texteW, lignes: nRep, pas
@@ -1813,7 +1907,7 @@ export function composerBlocs(exos, opts, mesurer) {
                 const tableau = cell.tableau ? {
                     ...cell.tableau,
                     x: texteX,
-                    y: y + cell.dy + hauteurDesLignes(o, cell.lignes.length, cell.fractions)
+                    y: y + cell.sousLesLignes
                         + (cell.choix ? o.interligne : 0) + o.avantTableau
                 } : null;
                 // LE SCHÉMA, POSÉ. Même coin que le tableau — ils ne cohabitent
@@ -1822,7 +1916,7 @@ export function composerBlocs(exos, opts, mesurer) {
                 const bonds = cell.bonds ? {
                     ...cell.bonds,
                     x: texteX,
-                    y: y + cell.dy + hauteurDesLignes(o, cell.lignes.length, cell.fractions)
+                    y: y + cell.sousLesLignes
                         + (cell.choix ? o.interligne : 0) + o.avantTableau
                 } : null;
                 // LE SCHÉMA DE LA FIGURE, POSÉ. Sous le texte comme les
@@ -1830,55 +1924,21 @@ export function composerBlocs(exos, opts, mesurer) {
                 const figure = cell.figure ? {
                     ...cell.figure,
                     x: texteX,
-                    y: y + cell.dy + hauteurDesLignes(o, cell.lignes.length, cell.fractions)
+                    y: y + cell.sousLesLignes
                         + (cell.choix ? o.interligne : 0) + cell.hBonds + o.avantTableau
                 } : null;
                 page.items.push({
                     type: 'q', n: numerote ? numero : null,
                     tableau, bonds, figure,
-                    // LE CADRE DE LA CASE, quand la fiche est en tableau. Il
-                    // déborde de `padTableau` de chaque côté : deux cases
-                    // voisines partagent alors exactement leur filet.
-                    //
-                    // `bande` COMPTE LES RANGÉES, PAS LES QUESTIONS. Alterner
-                    // par question teindrait une case sur deux en damier sur
-                    // une feuille à trois colonnes — on ne suivrait plus une
-                    // ligne, qui est précisément ce que l'alternance sert à
-                    // faire.
-                    cadre: styleT ? {
-                        x: x - o.padTableau, y: y - o.padTableau,
-                        w: cellW + o.padTableau * 2, h: rangeeH + o.padTableau * 2,
-                        bande: styleT.zebre ? Math.floor(debut / cols) % 2 : 0,
-                        // CE QU'IL FAUT POUR LE TRACER, et les deux rendus n'ont
-                        // plus rien à savoir : l'épaisseur en mm, les deux
-                        // couleurs en RVB.
-                        trait: styleT.trait, filet: styleT.filet, fond: styleT.fond,
-                        // QUELS CÔTÉS TRACER — `null` veut dire les quatre.
-                        //
-                        // « bords extérieurs ou non » : sans eux, il ne reste que
-                        // les traits qui SÉPARENT deux questions. Un côté est
-                        // extérieur quand il n'a pas de voisin — première rangée
-                        // en haut, dernière en bas, première colonne à gauche,
-                        // dernière à droite. La dernière rangée est parfois
-                        // incomplète : c'est donc `rangee.length` qui dit où elle
-                        // s'arrête, et non `cols`.
-                        //
-                        // ET UNE PAGE QUI SE COUPE OUVRE LE TABLEAU EN BAS. C'est
-                        // ce qu'on veut : le tableau n'a pas de cadre, donc il n'en
-                        // a pas davantage au bord d'une page.
-                        cotes: styleT.bords ? null : {
-                            h: debut > 0, b: debut + cols < cellules.length,
-                            g: iCell > 0, d: iCell < rangee.length - 1
-                        }
-                    } : null,
+                    // LE CADRE DE LA CASE, quand la fiche est en tableau.
+                    cadre: cadreDeLaCase(iCell),
                     // D'où vient cette question : de quel exercice, à quel rang.
                     exoId: exo.id ?? null, iQ: cell.iQ,
                     lignes: cell.lignes, x, y, dy: cell.dy, texteX, texteW,
                     fractions: cell.fractions,
                     choix: cell.choix,
                     choixY: cell.choix
-                        ? y + cell.dy
-                            + hauteurDesLignes(o, cell.lignes.length, cell.fractions)
+                        ? y + cell.sousLesLignes
                         : null,
                     rep,
                     // VIDE LE PLUS SOUVENT : une question n'a qu'une réponse.
@@ -1887,6 +1947,24 @@ export function composerBlocs(exos, opts, mesurer) {
                     ...(repsSup.length ? { repsSup } : {})
                 });
             });
+            // UN TABLEAU A DES LIGNES ENTIÈRES. Rémy : « Dans les présentations
+            // en tableau, tu dessine des rectangles et non des lignes ». Six
+            // questions sur quatre colonnes donnaient une rangée de quatre
+            // cases puis une de DEUX : la feuille montrait un escalier de
+            // boîtes, pas un tableau. MESURÉ sur sa fiche de parcours, trois
+            // exercices de six questions : des rangées de « 4 2 4 2 4 2 »
+            // cases.
+            //
+            // On finit donc la dernière rangée avec des cases VIDES, jusqu'au
+            // bord droit. Elles ne portent ni numéro, ni énoncé, ni réponse —
+            // seulement leur cadre —, et les deux rendus les tracent comme les
+            // autres. `nbQuestions` ne les compte pas : ce ne sont pas des
+            // questions.
+            if (styleT) {
+                for (let iCell = rangee.length; iCell < cols; iCell++) {
+                    page.items.push({ type: 'case', exoId: exo.id ?? null, cadre: cadreDeLaCase(iCell) });
+                }
+            }
             y += rangeeH + o.entreQuestions;
         }
     });

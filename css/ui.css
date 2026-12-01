@@ -695,14 +695,21 @@
    portée de pouce — son choix, « j'aime bien le C » d'une maquette plus
    ancienne —, et on ne la lui reprend pas.
 
-   LA LISTE DES OUTILS REPREND LE DESSIN DU TÉLÉPHONE (le bloc « max-width:
-   560px », plus haut) : le nom à gauche, l'état à droite, une ligne par outil.
-   Une colonne de 300 px est un téléphone posé à côté de la liste. Les deux
-   blocs disent la même chose à deux endroits ; une épreuve les tient ensemble
-   (tests/commandesDuDirect.test.mjs). */
+   LES OUTILS Y SONT DES PASTILLES SUR DEUX COLONNES, le nom à gauche, l'état
+   à droite. La première version (v1288) reprenait la liste du téléphone, une
+   ligne par outil, dans 300 px : Rémy l'a vue sur une vraie classe et l'a
+   dite « moche » — voir plus bas ce qui a été mesuré. */
 @media (min-width: 1180px) {
     .ec-direct:not(.ec-direct--tuiles) {
-        display: grid; grid-template-columns: minmax(0, 1fr) 300px;
+        /* 400 PX, ET PLUS 300. Rémy, capture d'une vraie classe en v1289 :
+           « sur grand écran la partie droite est trop petite et regarde comment
+           c'est moche à droite. On pourrait réduire à gauche et réorganiser à
+           droite. » MESURÉ : dans 300 px, les huit réglages du défi tombaient
+           sur sept lignes, à six largeurs différentes ; ceux du plateau, neuf
+           lignes et sept largeurs. La liste des élèves, elle, gardait un vide
+           de trois cents pixels au milieu de chaque ligne : c'est là qu'on
+           prend la place. */
+        display: grid; grid-template-columns: minmax(0, 1fr) 400px;
         column-gap: 18px; align-items: start;
     }
     .ec-direct:not(.ec-direct--tuiles) > * { grid-column: 1; }
@@ -719,34 +726,56 @@
        donne au mot à la classe deviendrait une HAUTEUR. */
     .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-mot { flex: 0 0 auto; }
     /* ET LE CHAMP CÈDE LA PLACE AU BOUTON : il gardait sa largeur de vingt
-       signes et poussait « Envoyer » hors de la colonne — vu sur la première
-       capture, où il n'en restait que le « E ». */
+       signes et poussait « Envoyer » hors de la colonne. */
     .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-mot .ec-champ { flex: 1 1 0; width: 0; min-width: 0; }
-    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-etats { flex-direction: column; align-items: stretch; gap: 2px; }
+    /* LES DEUX INTERRUPTEURS, L'UN SOUS L'AUTRE, À LA MÊME LARGEUR. Allumé,
+       « Catalogue fermé » prenait toute la ligne en ambre pendant que « Tout
+       ouvrir » restait un mot suivi d'un menu : deux dessins pour deux états
+       de même nature. */
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-etats { flex-direction: column; align-items: stretch; gap: 4px; }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-etats .ec-bascule { width: 100%; justify-content: flex-start; padding-left: 8px; }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-tout { display: flex; gap: 6px; }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-tout .ec-bascule { flex: 1 1 auto; width: auto; }
+
+    /* ── LES OUTILS : DEUX COLONNES DE PASTILLES, ET LE PANNEAU JUSTE DESSOUS ──
+       Neuf outils l'un sous l'autre faisaient 500 px de haut : le panneau de
+       celui qu'on ouvrait tombait sous l'écran, loin de son nom. Sur deux
+       colonnes ils en font 230, et le panneau est sous les yeux. */
     .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-onglets {
-        display: flex; flex-direction: column; align-items: stretch; gap: 0;
-        border: 1px solid var(--border); border-radius: 10px;
-        padding-bottom: 0; overflow: hidden;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+        border: 0; border-radius: 0; padding-bottom: 0; overflow: visible;
     }
     .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-onglet {
-        width: 100%; border-radius: 0; border: 0;
-        border-bottom: 1px solid var(--border);
-        justify-content: space-between; text-align: left; gap: 10px;
-        padding: 0 12px; background: var(--bg-panel); color: var(--text-main);
-        white-space: normal; min-height: 40px;
+        width: auto; min-width: 0; border: 1px solid var(--border); border-radius: 10px;
+        justify-content: space-between; text-align: left; gap: 8px;
+        padding: 4px 10px; background: var(--bg-panel); color: var(--text-main);
+        white-space: normal; min-height: 40px; font-size: .8rem; line-height: 1.2;
     }
-    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-onglet:last-child { border-bottom: 0; }
+    /* Le neuvième, seul sur sa rangée, la prend en entier. */
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-onglet:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-onglet--actif {
-        margin-bottom: 0; padding-bottom: 0;
-        background: var(--bg-app);
+        margin-bottom: 0; padding-bottom: 4px;
+        background: var(--bg-app); border-color: var(--primary);
         box-shadow: inset 3px 0 0 var(--primary);
     }
     .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-panneau {
         border-top: 1px solid var(--border); border-radius: 10px;
-        margin-top: 8px;
+        margin-top: 2px;
     }
-    /* Dans 300 px, un cadre de commande passe à la ligne au lieu de déborder. */
-    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-cadre { flex-wrap: wrap; }
+    /* ── LE PANNEAU D'UN OUTIL : UNE GRILLE, DEUX COLONNES ÉGALES ────────────
+       Chaque menu, chaque bouton y prend sa demi-largeur ou la ligne entière —
+       plus jamais sa largeur « naturelle », qui en donnait six différentes.
+       Le choix de l'exercice, les blocs et les phrases prennent la ligne. */
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-panneau .ec-pilote-cadre {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px; align-items: center;
+    }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-panneau .ec-pilote-cadre > * { min-width: 0; max-width: none; }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-panneau .ec-pilote-cadre > select,
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-panneau .ec-pilote-cadre > input,
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-panneau .ec-pilote-cadre > .ec-pilote-btn { width: 100%; }
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-panneau .ec-pilote-cadre > .ec-champ--defi,
+    .ec-direct:not(.ec-direct--tuiles) > .ec-pilote .ec-pilote-panneau .ec-pilote-cadre > :not(select):not(input):not(button) { grid-column: 1 / -1; }
 }
 
 /* LE CADRE INTÉRIEUR PERD SON SECOND BORD : la pastille en porte déjà un, et
@@ -3423,14 +3452,24 @@ body.teacher-mode .exo-list-item:active { cursor: grabbing; }
    c'est-à-dire celle du plus large des deux étages — ce que le PDF trace
    depuis toujours (`largeurFraction`). */
 .fx-frac-n {
-    border-bottom: 1px solid currentColor; padding: 0 .18em .04em;
+    border-bottom: 1px solid currentColor; padding: 0 .18em .13em;
     align-self: stretch; text-align: center;
 }
+/* LES DEUX ÉTAGES SONT À LA DISTANCE DU PDF. Rémy : « pour les fractions pour
+   le poly, ce n'est carrément pas centré verticalement ». Le PDF écrit le
+   numérateur 0,28 corps au-dessus du trait et le dénominateur 0,98 corps
+   dessous (`dessinerLigne`) ; l'aperçu, avec 0,04 em de marge à chaque étage,
+   les écrivait à 0,19 et 0,89. MESURÉ dans une case de tableau, une fois la
+   fraction centrée par la mise en page : 2,5 mm de blanc au-dessus et autant
+   dessous sur le PDF, mais 2,0 et 3,9 dans l'aperçu — le professeur aurait
+   réglé sa feuille sur une image qui n'est pas celle qu'il imprime. 0,13 em
+   aux deux étages, et le `translateY` ci-dessus pose le trait SUR la ligne
+   d'écriture, au centième d'em. */
 /* L'étage à remplir : sa largeur est posée en `ch` par `ligneHtml`, et son
    contenu est vide — les espaces de la place à remplir la rendaient sinon
    aussi longue qu'eux. */
 .fx-frac-trou { display: inline-block; }
-.fx-frac-d { padding: .04em .18em 0; }
+.fx-frac-d { padding: .13em .18em 0; }
 /* Le « à peu près égal » : dans l'aperçu on l'écrit, dans le PDF on le trace —
    les polices standard d'un PDF ne le connaissent pas. */
 .fx-presque { padding: 0 .05em; }
@@ -3456,7 +3495,24 @@ body.teacher-mode .exo-list-item:active { cursor: grabbing; }
 
 /* LE TROU À REMPLIR, écrit dans la ligne : impossible qu'il dérive. */
 .fx-trou { border-bottom: 1px dotted #9aa3b2; }
-.fx-trou--champ { background: rgba(99, 102, 241, .10); border-bottom-color: #6366f1; }
+/* LE CHAMP REMPLISSABLE SE VOIT, là où le lecteur PDF posera sa boîte.
+   Rémy : « Ce serait bien quand on met champs remplissables de voir les
+   champs ». MESURÉ sur sa fiche, « Champs remplissables » coché : les douze
+   trous des fractions portaient bien cette classe, et l'on ne voyait RIEN —
+   un fond à 10 % que le filtre du noir et blanc rendait gris très pâle, sur un
+   étage de fraction VIDE, donc haut de zéro pixel. Il restait un pointillé
+   teinté sous le trou, c'est-à-dire la feuille ordinaire.
+
+   UN CADRE, donc, et une hauteur à l'étage vide. `box-shadow: inset` et non
+   `border` : une bordure d'un pixel élargirait le trou, et l'aperçu ne
+   tomberait plus sur la mise en page du PDF. Le pointillé s'efface — une
+   boîte de saisie n'a pas de ligne d'écriture. */
+.fx-trou--champ {
+    background: rgba(99, 102, 241, .14);
+    box-shadow: inset 0 0 0 1px #6366f1;
+    border-bottom-color: transparent; border-radius: 1.5px;
+}
+.fx-frac-trou.fx-trou--champ { height: .92em; vertical-align: -.08em; }
 /* LA PLACE À REMPLIR SANS SON POINTILLÉ — le numérateur d'une fraction.
 
    Rémy, capture de « Diviser par une Fraction » : « avec des drôle de
@@ -3467,9 +3523,19 @@ body.teacher-mode .exo-list-item:active { cursor: grabbing; }
    AU TABLEAU, LE NUMÉRATEUR S'ÉCRIT SUR LA BARRE. Elle lui sert de ligne. */
 .fx-trou--nu { display: inline-block; }
 
-.fq-num { position: absolute; font-weight: 700; color: #1a202c; line-height: 1.05; }
-.fq-ligne { position: absolute; line-height: 1.05; white-space: pre; }
-.fq-choix { position: absolute; color: #5a6270; line-height: 1.05; white-space: pre; }
+/* LA LIGNE D'ÉCRITURE EST À UN CORPS DU HAUT, COMME DANS LE PDF.
+
+   Le PDF écrit chaque ligne à `y + taille` : la ligne de base est à un corps
+   sous le haut de la ligne. L'aperçu pose un bloc à `y`, et c'est le
+   navigateur qui place la ligne de base dedans : avec `line-height: 1.05`,
+   elle tombait à 0,87 corps — MESURÉ dans une case de tableau, tout le texte
+   de l'aperçu 0,5 mm plus haut que sur la feuille, donc jamais au milieu de sa
+   case quand le PDF, lui, y était. Avec 1,307 (une Arial monte de 0,905 et
+   descend de 0,212), la ligne de base tombe à un corps exactement. Chaque
+   ligne est un bloc posé en absolu : sa hauteur ne pousse rien. */
+.fq-num { position: absolute; font-weight: 700; color: #1a202c; line-height: 1.307; }
+.fq-ligne { position: absolute; line-height: 1.307; white-space: pre; }
+.fq-choix { position: absolute; color: #5a6270; line-height: 1.307; white-space: pre; }
 
 /* LE RADICAL DE L'APERÇU DE FICHE n'a PLUS de style à lui.
 
