@@ -10975,3 +10975,127 @@ projeté ») se lit de deux façons : j'ai fait la course au mur.
 Épreuves : `tests/multiKartDeClasse.test.mjs` (24), vingt-sept remises de
 défaut vues tomber ; `php tools/testApi.php` (dix vérifications de plus).
 
+### 80. Le Chat Géomètre : « j'ai l'impression que le dessin change quand je lance le programme » — 2 décembre
+
+« tu peux revoir le chat géométre, faire des carreaux plus grand et un carreau
+c'est soit un pas, soit 10 pas et vérifié que c'est bon, là j'ai l'impression
+que le dessin change quand je lance le programme »
+
+Trois choses :
+
+1. DES CARREAUX PLUS GRANDS.
+2. UN CARREAU VAUT UN PAS, OU DIX PAS — pas autre chose. Qu'on puisse compter
+   sur le quadrillage ce que le programme dit.
+3. VÉRIFIER QUE C'EST JUSTE, et son impression : le dessin CHANGE au lancement
+   du programme. À voir de mes yeux avant de toucher quoi que ce soit.
+
+### 81. Le Chat Géomètre, suite : des tracés très simples, des levers de stylo, et le mode d'emploi des blocs — 2 décembre
+
+Dans la foulée : « et faire un peu plus de tracé très basique et même des
+levers de stylos et expliquer comment on manipule les blocs »
+
+4. PLUS DE TRACÉS TRÈS SIMPLES au début de la progression (elle passe en deux
+   niveaux du trait au carré à huit blocs).
+5. DES LEVERS DE STYLO parmi ces tracés simples — aujourd'hui le stylo ne se
+   lève qu'au neuvième niveau, la croix, avec « aller à » en même temps.
+6. EXPLIQUER COMMENT ON MANIPULE LES BLOCS : tirer une pièce, l'accrocher, la
+   glisser dans « répéter », changer un nombre, enlever une pièce.
+
+### 82. D'autres jeux, les défis qui « cartonnent », et les jeux vifs qui ne marchent pas — 2 décembre
+
+Pendant que je reprenais le Chat Géomètre : « pendant que tu fais cela, tu
+penses à d'autres jeux exerices. Les défis de la classe ca cartonne, peut être
+améliorer ou mieux classer, ou penser encore à un autres système. Les jeux
+vifs dépendent trop du serveur et ca ne fonctionne pas »
+
+Trois choses, et la troisième est un constat de terrain :
+
+1. PENSER À D'AUTRES JEUX-EXERCICES — une réflexion demandée, pas une commande.
+2. LES DÉFIS DE LA CLASSE « CARTONNENT » : les améliorer, mieux les classer
+   (ranger ? ou mieux établir le classement ? les deux lectures tiennent), ou
+   imaginer un autre système du même genre.
+3. « LES JEUX VIFS DÉPENDENT TROP DU SERVEUR ET CA NE FONCTIONNE PAS ». À
+   comprendre avant tout : il ne dit pas lequel. Les trois « jeux vifs » du
+   direct (chat perché, ruée, pluie) ne se jouent qu'en démonstration ; ce qui
+   bat au serveur chaque seconde, c'est le plateau des nombres et, depuis
+   hier, la course MultiKart. Si c'est d'elle qu'il parle, c'est ma livraison
+   d'hier qui ne tient pas en classe.
+
+### 83. Le Chat Géomètre : « attention a ce que les case soit carré pas des rectangles » — 2 décembre
+
+Pendant le travail : « attention a ce que les case soit carré pas des
+rectangles ».
+
+Une exigence, et elle tombait au moment exact où une capture me montrait des
+cases RECTANGULAIRES : sous la carte de correction, la page se resserre et la
+toile était étirée sans être redessinée. À garder par une mesure sur chaque
+figure et chaque écran : la toile dessinée et la toile affichée ont la même
+taille, et un carreau a un seul nombre de pixels pour ses deux côtés.
+
+#### CE QUI A ÉTÉ FAIT POUR LES REMARQUES 80, 81 ET 83 — Le Chat Géomètre
+
+**SON IMPRESSION ÉTAIT JUSTE, ET TROIS FOIS.** Mesuré figure par figure dans le
+navigateur (`node tools/sondeChatGeometre.mjs`), avant de toucher au code :
+
+- sur les DOUZE figures d'alors, la scène changeait de taille au premier
+  « Lancer » (14,4 px par carreau, puis 14,7) : la toile se mesurait sur une
+  boîte dont la hauteur dépendait d'elle ;
+- sur « L'angle droit », un carreau passait de 10 pas à 20 : la scène se
+  recadrait sur le tracé de l'élève et changeait d'unité. L'équerre rétrécissait
+  de moitié, la légende disait autre chose ;
+- et, trouvé en allant jusqu'à « Valider » : sous la carte de correction, la
+  toile était étirée — des cases rectangulaires. C'est l'instant où il écrivait
+  « attention a ce que les case soit carré pas des rectangles ».
+
+**CE QUI A CHANGÉ.**
+
+1. *Le cadre se décide sur la figure, une fois, et ne bouge plus.* Jamais sur
+   le tracé de l'élève. Un programme qui déborde sort du cadre, et une flèche
+   dit « le chat est sorti de la feuille ».
+2. *Un carreau vaut 10 pas, ou 1 pas — un réglage du professeur (« Un carreau
+   vaut »), 10 par défaut.* Plus de 20, 25, 50 ni 100. Au carreau d'un pas, les
+   longueurs, les nombres proposés et les phrases des indices suivent (« 6
+   pas », plus « 60 pas »).
+3. *Des carreaux plus grands* : les figures sont plus petites EN CARREAUX (six
+   pour le carré, huit pour le triangle, contre dix et douze) et la scène prend
+   46 % de la page au lieu de 38 %. Sur un ordinateur : 34 à 56 px par carreau,
+   contre 13 à 19. Tablette couchée 31 à 44, debout 31 à 55, téléphone 20 à 33.
+4. *Les cases sont carrées* : un seul nombre ENTIER de pixels pour les deux
+   côtés ; la scène garde sa hauteur sous la carte de correction, et se
+   redessine à sa taille si sa boîte change. La toile est dessinée à la densité
+   de l'écran (elle bavait sur tablette).
+
+**« VÉRIFIÉ QUE C'EST BON » : ÇA NE L'ÉTAIT PAS.** La tolérance valait douze pas
+— plus d'un carreau. En allongeant ou raccourcissant tous les côtés d'UN
+carreau, neuf figures sur douze étaient acceptées : un carré de neuf carreaux,
+ou de onze, passait pour un carré de dix. La correction juge maintenant au
+carreau près (deux dixièmes de tolérance, et une LONGUEUR d'écart admise au
+lieu d'un pourcentage) : plus aucune figure n'accepte un carreau d'écart, ni un
+angle faux de cinq degrés, aux deux réglages. Les messages suivent : « trop
+PETITE… Compte les carreaux », « un côté est trop long », « lève le stylo ».
+
+**PLUS DE TRACÉS SIMPLES (remarque 81).** Dix-sept figures au lieu de douze,
+sept avant le carré : le trait (changer un nombre), « À toi de poser le bloc »,
+l'angle droit, le coin à gauche, le zigzag, LE TRAIT COUPÉ et DEUX TRAITS
+SÉPARÉS — les deux où l'on lève le stylo, sans « aller à ». Ses séances
+enregistrées retrouvent leurs figures : les douze anciennes gardent leur
+numéro, les cinq nouvelles prennent 13 à 17.
+
+**LE MODE D'EMPLOI DES BLOCS.** Un bouton « ? Comment faire » dans l'en-tête, et
+une fenêtre de six gestes montrés avec les vraies pièces : ajouter, changer un
+nombre, répéter, lever et poser le stylo, enlever, essayer puis valider. Elle
+s'ouvre seule la première fois, sur la première figure.
+
+**DEUX DÉFAUTS QUE J'AI FAITS EN ROUTE, ET QUE LA SONDE A PRIS.** La scène
+recouvrait de 22 px les boutons « Lancer / Effacer / Valider » sur un portable
+de 1366 × 768 (un carré « aspect-ratio » qui débordait de sa rangée) ; et le
+verrou de hauteur oubliait la bordure (575 px, puis 571).
+
+**CE QUE JE N'AI PAS TOUCHÉ.** La fiche papier du Chat (son générateur est à
+part). L'atelier libre garde un cadre fixe de ±12 carreaux, avec deux boutons
+pour voir plus large ou plus près.
+
+Épreuves : `tests/chatGeometre.test.mjs` (18), vingt et une remises de défaut
+vues tomber ; `tests/scratch.test.mjs` mis à jour (81). Sonde : 36 exigences sur
+six écrans.
+

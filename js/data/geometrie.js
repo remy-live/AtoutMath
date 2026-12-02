@@ -1195,7 +1195,7 @@ export const geometrieExercises = [
         consignePapier: "Trace au crayon, côté par côté, en comptant les carreaux.",
         params: { depart: 1, saisie: 'auto' },
         tags: { chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.ANGLES], niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME] },
-        instruction: "Programme le chat pour qu'il repasse la figure : pose des blocs « avancer » et « tourner », puis lance. Douze niveaux, du trait unique à la rosace — c'est le tracé obtenu qui compte, pas la forme du programme."
+        instruction: "Programme le chat pour qu'il repasse la figure : pose des blocs « avancer » et « tourner », puis lance. Dix-sept figures, du trait unique à la rosace, sur un quadrillage où un carreau vaut 10 pas (ou 1 pas, au choix du professeur) : on compte les carreaux, et c'est le tracé obtenu qui compte, pas la forme du programme."
     },
     {
         // La même activité, sans figure à repasser ni correction : l'atelier.

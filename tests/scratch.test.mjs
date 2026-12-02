@@ -120,10 +120,11 @@ test('un carré tracé dans l’autre sens est accepté : c’est la même figur
 test('trois côtés sur quatre : refusé, et la couverture le dit', () => {
     const r = comparerTrace(executer([stylo(), rep(3, [av(100), dr(90)])]).traces, FIGURE_CARRE);
     assert.equal(r.reussi, false);
-    // Un peu au-dessus des 3/4 attendus : les 12 px de tolérance à chaque bout
-    // du côté manquant sont comptés comme repassés. C'est voulu — un élève ne
-    // doit pas être puni parce qu'il s'arrête un cheveu trop tôt.
-    assert.ok(r.couverture > 0.78 && r.couverture < 0.88, `couverture ${r.couverture}`);
+    // Un cheveu au-dessus des 3/4 : les deux dixièmes de carreau de tolérance,
+    // à chaque bout du côté manquant, sont comptés comme repassés. Ils valaient
+    // douze pas — plus d'un carreau —, et l'on lisait ici « entre 78 et 88 % » :
+    // voir TOLERANCE_EN_CARREAUX.
+    assert.ok(r.couverture > 0.75 && r.couverture < 0.78, `couverture ${r.couverture}`);
     assert.equal(r.proprete, 1);          // ce qui est tracé est juste
 });
 
@@ -159,8 +160,11 @@ test('un gribouillage qui couvre la figure est refusé pour bavure', () => {
 });
 
 test('un léger tremblement sous la tolérance reste accepté', () => {
-    const trace = FIGURE_CARRE.map(l => l.map((p, i) => ({ x: p.x + (i % 2 ? 4 : -4), y: p.y })));
-    assert.equal(comparerTrace(trace, FIGURE_CARRE).reussi, true);
+    // Un dixième de carreau : c'est l'arrondi d'un polygone qui tourne. Quatre
+    // dixièmes ne le sont plus — c'est presque un demi-carreau, et il se voit.
+    const trembler = (d) => FIGURE_CARRE.map(l => l.map((p, i) => ({ x: p.x + (i % 2 ? d : -d), y: p.y })));
+    assert.equal(comparerTrace(trembler(1), FIGURE_CARRE).reussi, true);
+    assert.equal(comparerTrace(trembler(4), FIGURE_CARRE).reussi, false);
 });
 
 // --- Exigences de code ------------------------------------------------------
@@ -193,7 +197,11 @@ test('l’imbrication des boucles est mesurée', () => {
 import { scratchGenerator, NIVEAUX_SCRATCH, centrerFigure as centrer } from '../js/core/generators/scratch.js';
 import { makeRng } from '../js/core/ids.js';
 
-const DEMI_SCENE = 180;   // la scène va de -180 à +180 dans les deux sens
+// LA FIGURE TIENT DANS DIX CARREAUX DE CÔTÉ, c'est-à-dire cinq de part et
+// d'autre du milieu. Elle tenait dans ±180 pas — trente-six carreaux —, ce qui
+// ne gardait rien : c'est parce que les figures sont PETITES en carreaux que
+// les carreaux sont grands à l'écran (tests/chatGeometre.test.mjs).
+const DEMI_SCENE = 50;
 
 function typesUtilises(script, vus = new Set()) {
     for (const b of script || []) {
@@ -235,8 +243,13 @@ test('le générateur enchaîne les niveaux dans l’ordre', () => {
 });
 
 test('le générateur peut démarrer à un niveau choisi', () => {
+    // L'ancien réglage « commencer au niveau 5 » désigne toujours LE TRIANGLE,
+    // bien qu'il soit maintenant la dixième figure de la liste : cinq tracés
+    // simples ont été ajoutés devant lui, et les séances enregistrées ne
+    // doivent pas glisser vers une autre figure.
     const it = scratchGenerator.generate({ depart: 5 }, { rng: makeRng('x'), index: 0 });
-    assert.equal(it.meta.niveau, 5);
+    assert.equal(it.meta.id, 'triangle');
+    assert.equal(it.meta.marche, '5');
     assert.ok(it.meta.figure.length > 0);
     assert.ok(it.explanation.length > 20, 'chaque niveau doit porter sa leçon');
 });

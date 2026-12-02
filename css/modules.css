@@ -8753,9 +8753,36 @@ html[data-theme="dark"] .ga-signe { color: var(--text-main); }
     display: flex; align-items: center; justify-content: center;
     background: var(--bg-app); border: 2px solid var(--border); border-radius: 14px; overflow: hidden;
 }
-.sc-canvas { display: block; touch-action: none; }
+/* LA TOILE EST HORS DU FLUX, ET C'EST CE QUI EMPÊCHE LE DESSIN DE CHANGER.
+   Posée dans le flux, elle donnait sa hauteur à la boîte, et l'on mesurait la
+   boîte pour tailler la toile : chaque mesure trouvait une boîte un peu plus
+   grande. MESURÉ sur les douze figures : 14,4 px par carreau à l'ouverture,
+   14,7 au premier « Lancer ». Rémy : « j'ai l'impression que le dessin change
+   quand je lance le programme ». Elle remplit maintenant la boîte sans la
+   pousser. */
+.sc-scene { position: relative; }
+.sc-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+/* Les deux boutons de l'atelier libre : voir plus large, voir de plus près. */
+.sc-vue { position: absolute; right: 8px; top: 8px; display: flex; gap: 6px; }
+.sc-vue-btn {
+    width: 36px; height: 36px; border-radius: 10px; cursor: pointer;
+    border: 2px solid var(--border); background: var(--bg-panel); color: var(--text-main);
+    font-size: 1.15rem; font-weight: 800; line-height: 1;
+}
 @media (max-height: 700px) {
     .sc-scene { min-height: 130px; }
+}
+/* SUR UN ÉCRAN HAUT ET ÉTROIT, LA SCÈNE PREND SA PART DE LA HAUTEUR. Rémy, 2
+   décembre : « faire des carreaux plus grand ». Tenue debout, une tablette
+   donnait une scène de 720 × 307 : très large, et si basse que le triangle
+   (douze carreaux de haut) tombait à 25 px par carreau, la maison à 21. C'est
+   la HAUTEUR qui borne le carreau, pas la largeur : on la lui rend, là où il y
+   en a. Le plancher de 700 px ci-dessus reste le maître sur un écran court. */
+@media (max-width: 859px) and (min-height: 780px) {
+    .sc-scene { min-height: min(34vh, 460px); }
+}
+@media (min-width: 600px) and (max-width: 859px) and (min-height: 900px) {
+    .sc-scene { min-height: min(44vh, 480px); }
 }
 
 /* Le studio : palette + atelier, côte à côte comme dans Scratch. */
@@ -8898,6 +8925,47 @@ html[data-theme="dark"] .ga-signe { color: var(--text-main); }
     min-width: 30px; text-align: center; font-variant-numeric: tabular-nums;
 }
 
+/* ── LE MODE D'EMPLOI DES BLOCS ──────────────────────────────────────────
+   Rémy : « expliquer comment on manipule les blocs ». Un bouton dans
+   l'en-tête, poussé à droite, et une fenêtre de six gestes — chacun montré
+   avec la vraie pièce de la palette. */
+.sc-emploi {
+    margin-left: auto; flex-shrink: 0; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px 6px 6px; border-radius: 999px;
+    border: 2px solid var(--border); background: var(--bg-panel);
+    color: var(--text-main); font-weight: 800; font-size: .85rem;
+}
+.sc-emploi b {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--primary); color: #fff; font-size: .95rem;
+}
+@media (hover: hover) { .sc-emploi:hover { border-color: var(--primary); } }
+.sc-emploi-liste { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.sc-emploi-geste {
+    display: grid; grid-template-columns: 138px 1fr; gap: 10px; align-items: center;
+    padding: 6px 10px; border-radius: 12px; background: var(--bg-app); border: 1px solid var(--border);
+}
+.sc-emploi-image { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; }
+/* Une image de pièce, pas un bouton qu'on prend. */
+.sc-emploi-piece { pointer-events: none; opacity: 1; background: none; border: none; padding: 0; }
+.sc-emploi-doigt { position: absolute; right: 18px; bottom: -6px; font-style: normal; font-size: 1.5rem; }
+.sc-emploi-picto { font-style: normal; font-size: 1.6rem; }
+.sc-emploi-picto--go {
+    width: 38px; height: 38px; border-radius: 10px; background: #0fbd8c; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem;
+}
+.sc-emploi-texte { color: var(--text-main); font-size: .86rem; line-height: 1.32; }
+.sc-emploi-texte b { display: block; font-size: .95rem; margin-bottom: 1px; }
+.sc-emploi-ok { width: 100%; }
+@media (max-width: 520px) {
+    .sc-emploi span { display: none; }
+    .sc-emploi { padding: 4px; }
+    .sc-emploi-geste { grid-template-columns: 1fr; gap: 6px; }
+    .sc-emploi-image { justify-content: flex-start; }
+}
+
 .sc-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .sc-btn {
     flex: 1; padding: 10px 12px; border-radius: 12px; cursor: pointer;
@@ -8943,18 +9011,35 @@ html[data-theme="dark"] .ga-signe { color: var(--text-main); }
 @media (min-width: 860px) {
     .sc-layout {
         display: grid; gap: 10px 14px;
-        grid-template-columns: minmax(0, 1fr) minmax(300px, 38%);
-        grid-template-rows: auto auto auto 1fr auto;
+        /* LA SCÈNE PREND PRESQUE LA MOITIÉ, ET NON PLUS 38 %. Rémy, 2
+           décembre : « faire des carreaux plus grand ». À 38 %, sur un écran
+           de 1100, la scène faisait 415 px : même avec douze carreaux au lieu
+           de dix-huit, cela n'en donnait que trente-quatre chacun. L'atelier
+           garde plus de la moitié, et ses pièces ne rétrécissent pas. */
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 46%);
+        /* LA RANGÉE DE LA SCÈNE A UNE HAUTEUR À ELLE — de la hauteur minimale
+           de la scène (260 px, ou celle que le script a verrouillée une fois
+           mesurée : « auto » la respecte, un nombre fixe l'ignorerait) à
+           640 px selon la place —, et un ressort (1fr) pousse dessous. Un carré obtenu par
+           « aspect-ratio » dans une rangée « auto » débordait de sa rangée :
+           MESURÉ sur un portable de 1366 × 768, la scène descendait 22 px
+           par-dessus « Lancer », « Effacer » et « Valider », qui ne
+           répondaient plus au clic. La toile n'a pas besoin d'être carrée : le
+           quadrillage la remplit quelle que soit sa forme. */
+        grid-template-rows: auto auto minmax(auto, 640px) auto 1fr auto;
         grid-template-areas:
             "entete   entete"
             "consigne consigne"
             "studio   scene"
             "studio   actions"
+            "studio   ."
             "indices  indices";
     }
     .sc-entete { grid-area: entete; }
     .sc-consigne { grid-area: consigne; }
-    .sc-scene { grid-area: scene; flex: 0 0 auto; min-height: 260px; align-self: start; }
+    /* La scène remplit sa rangée : c'est la rangée qui dit la hauteur, puisque
+       la toile, hors du flux, ne la dit plus. */
+    .sc-scene { grid-area: scene; flex: 0 0 auto; align-self: stretch; min-height: 260px; }
     .sc-studio { grid-area: studio; }
     .sc-actions { grid-area: actions; align-self: start; }
     .sc-layout > .hint-bar { grid-area: indices; }

@@ -18,18 +18,20 @@ import { hintBar, wireHint } from './choice.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED, enUneBulle } from '../demoPointer.js';
 import { executer, compterBlocs, contientBoucle, profondeurBoucles } from '../scratchVM.js';
 import { comparerTrace, diagnostiquer, verifierExigences } from '../scratchScore.js';
+import {
+    cadreDeLaFigure, cadreLibre, pixelsParCarreau, DEMI_MINI, VUES_LIBRES, VUE_LIBRE_PAR_DEFAUT
+} from '../scratchScene.js';
 import { CHAT_SVG, CHAT_TAILLE } from './chatSvg.js';
 import { Atelier, vignettePalette } from './scratchAtelier.js';
 import { meneurDemo } from '../meneurDemo.js';
+import { showModal } from '../../ui/modal.js';
 
-const DEMI = 200;          // la scène couvre -200..200 dans les deux sens
-const CARREAU = 10;        // valeur d'un carreau par défaut, en pas du chat
 const OUTILS = { compterBlocs, contientBoucle, profondeurBoucles };
 
 /** Les pièces, dans le vocabulaire de Scratch. */
 const MODELES = {
     chapeau: { type: 'chapeau', cat: 'events', libelle: 'quand ⚑ est cliqué', chapeau: true, champs: [], defauts: {} },
-    avancer: { type: 'avancer', cat: 'motion', libelle: 'avancer de', unite: 'pas', champs: ['valeur'], defauts: { valeur: 100 } },
+    avancer: { type: 'avancer', cat: 'motion', libelle: 'avancer de', unite: 'pas', champs: ['valeur'], defauts: { valeur: 50 } },
     droite: { type: 'droite', cat: 'motion', libelle: 'tourner ↻ de', unite: 'degrés', champs: ['valeur'], defauts: { valeur: 90 } },
     gauche: { type: 'gauche', cat: 'motion', libelle: 'tourner ↺ de', unite: 'degrés', champs: ['valeur'], defauts: { valeur: 90 } },
     orienter: { type: 'orienter', cat: 'motion', libelle: "s'orienter à", unite: 'degrés', champs: ['valeur'], defauts: { valeur: 90 } },
@@ -41,7 +43,14 @@ const MODELES = {
 
 /** Valeurs proposées d'un geste, plutôt qu'un clavier à sortir. */
 const ANGLES = [30, 36, 45, 60, 72, 90, 120, 144, 180];
-const LONGUEURS = [20, 50, 60, 70, 80, 100, 160, 180, 200, 240];
+/**
+ * LES LONGUEURS PROPOSÉES SE DISENT EN CARREAUX, puis se multiplient par ce que
+ * vaut un carreau. Elles valaient 20, 50, 60… jusqu'à 240 pas : des nombres
+ * choisis pour des figures de douze carreaux de côté, dont plusieurs (50, 70)
+ * ne tombaient même pas sur une ligne quand le carreau valait vingt. Un élève
+ * compte six carreaux : il doit trouver « 60 » (ou « 6 ») sous son doigt.
+ */
+const LONGUEURS_EN_CARREAUX = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12];
 
 const chatImg = new Image();
 chatImg.src = CHAT_SVG;
@@ -72,9 +81,21 @@ export function mount(container, session, opts = {}) {
                 <div class="sc-entete">
                     <span class="sc-niveau">${m.libre ? '✏️ Libre' : `Niveau ${m.niveau} / ${m.total}`}</span>
                     <b class="sc-titre">${m.titre}</b>
+                    <!-- DANS L'EN-TÊTE, À CÔTÉ DU TITRE, et non dans la petite
+                         pilule de l'atelier : c'est une aide qu'on cherche en
+                         lisant la consigne, pas un réglage. -->
+                    <button type="button" class="sc-emploi" data-emploi
+                            aria-label="Comment manipuler les blocs"
+                            ><b aria-hidden="true">?</b><span>Comment faire</span></button>
                 </div>
                 <p class="sc-consigne">${echapper(consigneCourte())}</p>
-                <div class="sc-scene"><canvas class="sc-canvas"></canvas></div>
+                <div class="sc-scene"><canvas class="sc-canvas"></canvas>${m.libre ? `
+                    <div class="sc-vue" role="group" aria-label="Taille de la feuille">
+                        <button type="button" class="btn-carre sc-vue-btn" data-vue="-1"
+                                aria-label="Voir plus large" title="Voir plus large">−</button>
+                        <button type="button" class="btn-carre sc-vue-btn" data-vue="1"
+                                aria-label="Voir de plus près" title="Voir de plus près">+</button>
+                    </div>` : ''}</div>
                 <div class="sc-actions">
                     <button type="button" class="sc-btn sc-btn--go" data-run>⚑ Lancer</button>
                     <button type="button" class="sc-btn" data-clear>↺ Effacer</button>
@@ -107,16 +128,37 @@ export function mount(container, session, opts = {}) {
         container.querySelector('[data-run]').onclick = () => lancer();
         container.querySelector('[data-clear]').onclick = () => {
             atelier.charger(item.meta.amorce || []);
-            traceCourante = []; cadrer(item.meta.figure); dimensionner(); dessinerScene();
+            traceCourante = []; dessinerScene();
         };
         container.querySelector('[data-valider]').onclick = () => valider();
+        container.querySelector('[data-emploi]').onclick = () => ouvrirLeModeDEmploi();
+        // LA PREMIÈRE FOIS, IL S'OUVRE TOUT SEUL — et sur la première figure
+        // seulement. Rémy : « expliquer comment on manipule les blocs ». Un
+        // élève de sixième qui n'a jamais vu Scratch ne cherche pas un bouton
+        // « ? » : il regarde des pièces de couleur et attend. Ensuite le
+        // bouton suffit, et l'on ne le lui remontre pas à chaque figure.
+        if (!item.meta.libre && item.meta.niveau === 1 && !modeDEmploiDejaVu()) {
+            noterLeModeDEmploi();
+            ouvrirLeModeDEmploi();
+        }
         container.querySelectorAll('[data-zoom]').forEach(b => {
             b.onclick = () => afficherZoom(atelier.regler(atelier.zoom + 0.15 * Number(b.dataset.zoom)));
         });
         container.querySelector('[data-vider]').onclick = () => {
             atelier.vider();
-            traceCourante = []; cadrer(item.meta.figure); dimensionner(); dessinerScene();
+            traceCourante = []; dessinerScene();
         };
+        // « VOIR PLUS LARGE » ET « DE PLUS PRÈS », DANS L'ATELIER LIBRE
+        // SEULEMENT. Là, rien n'est à repasser, donc rien ne dit où cadrer : le
+        // cadre est fixe et c'est l'élève qui le change. Un carreau garde sa
+        // valeur — c'est sa taille à l'écran qui bouge, et parce qu'on l'a
+        // demandé.
+        container.querySelectorAll('[data-vue]').forEach(b => {
+            b.onclick = () => {
+                vueLibre = Math.max(0, Math.min(VUES_LIBRES.length - 1, vueLibre - Number(b.dataset.vue)));
+                cadrer(); dimensionner(); dessinerScene();
+            };
+        });
         wireHint(container, session);
     }
 
@@ -141,8 +183,13 @@ export function mount(container, session, opts = {}) {
         // réelle : on réduit l'ensemble plutôt que de raccourcir les libellés,
         // parce que c'est ce texte-là que l'élève retrouvera dans Scratch.
         const k = Math.max(0.62, Math.min(1, window.innerWidth / 780));
+        // « avancer » NAÎT À CINQ CARREAUX — cinquante pas, ou cinq selon ce
+        // que vaut le carreau de ce niveau. À cent pas, la pièce neuve sortait
+        // de la feuille avant même qu'on ait touché son nombre.
+        const u = Number(item.meta.carreau) === 1 ? 1 : 10;
+        const modeles = { ...MODELES, avancer: { ...MODELES.avancer, defauts: { valeur: 5 * u } } };
         atelier = new Atelier(hote, palette, {
-            modeles: MODELES, echelle: k,
+            modeles, echelle: k,
             onEditerNombre: editerNombre,
             onChange: () => { }
         });
@@ -150,13 +197,16 @@ export function mount(container, session, opts = {}) {
         if (!preparerAtelier._resize) {
             preparerAtelier._resize = () => {
                 if (atelier) atelier.dimensionner();
-                dimensionner(); dessinerScene();
+                // LA FENÊTRE A CHANGÉ : là, et là seulement, la scène a le
+                // droit de reprendre sa taille. On lève le verrou, on mesure,
+                // on le repose.
+                deverrouillerLaScene(); dimensionner(); verrouillerLaScene(); redessiner();
             };
             window.addEventListener('resize', preparerAtelier._resize);
         }
 
         item.meta.palette.forEach(type => {
-            palette.appendChild(vignettePalette(MODELES[type], (t, e) => {
+            palette.appendChild(vignettePalette(modeles[type], (t, e) => {
                 // La pièce naît SOUS le doigt, dans l'atelier, et le
                 // glissement continue sans rupture : on tire une pièce de la
                 // palette exactement comme dans Scratch.
@@ -214,12 +264,89 @@ export function mount(container, session, opts = {}) {
         dire();
     }
 
+    // --- Le mode d'emploi des blocs -----------------------------------------
+    //
+    // RÉMY, 2 décembre : « expliquer comment on manipule les blocs ».
+    //
+    // CINQ GESTES, ET PAS UN COURS. Ce qu'un élève ne devine pas tout seul, ce
+    // n'est pas ce que FAIT un bloc — c'est écrit dessus — mais comment on le
+    // prend, où on le lâche, et comment on s'en débarrasse. Chaque geste est
+    // montré avec la VRAIE pièce, celle qu'il a sous les yeux dans la palette :
+    // un dessin « qui ressemble » lui ferait chercher autre chose.
+    //
+    // LE TEXTE NE DIT QUE CE QUE L'ATELIER FAIT VRAIMENT — chaque phrase a été
+    // relue contre `scratchAtelier.js` : une pièce lâchée entre deux autres
+    // s'insère (`chercherAimant`), la pile du dessous suit celle qu'on tire, et
+    // la colonne de gauche devient une corbeille dès que la pièce en est sortie
+    // une fois.
+    const CLE_EMPLOI = 'atoutmath-chat-mode-emploi';
+    function modeDEmploiDejaVu() {
+        try { return window.localStorage.getItem(CLE_EMPLOI) === '1'; } catch (e) { return false; }
+    }
+    function noterLeModeDEmploi() {
+        try { window.localStorage.setItem(CLE_EMPLOI, '1'); } catch (e) { /* stockage refusé : il se rouvrira, et c'est moins grave */ }
+    }
+
+    function ouvrirLeModeDEmploi() {
+        const u = Number(item.meta.carreau) === 1 ? 1 : 10;
+        const modeles = { ...MODELES, avancer: { ...MODELES.avancer, defauts: { valeur: 6 * u } } };
+        // DES PHRASES COURTES : les six gestes doivent tenir d'un seul regard,
+        // sans faire défiler la fenêtre. La première version en disait plus, et
+        // le premier geste — ajouter un bloc, celui dont tout dépend — se
+        // retrouvait hors de vue à l'ouverture.
+        const gestes = [
+            { piece: 'avancer', titre: 'Ajouter un bloc',
+              texte: 'Tire un bloc de la colonne de gauche et lâche-le sous le dernier bloc : il s\'accroche tout seul. Lâché entre deux blocs, il s\'y glisse.' },
+            { piece: 'avancer', doigt: true, titre: 'Changer un nombre',
+              texte: `Touche le nombre, puis choisis une valeur. 1 carreau vaut ${u} pas : 6 carreaux s'écrivent « avancer de ${6 * u} pas ».` },
+            { piece: 'repeter', titre: 'Répéter',
+              texte: 'Glisse des blocs DANS sa bouche : ils sont refaits autant de fois que le nombre le dit.' },
+            { piece: 'leveStylo', titre: 'Lever et poser le stylo',
+              texte: 'Stylo levé, le chat avance sans laisser de trait. « poser le stylo » le fait écrire de nouveau.' },
+            { corbeille: true, titre: 'Enlever un bloc',
+              texte: 'Tire-le jusqu\'à la colonne de gauche, qui devient une corbeille. Ceux du dessous partent avec lui. 🗑 enlève tout.' },
+            { lancer: true, titre: 'Essayer, puis valider',
+              texte: '« ⚑ Lancer » joue ton programme autant de fois que tu veux, sans rien compter. « Valider » quand le chat repasse exactement la figure.' }
+        ];
+        const fenetre = showModal('Les blocs, mode d\'emploi', `
+            <ol class="sc-emploi-liste">${gestes.map((g, i) => `
+                <li class="sc-emploi-geste">
+                    <span class="sc-emploi-image" data-geste="${i}" aria-hidden="true">${
+        g.corbeille ? '<i class="sc-emploi-picto">🗑</i>' : (g.lancer ? '<i class="sc-emploi-picto sc-emploi-picto--go">⚑</i>' : '')}</span>
+                    <span class="sc-emploi-texte"><b>${echapper(g.titre)}</b>${echapper(g.texte)}</span>
+                </li>`).join('')}
+            </ol>
+            <button type="button" class="sc-btn sc-btn--ok sc-emploi-ok" data-emploi-ok>J'ai compris</button>`);
+        const racine = fenetre.element;
+        if (!racine) return;
+        gestes.forEach((g, i) => {
+            if (!g.piece) return;
+            const hote = racine.querySelector(`[data-geste="${i}"]`);
+            if (!hote) return;
+            const vignette = vignettePalette(modeles[g.piece], () => { }, 0.82);
+            // Une image, pas un bouton : elle ne se prend pas, et le clavier
+            // ne doit pas s'y arrêter.
+            vignette.tabIndex = -1;
+            vignette.disabled = true;
+            vignette.classList.add('sc-emploi-piece');
+            hote.appendChild(vignette);
+            if (g.doigt) hote.insertAdjacentHTML('beforeend', '<i class="sc-emploi-doigt">👆</i>');
+        });
+        const ok = racine.querySelector('[data-emploi-ok]');
+        // LE FOCUS SANS DÉFILEMENT : posé simplement, il amenait le bouton —
+        // donc le BAS de la liste — sous les yeux, et la fenêtre s'ouvrait sur
+        // le deuxième geste. Vu sur la première capture.
+        if (ok) { ok.onclick = () => fenetre.close(); try { ok.focus({ preventScroll: true }); } catch (e) { /* pas de focus possible, tant pis */ } }
+    }
+
     // --- Saisie d'un nombre -------------------------------------------------
 
     function editerNombre(piece, champ, ancre) {
         fermerPavé();
         const angle = ['droite', 'gauche', 'orienter'].includes(piece.type);
-        const suggestions = angle ? ANGLES : piece.type === 'avancer' ? LONGUEURS : [];
+        const u = Number(item.meta.carreau) === 1 ? 1 : 10;
+        const suggestions = angle ? ANGLES
+            : piece.type === 'avancer' ? LONGUEURS_EN_CARREAUX.map(n => n * u) : [];
         const pop = document.createElement('div');
         pop.className = 'sc-pop';
         pop.innerHTML = `
@@ -273,158 +400,215 @@ export function mount(container, session, opts = {}) {
     }
 
     // --- Scène --------------------------------------------------------------
+    //
+    // RÉMY, 2 décembre : « faire des carreaux plus grand et un carreau c'est
+    // soit un pas, soit 10 pas […] j'ai l'impression que le dessin change quand
+    // je lance le programme ». Les trois règles qui en sortent — le cadre se
+    // décide sur la figure et ne bouge plus, un carreau vaut ce que le niveau
+    // dit, un carreau mesure un nombre entier de pixels — sont écrites, et
+    // mesurées, dans `core/scratchScene.js`. Ici on ne fait que dessiner.
 
-    let cnv = null, ctx = null, echelle = 1, demi = DEMI, carreau = CARREAU;
+    let cnv = null, ctx = null;
+    let largeur = 0, hauteur = 0;      // la toile, en pixels CSS
+    let carreau = 10;                  // ce que vaut un carreau, en pas : 10 ou 1
+    let pxCarreau = 20;                // ce qu'il mesure à l'écran
+    let echelle = 2;                   // pixels par pas
+    let cadre = { demiCols: DEMI_MINI, demiRows: DEMI_MINI };
+    let vueLibre = VUE_LIBRE_PAR_DEFAUT;
 
     /**
-     * Cadre la scène sur ce qu'il y a à voir, et choisit ce que vaut un carreau.
+     * LE CADRE, DÉCIDÉ UNE FOIS PAR FIGURE.
      *
-     * Deux réglages, pas un.
-     *
-     * Le CADRAGE d'abord : la scène couvrait toujours 400 pas de côté, ce qui
-     * faisait quarante carreaux autour d'une figure qui en occupait dix. On
-     * mesure donc l'encombrement de la figure — et du tracé de l'élève, pour
-     * qu'un dérapage reste visible — et on cadre juste autour.
-     *
-     * L'UNITÉ ensuite, et c'est elle qui manquait : cadrer ne suffit pas quand
-     * la figure elle-même est grande. Un côté de 180 pas fait dix-huit
-     * carreaux de dix, et dix-huit carreaux par côté, ça ne se compte plus.
-     * On prend donc la plus petite unité RONDE qui tient le quadrillage sous
-     * dix-huit carreaux de large — et la légende dit ce qu'elle vaut.
-     *
-     * Mais une unité ne se choisit pas sur la seule densité : elle doit
-     * DIVISER ce que le chat parcourt. Un escalier à marches de 70 pas sur un
-     * carreau de 20 tombait entre deux lignes à chaque marche ; la maison à
-     * côtés de 160 sur un carreau de 25 aussi. On mesure donc le pas commun du
-     * modèle (le PGCD de ses « avancer » et de ses « aller à ») et on ne
-     * retient que les unités qui le divisent. Un côté vaut alors toujours un
-     * nombre ENTIER de carreaux, ce qui est la seule raison d'avoir un
-     * quadrillage.
+     * IL NE REGARDE PAS LE TRACÉ DE L'ÉLÈVE, et c'est tout le changement. Il le
+     * regardait : « un élève qui écrit avancer de 300 doit voir son trait
+     * sortir du carré, pas le voir disparaître ». L'intention était bonne, et
+     * elle faisait rétrécir la figure de moitié au premier lancer raté — ce
+     * que Rémy a vu. Un trait qui sort d'un cadre immobile se voit sortir ; et
+     * une flèche dit où le chat est parti (`dessinerLaSortie`).
      */
-    const UNITES = [10, 20, 25, 50, 100];
-    const MAX_CARREAUX = 18;
-
-    const pgcd = (a, b) => (b ? pgcd(b, a % b) : a);
-
-    /** Le pas commun du modèle : tout déplacement du chat en est un multiple. */
-    function pasDuModele(script) {
-        let g = 0;
-        const voir = (v) => {
-            const n = Math.abs(Math.round(Number(v) || 0));
-            if (n) g = pgcd(g, n);
-        };
-        const parcourir = (blocs) => (blocs || []).forEach(b => {
-            if (b.type === 'avancer') voir(b.valeur);
-            if (b.type === 'allerA') { voir(b.valeur); voir(b.valeur2); }
-            if (b.corps) parcourir(b.corps);
-        });
-        parcourir(script);
-        return g || 10;
-    }
-
-    function cadrer(...jeux) {
-        const d = item.meta.depart || {};
-        let m = 45;
-        const voir = (p) => { m = Math.max(m, Math.abs(p.x || 0), Math.abs(p.y || 0)); };
-        voir(d);
-        jeux.forEach(lignes => (lignes || []).forEach(l => (l || []).forEach(voir)));
-        const rayon = Math.min(400, m + 22);
-        const pas = pasDuModele(item.meta.modele);
-        const bonnes = UNITES.filter(u => pas % u === 0);
-        const choix = bonnes.length ? bonnes : UNITES;
-        carreau = choix.find(u => (2 * rayon) / u <= MAX_CARREAUX) || choix[choix.length - 1];
-        demi = Math.ceil(rayon / carreau) * carreau;
+    function cadrer() {
+        carreau = Number(item.meta.carreau) === 1 ? 1 : 10;
+        cadre = item.meta.libre
+            ? cadreLibre(vueLibre)
+            : cadreDeLaFigure(item.meta.figure, item.meta.depart, carreau);
     }
 
     function preparerScene() {
         cnv = container.querySelector('.sc-canvas');
         if (!cnv) return;
         ctx = cnv.getContext('2d');
-        cadrer(item.meta.figure);
+        // POUR LES SONDES, ET POUR ELLES SEULES. La scène n'est que des pixels
+        // sur une toile : sans cette porte, on ne peut pas savoir ce que vaut
+        // un carreau ni combien il mesure — donc pas vérifier que le dessin ne
+        // change pas quand on lance.
+        cnv.mesure = () => ({
+            carreau, echelle, pixelsParCarreau: pxCarreau, largeur, hauteur,
+            // LA TAILLE À L'ÉCRAN, à comparer à celle du dessin : quand elles
+            // diffèrent, la toile est étirée et les carreaux ne sont plus carrés.
+            aLEcran: [Math.round(cnv.getBoundingClientRect().width), Math.round(cnv.getBoundingClientRect().height)],
+            colonnes: 2 * cadre.demiCols, rangees: 2 * cadre.demiRows,
+            niveau: item.meta.niveau, id: item.meta.id, depart: { ...item.meta.depart },
+            trace: traceCourante.map(l => l.map(p => ({ x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 }))),
+            sorti: chatSorti, enCours: !!anim
+        });
+        vueLibre = VUE_LIBRE_PAR_DEFAUT;
+        cadrer();
         dimensionner();
+        verrouillerLaScene();
+        veillerSurLaScene();
         if (chatImg.complete) dessinerScene();
         else chatImg.onload = () => { if (!destroyed) dessinerScene(); };
     }
 
-    function dimensionner() {
-        if (!cnv || !cnv.parentElement) return;
-        const r = cnv.parentElement.getBoundingClientRect();
-        const cote = Math.max(120, Math.min(r.width, r.height));
-        cnv.width = cnv.height = Math.round(cote);
-        cnv.style.width = cnv.style.height = `${Math.round(cote)}px`;
-        echelle = cote / (2 * demi);
+    /**
+     * LA TOILE PREND LA TAILLE DE SA BOÎTE — et la boîte ne dépend pas d'elle.
+     *
+     * C'ÉTAIT LA SECONDE CAUSE DU DESSIN QUI CHANGE : la toile était un carré
+     * posé DANS le flux, la boîte prenait sa hauteur, et l'on mesurait la boîte
+     * pour tailler la toile. Chaque mesure trouvait donc une boîte un peu plus
+     * grande que la précédente — 14,4 px par carreau, puis 14,7 au premier
+     * « Lancer », sur les douze figures. La toile est maintenant hors du flux
+     * (voir `.sc-canvas` dans la feuille) : elle remplit la boîte et ne la
+     * pousse plus.
+     *
+     * ET ELLE EST DESSINÉE À LA DENSITÉ DE L'ÉCRAN : un pixel de toile par
+     * pixel CSS donnait des lignes baveuses sur une tablette, où il en faut
+     * deux. Tout le reste du dessin compte en pixels CSS.
+     */
+    /**
+     * UNE FOIS MESURÉE, LA SCÈNE GARDE SA HAUTEUR.
+     *
+     * LE TROISIÈME « DESSIN QUI CHANGE », trouvé en allant au bout du geste :
+     * quand la carte de correction paraît (« Ce n'est pas ça »), la page se
+     * resserre pour lui faire place. La scène, qui remplit maintenant sa boîte,
+     * perdait la moitié de sa hauteur — et la toile, étirée sans être
+     * redessinée, montrait des carreaux écrasés. Vu sur la capture : des
+     * rectangles, et « 1 carreau = 10 pas » aplati.
+     *
+     * Avant ce changement, la toile avait une taille en pixels et tenait la
+     * boîte ouverte ; on retrouve cette tenue-là, sans son défaut : la hauteur
+     * est verrouillée après la mesure, et c'est le reste de la page qui cède.
+     * Le verrou se lève quand la FENÊTRE change — une tablette qu'on tourne.
+     */
+    function verrouillerLaScene() {
+        // LA HAUTEUR AVEC SA BORDURE : `min-height` compte la bordure, `hauteur`
+        // ne la compte pas. Verrouillée sur `hauteur`, la boîte perdait ses
+        // quatre pixels de bordure au premier resserrement — 575 puis 571.
+        const boite = cnv && cnv.parentElement;
+        if (boite && hauteur > 0) boite.style.minHeight = `${boite.offsetHeight}px`;
+    }
+    function deverrouillerLaScene() {
+        if (cnv && cnv.parentElement) cnv.parentElement.style.minHeight = '';
     }
 
-    /** Repère de la machine (y vers le haut) → pixels du canevas (y vers le bas). */
+    /**
+     * ET SI LA BOÎTE CHANGE QUAND MÊME, ON REDESSINE À SA TAILLE. Une toile
+     * étirée par le style sans être redessinée déforme tout ce qu'elle porte :
+     * mieux vaut un carreau d'un pixel de moins qu'un carreau qui n'est plus
+     * carré.
+     */
+    let oeilDeLaScene = null;
+    function veillerSurLaScene() {
+        if (oeilDeLaScene) { oeilDeLaScene.disconnect(); oeilDeLaScene = null; }
+        if (!window.ResizeObserver || !cnv || !cnv.parentElement) return;
+        const boite = cnv.parentElement;
+        oeilDeLaScene = new ResizeObserver(() => {
+            if (destroyed || !cnv || !cnv.isConnected) return;
+            if (Math.floor(boite.clientWidth) === largeur && Math.floor(boite.clientHeight) === hauteur) return;
+            dimensionner();
+            redessiner();
+        });
+        oeilDeLaScene.observe(boite);
+    }
+
+    /** Le chat tel qu'on l'a dessiné la dernière fois : c'est là qu'on le redessine. */
+    let chatMontre = null;
+    function redessiner() { dessinerScene(chatMontre || undefined); }
+
+    function dimensionner() {
+        if (!cnv || !cnv.parentElement) return;
+        const boite = cnv.parentElement;
+        largeur = Math.max(120, Math.floor(boite.clientWidth));
+        hauteur = Math.max(120, Math.floor(boite.clientHeight));
+        const densite = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+        cnv.width = Math.round(largeur * densite);
+        cnv.height = Math.round(hauteur * densite);
+        ctx.setTransform(densite, 0, 0, densite, 0, 0);
+        pxCarreau = pixelsParCarreau(cadre, largeur, hauteur);
+        echelle = pxCarreau / carreau;
+    }
+
+    /**
+     * Repère de la machine (y vers le haut) → pixels de la toile (y vers le bas).
+     *
+     * L'ORIGINE EST ARRONDIE AU PIXEL, et un carreau mesure un nombre entier de
+     * pixels : toutes les lignes du quadrillage tombent donc sur un pixel
+     * entier. Le chat part d'un coin de carreau (son départ est un multiple du
+     * carreau — voir `centrer` dans le générateur).
+     */
     function versEcran(p) {
-        return { x: cnv.width / 2 + p.x * echelle, y: cnv.height / 2 - p.y * echelle };
+        return {
+            x: Math.round(largeur / 2) + p.x * echelle,
+            y: Math.round(hauteur / 2) - p.y * echelle
+        };
     }
 
     function dessinerScene(chat) {
         if (!ctx || !cnv) return;
-        ctx.clearRect(0, 0, cnv.width, cnv.height);
+        chatMontre = chat || null;
+        ctx.clearRect(0, 0, largeur, hauteur);
 
-        // Un carreau = 10 pas, et on le DIT.
+        // UN CARREAU = 10 PAS (OU 1), ET ON LE DIT.
         //
-        // Sans échelle, « avancer de 100 » ne veut rien dire : l'élève tâtonne
-        // au lieu de compter. Avec un carreau valant 10 pas, un côté de 8
-        // carreaux se lit à l'œil et s'écrit « avancer de 80 ».
+        // Sans échelle, « avancer de 60 » ne veut rien dire : l'élève tâtonne
+        // au lieu de compter. Avec un carreau valant 10 pas, un côté de 6
+        // carreaux se lit à l'œil et s'écrit « avancer de 60 ».
         //
         // Un SEUL trait pour toutes les lignes : une ligne forte tous les cinq
         // carreaux dessinait un second quadrillage par-dessus le premier, et
         // on ne savait plus lequel compter.
-        // Le quadrillage est ANCRÉ SUR LE DÉPART DU CHAT, pas sur le centre de
-        // la scène : le chat se retrouve ainsi sur un coin de carreau, et un
-        // côté long d'un nombre entier de carreaux tombe pile sur les lignes.
-        // Centré, il partait parfois au milieu d'un carreau et plus rien ne se
-        // comptait à l'œil.
-        const dep = item.meta.depart || {};
-        const ax = dep.x || 0, ay = dep.y || 0;
-        ctx.strokeStyle = 'rgba(120,140,170,.26)';
+        //
+        // LE QUADRILLAGE REMPLIT TOUTE LA TOILE, au-delà du cadre : la boîte
+        // est souvent plus large que haute, et des bandes vides de chaque côté
+        // feraient croire que la feuille s'arrête là.
+        const cx = Math.round(largeur / 2), cy = Math.round(hauteur / 2);
+        ctx.strokeStyle = 'rgba(100,116,139,.34)';
         ctx.lineWidth = 1;
-        const lignes = (ancre) => {
-            const out = [];
-            const debut = ancre - Math.ceil((demi + ancre) / carreau) * carreau;
-            for (let v = debut; v <= demi + carreau; v += carreau) {
-                if (v >= -demi && v <= demi) out.push(v);
-            }
-            return out;
-        };
         const colonnes = [], rangees = [];
-        lignes(ax).forEach(v => {
-            const a = versEcran({ x: v, y: -demi }), b = versEcran({ x: v, y: demi });
-            colonnes.push(a.x);
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        });
-        lignes(ay).forEach(v => {
-            const c = versEcran({ x: -demi, y: v }), d = versEcran({ x: demi, y: v });
-            rangees.push(c.y);
-            ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
-        });
+        ctx.beginPath();
+        for (let x = cx % pxCarreau; x <= largeur; x += pxCarreau) {
+            colonnes.push(x);
+            ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, hauteur);
+        }
+        for (let y = cy % pxCarreau; y <= hauteur; y += pxCarreau) {
+            rangees.push(y);
+            ctx.moveTo(0, y + 0.5); ctx.lineTo(largeur, y + 0.5);
+        }
+        ctx.stroke();
 
         // Gabarit pâle, tracé de l'élève par-dessus : on voit ce qui est
-        // couvert et ce qui dépasse. Le gabarit était épais de 14 px — il
-        // noyait la figure et masquait les carreaux qu'il faut justement
-        // compter. Il suffit qu'il se distingue du tracé, pas qu'il l'écrase.
-        tracer(item.meta.figure, 'rgba(99,102,241,.30)', Math.max(4, cnv.width * 0.016));
-        tracer(traceCourante, '#4f46e5', Math.max(2.5, cnv.width * 0.009));
-        dessinerChat(chat || { ...item.meta.depart });
+        // couvert et ce qui dépasse. Il suffit que le gabarit se distingue du
+        // tracé, pas qu'il l'écrase — les carreaux dessous doivent se compter.
+        const trait = Math.max(3, Math.min(7, pxCarreau * 0.16));
+        tracer(item.meta.figure, 'rgba(99,102,241,.32)', trait * 1.7);
+        tracer(traceCourante, '#4f46e5', trait);
+        const ici = chat || { ...item.meta.depart };
+        dessinerChat(ici);
+        dessinerLaSortie(ici);
 
         legendeCarreau(colonnes, rangees);
     }
 
     /**
-     * Un carreau témoin en bas à gauche : l'échelle, montrée plutôt qu'écrite.
+     * Un carreau témoin dans un coin : l'échelle, montrée plutôt qu'écrite.
      *
-     * Il est posé sur une VRAIE case du quadrillage. Auparavant il était calé
-     * sur le coin du canevas, à dix pixels du bord, donc décalé de quelques
-     * pixels par rapport aux lignes — et un témoin d'échelle qui ne coïncide
-     * pas avec ce qu'il mesure ne prouve rien.
+     * Il est posé sur une VRAIE case du quadrillage. Un témoin d'échelle qui ne
+     * coïncide pas avec ce qu'il mesure ne prouve rien.
      */
     function legendeCarreau(colonnes, rangees) {
-        const pas = carreau * echelle;
-        const cols = (colonnes || []).filter(v => v >= 4 && v + pas <= cnv.width - 4);
-        const bas = (rangees || []).filter(v => v + pas <= cnv.height - 4).sort((a, b) => b - a);
+        const pas = pxCarreau;
+        const cols = (colonnes || []).filter(v => v >= 4 && v + pas <= largeur - 4);
+        const bas = (rangees || []).filter(v => v + pas <= hauteur - 4).sort((a, b) => b - a);
         if (!cols.length || !bas.length) return;
         const y = bas[0];
         // Le coin le plus LIBRE des deux : le chat démarre parfois en bas à
@@ -435,24 +619,28 @@ export function mount(container, session, opts = {}) {
         const aDroite = loin(droite) > loin(gauche);
         const x = aDroite ? droite : gauche;
         ctx.save();
-        ctx.fillStyle = 'rgba(79,70,229,.10)';
-        ctx.fillRect(x, y, pas, pas);
-        ctx.strokeStyle = 'rgba(79,70,229,.65)'; ctx.lineWidth = 1.6;
-        ctx.strokeRect(x, y, pas, pas);
-        ctx.fillStyle = 'rgba(71,85,105,.9)';
-        ctx.font = `700 ${Math.max(10, Math.min(14, cnv.width * 0.036))}px 'Inter', sans-serif`;
+        ctx.fillStyle = 'rgba(79,70,229,.14)';
+        ctx.fillRect(x + 0.5, y + 0.5, pas, pas);
+        ctx.strokeStyle = 'rgba(79,70,229,.8)'; ctx.lineWidth = 2;
+        ctx.strokeRect(x + 0.5, y + 0.5, pas, pas);
+        ctx.font = `800 ${Math.max(11, Math.min(15, largeur * 0.036))}px 'Inter', sans-serif`;
         ctx.textBaseline = 'middle';
-        const txt = `= ${carreau} pas`;
+        const txt = `1 carreau = ${carreau} pas`;
         const large = ctx.measureText(txt).width;
+        // L'étiquette a son propre fond : posée sur le quadrillage, elle se
+        // lisait à travers les lignes.
+        const poser = (tx, alignADroite) => {
+            const gx = alignADroite ? tx - large - 5 : tx - 5;
+            ctx.fillStyle = 'rgba(248,250,252,.92)';
+            ctx.fillRect(gx, y + pas / 2 - 11, large + 10, 22);
+            ctx.fillStyle = '#334155';
+            ctx.textAlign = alignADroite ? 'right' : 'left';
+            ctx.fillText(txt, tx, y + pas / 2 + 1);
+        };
         // L'étiquette se met du côté où il reste de la place.
-        if (!aDroite && x + pas + 6 + large <= cnv.width - 4) {
-            ctx.fillText(txt, x + pas + 6, y + pas / 2);
-        } else if (x - 6 - large >= 4) {
-            ctx.textAlign = 'right';
-            ctx.fillText(txt, x - 6, y + pas / 2);
-        } else {
-            ctx.fillText(txt, x, y - 9);
-        }
+        if (!aDroite && x + pas + 8 + large <= largeur - 4) poser(x + pas + 8, false);
+        else if (x - 8 - large >= 4) poser(x - 8, true);
+        else poser(Math.max(9, Math.min(largeur - large - 9, x)), false);
         ctx.restore();
     }
 
@@ -479,12 +667,53 @@ export function mount(container, session, opts = {}) {
     function dessinerChat(c) {
         if (!chatImg.complete || !chatImg.naturalWidth) return;
         const e = versEcran(c);
-        const h = Math.max(26, Math.min(64, cnv.width * 0.13));
+        // UN CARREAU ET DEMI DE HAUT, borné : assez grand pour qu'on voie où
+        // il regarde, assez petit pour ne pas cacher le coin qu'il va tracer.
+        const h = Math.max(26, Math.min(60, pxCarreau * 1.5));
         const w = h * (CHAT_TAILLE.w / CHAT_TAILLE.h);
         ctx.save();
         ctx.translate(e.x, e.y);
         ctx.rotate((c.dir - 90) * Math.PI / 180);   // le dessin regarde vers la droite
         ctx.drawImage(chatImg, -w * VENTRE.x, -h * VENTRE.y, w, h);
+        ctx.restore();
+    }
+
+    /**
+     * LE CHAT EST SORTI DE LA FEUILLE : ON DIT PAR OÙ.
+     *
+     * C'est ce qui remplace le recadrage. La scène ne bouge plus quand un
+     * programme déborde — elle montre le trait qui sort, et, puisque le chat
+     * n'est plus là pour dire où il est, une flèche sur le bord, tournée vers
+     * lui. « avancer de 300 » se lit alors tout seul : c'était trop.
+     */
+    let chatSorti = false;
+    function dessinerLaSortie(c) {
+        const e = versEcran(c);
+        chatSorti = e.x < -4 || e.x > largeur + 4 || e.y < -4 || e.y > hauteur + 4;
+        if (!chatSorti) return;
+        const m = 20;
+        const x = Math.max(m, Math.min(largeur - m, e.x));
+        const y = Math.max(m, Math.min(hauteur - m, e.y));
+        const angle = Math.atan2(e.y - y, e.x - x);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(angle);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-5, -7); ctx.lineTo(-5, 7); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        const txt = 'le chat est sorti de la feuille';
+        ctx.save();
+        ctx.font = `800 ${Math.max(11, Math.min(14, largeur * 0.034))}px 'Inter', sans-serif`;
+        ctx.textBaseline = 'middle';
+        const large = ctx.measureText(txt).width;
+        const tx = Math.max(6, Math.min(largeur - large - 6, x - large / 2));
+        const ty = y < hauteur / 2 ? y + 30 : y - 30;
+        ctx.fillStyle = 'rgba(255,247,237,.95)';
+        ctx.fillRect(tx - 5, ty - 11, large + 10, 22);
+        ctx.fillStyle = '#9a3412';
+        ctx.fillText(txt, tx, ty + 1);
         ctx.restore();
     }
 
@@ -502,10 +731,9 @@ export function mount(container, session, opts = {}) {
      * côtés ne doit pas demander une minute d'attente.
      */
     function animer(resultat) {
-        // On recadre AVANT de jouer : un élève qui écrit « avancer de 300 »
-        // doit voir son trait sortir du carré, pas le voir disparaître.
-        cadrer(item.meta.figure, resultat.traces);
-        dimensionner();
+        // ON NE RECADRE PLUS, ET ON NE REMESURE PLUS RIEN ICI. Les deux lignes
+        // qui se trouvaient là faisaient changer le dessin au moment précis où
+        // l'élève le regarde — voir `cadrer` et `dimensionner`.
         return new Promise(resolve => {
             const etapes = resultat.pas;
             if (!etapes.length) { traceCourante = []; dessinerScene(); resolve(resultat); return; }
@@ -572,7 +800,7 @@ export function mount(container, session, opts = {}) {
         const resultat = await lancer();
         if (destroyed || !resultat) return;
 
-        const juge = comparerTrace(resultat.traces, item.meta.figure);
+        const juge = comparerTrace(resultat.traces, item.meta.figure, { carreau });
         const styloOublie = resultat.traces.length === 0
             && resultat.pas.some(p => p.bloc.type === 'avancer');
         let message = null;
@@ -580,7 +808,12 @@ export function mount(container, session, opts = {}) {
         if (!script.length) {
             message = "Le programme est vide : tire un bloc de la palette et accroche-le sous le chapeau.";
         } else if (!juge.reussi) {
-            message = diagnostiquer(juge, { rienTrace: resultat.traces.length === 0, styloOublie });
+            message = diagnostiquer(juge, {
+                rienTrace: resultat.traces.length === 0, styloOublie,
+                // Combien de morceaux séparés : c'est ce qui dit « il fallait
+                // lever le stylo » à qui a tout relié d'un seul trait.
+                traits: resultat.traces.length, traitsVoulus: (item.meta.figure || []).length
+            });
         } else {
             message = verifierExigences(script, item.meta.exigences, OUTILS);
         }
@@ -690,6 +923,7 @@ export function mount(container, session, opts = {}) {
             if (anim) { cancelAnimationFrame(anim); anim = null; }
             const pal = container.querySelector('[data-palette]');
             if (pal && pal._oeil) { pal._oeil.disconnect(); pal._oeil = null; }
+            if (oeilDeLaScene) { oeilDeLaScene.disconnect(); oeilDeLaScene = null; }
             if (preparerAtelier._resize) {
                 window.removeEventListener('resize', preparerAtelier._resize);
                 preparerAtelier._resize = null;

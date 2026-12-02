@@ -5047,7 +5047,7 @@ le résultat n'existe pas** — 15 octobre 2026
   venait justement regarder la couleur —, et le bouton qui ne s'appelle pas
   pareil selon qu'on imprime une grille (`#fp-telecharger`) ou des questions
   (`#fq-telecharger`).
-- *Combien de fois* : |||
+- *Combien de fois* : ||||
 - *Ce qui manque* : c'est fait — `tools/ficheEnPdf.mjs <id> --couleur=couleur`
   rend le PDF, l'image, les VRAIES teintes du fichier et le compte des champs
   remplissables. Il choisit tout seul entre la fiche et la liste de questions
@@ -5300,7 +5300,7 @@ le résultat n'existe pas** — 15 octobre 2026
      sont deux blocs séparés à l'écran, collés bout à bout sur la feuille.
   Chacun n'a été vu qu'en REGARDANT le PDF, après coup. `npm test` était vert,
   la sonde ne voyait rien, et l'exercice marchait parfaitement sur l'écran.
-- *Combien de fois* : |||
+- *Combien de fois* : ||||
 - *Ce qui manque* : **deux gardes du catalogue, écrites aujourd'hui** — « une
   question qui dit « de ces » écrit ce qu'elle montre » et « un nombre ne se
   colle pas à la question ». Elles ferment ces trois-là pour tout le dépôt.
@@ -6657,7 +6657,7 @@ erreur qui ne parle pas d'elles** — 3 novembre 2026
   pas les chercher là. Il faut relier `node_modules` à la main, et pour
   `pdfjs-dist` (que `tools/pdfEnImage.mjs` cherche à un chemin écrit en dur)
   il faut l'installer. Trois fois dans la session, à chaque redémarrage.
-- *Combien de fois* : |||
+- *Combien de fois* : ||||
 - *Ce qui manque* : de quoi préparer l'atelier en une commande — un
   `tools/preparerLAtelier.sh` qui relie les modules globaux, vérifie
   `playwright` et `pdfjs-dist`, et le dise. Ou, mieux, un `package.json` qui
@@ -8115,7 +8115,7 @@ l'interdit — aussi en dehors des tests** — 19 novembre
   de 1 » et conseille de relire le fichier à cause des apostrophes courbes — le
   vrai écart était **une espace d'indentation**. Le conseil affiché envoie
   chercher au mauvais endroit, et c'est arrivé trois fois dans la même séance.
-- *Combien de fois* : |||
+- *Combien de fois* : ||||
 - *Ce qui manque* : quand une paire ne trouve rien, chercher la même chaîne
   **sans tenir compte des blancs de début de ligne** ; si elle existe alors,
   dire « trouvée à la ligne N, mais avec 4 espaces d'indentation au lieu de 5 ».
@@ -8927,4 +8927,19 @@ deux** — 19 novembre
 - *Combien de fois* — ||
 - *Ce qui manque* — `node tools/remplacer.mjs --depuis <paires.json>` acceptant
   PLUSIEURS fichiers, et n'écrivant aucun d'eux tant qu'un seul texte manque.
+
+**Une toile qui remplit sa boîte se laisse étirer sans rien dire** — 2 décembre 2026
+
+- *Ce que je voulais faire* — empêcher la scène du Chat Géomètre de changer de
+  taille au lancement.
+- *Ce qui a coûté* — trois défauts de mise en page en chaîne, chacun trouvé par
+  la sonde ou par une capture et aucun par la lecture : la scène qui recouvre
+  les boutons (un carré « aspect-ratio » dans une rangée « auto »), la toile
+  étirée sous la carte de correction, le verrou qui oublie la bordure. Six
+  lancements de neuf minutes.
+- *Combien de fois* — |
+- *Ce qui manque* — dans `tools/sonde.mjs`, `await s.toileNette(sélecteur)` : la
+  taille dessinée d'un canevas contre sa taille à l'écran, et `s.quiEstDessus`
+  (le point du centre d'un bouton lui appartient-il ?) — les deux questions
+  que j'ai réécrites à la main dans deux sondes de suite.
 
