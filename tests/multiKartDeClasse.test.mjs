@@ -370,3 +370,23 @@ test('« hidden » CACHE VRAIMENT LE COMPTE À REBOURS ET LE PODIUM', () => {
     assert.match(css, /\.kpj-compte\[hidden\], \.kpj-podium\[hidden\] \{ display: none; \}/);
 });
 
+/* ── QUAND LE SERVEUR NE RÉPOND PAS ────────────────────────────────────── */
+
+test('SANS NOUVELLES DE LA CLASSE, LA TABLETTE NE S\'INVENTE PAS UNE PLACE', () => {
+    // Rémy, 2 décembre : « Les jeux vifs dépendent trop du serveur et ca ne
+    // fonctionne pas ». Mesuré en coupant la route du jeu (SERVEUR=muet node
+    // tools/kartDeClasse.mjs) : les trois élèves finissaient leur course et
+    // lisaient chacun « Tu es 1er sur 1 ». La course tient sans le serveur ; le
+    // classement, non — et l'écran doit le dire.
+    assert.match(JEU, /get placeConnue\(\) \{\s+return !this\.classe \|\| !!this\.mondeRecu;\s+\}/);
+    const recevoir = JEU.slice(JEU.indexOf('    recevoirLeMonde(monde) {'), JEU.indexOf('    finDeLaClasse() {'));
+    assert.match(recevoir, /this\.mondeRecu = true;/);
+    const bilan = JEU.slice(JEU.indexOf('    montrerBilan() {'), JEU.indexOf('    gerbe(combien, couleurs) {'));
+    assert.match(bilan, /!this\.placeConnue\s+\? `\$\{fini \? `Tu as fini en \$\{temps\}\.` : 'La course est finie\.'\} Le classement de la classe n'est pas arrivé jusqu'à ta tablette\.`/);
+    // Le podium se cache par le style : il a un « display », que « hidden » ne bat pas.
+    assert.match(bilan, /q\('mk-podium'\)\.style\.display = this\.placeConnue \? '' : 'none';/);
+    // La pastille et l'annonce d'arrivée ne disent pas « 1er » non plus.
+    assert.match(JEU, /const rang = this\.placeConnue \? \(k\.rangFinal \|\| k\.rang\(\)\) : 0;/);
+    assert.match(JEU, /this\.placeConnue\s+\? `Arrivée ! \$\{rangEcrit\(ev\.rang\)\} sur \$\{this\.course\.rivaux\.length \+ 1\}` : 'Arrivée !'/);
+});
+

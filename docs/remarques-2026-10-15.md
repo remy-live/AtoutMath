@@ -11099,3 +11099,24 @@ pour voir plus large ou plus près.
 vues tomber ; `tests/scratch.test.mjs` mis à jour (81). Sonde : 36 exigences sur
 six écrans.
 
+#### CE QUI A ÉTÉ MESURÉ POUR LA REMARQUE 82 (les jeux « trop dépendants du serveur »)
+
+**LES TROIS « JEUX VIFS » NE PARLENT PAS AU SERVEUR** : chat perché, ruée et
+pluie ne se jouent qu'en démonstration, dans un seul navigateur. Ce qui bat au
+serveur chaque seconde, c'est le plateau des nombres et la course MultiKart.
+Je ne vois pas son hébergeur ; la sonde peut lui ressembler
+(`SERVEUR=lent` ou `SERVEUR=muet node tools/kartDeClasse.mjs`) :
+
+- *serveur lent* (1,5 s par battement, un sur trois perdu) : la course va au
+  bout, le classement et le mur restent justes ; seul le départ se
+  désynchronise, de 2 s ;
+- *serveur muet* (aucun battement) : chaque élève court et finit, mais lisait
+  « Tu es 1er sur 1 », et rien n'arrivait au mur. Corrigé : sans nouvelles de
+  la classe, la tablette dit le temps et les calculs — « Le classement de la
+  classe n'est pas arrivé jusqu'à ta tablette » — et n'invente ni place ni
+  podium.
+
+**CE QUI RESTE À SAVOIR DE LUI** : quel jeu, et ce qu'il a vu à l'écran. Le
+défi, lui, tient parce que chaque tablette joue seule et n'envoie que son
+score ; c'est sur ce modèle qu'il faudrait bâtir la suite.
+

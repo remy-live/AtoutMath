@@ -31,6 +31,8 @@ const exiger = (vrai, quoi, detail = '') => {
 };
 
 const PORTIQUES = 8;
+/** Le mode « serveur muet » s'arrête après ses propres exigences. */
+class Assez extends Error {}
 const s = await ouvrirSonde({ largeur: 1400, hauteur: 1000 });
 const contextes = [];
 let papierVivant = true;
@@ -84,6 +86,19 @@ try {
     const arriver = async (login, code) => {
         const ctx = await s.nav.newContext({ viewport: { width: 820, height: 620 }, hasTouch: true });
         contextes.push(ctx);
+        // UN SERVEUR QUI RÉPOND MAL, À LA DEMANDE. Rémy, 2 décembre : « Les jeux
+        // vifs dépendent trop du serveur et ca ne fonctionne pas ». La sonde ne
+        // voit pas son hébergeur ; elle peut en revanche lui ressembler :
+        //   SERVEUR=lent  node tools/kartDeClasse.mjs   1,5 s par battement, un sur trois perdu
+        //   SERVEUR=muet  node tools/kartDeClasse.mjs   aucun battement ne passe
+        // Seule la route du jeu est touchée : la séance, elle, bat normalement.
+        if (process.env.SERVEUR === 'lent' || process.env.SERVEUR === 'muet') {
+            await ctx.route(/\/jeu$/, async (route) => {
+                if (process.env.SERVEUR === 'muet' || Math.random() < 0.33) return route.abort();
+                await dormir(1500);
+                return route.continue();
+            });
+        }
         const page = await ctx.newPage();
         page.on('pageerror', (e) => erreursEleves.push(`${login} : ${String(e).slice(0, 140)}`));
         page.on('dialog', async (d) => { erreursEleves.push(`${login} : FENÊTRE NATIVE`); await d.dismiss(); });
@@ -222,6 +237,29 @@ try {
     const [, , , , enCourse] = await Promise.all([
         courir('tom', tom, 0.02, true), courir('lea', lea, 0.9, true), courir('sam', sam, 0.3, false),
         photoEnCourse, photoDuMur]);
+    // ── SERVEUR MUET : LA COURSE TIENT, ET LA TABLETTE NE MENT PAS ──────────
+    //
+    // Aucun battement n'est passé. Chacun a couru seul ; avant la correction,
+    // les trois lisaient « Tu es 1er sur 1 ». On s'arrête là : le mur n'a rien
+    // reçu, il n'y a rien d'autre à comparer.
+    if (process.env.SERVEUR === 'muet') {
+        await dormir(4500);
+        const dits = await Promise.all([tom, lea, sam].map((page) => page.evaluate(() => ({
+            titre: (document.querySelector('.kdc-voile #mk-fin-titre') || {}).textContent || '',
+            texte: (document.querySelector('.kdc-voile #mk-fin-texte') || {}).textContent || '',
+            pastille: (document.querySelector('.kdc-voile #mk-rang') || {}).textContent || '',
+            podium: (() => { const p = document.querySelector('.kdc-voile #mk-podium'); return !!p && p.getBoundingClientRect().height > 0; })()
+        }))));
+        exiger(dits.every((d) => /^Tu as fini en \d+,\d s\. Le classement de la classe n'est pas arrivé/.test(d.texte)),
+            'sans le serveur, chacun finit sa course et lit son temps — sans place inventée', dits.map((d) => d.texte).join(' | '));
+        exiger(dits.every((d) => !/1er/.test(d.texte + d.pastille) && !d.podium),
+            'ni « 1er sur 1 », ni podium à une marche', dits.map((d) => d.pastille).join(' | '));
+        exiger(/8 résultats justes sur 8/.test(dits[0].titre) && /^0 résultat/.test(dits[2].titre),
+            'et ses calculs sont comptés', `${dits[0].titre} | ${dits[2].titre}`);
+        exiger(!erreursEleves.length, 'erreurs de page chez les élèves : 0', erreursEleves.join(' | '));
+        throw new Assez();
+    }
+
     exiger(!!enCourse && enCourse.lignes.length === 15 && enCourse.portiques === 8,
         'au mur : QUINZE lignes, une par kart, et les huit portiques du réglage',
         JSON.stringify(enCourse && { lignes: enCourse.lignes.length, portiques: enCourse.portiques, etat: enCourse.etat }));
@@ -315,6 +353,8 @@ try {
 
     exiger(!s.erreurs.length && !erreursEleves.length, 'erreurs de page : 0', [...s.erreurs, ...erreursEleves].join(' | '));
     exiger(!s.fenetresNatives.length, 'aucune fenêtre native');
+} catch (e) {
+    if (!(e instanceof Assez)) throw e;
 } finally {
     papierVivant = false;
     for (const c of contextes) await c.close().catch(() => {});

@@ -879,7 +879,8 @@ class MultiKart extends BaseGame {
             this.gerbe(46, ['#fde047', '#4ade80', '#38bdf8', '#f472b6', '#ffffff']);
             this.freiner(false);
             this.phase = 'arrivee';
-            this.dire(this.el.annonce, `Arrivée ! ${rangEcrit(ev.rang)} sur ${this.course.rivaux.length + 1}`, 2400);
+            this.dire(this.el.annonce, this.placeConnue
+                ? `Arrivée ! ${rangEcrit(ev.rang)} sur ${this.course.rivaux.length + 1}` : 'Arrivée !', 2400);
             // Pas de bilan dans une démonstration : on y montre le geste, on
             // n'y note personne.
             if (!this.isDemo) this.finDans = 2.4;
@@ -990,6 +991,22 @@ class MultiKart extends BaseGame {
         this.vertFixe = true;
     }
 
+    /**
+     * PEUT-ON DIRE UNE PLACE ? Seul, toujours. En classe, seulement si la
+     * tablette a reçu les autres au moins une fois.
+     *
+     * RÉMY, 2 décembre : « Les jeux vifs dépendent trop du serveur et ca ne
+     * fonctionne pas ». MESURÉ en coupant la route du jeu (`SERVEUR=muet node
+     * tools/kartDeClasse.mjs`) : chaque élève finissait sa course et lisait
+     * « Tu es 1er sur 1 » — trois premiers dans la même classe, et un mur vide.
+     * La course tient sans le serveur ; le classement, non, et il ne faut pas
+     * faire semblant. Sans nouvelles des autres, on dit son temps et ses
+     * calculs, qui sont vrais, et l'on dit que le classement n'est pas arrivé.
+     */
+    get placeConnue() {
+        return !this.classe || !!this.mondeRecu;
+    }
+
     /** Mon kart, pour le battement — voir `kartVersLeFil`. */
     etatDeClasse() {
         return kartVersLeFil(this.course);
@@ -1003,6 +1020,9 @@ class MultiKart extends BaseGame {
     recevoirLeMonde(monde) {
         if (!this.classe || !this.course) return;
         const k = this.course;
+        // ON A REÇU LA CLASSE AU MOINS UNE FOIS : c'est ce qui donne le droit
+        // d'annoncer une place — voir `placeConnue`.
+        this.mondeRecu = true;
         k.recevoirLesDistants(((monde && monde.pions) || []).map((p) => kartDuFil(k, p)));
         if (this.phase === 'bilan') this.montrerBilan();
     }
@@ -1034,15 +1054,17 @@ class MultiKart extends BaseGame {
             ? p.choix.map((v, i) => `voie ${i + 1} : ${v}`).join(', ') : '',
         (v) => { e.choix.textContent = v; });
         this.poser('approche', Math.round(k.approche * 100), (v) => { e.approche.style.width = `${v}%`; });
-        const rang = k.rangFinal || k.rang();
+        // ZÉRO VEUT DIRE « ON NE SAIT PAS ENCORE » : la pastille montre alors
+        // trois points, pas un « 1er » que rien ne fonde.
+        const rang = this.placeConnue ? (k.rangFinal || k.rang()) : 0;
         this.poser('rang', rang, (v) => {
-            e.rang.firstElementChild.textContent = rangEcrit(v);
+            e.rang.firstElementChild.textContent = v ? rangEcrit(v) : '…';
             e.rang.className = `mk-pastille mk-rang--${v}`;
         });
         // « SUR 4 » ÉTAIT ÉCRIT EN DUR, et c'était vrai : seul, on est toujours
         // quatre. En classe, on est autant qu'il y a de tablettes.
-        this.poser('surCombien', k.rivaux.length + 1,
-            (v) => { e.rang.lastElementChild.textContent = `sur ${v}`; });
+        this.poser('surCombien', this.placeConnue ? k.rivaux.length + 1 : 0,
+            (v) => { e.rang.lastElementChild.textContent = v ? `sur ${v}` : 'la classe'; });
         this.poser('compte', `${Math.min(k.actif + 1, k.total)}/${k.total}`,
             (v) => { e.compte.firstElementChild.textContent = v; });
         this.poser('chrono', tempsEcrit(k.temps), (v) => { e.compte.lastElementChild.textContent = v; });
@@ -1106,9 +1128,13 @@ class MultiKart extends BaseGame {
             // plus longtemps que moi. La place d'un arrivé est acquise.
             const combien = b.classement.length;
             const fini = this.course.joueur.arrive !== null;
-            q('mk-fin-texte').textContent = fini
-                ? `Tu es ${rangEcrit(b.rang)} sur ${combien}, en ${this.course.joueur.arrive.toFixed(1).replace('.', ',')} s.`
-                : `La course est finie : tu es ${rangEcrit(b.rang)} sur ${combien}.`;
+            const temps = fini ? `${this.course.joueur.arrive.toFixed(1).replace('.', ',')} s` : '';
+            q('mk-fin-texte').textContent = !this.placeConnue
+                // SANS NOUVELLES DE LA CLASSE, PAS DE PLACE — voir `placeConnue`.
+                ? `${fini ? `Tu as fini en ${temps}.` : 'La course est finie.'} Le classement de la classe n'est pas arrivé jusqu'à ta tablette.`
+                : (fini
+                    ? `Tu es ${rangEcrit(b.rang)} sur ${combien}, en ${temps}.`
+                    : `La course est finie : tu es ${rangEcrit(b.rang)} sur ${combien}.`);
         } else {
             q('mk-fin-texte').textContent = b.aRevoir.length === 0
                 ? `Sans faute — et tu finis ${rangEcrit(b.rang)} sur 4 !`
@@ -1124,6 +1150,11 @@ class MultiKart extends BaseGame {
         // À DEUX, LE PODIUM N'A QUE DEUX MARCHES : on ne dessine que celles
         // qui ont quelqu'un dessus. Et un prénom vient du serveur : il passe
         // par l'échappement avant d'entrer dans la page.
+        // Et pas de podium à une seule marche, la sienne, quand on ne sait rien des autres.
+        // PAR LE STYLE, ET NON PAR « hidden » : le podium a un « display » à
+        // lui, qui l'emporte sur l'attribut — le piège du compte à rebours du
+        // mur, retrouvé ici par la sonde.
+        q('mk-podium').style.display = this.placeConnue ? '' : 'none';
         q('mk-podium').innerHTML = [1, 0, 2].filter((i) => b.classement[i]).map((i) => {
             const p = b.classement[i];
             const pilote = p.joueur ? PILOTES[0]
