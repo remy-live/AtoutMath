@@ -266,6 +266,7 @@ function poserLeTour(array $classe, array $duel, int $tour, ?int $attendu): bool
     $sql = 'UPDATE classes SET duel_json = ?, duel_tour = ?,
                    defi_exo = ?, defi_graine = ?, defi_mode = ?, defi_debut = ?, defi_fin = ?,
                    defi_manches = 1, defi_duree = ?, defi_but = NULL, defi_equipes = 0,
+                   defi_classement = NULL, defi_or = NULL,
                    defi_malus = ?, defi_params = ?
              WHERE id = ? AND ' . ($attendu === null ? 'duel_tour IS NULL' : 'duel_tour = ?');
     $valeurs = [json_encode($duel), $tour,

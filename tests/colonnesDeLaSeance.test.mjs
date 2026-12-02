@@ -115,7 +115,9 @@ test('ET LE BARÈME DU DÉFI VOYAGE JUSQU\'À L\'ARDOISE', () => {
         'une faute doit coûter, et le score ne doit pas passer sous zéro');
     // ET L'ÉLÈVE VOIT LE SCORE QUI CLASSE : sans cela il perdrait des places
     // sans qu'aucun chiffre ne bouge sous ses yeux.
-    assert.match(UI, /const enScore = enPoints \|\| malus > 0;/);
+    // AU PROGRÈS ET AUX PALIERS AUSSI (2 décembre) : le record à battre et les
+    // trois seuils sont écrits en points, juste au-dessus du compteur.
+    assert.match(UI, /const enScore = enPoints \|\| malus > 0 \|\| !!classementDe\(defi\);/);
     assert.ok(!/String\(enPoints \? points : bonnes\)/.test(UI),
         'le compteur montre encore les bonnes réponses là où le classement '
         + 'compte les points');

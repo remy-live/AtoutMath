@@ -8943,3 +8943,24 @@ deux** — 19 novembre
   (le point du centre d'un bouton lui appartient-il ?) — les deux questions
   que j'ai réécrites à la main dans deux sondes de suite.
 
+
+**Une épreuve PHP qui cherche un `null` avec `?? 'x'`** — 2 décembre
+- *Ce que je voulais faire* — garder « cet élève n'a pas de record » et « ce
+  défi n'a pas de paliers », deux `null` que le serveur ENVOIE.
+- *Ce qui a coûté* — quatre épreuves rouges sur un serveur juste, et un
+  aller-retour de quatre minutes : `($x['cle'] ?? 'x') === null` ne peut jamais
+  être vrai, puisque `??` remplace justement ce null-là.
+- *Combien de fois* — |
+- *Ce qui manque* — dans `tools/testApi.php`, une aide `estNul($tableau, 'cle')`
+  (la clé existe ET vaut null), à côté de `verifier`.
+
+**Une coupure réseau trop courte pour couper quoi que ce soit** — 2 décembre
+- *Ce que je voulais faire* — prouver que la barre de l'élève monte sans le
+  serveur.
+- *Ce qui a coûté* — une exigence verte qui ne mesurait rien : trois secondes
+  de coupure, et aucun battement n'y passait (il bat toutes les dix). Vue
+  seulement parce que la sonde comptait les requêtes coupées — zéro.
+- *Combien de fois* — |
+- *Ce qui manque* — dans `tools/sonde.mjs`, `await s.couper(page, motif, { auMoins: 1 })`
+  qui coupe, ATTEND qu'une requête au moins soit tombée dans le vide, et jette
+  sinon : une coupure qui n'a rien coupé ne doit pas pouvoir passer au vert.

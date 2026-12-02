@@ -481,6 +481,25 @@ function lesTablesDuSchema(bool $sqlite): array
         --     battement. Vide ou NULL veut dire « les réglages de l'exercice »,
         --     c'est-à-dire le défi d'avant cette version.
         defi_params    $txtNull,
+        --   · defi_classement : SUR QUOI ON CLASSE, quand ce n'est pas le score.
+        --
+        --     RÉMY, 2 décembre : « Les défis de la classe ca cartonne, peut
+        --     être améliorer ou mieux classer ». Puis « ok pour 3, 4 ».
+        --
+        --     LE CLASSEMENT AU SCORE MET LES TROIS MÊMES PRÉNOMS SUR LE PODIUM
+        --     à chaque défi : c'est le plus rapide de la classe qui gagne, et
+        --     il l'était déjà la semaine dernière.
+        --       · 'progres' : chacun contre SON record sur ce défi-là. Le
+        --         podium est celui des plus gros progrès — et l'élève passé de
+        --         4 à 9 y monte devant celui qui est resté à 22.
+        --       · 'paliers' : AUCUN classement. Trois seuils — bronze, argent,
+        --         or — que tout le monde peut atteindre le même jour.
+        --     NULL veut dire « au score », c'est-à-dire le défi d'avant.
+        defi_classement $txtNull,
+        --   · defi_or : LE SEUIL DE L'OR, en points, pour le défi à paliers.
+        --     L'argent et le bronze s'en déduisent (deux tiers, un tiers) : un
+        --     seul nombre à annoncer, donc un seul à choisir.
+        defi_or        " . ($sqlite ? 'INTEGER' : 'INT') . " NULL,
         -- ── LE DUEL : un tournoi à la suisse, joué en défis ───────────────
         --
         -- RÉMY : « on oppose les élèves deux par deux, et ceux qui gagnent on
@@ -955,6 +974,18 @@ function lesTablesDuSchema(bool $sqlite): array
         -- à tenir à jour : un record n'est qu'une LECTURE de ce qu'on a déjà, et
         -- une table de plus serait une seconde vérité à garder d'accord.
         exo        $txtNull,
+        -- AVEC QUELS RÉGLAGES CE SCORE A ÉTÉ FAIT — et c'est le classement AU
+        -- PROGRÈS qui le demande. « Ton record : 22 » ne veut rien dire si les
+        -- 22 ont été marqués en trois minutes et qu'on en joue une : l'élève
+        -- lirait « −14 » le jour où il a le mieux travaillé. Une empreinte
+        -- courte de la durée de jeu, du mode (QCM ou saisie), du prix d'une
+        -- faute et de la marche choisie : voir `cleDeReglage`.
+        --
+        -- NULL POUR TOUT CE QUI A ÉTÉ JOUÉ AVANT CETTE COLONNE, et ces
+        -- lignes-là ne servent JAMAIS de record personnel : on ne sait pas
+        -- combien de temps elles ont duré. Le premier défi « au progrès » pose
+        -- donc le record de chacun, et le dit.
+        reglage    $txtNull,
         created_at $date,
         FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE,
         FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE";

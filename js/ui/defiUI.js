@@ -43,6 +43,9 @@
 
 import { cumulDuDefi, defiEnCours, tableauDuDefi, etatSeance } from '../core/seanceDistante.js';
 import { poserLeScoreDuDefi } from '../core/scoreDuDefi.js';
+import {
+    classementDe, finAuProgres, finAuxPaliers, persoDuDefi, regleDuClassement
+} from '../core/defiClassement.js';
 import { state } from '../core/state.js';
 import { apiEleve, rafraichirSeance } from '../core/sync.js';
 import { makeRng } from '../core/ids.js';
@@ -389,7 +392,10 @@ async function jouer(defi, duel = null) {
         defi.equipes
             ? `🤝 Deux équipes${cumul && cumul.noms && cumul.moi !== undefined
                 ? ` — tu es dans <b>${echapper(String(cumul.noms[cumul.moi] || ''))}</b>` : ''}`
-            : ''
+            : '',
+        // AU PROGRÈS OU AUX PALIERS, LA RÈGLE CHANGE CE QU'ON VISE : son
+        // record, ou trois seuils — et plus du tout la place du voisin.
+        regleDuClassement(defi)
     ].filter(Boolean).map((t) => `<div class="defi-regle">${t}</div>`).join('');
     const voile = plateau(`
         <div class="defi-carte">
@@ -576,7 +582,10 @@ async function questionner(defi, exo, duel = null) {
     // se fait sur les POINTS : avec une pénalité, les deux cessent de
     // coïncider, et l'élève perdrait des places sans qu'aucun chiffre ne bouge
     // sous ses yeux. Une règle qu'on ne voit pas s'appliquer ne s'apprend pas.
-    const enScore = enPoints || malus > 0;
+    //
+    // ET AU PROGRÈS OU AUX PALIERS, TOUJOURS LES POINTS : le record à battre et
+    // les trois seuils sont écrits en points, juste au-dessus.
+    const enScore = enPoints || malus > 0 || !!classementDe(defi);
     const voile = plateau(`
         <div class="defi-carte defi-carte--jeu${enPoints ? ' defi-carte--estim' : ''}">
             <!-- ON DIT CE QUE C'EST, MÊME PENDANT. Les trois secondes de départ
@@ -592,6 +601,12 @@ async function questionner(defi, exo, duel = null) {
                  classement n'a rien à montrer en direct, et il ne doit pas
                  prendre la place de la question. -->
             <div class="defi-ensemble" data-ensemble hidden></div>
+            <!-- CE QUE L'ÉLÈVE FAIT, LUI — sa barre vers son record, ou vers
+                 les trois paliers. Rémy : « mieux classer ». Elle monte à
+                 chaque réponse, parce qu'elle ne demande rien au serveur :
+                 elle lit le score que cette ardoise compte. Vide et cachée
+                 dans un défi au score. -->
+            <div class="defi-ensemble" data-perso hidden></div>
             <div class="defi-haut">
                 <!-- LE TEMPS TIENT EN UN SEUL ÉLÉMENT, et c'est la photo qui
                      l'a dit : dans un « justify-content: space-between », le
@@ -662,6 +677,23 @@ async function questionner(defi, exo, duel = null) {
     // marquent leur premier point.
     const annoncerLeScore = () => poserLeScoreDuDefi({ bonnes, total, ms, points });
     annoncerLeScore();
+
+    // ── SA BARRE À LUI, REPEINTE QUAND SON SCORE CHANGE ──────────────────
+    //
+    // Elle ne lit que `defi` — tel qu'il est arrivé avant le départ — et les
+    // points comptés ici. Aucune lecture du battement : c'est ce qui la fait
+    // monter à la réponse, et tenir quand le réseau hoquette.
+    let persoEcrit = null;
+    const peindreLePerso = () => {
+        const zone = el('[data-perso]');
+        if (!zone) return;
+        const html = persoDuDefi(defi, points);
+        if (html === persoEcrit) return;
+        persoEcrit = html;
+        zone.innerHTML = html;
+        zone.hidden = !html;
+    };
+    peindreLePerso();
 
     // ── L'ENTRACTE, ET POURQUOI IL NE DÉMONTE RIEN ───────────────────────
     //
@@ -836,6 +868,7 @@ async function questionner(defi, exo, duel = null) {
          */
         const enchainer = (attente, passable = false) => {
             el('[data-bonnes]').textContent = String(enScore ? points : bonnes);
+            peindreLePerso();
             // ET LE BATTEMENT L'EMPORTERA : c'est le seul endroit par lequel
             // passent les DEUX façons de répondre, le choix et le pari.
             annoncerLeScore();
@@ -1137,6 +1170,28 @@ function verdictDEnsemble(t) {
 }
 
 function corpsDuTableau(t, monScoreLocal) {
+    // ── AU PROGRÈS, OU AUX PALIERS : UN AUTRE ÉCRAN DE FIN ───────────────
+    //
+    // RÉMY, 2 décembre : « mieux classer ». Ces deux façons de compter n'ont
+    // ni le même podium ni la même ligne « Toi » — aux paliers il n'y a même
+    // AUCUN prénom, et le serveur n'en envoie pas. On ne tord donc pas l'écran
+    // du classement : on en écrit un autre, dans `core/defiClassement.js`, où
+    // une épreuve le garde sans navigateur.
+    //
+    // CE QUE LA CLASSE A FAIT ENSEMBLE RESTE, EN DESSOUS : le record de la
+    // classe existe dans toutes les façons de jouer.
+    const classement = classementDe(t);
+    if (classement) {
+        return `
+        <div class="defi-carte defi-carte--fin">
+            <div class="defi-titre">${classement === 'paliers' ? '🏅' : '📈'} LE DÉFI EST FINI</div>
+            ${classement === 'paliers'
+        ? finAuxPaliers(t, monScoreLocal)
+        : finAuProgres(t, monScoreLocal, echapper)}
+            ${verdictDEnsemble(t)}
+            <button type="button" class="defi-valider" data-fermer>On continue !</button>
+        </div>`;
+    }
     // LE TABLEAU D'UN DÉFI D'ESTIMATION SE LIT EN POINTS. Le serveur classe
     // déjà sur eux ; afficher « 3 » là où l'élève a marqué 274 donnerait un
     // podium qu'on ne comprend pas, et un ordre qui a l'air faux.

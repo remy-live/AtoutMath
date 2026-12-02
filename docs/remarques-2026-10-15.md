@@ -11120,3 +11120,92 @@ Je ne vois pas son hébergeur ; la sonde peut lui ressembler
 défi, lui, tient parce que chaque tablette joue seule et n'envoie que son
 score ; c'est sur ce modèle qu'il faudrait bâtir la suite.
 
+### 84. « ok pour 1,2,3,4,5 » — 2 décembre
+
+Sa réponse aux six idées proposées après la remarque 82. Il en retient cinq,
+et laisse le loto des calculs (6) :
+
+1. RANGER LA LISTE DES EXERCICES DU DÉFI — un seul déroulant de tous les
+   exercices par ordre alphabétique aujourd'hui : d'abord ceux de la séance en
+   cours, puis les derniers lancés, puis par thème et niveau.
+2. MULTIKART SUR LE MODÈLE DU DÉFI — chacun court sur sa tablette, le mur se
+   met à jour toutes les quelques secondes au lieu de chaque seconde.
+3. UN CLASSEMENT « PROGRÈS » — chacun contre son propre record.
+4. DES PALIERS BRONZE / ARGENT / OR à la place du rang.
+5. UN DÉFI COOPÉRATIF VISIBLE AU MUR — chaque bonne réponse de la classe pose
+   une brique ou fait monter un ballon.
+
+Il n'a pas dit quel jeu ne fonctionnait pas ni ce que voyaient les élèves : la
+question reste posée. L'idée 2 y répond dans tous les cas, puisqu'elle retire à
+la course son battement à la seconde.
+
+
+#### CE QUI A ÉTÉ FAIT POUR LES IDÉES 1, 3, 4 ET 5 (v1299)
+
+**1 — LA LISTE DU DÉFI, RANGÉE** (`js/core/defiListe.js`). C'était un seul
+déroulant de 202 exercices par ordre alphabétique. Ce sont des groupes : *Dans
+la séance en cours* (dans l'ordre de la séance), *Derniers défis lancés* (le
+serveur s'en souvient : il prépare chez lui et lance en classe), puis les thèmes
+du catalogue. Un filtre de niveau est déjà réglé sur celui de la classe — 124
+lignes pour sa 6e B au lieu de 203 —, « tous les niveaux » reste à un geste, et
+ne change pas l'exercice choisi.
+
+**3 — AU PROGRÈS.** Chacun contre SON record sur ce défi-là. Le podium est
+celui des plus gros écarts : dans l'épreuve du serveur, Chloé passée de 4 à 9
+est première, devant Alba qui a 21 — et Fanny, meilleur score de la classe mais
+sans record, n'est pas classée. Pendant le défi, l'élève voit sa barre monter
+vers son record, puis « RECORD BATTU : +2 ».
+
+**DEUX DÉCISIONS PRISES SANS LUI, À LUI DIRE** :
+
+- *un record ne vaut que pour les mêmes réglages* — même durée de jeu, même
+  mode (QCM ou saisie), même prix de la faute, même marche. Sans cela, un
+  record fait en trois minutes rendrait « −14 » le jour où l'élève a le mieux
+  travaillé en une. Deux manches de trente secondes valent une minute.
+- *les défis joués avant cette version ne servent pas de record* : on ne sait
+  pas combien de temps ils ont duré. Le PREMIER défi au progrès sur un exercice
+  pose donc le record de chacun, sans podium, et le dit.
+
+**4 — LES PALIERS.** Aucun classement, aucun prénom chez l'élève — le serveur
+n'en envoie pas. Trois seuils annoncés avant le départ : l'or (choisi, ou
+« auto »), l'argent aux deux tiers, le bronze au tiers. « Or auto » se pose là
+où un quart de la classe est déjà arrivé sur ce défi-là ; sans mesure, à une
+bonne réponse toutes les quatre secondes, et le serveur le DIT dans sa réponse
+— ce défaut-là est faux pour un défi d'estimation, où une question vaut jusqu'à
+cent points. Le professeur garde sa liste nominative, la médaille devant.
+
+**LA BARRE DE L'ÉLÈVE NE DEMANDE RIEN AU SERVEUR** : elle lit le score que
+l'ardoise compte. Mesuré en coupant toute l'API à l'élève pendant onze secondes
+(`tools/defiAutrement.mjs`) : la barre monte, prend le bronze, puis l'argent.
+
+**5 — LE MUR DE LA CLASSE** (`🧱 Le mur`, à côté de « Lancer »). Chaque point
+pose une brique ; le mur à construire est dessiné en creux — l'objectif, à
+défaut le record de la classe —, et ce qui dépasse se pose au-dessus, en or.
+Aucun prénom dessus. Le mur porte son propre bouton « Lancer », qui presse le
+vrai : il recouvre la console.
+
+**CE QU'IL COÛTE, MESURÉ** (`tools/murDuDefi.mjs`) : rien de plus aux ardoises
+— elles n'appellent que `/session` et `/defi/score`, comme avant — et une
+lecture toutes les 2,50 s depuis le seul poste du professeur. Serveur coupé, le
+mur garde ses briques, le dit en bout de légende, et le temps continue de
+tomber.
+
+**TROIS DÉFAUTS TROUVÉS PAR LA MESURE, AUCUN PAR LA LECTURE** :
+
+- les briques faisaient 59 × 64 px, des pavés debout ;
+- un mur de cent briques n'occupait que le quart du bas d'un écran de
+  1366 × 768 — d'où les rangées de dix pour les petits murs ;
+- à 48 points sur un objectif de 40, le mur passait de cinq à six rangées et
+  se rebâtissait en entier sous les yeux de la classe.
+
+**CE QUE JE N'AI PAS FAIT** : le « ballon qui monte » de l'idée 5 (le mur
+seul) ; les deux équipes au mur ne sont qu'une ligne de texte ; le mur ne se
+montre pas pendant un tournoi de duels, dont les points ne sont pas ceux de la
+classe.
+
+Épreuves : `tests/defiAutrement.test.mjs` (20), `tests/murDuDefi.test.mjs`
+(11), quatorze remises de défaut vues tomber ; `tools/testApi.php` 640 → 671.
+Sondes : `tools/defiAutrement.mjs` (30 exigences, trois postes),
+`tools/murDuDefi.mjs` (19 exigences).
+
+**RESTE L'IDÉE 2** (MultiKart sur le modèle du défi) : version suivante.

@@ -1964,6 +1964,12 @@ function handleTeacherClass(): void
     if ($action === 'course') {
         respond(courseDeLaClasse($classe));
     }
+    // LE MUR DU DÉFI, LU PAR L'ÉCRAN PROJETÉ — voir `murDuDefi`. Une lecture,
+    // rien d'autre, et sans aucun prénom : ce qu'elle rend s'affiche devant
+    // toute la classe.
+    if ($action === 'mur') {
+        respond(murDuDefi($classe));
+    }
 
     if ($action === 'jeu') {
         $secondes = (int) ($body['secondes'] ?? 0);
@@ -2001,6 +2007,7 @@ function handleTeacherClass(): void
                                   defi_manches = NULL, defi_duree = NULL,
                                   defi_but = NULL, defi_equipes = 0,
                                   defi_malus = NULL,
+                                  defi_classement = NULL, defi_or = NULL,
                                   duel_json = NULL, duel_tour = NULL
                            WHERE id = ?')->execute([$classe['id']]);
             respond(['ok' => true, 'defi' => null, 'dit' => 'Défi arrêté.']);
@@ -2077,6 +2084,29 @@ function handleTeacherClass(): void
         // LA PAUSE ENTRE DEUX MANCHES vit au serveur comme le reste des
         // instants : l'ardoise la lit, elle ne la décide pas.
         $pause = $manches > 1 ? DEFI_PAUSE : 0;
+        // ── SUR QUOI ON CLASSE : le score, le progrès, ou rien (paliers) ──
+        //
+        // RÉMY, 2 décembre : « mieux classer ». Voir `classementChoisi` dans
+        // lib/seance.php, qui dit pourquoi.
+        //
+        // L'OR SE CHOISIT OU SE LAISSE CALCULER, comme le but commun — et
+        // comme lui, le nombre retenu est RENDU dans la phrase de réponse :
+        // c'est celui que le professeur annonce à voix haute.
+        $classement = in_array($body['classement'] ?? '', DEFI_CLASSEMENTS, true)
+            ? (string) $body['classement'] : null;
+        $or = null;
+        $orMesure = true;
+        if ($classement === 'paliers') {
+            if (($body['or'] ?? 'auto') === 'auto' || (int) ($body['or'] ?? 0) <= 0) {
+                $choix = orDuDefi($classe, $exo,
+                    cleDeReglage($manches * $secondes, $mode, $malus, $params),
+                    $manches * $secondes);
+                $or = $choix['or'];
+                $orMesure = $choix['mesure'];
+            } else {
+                $or = max(3, min(5000, (int) $body['or']));
+            }
+        }
 
         // ── REJOUER LA MÊME SÉRIE ─────────────────────────────────────────
         //
@@ -2136,10 +2166,11 @@ function handleTeacherClass(): void
         db()->prepare('UPDATE classes SET defi_exo = ?, defi_graine = ?, defi_mode = ?,
                               defi_debut = ?, defi_fin = ?, defi_manches = ?, defi_duree = ?,
                               defi_but = ?, defi_equipes = ?, defi_malus = ?,
-                              defi_params = ?
+                              defi_params = ?, defi_classement = ?, defi_or = ?
                        WHERE id = ?')
             ->execute([$exo, $graine, $mode, $debut, $fin, $manches, $secondes,
-                       $but ?: null, $equipes, $malus, $paramsJson, $classe['id']]);
+                       $but ?: null, $equipes, $malus, $paramsJson,
+                       $classement, $or, $classe['id']]);
         // ── CE QU'ON LUI RÉPOND, ET POURQUOI C'EST PLUS QU'UNE POLITESSE ──
         //
         // QUAND IL LAISSE LE SERVEUR CALCULER LE BUT, IL DOIT LIRE LE NOMBRE :
@@ -2159,11 +2190,29 @@ function handleTeacherClass(): void
             $dit .= ' Pas encore de record sur cet exercice : ce défi va'
                   . ' l\'établir, et l\'objectif se calculera tout seul au suivant.';
         }
+        if ($classement === 'progres') {
+            $dit .= ' Classement au progrès : chacun joue contre son propre record.';
+        } elseif ($classement === 'paliers') {
+            $p = paliersPourOr((int) $or);
+            $dit .= ' Paliers : bronze à ' . $p['bronze'] . ', argent à ' . $p['argent']
+                  . ', or à ' . $p['or'] . ' points.';
+            if (!$orMesure) {
+                // ON DIT D'OÙ VIENT LE NOMBRE QUAND IL N'EST PAS MESURÉ : sans
+                // cette phrase, un or « à 15 » sur un défi d'estimation — où
+                // une question rapporte jusqu'à cent points — aurait l'air
+                // d'un défaut, alors que c'est une absence de mesure.
+                $dit .= ' (Pas encore de scores avec ces réglages : l\'or est posé à une'
+                      . ' bonne réponse toutes les quatre secondes. Il se réglera sur la'
+                      . ' classe au défi suivant.)';
+            }
+        }
         respond(['ok' => true,
                  'defi' => ['exo' => $exo, 'graine' => $graine, 'mode' => $mode,
                             'debut' => $debut, 'fin' => $fin,
                             'manches' => $manches, 'duree' => $secondes,
                             'but' => $but, 'equipes' => (bool) $equipes,
+                            'classement' => (string) $classement,
+                            'paliers' => $or ? paliersPourOr((int) $or) : null,
                             'rejoue' => $rejoue],
                  'dit' => $dit]);
     }
@@ -2695,6 +2744,9 @@ function handleTeacherLive(): void
             return is_array($p) ? $p : [];
         })(),
         'classement' => classementDuDefi($classe),
+        // Les derniers exercices défiés, pour les remettre en tête de la liste
+        // où le professeur choisit — voir `defisRecents`.
+        'defiRecents' => defisRecents($classe),
         // LE DUEL, ENTIER : chaque match de chaque tour, et le classement de
         // tout le monde — le professeur voit tout, les élèves le podium et
         // leur place. Voir `duelPourLeProf`.
@@ -2714,6 +2766,10 @@ function handleTeacherLive(): void
         'defiEquipes' => (bool) ($classe['defi_equipes'] ?? false),
         'defiBut' => max(0, (int) ($classe['defi_but'] ?? 0)),
         'defiNoms' => EQUIPES,
+        // SUR QUOI ON CLASSE CE DÉFI-CI, et ses paliers s'il en a : la liste du
+        // professeur se lit autrement dans chacun des trois cas.
+        'defiClassement' => classementChoisi($classe),
+        'defiPaliers' => paliersDuDefi($classe),
         // CE QUE LE PROFESSEUR VOIT DU JEU EN COURS : le score des deux
         // équipes, combien d'élèves y sont, et ce qui reste. C'est ce qu'il
         // annonce à voix haute pendant que ça joue.

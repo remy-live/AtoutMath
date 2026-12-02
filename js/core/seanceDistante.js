@@ -605,6 +605,14 @@ export function defiEnCours(maintenant = Math.floor(Date.now() / 1000)) {
         // le défi d'avant cette version : un parcours lancé hier ne change pas
         // de forme.
         params: (d.params && typeof d.params === 'object') ? d.params : {},
+        // SUR QUOI ON CLASSE : '' (au score), 'progres' ou 'paliers'. Rémy,
+        // 2 décembre : « mieux classer ». Les trois seuils et le record de CET
+        // élève arrivent avec le défi, UNE FOIS : la barre qu'il regarde en
+        // jouant n'a ensuite plus besoin du serveur. Voir `core/defiClassement.js`.
+        classement: d.classement === 'progres' || d.classement === 'paliers' ? d.classement : '',
+        paliers: (d.paliers && typeof d.paliers === 'object') ? d.paliers : null,
+        monRecord: (d.monRecord === null || d.monRecord === undefined)
+            ? null : Math.max(0, Math.round(Number(d.monRecord) || 0)),
         manches,
         dureeManche,
         // OÙ L'ON EN EST : la manche, ce qu'il y reste, et la pause s'il y en a

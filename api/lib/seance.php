@@ -243,7 +243,7 @@ function etatDeSeance(array $eleve): array
                               hors_seance, hors_seance_mot,
                               defi_exo, defi_graine, defi_mode, defi_debut, defi_fin,
                               defi_manches, defi_duree, defi_but, defi_equipes, defi_malus,
-                              defi_params, duel_json, duel_tour,
+                              defi_params, defi_classement, defi_or, duel_json, duel_tour,
                               jeu_type, jeu_graine, jeu_debut, jeu_fin, jeu_reglages
                          FROM classes WHERE id = ?');
     // LE BATTEMENT FAIT AVANCER LE DUEL : si le tour est fini et ses scores
@@ -534,7 +534,7 @@ function etatDeSeance(array $eleve): array
         // répond ; après, on regarde. Un seul champ obligerait l'écran à
         // deviner lequel des deux il tient, et il le devinerait en comparant
         // des horloges — celle du serveur et la sienne.
-        'defi'        => defiEnCours($classe),
+        'defi'        => defiPourLEleve($classe, (string) $eleve['id']),
         // LE JEU DE CLASSE PASSE PAR LA MÊME PORTE QUE LE DÉFI.
         //
         // RÉMY : « Fais tout ». C'est ce champ-ci qui fait qu'une ardoise
@@ -650,8 +650,186 @@ function defiEnCours(array $classe): ?array
         'manches' => max(1, (int) ($classe['defi_manches'] ?? 1)),
         'duree'   => max(1, (int) ($classe['defi_duree'] ?? 0)) ?: null,
         'pause'   => DEFI_PAUSE,
+        // SUR QUOI ON CLASSE : '' (au score), 'progres' ou 'paliers' — et les
+        // trois seuils quand ce sont des paliers. Voir `classementChoisi`.
+        'classement' => classementChoisi($classe),
+        'paliers' => paliersDuDefi($classe),
         'fin'    => $fin,
     ];
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * CLASSER AUTREMENT : AU PROGRÈS, OU PAS DU TOUT (LES PALIERS)
+ * ─────────────────────────────────────────────────────────────────────────────
+ *
+ * RÉMY, 2 décembre : « Les défis de la classe ca cartonne, peut être améliorer
+ * ou mieux classer, ou penser encore à un autres système. » Puis, aux idées
+ * proposées : « ok pour 1,2,3,4,5 ». Ceci est la 3 et la 4.
+ *
+ * LE DÉFAUT QU'ELLES CORRIGENT : au score, le podium est celui des trois plus
+ * rapides de la classe, et ils l'étaient déjà la semaine dernière. Les vingt-
+ * sept autres jouent pour une « place » — douzième, dix-neuvième — qui ne dit
+ * rien de ce qu'ils ont appris.
+ *
+ *   · AU PROGRÈS — chacun contre SON record sur ce défi-là. On classe l'écart,
+ *     et le podium devient accessible à n'importe qui : passer de 4 à 9 vaut
+ *     mieux que rester à 22.
+ *   · LES PALIERS — aucun classement, aucun prénom. Trois seuils connus avant
+ *     de commencer, que toute la classe peut franchir le même jour.
+ */
+
+/** Les façons de classer qui ne sont pas « au score ». */
+const DEFI_CLASSEMENTS = ['progres', 'paliers'];
+
+/** '' (au score), 'progres' ou 'paliers'. Toute autre valeur vaut « au score ». */
+function classementChoisi(array $classe): string
+{
+    $c = (string) ($classe['defi_classement'] ?? '');
+    return in_array($c, DEFI_CLASSEMENTS, true) ? $c : '';
+}
+
+/**
+ * L'EMPREINTE DES RÉGLAGES D'UN DÉFI — ce qui fait que deux scores se comparent.
+ *
+ * LA DURÉE DE JEU (manches × secondes), LE MODE, LE PRIX D'UNE FAUTE, LA MARCHE.
+ * Un record fait en trois minutes n'est pas battable en une ; un QCM ne se
+ * compare pas à une saisie ; et la marche 1 d'un exercice n'est pas la marche 5.
+ * La GRAINE, elle, n'y est pas : deux séries tirées du même exercice se valent,
+ * c'est tout le principe du record.
+ *
+ * LA FAÇON DE CLASSER N'Y EST PAS NON PLUS : un score fait dans un défi au
+ * classement ordinaire est un record personnel comme un autre.
+ */
+function cleDeReglage(int $secondesDeJeu, string $mode, int $malus, array $params): string
+{
+    ksort($params);
+    return substr(md5(json_encode([
+        max(0, $secondesDeJeu), $mode === 'saisie' ? 'saisie' : 'qcm',
+        max(0, min(2, $malus)), $params ?: new stdClass(),
+    ])), 0, 12);
+}
+
+/** La même empreinte, lue sur la ligne de la classe : le défi en cours ou tout juste fini. */
+function reglageDuDefi(array $classe): string
+{
+    $p = json_decode((string) ($classe['defi_params'] ?? ''), true);
+    $manches = max(1, (int) ($classe['defi_manches'] ?? 1));
+    $duree = (int) ($classe['defi_duree'] ?? 0)
+        ?: max(0, (int) ($classe['defi_fin'] ?? 0) - (int) ($classe['defi_debut'] ?? 0));
+    $malus = ($classe['defi_malus'] ?? null) === null
+        ? DEFI_MALUS_PAR_DEFAUT : (int) $classe['defi_malus'];
+    return cleDeReglage($manches * $duree, (string) ($classe['defi_mode'] ?? 'qcm'),
+        $malus, is_array($p) ? $p : []);
+}
+
+/**
+ * LE RECORD DE CHAQUE ÉLÈVE SUR CE DÉFI-LÀ — même exercice, mêmes réglages.
+ *
+ * ON LE CALCULE, ON NE LE RANGE PAS : c'est une lecture des scores qu'on a
+ * déjà, comme le record de la classe. Et le défi en cours n'y entre pas — on
+ * ne mesure pas un progrès par rapport à ce qu'on est en train de faire.
+ *
+ * @return array<string,int> identifiant d'élève → son meilleur score d'avant
+ */
+function recordsPersonnels(array $classe, string $exo, string $reglage, int $saufDebut = 0): array
+{
+    if ($exo === '' || $reglage === '') {
+        return [];
+    }
+    $s = db()->prepare(
+        'SELECT student_id, MAX(COALESCE(points, bonnes)) AS record
+           FROM defi_scores
+          WHERE class_id = ? AND exo = ? AND reglage = ? AND defi_debut <> ?
+          GROUP BY student_id'
+    );
+    $s->execute([$classe['id'], $exo, $reglage, $saufDebut]);
+    $out = [];
+    foreach ($s->fetchAll() as $l) {
+        $out[(string) $l['student_id']] = (int) $l['record'];
+    }
+    return $out;
+}
+
+/**
+ * LES TROIS SEUILS, À PARTIR DE CELUI DE L'OR.
+ *
+ * UN TIERS, DEUX TIERS, TOUT. Un seul nombre à choisir et à annoncer — « l'or
+ * est à quinze » —, et les deux autres se devinent. Arrondis vers le haut : un
+ * bronze à « 4,67 » n'existe pas, et l'arrondir vers le bas donnerait parfois
+ * le bronze pour une seule bonne réponse.
+ *
+ * @return array{bronze:int, argent:int, or:int}
+ */
+function paliersPourOr(int $or): array
+{
+    $or = max(3, min(5000, $or));
+    return ['bronze' => (int) ceil($or / 3), 'argent' => (int) ceil(2 * $or / 3), 'or' => $or];
+}
+
+/** Les paliers du défi de cette classe, ou null quand il ne se joue pas ainsi. */
+function paliersDuDefi(array $classe): ?array
+{
+    if (classementChoisi($classe) !== 'paliers') {
+        return null;
+    }
+    return paliersPourOr((int) ($classe['defi_or'] ?? 0));
+}
+
+/** 'or', 'argent', 'bronze' — ou '' sous le premier seuil. */
+function medailleDe(int $points, array $paliers): string
+{
+    foreach (['or', 'argent', 'bronze'] as $m) {
+        if ($points >= (int) $paliers[$m]) {
+            return $m;
+        }
+    }
+    return '';
+}
+
+/**
+ * LE SEUIL DE L'OR QUAND LE PROFESSEUR LAISSE LE SERVEUR LE CHOISIR.
+ *
+ * MESURÉ SUR CETTE CLASSE QUAND C'EST POSSIBLE : le record personnel de chacun
+ * sur ce défi-là, et l'or au niveau qu'UN QUART de la classe a déjà atteint.
+ * Par construction un élève sur quatre l'a déjà fait, et les trois autres ont
+ * une marche à monter — c'est exactement la définition d'un bon seuil.
+ *
+ * ET SANS MESURE, ON LE DIT. À moins de cinq élèves déjà passés, l'or vaut une
+ * bonne réponse toutes les quatre secondes de jeu : juste pour un défi de
+ * calcul d'une minute (quinze), faux pour un défi d'estimation où une question
+ * rapporte jusqu'à cent points. Le serveur ne sait pas lequel des deux il
+ * lance ; il répond donc `mesure => false`, et la phrase rendue au professeur
+ * lui dit de choisir lui-même s'il le faut.
+ *
+ * @return array{or:int, mesure:bool}
+ */
+function orDuDefi(array $classe, string $exo, string $reglage, int $secondesDeJeu): array
+{
+    $records = array_values(recordsPersonnels($classe, $exo, $reglage));
+    if (count($records) >= 5) {
+        sort($records);
+        $rang = (int) ceil(0.75 * count($records)) - 1;
+        return ['or' => max(3, $records[$rang]), 'mesure' => true];
+    }
+    return ['or' => max(3, (int) ceil($secondesDeJeu / 4)), 'mesure' => false];
+}
+
+/**
+ * LE DÉFI TEL QUE CET ÉLÈVE-LÀ LE REÇOIT : le défi de tous, plus SON record
+ * quand on classe au progrès — c'est la barre qu'il regarde en jouant.
+ *
+ * UNE LECTURE DE PLUS PAR BATTEMENT, ET SEULEMENT DANS CE MODE : au score ou
+ * aux paliers, rien ne change dans ce que le serveur fait toutes les dix
+ * secondes pour trente ardoises.
+ */
+function defiPourLEleve(array $classe, string $eleveId): ?array
+{
+    $d = defiEnCours($classe);
+    if ($d && $d['classement'] === 'progres') {
+        $r = recordsPersonnels($classe, $d['exo'], reglageDuDefi($classe), $d['debut']);
+        $d['monRecord'] = $r[$eleveId] ?? null;
+    }
+    return $d;
 }
 
 /**
@@ -715,6 +893,60 @@ function tableauDuDefi(array $classe, string $eleveId): ?array
             ];
         }
     }
+    // ── AU PROGRÈS, OU AUX PALIERS : LE PODIUM CHANGE DE NATURE ──────────
+    //
+    // RÉMY : « mieux classer ». Voir `classementChoisi`.
+    $classement = classementChoisi($classe);
+    $extra = ['classement' => $classement];
+    if ($classement === 'progres') {
+        $records = recordsPersonnels($classe, (string) ($classe['defi_exo'] ?? ''),
+            reglageDuDefi($classe), $debut);
+        $rangs = lignesAuProgres($lignes, $records);
+        // LE PODIUM EST CELUI DES PROGRÈS, ET SEULEMENT DES VRAIS : on n'y
+        // monte pas pour avoir fait « +0 », encore moins « −3 ». Un podium à
+        // une seule marche, ou vide, est un résultat honnête.
+        $podium = [];
+        foreach ($rangs as $l) {
+            if ($l['progres'] !== null && $l['progres'] > 0 && count($podium) < 3) {
+                $podium[] = [
+                    'prenom' => dechiffrer($l['first_name']),
+                    'bonnes' => (int) $l['bonnes'],
+                    'points' => (int) $l['points'],
+                    'progres' => $l['progres'],
+                ];
+            }
+        }
+        $avecRecord = 0;
+        foreach ($rangs as $i => $l) {
+            $avecRecord += $l['record'] !== null ? 1 : 0;
+            if ($l['student_id'] === $eleveId && $moi) {
+                $moi['record'] = $l['record'];
+                $moi['progres'] = $l['progres'];
+                // SA PLACE AU PROGRÈS — et aucune quand il n'avait pas de
+                // record : on ne classe pas un écart qui n'existe pas.
+                $moi['rang'] = $l['record'] === null ? null : $i + 1;
+            }
+        }
+        $extra['avecRecord'] = $avecRecord;
+    } elseif ($classement === 'paliers') {
+        $paliers = paliersDuDefi($classe);
+        $medailles = ['or' => 0, 'argent' => 0, 'bronze' => 0];
+        foreach ($lignes as $l) {
+            $m = medailleDe((int) $l['points'], $paliers);
+            if ($m !== '') {
+                $medailles[$m]++;
+            }
+        }
+        // AUCUN PRÉNOM NE PART : c'est la règle de ce mode, et elle se tient
+        // au serveur — un podium qu'on n'envoie pas ne peut pas s'afficher.
+        $podium = [];
+        if ($moi) {
+            $moi['medaille'] = medailleDe($moi['points'], $paliers);
+            $moi['rang'] = null;
+        }
+        $extra['paliers'] = $paliers;
+        $extra['medailles'] = $medailles;
+    }
     // ── CE QUE LA CLASSE A FAIT ENSEMBLE, ET LE RECORD ───────────────────
     //
     // RÉMY : « Le défi ca cartonne, des idées dans ce style ». Le tableau de
@@ -725,7 +957,7 @@ function tableauDuDefi(array $classe, string $eleveId): ?array
     // recharge sa page pendant les cinq minutes d'affichage doit lire la même
     // chose que son voisin, et une valeur gardée en mémoire aurait disparu.
     $cumul = cumulDuDefi($classe);
-    return [
+    return $extra + [
         'debut' => $debut,
         'exo' => (string) ($classe['defi_exo'] ?? ''),
         'podium' => $podium,
@@ -864,6 +1096,45 @@ function recordDeLaClasse(array $classe, string $exo, int $saufDebut = 0): ?arra
 }
 
 /**
+ * LES DERNIERS EXERCICES DÉFIÉS DANS CETTE CLASSE, du plus récent au plus ancien.
+ *
+ * RÉMY, 2 décembre : « Les défis de la classe ca cartonne, peut être améliorer
+ * ou mieux classer ». Un défi se REJOUE — c'est ce qui le fait marcher, battre
+ * le record de la semaine dernière —, et la liste où on le choisit rangeait
+ * deux cents exercices par ordre alphabétique. Ceux-ci passent devant.
+ *
+ * AU SERVEUR ET NON DANS LE NAVIGATEUR : il lance ses défis depuis le poste de
+ * la salle et les prépare depuis chez lui. Une mémoire locale ne se souvient
+ * que d'un des deux.
+ *
+ * Le préfixe « duel: » est retiré : un tournoi range ses scores à part (voir
+ * `enregistrerScoreDefi`), mais c'est bien le même exercice qu'on relancera.
+ */
+function defisRecents(array $classe, int $combien = 8): array
+{
+    $s = db()->prepare(
+        'SELECT exo, MAX(defi_debut) AS dernier
+           FROM defi_scores
+          WHERE class_id = ? AND exo IS NOT NULL AND exo <> ?
+          GROUP BY exo
+          ORDER BY dernier DESC
+          LIMIT 24'
+    );
+    $s->execute([$classe['id'], '']);
+    $vus = [];
+    foreach ($s->fetchAll() as $l) {
+        $exo = preg_replace('/^duel:/', '', (string) $l['exo']);
+        if ($exo !== '' && !in_array($exo, $vus, true)) {
+            $vus[] = $exo;
+        }
+        if (count($vus) >= $combien) {
+            break;
+        }
+    }
+    return $vus;
+}
+
+/**
  * LE BUT COMMUN, CALCULÉ PAR LE SERVEUR QUAND ON LUI LAISSE.
  *
  * ─────────────────────────────────────────────────────────────────────────────
@@ -916,7 +1187,9 @@ function enregistrerScoreDefi(array $eleve, int $bonnes, int $total, int $ms,
     // avant l'écriture qui suit. Sans cela, l'INSERT plus bas doit faire MONTER
     // cette lecture en écriture, et SQLite refuse net dès qu'une autre ardoise a
     // écrit entre-temps — ce qui, dans un défi, est le cas par construction.
-    $classe = lireUne('SELECT id, defi_debut, defi_fin, defi_exo, duel_tour FROM classes WHERE id = ?',
+    $classe = lireUne('SELECT id, defi_debut, defi_fin, defi_exo, duel_tour,
+                              defi_mode, defi_manches, defi_duree, defi_malus, defi_params
+                         FROM classes WHERE id = ?',
         [$eleve['class_id']]);
     $debut = (int) ($classe['defi_debut'] ?? 0);
     $fin = (int) ($classe['defi_fin'] ?? 0);
@@ -943,6 +1216,10 @@ function enregistrerScoreDefi(array $eleve, int $bonnes, int $total, int $ms,
     if (($classe['duel_tour'] ?? null) !== null) {
         $exo = 'duel:' . $exo;
     }
+    // ET L'EMPREINTE DES RÉGLAGES AVEC LUI : c'est elle qui dira, au défi
+    // suivant, si ce score-ci est un record qu'on peut battre à armes égales.
+    // Voir `cleDeReglage`.
+    $reglage = reglageDuDefi($classe);
 
     $deja = lireUne('SELECT id, COALESCE(points, bonnes) AS points FROM defi_scores
                       WHERE class_id = ? AND defi_debut = ? AND student_id = ?',
@@ -953,16 +1230,51 @@ function enregistrerScoreDefi(array $eleve, int $bonnes, int $total, int $ms,
             return ['ok' => true, 'dit' => 'Score déjà enregistré.'];
         }
         ecrireMalgreLaRuee('UPDATE defi_scores SET bonnes = ?, total = ?, ms = ?, points = ?,
-                                  exo = ? WHERE id = ?',
-            [$bonnes, $total, $ms, $points, $exo, $deja['id']]);
+                                  exo = ?, reglage = ? WHERE id = ?',
+            [$bonnes, $total, $ms, $points, $exo, $reglage, $deja['id']]);
         return ['ok' => true, 'dit' => 'Score mis à jour.'];
     }
     ecrireMalgreLaRuee('INSERT INTO defi_scores
-                     (id, class_id, student_id, defi_debut, bonnes, total, ms, points, exo)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                     (id, class_id, student_id, defi_debut, bonnes, total, ms, points, exo, reglage)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [uuidv4(), $eleve['class_id'], $eleve['id'], $debut,
-            $bonnes, $total, $ms, $points, $exo]);
+            $bonnes, $total, $ms, $points, $exo, $reglage]);
     return ['ok' => true, 'dit' => 'Score enregistré.'];
+}
+
+/**
+ * RANGE LES LIGNES D'UN DÉFI AU PROGRÈS : le plus gros écart d'abord.
+ *
+ * CEUX QUI N'AVAIENT PAS DE RECORD VIENNENT APRÈS, dans l'ordre du score : ils
+ * ne sont pas « derniers », ils ne sont pas classés — et c'est pour cela que
+ * chaque ligne porte `record` à null plutôt qu'un progrès inventé.
+ *
+ * À ÉGALITÉ DE PROGRÈS, le score départage, puis le temps : l'ordre d'entrée
+ * (celui de la requête) est gardé, et `usort` n'étant stable que depuis PHP 8,
+ * on le dit à la main avec le rang d'origine.
+ *
+ * @param array<int,array> $lignes   triées au score, comme la requête les rend
+ * @param array<string,int> $records identifiant d'élève → record d'avant
+ */
+function lignesAuProgres(array $lignes, array $records): array
+{
+    foreach ($lignes as $i => &$l) {
+        $r = $records[(string) $l['student_id']] ?? null;
+        $l['record'] = $r;
+        $l['progres'] = $r === null ? null : (int) $l['points'] - $r;
+        $l['_rang'] = $i;
+    }
+    unset($l);
+    usort($lignes, function ($a, $b) {
+        if (($a['record'] === null) !== ($b['record'] === null)) {
+            return $a['record'] === null ? 1 : -1;
+        }
+        if ($a['record'] !== null && $a['progres'] !== $b['progres']) {
+            return $b['progres'] <=> $a['progres'];
+        }
+        return $a['_rang'] <=> $b['_rang'];
+    });
+    return $lignes;
 }
 
 /**
@@ -983,19 +1295,117 @@ function classementDuDefi(array $classe): array
         // l'ordre est exactement celui d'avant ; pour un défi d'estimation,
         // c'est le seul ordre qui ait un sens. `COALESCE` : voir
         // `tableauDuDefi`, et c'est le MÊME tri — obligatoirement.
-        'SELECT d.bonnes, d.total, d.ms,
+        'SELECT d.student_id, d.bonnes, d.total, d.ms,
                 COALESCE(d.points, d.bonnes) AS points, e.first_name
            FROM defi_scores d JOIN students e ON e.id = d.student_id
           WHERE d.class_id = ? AND d.defi_debut = ?
           ORDER BY COALESCE(d.points, d.bonnes) DESC, d.ms ASC'
     );
     $s->execute([$classe['id'], $debut]);
-    return array_map(fn ($l) => [
-        'prenom' => dechiffrer($l['first_name']),
-        'bonnes' => (int) $l['bonnes'],
-        'total'  => (int) $l['total'],
-        'points' => (int) $l['points'],
-    ], $s->fetchAll());
+    $lignes = $s->fetchAll();
+    // LE PROFESSEUR LIT LA MÊME CHOSE QUE LA CLASSE, dans le même ordre : au
+    // progrès, sa liste est rangée par écart et porte le record de chacun ;
+    // aux paliers, elle reste au score — c'est SA liste, il la lit seul — et
+    // porte la médaille.
+    $classement = classementChoisi($classe);
+    $paliers = paliersDuDefi($classe);
+    if ($classement === 'progres') {
+        $lignes = lignesAuProgres($lignes, recordsPersonnels($classe,
+            (string) ($classe['defi_exo'] ?? ''), reglageDuDefi($classe), $debut));
+    }
+    return array_map(function ($l) use ($classement, $paliers) {
+        $ligne = [
+            'prenom' => dechiffrer($l['first_name']),
+            'bonnes' => (int) $l['bonnes'],
+            'total'  => (int) $l['total'],
+            'points' => (int) $l['points'],
+        ];
+        if ($classement === 'progres') {
+            $ligne['record'] = $l['record'];
+            $ligne['progres'] = $l['progres'];
+        } elseif ($paliers) {
+            $ligne['medaille'] = medailleDe((int) $l['points'], $paliers);
+        }
+        return $ligne;
+    }, $lignes);
+}
+
+/**
+ * LE MUR DE LA CLASSE — ce que l'écran projeté lit pendant un défi.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ *
+ * RÉMY, 2 décembre : « Les défis de la classe ca cartonne, peut être améliorer
+ * […] ou penser encore à un autres système. » Puis « ok pour 5 » : le défi
+ * coopératif qu'on VOIT, au tableau, pendant qu'il se joue.
+ *
+ * LA BARRE DE LA CLASSE EXISTAIT DÉJÀ, mais sur trente ardoises : chacun la
+ * regardait seul, entre deux calculs. Au mur, c'est toute la classe qui lève
+ * les yeux sur le même objet — et c'est le professeur qui commente.
+ *
+ * ── AUCUN PRÉNOM, AUCUN SCORE INDIVIDUEL ──────────────────────────────────
+ *
+ * Ce qui est projeté est lu par trente élèves. On n'y met donc que ce que la
+ * classe a fait ENSEMBLE : le total, le but, le record, les deux équipes s'il
+ * y en a, et les médailles COMPTÉES s'il y a des paliers. Le classement
+ * nominatif reste sur l'écran du professeur, qui choisit de le montrer ou non.
+ *
+ * ── UNE LECTURE LÉGÈRE, ET À PART DU DIRECT ───────────────────────────────
+ *
+ * Le direct (`/teacher/live`) porte les écrans des trente élèves : le relire
+ * toutes les deux secondes et demie pour en tirer un nombre serait payer trente
+ * lignes pour une. Ceci ne lit que les scores du défi.
+ *
+ * ET ELLE N'ÉCRIT RIEN, NI NE DEMANDE RIEN AUX ARDOISES : les scores arrivent
+ * par le battement de chacune, comme avant. Le mur ne fait que regarder.
+ */
+function murDuDefi(array $classe): array
+{
+    $debut = (int) ($classe['defi_debut'] ?? 0);
+    $fin = (int) ($classe['defi_fin'] ?? 0);
+    $exo = (string) ($classe['defi_exo'] ?? '');
+    $vide = ['maintenant' => time(), 'defi' => null];
+    if (!$debut || !$fin || $exo === '') {
+        return $vide;
+    }
+    $cumul = cumulDuDefi($classe);
+    $paliers = paliersDuDefi($classe);
+    $medailles = null;
+    if ($paliers) {
+        $medailles = ['or' => 0, 'argent' => 0, 'bronze' => 0];
+        $s = db()->prepare('SELECT COALESCE(points, bonnes) AS points FROM defi_scores
+                             WHERE class_id = ? AND defi_debut = ?');
+        $s->execute([$classe['id'], $debut]);
+        foreach ($s->fetchAll() as $l) {
+            $m = medailleDe((int) $l['points'], $paliers);
+            if ($m !== '') {
+                $medailles[$m]++;
+            }
+        }
+    }
+    $manches = max(1, (int) ($classe['defi_manches'] ?? 1));
+    $record = recordDeLaClasse($classe, $exo, $debut);
+    return [
+        'maintenant' => time(),
+        'defi' => [
+            'exo' => $exo,
+            'debut' => $debut,
+            'fin' => $fin,
+            'manches' => $manches,
+            'duree' => max(1, (int) ($classe['defi_duree'] ?? 0)) ?: null,
+            'pause' => $manches > 1 ? DEFI_PAUSE : 0,
+            'duel' => ($classe['duel_tour'] ?? null) !== null,
+        ],
+        'total' => $cumul['points'],
+        'participants' => $cumul['participants'],
+        'but' => max(0, (int) ($classe['defi_but'] ?? 0)),
+        'record' => $record ? (int) $record['points'] : 0,
+        'equipes' => !empty($classe['defi_equipes']) ? $cumul['equipes'] : null,
+        'noms' => EQUIPES,
+        'classement' => classementChoisi($classe),
+        'paliers' => $paliers,
+        'medailles' => $medailles,
+    ];
 }
 
 /**

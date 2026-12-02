@@ -16320,6 +16320,77 @@ body.en-boite > #app-container { background: none; }
 }
 .defi-record--neuf b, .defi-record--neuf small { color: inherit; }
 
+/* ── CLASSER AUTREMENT : AU PROGRÈS, OU AUX PALIERS ─────────────────────────
+   RÉMY, 2 décembre : « Les défis de la classe ca cartonne, peut être améliorer
+   ou mieux classer ». Au score, le podium est celui des trois plus rapides, et
+   ils l'étaient déjà la semaine dernière. Voir core/defiClassement.js.
+
+   SA BARRE À LUI vit dans la même bande que celle de la classe, sous la jauge
+   du temps : c'est la seule place qui ne pousse pas les réponses hors de
+   l'écran d'un téléphone. Elle est plus haute que la jauge du temps (14 px
+   contre 10) parce qu'elle porte deux crans, et qu'un cran de dix pixels de
+   haut ne se voit pas. */
+.defi-perso { text-align: left; }
+.defi-jauge--perso { background: var(--primary); transition: width .3s ease-out; }
+.defi-barre--crans { position: relative; height: 14px; }
+/* LES DEUX CRANS — bronze et argent ; l'or est le bout de la barre. Ils sont
+   de la couleur du FOND et non d'une couleur à eux : ils découpent la barre,
+   pleine ou vide, et se lisent dans les deux thèmes sans qu'on ait à choisir. */
+.defi-cran {
+    position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px;
+    background: var(--bg-panel);
+}
+/* LA COULEUR DE LA MÉDAILLE NE PORTE QUE LA JAUGE ET LE CADRE, jamais du
+   texte : un bronze lisible sur fond clair ne l'est pas sur fond sombre, et
+   l'inverse pour l'argent. Le nom de la médaille, lui, est écrit en toutes
+   lettres dans la couleur du texte. */
+.defi-perso--bronze .defi-jauge--perso { background: #b4703a; }
+.defi-perso--argent .defi-jauge--perso { background: #8b97a8; }
+.defi-perso--or .defi-jauge--perso { background: #e0a800; }
+.defi-perso--battu .defi-jauge--perso { background: var(--warning); }
+.defi-perso--battu .defi-but-ligne > span:first-child { color: var(--warning-texte); }
+.defi-paliers { display: inline-flex; gap: 12px; flex-wrap: wrap; }
+.defi-palier { color: var(--text-muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.defi-palier--pris { color: var(--text-main); font-weight: 900; }
+
+/* LA FIN AU PROGRÈS : l'écart d'abord, et en grand — dans ce mode, c'est lui
+   le résultat. Le podium vient après. */
+.defi-progres {
+    margin: 14px 0; padding: 14px; border-radius: 14px; background: var(--bg-hover);
+    font-weight: 700; font-size: clamp(1rem, 3.2vmin, 1.25rem);
+}
+.defi-progres small {
+    display: block; margin-top: 4px; color: var(--text-muted);
+    font-weight: 700; font-size: .85em;
+}
+.defi-progres-ecart {
+    display: block; font-size: clamp(2.4rem, 10vmin, 4rem); font-weight: 900;
+    line-height: 1.1; color: var(--text-muted); font-variant-numeric: tabular-nums;
+}
+.defi-progres--mieux, .defi-progres--neuf {
+    background: color-mix(in srgb, var(--success) 14%, transparent);
+}
+.defi-progres--mieux .defi-progres-ecart { color: var(--success-texte); }
+.defi-sous--titre { font-weight: 900; letter-spacing: .08em; font-size: .8rem; margin-top: 14px; }
+
+/* LA FIN AUX PALIERS : sa médaille, puis la classe en trois nombres. AUCUN
+   PRÉNOM — le serveur n'en envoie pas dans ce mode. */
+.defi-medaille-moi {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    margin: 12px 0; padding: 14px; border-radius: 16px;
+    background: var(--bg-hover); border: 3px solid var(--border);
+}
+.defi-medaille-moi--bronze { border-color: #b4703a; }
+.defi-medaille-moi--argent { border-color: #8b97a8; }
+.defi-medaille-moi--or { border-color: #e0a800; }
+.defi-medaille-signe { font-size: clamp(3rem, 14vmin, 5.5rem); line-height: 1.1; }
+.defi-medaille-nom { font-weight: 900; letter-spacing: .1em; }
+.defi-medaille-moi small { color: var(--text-muted); font-weight: 700; }
+.defi-medailles {
+    display: flex; justify-content: center; gap: 22px; margin: 8px 0 2px;
+    font-size: clamp(1.3rem, 5vmin, 2rem); font-variant-numeric: tabular-nums;
+}
+
 /* ── L'ANGLE À ESTIMER, DANS LE DÉFI ───────────────────────────────────────
    RÉMY : « plus il est proche, plus il a de points et après si c'est une
    classe en séance, on peut récupérer les high score, c'est motivant ».
@@ -19211,6 +19282,106 @@ body.visite-en-cours .modal-overlay > * {
 .kpj-marche i { font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; }
 .kpj-podium p { margin: 12px 0 0; color: #cbd5e1; font-size: clamp(.9rem, 2vmin, 1.2rem); }
 @media (prefers-reduced-motion: reduce) { .kpj-kart { transition: none; } }
+
+/* ── LE MUR DE LA CLASSE, PROJETÉ ───────────────────────────────────────────
+   RÉMY, 2 décembre : « Les défis de la classe ca cartonne, peut être améliorer
+   […] ou penser encore à un autres système. » Puis « ok pour 5 » : le défi
+   coopératif qu'on voit au tableau. Voir ui/murDuDefiUI.js.
+
+   SOMBRE ET EN DUR, comme la course projetée : c'est un écran de
+   vidéoprojecteur, lu du fond de la salle, et il ne suit pas le thème du poste
+   du professeur — un mur de briques sur fond clair, projeté en plein jour, ne
+   se voit pas.
+
+   AU-DESSUS DE TOUT, comme elle : il recouvre la console pendant qu'on joue. */
+.mdd-voile {
+    position: fixed; inset: 0; z-index: 2147478900;
+    display: flex; flex-direction: column; gap: clamp(6px, 1.4vh, 14px);
+    padding: max(12px, env(safe-area-inset-top, 0px)) clamp(12px, 3vw, 44px) 14px;
+    background: #0b1220; color: #f8fafc; overflow: hidden;
+}
+.mdd-tete { display: flex; align-items: center; gap: 16px; }
+.mdd-titre { margin: 0; flex: 1; font-size: clamp(1.1rem, 2.4vw, 1.9rem); font-weight: 900; }
+.mdd-titre span { color: #cbd5e1; font-weight: 700; }
+.mdd-fermer {
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer; flex: none;
+    border: 2px solid #64748b; background: #1e293b; color: #f8fafc; font-size: 1.1rem; font-weight: 800;
+}
+.mdd-lancer {
+    min-height: 44px; padding: 8px 18px; border-radius: 12px; cursor: pointer; flex: none;
+    border: 2px solid #f8fafc; background: #f8fafc; color: #0b1220; font: inherit; font-weight: 900;
+}
+/* LE MÊME PIÈGE QUE PARTOUT : [hidden] a une spécificité de zéro, et il
+   suffit d'un « display » posé plus tard pour que le bouton reste à l'écran
+   pendant le défi — où il en lancerait un autre par-dessus. */
+.mdd-lancer[hidden] { display: none; }
+.mdd-fermer:focus-visible, .mdd-lancer:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+@media (hover: hover) {
+    .mdd-fermer:hover { border-color: #f8fafc; }
+    .mdd-lancer:hover { background: #e2e8f0; }
+}
+/* LES DEUX NOMBRES QU'ON LIT DU FOND DE LA SALLE : ce que la classe a marqué,
+   et le temps qui reste. Le reste de l'écran est le mur. */
+.mdd-chiffres { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.mdd-total, .mdd-temps { display: flex; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
+.mdd-total b, .mdd-temps b { font-size: clamp(2.6rem, 9vmin, 6.5rem); font-weight: 900; line-height: 1; }
+.mdd-total span { font-size: clamp(1.4rem, 4.5vmin, 3.2rem); font-weight: 800; color: #94a3b8; }
+.mdd-total small, .mdd-temps small { font-size: clamp(.9rem, 2.2vmin, 1.4rem); font-weight: 700; color: #cbd5e1; }
+.mdd-temps { flex-direction: row-reverse; }
+.mdd-temps--presse b { color: #fbbf24; }
+.mdd-voile--atteint .mdd-total b { color: #fbbf24; }
+/* ── LE MUR ──
+   Les rangées s'empilent PAR LE BAS (justify-content: flex-end) : un mur se
+   monte du sol. La hauteur d'une brique se règle sur le nombre de rangées, pour
+   que douze rangées tiennent sans défilement et que quatre ne soient pas des
+   lignes de trois pixels. */
+.mdd-mur {
+    flex: 1; min-height: 0; width: min(100%, 1500px); margin: 0 auto;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    --mdd-joint: clamp(2px, .45vmin, 6px);
+    /* ET JAMAIS PLUS HAUTE QUE LA MOITIÉ DE SA LARGEUR. La première écriture
+       bornait la hauteur à 64 px : avec six rangées sur un écran de 1366 px,
+       cela donnait des briques de 59 × 64 — des pavés debout, mesurés par
+       tools/murDuDefi.mjs. Une brique fait un vingtième du mur de large — un
+       dixième quand le mur est petit, voir RANG_ETROIT — ; on en prend un peu
+       moins de la moitié en hauteur. */
+    --mdd-h: max(12px, min(calc((100vh - 300px) / var(--mdd-rangs, 6) - var(--mdd-joint)),
+                           calc(min(100vw, 1500px) / (var(--mdd-par-rang, 20) * 2.3))));
+    gap: var(--mdd-joint); padding: 0 2.8% 6px; overflow: hidden;
+    border-bottom: 6px solid #334155;
+}
+.mdd-rang {
+    display: grid; grid-template-columns: repeat(var(--mdd-par-rang, 20), minmax(0, 1fr));
+    gap: var(--mdd-joint); height: var(--mdd-h); flex: none;
+    transform: translateX(calc(-25% / var(--mdd-par-rang, 20)));
+}
+/* UNE RANGÉE SUR DEUX EST DÉCALÉE D'UNE DEMI-BRIQUE — c'est ce qui en fait un
+   mur et non un tableau. Un pourcentage de translation se compte sur la
+   largeur de la RANGÉE : à vingt briques, une brique en vaut 5 %, donc ±1,25 %
+   de part et d'autre font la demi-brique — soit 25 % divisés par le nombre de
+   briques, ce qui vaut aussi pour les rangées de dix. */
+.mdd-rang--decale { transform: translateX(calc(25% / var(--mdd-par-rang, 20))); }
+.mdd-brique { border-radius: clamp(2px, .5vmin, 6px); }
+/* LE MUR À CONSTRUIRE, EN CREUX : c'est lui, l'objectif. On voit ce qu'il
+   reste à poser sans lire un nombre. */
+.mdd-brique--creux { box-shadow: inset 0 0 0 2px rgba(148, 163, 184, .34); }
+.mdd-brique--posee { background: #e2713a; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .22); }
+/* DEUX TEINTES DE BRIQUE, pour qu'un mur plein ne soit pas un aplat. */
+.mdd-brique--posee:nth-child(3n + 1) { background: #d4602d; }
+.mdd-brique--posee:nth-child(5n + 2) { background: #ec8650; }
+/* AU-DESSUS DE LA CIBLE : en or. On ne s'arrête pas d'être fier parce qu'on a fini. */
+.mdd-brique--bonus { background: #fbbf24; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .2); }
+.mdd-brique--neuve { animation: mdd-pose .42s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+@keyframes mdd-pose {
+    from { transform: translateY(-140%) scale(.7); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .mdd-brique--neuve { animation: none; } }
+.mdd-phrase { margin: 0; text-align: center; font-size: clamp(1.1rem, 3.2vmin, 2.2rem); font-weight: 800; min-height: 1.3em; }
+.mdd-voile--atteint .mdd-phrase { color: #fbbf24; }
+.mdd-legende { margin: 0; text-align: center; font-size: clamp(.85rem, 1.9vmin, 1.2rem); font-weight: 600; color: #cbd5e1; }
+.mdd-point { color: #64748b; }
+.mdd-muet { color: #fbbf24; }
 
 /* ── UN JEU DE CLASSE POSÉ DANS LE CADRE DU MENEUR ───────────────────────
    RÉMY : « j'aimerai bien avoir les jeux plateaux dispo/demo dans les derniers

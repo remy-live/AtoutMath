@@ -4154,6 +4154,232 @@ $r = json('/defi/score', ['bonnes' => 99, 'total' => 99, 'ms' => 1000], $jetonZo
 verifier('SANS DÉFI OUVERT, UN SCORE N\'EST PAS ENREGISTRÉ',
     ($r['json']['ok'] ?? true) === false, json_encode($r['json']));
 
+// ─────────────────────────────────────────────────────────────────────────────
+// CLASSER AU PROGRÈS, OU PAS DU TOUT (LES PALIERS)
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// RÉMY, 2 décembre : « Les défis de la classe ca cartonne, peut être améliorer
+// ou mieux classer ». Puis « ok pour 1,2,3,4,5 ».
+//
+// AU SCORE, LE PODIUM EST CELUI DES TROIS PLUS RAPIDES, et ils l'étaient déjà
+// la semaine dernière. Ce bloc garde les deux autres façons de compter, et
+// d'abord ce qu'aucun écran ne peut garder : QUI monte sur le podium, et que
+// le serveur N'ENVOIE AUCUN PRÉNOM quand on joue aux paliers.
+//
+// UNE CLASSE À PART, pour la raison écrite plus haut : un décor partagé se
+// paie toujours, et jamais là où on l'a touché.
+json('/teacher/classes', ['action' => 'create', 'name' => 'Les progrès'], $jetonNotre);
+$idPro = (string) enBase()->query(
+    "SELECT id FROM classes WHERE name = 'Les progrès'")->fetchColumn();
+json('/teacher/roster', ['classId' => $idPro, 'action' => 'importer',
+    'liste' => "Progres Alba ; alba.pro ; PROG01\nProgres Bilal ; bilal.pro ; PROG02\n"
+             . "Progres Chloe ; chloe.pro ; PROG03\nProgres Dina ; dina.pro ; PROG04\n"
+             . "Progres Enzo ; enzo.pro ; PROG05\nProgres Fanny ; fanny.pro ; PROG06"], $jetonNotre);
+$jPro = [];
+foreach (['alba' => 'PROG01', 'bilal' => 'PROG02', 'chloe' => 'PROG03',
+          'dina' => 'PROG04', 'enzo' => 'PROG05', 'fanny' => 'PROG06'] as $qui => $code) {
+    $jPro[$qui] = json('/login', ['login' => "$qui.pro", 'code' => $code])['json']['token'] ?? '';
+}
+verifier('les six élèves du progrès sont entrés', count(array_filter($jPro)) === 6);
+$defiPro = fn (array $corps) => json('/teacher/class',
+    array_merge(['classId' => $idPro, 'action' => 'defi'], $corps), $jetonNotre);
+$marquer = function (array $scores) use ($jPro) {
+    foreach ($scores as $qui => $pts) {
+        json('/defi/score', ['bonnes' => $pts, 'total' => $pts + 2, 'ms' => 30000,
+                             'points' => $pts], $jPro[$qui]);
+    }
+};
+// LA MINUTE PASSE, ET CE DÉFI DEVIENT UN DÉFI D'AVANT. Deux défis lancés dans
+// la même seconde de l'épreuve porteraient le même `defi_debut` — ce qui ne
+// peut pas arriver en classe, où douze secondes d'annonce les séparent — donc
+// on recule celui qui vient de finir, scores compris.
+$finirLeDefiPro = function () use ($idPro) {
+    enBase()->prepare('UPDATE classes SET defi_fin = ? WHERE id = ?')->execute([time() - 5, $idPro]);
+};
+$vieillirLeDefiPro = function () use ($idPro) {
+    static $recul = 0;
+    $recul += 5000;
+    $d = (int) enBase()->query('SELECT defi_debut FROM classes WHERE id = '
+        . enBase()->quote($idPro))->fetchColumn();
+    enBase()->prepare('UPDATE defi_scores SET defi_debut = ? WHERE class_id = ? AND defi_debut = ?')
+        ->execute([$d - $recul, $idPro, $d]);
+};
+$tableauPro = fn (string $qui) =>
+    json('/session', [], $jPro[$qui])['json']['session']['defiTableau'] ?? null;
+$defiVuPar = fn (string $qui) =>
+    json('/session', [], $jPro[$qui])['json']['session']['defi'] ?? null;
+// « PAS DE RECORD » EST UN `null` QU'ON A ENVOYÉ, pas une clé absente — et
+// `?? 'x'` avale justement ce null-là : quatre épreuves de ce bloc tombaient
+// sur un serveur juste avant qu'on l'écrive ainsi.
+$sansRecord = fn (?array $d) => is_array($d) && array_key_exists('monRecord', $d)
+    && $d['monRecord'] === null;
+
+// ── 1. LE PREMIER DÉFI AU PROGRÈS POSE LES RECORDS, ET NE CLASSE PERSONNE ──
+$r = $defiPro(['exo' => 'calc-mul', 'secondes' => 60, 'mode' => 'qcm', 'classement' => 'progres']);
+verifier('UN DÉFI SE LANCE « AU PROGRÈS », et la réponse le dit au professeur',
+    ($r['json']['defi']['classement'] ?? '') === 'progres'
+    && str_contains((string) ($r['json']['dit'] ?? ''), 'progrès'),
+    json_encode($r['json']));
+$vu = $defiVuPar('chloe');
+verifier('L\'ÉLÈVE L\'APPREND, ET N\'A PAS ENCORE DE RECORD À BATTRE',
+    ($vu['classement'] ?? '') === 'progres' && array_key_exists('monRecord', $vu ?? [])
+    && $vu['monRecord'] === null, json_encode($vu));
+$marquer(['alba' => 20, 'bilal' => 10, 'chloe' => 4, 'dina' => 8, 'enzo' => 6]);
+$finirLeDefiPro();
+$t = $tableauPro('alba');
+verifier('SANS AUCUN RECORD, LE PODIUM DU PROGRÈS EST VIDE — on ne classe pas un écart qui n\'existe pas',
+    ($t['classement'] ?? '') === 'progres' && ($t['podium'] ?? null) === []
+    && ($t['avecRecord'] ?? -1) === 0,
+    json_encode([$t['podium'] ?? null, $t['avecRecord'] ?? null]));
+verifier('et la première de la classe au score n\'y a pas de place non plus',
+    ($t['moi']['points'] ?? 0) === 20 && array_key_exists('rang', $t['moi'] ?? [])
+    && $t['moi']['rang'] === null && $t['moi']['record'] === null,
+    json_encode($t['moi'] ?? null));
+$vieillirLeDefiPro();
+
+// ── 2. LE SECOND CLASSE LES ÉCARTS, PAS LES SCORES ────────────────────────
+$defiPro(['exo' => 'calc-mul', 'secondes' => 60, 'mode' => 'qcm', 'classement' => 'progres']);
+verifier('AU DÉFI SUIVANT, CHACUN REÇOIT SON RECORD — le sien, pas celui du voisin',
+    ($defiVuPar('chloe')['monRecord'] ?? null) === 4
+    && ($defiVuPar('alba')['monRecord'] ?? null) === 20
+    && $sansRecord($defiVuPar('fanny')),
+    json_encode([$defiVuPar('chloe')['monRecord'] ?? null, $defiVuPar('alba')['monRecord'] ?? null]));
+// Alba +1, Bilal −1, Chloé +5, Dina +3, Enzo 0 — et Fanny, qui n'avait pas
+// joué, fait le MEILLEUR score de la classe.
+$marquer(['alba' => 21, 'bilal' => 9, 'chloe' => 9, 'dina' => 11, 'enzo' => 6, 'fanny' => 30]);
+$finirLeDefiPro();
+$t = $tableauPro('chloe');
+verifier('LE PODIUM EST CELUI DES PROGRÈS : +5, +3, +1 — et non 30, 21, 11',
+    array_column($t['podium'] ?? [], 'progres') === [5, 3, 1]
+    && array_column($t['podium'] ?? [], 'points') === [9, 11, 21],
+    json_encode($t['podium'] ?? null));
+verifier('CELLE QUI EST PASSÉE DE 4 À 9 EST PREMIÈRE, devant celle qui a 21',
+    ($t['moi']['rang'] ?? 0) === 1 && ($t['moi']['record'] ?? 0) === 4
+    && ($t['moi']['progres'] ?? 0) === 5, json_encode($t['moi'] ?? null));
+$tB = $tableauPro('bilal');
+verifier('UN RECUL SE LIT, ET NE MONTE PAS SUR LE PODIUM',
+    ($tB['moi']['progres'] ?? 0) === -1 && ($tB['moi']['rang'] ?? 0) === 5,
+    json_encode($tB['moi'] ?? null));
+$tF = $tableauPro('fanny');
+verifier('LE MEILLEUR SCORE SANS RECORD N\'EST NI CLASSÉ NI SUR LE PODIUM',
+    ($tF['moi']['points'] ?? 0) === 30 && $tF['moi']['rang'] === null
+    && $tF['moi']['record'] === null && ($tF['avecRecord'] ?? 0) === 5
+    && !in_array(30, array_column($tF['podium'] ?? [], 'points'), true),
+    json_encode($tF['moi'] ?? null));
+$live = json('/teacher/live', ['classId' => $idPro], $jetonNotre)['json'];
+verifier('LE PROFESSEUR LIT LE MÊME ORDRE : le progrès d\'abord, les sans-record ensuite',
+    ($live['defiClassement'] ?? '') === 'progres'
+    && array_column($live['classement'] ?? [], 'progres') === [5, 3, 1, 0, -1, null]
+    && array_column($live['classement'] ?? [], 'record') === [4, 8, 20, 6, 10, null],
+    json_encode(array_column($live['classement'] ?? [], 'progres')));
+verifier('ET LES DERNIERS DÉFIS LANCÉS REMONTENT POUR LA LISTE DU PROFESSEUR',
+    ($live['defiRecents'][0] ?? '') === 'calc-mul', json_encode($live['defiRecents'] ?? null));
+$vieillirLeDefiPro();
+
+// ── 3. UN RECORD NE VAUT QUE POUR LES MÊMES RÉGLAGES ──────────────────────
+//
+// « Ton record : 21 » fait en une minute n'est pas battable en trente
+// secondes : l'élève lirait « −12 » le jour où il a le mieux travaillé.
+$defiPro(['exo' => 'calc-mul', 'secondes' => 30, 'mode' => 'qcm', 'classement' => 'progres']);
+verifier('TRENTE SECONDES NE SE COMPARENT PAS À UNE MINUTE : pas de record à battre',
+    $sansRecord($defiVuPar('alba')), json_encode($defiVuPar('alba')));
+$defiPro(['exo' => 'calc-mul', 'secondes' => 60, 'mode' => 'saisie', 'classement' => 'progres']);
+verifier('NI UNE SAISIE À UN QCM',
+    $sansRecord($defiVuPar('alba')), json_encode($defiVuPar('alba')));
+$defiPro(['exo' => 'calc-mul', 'secondes' => 30, 'manches' => 2, 'mode' => 'qcm',
+          'classement' => 'progres']);
+verifier('MAIS DEUX MANCHES DE TRENTE SECONDES VALENT UNE MINUTE DE JEU',
+    ($defiVuPar('alba')['monRecord'] ?? null) === 21, json_encode($defiVuPar('alba')));
+
+// ── 4. LES PALIERS : TROIS SEUILS, AUCUN PRÉNOM ───────────────────────────
+$r = $defiPro(['exo' => 'calc-mul', 'secondes' => 60, 'mode' => 'qcm',
+               'classement' => 'paliers', 'or' => 12]);
+verifier('UN DÉFI À PALIERS REND SES TROIS SEUILS : un tiers, deux tiers, tout',
+    ($r['json']['defi']['paliers'] ?? null) === ['bronze' => 4, 'argent' => 8, 'or' => 12]
+    && str_contains((string) ($r['json']['dit'] ?? ''), 'or à 12'),
+    json_encode($r['json']['defi'] ?? null));
+verifier('ET L\'ÉLÈVE LES REÇOIT AVANT DE COMMENCER',
+    ($defiVuPar('dina')['paliers'] ?? null) === ['bronze' => 4, 'argent' => 8, 'or' => 12]
+    && ($defiVuPar('dina')['classement'] ?? '') === 'paliers',
+    json_encode($defiVuPar('dina')));
+$marquer(['alba' => 12, 'bilal' => 8, 'chloe' => 3, 'dina' => 4]);
+$finirLeDefiPro();
+$t = $tableauPro('alba');
+$brut = json_encode($t, JSON_UNESCAPED_UNICODE);
+verifier('À LA FIN, CHACUN A SA MÉDAILLE — l\'or à douze, pile',
+    ($t['moi']['medaille'] ?? '') === 'or' && ($tableauPro('bilal')['moi']['medaille'] ?? '') === 'argent'
+    && ($tableauPro('dina')['moi']['medaille'] ?? '') === 'bronze'
+    && ($tableauPro('chloe')['moi']['medaille'] ?? 'x') === '',
+    json_encode($t['moi'] ?? null));
+verifier('LA CLASSE SE COMPTE EN MÉDAILLES : une de chaque',
+    ($t['medailles'] ?? null) === ['or' => 1, 'argent' => 1, 'bronze' => 1],
+    json_encode($t['medailles'] ?? null));
+verifier('ET AUCUN PRÉNOM NE DESCEND CHEZ L\'ÉLÈVE : ni podium, ni place',
+    ($t['podium'] ?? null) === [] && $t['moi']['rang'] === null
+    && !preg_match('/Alba|Bilal|Chloe|Dina|Enzo|Fanny/', $brut), $brut);
+$live = json('/teacher/live', ['classId' => $idPro], $jetonNotre)['json'];
+verifier('LE PROFESSEUR, LUI, LIT LA MÉDAILLE DE CHACUN',
+    ($live['defiClassement'] ?? '') === 'paliers'
+    && ($live['defiPaliers']['or'] ?? 0) === 12
+    && array_column($live['classement'] ?? [], 'medaille') === ['or', 'argent', 'bronze', ''],
+    json_encode(array_column($live['classement'] ?? [], 'medaille')));
+$vieillirLeDefiPro();
+
+// ── 5. « OR AUTO » : MESURÉ SUR LA CLASSE, OU DIT COMME NON MESURÉ ────────
+//
+// Les records d'une minute en QCM : Enzo 6, Chloé 9, Bilal 10, Dina 11,
+// Alba 21, Fanny 30. L'or se pose là où UN QUART de la classe est déjà
+// arrivé : le cinquième des six, 21.
+$r = $defiPro(['exo' => 'calc-mul', 'secondes' => 60, 'mode' => 'qcm',
+               'classement' => 'paliers', 'or' => 'auto']);
+verifier('« OR AUTO » SE RÈGLE SUR CE QU\'UN QUART DE LA CLASSE A DÉJÀ FAIT',
+    ($r['json']['defi']['paliers']['or'] ?? 0) === 21
+    && !str_contains((string) ($r['json']['dit'] ?? ''), 'Pas encore'),
+    json_encode($r['json']['defi']['paliers'] ?? null) . ' ' . ($r['json']['dit'] ?? ''));
+$r = $defiPro(['exo' => 'calc-div', 'secondes' => 60, 'mode' => 'qcm',
+               'classement' => 'paliers', 'or' => 'auto']);
+verifier('SANS MESURE, UNE BONNE RÉPONSE TOUTES LES QUATRE SECONDES — ET LE SERVEUR LE DIT',
+    ($r['json']['defi']['paliers']['or'] ?? 0) === 15
+    && str_contains((string) ($r['json']['dit'] ?? ''), 'Pas encore'),
+    json_encode($r['json']['defi']['paliers'] ?? null) . ' ' . ($r['json']['dit'] ?? ''));
+verifier('UN CLASSEMENT INCONNU RETOMBE SUR LE SCORE, sans erreur',
+    ($defiPro(['exo' => 'calc-mul', 'secondes' => 60,
+               'classement' => 'au-hasard'])['json']['defi']['classement'] ?? 'x') === '');
+
+// ── 6. LE MUR DE LA CLASSE : CE QUI EST PROJETÉ, ET RIEN QUI DÉSIGNE ──────
+//
+// RÉMY : « ok pour 5 » — le défi coopératif qu'on voit au tableau. Ce que
+// cette route rend s'affiche devant trente élèves : le total, le but, le
+// record, les médailles COMPTÉES. Jamais un prénom, jamais un score d'élève.
+$murPro = fn () => json('/teacher/class', ['classId' => $idPro, 'action' => 'mur'], $jetonNotre)['json'];
+$r = $defiPro(['exo' => 'calc-mul', 'secondes' => 60, 'mode' => 'qcm', 'but' => 40,
+               'classement' => 'paliers', 'or' => 9]);
+$marquer(['alba' => 9, 'bilal' => 6, 'chloe' => 2, 'dina' => 3]);
+$mur = $murPro();
+$brutMur = json_encode($mur, JSON_UNESCAPED_UNICODE);
+verifier('LE MUR LIT LE TOTAL DE LA CLASSE, SON BUT ET COMBIEN JOUENT',
+    ($mur['total'] ?? -1) === 20 && ($mur['but'] ?? 0) === 40 && ($mur['participants'] ?? 0) === 4
+    && ($mur['defi']['exo'] ?? '') === 'calc-mul' && ($mur['defi']['fin'] ?? 0) > time(), $brutMur);
+verifier('IL LIT LE RECORD D\'AVANT CE DÉFI — celui de la classe, pas d\'un élève',
+    ($mur['record'] ?? 0) === 86, 'record ' . json_encode($mur['record'] ?? null));
+verifier('ET LES MÉDAILLES, COMPTÉES : une en or, une en argent, une en bronze',
+    ($mur['medailles'] ?? null) === ['or' => 1, 'argent' => 1, 'bronze' => 1]
+    && ($mur['paliers']['or'] ?? 0) === 9, json_encode($mur['medailles'] ?? null));
+verifier('AUCUN PRÉNOM, AUCUN IDENTIFIANT D\'ÉLÈVE : c\'est projeté devant la classe',
+    !preg_match('/Alba|Bilal|Chloe|Dina|Enzo|Fanny|prenom|student|eleve/i', $brutMur), $brutMur);
+verifier('UN AUTRE PROFESSEUR NE LIT PAS CE MUR',
+    (json('/teacher/class', ['classId' => $idPro, 'action' => 'mur'], $jetonAutre ?? 'faux')['code'] ?? 0) >= 400);
+$defiPro(['exo' => 'calc-mul', 'secondes' => 60, 'classement' => 'paliers', 'or' => 9]);
+$defiPro(['secondes' => 0]);
+verifier('SANS DÉFI, LE MUR LE DIT — et donne quand même l\'heure du serveur',
+    array_key_exists('defi', $murPro()) && $murPro()['defi'] === null && ($murPro()['maintenant'] ?? 0) > 0,
+    json_encode($murPro()));
+$live = json('/teacher/live', ['classId' => $idPro], $jetonNotre)['json'];
+verifier('ARRÊTER LE DÉFI EFFACE AUSSI SA FAÇON DE CLASSER',
+    ($live['defiClassement'] ?? 'x') === '' && array_key_exists('defiPaliers', $live)
+    && $live['defiPaliers'] === null,
+    json_encode([$live['defiClassement'] ?? null, $live['defiPaliers'] ?? null]));
+
 // ─────────────────────────────────────────────────────────── Le duel ───
 //
 // RÉMY : « on oppose les élèves deux par deux, et ceux qui gagnent on les

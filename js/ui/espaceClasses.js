@@ -61,6 +61,8 @@ import { cheminDeLEntree } from '../core/entreeParcours.js';
 // le jour où l'on ajoute quelque chose — et personne ne s'en aperçoit, parce
 // qu'aucun test ne lit une phrase.
 import { exercices as catalogueComplet } from '../data/catalog.js';
+import { rangerLesExercicesDuDefi, niveauDeLaClasse, niveauxDuDefi } from '../core/defiListe.js';
+import { MEDAILLES, ecrireLEcart, paliersSurs } from '../core/defiClassement.js';
 import { demander, demanderTexte, choisirIndice } from './demander.js';
 import { etatDuCodeDeClasse, motApresCopie } from '../core/codeDeClasse.js';
 import { choisirLesColonnes } from './collerListeUI.js';
@@ -475,6 +477,34 @@ export async function ouvrirEspaceClasses() {
         // réglages que le professeur vient peut-être de poser, et les refaire
         // les remettrait tous au défaut au pire moment. On remplit ce seul
         // déroulant.
+        // LE NIVEAU CHANGE : on refait la liste des exercices, et elle seule.
+        // Le choix déjà fait est gardé s'il est encore dans la liste — passer
+        // de « 6e » à « tous les niveaux » ne doit pas changer d'exercice.
+        const niveauDefi = e.target.closest('[data-defi-niveau]');
+        if (niveauDefi) {
+            const zone = niveauDefi.closest('.ec-pilote') || document;
+            const liste = zone.querySelector('[data-defi-exo]');
+            if (liste) {
+                const avant = liste.value;
+                liste.innerHTML = exercicesPourLeDefi((vue.liste && vue.liste.classe) || {});
+                if ([...liste.options].some(o => o.value === avant)) liste.value = avant;
+                const champ = zone.querySelector('[data-defi-marche]');
+                if (champ) {
+                    const options = marchesPourLeDefi(liste.value);
+                    champ.innerHTML = options;
+                    champ.hidden = !options;
+                }
+                retenirLeDefi(liste);
+            }
+            return;
+        }
+        // LE SEUIL DE L'OR SUIT LA FAÇON DE COMPTER : il ne paraît qu'aux paliers.
+        const compteDefi = e.target.closest('[data-defi-ensemble]');
+        if (compteDefi) {
+            const or = (compteDefi.closest('.ec-pilote') || document).querySelector('[data-defi-or]');
+            if (or) or.hidden = compteDefi.value !== 'paliers';
+            return;
+        }
         const exoDefi = e.target.closest('[data-defi-exo]');
         if (exoDefi) {
             const zone = exoDefi.closest('.ec-pilote') || document;
@@ -3499,6 +3529,15 @@ function exosLibresHtml(info) {
 /** ⚡ Défi de la classe — corps de l'onglet. */
 function outilDefi(info, ch, enCours, defiCourt) {
     return `<span class="ec-pilote-cadre" role="group" aria-label="Défi chronométré">
+                <!-- LE NIVEAU FILTRE LA LISTE, ET IL EST DÉJÀ RÉGLÉ : celui de
+                     la classe. Une sixième n'a pas à faire défiler les racines
+                     carrées pour trouver ses fractions ; « tous les niveaux »
+                     reste à un geste. La séance en cours et les derniers défis,
+                     eux, ne sont jamais filtrés. -->
+                <select class="ec-champ ec-champ--mince" data-defi-niveau
+                        aria-label="Le niveau des exercices proposés">
+                    ${niveauxPourLeDefi(info)}
+                </select>
                 <select class="ec-champ ec-champ--defi" data-defi-exo
                         aria-label="L'exercice du défi">
                     ${exercicesPourLeDefi(info)}
@@ -3599,6 +3638,16 @@ function outilDefi(info, ch, enCours, defiCourt) {
                 <select class="ec-champ ec-champ--mince" data-defi-ensemble
                         aria-label="Comment on compte">
                     <option value="">Classement</option>
+                    <!-- DEUX FAÇONS DE NE PLUS RÉCOMPENSER LES MÊMES TROIS.
+                         Rémy, 2 décembre : « mieux classer ».
+                         AU PROGRÈS : chacun contre son record sur ce défi-là.
+                         Le podium est celui des plus gros écarts — passer de 4
+                         à 9 y vaut mieux que rester à 22.
+                         PALIERS : aucun classement, aucun prénom. Trois seuils
+                         annoncés avant de commencer, que toute la classe peut
+                         franchir le même jour. -->
+                    <option value="progres">📈 Au progrès</option>
+                    <option value="paliers">🥇 Paliers</option>
                     <option value="auto">🎯 Objectif auto</option>
                     <option value="100">🎯 Objectif 100</option>
                     <option value="200">🎯 Objectif 200</option>
@@ -3614,7 +3663,39 @@ function outilDefi(info, ch, enCours, defiCourt) {
                          à part ». -->
                     <option value="duel">⚔️ Duels (tournoi)</option>
                 </select>
+                <!-- LE SEUIL DE L'OR, ET IL NE PARAÎT QU'AUX PALIERS : un
+                     déroulant qui ne règle rien dans cinq cas sur six est un
+                     déroulant de trop sur une barre déjà chargée.
+                     « AUTO » EST LE PREMIER CHOIX : le serveur pose l'or là où
+                     un quart de la classe est déjà arrivé sur ce défi-là, et
+                     il rend le nombre dans sa réponse. Les autres sont pour le
+                     premier défi sur un exercice, ou pour un défi d'estimation
+                     où une question vaut jusqu'à cent points. L'argent et le
+                     bronze suivent : deux tiers, un tiers. -->
+                <select class="ec-champ ec-champ--mince" data-defi-or hidden
+                        aria-label="Le seuil de la médaille d'or">
+                    <option value="auto">🥇 or : auto</option>
+                    <option value="10">🥇 or à 10</option>
+                    <option value="15">🥇 or à 15</option>
+                    <option value="20">🥇 or à 20</option>
+                    <option value="30">🥇 or à 30</option>
+                    <option value="50">🥇 or à 50</option>
+                    <option value="100">🥇 or à 100</option>
+                    <option value="200">🥇 or à 200</option>
+                    <option value="400">🥇 or à 400</option>
+                </select>
                 <button type="button" class="ec-pilote-btn" data-defi-go>Lancer</button>
+                <!-- LE MUR DE LA CLASSE, AU TABLEAU. Rémy, 2 décembre : « ok
+                     pour 5 » — le défi coopératif qu'on VOIT. Chaque point de
+                     la classe y pose une brique, vers l'objectif ou vers le
+                     record ; aucun prénom dessus.
+                     IL S'OUVRE AVANT OU PENDANT : il porte son propre bouton
+                     « Lancer », parce qu'il recouvre celui-ci — et les douze
+                     secondes d'annonce sont le moment où la classe lève les
+                     yeux. -->
+                <button type="button" class="ec-pilote-btn" data-defi-mur
+                        title="Projeter le mur de la classe : chaque point pose une brique, sans aucun prénom"
+                        >🧱 Le mur</button>
                 ${defiCourt
                     ? '<button type="button" class="ec-pilote-btn ec-pilote-btn--actif"'
                         + ' data-defi-stop>Arrêter</button>' : ''}
@@ -4587,7 +4668,7 @@ async function brancher(e, redessiner) {
         // se clique, et le répartiteur ne le voit jamais. Mesuré par
         // `tools/defiEnManches.mjs`, qui a cliqué « Au tableau » sans qu'il se
         // passe quoi que ce soit — ni fenêtre, ni message, ni erreur.
-        + '[data-defi-rejouer], [data-defi-tableau], [data-plateau-demo],'
+        + '[data-defi-rejouer], [data-defi-tableau], [data-defi-mur], [data-plateau-demo],'
         + '[data-plateau-go], [data-plateau-stop],'
         + '[data-kart-go], [data-kart-stop], [data-kart-projeter],'
         + '[data-vif-demo],'
@@ -6005,7 +6086,13 @@ async function brancher(e, redessiner) {
         const ensemble = (zone.querySelector('[data-defi-ensemble]') || {}).value || '';
         const equipes = ensemble === 'equipes';
         const duel = ensemble === 'duel';
-        const but = (!ensemble || equipes || duel) ? 0
+        // AU PROGRÈS OU AUX PALIERS : c'est le même déroulant, parce que c'est
+        // la même question — « comment on compte » — et qu'on n'y répond
+        // qu'une fois.
+        const classement = (ensemble === 'progres' || ensemble === 'paliers') ? ensemble : '';
+        const orChoisi = (zone.querySelector('[data-defi-or]') || {}).value || 'auto';
+        const or = orChoisi === 'auto' ? 'auto' : (Number(orChoisi) || 'auto');
+        const but = (!ensemble || equipes || duel || classement) ? 0
             : (ensemble === 'auto' ? 'auto' : Number(ensemble) || 0);
         if (!exo) {
             if (rejoue) showToast('Aucun défi à rejouer dans cette classe.', 'info');
@@ -6021,7 +6108,7 @@ async function brancher(e, redessiner) {
         const marche = (zone.querySelector('[data-defi-marche]') || {}).value || '';
         const params = marche ? { marches: [marche] } : {};
         await fait(lancerLeDefi(cid, exo, secondes, mode,
-            { manches, memeGraine: rejoue, but, equipes, malus, params, duel }), () => {
+            { manches, memeGraine: rejoue, but, equipes, malus, params, duel, classement, or }), () => {
             const info = (vue.liste && vue.liste.classe);
             if (info) info.defi_exo = exo;
         });
@@ -6158,6 +6245,23 @@ async function brancher(e, redessiner) {
     // CE SONT LES VRAIES QUESTIONS, celles que les trente viennent d'avoir —
     // la graine du défi vient du serveur. Un nouveau tirage ne corrigerait
     // rien, et personne ne s'y reconnaîtrait.
+    // ── LE MUR DE LA CLASSE, PROJETÉ ──────────────────────────────────────
+    //
+    // IL REÇOIT DE QUOI LANCER : le mur recouvre la console, et son bouton
+    // presse le VRAI « Lancer » — avec l'exercice, la durée et la façon de
+    // compter que le professeur vient de régler. Une seconde façon de lancer
+    // serait une seconde liste de réglages à tenir d'accord avec la première.
+    if (d.defiMur !== undefined) {
+        const zone = el.closest('.ec-pilote') || document;
+        const { ouvrirLeMurDuDefi } = await import('./murDuDefiUI.js');
+        ouvrirLeMurDuDefi(cid, {
+            lancer: () => {
+                const go = zone.querySelector('[data-defi-go]') || document.querySelector('[data-defi-go]');
+                if (go) go.click();
+            }
+        });
+        return;
+    }
     if (d.defiTableau !== undefined) {
         const exoId = (vue.direct && vue.direct.defiExo) || '';
         const graine = (vue.direct && vue.direct.defiGraine) || '';
@@ -6757,7 +6861,7 @@ function mesurerLaVue(racine) {
     direct.style.setProperty('--ec-vue', `${Math.round(vue_)}px`);
 }
 
-const CHAMPS_DU_DEFI = ['exo', 'marche', 'duree', 'mode', 'manches', 'malus', 'ensemble'];
+const CHAMPS_DU_DEFI = ['niveau', 'exo', 'marche', 'duree', 'mode', 'manches', 'malus', 'ensemble', 'or'];
 /** `vue.classe` est la classe elle-même, pas son identifiant : c'est lui, la clé. */
 const classeDuDefi = () => String((vue && vue.classe && vue.classe.id) || '');
 
@@ -6814,6 +6918,8 @@ function reposerLeDefi(racine) {
         if (el.options && ![...el.options].some(o => o.value === voulu[champ])) return;
         el.value = voulu[champ];
     };
+    // LE NIVEAU N'A PAS À ÊTRE REPOSÉ : `outilDefi` lit déjà ce qu'on a retenu
+    // pour dessiner les deux déroulants (voir `niveauDuDefi`).
     poser('exo');
     const exo = racine.querySelector('[data-defi-exo]');
     const marche = racine.querySelector('[data-defi-marche]');
@@ -6822,7 +6928,13 @@ function reposerLeDefi(racine) {
         marche.innerHTML = options;
         marche.hidden = !options;
     }
-    CHAMPS_DU_DEFI.filter(c => c !== 'exo').forEach(poser);
+    CHAMPS_DU_DEFI.filter(c => c !== 'exo' && c !== 'niveau').forEach(poser);
+    // ET LE SEUIL DE L'OR SE MONTRE OU SE CACHE avec ce qu'on vient de reposer :
+    // la colonne se redessine toutes les dix secondes, et le gabarit le dessine
+    // caché — sans cette ligne il disparaîtrait sous le doigt.
+    const compte = racine.querySelector('[data-defi-ensemble]');
+    const or = racine.querySelector('[data-defi-or]');
+    if (compte && or) or.hidden = compte.value !== 'paliers';
 }
 
 function marchesPourLeDefi(exoId, choisie = '') {
@@ -6843,14 +6955,57 @@ function marchesPourLeDefi(exoId, choisie = '') {
             + `${esc(m.nom)}</option>`).join('');
 }
 
+/**
+ * LE NIVEAU SUR LEQUEL LA LISTE DU DÉFI EST FILTRÉE : ce que le professeur a
+ * choisi dans le petit déroulant, sinon le niveau de la classe. '' veut dire
+ * « tous les niveaux » — et c'est aussi ce qu'on rend pour une classe sans
+ * niveau, qui ne doit pas voir la liste d'une sixième par défaut.
+ */
+function niveauDuDefi(info) {
+    const voulu = vue && vue.defiVoulu && vue.defiVoulu[classeDuDefi()];
+    if (voulu && voulu.niveau !== undefined) return voulu.niveau === 'tous' ? '' : voulu.niveau;
+    return niveauDeLaClasse((info && info.level) || (vue.classe && vue.classe.level) || '');
+}
+
+/** Le petit déroulant du niveau, réglé sur celui de la classe. */
+function niveauxPourLeDefi(info) {
+    const actuel = niveauDuDefi(info);
+    const classe = niveauDeLaClasse((info && info.level) || (vue.classe && vue.classe.level) || '');
+    return niveauxDuDefi(catalogueComplet).map(n =>
+        `<option value="${esc(n.valeur)}"${n.valeur === actuel ? ' selected' : ''}>`
+        + `${esc(n.court)}${n.valeur === classe ? ' — la classe' : ''}</option>`).join('')
+        + `<option value="tous"${actuel ? '' : ' selected'}>tous les niveaux</option>`;
+}
+
+/**
+ * LA LISTE DU DÉFI, EN GROUPES — voir `core/defiListe.js`, qui la range.
+ *
+ * RÉMY, 2 décembre : « mieux classer ». C'était les 202 exercices par ordre
+ * alphabétique de titre, dans un seul déroulant. Ce sont maintenant : la
+ * séance en cours, les derniers défis lancés, puis les thèmes du catalogue au
+ * niveau de la classe.
+ *
+ * `selected` N'EST POSÉ QU'UNE FOIS : un exercice peut paraître en haut (il est
+ * dans la séance) et à sa place dans son thème, et deux options « selected »
+ * laisseraient le navigateur choisir la dernière — donc faire sauter le
+ * déroulant tout en bas de la liste.
+ */
 function exercicesPourLeDefi(info) {
     const choisi = (info && info.defi_exo) || '';
-    return catalogueComplet
-        .filter(e => e.generatorId)
-        .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'fr'))
-        .map(e => `<option value="${esc(e.id)}"${e.id === choisi ? ' selected' : ''}>`
-            + `${esc(e.title)}</option>`)
-        .join('');
+    const groupes = rangerLesExercicesDuDefi(catalogueComplet, {
+        sousLaMain: exercicesSousLaMain(),
+        recents: (vue.direct && vue.direct.defiRecents) || [],
+        niveau: niveauDuDefi(info)
+    });
+    let pose = false;
+    return groupes.map(g => `<optgroup label="${esc(g.titre)}">${g.exercices.map(e => {
+        const ici = !pose && e.id === choisi;
+        if (ici) pose = true;
+        return `<option value="${esc(e.id)}"${ici ? ' selected' : ''}>${esc(e.titre)}`
+            // Le niveau ne s'écrit que dans les thèmes : en tête, la ligne
+            // porte déjà son rang dans la séance.
+            + `${g.cle.startsWith('theme') && e.niveaux ? ` · ${esc(e.niveaux)}` : ''}</option>`;
+    }).join('')}</optgroup>`).join('');
 }
 
 /**
@@ -7038,6 +7193,40 @@ function classementDuDefiHtml(direct) {
     const enPoints = compteEnPoints(df.exo, df.debut);
     const marque = (l) => (l.points === undefined || l.points === null)
         ? Number(l.bonnes || 0) : Number(l.points);
+    // ── AU PROGRÈS : L'ÉCART D'ABORD, LE SCORE ENSUITE ───────────────────
+    //
+    // RÉMY, 2 décembre : « mieux classer ». Le serveur a déjà rangé la liste
+    // par écart (`lignesAuProgres`) : on écrit ce qui la range, sinon l'ordre
+    // aurait l'air faux — Chloé à 9 devant Alba à 21. Ceux qui n'avaient pas
+    // de record viennent après, et on le dit plutôt que d'écrire « +9 ».
+    if (direct.defiClassement === 'progres') {
+        return ensemble
+            + '<div class="ec-defi-ens">📈 Au progrès — chacun contre son record</div>'
+            + '<ol class="ec-defi-classement">'
+            + liste.map(l => (l.record === null || l.record === undefined)
+                ? `<li><span>${esc(l.prenom)}</span><b>${marque(l)}</b><small>record posé</small></li>`
+                : `<li><span>${esc(l.prenom)}</span><b>${ecrireLEcart(l.progres)}</b>`
+                    + `<small>${Number(l.record)} → ${marque(l)}</small></li>`).join('')
+            + '</ol>';
+    }
+    // ── AUX PALIERS : LES TROIS SEUILS, LE COMPTE, PUIS CHACUN ───────────
+    //
+    // La classe ne voit AUCUN prénom dans ce mode ; lui garde sa liste, au
+    // score, avec la médaille devant — c'est avec elle qu'il ira voir celui à
+    // qui il manquait un point.
+    const paliers = paliersSurs(direct.defiPaliers);
+    if (direct.defiClassement === 'paliers' && paliers) {
+        const signe = (cle) => (MEDAILLES.find(m => m.cle === cle) || {}).signe || '';
+        const combien = (cle) => liste.filter(l => l.medaille === cle).length;
+        return ensemble
+            + `<div class="ec-defi-ens">🥉 ${paliers.bronze} · 🥈 ${paliers.argent} · 🥇 ${paliers.or}`
+            + ` <small>— ${combien('or')} en or, ${combien('argent')} en argent, `
+            + `${combien('bronze')} en bronze</small></div>`
+            + '<ol class="ec-defi-classement">'
+            + liste.map(l => `<li><span>${signe(l.medaille)} ${esc(l.prenom)}</span><b>${marque(l)}</b>`
+                + `<small>/ ${l.total}</small></li>`).join('')
+            + '</ol>';
+    }
     return ensemble + '<ol class="ec-defi-classement">'
         + liste.map(l => `<li><span>${esc(l.prenom)}</span><b>${marque(l)}</b>`
             + (enPoints

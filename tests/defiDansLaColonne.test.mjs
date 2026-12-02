@@ -53,7 +53,10 @@ test('« ÇA REMONTE TOUT SEUL » — la colonne retrouve l\'endroit où elle é
 });
 
 test('« LES MARCHES NE SONT PAS SÉLECTIONNABLES » — ce qu\'il règle se retient', () => {
-    assert.match(EC, /const CHAMPS_DU_DEFI = \['exo', 'marche', 'duree', 'mode', 'manches', 'malus', 'ensemble'\];/);
+    // DEUX CHAMPS DE PLUS depuis le 2 décembre — le niveau qui filtre la liste,
+    // et le seuil de l'or des paliers : ils se retiennent comme les autres,
+    // puisque la colonne se redessine toutes les dix secondes sous leur doigt.
+    assert.match(EC, /const CHAMPS_DU_DEFI = \['niveau', 'exo', 'marche', 'duree', 'mode', 'manches', 'malus', 'ensemble', 'or'\];/);
     // Écouté AVANT toute autre branche du « change », qui en compte plusieurs
     // qui rendent la main.
     const i = EC.indexOf("racine.addEventListener('change', (e) => {");
@@ -71,7 +74,7 @@ test('ET SE REPOSE : l\'exercice d\'abord, ses marches ensuite', () => {
     const reposer = corps('reposerLeDefi');
     const rang = (m) => { const i = reposer.indexOf(m); assert.ok(i >= 0, m); return i; };
     assert.ok(rang("poser('exo');") < rang('marchesPourLeDefi(exo.value, voulu.marche'));
-    assert.ok(rang('marche.innerHTML = options;') < rang("CHAMPS_DU_DEFI.filter(c => c !== 'exo').forEach(poser);"));
+    assert.ok(rang('marche.innerHTML = options;') < rang("CHAMPS_DU_DEFI.filter(c => c !== 'exo' && c !== 'niveau').forEach(poser);"));
     // Une valeur qui n'est plus offerte ne se pose pas : le menu s'afficherait vide.
     assert.match(reposer, /if \(el\.options && !\[\.\.\.el\.options\]\.some\(o => o\.value === voulu\[champ\]\)\) return;/);
 });
