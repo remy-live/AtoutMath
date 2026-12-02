@@ -38,7 +38,9 @@ const PAS_MS = 1000;
  * @param {() => object} o.monEtat rend `{x, y, nombre, points}` — appelé juste
  *   avant chaque envoi, pour que la position partie soit la DERNIÈRE connue et
  *   non celle d'il y a une seconde.
- * @param {number} [o.pasMs]
+ * @param {number|(() => number)} [o.pasMs] le rythme, ou de quoi le dire à
+ *   chaque tour : la course de karts bat vite aux feux (elle règle son horloge
+ *   sur celle du serveur) et lentement ensuite — voir `PAS_EN_COURSE_MS`.
  */
 /**
  * DE COMBIEN L'HORLOGE DU SERVEUR AVANCE SUR CELLE D'ICI, en millisecondes.
@@ -95,6 +97,10 @@ export function ouvrirLeLien(o) {
             // seconde. Il ne part que s'il existe : le plateau n'en a pas, et
             // sa route est appelée chaque seconde par trente ardoises.
             if (Number(etat.temps) > 0) corps.temps = Math.round(Number(etat.temps));
+            // DE QUELLE PARTIE ON PARLE. Une arrivée peut repartir après la
+            // fin de la course ; si le professeur en a relancé une entre-temps,
+            // le serveur doit pouvoir reconnaître que ce temps n'est pas à elle.
+            if (Number(etat.debut) > 0) corps.debut = Math.round(Number(etat.debut));
             if (figePour > 0) { corps.figePour = figePour; figePour = 0; }
             // ON SORT LA PRISE DE LA FILE AVANT L'ENVOI, et on la remet en cas
             // de panne réseau : une prise perdue en silence, c'est un élève qui
@@ -125,7 +131,8 @@ export function ouvrirLeLien(o) {
     let dernier = 0;
     minuteur = setInterval(() => {
         if (!vivant) return;
-        if (Date.now() - dernier < (o.pasMs || PAS_MS)) return;
+        const pas = typeof o.pasMs === 'function' ? o.pasMs() : o.pasMs;
+        if (Date.now() - dernier < (Number(pas) > 0 ? Number(pas) : PAS_MS)) return;
         dernier = Date.now();
         envoyer();
     }, 120);
@@ -144,6 +151,17 @@ export function ouvrirLeLien(o) {
             if (!vivant) return;
             aReclamer.push({ quoi: String(quoi), equipe, points });
             dernier = Date.now();
+            envoyer();
+        },
+        /**
+         * ENVOIE MAINTENANT, sans attendre le prochain tour — pour ce qui ne
+         * doit pas traîner : une arrivée. Si un envoi est déjà en vol, celui-ci
+         * part au tour suivant du minuteur (cent vingt millièmes), et non au
+         * prochain battement.
+         */
+        pousser() {
+            if (!vivant) return;
+            dernier = enVol ? 0 : Date.now();
             envoyer();
         },
         /** Demande au serveur de me figer — une punition qui survit au rechargement. */

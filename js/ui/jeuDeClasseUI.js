@@ -237,21 +237,119 @@ async function lancer(j) {
  */
 const VERT_APRES_MS = 4000;
 
+/**
+ * LE RYTHME DE LA COURSE : VITE AUX FEUX, LENTEMENT ENSUITE.
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ *
+ * RÉMY, 2 décembre : « Les jeux vifs dépendent trop du serveur et ca ne
+ * fonctionne pas ». Puis, à l'idée de bâtir la course sur le modèle du défi :
+ * « ok pour 2 ».
+ *
+ * MESURÉ AVANT (`tools/kartDeClasse.mjs`) : 55 appels par minute et par
+ * tablette — un par seconde, et chacun ÉCRIT en base. À trente, vingt-sept
+ * écritures par seconde sur un hébergement mutualisé : c'est le régime où le
+ * défi, lui, n'a jamais vécu, puisqu'il bat toutes les dix secondes.
+ *
+ * LA COURSE N'A PAS BESOIN DE LA SECONDE. Tout ce qui compte se décide sur la
+ * tablette : le calcul, la voie, l'élan, le temps d'arrivée au centième. Le
+ * serveur ne sert qu'à deux choses — donner l'heure du feu vert, et dire où
+ * sont les autres.
+ *   · AUX FEUX, une seconde : il faut deux ou trois allers-retours pour régler
+ *     l'horloge au vingtième de seconde, et il n'y en a que pour cinq secondes.
+ *   · EN COURSE, quatre secondes : les karts des autres sont prolongés à leur
+ *     allure entre deux nouvelles (`avancerLesDistants`). Ce sont des fantômes
+ *     — on ne se touche pas dans cette course-là, on se voit.
+ *   · À L'ARRIVÉE, tout de suite (`pousser`) : c'est le seul instant qui ne
+ *     doit pas attendre, parce que c'est lui qui pose le podium au mur.
+ */
+export const PAS_AUX_FEUX_MS = 1000;
+export const PAS_EN_COURSE_MS = 4000;
+/** Combien de fois on redit une arrivée restée sans accusé, la course finie. Quarante fois quatre secondes. */
+const ESSAIS_APRES_LA_FIN = 40;
+
+/** Le serveur a-t-il rangé MON temps ? Il me le rend alors dans mon propre pion. */
+function tempsAcquis(monde, monId) {
+    return ((monde && monde.pions) || []).some((p) => String(p.id) === String(monId) && Number(p.temps) > 0);
+}
+
 async function lancerLaCourse(j) {
     const { ouvrirLaCourseDeClasse } = await import('./kartDeClasseUI.js');
+    const monId = monIdentifiantEleve();
+    // CE QUE CETTE TABLETTE DOIT ENCORE AU SERVEUR, gardé hors de l'écran : si
+    // l'élève ferme son bilan avant que son arrivée soit rangée, le fil
+    // continue seul, sans écran, jusqu'à l'accusé — voir `fermer`.
+    const course = { debut: j.debut, monId, dernierEtat: null, acquis: false, finie: false,
+        essais: 0, sansEcran: 0 };
+    // UNE COURSE NEUVE COUPE LE FIL DE LA PRÉCÉDENTE, s'il traînait encore à
+    // livrer une arrivée : le serveur ne la prendrait plus de toute façon
+    // (voir la garde `debut` dans `poserMonPion`).
+    if (enFond) { enFond.fermer(); enFond = null; }
+    let leFil = null;
+    const clore = () => {
+        if (leFil) leFil.fermer();
+        if (fil === leFil) fil = null;
+        if (enFond === leFil) enFond = null;
+        leFil = null;
+    };
     partie = ouvrirLaCourseDeClasse({
         graine: j.graine,
         reglages: j.reglages || {},
-        monId: monIdentifiantEleve(),
-        surLaFermeture: () => fermer()
+        monId,
+        surLaFermeture: () => fermer(),
+        // L'ARRIVÉE PART TOUT DE SUITE : à quatre secondes par battement, le
+        // mur attendrait jusqu'à quatre secondes pour afficher le vainqueur.
+        surLArrivee: () => { if (leFil) leFil.pousser(); }
     });
-    fil = ouvrirLeLien({
-        monEtat: () => (partie ? partie.monEtat() : { x: 0.5, y: 0, nombre: 0, points: 0, malus: 0 }),
+    const maPartie = partie;
+    leFil = fil = ouvrirLeLien({
+        // UNE ARRIVÉE PAS ENCORE RANGÉE SE REDIT CHAQUE SECONDE : c'est elle
+        // qui classe les autres, et la perdre quatre secondes de plus fait
+        // lire « 2e » à celui qui est troisième. MESURÉ en serveur lent (un
+        // battement sur trois perdu, `SERVEUR=lent node tools/kartDeClasse.mjs`).
+        // Dès qu'elle est rangée, on retombe à quatre secondes.
+        pasMs: () => (maPartie.auxFeux()
+            || (Number((course.dernierEtat || {}).temps) > 0 && !course.acquis)
+            ? PAS_AUX_FEUX_MS : PAS_EN_COURSE_MS),
+        monEtat: () => {
+            // L'ÉCRAN FERMÉ, ON REDIT LE DERNIER ÉTAT CONNU : c'est lui qui
+            // porte le temps d'arrivée qu'on doit encore.
+            if (partie === maPartie) course.dernierEtat = { ...maPartie.monEtat(), debut: course.debut };
+            // SANS ÉCRAN, ON N'INSISTE PAS INDÉFINIMENT : si le serveur ne
+            // répond jamais, `surLeMonde` n'est jamais appelé, et c'est ici —
+            // à l'envoi — qu'il faut compter. Quarante essais, puis on se tait.
+            else if (++course.sansEcran > ESSAIS_APRES_LA_FIN) setTimeout(clore, 0);
+            return course.dernierEtat || { x: 0.5, y: 0, nombre: 0, points: 0, malus: 0, debut: course.debut };
+        },
         surLeMonde: (monde) => {
-            if (!monde || !partie) return;
+            if (!monde) return;
+            const ouverte = partie === maPartie;
+            if (tempsAcquis(monde, monId)) course.acquis = true;
             if (!monde.jeu) {
-                if (fil) { fil.fermer(); fil = null; }
-                partie.terminer();
+                // ── LA COURSE EST FINIE ──────────────────────────────────
+                //
+                // LE SERVEUR REND ENCORE LE CLASSEMENT pendant cinq minutes
+                // (`encore`) : on le lit AVANT d'ouvrir le bilan — la dernière
+                // lecture date peut-être de quatre secondes, et les trois
+                // derniers arrivés n'y étaient pas.
+                if (ouverte && Array.isArray(monde.pions)) maPartie.recevoirLeMonde(monde);
+                if (ouverte && !course.finie) maPartie.terminer();
+                course.finie = true;
+                // ET ON NE LÂCHE LE FIL QUE QUAND IL N'Y A PLUS RIEN À DIRE :
+                // pas de temps à livrer, ou le serveur l'a rangé, ou il ne
+                // prend plus rien (course arrêtée, cinq minutes passées).
+                const aLivrer = Number((course.dernierEtat || {}).temps) > 0 && !course.acquis;
+                course.essais++;
+                if (!aLivrer || !monde.encore || course.essais > ESSAIS_APRES_LA_FIN) clore();
+                return;
+            }
+            if (!ouverte) {
+                // L'ÉCRAN EST FERMÉ ET UN JEU TOURNE ENCORE : on ne reste que
+                // pour livrer une arrivée. Dès qu'elle est rangée, on part —
+                // et tout de suite si ce jeu n'est plus NOTRE course : le
+                // professeur a lancé autre chose, il n'y a plus rien à livrer.
+                if (course.acquis || !(Number((course.dernierEtat || {}).temps) > 0)
+                    || Number(monde.jeu.debut) !== Number(course.debut)) clore();
                 return;
             }
             // LE FEU VERT, À L'HEURE DU SERVEUR. Chaque tablette ouvre son
@@ -261,16 +359,39 @@ async function lancerLaCourse(j) {
             // mesure de l'écart s'affine, et la course ignore ce qui arrive
             // après son départ.
             if (typeof monde.ecartMs === 'number' && monde.jeu.debut) {
-                partie.partirA(monde.jeu.debut * 1000 + VERT_APRES_MS - monde.ecartMs);
+                maPartie.partirA(monde.jeu.debut * 1000 + VERT_APRES_MS - monde.ecartMs);
             }
-            partie.recevoirLeMonde(monde);
+            maPartie.recevoirLeMonde(monde);
         }
     });
+    aLivrer = () => (Number((course.dernierEtat || {}).temps) > 0 && !course.acquis ? leFil : null);
 }
 
+/**
+ * LE FIL QUI CONTINUE SANS ÉCRAN, le temps de livrer une arrivée.
+ *
+ * L'élève qui ferme son bilan pendant que le réseau hoquette ne doit pas
+ * disparaître du podium : c'est, mot pour mot, ce que Rémy avait vu au défi —
+ * « est ce normal que tous les élèves n'aient pas eu le podium ? ». Un seul à
+ * la fois : la course suivante le coupe en s'ouvrant.
+ */
+let enFond = null;
+let aLivrer = () => null;
+
 function fermer() {
-    if (fil) { fil.fermer(); fil = null; }
-    if (partie) { partie.fermer(); partie = null; }
+    // RIEN D'OUVERT, RIEN À FERMER — et ce n'est pas une politesse : fermer
+    // l'écran de la course rappelle cette fonction (`surLaFermeture`), et le
+    // second passage refermerait le fil qu'on vient de garder en fond.
+    if (!fil && !partie) return;
+    // UNE ARRIVÉE PAS ENCORE RANGÉE GARDE SON FIL, sans son écran — voir
+    // `enFond`. Tout le reste se ferme comme avant.
+    const reste = fil && aLivrer() === fil ? fil : null;
+    if (enFond && enFond !== reste) { enFond.fermer(); }
+    enFond = reste;
+    if (fil && fil !== reste) fil.fermer();
+    fil = null;
+    aLivrer = () => null;
+    if (partie) { const p = partie; partie = null; p.fermer(); }
 }
 
 /* ──────────────────── CE QUE CETTE ARDOISE A DÉJÀ JOUÉ ────────────────── */

@@ -252,6 +252,20 @@ export function classerLesKarts(karts) {
  */
 export const ARRIVEE_SUR_LE_FIL = 20;
 
+/**
+ * JUSQU'OÙ L'ON PROLONGE UN KART DONT ON N'A PLUS DE NOUVELLES, en secondes.
+ *
+ * RÉMY, 2 décembre : « ok pour 2 » — la course sur le modèle du défi. Les
+ * tablettes ne battent plus qu'une fois toutes les quatre secondes pendant la
+ * course : la position d'un autre a donc jusqu'à quatre secondes quand le
+ * serveur la rend, et quatre de plus avant ma prochaine lecture. NEUF, pour
+ * couvrir les deux et une seconde de réseau. Au-delà, sa tablette s'est tue :
+ * il s'arrête, il ne traverse pas la piste tout seul.
+ *
+ * C'ÉTAIT 1,5 quand tout le monde battait à la seconde.
+ */
+export const PORTEE_DES_DISTANTS = 9;
+
 /** Mon kart, tel qu'il part vers le serveur à chaque battement. */
 export function kartVersLeFil(course) {
     const j = course.joueur;
@@ -272,7 +286,9 @@ export function kartDuFil(course, pion) {
         id: String(pion.id), nom: String(pion.prenom || ''),
         z: (Number(pion.y) || 0) / ARRIVEE_SUR_LE_FIL * course.arriveeZ,
         x: (Number(pion.x) || 0) * 2 - 1,
-        temps: (Number(pion.temps) || 0) / 1000
+        temps: (Number(pion.temps) || 0) / 1000,
+        // DE QUAND DATE CETTE POSITION, en secondes — voir `recevoirLesDistants`.
+        age: Math.max(0, Number(pion.age) || 0)
     };
 }
 
@@ -493,7 +509,20 @@ export class Course {
 
     /* ── LES COMMANDES ─────────────────────────────────────────────────── */
 
-    demarrer() { if (this.etat === 'attente') this.etat = 'course'; }
+    demarrer() {
+        if (this.etat !== 'attente') return;
+        this.etat = 'course';
+        // AU VERT, LES AUTRES PARTENT AUSSI — et on ne le saura que dans
+        // quatre secondes. Sans cette ligne, ils resteraient sur la grille
+        // jusqu'à leur première nouvelle, puis bondiraient : on les SUPPOSE
+        // donc partis à l'allure de croisière, et la première vraie mesure
+        // remplace la supposition.
+        for (const r of this.rivaux) {
+            if (r.arrive !== null) continue;
+            r.recuA = this.horloge;
+            if (!r.allureVue) { r.allureVue = this.allure.croisiere; r.supposee = true; }
+        }
+    }
 
     /** Viser une voie. Rend vrai si la visée a changé. */
     viser(voie) {
@@ -872,13 +901,18 @@ export class Course {
     /**
      * LES AUTRES ÉLÈVES, TELS QUE LE SERVEUR VIENT DE LES DIRE.
      *
-     * UNE POSITION PAR SECONDE, et un kart parcourt trois à quatre mille
-     * unités dans cette seconde : posé où le serveur le dit, il sauterait ; vu
-     * avec une seconde de retard (ce que fait le plateau, où cela ne change
-     * rien), il serait dessiné derrière des karts qu'il précède. On ESTIME
-     * donc sa vitesse sur les deux derniers battements et on le prolonge —
-     * une seconde et demie au plus : un élève dont la tablette s'est tue ne
-     * doit pas continuer à rouler tout seul.
+     * UNE POSITION TOUTES LES QUATRE SECONDES, et un kart parcourt trois à
+     * quatre mille unités PAR seconde : posé où le serveur le dit, il
+     * sauterait ; vu avec son retard, il serait dessiné derrière des karts
+     * qu'il précède. On ESTIME donc sa vitesse sur ses deux dernières
+     * positions et on le prolonge — `PORTEE_DES_DISTANTS` secondes au plus :
+     * un élève dont la tablette s'est tue ne doit pas rouler tout seul.
+     *
+     * CHAQUE POSITION ARRIVE AVEC SON ÂGE (`age`, en secondes) : le serveur
+     * dit depuis quand il la tient. `recuA` n'est donc plus « l'instant où je
+     * l'ai lue », mais « l'instant où elle était vraie » — sans quoi une
+     * position vieille de quatre secondes serait prolongée comme une neuve,
+     * et tous les autres rouleraient quinze mètres derrière eux-mêmes.
      *
      * @param {Array<{id:string, nom:string, z:number, x:number, temps:number}>} liste
      *        `temps` vaut 0 tant que l'élève n'est pas arrivé, puis son temps
@@ -898,20 +932,36 @@ export class Course {
             if (!d || String(d.id) === this.classe.monId) continue;
             const z = Math.max(0, Number(d.z) || 0);
             const x = Math.max(-1, Math.min(1, Number(d.x) || 0));
+            const age = Math.max(0, Math.min(PORTEE_DES_DISTANTS, Number(d.age) || 0));
+            const vraiA = this.horloge - age;
             let r = connus.get(String(d.id));
             if (!r) {
                 const habit = habitDeClasse(d.id);
+                // VU POUR LA PREMIÈRE FOIS EN PLEINE COURSE, on le suppose à
+                // l'allure de croisière plutôt qu'à l'arrêt : sa deuxième
+                // position n'arrivera que dans quatre secondes.
+                const roule = this.etat === 'course' && !(Number(d.temps) > 0);
                 r = {
-                    ...habit, id: String(d.id), num: '', z, x, cible: x, zRecu: z, allureVue: 0,
-                    recuA: this.horloge, vitesse: 0, portique: 0, voieAuPortique: null, arrive: null,
+                    ...habit, id: String(d.id), num: '', z, x, cible: x, zRecu: z,
+                    allureVue: roule ? this.allure.croisiere : 0, supposee: roule,
+                    recuA: vraiA, vitesse: 0, portique: 0, voieAuPortique: null, arrive: null,
                     rangee: suite.length % 3, elan: 0, toux: 0, tete: 0, ralenti: 0, gel: 0
                 };
             } else {
-                const dt = this.horloge - r.recuA;
+                // UNE POSITION NEUVE EST UNE POSITION PLUS RÉCENTE. Le serveur
+                // peut me rendre deux fois la même — la tablette d'en face n'a
+                // pas battu entre mes deux lectures — : son âge a grandi
+                // d'autant, `vraiA` n'a pas bougé, et l'on n'en tire rien.
+                const dt = vraiA - r.recuA;
                 if (dt > 0.2) {
-                    r.allureVue = Math.max(0, Math.min(this.allure.turbo * 1.2, (z - r.zRecu) / dt));
+                    const mesuree = Math.max(0, Math.min(this.allure.turbo * 1.2, (z - r.zRecu) / dt));
+                    // L'ÂGE EST À LA SECONDE PRÈS : sur quatre secondes, la
+                    // mesure se trompe d'un quart. On la lisse donc avec la
+                    // précédente — sauf si celle-ci n'était qu'une supposition.
+                    r.allureVue = (r.supposee || !r.allureVue || !mesuree) ? mesuree : (r.allureVue + mesuree) / 2;
+                    r.supposee = false;
                     r.zRecu = z;
-                    r.recuA = this.horloge;
+                    r.recuA = vraiA;
                 }
                 r.cible = x;
             }
@@ -933,9 +983,19 @@ export class Course {
 
     avancerLesDistants(dt) {
         for (const r of this.rivaux) {
-            const depuis = Math.min(1.5, this.horloge - r.recuA);
-            const vise = r.zRecu + r.allureVue * depuis;
-            r.z += (vise - r.z) * Math.min(1, 5 * dt);
+            const depuis = Math.max(0, Math.min(PORTEE_DES_DISTANTS, this.horloge - r.recuA));
+            // UN ARRIVÉ NE SE PROLONGE PAS : il est où le serveur le dit, la
+            // ligne passée. ET UN KART QU'ON PROLONGE NE FRANCHIT PAS LA LIGNE
+            // À NOTRE PLACE : seul son temps d'arrivée, venu de sa tablette,
+            // dit qu'il l'a franchie.
+            const vise = r.arrive !== null
+                ? Math.max(r.zRecu, this.arriveeZ)
+                : Math.min(r.zRecu + r.allureVue * depuis, this.arriveeZ - 40);
+            // ET IL NE RECULE JAMAIS. Quand on l'a prolongé trop loin — il a
+            // raté un portique, il tousse —, il attend que sa vraie position
+            // le rattrape : un kart qui repart en arrière sous les yeux de
+            // l'élève dit que le jeu est cassé, un kart qui lève le pied non.
+            if (vise > r.z) r.z += (vise - r.z) * Math.min(1, 5 * dt);
             r.x += (r.cible - r.x) * Math.min(1, 6 * dt);
             r.vitesse = r.allureVue;
             r.elan = r.allureVue > this.allure.croisiere * 1.25 ? 1 : 0;

@@ -19246,10 +19246,13 @@ body.visite-en-cours .modal-overlay > * {
 .kpj-kart {
     position: absolute; bottom: 1px; height: 88%; aspect-ratio: 64 / 34;
     transform: translateX(-100%);
-    /* UNE SECONDE, LINÉAIRE : c'est l'écart entre deux lectures du serveur. Le
-       kart arrive où on l'a dit au moment où la lecture suivante le fait
-       repartir — il ne s'arrête jamais, et ne saute jamais. */
-    transition: left 1s linear;
+    /* QUATRE SECONDES, LINÉAIRE : c'est l'écart entre deux nouvelles d'un même
+       kart, depuis que les tablettes ne battent plus à la seconde pendant la
+       course (PAS_EN_COURSE_MS, dans ui/jeuDeClasseUI.js). Le kart arrive où
+       on l'a dit au moment où la nouvelle suivante le fait repartir — il ne
+       s'arrête jamais, et ne saute jamais. Le mur a donc quatre secondes de
+       retard sur la piste ; pas sur les arrivées, qui portent leur temps. */
+    transition: left 4s linear;
 }
 .kpj-kart svg { display: block; width: 100%; height: 100%; }
 .kpj-rang { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }

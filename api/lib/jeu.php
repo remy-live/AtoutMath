@@ -41,6 +41,28 @@
 const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart'];
 
 /**
+ * COMBIEN DE TEMPS APRÈS LA FIN D'UNE COURSE ON PREND ENCORE UNE ARRIVÉE.
+ *
+ * RÉMY, 2 décembre : « Les jeux vifs dépendent trop du serveur et ca ne
+ * fonctionne pas ». Puis « ok pour 2 » : la course sur le modèle du défi.
+ *
+ * LE DÉFI TIENT PARCE QUE SON SCORE EST ACCEPTÉ CINQ MINUTES APRÈS LA FIN
+ * (`enregistrerScoreDefi`) : une ardoise qui a perdu le réseau au mauvais
+ * moment le renvoie, et l'élève est classé. La course n'avait pas cette
+ * marge — un temps d'arrivée qui n'avait pas pu partir pendant la course était
+ * perdu, et l'élève arrivé n'était sur aucun podium. Les mêmes cinq minutes.
+ */
+const KART_APRES_LA_FIN = 300;
+
+/** La course de karts vient-elle de finir, à l'heure — et non d'être arrêtée ? */
+function courseEncoreOuverte(array $classe): bool
+{
+    $fin = (int) ($classe['jeu_fin'] ?? 0);
+    return ($classe['jeu_type'] ?? '') === 'kart' && (int) ($classe['jeu_debut'] ?? 0) > 0
+        && $fin > 0 && $fin <= time() && time() <= $fin + KART_APRES_LA_FIN;
+}
+
+/**
  * LE JEU EN COURS DANS CETTE CLASSE, ou rien.
  *
  * ON NE REND QUE CE QUI EST VIVANT : une partie dont la fin est passée n'est
@@ -134,7 +156,8 @@ function mondeDuJeu(array $classe, string $eleveId): array
 {
     $debut = (int) ($classe['jeu_debut'] ?? 0);
     $s = db()->prepare(
-        'SELECT p.student_id, p.x, p.y, p.nombre, p.points, p.fige, p.malus, p.temps, e.first_name
+        'SELECT p.student_id, p.x, p.y, p.nombre, p.points, p.fige, p.malus, p.temps, p.maj,
+                e.first_name
            FROM jeu_pions p JOIN students e ON e.id = p.student_id
           WHERE p.class_id = ? AND p.jeu_debut = ?'
     );
@@ -164,6 +187,12 @@ function mondeDuJeu(array $classe, string $eleveId): array
         if (($classe['jeu_type'] ?? '') === 'kart') {
             $pion['points'] = (int) $l['points'];
             $pion['temps'] = (int) $l['temps'];
+            // DE QUAND DATE CETTE POSITION, en secondes. Les tablettes ne
+            // battent plus à la seconde pendant la course (voir
+            // `PAS_EN_COURSE_MS`, côté client) : une position peut avoir
+            // quatre secondes, et un kart en parcourt quinze mille unités
+            // dans ce temps-là. Celui qui la lit la prolonge de cet âge.
+            $pion['age'] = max(0, $maintenant - (int) $l['maj']);
         }
         $scores[$equipe] += (int) $l['points'];
         // CE QU'IL A FAIT PERDRE À SON ÉQUIPE. Rémy : « si on ne trompe on a une
@@ -244,6 +273,15 @@ function poserMonPion(array $eleve, array $classe, array $corps): void
     if (!$debut) {
         return;
     }
+    // CE PION EST-IL BIEN CELUI DE CETTE PARTIE-CI ? Une ardoise qui renvoie
+    // son temps d'arrivée après la fin (voir `KART_APRES_LA_FIN`) peut le faire
+    // alors que le professeur a déjà relancé une course : sans cette garde,
+    // l'arrivée d'hier s'écrirait dans la course d'aujourd'hui. Quand
+    // l'ardoise dit de quelle partie elle parle, on la croit — et on se tait
+    // si ce n'est plus celle-là.
+    if (isset($corps['debut']) && (int) $corps['debut'] !== $debut) {
+        return;
+    }
     $maintenant = time();
     // EN MILLIÈMES DE CASE, et bornées à un terrain plausible : une position
     // absurde ferait dessiner un rond hors de l'écran chez les vingt-neuf
@@ -281,18 +319,31 @@ function poserMonPion(array $eleve, array $classe, array $corps): void
     // n'apprend l'arrivée qu'au battement, donc à la seconde près, et huit
     // élèves arrivés dans la même seconde seraient ex æquo.
     //
-    // MAIS ON NE LA CROIT QUE DANS UNE FENÊTRE. Une course partie à `debut`
-    // et finie maintenant a duré « maintenant − debut », moins les feux et le
-    // temps d'ouvrir l'écran : un temps annoncé plus de dix secondes en deçà,
-    // ou au-delà de l'heure, n'est pas un temps de course. On le ramène au
-    // bord — l'élève reste classé, simplement pas devant ceux qui ont couru.
+    // MAIS ON NE LA CROIT QUE DANS UNE FENÊTRE, ET SES DEUX BORDS NE SONT PLUS
+    // LES MÊMES DEPUIS QUE LA COURSE NE BAT PLUS À LA SECONDE.
+    //
+    //   · LE HAUT : une course partie à `debut` ne peut pas avoir duré plus
+    //     que « maintenant − debut ». Celui-là n'a pas bougé.
+    //   · LE BAS était « dix secondes avant maintenant » : il supposait que
+    //     l'arrivée s'annonce à la seconde où elle a lieu. Or elle peut
+    //     désormais arriver quatre secondes plus tard, ou cinq minutes après
+    //     la fin quand le réseau a manqué (`KART_APRES_LA_FIN`) — et l'ancien
+    //     bord aurait changé un vrai 45 s en 4 min 50. Le bas est donc ce
+    //     qu'AUCUN kart ne peut faire : deux secondes par portique. À l'allure
+    //     la plus rapide et sous turbo tout du long, un portique en demande
+    //     2,45 (16 800 unités à 6 850 par seconde).
+    //
+    // ON FAIT DONC AU TEMPS LA CONFIANCE QU'ON FAIT AU SCORE DU DÉFI : l'ardoise
+    // le mesure, le serveur écarte ce qui est impossible.
     //
     // ET IL NE SE RÉÉCRIT PAS : une arrivée ne s'améliore pas en rechargeant.
     $temps = (int) ($deja['temps'] ?? 0);
     $annonce = (int) ($corps['temps'] ?? 0);
     if ($temps === 0 && $annonce > 0) {
         $ecoule = max(0, $maintenant - $debut) * 1000;
-        $temps = max(max(1, $ecoule - 10000), min($ecoule + 1000, $annonce));
+        $reglages = json_decode((string) ($classe['jeu_reglages'] ?? ''), true);
+        $portiques = max(1, min(40, (int) (is_array($reglages) ? ($reglages['portiques'] ?? 10) : 10)));
+        $temps = max(1, min($ecoule + 1000, max(2000 * $portiques, $annonce)));
     }
     if ($deja) {
         ecrireMalgreLaRuee(

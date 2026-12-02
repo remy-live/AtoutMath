@@ -21,7 +21,8 @@ import { ecartDHorloge, meilleurEcart } from '../js/core/jeuDistant.js';
 import { fabriquerPortiquesDeClasse, ARCHES_DE_CLASSE } from '../js/core/multiKartCalculs.js';
 import {
     Course, ARCHES, ELAN_DE_CLASSE, HABITS_DE_CLASSE, PILOTES, ARRIVEE_SUR_LE_FIL,
-    kartVersLeFil, kartDuFil, habitDeClasse, dureeDeLaCourse, reperesDeLaPiste, classerLesKarts
+    kartVersLeFil, kartDuFil, habitDeClasse, dureeDeLaCourse, reperesDeLaPiste, classerLesKarts,
+    PORTEE_DES_DISTANTS, ALLURES
 } from '../js/core/multiKart.js';
 
 const CLASSE = Array.from({ length: 15 }, (_, i) => `eleve-${i + 1}`);
@@ -180,10 +181,115 @@ test('ENTRE DEUX BATTEMENTS, UN KART CONTINUE À SON ALLURE — PUIS S\'ARRÊTE 
     const bob = k.rivaux[0];
     assert.ok(bob.z > 13500 && bob.z < 15000,
         `une demi-seconde après, on le dessine vers 14 500 (vu : ${Math.round(bob.z)})`);
-    // La tablette de Bob s'est tue : dix secondes plus tard, il n'a pas
-    // traversé la piste tout seul.
-    for (let i = 0; i < 600; i++) k.avancer(1 / 60);
-    assert.ok(bob.z <= 13000 + 3000 * 1.5 + 60, `prolongé d'une seconde et demie au plus (vu : ${Math.round(bob.z)})`);
+    // La tablette de Bob s'est tue : vingt secondes plus tard, il n'a pas
+    // traversé la piste tout seul. NEUF SECONDES AU PLUS — c'était une et
+    // demie quand tout le monde battait à la seconde (voir
+    // `PORTEE_DES_DISTANTS`) : quatre pour son battement, quatre pour le mien.
+    assert.equal(PORTEE_DES_DISTANTS, 9);
+    const allure = bob.allureVue;
+    assert.ok(allure > 2700 && allure <= 3000, `son allure se lit sur ses deux positions (vue : ${Math.round(allure)})`);
+    for (let i = 0; i < 1200; i++) k.avancer(1 / 60);
+    assert.ok(bob.z <= 13000 + allure * PORTEE_DES_DISTANTS + 60,
+        `prolongé de neuf secondes au plus (vu : ${Math.round(bob.z)})`);
+    assert.ok(bob.z >= 13000 + allure * (PORTEE_DES_DISTANTS - 1),
+        `et pas moins : entre deux nouvelles espacées de quatre secondes, il ne s'arrête pas (vu : ${Math.round(bob.z)})`);
+});
+
+test('UNE POSITION ARRIVE AVEC SON ÂGE : vieille de quatre secondes, elle est prolongée de quatre secondes', () => {
+    const un = (z, age) => [{ id: 'bob', nom: 'Bob', z, x: 0, temps: 0, age }];
+    const lire2 = (age) => {
+        const k = course('ana');
+        k.demarrer();
+        for (let i = 0; i < 300; i++) k.avancer(1 / 60);          // cinq secondes de course
+        k.recevoirLesDistants(un(10000, age));
+        for (let i = 0; i < 240; i++) k.avancer(1 / 60);          // quatre secondes plus tard
+        k.recevoirLesDistants(un(22000, age));                   // 12 000 unités en 4 s : 3 000 par seconde
+        for (let i = 0; i < 60; i++) k.avancer(1 / 60);
+        return k.rivaux[0];
+    };
+    const fraiche = lire2(0);
+    const vieille = lire2(4);
+    assert.ok(Math.abs(fraiche.allureVue - 3000) < 5, `la même allure dans les deux cas (${Math.round(fraiche.allureVue)})`);
+    assert.ok(Math.abs(vieille.allureVue - 3000) < 5);
+    // UNE SECONDE APRÈS LA LECTURE : la position fraîche a une seconde, la
+    // vieille en a cinq — donc 12 000 unités de plus à cette allure.
+    // LE KART SUIT SA CIBLE AVEC UN PEU DE RETARD (il s'en rapproche d'un
+    // cinquième par cinquième de seconde, pour ne pas sauter) : on compare
+    // donc les deux cas ENTRE EUX, et c'est l'écart qui dit l'âge.
+    assert.ok(Math.abs(fraiche.z - (22000 + 3000 * 1)) < 800, `fraîche : vers 25 000 (vu ${Math.round(fraiche.z)})`);
+    assert.ok(Math.abs((vieille.z - fraiche.z) - 3000 * 4) < 300,
+        `vieille de 4 s : 12 000 unités plus loin (vu ${Math.round(vieille.z - fraiche.z)})`);
+});
+
+test('LA MÊME POSITION RELUE DEUX FOIS N\'APPREND RIEN : la tablette d\'en face n\'a pas battu', () => {
+    const k = course('ana');
+    k.demarrer();
+    const un = (z, age) => [{ id: 'bob', nom: 'Bob', z, x: 0, temps: 0, age }];
+    k.recevoirLesDistants(un(10000, 0));
+    for (let i = 0; i < 240; i++) k.avancer(1 / 60);
+    k.recevoirLesDistants(un(22000, 0));
+    const allure = k.rivaux[0].allureVue;
+    for (let i = 0; i < 240; i++) k.avancer(1 / 60);
+    // Quatre secondes plus tard, le serveur rend la MÊME position, vieillie
+    // d'autant. Sans l'âge, on lirait « il n'a pas bougé en quatre secondes »
+    // et son allure tomberait à zéro : le kart pilerait sur place.
+    k.recevoirLesDistants(un(22000, 4));
+    assert.equal(k.rivaux[0].allureVue, allure, 'son allure n\'a pas bougé');
+    assert.ok(k.rivaux[0].z > 22000 + allure * 3, 'et il a continué de rouler');
+});
+
+test('UN KART PROLONGÉ NE RECULE JAMAIS, ET NE FRANCHIT PAS LA LIGNE À LA PLACE DE SON ÉLÈVE', () => {
+    const k = course('ana');
+    k.demarrer();
+    const un = (z, temps = 0) => [{ id: 'bob', nom: 'Bob', z, x: 0, temps, age: 0 }];
+    k.recevoirLesDistants(un(10000));
+    for (let i = 0; i < 240; i++) k.avancer(1 / 60);
+    k.recevoirLesDistants(un(26000));                            // 4 000 par seconde
+    for (let i = 0; i < 240; i++) k.avancer(1 / 60);              // on le prolonge jusque vers 42 000
+    const avant = k.rivaux[0].z;
+    assert.ok(avant > 40000);
+    // IL A RATÉ UN PORTIQUE : sa vraie position est derrière notre estimation.
+    k.recevoirLesDistants(un(34000));
+    let recule = false;
+    let z = k.rivaux[0].z;
+    for (let i = 0; i < 180; i++) { k.avancer(1 / 60); if (k.rivaux[0].z < z - 1e-6) recule = true; z = k.rivaux[0].z; }
+    assert.equal(recule, false, 'il attend que sa vraie position le rattrape');
+    // ET PRÈS DE LA LIGNE : on ne la lui fait pas franchir par supposition.
+    const fin = course('zoe');
+    fin.demarrer();
+    fin.recevoirLesDistants(un(fin.arriveeZ - 9000));
+    for (let i = 0; i < 120; i++) fin.avancer(1 / 60);
+    fin.recevoirLesDistants(un(fin.arriveeZ - 1000));             // 4 000 par seconde
+    for (let i = 0; i < 300; i++) fin.avancer(1 / 60);
+    assert.ok(fin.rivaux[0].z < fin.arriveeZ, 'cinq secondes sans nouvelles : il reste devant la ligne');
+    assert.equal(fin.rivaux[0].arrive, null);
+    // SON TEMPS ARRIVE : c'est lui, et lui seul, qui le fait passer.
+    fin.recevoirLesDistants(un(fin.arriveeZ + 300, 41.2));
+    for (let i = 0; i < 120; i++) fin.avancer(1 / 60);
+    assert.ok(fin.rivaux[0].z >= fin.arriveeZ - 1, 'arrivé, il est la ligne passée');
+    assert.equal(fin.rivaux[0].arrive, 41.2);
+});
+
+test('AU FEU VERT, LES AUTRES PARTENT AUSSI — on ne les laisse pas quatre secondes sur la grille', () => {
+    const k = course('ana');
+    // Pendant les feux, ils sont vus à l'arrêt sur la grille.
+    k.recevoirLesDistants([{ id: 'bob', nom: 'Bob', z: 2400, x: 0, temps: 0, age: 0 }]);
+    for (let i = 0; i < 120; i++) k.avancer(1 / 60);
+    k.recevoirLesDistants([{ id: 'bob', nom: 'Bob', z: 2400, x: 0, temps: 0, age: 0 }]);
+    assert.equal(k.rivaux[0].allureVue, 0);
+    k.demarrer();
+    for (let i = 0; i < 180; i++) k.avancer(1 / 60);              // trois secondes de course, aucune nouvelle
+    const croisiere = ALLURES.tranquille.croisiere;
+    assert.ok(k.rivaux[0].z > 2400 + croisiere * 2 && k.rivaux[0].z < 2400 + croisiere * 3.2,
+        `supposé parti à l'allure de croisière (vu : ${Math.round(k.rivaux[0].z)})`);
+    // LA PREMIÈRE VRAIE MESURE REMPLACE LA SUPPOSITION, elle ne se moyenne pas avec.
+    for (let i = 0; i < 60; i++) k.avancer(1 / 60);
+    k.recevoirLesDistants([{ id: 'bob', nom: 'Bob', z: 2400 + 4 * 4000, x: 0, temps: 0, age: 0 }]);
+    assert.ok(Math.abs(k.rivaux[0].allureVue - 4000) < 5, `mesurée : 4 000 (vu ${Math.round(k.rivaux[0].allureVue)})`);
+    // Et un kart vu pour la première fois en pleine course roule, lui aussi.
+    k.recevoirLesDistants([{ id: 'bob', nom: 'Bob', z: 30000, x: 0, temps: 0, age: 0 },
+        { id: 'cyd', nom: 'Cyd', z: 9000, x: 0, temps: 0, age: 0 }]);
+    assert.equal(k.rivaux[1].allureVue, croisiere);
 });
 
 test('LE CLASSEMENT : LES ARRIVÉS AU TEMPS, LES AUTRES À LA DISTANCE — ET IL SE RELIT', () => {
@@ -300,7 +406,7 @@ const JEU = sansCommentaires(lire('js/games/multiKart.js'));
 test('EN CLASSE, LES FEUX SUIVENT L\'HORLOGE — ILS NE COMPTENT PAS LEURS SECONDES', () => {
     assert.match(JEU, /if \(this\.classe && this\.vertA\) this\.feux = 2\.8 - \(this\.vertA - Date\.now\(\)\) \/ 1000;/);
     assert.match(sansCommentaires(lire('js/ui/jeuDeClasseUI.js')),
-        /partie\.partirA\(monde\.jeu\.debut \* 1000 \+ VERT_APRES_MS - monde\.ecartMs\);/);
+        /maPartie\.partirA\(monde\.jeu\.debut \* 1000 \+ VERT_APRES_MS - monde\.ecartMs\);/);
     assert.match(sansCommentaires(lire('js/core/jeuDistant.js')), /r\.ecartMs = horloge\.ecart;/);
     assert.match(lire('api/index.php'), /'ms' => \(int\) round\(microtime\(true\) \* 1000\)/);
 });
@@ -378,7 +484,16 @@ test('SANS NOUVELLES DE LA CLASSE, LA TABLETTE NE S\'INVENTE PAS UNE PLACE', () 
     // tools/kartDeClasse.mjs) : les trois élèves finissaient leur course et
     // lisaient chacun « Tu es 1er sur 1 ». La course tient sans le serveur ; le
     // classement, non — et l'écran doit le dire.
-    assert.match(JEU, /get placeConnue\(\) \{\s+return !this\.classe \|\| !!this\.mondeRecu;\s+\}/);
+    // ET DEPUIS QUE LA COURSE NE BAT PLUS À LA SECONDE (2 décembre), « reçu une
+    // fois » ne suffit plus : arrivé, il faut que le serveur ait rangé notre
+    // temps ; en route, des nouvelles de moins de douze secondes. REGARDÉ :
+    // serveur coupé en pleine course, Léa lisait « 1er sur 15 », Tom était devant.
+    const place = JEU.slice(JEU.indexOf('get placeConnue()'), JEU.indexOf('auxFeux()'));
+    assert.match(place, /if \(!this\.classe\) return true;\s+if \(!this\.mondeRecu\) return false;/);
+    assert.match(place, /if \(this\.course && this\.course\.joueur\.arrive !== null\) return !!this\.arriveeRangee;/);
+    assert.match(place, /return Date\.now\(\) - \(this\.mondeRecuLe \|\| 0\) < FRAICHEUR_DU_MONDE_MS;/);
+    assert.match(JEU, /const FRAICHEUR_DU_MONDE_MS = 12000;/);
+    assert.match(JEU, /String\(p\.id\) === String\(this\.classe\.monId\) && Number\(p\.temps\) > 0\)\) \{\s+this\.arriveeRangee = true;/);
     const recevoir = JEU.slice(JEU.indexOf('    recevoirLeMonde(monde) {'), JEU.indexOf('    finDeLaClasse() {'));
     assert.match(recevoir, /this\.mondeRecu = true;/);
     const bilan = JEU.slice(JEU.indexOf('    montrerBilan() {'), JEU.indexOf('    gerbe(combien, couleurs) {'));
@@ -390,3 +505,72 @@ test('SANS NOUVELLES DE LA CLASSE, LA TABLETTE NE S\'INVENTE PAS UNE PLACE', () 
     assert.match(JEU, /this\.placeConnue\s+\? `Arrivée ! \$\{rangEcrit\(ev\.rang\)\} sur \$\{this\.course\.rivaux\.length \+ 1\}` : 'Arrivée !'/);
 });
 
+
+/* ── LA COURSE SUR LE MODÈLE DU DÉFI : ELLE NE BAT PLUS À LA SECONDE ───── */
+//
+// RÉMY, 2 décembre : « Les jeux vifs dépendent trop du serveur et ca ne
+// fonctionne pas ». Puis, à l'idée de bâtir la course sur le modèle du défi :
+// « ok pour 2 ». MESURÉ avant (`tools/kartDeClasse.mjs`) : 55 appels par minute
+// et par tablette. Après : 18.
+
+test('LE FIL BAT VITE AUX FEUX, LENTEMENT EN COURSE — ET POUSSE L\'ARRIVÉE SANS ATTENDRE', async () => {
+    const ui = sansCommentaires(lire('js/ui/jeuDeClasseUI.js'));
+    assert.match(ui, /export const PAS_AUX_FEUX_MS = 1000;/);
+    assert.match(ui, /export const PAS_EN_COURSE_MS = 4000;/);
+    // LE RYTHME EST UNE FONCTION, relue à chaque tour : vite aux feux (on y
+    // règle l'horloge), vite tant qu'une arrivée n'est pas rangée, lent sinon.
+    assert.match(ui, /pasMs: \(\) => \(maPartie\.auxFeux\(\)\s+\|\| \(Number\(\(course\.dernierEtat \|\| \{\}\)\.temps\) > 0 && !course\.acquis\)\s+\? PAS_AUX_FEUX_MS : PAS_EN_COURSE_MS\),/);
+    assert.match(ui, /surLArrivee: \(\) => \{ if \(leFil\) leFil\.pousser\(\); \}/);
+    assert.match(JEU, /if \(this\.classe && this\.classe\.surLArrivee\) this\.classe\.surLArrivee\(\);/);
+    assert.match(JEU, /auxFeux\(\) \{\s+return this\.phase === 'accueil' \|\| this\.phase === 'feux';/);
+    const fil = sansCommentaires(lire('js/core/jeuDistant.js'));
+    assert.match(fil, /const pas = typeof o\.pasMs === 'function' \? o\.pasMs\(\) : o\.pasMs;/);
+    assert.match(fil, /pousser\(\) \{\s+if \(!vivant\) return;\s+dernier = enVol \? 0 : Date\.now\(\);\s+envoyer\(\);/);
+    // LE PLATEAU, LUI, GARDE SA SECONDE : il n'a pas de rythme à lui.
+    assert.match(fil, /Number\(pas\) > 0 \? Number\(pas\) : PAS_MS/);
+    assert.match(fil, /const PAS_MS = 1000;/);
+});
+
+test('UNE ARRIVÉE SE LIVRE APRÈS LA FIN, ÉCRAN FERMÉ COMPRIS — et jamais dans la course suivante', () => {
+    const ui = sansCommentaires(lire('js/ui/jeuDeClasseUI.js'));
+    // La tablette dit de quelle course elle parle, et le serveur se tait si ce n'est plus celle-là.
+    assert.match(ui, /course\.dernierEtat = \{ \.\.\.maPartie\.monEtat\(\), debut: course\.debut \};/);
+    assert.match(sansCommentaires(lire('js/core/jeuDistant.js')),
+        /if \(Number\(etat\.debut\) > 0\) corps\.debut = Math\.round\(Number\(etat\.debut\)\);/);
+    const php = lire('api/lib/jeu.php');
+    assert.match(php, /if \(isset\(\$corps\['debut'\]\) && \(int\) \$corps\['debut'\] !== \$debut\) \{\s+return;/);
+    assert.match(php, /const KART_APRES_LA_FIN = 300;/);
+    // LE PLANCHER DU TEMPS : deux secondes par portique, et plus « dix secondes avant maintenant ».
+    assert.match(php, /\$temps = max\(1, min\(\$ecoule \+ 1000, max\(2000 \* \$portiques, \$annonce\)\)\);/);
+    assert.match(lire('api/index.php'), /if \(\$classe && courseEncoreOuverte\(\$classe\)\) \{\s+poserMonPion\(\$eleve, \$classe, \$corps\);/);
+    // LE FIL NE SE LÂCHE QUE QUAND IL N'Y A PLUS RIEN À DIRE.
+    assert.match(ui, /if \(!aLivrer \|\| !monde\.encore \|\| course\.essais > ESSAIS_APRES_LA_FIN\) clore\(\);/);
+    // ET FERMER L'ÉCRAN NE LE COUPE PAS : il passe en fond — sans que le
+    // rappel de `fermer` par l'écran lui-même le referme aussitôt.
+    const fermer = ui.slice(ui.indexOf('function fermer() {'), ui.indexOf('function dejaJoue'));
+    assert.match(fermer, /if \(!fil && !partie\) return;/);
+    assert.match(fermer, /const reste = fil && aLivrer\(\) === fil \? fil : null;/);
+    assert.match(fermer, /enFond = reste;\s+if \(fil && fil !== reste\) fil\.fermer\(\);/);
+    // Sans écran, on n'insiste pas indéfiniment, et la course suivante le coupe.
+    assert.match(ui, /else if \(\+\+course\.sansEcran > ESSAIS_APRES_LA_FIN\) setTimeout\(clore, 0\);/);
+    assert.match(ui, /if \(enFond\) \{ enFond\.fermer\(\); enFond = null; \}/);
+    assert.match(ui, /Number\(monde\.jeu\.debut\) !== Number\(course\.debut\)\) clore\(\);/);
+});
+
+test('LE KART VOYAGE AVEC SON ÂGE, DU SERVEUR À LA PISTE', () => {
+    assert.match(lire('api/lib/jeu.php'), /\$pion\['age'\] = max\(0, \$maintenant - \(int\) \$l\['maj'\]\);/);
+    const k = course('ana');
+    assert.equal(kartDuFil(k, { id: 'bob', prenom: 'Bob', x: 0.5, y: 10, temps: 0, age: 3 }).age, 3);
+    assert.equal(kartDuFil(k, { id: 'bob', prenom: 'Bob', x: 0.5, y: 10, temps: 0 }).age, 0, 'un serveur d\'avant ne le dit pas : zéro');
+});
+
+test('AU MUR : UNE LECTURE TOUTES LES DEUX SECONDES, ET LE KART GLISSE QUATRE SECONDES VERS SA NOUVELLE', () => {
+    assert.match(sansCommentaires(lire('js/ui/kartProjeteUI.js')), /export const PAS_DU_MUR_DES_KARTS_MS = 2000;/);
+    const css = lire('css/modules.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    const regle = css.match(/\.kpj-kart \{[^}]*\}/);
+    assert.ok(regle, 'la règle du kart existe');
+    // QUATRE SECONDES : l'écart entre deux nouvelles d'un même kart
+    // (`PAS_EN_COURSE_MS`). Une seconde, et le kart s'arrêterait trois
+    // secondes sur quatre.
+    assert.match(regle[0], /transition: left 4s linear;/);
+});

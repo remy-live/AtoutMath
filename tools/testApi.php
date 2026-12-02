@@ -4024,6 +4024,90 @@ verifier('ARRÊTÉE, IL N\'Y A PLUS DE COURSE À MONTRER',
     ($course['karts'] ?? null) === [] && array_key_exists('jeu', $course) && $course['jeu'] === null,
     json_encode($course));
 
+// ── LA COURSE SUR LE MODÈLE DU DÉFI : ELLE NE BAT PLUS À LA SECONDE ───────
+//
+// RÉMY, 2 décembre : « Les jeux vifs dépendent trop du serveur et ca ne
+// fonctionne pas ». Puis « ok pour 2 ». Les tablettes battent toutes les
+// quatre secondes pendant la course, et renvoient leur arrivée jusqu'à cinq
+// minutes après la fin. Trois choses doivent alors tenir AU SERVEUR, et aucune
+// sonde de navigateur ne peut les garder :
+//   · un temps annoncé TARD reste ce qu'il est (l'ancien bord le changeait) ;
+//   · une arrivée est encore prise APRÈS la fin, et le classement final rendu ;
+//   · l'arrivée d'une course ne s'écrit jamais dans la suivante.
+$jetonXavier = json('/login', ['login' => 'xavier.defi', 'code' => 'DEFI03'])['json']['token'] ?? '';
+$jetonWassim = json('/login', ['login' => 'wassim.defi', 'code' => 'DEFI04'])['json']['token'] ?? '';
+$jeuProf(['jeu' => 'kart', 'secondes' => 120,
+          'reglages' => ['operations' => ['mul'], 'portiques' => 12]]);
+// LA COURSE EST PARTIE DEPUIS CENT SECONDES : on recule ses instants en base,
+// seule façon d'avancer l'horloge. Aucun kart n'a encore battu.
+$debutKart = time() - 100;
+enBase()->prepare('UPDATE classes SET jeu_debut = ?, jeu_fin = ? WHERE id = ?')
+    ->execute([$debutKart, time() + 20, $idDefi]);
+$tempsDe = function (array $reponse, string $prenom) {
+    foreach (($reponse['json']['pions'] ?? []) as $pion) {
+        if (str_contains((string) ($pion['prenom'] ?? ''), $prenom)) { return (int) ($pion['temps'] ?? -1); }
+    }
+    return null;
+};
+$r = $battre($jetonZoe, ['x' => 0.5, 'y' => 20.0, 'nombre' => 12, 'points' => 12, 'temps' => 45000]);
+verifier('UN VRAI TEMPS ANNONCÉ TARD RESTE CE QU\'IL EST : 45 s dites à la centième seconde restent 45 s',
+    $tempsDe($r, 'Zoe') === 45000, json_encode($tempsDe($r, 'Zoe')));
+$r = $battre($jetonYanis, ['x' => 0.5, 'y' => 20.0, 'nombre' => 12, 'points' => 2, 'temps' => 5000]);
+verifier('UN TEMPS QU\'AUCUN KART NE PEUT FAIRE EST RAMENÉ AU PLANCHER : deux secondes par portique',
+    $tempsDe($r, 'Yanis') === 24000, json_encode($tempsDe($r, 'Yanis')));
+// CHAQUE POSITION DIT SON ÂGE : à un battement toutes les quatre secondes,
+// celui qui la lit doit savoir de combien la prolonger.
+enBase()->prepare('UPDATE jeu_pions SET maj = maj - 4 WHERE class_id = ? AND temps = 45000')
+    ->execute([$idDefi]);
+$r = $battre($jetonYanis, ['x' => 0.5, 'y' => 20.0, 'nombre' => 12, 'points' => 2]);
+$ages = [];
+foreach (($r['json']['pions'] ?? []) as $pion) { $ages[(int) ($pion['temps'] ?? 0)] = $pion['age'] ?? null; }
+verifier('CHAQUE KART DIT DE QUAND DATE SA POSITION, en secondes',
+    ($ages[45000] ?? -1) >= 4 && ($ages[45000] ?? 99) <= 6 && ($ages[24000] ?? -1) >= 0 && ($ages[24000] ?? 99) <= 1,
+    json_encode($ages));
+// L'ARRIVÉE D'UNE AUTRE COURSE NE S'ÉCRIT PAS DANS CELLE-CI.
+$r = $battre($jetonXavier, ['x' => 0.5, 'y' => 20.0, 'nombre' => 12, 'points' => 9,
+                            'temps' => 50000, 'debut' => $debutKart - 7777]);
+verifier('UN BATTEMENT QUI PARLE D\'UNE AUTRE COURSE NE POSE RIEN DANS CELLE-CI',
+    count($r['json']['pions'] ?? []) === 2 && $tempsDe($r, 'Xavier') === null,
+    json_encode(array_column($r['json']['pions'] ?? [], 'prenom')));
+
+// LA COURSE FINIT À L'HEURE. Xavier, dont le réseau a manqué, dit son temps
+// cinq secondes après.
+enBase()->prepare('UPDATE classes SET jeu_fin = ? WHERE id = ?')->execute([time() - 5, $idDefi]);
+$r = $battre($jetonXavier, ['x' => 0.5, 'y' => 20.0, 'nombre' => 12, 'points' => 9,
+                            'temps' => 61000, 'debut' => $debutKart]);
+verifier('APRÈS LA FIN, LE SERVEUR DIT « PLUS DE JEU » — ET PREND ENCORE L\'ARRIVÉE',
+    array_key_exists('jeu', $r['json'] ?? []) && $r['json']['jeu'] === null
+    && ($r['json']['encore'] ?? false) === true && $tempsDe($r, 'Xavier') === 61000,
+    json_encode([$r['json']['jeu'] ?? 'x', $r['json']['encore'] ?? null, $tempsDe($r, 'Xavier')]));
+verifier('ET IL REND LE CLASSEMENT FINAL : les trois arrivés, avec leur temps',
+    count($r['json']['pions'] ?? []) === 3
+    && count(array_filter($r['json']['pions'], fn ($k) => ($k['temps'] ?? 0) > 0)) === 3,
+    json_encode(array_column($r['json']['pions'] ?? [], 'temps')));
+$course = json('/teacher/class', ['classId' => $idDefi, 'action' => 'course'], $jetonNotre)['json'];
+verifier('LE MUR DU PROFESSEUR LE VOIT ARRIVER, course finie',
+    ($course['finie'] ?? false) === true
+    && count(array_filter($course['karts'] ?? [], fn ($k) => ($k['temps'] ?? 0) === 61000)) === 1,
+    json_encode(array_column($course['karts'] ?? [], 'temps')));
+// CINQ MINUTES PLUS TARD, LA PORTE EST FERMÉE.
+enBase()->prepare('UPDATE classes SET jeu_fin = ? WHERE id = ?')->execute([time() - 400, $idDefi]);
+$r = $battre($jetonWassim, ['x' => 0.5, 'y' => 20.0, 'nombre' => 12, 'points' => 9,
+                            'temps' => 70000, 'debut' => $debutKart]);
+$nKarts = (int) enBase()->query('SELECT COUNT(*) FROM jeu_pions WHERE class_id = '
+    . enBase()->quote($idDefi))->fetchColumn();
+verifier('CINQ MINUTES APRÈS LA FIN, ELLE NE PREND PLUS RIEN',
+    !array_key_exists('encore', $r['json'] ?? []) && !array_key_exists('pions', $r['json'] ?? [])
+    && $nKarts === 3, json_encode($r['json']) . " — $nKarts kart(s) en base");
+// ET UNE COURSE ARRÊTÉE PAR LE PROFESSEUR N'A PAS DE PORTE DU TOUT : « Arrêter »
+// veut dire arrêter.
+enBase()->prepare('UPDATE classes SET jeu_fin = ? WHERE id = ?')->execute([time() + 30, $idDefi]);
+$jeuProf(['secondes' => 0]);
+$r = $battre($jetonWassim, ['x' => 0.5, 'y' => 20.0, 'temps' => 70000, 'debut' => $debutKart]);
+verifier('UNE COURSE ARRÊTÉE PAR LE PROFESSEUR NE PREND PLUS D\'ARRIVÉE',
+    !array_key_exists('encore', $r['json'] ?? []) && array_key_exists('jeu', $r['json'] ?? [])
+    && $r['json']['jeu'] === null, json_encode($r['json']));
+
 // ── ON NE MARQUE PAS UN POINT SUR UN DÉFI QUI N'EXISTE PAS ─────────────────
 // ── CE QUE LA CLASSE FAIT ENSEMBLE : LE BUT, LES DEUX ÉQUIPES, LE RECORD ──
 //

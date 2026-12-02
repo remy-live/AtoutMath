@@ -74,15 +74,23 @@ try {
             const t = departDuPapier ? (Date.now() - departDuPapier) / 1000 : 0;
             await Promise.all(papiers.map((k) => {
                 const y = Math.min(20.6, 0.24 + k.vitesse * t);
+                // LE TEMPS EST CELUI DU PASSAGE DE LA LIGNE, pas celui du
+                // battement qui l'annonce : une vraie tablette le mesure au
+                // centième, et le dit quand elle peut.
                 return versApi('/jeu', { x: k.voie, y, nombre: Math.floor(y / 2.5), points: Math.floor(y / 3),
-                    ...(y >= 20 ? { temps: Math.round(t * 1000) } : {}) }, k.jeton).catch(() => null);
+                    ...(y >= 20 ? { temps: Math.round(((20 - 0.24) / k.vitesse) * 1000) } : {}) }, k.jeton).catch(() => null);
             }));
-            await dormir(1000);
+            // COMME UNE TABLETTE : une fois toutes les quatre secondes (voir
+            // `PAS_EN_COURSE_MS`). C'était une par seconde.
+            await dormir(4000);
         }
     })();
 
     // ── LES TROIS ÉLÈVES ARRIVENT PAR LA PORTE ───────────────────────────────
     const erreursEleves = [];
+    const appelsDuJeu = {};
+    // `SERVEUR=tard` : la route du jeu coupée à la demande, pour les trois.
+    let coupe = false;
     const arriver = async (login, code) => {
         const ctx = await s.nav.newContext({ viewport: { width: 820, height: 620 }, hasTouch: true });
         contextes.push(ctx);
@@ -91,7 +99,11 @@ try {
         // voit pas son hébergeur ; elle peut en revanche lui ressembler :
         //   SERVEUR=lent  node tools/kartDeClasse.mjs   1,5 s par battement, un sur trois perdu
         //   SERVEUR=muet  node tools/kartDeClasse.mjs   aucun battement ne passe
+        //   SERVEUR=tard  node tools/kartDeClasse.mjs   il se tait pendant la course, et revient après les arrivées
         // Seule la route du jeu est touchée : la séance, elle, bat normalement.
+        if (process.env.SERVEUR === 'tard') {
+            await ctx.route(/\/jeu$/, (route) => (coupe ? route.abort() : route.continue()));
+        }
         if (process.env.SERVEUR === 'lent' || process.env.SERVEUR === 'muet') {
             await ctx.route(/\/jeu$/, async (route) => {
                 if (process.env.SERVEUR === 'muet' || Math.random() < 0.33) return route.abort();
@@ -100,6 +112,11 @@ try {
             });
         }
         const page = await ctx.newPage();
+        // CE QUE LA COURSE COÛTE AU SERVEUR : chaque appel de la route du jeu,
+        // avec son heure. Rémy, 2 décembre : « Les jeux vifs dépendent trop du
+        // serveur et ca ne fonctionne pas » — c'est ce nombre-là qu'on compte.
+        appelsDuJeu[login] = [];
+        page.on('request', (r) => { if (/\/jeu$/.test(r.url())) appelsDuJeu[login].push(Date.now()); });
         page.on('pageerror', (e) => erreursEleves.push(`${login} : ${String(e).slice(0, 140)}`));
         page.on('dialog', async (d) => { erreursEleves.push(`${login} : FENÊTRE NATIVE`); await d.dismiss(); });
         await page.goto(`http://127.0.0.1:${s.port}/index.html`);
@@ -234,9 +251,94 @@ try {
         await s.page.screenshot({ path: 'tools/tmp/kart-classe-mur.png' });
         return mur();
     })();
+    const debutDeLaCourse = Date.now();
+    // `SERVEUR=tard` : LE SERVEUR SE TAIT DÈS QUE ÇA ROULE. Les feux sont
+    // passés, l'horloge est réglée ; plus rien ne passe jusqu'après les
+    // arrivées.
+    if (process.env.SERVEUR === 'tard') {
+        for (let i = 0; i < 200; i++) {
+            if ((await Promise.all([tom, lea, sam].map(mesure))).every((m) => m && m.phase === 'course')) break;
+            await dormir(100);
+        }
+        coupe = true;
+    }
     const [, , , , enCourse] = await Promise.all([
         courir('tom', tom, 0.02, true), courir('lea', lea, 0.9, true), courir('sam', sam, 0.3, false),
         photoEnCourse, photoDuMur]);
+    const finDeLaCourse = Date.now();
+    const cadences = Object.entries(appelsDuJeu).map(([login, quand]) => {
+        const n = quand.filter((t) => t >= debutDeLaCourse && t <= finDeLaCourse).length;
+        return { login, appels: n, parMinute: Math.round(n / ((finDeLaCourse - debutDeLaCourse) / 60000)) };
+    });
+    console.log(`  · appels de la route du jeu pendant la course (${((finDeLaCourse - debutDeLaCourse) / 1000).toFixed(0)} s) : `
+        + cadences.map((c) => `${c.login} ${c.appels} (${c.parMinute}/min)`).join(', '));
+    // ── CE QUE LA COURSE COÛTE AU SERVEUR ───────────────────────────────────
+    //
+    // RÉMY, 2 décembre : « Les jeux vifs dépendent trop du serveur et ca ne
+    // fonctionne pas ». Puis « ok pour 2 ». MESURÉ AVANT : 55 appels par minute
+    // et par tablette, un par seconde. Le battement de course est à quatre
+    // secondes, plus l'arrivée poussée et les dernières secondes des feux.
+    if (!process.env.SERVEUR) {
+        exiger(cadences.length === 3 && cadences.every((c) => c.parMinute <= 25 && c.appels >= 4),
+            'pendant la course, une tablette appelle le serveur moins de 25 fois par minute (c\'était 55)',
+            cadences.map((c) => `${c.parMinute}/min`).join(', '));
+    }
+
+    // ── SERVEUR EN RETARD : L'ARRIVÉE EST LIVRÉE APRÈS COUP ─────────────────
+    //
+    // Les trois ont couru sans le serveur. Tom FERME son bilan pendant que le
+    // serveur se tait encore — c'est le cas qui faisait disparaître un élève
+    // du podium du défi. Puis le serveur revient.
+    if (process.env.SERVEUR === 'tard') {
+        await dormir(4500);
+        const lireLaCourse = () => s.page.evaluate(async (c) => {
+            const { auServeur } = await import('./js/core/espaceProf.js');
+            return auServeur('/teacher/class', { classId: c, action: 'course' });
+        }, classe.id);
+        const arrivesDe = (course) => (course.karts || []).filter((k) => k.temps > 0 && /Tom|Léa|Sam/.test(k.prenom)).length;
+        exiger(arrivesDe(await lireLaCourse()) === 0, 'serveur coupé pendant la course : aucune des trois arrivées ne lui est parvenue');
+        const ditPendant = await lea.evaluate(() => ((document.querySelector('.kdc-voile #mk-fin-texte') || {}).textContent || '').trim());
+        exiger(/^Tu as fini en \d+,\d s\. Le classement de la classe n'est pas arrivé/.test(ditPendant) && !/1er/.test(ditPendant),
+            'chacun a quand même fini sa course et lit son temps — SANS place : Léa lisait « 1er sur 15 », Tom était devant', ditPendant);
+        await tom.tap('.kdc-voile #mk-suite');
+        await dormir(400);
+        exiger(await tom.evaluate(() => !document.querySelector('.kdc-voile')), 'Tom ferme son bilan AVANT que le serveur revienne');
+        coupe = false;
+        let course = null;
+        for (let i = 0; i < 24; i++) {
+            await dormir(500);
+            course = await lireLaCourse();
+            if (arrivesDe(course) === 3) break;
+        }
+        exiger(arrivesDe(course) === 3,
+            'le serveur revenu, LES TROIS ARRIVÉES LUI PARVIENNENT — celle de Tom aussi, écran fermé',
+            JSON.stringify((course.karts || []).filter((k) => /Tom|Léa|Sam/.test(k.prenom)).map((k) => [k.prenom, k.temps])));
+        const temps = (qui) => ((course.karts || []).find((k) => new RegExp(qui).test(k.prenom)) || {}).temps || 0;
+        exiger(temps('Tom') > 0 && temps('Tom') < temps('Léa') && temps('Léa') < temps('Sam'),
+            'avec leur VRAI temps de course, pas l\'heure à laquelle ils ont pu le dire : Tom, Léa, Sam',
+            `${temps('Tom')} · ${temps('Léa')} · ${temps('Sam')} ms`);
+        // LÉA A PU LIRE « 1er » UN INSTANT : son arrivée a été rangée avant que
+        // celle de Tom ne parvienne au serveur — ils la redisent tous les deux
+        // chaque seconde, et le premier servi ne sait rien de l'autre. Son
+        // bilan se relit au battement suivant, quatre secondes au plus : on
+        // exige qu'il finisse par dire vrai, et l'on dit combien il a mis.
+        let ditApres = '';
+        const depuis = Date.now();
+        for (let i = 0; i < 16 && !/2e sur 15/.test(ditApres); i++) {
+            await dormir(500);
+            ditApres = await lea.evaluate(() => ((document.querySelector('.kdc-voile #mk-fin-texte') || {}).textContent || '').trim());
+        }
+        exiger(/2e sur 15/.test(ditApres), 'et le bilan resté ouvert se relit en moins de huit secondes : Léa est deuxième sur quinze',
+            `${ditApres} — ${((Date.now() - depuis) / 1000).toFixed(1)} s après le retour des trois arrivées`);
+        // UNE FOIS L'ARRIVÉE RANGÉE, LE FIL SANS ÉCRAN SE TAIT.
+        const avant = appelsDuJeu['tom.b'].length;
+        await dormir(9500);
+        exiger(appelsDuJeu['tom.b'].length === avant, 'l\'arrivée rangée, la tablette de Tom n\'appelle plus le serveur',
+            `${appelsDuJeu['tom.b'].length - avant} appel(s) en neuf secondes`);
+        exiger(!erreursEleves.length, 'erreurs de page chez les élèves : 0', erreursEleves.join(' | '));
+        throw new Assez();
+    }
+
     // ── SERVEUR MUET : LA COURSE TIENT, ET LA TABLETTE NE MENT PAS ──────────
     //
     // Aucun battement n'est passé. Chacun a couru seul ; avant la correction,
@@ -307,7 +409,15 @@ try {
         rejouer: (() => { const b = document.querySelector('.kdc-voile #mk-encore'); return !!b && b.getBoundingClientRect().height > 0; })(),
         suite: ((document.querySelector('.kdc-voile #mk-suite') || {}).textContent || '').trim()
     }));
-    const [bt, bl, bs] = await Promise.all([tom, lea, sam].map(bilan));
+    let [bt, bl, bs] = await Promise.all([tom, lea, sam].map(bilan));
+    // EN SERVEUR LENT, LA PLACE ARRIVE APRÈS LE TEMPS : tant que l'arrivée
+    // n'est pas rangée, la tablette dit « le classement n'est pas arrivé » —
+    // et c'est vrai. On attend donc qu'elle le dise, douze secondes au plus ;
+    // sur un serveur qui répond, la première lecture suffit.
+    for (let i = 0; i < 24 && ![bt, bl, bs].every((b) => /sur 15/.test(b.texte)); i++) {
+        await dormir(500);
+        [bt, bl, bs] = await Promise.all([tom, lea, sam].map(bilan));
+    }
     exiger(bt.ouvert && bl.ouvert && bs.ouvert, 'le bilan s\'ouvre chez les trois');
     exiger(/1er sur 15/.test(bt.texte), 'Tom, juste et tôt, est premier', bt.texte);
     exiger(/2e sur 15/.test(bl.texte), 'Léa, juste mais tard, est deuxième', bl.texte);

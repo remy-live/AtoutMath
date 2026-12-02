@@ -2812,6 +2812,21 @@ function handleJeu(): void
     $classe = lireUne('SELECT * FROM classes WHERE id = ?', [$eleve['class_id']]);
     $jeu = $classe ? jeuEnCours($classe) : null;
     if (!$jeu) {
+        // ── LA COURSE VIENT DE FINIR : ON PREND ENCORE L'ARRIVÉE ──────────
+        //
+        // RÉMY, 2 décembre : « ok pour 2 » — la course sur le modèle du défi.
+        // Une tablette qui n'a pas pu dire son temps pendant la course le
+        // redit ici, pendant cinq minutes, et reçoit le classement FINAL : la
+        // dernière lecture qu'elle avait faite a pu manquer les trois derniers
+        // arrivés. `encore` lui dit que la porte est ouverte ; sans lui — la
+        // course a été ARRÊTÉE, ou les cinq minutes sont passées — elle se tait.
+        if ($classe && courseEncoreOuverte($classe)) {
+            poserMonPion($eleve, $classe, $corps);
+            $monde = mondeDuJeu($classe, (string) $eleve['id']);
+            respond(['jeu' => null, 'encore' => true, 'pions' => $monde['pions'],
+                     'moi' => $monde['moi'], 'maintenant' => time(),
+                     'ms' => (int) round(microtime(true) * 1000)]);
+        }
         respond(['jeu' => null, 'maintenant' => time()]);
     }
     // ON POSE LE PION AVANT DE LIRE LE MONDE, et dans cet ordre : sinon, on

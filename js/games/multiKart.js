@@ -137,6 +137,13 @@ ICONES.echange = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke
 ICONES.glacon = '<svg viewBox="0 0 24 24"><path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7l8-4.5z" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12l8-5M12 12v9.5M12 12L4 7" stroke="#e0f2fe" stroke-width="1.6" fill="none"/></svg>';
 const ORDRE_ROULETTE = Object.keys(BONUS);
 
+/**
+ * DE QUAND PEUVENT DATER LES NOUVELLES DE LA CLASSE pour qu'on ose dire une
+ * place pendant la course : douze secondes, soit trois battements de quatre.
+ * Voir `placeConnue`.
+ */
+const FRAICHEUR_DU_MONDE_MS = 12000;
+
 class MultiKart extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'multikart');
@@ -879,6 +886,10 @@ class MultiKart extends BaseGame {
             this.gerbe(46, ['#fde047', '#4ade80', '#38bdf8', '#f472b6', '#ffffff']);
             this.freiner(false);
             this.phase = 'arrivee';
+            // LA LIGNE EST FRANCHIE : en classe, le temps part tout de suite
+            // vers le serveur — c'est le seul instant de la course qui ne
+            // doit pas attendre le battement (voir `PAS_EN_COURSE_MS`).
+            if (this.classe && this.classe.surLArrivee) this.classe.surLArrivee();
             this.dire(this.el.annonce, this.placeConnue
                 ? `Arrivée ! ${rangEcrit(ev.rang)} sur ${this.course.rivaux.length + 1}` : 'Arrivée !', 2400);
             // Pas de bilan dans une démonstration : on y montre le geste, on
@@ -1004,7 +1015,28 @@ class MultiKart extends BaseGame {
      * calculs, qui sont vrais, et l'on dit que le classement n'est pas arrivé.
      */
     get placeConnue() {
-        return !this.classe || !!this.mondeRecu;
+        if (!this.classe) return true;
+        if (!this.mondeRecu) return false;
+        // ── ET « UNE FOIS » NE SUFFIT PLUS ───────────────────────────────
+        //
+        // Depuis que la course ne bat plus à la seconde, REGARDÉ en coupant le
+        // serveur en pleine course (`SERVEUR=tard node tools/kartDeClasse.mjs`) :
+        // Léa, qui avait reçu la classe pendant les feux, finissait et lisait
+        // « Tu es 1er sur 15 » — Tom était arrivé cinq secondes avant elle,
+        // et sa tablette n'en savait rien.
+        //
+        //   · ARRIVÉ, on ne dit sa place que lorsque le serveur a RANGÉ notre
+        //     temps : il nous le rend avec ceux des autres, dans la même
+        //     lecture. Avant, on dit son temps — qui est vrai.
+        //   · EN ROUTE, il faut des nouvelles de moins de douze secondes
+        //     (trois battements). Au-delà, la pastille repasse à « … ».
+        if (this.course && this.course.joueur.arrive !== null) return !!this.arriveeRangee;
+        return Date.now() - (this.mondeRecuLe || 0) < FRAICHEUR_DU_MONDE_MS;
+    }
+
+    /** Avant le feu vert ? C'est là que le fil bat à la seconde, pour régler l'horloge. */
+    auxFeux() {
+        return this.phase === 'accueil' || this.phase === 'feux';
     }
 
     /** Mon kart, pour le battement — voir `kartVersLeFil`. */
@@ -1023,6 +1055,10 @@ class MultiKart extends BaseGame {
         // ON A REÇU LA CLASSE AU MOINS UNE FOIS : c'est ce qui donne le droit
         // d'annoncer une place — voir `placeConnue`.
         this.mondeRecu = true;
+        this.mondeRecuLe = Date.now();
+        if (((monde && monde.pions) || []).some((p) => String(p.id) === String(this.classe.monId) && Number(p.temps) > 0)) {
+            this.arriveeRangee = true;
+        }
         k.recevoirLesDistants(((monde && monde.pions) || []).map((p) => kartDuFil(k, p)));
         if (this.phase === 'bilan') this.montrerBilan();
     }

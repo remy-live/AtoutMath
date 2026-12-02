@@ -11209,3 +11209,61 @@ Sondes : `tools/defiAutrement.mjs` (30 exigences, trois postes),
 `tools/murDuDefi.mjs` (19 exigences).
 
 **RESTE L'IDÉE 2** (MultiKart sur le modèle du défi) : version suivante.
+
+#### CE QUI A ÉTÉ FAIT POUR L'IDÉE 2 — MULTIKART SUR LE MODÈLE DU DÉFI (v1300)
+
+**MESURÉ AVANT** (`tools/kartDeClasse.mjs`, qui compte désormais les appels) :
+55 appels de la route du jeu par minute et par tablette — un par seconde, et
+chacun ÉCRIT en base. À trente : environ 27 écritures par seconde. Le défi, qui
+« cartonne », bat toutes les dix secondes.
+
+**CE QUI A CHANGÉ** :
+
+- *le battement* — une seconde pendant les feux (on y règle l'horloge sur celle
+  du serveur : 15 ms d'écart entre les trois tablettes au vert), QUATRE
+  SECONDES pendant la course. **Mesuré après : 18 appels par minute et par
+  tablette**, trois fois moins ;
+- *l'arrivée part tout de suite* — c'est le seul instant qui ne doit pas
+  attendre —, et se REDIT chaque seconde tant que le serveur ne l'a pas rangée ;
+- *elle est encore prise cinq minutes après la fin*, comme le score du défi, et
+  **même écran fermé** : l'élève qui ferme son bilan pendant que le réseau
+  hoquette ne disparaît plus du podium. Mesuré en coupant le serveur pendant
+  toute la course (`SERVEUR=tard`) : serveur revenu, les trois arrivées lui
+  parviennent avec leur VRAI temps (28,4 s · 33,1 s · 40,4 s), celle de Tom
+  aussi, écran fermé ; puis sa tablette se tait (0 appel en neuf secondes) ;
+- *les karts des autres sont des fantômes* — chaque position voyage avec son
+  âge, et la tablette la prolonge à l'allure mesurée, neuf secondes au plus. Un
+  kart prolongé ne recule jamais et ne franchit pas la ligne à la place de son
+  élève ;
+- *le mur* lit toutes les deux secondes au lieu d'une, et chaque kart glisse
+  quatre secondes vers sa dernière nouvelle.
+
+**UN DÉFAUT TROUVÉ PAR LA SONDE, ET CORRIGÉ** : serveur coupé en pleine course,
+Léa finissait et lisait « Tu es 1er sur 15 » — Tom était arrivé cinq secondes
+avant elle. La tablette ne dit plus sa place qu'une fois son arrivée RANGÉE par
+le serveur (ou, en route, sur des nouvelles de moins de douze secondes) ; avant,
+elle dit son temps, qui est vrai.
+
+**DEUX DÉCISIONS PRISES SANS LUI, À LUI DIRE** :
+
+- *le temps d'arrivée est cru comme le score du défi.* Le serveur le bornait à
+  « dix secondes avant maintenant » ; un temps dit tard aurait été changé (un
+  vrai 45 s en 4 min 50). Il n'écarte plus que l'impossible : moins de deux
+  secondes par portique, ou plus que le temps écoulé.
+- *le mur a quatre secondes de retard sur la piste* — pas sur les arrivées, qui
+  portent leur temps.
+
+**CE QUI RESTE VRAI, ET QUE JE NE CACHE PAS** (`SERVEUR=lent` : 1,5 s par
+battement, un sur trois perdu) : le départ se désynchronise toujours de deux
+secondes, comme avant ; au mur, l'ordre des karts EN COURSE peut être faux
+quelques secondes (Tom 24 %, Sam 29 % sur une photo) ; et un arrivé peut lire
+une place un rang trop haut pendant quatre secondes au plus, le temps qu'une
+arrivée antérieure parvienne au serveur. Le classement final, lui, est juste.
+
+**LE PLATEAU DES NOMBRES N'A PAS BOUGÉ** : il bat toujours à la seconde — on
+s'y dispute des nombres, et là le serveur arbitre vraiment. S'il est le jeu qui
+« ne fonctionne pas », il faudra le reprendre autrement.
+
+Épreuves : `tests/multiKartDeClasse.test.mjs` 25 → 33, dix remises de défaut
+vues tomber ; `tools/testApi.php` 671 → 680. Sonde `tools/kartDeClasse.mjs` :
+34 exigences, et trois régimes de serveur (`lent`, `muet`, `tard`).

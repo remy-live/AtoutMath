@@ -8964,3 +8964,16 @@ deux** — 19 novembre
 - *Ce qui manque* — dans `tools/sonde.mjs`, `await s.couper(page, motif, { auMoins: 1 })`
   qui coupe, ATTEND qu'une requête au moins soit tombée dans le vide, et jette
   sinon : une coupure qui n'a rien coupé ne doit pas pouvoir passer au vert.
+
+**Un régime de serveur dégradé qu'on ne peut regarder qu'en réécrivant une route coupée** — 2 décembre
+- *Ce que je voulais faire* — voir ce que lit un élève quand le serveur se tait
+  au milieu d'un jeu, puis revient.
+- *Ce qui a coûté* — trois variantes écrites à la main dans la même sonde
+  (`lent`, `muet`, `tard`), chacune avec son `ctx.route`, son drapeau et ses
+  attentes ; et c'est la troisième seulement qui a montré « 1er sur 15 » chez
+  la deuxième arrivée. Cinq passes de trois minutes.
+- *Combien de fois* — ||
+- *Ce qui manque* — dans `tools/sonde.mjs`, `s.serveur(contexte, { route, regime })`
+  avec `regime` parmi « lent », « muet », et une paire `couper()` / `rendre()`
+  — pour que « et si le serveur se tait ici ? » soit une ligne, pas une
+  variante de sonde.

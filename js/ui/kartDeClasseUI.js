@@ -33,6 +33,7 @@ import { engineMultiKart } from '../games/multiKart.js';
  * @param {object} o.reglages   ce que le professeur a réglé dans « Le direct »
  * @param {string} o.monId      l'identifiant de l'élève, qui choisit SON calcul
  * @param {Function} [o.surLaFermeture]
+ * @param {Function} [o.surLArrivee]    appelé à l'instant où le kart franchit la ligne
  */
 export function ouvrirLaCourseDeClasse(o = {}) {
     const r = o.reglages || {};
@@ -63,11 +64,14 @@ export function ouvrirLaCourseDeClasse(o = {}) {
         allure: r.allure,
         circuit: r.circuit,
         nbQuestions: r.portiques,
-        classe: { monId: String(o.monId || ''), noms: r.noms !== false, fermer }
+        classe: { monId: String(o.monId || ''), noms: r.noms !== false, fermer,
+            surLArrivee: () => { if (o.surLArrivee) o.surLArrivee(); } }
     });
 
     return {
         monEtat: () => jeu.etatDeClasse(),
+        // Avant le vert : c'est là que le fil bat vite — voir `PAS_AUX_FEUX_MS`.
+        auxFeux: () => jeu.auxFeux(),
         // L'heure du feu vert, dans l'horloge d'ici — voir `jeuDeClasseUI`.
         partirA: (ms) => jeu.partirA(ms),
         recevoirLeMonde: (monde) => jeu.recevoirLeMonde(monde),

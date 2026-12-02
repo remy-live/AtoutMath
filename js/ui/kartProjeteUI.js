@@ -30,15 +30,23 @@
 //
 // ── D'OÙ VIENNENT LES KARTS ────────────────────────────────────────────────
 //
-// D'une lecture par seconde (`/teacher/class`, action « course ») — la table
-// que les tablettes écrivent, sans rien y écrire. Entre deux lectures, c'est le
-// navigateur qui fait glisser le kart (une transition d'une seconde) : rien à
-// calculer ici.
+// D'une lecture toutes les deux secondes (`/teacher/class`, action « course »)
+// — la table que les tablettes écrivent, sans rien y écrire.
+//
+// LES TABLETTES NE BATTENT PLUS QU'UNE FOIS TOUTES LES QUATRE SECONDES pendant
+// la course (Rémy, 2 décembre : « ok pour 2 » ; voir `PAS_EN_COURSE_MS`). Chaque
+// kart reçoit donc une position neuve toutes les quatre secondes, et c'est le
+// navigateur qui le fait glisser jusqu'à elle en quatre secondes, sans à-coup :
+// il ne s'arrête jamais et ne saute jamais. LE MUR MONTRE DONC LA COURSE AVEC
+// QUATRE SECONDES DE RETARD — sauf les arrivées : le temps part de la tablette
+// à l'instant où la ligne est franchie, et la médaille s'écrit à la lecture
+// suivante.
 
 import { auServeur } from '../core/espaceProf.js';
 import { classerLesKarts, habitDeClasse, reperesDeLaPiste } from '../core/multiKart.js';
 
-const PAS_MS = 1000;
+export const PAS_DU_MUR_DES_KARTS_MS = 2000;
+const PAS_MS = PAS_DU_MUR_DES_KARTS_MS;
 let ouverte = null;
 
 const echapper = (t) => String(t === undefined || t === null ? '' : t)
