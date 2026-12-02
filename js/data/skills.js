@@ -2080,6 +2080,34 @@ const BASE = {
         descriptor: 'Passer de l\'écriture d\'une fonction affine à son dessin, et retour.',
         lesson: 'Une fonction affine se DESSINE, et son écriture dit tout du dessin. Les points de coordonnées (x ; f(x)) sont ALIGNÉS : ils forment une DROITE, et deux points suffisent donc à la tracer — le troisième ne sert qu\'à vérifier. Dans « f(x) = ax + b », les deux nombres se LISENT sur le dessin au lieu de se calculer. Le nombre tout seul, b, est l\'ordonnée du point où la droite coupe l\'axe VERTICAL : c\'est f(0), et c\'est le point de départ. Le nombre devant le x, a, est un PAS : un carreau vers la droite, et la droite monte de a carreaux — ou descend, si a est négatif. Avec ces deux-là, on trace sans aucun tableau de valeurs. Et dans l\'autre sens : l\'endroit où la droite coupe l\'axe HORIZONTAL est celui où f(x) = 0, ce qui est une équation à résoudre. Attention à ne pas confondre les deux axes — sur l\'un c\'est l\'abscisse qui est nulle, sur l\'autre c\'est l\'ordonnée.'
     },
+    // LINÉAIRE, AFFINE, INTERSECTION — Rémy, 2 décembre : « fonction affine,
+    // fonctione linéaire, intersection ». Trois compétences et non une : le
+    // bilan doit pouvoir dire qu'un élève tient la proportionnalité et bute
+    // sur le « + b », ce qu'une seule ligne « fonctions » cacherait.
+    'alg.fonction.lineaire': {
+        label: 'La fonction linéaire',
+        chemin: [D.NUMERIQUE, SD.LITTERAL],
+        niveaux: [N.QUATRIEME, N.TROISIEME],
+        prereqs: ['alg.fonction.image'],
+        descriptor: 'Calculer avec f(x) = ax : une image, un antécédent, et retrouver le coefficient.',
+        lesson: 'Une fonction LINÉAIRE ne fait qu\'une chose : elle MULTIPLIE par un nombre, toujours le même, son coefficient. f(x) = 4x, c\'est « multiplie par 4 ». Pour une image, on multiplie ; pour un antécédent, on remonte en DIVISANT ; et le coefficient se retrouve avec une seule image : image ÷ nombre de départ. C\'est exactement une situation de proportionnalité — et sa droite passe par l\'origine du repère.'
+    },
+    'alg.fonction.affine': {
+        label: 'La fonction affine',
+        chemin: [D.NUMERIQUE, SD.LITTERAL],
+        niveaux: [N.QUATRIEME, N.TROISIEME],
+        prereqs: ['alg.fonction.lineaire', 'alg.fonction.antecedent'],
+        descriptor: 'Lire et utiliser les deux nombres de f(x) = ax + b : le coefficient directeur et l\'ordonnée à l\'origine.',
+        lesson: 'Une fonction AFFINE fait deux choses, dans cet ordre : elle multiplie par a, puis elle ajoute b. Le nombre a, qui multiplie x, est le COEFFICIENT DIRECTEUR : il dit de combien f(x) change quand x augmente de 1 — c\'est la marche de la droite. Le nombre b, tout seul, est l\'ORDONNÉE À L\'ORIGINE : c\'est f(0), l\'endroit où la droite coupe l\'axe vertical. Résoudre f(x) = k, c\'est remonter la machine : on défait d\'abord le « + b », puis le « × a ».'
+    },
+    'alg.fonction.intersection': {
+        label: 'L\'intersection de deux droites',
+        chemin: [D.NUMERIQUE, SD.LITTERAL],
+        niveaux: [N.QUATRIEME, N.TROISIEME],
+        prereqs: ['alg.fonction.affine', 'alg.fonction.graphique'],
+        descriptor: 'Trouver où deux droites se coupent : par le calcul (f(x) = g(x)) et sur le graphique.',
+        lesson: 'Deux droites se coupent au point où les deux fonctions donnent la MÊME image. Sur le graphique, on lit ses coordonnées : l\'abscisse sur l\'axe horizontal, l\'ordonnée sur l\'axe vertical. Par le calcul, on écrit f(x) = g(x) et l\'on résout : on rassemble les x d\'un côté, les nombres de l\'autre. Et une droite coupe l\'axe horizontal là où f(x) = 0.'
+    },
     // LE CHAPITRE « ÉQUATIONS » DE 4e NE DÉCLARAIT AUCUNE COMPÉTENCE.
     //
     // Il n'était pas « à venir » : il était structurellement inatteignable —

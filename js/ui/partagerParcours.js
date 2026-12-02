@@ -121,7 +121,14 @@ function imprimerLAffiche({ nom, code, lien }) {
  * LA FENÊTRE DE PARTAGE.
  *
  * @param {Object} path le parcours à partager
- * @param {{nom?: string}} [options]
+ * @param {{nom?: string, boite?: boolean, sansBoite?: boolean, aSavoir?: string}} [options]
+ *   `sansBoite` retire la case « En faire une boîte à jeux » : une épreuve
+ *   notée dont on ferait une boîte perdrait sa note et son corrigé, c'est-à-dire
+ *   tout ce pour quoi on l'envoie. `aSavoir` est une phrase (du TEXTE, échappé
+ *   ici) dite en tête de la fenêtre — ce que celui qui reçoit le lien obtiendra.
+ *   `sansRaisons` tait la liste de ce qui empêche un code court : pour une
+ *   épreuve, elle dit « un de ses réglages ne sait pas s'écrire en lettres »
+ *   à quelqu'un qui n'a réglé aucune étape — REGARDÉ, c'est du bruit.
  */
 export function ouvrirPartage(path, options = {}) {
     // EN FAIRE UNE BOÎTE À JEUX, OU NON : c'est la même liste d'exercices, et
@@ -167,7 +174,8 @@ export function ouvrirPartage(path, options = {}) {
             margin-bottom:6px">${titre}</div>${corps}</div>`;
 
     const contenu = `
-        <label id="partage-boite-bloc" style="display:flex;gap:10px;align-items:flex-start;
+        ${options.aSavoir ? `<p id="partage-a-savoir" style="margin:0 0 16px;line-height:1.5">${esc(options.aSavoir)}</p>` : ''}
+        <label id="partage-boite-bloc" ${options.sansBoite ? 'hidden' : ''} style="display:${options.sansBoite ? 'none' : 'flex'};gap:10px;align-items:flex-start;
                padding:10px 12px;margin:0 0 16px;border:1px solid var(--border);
                border-radius:10px;cursor:pointer;min-height:44px">
             <input type="checkbox" id="partage-boite" ${enBoite ? 'checked' : ''}
@@ -213,7 +221,7 @@ export function ouvrirPartage(path, options = {}) {
                         lettres. Donnez le lien ou le QR code.</p>
                      <ul style="margin:6px 0 0 1em;padding:0;font-size:.88rem;
                                 color:var(--text-muted)">
-                        ${raisons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`)}
+                        ${(options.sansRaisons ? [] : raisons).map(r => `<li>${esc(r)}</li>`).join('')}</ul>`)}
 
                 ${bloc('Le lien',
                 `<div style="display:flex;gap:8px;align-items:stretch">

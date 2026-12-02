@@ -6532,6 +6532,19 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .epa-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
 .epa-tete .ec-auto-niveau { margin: 0; }
 .epa-tete select { min-height: 44px; }
+/* LE MENU « POUR » NE POUSSE PAS LA FENÊTRE. Ses lignes sont longues — « NGUYÊN
+   Maëlle — aucune épreuve rendue » — et un <select> prend la largeur de sa plus
+   longue ligne : MESURÉ à 390 px (tools/sondeLienAutomatismes.mjs), son bord
+   droit était à 444 et toute la fenêtre débordait de 106 px. Fermé, il se
+   coupe ; ouvert, le système montre les lignes entières. */
+/* « hidden » VEUT DIRE CACHÉ, DANS TOUTE CETTE FENÊTRE. `.epa-dose` et
+   `.ec-auto-niveau` posent `display: flex`, qui L'EMPORTE sur l'attribut :
+   REGARDÉ le 2 décembre sur la feuille d'un élève, le curseur « Récent /
+   Révisions » restait à l'écran avec « 6 récentes, 4 révisions » — une phrase
+   de la feuille d'avant, sur une feuille qui n'a ni récent ni révisions. */
+.epa [hidden] { display: none !important; }
+.epa-tete .ec-auto-niveau { min-width: 0; max-width: 100%; }
+.epa-tete [data-epa-pour] { min-width: 0; max-width: 100%; flex: 0 1 auto; text-overflow: ellipsis; }
 .epa-resume { margin: 0; flex: 1 1 320px; color: var(--text-muted); font-size: .92rem; }
 .epa-corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 @media (min-width: 860px) {

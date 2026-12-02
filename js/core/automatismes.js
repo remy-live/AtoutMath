@@ -123,8 +123,20 @@ export const THEMES = [
         exercices: ['don-probabilites'] },
     { id: 'equations', nom: 'Équations et programmes de calcul', niveaux: ['4ème', '3ème'], defaut: ['4ème', '3ème'],
         exercices: ['alg-equations'] },
+    // LES LECTURES (un tableau, un graphique) VONT AVEC L'IMAGE ET L'ANTÉCÉDENT :
+    // c'est la même question — « quel nombre va avec quel nombre ? » — posée sur
+    // un autre support, et le brevet la pose sous les trois formes.
     { id: 'fonctions', nom: 'Fonctions : image et antécédent', niveaux: ['4ème', '3ème'], defaut: ['3ème'],
-        exercices: ['alg-fonctions'] },
+        exercices: ['alg-fonctions', 'alg-fonction-lectures'] },
+    // RÉMY, 2 décembre : « fonction affine, fonctione linéaire, intersection
+    // […] et que ca puiise rentrer dans les automatismes ». Deux thèmes de
+    // plus, NON proposés d'office : chaque niveau garde ses dix thèmes de
+    // départ, et ceux-ci entrent le jour où on les coche — c'est-à-dire le
+    // jour où le chapitre est fait.
+    { id: 'lineaire-affine', nom: 'Fonctions linéaires et affines', niveaux: ['4ème', '3ème'], defaut: [],
+        exercices: ['alg-fonction-lineaire', 'alg-fonction-affine'] },
+    { id: 'intersection', nom: 'Deux droites qui se croisent', niveaux: ['3ème'], defaut: [],
+        exercices: ['alg-fonction-intersection'] },
     { id: 'pythagore', nom: 'Le théorème de Pythagore', niveaux: ['4ème', '3ème'], defaut: ['4ème', '3ème'],
         exercices: ['geo-pythagore'] },
     { id: 'thales', nom: 'Le théorème de Thalès', niveaux: ['3ème'], defaut: ['3ème'],

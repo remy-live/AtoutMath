@@ -1498,6 +1498,91 @@ export const numerationExercises = [
         },
         instruction: "Une fonction affine se DESSINE, et son écriture dit tout du dessin. Les points de coordonnées (x ; f(x)) sont ALIGNÉS : ils forment une DROITE. Ici on en place un à la fois — on calcule d'abord, on clique ensuite, et le premier nombre est toujours l'ABSCISSE. DEUX CHOSES SE LISENT SANS CALCUL, et elles font gagner du temps toute l'année. Dans « f(x) = 2x − 3 », le nombre tout seul (−3) est l'endroit où la droite coupe l'axe VERTICAL : c'est une marche de l'exercice. Et le nombre devant le x (2) est un PAS — un carreau vers la droite, deux carreaux vers le haut : avec ce pas et ce point de départ, une droite se trace en dix secondes et sans tableau de valeurs. Les trois dernières marches font le chemin INVERSE : on donne la hauteur, on cherche où aller sur l'axe horizontal. La première ne défait qu'une opération ; la suivante en défait deux, dans l'ordre inverse ; la dernière demande où la droite coupe l'axe horizontal, c'est-à-dire là où l'ordonnée est NULLE — la question devient alors une équation, on résout f(x) = 0. Sur la feuille imprimée, c'est toi qui traces la droite à la règle, après avoir complété un tableau de valeurs — vérifie que tes points sont alignés avant de poser la règle, un point hors de la ligne signale un calcul faux."
     },
+    // ── LINÉAIRE, AFFINE, LECTURES, INTERSECTION ─────────────────────────
+    //
+    // RÉMY, 2 décembre : « fais moi des exercices sur les fonctions (image
+    // antécédent), explique bien, fonction affine, fonctione linéaire,
+    // intersection, dessin en calculant, lire sur un tableau, résoudre des
+    // équations, il faut que les indices soit visuel et clair et que ca puiise
+    // rentrer dans les automatismes. »
+    //
+    // QUATRE EXERCICES, UN SEUL GÉNÉRATEUR (`alg.fonctions-affines`, dix-huit
+    // marches en quatre familles). Chaque exercice coche SA famille : c'est ce
+    // qu'on met dans une séance — « aujourd'hui, la fonction linéaire » — et
+    // le panneau laisse cocher les marches d'une autre, pour qui veut mêler.
+    //
+    // TOUTES LES RÉPONSES SE TAPENT, et chaque indice a son dessin : la
+    // machine, le tableau dont une colonne s'allume, le repère avec le chemin
+    // du doigt, l'équation résolue ligne à ligne. « Dessin en calculant » est
+    // l'exercice juste au-dessus ; « image, antécédent » celui d'avant.
+    {
+        id: 'alg-fonction-lineaire',
+        cree: '2026-12-02',
+        title: 'La Fonction Linéaire',
+        generatorId: 'alg.fonctions-affines', activityId: 'numpad',
+        consignePapier: 'Écris le calcul, puis la réponse.',
+        colonnesPapier: 2,
+        lignesReponsePapier: 2,
+        skills: ['alg.fonction.lineaire'],
+        params: { marches: ['lin-image', 'lin-coef', 'lin-proportion', 'lin-antecedent'] },
+        motsClefs: ['fonction', 'linéaire', 'coefficient', 'proportionnalité', 'image', 'antécédent'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LITTERAL],
+            niveaux: [TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Une fonction LINÉAIRE ne fait qu'une chose : elle MULTIPLIE par un nombre, toujours le même — son coefficient. f(x) = 4x veut dire « multiplie par 4 ». Pour une image, on multiplie. Pour un antécédent, on remonte en DIVISANT. Et pour retrouver le coefficient, une seule image suffit : image ÷ nombre de départ. C'est une situation de proportionnalité. Chaque indice te montre la machine : le départ, la flèche, l'arrivée."
+    },
+    {
+        id: 'alg-fonction-affine',
+        cree: '2026-12-02',
+        title: 'La Fonction Affine',
+        generatorId: 'alg.fonctions-affines', activityId: 'numpad',
+        consignePapier: 'Écris le calcul, puis la réponse. Pour une équation, écris chaque ligne.',
+        colonnesPapier: 2,
+        lignesReponsePapier: 3,
+        skills: ['alg.fonction.affine', 'alg.fonction.graphique'],
+        params: { marches: ['aff-image', 'aff-lire', 'aff-coef', 'aff-equation', 'graph-b', 'graph-a'] },
+        motsClefs: ['fonction', 'affine', 'coefficient directeur', 'ordonnée à l\'origine', 'équation', 'droite'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LITTERAL],
+            niveaux: [TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Une fonction AFFINE fait deux choses, dans cet ordre : elle multiplie par a, puis elle ajoute b. Dans f(x) = 3x + 5, le 3 qui MULTIPLIE x est le coefficient directeur : il dit de combien f(x) change quand x augmente de 1 — c'est la marche de la droite. Le 5 TOUT SEUL est l'ordonnée à l'origine : c'est f(0), là où la droite coupe l'axe vertical. Résoudre f(x) = 11, c'est remonter la machine : on défait d'abord le + 5, puis le × 3."
+    },
+    {
+        id: 'alg-fonction-lectures',
+        cree: '2026-12-02',
+        title: 'Lire un Tableau, Lire un Graphique',
+        generatorId: 'alg.fonctions-affines', activityId: 'numpad',
+        consignePapier: 'Lis la réponse dans le tableau : entoure la colonne que tu as lue.',
+        colonnesPapier: 2,
+        lignesReponsePapier: 1,
+        skills: ['alg.fonction.image', 'alg.fonction.antecedent', 'alg.fonction.graphique'],
+        params: { marches: ['tab-image', 'tab-antecedent', 'graph-image', 'graph-antecedent'] },
+        motsClefs: ['fonction', 'tableau de valeurs', 'graphique', 'lecture graphique', 'image', 'antécédent'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LITTERAL],
+            niveaux: [TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Ici on ne calcule rien : on LIT. Dans un tableau de valeurs, chaque colonne est un couple — en haut le nombre de départ x, en bas son image f(x). L'image se lit en DESCENDANT, l'antécédent en REMONTANT. Sur un graphique, c'est le même geste avec le doigt : pour une image, on part de l'axe horizontal, on rejoint la droite, on tourne vers l'axe vertical ; pour un antécédent, on fait le chemin inverse. Attention : le nombre demandé est souvent écrit des deux côtés. C'est fait exprès."
+    },
+    {
+        id: 'alg-fonction-intersection',
+        cree: '2026-12-02',
+        title: 'Deux Droites qui se Croisent',
+        generatorId: 'alg.fonctions-affines', activityId: 'numpad',
+        consignePapier: 'Écris l\'équation f(x) = g(x), puis chaque ligne de sa résolution.',
+        colonnesPapier: 2,
+        lignesReponsePapier: 3,
+        skills: ['alg.fonction.intersection'],
+        params: { marches: ['inter-y', 'inter-x', 'graph-inter', 'inter-axe'] },
+        motsClefs: ['fonction', 'intersection', 'droites', 'équation', 'système', 'graphique'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LITTERAL],
+            niveaux: [TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Deux droites se coupent au point où les deux fonctions donnent la MÊME image. Sur le graphique, on lit ses coordonnées : l'abscisse sur l'axe horizontal, l'ordonnée sur l'axe vertical. Par le calcul, on écrit f(x) = g(x) et l'on résout : on rassemble les x d'un côté et les nombres de l'autre, en faisant la même chose des deux côtés. Et une droite coupe l'axe horizontal là où f(x) = 0."
+    },
     {
         // SIMPLIFIER ET RÉDUIRE. Rémy : « j'aimerais bien un exercice qui
         // entraîne à simplifier et à réduire des expressions littérales

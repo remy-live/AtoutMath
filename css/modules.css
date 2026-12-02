@@ -537,6 +537,45 @@
    vient de lire, et c'est en le regardant qu'on lit la question. BORNÉ EN
    HAUTEUR : un sac de douze boules fait trois rangées, et sur un téléphone en
    portrait il pousserait la question et le pavé hors de l'écran. */
+/* LES DESSINS DES FONCTIONS — la machine, le tableau, le repère, l'équation.
+   RÉMY, 2 décembre : « il faut que les indices soit visuel et clair ». Voir
+   core/generators/fonctionsDessins.js.
+
+   LE REPÈRE DE L'ÉNONCÉ EST BORNÉ EN HAUTEUR, comme l'urne ci-dessous et pour
+   la même raison : sur un téléphone en portrait, un graphique de neuf carreaux
+   de haut pousserait le pavé hors de l'écran. À 210 px, un carreau fait encore
+   une vingtaine de pixels — on compte dessus sans plisser les yeux. */
+.fd-figure { display: block; margin: 8px auto 4px; max-width: 250px; }
+.fd-figure svg { width: 100%; height: auto; display: block; max-height: var(--fd-haut, 210px); margin: 0 auto; }
+/* SUR UN TÉLÉPHONE, LE GRAPHIQUE CÈDE AU PAVÉ. Mesuré à 390 × 844
+   (tools/sondeFonctions.mjs) : à 210 px, « Valider » sortait de l'écran de 17
+   à 29 px selon l'énoncé. Un cinquième de la hauteur laisse dix-neuf pixels
+   par carreau — on y compte encore — et le pavé reste entier. */
+/* UNE SEULE VALEUR POUR LES DEUX — la figure de l'énoncé et l'indice posé à
+   sa place. Écrites à deux endroits, elles s'étaient déjà séparées : la figure
+   à 20 vh, l'indice posé à 30, et le pavé ressortait de 29 px dès qu'on
+   demandait de l'aide. */
+@media (max-width: 600px) {
+    .numpad-context { --fd-haut: 20vh; }
+}
+/* DANS LA CARTE D'INDICE, le repère garde toute la largeur permise : c'est sur
+   lui qu'on suit le chemin en pointillés. La machine et l'équation, elles, se
+   lisent très bien à 260 px — la borne commune. */
+.hint-schema svg.fd-repere { max-width: 250px; max-height: 250px; }
+/* L'INDICE POSÉ SOUS L'ÉNONCÉ REMPLACE LA FIGURE, IL NE S'Y AJOUTE PAS. Le
+   dessin d'un indice de lecture EST la figure de la question, le chemin en
+   plus : les garder tous les deux mettrait deux graphiques l'un sous l'autre,
+   et pousserait le pavé hors d'un téléphone. Même chose pour le tableau. */
+.hint-schema--pose:has(svg.fd-repere) ~ .fd-figure,
+.hint-schema--pose:has(svg.fd-tableau) ~ table.fn-valeurs { display: none; }
+/* UNE LARGEUR DITE, ET NON « auto » : dans la colonne flexible de l'énoncé, un
+   SVG sans largeur se réduit à RIEN — mesuré, 0 × 0 px, et l'indice posé avait
+   disparu alors que la figure d'origine était déjà cachée. */
+.hint-schema--pose svg.fd-repere { width: 100%; max-width: 230px; height: auto; max-height: var(--fd-haut, 210px); }
+/* ET IL PREND LES MARGES DE LA FIGURE QU'IL REMPLACE : douze pixels de plus
+   au-dessus du pavé sont douze pixels de « Valider » en moins. */
+.hint-schema--pose:has(svg.fd-repere) { margin: 8px auto 4px; }
+
 .pb-figure { display: block; margin: 10px auto 4px; max-width: 230px; }
 .pb-figure svg { width: 100%; height: auto; display: block; max-height: 200px; }
 /* LA ROUE EST PLUS PETITE QUE LE SAC : elle est carrée, lui est en hauteur.

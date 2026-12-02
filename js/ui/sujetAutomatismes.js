@@ -25,7 +25,7 @@ import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** La page entière : le sujet, puis le corrigé sur une page à part. */
-export function htmlDuSujet({ niveau, themes, clefs = null, graine, feuilles = [] }) {
+export function htmlDuSujet({ niveau, themes, clefs = null, graine, feuilles = [], pour = '' }) {
     const sujet = sujetDeLEpreuve({ niveau, themes, clefs, graine });
     const liens = feuilles.map(h => `<link rel="stylesheet" href="${esc(h)}">`).join('\n');
     return `<!doctype html>
@@ -58,7 +58,30 @@ ${liens}
     /* LES TAILLES D'ÉCRAN NE SONT PAS CELLES DU PAPIER. Regardé sur le PDF :
        « 46/10 = ? » occupait la moitié d'une case, et la fraction à remplir
        un quart de page. Tout l'énoncé revient au corps d'une feuille. */
-    .sj-enonce, .sj-enonce * { font-size: 14px !important; line-height: 1.35 !important; }
+    .sj-enonce, .sj-enonce *:not(svg *) { font-size: 14px !important; line-height: 1.35 !important; }
+    /* SAUF À L'INTÉRIEUR DES DESSINS. Un texte de SVG se mesure dans le cadre
+       du dessin, pas sur la page : forcé à 14, il devient énorme dans un petit
+       cadre et minuscule dans un grand. REGARDÉ sur le PDF (2 décembre) : sur
+       la figure de Thalès, « 4 cm », « 2 cm », E et D s'écrivaient les uns sur
+       les autres ; libérés, ils retrouvent la place que l'exercice leur donne
+       à l'écran. Les dessins des fonctions (machine, tableau, repère) posent
+       leurs nombres au pixel : ils en ont besoin plus que tous les autres. */
+    .sj-q .fd-figure { max-width: 46mm; margin: 2px auto 0 !important; }
+    .sj-q .fd-figure svg { display: block; width: 100%; height: auto; max-height: 36mm; }
+    /* LE DESSIN À DROITE DE LA QUESTION, la réponse dessous à gauche. Posé
+       SOUS l'énoncé, un repère faisait une case de 62 mm : avec les trois
+       thèmes de fonctions cochés — six questions à dessin, ce qui arrive le
+       jour même où l'on finit le chapitre —, la feuille débordait sur une
+       deuxième page (REGARDÉ : 3 pages au lieu de 2). À côté, la case fait la
+       hauteur du dessin, et les dix questions tiennent sur UNE feuille. */
+    .sj-q:has(.fd-figure) { display: grid; grid-template-columns: 1fr 46mm; grid-template-rows: auto 1fr auto;
+        column-gap: 8px; row-gap: 4px; }
+    .sj-q:has(.fd-figure) .sj-num { grid-column: 1 / -1; }
+    .sj-q:has(.fd-figure) .sj-enonce { display: contents; }
+    .sj-q:has(.fd-figure) .game-question { grid-column: 1; grid-row: 2; }
+    .sj-q:has(.fd-figure) .fd-figure { grid-column: 2; grid-row: 2 / 4; align-self: center; margin: 0 !important; }
+    .sj-q:has(.fd-figure) .sj-rep { grid-column: 1; grid-row: 3; }
+    .sj-q:has(.fd-figure) .sj-rep span { width: 55%; }
     .sj-enonce * { margin-top: 0 !important; margin-bottom: 0 !important; min-height: 0 !important; }
     .sj-enonce > * + * { margin-top: 4px !important; }
     /* L'OMBRE DU TEXTE EST CELLE DE L'ÉCRAN : imprimée, elle rend la lettre floue. */
@@ -81,7 +104,7 @@ ${liens}
     <div class="sj-barre"><button type="button" id="btn-imprimer">Imprimer</button></div>
     <header class="sj-tete">
         <h1 class="sj-titre">Automatismes — ${esc(niveau)}</h1>
-        <div class="sj-cadre">Nom : …………………………<br>Classe : ……… &nbsp; Note : …… / ${sujet.length}</div>
+        <div class="sj-cadre">Nom : ${pour ? `<b>${esc(pour)}</b>` : '…………………………'}<br>Classe : ……… &nbsp; Note : …… / ${sujet.length}</div>
         <p class="sj-consigne">${MINUTES_EPREUVE} minutes, <b>sans calculatrice</b>. Aucune justification n'est
             demandée : seule la réponse compte. Commence par ce que tu sais, et reviens ensuite au reste.</p>
     </header>
@@ -103,11 +126,11 @@ ${liens}
  * OUVRIR LE SUJET DANS UNE FENÊTRE À IMPRIMER.
  * @returns {Window|null} la fenêtre, ou null si le navigateur l'a bloquée
  */
-export function imprimerLeSujet({ niveau, themes, clefs = null, graine }) {
+export function imprimerLeSujet({ niveau, themes, clefs = null, graine, pour = '' }) {
     const f = window.open('', '_blank');
     if (!f) return null;
     const feuilles = [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.href);
-    f.document.write(htmlDuSujet({ niveau, themes, clefs, graine, feuilles }));
+    f.document.write(htmlDuSujet({ niveau, themes, clefs, graine, feuilles, pour }));
     f.document.close();
     // LES CASES D'UNE FRACTION SE VIDENT : à l'écran elles portent un « ? »,
     // sur le papier c'est l'élève qui les remplit au stylo.

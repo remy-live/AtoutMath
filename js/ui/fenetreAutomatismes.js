@@ -26,7 +26,7 @@ import { showModal, showToast } from './modal.js';
 import { NIVEAUX, MINUTES_EPREUVE, themesDuNiveau, bilanDesAutomatismes, niveauDuTaux, nouvelleGraine } from '../core/automatismes.js';
 import {
     QUESTIONS, reglageLu, cocher, vusParRecence, composer, feuille, autreQuestion, changerDeTheme, deplacer,
-    sujetDesCases, direDepuis, moisDe
+    sujetDesCases, direDepuis, moisDe, elevesPourUneFeuille, composerPourUnEleve
 } from '../core/compositionAutomatismes.js';
 import { imprimerLeSujet } from './sujetAutomatismes.js';
 // AUCUNE FRACTION À PLAT : un énoncé qui n'a que son texte passe par là.
@@ -52,6 +52,7 @@ function tauxDit(classe, id) {
  * @param {Function} [o.bilanFrais] () => Promise<Array> — le bilan à jour
  * @param {Function} o.lancer      ({niveau, themes, clefs, graine}) => Promise<boolean>
  * @param {Function} [o.apercu]    ({niveau, themes, clefs, graine}, retour) : jouer ce sujet en essai
+ * @param {Function} [o.partager]  ({niveau, themes, clefs, graine}, {pour}) : donner ce sujet par un lien
  */
 export function ouvrirLaFenetreDAutomatismes(o) {
     const etat = {
@@ -60,6 +61,11 @@ export function ouvrirLaFenetreDAutomatismes(o) {
         graine: nouvelleGraine(),
         classe: bilanDesAutomatismes(o.bilans || []).classe,
         fragiles: bilanDesAutomatismes(o.bilans || []).aReprendre,
+        // LA FEUILLE D'UN SEUL ÉLÈVE — Rémy, 2 décembre : « pouvoir les envoyer
+        // en lien noté et corrigé si l'élève a des difficultés ». `pour` est
+        // l'identifiant de l'élève choisi dans le menu, vide pour la classe ;
+        // `lignes` sont les copies de chacun, thème par thème (le bilan).
+        lignes: o.bilans || [], pour: '',
         cases: [], source: 'vus', choisie: -1, menu: false
     };
     const m = showModal('Épreuve d\'automatismes', `
@@ -68,8 +74,11 @@ export function ouvrirLaFenetreDAutomatismes(o) {
                 <label class="ec-auto-niveau">Niveau
                     <select data-epreuve-auto-niveau>${NIVEAUX.map(n => `<option value="${n}"${n === etat.niveau ? ' selected' : ''}>${n}</option>`).join('')}</select>
                 </label>
-                <p class="epa-resume">${QUESTIONS} questions sur une seule copie · ${MINUTES_EPREUVE} minutes · sans calculatrice ·
-                    une note sur 10. <b>Le même sujet pour toute la classe.</b></p>
+                <label class="ec-auto-niveau" data-epa-pour-bloc hidden>Pour
+                    <select data-epa-pour aria-describedby="epa-resume"></select>
+                </label>
+                <p class="epa-resume" id="epa-resume">${QUESTIONS} questions sur une seule copie · ${MINUTES_EPREUVE} minutes · sans calculatrice ·
+                    une note sur 10. <b data-epa-pour-dit>Le même sujet pour toute la classe.</b></p>
             </div>
             <div class="epa-corps">
                 <section class="epa-vus" aria-labelledby="epa-vus-titre">
@@ -96,9 +105,10 @@ export function ouvrirLaFenetreDAutomatismes(o) {
             </div>
             <div class="ec-echeance-gestes epa-pied">
                 <button type="button" class="ec-bouton" data-epreuve-auto-go>Lancer l'épreuve</button>
+                ${o.partager ? '<button type="button" class="ec-bouton ec-bouton--doux" data-epreuve-auto-lien>🔗 Envoyer par lien</button>' : ''}
                 ${o.apercu ? '<button type="button" class="ec-bouton ec-bouton--doux" data-epreuve-auto-apercu>👁 Voir comme un élève</button>' : ''}
                 <button type="button" class="ec-bouton ec-bouton--doux" data-epreuve-auto-imprimer>🖨 Imprimer ce sujet</button>
-                <span class="ec-note">Le même sujet à l'écran et sur papier, avec son corrigé sur une page à part.</span>
+                <span class="ec-note" data-epa-pied-dit>Le même sujet à l'écran et sur papier, avec son corrigé sur une page à part.</span>
             </div>
         </div>`, { width: '1080px' });
     const boite = m && m.element;
@@ -121,9 +131,43 @@ export function ouvrirLaFenetreDAutomatismes(o) {
         q('[data-epreuve-auto-compte]').textContent = k ? `${k} chapitre${k > 1 ? 's' : ''} coché${k > 1 ? 's' : ''}` : 'rien de coché';
     };
 
+    // ── POUR QUI ? LA CLASSE, OU UN ÉLÈVE ──────────────────────────────────
+    //
+    // LE MENU NE PARAÎT QUE S'IL Y A DES ÉLÈVES, et un élève qui n'a rendu
+    // aucune épreuve y est grisé : on ne compose pas « ce qu'il rate » pour
+    // quelqu'un dont on ne sait rien. Sa feuille, c'est celle de la classe.
+    const eleves = () => elevesPourUneFeuille(etat.lignes, etat.niveau);
+    const eleveChoisi = () => (etat.pour ? eleves().find(e => e.id === etat.pour && e.posees > 0) || null : null);
+    const nomDuTheme = (id) => (themesDuNiveau(etat.niveau).find(t => t.id === id) || { nom: id }).nom;
+    const peindreLeMenuPour = () => {
+        const liste = eleves();
+        if (!eleveChoisi()) etat.pour = '';
+        q('[data-epa-pour-bloc]').hidden = !liste.length;
+        q('[data-epa-pour]').innerHTML = '<option value="">toute la classe</option>' + liste.map(e => {
+            const dit = !e.posees ? 'aucune épreuve rendue'
+                : e.aReprendre ? `${e.aReprendre} thème${e.aReprendre > 1 ? 's' : ''} à reprendre` : 'rien à reprendre';
+            return `<option value="${esc(e.id)}"${e.id === etat.pour ? ' selected' : ''}${e.posees ? '' : ' disabled'}>${esc(e.prenom)} — ${dit}</option>`;
+        }).join('');
+    };
+    // LE PIED SUIT : « Lancer l'épreuve » IMPOSE le sujet à toute la classe —
+    // on ne le laisse pas sous la main quand la feuille est celle d'un seul.
+    // Le lien devient alors le geste principal.
+    const peindreLePied = () => {
+        const e = eleveChoisi();
+        q('[data-epreuve-auto-go]').hidden = !!e;
+        const lien = q('[data-epreuve-auto-lien]');
+        if (lien) lien.classList.toggle('ec-bouton--doux', !e);
+        q('[data-epa-pour-dit]').textContent = e ? `Une feuille faite pour ${e.prenom}.` : 'Le même sujet pour toute la classe.';
+        q('[data-epa-pied-dit]').textContent = e
+            ? `Le lien ouvre cette feuille chez ${e.prenom} : notée sur 10, corrigée à la fin.`
+            : 'Le même sujet à l\'écran et sur papier, avec son corrigé sur une page à part.';
+    };
     // ── LA FEUILLE ─────────────────────────────────────────────────────────
     const recomposer = () => {
-        const c = composer({ reglage: etat.reglage, niveau: etat.niveau, graine: etat.graine, fragiles: etat.fragiles });
+        const e = eleveChoisi();
+        const c = e
+            ? composerPourUnEleve({ cases: e.cases, reglage: etat.reglage, niveau: etat.niveau, graine: etat.graine })
+            : composer({ reglage: etat.reglage, niveau: etat.niveau, graine: etat.graine, fragiles: etat.fragiles });
         etat.cases = c.cases; etat.source = c.source; etat.partage = c;
         etat.choisie = -1; etat.menu = false;
     };
@@ -137,6 +181,17 @@ export function ouvrirLaFenetreDAutomatismes(o) {
             q('[data-epa-dose-dit]').textContent = `${r} récente${r > 1 ? 's' : ''}, ${etat.cases.length - r} révision${etat.cases.length - r > 1 ? 's' : ''}`;
         }
         const repris = etat.cases.filter(c => !c.recent && etat.fragiles.includes(c.theme)).map(c => c.theme);
+        const e = etat.source === 'eleve' ? eleveChoisi() : null;
+        if (e) {
+            // ON DIT D'OÙ VIENT LA FEUILLE, AVEC LES NOMBRES : « Fractions
+            // (0 sur 4) » se vérifie d'un coup d'œil ; « ses difficultés » non.
+            const noms = (p.repris || []).slice(0, 3).map(id => `${esc(nomDuTheme(id))} (${e.cases[id].justes} sur ${e.cases[id].posees})`);
+            q('[data-epa-etat]').innerHTML = noms.length
+                ? `D'abord ce que les copies de ${esc(e.prenom)} montrent de moins réussi : <b>${noms.join(', ')}</b>${(p.repris || []).length > 3 ? '…' : ''}.
+                    Puis ce qui ne lui a pas encore été posé, et de quoi réussir — jamais plus de deux questions d'un même chapitre.`
+                : `Les copies de ${esc(e.prenom)} ne montrent rien à reprendre : voici ce qui ne lui a pas encore été posé, puis ce qui tient le moins bien.`;
+            return;
+        }
         q('[data-epa-etat]').innerHTML = etat.source === 'defaut'
             ? `Rien n'est encore coché : voici les dix thèmes proposés d'office en ${esc(etat.niveau)}.
                 <b>Cochez à gauche ce que la classe a vu</b>, la feuille suivra.`
@@ -147,6 +202,15 @@ export function ouvrirLaFenetreDAutomatismes(o) {
     };
     const peindreLaFeuille = () => {
         const lignes = feuille(etat.cases, etat.niveau, etat.graine);
+        const pourQui = etat.source === 'eleve' ? eleveChoisi() : null;
+        // SOUS CHAQUE QUESTION, CE QU'ON SAIT : pour la classe, de quand date le
+        // chapitre ; pour un élève, ce qu'il en a réussi jusqu'ici.
+        const etiquette = (l) => {
+            if (!pourQui) return `<small class="${l.recent ? 'epa-q-recent' : 'epa-q-ancien'}">${esc(etat.source === 'defaut' ? 'proposé' : direDepuis(l.depuis, l.recent))}</small>`;
+            const c = pourQui.cases[l.theme];
+            return c ? `<small class="epa-taux epa-taux--${niveauDuTaux(c.justes, c.posees) || 'neutre'}">${c.justes} sur ${c.posees}</small>`
+                : '<small class="epa-q-ancien">pas encore posé</small>';
+        };
         const vus = vusParRecence(etat.reglage, etat.niveau);
         const offerts = vus.length ? vus : themesDuNiveau(etat.niveau).map(t => ({ id: t.id, nom: t.nom, depuis: null }));
         q('[data-epa-questions]').innerHTML = lignes.map((l, i) => {
@@ -155,7 +219,7 @@ export function ouvrirLaFenetreDAutomatismes(o) {
                 <div class="epa-q-tete">
                     <span class="epa-q-num">${l.numero}</span>
                     <span class="epa-q-theme">${esc(l.nom)}
-                        <small class="${l.recent ? 'epa-q-recent' : 'epa-q-ancien'}">${esc(etat.source === 'defaut' ? 'proposé' : direDepuis(l.depuis, l.recent))}</small></span>
+                        ${etiquette(l)}</span>
                     <button type="button" class="epa-q-modifier" data-epa-choisir="${i}" aria-expanded="${choisie}"
                         aria-label="Modifier la question ${l.numero}">${choisie ? 'Fermer' : 'Modifier'}</button>
                 </div>
@@ -187,7 +251,7 @@ export function ouvrirLaFenetreDAutomatismes(o) {
         q('[data-epa]').dataset.epaSujet = JSON.stringify({ niveau: etat.niveau, graine: etat.graine, ...sujetDesCases(etat.cases) });
         return lignes;
     };
-    const toutRepeindre = () => { peindreLaListe(); recomposer(); peindreLaFeuille(); };
+    const toutRepeindre = () => { peindreLaListe(); peindreLeMenuPour(); recomposer(); peindreLaFeuille(); peindreLePied(); };
 
     // ── GARDER POUR LA CLASSE, sans attendre un bouton « Enregistrer » ────
     //
@@ -204,6 +268,7 @@ export function ouvrirLaFenetreDAutomatismes(o) {
 
     // ── LES GESTES ─────────────────────────────────────────────────────────
     q('[data-epreuve-auto-niveau]').onchange = (ev) => { etat.niveau = ev.target.value; toutRepeindre(); };
+    q('[data-epa-pour]').onchange = (ev) => { etat.pour = ev.target.value; toutRepeindre(); q('[data-epa-pour]').focus(); };
     q('[data-epreuve-auto-liste]').onchange = (ev) => {
         const c = ev.target.closest('[data-epreuve-auto-theme]');
         if (!c) return;
@@ -262,7 +327,10 @@ export function ouvrirLaFenetreDAutomatismes(o) {
     };
     q('[data-epreuve-auto-imprimer]').onclick = () => {
         const s = sujet();
-        if (s && !imprimerLeSujet(s)) {
+        const e = eleveChoisi();
+        // LE PRÉNOM SUR LA FEUILLE quand elle est faite pour quelqu'un : dans
+        // une pile de trente, c'est ce qui la rend à la bonne personne.
+        if (s && !imprimerLeSujet({ ...s, pour: e ? e.prenom : '' })) {
             showToast("Le navigateur a bloqué la fenêtre d'impression. "
                 + 'Autorisez les fenêtres pour ce site, puis réessayez.', 'error');
         }
@@ -284,9 +352,20 @@ export function ouvrirLaFenetreDAutomatismes(o) {
         o.apercu(s, () => { if (voile && voile.isConnected) voile.style.display = 'flex'; });
     };
 
+    // « ENVOYER PAR LIEN » — Rémy, 2 décembre : « pouvoir les envoyer en lien
+    // noté et corrigé ». Le lien porte CE sujet (thèmes, clefs, graine) : celui
+    // qui l'ouvre compose sur la feuille qu'on a sous les yeux, pas une autre.
+    const lien = q('[data-epreuve-auto-lien]');
+    if (lien) lien.onclick = () => {
+        const s = sujet();
+        const e = eleveChoisi();
+        if (s) o.partager(s, { pour: e ? e.prenom : '' });
+    };
+
     q('[data-epreuve-auto-go]').onclick = async () => {
         const s = sujet();
-        if (!s) return;
+        // Jamais pour un seul élève : « Lancer » impose à toute la classe.
+        if (!s || eleveChoisi()) return;
         if (await o.lancer(s) && m.close) m.close();
     };
 
@@ -298,12 +377,14 @@ export function ouvrirLaFenetreDAutomatismes(o) {
             if (!lignes || !boite.isConnected) return;
             const b = bilanDesAutomatismes(lignes);
             const change = JSON.stringify(b.aReprendre) !== JSON.stringify(etat.fragiles);
-            etat.classe = b.classe; etat.fragiles = b.aReprendre;
-            peindreLaListe();
+            etat.classe = b.classe; etat.fragiles = b.aReprendre; etat.lignes = lignes;
+            peindreLaListe(); peindreLeMenuPour();
             // On ne recompose que si les révisions à faire d'abord ont changé —
-            // et jamais sous les doigts de qui a déjà retouché la feuille.
-            if (change && etat.choisie < 0) { recomposer(); }
-            peindreLaFeuille();
+            // et jamais sous les doigts de qui a déjà retouché la feuille, ni
+            // quand elle est celle d'un élève (les révisions de la classe n'y
+            // entrent pas).
+            if (change && etat.choisie < 0 && !etat.pour) { recomposer(); }
+            peindreLaFeuille(); peindreLePied();
         }).catch(() => {});
     }
     return m;

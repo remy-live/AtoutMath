@@ -82,6 +82,12 @@ const STYLE = `
     .au-methode p { margin: 6px 0 0; line-height: 1.45; }
     .au-methode-dessin { margin-top: 6px; max-width: 320px; }
     .au-methode-dessin svg { width: 100%; height: auto; }
+    /* LE REPÈRE DE LA CORRECTION À LA TAILLE DE CELUI DE LA QUESTION. À 320 px
+       il était plus grand que la figure qu'il corrige, et sur un téléphone il
+       prenait l'écran entier : REGARDÉ, on ne voyait plus la question et son
+       corrigé ensemble. Sans accent grave ici : ce commentaire vit dans un gabarit. */
+    .au-methode-dessin svg.fd-repere { display: block; max-width: 250px; margin: 0 auto; }
+    .au-methode-dessin svg.fd-equation, .au-methode-dessin svg.fd-machine { display: block; max-width: 280px; margin: 0 auto; }
     .au-pied { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; padding-bottom: 8px; }
     .au-touche, .au-rendre {
         font: inherit; font-weight: 800; border-radius: 12px; cursor: pointer; min-height: 44px;

@@ -1716,9 +1716,13 @@ export function composerBlocs(exos, opts, mesurer) {
             // question se répondent un jour l'un à l'autre.
             const hBonds = bonds ? o.avantTableau + bonds.h + o.apresTableau : 0;
             const hFigure = figure ? o.avantTableau + figure.h + o.apresTableau : 0;
+            // LA HAUTEUR DU TABLEAU, DITE UNE FOIS : elle entre dans la hauteur
+            // de la cellule ET dans l'endroit où commencent les pointillés —
+            // voir `rep`, plus bas, qui l'avait oubliée.
+            const hTableau = tableau ? o.avantTableau + tableau.h + o.apresTableau : 0;
             const h = supp + hauteurDesLignes(o, lignes.length, !!q.fractions)
                 + hChoix
-                + (tableau ? o.avantTableau + tableau.h + o.apresTableau : 0)
+                + hTableau
                 + hBonds + hFigure
                 + (sansPointilles ? 0 : hRep);
             // `iQ` : le rang de la question DANS SON EXERCICE. C'est la seule
@@ -1727,7 +1731,7 @@ export function composerBlocs(exos, opts, mesurer) {
             // sur toute la feuille et saute les exercices non numérotés.
             return { lignes, coupee: lignes.length > lignesVoulues,
                 casse: coupureCasseUneExpression(lignes),
-                choix, choixLignes, hChoix, memeLigne, trou, trous, trouDessine, tableau, bonds, hBonds,
+                choix, choixLignes, hChoix, memeLigne, trou, trous, trouDessine, tableau, hTableau, bonds, hBonds,
                 figure, hFigure, sansPointilles, h,
                 // CE QUE LA QUESTION A DEMANDÉ voyage avec sa cellule : le
                 // traceur, plus bas, n'a plus accès à `q`.
@@ -1939,9 +1943,17 @@ export function composerBlocs(exos, opts, mesurer) {
                         // IMPRIMÉE : le trait de réponse traversait les huit
                         // rectangles de la page. Tout canal de dessin qu'on
                         // ajoutera ensuite devra s'écrire ICI aussi.
+                        //
+                        // ET UNE TROISIÈME FOIS, LE 2 DÉCEMBRE : LE TABLEAU.
+                        // Jusque-là un tableau avait toujours une case à
+                        // remplir, donc pas de pointillés. « Lire un Tableau »
+                        // en pose un PLEIN — on y lit, on répond dessous — et,
+                        // VU SUR LA FEUILLE, le trait de réponse traversait la
+                        // rangée des x. Sa hauteur était comptée dans la
+                        // cellule (`h`), pas ici.
                         y: y + cell.sousLesLignes
                             + (cell.hChoix || 0)
-                            + (cell.hBonds || 0) + (cell.hFigure || 0) + pas * 0.72,
+                            + (cell.hBonds || 0) + (cell.hFigure || 0) + (cell.hTableau || 0) + pas * 0.72,
                         w: texteW, lignes: nRep, pas
                     };
                 }

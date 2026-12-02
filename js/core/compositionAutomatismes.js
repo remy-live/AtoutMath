@@ -33,7 +33,8 @@
 
 import { makeRng } from './ids.js';
 import {
-    NIVEAUX, NIVEAU_PAR_DEFAUT, themesDuNiveau, themesParDefaut, themeDe, questionDuTheme, reponseLisible, casesDe
+    NIVEAUX, NIVEAU_PAR_DEFAUT, themesDuNiveau, themesParDefaut, themeDe, questionDuTheme, reponseLisible, casesDe,
+    SEUIL_FRAGILE, SEUIL_ACQUIS
 } from './automatismes.js';
 
 /** Dix questions, comme au brevet. */
@@ -151,6 +152,102 @@ export function composer({ reglage, niveau, graine, fragiles = [], n = QUESTIONS
         ...(m ? groupe(revisions, m) : []).map(t => ({ theme: t.id, recent: false, depuis: t.depuis }))
     ].map((c, i) => ({ ...c, clef: String(i) }));
     return { source: 'vus', recents: recents.length, anciens: anciens.length, cases: sansDoublon(cases, niv, graine) };
+}
+
+// ── LA FEUILLE D'UN SEUL ÉLÈVE ───────────────────────────────────────────
+//
+// RÉMY, 2 décembre : « J'aimerai bien aussi pouvoir imprimer les automatismes
+// et pouvoir les envoyer en lien noté et corrigé si l'élève a des difficultés. »
+//
+// L'ÉPREUVE DE LA CLASSE DIT CE QUE LA CLASSE RATE ; celle-ci dit ce que CET
+// élève rate. Ses copies sont déjà au serveur, thème par thème (le bilan) :
+// la feuille se compose seule à partir d'elles, comme celle de la classe se
+// compose à partir des chapitres cochés. Le professeur ne refait aucun tri.
+
+/** Ce qu'un élève a fait d'un thème : `null` tant qu'on ne lui a rien posé. */
+const tauxDe = (c) => {
+    const posees = Number(c && c.posees) || 0;
+    return posees > 0 ? { posees, justes: Number(c.justes) || 0, taux: (Number(c.justes) || 0) / posees } : null;
+};
+
+/**
+ * LES ÉLÈVES À QUI L'ON PEUT FAIRE UNE FEUILLE, dans l'ordre du bilan — celui
+ * de la liste de classe : on y cherche un prénom, pas un rang.
+ *
+ * `aReprendre` compte les thèmes réussis moins d'une fois sur deux : c'est le
+ * nombre qu'on lit dans le menu, à côté du prénom. Un élève sans aucune copie
+ * y figure quand même (`posees: 0`) — le menu le dit, et ne le propose pas :
+ * on ne compose pas « ce qu'il rate » pour quelqu'un qui n'a rien rendu.
+ *
+ * @param {Array} lignes les élèves du bilan (`/teacher/report`)
+ * @param {string} niveau
+ * @returns {Array<{id:string, prenom:string, posees:number, aReprendre:number, cases:object}>}
+ */
+export function elevesPourUneFeuille(lignes = [], niveau) {
+    const duNiveau = new Set(themesDuNiveau(niveauSur(niveau)).map(t => t.id));
+    return (lignes || []).filter(l => l && l.studentId != null).map(l => {
+        const a = l.automatismes || {};
+        const brutes = (a.themes && !Array.isArray(a.themes)) ? a.themes : {};
+        const cases = {};
+        for (const [id, c] of Object.entries(brutes)) {
+            const t = duNiveau.has(id) ? tauxDe(c) : null;
+            if (t) cases[id] = t;
+        }
+        const tous = Object.values(cases);
+        return {
+            id: String(l.studentId), prenom: String(l.firstName || ''),
+            posees: tous.reduce((n, c) => n + c.posees, 0),
+            aReprendre: tous.filter(c => c.taux < SEUIL_FRAGILE).length,
+            cases
+        };
+    });
+}
+
+/**
+ * COMPOSER POUR UN ÉLÈVE : ce qu'il réussit le moins d'abord.
+ *
+ * L'ORDRE DES THÈMES, et pourquoi celui-là :
+ *
+ *   1. CE QU'IL RATE, le plus raté d'abord — et, à réussite égale, le thème
+ *      qu'on lui a le plus posé : zéro sur quatre pèse plus que zéro sur un.
+ *   2. CE QUE LA CLASSE A VU ET QU'ON NE LUI A JAMAIS POSÉ : on ne sait pas
+ *      encore, et une feuille qui ne reposerait que les échecs connus serait
+ *      une punition. C'est aussi là que se cachent les absences.
+ *   3. CE QU'IL RÉUSSIT, le moins solide d'abord — pour que la feuille fasse
+ *      toujours dix, et qu'il y ait dessus de quoi réussir.
+ *   4. Les thèmes proposés d'office au niveau, s'il manque encore des places.
+ *
+ * DEUX QUESTIONS PAR THÈME, comme pour la classe : c'est la même règle, dite
+ * par la même phrase à l'écran. Avec cinq thèmes ratés, la feuille est faite
+ * des cinq ; avec un seul, de deux questions sur lui et de huit autres.
+ *
+ * @param {{cases:object, reglage?:object, niveau:string, graine:string, n?:number}} o
+ *   `cases` : celles d'`elevesPourUneFeuille` — { [theme]: {posees, justes, taux} }
+ * @returns {{source:'eleve', repris:string[], cases:Array}}
+ */
+export function composerPourUnEleve({ cases = {}, reglage, niveau, graine, n = QUESTIONS } = {}) {
+    const niv = niveauSur(niveau);
+    const duNiveau = themesDuNiveau(niv).map(t => t.id);
+    const poses = duNiveau.filter(id => cases[id] && cases[id].posees > 0);
+    const parTaux = (a, b) => (cases[a].taux - cases[b].taux) || (cases[b].posees - cases[a].posees);
+    const repris = poses.filter(id => cases[id].taux < SEUIL_ACQUIS).sort(parTaux);
+    const tient = poses.filter(id => cases[id].taux >= SEUIL_ACQUIS).sort(parTaux);
+    const jamais = vusParRecence(reglageLu(reglage), niv).map(t => t.id).filter(id => !poses.includes(id));
+    const ordre = [...new Set([...repris, ...jamais, ...tient, ...themesParDefaut(niv)])]
+        .filter(id => duNiveau.includes(id));
+    const tires = [];
+    for (let tour = 0; tires.length < n && ordre.length && tour < n; tour++) {
+        for (const id of ordre) {
+            if (tires.length >= n) break;
+            // Deux par thème au premier passage ; au-delà seulement s'il n'y a
+            // pas assez de thèmes pour faire dix — la feuille fait toujours dix.
+            for (let k = 0; k < (tour ? 1 : PAR_THEME) && tires.length < n; k++) tires.push(id);
+        }
+    }
+    // LES QUESTIONS D'UN MÊME THÈME SE SUIVENT, dans l'ordre ci-dessus.
+    const rangees = ordre.flatMap(id => tires.filter(x => x === id));
+    const lesCases = rangees.map((theme, i) => ({ theme, clef: `e${i}`, recent: false, depuis: null }));
+    return { source: 'eleve', repris, recents: 0, anciens: 0, cases: sansDoublon(lesCases, niv, graine) };
 }
 
 /** Une clef neuve pour une case : jamais une de celles de la feuille. */

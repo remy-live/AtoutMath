@@ -662,7 +662,10 @@ test('ET LA LIGNE DE RÉPONSE PASSE SOUS LE SCHÉMA, PAS DEDANS', () => {
     // évidemment » — et sa hauteur manquait au même endroit. VU SUR LA FEUILLE
     // IMPRIMÉE : le trait de réponse traversait les huit rectangles de la page.
     // Tout canal de dessin qu'on ajoutera ensuite devra s'écrire là aussi.
-    assert.match(F, /\+ \(cell\.hBonds \|\| 0\) \+ \(cell\.hFigure \|\| 0\) \+ pas \* 0\.72,/,
+    // ET UNE TROISIÈME FOIS LE 2 DÉCEMBRE : le TABLEAU plein de « Lire un
+    // Tableau » — voir tests/fonctionsAffines.test.mjs, qui le mesure sur une
+    // vraie mise en page.
+    assert.match(F, /\+ \(cell\.hBonds \|\| 0\) \+ \(cell\.hFigure \|\| 0\) \+ \(cell\.hTableau \|\| 0\) \+ pas \* 0\.72,/,
         'la ligne de réponse ignore la hauteur du schéma');
     assert.match(F, /const figure = q\.figure \? mesurerFigure\(q\.figure, texteW, o, mes\) : null;/);
     assert.match(F, /const bonds = q\.bonds \? mesurerBonds\(q\.bonds, texteW, o, mes\) : null;/);

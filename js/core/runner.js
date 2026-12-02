@@ -2485,6 +2485,24 @@ export class Runner {
 
     showStepResult(passed, solved, required, cadeau = null, step = null) {
         const last = this.index >= this.steps.length;
+        // UNE ÉPREUVE QUI FINIT LA SÉANCE VA DROIT AU BILAN.
+        //
+        // La copie d'automatismes montre déjà sa note, sa correction, et son
+        // bouton « Voir mon bilan ». Cet écran-ci en posait un SECOND, du même
+        // nom, sous « Étape validée ! 🎉 0 bonne réponse sur 10 » — et la
+        // séance n'était finie qu'après ce second clic.
+        //
+        // MESURÉ le 2 décembre (tools/sondeLienAutomatismes.mjs), sur une copie
+        // ouverte par un lien : les dix réponses étaient au serveur, la NOTE
+        // n'y arrivait jamais. Le journal de l'élève portait `step_completed`
+        // et pas la fin de séance : il attendait ici. En classe, on finit par
+        // cliquer ; à la maison, on a lu sa correction et l'on ferme.
+        //
+        // Seulement quand l'épreuve est la DERNIÈRE étape : au milieu d'une
+        // séance, cet écran dit ce qui vient ensuite, et il reste.
+        if (passed && last && !cadeau && step && step.exercise && step.exercise.epreuve) {
+            return this.runStep();
+        }
         // UN JEU QUI VIENT DE S'OUVRIR PASSE DEVANT TOUT LE RESTE. C'est la
         // seule bonne nouvelle de l'écran, et elle ne se répétera pas.
         const jeu = cadeau

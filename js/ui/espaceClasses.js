@@ -5149,6 +5149,30 @@ async function brancher(e, redessiner) {
             // mêmes clefs, même graine —, joué en essai. Rien ne part au serveur.
             apercu: ({ niveau, themes, clefs, graine }, retour) =>
                 voirCommeUnEleve(faireUneEpreuve({ niveau, themes, clefs, graine }), retour),
+            // « ENVOYER PAR LIEN » — Rémy, 2 décembre : « pouvoir les envoyer en
+            // lien noté et corrigé si l'élève a des difficultés ». C'est la
+            // MÊME épreuve que « Lancer » fabrique (`faireUneEpreuve` : une
+            // copie, une note sur 10, la réponse à la fin), donnée par la
+            // fenêtre de partage qui sert déjà aux séances : lien, QR, affiche.
+            //
+            // RIEN NE PART AU SERVEUR ICI : le lien PORTE le sujet. Et la copie
+            // remonte seule dans les bilans si l'élève l'ouvre depuis son
+            // compte — le serveur range par thème toute réponse qui en porte
+            // un, quel que soit le chemin par lequel elle est venue.
+            //
+            // PAS DE « BOÎTE À JEUX » pour une épreuve : elle y perdrait sa
+            // note et son corrigé, c'est-à-dire ce pour quoi on l'envoie.
+            partager: ({ niveau, themes, clefs, graine }, { pour } = {}) => {
+                const seance = faireUneEpreuve({ niveau, themes, clefs, graine,
+                    nom: pour ? `Automatismes ${niveau} — ${pour}` : '' });
+                import('./partagerParcours.js').then(({ ouvrirPartage }) => ouvrirPartage(seance, {
+                    nom: seance.name, sansBoite: true, sansRaisons: true,
+                    aSavoir: `${pour ? `La feuille de ${pour}` : 'Cette épreuve'} : dix questions sur une seule copie, `
+                        + 'une note sur 10, et à la fin la bonne réponse avec « Voir comment faire » sous chaque erreur. '
+                        + 'Ouverte depuis un compte d\'élève, la copie arrive dans vos bilans ; sans compte, '
+                        + 'elle se fait quand même, et rien ne remonte.'
+                }));
+            },
             lancer: async ({ niveau, themes, clefs, graine }) => {
                 const seance = faireUneEpreuve({ niveau, themes, clefs, graine });
                 const ecran = !!(document.querySelector('[data-ecran-seance]') || {}).checked;

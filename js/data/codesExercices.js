@@ -95,6 +95,10 @@ export const CODES_EXERCICES = {
     'calc-detour-arcade':         'NB',   // attrape le détour — Nombre à Battre
     'alg-fonctions':              'FN',   // Les Fonctions : Image et Antécédent
     'alg-fonction-repere':        'FT',   // Fonction Tracée
+    'alg-fonction-lineaire':      'FL',   // La Fonction Linéaire
+    'alg-fonction-affine':        'FF',   // La Fonction aFFine
+    'alg-fonction-lectures':      'FV',   // Fonctions : lire des Valeurs (tableau, graphique)
+    'alg-fonction-intersection':  'FX',   // Fonctions : deux droites qui se croisent (X)
     'num-litteral-reduire':       'SR',   // Simplifier et Réduire
     'num-litteral-puissances':    'CR',   // Carrés, Cubes et Réduction
     'num-virgule':                'VD',   // La Virgule qui se décale

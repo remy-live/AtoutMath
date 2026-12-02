@@ -6657,7 +6657,9 @@ erreur qui ne parle pas d'elles** — 3 novembre 2026
   pas les chercher là. Il faut relier `node_modules` à la main, et pour
   `pdfjs-dist` (que `tools/pdfEnImage.mjs` cherche à un chemin écrit en dur)
   il faut l'installer. Trois fois dans la session, à chaque redémarrage.
-- *Combien de fois* : ||||
+  (2 décembre : encore — `pdfEnImage.mjs` mort au moment de REGARDER la fiche
+  des fonctions, `npm install pdfjs-dist` dans `/opt/node-tools` refait à la main.)
+- *Combien de fois* : |||||
 - *Ce qui manque* : de quoi préparer l'atelier en une commande — un
   `tools/preparerLAtelier.sh` qui relie les modules globaux, vérifie
   `playwright` et `pdfjs-dist`, et le dise. Ou, mieux, un `package.json` qui
@@ -7787,7 +7789,11 @@ plus d'un.**
   qui le dit. J'en ai oublié un : la ligne de réponse traversait les huit
   rectangles de la page. Le commentaire du dépôt avertissait de ce défaut
   exact, pour les bonds, à la ligne où je l'ai refait.
-- *Combien de fois* — || (les bonds l'avaient déjà payé, à la même ligne).
+- *Combien de fois* — ||| (les bonds l'avaient déjà payé, à la même ligne ; le
+  2 décembre, le TABLEAU de valeurs des fonctions : la ligne de réponse le
+  traversait, parce que `rep.y` additionnait `hBonds` et `hFigure` et pas la
+  hauteur du tableau — un tableau « à compléter » n'a pas de ligne de réponse,
+  donc personne ne l'avait vu avant qu'un tableau soit DONNÉ à lire).
 - *Ce qui manque* — que `core/fiche.js` déclare ses canaux dans UNE liste
   (`CANAUX = ['tableau', 'bonds', 'figure']`) que les six endroits parcourent,
   au lieu de six endroits qui nomment chaque canal à la main. Tant que c'est à
@@ -8977,3 +8983,33 @@ deux** — 19 novembre
   avec `regime` parmi « lent », « muet », et une paire `couper()` / `rendre()`
   — pour que « et si le serveur se tait ici ? » soit une ligne, pas une
   variante de sonde.
+
+**« La copie est arrivée » ne dit pas que la NOTE est arrivée** — 2 décembre
+
+- *Ce que je voulais faire* — vérifier qu'une épreuve d'automatismes ouverte
+  par un lien, à la maison, remonte au professeur notée sur 10.
+- *Ce qui a coûté* — quarante minutes. La sonde existante
+  (`sondeAutomatismesClasse.mjs`) s'arrête quand `automatismes.epreuves` vaut 1 :
+  les RÉPONSES sont au serveur, donc tout semble arrivé. La note, elle, attend
+  `run_finished`, qui n'était écrit qu'après un SECOND « Voir mon bilan » sur
+  un écran « Étape validée ! » que la sonde ne cliquait pas — et qu'un élève
+  seul chez lui ne clique pas non plus. Il a fallu lire le journal de l'élève
+  (`journal.all()`), type par type, pour voir l'événement qui manquait.
+- *Combien de fois* — |
+- *Ce qui manque* — dans `tools/sonde.mjs`, `s.journalDe(page)` : les types
+  d'événements du journal d'une page et leur compte, en une ligne. « Qu'est-ce
+  que cet appareil a écrit, et qu'est-ce qui lui manque ? » est la première
+  question dès qu'un bilan du professeur est incomplet.
+
+**`cut -c1-180` sur une source coupe un caractère en deux, et l'ancre recopiée ne se retrouve plus** — 2 décembre
+
+- *Ce que je voulais faire* — retoucher `fenetreAutomatismes.js` par un script
+  à ancres, après l'avoir lu à travers `cut` pour ne pas noyer l'écran.
+- *Ce qui a coûté* — un aller-retour complet (le script « tout ou rien » a
+  refusé, à raison) : la ligne de titre « ── LA FEUILLE ──… » fait plus de 180
+  OCTETS, `cut -c` compte des octets ici, et le dernier « ─ » lu était un
+  demi-caractère (« � ») que j'ai recopié dans l'ancre.
+- *Combien de fois* — |
+- *Ce qui manque* — lire une source avec l'outil de lecture (ou
+  `tools/lire.mjs <fichier> <début> <fin> [largeur]` qui coupe sur des
+  CARACTÈRES), et ne jamais ancrer une retouche sur une ligne décorative.

@@ -11267,3 +11267,129 @@ s'y dispute des nombres, et là le serveur arbitre vraiment. S'il est le jeu qui
 Épreuves : `tests/multiKartDeClasse.test.mjs` 25 → 33, dix remises de défaut
 vues tomber ; `tools/testApi.php` 671 → 680. Sonde `tools/kartDeClasse.mjs` :
 34 exigences, et trois régimes de serveur (`lent`, `muet`, `tard`).
+
+### 85. Des exercices sur les fonctions, dans les automatismes — et les automatismes imprimés, ou envoyés par lien — 2 décembre
+
+« fais moi des exercices sur les fonctions (image antécédent), explique bien,
+fonction affine, fonctione linéaire, intersection, dessin en calculant, lire
+sur un tableau, résoudre des équations, il faut que les indices soit visuel et
+clair et que ca puiise rentrer dans les automatismes. J'aimerai bien aussi
+pouvoir imprimer les automatismes et pouvoir les envoyer en lien noté et
+corrigé si l'élève a des difficultés. »
+
+CE QU'IL DEMANDE, PHRASE PAR PHRASE :
+
+1. des exercices sur les fonctions : image et antécédent, fonction linéaire,
+   fonction affine, intersection de deux droites, « dessin en calculant »
+   (tracer à partir de valeurs calculées), lecture d'un tableau de valeurs,
+   résolution d'équations ;
+2. « explique bien » — et des indices VISUELS et clairs ;
+3. que cela puisse entrer dans les AUTOMATISMES (réponse tapée, courte) ;
+4. IMPRIMER une épreuve d'automatismes ;
+5. l'ENVOYER PAR LIEN, notée et corrigée, à un élève en difficulté.
+
+AVANT D'ÉCRIRE : lire ce qui existe déjà (`alg-fonctions`,
+`alg-fonction-repere`, `core/automatismes.js`, `ui/sujetAutomatismes.js`), pour
+ne pas écrire deux fois la même notion.
+
+CE QUI EXISTAIT DÉJÀ, et qu'il ne fallait pas refaire :
+
+- « Les Fonctions : Image et Antécédent » (`alg-fonctions`) — déjà un thème
+  d'automatismes ;
+- « Tracer une Fonction » (`alg-fonction-repere`) — c'est le « dessin en
+  calculant » : on calcule les valeurs, puis on place les points ;
+- « 🖨 Imprimer ce sujet », dans la fenêtre « Épreuve d'automatismes » : le
+  sujet sur une feuille, le corrigé sur une page à part.
+
+CE QUI A ÉTÉ FAIT (v1301) :
+
+**Quatre exercices, dix-huit marches** (`core/generators/fonctionsAffines.js`,
+dessins dans `fonctionsDessins.js`) — tous à réponse tapée, entière :
+
+- « La Fonction Linéaire » : image, coefficient, proportionnalité, antécédent ;
+- « La Fonction Affine » : image, lire a et b dans la formule, retrouver le
+  coefficient, résoudre f(x) = k, lire b puis a sur une droite ;
+- « Lire un Tableau, Lire un Graphique » : image et antécédent, sur un tableau
+  PIÈGE (le nombre demandé figure dans les deux lignes) et sur une droite ;
+- « Deux Droites qui se Croisent » : ordonnée puis abscisse du point commun,
+  lecture graphique, croisement avec l'axe.
+
+TROIS INDICES DESSINÉS PAR QUESTION, qui montent vers la correction : la
+MACHINE (départ → opération → arrivée, et son retour), le TABLEAU fléché, le
+REPÈRE avec le chemin de lecture, l'ÉQUATION posée ligne à ligne. Le dernier
+dessin sert aussi de correction : à la fin des essais dans l'exercice, et sous
+« Voir comment faire » sur la copie d'automatismes.
+
+Sur la fiche papier (jsPDF), les marches à graphique deviennent leur jumelle
+à tableau ou à formule — la fiche ne sait pas poser un repère. Corrigé au
+passage : la ligne de réponse traversait un tableau DONNÉ à lire (`hTableau`).
+
+**Dans les automatismes** (`core/automatismes.js`) : « Lire un tableau, un
+graphique » rejoint le thème « Fonctions : image et antécédent » ; deux thèmes
+neufs, « Fonctions linéaires et affines » (4e, 3e) et « Deux droites qui se
+croisent » (3e), NON proposés d'office — chaque niveau garde ses dix thèmes de
+départ, ceux-ci entrent le jour où on les coche.
+
+**La feuille imprimée** (`ui/sujetAutomatismes.js`), REGARDÉE dans son pire cas
+(les trois thèmes de fonctions cochés : six dessins) : 3 pages avant, 2 après
+(le sujet sur UNE feuille, le corrigé sur l'autre) — le dessin se pose à
+droite de la question. Et un défaut plus ancien, vu sur la même feuille : les
+textes des figures étaient forcés à 14 px, donc « 4 cm », « 2 cm », E et D se
+chevauchaient sur la figure de Thalès. Les dessins gardent maintenant leurs
+tailles.
+
+**« 🔗 Envoyer par lien »** (`ui/fenetreAutomatismes.js`, `ui/espaceClasses.js`,
+`ui/partagerParcours.js`) : la MÊME épreuve que « Lancer » — dix questions, une
+note sur 10, la bonne réponse et « Voir comment faire » à la fin —, donnée par
+la fenêtre de partage (lien, QR, affiche), sans « boîte à jeux » ni liste de
+réglages techniques. Rien n'est écrit au serveur : le lien porte le sujet.
+
+**« Pour : toute la classe / un élève »** (`core/compositionAutomatismes.js`,
+`elevesPourUneFeuille`, `composerPourUnEleve`) : le menu nomme chaque élève et
+ce qu'il a à reprendre ; choisi, la feuille se recompose sur ses copies — ce
+qu'il rate d'abord (le moins réussi, puis le plus posé), puis ce que la classe
+a vu et qu'on ne lui a jamais posé, puis de quoi réussir ; toujours dix, jamais
+plus de deux par chapitre. « Lancer l'épreuve » s'efface (il imposerait la
+feuille à toute la classe), le lien et la feuille imprimée portent son prénom.
+Un élève sans aucune copie est nommé et grisé.
+
+**UN DÉFAUT TROUVÉ EN MESURANT, et il touchait aussi la classe**
+(`core/runner.js`) : la copie rendue, les dix réponses étaient au serveur mais
+la NOTE n'y arrivait pas. Après « Voir mon bilan » sur la copie, un second
+écran — « Étape validée ! 🎉 0 bonne réponse sur 10 » — redemandait « Voir mon
+bilan », et la séance n'était finie qu'après ce second clic. Une épreuve qui
+finit la séance va maintenant droit au bilan.
+
+Et dans la fenêtre : `hidden` ne cachait pas le curseur « Récent / Révisions »
+(`display: flex` l'emportait) — `.epa [hidden]`.
+
+MESURÉ :
+
+- `tools/sondeFonctions.mjs` — téléphone et tablette, 74 exigences : la figure
+  se voit, le pavé tient en entier, l'indice dessiné remplace la figure, la
+  bonne réponse est comptée ;
+- `tools/sondeLienAutomatismes.mjs` — le chemin entier, 36 exigences : le
+  professeur envoie le lien ; Tom, connecté, reçoit les dix questions de la
+  fenêtre, rend, lit 3 / 10 et ses sept corrections ; la copie ET la note
+  arrivent au bilan sans séance lancée ; « Bernard Tom — 5 thèmes à
+  reprendre » ; sa feuille commence par ce qu'il a raté ; un appareil sans
+  compte ouvre la même feuille ; à 390 px le menu tient ;
+- `tools/sondeAutomatismesClasse.mjs` — l'épreuve en classe, inchangée ;
+- `tests/fonctionsAffines.test.mjs` (19) et `tests/automatismesParLien.test.mjs`
+  (15) : vingt-six défauts remis un à un et vus tomber — une épreuve ne
+  gardait pas l'ordre « le moins réussi d'abord » (ses données ne le
+  distinguaient pas de l'ordre de la liste), corrigée avant d'être crue.
+
+DÉCIDÉ SANS LUI, à lui dire :
+
+- les deux thèmes neufs ne sont pas proposés d'office ;
+- la feuille d'un élève reprend aussi ce qu'on ne lui a jamais posé et ce
+  qu'il réussit — pas seulement ses échecs ;
+- sans compte, la feuille se fait mais rien ne remonte : le lien ne porte
+  aucun accès à la classe, et c'est voulu ;
+- le nom affiché est celui de la liste de classe, tel quel.
+
+CE QUI RESTE, vu et non corrigé : sur la feuille imprimée, les cotes du pavé
+et de la pyramide (« 8 cm », « h = 3 cm ») sont minuscules — la figure est
+bornée à 30 mm de haut pour que dix questions tiennent sur une page.
+

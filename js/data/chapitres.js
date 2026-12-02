@@ -238,7 +238,12 @@ export const CHAPITRES = [
     // chapitres puisse l'accrocher nulle part — `chapitresDe` associe PAR
     // COMPÉTENCE, et le dépôt a déjà payé une fois cette leçon.
     { id: '4-fonctions', niveau: QUATRIEME, nom: 'Les fonctions',
-        skills: ['alg.fonction.image', 'alg.fonction.antecedent', 'alg.fonction.graphique'] },
+        skills: ['alg.fonction.image', 'alg.fonction.antecedent', 'alg.fonction.graphique',
+            // Rémy, 2 décembre : « fonction affine, fonctione linéaire,
+            // intersection ». Dans le même chapitre, pour la raison écrite
+            // juste au-dessus : une compétence sans chapitre ne s'accroche
+            // nulle part sur la carte.
+            'alg.fonction.lineaire', 'alg.fonction.affine', 'alg.fonction.intersection'] },
     { id: '4-solides', niveau: QUATRIEME, nom: 'Les solides', skills: [] },
     { id: '4-probabilite', niveau: QUATRIEME, nom: 'Probabilité', skills: [] },
     {
