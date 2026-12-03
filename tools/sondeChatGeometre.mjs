@@ -32,7 +32,10 @@ const exiger = (vrai, quoi, detail = '') => {
 
 /** Le mode d'emploi, s'il est ouvert : ce qu'on y voit. */
 const emploi = (s) => s.page.evaluate(() => {
-    const liste = document.querySelector('.sc-emploi-liste');
+    // LA FENÊTRE DU STYLO PORTE LA MÊME LISTE : c'est son bouton qui les
+    // distingue. Lue par sa classe seule, elle passait pour le mode d'emploi.
+    const ok = document.querySelector('[data-emploi-ok]');
+    const liste = ok && ok.parentElement.querySelector('.sc-emploi-liste');
     if (!liste || liste.getBoundingClientRect().height === 0) return null;
     const premier = liste.querySelector('.sc-emploi-geste').getBoundingClientRect();
     return {
@@ -56,6 +59,21 @@ async function passer(s, niveau, reglages = {}, photo = '') {
         await s.page.click('[data-emploi-ok]');
         await dormir(300);
     }
+    // LE STYLO S'EXPLIQUE SEUL LA PREMIÈRE FOIS QU'UNE FIGURE S'EN SERT —
+    // Rémy, 3 décembre : « et explique le lever de stylo ». On le ferme comme
+    // un élève, et l'on retient où il s'est ouvert.
+    const stylo = await s.page.evaluate(() => {
+        const b = document.querySelector('[data-stylo-ok]');
+        return b && b.getBoundingClientRect().height > 0
+            ? { svg: !!document.querySelector('.sc-stylo-dessin'), pieces: document.querySelectorAll('.sc-emploi-liste .sc-emploi-piece').length }
+            : null;
+    });
+    if (stylo) {
+        passer.stylos.push({ id: niveau.id, ...stylo });
+        if (photo) await s.page.screenshot({ path: 'tools/tmp/chat-stylo.png' });
+        await s.page.click('[data-stylo-ok]');
+        await dormir(300);
+    }
     const mesure = () => s.page.evaluate(() => {
         const c = document.querySelector('#game-layer .sc-canvas');
         return c && c.mesure ? c.mesure() : null;
@@ -71,6 +89,9 @@ async function passer(s, niveau, reglages = {}, photo = '') {
     return { id: niveau.id, avant, apres };
 }
 passer.emplois = [];
+passer.stylos = [];
+/** Le rang d'une figure dans la progression, par son identifiant : l'ordre change quand on en ajoute. */
+const rang = (id) => NIVEAUX_SCRATCH.findIndex((n) => n.id === id);
 /**
  * LES CASES SONT-ELLES CARRÉES ? Rémy, 2 décembre : « attention a ce que les
  * case soit carré pas des rectangles ». Un carreau n'a qu'UN nombre de pixels
@@ -108,36 +129,56 @@ try {
     exiger(!!e0 && e0.gestes.length === 6 && e0.pieces === 4 && e0.premierVisible,
         'six gestes, quatre vraies pièces, et le premier geste est sous les yeux à l\'ouverture',
         e0 ? e0.gestes.join(' · ') : '');
-    // ── LA CARTE DE CORRECTION NE DOIT PAS ÉCRASER LA SCÈNE ─────────────────
+    // ── LE STYLO, EXPLIQUÉ UNE FOIS ─────────────────────────────────────────
+    const s0 = passer.stylos[0];
+    exiger(passer.stylos.length === 1 && s0.id === 'trait-coupe',
+        'la fenêtre « Le stylo du chat » s\'ouvre seule sur la première figure à stylo, et une seule fois',
+        passer.stylos.map((e) => e.id).join(', ') || '(jamais)');
+    exiger(!!s0 && s0.svg && s0.pieces === 2, 'elle montre le trait coupé, et les deux vraies pièces du stylo',
+        s0 ? `dessin ${s0.svg}, ${s0.pieces} pièce(s)` : '');
+
+    // ── PLUS DE « VALIDER » : « LANCER » JUGE ───────────────────────────────
     //
-    // Trouvé en allant au bout du geste : quand « Ce n'est pas ça » paraît, la
-    // page se resserre, et la toile — qui remplit maintenant sa boîte — était
-    // étirée sans être redessinée. Des carreaux rectangulaires.
-    await s.ouvrirExercice('geo-chat-geometre', { marches: ['1'] }, { questions: 1 });
+    // Rémy, 3 décembre : « enlève le bouton valider pour le chat géomètre. Si
+    // le chat fait le bon parcours, un message pour dire que c'est bon et on
+    // passe à la question suivante. » Sur la première figure, le bloc posé dit
+    // 30 pour un trait de 6 carreaux : on lance tel quel, puis le bon programme.
+    await s.ouvrirExercice('geo-chat-geometre', { marches: ['1', '13'] }, { questions: 2 });
     await dormir(500);
     const lireScene = () => s.page.evaluate(() => document.querySelector('#game-layer .sc-canvas').mesure());
-    const tranquille = await lireScene();
-    await s.page.click('#game-layer [data-valider]');   // le bloc posé dit 30 : c'est faux
-    let carte = '';
-    for (let i = 0; i < 50 && !carte; i++) {
-        await dormir(150);
-        carte = await s.page.evaluate(() => {
-            const b = [...document.querySelectorAll('button')].find((x) => /J'ai compris/.test(x.textContent) && x.getBoundingClientRect().height > 0);
-            return b ? (b.parentElement.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 150) : '';
-        });
-    }
-    const sousLaCarte = await lireScene();
-    await s.page.screenshot({ path: 'tools/tmp/chat-carte.png' });
-    exiger(/trop PETITE.*Compte les carreaux/.test(carte), 'un trait de 3 carreaux pour 6 : refusé, et la carte dit de compter', carte);
-    exiger(sousLaCarte.pixelsParCarreau === tranquille.pixelsParCarreau && sousLaCarte.hauteur === tranquille.hauteur
-        && sousLaCarte.aLEcran[0] === sousLaCarte.largeur && sousLaCarte.aLEcran[1] === sousLaCarte.hauteur,
-        'la carte de correction ne change pas la scène, et la toile n\'est pas étirée',
-        `dessinée ${sousLaCarte.largeur} × ${sousLaCarte.hauteur}, à l'écran ${sousLaCarte.aLEcran.join(' × ')}, ${sousLaCarte.pixelsParCarreau} px par carreau (avant : ${tranquille.pixelsParCarreau})`);
-    await s.page.evaluate(() => {
-        const b = [...document.querySelectorAll('button')].find((x) => /J'ai compris/.test(x.textContent) && x.getBoundingClientRect().height > 0);
-        if (b) b.click();
+    const verdict = () => s.page.evaluate(() => {
+        const v = document.querySelector('#game-layer [data-verdict]');
+        return v ? { texte: v.textContent.trim(), genre: v.dataset.genre || '' } : null;
     });
-    await dormir(500);
+    const titre = () => s.page.evaluate(() => (document.querySelector('#game-layer .sc-titre') || {}).textContent || '');
+    exiger(!(await s.page.evaluate(() => !!document.querySelector('#game-layer [data-valider]'))), 'il n\'y a plus de bouton « Valider »');
+    const tranquille = await lireScene();
+    await s.page.click('#game-layer [data-run]');
+    let v1 = null;
+    for (let i = 0; i < 40 && !(v1 && v1.texte); i++) { await dormir(150); v1 = await verdict(); }
+    const sousLeVerdict = await lireScene();
+    await s.page.screenshot({ path: 'tools/tmp/chat-pas-encore.png' });
+    exiger(!!v1 && v1.genre === 'pas-encore' && /^Pas encore : .*trop PETITE.*Compte les carreaux/.test(v1.texte),
+        'un trait de 3 carreaux pour 6, lancé : « Pas encore », et la phrase dit de compter', v1 ? v1.texte : '(rien)');
+    exiger(await titre() === 'Un seul trait', 'un lancer faux ne fait pas passer à la figure suivante');
+    exiger(sousLeVerdict.pixelsParCarreau === tranquille.pixelsParCarreau && sousLeVerdict.hauteur === tranquille.hauteur
+        && sousLeVerdict.aLEcran[0] === sousLeVerdict.largeur && sousLeVerdict.aLEcran[1] === sousLeVerdict.hauteur,
+        'la phrase sur la feuille ne change pas la scène, et la toile n\'est pas étirée',
+        `dessinée ${sousLeVerdict.largeur} × ${sousLeVerdict.hauteur}, à l'écran ${sousLeVerdict.aLEcran.join(' × ')}, ${sousLeVerdict.pixelsParCarreau} px par carreau (avant : ${tranquille.pixelsParCarreau})`);
+    const surLaCarte = await s.page.evaluate(() => [...document.querySelectorAll('button')]
+        .some((x) => /J'ai compris/.test(x.textContent) && x.getBoundingClientRect().height > 0));
+    exiger(!surLaCarte, 'un lancer faux n\'ouvre aucune carte d\'erreur : on corrige et l\'on relance');
+    // LE BON PROGRAMME, posé dans l'atelier (voir `poserLeProgramme`), puis lancé.
+    await s.page.evaluate(() => window.__sondeRunner.handle.poserLeProgramme(window.__sondeRunner.session.current.meta.modele));
+    exiger(!(await verdict()).texte, 'retoucher le programme efface la phrase d\'avant');
+    await s.page.click('#game-layer [data-run]');
+    let v2 = null;
+    for (let i = 0; i < 40 && !(v2 && v2.genre === 'bon'); i++) { await dormir(150); v2 = await verdict(); }
+    await s.page.screenshot({ path: 'tools/tmp/chat-c-est-bon.png' });
+    exiger(!!v2 && v2.genre === 'bon' && /C'est bon/.test(v2.texte), 'le bon parcours : « C\'est bon », sur la feuille', v2 ? v2.texte : '');
+    let suivante = '';
+    for (let i = 0; i < 40; i++) { await dormir(200); suivante = await titre(); if (suivante !== 'Un seul trait') break; }
+    exiger(suivante === 'À toi de poser le bloc', 'et l\'on passe tout seul à la figure suivante', suivante);
 
     await s.cliquer('#game-layer [data-emploi]', 'le bouton « Comment faire »');
     await dormir(400);
@@ -153,12 +194,12 @@ try {
     const px = lignes.map((l) => l.avant.pixelsParCarreau);
     exiger(Math.min(...px) >= 32, 'un carreau mesure au moins 32 px (il en faisait 13 à 19)', `de ${Math.min(...px)} à ${Math.max(...px)} px`);
     exiger(lignes.every((l) => Number.isInteger(l.avant.pixelsParCarreau)), 'et toujours un nombre entier de pixels');
-    exiger(lignes.every(carrees), 'les cases sont carrées sur les dix-sept figures, avant comme après « Lancer »',
+    exiger(lignes.every(carrees), `les cases sont carrées sur les ${NIVEAUX_SCRATCH.length} figures, avant comme après « Lancer »`,
         lignes.filter((l) => !carrees(l)).map((l) => `${l.id} dessinée ${l.apres.largeur}×${l.apres.hauteur}, à l'écran ${l.apres.aLEcran.join('×')}`).join(', '));
 
     // ── LE CARREAU D'UN PAS : LA MÊME SCÈNE, DES NOMBRES DIX FOIS PLUS PETITS ─
     const unPas = [];
-    for (const i of [0, 7, 9, 16]) {
+    for (const i of ['trait', 'carre-main', 'triangle', 'rosace'].map(rang)) {
         const l = await passer(s, NIVEAUX_SCRATCH[i], { carreau: '1' });
         if (l) unPas.push({ ...l, reference: lignes[i] });
     }
@@ -191,8 +232,8 @@ for (const e of ECRANS) {
     try {
         await s.identifier();
         const vus = [];
-        for (const i of [0, 2, 9, 14]) {
-            const l = await passer(s, NIVEAUX_SCRATCH[i], {}, i === 9 ? `chat-${e.largeur}` : '');
+        for (const i of ['trait', 'angle-droit', 'triangle', 'message-secret'].map(rang)) {
+            const l = await passer(s, NIVEAUX_SCRATCH[i], {}, i === rang('triangle') ? `chat-${e.largeur}` : '');
             if (l) vus.push(l);
         }
         const px = vus.map((l) => l.avant.pixelsParCarreau);
@@ -208,12 +249,12 @@ for (const e of ECRANS) {
             const dessus = document.elementFromPoint(bouton.left + bouton.width / 2, bouton.top + 4);
             return { scene: h('#game-layer .sc-scene'), studio: h('#game-layer .sc-studio'),
                 surLancer: dessus ? `${dessus.tagName}.${String(dessus.className).split(' ')[0]}` : 'rien',
-                valider: bas('#game-layer [data-valider]'), fenetre: innerHeight,
+                lancer: bas('#game-layer [data-run]'), fenetre: innerHeight,
                 defile: cadre ? cadre.scrollHeight - cadre.clientHeight : 0 };
         });
-        console.log(`     ${e.nom} : scène ${page.scene} px de haut, atelier ${page.studio} px, « Valider » finit à ${page.valider} sur ${page.fenetre}, défilement ${page.defile} px`);
-        exiger(page.studio >= 200 && page.valider <= page.fenetre, `${e.nom} : l'atelier garde 200 px et « Valider » reste à l'écran`,
-            `atelier ${page.studio} px, Valider à ${page.valider}/${page.fenetre}`);
+        console.log(`     ${e.nom} : scène ${page.scene} px de haut, atelier ${page.studio} px, « Lancer » finit à ${page.lancer} sur ${page.fenetre}, défilement ${page.defile} px`);
+        exiger(page.studio >= 200 && page.lancer <= page.fenetre, `${e.nom} : l'atelier garde 200 px et « Lancer » reste à l'écran`,
+            `atelier ${page.studio} px, Lancer à ${page.lancer}/${page.fenetre}`);
         exiger(/^BUTTON\.sc-btn/.test(page.surLancer), `${e.nom} : rien ne recouvre le bouton « Lancer »`, page.surLancer);
         exiger(vus.every(carrees), `${e.nom} : les cases sont carrées`,
             vus.filter((l) => !carrees(l)).map((l) => `${l.id} ${l.apres.largeur}×${l.apres.hauteur} / ${l.apres.aLEcran.join('×')}`).join(', '));

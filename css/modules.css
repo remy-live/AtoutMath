@@ -9006,6 +9006,41 @@ html[data-theme="dark"] .ga-signe { color: var(--text-main); }
 }
 
 .sc-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.sc-actions [hidden] { display: none; }
+
+/* ── LE VERDICT, SUR LA FEUILLE ─────────────────────────────────────────
+   Rémy, 3 décembre : « enlève le bouton valider […] Si le chat fait le bon
+   parcours, un message pour dire que c'est bon et on passe à la question
+   suivante. » C'est « Lancer » qui juge, et la phrase se pose EN BAS DE LA
+   FEUILLE, par-dessus : sous les boutons, elle aurait poussé l'atelier de
+   blocs à chaque essai — et la scène, qui ne doit plus jamais bouger quand on
+   lance (remarque du 2 décembre), aurait dû céder sa place. */
+.sc-verdict {
+    position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 1; margin: 0;
+    padding: 8px 12px; border-radius: 12px; font-weight: 700; font-size: .9rem; line-height: 1.3;
+    color: var(--text-main); background: color-mix(in srgb, var(--warning) 18%, var(--bg-panel));
+    border: 2px solid color-mix(in srgb, var(--warning) 70%, var(--bg-panel));
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .16); pointer-events: none;
+}
+.sc-verdict:empty { display: none; }
+/* REGARDÉ à 390 px : la phrase la plus longue couvrait la moitié d'une feuille
+   de 290 px de haut. Plus petite, elle laisse voir le dessin qu'elle commente. */
+@media (max-width: 520px) { .sc-verdict { font-size: .8rem; padding: 6px 10px; left: 6px; right: 6px; bottom: 6px; } }
+.sc-verdict[data-genre="bon"] {
+    font-size: 1.05rem; text-align: center;
+    background: color-mix(in srgb, var(--success) 20%, var(--bg-panel));
+    border-color: color-mix(in srgb, var(--success) 75%, var(--bg-panel));
+}
+
+/* ── LE STYLO DU CHAT, EXPLIQUÉ ─────────────────────────────────────────
+   Rémy : « et explique le lever de stylo ». Le même bouton que « Comment
+   faire », à côté ; et dans sa fenêtre, le trait coupé tel qu'on le verra sur
+   la feuille — pointillés orange là où le stylo est levé. */
+.sc-emploi + .sc-emploi--stylo { margin-left: 0; }
+.sc-emploi--stylo b { background: #ea580c; font-size: .8rem; }
+.sc-stylo-figure { margin: 0 0 12px; color: var(--text-main); }
+.sc-stylo-dessin { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+.sc-stylo-figure figcaption { text-align: center; font-size: .88rem; color: var(--text-muted); margin-top: 4px; }
 .sc-btn {
     flex: 1; padding: 10px 12px; border-radius: 12px; cursor: pointer;
     border: 2px solid var(--border); background: var(--bg-panel);

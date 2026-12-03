@@ -186,6 +186,16 @@ export function diagnostiquer(resultat, contexte = {}) {
     if (contexte.traitsVoulus > 1 && contexte.traits < contexte.traitsVoulus && couverture >= 0.9) {
         return "Le chemin est bon, mais ton trait relie des morceaux qui doivent rester séparés. Lève le stylo avant de franchir le vide, puis repose-le.";
     }
+    // TOUTE LA FIGURE EST REPASSÉE, ET IL Y A DU TRAIT EN TROP — sur une
+    // figure où le stylo se lève. C'est « Le trait plus loin » (3 décembre) :
+    // le chat part stylo posé et trace un bout entre lui et le début du trait.
+    // La taille se mesurait alors sur l'encombrement, et l'écran disait « trop
+    // GRANDE : raccourcis les côtés » à qui avait le bon trait, au bon endroit,
+    // de la bonne longueur. On nomme les deux causes possibles, et pas une
+    // troisième qui n'existe pas.
+    if (contexte.stylo && couverture >= 0.95 && (resultat.enTrop || 0) >= 0.5) {
+        return "Ton chat repasse toute la figure, mais il écrit aussi là où il ne faut pas : un trait trop long, ou un endroit où le stylo aurait dû être levé.";
+    }
     // Même forme, mauvaise taille : le cas le plus fréquent, et celui qu'un
     // « il manque presque tout le tracé » désignait le plus mal — l'élève a
     // parfaitement compris la figure, il s'est trompé sur la longueur d'un côté.

@@ -104,7 +104,7 @@ function contientAllerA(script) {
 // Les séances de Rémy retiennent les figures cochées par ce numéro. Les douze
 // premières gardent donc le leur — « 5 » reste le triangle — et les cinq
 // tracés ajoutés le 2 décembre prennent la suite (13 à 17), bien qu'ils se
-// JOUENT au début. L'ordre de cette liste est l'ordre de la progression ; le
+// JOUENT au début ; les quatre figures sans tourner du 3 décembre, 18 à 21. L'ordre de cette liste est l'ordre de la progression ; le
 // numéro affiché à l'élève est la place dans la liste, pas `marche`.
 const NIVEAUX = [
     {
@@ -192,6 +192,65 @@ const NIVEAUX = [
         lecon: 'Stylo levé, le chat se déplace sans laisser de trait. Stylo posé, il écrit de nouveau.',
         difficulte: 2
     },
+    // ── DESSINER SANS TOURNER ─────────────────────────────────────────────
+    //
+    // RÉMY, 3 décembre : « Rajoute encore des épreuves juste avec du dessin
+    // mais sans tourner (et explique le lever de stylo) ». Le chat va tout
+    // droit du début à la fin : il n'y a ni angle ni « tourner » dans la
+    // palette. Ce qu'on travaille, c'est COMPTER les carreaux et savoir où le
+    // stylo est posé — la moitié du Chat qu'on apprenait jusque-là en même
+    // temps que les angles.
+    //
+    // Chaque figure ajoute UNE idée sur le stylo :
+    //   · les pointillés — lever et poser, plusieurs fois de suite ;
+    //   · le trait plus loin — le stylo est POSÉ au départ : il faut le lever
+    //     AVANT de bouger, sinon le chat trace un bout en trop ;
+    //   · le message secret — des traits de longueurs différentes : on compte
+    //     chaque morceau, trait ET trou ;
+    //   · les pointillés avec une boucle — plus loin dans la liste, après la
+    //     boucle du carré : « répéter » n'arrive pas avant d'avoir été mérité.
+    {
+        id: 'pointilles', marche: '18', titre: 'Les pointillés',
+        consigne: 'Trois tirets de 2 carreaux, séparés par des trous de 1 carreau. Le chat va tout droit : il ne tourne jamais.',
+        palette: ['avancer', 'leveStylo', 'stylo'],
+        depart: { dir: 90, stylo: true },
+        modele: [av(20), le(), av(10), po(), av(20), le(), av(10), po(), av(20)],
+        amorce: [],
+        aide: ['Un tiret : le stylo est posé, le chat avance. Un trou : le stylo est levé, le chat avance quand même.',
+            (p) => `Chaque tiret fait 2 carreaux (${p(20)}), chaque trou 1 carreau (${p(10)}).`,
+            'Trois tirets et deux trous : le stylo se lève deux fois, et se repose deux fois.'],
+        lecon: (p) => `Lever le stylo n'arrête pas le chat : il avance de ${p(10)} sans écrire. On lit le programme comme on lit la ligne : tiret, trou, tiret, trou, tiret.`,
+        difficulte: 2
+    },
+    {
+        id: 'plus-loin', marche: '19', titre: 'Le trait plus loin',
+        consigne: 'Le trait ne commence pas sous le chat : il commence 3 carreaux plus loin. Attention, au départ, le stylo est POSÉ.',
+        palette: ['avancer', 'leveStylo', 'stylo'],
+        depart: { dir: 90, stylo: true },
+        modele: [le(), av(30), po(), av(40)],
+        amorce: [av(30), av(40)],
+        aide: ['Lance le programme déjà posé : le chat trace un bout en trop, entre lui et le début du trait.',
+            'Le premier bloc doit être « lever le stylo » : le chat ne doit rien écrire pendant les 3 premiers carreaux.',
+            (p) => `Puis « poser le stylo » juste avant le dernier « avancer » : le trait fait 4 carreaux, ${p(40)}.`],
+        lecon: 'Au départ, le stylo du chat est posé : s\'il avance tout de suite, il écrit. Pour aller quelque part sans écrire, on lève le stylo AVANT de bouger.',
+        difficulte: 2
+    },
+    {
+        id: 'message-secret', marche: '20', titre: 'Le message secret',
+        consigne: 'Un trait long, un court, un long — comme en morse. Entre deux traits, un trou de 1 carreau.',
+        // NEUF CARREAUX DE LONG, ET PAS ONZE : avec des traits de 4, la figure
+        // et ses marges débordaient des quatorze carreaux où toutes tiennent
+        // (tests/chatGeometre.test.mjs) — et ses carreaux rapetissaient.
+        palette: ['avancer', 'leveStylo', 'stylo'],
+        depart: { dir: 90, stylo: true },
+        modele: [av(30), le(), av(10), po(), av(10), le(), av(10), po(), av(30)],
+        amorce: [],
+        aide: ['Compte chaque morceau, l\'un après l\'autre : trait, trou, trait, trou, trait.',
+            (p) => `Les traits longs font 3 carreaux (${p(30)}), le court 1 carreau (${p(10)}), et chaque trou 1 carreau.`,
+            'Cinq morceaux, donc cinq blocs « avancer » — et entre eux, lever ou poser le stylo.'],
+        lecon: 'Un trou se programme comme un trait : « avancer ». C\'est le stylo, levé ou posé, qui décide si ça écrit.',
+        difficulte: 2
+    },
     {
         id: 'deux-traits', marche: '17', titre: 'Deux traits séparés',
         consigne: 'Deux traits l\'un sous l\'autre. Entre les deux, le chat se déplace SANS écrire.',
@@ -231,6 +290,19 @@ const NIVEAUX = [
         aide: ['Mets « avancer » et « tourner » DANS le bloc « répéter » : sa bouche s\'ouvre quand tu approches.',
             'Le carré a 4 côtés identiques : répète 4 fois.'],
         lecon: 'Quand un motif se répète, on ne le réécrit pas : on le met dans « répéter ». Le carré, c’est « avancer, tourner » répété 4 fois.',
+        difficulte: 2
+    },
+    {
+        id: 'pointilles-boucle', marche: '21', titre: 'Les pointillés, avec une boucle',
+        consigne: 'Les mêmes pointillés qu\'au début, sans tourner — mais le motif « tiret, trou » ne s\'écrit qu\'une fois.',
+        palette: ['avancer', 'leveStylo', 'stylo', 'repeter'],
+        depart: { dir: 90, stylo: true },
+        modele: [rep(3, [av(20), le(), av(10), po()])],
+        amorce: [],
+        exigences: { boucle: true },
+        aide: ['Un tour de boucle = un tiret puis un trou : avancer, lever le stylo, avancer, poser le stylo.',
+            (p) => `Le tiret fait ${p(20)}, le trou ${p(10)}. Trois tirets : répète 3 fois.`],
+        lecon: 'Le dernier trou ne se voit pas : le chat le parcourt stylo levé, après le dernier tiret. Une boucle peut finir par un déplacement sans trait.',
         difficulte: 2
     },
     {

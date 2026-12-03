@@ -222,14 +222,17 @@ test('CE QUE L\'ÉLÈVE LIT QUAND C\'EST FAUX NOMME LA BONNE ERREUR', () => {
 
 /* ── PLUS DE TRACÉS TRÈS SIMPLES, ET DES LEVERS DE STYLO ────────────────── */
 
-test('SEPT TRACÉS SIMPLES AVANT LE CARRÉ, DONT DEUX OÙ L\'ON LÈVE LE STYLO', () => {
+test('DIX TRACÉS SIMPLES AVANT LE CARRÉ, DONT CINQ OÙ L\'ON LÈVE LE STYLO', () => {
+    // Rémy, 3 décembre : « Rajoute encore des épreuves juste avec du dessin
+    // mais sans tourner ». Trois figures sans tourner s'ajoutent aux deux du
+    // 2 décembre où le stylo se levait.
     const ordre = NIVEAUX_SCRATCH.map((n) => n.id);
     const carre = ordre.indexOf('carre-main');
-    assert.equal(carre, 7, `le carré à la main est la figure ${carre + 1}`);
+    assert.equal(carre, 10, `le carré à la main est la figure ${carre + 1}`);
     const avant = NIVEAUX_SCRATCH.slice(0, carre);
     assert.ok(avant.every((n) => n.difficulte <= 2 && !n.palette.includes('repeter')), 'pas de boucle avant le carré');
     const stylo = avant.filter((n) => n.palette.includes('leveStylo'));
-    assert.deepEqual(stylo.map((n) => n.id), ['trait-coupe', 'deux-traits']);
+    assert.deepEqual(stylo.map((n) => n.id), ['trait-coupe', 'pointilles', 'plus-loin', 'message-secret', 'deux-traits']);
     // Le stylo se lève SANS « aller à » : une nouveauté à la fois. Il ne se levait
     // qu'à la croix, avec les deux coordonnées en même temps.
     assert.ok(stylo.every((n) => !n.palette.includes('allerA')));
@@ -271,7 +274,7 @@ test('LES SÉANCES ENREGISTRÉES RETROUVENT LEURS FIGURES : LES DOUZE NUMÉROS N
 test('LE MODE D\'EMPLOI : SIX GESTES, UN BOUTON, ET IL S\'OUVRE SEUL LA PREMIÈRE FOIS', () => {
     const src = sansCommentaires(lire('js/core/activities/scratchBlocs.js'));
     const corps = src.slice(src.indexOf('    function ouvrirLeModeDEmploi() {'), src.indexOf('    function editerNombre('));
-    for (const geste of ['Ajouter un bloc', 'Changer un nombre', 'Répéter', 'Lever et poser le stylo', 'Enlever un bloc', 'Essayer, puis valider']) {
+    for (const geste of ['Ajouter un bloc', 'Changer un nombre', 'Répéter', 'Lever et poser le stylo', 'Enlever un bloc', 'Lancer, et recommencer']) {
         assert.ok(corps.includes(`titre: '${geste}'`), `il manque le geste « ${geste} »`);
     }
     // Les vraies pièces de la palette, pas un dessin qui leur ressemble.
@@ -339,5 +342,103 @@ test('UN TRAIT DEUX FOIS TROP COURT EST « TROP PETIT », PAS « IL MANQUE DES C
     // « la bonne forme en plus petit », c'est la mauvaise direction.
     const debout = [[{ x: 0, y: 0 }, { x: 0, y: 30 }]], couche = [[{ x: 0, y: 0 }, { x: 60, y: 0 }]];
     assert.doesNotMatch(diagnostiquer(comparerTrace(debout, couche, { carreau: 10 }), {}), /bonne forme/);
+});
+
+// ── PLUS DE « VALIDER » ; DES FIGURES SANS TOURNER ; LE STYLO EXPLIQUÉ ──────
+//
+// Rémy, 3 décembre : « enlève le bouton valider pour le chat géomètre. Si le
+// chat fait le bon parcours, un message pour dire que c'est bon et on passe à
+// la question suivante. Rajoute encore des épreuves juste avec du dessin mais
+// sans tourner (et explique le lever de stylo) ».
+//
+// Le chemin entier — lancer faux, lancer juste, figure suivante — est mesuré
+// dans un vrai navigateur par tools/sondeChatGeometre.mjs.
+
+const ACTIVITE = () => sansCommentaires(lire('js/core/activities/scratchBlocs.js'));
+const fonction = (src, debut) => {
+    const i = src.indexOf(debut);
+    assert.ok(i >= 0, `introuvable : ${debut}`);
+    const j = src.indexOf('\n    }\n', i);
+    return src.slice(i, j);
+};
+
+test('PLUS DE BOUTON « VALIDER » SUR UNE FIGURE : seul l\'atelier libre garde « J\'ai fini »', () => {
+    const src = ACTIVITE();
+    assert.match(src, /\$\{m\.libre \? '<button type="button" class="sc-btn sc-btn--ok" data-valider>J’ai fini<\/button>' : ''\}/,
+        'le bouton « Valider » est revenu sur les figures');
+    assert.doesNotMatch(src, /'Valider'/);
+    assert.match(src, /onclick = \(\) => \(item\.meta\.libre \? lancer\(\) : lancerEtJuger\(\)\)/, '« Lancer » doit juger');
+});
+
+test('« LANCER » JUGE : le bon parcours part à la session et passe à la figure suivante ; un faux ne compte pas', () => {
+    const corps = fonction(ACTIVITE(), '    async function lancerEtJuger() {');
+    assert.match(corps, /if \(bon\) \{[\s\S]*dire\('✓ C\\'est bon : le chat a repassé la figure !', 'bon'\);[\s\S]*session\.submit\(item\.answer, \{\}\);[\s\S]*res\.done[\s\S]*regTimeout\(renderNext, 700\)/,
+        'le bon parcours doit dire « C\'est bon » et passer à la suite');
+    // UN SEUL `submit` DANS CETTE FONCTION, et dans la branche du bon parcours :
+    // un « Lancer » faux est un essai, pas une réponse.
+    assert.equal((corps.match(/session\.submit\(/g) || []).length, 1);
+    assert.match(corps, /dire\(`Pas encore : /, 'un lancer faux doit dire ce qui ne va pas, sur la feuille');
+});
+
+test('SANS AUCUNE AIDE PERMISE, UNE SORTIE : « Passer cette figure » au deuxième essai manqué', () => {
+    const src = ACTIVITE();
+    assert.match(src, /!m\.libre && !session\.policy\.hints \? '<button type="button" class="sc-btn" data-passer hidden>Passer cette figure<\/button>'/);
+    assert.match(fonction(src, '    async function lancerEtJuger() {'), /if \(passer && ratesDeSuite >= 2\) passer\.hidden = false;/);
+    const passer = fonction(src, '    function passerLaFigure() {');
+    assert.match(passer, /session\.submit\(resumer\(script\)/, 'passer doit rendre le programme, compté faux');
+});
+
+test('LE VERDICT VIT SUR LA FEUILLE, PAR-DESSUS : il ne pousse ni la scène ni l\'atelier', () => {
+    const css = lire('css/modules.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.match(css, /\.sc-verdict \{\s*position: absolute;/);
+    assert.match(css, /\.sc-verdict:empty \{ display: none; \}/);
+    assert.match(ACTIVITE(), /<div class="sc-scene"><canvas class="sc-canvas"><\/canvas>\s*<p class="sc-verdict" data-verdict role="status"/);
+});
+
+test('QUATRE FIGURES SANS TOURNER : ni « tourner » dans la palette, ni angle dans le modèle', () => {
+    const ids = ['pointilles', 'plus-loin', 'message-secret', 'pointilles-boucle'];
+    const tourne = (script) => script.some((b) => ['droite', 'gauche', 'orienter', 'allerA'].includes(b.type) || (b.corps && tourne(b.corps)));
+    for (const id of ids) {
+        const n = NIVEAUX_SCRATCH.find((x) => x.id === id);
+        assert.ok(n, `la figure ${id} manque`);
+        assert.ok(!n.palette.some((t) => ['droite', 'gauche', 'orienter', 'allerA'].includes(t)), `${id} : la palette fait tourner`);
+        assert.ok(!tourne(n.modele), `${id} : le modèle tourne`);
+        assert.ok(n.palette.includes('leveStylo') && n.palette.includes('stylo'), `${id} : sans stylo à lever`);
+        assert.ok(executer(n.modele, { x: 0, y: 0, dir: 90, stylo: true }).traces.length >= 2 || id === 'plus-loin', `${id} : un seul morceau`);
+    }
+    // LES IDENTIFIANTS ENREGISTRÉS NE BOUGENT PAS : les séances retiennent les figures par eux.
+    assert.deepEqual(ids.map((id) => NIVEAUX_SCRATCH.find((x) => x.id === id).marche), ['18', '19', '20', '21']);
+    assert.equal(new Set(NIVEAUX_SCRATCH.map((n) => n.marche)).size, N, 'deux figures portent le même numéro enregistré');
+    // « répéter » N'ARRIVE PAS AVANT D'AVOIR ÉTÉ MÉRITÉ : la boucle des
+    // pointillés vient après celle du carré.
+    const ordre = NIVEAUX_SCRATCH.map((n) => n.id);
+    assert.ok(ordre.indexOf('pointilles-boucle') > ordre.indexOf('carre-boucle'));
+});
+
+test('« LE TRAIT PLUS LOIN » : le stylo est posé au départ, et le trait en trop se nomme', () => {
+    const n = NIVEAUX_SCRATCH.find((x) => x.id === 'plus-loin');
+    assert.equal(n.depart.stylo, true);
+    assert.equal(n.modele[0].type, 'leveStylo', 'le stylo doit se lever AVANT de bouger');
+    const it = scratchGenerator.generate({ marches: [n.marche] }, { rng: makeRng('p'), index: 0, total: 1 });
+    const faux = executer(it.meta.amorce, it.meta.depart);
+    const juge = comparerTrace(faux.traces, it.meta.figure, { carreau: 10 });
+    assert.equal(juge.reussi, false, 'l\'amorce, qui trace un bout en trop, ne doit pas passer');
+    const dit = diagnostiquer(juge, { traits: faux.traces.length, traitsVoulus: it.meta.figure.length, stylo: true });
+    assert.match(dit, /stylo aurait dû être levé/, `diagnostic : ${dit}`);
+    assert.doesNotMatch(dit, /trop GRANDE/, 'le trait est de la bonne longueur : ce n\'est pas une figure trop grande');
+});
+
+test('LE STYLO EXPLIQUÉ : une fenêtre la première fois, le chemin levé en pointillés, l\'état dans le coin', () => {
+    const src = ACTIVITE();
+    assert.match(src, /parleDuStylo\(item\.meta\) && !styloDejaVu\(\)/, 'la fenêtre du stylo ne s\'ouvre plus seule');
+    assert.match(src, /data-stylo/);
+    const fen = fonction(src, '    function ouvrirLeStylo() {');
+    assert.match(fen, /showModal\('Le stylo du chat'/);
+    assert.match(fen, /piece: 'leveStylo'/);
+    assert.match(fen, /piece: 'stylo'/);
+    // Le chemin stylo levé est gardé pendant l'animation, et dessiné en pointillés.
+    assert.match(src, /if \(\(e\.bloc\.type === 'avancer' \|\| e\.bloc\.type === 'allerA'\) && !e\.stylo\) \{/);
+    assert.match(fonction(src, '    function dessinerScene(chat) {'), /ctx\.setLineDash\(\[tiret, tiret\]\);\s*tracer\(cheminSansTrait/);
+    assert.match(fonction(src, '    function dessinerScene(chat) {'), /dessinerLeStylo\(/);
 });
 

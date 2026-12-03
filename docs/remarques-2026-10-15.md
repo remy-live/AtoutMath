@@ -11393,3 +11393,76 @@ CE QUI RESTE, vu et non corrigé : sur la feuille imprimée, les cotes du pavé
 et de la pyramide (« 8 cm », « h = 3 cm ») sont minuscules — la figure est
 bornée à 30 mm de haut pour que dix questions tiennent sur une page.
 
+### 86. Le Chat Géomètre sans « Valider », et des tracés sans tourner — 3 décembre
+
+« enlève le bouton valider pour le chat géomètre. Si le chat fait le bon
+parcours, un message pour dire que 'est bon et on passe à la question
+suivante. Rajoute encore des épreuves juste avec du dessin mais sans tourner
+(et explique le lever de stylo) »
+
+CE QU'IL DEMANDE :
+
+1. plus de bouton « Valider » : c'est « Lancer » qui juge ; si le chat repasse
+   la figure, un message le dit et l'on passe à la figure suivante ;
+2. d'autres figures où l'on dessine SANS TOURNER ;
+3. EXPLIQUER le lever de stylo.
+
+CE QUI A ÉTÉ FAIT (v1302) :
+
+**Plus de « Valider »** (`core/activities/scratchBlocs.js`) : c'est « ⚑ Lancer »
+qui juge. Si le chat repasse la figure, « ✓ C'est bon : le chat a repassé la
+figure ! » s'écrit sur la feuille, la session compte la bonne réponse, et la
+figure suivante arrive seule. Sinon, « Pas encore : … » dit ce qui ne va pas
+(la phrase que « Valider » réservait à la carte d'erreur) ; un essai manqué ne
+compte pas, ne ouvre aucune carte, et s'efface dès qu'on retouche le
+programme. La phrase est posée SUR la feuille, en bas : sous les boutons, elle
+aurait poussé l'atelier à chaque essai. L'atelier libre garde « J'ai fini ».
+
+UNE SORTIE, décidée sans lui : sans « Valider », une figure ratée ne se rendait
+plus — en évaluation (ni indice ni « Montre-moi »), l'élève restait dessus pour
+toujours. Dans ce cas seulement, « Passer cette figure » paraît au deuxième
+essai manqué ; la figure compte fausse et le chat montre le bon programme.
+
+**Quatre figures sans tourner** (`core/generators/scratch.js`), ni « tourner »
+dans la palette ni angle dans le programme, chacune avec UNE idée sur le
+stylo :
+- « Les pointillés » — lever et poser, plusieurs fois de suite ;
+- « Le trait plus loin » — le stylo est POSÉ au départ : il faut le lever avant
+  de bouger, sinon le chat trace un bout en trop ;
+- « Le message secret » — long, court, long : on compte chaque morceau, trait
+  ET trou ;
+- « Les pointillés, avec une boucle » — après le carré à la boucle, pour que
+  « répéter » n'arrive pas avant d'avoir été mérité.
+Les trois premières se jouent juste après « Le trait coupé » : dix tracés
+simples avant le carré, dont cinq où le stylo se lève. Numéros enregistrés 18
+à 21 : les séances déjà faites ne bougent pas.
+
+**Le lever de stylo, expliqué** — trois choses, parce que ce qui se comprend
+mal, c'est ce qu'on ne VOIT pas (le chat stylo levé avance quand même) :
+- une fenêtre « Le stylo du chat » la première fois qu'une figure s'en sert —
+  le trait coupé dessiné, les deux vraies pièces, et « il reste comme on l'a
+  laissé » ; le bouton « ✏️ Le stylo » la rouvre ;
+- sur la feuille, le chemin fait stylo levé en POINTILLÉS ORANGE ;
+- dans le coin de la feuille, « ✏️ stylo posé : il écrit » / « ✋ stylo levé :
+  il n'écrit pas », qui change pendant que le chat avance.
+
+TROUVÉ EN MESURANT : sur « Le trait plus loin », le programme qui oublie de
+lever le stylo s'entendait dire « ta figure est trop GRANDE : raccourcis les
+côtés » — à qui avait le bon trait, au bon endroit, de la bonne longueur. Sur
+une figure à stylo, un tracé qui couvre toute la figure avec du trait en trop
+dit maintenant « il écrit aussi là où il ne faut pas : un trait trop long, ou
+un endroit où le stylo aurait dû être levé » (`core/scratchScore.js`).
+
+MESURÉ :
+- `tools/sondeChatGeometre.mjs`, 44 exigences : plus de « Valider » ; lancer
+  faux → « Pas encore… compte les carreaux », pas de carte, la scène ne bouge
+  pas ; bon programme → « C'est bon » et figure suivante ; la fenêtre du stylo
+  s'ouvre seule une fois ; les 21 figures à cases carrées, sur six écrans ;
+- la sortie « Passer cette figure » sous une politique sans aide : cachée,
+  visible au deuxième essai manqué, puis figure suivante ;
+- `tests/chatGeometre.test.mjs` : sept épreuves neuves, onze défauts remis et
+  vus tomber.
+
+LIMITE : sur un petit téléphone (360 × 640), la feuille ne fait que 130 px de
+haut, et une phrase « Pas encore » de trois lignes en couvre la moitié.
+

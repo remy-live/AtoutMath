@@ -62,13 +62,22 @@ export function mount(container, session, opts = {}) {
     let atelier = null;
     let anim = null;
     let traceCourante = [];
+    // LE CHEMIN FAIT STYLO LEVÉ — dessiné en pointillés orange, jamais jugé.
+    // Rémy : « et explique le lever de stylo ». Le chat qui se déplace sans
+    // écrire ne laissait AUCUNE trace : l'élève voyait un trou dans le dessin
+    // sans voir que le chat, lui, était bien passé par là.
+    let cheminSansTrait = [];
+    // Les « Lancer » qui n'ont pas encore repassé la figure, depuis qu'elle
+    // est servie. Ils ne comptent pas : ils ne servent qu'à proposer de passer
+    // la figure quand aucune aide n'est permise (voir `data-passer`).
+    let ratesDeSuite = 0;
 
     // --- Rendu -------------------------------------------------------------
 
     function renderNext() {
         if (destroyed) return;
         item = session.next();
-        traceCourante = [];
+        traceCourante = []; cheminSansTrait = [];
         render();
     }
 
@@ -87,20 +96,30 @@ export function mount(container, session, opts = {}) {
                     <button type="button" class="sc-emploi" data-emploi
                             aria-label="Comment manipuler les blocs"
                             ><b aria-hidden="true">?</b><span>Comment faire</span></button>
+                    ${parleDuStylo(m) ? `<button type="button" class="sc-emploi sc-emploi--stylo" data-stylo
+                            aria-label="Le stylo du chat, expliqué"
+                            ><b aria-hidden="true">✏️</b><span>Le stylo</span></button>` : ''}
                 </div>
                 <p class="sc-consigne">${echapper(consigneCourte())}</p>
-                <div class="sc-scene"><canvas class="sc-canvas"></canvas>${m.libre ? `
+                <div class="sc-scene"><canvas class="sc-canvas"></canvas>
+                    <p class="sc-verdict" data-verdict role="status" aria-live="polite"></p>${m.libre ? `
                     <div class="sc-vue" role="group" aria-label="Taille de la feuille">
                         <button type="button" class="btn-carre sc-vue-btn" data-vue="-1"
                                 aria-label="Voir plus large" title="Voir plus large">−</button>
                         <button type="button" class="btn-carre sc-vue-btn" data-vue="1"
                                 aria-label="Voir de plus près" title="Voir de plus près">+</button>
                     </div>` : ''}</div>
+                <!-- PLUS DE BOUTON VALIDER SUR UNE FIGURE. Remy, 3 decembre :
+                     enleve le bouton valider ; si le chat fait le bon parcours,
+                     un message, et la figure suivante. C'est Lancer qui juge.
+                     L'atelier libre garde J'ai fini : il n'a rien a repasser,
+                     donc rien que Lancer puisse reconnaitre.
+                     (Sans accents ni guillemets : ce commentaire vit dans un gabarit.) -->
                 <div class="sc-actions">
                     <button type="button" class="sc-btn sc-btn--go" data-run>⚑ Lancer</button>
                     <button type="button" class="sc-btn" data-clear>↺ Effacer</button>
-                    <button type="button" class="sc-btn sc-btn--ok" data-valider>${
-        m.libre ? 'J’ai fini' : 'Valider'}</button>
+                    ${m.libre ? '<button type="button" class="sc-btn sc-btn--ok" data-valider>J’ai fini</button>' : ''}
+                    ${!m.libre && !session.policy.hints ? '<button type="button" class="sc-btn" data-passer hidden>Passer cette figure</button>' : ''}
                 </div>
                 <div class="sc-studio">
                     <div class="sc-palette" data-palette aria-label="Blocs disponibles"></div>
@@ -125,13 +144,19 @@ export function mount(container, session, opts = {}) {
         if (session.frozen) return;
         if (session.isDemo) { runDemo(); return; }
 
-        container.querySelector('[data-run]').onclick = () => lancer();
+        ratesDeSuite = 0;
+        container.querySelector('[data-run]').onclick = () => (item.meta.libre ? lancer() : lancerEtJuger());
         container.querySelector('[data-clear]').onclick = () => {
             atelier.charger(item.meta.amorce || []);
-            traceCourante = []; dessinerScene();
+            traceCourante = []; cheminSansTrait = []; dire(''); dessinerScene();
         };
-        container.querySelector('[data-valider]').onclick = () => valider();
+        const fini = container.querySelector('[data-valider]');
+        if (fini) fini.onclick = () => valider();
+        const passer = container.querySelector('[data-passer]');
+        if (passer) passer.onclick = () => passerLaFigure();
         container.querySelector('[data-emploi]').onclick = () => ouvrirLeModeDEmploi();
+        const stylo = container.querySelector('[data-stylo]');
+        if (stylo) stylo.onclick = () => ouvrirLeStylo();
         // LA PREMIÈRE FOIS, IL S'OUVRE TOUT SEUL — et sur la première figure
         // seulement. Rémy : « expliquer comment on manipule les blocs ». Un
         // élève de sixième qui n'a jamais vu Scratch ne cherche pas un bouton
@@ -140,13 +165,19 @@ export function mount(container, session, opts = {}) {
         if (!item.meta.libre && item.meta.niveau === 1 && !modeDEmploiDejaVu()) {
             noterLeModeDEmploi();
             ouvrirLeModeDEmploi();
+        } else if (!item.meta.libre && parleDuStylo(item.meta) && !styloDejaVu()) {
+            // LE STYLO S'EXPLIQUE TOUT SEUL LA PREMIÈRE FOIS QU'ON EN A BESOIN —
+            // Rémy, 3 décembre : « et explique le lever de stylo ». Même règle
+            // que le mode d'emploi : une fois, puis le bouton « ✏️ Le stylo ».
+            noterLeStylo();
+            ouvrirLeStylo();
         }
         container.querySelectorAll('[data-zoom]').forEach(b => {
             b.onclick = () => afficherZoom(atelier.regler(atelier.zoom + 0.15 * Number(b.dataset.zoom)));
         });
         container.querySelector('[data-vider]').onclick = () => {
             atelier.vider();
-            traceCourante = []; dessinerScene();
+            traceCourante = []; cheminSansTrait = []; dire(''); dessinerScene();
         };
         // « VOIR PLUS LARGE » ET « DE PLUS PRÈS », DANS L'ATELIER LIBRE
         // SEULEMENT. Là, rien n'est à repasser, donc rien ne dit où cadrer : le
@@ -191,7 +222,10 @@ export function mount(container, session, opts = {}) {
         atelier = new Atelier(hote, palette, {
             modeles, echelle: k,
             onEditerNombre: editerNombre,
-            onChange: () => { }
+            // LE VERDICT S'EFFACE DÈS QU'ON RETOUCHE LE PROGRAMME : « Pas encore »
+            // sous un programme qu'on vient de corriger dirait le contraire de
+            // ce qui est vrai.
+            onChange: () => dire('')
         });
         atelier.dimensionner();
         if (!preparerAtelier._resize) {
@@ -287,6 +321,86 @@ export function mount(container, session, opts = {}) {
         try { window.localStorage.setItem(CLE_EMPLOI, '1'); } catch (e) { /* stockage refusé : il se rouvrira, et c'est moins grave */ }
     }
 
+    // ── LE STYLO DU CHAT, EXPLIQUÉ ─────────────────────────────────────────
+    //
+    // RÉMY, 3 décembre : « Rajoute encore des épreuves juste avec du dessin mais
+    // sans tourner (et explique le lever de stylo) ». Le geste tient en une
+    // phrase ; ce qui se comprend mal, c'est ce qu'on ne VOIT pas : le chat
+    // stylo levé avance quand même. Trois choses le montrent désormais :
+    //   · cette fenêtre, la première fois qu'une figure demande le stylo ;
+    //   · sur la feuille, le chemin fait stylo levé, en POINTILLÉS ORANGE ;
+    //   · dans le coin de la feuille, l'état du stylo, qui change pendant que
+    //     le chat avance — « stylo posé », « stylo levé ».
+    const CLE_STYLO = 'atoutmath-chat-stylo';
+    function styloDejaVu() {
+        try { return window.localStorage.getItem(CLE_STYLO) === '1'; } catch (e) { return false; }
+    }
+    function noterLeStylo() {
+        try { window.localStorage.setItem(CLE_STYLO, '1'); } catch (e) { /* elle se rouvrira : c'est moins grave */ }
+    }
+
+    function ouvrirLeStylo() {
+        const gestes = [
+            { piece: 'leveStylo', titre: 'lever le stylo',
+              texte: 'Le chat continue d\'avancer, mais il n\'écrit plus. Sur la feuille, son chemin sans trait se voit en pointillés orange.' },
+            { piece: 'stylo', titre: 'poser le stylo',
+              texte: 'Il écrit de nouveau, à partir de l\'endroit où il se trouve.' },
+            { picto: '⚠️', titre: 'Il reste comme on l\'a laissé',
+              texte: 'Un stylo levé reste levé jusqu\'à ce qu\'on le repose : sans « poser le stylo », la suite ne trace rien. Au départ, le coin de la feuille dit si le stylo est posé ou levé.' }
+        ];
+        const fenetre = showModal('Le stylo du chat', `
+            <figure class="sc-stylo-figure">${dessinDuStylo()}
+                <figcaption>Le chat avance tout droit du début à la fin. Il ne trace que là où son stylo est posé.</figcaption>
+            </figure>
+            <ol class="sc-emploi-liste">${gestes.map((g, i) => `
+                <li class="sc-emploi-geste">
+                    <span class="sc-emploi-image" data-geste-stylo="${i}" aria-hidden="true">${
+        g.picto ? `<i class="sc-emploi-picto">${g.picto}</i>` : ''}</span>
+                    <span class="sc-emploi-texte"><b>${echapper(g.titre)}</b>${echapper(g.texte)}</span>
+                </li>`).join('')}
+            </ol>
+            <button type="button" class="sc-btn sc-btn--ok sc-emploi-ok" data-stylo-ok>J'ai compris</button>`);
+        const racine = fenetre.element;
+        if (!racine) return;
+        gestes.forEach((g, i) => {
+            if (!g.piece) return;
+            const hote = racine.querySelector(`[data-geste-stylo="${i}"]`);
+            const vignette = vignettePalette(MODELES[g.piece], () => { }, 0.82);
+            vignette.tabIndex = -1;
+            vignette.disabled = true;
+            vignette.classList.add('sc-emploi-piece');
+            if (hote) hote.appendChild(vignette);
+        });
+        const ok = racine.querySelector('[data-stylo-ok]');
+        if (ok) { ok.onclick = () => fenetre.close(); ok.focus(); }
+    }
+
+    /**
+     * UN TRAIT COUPÉ, DESSINÉ : posé, levé, posé. Le chemin du milieu est en
+     * pointillés orange — exactement comme sur la feuille du chat, pour que
+     * l'élève reconnaisse dans la scène ce qu'il vient de lire ici.
+     */
+    function dessinDuStylo() {
+        const y = 34, c = 'currentColor';
+        const grille = Array.from({ length: 10 }, (_, i) => `<line x1="${10 + i * 30}" y1="10" x2="${10 + i * 30}" y2="58" stroke="${c}" stroke-opacity=".18"/>`).join('')
+            + [10, 34, 58].map(v => `<line x1="10" y1="${v}" x2="280" y2="${v}" stroke="${c}" stroke-opacity=".18"/>`).join('');
+        // LES MOTS DANS LA COULEUR DU TEXTE, pas dans celle du trait : en thème
+        // sombre, un indigo foncé sur le fond de la fenêtre ne se lit plus.
+        const etiquette = (x, t, couleur) => `<text x="${x}" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="${couleur}">${t}</text>`;
+        return `<svg class="sc-stylo-dessin" viewBox="0 0 290 92" role="img"
+                aria-label="Un trait, un trou en pointillés où le stylo est levé, puis un trait">
+            ${grille}
+            <line x1="10" y1="${y}" x2="100" y2="${y}" stroke="#4f46e5" stroke-width="5" stroke-linecap="round"/>
+            <line x1="100" y1="${y}" x2="190" y2="${y}" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="6 6"/>
+            <line x1="190" y1="${y}" x2="250" y2="${y}" stroke="#4f46e5" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="262" cy="${y}" r="9" fill="#f97316"/>
+            <path d="M267 ${y} l-8 -5 v10 z" fill="#fff"/>
+            ${etiquette(55, 'stylo posé', c)}
+            ${etiquette(145, 'stylo levé', c)}
+            ${etiquette(220, 'stylo posé', c)}
+        </svg>`;
+    }
+
     function ouvrirLeModeDEmploi() {
         const u = Number(item.meta.carreau) === 1 ? 1 : 10;
         const modeles = { ...MODELES, avancer: { ...MODELES.avancer, defauts: { valeur: 6 * u } } };
@@ -305,8 +419,8 @@ export function mount(container, session, opts = {}) {
               texte: 'Stylo levé, le chat avance sans laisser de trait. « poser le stylo » le fait écrire de nouveau.' },
             { corbeille: true, titre: 'Enlever un bloc',
               texte: 'Tire-le jusqu\'à la colonne de gauche, qui devient une corbeille. Ceux du dessous partent avec lui. 🗑 enlève tout.' },
-            { lancer: true, titre: 'Essayer, puis valider',
-              texte: '« ⚑ Lancer » joue ton programme autant de fois que tu veux, sans rien compter. « Valider » quand le chat repasse exactement la figure.' }
+            { lancer: true, titre: 'Lancer, et recommencer',
+              texte: '« ⚑ Lancer » joue ton programme. S\'il repasse exactement la figure, c\'est gagné : on passe à la suivante. Sinon, corrige et relance, autant de fois que tu veux.' }
         ];
         const fenetre = showModal('Les blocs, mode d\'emploi', `
             <ol class="sc-emploi-liste">${gestes.map((g, i) => `
@@ -591,12 +705,48 @@ export function mount(container, session, opts = {}) {
         // tracé, pas qu'il l'écrase — les carreaux dessous doivent se compter.
         const trait = Math.max(3, Math.min(7, pxCarreau * 0.16));
         tracer(item.meta.figure, 'rgba(99,102,241,.32)', trait * 1.7);
+        // LE CHEMIN STYLO LEVÉ, SOUS LE TRACÉ : en pointillés orange, fins. Il
+        // ne se confond ni avec la figure (pleine, pâle) ni avec le trait de
+        // l'élève (plein, foncé) — et il n'est jamais comparé à la figure.
+        if (cheminSansTrait.length) {
+            const tiret = Math.max(4, Math.round(pxCarreau * 0.16));
+            ctx.save();
+            ctx.setLineDash([tiret, tiret]);
+            tracer(cheminSansTrait, 'rgba(234,88,12,.85)', Math.max(2, trait * 0.45));
+            ctx.restore();
+        }
         tracer(traceCourante, '#4f46e5', trait);
         const ici = chat || { ...item.meta.depart };
         dessinerChat(ici);
         dessinerLaSortie(ici);
+        if (parleDuStylo(item.meta)) {
+            dessinerLeStylo(typeof ici.stylo === 'boolean' ? ici.stylo : !!item.meta.depart.stylo);
+        }
 
         legendeCarreau(colonnes, rangees);
+    }
+
+    /**
+     * L'ÉTAT DU STYLO, DANS LE COIN HAUT GAUCHE DE LA FEUILLE — et il change
+     * pendant que le chat avance. Au repos, il dit l'état de DÉPART : c'est la
+     * question qu'on se pose avant d'écrire la première ligne du programme
+     * (« Le trait plus loin » part stylo posé, et c'est tout le piège).
+     */
+    function dessinerLeStylo(pose) {
+        const txt = pose ? '✏️ stylo posé : il écrit' : '✋ stylo levé : il n\'écrit pas';
+        ctx.save();
+        ctx.font = `800 ${Math.max(11, Math.min(14, largeur * 0.034))}px 'Inter', sans-serif`;
+        ctx.textBaseline = 'middle';
+        const large = ctx.measureText(txt).width;
+        ctx.fillStyle = pose ? 'rgba(238,242,255,.95)' : 'rgba(255,247,237,.95)';
+        ctx.strokeStyle = pose ? 'rgba(79,70,229,.7)' : 'rgba(234,88,12,.8)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(8, 8, large + 16, 26, 13) : ctx.rect(8, 8, large + 16, 26);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = pose ? '#3730a3' : '#9a3412';
+        ctx.fillText(txt, 16, 22);
+        ctx.restore();
     }
 
     /**
@@ -741,7 +891,8 @@ export function mount(container, session, opts = {}) {
             const parEtape = duree / etapes.length;
             let i = 0, depuis = { ...item.meta.depart };
             let courant = null, entame = false, t0 = performance.now();
-            traceCourante = [];
+            let entameLeve = false;
+            traceCourante = []; cheminSansTrait = [];
             const nouveauTrait = (p) => { courant = [{ x: p.x, y: p.y }]; traceCourante.push(courant); };
             if (item.meta.depart.stylo) nouveauTrait(depuis);
 
@@ -759,18 +910,24 @@ export function mount(container, session, opts = {}) {
                     if (!entame) { courant.push({ x, y }); entame = true; }
                     else courant[courant.length - 1] = { x, y };
                 }
-                dessinerScene({ x, y, dir: e.dir });
+                // STYLO LEVÉ, LE CHAT AVANCE QUAND MÊME : on garde son chemin,
+                // pour le montrer en pointillés. Voir `cheminSansTrait`.
+                if ((e.bloc.type === 'avancer' || e.bloc.type === 'allerA') && !e.stylo) {
+                    if (!entameLeve) { cheminSansTrait.push([{ x: depuis.x, y: depuis.y }, { x, y }]); entameLeve = true; }
+                    else cheminSansTrait[cheminSansTrait.length - 1][1] = { x, y };
+                }
+                dessinerScene({ x, y, dir: e.dir, stylo: !!e.stylo });
                 if (k >= 1) {
                     if (trace && courant) courant[courant.length - 1] = { x: e.x, y: e.y };
                     if (e.bloc.type === 'stylo') nouveauTrait(e);
                     if (e.bloc.type === 'leveStylo') courant = null;
                     if (e.bloc.type === 'allerA') { if (e.stylo) nouveauTrait(e); else courant = null; }
-                    depuis = { x: e.x, y: e.y }; entame = false;
+                    depuis = { x: e.x, y: e.y }; entame = false; entameLeve = false;
                     i++; t0 = t;
                     if (i >= etapes.length) {
                         anim = null;
                         traceCourante = traceCourante.filter(l => l && l.length > 1);
-                        dessinerScene({ x: e.x, y: e.y, dir: e.dir });
+                        dessinerScene({ x: e.x, y: e.y, dir: e.dir, stylo: !!e.stylo });
                         resolve(resultat);
                         return;
                     }
@@ -781,53 +938,100 @@ export function mount(container, session, opts = {}) {
         });
     }
 
-    // --- Validation ---------------------------------------------------------
+    // --- Le jugement, à chaque « Lancer » -------------------------------------
+    //
+    // RÉMY, 3 décembre : « enlève le bouton valider pour le chat géomètre. Si
+    // le chat fait le bon parcours, un message pour dire que c'est bon et on
+    // passe à la question suivante. »
+    //
+    // UN « LANCER » QUI NE REPASSE PAS LA FIGURE NE COMPTE PAS. C'était déjà la
+    // règle : on essaie autant qu'on veut. Il dit seulement, sur la feuille, ce
+    // qui ne va pas encore — la phrase que « Valider » réservait à la carte
+    // d'erreur. Seul le programme qui repasse la figure part à la session.
+    //
+    // ET SANS AUCUNE AIDE PERMISE (une évaluation), il faut une sortie : sans
+    // « Valider », une figure ratée ne se rendait plus, et l'on restait dessus
+    // pour toujours — c'est le défaut que tests/sortiesDeSecours.test.mjs garde
+    // ailleurs. « Passer cette figure » paraît alors au deuxième essai manqué.
 
-    async function valider() {
-        if (destroyed || session.locked || !atelier) return;
-        const script = atelier.versScript();
-
-        // En mode libre, rien n'est à corriger : on regarde le dessin une
-        // dernière fois et on clôt. Juger un bac à sable n'aurait aucun sens.
-        if (item.meta.libre) {
-            await lancer();
-            if (destroyed) return;
-            const res = session.submit(item.answer, {});
-            if (!res.ignored) res.dismissed.then(() => { if (!destroyed) renderNext(); });
-            return;
-        }
-
-        const resultat = await lancer();
-        if (destroyed || !resultat) return;
-
-        const juge = comparerTrace(resultat.traces, item.meta.figure, { carreau });
-        const styloOublie = resultat.traces.length === 0
-            && resultat.pas.some(p => p.bloc.type === 'avancer');
-        let message = null;
-
+    /** Ce que le tracé et le programme valent : `{ bon, message }`. */
+    function juger(script, resultat) {
         if (!script.length) {
-            message = "Le programme est vide : tire un bloc de la palette et accroche-le sous le chapeau.";
-        } else if (!juge.reussi) {
-            message = diagnostiquer(juge, {
+            return { bon: false, message: 'le programme est vide. Tire un bloc de la colonne de gauche et accroche-le sous le bloc jaune.' };
+        }
+        const juge = comparerTrace(resultat.traces, item.meta.figure, { carreau });
+        if (!juge.reussi) {
+            const styloOublie = resultat.traces.length === 0
+                && resultat.pas.some(p => p.bloc.type === 'avancer');
+            return { bon: false, message: diagnostiquer(juge, {
                 rienTrace: resultat.traces.length === 0, styloOublie,
                 // Combien de morceaux séparés : c'est ce qui dit « il fallait
                 // lever le stylo » à qui a tout relié d'un seul trait.
-                traits: resultat.traces.length, traitsVoulus: (item.meta.figure || []).length
-            });
-        } else {
-            message = verifierExigences(script, item.meta.exigences, OUTILS);
+                traits: resultat.traces.length, traitsVoulus: (item.meta.figure || []).length,
+                // Le stylo se lève sur cette figure : un trait en trop peut être
+                // un stylo resté posé. Voir `diagnostiquer`.
+                stylo: parleDuStylo(item.meta)
+            }) };
         }
+        const message = verifierExigences(script, item.meta.exigences, OUTILS);
+        return { bon: !message, message };
+    }
 
-        const bon = juge.reussi && !message;
-        const res = session.submit(bon ? item.answer : resumer(script),
-            { misconception: message || undefined });
+    /** La phrase sur la feuille : vide l'efface. `genre` : 'bon' ou 'pas-encore'. */
+    function dire(texte, genre = '') {
+        const v = container.querySelector('[data-verdict]');
+        if (!v) return;
+        v.textContent = texte || '';
+        v.dataset.genre = texte ? genre : '';
+    }
+
+    async function lancerEtJuger() {
+        if (destroyed || session.locked || !atelier || anim) return;
+        const script = atelier.versScript();
+        dire('');
+        const resultat = await lancer();
+        if (destroyed || !resultat || session.locked) return;
+        const { bon, message } = juger(script, resultat);
+        if (bon) {
+            dire('✓ C\'est bon : le chat a repassé la figure !', 'bon');
+            const res = session.submit(item.answer, {});
+            if (res.ignored) return;
+            // SUR `done`, LE MOT DU NOYAU, et pas sur `correct` seul : voir
+            // tests/questionQuiTourne.test.mjs. Ici les deux vont ensemble — on
+            // ne soumet que le bon programme —, mais la règle vaut partout.
+            res.dismissed.then(() => { if (!destroyed && (res.done || res.correct)) regTimeout(renderNext, 700); });
+            return;
+        }
+        ratesDeSuite++;
+        dire(`Pas encore : ${String(message || 'le tracé n\'est pas la figure.').replace(/^./, c => c.toLowerCase())}`, 'pas-encore');
+        const passer = container.querySelector('[data-passer]');
+        if (passer && ratesDeSuite >= 2) passer.hidden = false;
+    }
+
+    /** La sortie d'une évaluation : le programme tel qu'il est part, faux. */
+    function passerLaFigure() {
+        if (destroyed || session.locked || !atelier || anim) return;
+        const script = atelier.versScript();
+        const res = session.submit(resumer(script), {
+            misconception: 'Figure passée. Regarde le chat la repasser avec le bon programme.'
+        });
         if (res.ignored) return;
-
         res.dismissed.then(() => {
             if (destroyed) return;
-            if (res.correct) { regTimeout(renderNext, 700); return; }
-            if (res.revealed) { montrerModele(); regTimeout(renderNext, 3400); }
+            if (res.revealed || res.done) { montrerModele(); regTimeout(renderNext, 3400); }
         });
+    }
+
+    /**
+     * « J'AI FINI », DANS L'ATELIER LIBRE SEULEMENT : rien n'y est à corriger.
+     * On regarde le dessin une dernière fois et on clôt.
+     */
+    async function valider() {
+        if (destroyed || session.locked || !atelier || !item.meta.libre) return;
+        await lancer();
+        if (destroyed) return;
+        const res = session.submit(item.answer, {});
+        if (!res.ignored) res.dismissed.then(() => { if (!destroyed) renderNext(); });
     }
 
     /** Rejoue la solution attendue : voir la réponse vaut mieux que la lire. */
@@ -908,6 +1112,11 @@ export function mount(container, session, opts = {}) {
         }
     }
 
+    /** La figure se sert-elle du stylo ? C'est là qu'on l'explique, et seulement là. */
+    function parleDuStylo(m) {
+        return !!m && ((m.palette || []).includes('leveStylo') || (m.depart && m.depart.stylo === false));
+    }
+
     function echapper(s) {
         return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     }
@@ -917,6 +1126,10 @@ export function mount(container, session, opts = {}) {
     return {
         showNext: renderNext,
         showPrevious() { if (session.rewind()) renderNext(); },
+        // POUR LES SONDES : poser un programme dans l'atelier, comme le ferait
+        // un élève bloc après bloc. Glisser vingt pièces au doigt dans une
+        // sonde mesurerait le glisser, pas ce que « Lancer » en fait.
+        poserLeProgramme(script) { if (atelier) { atelier.charger(script || []); dire(''); } },
         pause() { if (anim) { cancelAnimationFrame(anim); anim = null; } },
         destroy() {
             destroyed = true;
