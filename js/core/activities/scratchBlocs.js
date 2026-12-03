@@ -41,6 +41,9 @@ const MODELES = {
     repeter: { type: 'repeter', cat: 'control', libelle: 'répéter', unite: 'fois', champs: ['valeur'], defauts: { valeur: 4 }, bouche: true }
 };
 
+/** Sous cette hauteur de feuille, la phrase « Pas encore » tient sur une ligne : voir `dire`. */
+const FEUILLE_COURTE_PX = 200;
+
 /** Valeurs proposées d'un geste, plutôt qu'un clavier à sortir. */
 const ANGLES = [30, 36, 45, 60, 72, 90, 120, 144, 180];
 /**
@@ -157,6 +160,8 @@ export function mount(container, session, opts = {}) {
         container.querySelector('[data-emploi]').onclick = () => ouvrirLeModeDEmploi();
         const stylo = container.querySelector('[data-stylo]');
         if (stylo) stylo.onclick = () => ouvrirLeStylo();
+        const verdict = container.querySelector('[data-verdict]');
+        if (verdict) verdict.onclick = () => toucherLeVerdict();
         // LA PREMIÈRE FOIS, IL S'OUVRE TOUT SEUL — et sur la première figure
         // seulement. Rémy : « expliquer comment on manipule les blocs ». Un
         // élève de sixième qui n'a jamais vu Scratch ne cherche pas un bouton
@@ -977,12 +982,47 @@ export function mount(container, session, opts = {}) {
         return { bon: !message, message };
     }
 
-    /** La phrase sur la feuille : vide l'efface. `genre` : 'bon' ou 'pas-encore'. */
+    /**
+     * La phrase sur la feuille : vide l'efface. `genre` : 'bon' ou 'pas-encore'.
+     *
+     * SUR UNE PETITE FEUILLE, UNE LIGNE. Rémy, 3 décembre : « oui fais le 3 ».
+     * MESURÉ à 360 × 640 (tools/tmp/verdictPetit.mjs) : la feuille fait 130 px,
+     * et « Pas encore » sur trois lignes en couvrait 63 % — le dessin qu'elle
+     * commente disparaissait dessous. Sous 200 px de feuille, elle tient sur
+     * une ligne et finit par « lire ▾ » : un doigt l'ouvre en entier. Partout,
+     * un doigt sur la phrase ouverte la retire. Le texte entier reste dans la
+     * page : un lecteur d'écran le lit en entier.
+     */
     function dire(texte, genre = '') {
         const v = container.querySelector('[data-verdict]');
         if (!v) return;
-        v.textContent = texte || '';
+        v.textContent = '';
+        v.classList.remove('sc-verdict--court', 'sc-verdict--ouvert');
         v.dataset.genre = texte ? genre : '';
+        if (!texte) return;
+        const t = document.createElement('span');
+        t.className = 'sc-verdict-texte';
+        t.textContent = texte;
+        v.appendChild(t);
+        const scene = container.querySelector('.sc-scene');
+        if (genre !== 'bon' && scene && scene.clientHeight < FEUILLE_COURTE_PX) {
+            const plus = document.createElement('span');
+            plus.className = 'sc-verdict-plus';
+            plus.setAttribute('aria-hidden', 'true');
+            plus.textContent = 'lire ▾';
+            v.appendChild(plus);
+            v.classList.add('sc-verdict--court');
+        }
+    }
+    /** Un doigt sur la phrase : l'ouvrir si elle est pliée, la retirer sinon. */
+    function toucherLeVerdict() {
+        const v = container.querySelector('[data-verdict]');
+        if (!v || !v.textContent) return;
+        if (v.classList.contains('sc-verdict--court') && !v.classList.contains('sc-verdict--ouvert')) {
+            v.classList.add('sc-verdict--ouvert');
+        } else {
+            dire('');
+        }
     }
 
     async function lancerEtJuger() {

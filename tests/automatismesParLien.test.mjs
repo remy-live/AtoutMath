@@ -243,3 +243,27 @@ test('LA COMPOSITION DE LA CLASSE N\'A PAS BOUGÉ : ses cases ne savent rien de 
     assert.equal(c.source, 'vus');
     assert.equal(c.cases.length, QUESTIONS);
 });
+
+// ── LA FEUILLE IMPRIMÉE : DES COTES QU'ON LIT, ET UNE SEULE PAGE ──────────
+//
+// Rémy, 3 décembre : « oui fais le 3 ». MESURÉ (tools/tmp/cotesImprimees.mjs,
+// tools/tmp/hauteurSujet.mjs) : les cotes du pavé faisaient 2,4 mm ; et onze
+// sujets sur vingt-quatre débordaient sur une deuxième feuille, jusqu'à 338 mm
+// pour 277. Ce qui suit se mesure dans un navigateur ; ici on garde la règle.
+
+test('SUR LA FEUILLE : les cotes trop petites sont agrandies, et le sujet est réduit pour tenir sur une page', () => {
+    const src = sansCommentaires(lire('js/ui/sujetAutomatismes.js'));
+    assert.match(src, /export const PLANCHER_DES_COTES_MM = 3\.2;/);
+    assert.match(src, /export const MARGE_DE_PAGE_MM = 10;/);
+    assert.match(src, /@page \{ size: A4; margin: 10mm; \}/, 'la marge de page et sa constante doivent dire la même chose');
+    assert.match(src, /\.sj-feuille, \.sj-corrige \{ width: 190mm; \}/, 'sans la largeur du papier à l\'écran, la mesure de la hauteur ment');
+    const tenir = src.slice(src.indexOf('export function tenirSurUnePage'), src.indexOf('export const MARGE_DE_PAGE_MM'));
+    assert.match(tenir, /Math\.max\(0\.75,/, 'jamais en dessous de 75 % : un énoncé illisible ne vaut pas une page économisée');
+    assert.match(tenir, /feuille\.style\.zoom = String\(k\)/);
+    const coter = src.slice(src.indexOf('export function agrandirLesCotes'), src.indexOf('export function tenirSurUnePage'));
+    assert.match(coter, /h >= plancher \* 0\.98/, 'un texte déjà assez grand doit garder sa taille');
+    assert.match(coter, /for \(let passe = 0; passe < 3; passe\+\+\)/);
+    // L'ORDRE : d'abord tenir sur une page, puis mesurer les cotes à leur taille imprimée.
+    assert.match(src, /const coter = \(\) => \{ tenirSurUnePage\(f\.document\); agrandirLesCotes\(f\.document\); \};/);
+    assert.match(src, /f\.addEventListener\('load', coter, \{ once: true \}\)/, 'mesurées avant l\'arrivée des feuilles de style, les cotes mentent');
+});

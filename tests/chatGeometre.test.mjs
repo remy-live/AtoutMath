@@ -442,3 +442,20 @@ test('LE STYLO EXPLIQUÉ : une fenêtre la première fois, le chemin levé en po
     assert.match(fonction(src, '    function dessinerScene(chat) {'), /dessinerLeStylo\(/);
 });
 
+
+test('SUR UNE PETITE FEUILLE, LA PHRASE TIENT SUR UNE LIGNE, ET UN DOIGT L\'OUVRE OU LA RETIRE', () => {
+    // Rémy, 3 décembre : « oui fais le 3 ». MESURÉ à 360 × 640 : la phrase
+    // couvrait 63 % d'une feuille de 130 px ; pliée, 25 %.
+    const src = ACTIVITE();
+    assert.match(src, /const FEUILLE_COURTE_PX = 200;/);
+    const corps = fonction(src, '    function dire(texte, genre = \'\') {');
+    assert.match(corps, /genre !== 'bon' && scene && scene\.clientHeight < FEUILLE_COURTE_PX/, 'la phrase ne se plie plus sur une petite feuille');
+    assert.match(corps, /t\.textContent = texte;/, 'le texte entier doit rester dans la page, pour qui ne voit pas l\'écran');
+    const doigt = fonction(src, '    function toucherLeVerdict() {');
+    assert.match(doigt, /classList\.add\('sc-verdict--ouvert'\)/);
+    assert.match(doigt, /dire\(''\)/, 'un doigt sur la phrase ouverte doit la retirer');
+    assert.match(src, /verdict\.onclick = \(\) => toucherLeVerdict\(\);/);
+    const css = lire('css/modules.css').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.match(css, /\.sc-verdict--court:not\(\.sc-verdict--ouvert\) \.sc-verdict-texte \{\s*white-space: nowrap; overflow: hidden; text-overflow: ellipsis;/);
+    assert.doesNotMatch(css.slice(css.indexOf('.sc-verdict {'), css.indexOf('.sc-verdict-texte')), /pointer-events: none/, 'la phrase ne répond plus au doigt');
+});

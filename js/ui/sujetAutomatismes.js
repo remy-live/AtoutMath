@@ -39,6 +39,10 @@ ${liens}
     .sj-barre { display: flex; gap: 10px; justify-content: flex-end; margin-bottom: 12px; }
     .sj-barre button { font: inherit; font-weight: 700; padding: 8px 16px; border-radius: 10px;
         border: 1px solid #94a3b8; background: #4f46e5; color: #fff; cursor: pointer; }
+    /* LA FEUILLE A LA LARGEUR DU PAPIER, À L'ÉCRAN AUSSI : 190 mm, la page A4
+       moins ses marges. C'est ce qui permet de MESURER à l'écran la hauteur
+       qu'aura le sujet imprimé — voir tenirSurUnePage. */
+    .sj-feuille, .sj-corrige { width: 190mm; }
     .sj-tete { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; border-bottom: 2px solid #111;
         padding-bottom: 8px; margin-bottom: 10px; }
     .sj-titre { font-size: 1.35rem; font-weight: 800; margin: 0; }
@@ -55,6 +59,14 @@ ${liens}
        tient sur UNE feuille : la figure est bornée en hauteur. */
     .sj-q .figure-wrap { width: 100%; max-width: 200px; margin: 0 auto; display: flex; justify-content: center; }
     .sj-q .figure-wrap svg { max-width: 100%; max-height: 30mm; width: auto; height: auto; }
+    /* LES FIGURES QUI PRENNENT TOUTE LA LARGEUR (width="100%"), PAS SEULEMENT
+       CELLES D'UN « figure-wrap ». REGARDÉ le 3 décembre : la roue des
+       probabilités n'en a pas, et elle faisait à elle seule une case de dix
+       centimètres — le sujet passait sur deux feuilles. Et width: auto la
+       faisait DISPARAITRE (une figure sans taille propre tombe à zéro) :
+       regardé aussi. La largeur reste la sienne, la hauteur est bornée, et le
+       dessin se centre dans ce cadre. */
+    .sj-q .sj-enonce svg[width="100%"]:not([class^="fd-"]) { display: block; width: 100%; max-height: 30mm; height: auto; margin: 0 auto; }
     /* LES TAILLES D'ÉCRAN NE SONT PAS CELLES DU PAPIER. Regardé sur le PDF :
        « 46/10 = ? » occupait la moitié d'une case, et la fraction à remplir
        un quart de page. Tout l'énoncé revient au corps d'une feuille. */
@@ -102,6 +114,7 @@ ${liens}
 </style></head>
 <body>
     <div class="sj-barre"><button type="button" id="btn-imprimer">Imprimer</button></div>
+    <div class="sj-feuille">
     <header class="sj-tete">
         <h1 class="sj-titre">Automatismes — ${esc(niveau)}</h1>
         <div class="sj-cadre">Nom : ${pour ? `<b>${esc(pour)}</b>` : '…………………………'}<br>Classe : ……… &nbsp; Note : …… / ${sujet.length}</div>
@@ -115,12 +128,89 @@ ${liens}
             ${q.cases > 1 ? '' : '<div class="sj-rep">Réponse : <span>&nbsp;</span></div>'}
         </section>`).join('')}
     </main>
+    </div>
     <section class="sj-corrige">
         <h2>Corrigé — Automatismes ${esc(niveau)} (sujet ${esc(graine)})</h2>
         <ol>${sujet.map(q => `<li><b>${afficherEnColonnes(q.reponse)}</b> <small>— ${esc(q.nom)}</small></li>`).join('')}</ol>
     </section>
 </body></html>`;
 }
+
+/**
+ * DES COTES QU'ON LIT SUR LE PAPIER.
+ *
+ * Rémy, 3 décembre : « oui fais le 3 » — dont « sur la feuille imprimée, les
+ * cotes du pavé et de la pyramide sont minuscules ». MESURÉ sur la feuille
+ * (tools/tmp/cotesImprimees.mjs) : « 8 cm », « h = 3 cm » faisaient 2,4 mm de
+ * haut, contre 3,7 mm pour l'énoncé. La figure est bornée à 30 mm pour que dix
+ * questions tiennent sur une page ; ses textes rapetissent avec elle, et ceux
+ * d'un pavé, déjà petits à l'écran, ne se lisaient plus.
+ *
+ * ON NE TOUCHE PAS À LA FIGURE, SEULEMENT À SES MOTS : chaque texte trop petit
+ * est agrandi jusqu'au plancher, mesuré une fois la page posée. Un texte qui
+ * dépasse déjà le plancher garde sa taille — les sommets de Thalès sont grands
+ * exprès. Et le dessin laisse déborder ses mots plutôt que de les couper.
+ *
+ * @param {Document} doc la page du sujet, mise en page
+ * @param {number} [plancherMm] la hauteur minimale d'un texte, en millimètres
+ * @returns {number} combien de textes ont été agrandis
+ */
+export function agrandirLesCotes(doc, plancherMm = PLANCHER_DES_COTES_MM) {
+    const plancher = plancherMm * 96 / 25.4;
+    const agrandis = new Set();
+    // TROIS PASSES, ET NON UNE : la boîte d'un texte ne grandit pas tout à fait
+    // comme sa police (l'interligne, la fonte de repli), et une seule passe
+    // laissait « 8 cm » à 2,9 mm pour un plancher de 3,2 — MESURÉ.
+    for (let passe = 0; passe < 3; passe++) {
+    for (const t of doc.querySelectorAll('.sj-q svg text')) {
+        const h = t.getBoundingClientRect().height;
+        if (!(h > 0) || h >= plancher * 0.98 || !t.textContent.trim()) continue;
+        const vue = doc.defaultView;
+        const taille = parseFloat(vue.getComputedStyle(t).fontSize);
+        if (!(taille > 0)) continue;
+        t.style.fontSize = `${(taille * plancher / h).toFixed(2)}px`;
+        const svg = t.closest('svg');
+        if (svg) svg.style.overflow = 'visible';
+        agrandis.add(t);
+    }
+    }
+    return agrandis.size;
+}
+/**
+ * LE SUJET TIENT SUR UNE FEUILLE.
+ *
+ * Le commentaire des figures l'annonçait depuis le début — « une épreuve de
+ * dix questions tient sur UNE feuille » —, et c'était faux une fois sur deux.
+ * MESURÉ le 3 décembre (tools/tmp/hauteurSujet.mjs), vingt-quatre sujets :
+ * onze débordaient, jusqu'à 338 mm pour 277 de page utile, et les questions 9
+ * et 10 s'imprimaient seules sur une deuxième feuille. Les figures ne sont pas
+ * en cause une à une ; c'est leur nombre — trois Thalès et deux pavés suffisent.
+ *
+ * ON MESURE, PUIS ON RÉDUIT LE TOUT, et seulement ce qu'il faut : la feuille
+ * a la largeur du papier à l'écran aussi (`.sj-feuille`), sa hauteur à l'écran
+ * est donc celle qu'elle aura imprimée. Jamais en dessous de 75 % : en deçà,
+ * mieux vaut une deuxième page qu'un énoncé qu'on ne lit plus.
+ *
+ * @returns {number} le facteur appliqué (1 : rien à faire)
+ */
+export function tenirSurUnePage(doc) {
+    const feuille = doc.querySelector('.sj-feuille');
+    if (!feuille) return 1;
+    feuille.style.zoom = '';
+    const utile = (297 - 2 * MARGE_DE_PAGE_MM) * 96 / 25.4;
+    // UN PEU DE JEU sous la page pleine : l'arrondi d'impression d'un navigateur
+    // à l'autre ne doit pas faire passer la dernière ligne à la page suivante.
+    const haut = feuille.getBoundingClientRect().height;
+    if (!(haut > 0) || haut <= utile * 0.98) return 1;
+    const k = Math.max(0.75, Math.floor((utile * 0.98 / haut) * 100) / 100);
+    feuille.style.zoom = String(k);
+    return k;
+}
+/** La marge de la page imprimée — celle de `@page` dans la feuille de style ci-dessus. */
+export const MARGE_DE_PAGE_MM = 10;
+
+/** 3,2 mm : à peine moins que l'énoncé (3,7), assez pour « 8 cm » lu sans plisser les yeux. */
+export const PLANCHER_DES_COTES_MM = 3.2;
 
 /**
  * OUVRIR LE SUJET DANS UNE FENÊTRE À IMPRIMER.
@@ -135,6 +225,18 @@ export function imprimerLeSujet({ niveau, themes, clefs = null, graine, pour = '
     // LES CASES D'UNE FRACTION SE VIDENT : à l'écran elles portent un « ? »,
     // sur le papier c'est l'élève qui les remplit au stylo.
     f.document.querySelectorAll('[data-trou]').forEach(t => { t.textContent = ''; });
+    // LES COTES SE MESURENT UNE FOIS LES FEUILLES DE STYLE ARRIVÉES : avant,
+    // la figure n'a pas encore sa taille de papier, et la mesure ment.
+    // D'ABORD TENIR SUR UNE PAGE, PUIS LES COTES : les cotes se mesurent à la
+    // taille où elles seront imprimées, réduction comprise.
+    const coter = () => { tenirSurUnePage(f.document); agrandirLesCotes(f.document); };
+    if (f.document.readyState === 'complete') coter(); else f.addEventListener('load', coter, { once: true });
+    // ET ENCORE QUAND LES POLICES SONT LÀ, puis juste avant d'imprimer : une
+    // police arrivée après le chargement allonge les énoncés d'une ligne ici et
+    // là, et la mesure du chargement ne vaut plus. MESURÉ par la vraie fenêtre :
+    // réduite à 80 % au chargement, la feuille en demandait 75 une fois posée.
+    if (f.document.fonts && f.document.fonts.ready) f.document.fonts.ready.then(coter).catch(() => {});
+    f.addEventListener('beforeprint', coter);
     const b = f.document.getElementById('btn-imprimer');
     if (b) b.addEventListener('click', () => f.print());
     return f;

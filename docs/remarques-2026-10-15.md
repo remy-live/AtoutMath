@@ -11466,3 +11466,57 @@ MESURÉ :
 LIMITE : sur un petit téléphone (360 × 640), la feuille ne fait que 130 px de
 haut, et une phrase « Pas encore » de trois lignes en couvre la moitié.
 
+### 87. « le 1, c'est le jeux vifs » — 3 décembre
+
+Réponse aux trois points restés ouverts :
+
+« le 1, c'est le jeux vifs, qui galèrent à cause du serveur. 2, non ne fais
+pas, oui fais le 3 »
+
+1. le jeu qui « ne fonctionne pas chez les élèves », ce sont les JEUX VIFS,
+   à cause du serveur — c'est la remarque 82, et c'est ce qu'a traité la v1300
+   pour MultiKart (plus de battement à la seconde) ;
+2. NE PAS passer le plateau des nombres au même régime ;
+3. corriger les deux limites de mise en page : les cotes minuscules du pavé et
+   de la pyramide sur la feuille d'automatismes imprimée, et le « Pas encore »
+   du Chat Géomètre qui couvre la moitié de la feuille sur un petit téléphone.
+
+CE QUI A ÉTÉ FAIT (v1303) :
+
+**1. Rien de neuf à faire.** En classe, deux jeux vifs passent par le serveur :
+MultiKart, repris en v1300 sur le modèle du défi, et le plateau des nombres,
+qu'il ne veut pas qu'on touche. Les trois autres (chat perché, ruée, pluie) ne
+se jouent qu'en démonstration, sur un seul écran. Ce qu'il faudra : qu'il
+relance MultiKart en classe et dise si ça tient.
+
+**3a. Les cotes de la feuille imprimée** (`ui/sujetAutomatismes.js`,
+`agrandirLesCotes`). MESURÉ : « 8 cm », « h = 3 cm » faisaient 2,4 mm de haut,
+l'énoncé 3,7. Chaque texte de figure trop petit est agrandi jusqu'à 3,2 mm, une
+fois la page posée (au chargement, quand les polices sont là, et juste avant
+d'imprimer) ; ceux qui dépassent déjà gardent leur taille. Après : 3,4 mm.
+
+**EN MESURANT, UN DÉFAUT PLUS GROS** : le sujet devait tenir sur UNE feuille (le
+code l'annonçait), et onze sujets sur vingt-quatre débordaient, jusqu'à 338 mm
+pour 277 de page utile — les questions 9 et 10 s'imprimaient seules sur une
+deuxième feuille. Deux causes :
+- la roue des probabilités n'était bornée par rien : une case de dix
+  centimètres à elle seule. Bornée à 30 mm comme les autres figures (et une
+  première règle la faisait DISPARAÎTRE : regardé, corrigé) ;
+- et le nombre de figures. La feuille a maintenant la largeur du papier à
+  l'écran aussi, ce qui permet de mesurer sa hauteur imprimée ; trop haute,
+  elle est réduite juste ce qu'il faut (`tenirSurUnePage`), jamais sous 75 %.
+Après : les vingt-quatre sujets tiennent sur une feuille, le corrigé sur
+l'autre ; par la vraie fenêtre d'impression, réduits à 86 % et 79 % pour les
+deux plus chargés.
+
+**3b. Le « Pas encore » du Chat sur un petit téléphone**
+(`core/activities/scratchBlocs.js`). MESURÉ à 360 × 640 : la feuille fait
+130 px, la phrase en couvrait 63 %. Sous 200 px de feuille, elle tient sur une
+ligne et finit par « lire ▾ » : un doigt l'ouvre en entier, un second la
+retire. Partout, un doigt sur la phrase la retire. Après : 25 %.
+
+Épreuves : deux de plus (`tests/chatGeometre.test.mjs`,
+`tests/automatismesParLien.test.mjs`), sept défauts remis et vus tomber.
+Sondes vertes : `sondeAutomatismesClasse`, `sondeLienAutomatismes`,
+`sondeChatGeometre`.
+

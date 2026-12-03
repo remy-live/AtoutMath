@@ -9020,7 +9020,17 @@ html[data-theme="dark"] .ga-signe { color: var(--text-main); }
     padding: 8px 12px; border-radius: 12px; font-weight: 700; font-size: .9rem; line-height: 1.3;
     color: var(--text-main); background: color-mix(in srgb, var(--warning) 18%, var(--bg-panel));
     border: 2px solid color-mix(in srgb, var(--warning) 70%, var(--bg-panel));
-    box-shadow: 0 6px 18px rgba(15, 23, 42, .16); pointer-events: none;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, .16); cursor: pointer;
+    display: flex; align-items: baseline; gap: 8px;
+}
+.sc-verdict-texte { flex: 1; min-width: 0; }
+.sc-verdict-plus { display: none; }
+/* PLIÉE SUR UNE PETITE FEUILLE : une ligne, et de quoi l'ouvrir. Voir `dire`. */
+.sc-verdict--court:not(.sc-verdict--ouvert) .sc-verdict-texte {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sc-verdict--court:not(.sc-verdict--ouvert) .sc-verdict-plus {
+    display: inline; flex-shrink: 0; white-space: nowrap; font-weight: 800; color: var(--primary-texte);
 }
 .sc-verdict:empty { display: none; }
 /* REGARDÉ à 390 px : la phrase la plus longue couvrait la moitié d'une feuille
