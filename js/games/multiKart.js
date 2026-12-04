@@ -136,6 +136,8 @@ ICONES.sablier = '<svg viewBox="0 0 24 24"><path d="M6 3h12M6 21h12" stroke="#fd
 ICONES.echange = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3.5-3.5" stroke="#34d399"/><path d="M20 16H7l3.5 3.5" stroke="#f472b6"/></svg>';
 ICONES.glacon = '<svg viewBox="0 0 24 24"><path d="M12 2.5l8 4.5v10l-8 4.5-8-4.5V7l8-4.5z" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 12l8-5M12 12v9.5M12 12L4 7" stroke="#e0f2fe" stroke-width="1.6" fill="none"/></svg>';
 const ORDRE_ROULETTE = Object.keys(BONUS);
+/** Un appareil qu'on tient au doigt ? Alors on dit « touche », sinon « Espace ». */
+const auDoigt = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
 /**
  * DE QUAND PEUVENT DATER LES NOUVELLES DE LA CLASSE pour qu'on ose dire une
@@ -310,12 +312,43 @@ class MultiKart extends BaseGame {
                 .mk-bonus { right: calc(var(--u) * 2); }
                 .mk-bonus--vide { opacity: .78; }
                 .mk-bonus--vide svg { opacity: .55; }
+                /* LE BONUS GAGNÉ SE VOIT, ET L'ON SAIT OÙ APPUYER. Rémy,
+                   4 décembre : « dans le kart, copmment on active le bonus » —
+                   puis « go ». REGARDÉ à 390 px : un rond de 52 px dans le coin,
+                   son mot qui débordait, et une annonce de deux secondes. Il
+                   grossit, son halo bat (le bouton, lui, ne bouge pas : un doigt
+                   vise mal une cible qui gonfle), et une bulle fléchée reste
+                   au-dessus jusqu'à ce qu'on s'en serve. */
                 .mk-bonus--plein {
-                    border-color: #fde047; background: rgba(120, 53, 15, .86);
-                    box-shadow: 0 0 0 4px rgba(253, 224, 71, .32);
-                    animation: mk-bat .9s ease-in-out infinite;
+                    border-color: #fde047; background: rgba(120, 53, 15, .92);
+                    width: clamp(64px, calc(var(--u) * 16), 96px);
+                    height: clamp(64px, calc(var(--u) * 16), 96px);
+                    animation: mk-halo 1s ease-out infinite;
                 }
-                @keyframes mk-bat { 50% { transform: scale(1.07); } }
+                .mk-bonus--plein span { font-size: clamp(10px, calc(var(--u) * 2), 13px); }
+                @keyframes mk-halo {
+                    0% { box-shadow: 0 0 0 0 rgba(253, 224, 71, .85); }
+                    100% { box-shadow: 0 0 0 calc(var(--u) * 3.5) rgba(253, 224, 71, 0); }
+                }
+                .mk-bonus-bulle {
+                    position: absolute; right: calc(var(--u) * 1.5);
+                    bottom: calc(var(--u) * 2 + clamp(64px, calc(var(--u) * 16), 96px) + 12px);
+                    padding: 6px 12px; border-radius: 12px; pointer-events: none;
+                    background: #fde047; color: #422006; font-weight: 900; white-space: nowrap;
+                    font-size: clamp(13px, calc(var(--u) * 2.6), 17px);
+                    box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+                    animation: mk-sautille .8s ease-in-out infinite;
+                }
+                .mk-bonus-bulle::after {
+                    content: ''; position: absolute; right: clamp(24px, calc(var(--u) * 6), 40px); top: 100%;
+                    border: 9px solid transparent; border-top-color: #fde047;
+                }
+                .mk-bonus-bulle[hidden] { display: none; }
+                @keyframes mk-sautille { 50% { transform: translateY(-5px); } }
+                @media (prefers-reduced-motion: reduce) {
+                    .mk-bonus--plein, .mk-bonus-bulle { animation: none; }
+                    .mk-bonus--plein { box-shadow: 0 0 0 5px rgba(253, 224, 71, .6); }
+                }
                 .mk-serie { display: flex; gap: 3px; }
                 .mk-serie i {
                     width: 6px; height: 6px; border-radius: 50%;
@@ -499,6 +532,8 @@ class MultiKart extends BaseGame {
                     aria-label="Frein : ralentir pour finir son calcul">Frein</button>
                 <button type="button" class="mk-rond mk-bonus mk-bonus--vide" id="mk-bonus"
                     aria-label="Bonus"></button>
+                <div class="mk-bonus-bulle" id="mk-bonus-bulle" aria-hidden="true" hidden>${
+        auDoigt() ? 'Touche ici !' : 'Espace, ou clique ici'}</div>
                 <div class="mk-feux" id="mk-feux" aria-hidden="true">
                     <div><i></i><i></i><i></i></div><span></span>
                 </div>
@@ -537,7 +572,7 @@ class MultiKart extends BaseGame {
         this.el = {
             ligne: q('mk-ligne'), hud: q('mk-hud'), rang: q('mk-rang'), question: q('mk-question'),
             approche: q('mk-approche'), retour: q('mk-retour'), annonce: q('mk-annonce'),
-            compte: q('mk-compte'), frein: q('mk-frein'), bonus: q('mk-bonus'),
+            compte: q('mk-compte'), frein: q('mk-frein'), bonus: q('mk-bonus'), bulle: q('mk-bonus-bulle'),
             feux: q('mk-feux'), depart: q('mk-depart'), fin: q('mk-fin'),
             encore: q('mk-encore'), suite: q('mk-suite'), choix: q('mk-choix')
         };
@@ -873,7 +908,11 @@ class MultiKart extends BaseGame {
             }
             this.rapporter(p);
         } else if (ev.quoi === 'bonus') {
-            this.dire(this.el.annonce, `${BONUS[ev.id].nom} — touche le bouton`, 2000);
+            // OÙ APPUYER, DIT AVEC LE GESTE DE L'APPAREIL : « le bouton » ne
+            // désignait rien à qui ne l'avait jamais vu.
+            this.dire(this.el.annonce, auDoigt()
+                ? `${BONUS[ev.id].nom} — touche le bouton Bonus, en bas à droite`
+                : `${BONUS[ev.id].nom} — appuie sur Espace`, 2600);
         } else if (ev.quoi === 'usage') {
             this.dire(this.el.annonce, BONUS[ev.id].dit, 1900);
             if (ev.id === 'etoile' || ev.id === 'turbo') this.gerbe(14, ['#fde047', '#f97316', '#ffffff']);
@@ -1131,6 +1170,8 @@ class MultiKart extends BaseGame {
                     [0, 1, 2].map((i) => `<i${i < n ? ' class="mk-allume"' : ''}></i>`).join('')}</span>`;
                 b.setAttribute('aria-label', 'Bonus : aucun pour l\'instant');
             }
+            // LA BULLE RESTE TANT QUE LE BONUS ATTEND, et part dès qu'il sert.
+            if (e.bulle) e.bulle.hidden = !(k.bonus && !(k.roulette > 0));
         });
     }
 

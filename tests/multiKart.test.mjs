@@ -902,3 +902,26 @@ test('MULTIKART EST INSCRIT, NOTABLE, ET SES RÉGLAGES SONT CEUX DU CŒUR', () =
         assert.ok(mot.test(ex.instruction), `la consigne ne dit rien de ${mot}`);
     }
 });
+
+// ── LE BONUS GAGNÉ SE VOIT, ET L'ON SAIT OÙ APPUYER ──────────────────────
+//
+// Rémy, 4 décembre : « dans le kart, copmment on active le bonus », puis
+// « go ». REGARDÉ à 390 px (tools/tmp/bonusKart.mjs) : un rond de 52 px dans le
+// coin, son mot qui débordait, et une annonce de deux secondes qui disait « le
+// bouton » sans dire lequel. Après : 64 px, une bulle « Touche ici ! » (ou
+// « Espace, ou clique ici ») qui reste tant que le bonus attend.
+
+test('LE BONUS GAGNÉ : une bulle qui dit où appuyer, tant qu\'il attend — et elle part dès qu\'il sert', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../js/games/multiKart.js', import.meta.url), 'utf8');
+    assert.match(src, /<div class="mk-bonus-bulle" id="mk-bonus-bulle" aria-hidden="true" hidden>\$\{\s*auDoigt\(\) \? 'Touche ici !' : 'Espace, ou clique ici'\}<\/div>/);
+    assert.match(src, /if \(e\.bulle\) e\.bulle\.hidden = !\(k\.bonus && !\(k\.roulette > 0\)\);/, 'la bulle ne suit plus le bonus');
+    assert.match(src, /touche le bouton Bonus, en bas à droite/);
+    assert.match(src, /appuie sur Espace/);
+    // LE BOUTON NE BOUGE PAS : c'est son halo qui bat. Un doigt vise mal une
+    // cible qui gonfle — et Playwright lui-même refusait de la toucher.
+    const plein = src.slice(src.indexOf('.mk-bonus--plein {'), src.indexOf('@keyframes mk-halo'));
+    assert.match(plein, /animation: mk-halo/);
+    assert.doesNotMatch(src, /@keyframes mk-bat/);
+    assert.match(src, /@media \(prefers-reduced-motion: reduce\) \{\s*\.mk-bonus--plein, \.mk-bonus-bulle \{ animation: none; \}/);
+});

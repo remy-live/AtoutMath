@@ -11520,3 +11520,34 @@ retire. Partout, un doigt sur la phrase la retire. Après : 25 %.
 Sondes vertes : `sondeAutomatismesClasse`, `sondeLienAutomatismes`,
 `sondeChatGeometre`.
 
+### 88. « dans le kart, copmment on active le bonus » — 4 décembre
+
+La question, puis, après l'explication (trois bons résultats d'affilée, puis
+le bouton rond en bas à droite, ou la barre d'espace) et la proposition de
+rendre ce bouton plus visible quand un bonus arrive : « go ».
+
+CE QU'IL DEMANDE : qu'on VOIE, au moment où le bonus est gagné, où appuyer.
+Sa question dit que ce n'était pas le cas — ni pour lui, ni sans doute pour
+ses élèves.
+
+CE QUI A ÉTÉ FAIT (v1304, `games/multiKart.js`) :
+
+REGARDÉ AVANT, à 390 px : le bonus gagné était un rond de 52 px dans le coin,
+son mot « Bonus » débordait du rond, et l'annonce — deux secondes — disait
+« touche le bouton » sans dire lequel. Après :
+- le bouton grossit quand un bonus l'attend (64 px au téléphone, 96 à
+  l'ordinateur) ; son HALO bat, le bouton ne bouge plus (il gonflait : un
+  doigt vise mal une cible qui change de taille, et Playwright lui-même
+  refusait de la toucher) ;
+- une bulle jaune fléchée se pose au-dessus et y reste tant que le bonus
+  attend : « Touche ici ! » sur un appareil qu'on tient au doigt, « Espace, ou
+  clique ici » sur un ordinateur ; elle part dès que le bonus sert ;
+- l'annonce dit le geste : « Champi-turbo — touche le bouton Bonus, en bas à
+  droite », ou « — appuie sur Espace » ;
+- sans animation pour qui les a coupées (`prefers-reduced-motion`).
+
+MESURÉ : bulle dans l'écran aux deux tailles, partie après usage, turbo
+déclenché, au doigt et à la barre d'espace ; `tools/kartDeClasse.mjs` vert
+(34) ; une épreuve neuve dans `tests/multiKart.test.mjs`, trois défauts remis
+et vus tomber.
+
