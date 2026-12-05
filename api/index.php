@@ -2823,7 +2823,11 @@ function handleJeu(): void
         if ($classe && courseEncoreOuverte($classe)) {
             poserMonPion($eleve, $classe, $corps);
             $monde = mondeDuJeu($classe, (string) $eleve['id']);
+            // LES SCORES DES ÉQUIPES AUSSI : la mission Star les attend pour
+            // écrire le vainqueur au bilan, et ce sont les DERNIERS — ceux qui
+            // comptent les points arrivés après la fin.
             respond(['jeu' => null, 'encore' => true, 'pions' => $monde['pions'],
+                     'scores' => $monde['scores'],
                      'moi' => $monde['moi'], 'maintenant' => time(),
                      'ms' => (int) round(microtime(true) * 1000)]);
         }

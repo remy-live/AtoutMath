@@ -4108,6 +4108,49 @@ verifier('UNE COURSE ARRÊTÉE PAR LE PROFESSEUR NE PREND PLUS D\'ARRIVÉE',
     !array_key_exists('encore', $r['json'] ?? []) && array_key_exists('jeu', $r['json'] ?? [])
     && $r['json']['jeu'] === null, json_encode($r['json']));
 
+// ── STAR MULTI, LA MISSION DE LA CLASSE ────────────────────────────────────
+//
+// RÉMY, 4 décembre : « intègre moi cela et permet le multi joueur, toujours sur
+// du calcul ». La mission emprunte les rails du plateau : un pion par élève,
+// dont les points sont SES CALCULS JUSTES, et le serveur en fait la somme par
+// escadron. Trois choses à tenir ici :
+//   · le serveur accepte le jeu, et rend les deux scores ;
+//   · des points sont bornés par le temps écoulé (pas cent calculs en dix secondes) ;
+//   · APRÈS LA FIN, il prend encore les derniers points ET rend les scores
+//     finals — sans quoi deux tablettes ne liraient pas le même vainqueur.
+$r = $jeuProf(['jeu' => 'star', 'secondes' => 120, 'reglages' => ['tables' => [2, 3, 4, 5], 'mode' => 'mixed']]);
+verifier('LA MISSION STAR SE LANCE', ($r['json']['ok'] ?? false) === true
+    && ($r['json']['jeu']['type'] ?? '') === 'star', json_encode($r['json']));
+$debutStar = time() - 60;
+enBase()->prepare('UPDATE classes SET jeu_debut = ?, jeu_fin = ? WHERE id = ?')
+    ->execute([$debutStar, time() + 60, $idDefi]);
+$equipe = fn (array $rep) => (int) ($rep['json']['moi']['equipe'] ?? -1);
+$rZ = $battre($jetonZoe, ['points' => 12, 'debut' => $debutStar]);
+$rY = $battre($jetonYanis, ['points' => 500, 'debut' => $debutStar]);
+$attenduStar = [0, 0];
+$attenduStar[$equipe($rZ)] += 12;
+// 60 s écoulées + 10 : le plafond du pion. On lit ce que le serveur a GARDÉ
+// pour Yanis, et l'on exige qu'il soit ce plafond, à une seconde d'horloge près.
+$rY = $battre($jetonYanis, ['points' => 500, 'debut' => $debutStar]);
+// LU EN BASE : le monde ne rend les points d'un pion que pour la course de karts.
+$q = enBase()->prepare('SELECT MAX(points) FROM jeu_pions WHERE class_id = ? AND jeu_debut = ?');
+$q->execute([$idDefi, $debutStar]);
+$garde = (int) $q->fetchColumn();
+$attenduStar[$equipe($rY)] += $garde;
+verifier('LES SCORES DES DEUX ESCADRONS SONT LA SOMME DES CALCULS JUSTES — bornée par le temps écoulé',
+    $garde >= 70 && $garde <= 71 && ($rY['json']['scores'] ?? null) === $attenduStar,
+    json_encode([$rY['json']['scores'] ?? null, $attenduStar, "Yanis gardé : $garde"]));
+// LA MISSION FINIT ; Zoé envoie ses trois derniers calculs justes cinq secondes après.
+enBase()->prepare('UPDATE classes SET jeu_fin = ? WHERE id = ?')->execute([time() - 5, $idDefi]);
+$rZ = $battre($jetonZoe, ['points' => 15, 'debut' => $debutStar]);
+$finalStar = $attenduStar;
+$finalStar[$equipe($rZ) < 0 ? 0 : $equipe($rZ)] += 3;
+verifier('APRÈS LA FIN, LA MISSION PREND ENCORE LES DERNIERS POINTS, ET REND LES SCORES FINALS',
+    array_key_exists('jeu', $rZ['json'] ?? []) && $rZ['json']['jeu'] === null && ($rZ['json']['encore'] ?? false) === true
+    && ($rZ['json']['scores'] ?? null) === $finalStar,
+    json_encode([$rZ['json']['encore'] ?? null, $rZ['json']['scores'] ?? null, $finalStar]));
+$jeuProf(['secondes' => 0]);
+
 // ── ON NE MARQUE PAS UN POINT SUR UN DÉFI QUI N'EXISTE PAS ─────────────────
 // ── CE QUE LA CLASSE FAIT ENSEMBLE : LE BUT, LES DEUX ÉQUIPES, LE RECORD ──
 //

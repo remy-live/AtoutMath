@@ -42,14 +42,17 @@ import { state } from '../core/state.js';
 /** Les jeux que cet écran sait jouer en réseau, aujourd'hui. */
 // LE KART EST LE SECOND. Rémy, 1er décembre : « on pourrait jouer au multi kart
 // à 15 ? » — voir `lancerLaCourse` plus bas.
-const EN_RESEAU = ['plateau', 'kart'];
+// STAR MULTI EST LE TROISIÈME. Rémy, 4 décembre : « intègre moi cela et permet
+// le multi joueur, toujours sur du calcul » — voir `lancerLEscadron`.
+const EN_RESEAU = ['plateau', 'kart', 'star'];
 
 const NOMS = {
     plateau: 'Le plateau des nombres',
     chat: 'Le chat perché',
     ruee: 'La ruée',
     pluie: 'La pluie de nombres',
-    kart: 'MultiKart — la course de la classe'
+    kart: 'MultiKart — la course de la classe',
+    star: 'Star Multi — la mission de la classe'
 };
 
 /**
@@ -62,6 +65,10 @@ const NOMS = {
  * kart de devant, et c'est précisément ce que les cinq arches empêchent.
  */
 const AIDES = {
+    // L'ESCADRON EST LA SEULE CHOSE NEUVE À DIRE : la règle du jeu, chacun la
+    // lit dans son cockpit (« CIBLE : 56 »), mais rien d'autre n'apprend qu'on
+    // joue POUR une équipe.
+    star: 'Abats les vaisseaux qui valent le nombre écrit en haut. Chaque calcul juste compte pour ton escadron.',
     kart: 'Ton calcul sera écrit en haut — chacun a le sien. Place ton kart sous l\'arche de son résultat.'
 };
 
@@ -144,6 +151,7 @@ function quitterLAttente() {
 
 async function lancer(j) {
     if (j.type === 'kart') return lancerLaCourse(j);
+    if (j.type === 'star') return lancerLEscadron(j);
     const r = j.reglages || {};
     // LE MODULE EST CHARGÉ AU MOMENT OÙ IL SERT, et non au démarrage de la
     // page : un élève qui ne joue aucune partie de l'année ne doit pas
@@ -365,6 +373,62 @@ async function lancerLaCourse(j) {
         }
     });
     aLivrer = () => (Number((course.dernierEtat || {}).temps) > 0 && !course.acquis ? leFil : null);
+}
+
+/**
+ * STAR MULTI, LA MISSION DE LA CLASSE — le fil de la course, sans arrivée.
+ *
+ * LE MÊME RYTHME QUE LA COURSE, et pour la même raison : une seconde tant
+ * qu'on attend le départ (il faut l'heure du serveur pour décoller ensemble),
+ * quatre secondes ensuite. Ce qui voyage est un nombre — mes calculs justes.
+ *
+ * À LA FIN, DEUX LECTURES DE PLUS : la mienne pousse mes derniers points
+ * aussitôt (`surLaFin`), et la suivante, quatre secondes plus tard, ramène
+ * ceux des tablettes qui ont battu après moi. Le serveur les prend encore
+ * cinq minutes (`courseEncoreOuverte`). Au-delà de deux, on se tait : les
+ * scores ne bougeront plus.
+ */
+async function lancerLEscadron(j) {
+    const { ouvrirLEscadronDeClasse } = await import('./escadronDeClasseUI.js');
+    if (enFond) { enFond.fermer(); enFond = null; }
+    let leFil = null;
+    let finie = false;
+    let lectures = 0;
+    const clore = () => {
+        if (leFil) leFil.fermer();
+        if (fil === leFil) fil = null;
+        leFil = null;
+    };
+    partie = ouvrirLEscadronDeClasse({
+        reglages: j.reglages || {},
+        surLaFermeture: () => fermer(),
+        surLaFin: () => { if (leFil) leFil.pousser(); }
+    });
+    const maPartie = partie;
+    leFil = fil = ouvrirLeLien({
+        pasMs: () => (maPartie.auDepart() ? PAS_AUX_FEUX_MS : PAS_EN_COURSE_MS),
+        monEtat: () => ({ ...maPartie.monEtat(), debut: j.debut }),
+        surLeMonde: (monde) => {
+            if (!monde) return;
+            const ouverte = partie === maPartie;
+            if (!monde.jeu) {
+                if (ouverte) {
+                    maPartie.recevoirLeMonde(monde);
+                    if (!finie) maPartie.terminer();
+                }
+                finie = true;
+                lectures++;
+                if (!monde.encore || lectures >= 2 || !ouverte) clore();
+                return;
+            }
+            if (!ouverte) { clore(); return; }
+            if (typeof monde.ecartMs === 'number' && monde.jeu.debut) {
+                maPartie.partirA(monde.jeu.debut * 1000 + VERT_APRES_MS - monde.ecartMs);
+                if (monde.jeu.fin) maPartie.finirA(monde.jeu.fin * 1000 - monde.ecartMs);
+            }
+            maPartie.recevoirLeMonde(monde);
+        }
+    });
 }
 
 /**

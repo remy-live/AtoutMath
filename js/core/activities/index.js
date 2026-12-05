@@ -1259,6 +1259,11 @@ const legacy = [
     // l'écran, dix portiques sur la piste, une note sur dix. Compter « une
     // partie » aurait rendu 20 à qui finit la course en se trompant partout.
     ['multikart', 'MultiKart', 'multiKart', 'engineMultiKart', 'portique', 10],
+    // STAR MULTI 3D SE COMPTE EN CALCULS : chaque vaisseau abattu, chaque
+    // porte franchie, chaque vaisseau égal laissé passer est une réponse au
+    // carnet. Vingt, c'est une mission de douze vagues bien menée — deux
+    // vaisseaux égaux par escadron, une porte toutes les quatre vagues.
+    ['star-multi', 'Star Multi 3D', 'starMulti', 'engineStarMulti', 'calcul', 20],
     ['tetris', 'Math Tetris', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],

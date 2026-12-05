@@ -164,6 +164,7 @@ export const CODES_EXERCICES = {
     'calc-garam':                 'GA',   // Garam
     'calc-course':                'CM',   // Course Mathématique
     'calc-multikart':             'KT',   // multiKarT — « MK » est Milli, Kilo, Méga
+    'calc-star-multi':            'XS',   // Star multi, à l'envers — « SM » est le Sim, « SX » le signe ×
     'calc-tetris':                'MH',   // Math Tetris
     'calc-vault':                 'CF',   // Le Coffre-Fort
     'calc-duel':                  'DT',   // Duel des Tables (à deux)

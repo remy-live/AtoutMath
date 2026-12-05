@@ -3282,6 +3282,13 @@ const OUTILS_DE_LHEURE = [
       titre: () => `MultiKart${jeuDeLaClasse('kart')
                 ? ' <b class="ec-pilote-outil-vif">· en course</b>' : ''}`,
       corps: outilKart },
+    // STAR MULTI, LA MISSION DE LA CLASSE. Rémy, 4 décembre : « intègre moi
+    // cela et permet le multi joueur, toujours sur du calcul ». Rangée avec la
+    // course : c'est l'autre jeu qui prend l'écran de toute la classe.
+    { cle: 'star',
+      titre: () => `Star Multi${jeuDeLaClasse('star')
+                ? ' <b class="ec-pilote-outil-vif">· en mission</b>' : ''}`,
+      corps: outilStar },
     // LES TROIS JEUX VIFS. Rémy : « Je préfère un jeu assez rapide fun »,
     // puis « Les 3 sont top tu peux y aller ». Ils sont rangés avec le défi
     // et le plateau : ce sont les choses qui prennent l'écran de la classe.
@@ -3957,6 +3964,79 @@ function outilKart() {
                n'engage que celui qui le prend. Au mur, la course se voit de côté,
                une ligne par élève ; à l'arrivée, le podium nomme les trois
                premiers et chacun lit sa place sur sa tablette.</span>`;
+}
+
+/**
+ * 🚀 STAR MULTI, LA MISSION DE LA CLASSE — corps de l'onglet.
+ *
+ * DEUX ESCADRONS, LES ÉQUIPES DU PLATEAU : chacun pilote son chasseur et
+ * calcule ses cibles, et chaque calcul juste compte pour son escadron. On ne
+ * tire pas sur les autres — « toujours sur du calcul ».
+ *
+ * ON RÈGLE DES MINUTES, ET NON DES VAGUES : la mission s'arrête pour tout le
+ * monde au même instant, et le plus rapide ne regarde pas les autres finir.
+ */
+function outilStar() {
+    const enMission = jeuDeLaClasse('star');
+    return `<span class="ec-pilote-dit">Toute la classe décolle en même temps, en
+               <b>deux escadrons</b> — les Bleus et les Orange. Chacun voit un nombre
+               en haut, « CIBLE : 56 », et abat les vaisseaux qui le valent :
+               <b>chaque calcul juste compte pour son escadron</b>.</span>
+            <span class="ec-pilote-cadre" role="group" aria-label="Régler la mission">
+                <select class="ec-champ ec-champ--mince" data-star-tables aria-label="Quelles tables">
+                    <option value="tout">toutes les tables</option>
+                    <option value="petites">les petites (2 à 5)</option>
+                    <option value="dures">les dures (6 à 9)</option>
+                    <option value="t2">table de 2</option>
+                    <option value="t3">table de 3</option>
+                    <option value="t4">table de 4</option>
+                    <option value="t5">table de 5</option>
+                    <option value="t6">table de 6</option>
+                    <option value="t7">table de 7</option>
+                    <option value="t8">table de 8</option>
+                    <option value="t9">table de 9</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-star-mode aria-label="Quelle mission">
+                    <option value="mixed">campagne mixte</option>
+                    <option value="gates">portes seulement</option>
+                    <option value="hostile">assaut armé</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-star-vitesse aria-label="À quelle vitesse">
+                    <option value="cadet">vitesse cadet</option>
+                    <option value="pilote" selected>vitesse pilote</option>
+                    <option value="as">vitesse as</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-star-duree aria-label="Combien de temps">
+                    <option value="180">3 minutes</option>
+                    <option value="120">2 minutes</option>
+                    <option value="300">5 minutes</option>
+                </select>
+                <button type="button" class="ec-pilote-btn ec-pilote-btn--go" data-star-go
+                        title="Ouvrir la mission sur les tablettes de toute la classe"
+                        >🚀 Lancer la mission</button>
+                ${enMission ? `
+                <button type="button" class="ec-pilote-btn" data-star-stop>■ Arrêter</button>` : ''}
+            </span>
+            ${resumeDeLaMissionHtml()}
+            <span class="ec-pilote-dit">Perdre ses boucliers ne fait pas quitter la
+               mission : ils se rechargent, et l'élève continue jusqu'au signal. Rien
+               ne s'écrit au carnet — c'est un jeu de classe, comme la course.</span>`;
+}
+
+/** Ce que le professeur lit pendant la mission : le score des deux escadrons. */
+function resumeDeLaMissionHtml() {
+    const j = jeuDeLaClasse('star');
+    if (!j) return '';
+    if (j.avant > 0) {
+        return `<span class="ec-pilote-dit ec-jeu-vivant">Mission annoncée —
+                   <b>décollage dans ${j.avant} s</b>. Les tablettes l'apprennent à
+                   leur battement, puis le cockpit s'ouvre tout seul.</span>`;
+    }
+    const sc = j.scores || [0, 0];
+    return `<span class="ec-pilote-dit ec-jeu-vivant">En mission —
+               Bleus <b class="ec-jeu-eq0">${sc[0]}</b>, Orange
+               <b class="ec-jeu-eq1">${sc[1]}</b> calculs justes,
+               ${j.joueurs} pilote(s), ${j.reste} s restantes.</span>`;
 }
 
 /** Ce que le professeur lit pendant que ça court : combien de karts, combien d'arrivés. */
@@ -4671,6 +4751,7 @@ async function brancher(e, redessiner) {
         + '[data-defi-rejouer], [data-defi-tableau], [data-defi-mur], [data-plateau-demo],'
         + '[data-plateau-go], [data-plateau-stop],'
         + '[data-kart-go], [data-kart-stop], [data-kart-projeter],'
+        + '[data-star-go], [data-star-stop],'
         + '[data-vif-demo],'
         + '[data-chrono], [data-chrono-off], [data-bac], [data-supprimer-carte],'
         + '[data-annuler-reglage], [data-fiche], [data-saut-eleve], [data-voir-exo],'
@@ -6208,6 +6289,22 @@ async function brancher(e, redessiner) {
             noms: lu('[data-kart-noms]', 'oui') === 'oui'
         }), null, 'Course annoncée : départ dans 12 secondes.');
         if (r) ouvrirLaCourseProjetee(cid);
+        return;
+    }
+
+    if (d.starGo !== undefined || d.starStop !== undefined) {
+        if (d.starStop !== undefined) {
+            await fait(lancerUnJeuDeClasse(cid, 'star', 0));
+            return;
+        }
+        const zone = el.closest('.ec-pilote') || document;
+        const lu = (sel, defaut) => ((zone.querySelector(sel) || {}).value || defaut);
+        // LES TABLES SE LISENT COMME CELLES DE LA COURSE : un seul endroit
+        // traduit « les dures » en [6, 7, 8, 9] — voir `calculsDuKart`.
+        const { tables } = calculsDuKart('mul', lu('[data-star-tables]', 'tout'));
+        await fait(lancerUnJeuDeClasse(cid, 'star', Number(lu('[data-star-duree]', '180')) || 180, {
+            tables, mode: lu('[data-star-mode]', 'mixed'), vitesse: lu('[data-star-vitesse]', 'pilote')
+        }), null, 'Mission annoncée : décollage dans 12 secondes.');
         return;
     }
 

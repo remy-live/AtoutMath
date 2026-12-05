@@ -38,7 +38,15 @@
 // LE KART EST LE CINQUIÈME. Rémy, 1er décembre : « on pourrait jouer au multi
 // kart à 15 ? ». Il emprunte les rails du plateau — un pion par élève, écrasé à
 // chaque battement — et n'y ajoute qu'une colonne : le temps d'arrivée.
-const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart'];
+// STAR MULTI, LA MISSION DE LA CLASSE. Rémy, 4 décembre : « intègre moi cela
+// et permet le multi joueur, toujours sur du calcul ». Elle emprunte les rails
+// du plateau : un pion par élève, dont les POINTS sont ses calculs justes, et
+// les deux équipes — ici les deux escadrons — en font la somme. Le serveur n'a
+// rien de plus à savoir du jeu.
+const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart', 'star'];
+
+/** Les jeux dont on prend encore l'état cinq minutes après la fin : voir `courseEncoreOuverte`. */
+const JEUX_A_RATTRAPAGE = ['kart', 'star'];
 
 /**
  * COMBIEN DE TEMPS APRÈS LA FIN D'UNE COURSE ON PREND ENCORE UNE ARRIVÉE.
@@ -58,7 +66,11 @@ const KART_APRES_LA_FIN = 300;
 function courseEncoreOuverte(array $classe): bool
 {
     $fin = (int) ($classe['jeu_fin'] ?? 0);
-    return ($classe['jeu_type'] ?? '') === 'kart' && (int) ($classe['jeu_debut'] ?? 0) > 0
+    // LA MISSION STAR AUSSI : ses derniers calculs justes partent au battement
+    // suivant, qui tombe souvent APRÈS la fin. Sans la même porte ouverte, les
+    // quatre dernières secondes de chaque élève manquaient au score de son
+    // escadron — et deux tablettes ne lisaient pas le même vainqueur.
+    return in_array(($classe['jeu_type'] ?? ''), JEUX_A_RATTRAPAGE, true) && (int) ($classe['jeu_debut'] ?? 0) > 0
         && $fin > 0 && $fin <= time() && time() <= $fin + KART_APRES_LA_FIN;
 }
 

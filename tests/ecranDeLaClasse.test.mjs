@@ -73,7 +73,9 @@ test('LES OUTILS DE L\'HEURE SONT DE VRAIS ONGLETS', () => {
     assert.deepEqual(cles,
         // « kart » : MultiKart, la course de la classe (1er décembre). Rémy :
         // « on pourrait jouer au multi kart à 15 ? ».
-        ['maison', 'defi', 'plateau', 'kart', 'vifs', 'chrono', 'calc', 'bac', 'liste', 'tableau'],
+        // « star » : Star Multi, la mission de la classe (4 décembre). Rémy :
+        // « intègre moi cela et permet le multi joueur, toujours sur du calcul ».
+        ['maison', 'defi', 'plateau', 'kart', 'star', 'vifs', 'chrono', 'calc', 'bac', 'liste', 'tableau'],
         'la barre de pilotage a changé d\'onglets');
     assert.equal(corps.length, cles.length, 'un onglet n\'a pas de corps');
     // ET UN SECOND CLIC REFERME : c'est ce qui rend la barre à deux lignes

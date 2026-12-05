@@ -11551,3 +11551,85 @@ déclenché, au doigt et à la barre d'espace ; `tools/kartDeClasse.mjs` vert
 (34) ; une épreuve neuve dans `tests/multiKart.test.mjs`, trois défauts remis
 et vus tomber.
 
+### 89. « intègre moi cela et permet le multi joueur, toujours sur du calcul » — 4 décembre
+
+Avec un fichier joint : « star_multi_3d_escadron_des_tables.html », une page
+autonome de 3 700 lignes — un jeu de tir en 3D dans un cockpit, où l'on abat
+les vaisseaux qui valent le nombre affiché et passe les portes du bon
+résultat.
+
+CE QU'IL DEMANDE : (1) que ce jeu entre dans le logiciel ; (2) qu'on puisse y
+jouer À PLUSIEURS ; (3) « toujours sur du calcul » — le multijoueur ne doit pas
+devenir un jeu de tir entre élèves.
+
+CE QUI A ÉTÉ FAIT (v1305) :
+
+**Le jeu, tel qu'il l'a apporté** (`games/starMultiMoteur.js`). Porté ligne pour
+ligne — dessin, vaisseaux, portes, sons, règles. Seuls changements : la page
+devient une boîte (racine d'ombre : ses styles et les nôtres ne se croisent
+pas), ce qui écoutait la fenêtre se retire en partant, et quatre accroches.
+
+**Ce qui le relie au logiciel** (`games/starMulti.js`), catalogue
+`calc-star-multi`, code `XS`, compté en calculs (vingt par défaut) :
+- les réglages viennent du catalogue — tables, mission, vitesse, vagues ; la
+  carte de configuration de la page d'origine est cachée (dans une séance,
+  c'est le professeur qui règle) ;
+- chaque calcul va au carnet, avec sa table : vaisseau juste abattu, faux
+  vaisseau touché, bonne et mauvaise porte, vaisseau égal laissé passer —
+  et une rafale sur le même faux vaisseau n'écrit qu'UNE erreur (MESURÉ : trois
+  lignes identiques avant) ;
+- la démonstration se joue seule : le pilote vise, esquive, ne tire pas à
+  travers un faux vaisseau, et tourne sans fin ;
+- au doigt : l'accueil dit « glisse le doigt / touche l'écran » au lieu de
+  « souris / clic droit », les boutons font 40 px ; sur téléphone, rien ne
+  dépasse (MESURÉ : le son et « Auto-Tir » sortaient de l'écran), et la focale
+  suit la largeur — le chasseur cachait les calculs des vaisseaux.
+
+**Le multijoueur : la mission de la classe, en deux escadrons**
+(`ui/escadronDeClasseUI.js`, `ui/jeuDeClasseUI.js`, onglet « Star Multi » du
+direct, `api/lib/jeu.php`). Bâtie comme le défi et la course reprise — ce qu'il
+a dit deux jours plus tôt : « Les jeux vifs dépendent trop du serveur ».
+- Le professeur règle les tables, la mission, la vitesse et la durée (2, 3 ou
+  5 minutes), et lance ; toutes les tablettes décollent ensemble.
+- Chacun pilote son chasseur et calcule ses cibles : RIEN de ce qui se joue ne
+  passe par le réseau. Ce qui voyage, toutes les quatre secondes, c'est un
+  nombre — mes calculs justes. Le serveur en fait la somme par escadron (les
+  Bleus, les Orange — les équipes du plateau).
+- « Toujours sur du calcul » : on ne tire pas sur les autres. Le seul moyen
+  d'aider son escadron est de trouver ce qui vaut le nombre affiché.
+- Perdre ses boucliers ne fait pas quitter la mission : ils se rechargent.
+- À la fin, chacun lit le même vainqueur et ses propres calculs justes ; les
+  derniers points partent aussitôt, et le serveur les prend encore cinq
+  minutes (la marge de la course, étendue à la mission).
+- Rien au carnet : c'est un jeu de classe, comme la course.
+
+MESURÉ :
+- `tools/sondeStarDeClasse.mjs` (17 exigences) : le professeur lance depuis
+  son onglet ; trois élèves connectés à des instants décalés décollent à 1 ms
+  près ; deux pilotes automatiques font de 62 à 67 calculs justes en deux
+  minutes, l'élève qui ne touche à rien 1 ou 2 ; chaque cockpit et le pupitre lisent les deux
+  escadrons ; 14 à 16 appels au serveur par minute et par tablette ; à la fin,
+  les trois bilans disent le même vainqueur — « Les Bleus l'emportent, 131 à 1 »
+  à une passe, « Les Orange l'emportent, 69 à 67 » à la suivante (les équipes
+  ne tombent pas pareil) —, et c'est la somme exacte ;
+  « Fermer » rend la tablette, qui se tait ;
+- le jeu seul, dans un parcours, à l'ordinateur et sur quatre écrans ;
+- `tools/testApi.php` : trois vérifications de plus (683) ;
+- `tests/starMulti.test.mjs` : dix épreuves, dont trois cents escadrons et
+  trois cents portes tirés sur quatre jeux de tables (chaque vaisseau « égal »
+  vaut la cible, aucun autre) ; douze défauts remis et vus tomber.
+
+DÉCIDÉ SANS LUI, à lui dire :
+- le multijoueur est un jeu d'ÉQUIPES qui calculent, pas un combat entre
+  élèves — c'est ma lecture de « toujours sur du calcul » ;
+- les deux escadrons sont les équipes du plateau, pas des équipes choisies ;
+- chacun a ses propres vaisseaux (comme « chacun a son calcul » au kart) ;
+- la précision du bilan de classe compte les décisions (juste, faux, laissé
+  passer), et non les tirs : l'élève qui ne tirait pas lisait « 100 % ⭐⭐⭐ ».
+
+LIMITES :
+- pas d'écran à projeter au mur (la course en a un) : le score des escadrons
+  se lit sur chaque tablette et au pupitre ;
+- sur téléphone, le vaisseau aligné sous le réticule reste caché par le
+  chasseur, comme dans la page d'origine — on le lit avant de s'aligner.
+

@@ -1645,6 +1645,54 @@ export const calculExercises = [
         instruction: "Une course de karts, et un calcul à chaque portique. Le calcul est écrit en haut de l'écran ; des résultats arrivent, un par voie — deux voies au début, puis trois, puis quatre. PLACE TON KART DANS LA VOIE DU BON RÉSULTAT avant de passer dessous : TOUCHE le résultat, ou sers-toi des flèches ← → du clavier (les touches 1, 2, 3, 4 choisissent aussi la voie). Selon le réglage, c'est parfois l'inverse : le RÉSULTAT est écrit en haut, et il faut trouver LE CALCUL qui le donne. Juste, ton kart accélère ; faux, il tousse une seconde, l'arche du bon résultat s'allume en vert et la correction s'écrit sous le calcul. Pas sûr de toi ? Tiens le FREIN — le bouton en bas à gauche, ou la flèche ↓ : tu ralentis, et tu as le temps de finir ton calcul. Mieux vaut arriver deuxième avec le bon résultat. TROIS bons résultats d'affilée te donnent un BONUS, à lancer avec le bouton en bas à droite ou la barre d'ESPACE ; les boules marquées « ? » sur la piste en donnent aussi. Il y en a dix : le turbo, la carapace, l'étoile, le bouclier, l'éclair, la banane, le glaçon, l'échange — et deux pour réfléchir : le SABLIER ralentit le temps, l'INDICE barre les mauvais résultats jusqu'à n'en laisser que deux. Aucun ne donne la réponse. Léo, Mia et Sacha font la même course que toi, mais CHACUN A SON PROPRE CALCUL : la voie qu'ils prennent ne te dit rien de la tienne, inutile de les suivre. Léo se trompe rarement, Sacha souvent. Huit circuits au choix sur l'écran de départ : la prairie, la plage, le canyon, la neige, la forêt d'automne, le volcan, la ville de nuit et l'espace. À l'arrivée, le podium — et la liste des calculs à revoir, avec une course pour les réviser."
     },
     {
+        // RÉMY, 4 décembre, en joignant son jeu : « intègre moi cela et permet
+        // le multi joueur, toujours sur du calcul ». Le jeu est le sien, porté
+        // tel quel (js/games/starMultiMoteur.js) ; le multijoueur se lance
+        // depuis la classe, onglet « Star Multi », et oppose deux escadrons.
+        //
+        // IL NE REMPLACE NI L'ESCADRILLE NI NOVA : l'Escadrille se joue vue de
+        // dessus sur UNE table (« détruis ce qui n'est pas dans la table de 7 »),
+        // Nova sur des murs et des convois. Ici on est dans le cockpit, et la
+        // cible est un PRODUIT : « 56 » en haut, et l'on abat 7 × 8 et 8 × 7.
+        id: 'calc-star-multi', title: 'Star Multi 3D',
+        cree: '2026-12-04',
+        activityId: 'star-multi',
+        skills: ['num.mult.table.*'],
+        params: { tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], mode: 'mixed', vitesse: 'pilote', vagues: 12 },
+        paramSchema: [
+            { id: 'tables', type: 'multiselect', label: 'Tables', options: [2, 3, 4, 5, 6, 7, 8, 9, 10], default: [2, 3, 4, 5, 6, 7, 8, 9, 10] },
+            {
+                id: 'mode', type: 'select', label: 'Mission', default: 'mixed',
+                aide: 'Les portes posent « 7 × 8 = ? » et l\'on passe par le bon résultat ; les escadrons posent « 56 » et l\'on abat les vaisseaux qui le valent.',
+                options: [
+                    { value: 'mixed', label: 'Campagne mixte — escadrons et portes' },
+                    { value: 'hostile', label: 'Assaut armé — les ennemis tirent' },
+                    { value: 'gates', label: 'Portes de multiplication seulement' }
+                ]
+            },
+            {
+                id: 'vitesse', type: 'select', label: 'Vitesse de vol', default: 'pilote',
+                aide: 'C\'est le temps qu\'on a pour calculer avant que les vaisseaux arrivent.',
+                options: [
+                    { value: 'cadet', label: 'Cadet — le plus lent' },
+                    { value: 'pilote', label: 'Pilote' },
+                    { value: 'as', label: 'As — le plus rapide' }
+                ]
+            },
+            {
+                id: 'vagues', type: 'select', label: 'Nombre de vagues', default: 12,
+                options: [{ value: 12, label: '12 vagues' }, { value: 18, label: '18 vagues' }, { value: 24, label: '24 vagues' }]
+            }
+        ],
+        motsClefs: ['star', 'espace', 'vaisseau', 'tir', 'tables', 'multiplication', 'produit', 'escadron',
+            'porte', '3D', 'à plusieurs', 'multijoueur', 'classe'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME]
+        },
+        instruction: "Dans le cockpit : un nombre s'affiche en haut, et des vaisseaux arrivent, chacun portant un calcul. Vise et abats ceux qui valent ce nombre — 7 × 8 et 8 × 7 pour 56 —, épargne les autres. Aux portes, passe par le bon résultat. Tonneau (Espace) pour esquiver les tirs, Nova (N) après cinq bons tirs."
+    },
+    {
         id: 'calc-tetris', title: 'Math Tetris',
         cree: '2026-07-26',
         activityId: 'tetris', skills: ['num.mult.table.*'],

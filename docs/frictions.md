@@ -8955,8 +8955,10 @@ deux** — 19 novembre
   défi n'a pas de paliers », deux `null` que le serveur ENVOIE.
 - *Ce qui a coûté* — quatre épreuves rouges sur un serveur juste, et un
   aller-retour de quatre minutes : `($x['cle'] ?? 'x') === null` ne peut jamais
-  être vrai, puisque `??` remplace justement ce null-là.
-- *Combien de fois* — |
+  être vrai, puisque `??` remplace justement ce null-là. (4 décembre : refait
+  sur la mission Star, « `jeu` vaut null après la fin » — trois relances du
+  banc, chacune de quatre minutes, avant de le reconnaître.)
+- *Combien de fois* — ||
 - *Ce qui manque* — dans `tools/testApi.php`, une aide `estNul($tableau, 'cle')`
   (la clé existe ET vaut null), à côté de `verifier`.
 
@@ -9013,3 +9015,15 @@ deux** — 19 novembre
 - *Ce qui manque* — lire une source avec l'outil de lecture (ou
   `tools/lire.mjs <fichier> <début> <fin> [largeur]` qui coupe sur des
   CARACTÈRES), et ne jamais ancrer une retouche sur une ligne décorative.
+
+**Les pions du jeu de classe ne rendent leurs points que pour le kart** — 4 décembre
+- *Ce que je voulais faire* — vérifier au banc de l'API qu'un pion de la mission
+  Star garde ses points bornés par le temps écoulé.
+- *Ce qui a coûté* — une relance du banc (quatre minutes) : `mondeDuJeu` n'ajoute
+  `points` à un pion que si le jeu est `kart`, et l'épreuve lisait 0. Il a fallu
+  aller lire en base.
+- *Combien de fois* — |
+- *Ce qui manque* — que `tools/testApi.php` puisse lancer UNE section (`--seul
+  star`) : chaque erreur dans la dernière section coûte les quatre minutes de
+  toutes les autres.
+
