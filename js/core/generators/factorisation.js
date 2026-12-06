@@ -48,6 +48,7 @@ import { makeItem, finalizeChoices } from '../items.js';
 import * as fx from '../maths/formule.js';
 import * as P from '../maths/polynome.js';
 import { garnirEtapes } from '../maths/etapes.js';
+import { BROUILLON } from './developpement.js';
 import {
     paramMarches, marchesCochees, marcheAuRang, conseilProgression, totalDe
 } from '../progression.js';
@@ -889,6 +890,68 @@ function barreau7(rng) {
     };
 }
 
+/* ───────────────── RECONNAÎTRE UN CARRÉ REMARQUABLE ─────────────────────── */
+
+// RÉMY, 6 décembre, devant sa séquence Labomep : « Reconnaître un carré
+// remarquable : (x ± b)² », puis « (ax ± b)² ». Rien ne faisait passer de
+// x² + 6x + 9 à (x + 3)² : le logiciel savait a² − b², pas a² ± 2ab + b².
+//
+// LE GESTE EST UNE VÉRIFICATION, et c'est ce qui le distingue de a² − b² : on
+// repère DEUX carrés aux extrémités, puis on CONTRÔLE que le terme du milieu
+// est bien leur double produit. Sans ce contrôle, x² + 10x + 9 passerait pour
+// un carré — c'est le leurre qu'on ne mettra pas ici (il n'aurait pas de
+// bonne réponse), mais c'est la phrase que l'indice répète.
+//
+// p ET n PREMIERS ENTRE EUX : sinon (2x + 4)² se lit 4(x + 2)², et la
+// question porterait sur le facteur commun en plus du carré.
+function carreRemarquable(rng, avecCoef) {
+    const p = avecCoef ? rng.int(2, 5) : 1;
+    const n = tirerTelQue(rng, avecCoef ? 1 : 2, 9, (v) => facteurFini(p, v));
+    const plus = rng.bool(0.5);
+    const s = plus ? '+' : M;
+    const autre = plus ? M : '+';
+    const px = p === 1 ? 'x' : `${p}x`;
+    const A = `${p === 1 ? '' : p * p}x² ${s} ${2 * p * n}x + ${n * n}`;
+    const sg = plus ? 1 : -1;
+    const juste = (x) => (p * x + sg * n) * (p * x + sg * n);
+    return {
+        enonce: A, evaluer: (x) => p * p * x * x + sg * 2 * p * n * x + n * n,
+        reponse: `(${px} ${s} ${n})²`,
+        evaluerReponse: juste,
+        a: px, b: String(n),
+        skill: 'lit.factoriser.identite',
+        indice: `a² ${s} 2ab + b² = (a ${s} b)². Repère les DEUX carrés, aux deux bouts, `
+            + 'puis vérifie que le terme du milieu est bien leur double produit.',
+        // TROIS PHRASES COURTES : une explication d'un seul trait de trente
+        // mots ne se lit pas (tests/aidesLisibles.test.mjs).
+        explication: `${p === 1 ? 'x²' : `${p * p}x²`} est le carré de ${px}, et ${n * n} celui de ${n}. `
+            + `Le terme du milieu est bien leur double produit : 2 × ${px} × ${n} = ${2 * p * n}x. `
+            + `C'est a² ${s} 2ab + b² avec a = ${px} et b = ${n}.`,
+        leurres: [
+            { texte: `(${px} ${autre} ${n})²`, evaluer: (x) => (p * x - sg * n) * (p * x - sg * n),
+                why: `Le signe du milieu décide : ${s} ${2 * p * n}x donne (a ${s} b)², pas (a ${autre} b)².` },
+            { texte: `(${px} ${M} ${n})(${px} + ${n})`, evaluer: (x) => (p * x - n) * (p * x + n),
+                why: `C'est a² ${M} b² qui donne deux facteurs différents. Ici il y a TROIS termes, `
+                    + 'dont un double produit : les deux facteurs sont identiques.' },
+            { texte: `(${px} ${s} ${n * n})²`, evaluer: (x) => (p * x + sg * n * n) * (p * x + sg * n * n),
+                why: `${n * n}, c'est b² — pas b. Dans la parenthèse on met ${n}.` },
+            ...(avecCoef ? [{ texte: `(${p * p}x ${s} ${n})²`,
+                evaluer: (x) => (p * p * x + sg * n) * (p * p * x + sg * n),
+                why: `${p * p} est déjà le CARRÉ du coefficient : (${p}x)² = ${p * p}x². Dans la parenthèse on met ${p}x.` }]
+                : [{ texte: `(x ${s} ${2 * n})²`, evaluer: (x) => (x + sg * 2 * n) * (x + sg * 2 * n),
+                    why: `${2 * n} est le DOUBLE de b (le milieu vaut 2ab). b, c'est ${n}, dont le carré est ${n * n}.` }]),
+            { texte: `x(${p === 1 ? '' : p * p}x ${s} ${2 * p * n}) + ${n * n}`,
+                evaluer: (x) => x * (p * p * x + sg * 2 * p * n) + n * n, memeValeur: true,
+                why: 'C\'est égal, mais ce n\'est pas un produit : il reste une addition tout au bout.' }
+        ],
+        visuel: 'aucun',
+        titreFinal: `a² ${s} 2ab + b² = (a ${s} b)²`
+    };
+}
+const barreau8 = (rng) => carreRemarquable(rng, false);
+const barreau9 = (rng) => carreRemarquable(rng, true);
+
+
 const BARREAUX = {
     1: { faire: barreau1, nom: 'Reconnaître a² − b²' },
     2: { faire: barreau2, nom: 'Le coefficient est dans le carré' },
@@ -896,7 +959,9 @@ const BARREAUX = {
     4: { faire: barreau4, nom: 'Deux parenthèses au carré' },
     5: { faire: barreau5, nom: 'Facteur commun visible' },
     6: { faire: barreau6, nom: 'Facteur commun caché' },
-    7: { faire: barreau7, nom: 'Trois termes' }
+    7: { faire: barreau7, nom: 'Trois termes' },
+    8: { faire: barreau8, nom: 'Un carré remarquable : (x ± b)²' },
+    9: { faire: barreau9, nom: 'Un carré remarquable : (ax ± b)²' }
 };
 
 // ── UN SEUL EXERCICE, SEPT MARCHES ──────────────────────────────────────────
@@ -929,6 +994,15 @@ const LISTE_MARCHES = [
     { id: '5', nom: '5. Facteur commun visible', groupe: 'commun' },
     { id: '6', nom: '6. Facteur commun caché', groupe: 'commun' },
     { id: '7', nom: '7. Trois termes', groupe: 'commun' }
+];
+// RECONNAÎTRE UN CARRÉ REMARQUABLE EST UN EXERCICE À PART — voir, dans
+// developpement.js, pourquoi le bilan n'est pas « deux marches de plus » : la
+// même raison vaut ici. « Factoriser : a² − b² et facteur commun » garde ses
+// sept barreaux, tous cochés ; le carré a son générateur, fabriqué par la
+// même fonction.
+const LISTE_CARRE = [
+    { id: '8', nom: 'x² + 6x + 9' },
+    { id: '9', nom: '4x² − 12x + 9' }
 ];
 // LES DEUX TEMPS DU CHAPITRE. Sous huit marches la liste se lit d'un coup et
 // `groupesDeMarches` ne les affiche pas — mais ils servent quand même : un
@@ -997,21 +1071,19 @@ function communHtml(commun, prealable) {
 
 // ── LE GÉNÉRATEUR ───────────────────────────────────────────────────────────
 
-export const factorisationGenerator = {
-    id: 'lit.factorisation',
-    label: 'Factoriser : a² − b² et facteur commun',
-    skills: ['lit.factoriser.identite', 'lit.factoriser.commun'],
+const fabriquer = ({ id, label, liste, groupes, ancien, skills }) => ({
+    id,
+    label,
+    skills,
     answerKinds: ['choice'],
     ecrit: true,
     // LA LONGUEUR SUIT LE NOMBRE DE MARCHES COCHÉES — voir core/duree.js. Sept
     // marches à deux questions en demandent quatorze ; un défaut de dix aurait
     // arrêté l'exercice avant les deux dernières, c'est-à-dire avant le facteur
     // commun caché, qui est le sujet de la fin du chapitre.
-    conseil: (p) => conseilProgression(marchesCochees(p, LISTE_MARCHES, ANCIEN).length),
+    conseil: (p) => conseilProgression(marchesCochees(p, liste, ancien).length),
     params: [
-        paramMarches({
-            marches: LISTE_MARCHES, groupes: TEMPS, mot: 'barreau', ancien: ANCIEN
-        }),
+        paramMarches({ marches: liste, groupes, mot: 'barreau', ancien }),
         {
             id: 'etapes', type: 'select', label: 'Pas à pas', default: 'non',
             // PAS SUR LA FICHE PAPIER, et un test l'a dit avant moi.
@@ -1032,19 +1104,21 @@ export const factorisationGenerator = {
                 + 'produit. Seule la dernière ligne est notée.',
             options: [
                 { value: 'non', label: 'Non — la réponse d\'un coup' },
-                { value: 'oui', label: 'Oui — une ligne à la fois' }
+                { value: 'oui', label: 'Oui — une ligne à la fois' },
+                { value: 'libre', label: 'Au brouillon — j\'écris mes lignes, chacune est testée' }
             ]
         }
     ],
     generate(params, ctx) {
         const rng = ctx.rng;
         const pasAPas = String(params.etapes || 'non') === 'oui';
+        const brouillon = String(params.etapes || 'non') === 'libre';
         // LES BARREAUX COCHÉS SE PARTAGENT LES QUESTIONS, dans l'ordre —
         // voir core/progression.js. Ce n'est plus un tirage au sort : une
         // progression qui mélange ne fait pas monter, elle brasse.
         const rang = Number(marcheAuRang(ctx.index ?? 0,
-            marchesCochees(params, LISTE_MARCHES, ANCIEN),
-            totalDe(ctx, params), params)) || 1;
+            marchesCochees(params, liste, ancien),
+            totalDe(ctx, params), params)) || Number(liste[0].id);
         const q = BARREAUX[rang].faire(rng);
 
         // PAS DE SUPPORT VISUEL ICI, ET C'EST UNE DEMANDE EXPRESSE.
@@ -1203,8 +1277,8 @@ export const factorisationGenerator = {
 
         return makeItem({
             seed: rng.seed,
-            generatorId: 'lit.factorisation',
-            skillId: rang <= 4 ? 'lit.factoriser.identite' : 'lit.factoriser.commun',
+            generatorId: id,
+            skillId: q.skill || (rang <= 4 ? 'lit.factoriser.identite' : 'lit.factoriser.commun'),
             answerKind: 'choice',
             prompt: {
                 text: `Factorise : ${q.enonce}`,
@@ -1220,7 +1294,7 @@ export const factorisationGenerator = {
             reponsePapier: q.reponse,
             choices,
             hints: [
-                rang <= 4
+                q.indice ? q.indice : rang <= 4
                     ? `a² ${M} b² = (a ${M} b)(a + b). Cherche ce qui est au carré des deux côtés du moins.`
                     : 'Cherche ce qui est écrit dans TOUS les termes — quitte à en factoriser un d\'abord.',
                 q.explication
@@ -1322,6 +1396,14 @@ export const factorisationGenerator = {
                 }
                 return { juste: true };
             },
+            // LE TEST D'UNE LIGNE DE BROUILLON : égale ou non, et rien d'autre.
+            // `null` = illisible — on le dit sans compter d'essai.
+            testeTexte: (saisie) => {
+                const lu = P.lireSaisie(saisie, fx);
+                if (!lu) return null;
+                const attendu = P.lireSaisie(q.enonce, fx);
+                return !!attendu && P.egaux(lu, attendu);
+            },
             explanation: `${q.enonce} = ${q.reponse}. ${q.explication}`,
             difficulty: Math.min(5, 1 + Math.floor(rang / 1.6)),
             // ON PEUT TAPER LA RÉPONSE. Rémy : « on ne peut jamais taper la
@@ -1359,10 +1441,28 @@ export const factorisationGenerator = {
                 ...(pasAPas && q.etapes
                     ? { saisieSeule: true, etapes: garnirEtapes(q.etapes),
                         titreFinal: q.titreFinal || '' }
-                    : {}) }
+                    : {}),
+                // LE BROUILLON TESTÉ — Rémy, 6 décembre, photo de Labomep à
+                // l'appui : « On a ce genre d exercice la ». L'élève écrit
+                // l'expression ENTIÈRE, ligne après ligne ; chaque ligne est
+                // testée (égale ou non à l'expression de départ) sans être
+                // notée ; il ne valide qu'à la fin. Six essais, deux
+                // validations : ce sont les nombres de son écran.
+                ...(brouillon ? { saisieSeule: true, brouillon: { ...BROUILLON } } : {}) }
         });
     }
-};
+});
+
+export const factorisationGenerator = fabriquer({
+    id: 'lit.factorisation', label: 'Factoriser : a² − b² et facteur commun',
+    liste: LISTE_MARCHES, groupes: TEMPS, ancien: ANCIEN,
+    skills: ['lit.factoriser.identite', 'lit.factoriser.commun']
+});
+export const carreRemarquableGenerator = fabriquer({
+    id: 'lit.carre-remarquable', label: 'Reconnaître un carré remarquable',
+    liste: LISTE_CARRE, groupes: {}, ancien: {},
+    skills: ['lit.factoriser.identite']
+});
 
 // Exporté pour le test, qui vérifie NUMÉRIQUEMENT que chaque question est
 // juste : l'énoncé et la réponse doivent coïncider en tout point, et chaque

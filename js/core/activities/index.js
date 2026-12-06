@@ -185,10 +185,10 @@ import { valeurAbsolueGenerator } from '../generators/valeurAbsolue.js';
 import { fonctionsAffinesGenerator } from '../generators/fonctionsAffines.js';
 import { vecteursPavageGenerator } from '../generators/vecteursPavage.js';
 import { vecteursCalculGenerator } from '../generators/vecteursCalcul.js';
-import { factorisationGenerator } from '../generators/factorisation.js';
+import { factorisationGenerator, carreRemarquableGenerator } from '../generators/factorisation.js';
 import { calculFractionsGenerator } from '../generators/calculFractions.js';
 import { racinesGenerator } from '../generators/racines.js';
-import { developpementGenerator } from '../generators/developpement.js';
+import { developpementGenerator, identitesGenerator } from '../generators/developpement.js';
 import { opposeRegleGenerator, opposeEnleverGenerator } from '../generators/oppose.js';
 import { pourcentagesGenerator } from '../generators/pourcentages.js';
 import { perimetreTriangleGenerator } from '../generators/perimetreTriangle.js';
@@ -304,6 +304,9 @@ import {
     ensemblesGenerator,
     ensemblistesGenerator,
     factorisationGenerator,
+    // LA SÉQUENCE LABOMEP DE RÉMY, 6 décembre : le carré à reconnaître et le
+    // bilan des identités, chacun son exercice.
+    carreRemarquableGenerator, identitesGenerator,
     calculFractionsGenerator,
     racinesGenerator,
     developpementGenerator,

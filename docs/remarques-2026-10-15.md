@@ -11772,3 +11772,72 @@ forme attendue est −2(x−2)(2x−3).
 CE QUI FAIT L'EXERCICE : on écrit l'expression ENTIÈRE, ligne après ligne ;
 chaque ligne est TESTÉE (égale ou non à la précédente) sans être notée ; on
 ne valide qu'à la fin, et la fin doit être factorisée AU MAXIMUM.
+
+À ma proposition de trois ajouts (le mode « brouillon testé » de Labomep ;
+« reconnaître un carré remarquable » ; le bilan des identités avec un
+coefficient devant x) :
+
+> « oui pour les 3 »
+
+CE QUI A ÉTÉ FAIT (v1308)
+
+**1. Le brouillon testé** (`core/activities/litteralSaisie.js`, réglage
+« Pas à pas » → « Au brouillon », cartes « Factoriser au brouillon » et
+« Développer au brouillon »). L'écran de sa photo, mot pour mot :
+- on écrit l'expression ENTIÈRE, ligne après ligne ; « Tester ma ligne » ou la
+  touche Entrée dit seulement si elle est encore égale à l'expression de
+  départ ; la ligne égale rejoint la chaîne (verte), celle qui ne l'est plus
+  reste sous les yeux, barrée ;
+- six essais ; une ligne illisible ou retestée n'en coûte pas ;
+- « C'est ma réponse » : deux validations. La première dit POURQUOI ce n'est
+  pas fini — « (−4x + 6) se factorise encore » — sans compter d'erreur ; la
+  seconde soumet ;
+- « Recopier ma dernière ligne », comme le bouton de Labomep ;
+- rien d'une ligne testée ne va à la séance : seule la réponse compte.
+
+**2. Reconnaître un carré remarquable** (carte du même nom, barreaux 8 et 9
+de `factorisation.js`) : x² ± 2bx + b² puis (ax)² ± 2abx + b², a et b premiers
+entre eux. Leurres : le signe contraire, a² − b², b² mis à la place de b, le
+coefficient non pris en racine, 2b pour b.
+
+**3. Le bilan des identités** (carte « Identités remarquables : le bilan »,
+barreaux 12 et 13 de `developpement.js`) : (ax ± b)² dans ses HUIT
+configurations — signe de a, signe de b, ordre des deux termes — et
+(ax − b)(ax + b).
+
+LES EXERCICES D'AVANT NE BOUGENT PAS. J'avais d'abord ajouté les marches
+neuves à « Développer » et à « Factoriser » ; quatre gardes du dépôt sont
+tombées, et deux avaient raison sur le fond : à douze marches le panneau de
+« Développer » se REPLIE en temps, et « tout est coché par défaut » est la
+règle des exercices à progression. Le bilan et le carré ont donc chacun leur
+générateur (`lit.identites`, `lit.carre-remarquable`), fabriqués par la même
+fonction que les deux anciens — même juge, même pas à pas, même brouillon.
+
+TROUVÉ EN MESURANT, deux défauts anciens, corrigés :
+- recopier l'énoncé — « (x + 6)(x + 6) » pour (x + 6)², « 8(x + 4) » — était
+  compté comme un développement JUSTE dès que le pavé avait des parenthèses
+  (donc dans « Développer pas à pas ») ;
+- dans « Développer pas à pas », la première ligne demandée de la double
+  distributivité, « x×x + x×7 + 4×x + 4×7 », était refusée par « il reste un
+  produit de deux nombres », sans compter d'essai : l'élève restait bloqué
+  devant la ligne qu'on lui demandait.
+
+MESURÉ :
+- `tools/sondeBrouillon.mjs`, téléphone et ordinateur : 36 exigences ;
+- `tools/sondePasAPas.mjs` (neuve) : les dix-sept pas à pas de « développer »
+  et « factoriser », chaque ligne demandée tapée et acceptée, la réponse
+  comptée — 35 exigences ; avant correction, la marche 6 tombait à la ligne 1 ;
+- `tests/calculAlgebrique.test.mjs` : huit épreuves, dont l'exemple de la
+  photo ((x − 2)(−4x + 6) pas fini, −2(x − 2)(2x − 3) fini) ; sept défauts
+  remis, vus tomber.
+
+DÉCIDÉ SANS LUI, à lui dire :
+- le test d'une ligne ne dit pas si elle est FINIE : c'est à l'élève de le
+  décider en validant (comme sur Labomep) ;
+- la première validation ratée ne compte pas d'erreur au carnet, la seconde
+  oui ;
+- pas de brouillon en démonstration (elle montre la réponse).
+- quatre cartes de plus au catalogue, alors qu'il avait demandé d'en avoir
+  MOINS (« on a quand même beaucoup d'exercices pour la même chose ») : deux
+  « au brouillon », comme les « pas à pas » prêtes qu'il avait aimées, et deux
+  pour les contenus neufs. À replier s'il préfère.

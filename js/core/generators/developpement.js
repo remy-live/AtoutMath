@@ -578,15 +578,30 @@ function barreauDeux(rng) {
 
 /** (a x + b)(c x + d) — la double distributivité. */
 function barreauDouble(rng, { signeD = 1, signeB = 1, coefs = false,
-    carre = false, conjugue = false } = {}) {
-    const a = coefs ? nn(rng, 2, 4) : 1;
+    carre = false, conjugue = false, bilan = false } = {}) {
+    // LE BILAN — Rémy, 6 décembre, devant sa séquence Labomep : « Bilan
+    // Identités Remarquables (ax+b)^2 (Les 8 configurations possibles) ».
+    // Un coefficient devant x, les deux signes libres, et les deux ordres :
+    // (3x + 2)², (3x − 2)², (−3x + 2)², (−3x − 2)², (2 + 3x)², (2 − 3x)²,
+    // (−2 + 3x)², (−2 − 3x)². C'est le même carré huit fois, et c'est bien ce
+    // qu'il faut avoir vu : un élève qui sait (x + 4)² bute sur (−3x + 2)².
+    const a = bilan
+        ? (carre && rng.bool(0.4) ? -1 : 1) * nn(rng, 2, 5)
+        : (coefs ? nn(rng, 2, 4) : 1);
     const c = coefs ? nn(rng, 2, 4) : 1;
-    const b = signeB * nn(rng, 2, 7);
+    const b = (bilan ? (rng.bool(0.5) ? -1 : 1) : signeB) * nn(rng, 2, 7);
     const d = carre ? b : (conjugue ? -b : signeD * nn(rng, 2, 7));
     const gauche = [terme(a, 1), terme(b, 0)];
     const droite = [terme(carre || conjugue ? a : c, 1), terme(d, 0)];
-    const gA = { sorte: 'groupe', dedans: arbreSomme(gauche) };
-    const dA = { sorte: 'groupe', dedans: arbreSomme(droite) };
+    // L'ORDRE ÉCRIT N'EST PAS L'ORDRE DU CALCUL. Tout ce qui suit — les
+    // leurres, le dessin — lit `gauche[0]` comme le terme en x. Au bilan, la
+    // parenthèse peut s'écrire le nombre d'abord : on retourne ce qu'on
+    // MONTRE, jamais ce qu'on calcule.
+    const retourne = bilan && rng.bool(0.5);
+    const ecritG = retourne ? [gauche[1], gauche[0]] : gauche;
+    const ecritD = retourne ? [droite[1], droite[0]] : droite;
+    const gA = { sorte: 'groupe', dedans: arbreSomme(ecritG) };
+    const dA = { sorte: 'groupe', dedans: arbreSomme(ecritD) };
     const enonce = carre
         ? fx.puissance(gA, fx.nombre(2))
         : fx.produit([gA, dA], 'implicite');
@@ -608,19 +623,19 @@ function barreauDouble(rng, { signeD = 1, signeB = 1, coefs = false,
         // pas qu'on répond x² + 16.
         etapes: [
             ...(carre ? [{ titre: 'Un carré, c\'est le produit par lui-même',
-                montrer: `(${sommeEcrite(gauche)})(${sommeEcrite(droite)})`,
+                montrer: `(${sommeEcrite(ecritG)})(${sommeEcrite(ecritD)})`,
                 // Voir `formeProduit` dans maths/etapes.js : ce qu'on demande
                 // ici n'est pas « plus long », c'est un PRODUIT.
                 formeProduit: true, parentheses: true,
                 aide: 'On l\'écrit deux fois : c\'est ce qui fait apparaître les '
                     + 'QUATRE produits, dont les deux du milieu.' }] : []),
             { titre: 'Les quatre produits, sans les calculer',
-                montrer: produitsEcrits(gauche, droite),
+                montrer: produitsEcrits(ecritG, ecritD),
                 sansReduire: true, parentheses: true, multiplication: true,
                 aide: 'Chaque terme de la première parenthèse multiplie chaque terme '
                     + 'de la seconde : quatre flèches, quatre produits.' },
             { titre: 'On calcule chaque produit',
-                montrer: produitsCalcules([gauche, droite]),
+                montrer: produitsCalcules([ecritG, ecritD]),
                 sansReduire: true, parentheses: true,
                 aide: 'Le signe de chaque produit est celui du produit de ses deux '
                     + 'facteurs. On ne réunit pas encore.' }
@@ -669,7 +684,7 @@ function barreauDouble(rng, { signeD = 1, signeB = 1, coefs = false,
                     { coef: conjugue ? -2 * Math.abs(b) * a : 0, expos: { x: 1 } },
                     { coef: b * b, expos: {} }]),
                 why: conjugue
-                    ? `C'est le développement de (x ${M} ${Math.abs(b)})². Ici les `
+                    ? `C'est le développement de (${a === 1 ? '' : a}x ${M} ${Math.abs(b)})². Ici les `
                         + `deux cases du milieu ont des signes CONTRAIRES : elles `
                         + `s'annulent, et il ne reste aucun terme en x.`
                     : `Les deux cases du milieu s'AJOUTENT — elles sont identiques. `
@@ -693,7 +708,9 @@ const BARREAUX = {
     8: { faire: (r) => barreauDouble(r, { signeB: -1, signeD: -1 }) },
     9: { faire: (r) => barreauDouble(r, { coefs: true, signeD: r.bool(0.5) ? -1 : 1 }) },
     10: { faire: (r) => barreauDouble(r, { carre: true }) },
-    11: { faire: (r) => barreauDouble(r, { conjugue: true }) }
+    11: { faire: (r) => barreauDouble(r, { conjugue: true }) },
+    12: { faire: (r) => barreauDouble(r, { carre: true, bilan: true }) },
+    13: { faire: (r) => barreauDouble(r, { conjugue: true, bilan: true }) }
 };
 
 // ── UN SEUL EXERCICE, ONZE MARCHES ──────────────────────────────────────────
@@ -724,6 +741,25 @@ const LISTE_MARCHES = [
     { id: '11', nom: '11. (x − 5)(x + 5)', groupe: 'double' }
 ];
 const TEMPS = { simple: 'La distributivité simple', double: 'La double distributivité' };
+// ── LE BILAN DES IDENTITÉS : UN EXERCICE À PART, QUATRE MARCHES ────────────
+//
+// Rémy, 6 décembre : « Bilan Identités Remarquables (ax+b)^2 (Les 8
+// configurations possibles) ». Les barreaux 12 et 13 sont neufs, les 10 et 11
+// reviennent en tête pour que le bilan commence par ce qu'on sait.
+//
+// PAS DEUX MARCHES DE PLUS DANS « DÉVELOPPER », et quatre gardes du dépôt
+// l'ont dit avant moi : cet exercice-là a onze marches, toutes cochées, et à
+// douze son panneau se REPLIE en deux temps — on ne cocherait plus un barreau
+// mais un temps entier. Ajouter aurait changé un exercice que des séances
+// enregistrées utilisent tel quel. Le bilan a donc son propre générateur,
+// fabriqué par la même fonction : même juge, même pas à pas, même brouillon.
+const LISTE_BILAN = [
+    { id: '10', nom: '(x + 4)², le carré', groupe: 'seul' },
+    { id: '11', nom: '(x − 5)(x + 5)', groupe: 'seul' },
+    { id: '12', nom: '(3x − 2)², (−3x + 2)², (2 − 3x)²…', groupe: 'coef' },
+    { id: '13', nom: '(3x − 2)(3x + 2)', groupe: 'coef' }
+];
+const TEMPS_BILAN = { seul: 'Avec x tout seul', coef: 'Avec un coefficient devant x' };
 /** Le réglage d'avant les cases, pour relire un parcours enregistré. */
 const ANCIEN = { cle: 'barreau' };
 
@@ -746,9 +782,24 @@ function secours(poly) {
     return out;
 }
 
-export const developpementGenerator = {
-    id: 'lit.developpement',
-    label: 'Développer : distributivité simple et double',
+/** Reste-t-il, quelque part dans l'écriture, une SOMME entre parenthèses ? */
+export function gardeUneSommeEntreParentheses(n) {
+    if (!n || typeof n !== 'object') return false;
+    if (Array.isArray(n)) return n.some(gardeUneSommeEntreParentheses);
+    if (n.sorte === 'groupe') {
+        let d = n.dedans;
+        while (d && d.sorte === 'groupe') d = d.dedans;
+        if (d && d.sorte === 'somme' && d.termes.length > 1) return true;
+    }
+    return Object.values(n).some(gardeUneSommeEntreParentheses);
+}
+
+/** Le brouillon testé : combien de lignes on teste, combien de fois on valide. */
+export const BROUILLON = { essais: 6, validations: 2 };
+
+const fabriquer = ({ id, label, liste, groupes, ancien }) => ({
+    id,
+    label,
     skills: ['lit.developper.simple', 'lit.developper.double'],
     answerKinds: ['choice'],
     ecrit: true,
@@ -756,11 +807,9 @@ export const developpementGenerator = {
     // Onze marches à deux questions en demandent vingt-deux ; un défaut de dix
     // s'arrêtait avant le carré et la différence de carrés, qui sont la fin du
     // chapitre et la porte de la factorisation.
-    conseil: (p) => conseilProgression(marchesCochees(p, LISTE_MARCHES, ANCIEN).length),
+    conseil: (p) => conseilProgression(marchesCochees(p, liste, ancien).length),
     params: [
-        paramMarches({
-            marches: LISTE_MARCHES, groupes: TEMPS, mot: 'barreau', ancien: ANCIEN
-        }),
+        paramMarches({ marches: liste, groupes, mot: 'barreau', ancien }),
         {
             id: 'etapes', type: 'select', label: 'Pas à pas', default: 'non',
             // PAS SUR LA FICHE PAPIER : le découpage est une affaire d'écran.
@@ -774,19 +823,21 @@ export const developpementGenerator = {
                 + 'calcule, puis on réunit. Seule la dernière ligne est notée.',
             options: [
                 { value: 'non', label: 'Non — la réponse d\'un coup' },
-                { value: 'oui', label: 'Oui — une ligne à la fois' }
+                { value: 'oui', label: 'Oui — une ligne à la fois' },
+                { value: 'libre', label: 'Au brouillon — j\'écris mes lignes, chacune est testée' }
             ]
         }
     ],
     generate(params, ctx) {
         const rng = ctx.rng;
         const pasAPas = String(params.etapes || 'non') === 'oui';
+        const brouillon = String(params.etapes || 'non') === 'libre';
         // LES BARREAUX COCHÉS SE PARTAGENT LES QUESTIONS, dans l'ordre —
         // voir core/progression.js.
         const tire = Number(marcheAuRang(ctx.index ?? 0,
-            marchesCochees(params, LISTE_MARCHES, ANCIEN),
-            totalDe(ctx, params), params)) || 1;
-        const rang = BARREAUX[tire] ? tire : 1;
+            marchesCochees(params, liste, ancien),
+            totalDe(ctx, params), params)) || Number(liste[0].id);
+        const rang = BARREAUX[tire] ? tire : Number(liste[0].id);
         const q = BARREAUX[rang].faire(rng);
 
         const enonceTexte = fx.texte(q.enonce);
@@ -888,7 +939,7 @@ export const developpementGenerator = {
 
         return makeItem({
             seed: rng.seed,
-            generatorId: 'lit.developpement',
+            generatorId: id,
             skillId: rang <= 5 ? 'lit.developper.simple' : 'lit.developper.double',
             answerKind: 'choice',
             prompt: {
@@ -963,6 +1014,21 @@ export const developpementGenerator = {
                 // deux monômes : la moitié non faite n'est pas dans le compte
                 // des termes, elle est à l'intérieur d'un terme. Voir
                 // `produitDeNombres` dans maths/etapes.js.
+                // UNE PARENTHÈSE QUI RESTE, C'EST UN DÉVELOPPEMENT QUI RESTE.
+                //
+                // MESURÉ le 6 décembre, en écrivant le brouillon : recopier
+                // l'énoncé — « 8(x + 4) », « (x + 7)(x + 5) », « (x + 2)² » —
+                // était compté JUSTE. Le compte des termes ne le voit pas (un
+                // produit est UN terme), et la phrase d'au-dessus, « le pavé
+                // n'ayant pas de parenthèses ici », n'est plus vraie depuis
+                // que le pas à pas puis le brouillon les ont mises au pavé.
+                // « (−7) » n'est pas en cause : c'est un nombre entre
+                // parenthèses, pas une somme.
+                if (arbre && gardeUneSommeEntreParentheses(arbre)) {
+                    return { juste: false, inacheve: true,
+                        pourquoi: 'C\'est bien égal, mais il reste une parenthèse : '
+                            + 'développer, c\'est l\'ouvrir.' };
+                }
                 if (arbre && produitDeNombres(arbre)) {
                     return { juste: false, inacheve: true,
                         pourquoi: 'C\'est bien égal, et le développement est fait. '
@@ -991,6 +1057,12 @@ export const developpementGenerator = {
                             + 'de x et se réunissent en un seul.' };
                 }
                 return { juste: true };
+            },
+            // LE TEST D'UNE LIGNE DE BROUILLON : égale ou non, et rien d'autre.
+            // `null` = illisible — on le dit sans compter d'essai.
+            testeTexte: (saisie) => {
+                const lu = P.lireSaisie(saisie, fx);
+                return lu ? P.egaux(lu, q.poly) : null;
             },
             explanation: `${enonceTexte} = ${repTexte}. ${q.explique}`,
             difficulty: Math.min(5, 1 + Math.floor(rang / 2.5)),
@@ -1028,9 +1100,26 @@ export const developpementGenerator = {
                     ? { saisieSeule: true, etapes: garnirEtapes(q.etapes),
                         titreFinal: q.titreFinal || '',
                         parentheses: true, multiplication: true }
-                    : {}) }
+                    : {}),
+                // LE BROUILLON TESTÉ — Rémy, 6 décembre, photo de Labomep à
+                // l'appui : « On a ce genre d exercice la ». L'élève écrit
+                // l'expression ENTIÈRE, ligne après ligne ; chaque ligne est
+                // testée (égale ou non à l'expression de départ) sans être
+                // notée ; il ne valide qu'à la fin. Six essais, deux
+                // validations : ce sont les nombres de son écran.
+                ...(brouillon ? { saisieSeule: true, brouillon: { ...BROUILLON },
+                    parentheses: true, multiplication: true } : {}) }
         });
     }
-};
+});
+
+export const developpementGenerator = fabriquer({
+    id: 'lit.developpement', label: 'Développer : distributivité simple et double',
+    liste: LISTE_MARCHES, groupes: TEMPS, ancien: ANCIEN
+});
+export const identitesGenerator = fabriquer({
+    id: 'lit.identites', label: 'Identités remarquables : le bilan',
+    liste: LISTE_BILAN, groupes: TEMPS_BILAN, ancien: {}
+});
 
 export const POUR_ESSAI = { BARREAUX, terme, etiquette, rectangleSvg, boiteSvg, arbreSomme };

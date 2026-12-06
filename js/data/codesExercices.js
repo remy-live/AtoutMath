@@ -344,6 +344,8 @@ export const CODES_EXERCICES = {
     // refusé.
     'fac':                        'FB',   // Factoriser : a² − b² et facteur commun
     'fac-pas':                    'EE',   // Factoriser pas à pas
+    'fac-carre':                  'KR',   // le KaRré remarquable, à reconnaître
+    'fac-brouillon':              'FW',   // Factoriser au brouillon — W : la lettre restée libre, la même que DW
     'geo-appartenance':           'KA',   // appartenance : le point est-il dessus ?
     'geo-appartenance-demi':      'KD',   // …avec les Demi-droites
     'geo-codage-lire':            'LE',   // Lire un codagE
@@ -369,6 +371,8 @@ export const CODES_EXERCICES = {
     // pas à pas tout court.
     'dev':                        'DB',   // Développer : simple et double
     'dev-pas':                    'EK',   // Développer pas à pas
+    'dev-bilan':                  'DL',   // Développer : Le bilan des identités
+    'dev-brouillon':              'DW',   // Développer au brouillon (même lettre que FW)
     // LES RACINES CARRÉES — R comme racine, et la seconde lettre monte avec le
     // barreau, de sorte que l'ordre dicté soit celui de la progression.
     'rc-1':                       'RA',   // Les carrés parfaits

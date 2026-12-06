@@ -73,7 +73,16 @@ test('UNE LIGNE ÉGALE MAIS NON RÉDUITE DIT « PAS FINI », PAS « NE CALCULE P
     assert.match(bloc, /const presque = item\.verifieTexte \? item\.verifieTexte\(saisie\) : null;/,
         'on redemande à l\'item ce qu\'il en pense : c\'est lui qui sait que la '
         + 'valeur est bonne et la forme inachevée');
-    assert.match(bloc, /if \(presque && typeof presque === 'object' && presque\.inacheve\) \{\s*\n\s*return signalerInacheve\(presque\.pourquoi \|\| ''\);/,
+    // « INACHEVÉ » NE SE DIT QU'À CE QUE LA LIGNE REFUSE — 6 décembre. Mesuré
+    // (tools/sondePasAPas.mjs) : sur (x + 4)(x + 7), la ligne DEMANDÉE,
+    // « x×x + x×7 + 4×x + 4×7 », est elle-même une réponse inachevée ; jugée
+    // inachevée d'abord, elle n'était jamais acceptée et l'élève restait
+    // bloqué. On demande donc à la ligne si elle se reconnaît, et l'on ne dit
+    // « pas fini » qu'à ce qu'elle refuse. Le cas de Rémy — 6/4 sur une ligne
+    // qui attend autre chose — est toujours celui-là.
+    assert.match(bloc, /const vLigne = jugerEtape\(laLigne, saisie\);/,
+        'la ligne dit d\'abord si c\'est ELLE qu\'on vient d\'écrire');
+    assert.match(bloc, /if \(!ligneJuste && presque && typeof presque === 'object' && presque\.inacheve\) \{\s*\n\s*return signalerInacheve\(presque\.pourquoi \|\| ''\);/,
         'et l\'on dit CE reproche-là, pas celui de la ligne');
     // L'ORDRE COMPTE : le juge de la ligne reste le cas ordinaire. Le mettre en
     // premier ramènerait le défaut exactement tel qu'il était.

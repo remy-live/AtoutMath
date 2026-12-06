@@ -267,6 +267,45 @@ export const secondeExercises = [
             + "la FORME attendue — (…)² − □² — et chaque ligne est corrigée sur place. "
             + "Seule la dernière compte pour la séance."
     },
+    // ── LA SÉQUENCE LABOMEP DE RÉMY — 6 décembre ────────────────────────
+    // « On a ce genre d exercice la c est sur labomep ». Ce qui manquait côté
+    // factorisation : RECONNAÎTRE un carré remarquable (x² + 6x + 9, puis
+    // 4x² − 12x + 9), et le BROUILLON de son écran — « Appuie sur la touche
+    // Entrée pour tester tes calculs. Clique sur OK seulement pour répondre ».
+    {
+        id: 'fac-carre',
+        cree: '2026-12-06',
+        title: 'Reconnaître un carré remarquable',
+        consignePapier: 'Factoriser les expressions suivantes.',
+        colonnesPapier: 1,
+        generatorId: 'lit.carre-remarquable', activityId: 'buttons',
+        params: {},
+        motsClefs: ['factoriser', 'carré remarquable', 'identité remarquable', 'trinôme',
+            'double produit', 'carré parfait', 'calcul littéral', 'seconde'],
+        tags: { chemin: [D, LIT], niveaux: [SECONDE] },
+        instruction: "x² + 6x + 9 = (x + 3)², puis 4x² − 12x + 9 = (2x − 3)². On repère "
+            + "les DEUX carrés, aux deux bouts, et l'on VÉRIFIE que le terme du milieu est "
+            + "bien leur double produit — c'est ce contrôle qui fait l'exercice. Le signe "
+            + "du milieu donne celui de la parenthèse."
+    },
+    {
+        id: 'fac-brouillon',
+        cree: '2026-12-06',
+        title: 'Factoriser au brouillon',
+        consignePapier: 'Factoriser les expressions suivantes.',
+        colonnesPapier: 1,
+        generatorId: 'lit.factorisation', activityId: 'buttons',
+        params: { etapes: 'libre' },
+        motsClefs: ['factoriser', 'factorisation', 'brouillon', 'tester', 'lignes', 'étapes',
+            'labomep', 'facteur commun', 'identité remarquable', 'calcul littéral', 'seconde'],
+        tags: { chemin: [D, LIT], niveaux: [SECONDE] },
+        instruction: "Tu écris l'expression ENTIÈRE, ligne après ligne, comme sur ta "
+            + "copie. « Tester ma ligne » (ou la touche Entrée) dit seulement si elle est "
+            + "encore égale à l'expression de départ — six essais. Quand tu penses avoir "
+            + "fini, « C'est ma réponse » : tu as deux validations, et la factorisation "
+            + "doit aller JUSQU'AU BOUT — (x − 2)(−4x + 6) n'est pas fini, il reste un 2 "
+            + "à sortir."
+    },
     ...[
         ['cf-1', '1. Même dénominateur',
             "La marche zéro, et la plus importante : les deux fractions sont déjà "

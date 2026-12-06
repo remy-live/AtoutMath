@@ -110,6 +110,16 @@ export function makeItem(spec) {
          */
         verifieTexte: spec.verifieTexte || null,
         /**
+         * TESTER UNE LIGNE SANS LA NOTER — le brouillon de Labomep, que Rémy a
+         * montré le 6 décembre. Rend `true` (la ligne vaut l'expression de
+         * départ), `false` (elle ne la vaut pas) ou `null` (illisible). Ce
+         * n'est pas `verifieTexte` : une ligne intermédiaire est égale sans
+         * être la réponse.
+         *
+         * @type {?(saisie: string) => (boolean | null)}
+         */
+        testeTexte: spec.testeTexte || null,
+        /**
          * QUAND C'EST L'ÉCRITURE QUI EST LA RÉPONSE.
          *
          * RÉMY : « dans les zéros inutiles, tu considères comme bon comme

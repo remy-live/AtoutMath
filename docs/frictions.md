@@ -9039,3 +9039,15 @@ deux** — 19 novembre
 - *Ce qui manque* — un `s.questionCourante()` dans `tools/sonde.mjs`, qui
   rend la question posée et JETTE quand il n'y en a pas — comme `doitExister`
   pour les sélecteurs.
+
+**Un pas à pas se casse sans qu'aucune épreuve le voie** — 6 décembre
+- *Ce que je voulais faire* — ajouter le brouillon testé à côté du pas à pas.
+- *Ce qui a coûté* — rien cette fois, mais par chance : c'est en jouant « dev-pas »
+  pour une autre raison que j'ai vu la première ligne demandée refusée. Le
+  défaut datait de la correction des fractions (« 6/4 »), qui avait fait
+  passer « inachevé » avant le juge de la ligne ; `npm test` était vert.
+- *Combien de fois* — |
+- *Ce qui manque* — `tools/sondePasAPas.mjs` existe maintenant pour développer
+  et factoriser ; il faudrait qu'elle joue TOUS les générateurs qui posent
+  `meta.etapes` (fractions, racines, puissances), et qu'elle soit lancée
+  avant chaque livraison qui touche `litteralSaisie.js`.

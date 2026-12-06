@@ -11822,6 +11822,32 @@ html[data-theme="dark"] .ad-col--moins .ad-col-titre { color: #93c5fd; }
 }
 .ls-valider:disabled { opacity: .45; cursor: default; }
 
+/* LE BROUILLON TESTÉ — Rémy, 6 décembre, photo de Labomep : « On a ce genre d
+   exercice la ». Deux boutons, et ils ne se ressemblent pas : TESTER est le
+   geste de tous les instants (contour seulement), « C'est ma réponse » est
+   celui qui compte (plein). Une ligne égale est verte, une ligne qui ne l'est
+   plus est barrée — on la garde sous les yeux, c'est elle qu'on corrige. */
+.ls-tester {
+    flex: 1; min-height: 44px; border-radius: 12px; cursor: pointer;
+    border: 2px solid var(--primary); background: var(--bg-panel);
+    color: var(--primary-texte, var(--primary)); font-family: inherit;
+    font-size: 1rem; font-weight: 800;
+}
+.ls-tester:disabled { opacity: .45; cursor: default; }
+.ls-recopier {
+    align-self: center; min-height: 36px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+    border: 1px dashed var(--border); background: transparent;
+    color: var(--text-muted); font-family: inherit; font-size: .9rem; font-weight: 700;
+}
+.ls-recopier[hidden] { display: none; }
+.ls-brouillon { max-height: 34vh; overflow-y: auto; }
+.ls-ligne--egale { background: color-mix(in srgb, var(--success, #16a34a) 9%, transparent); }
+.ls-ligne--egale .ls-egal { color: var(--success, #16a34a); font-weight: 800; }
+.ls-ligne--pasegale .ls-membre { text-decoration: line-through; text-decoration-thickness: 2px;
+    text-decoration-color: var(--danger, #dc2626); opacity: .7; }
+.ls-ligne--pasegale .ls-egal, .ls-ligne--pasegale .ls-quoi { color: var(--danger, #dc2626); font-weight: 800; }
+.ls-reste { margin: 8px 0 0; font-size: .9rem; font-weight: 700; color: var(--text-muted); text-align: left; }
+
 /* Le diagnostic NOMME la faute : « on ne peut pas mettre x² et x dans le même
    sac ». Sa place est réservée, sinon son apparition pousse le clavier vers le
    bas au moment où l'élève y retourne. */

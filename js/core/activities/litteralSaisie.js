@@ -130,6 +130,28 @@ export function mount(container, session, opts = {}) {
         rang = 0;
         ratages = 0;
 
+        // ── LE BROUILLON TESTÉ ──────────────────────────────────────────
+        //
+        // RÉMY, 6 décembre, deux photos de Labomep : « On a ce genre d
+        // exercice la ». Son écran dit : « Appuie sur la touche Entrée pour
+        // tester tes calculs. Clique sur OK seulement pour répondre à la
+        // question. Il reste 5 essais et une validation. »
+        //
+        // C'EST L'INVERSE DU PAS À PAS, et les deux servent : là on donne la
+        // FORME de chaque ligne à celui qui bute ; ici on ne donne rien — on
+        // écrit l'expression entière, comme sur la copie, et la machine
+        // répond à UNE question : « est-ce encore égal ? ». Elle ne dit pas
+        // si c'est fini : c'est à l'élève de le décider, en validant.
+        //
+        // LA DÉMONSTRATION N'EN A PAS : elle montre la réponse, pas un
+        // brouillon.
+        const brouillon = (!session.isDemo && m.brouillon && typeof item.testeTexte === 'function')
+            ? { essais: Number(m.brouillon.essais) || 6, validations: Number(m.brouillon.validations) || 2,
+                lignes: [] }
+            : null;
+        const derniereEgale = () => (brouillon
+            ? [...brouillon.lignes].reverse().find(l => l.egale) : null);
+
         // ── LE PAVÉ, RANGÉ PAR NATURE ───────────────────────────────────
         //
         // RÉMY : « le pavé n'est pas cohérent, il faut trier 2 lignes de
@@ -345,11 +367,12 @@ export function mount(container, session, opts = {}) {
         // jamais à lui — mesuré, la règle deux colonnes ne prenait pas.
         container.innerHTML = `
           <div class="ls-hote">
-            <div class="ls-layout${etapes.length ? ' ls-layout--chaine' : ''}">
+            <div class="ls-layout${etapes.length || brouillon ? ' ls-layout--chaine' : ''}">
                 <div class="ls-contexte">
                     ${avis ? `<div class="ls-avis">${avis}</div>` : ''}
                     ${item.prompt.html}
                     ${friseHtml}
+                    ${brouillon ? '<ol class="ls-chaine ls-brouillon" data-brouillon aria-live="polite"></ol><p class="ls-reste" data-reste></p>' : ''}
                 </div>
                 <div class="ls-panel">
                     <!-- LE CHAMP PORTE LA BASE, ET LA SAISIE MONTE EN EXPOSANT.
@@ -374,8 +397,10 @@ export function mount(container, session, opts = {}) {
                     <div class="ls-clavier">${rangees.map(rangee).join('')}</div>
                     <div class="ls-actions">
                         <button type="button" class="ls-eff" data-eff aria-label="Effacer le dernier signe">⌫</button>
-                        <button type="button" class="ls-valider" data-valider disabled>Valider</button>
+                        ${brouillon ? '<button type="button" class="ls-tester" data-tester>Tester ma ligne</button>' : ''}
+                        <button type="button" class="ls-valider" data-valider disabled>${brouillon ? 'C\'est ma réponse' : 'Valider'}</button>
                     </div>
+                    ${brouillon ? '<button type="button" class="ls-recopier" data-recopier hidden>Recopier ma dernière ligne</button>' : ''}
                     <div class="ls-note" data-note></div>
                     ${hintBar(session)}
                 </div>
@@ -452,8 +477,10 @@ export function mount(container, session, opts = {}) {
             // `session.locked` dit qu'une bannière de correction attend « J'ai
             // compris » : on ne lui prend pas le foyer, sinon son propre bouton
             // devient inatteignable au clavier.
+            // AU BROUILLON, ON PEUT RENDRE SA DERNIÈRE LIGNE ÉGALE sans la
+            // retaper : le champ vide n'éteint le bouton que s'il n'y en a pas.
             eteindreSansPerdreLeFoyer(
-                btnValider, saisie.trim() === '', container, session.locked);
+                btnValider, saisie.trim() === '' && !derniereEgale(), container, session.locked);
         };
         const taper = (t) => { saisie += t; redessiner(); };
         const effacer = () => {
@@ -722,6 +749,89 @@ export function mount(container, session, opts = {}) {
             return true;
         };
 
+        // ── LE BROUILLON : PEINDRE, TESTER, RENDRE ──────────────────────
+        const peindreLeBrouillon = () => {
+            if (!brouillon) return;
+            const ol = container.querySelector('[data-brouillon]');
+            const reste = container.querySelector('[data-reste]');
+            const recopier = container.querySelector('[data-recopier]');
+            if (ol) {
+                ol.innerHTML = brouillon.lignes.map(l => `
+                    <li class="ls-ligne ls-ligne--brouillon ${l.egale ? 'ls-ligne--egale' : 'ls-ligne--pasegale'}">
+                        <span class="ls-gauche"></span>
+                        <span class="ls-egal" aria-hidden="true">${l.egale ? '=' : '≠'}</span>
+                        <span class="ls-membre">${formuleSiElleTient(l.texte) || echapper(l.texte)}</span>
+                        <span class="ls-quoi">${l.egale ? 'égale à l\'expression de départ' : 'PAS égale à l\'expression de départ'}</span>
+                    </li>`).join('');
+                ol.scrollTop = ol.scrollHeight;
+            }
+            const pl = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+            if (reste) {
+                reste.textContent = `Il reste ${pl(brouillon.essais, 'essai')} et ${pl(brouillon.validations, 'validation')}.`;
+            }
+            if (recopier) recopier.hidden = !derniereEgale();
+            const tester = container.querySelector('[data-tester]');
+            if (tester) tester.disabled = brouillon.essais <= 0;
+        };
+
+        /** Entrée : la ligne vaut-elle encore l'expression de départ ? */
+        const testerLaLigne = () => {
+            if (!brouillon || destroyed || !saisie.trim()) return;
+            if (brouillon.essais <= 0) {
+                noteEl.textContent = 'Plus d\'essai : choisis ta réponse, et valide.';
+                return;
+            }
+            const texte = saisie.trim();
+            const v = item.testeTexte(texte);
+            if (v === null) {
+                // ILLISIBLE N'EST PAS FAUX : on ne compte pas d'essai pour une
+                // parenthèse oubliée.
+                champ.classList.add('ls-champ--presque');
+                noteEl.textContent = 'Je n\'arrive pas à lire cette ligne — une parenthèse à fermer ? Cet essai n\'est pas compté.';
+                return;
+            }
+            // LA MÊME LIGNE TESTÉE DEUX FOIS NE COÛTE QU'UNE FOIS.
+            const deja = brouillon.lignes.find(l => l.texte === texte);
+            if (!deja) {
+                brouillon.essais -= 1;
+                brouillon.lignes.push({ texte, egale: v });
+            }
+            if (v) {
+                saisie = '';
+                redessiner();
+                champ.classList.add('ls-champ--ok');
+                noteEl.textContent = 'Cette ligne est bien égale. Continue — ou valide, si tu penses avoir fini.';
+            } else {
+                champ.classList.add('ls-champ--ko');
+                noteEl.textContent = 'Cette ligne ne vaut plus l\'expression de départ. Cherche le signe ou le terme qui a changé.';
+            }
+            peindreLeBrouillon();
+        };
+
+        /**
+         * « C'est ma réponse ». Rend `true` quand il faut SOUMETTRE : la
+         * réponse est juste, ou c'était la dernière validation. Sinon on dit
+         * pourquoi ce n'est pas fini, et il lui en reste une.
+         */
+        const rendreLeBrouillon = () => {
+            if (destroyed || enRoute || session.locked) return false;
+            if (!saisie.trim()) {
+                const d = derniereEgale();
+                if (!d) return false;
+                saisie = d.texte;
+                redessiner();
+            }
+            const v = item.verifieTexte ? item.verifieTexte(saisie) : null;
+            const juste = v !== null && (typeof v === 'object' ? !!v.juste : !!v);
+            if (juste || brouillon.validations <= 1) return true;
+            brouillon.validations -= 1;
+            champ.classList.add('ls-champ--presque');
+            noteEl.textContent = ((typeof v === 'object' && v && v.pourquoi)
+                || 'Ce n\'est pas la réponse attendue.') + ' Il te reste une validation.';
+            peindreLeBrouillon();
+            return false;
+        };
+
         /*
          * DEUX GARDES EN TÊTE DE `valider`, ET ELLES SONT ICI ET NON DEDANS.
          *
@@ -744,6 +854,7 @@ export function mount(container, session, opts = {}) {
          * plus.
          */
         const valider = () => {
+            if (brouillon && !rendreLeBrouillon()) return;
             if (destroyed || !saisie.trim()) return;
             if (enRoute) return;
             const laLigne = etapes[rang];
@@ -783,7 +894,18 @@ export function mount(container, session, opts = {}) {
             // des deux reproches est le bon.
             if (etapes.length && laLigne && !laLigne.finale && !sautDirect(saisie)) {
                 const presque = item.verifieTexte ? item.verifieTexte(saisie) : null;
-                if (presque && typeof presque === 'object' && presque.inacheve) {
+                // LA LIGNE DEMANDÉE PASSE D'ABORD — MESURÉ le 6 décembre
+                // (tools/sondePasAPas.mjs) : sur (x + 4)(x + 7), la première
+                // ligne du pas à pas est « x×x + x×7 + 4×x + 4×7 ». On la
+                // tape telle quelle, et l'on lit « C'est bien égal […] mais il
+                // reste un produit de deux nombres » : `verifieTexte` la juge
+                // comme une RÉPONSE inachevée — ce qu'elle est — alors qu'on
+                // la demandait. Aucun essai n'était compté, donc la ligne
+                // n'était jamais donnée : l'élève restait devant, sans issue.
+                // « Inachevé » ne se dit donc qu'à ce que la ligne REFUSE.
+                const vLigne = jugerEtape(laLigne, saisie);
+                const ligneJuste = typeof vLigne === 'object' ? !!vLigne.juste : !!vLigne;
+                if (!ligneJuste && presque && typeof presque === 'object' && presque.inacheve) {
                     return signalerInacheve(presque.pourquoi || '');
                 }
                 return validerEtape();
@@ -798,7 +920,9 @@ export function mount(container, session, opts = {}) {
                 : memeReponse(saisie, item.answer);
             const pourquoi = (verdict && typeof verdict === 'object' && verdict.pourquoi) || '';
             // L'INACHEVÉ NE PASSE PAS PAR LA SÉANCE — voir `signalerInacheve`.
-            if (!juste && verdict && typeof verdict === 'object' && verdict.inacheve) {
+            // AU BROUILLON, ON EST DÉJÀ PASSÉ PAR `rendreLeBrouillon` : arrivé
+            // ici, c'est la dernière validation, et elle se soumet.
+            if (!brouillon && !juste && verdict && typeof verdict === 'object' && verdict.inacheve) {
                 return signalerInacheve(pourquoi);
             }
             // ON SOUMET LA FORME NORMALISÉE quand elle est juste : le journal
@@ -857,12 +981,25 @@ export function mount(container, session, opts = {}) {
         });
         container.querySelector('[data-eff]').onclick = () => { if (!session.locked) effacer(); };
         btnValider.onclick = valider;
+        if (brouillon) {
+            container.querySelector('[data-tester]').onclick = () => { if (!session.locked) testerLaLigne(); };
+            container.querySelector('[data-recopier]').onclick = () => {
+                const d = derniereEgale();
+                if (!d || session.locked) return;
+                saisie = d.texte;
+                redessiner();
+            };
+            peindreLeBrouillon();
+        }
 
         container.tabIndex = -1;
         container.focus({ preventScroll: true });
         container.onkeydown = (e) => {
             if (session.locked) return;
-            if (e.key === 'Enter') { valider(); e.preventDefault(); return; }
+            // AU BROUILLON, ENTRÉE TESTE ET NE REND PAS — c'est la consigne de
+            // l'écran de Rémy, et c'est la bonne : la touche qu'on frappe sans
+            // y penser ne doit pas être celle qui coûte.
+            if (e.key === 'Enter') { (brouillon ? testerLaLigne : valider)(); e.preventDefault(); return; }
             if (e.key === 'Backspace') { effacer(); e.preventDefault(); return; }
             if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
             // LE PAVÉ DIT CE QUI S'ÉCRIT, et le clavier ne fait que le

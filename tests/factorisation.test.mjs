@@ -141,7 +141,12 @@ test('LA PROGRESSION EST LE PARCOURS — sept barreaux, dans l\'ordre', () => {
     // place : la progression EXISTE, elle est complète, et on la parcourt dans
     // l'ordre. Elle était dans le catalogue, elle est dans les cases.
     const miens = exercices.filter(e => e.generatorId === 'lit.factorisation');
-    assert.equal(miens.length, 2, 'un exercice, et le même en pas à pas');
+    // TROIS DEPUIS LE 6 DÉCEMBRE : la même carte « au brouillon », que Rémy a
+    // demandée photo de Labomep à l'appui (« oui pour les 3 »). C'est le même
+    // exercice avec un autre réglage, comme le pas à pas — pas un barreau de
+    // plus sorti en carte.
+    assert.equal(miens.length, 3, 'un exercice, le même en pas à pas, le même au brouillon');
+    assert.deepEqual(miens.map(e => String((e.params || {}).etapes || 'non')).sort(), ['libre', 'non', 'oui']);
     const carte = miens.find(e => e.id === 'fac');
     assert.ok(carte, 'la carte « Factoriser » a disparu du catalogue');
     // AUCUN BARREAU FIGÉ DANS LA CARTE : c'est le professeur qui coche.

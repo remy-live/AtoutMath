@@ -1700,6 +1700,45 @@ export const numerationExercises = [
             + "montre la FORME attendue, et seule la dernière ligne compte pour la "
             + "séance — les autres sont l'écriture du raisonnement."
     },
+    // ── LA SÉQUENCE LABOMEP DE RÉMY — 6 décembre ────────────────────────
+    // « On a ce genre d exercice la c est sur labomep », deux photos d'une
+    // séquence « calcul algébrique ». Sept de ses dix exercices existaient ;
+    // voici ce qui manquait côté développement : le BILAN des identités, avec
+    // un coefficient devant x (« les 8 configurations possibles »), et le
+    // BROUILLON — on écrit ses lignes, chacune est testée, on valide à la fin.
+    {
+        id: 'dev-bilan',
+        cree: '2026-12-06',
+        title: 'Identités remarquables : le bilan',
+        consignePapier: 'Développer et réduire les expressions suivantes.',
+        colonnesPapier: 2,
+        generatorId: 'lit.identites', activityId: 'buttons',
+        params: {},
+        motsClefs: ['identité remarquable', 'identités remarquables', 'carré d\'une somme',
+            'carré d\'une différence', 'double produit', 'développer', 'bilan', 'calcul littéral'],
+        tags: { chemin: [D, LITT], niveaux: [TROISIEME, SECONDE] },
+        instruction: "Les trois identités, d'abord avec x tout seul — (x + 4)², "
+            + "(x − 5)(x + 5) — puis avec un coefficient et tous les signes : (3x − 2)², "
+            + "(−3x + 2)², (2 − 3x)², (3x − 2)(3x + 2). C'est le même carré huit fois ; "
+            + "la faute reine reste d'oublier le double produit."
+    },
+    {
+        id: 'dev-brouillon',
+        cree: '2026-12-06',
+        title: 'Développer au brouillon',
+        consignePapier: 'Développer et réduire les expressions suivantes.',
+        colonnesPapier: 2,
+        generatorId: 'lit.developpement', activityId: 'buttons',
+        params: { etapes: 'libre' },
+        motsClefs: ['développer', 'brouillon', 'tester', 'lignes', 'étapes', 'labomep',
+            'distributivité', 'double distributivité', 'calcul littéral'],
+        tags: { chemin: [D, LITT], niveaux: [TROISIEME, SECONDE] },
+        instruction: "Tu écris l'expression ENTIÈRE, ligne après ligne, comme sur ta "
+            + "copie. « Tester ma ligne » (ou la touche Entrée) dit seulement si elle est "
+            + "encore égale à l'expression de départ — six essais. Quand tu penses avoir "
+            + "fini, « C'est ma réponse » : tu as deux validations, et la réponse doit "
+            + "être développée ET réduite."
+    },
     {
         // TROIS TEMPS, ET L'ORDRE EST LE SUJET. « ×10, on ajoute un zéro » est
         // une règle qui marche pour les entiers et casse dès la première

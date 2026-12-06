@@ -289,7 +289,12 @@ test('les barreaux sont au catalogue, et montent dans l\'ordre', () => {
     // même chose qu'avant — les onze barreaux existent, sont nommés dans
     // l'ordre, et se jouent tous — à l'endroit où elle vit désormais.
     const miens = exercices.filter(e => e.generatorId === 'lit.developpement');
-    assert.equal(miens.length, 2, 'un exercice, et le même en pas à pas');
+    // TROIS DEPUIS LE 6 DÉCEMBRE : la même carte « au brouillon », que Rémy a
+    // demandée photo de Labomep à l'appui (« oui pour les 3 »). C'est le même
+    // exercice avec un autre réglage, comme le pas à pas — pas un barreau de
+    // plus sorti en carte.
+    assert.equal(miens.length, 3, 'un exercice, le même en pas à pas, le même au brouillon');
+    assert.deepEqual(miens.map(e => String((e.params || {}).etapes || 'non')).sort(), ['libre', 'non', 'oui']);
     const carte = miens.find(e => e.id === 'dev');
     assert.ok(carte, 'la carte « Développer » a disparu du catalogue');
     assert.equal(carte.params.barreau, undefined, 'la carte fige un barreau');
