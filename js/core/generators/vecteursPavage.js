@@ -40,8 +40,9 @@
 //
 // ── SUR LA FEUILLE ───────────────────────────────────────────────────────
 //
-// `ecrit: false` : la fiche jsPDF ne sait pas poser le pavage, et sans lui la
-// question n'a pas de sens.
+// Rémy : « Oui fais le ». Un bloc porte le pavage et QUATRE égalités, comme
+// l'exercice 69 (`blocPapier`) ; ui/fiches/vecteurs.js le dessine. `ecrit`
+// reste faux : la feuille de questions, elle, n'écrit que du texte.
 
 import { makeItem, finalizeChoices } from '../items.js';
 import {
@@ -124,6 +125,31 @@ export function sommeHtml(termes) {
     }).join('');
 }
 
+/**
+ * LA MÊME SOMME EN JETONS, POUR LE PAPIER. La fiche PDF ne lit pas de HTML :
+ * elle pose des morceaux — un vecteur (sa flèche se trace), un signe, un
+ * coefficient (sa fraction s'empile). Rémy, 6 décembre, à « Si tu veux une
+ * version papier, je peux la faire » : « Oui fais le ».
+ *
+ * Un « … » dans le nom d'un vecteur est la place où l'élève écrit.
+ */
+export function sommeJetons(termes) {
+    const out = [];
+    termes.forEach((t, k) => {
+        const neg = t.c[0] < 0;
+        if (k > 0 || neg) out.push({ t: 'op', s: neg ? '−' : '+', colle: k === 0 });
+        const a = Math.abs(t.c[0]);
+        if (t.c[1] !== 1) out.push({ t: 'coef', h: String(a), b: String(t.c[1]) });
+        else if (a !== 1) out.push({ t: 'coef', h: String(a) });
+        out.push({ t: 'vec', nom: t.nom });
+    });
+    return out;
+}
+/** Un côté d'égalité : une somme de termes, ou le nom du vecteur à compléter. */
+const coteTexte = (c) => (Array.isArray(c) ? sommeTexte(c) : vecTexte(c));
+const coteHtml = (c) => (Array.isArray(c) ? sommeHtml(c) : vecHtml(c));
+const coteJetons = (c) => (Array.isArray(c) ? sommeJetons(c) : [{ t: 'vec', nom: c }]);
+
 /* ───────────────────────────── LES PAS ──────────────────────────────────── */
 
 // UN DÉPLACEMENT SE DIT EN PAS LE LONG DES CÔTÉS — c'est ce qu'on fait avec le
@@ -141,9 +167,9 @@ export function enPas(v) {
 
 /* ───────────────────────────── LE DESSIN ────────────────────────────────── */
 
-const PAS_X = 52;      // un pas « vers la droite »
-const PAS_HX = 24;     // le décalage d'une rangée : c'est ce qui penche le pavage
-const PAS_HY = 40;     // un pas « vers le haut »
+export const PAS_X = 52;      // un pas « vers la droite »
+export const PAS_HX = 24;     // le décalage d'une rangée : c'est ce qui penche le pavage
+export const PAS_HY = 40;     // un pas « vers le haut »
 const BORD = 22;
 const LARGEUR = BORD * 2 + (COLONNES - 1) * PAS_X + (RANGEES - 1) * PAS_HX;
 const HAUTEUR = BORD * 2 + (RANGEES - 1) * PAS_HY + 6;
@@ -260,6 +286,11 @@ export const vecteursPavageGenerator = {
         const rng = ctx.rng;
         const id = marcheAuRang(Number(ctx.index) || 0, marchesCochees(params, LISTE),
             totalDe(ctx, params), params) || MARCHES[0].id;
+        // SUR LA FEUILLE, UN BLOC = UN PAVAGE ET QUATRE ÉGALITÉS, comme
+        // l'exercice 69 du manuel. Imprimer vingt-quatre nœuds pour une seule
+        // lettre à trouver gâcherait la page ; et l'élève qui a repéré les
+        // lettres une fois s'en sert quatre fois.
+        if (ctx.papier) return blocPapier(rng, params, ctx);
         for (let essai = 0; essai < 400; essai++) {
             const q = FABRIQUES[PAR_ID.has(id) ? id : 'chasles'](rng);
             if (q) return item(rng, PAR_ID.has(id) ? id : 'chasles', q);
@@ -270,11 +301,50 @@ export const vecteursPavageGenerator = {
     }
 };
 
+export const EGALITES_PAR_BLOC = 4;
+
+function blocPapier(rng, params, ctx) {
+    const cochees = marchesCochees(params, LISTE);
+    const total = totalDe(ctx, params) * EGALITES_PAR_BLOC;
+    const egalites = [];
+    const vues = new Set();
+    for (let j = 0; j < EGALITES_PAR_BLOC; j++) {
+        const rang = (Number(ctx.index) || 0) * EGALITES_PAR_BLOC + j;
+        const id = marcheAuRang(rang, cochees, total, params) || MARCHES[0].id;
+        const marche = PAR_ID.has(id) ? id : 'chasles';
+        let it = null;
+        for (let essai = 0; essai < 600 && !it; essai++) {
+            const q = FABRIQUES[marche](rng);
+            if (!q) continue;
+            const cand = item(rng, marche, q);
+            // Pas deux fois la même égalité sous le même pavage.
+            if (vues.has(cand.meta.clef) && essai < 500) continue;
+            it = cand;
+        }
+        if (!it) it = item(rng, 'combinaison', COMBINAISON_DU_MANUEL());
+        vues.add(it.meta.clef);
+        egalites.push({ jetons: it.meta.jetons, reponse: it.answer, marche: it.meta.marche, texte: it.prompt.text });
+    }
+    const texte = egalites.map((e, k) => `${k + 1}. ${e.texte.slice(e.texte.indexOf(':') + 2)}`).join(' ');
+    return makeItem({
+        seed: rng.seed,
+        generatorId: 'geo.vecteurs-pavage',
+        skillId: PAR_ID.get(egalites[0].marche).skill,
+        // `text`, ET NON `choice` : sur la feuille on ÉCRIT la lettre, il n'y a
+        // pas de propositions — et `makeItem` refuse un choix sans choix.
+        answerKind: 'text',
+        prompt: { text: `Sur le pavage, complète par la lettre qui convient. ${texte}` },
+        answer: egalites.map(e => e.reponse).join(' '),
+        hints: [],
+        meta: { egalites, theme: `vp-bloc-${ctx.index || 0}` }
+    });
+}
+
 /* ──────────────────────────── L'ITEM, UNE FOIS ────────────────────────── */
 
 /**
  * @param {object} q
- * @param {string} q.gaucheTexte, q.droiteTexte, q.gaucheHtml, q.droiteHtml
+ * @param {Array|string} q.gauche, q.droite   une somme de termes, ou le nom du vecteur à compléter
  * @param {string} q.reponse     la lettre
  * @param {Array<{lettre:string, why:string}>} q.fautes   les leurres qui nomment une faute
  * @param {string[]} q.hints
@@ -282,10 +352,10 @@ export const vecteursPavageGenerator = {
  */
 function item(rng, marche, q) {
     const m = PAR_ID.get(marche);
-    const egalite = `${q.gaucheTexte} = ${q.droiteTexte}`;
+    const egalite = `${coteTexte(q.gauche)} = ${coteTexte(q.droite)}`;
     const text = `Sur le pavage, complète par la lettre qui convient : ${egalite}.`;
     const html = '<div class="game-question">Complète par la lettre qui convient :</div>'
-        + `<div class="vp-egalite">${q.gaucheHtml} = ${q.droiteHtml}</div>`
+        + `<div class="vp-egalite">${coteHtml(q.gauche)} = ${coteHtml(q.droite)}</div>`
         + `<div class="vp-figure">${pavageSvg()}</div>`;
     const vus = new Set([q.reponse]);
     const fautes = [];
@@ -320,6 +390,9 @@ function item(rng, marche, q) {
         explanation: q.hints[q.hints.length - 1],
         difficulty: m.diff,
         meta: { marche, famille: m.groupe, theme: `vp-${marche}`, clef: `${marche}|${egalite}`,
+            // POUR LA FEUILLE — voir `jetonsDe` : l'égalité en morceaux, que
+            // ui/fiches/vecteurs.js dessine avec ses flèches.
+            jetons: [...coteJetons(q.gauche), { t: 'op', s: '=' }, ...coteJetons(q.droite)],
             schemaCorrection: q.schemas[q.schemas.length - 1] }
     });
 }
@@ -344,8 +417,7 @@ function chasles(rng) {
     const fl = [];
     for (let k = 0; k < n; k++) fl.push({ de: pts[k], a: pts[k + 1], teinte: k % 2 ? TEINTES_VP.b : TEINTES_VP.a });
     return {
-        gaucheTexte: sommeTexte(termes), gaucheHtml: sommeHtml(termes),
-        droiteTexte: vecTexte(inconnue), droiteHtml: vecHtml(inconnue),
+        gauche: termes, droite: inconnue,
         reponse: fin,
         fautes: [
             { lettre: L[1], why: `Tu t'es arrêté au bout du premier vecteur. Les ${n} flèches se mettent BOUT À BOUT : on va jusqu'au bout de la dernière.` },
@@ -377,8 +449,7 @@ function somme(rng) {
     const termes = [{ c: [1, 1], nom: u.de + u.a }, { c: [1, 1], nom: w.de + w.a }];
     const inconnue = `${u.de}…`;
     return {
-        gaucheTexte: sommeTexte(termes), gaucheHtml: sommeHtml(termes),
-        droiteTexte: vecTexte(inconnue), droiteHtml: vecHtml(inconnue),
+        gauche: termes, droite: inconnue,
         reponse: lettre(T),
         fautes: [
             { lettre: recolle, why: `Tu as recollé les lettres : ${u.de}${u.a} + ${w.de}${w.a} n'est PAS ${u.de}${w.a}. Chasles ne colle deux vecteurs que si le second part du point où le premier arrive — ici, ${w.de}${w.a} ne part pas de ${u.a}.` },
@@ -410,8 +481,7 @@ function debut(rng) {
     const inconnue = `…${lettre(K)}`;
     const termes = [{ c: [1, 1], nom: u.de + u.a }];
     return {
-        gaucheTexte: vecTexte(inconnue), gaucheHtml: vecHtml(inconnue),
-        droiteTexte: sommeTexte(termes), droiteHtml: sommeHtml(termes),
+        gauche: inconnue, droite: termes,
         reponse: lettre(D),
         fautes: [
             { lettre: dans(aLEnvers) ? lettre(aLEnvers) : null, why: `Tu es PARTI de ${lettre(K)}. Or ${lettre(K)} est la fin du vecteur cherché : la lettre manquante est son DÉBUT. On remonte la flèche.` },
@@ -449,8 +519,7 @@ function difference(rng) {
     const termes = [{ c: [1, 1], nom: u.de + u.a }, { c: [-1, 1], nom: w.de + w.a }];
     const inconnue = `${lettre(R)}…`;
     return {
-        gaucheTexte: sommeTexte(termes), gaucheHtml: sommeHtml(termes),
-        droiteTexte: vecTexte(inconnue), droiteHtml: vecHtml(inconnue),
+        gauche: termes, droite: inconnue,
         reponse: lettre(fin),
         fautes: [
             { lettre: dans(ajoute) ? lettre(ajoute) : null, why: `Tu as AJOUTÉ ${w.de}${w.a}. Le signe moins le retourne : − ${w.de}${w.a} = ${w.a}${w.de}, la même flèche dans l'autre sens.` },
@@ -503,8 +572,7 @@ function multiple(rng) {
         ? `On fait ${Math.abs(c[0])} fois le trajet.`
         : `On fait ${Math.abs(c[0])} fois le ${c[1] === 2 ? 'demi' : 'tiers du'} trajet — ${u.de}${u.a} se coupe en ${c[1]} morceaux égaux, et l'on en prend ${Math.abs(c[0])}.`;
     return {
-        gaucheTexte: vecTexte(inconnue), gaucheHtml: vecHtml(inconnue),
-        droiteTexte: sommeTexte(termes), droiteHtml: sommeHtml(termes),
+        gauche: inconnue, droite: termes,
         reponse: lettre(fin),
         fautes: [
             { lettre: dans(signe) ? lettre(signe) : null, why: c[0] < 0
@@ -557,8 +625,7 @@ function combinaisonAvec(S, t1, t2) {
     const inconnue = `${lettre(S)}…`;
     const ecrit = (t) => `${ditCoef(t.c)} × ${t.b.nom}`;
     return {
-        gaucheTexte: vecTexte(inconnue), gaucheHtml: vecHtml(inconnue),
-        droiteTexte: sommeTexte(termes), droiteHtml: sommeHtml(termes),
+        gauche: inconnue, droite: termes,
         reponse: lettre(fin),
         fautes: [
             { lettre: echange && dans(echange) && !egal(echange, fin) ? lettre(echange) : null,

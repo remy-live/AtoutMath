@@ -11722,3 +11722,30 @@ DÉCIDÉ SANS LUI, à lui dire :
   questions, puis quatre ;
 - pas de fiche imprimée : la fiche PDF ne sait pas poser le pavage ni les
   flèches au-dessus des lettres.
+
+> « Oui fais le » — à « Si tu veux une version papier, je peux la faire. »
+
+Donc : la fiche imprimée des trois exercices de vecteurs, pavage et flèches
+au-dessus des lettres compris.
+
+CE QUI A ÉTÉ FAIT (v1307) — les trois exercices de vecteurs ont leur fiche
+(`ui/fiches/vecteurs.js`, « Imprimer » depuis l'exercice) :
+- **Simplifier avec Chasles** : un calcul par bloc — la consigne, l'égalité
+  avec ses flèches, un pointillé SOUS UNE FLÈCHE là où l'on écrit le vecteur ;
+  « décompose en passant par M » a deux places ; le parallélogramme est
+  dessiné à côté quand l'énoncé en parle.
+- **Sur le pavage** (les deux exercices) : un bloc porte le pavage et QUATRE
+  égalités, comme l'exercice 69 — la lettre manquante s'écrit sur le
+  pointillé. Fractions empilées.
+- Le corrigé écrit les réponses en vert, à leur place.
+Les générateurs donnent chaque égalité en « jetons » (vecteur, signe,
+coefficient) ; une seule pose en millimètres, lue par l'aperçu et par le PDF.
+
+MESURÉ : les trois feuilles et deux corrigés REGARDÉS (`tools/ficheEnPdf.mjs`,
+portrait et paysage) — VU : le titre long passait sous « Nom : » sur le
+corrigé, raccourci ; `tests/vecteursFiche.test.mjs`, six épreuves (chaque
+lettre du corrigé vérifie son égalité sur le pavage, rien ne sort d'un bloc
+étroit), cinq défauts remis et vus tomber.
+VU ENSUITE SUR LE CORRIGÉ, et corrigé : deux calculs identiques côte à côte
+(« AB = ? dans ABCD ») — la feuille écarte maintenant ce qu'elle a déjà posé
+(`themesExclus`), une épreuve tire quarante feuilles de douze calculs.

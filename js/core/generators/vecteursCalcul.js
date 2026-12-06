@@ -149,7 +149,16 @@ export const vecteursCalculGenerator = {
         const id = marcheAuRang(Number(ctx.index) || 0, marchesCochees(params, LISTE),
             totalDe(ctx, params), params) || MARCHES[0].id;
         const marche = PAR_ID.has(id) ? id : 'deux';
-        return item(rng, marche, FABRIQUES[marche](rng));
+        // PAS DEUX FOIS LE MÊME CALCUL SUR UNE FEUILLE. Vu sur le corrigé :
+        // « AB = ? dans le parallélogramme ABCD » deux fois côte à côte — la
+        // marche du parallélogramme n'a qu'une poignée de tirages. La feuille
+        // dit ce qu'elle a déjà posé (`themesExclus`), on retire.
+        const deja = new Set((ctx && ctx.themesExclus) || []);
+        let it = item(rng, marche, FABRIQUES[marche](rng));
+        for (let essai = 0; essai < 30 && deja.has(it.meta.theme); essai++) {
+            it = item(rng, marche, FABRIQUES[marche](rng));
+        }
+        return it;
     }
 };
 
@@ -197,9 +206,47 @@ function item(rng, marche, q) {
         schemas: q.schemas || [],
         explanation: q.hints[q.hints.length - 1],
         difficulty: m.diff,
-        meta: { marche, theme: `vc-${marche}`, clef: `${marche}|${q.texte}`,
+        // `theme` DIT LA QUESTION ENTIÈRE, consigne comprise (« ABCD est un
+        // parallélogramme » en fait partie) : c'est ce que la feuille écarte.
+        meta: { marche, theme: `vc-${marche}|${q.consigne}|${q.texte}`, clef: `${marche}|${q.texte}`,
+            // POUR LA FEUILLE (ui/fiches/vecteurs.js) : la consigne, l'égalité
+            // en jetons — ses « … » sont les places où l'on écrit —, et ce
+            // qu'on y écrit. Rémy : « Oui fais le ».
+            papier: {
+                consigne: q.consignePapier || q.consigne,
+                jetons: q.jetonsPapier || jetonsDuTexte(q.texte),
+                reponse: jetonsDeLaReponse(q.reponsePapier || q.reponse),
+                ...(q.parallelogramme ? { parallelogramme: q.parallelogramme } : {})
+            },
             ...(q.schemas && q.schemas.length ? { schemaCorrection: q.schemas[q.schemas.length - 1] } : {}) }
     });
+}
+
+/**
+ * L'ÉGALITÉ EN JETONS, LUE DANS LE TEXTE DE LA QUESTION. Le texte est la
+ * source — c'est lui qui part dans la voix et le carnet — et sa grammaire
+ * tient en cinq mots : « vecteur XY », un signe, « … », « = », « ? ». Une
+ * somme sans « = » est une simplification : on lui ajoute « = … ».
+ */
+export function jetonsDuTexte(texte) {
+    const out = [];
+    const re = /vecteur ([A-Z]{2})|([+−=])|(…|\?)/g;
+    let m;
+    while ((m = re.exec(texte))) {
+        if (m[1]) out.push({ t: 'vec', nom: m[1] });
+        else if (m[2]) out.push({ t: 'op', s: m[2] });
+        else out.push({ t: 'vec', nom: '…' });
+    }
+    if (!out.some(j => j.nom === '…')) out.push({ t: 'op', s: '=' }, { t: 'vec', nom: '…' });
+    return out;
+}
+/** « AC », « 0 », « 2AC », « AM+MB », « MB-MA » → les jetons de la réponse. */
+export function jetonsDeLaReponse(v) {
+    if (v === NUL) return [{ t: 'vec', nom: '0' }];
+    if (/^\d/.test(v)) return [{ t: 'coef', h: v[0] }, { t: 'vec', nom: v.slice(1) }];
+    const m = /^([A-Z]{2})([+-])([A-Z]{2})$/.exec(v);
+    if (m) return [{ t: 'vec', nom: m[1] }, { t: 'op', s: m[2] === '+' ? '+' : '−' }, { t: 'vec', nom: m[3] }];
+    return [{ t: 'vec', nom: v }];
 }
 
 /** Tous les vecteurs qu'on peut écrire avec ces lettres — les bouche-trous. */
@@ -514,6 +561,12 @@ function decomposer(rng) {
     const dire = (v) => libelle(v).replace(/<[^>]+>/g, '');
     return {
         consigne: `Pour n'importe quel point ${M}, à quoi est égal ce vecteur ?`,
+        // SUR LA FEUILLE, DEUX PLACES À REMPLIR et la forme du cours : à
+        // l'écran on choisit parmi quatre écritures, sur le papier on écrit.
+        consignePapier: `Décompose en passant par ${M} :`,
+        jetonsPapier: [{ t: 'vec', nom: A + B }, { t: 'op', s: '=' }, { t: 'vec', nom: '…' },
+            { t: 'op', s: '+' }, { t: 'vec', nom: '…' }],
+        reponsePapier: `${A}${M}+${M}${B}`,
         texte: `vecteur ${A}${B} = … (en passant par ${M}).`,
         html: `${vecHtml(A + B)} = ?`,
         reponse: juste,
@@ -545,6 +598,7 @@ function figureMarche(rng) {
             texte: `vecteur ${A}${B} + vecteur ${A}${D}.`,
             html: `${vecHtml(A + B)} + ${vecHtml(A + D)} = ?`,
             figureHtml: figure(parallelogrammeSvg(nom)),
+            parallelogramme: nom,
             reponse: A + C,
             fautes: [
                 { v: B + D, why: `${B}${D} est l'AUTRE diagonale. La règle du parallélogramme donne celle qui part du point commun ${A}.` },
@@ -566,6 +620,7 @@ function figureMarche(rng) {
             texte: `vecteur ${A}${B} = ?`,
             html: `${vecHtml(A + B)} = ?`,
             figureHtml: figure(parallelogrammeSvg(nom)),
+            parallelogramme: nom,
             reponse: D + C,
             fautes: [
                 { v: C + D, why: `${C}${D} a la bonne direction et la bonne longueur, mais pas le bon SENS : ${A}${B} va de gauche à droite, ${C}${D} de droite à gauche.` },

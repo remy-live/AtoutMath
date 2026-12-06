@@ -158,6 +158,9 @@ import { RENDUS_ALGORITHMES } from './fiches/algorithmes.js';
 // des urnes etc. ». Elles existaient à l'écran ; la feuille n'imprimait que le
 // texte, c'est-à-dire la description du dessin au lieu du dessin.
 import { RENDUS_DONNEES } from './fiches/donnees.js';
+// LES VECTEURS — Rémy, 6 décembre : « Oui fais le » (la version papier). Une
+// famille à part : elle seule pose des flèches au-dessus des lettres.
+import { RENDUS_VECTEURS } from './fiches/vecteurs.js';
 import {
     ENCRE, echapperSheet
 } from './fiches/socle.js';
@@ -315,6 +318,7 @@ export const RENDUS = {
     ...RENDUS_NOMBRES,
     ...RENDUS_ALGORITHMES,
     ...RENDUS_DONNEES,
+    ...RENDUS_VECTEURS,
 };
 
 // ON LA DÉPOSE DANS `ficheRendu`, qui ne l'importe plus.
