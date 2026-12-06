@@ -260,6 +260,9 @@ export const CODES_EXERCICES = {
     'geo-lasers':                 'LZ',   // le rayon LaZer et les miroirs
     'geo-translation-fleche':     'TG',   // La Flèche qui Glisse
     'geo-course-vecteurs':        'CV',   // La Course de Vecteurs
+    'geo-vecteurs-chasles':       'VT',   // les Vecteurs bouT à bouT (Chasles)
+    'geo-vecteurs-multiples':     'VK',   // les Vecteurs multipliés par K
+    'geo-vecteurs-calcul':        'VH',   // les vecteurs (cHasles) au tableau
     'geo-pavage':                 'ST',   // Symétrique par Rapport à Quoi ?
     'geo-mosaique':               'MZ',   // La Mosaïque des Transformations
     'geo-angles':                 'AE',   // Angle Master

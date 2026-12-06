@@ -576,6 +576,26 @@
    au-dessus du pavé sont douze pixels de « Valider » en moins. */
 .hint-schema--pose:has(svg.fd-repere) { margin: 8px auto 4px; }
 
+/* LES VECTEURS SUR LE PAVAGE — core/generators/vecteursPavage.js. Rémy, 6
+   décembre : « As tu fais des exercices sur la relation de Chasles ? »
+
+   LA FLÈCHE EST DE CSS, posée au-dessus des lettres : le texte reste deux
+   lettres (il se copie, se lit à voix haute), et le « … » à compléter se loge
+   dessous comme une lettre. Un trait, puis une pointe en bordure. */
+.vp-egalite { font-size: 1.35em; font-weight: 700; text-align: center; margin: 6px 0 2px;
+    display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; gap: 0 .15em; }
+.vp-vec { position: relative; display: inline-block; padding-top: .42em; margin: 0 .08em; line-height: 1.1; }
+.vp-vec::before { content: ''; position: absolute; left: .05em; right: .3em; top: .2em; border-top: 2px solid currentColor; }
+.vp-vec::after { content: ''; position: absolute; right: .02em; top: .2em; transform: translateY(-50%);
+    border-left: .34em solid currentColor; border-top: .2em solid transparent; border-bottom: .2em solid transparent; }
+.vp-trou { color: var(--primary, #2563eb); }
+.vp-coef { display: inline-flex; align-items: center; margin-right: .1em; }
+.vp-figure { display: block; margin: 6px auto 2px; max-width: 340px; }
+.vp-figure svg { width: 100%; height: auto; display: block; max-height: var(--vp-haut, 200px); margin: 0 auto; }
+/* SUR UN TÉLÉPHONE, LE PAVAGE CÈDE AUX QUATRE BOUTONS — même raison que le
+   repère des fonctions au-dessus. */
+@media (max-width: 600px) { .vp-figure svg { max-height: 24vh; } }
+
 .pb-figure { display: block; margin: 10px auto 4px; max-width: 230px; }
 .pb-figure svg { width: 100%; height: auto; display: block; max-height: 200px; }
 /* LA ROUE EST PLUS PETITE QUE LE SAC : elle est carrée, lui est en hauteur.

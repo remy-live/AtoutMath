@@ -183,6 +183,8 @@ import { lasersGenerator } from '../generators/lasers.js';
 import { intervallesGenerator, ensemblesGenerator, ensemblistesGenerator } from '../generators/intervalles.js';
 import { valeurAbsolueGenerator } from '../generators/valeurAbsolue.js';
 import { fonctionsAffinesGenerator } from '../generators/fonctionsAffines.js';
+import { vecteursPavageGenerator } from '../generators/vecteursPavage.js';
+import { vecteursCalculGenerator } from '../generators/vecteursCalcul.js';
 import { factorisationGenerator } from '../generators/factorisation.js';
 import { calculFractionsGenerator } from '../generators/calculFractions.js';
 import { racinesGenerator } from '../generators/racines.js';
@@ -245,6 +247,10 @@ import {
     // LINÉAIRE, AFFINE, LECTURES, INTERSECTION — Rémy, 2 décembre. Un seul
     // générateur à dix-huit marches, quatre exercices au catalogue.
     fonctionsAffinesGenerator,
+    // LA RELATION DE CHASLES, SUR LE PAVAGE DU MANUEL DE RÉMY — 6 décembre.
+    vecteursPavageGenerator,
+    // ET LES EXERCICES CLASSIQUES — « Oui mais fais aussi des exercices classiques ».
+    vecteursCalculGenerator,
     litteralPuissancesGenerator,
     // La balance n'a pas de générateur — elle a une activité. Sa fiche en a un.
     // Les Serpents sont dans le même cas, et pour la même raison : le jeu se

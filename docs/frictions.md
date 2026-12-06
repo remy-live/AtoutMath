@@ -9027,3 +9027,15 @@ deux** — 19 novembre
   star`) : chaque erreur dans la dernière section coûte les quatre minutes de
   toutes les autres.
 
+
+**La question courante s'appelle `session.item`, pas `session.currentItem`** — 6 décembre
+- *Ce que je voulais faire* — dans `tools/sondeVecteurs.mjs`, cliquer une
+  mauvaise lettre puis la bonne.
+- *Ce qui a coûté* — une passe de sonde (deux minutes) : `currentItem`
+  rendait `undefined`, « une lettre différente de la réponse » désignait
+  n'importe quel bouton, et la mesure de la faute passait AU VERT. Le défaut
+  n'a paru qu'au clic de la bonne réponse, qui ne trouvait rien.
+- *Combien de fois* — |
+- *Ce qui manque* — un `s.questionCourante()` dans `tools/sonde.mjs`, qui
+  rend la question posée et JETTE quand il n'y en a pas — comme `doitExister`
+  pour les sélecteurs.

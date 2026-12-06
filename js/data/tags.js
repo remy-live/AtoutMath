@@ -71,6 +71,12 @@ export const TAGS = {
         // suivent d'une année sur l'autre et se répondent. Rangés sous
         // « Repérage », ils disparaissaient au milieu des coordonnées.
         TRANSFORMATIONS: "Transformations",
+        // LE CHAPITRE DE SECONDE QUI MANQUAIT. Rémy, 6 décembre : « As tu fais
+        // des exercices sur la relation de Chasles ? » — rien ne portait le mot.
+        // À part des transformations : la translation de quatrième DÉPLACE une
+        // figure ; en seconde, le vecteur devient un objet qu'on additionne et
+        // qu'on multiplie, et c'est cela qui se travaille ici.
+        VECTEURS: "Vecteurs",
         ANGLES: "Angles",
         NOTATIONS: "Notations et vocabulaire",
         PRIORITES: "Priorités opératoires",

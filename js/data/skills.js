@@ -1582,6 +1582,27 @@ const BASE = {
         descriptor: 'Écrire x × x sous la forme x², et réduire une somme dont les termes n\'ont pas tous le même degré.',
         lesson: 'UN EXPOSANT COMPTE LES FACTEURS. x × x s\'écrit x², x × x × x s\'écrit x³ : l\'exposant dit COMBIEN DE FOIS la lettre est facteur, rien d\'autre. ON NE REGROUPE QUE CE QUI A LE MÊME DEGRÉ. 2x² + 5x² = 7x² : même partie littérale, donc on additionne les nombres de devant — et l\'exposant NE BOUGE PAS. En revanche 3x² + 2x ne se réduit pas du tout : si x vaut 5, alors x vaut 5 et x² en vaut 25, ce ne sont pas les mêmes objets. Ajouter des x² et des x reviendrait à ajouter des mètres à des mètres carrés. LA MÉTHODE : un sac par degré. On range x³ avec x³, x² avec x², x avec x, les nombres tout seuls avec les nombres tout seuls ; on additionne DANS chaque sac, jamais entre deux sacs ; on écrit du plus haut degré au plus bas. Ainsi 3x² + 2x − 12x donne 3x² − 10x. DEUX PIÈGES. Le premier : tout mettre dans le même sac, et écrire 3x² + 2x = 5x². Le second : ajouter les exposants, et écrire x² + x² = x⁴. Les exposants s\'ajoutent quand on MULTIPLIE (x² × x² = x⁴), jamais quand on additionne — x² + x² = 2x².'
     },
+    // LES VECTEURS DE SECONDE — Rémy, 6 décembre : « As tu fais des exercices
+    // sur la relation de Chasles ? », puis les photos de son manuel (le pavage
+    // de parallélogrammes de l'exercice 69). Deux compétences, et non une :
+    // un élève peut très bien mettre deux flèches bout à bout et ne pas savoir
+    // ce que fait un coefficient négatif — le bilan doit pouvoir le dire.
+    'geo.vecteur.chasles': {
+        label: 'La relation de Chasles',
+        chemin: [D.GEOMETRIQUE, SD.VECTEURS],
+        niveaux: [N.SECONDE],
+        prereqs: ['geo.transfo.translation'],
+        descriptor: 'Additionner et soustraire des vecteurs avec la relation de Chasles, en les mettant bout à bout.',
+        lesson: 'UN VECTEUR EST UN DÉPLACEMENT, PAS UNE POSITION : une direction, un sens, une longueur. On peut donc le faire partir de n\'importe quel point sans le changer. LA RELATION DE CHASLES : AB + BC = AC. Quand un vecteur part du point où le précédent arrive, on les met bout à bout, et on ne garde que le premier point et le dernier — les lettres du milieu se touchent et disparaissent. LE PIÈGE : AB + CD n\'est PAS AD. Les lettres ne se touchent pas : il faut d\'abord déplacer CD pour qu\'il parte de B. SOUSTRAIRE, C\'EST AJOUTER L\'OPPOSÉ : − CD = DC, la même flèche dans l\'autre sens. Donc AB − CD = AB + DC.'
+    },
+    'geo.vecteur.multiple': {
+        label: 'Multiplier un vecteur par un nombre',
+        chemin: [D.GEOMETRIQUE, SD.VECTEURS],
+        niveaux: [N.SECONDE],
+        prereqs: ['geo.vecteur.chasles'],
+        descriptor: 'Lire k × AB et une combinaison a × u + b × v sur une figure, coefficients négatifs et fractionnaires compris.',
+        lesson: 'k × AB A LA MÊME DIRECTION QUE AB. Si k est positif, même sens ; si k est NÉGATIF, sens contraire — c\'est le signe qui retourne la flèche. La longueur est multipliée par la valeur de k sans son signe : 2/3 × AB, c\'est AB coupé en trois morceaux égaux, dont on prend deux. UNE COMBINAISON, comme 3 × AE + 2 × AB, se lit en deux temps : chaque morceau séparément, puis bout à bout depuis le point de départ — c\'est Chasles.'
+    },
     'geo.angles.mesure': {
         label: 'Mesurer un angle au rapporteur',
         chemin: [D.GEOMETRIQUE, SD.ANGLES],

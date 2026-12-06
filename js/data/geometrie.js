@@ -939,6 +939,75 @@ export const geometrieExercises = [
             + "finissez par « posée ailleurs »."
     },
 
+    // ── LA RELATION DE CHASLES — seconde ────────────────────────────────
+    // Rémy, 6 décembre : « As tu fais des exercices sur la relation de
+    // Chasles ? » — non. Puis « Le 1 » (les vecteurs) et « Je te donne des
+    // idées », avec l'exercice 69 de son manuel : un pavage de
+    // parallélogrammes, « Compléter les égalités suivantes par la lettre qui
+    // convient » (core/generators/vecteursPavage.js, deux exercices : mettre
+    // bout à bout, puis multiplier). On LIT le pavage et l'on NOMME un point —
+    // rien ne se trace (la ligne rouge).
+    //
+    // Puis « Classe seconde », « Oui mais fais aussi des exercices
+    // classiques » : ceux du tableau, lettres seules — simplifier, compléter,
+    // décomposer, le parallélogramme et le milieu (vecteursCalcul.js). Rangés
+    // EN PREMIER : c'est par eux qu'on ouvre le chapitre, le pavage vient après.
+    {
+        id: 'geo-vecteurs-calcul',
+        cree: '2026-12-06',
+        title: 'Simplifier avec Chasles',
+        generatorId: 'geo.vecteurs-calcul', activityId: 'buttons',
+        skills: ['geo.vecteur.chasles'],
+        motsClefs: ['vecteur', 'vecteurs', 'Chasles', 'relation de Chasles', 'simplifier',
+            'vecteur nul', 'opposé', 'parallélogramme', 'milieu', 'somme de vecteurs'],
+        tags: {
+            chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.VECTEURS],
+            niveaux: [TAGS.NIVEAU.SECONDE]
+        },
+        instruction: 'Les exercices du tableau, lettres seules : AB + BC = AC. Quand les '
+            + 'lettres ne se touchent pas, on remet la somme dans l\'ordre ; quand il y a un '
+            + 'moins, on retourne le vecteur (− AB = BA). Le vecteur nul vient d\'un chemin qui '
+            + 'revient à son départ — et seulement de lui. Chaque indice DESSINE la chaîne de '
+            + 'flèches mises bout à bout.'
+    },
+    {
+        id: 'geo-vecteurs-chasles',
+        cree: '2026-12-06',
+        title: 'La Relation de Chasles',
+        generatorId: 'geo.vecteurs-pavage', activityId: 'buttons',
+        skills: ['geo.vecteur.chasles'],
+        params: { marches: ['chasles', 'somme', 'debut', 'difference'] },
+        motsClefs: ['vecteur', 'vecteurs', 'Chasles', 'relation de Chasles', 'somme de vecteurs',
+            'différence', 'opposé', 'pavage', 'parallélogramme'],
+        tags: {
+            chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.VECTEURS],
+            niveaux: [TAGS.NIVEAU.SECONDE]
+        },
+        instruction: 'Sur le pavage, chaque égalité a une lettre qui manque : on la trouve en '
+            + 'suivant les flèches avec le doigt, le long des côtés. AB + BC = AC : quand les '
+            + 'lettres du milieu se touchent, on garde la première et la dernière. Quand elles '
+            + 'ne se touchent pas, on DÉPLACE le second vecteur pour qu\'il parte du bout du '
+            + 'premier. Et soustraire un vecteur, c\'est ajouter la même flèche retournée.'
+    },
+    {
+        id: 'geo-vecteurs-multiples',
+        cree: '2026-12-06',
+        title: 'Multiples et Combinaisons de Vecteurs',
+        generatorId: 'geo.vecteurs-pavage', activityId: 'buttons',
+        skills: ['geo.vecteur.multiple'],
+        params: { marches: ['multiple', 'combinaison'] },
+        motsClefs: ['vecteur', 'vecteurs', 'colinéaire', 'multiple', 'combinaison linéaire',
+            'Chasles', 'pavage', 'coefficient'],
+        tags: {
+            chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.VECTEURS],
+            niveaux: [TAGS.NIVEAU.SECONDE]
+        },
+        instruction: 'P… = −2/3 IL, A… = 3AE + 2AB : le coefficient dit combien de fois on fait '
+            + 'le trajet, et son SIGNE dit dans quel sens — négatif, on retourne la flèche. Une '
+            + 'combinaison se lit morceau par morceau, puis bout à bout depuis le point de départ : '
+            + 'c\'est encore Chasles.'
+    },
+
     {
         // LA COURSE DE VECTEURS, demandée par Rémy : « j'aimerais bien le jeu
         // course de vecteur Vector Racer / Racetrack ».

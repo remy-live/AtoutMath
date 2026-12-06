@@ -11633,3 +11633,92 @@ LIMITES :
 - sur téléphone, le vaisseau aligné sous le réticule reste caché par le
   chasseur, comme dans la page d'origine — on le lit avant de s'aligner.
 
+
+### 90. « As tu fais des exercices sur la relation de Chasles ? » — 6 décembre
+
+> « As tu fais des exercices sur la relation de Chasles ? »
+
+Non : aucun exercice, aucune compétence, aucun automatisme ne portait le mot.
+La plus proche était « La Course de Vecteurs », qui additionne des vecteurs
+sans jamais écrire la relation. Trois lectures proposées (vecteurs de
+seconde, longueurs sur une droite, angles adjacents). Réponse :
+
+> « Le 1 » — « Je te donne des idées »
+
+Avec deux photos d'un manuel de seconde :
+- exercice 68 : « On considère les vecteurs u et v ainsi que le point A.
+  Construire les points B, C et D tels que AB = −3u ; AC = 7/4 v et
+  AD = 3/2 u − 2v » (sur un quadrillage) ;
+- exercices 69 et 70 : un PAVAGE de parallélogrammes, vingt-quatre nœuds
+  nommés A à X colonne par colonne (A, B, C, D en bas de la première
+  colonne… ; E, F, G, H ensuite), et « Compléter les égalités suivantes
+  par la lettre qui convient » :
+  FS − NU = R… ; P… = −2/3 IL ; A… = 3AE + 2AB ; T… = −2AI − 2/3 AD.
+
+LA LIGNE ROUGE TIENT : on ne trace rien. L'élève LIT le pavage et nomme un
+point ; l'exercice 68, qui demande de construire, reste au cahier — c'est le
+geste.
+
+> « Classe seconde » — « Oui mais fais aussi des exercices classiques »
+
+Donc, en plus du pavage : les exercices de calcul vectoriel qu'on fait au
+tableau — SIMPLIFIER une somme (AB + CA = CB), une différence (MA − MB = BA),
+reconnaître le vecteur nul (AB + BC + CA), compléter une égalité
+(AC + … = AD), décomposer en passant par un point, le parallélogramme
+(AB + AD = AC) et le milieu (IA + IB = 0).
+
+CE QUI A ÉTÉ FAIT (v1306) — un chapitre neuf, « Vecteurs », en seconde ; deux
+compétences (`geo.vecteur.chasles`, `geo.vecteur.multiple`) ; trois exercices,
+à choisir parmi des propositions — la réponse est un vecteur ou une lettre,
+elle ne se tape pas au pavé numérique.
+
+**Simplifier avec Chasles** (`core/generators/vecteursCalcul.js`) — les
+exercices classiques, lettres seules, sept marches :
+- deux vecteurs dans l'ordre (AB + BC) ou non (BC + AB) ;
+- trois vecteurs mélangés ;
+- une différence : XY − ZY, et MA − MB = BA ;
+- le vecteur nul (AB + BC + CA ; AB − AC + BC) — et une fois sur trois, trois
+  vecteurs qui NE font PAS le vecteur nul (AB + BC + AC = 2AC) ;
+- compléter : AB + … = AC, … + BC = AC, AB − … = AC ;
+- décomposer AB en passant par un point M (AM + MB, ou MB − MA) ;
+- le parallélogramme (AB + AD = AC ; AB = DC, figure posée) et le milieu
+  (IA + IB = 0).
+Chaque leurre est la réponse d'une faute nommée — le vecteur à l'envers, les
+lettres prises dans l'ordre où elles sont écrites, le signe moins oublié, le
+vecteur nul vu partout —, et chaque indice DESSINE la chaîne des flèches mises
+bout à bout, puis la flèche du résultat.
+
+**La Relation de Chasles** et **Multiples et Combinaisons de Vecteurs**
+(`core/generators/vecteursPavage.js`) — l'exercice 69 du manuel : le même
+pavage de parallélogrammes, nœuds nommés A à X colonne par colonne, et
+« complète par la lettre qui convient » :
+- Chasles bout à bout ; une somme dont les lettres ne se touchent pas ;
+  retrouver le point de DÉPART (…K = GS) ; une différence (FS − NU = R…) ;
+- un multiple (P… = −2/3 IL) ; une combinaison (A… = 3AE + 2AB, et depuis un
+  autre point : T… = −2AI − 2/3 AD).
+Les indices fléchent le pavage : les vecteurs donnés, puis le chemin depuis
+le point de départ, puis le résultat entouré. Les fractions sont en colonnes.
+
+LA LIGNE ROUGE : on lit, on nomme ; rien ne se trace. L'exercice 68 (construire
+B, C, D sur un quadrillage) reste au cahier.
+
+MESURÉ :
+- les quatre égalités de l'exercice 69 retombent sur les lettres du manuel
+  avec ce pavage (X, N, O, B) ;
+- `tests/vecteursPavage.test.mjs` : mille questions par marche, l'égalité
+  relue dans le texte et refaite sur le pavage ; cinq défauts remis, vus
+  tomber ;
+- `tests/vecteursCalcul.test.mjs` : cinq cents questions par marche, refaites
+  avec des coordonnées tirées au hasard (le parallélogramme et le milieu avec
+  les leurs) — une seule proposition juste parmi les quatre ; six défauts
+  remis, vus tomber ;
+- `tools/sondeVecteurs.mjs`, au téléphone et à l'ordinateur, treize marches :
+  flèche posée au-dessus des lettres, propositions dans l'écran, bonne réponse
+  comptée, mauvaise réponse qui dit sa faute, indice dessiné — 134 exigences,
+  aucune fenêtre native ni erreur de page.
+
+DÉCIDÉ SANS LUI, à lui dire :
+- l'aide d'usage s'applique comme ailleurs : deux propositions aux premières
+  questions, puis quatre ;
+- pas de fiche imprimée : la fiche PDF ne sait pas poser le pavage ni les
+  flèches au-dessus des lettres.
