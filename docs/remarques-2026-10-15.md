@@ -11749,3 +11749,26 @@ lettre du corrigé vérifie son égalité sur le pavage, rien ne sort d'un bloc
 VU ENSUITE SUR LE CORRIGÉ, et corrigé : deux calculs identiques côte à côte
 (« AB = ? dans ABCD ») — la feuille écarte maintenant ce qu'elle a déjà posé
 (`themesExclus`), une épreuve tire quarante feuilles de douze calculs.
+
+### 91. « On a ce genre d exercice la c est sur labomep » — 6 décembre
+
+> « On a ce genre d exercice la c est sur labomep »
+
+Deux photos d'une séquence Labomep « calcul algébrique » (dix exercices) :
+développement de (ax+b)(cx+d) niveaux 1 et 2 ; bilan des identités
+remarquables (ax+b)² ; factorisation par ax+b niveaux 1, 2, 3 ; reconnaître un
+carré remarquable (x ± b)² puis (ax ± b)² ; factorisation maximale de
+c² − (ax+b)² puis de (ax+b)² − (cx+d)².
+
+L'exercice ouvert, « Factorisation en utilisant un facteur commun » :
+« Tu dois factoriser l'expression f(x) = (−4x+2)(x−2) + 4(x−2) et tu as droit
+à 6 étapes. La solution doit être donnée sous la forme la plus factorisée
+possible avec des facteurs de la forme ax+b avec a et b entiers les plus
+proches de 0 possibles ou k avec k entier. Appuie sur la touche Entrée pour
+tester tes calculs. Clique sur OK seulement pour répondre à la question. »
+L'élève a écrit (x−2)(−4x+6) ; « Il reste 5 essais et une validation » — la
+forme attendue est −2(x−2)(2x−3).
+
+CE QUI FAIT L'EXERCICE : on écrit l'expression ENTIÈRE, ligne après ligne ;
+chaque ligne est TESTÉE (égale ou non à la précédente) sans être notée ; on
+ne valide qu'à la fin, et la fin doit être factorisée AU MAXIMUM.
