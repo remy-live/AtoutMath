@@ -12125,3 +12125,23 @@ la sonde du vérificateur du balayage, et gardée par une épreuve vue tomber.
   déclarés (ou nommés comme crochets locaux) : les traits de cote se voient,
   la fiche en sombre se lit. « AtoutMath » a retrouvé sa graisse.
 - **E9** : rien, comme Rémy l'a dit.
+
+### 97. Les huit décisions qui restaient — 7 décembre
+
+À sa question « dis moi quoi trancher », Rémy a répondu aux huit questions
+posées (ma recommandation était proposée en premier) :
+
+- **Triangles semblables** (4e, aucun exercice) : « Oui, rattacher Thalès ».
+- **La suite** : « Les « moyen » d'abord, puis le QCM » — les 22 défauts
+  « moyen » du balayage (docs/audit-2026-12.md), puis le QCM du professeur.
+  (Ma recommandation était l'inverse ; c'est la sienne qui vaut.)
+- **QCM, plusieurs bonnes réponses** : « Note partielle » — bonnes cochées
+  moins fausses cochées, jamais sous zéro, et l'élève lit « plusieurs
+  réponses possibles ».
+- **QCM, pénalité** : « Non par défaut, en option » — sa règle du défi, avec
+  une case « Je ne sais pas » qui ne coûte rien.
+- **QCM, hors ligne** : « Rangé au serveur » — le lien et le QR le désignent.
+- **QCM, ordre** : « Le même, mélange en option ».
+- **QCM, banque partagée** : « Plus tard, en copie » — les collègues de son
+  serveur, chacun sa version.
+- **QCM, clé lisible dans la page** : « Oui, le serveur recalcule ».
