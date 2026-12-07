@@ -30,6 +30,7 @@
 // pour deux papiers du même logiciel divergeraient au premier réglage.
 
 import { nomCompetence } from '../core/bilan.js';
+import { nombreLisible } from '../core/reponseLisible.js';
 import { A4, ENCRE, MARGE, feuille, lisible, paragraphe, teinteNiveau } from './bilanPdf.js';
 import { chargerJsPDF } from './printSheet.js';
 import { ecrireSymboles } from './ficheRendu.js';
@@ -198,8 +199,8 @@ function erreurQuiRevient(doc, f, bilan) {
     // sous un titre — « aire d'un rectangle de 12 m sur 4 m ». En tête d'un
     // cadre, cela se lit comme une phrase coupée en deux.
     const enonce = String(t.questionText || nomCompetence(t.skillId));
-    const titre = `${enonce.charAt(0).toUpperCase()}${enonce.slice(1)} — écrit : ${t.given}`
-        + `   ·   attendu : ${t.expected}`;
+    const titre = `${enonce.charAt(0).toUpperCase()}${enonce.slice(1)} — écrit : ${nombreLisible(t.given)}`
+        + `   ·   attendu : ${nombreLisible(t.expected)}`;
     const l1 = doc.splitTextToSize(lisible(titre), A4.w - 2 * MARGE - 8);
     l1.forEach(l => { doc.text(l, MARGE + 4, f.y + 5); f.y += 4.8; });
     if (t.misconception || t.count > 1) {

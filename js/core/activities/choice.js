@@ -351,7 +351,11 @@ export function mount(container, session, opts = {}) {
         const answer = (el) => {
             if (destroyed || el.dataset.eliminated === '1') return;
             const value = choices[Number(el.dataset.idx)].value;
-            const result = session.submit(value, { element: el });
+            // COMBIEN DE CARTES ÉTAIENT ENCORE JOUABLES : à une seule, la
+            // bonne réponse n'est plus un choix (voir `parElimination` dans
+            // itemSession.submit).
+            const restantes = cells.filter(c => c.dataset.eliminated !== '1').length;
+            const result = session.submit(value, { element: el, restantes });
             if (result.ignored) return;
 
             styleFeedback(el, result.correct, opts.variant);

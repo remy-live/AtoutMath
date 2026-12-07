@@ -233,7 +233,9 @@ export class BaseGame {
             explanation: snapshot.customMessage || '',
             attemptIndex: snapshot.attemptIndex || 0,
             partiel: !!snapshot.partiel,
-            itemSeed: snapshot.itemSeed || null
+            itemSeed: snapshot.itemSeed || null,
+            // UNE ERREUR DE MÉMOIRE, PAS DE CALCUL — voir math_memory.js.
+            ...(snapshot.memoire ? { memoire: true } : {})
         });
         if (!snapshot.silencieux && (snapshot.customMessage || questionText)) {
             document.dispatchEvent(new CustomEvent('game_feedback', {

@@ -9,6 +9,8 @@
 // information exploitable, ni pour l'élève ni pour le professeur.
 
 import { appreciation, ceQuiVaEtCeQuiReste } from '../core/grading.js';
+import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
+import { nombreLisible } from '../core/reponseLisible.js';
 import { porteHtml as porteDuBac } from './bacASable.js';
 // AU CHARGEMENT POUR SAVOIR S'IL FAUT LE BOUTON, À LA DEMANDE POUR PARTIR.
 // Le libellé porte le NOMBRE d'exercices proposés : il faut donc le savoir au
@@ -192,7 +194,13 @@ function nomsDesNotions(bilan) {
 }
 
 export function reportHtml(bilan, { compact = false } = {}) {
-    const pct = Math.round(bilan.ratioPondere * 100);
+    // LE POURCENTAGE SE RETROUVE À PARTIR DES TUILES QU'IL SURMONTE. C'était
+    // une moyenne des étapes que l'écran ne disait nulle part : « 65 % » au-
+    // dessus de « 16 questions · 14 réussies · 11 du 1er coup », ce qu'aucun
+    // élève ni aucun parent ne pouvait recalculer (balayage de décembre,
+    // ligne B5). Une seule définition partout, celle du professeur : la
+    // réussite du premier coup (ligne B4 ; Rémy : « ok »).
+    const pct = bilan.totalQuestions ? Math.round(100 * bilan.premierEssai / bilan.totalQuestions) : 0;
 
     // LA NOTE EXISTE, MAIS L'ÉLÈVE NE LA VOIT PAS FORCÉMENT. Rémy voulait
     // pouvoir noter sans montrer : le devoir se rend en classe, la note se dit
@@ -206,8 +214,8 @@ export function reportHtml(bilan, { compact = false } = {}) {
         : `<div class="report-note report-note--nograde">
                <div class="report-note-value">${pct}<span class="report-note-scale">%</span></div>
                <div class="report-note-label">${bilan.noteCachee
-                   ? 'de réussite — la note est enregistrée pour ton professeur'
-                   : 'de réussite'}</div>
+                   ? 'du premier coup — la note est enregistrée pour ton professeur'
+                   : 'du premier coup'}</div>
            </div>`;
 
     const stats = `
@@ -243,8 +251,8 @@ export function reportHtml(bilan, { compact = false } = {}) {
         <ul class="report-miss-list">
             ${rates.slice(0, 8).map(q => `
                 <li class="report-miss">
-                    <div class="report-miss-q">${escapeHtml(q.questionText)}</div>
-                    <div class="report-miss-a">Ta réponse : <b>${escapeHtml(q.donne)}</b> — attendu : <b>${escapeHtml(q.attendu)}</b></div>
+                    <div class="report-miss-q">${afficherEnColonnes(q.questionText)}</div>
+                    <div class="report-miss-a">Ta réponse : <b>${afficherEnColonnes(nombreLisible(q.donne))}</b> — attendu : <b>${afficherEnColonnes(nombreLisible(q.attendu))}</b></div>
                     ${q.diagnostic ? `<div class="report-miss-why">${escapeHtml(q.diagnostic)}</div>` : ''}
                 </li>`).join('')}
         </ul>` : '';

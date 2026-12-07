@@ -373,8 +373,18 @@ class MathMemory extends BaseGame {
             const carteQuestion = cartes.find(c => c.type === 'question') || null;
             const carteChoisie = carteQuestion
                 ? cartes.find(c => c !== carteQuestion) : null;
+            // ET CE N'EST PAS UNE ERREUR DE CALCUL. Les cartes sont retournées
+            // à l'aveugle : une paire fausse dit qu'on a oublié où était la
+            // carte, pas qu'on croit 6 × 5 = 27. Inscrite au carnet, elle
+            // faisait baisser la maîtrise de la table et paraissait « à
+            // retravailler » sous un écran de fin qui disait « Sans faute ! »
+            // (balayage de décembre, ligne B9). Rémy : « OK » pour qu'elle
+            // reste au journal — le direct la compte parmi les essais — sans
+            // entrer ni au carnet, ni à la maîtrise, ni à la note : c'est le
+            // drapeau `memoire`, que lisent les projections.
             this.onWrongAnswer(null, {
                 silencieux: true,
+                memoire: true,
                 concept: cartes[0].concept,
                 ...(carteQuestion ? {
                     input: carteChoisie.text,

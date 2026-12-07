@@ -375,6 +375,7 @@ function terminerLeTravail() {
     if (meneur && typeof meneur.finish === 'function') {
         try {
             meneur.finish(true, {
+                arrete: 'sonnerie',
                 bilanQuandMeme: 'Le temps est écoulé. Voici ce que tu as fait '
                     + 'jusque-là — ce n\'est pas une séance ratée, c\'est une '
                     + 'séance arrêtée.'

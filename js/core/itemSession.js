@@ -15,6 +15,7 @@ import { getWeakTables } from './stats.js';
 import { defaultPolicy } from './policy.js';
 import { etatDepart, apresReponse } from './aide.js';
 import { laMemeBetiseQuAvant, noterUneQuestion } from './memoireCourte.js';
+import { reponseLisibleDe, valeurLisible } from './reponseLisible.js';
 
 // COMBIEN DE FOIS ON RETIRE AVANT D'ACCEPTER UNE QUESTION DÉJÀ POSÉE.
 //
@@ -402,6 +403,20 @@ export class ItemSession {
     }
 
     /**
+     * LES DEUX RÉPONSES EN FRANÇAIS, quand l'activité ne les a pas dites.
+     * `null` quand on ne sait pas les dire toutes les deux : elles voyagent
+     * ensemble ou pas du tout.
+     */
+    direParDefaut(given) {
+        if (!this.item) return null;
+        if (this.generator && typeof this.generator.lireUneReponse === 'function') return null;
+        const donne = valeurLisible(this.item, given);
+        const attendu = reponseLisibleDe(this.item);
+        if (donne == null || attendu == null) return null;
+        return { given: donne, expected: attendu };
+    }
+
+    /**
      * Soumet une réponse.
      *
      * ── CE QUI JUGE N'EST PAS TOUJOURS CE QUI SE LIT ───────────────────────
@@ -459,14 +474,35 @@ export class ItemSession {
         const intervalle = maintenant - (this.dernierEssaiAt || this.startedAt);
         this.dernierEssaiAt = maintenant;
 
+        // ET QUAND L'ACTIVITÉ N'A RIEN DIT, LES MOTS QUE L'ÉLÈVE A VUS.
+        //
+        // Ce n'est pas deviner la phrase à la place de l'activité : le libellé
+        // d'une proposition EST ce qui était écrit sur le bouton, et « 8,01 »
+        // est ce qu'on écrit au tableau. Sans cela, le bilan et le carnet
+        // écrivaient « Ta réponse : faux1 — attendu : ok » et « attendu :
+        // 8.01 » sous « Écris 801/100 avec une virgule » (balayage de
+        // décembre, ligne A2, vu au navigateur). Un générateur qui relit lui-
+        // même ses réponses (`lireUneReponse`, pour dessiner la correction au
+        // carnet) garde ses formes canoniques : c'est lui qui les traduit.
+        const dire = opts.dire || this.direParDefaut(given);
+
+        // TROUVÉE PAR ÉLIMINATION : après une erreur, il ne restait qu'une
+        // carte. Au premier palier, l'escalier n'en montre que deux ; un élève
+        // qui cliquait au hasard validait donc l'étape — « Tout trouvé ! 4 sur
+        // 4, dont 4 rattrapées », avec zéro bonne réponse du premier coup
+        // (balayage de décembre, ligne B7). Rémy : « ok » pour que ce second
+        // essai ne compte plus au seuil de l'étape. La réponse reste juste,
+        // et dite juste : c'est seulement la PREUVE qui manque.
+        const parElimination = !!verdict.correct && this.attemptIndex > 0 && opts.restantes === 1;
+
         if (!this.isDemo && !this.sansTrace) {
             state.recordAttempt({
                 correct: verdict.correct,
                 // LA PHRASE QUAND IL Y EN A UNE, la forme canonique sinon :
                 // les deux champs voyagent ensemble ou pas du tout, sans quoi
                 // le carnet comparerait une phrase à une chaîne de chiffres.
-                given: opts.dire ? opts.dire.given : given,
-                expected: opts.dire ? opts.dire.expected : this.item.answer,
+                given: dire ? dire.given : given,
+                expected: dire ? dire.expected : this.item.answer,
                 questionText: this.item.prompt.text,
                 skillId: this.item.skillId,
                 itemSeed: this.item.seed,
@@ -478,6 +514,7 @@ export class ItemSession {
                 explanation: this.item.explanation,
                 points,
                 definitif: !!opts.copie,
+                ...(parElimination ? { parElimination: true } : {}),
                 // LE THÈME D'UNE QUESTION D'AUTOMATISMES. Toutes portent le même
                 // exercice, « Épreuve d'Automatismes » : sans le thème, le bilan
                 // ne saurait pas dire que la classe tient les fractions et rate
@@ -564,8 +601,17 @@ export class ItemSession {
                     ? hintAt(this.item, this.hintIndex) : null;
                 let sec;
                 if (!encore) {
+                    // LA RÉPONSE QUE L'ÉLÈVE A PU VOIR, PAS SA FORME RANGÉE.
+                    // « La bonne réponse était : ok » sortait dans 74
+                    // exercices sur 309 — avec le réglage PAR DÉFAUT de
+                    // l'interrogation (balayage de décembre, ligne A1) : le
+                    // QCM de développement range « ok » derrière « 8x + 24 »,
+                    // la fraction « 8|35 », le solide « prisme ». Quand la
+                    // réponse ne se dit pas en mots (une grille, une figure),
+                    // on ne la remplace pas par sa sérialisation.
+                    const lisible = reponseLisibleDe(this.item);
                     sec = this.policy.correction === 'reponse'
-                        ? `La bonne réponse était : ${this.item.answer}`
+                        ? (lisible ? `La bonne réponse était : ${lisible}` : 'Ce n\'est pas la bonne réponse.')
                         : (verdict.misconception || this.item.explanation);
                 } else {
                     sec = verdict.misconception || prochainIndice

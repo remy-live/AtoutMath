@@ -75,8 +75,39 @@ const BAS = String.raw`(?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?!\d))|` + COTE;
 // à plat « = 9/8. », c'est-à-dire la dernière fraction de presque toutes les
 // corrections. MESURÉ : 36 exercices. On ne refuse plus que le signe SUIVI
 // D'UN CHIFFRE, qui seul fait un nombre décimal.
+// UN GROUPE ENTRE PARENTHÈSES, ET UNE LETTRE SEULE.
+//
+// Le balayage de décembre (docs/audit-2026-12.md, ligne A3) a trouvé trois
+// corrections centrales encore à plat : « (5 × 7)/(8 × 9) » à CHAQUE question
+// du produit de fractions, entre deux fractions déjà empilées ; « (8√5)/5 »
+// dans les racines ; « 1/n » et « n/1 » dans l'inverse. Le motif ne savait ni
+// les parenthèses ni la lettre minuscule. Un groupe s'empile SANS ses
+// parenthèses — au tableau, la barre de fraction en tient lieu.
+const GROUPE = String.raw`\([^()/]{1,40}\)`;
+const LETTRE_HAUT = String.raw`\d*[a-z](?![a-z])`;
+const LETTRE_BAS = String.raw`[a-z](?![a-z])`;
 const FRACTION = new RegExp(
-    '(^|[\\s(=≈<>+×÷−-])(' + COTE + ')\\s*/\\s*(' + BAS + ')(?![\\w/]|[.,]\\d)', 'g');
+    '(^|[\\s(=≈<>+×÷−-])(' + GROUPE + '|' + COTE + '|' + LETTRE_HAUT + ')\\s*/\\s*('
+    + GROUPE + '|' + BAS + '|' + LETTRE_BAS + ')(?![\\w/]|[.,]\\d)', 'g');
+
+// MAIS « 9,81 m/s » EST UNE UNITÉ, et une unité ne s'empile pas au tableau.
+// Deux lettres minuscules seules forment une fraction (« a/b », « x/y ») sauf
+// quand l'une est une unité de mesure.
+const UNITES_HAUT = new Set(['m', 'g', 'l', 'L']);
+const UNITES_BAS = new Set(['s', 'h', 'l', 'L', 'j']);
+const estUneUnite = (haut, bas) => /^[a-z]$/i.test(haut) && /^[a-z]$/i.test(bas)
+    && (UNITES_HAUT.has(haut) || UNITES_BAS.has(bas));
+const sansParentheses = (t) => /^\(.*\)$/.test(t) ? t.slice(1, -1).trim() : t;
+
+/** Les fractions d'un texte, unités écartées : `[index, longueur, avant, haut, bas]`. */
+function* fractionsDe(t) {
+    FRACTION.lastIndex = 0;
+    let m;
+    while ((m = FRACTION.exec(t)) !== null) {
+        if (estUneUnite(m[2], m[3])) continue;
+        yield m;
+    }
+}
 
 /**
  * ÉCRIT EN COLONNE LES FRACTIONS D'UN TEXTE ORDINAIRE.
@@ -92,21 +123,17 @@ const FRACTION = new RegExp(
 export function enColonnes(texte) {
     const t = String(texte == null ? '' : texte);
     let sortie = '', reste = 0;
-    FRACTION.lastIndex = 0;
-    let m;
-    while ((m = FRACTION.exec(t)) !== null) {
+    for (const m of fractionsDe(t)) {
         sortie += echapper(t.slice(reste, m.index)) + echapper(m[1])
-            + fractionColonne(m[2], m[3]);
+            + fractionColonne(sansParentheses(m[2]), sansParentheses(m[3]));
         reste = m.index + m[0].length;
     }
     return sortie + echapper(t.slice(reste));
 }
 
 /** Y a-t-il encore une fraction écrite EN LIGNE dans ce texte ? */
-export const porteUneFractionEnLigne = (texte) => {
-    FRACTION.lastIndex = 0;
-    return FRACTION.test(String(texte == null ? '' : texte));
-};
+export const porteUneFractionEnLigne = (texte) =>
+    !fractionsDe(String(texte == null ? '' : texte)).next().done;
 
 // ── CE QU'UN LIBELLÉ DE PROPOSITION A LE DROIT DE CONTENIR ───────────────
 //

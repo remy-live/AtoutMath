@@ -24,6 +24,7 @@
 import { getGenerator } from './registry.js';
 import { getExerciseById } from '../data/catalog.js';
 import { makeRng } from './ids.js';
+import { valeurLisible, nombreLisible } from './reponseLisible.js';
 
 /** Le texte d'un énoncé, nettoyé de ce qui ne compte pas pour le comparer. */
 export function normaliserEnonce(t) {
@@ -78,6 +79,33 @@ function refaireLItem(q, exerciseId) {
     if (!item || !item.prompt) return null;
     if (normaliserEnonce(item.prompt.text) !== normaliserEnonce(q.questionText)) return null;
     return { gen, item };
+}
+
+/**
+ * LES DEUX RÉPONSES D'UNE ERREUR ANCIENNE, EN FRANÇAIS.
+ *
+ * Les erreurs écrites avant `core/reponseLisible.js` portent la forme rangée :
+ * « ta réponse : faux1, attendu : ok », « attendu : 8.01 » (balayage de
+ * décembre, ligne A2). On ne réécrit pas le journal — il est en ajout seul —,
+ * on RELIT : la question se refabrique depuis sa graine, et la proposition
+ * rangée sous « faux1 » retrouve le libellé que l'élève avait sous les yeux.
+ *
+ * On ne refabrique QUE ce qui a l'air rangé : une carte déjà lisible ne coûte
+ * rien de plus.
+ *
+ * @returns {{given: string, expected: string} | null}
+ */
+export function lectureDuCarnet(q, exerciseId) {
+    if (!q) return null;
+    const range = (v) => v != null && /^(ok|faux\d*|vrai\d*)$|\||^-?\d+\.\d+$/.test(String(v).trim());
+    if (!range(q.input) && !range(q.expected)) return null;
+    const refait = refaireLItem(q, exerciseId);
+    const lire = (v) => {
+        if (v == null || v === '') return '';
+        const lu = refait ? valeurLisible(refait.item, v) : null;
+        return lu || nombreLisible(v);
+    };
+    return { given: lire(q.input), expected: lire(q.expected) };
 }
 
 /**

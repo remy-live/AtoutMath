@@ -372,6 +372,13 @@ export const state = {
             // itemSession.submit). Sans ce drapeau, le meneur attendait un
             // second essai qui ne viendrait jamais, et l'étape ne finissait pas.
             definitif: !!a.definitif,
+            // TROUVÉE PAR ÉLIMINATION — voir itemSession.submit. Absent
+            // ailleurs, comme le thème.
+            ...(a.parElimination ? { parElimination: true } : {}),
+            // UNE ERREUR DE MÉMOIRE (une paire du Memory retournée à
+            // l'aveugle) : au journal, mais ni au carnet, ni à la maîtrise, ni
+            // à la note. Voir math_memory.js.
+            ...(a.memoire ? { memoire: true } : {}),
             // Le thème d'une question d'automatismes — voir itemSession.submit.
             // Absent partout ailleurs : on ne l'écrit pas pour rien.
             ...(a.theme ? { theme: a.theme } : {}),

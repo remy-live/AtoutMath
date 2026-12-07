@@ -31,7 +31,10 @@ test('UNE PAIRE FAUSSE N\'OUVRE PLUS DE FENÊTRE', () => {
     // Le bloc qui traite la non-correspondance.
     const i = JEU.indexOf('DEUX CARTES QUI NE VONT PAS ENSEMBLE');
     assert.ok(i > 0, 'le cas de la paire fausse doit être écrit et expliqué');
-    const bloc = JEU.slice(i, i + 2600);
+    // LE BLOC ENTIER, jusqu'au retournement des cartes — pas une fenêtre de
+    // caractères, qui se périme au premier commentaire ajouté (c'est arrivé :
+    // celui de la ligne B9 du balayage de décembre).
+    const bloc = JEU.slice(i, JEU.indexOf('regTimeout(', i));
     assert.match(bloc, /silencieux: true/,
         'la tentative s\'enregistre, mais rien ne s\'ouvre');
 
@@ -46,7 +49,10 @@ test('UNE PAIRE FAUSSE N\'OUVRE PLUS DE FENÊTRE', () => {
 
 test('CE QU\'ON NOTE DIT VRAI, ET SEULEMENT QUAND IL Y A QUELQUE CHOSE À DIRE', () => {
     const i = JEU.indexOf('DEUX CARTES QUI NE VONT PAS ENSEMBLE');
-    const bloc = JEU.slice(i, i + 2600);
+    const bloc = JEU.slice(i, JEU.indexOf('regTimeout(', i));
+    // ET CE N'EST PAS UNE ERREUR DE CALCUL : ni carnet, ni maîtrise, ni note
+    // (balayage de décembre, ligne B9 ; Rémy : « OK »).
+    assert.match(bloc, /memoire: true/, 'la paire fausse n\'est plus marquée erreur de mémoire');
 
     // Une paire, c'est une opération et son résultat : l'ordre des deux clics
     // ne dit rien, donc on range les cartes avant d'écrire.

@@ -38,14 +38,16 @@ const M = lire('js/ui/leMoment.js');
 const UI = lire('js/ui/reportUI.js');
 
 test('LE CHRONOMÈTRE DEMANDE LE BILAN — IL NE L\'ESPÈRE PLUS', () => {
-    assert.match(M, /meneur\.finish\(true, \{\s*\n\s*bilanQuandMeme:/);
+    // ET IL DIT QUE C'EST LA SONNERIE (balayage de décembre, ligne B3) : le
+    // bilan de classe garde l'interrogation arrêtée, pas celle qu'on ferme.
+    assert.match(M, /meneur\.finish\(true, \{\s*\n\s*arrete: 'sonnerie',\s*\n\s*bilanQuandMeme:/);
     assert.match(M, /Le temps est écoulé\. Voici ce que tu as fait/);
     // Et la phrase ne le laisse pas croire qu'il a échoué : il a été arrêté.
     assert.match(M, /ce n\\'est pas une séance ratée, c\\'est une/);
 });
 
 test('ET `finish` SAIT LA DIFFÉRENCE ENTRE PARTIR ET ÊTRE ARRÊTÉ', () => {
-    assert.match(R, /finish\(aborted = false, \{ bilanQuandMeme = '' \} = \{\}\) \{/);
+    assert.match(R, /finish\(aborted = false, \{ bilanQuandMeme = '', arrete = null \} = \{\}\) \{/);
     assert.match(R, /if \(aborted && !bilanQuandMeme\) return;/);
     assert.match(R, /enTete: bilanQuandMeme/);
 });

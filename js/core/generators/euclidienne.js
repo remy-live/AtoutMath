@@ -207,7 +207,10 @@ export const euclidienneGenerator = {
             choices: finalizeChoices(rng, [
                 { value: bonne, label: etiq(r, b, q), correct: true },
                 ...leurres.map(l => ({ value: l.v, label: l.html, why: l.why }))
-            ], { count: 4, filler: () => `${q + 1} + ${r}/${b}` }),
+            // LE BOUCHE-TROU S'EMPILE COMME LES AUTRES. Écrit à plat parmi
+            // trois fractions en colonnes, il se repérait sans rien calculer
+            // (balayage de décembre, ligne A7).
+            ], { count: 4, filler: () => ({ value: `${q + 1} + ${r}/${b}`, label: etiq(r, b, q + 1) }) }),
             hints: [
                 `Fais d'abord la division euclidienne : ${egalite}.`,
                 `${a} paquets de ${b}, c'est ${q} entiers, et il reste ${r} sur ${b}.`

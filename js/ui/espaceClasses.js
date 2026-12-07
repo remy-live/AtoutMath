@@ -1410,8 +1410,14 @@ function rangHtml(e, maintenant) {
     // Le compte d'enfants doit être CONSTANT, sans quoi le prochain qui ajoute
     // quelque chose à cette ligne repose le même piège (voir `.ec-rang` dans
     // css/ui.css : c'est la deuxième fois).
+    //
+    // ET IL DIT CE QU'IL COMPTE : des ESSAIS. « 6 / 9 » se lisait comme six
+    // questions sur neuf, à côté d'un bilan qui disait 3 sur 6 du premier coup
+    // pour le même travail (balayage de décembre, ligne B4). Rémy : « ok »
+    // pour « 6 justes sur 9 essais ».
     const score = e.total
-        ? `<span class="ec-score${e.justes / e.total >= 0.7 ? ' ec-score--bien' : ''}">${e.justes} / ${e.total}</span>`
+        ? `<span class="ec-score${e.justes / e.total >= 0.7 ? ' ec-score--bien' : ''}">${e.justes} juste${
+            e.justes > 1 ? 's' : ''} sur ${e.total} essai${e.total > 1 ? 's' : ''}</span>`
         : '<span class="ec-score ec-score--vide" aria-hidden="true"></span>';
     return `
     <div class="ec-rang-hote${ouverte ? ' ec-rang-hote--ouverte' : ''}">
@@ -2955,7 +2961,7 @@ function tableauBilanHtml(lignes) {
         </div>
         <div class="ec-table-cadre"><table class="ec-table ec-table--bilan">
             <thead><tr>
-                <th>Élève</th><th>Questions</th><th>Réussite</th>
+                <th>Élève</th><th>Questions</th><th title="Une question trouvée au deuxième essai compte comme rattrapée, comme dans Par séance">Du 1<sup>er</sup> coup</th>
                 <th>Travail</th><th>Erreurs ouvertes</th><th>Dernière note</th>
             </tr></thead>
             <tbody>${trieurDuBilan(ordreDesBilans)(lignes).map(l => {

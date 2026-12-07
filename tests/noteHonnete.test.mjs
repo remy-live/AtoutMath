@@ -158,7 +158,7 @@ test('LE DÉFAUT NE PEUT PLUS REVENIR PAR LA PORTE D\'OÙ IL EST SORTI', () => {
         'l\'entonnoir ne doit plus inventer le numéro d\'essai');
     assert.match(st, /const identite = identifierLaQuestion\(a, ctx\);/);
     const gr = readFileSync(new URL('../js/core/grading.js', import.meta.url), 'utf8');
-    assert.match(gr, /const itemList = tousLesItems\.filter\(it => !it\.partiel\);/);
+    assert.match(gr, /const itemList = tousLesItems\.filter\(it => !it\.partiel\b/);
 });
 
 test('COMBIEN DE MODULES COMPTENT ENCORE LEURS ESSAIS EUX-MÊMES', () => {

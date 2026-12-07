@@ -89,6 +89,19 @@ function armerAuto(valeur) {
     } catch (e) { /* navigation privée */ }
 }
 
+/**
+ * CE QUE L'ÉCRAN DE FIN DIT DES RÉPONSES TROUVÉES PAR ÉLIMINATION. Sans cette
+ * phrase, l'élève qui a bien cliqué la bonne carte lisait « Tu as 0 bonne
+ * réponse » et ne comprenait pas pourquoi : il en a donné quatre justes.
+ */
+function parEliminationDit(ensemble) {
+    const n = ensemble ? ensemble.size : 0;
+    if (!n) return '';
+    return n > 1
+        ? ` Les ${n} trouvées quand il ne restait qu'une carte ne comptent pas : il faut les trouver parmi plusieurs.`
+        : ' Celle trouvée quand il ne restait qu\'une carte ne compte pas : il faut la trouver parmi plusieurs.';
+}
+
 export class Runner {
     /**
      * @param {Object} cfg
@@ -296,7 +309,13 @@ export class Runner {
                 titre: s.title || '',
                 exerciseId: s.exercise ? s.exercise.id : null,
                 questions: Math.max(0, Math.floor(Number(s.nbItems) || 0)),
-                requis: seuilRequis(s)
+                requis: seuilRequis(s),
+                // CE QUI COMPTE À LA NOTE, dit une fois au départ. Un jeu de
+                // récompense, une étape facultative et un mot du professeur ne
+                // se notent pas ; les autres étapes, si — même celles que la
+                // sonnerie empêche d'atteindre (voir `gradeRun`).
+                bonus: !!s.bonus,
+                compte: !(s.bonus || s.facultatif || estUnMessage(s))
             }))
         });
 
@@ -1273,6 +1292,9 @@ export class Runner {
         // CELLES QU'IL A EUES DU PREMIER COUP, et c'est une autre chose que
         // `itemsSolved` — voir `showStepResult`.
         this.itemsPremierCoup = new Set();
+        // CELLES QU'IL A TROUVÉES QUAND IL NE RESTAIT QU'UNE CARTE : justes,
+        // mais hors du seuil — et l'écran de fin doit dire pourquoi.
+        this.itemsParElimination = new Set();
         this.autonomousCounter = 0;
         // L'ÉTAPE EST-ELLE DÉJÀ JOUÉE ? Voir `onAttempt` : le drapeau se pose
         // dès la question décisive, la conclusion s'affiche une seconde et
@@ -1882,6 +1904,8 @@ export class Runner {
         // entrepôts » en haut et « 4 bonnes réponses sur 4 » dans le bilan.
         // Rémy : « pas très logique ». Non.
         if (this.etapeClose) return;
+        // UNE ERREUR DE MÉMOIRE NE COMPTE PAS : voir math_memory.js.
+        if (payload.memoire) return;
 
         const key = payload.itemSeed || `auto_${this.autonomousCounter}`;
         const maxTries = this.policy.maxAttemptsPerItem;
@@ -1890,7 +1914,11 @@ export class Runner {
         if (resolved) {
             this.itemsResolved.add(key);
             if (!payload.itemSeed) this.autonomousCounter++;
-            if (payload.correct) this.itemsSolved.add(key);
+            // UNE BONNE RÉPONSE TROUVÉE PAR ÉLIMINATION ferme la question
+            // sans compter au seuil : il ne restait qu'une carte (voir
+            // `parElimination` dans itemSession.submit ; Rémy : « ok »).
+            if (payload.correct && !payload.parElimination) this.itemsSolved.add(key);
+            if (payload.correct && payload.parElimination && this.itemsParElimination) this.itemsParElimination.add(key);
             // DU PREMIER COUP, OU PAS. C'est le chiffre que l'écran de fin
             // d'étape annonçait à tort — voir `showStepResult`.
             //
@@ -2566,7 +2594,8 @@ export class Runner {
                     ? `${posees} sur ${posees}, dont ${reprises} rattrapée${reprises > 1 ? 's' : ''} `
                         + 'après une erreur. Se corriger, c\'est apprendre.'
                     : `${solved} bonne${solved > 1 ? 's' : ''} réponse${solved > 1 ? 's' : ''} sur ${posees}.`))
-            : `Tu as ${solved} bonne${solved > 1 ? 's' : ''} réponse${solved > 1 ? 's' : ''}, il en faut ${required}.`;
+            : `Tu as ${solved} bonne${solved > 1 ? 's' : ''} réponse${solved > 1 ? 's' : ''}, il en faut ${required}.`
+                + parEliminationDit(this.itemsParElimination);
         const detailJeu = jeu
             ? `<p class="run-screen-text run-screen-text--cadeau"><b>${escapeHtml(jeu.title)}</b>
                 vient de s'ouvrir sur ta carte.</p>`
@@ -2853,7 +2882,7 @@ export class Runner {
      *   avant le bilan. Le commentaire disait l'intention, le code faisait
      *   autre chose, et personne ne voyait rien.
      */
-    finish(aborted = false, { bilanQuandMeme = '' } = {}) {
+    finish(aborted = false, { bilanQuandMeme = '', arrete = null } = {}) {
         this.teardownStep();
         // L'ÉCOUTE MEURT AVEC LE PARCOURS. Un runner fini qui écoute encore
         // rallumerait un bouton dans une page où il n'y a plus d'étape — et
@@ -2871,6 +2900,10 @@ export class Runner {
             runId: this.runId,
             pathId: this.path.id,
             aborted,
+            // QUI A ARRÊTÉ ? L'élève qui ferme a choisi de partir ; la sonnerie
+            // ne lui a pas laissé le choix. Le bilan de classe garde la
+            // seconde (balayage de décembre, ligne B3 ; Rémy : « oui »).
+            ...(arrete ? { arrete } : {}),
             durationSeconds: Math.round((Date.now() - this.startedAt) / 1000)
         });
 

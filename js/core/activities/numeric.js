@@ -296,7 +296,9 @@ export function mount(container, session, opts = {}) {
             btn.onclick = () => {
                 if (destroyed || session.locked) return;
                 const choix = item.choices[Number(btn.dataset.choixI)];
-                const result = session.submit(choix.value, { element: btn });
+                const result = session.submit(choix.value, {
+                    element: btn, restantes: boutons.filter(b => !b.disabled).length
+                });
                 if (result.ignored) return;
                 btn.classList.add(result.correct ? 'np-choix-btn--ok' : 'np-choix-btn--ko');
                 boutons.forEach(b => { b.disabled = true; });

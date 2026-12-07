@@ -11,7 +11,7 @@
 // dans un outil didactique, « 12/20 » dit moins que « tables de 7 et 8 non
 // acquises, priorités acquises ».
 
-import { resolvePolicy } from './policy.js';
+import { resolvePolicy, MODES } from './policy.js';
 import { LEVELS, levelFor } from './mastery.js';
 import { skillLabel } from '../data/skills.js';
 
@@ -92,7 +92,41 @@ export function gradeRun(run, policyOverride = null) {
     // lesquels « il a raté le codage du losange » est précisément ce qu'on
     // veut savoir.
     const tousLesItems = [...items.values()];
-    const itemList = tousLesItems.filter(it => !it.partiel);
+
+    // UN JEU DE RÉCOMPENSE NE SE NOTE PAS — ET NE SE COMPTE PAS NON PLUS.
+    // L'étape bonus était écartée de la note mais restait dans le total :
+    // l'élève lisait « 5 questions » au-dessus d'une note calculée sur 2
+    // (balayage de décembre, ligne B1). Le plan de départ le dit aussi, pour
+    // un jeu commencé mais pas fini.
+    const plan = (run && Array.isArray(run.plan)) ? run.plan : [];
+    const estBonus = (stepId) => (run.steps || []).some(s => s.stepId === stepId && s.bonus)
+        || plan.some(e => e.stepId === stepId && e.bonus);
+    const itemList = tousLesItems.filter(it => !it.partiel && !estBonus(it.stepId));
+
+    // --- LES QUESTIONS QUE LA SONNERIE A EMPÊCHÉ DE POSER -------------------
+    //
+    // RÉMY, à la question « une question prévue et jamais posée compte-t-elle
+    // 0 ? » : « oui ». Une interrogation de vingt questions arrêtée après deux
+    // justes donnait 20/20 (balayage de décembre, ligne B3) : la note se
+    // calculait sur ce qui avait été fait, pas sur ce qui était demandé.
+    //
+    // EN ÉVALUATION SEULEMENT : un entraînement n'a pas de note à défendre.
+    // Et seulement d'après un plan qui dit QUELLES étapes comptent (`compte`) :
+    // les runs écrits avant ce champ gardent leur note, plutôt que de compter
+    // à zéro un jeu bonus ou un mot du professeur.
+    if (policy.mode === MODES.EVALUATION) {
+        for (const e of plan) {
+            if (e.compte !== true) continue;
+            const posees = itemList.filter(it => (it.stepId || '_') === e.stepId).length;
+            for (let i = posees; i < (Number(e.questions) || 0); i++) {
+                itemList.push({
+                    key: `${e.stepId}#jamais${i}`, stepId: e.stepId, skillId: null,
+                    questionText: '', tries: 0, hintsUsed: 0, solved: false, firstTry: false,
+                    msElapsed: 0, partiel: false, jamaisPosee: true
+                });
+            }
+        }
+    }
 
     // --- Crédit par question, selon la règle du barème ---
     const creditOf = (it) => {
@@ -127,13 +161,15 @@ export function gradeRun(run, policyOverride = null) {
     for (const [stepId, list] of byStep) {
         const credit = list.reduce((s, it) => s + creditOf(it), 0);
         const stepInfo = (run.steps || []).find(s => s.stepId === stepId);
+        const prevue = plan.find(e => e.stepId === stepId);
         // UN JEU DE RÉCOMPENSE NE SE NOTE PAS. Il est là pour être joué, et
         // les points qu'on y marque n'ont rien à voir avec ce qu'on a compris :
-        // les compter reviendrait à noter le plaisir.
+        // les compter reviendrait à noter le plaisir. (Il est déjà hors de
+        // `itemList` ; la ligne reste pour les runs d'avant le plan.)
         if (stepInfo && stepInfo.bonus) continue;
         parEtape.push({
             stepId,
-            title: (stepInfo && stepInfo.title) || '',
+            title: (stepInfo && stepInfo.title) || (prevue && prevue.titre) || '',
             weight: declaredWeights[stepId] || (stepInfo && stepInfo.weight) || 1,
             questions: list.length,
             reussies: list.filter(it => it.solved).length,
@@ -187,6 +223,7 @@ export function gradeRun(run, policyOverride = null) {
     const totalQuestions = itemList.length;
     const totalReussies = itemList.filter(it => it.solved).length;
     const tempsTotal = Math.round(itemList.reduce((s, it) => s + it.msElapsed, 0) / 1000);
+    const jamaisPosees = itemList.filter(it => it.jamaisPosee).length;
 
     return {
         // Détail du calcul, pour pouvoir montrer à l'élève (et au professeur)
@@ -213,7 +250,11 @@ export function gradeRun(run, policyOverride = null) {
         premierEssai: itemList.filter(it => it.firstTry).length,
         aidesUtilisees: itemList.reduce((s, it) => s + it.hintsUsed, 0),
         tempsTotal,
-        tempsMoyenParQuestion: totalQuestions ? Math.round(tempsTotal / totalQuestions) : 0,
+        // Combien de questions la sonnerie a empêché de poser : comptées 0,
+        // et dites, pour que la note s'explique.
+        jamaisPosees,
+        tempsMoyenParQuestion: (totalQuestions - jamaisPosees)
+            ? Math.round(tempsTotal / (totalQuestions - jamaisPosees)) : 0,
         parEtape,
         parCompetence,
         // Les questions ratées, avec leur diagnostic : c'est la partie que

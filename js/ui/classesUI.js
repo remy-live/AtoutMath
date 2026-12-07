@@ -33,6 +33,8 @@ import { bilanClasse, SIGNAUX } from '../core/bilan.js';
 import { classesDeDemo, LEGENDE_PROFILS } from '../core/demoClasses.js';
 import { LEVELS } from '../core/mastery.js';
 import { state } from '../core/state.js';
+import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
+import { nombreLisible } from '../core/reponseLisible.js';
 
 /**
  * LE PARCOURS DE DÉMONSTRATION DOIT ÊTRE DANS LA BIBLIOTHÈQUE, sinon la
@@ -213,10 +215,10 @@ function detailHtml(e) {
     const erreurs = e.aRevoir.length ? `
         <h4 class="cl-d-titre">Ce qui reste à revoir</h4>
         <ul class="cl-erreurs">${e.aRevoir.map(x => `
-            <li><span class="cl-err-q">${esc(x.questionText)}</span>
+            <li><span class="cl-err-q">${afficherEnColonnes(x.questionText)}</span>
                 ${(x.given || x.expected) ? `<span class="cl-err-r">${x.given
-        ? `a répondu <b>${esc(x.given)}</b>` : ''}${(x.given && x.expected) ? ' · ' : ''}${x.expected
-        ? `attendu <b>${esc(x.expected)}</b>` : ''}</span>` : ''}
+        ? `a répondu <b>${afficherEnColonnes(nombreLisible(x.given))}</b>` : ''}${(x.given && x.expected) ? ' · ' : ''}${x.expected
+        ? `attendu <b>${afficherEnColonnes(nombreLisible(x.expected))}</b>` : ''}</span>` : ''}
                 <span class="cl-err-n">${x.count} fois</span></li>`).join('')}</ul>`
         : '<p class="cl-vide">Aucune erreur en attente.</p>';
 

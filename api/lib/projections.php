@@ -24,6 +24,10 @@ function attemptsOf(array $events): array
     foreach ($events as $e) {
         if (($e['type'] ?? '') === 'attempt') {
             $p = $e['payload'];
+            // UNE ERREUR DE MÉMOIRE (une paire du Memory retournée à
+            // l'aveugle) ne dit rien de ce que l'élève sait calculer : ni
+            // maîtrise, ni compte de questions. Voir js/games/math_memory.js.
+            if (!empty($p['memoire'])) continue;
             $p['ts'] = (int) $e['ts'];
             $out[] = $p;
         }
@@ -131,7 +135,7 @@ function runsOf(array $events): array
             $runs[$runId] = [
                 'runId' => $runId, 'pathId' => null, 'pathName' => '', 'mode' => 'entrainement',
                 'policy' => null, 'startedAt' => null, 'finishedAt' => null,
-                'aborted' => false, 'attempts' => [], 'steps' => [],
+                'aborted' => false, 'arrete' => null, 'attempts' => [], 'steps' => [],
                 'plan' => [], 'stepCount' => 0, 'bac' => false, 'dejaFaites' => [],
             ];
         }
@@ -160,9 +164,13 @@ function runsOf(array $events): array
                 $ensure($runId);
                 $runs[$runId]['finishedAt'] = (int) $e['ts'];
                 $runs[$runId]['aborted'] = !empty($p['aborted']);
+                // QUI A ARRÊTÉ : la sonnerie n'est pas l'élève qui ferme. Voir
+                // `finish` dans js/core/runner.js.
+                $runs[$runId]['arrete'] = $p['arrete'] ?? null;
                 break;
             case 'attempt':
                 if (!$runId) break;
+                if (!empty($p['memoire'])) break;   // pas à la note : voir attemptsOf
                 $ensure($runId);
                 $p['ts'] = (int) $e['ts'];
                 $runs[$runId]['attempts'][] = $p;
@@ -198,6 +206,7 @@ function openErrorsOf(array $events): array
     foreach ($events as $e) {
         if ($e['type'] !== 'attempt') continue;
         $p = $e['payload'];
+        if (!empty($p['memoire'])) continue;   // pas au carnet : voir attemptsOf
         $key = ($p['exerciseId'] ?? '?') . '|' . ($p['itemSeed'] ?? ($p['questionText'] ?? '?'));
         if (empty($p['correct'])) {
             if (isset($map[$key])) {

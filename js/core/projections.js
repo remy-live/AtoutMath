@@ -50,8 +50,11 @@ export function computeBadges(events) {
 
 /** Toutes les tentatives, à plat, dans l'ordre chronologique. */
 export function computeAttempts(events) {
+    // Sans les erreurs de MÉMOIRE (`memoire`, une paire du Memory retournée à
+    // l'aveugle) : elles ne disent rien de ce que l'élève sait calculer, et
+    // c'est de cette liste que la maîtrise se calcule.
     return events
-        .filter(e => e.type === A.ATTEMPT)
+        .filter(e => e.type === A.ATTEMPT && !(e.payload && e.payload.memoire))
         .map(e => ({ ...e.payload, ts: e.ts, eventId: e.id }));
 }
 
@@ -117,6 +120,8 @@ export function computeErrors(events) {
     for (const e of events) {
         if (e.type !== A.ATTEMPT) continue;
         const p = e.payload;
+        // Une erreur de mémoire n'entre pas au carnet (voir math_memory.js).
+        if (p && p.memoire) continue;
         const key = errorKeyOf(p);
 
         if (!p.correct) {
@@ -205,15 +210,24 @@ export function computeRuns(events) {
             const r = ensure(p.runId);
             r.finishedAt = e.ts;
             r.aborted = !!p.aborted;
+            r.arrete = p.arrete || null;
         } else if (e.type === A.ATTEMPT && p.runId) {
+            // Ni à la note ni au bilan de la séance : voir math_memory.js.
+            if (p.memoire) continue;
             ensure(p.runId).attempts.push({ ...p, ts: e.ts });
         } else if (e.type === A.STEP_COMPLETED && p.runId) {
             ensure(p.runId).steps.push({ ...p, ts: e.ts });
-        } else if (e.type === A.HINT_USED && p.runId) {
-            const r = ensure(p.runId);
-            const last = r.attempts[r.attempts.length - 1];
-            if (last) last.hintsUsed = (last.hintsUsed || 0) + 1;
         }
+        // L'INDICE N'EST PLUS ACCROCHÉ À LA DERNIÈRE TENTATIVE DU RUN.
+        //
+        // L'événement `hint_used` ne porte que le run et la compétence, pas la
+        // question : l'accrocher à la dernière tentative enregistrée, c'était
+        // retirer le point de la question D'AVANT. Mesuré (balayage de
+        // décembre, ligne B2) : Q1 juste du premier coup sans indice, un indice
+        // demandé à Q2, et la note tombait de 10/20 à 0/20. Chaque tentative
+        // porte déjà ses indices (`hintsUsed`, écrit par la session de la
+        // question elle-même) ; c'est aussi ce que lit le serveur, qui ignorait
+        // cet événement — d'où une note différente chez le professeur.
     }
 
     return [...runs.values()].sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));

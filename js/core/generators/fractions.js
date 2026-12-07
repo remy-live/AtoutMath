@@ -909,7 +909,10 @@ export const decCompareGenerator = {
             hints: [
                 'Compare d\'abord les parties entières.',
                 'Si elles sont égales, compare les dixièmes, puis les centièmes.',
-                `${sa} = ${a.toFixed(3)} et ${sb} = ${b.toFixed(3)}.`
+                // À LA FRANÇAISE, ET C'EST TOUT L'INDICE : il apprend à
+                // compléter par des zéros, et il écrivait « 0,7 = 0.700 » à
+                // chaque question (balayage de décembre, ligne A5).
+                `${sa} = ${a.toFixed(3).replace('.', ',')} et ${sb} = ${b.toFixed(3).replace('.', ',')}.`
             ],
             explanation: `${sa} ${answer} ${sb} : on compare rang par rang (dixièmes, puis centièmes).`,
             difficulty: piege ? 4 : 2,

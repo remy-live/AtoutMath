@@ -153,8 +153,10 @@ test('ET LA CARTE DU CARNET S\'EN SERT', () => {
     assert.match(P, /const corrige = corrigeDe\(q, err\.exoId\);/);
     // LA RÉPONSE LISIBLE PASSE AVANT CELLE DU JOURNAL, et le journal reste le
     // repli : un exercice sans corrigé garde sa carte d'avant.
-    assert.match(P, /const donne = \(corrige && corrige\.given\) \|\| q\.input;/);
-    assert.match(P, /const attendu = \(corrige && corrige\.expected\) \|\| q\.expected;/);
+    // Entre les deux, la relecture des erreurs anciennes (« faux1 », « ok »,
+    // « 8.01 ») : voir `lectureDuCarnet`, balayage de décembre, ligne A2.
+    assert.match(P, /const donne = \(corrige && corrige\.given\) \|\| \(relu && relu\.given\) \|\| q\.input;/);
+    assert.match(P, /const attendu = \(corrige && corrige\.expected\) \|\| \(relu && relu\.expected\) \|\| q\.expected;/);
     // ET LA LÉGENDE EST ÉCRITE, pas seulement colorée : un élève qui distingue
     // mal le vert du rouge lit les deux mots.
     assert.match(P, /error-legende-juste/);

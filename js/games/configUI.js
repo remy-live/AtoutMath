@@ -486,6 +486,12 @@ function majDuo(boite, source = null) {
     // ensuite, dans cet ordre exactement, pour la même raison.
     const ancien = Math.round(Number(boite.dataset.duoQ)) || 0;
     const nouveau = Math.round(Number(nb.value)) || 0;
+    // UN CHAMP VIDE N'EST PAS ZÉRO QUESTION : c'est un nombre qu'on est en train
+    // de retaper. Le compter comme zéro écrêtait l'exigence à 1 et l'écrivait
+    // sur le rail ; la frappe suivante relisait la part sur ce 1 — « 11 bonnes
+    // réponses sur 15 » devenait « 1 sur 6 » après Ctrl+A, Retour arrière, 6,
+    // sans rien dire (balayage de décembre, ligne B8). On attend un nombre.
+    if (!nouveau) return;
     let exigees = ex ? Number(ex.value) : Number(nb.value);
     // LA PART EST CELLE QU'ON A CHOISIE, PAS CELLE DU CRAN D'AVANT.
     //

@@ -231,7 +231,17 @@ export const chiffreRangGenerator = {
         // Le rang « miroir » : dizaines ↔ dixièmes, centaines ↔ centièmes.
         // C'est LA confusion du chapitre, celle que le tableau de numération
         // sert justement à lever.
-        const miroir = rank > 0 ? -rank : (rank < 0 ? -rank : null);
+        //
+        // ENCORE FAUT-IL QUE LE RANG MIROIR EXISTE DANS LE NOMBRE. En millions
+        // et en milliards, il n'y a pas de virgule : le miroir des dizaines de
+        // mille n'a pas de nom, et la carte disait « dizaines de mille et
+        // undefined, ce n'est pas le même rang », avec un « 0 » qui n'était
+        // pas dans le nombre — 1 036 questions sur 2 000 en millions
+        // (balayage de décembre, ligne A4). Le leurre que Rémy avait interdit,
+        // revenu par cette porte-là.
+        const nbEntiers = String(Math.trunc(Math.abs(value))).length;
+        const existe = (r) => (r >= 0 ? r < nbEntiers : -r <= decDigits) && !!RANK_NAMES[r];
+        const miroir = rank !== 0 && existe(-rank) ? -rank : null;
         const chiffreMiroir = miroir !== null ? digitAtRank(value, miroir) : null;
         // LES CHIFFRES DU NOMBRE, DANS L'ORDRE OÙ ON LES LIT. C'est la chaîne
         // affichée qu'on découpe, et non `String(value)` : un nombre comme

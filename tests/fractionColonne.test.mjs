@@ -145,3 +145,22 @@ test('les écrans des automatismes et de l\'aide empilent leurs fractions', asyn
     const aide = sansCommentaires(readFileSync('js/ui/aideExercice.js', 'utf8'));
     assert.doesNotMatch(aide, /esc\(exemple\.(question|reponse|explication)\)/);
 });
+
+test('UN GROUPE ENTRE PARENTHÈSES ET UNE LETTRE SEULE S\'EMPILENT, les unités non', () => {
+    // Balayage de décembre, ligne A3 : le produit de fractions, les racines et
+    // l'inverse laissaient ces trois-là à plat entre deux fractions empilées.
+    for (const [source, haut, bas] of [
+        ['= (5 × 7)/(8 × 9) =', '5 × 7', '8 × 9'],
+        ['« (8√5)/5 »', '8√5', '5'],
+        ['l\'inverse de n est 1/n', '1', 'n'],
+        ['a/b', 'a', 'b'],
+        ['2x/3', '2x', '3']
+    ]) {
+        const e = etages(enColonnes(source));
+        assert.ok(e, `« ${source} » n'a pas été empilé`);
+        assert.deepEqual([e.haut, e.bas], [haut, bas], `« ${source} »`);
+    }
+    for (const t of ['9,81 m/s', '12 km/h', 'f(x)/2', 'et/ou']) {
+        assert.ok(!porteUneFractionEnLigne(t), `« ${t} » est pris pour une fraction`);
+    }
+});

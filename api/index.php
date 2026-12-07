@@ -1331,7 +1331,8 @@ function handleTeacherReport(): void
 
         $graded = [];
         foreach ($runs as $run) {
-            if (!$run['finishedAt'] || $run['aborted']) continue;
+            // Voir `runAuBilan` : la sonnerie n'est pas l'élève qui ferme.
+            if (!runAuBilan($run)) continue;
             $bilan = gradeRun($run);
             if ($bilan['note'] !== null) $graded[] = $bilan;
         }
@@ -1490,9 +1491,15 @@ function handleTeacherReport(): void
             'firstName' => $s['first_name'],
             // En secondes, comme partout ailleurs dans l'API : voir `instantDe`.
             'lastSeenAt' => instantDe($s['last_seen_at']),
-            'totalQuestions' => count($attempts),
-            'successRate' => count($attempts)
-                ? round(count(array_filter($attempts, fn($a) => !empty($a['correct']))) / count($attempts), 3)
+            // UNE SEULE DÉFINITION, CELLE DE « PAR SÉANCE » : une question est
+            // un premier essai, et elle est réussie si ce premier essai est
+            // juste. On comptait ici les ESSAIS — « 9 questions, 67 % » pour
+            // un élève dont « Par séance » disait « 3/6, 50 % », sur le même
+            // travail (balayage de décembre, ligne B4 ; Rémy : « ok »).
+            'totalQuestions' => count($premiers = array_values(array_filter($attempts,
+                fn($a) => (int) ($a['attemptIndex'] ?? 0) === 0))),
+            'successRate' => count($premiers)
+                ? round(count(array_filter($premiers, fn($a) => !empty($a['correct']))) / count($premiers), 3)
                 : null,
             'timeSeconds' => timeOf($events),
             'openErrors' => count($ouvertes),

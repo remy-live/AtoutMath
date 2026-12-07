@@ -18,7 +18,8 @@ import { getSkill, skillLabel } from '../data/skills.js';
 import { exercisesForSkill, getExerciseById, estRevisable } from '../data/catalog.js';
 import { isGame } from '../core/gameAccess.js';
 import { grouperParExercice, questionsOuvertes, fusionnerDoublons } from '../core/carnet.js';
-import { visuelDe, corrigeDe } from '../core/visuelQuestion.js';
+import { visuelDe, corrigeDe, lectureDuCarnet } from '../core/visuelQuestion.js';
+import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 import {
     startErrorReview, startSkillSession, startRecommendedSession, buildRecommendedPreview
 } from '../core/remediation.js';
@@ -544,8 +545,11 @@ function errorBody(err) {
     // les erreurs enregistrées AVANT que l'activité ne les écrive lisibles.
     // Voir `corrigeDe` dans core/visuelQuestion.js.
     const corrige = corrigeDe(q, err.exoId);
-    const donne = (corrige && corrige.given) || q.input;
-    const attendu = (corrige && corrige.expected) || q.expected;
+    // ET LES ERREURS RANGÉES AVANT QUE LES RÉPONSES NE S'ÉCRIVENT LISIBLES :
+    // « faux1 », « ok », « 8.01 » se relisent ici. Voir `lectureDuCarnet`.
+    const relu = corrige ? null : lectureDuCarnet(q, err.exoId);
+    const donne = (corrige && corrige.given) || (relu && relu.given) || q.input;
+    const attendu = (corrige && corrige.expected) || (relu && relu.expected) || q.expected;
     const dessin = corrige
         ? `<div class="error-figure error-figure--corrige">${corrige.html}
              <p class="error-legende">
@@ -576,13 +580,16 @@ function errorBody(err) {
     // nom, si.
     const listeDeCases = (t) =>
         (String(t == null ? '' : t).match(/\(\s*\d+\s*;\s*\d+\s*\)/g) || []).length >= 2;
+    // EN COLONNES, comme partout où un texte se montre : « Écris 57/10 avec
+    // une virgule » s'écrivait à plat dans le carnet (balayage, ligne A2).
+    // `afficherEnColonnes` échappe tout le reste.
     const enMots = (corrige && listeDeCases(attendu)) ? '' : ` — ta réponse :
-            <b class="error-given">${escapeHtml(donne)}</b>, attendu :
-            <b class="error-expected">${escapeHtml(attendu)}</b>`;
+            <b class="error-given">${afficherEnColonnes(donne)}</b>, attendu :
+            <b class="error-expected">${afficherEnColonnes(attendu)}</b>`;
 
     return `
         <div class="error-item-detail">
-            <b>${escapeHtml(q.questionText || '')}</b>${repeat}${enMots}
+            <b>${afficherEnColonnes(q.questionText || '')}</b>${repeat}${enMots}
         </div>
         ${dessin}${why}${skill}`;
 }

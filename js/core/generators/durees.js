@@ -468,6 +468,9 @@ export const dureesGenerator = {
                 difficulty: deborde ? 3 : 1,
                 meta: {
                     marche, x, y, total, deborde, theme: `${marche}-${deborde}`,
+                    // Les deux cases se lisent en heures et minutes, pas « 4 ; 30 »
+                    // (voir `core/reponseLisible.js`).
+                    lectureDesCases: '{0} h {1} min',
                     // ── LE DESSIN QUI SE POSE, ET QUI SE REMPLIT ──────────
                     //
                     // IL Y A EU UN BOUTON « SCHÉMA » ICI, pendant une version.
@@ -596,7 +599,7 @@ export const dureesGenerator = {
                 + `donc ${total} min = ${bonne}. C'est une division euclidienne par 60 : `
                 + 'le quotient compte les heures, le reste les minutes.',
             difficulty: 2,
-            meta: { marche, total, theme: `h-${total}` }
+            meta: { marche, total, theme: `h-${total}`, lectureDesCases: '{0} h {1} min' }
         });
     }
 };

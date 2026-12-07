@@ -7,7 +7,33 @@ declare(strict_types=1);
  * La note d'un élève n'est jamais celle envoyée par son navigateur : elle est
  * recalculée ici, à partir des tentatives enregistrées. C'est la seule façon
  * d'avoir des notes fiables sans faire confiance au client.
+ *
+ * LE MIROIR S'ÉTAIT FÊLÉ. Le navigateur avait appris quatre règles que ce
+ * fichier ignorait : les MORCEAUX (`partiel`) ne sont pas des questions, un
+ * JEU DE RÉCOMPENSE ne se note pas, « PAS DE NOTE » veut dire pas de note, et
+ * une pause de cinq minutes n'est pas du travail. Mesuré sur les mêmes
+ * événements (balayage de décembre, ligne B1) : 20/20 chez l'élève, 8/20 chez
+ * le professeur ; 20/20 contre 10/20 ; « pas de note » contre 10/20. Les
+ * quatre règles sont recopiées ici, et `tests/notesCroisees.test.mjs` donne
+ * le même journal aux deux pour qu'il ne se refêle pas.
  */
+
+/** Au-delà de cinq minutes sur une question, c'est un onglet resté ouvert. */
+const PAUSE_MAX_MS = 5 * 60 * 1000;
+
+/**
+ * CE RUN ENTRE-T-IL AU BILAN DE CLASSE ? Fini, et pas abandonné par l'élève.
+ *
+ * UNE INTERROGATION ARRÊTÉE PAR LA SONNERIE Y RESTE. Elle en disparaissait,
+ * comme celle que l'élève ferme lui-même (balayage de décembre, ligne B3 ;
+ * Rémy : « oui ») : l'élève n'a rien choisi, et ses questions jamais posées
+ * comptent 0 (voir plus bas).
+ */
+function runAuBilan(array $run): bool
+{
+    if (empty($run['finishedAt'])) return false;
+    return empty($run['aborted']) || ($run['arrete'] ?? null) === 'sonnerie';
+}
 
 require_once __DIR__ . '/projections.php';
 
@@ -42,12 +68,15 @@ function gradeRun(array $run, ?array $policyOverride = null): array
                 'misconception' => null,
                 'tries' => 0, 'hintsUsed' => 0, 'msElapsed' => 0,
                 'solved' => false, 'firstTry' => false,
+                // Un morceau tant que TOUTES ses tentatives le sont.
+                'partiel' => true,
             ];
         }
         $it = &$items[$key];
+        if (empty($a['partiel'])) $it['partiel'] = false;
         $it['tries']++;
         $it['hintsUsed'] = max($it['hintsUsed'], (int) ($a['hintsUsed'] ?? 0));
-        $it['msElapsed'] += (int) ($a['msElapsed'] ?? 0);
+        $it['msElapsed'] += min(max(0, (int) ($a['msElapsed'] ?? 0)), PAUSE_MAX_MS);
         if (!empty($a['correct'])) {
             $it['solved'] = true;
             if ((int) ($a['attemptIndex'] ?? 0) === 0) $it['firstTry'] = true;
@@ -70,10 +99,45 @@ function gradeRun(array $run, ?array $policyOverride = null): array
         return ($it['firstTry'] && $it['hintsUsed'] === 0) ? 1.0 : 0.0;
     };
 
+    // CE QUI EST UNE QUESTION DE LA NOTE : ni un morceau, ni un jeu bonus.
+    // Le reste (`$items`) garde tout, pour la compétence et le carnet.
+    $plan = is_array($run['plan'] ?? null) ? $run['plan'] : [];
+    $estBonus = function ($stepId) use ($run, $plan): bool {
+        foreach ($run['steps'] ?? [] as $s) {
+            if (($s['stepId'] ?? null) === $stepId && !empty($s['bonus'])) return true;
+        }
+        foreach ($plan as $e) {
+            if (($e['stepId'] ?? null) === $stepId && !empty($e['bonus'])) return true;
+        }
+        return false;
+    };
+    $questions = array_values(array_filter($items,
+        fn($i) => !$i['partiel'] && !$estBonus($i['stepId'])));
+
+    // LES QUESTIONS QUE LA SONNERIE A EMPÊCHÉ DE POSER comptent 0, en
+    // évaluation, d'après un plan qui dit quelles étapes comptent. Voir
+    // `gradeRun` dans js/core/grading.js (Rémy : « oui »).
+    if (($policy['mode'] ?? 'entrainement') === 'evaluation') {
+        foreach ($plan as $e) {
+            if (($e['compte'] ?? null) !== true) continue;
+            $sid = $e['stepId'] ?? '_';
+            $posees = count(array_filter($questions, fn($i) => ($i['stepId'] ?? '_') === $sid));
+            for ($n = $posees; $n < (int) ($e['questions'] ?? 0); $n++) {
+                $questions[] = [
+                    'stepId' => $sid, 'skillId' => null, 'questionText' => '',
+                    'expected' => null, 'given' => null, 'misconception' => null,
+                    'tries' => 0, 'hintsUsed' => 0, 'msElapsed' => 0,
+                    'solved' => false, 'firstTry' => false, 'partiel' => false,
+                    'jamaisPosee' => true,
+                ];
+            }
+        }
+    }
+
     // Agrégation par étape, pondérée.
     $stepWeights = $grading['stepWeights'] ?? [];
     $byStep = [];
-    foreach ($items as $it) {
+    foreach ($questions as $it) {
         $sid = $it['stepId'] ?? '_';
         $byStep[$sid][] = $it;
     }
@@ -117,18 +181,19 @@ function gradeRun(array $run, ?array $policyOverride = null): array
     }
     usort($parCompetence, fn($a, $b) => $a['taux'] <=> $b['taux']);
 
-    // Note.
+    // Note. « Pas de note » ne se calcule pas : le professeur la lisait quand
+    // même, à 10/20, sous un réglage qui la refusait.
     $note = null;
     $sur = null;
-    if ($grading && !empty($grading['scale'])) {
+    if ($grading && !empty($grading['scale']) && ($grading['note'] ?? 'affichee') !== 'aucune') {
         $sur = (int) $grading['scale'];
         $pas = (float) ($grading['arrondi'] ?? 0.5);
         $note = round(($ratioPondere * $sur) / $pas) * $pas;
         $note = max(0, min($sur, round($note, 2)));
     }
 
-    $total = count($items);
-    $reussies = count(array_filter($items, fn($i) => $i['solved']));
+    $total = count($questions);
+    $reussies = count(array_filter($questions, fn($i) => $i['solved']));
 
     return [
         'runId' => $run['runId'],
@@ -142,8 +207,9 @@ function gradeRun(array $run, ?array $policyOverride = null): array
         'ratioPondere' => round($ratioPondere, 4),
         'totalQuestions' => $total,
         'totalReussies' => $reussies,
-        'premierEssai' => count(array_filter($items, fn($i) => $i['firstTry'])),
-        'tempsTotal' => (int) round(array_sum(array_column($items, 'msElapsed')) / 1000),
+        'premierEssai' => count(array_filter($questions, fn($i) => $i['firstTry'])),
+        'jamaisPosees' => count(array_filter($questions, fn($i) => !empty($i['jamaisPosee']))),
+        'tempsTotal' => (int) round(array_sum(array_column($questions, 'msElapsed')) / 1000),
         'parEtape' => $parEtape,
         'parCompetence' => $parCompetence,
         'aRetravailler' => array_values(array_map(
