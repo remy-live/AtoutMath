@@ -91,3 +91,26 @@ test('LE QCM DU PROFESSEUR N\'EST PROPOSÉ QU\'AU PROFESSEUR — quel que soit l
     assert.ok(ids({ teacher: true }).includes('qcm-prof'));
     assert.ok(getExerciseById('qcm-prof'), 'une séance qui le contient doit le trouver');
 });
+
+test('UN QCM RANGÉ SE RÉÉCRIT EN LISTE, ET LA LISTE REDONNE LE MÊME QCM', async () => {
+    const { enTexte } = await import('../js/core/qcm.js');
+    const { questions } = lireUneListe(LISTE);
+    const relu = lireUneListe(enTexte({ questions }));
+    assert.deepEqual(relu.avertissements, []);
+    assert.deepEqual(relu.questions, questions);
+});
+
+test('LE BILAN DES QCM : la répartition des choix, et la couleur au taux réel', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { sansCommentaires } = await import('./helpers.mjs');
+    const src = sansCommentaires(readFileSync('js/ui/espaceClasses.js', 'utf8'));
+    const debut = src.indexOf('function qcmBilanHtml(');
+    const corps = src.slice(debut, src.indexOf('\nfunction ', debut + 10));
+    assert.match(corps, /niveauDuTaux\(Math\.round\(\(x\.reussite \|\| 0\) \* 100\)/,
+        'une question réussie à moitié repasserait en vert');
+    assert.match(corps, /ec-qcm-repartition/);
+    assert.match(src, /\['qcm', 'QCM'\]/, 'l\'onglet des QCM a disparu des bilans');
+    const fen = sansCommentaires(readFileSync('js/ui/fenetreQcm.js', 'utf8'));
+    assert.match(fen, /\.\.\.\(enModification \? \{ id: enModification \} : \{\}\)/,
+        'modifier un QCM en créerait un second');
+});

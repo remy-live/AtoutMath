@@ -6767,6 +6767,11 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 /* Les réponses fausses données, sous la bonne : plus discrètes qu'elle, mais
    lisibles de loin quand on projette (balayage de décembre, ligne F6). */
 .ec-auto-fausses { margin: 6px 0 0; font-size: .88rem; color: var(--text-muted); }
+/* LA RÉPARTITION DES CHOIX D'UN QCM : « A 3 · B 17 ✓ · C 6 ». La bonne en
+   vert et en gras ; les chiffres alignés pour se comparer d'un coup d'œil. */
+.ec-qcm-repartition { margin: 4px 0 0; font-variant-numeric: tabular-nums; color: var(--text-main); }
+.ec-qcm-choix { white-space: nowrap; }
+.ec-qcm-choix--juste { color: var(--success-texte); font-weight: 800; }
 .ec-auto-q-corps .figure-wrap { max-width: 320px; }
 .ec-auto-q-corps svg { width: 100%; height: auto; }
 @media (max-width: 640px) {

@@ -101,3 +101,21 @@ navigateur, 5/20 rejugé).
 
 Ce qui manque encore au lot 1, et vient avec le lot 2 : modifier un QCM déjà
 rangé (on peut en coller un nouveau), et un chronomètre facultatif.
+
+**Puis (7 décembre, même soir).** Deux pièces des lots suivants, mesurées au
+navigateur :
+
+- **Le bilan proposition par proposition** (lot 3) : un onglet « QCM » dans
+  Les bilans de la classe. « 1 copie rendue — moyenne 0,5 / 2. À reprendre
+  d'abord : question 1 », puis sous chaque question « A 0 ✓ · B 1 · C 0 » et
+  « 1 élève a choisi B (4/8) : tu as additionné les dénominateurs ». Une
+  question réussie à moitié se colore « moyen », pas « acquis ».
+- **Modifier un QCM rangé** (lot 2) : « Modifier » le recharge dans la zone de
+  collage, sous la forme où on l'avait écrit, et l'enregistre sous le même
+  identifiant ; les copies déjà rendues gardent leur correction, et la
+  fenêtre le dit.
+
+Restent : l'éditeur question par question, Mes questions et les questions du
+catalogue figées (lot 2) ; neutraliser une question, la colonne Pronote et
+« refaire pour ceux qui ont raté » (lot 3) ; le papier (lot 4).
+

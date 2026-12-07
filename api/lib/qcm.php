@@ -198,3 +198,60 @@ function corrigerCopieQcm(array $qcm, array $reponses): array
     // LA NOTE NE DESCEND JAMAIS SOUS ZÉRO, même quand les fautes coûtent.
     return ['questions' => $questions, 'points' => max(0.0, round($points, 2)), 'total' => $total];
 }
+
+/**
+ * LE BILAN D'UN QCM POUR UNE CLASSE, PROPOSITION PAR PROPOSITION.
+ *
+ * L'étude du QCM (docs/audit-2026-12.md, partie H) : « Question par question,
+ * la répartition des choix : A 3 · B 17 ✓ · C 6, et sous la proposition
+ * fausse la plus choisie : 6 élèves ont choisi C : tu as additionné les
+ * dénominateurs ». C'est ce qui dit QUELLE erreur reprendre au tableau, et
+ * aucun nombre de réussite ne le dit.
+ *
+ * Les copies sont celles que le serveur a gardées (la première de chaque
+ * élève) : ce sont elles qui font la note, ce sont elles qu'on compte.
+ *
+ * @param array $qcm     le QCM rangé (avec sa clé : c'est le professeur qui lit)
+ * @param array $copies  les corrections gardées, une par élève
+ */
+function bilanDUnQcm(array $qcm, array $copies): array
+{
+    $questions = [];
+    foreach ($qcm['questions'] as $rang => $q) {
+        $questions[$rang] = [
+            'rang' => $rang, 'texte' => $q['texte'], 'points' => $q['points'],
+            'propositions' => array_map(fn ($p, $id) => ['id' => $id, 'texte' => $p['texte'],
+                'juste' => $p['juste'], 'pourquoi' => $p['pourquoi'], 'n' => 0],
+                $q['propositions'], array_keys($q['propositions'])),
+            'copies' => 0, 'vides' => 0, 'nsp' => 0, 'credit' => 0.0,
+        ];
+    }
+    $points = 0.0;
+    $total = 0.0;
+    foreach ($copies as $c) {
+        $points += (float) ($c['points'] ?? 0);
+        $total = (float) ($c['total'] ?? $total);
+        foreach ($c['questions'] ?? [] as $cq) {
+            $rang = (int) ($cq['rang'] ?? -1);
+            if (!isset($questions[$rang])) continue;
+            $questions[$rang]['copies']++;
+            $questions[$rang]['credit'] += (float) ($cq['credit'] ?? 0);
+            $choix = (array) ($cq['choix'] ?? []);
+            if (!$choix) $questions[$rang]['vides']++;
+            foreach ($choix as $id) {
+                if ($id === 'nsp') { $questions[$rang]['nsp']++; continue; }
+                $i = (int) $id;
+                if (isset($questions[$rang]['propositions'][$i])) $questions[$rang]['propositions'][$i]['n']++;
+            }
+        }
+    }
+    foreach ($questions as &$q) {
+        $q['reussite'] = $q['copies'] ? round($q['credit'] / $q['copies'], 3) : null;
+        unset($q['credit']);
+    }
+    unset($q);
+    $n = count($copies);
+    return ['id' => $qcm['id'] ?? null, 'titre' => $qcm['titre'] ?? '', 'copies' => $n,
+            'moyenne' => $n ? round($points / $n, 2) : null, 'total' => $total,
+            'questions' => array_values($questions)];
+}

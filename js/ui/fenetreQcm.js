@@ -15,7 +15,7 @@
 
 import { showModal, showToast } from './modal.js';
 import { auServeur } from '../core/espaceProf.js';
-import { lireUneListe, plusieursBonnes, lettreDe } from '../core/qcm.js';
+import { lireUneListe, plusieursBonnes, lettreDe, enTexte } from '../core/qcm.js';
 import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -126,9 +126,29 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
         const liste = r.qcms || [];
         zone.innerHTML = liste.length ? liste.map(q => `<div class="qf-ligne">
                 <b>${esc(q.titre)}</b><span>${q.questions} question${q.questions > 1 ? 's' : ''}</span>
+                <button type="button" class="ec-bouton ec-bouton--doux" data-qf-modifier="${esc(q.id)}">Modifier</button>
                 <button type="button" class="ec-bouton ec-bouton--doux" data-qf-choisir="${esc(q.id)}">Choisir</button>
             </div>`).join('')
             : '<p class="qf-note">Aucun pour l\'instant : écrivez le premier ci-dessous.</p>';
+        // MODIFIER, C'EST RECOLLER : le QCM revient dans la zone, sous la forme
+        // où on l'avait écrit, et s'enregistre sous le même identifiant — les
+        // séances qui le portent suivent. Les copies déjà rendues gardent la
+        // correction qu'elles ont reçue : on le dit avant qu'on enregistre.
+        zone.querySelectorAll('[data-qf-modifier]').forEach(b => b.addEventListener('click', async () => {
+            const r = await auServeur('/teacher/qcm', { action: 'lire', id: b.dataset.qfModifier });
+            if (r.erreur || !r.qcm) { showToast(r.erreur || 'Ce QCM ne se relit pas.', 'error'); return; }
+            enModification = r.qcm.id;
+            $('[data-qf-titre]').value = r.qcm.titre || '';
+            $('[data-qf-texte]').value = enTexte(r.qcm);
+            const reg = r.qcm.reglages || {};
+            $('[data-qf-montrer]').value = reg.montrer || 'pourquoi';
+            $('[data-qf-penalite]').value = String(reg.penalite || 0);
+            $('[data-qf-melange]').checked = !!reg.melange;
+            $('[data-qf-enregistrer]').textContent = 'Enregistrer les changements et l\'ajouter à la séance';
+            relire();
+            $('[data-qf-dit]').textContent += ' Les copies déjà rendues gardent leur correction.';
+            $('[data-qf-texte]').focus();
+        }));
         zone.querySelectorAll('[data-qf-choisir]').forEach(b => b.addEventListener('click', () => {
             const q = liste.find(x => x.id === b.dataset.qfChoisir);
             fenetre.close();
@@ -137,6 +157,8 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
     });
 
     let lu = { questions: [], avertissements: [] };
+    /** L'identifiant du QCM qu'on modifie, ou null pour un nouveau. */
+    let enModification = null;
     const relire = () => {
         lu = lireUneListe($('[data-qf-texte]').value);
         $('[data-qf-apercu]').innerHTML = apercuHtml(lu);
@@ -158,6 +180,7 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
         b.disabled = true;
         const titre = $('[data-qf-titre]').value.trim();
         const r = await auServeur('/teacher/qcm', { action: 'enregistrer', qcm: {
+            ...(enModification ? { id: enModification } : {}),
             titre,
             questions: lu.questions,
             reglages: {

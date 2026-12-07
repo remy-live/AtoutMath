@@ -3766,6 +3766,28 @@ function handleTeacherQcm(): void
         respond(['ok' => true, 'dit' => 'QCM retiré.']);
     }
 
+    // LE BILAN DES QCM D'UNE CLASSE : chaque QCM du professeur dont un élève
+    // de cette classe a rendu une copie, proposition par proposition.
+    if ($action === 'bilanClasse') {
+        $classe = classeDuProf($prof, $body);
+        $s = db()->prepare('SELECT c.qcm_id, c.corrige FROM qcm_copies c
+                              JOIN students s ON s.id = c.student_id
+                              JOIN qcms q ON q.id = c.qcm_id
+                             WHERE s.class_id = ? AND q.teacher_id = ?
+                             ORDER BY c.created_at ASC');
+        $s->execute([$classe['id'], $prof['id']]);
+        $parQcm = [];
+        foreach ($s->fetchAll() as $l) {
+            $parQcm[$l['qcm_id']][] = json_decode((string) $l['corrige'], true) ?: [];
+        }
+        $bilans = [];
+        foreach ($parQcm as $qid => $copies) {
+            $q = qcmRange((string) $qid);
+            if ($q) $bilans[] = bilanDUnQcm($q, $copies);
+        }
+        respond(['qcms' => $bilans]);
+    }
+
     if ($action === 'enregistrer') {
         $n = normaliserQcm(is_array($body['qcm'] ?? null) ? $body['qcm'] : []);
         if ($n['erreur']) fail(400, 'qcm_invalide', $n['erreur']);

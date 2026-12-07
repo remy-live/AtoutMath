@@ -1688,6 +1688,17 @@ verifier('le professeur essaie son QCM : corrigé, et rien n\'est gardé',
     json('/qcm', ['action' => 'rendre', 'id' => $idQcm, 'reponses' => ['0' => [0]]], $jetonProf)['json']['dejaRendue'] === false
     && json('/qcm', ['action' => 'rendre', 'id' => $idQcm, 'reponses' => ['0' => [1]]], $jetonProf)['json']['corrige']['questions'][0]['credit'] == 0);
 
+// LE BILAN PROPOSITION PAR PROPOSITION (lot 3 de docs/qcm.md).
+$bq = json('/teacher/qcm', ['action' => 'bilanClasse', 'classId' => $classeL], $jetonProf);
+$fractions = array_values(array_filter($bq['json']['qcms'] ?? [], fn ($x) => $x['id'] === $idQcm))[0] ?? [];
+$n = fn ($rang, $id) => $fractions['questions'][$rang]['propositions'][$id]['n'] ?? -1;
+verifier('LE BILAN COMPTE CHAQUE PROPOSITION : une copie, B choisie à la 1, A à la 2',
+    ($fractions['copies'] ?? 0) === 1 && $n(0, 1) === 1 && $n(0, 0) === 0 && $n(1, 0) === 1
+    && ($fractions['questions'][0]['propositions'][1]['pourquoi'] ?? '') === 'tu as additionné les dénominateurs'
+    && ($fractions['questions'][1]['reussite'] ?? null) == 0.5, $bq['brut']);
+verifier('et un autre professeur n\'y lit rien',
+    json('/teacher/qcm', ['action' => 'bilanClasse', 'classId' => $classeL], $jetonAutre)['code'] !== 200);
+
 // LE CRÉDIT, RÈGLE PAR RÈGLE (remarques 97 et 100).
 $q1 = normaliserQcm($unQcm)['qcm']['questions'][0];
 $q2 = normaliserQcm($unQcm)['qcm']['questions'][1];

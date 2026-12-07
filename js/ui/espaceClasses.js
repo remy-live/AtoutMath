@@ -2409,6 +2409,8 @@ const SOUS_BILANS = [
     // demandé », puis « reprends » sur le tableau élèves × thèmes. Une épreuve
     // seule dit une note ; la suite des épreuves dit QUEL THÈME reprendre.
     ['automatismes', 'Automatismes'],
+    // QCM — les QCM du professeur (docs/qcm.md), proposition par proposition.
+    ['qcm', 'QCM'],
     ['conseils', 'Conseils'],
     // CONNEXIONS — RÉMY : « J'aimerai aussi que tu enregistres les connexions
     // que je puisse suivre ce qu'ils font ». Il est dans les bilans parce que
@@ -2436,6 +2438,7 @@ function bilansHtml() {
 
     if (quel === 'seance') return barre + detailParExerciceHtml(lignes);
     if (quel === 'automatismes') return barre + automatismesHtml(lignes);
+    if (quel === 'qcm') return barre + qcmBilanHtml();
     if (quel === 'conseils') return barre + conseilsHtml(lignes);
     if (quel === 'connexions') return barre + connexionsHtml();
 
@@ -2447,6 +2450,56 @@ function bilansHtml() {
         + reprendreHtml(notions, r.eleves)
         + comprisHtml(notionsComprises(lignes), r.eleves)
         + tableauBilanHtml(lignes);
+}
+
+/**
+ * LES QCM DE LA CLASSE, PROPOSITION PAR PROPOSITION.
+ *
+ * L'étude du QCM (docs/audit-2026-12.md, partie H) : « A 3 · B 17 ✓ · C 6 »,
+ * et sous la proposition fausse la plus choisie, ce qu'elle veut dire —
+ * « 6 élèves ont choisi C : tu as additionné les dénominateurs ». C'est ce
+ * qu'on reprend au tableau ; un taux de réussite ne le dit pas. Les questions
+ * réussies par moins de la moitié de la classe sont nommées en tête.
+ */
+function qcmBilanHtml() {
+    if (!vue.bilanQcm) return '<div class="ec-vide">On compte les copies…</div>';
+    if (vue.bilanQcm.erreur) return `<div class="ec-vide">${esc(vue.bilanQcm.erreur)}</div>`;
+    const qcms = vue.bilanQcm.qcms || [];
+    if (!qcms.length) {
+        return `<div class="ec-vide ec-vide--invite">
+            <p class="ec-vide-grand">Aucune copie de QCM rendue dans cette classe.</p>
+            <p class="ec-note">Ajoutez « QCM du Professeur » à une séance, dans Préparer : chaque copie
+                rendue arrive ici, proposition par proposition.</p></div>`;
+    }
+    const fr = (x) => String(x ?? '—').replace('.', ',');
+    const lettre = (k) => String.fromCharCode(65 + k);
+    return qcms.map(q => {
+        const dabord = q.questions.filter(x => x.copies && x.reussite < 0.5)
+            .sort((a, b) => a.reussite - b.reussite).slice(0, 3);
+        return `<section class="ec-bloc" data-qcm-bilan>
+        <h3 class="ec-h3">${esc(q.titre)}</h3>
+        <p class="ec-note ec-note--bloc">${q.copies} copie${q.copies > 1 ? 's' : ''} rendue${q.copies > 1 ? 's' : ''}
+            — moyenne ${fr(q.moyenne)} / ${fr(q.total)}.
+            ${dabord.length ? `À reprendre d'abord : ${dabord.map(x => `<b>question ${x.rang + 1}</b>`).join(', ')}.` : ''}</p>
+        <ol class="ec-auto-questions">${q.questions.map(x => {
+            // LE TAUX RÉEL, et non un compte arrondi : une question réussie à
+            // moitié (note partielle) n'est pas une question réussie — arrondie,
+            // elle sortait en vert (vu sur le bilan d'une seule copie).
+            const fausses = x.propositions.filter(p => !p.juste && p.n > 0).sort((a, b) => b.n - a.n);
+            const pire = fausses[0];
+            const kPire = pire ? x.propositions.indexOf(pire) : -1;
+            return `<li class="ec-auto-question ec-auto-question--${niveauDuTaux(Math.round((x.reussite || 0) * 100), x.copies ? 100 : 0)}" value="${x.rang + 1}">
+                <div class="ec-auto-q-texte">${afficherEnColonnes(x.texte)}</div>
+                <p class="ec-qcm-repartition">${x.propositions.map((p, k) => `<span class="ec-qcm-choix${p.juste ? ' ec-qcm-choix--juste' : ''}">${
+                    lettre(k)}&nbsp;${p.n}${p.juste ? '&nbsp;✓' : ''}</span>`).join(' · ')}${
+                    x.vides ? ` · <span class="ec-qcm-choix">sans réponse&nbsp;${x.vides}</span>` : ''}${
+                    x.nsp ? ` · <span class="ec-qcm-choix">je ne sais pas&nbsp;${x.nsp}</span>` : ''}</p>
+                ${pire ? `<p class="ec-auto-fausses">${pire.n} élève${pire.n > 1 ? 's ont' : ' a'} choisi ${lettre(kPire)}
+                    (${afficherEnColonnes(pire.texte)})${pire.pourquoi ? ` : ${afficherEnColonnes(pire.pourquoi)}` : ''}.</p>` : ''}
+            </li>`;
+        }).join('')}</ol>
+    </section>`;
+    }).join('');
 }
 
 /**
@@ -4997,6 +5050,15 @@ async function brancher(e, redessiner) {
         // a déjà rendu ; ce journal-ci vient d'une table à part, et on ne le
         // réclame qu'au moment où on le regarde — la plupart des heures, on ne
         // l'ouvre pas.
+        // LES QCM AUSSI : leurs copies sont dans une table à part, et l'on ne
+        // les compte qu'au moment où l'on ouvre l'onglet.
+        if (d.sousBilan === 'qcm') {
+            vue.bilanQcm = null;
+            redessiner();
+            const r = await auServeur('/teacher/qcm', { action: 'bilanClasse', classId: vue.classe && vue.classe.id });
+            vue.bilanQcm = r.erreur ? { erreur: r.erreur } : r;
+            redessiner();
+        }
         if (d.sousBilan === 'connexions') {
             // `vue.classe.id` ET NON `cid` : `cid` est déclaré plus bas dans
             // cette même fonction, et y toucher ici jette « Cannot access

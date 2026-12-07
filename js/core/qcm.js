@@ -159,3 +159,18 @@ export const plusieursBonnes = (q) => (q.propositions || []).filter(p => p.juste
 
 /** « A », « B »… : la lettre d'une proposition, pour en parler en classe. */
 export const lettreDe = (k) => String.fromCharCode(65 + k);
+
+/**
+ * L'INVERSE DE `lireUneListe` : un QCM rangé, réécrit comme on l'avait collé.
+ * C'est ainsi qu'on le modifie — dans la même zone, sous la même forme. Une
+ * étoile après chaque bonne réponse, `//` devant le pourquoi, l'explication à
+ * la fin. Relu par `lireUneListe`, il redonne le même QCM.
+ */
+export function enTexte(qcm) {
+    return (qcm.questions || []).map((q, i) => [
+        `${i + 1}. ${q.texte}`,
+        ...(q.propositions || []).map((p, k) => `${lettreDe(k)}. ${p.texte}${p.juste ? ' *' : ''}${
+            p.pourquoi ? ` // ${p.pourquoi}` : ''}`),
+        ...(q.explication ? [`Explication : ${q.explication}`] : [])
+    ].join('\n')).join('\n\n');
+}
