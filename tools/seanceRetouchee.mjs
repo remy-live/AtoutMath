@@ -200,16 +200,21 @@ const liste = await s.page.evaluate((nom) => {
     const lignes = [...document.querySelectorAll('.ec-faite')];
     const sienne = lignes.find(l => (l.querySelector('.ec-faite-nom') || {}).textContent === nom);
     const cartes = [...document.querySelectorAll('.ec-seances > .ec-seance')].map(c => c.querySelector('b').textContent);
+    const aFaire = [...document.querySelectorAll('.ec-faite--a-faire .ec-faite-nom')].map(b => b.textContent);
+    const bilanAFaire = !!document.querySelector('.ec-faite--a-faire [data-voir-seance]');
     const h = sienne ? sienne.querySelector('.ec-faite-ligne').getBoundingClientRect().height : 0;
     return { lignes: lignes.length, sienne: !!sienne, hauteur: Math.round(h),
         pastille: sienne ? (sienne.querySelector('.ec-pastille--faite') || {}).textContent : '',
-        cartes };
+        cartes, aFaire, bilanAFaire };
 }, NOM);
 dire('la séance faite est sur UNE ligne', liste.sienne && liste.hauteur > 0 && liste.hauteur <= 44,
     `${liste.hauteur} px de haut`);
 dire('… et sa pastille dit qui l\'a faite', /^faite par 1 \/ \d+/.test(liste.pastille || ''), liste.pastille);
-dire('celle que personne n\'a faite reste une carte', liste.cartes.includes('Jamais ouverte') && !liste.cartes.includes(NOM),
-    liste.cartes.join(' | '));
+// « MÊME LES SÉANCES NON FAITES, REPLIE LES » — Rémy, le même jour.
+dire('celle que personne n\'a faite est une ligne aussi, dans « Pas encore faites »',
+    liste.aFaire.includes('Jamais ouverte') && liste.cartes.length === 0,
+    `lignes à faire : ${liste.aFaire.join(' | ')} · cartes : ${liste.cartes.join(' | ')}`);
+dire('… sans « bilan », qui y serait vide', !liste.bilanAFaire);
 await s.photo('.ec-corps', 'tools/tmp/seances-faites.png', 0).catch(() => {});
 
 // « GÉRER » DÉPLIE LA CARTE : « mettre en cours » doit y être, et se voir.

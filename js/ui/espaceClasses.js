@@ -2082,11 +2082,17 @@ function seancesHtml() {
     // séance express s'impose PAR-DESSUS celle du jour, et c'est précisément
     // le cas d'usage : le travail est fini, il reste dix minutes.
     const boutonExpress = boutonExpressHtml();
-    // LES SÉANCES À FAIRE, PUIS CELLES DÉJÀ FAITES — voir `estFaite`. Celle qui
-    // est EN COURS reste en carte quoi qu'il arrive : c'est la séance de l'heure,
-    // et c'est sur sa carte qu'on la règle.
-    const faites = liste.filter(s => estFaite(s) && s.pathId !== impose);
-    const aFaire = liste.filter(s => !faites.includes(s));
+    // TOUTES LES SÉANCES SUR UNE LIGNE, SAUF CELLE EN COURS.
+    //
+    // Rémy, 7 décembre, en deux temps : « les séances déjà faite […] il faut
+    // les signaler et peut etre les présenter en une ligne », puis, devant
+    // deux cartes encore dépliées au-dessus de la liste : « même les séances
+    // non faites, replie les ». Celle qui est EN COURS garde sa carte : c'est
+    // la séance de l'heure, et c'est sur elle qu'on règle — le bandeau du haut
+    // la nomme déjà. Les autres se lisent en lignes, à faire puis faites.
+    const enCoursCarte = liste.filter(s => s.pathId === impose && !s.pour);
+    const faites = liste.filter(s => estFaite(s) && !enCoursCarte.includes(s));
+    const aFaire = liste.filter(s => !faites.includes(s) && !enCoursCarte.includes(s));
     return `
         <div class="ec-encours${enCours ? '' : ' ec-encours--aucune'}">
             ${enCours
@@ -2103,13 +2109,17 @@ function seancesHtml() {
                    ${caseEcran}
                    ${boutonExpress}`}
         </div>
-        ${aFaire.length ? `<p class="ec-note ec-note--bloc">De la plus récente à la plus ancienne.</p>
-        <div class="ec-seances">${aFaire.map(s => carteDeSeance(s, impose)).join('')}</div>` : ''}
+        ${enCoursCarte.length ? `<div class="ec-seances">${enCoursCarte.map(s => carteDeSeance(s, impose)).join('')}</div>` : ''}
+        ${aFaire.length ? `<h3 class="ec-h3 ec-faites-titre" data-seances-a-faire>Pas encore faites
+            <span class="ec-faites-compte">${aFaire.length}</span></h3>
+        <p class="ec-note ec-note--bloc">De la plus récente à la plus ancienne. Une ligne
+            chacune ; « gérer » rouvre ses réglages.</p>
+        <ul class="ec-faites">${aFaire.map(s => ligneDeSeance(s, impose)).join('')}</ul>` : ''}
         ${faites.length ? `<h3 class="ec-h3 ec-faites-titre" data-seances-faites>Déjà faites par la classe
             <span class="ec-faites-compte">${faites.length}</span></h3>
-        <p class="ec-note ec-note--bloc">Au moins un élève y a terminé une étape. Une ligne
-            chacune ; « gérer » rouvre ses réglages, « bilan » montre qui a fait quoi.</p>
-        <ul class="ec-faites">${faites.map(s => ligneDeSeanceFaite(s, impose)).join('')}</ul>` : ''}`;
+        <p class="ec-note ec-note--bloc">Au moins un élève y a terminé une étape.
+            « bilan » montre qui a fait quoi.</p>
+        <ul class="ec-faites">${faites.map(s => ligneDeSeance(s, impose)).join('')}</ul>` : ''}`;
 }
 
 /**
@@ -2135,8 +2145,11 @@ function pastilleFaite(s) {
 }
 
 /**
- * LA LIGNE D'UNE SÉANCE DÉJÀ FAITE — son nom, qui l'a faite, quand ; et deux
- * gestes : son bilan, et ses réglages, repliés.
+ * LA LIGNE D'UNE SÉANCE — son nom, qui l'a faite, son échéance, quand ; et
+ * ses réglages repliés. Une séance déjà faite a en plus « bilan ».
+ *
+ * D'ABORD POUR LES SÉANCES FAITES, PUIS POUR TOUTES — « même les séances non
+ * faites, replie les ».
  *
  * REPLIÉE, PAS RETIRÉE : on peut toujours la remettre en cours, lui poser une
  * échéance, la compléter — ce sont les gestes de la carte, rangés dans le
@@ -2147,19 +2160,20 @@ function pastilleFaite(s) {
  * la remarque : « je n'ai eu aucun bilan ». Le bilan existait, à trois clics et
  * un menu déroulant de là ; il est maintenant sur la ligne.
  */
-function ligneDeSeanceFaite(s, impose) {
-    return `<li class="ec-faite">
+function ligneDeSeance(s, impose) {
+    return `<li class="ec-faite${estFaite(s) ? '' : ' ec-faite--a-faire'}">
         <details class="ec-faite-plis">
             <summary class="ec-faite-ligne">
                 <b class="ec-faite-nom">${esc(s.nom)}</b>
                 ${s.pour ? `<span class="ec-pastille ec-pastille--nomme">à ${esc(s.pour)}</span>` : ''}
                 ${pastilleFaite(s)}
+                ${s.pourLe ? `<span class="ec-devoir-quand">${esc(direAuProf(instantDe(s.pourLe)))}</span>` : ''}
                 <span class="ec-faite-quand">${esc(quandLisible(s.donneeLe))}</span>
                 <span class="ec-faite-gerer" aria-hidden="true">gérer</span>
             </summary>
             ${carteDeSeance(s, impose)}
         </details>
-        ${(s.exercices || []).length ? `<button type="button" class="ec-mini ec-faite-bilan"
+        ${estFaite(s) && (s.exercices || []).length ? `<button type="button" class="ec-mini ec-faite-bilan"
                 data-onglet="bilans" data-voir-seance="${esc(s.pathId)}"
                 title="Le tableau élèves × exercices de cette séance">bilan</button>` : ''}
     </li>`;

@@ -11906,3 +11906,22 @@ DÉCIDÉ SANS LUI, à lui dire :
 - « faite » veut dire qu'au moins un élève y a CLOS une étape : un « Jouer »
   pressé sans rien faire ne replie pas la séance ;
 - repliée n'est pas retirée : les élèves la voient toujours dans leur liste.
+
+> « même les séances non faites, replie les »
+
+Capture à l'appui : « Révisions - 6ème » et « Géométrie et additions » encore
+en cartes au-dessus de « Déjà faites par la classe ». Toutes les séances se
+replient donc sur une ligne ; seule celle EN COURS garde sa carte (décidé sans
+lui, à lui dire — c'est sur elle qu'on règle l'heure, et le bandeau du haut la
+nomme déjà).
+
+CE QUI A ÉTÉ FAIT (v1310) — toutes les séances sur une ligne : « Pas encore
+faites » (le nom, l'échéance s'il y en a une, la date, « gérer ▸ »), puis
+« Déjà faites par la classe » (avec « faite par N / M » et « bilan »). Seule la
+séance EN COURS garde sa carte. « bilan » n'apparaît que sur une séance faite :
+ailleurs le tableau serait vide.
+
+MESURÉ : `tools/seanceRetouchee.mjs`, 17 exigences — la séance jamais ouverte
+est une ligne dans « Pas encore faites », sans « bilan », et aucune carte ne
+reste quand rien n'est en cours ; `tests/seancesFaites.test.mjs` tombe sur
+l'écran d'avant (les séances à faire en cartes).

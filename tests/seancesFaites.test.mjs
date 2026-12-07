@@ -78,19 +78,25 @@ test('l\'identité d\'une séance donnée se calcule sur son contenu, même reç
     assert.match(SRC, /export const contenuDe = \(p\) => \(p && p\.data && typeof p\.data === 'object'\s*&& Array\.isArray\(p\.data\.steps\) \? p\.data : p\);/);
 });
 
-test('les séances déjà faites se replient sur une ligne — sauf celle en cours', () => {
+test('toutes les séances se replient sur une ligne — sauf celle en cours', () => {
     const SRC = sansCommentaires(lire('js/ui/espaceClasses.js'));
     assert.match(SRC, /const estFaite = \(s\) => !!\(s && s\.faite && s\.faite\.eleves > 0\);/);
-    assert.match(SRC, /const faites = liste\.filter\(s => estFaite\(s\) && s\.pathId !== impose\);/,
-        'la séance en cours reste une carte : c\'est sur elle qu\'on règle l\'heure');
-    assert.match(SRC, /function ligneDeSeanceFaite\(s, impose\)/);
+    // « MÊME LES SÉANCES NON FAITES, REPLIE LES » : seule celle en cours
+    // garde sa carte — c'est sur elle qu'on règle l'heure.
+    assert.match(SRC, /const enCoursCarte = liste\.filter\(s => s\.pathId === impose && !s\.pour\);/);
+    assert.match(SRC, /enCoursCarte\.map\(s => carteDeSeance\(s, impose\)\)/);
+    assert.match(SRC, /aFaire\.map\(s => ligneDeSeance\(s, impose\)\)/);
+    assert.match(SRC, /faites\.map\(s => ligneDeSeance\(s, impose\)\)/);
+    assert.doesNotMatch(SRC, /aFaire\.map\(s => carteDeSeance/, 'une séance à faire ne reprend pas sa carte');
     // REPLIÉE, PAS RETIRÉE : la ligne se déplie sur la carte entière.
-    const i = SRC.indexOf('function ligneDeSeanceFaite(s, impose)');
+    const i = SRC.indexOf('function ligneDeSeance(s, impose)');
     const corps = SRC.slice(i, SRC.indexOf('\n}', i));
     assert.match(corps, /<details class="ec-faite-plis">/);
     assert.match(corps, /\$\{carteDeSeance\(s, impose\)\}/);
     // « BILAN » MÈNE AU TABLEAU DE CETTE SÉANCE.
     assert.match(corps, /data-onglet="bilans" data-voir-seance=/);
+    // « bilan » seulement pour une séance faite : ailleurs, le tableau serait vide.
+    assert.match(corps, /\$\{estFaite\(s\) && \(s\.exercices \|\| \[\]\)\.length \?/);
     assert.match(SRC, /if \(d\.voirSeance\) \{ vue\.sousBilan = 'seance'; vue\.seanceDetail = d\.voirSeance; \}/);
     // Et le serveur le dit : la liste porte `faite`.
     const API = lire('api/index.php');
