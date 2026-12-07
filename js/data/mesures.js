@@ -395,6 +395,28 @@ export const mesuresExercises = [
     // qui a compris les quatre premiers n'a qu'UNE chose de neuve à retenir
     // en quatrième.
     //
+    // AGRANDIR, RÉDUIRE — la 3e. Rémy, remarque 100 : « 2? oui » à « combler
+    // la 3e avant le brevet ». Le volume de chaque solide se calcule plus bas ;
+    // ce que le brevet demande en plus, c'est l'effet d'un agrandissement :
+    // les longueurs × k, les aires × k², les volumes × k³. Voir
+    // core/generators/agrandissement.js.
+    {
+        id: 'mes-agrandissement', title: 'Agrandir, Réduire',
+        cree: '2026-12-07',
+        generatorId: 'mes.agrandissement', activityId: 'numpad',
+        consignePapier: 'Réponds aux questions. Tu écriras le calcul.',
+        skills: ['mes.agrandissement'],
+        motsClefs: ['agrandissement', 'réduction', 'rapport', 'échelle', 'maquette', 'k²', 'k³',
+            'aire', 'volume', 'brevet', 'troisième'],
+        tags: {
+            chemin: [TAGS.DOMAINE.GRANDEURS, TAGS.SOUS_DOMAINE.VOLUMES],
+            niveaux: [TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Quand on agrandit ou qu'on réduit avec le rapport k, chaque longueur est "
+            + "multipliée par k. Une aire a deux dimensions : elle est multipliée par k × k. "
+            + "Un volume en a trois : k × k × k. Le piège, c'est de multiplier l'aire ou le "
+            + "volume par k tout seul."
+    },
     // SIX QUESTIONS PAR DÉFAUT ET NON DIX : un volume se pose, se calcule et
     // s'écrit avec son unité — c'est trois minutes, pas trente secondes.
     {

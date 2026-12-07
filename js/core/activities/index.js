@@ -195,6 +195,7 @@ import { pourcentagesGenerator } from '../generators/pourcentages.js';
 import { perimetreTriangleGenerator } from '../generators/perimetreTriangle.js';
 import { disqueGenerator } from '../generators/disque.js';
 import { volumesGenerator } from '../generators/volumes.js';
+import { agrandissementGenerator } from '../generators/agrandissement.js';
 import { airesGenerator } from '../generators/aires.js';
 import { lireUnDiagrammeGenerator } from '../generators/lireUnDiagramme.js';
 import { trigoCalculGenerator } from '../generators/trigoCalcul.js';
@@ -298,7 +299,7 @@ import {
     egypteFicheGenerator, hexagrilleFicheGenerator,
     tuyauxGenerator, pourcentagesGenerator,
     perimetreTriangleGenerator, disqueGenerator, lasersGenerator,
-    volumesGenerator, airesGenerator, lireUnDiagrammeGenerator, trigoCalculGenerator,
+    volumesGenerator, agrandissementGenerator, airesGenerator, lireUnDiagrammeGenerator, trigoCalculGenerator,
     pythonPasAPasGenerator, pythonEcrireGenerator,
     intervallesGenerator,
     valeurAbsolueGenerator,

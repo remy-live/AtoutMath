@@ -2313,6 +2313,15 @@ const BASE = {
             + 'un cône trois fois dans le cylindre. Oublier le ÷ 3 est la faute du chapitre, '
             + 'et elle donne un nombre parfaitement crédible.'
     },
+    // AGRANDIR, RÉDUIRE — la 3e (remarque 100). Voir core/generators/agrandissement.js.
+    'mes.agrandissement': {
+        label: 'Agrandissement et réduction',
+        chemin: [D.GRANDEURS, SD.VOLUMES],
+        niveaux: [N.TROISIEME],
+        prereqs: ['mes.volume.pyramide'],
+        descriptor: 'Connaître l\'effet d\'un agrandissement ou d\'une réduction de rapport k sur les longueurs, les aires et les volumes.',
+        lesson: 'Avec le rapport k, les longueurs sont multipliées par k, les aires par k × k (k²), les volumes par k × k × k (k³). Un agrandissement a k > 1, une réduction 0 < k < 1.'
+    },
     'mes.volume.boule': {
         label: 'Volume de la boule',
         chemin: [D.GRANDEURS, SD.VOLUMES],
