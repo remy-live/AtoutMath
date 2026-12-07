@@ -567,6 +567,24 @@ export async function ajouterLeDossier(path, rang) {
 export function addStep(exerciseId, rang) {
     const exo = getExerciseById(exerciseId);
     if (!exo) return;
+    // LE QCM DU PROFESSEUR SE CHOISIT AVANT DE SE POSER : une étape « QCM »
+    // sans QCM n'aurait rien à montrer à l'élève. La fenêtre en propose un
+    // rangé, ou en fait coller un nouveau, et pose l'étape réglée — son
+    // identifiant, son titre, son nombre de questions (docs/qcm.md).
+    if (exo.id === 'qcm-prof') {
+        import('./fenetreQcm.js').then(({ ouvrirLaFenetreDuQcm }) => ouvrirLaFenetreDuQcm({
+            quandChoisi: ({ id, titre, questions }) => {
+                const step = makeStep('qcm-prof', { qcm: id, titre, questions },
+                    { nbItems: questions, threshold: 0, titre });
+                const etapes = state.currentPath.steps;
+                const ici = Number.isInteger(rang) ? Math.max(0, Math.min(rang, etapes.length)) : etapes.length;
+                etapes.splice(ici, 0, step);
+                renderTeacherPath();
+                showToast(`« ${titre} » ajouté à la séance — ${questions} question${questions > 1 ? 's' : ''}.`, 'success', 5000);
+            }
+        }));
+        return;
+    }
     const n = conseilEtape({ exerciseId });
     const step = makeStep(exerciseId, {}, { nbItems: n, threshold: Math.ceil(n * 0.7) });
     const steps = state.currentPath.steps;

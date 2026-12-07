@@ -102,6 +102,7 @@ import { anglesNommerGenerator } from '../generators/anglesNommer.js';
 import { nomDesSolidesGenerator } from '../generators/nomDesSolides.js';
 import { droitesGenerator, droiteRougeGenerator } from '../generators/droites.js';
 import { automatismesGenerator } from '../automatismes.js';
+import { qcmGenerator } from '../qcm.js';
 import { graduationsGenerator } from '../generators/graduations.js';
 import { graduerAxeGenerator } from '../generators/graduerAxe.js';
 import { graduationFractionGenerator } from '../generators/graduationFraction.js';
@@ -262,7 +263,7 @@ import {
     pythagoreGenerator, vitesseGenerator, vocabulaireGenerator, notationGenerator,
     elementsGeometrieGenerator,
     anglesManquantsGenerator, anglesNommerGenerator, nomDesSolidesGenerator,
-    droitesGenerator, droiteRougeGenerator, automatismesGenerator,
+    droitesGenerator, droiteRougeGenerator, automatismesGenerator, qcmGenerator,
     graduationsGenerator, graduerAxeGenerator,
     graduationFractionGenerator, encadrementGenerator,
     euclidienneGenerator, dureesGenerator,
@@ -1189,6 +1190,19 @@ registerActivity({
     requiresMeta: ['automatisme'],
     supports: { timed: false, autonomous: false, demo: false },
     load: () => import('./epreuveAutomatismes.js')
+});
+
+// LE QCM DU PROFESSEUR : la sœur de la copie d'automatismes, sans la clé —
+// le sujet vient du serveur, la copie y repart, et c'est lui qui corrige
+// (docs/qcm.md). Rémy : « On reste connecté pas de hors ligne ».
+registerActivity({
+    id: 'qcm-copie',
+    unite: 'question',
+    label: 'Copie de QCM',
+    accepts: ['qcm'],
+    requiresMeta: ['qcm'],
+    supports: { timed: false, autonomous: false, demo: false },
+    load: () => import('./qcmCopie.js')
 });
 
 // L'ARRONDI SUR LA DROITE : la valeur arrondie se TOUCHE sur une droite

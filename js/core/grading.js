@@ -57,6 +57,14 @@ export function gradeRun(run, policyOverride = null) {
         }
         const it = items.get(key);
         if (!a.partiel) it.partiel = false;
+        // UNE QUESTION DE QCM DU PROFESSEUR porte le crédit que le SERVEUR a
+        // donné en corrigeant la copie : partiel s'il y a plusieurs bonnes
+        // réponses, négatif si les fautes coûtent. Le serveur, lui, le rejuge
+        // sur la copie qu'il a gardée (api/lib/grading.php, docs/qcm.md).
+        if (a.qcm && a.qcm.id) {
+            it.qcm = { id: String(a.qcm.id), rang: Number(a.qcm.rang) || 0 };
+            it.creditDit = Number.isFinite(Number(a.credit)) ? Number(a.credit) : (a.correct ? 1 : 0);
+        }
         it.tries++;
         it.hintsUsed = Math.max(it.hintsUsed, a.hintsUsed || 0);
         // `msElapsed` est un INTERVALLE — le temps écoulé depuis la tentative
@@ -130,6 +138,7 @@ export function gradeRun(run, policyOverride = null) {
 
     // --- Crédit par question, selon la règle du barème ---
     const creditOf = (it) => {
+        if (it.qcm) return it.creditDit;
         if (!it.solved) return 0;
         switch (rule) {
             case 'ratio':

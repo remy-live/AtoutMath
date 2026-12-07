@@ -471,7 +471,14 @@ export class ItemSession {
             return { correct: false, ignored: true, done: false, attemptsLeft: this.attemptsLeft };
         }
 
-        const verdict = evaluate(this.item, given);
+        // LE VERDICT D'UN JUGE EXTÉRIEUR. Le QCM du professeur n'emporte pas sa
+        // clé chez l'élève (Rémy, remarque 100 : « On reste connecté pas de
+        // hors ligne ») : c'est le serveur qui corrige la copie, et l'activité
+        // passe ici ce qu'il a dit. Personne d'autre ne s'en sert.
+        const verdict = opts.verdict
+            ? { correct: !!opts.verdict.correct, misconception: opts.verdict.misconception || null,
+                explanation: opts.verdict.explanation || '' }
+            : evaluate(this.item, given);
         // Diagnostic calculé par l'ACTIVITÉ.
         //
         // `evaluate` ne sait diagnostiquer que les items à propositions : il
@@ -546,7 +553,8 @@ export class ItemSession {
                 // correction au tableau, l'exercice d'origine et son rejeu pour
                 // « M'améliorer ».
                 automatisme: (this.item.meta && this.item.meta.automatisme) ? (({ theme, rang, graine, niveau, exercice, rejeu, clef }) =>
-                    ({ theme, rang, graine, niveau, exercice, rejeu, clef }))(this.item.meta.automatisme) : null
+                    ({ theme, rang, graine, niveau, exercice, rejeu, clef }))(this.item.meta.automatisme) : null,
+                ...(opts.qcm ? { qcm: opts.qcm, credit: opts.credit } : {})
             });
         }
 

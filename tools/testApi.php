@@ -1639,6 +1639,80 @@ verifier('et celui entré sous la règle courte est reconnu sous « martin-dupon
 verifier('l\'ancien billet ouvre toujours',
     json('/login', ['login' => 'de.la.fontaine.jean-baptiste', 'code' => '7KQ3'])['code'] === 200);
 
+// --- LE QCM DU PROFESSEUR (docs/qcm.md ; Rémy, remarques 95, 97 et 100)
+require_once $API . '/lib/qcm.php';
+require_once $API . '/lib/grading.php';
+$unQcm = ['titre' => 'Fractions', 'questions' => [
+    ['texte' => 'Combien font 3/4 + 1/4 ?', 'propositions' => [
+        ['texte' => '1', 'juste' => true],
+        ['texte' => '4/8', 'juste' => false, 'pourquoi' => 'tu as additionné les dénominateurs'],
+        ['texte' => '3/16', 'juste' => false]], 'explication' => 'Le dénominateur reste 4.'],
+    ['texte' => 'Quels nombres sont pairs ?', 'propositions' => [
+        ['texte' => '12', 'juste' => true], ['texte' => '7', 'juste' => false], ['texte' => '30', 'juste' => true]]],
+], 'reglages' => ['montrer' => 'pourquoi', 'penalite' => 0, 'melange' => false]];
+$r = json('/teacher/qcm', ['action' => 'enregistrer', 'qcm' => $unQcm], $jetonProf);
+verifier('LE PROFESSEUR RANGE SON QCM AU SERVEUR', $r['code'] === 200 && !empty($r['json']['id'])
+    && ($r['json']['questions'] ?? 0) === 2, $r['brut']);
+$idQcm = (string) ($r['json']['id'] ?? '');
+$sansBonne = $unQcm;
+$sansBonne['questions'][1]['propositions'][0]['juste'] = false;
+$sansBonne['questions'][1]['propositions'][2]['juste'] = false;
+$r = json('/teacher/qcm', ['action' => 'enregistrer', 'qcm' => $sansBonne], $jetonProf);
+verifier('un QCM dont une question n\'a pas de bonne réponse est refusé, et la question est nommée',
+    $r['code'] === 400 && str_contains((string) ($r['json']['message'] ?? ''), 'question 2'), $r['brut']);
+verifier('un autre professeur ne lit pas ce QCM — sa clé non plus',
+    json('/teacher/qcm', ['action' => 'lire', 'id' => $idQcm], $jetonAutre)['code'] === 403);
+
+$jetonQcm = json('/login', ['login' => 'emma.dupont', 'code' => '4KP2'])['json']['token'] ?? '';
+$sujetQcm = json('/qcm', ['action' => 'sujet', 'id' => $idQcm], $jetonQcm);
+verifier('L\'ÉLÈVE REÇOIT LE SUJET SANS LA CLÉ — ni « juste », ni le pourquoi, ni l\'explication',
+    $sujetQcm['code'] === 200 && !str_contains($sujetQcm['brut'], 'juste') && !str_contains($sujetQcm['brut'], 'dénominateurs')
+    && !str_contains($sujetQcm['brut'], 'reste 4'), $sujetQcm['brut']);
+verifier('et il sait qu\'une question attend plusieurs réponses',
+    ($sujetQcm['json']['sujet']['questions'][1]['plusieurs'] ?? null) === true
+    && ($sujetQcm['json']['sujet']['questions'][0]['plusieurs'] ?? null) === false);
+$c = json('/qcm', ['action' => 'rendre', 'id' => $idQcm, 'reponses' => ['0' => [1], '1' => [0]]], $jetonQcm);
+$credits = array_map(fn ($q) => $q['credit'], $c['json']['corrige']['questions'] ?? []);
+verifier('LE SERVEUR CORRIGE : faux à la première, la moitié à la seconde (une bonne cochée sur deux)',
+    $credits === [0, 0.5] || $credits === [0.0, 0.5], json_encode($credits));
+verifier('et il dit pourquoi la proposition cochée était fausse, et quelles étaient les bonnes',
+    (($c['json']['corrige']['questions'][0]['pourquoi'] ?? [])['1'] ?? '') === 'tu as additionné les dénominateurs'
+    && ($c['json']['corrige']['questions'][1]['bonnes'] ?? null) === [0, 2], $c['brut']);
+$c2 = json('/qcm', ['action' => 'rendre', 'id' => $idQcm, 'reponses' => ['0' => [0], '1' => [0, 2]]], $jetonQcm);
+verifier('UNE SECONDE COPIE NE SE CORRIGE PAS : la première reste, et c\'est elle qu\'on renvoie',
+    !empty($c2['json']['dejaRendue'])
+    && array_map(fn ($q) => $q['credit'], $c2['json']['corrige']['questions'] ?? []) == [0, 0.5], $c2['brut']);
+verifier('le sujet redemandé porte la correction de la copie rendue',
+    !empty(json('/qcm', ['action' => 'sujet', 'id' => $idQcm], $jetonQcm)['json']['corrige']));
+verifier('le professeur essaie son QCM : corrigé, et rien n\'est gardé',
+    json('/qcm', ['action' => 'rendre', 'id' => $idQcm, 'reponses' => ['0' => [0]]], $jetonProf)['json']['dejaRendue'] === false
+    && json('/qcm', ['action' => 'rendre', 'id' => $idQcm, 'reponses' => ['0' => [1]]], $jetonProf)['json']['corrige']['questions'][0]['credit'] == 0);
+
+// LE CRÉDIT, RÈGLE PAR RÈGLE (remarques 97 et 100).
+$q1 = normaliserQcm($unQcm)['qcm']['questions'][0];
+$q2 = normaliserQcm($unQcm)['qcm']['questions'][1];
+verifier('une seule bonne : juste 1, faux 0 sans pénalité, −0,5 avec, « Je ne sais pas » 0',
+    creditDeQuestion($q1, [0]) === 1.0 && creditDeQuestion($q1, [1]) === 0.0
+    && creditDeQuestion($q1, [1], 0.5) === -0.5 && creditDeQuestion($q1, ['nsp'], 1.0) === 0.0);
+verifier('plusieurs bonnes : partielle, jamais sous zéro sans pénalité, bornée à −pénalité avec',
+    creditDeQuestion($q2, [0, 2]) === 1.0 && creditDeQuestion($q2, [0]) === 0.5
+    && creditDeQuestion($q2, [1]) === 0.0 && creditDeQuestion($q2, [1], 1.0) === -0.5
+    && creditDeQuestion($q2, [0, 1]) === 0.0);
+verifier('un identifiant inventé ne compte pas', creditDeQuestion($q1, [0, 9]) === 1.0 && creditDeQuestion($q1, [9]) === 0.0);
+
+// LE REJUGEMENT : un navigateur qui se dit 1 sur 1 partout ne change pas la note.
+$runQcm = ['runId' => 'r-qcm', 'pathId' => 'p', 'pathName' => 'QCM', 'steps' => [], 'plan' => [],
+    'policy' => ['mode' => 'evaluation', 'grading' => ['rule' => 'firstTry', 'scale' => 20, 'arrondi' => 0.5]],
+    'attempts' => [
+        ['itemSeed' => "qcm|$idQcm|0", 'stepId' => 's', 'correct' => true, 'attemptIndex' => 0,
+         'credit' => 1, 'qcm' => ['id' => $idQcm, 'rang' => 0, 'choix' => [0]]],
+        ['itemSeed' => "qcm|$idQcm|1", 'stepId' => 's', 'correct' => true, 'attemptIndex' => 0,
+         'credit' => 1, 'qcm' => ['id' => $idQcm, 'rang' => 1, 'choix' => [0, 2]]]]];
+$lu = gradeRun($runQcm);
+$rejuge = gradeRun($runQcm, null, fn ($id, $rang) => [0 => 0.0, 1 => 0.5][$rang]);
+verifier('LE SERVEUR REJUGE SUR LA COPIE GARDÉE : 20/20 dit par le navigateur, 5/20 rejugé',
+    $lu['note'] == 20 && $rejuge['note'] == 5, json_encode([$lu['note'], $rejuge['note']]));
+
 // --- La connexion
 $r = json('/login', ['login' => 'emma.dupont', 'code' => '4KP2']);
 verifier('LE BILLET OUVRE', $r['code'] === 200 && !empty($r['json']['token']), $r['brut']);
@@ -2015,7 +2089,7 @@ $tables = array_column(db()->query(
 // à payer pour que l'oubli crie ici plutôt que là-bas.
 $attendues = ['assignments', 'classes', 'connexions', 'defi_scores', 'events',
               'jeu_pions', 'jeu_prises',
-              'message_reads', 'messages', 'overrides', 'paths', 'reglages',
+              'message_reads', 'messages', 'overrides', 'paths', 'qcm_copies', 'qcms', 'reglages',
               'reinitialisations', 'signalements', 'student_tokens', 'students',
               'teachers'];
 // ON NOMME CE QUI MANQUE OU CE QUI ARRIVE, plutôt que de compter.

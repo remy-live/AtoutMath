@@ -44,6 +44,14 @@ export function statusOf(exo) {
  * @param {boolean} [opts.teacher]  - le mode professeur voit aussi les exercices en test
  */
 export function filterByStatus(list, { only = 'tout', teacher = false } = {}) {
+    // UN OUTIL DU PROFESSEUR N'EST PAS UN EXERCICE À PROPOSER À L'ÉLÈVE. Le
+    // QCM du professeur (docs/qcm.md) n'a de questions que dans une séance :
+    // ouvert seul depuis le catalogue, il n'aurait rien à montrer. Il est
+    // VALIDÉ — le statut « test » est une étape de la revue de Rémy, pas une
+    // cachette —, et ce drapeau le retire des listes de l'élève, quel que soit
+    // le filtre. Une séance qui le contient le trouve toujours :
+    // `getExerciseById` cherche dans le catalogue entier.
+    if (!teacher) list = list.filter(e => !e.professeurSeul);
     if (only && only !== 'tout') return list.filter(e => statusOf(e) === only);
     // Sans filtre explicite : un brouillon reste caché, et un exercice en
     // test n'est proposé qu'au professeur.

@@ -47,7 +47,14 @@ function defaultPolicyArray(): array
     ];
 }
 
-function gradeRun(array $run, ?array $policyOverride = null): array
+/**
+ * @param callable|null $creditQcm (qcmId, rang) → crédit lu sur la copie gardée
+ *   au serveur (`rejugeurQcm`). LE QCM DU PROFESSEUR SE REJUGE : sa clé n'est
+ *   qu'ici, et le crédit que dit le navigateur n'entre pas dans la note du
+ *   professeur (docs/qcm.md). Sans rejugeur — une épreuve isolée —, on lit
+ *   celui de la tentative.
+ */
+function gradeRun(array $run, ?array $policyOverride = null, ?callable $creditQcm = null): array
 {
     $policy  = $policyOverride ?? $run['policy'] ?? defaultPolicyArray();
     $grading = $policy['grading'] ?? null;
@@ -77,6 +84,12 @@ function gradeRun(array $run, ?array $policyOverride = null): array
         $it['tries']++;
         $it['hintsUsed'] = max($it['hintsUsed'], (int) ($a['hintsUsed'] ?? 0));
         $it['msElapsed'] += min(max(0, (int) ($a['msElapsed'] ?? 0)), PAUSE_MAX_MS);
+        // UNE QUESTION DE QCM porte son QCM, son rang, et un crédit qui peut
+        // être partiel (plusieurs bonnes réponses) ou négatif (pénalité).
+        if (is_array($a['qcm'] ?? null) && isset($a['qcm']['id'])) {
+            $it['qcm'] = ['id' => (string) $a['qcm']['id'], 'rang' => (int) ($a['qcm']['rang'] ?? 0)];
+            $it['creditDit'] = (float) ($a['credit'] ?? (!empty($a['correct']) ? 1 : 0));
+        }
         if (!empty($a['correct'])) {
             $it['solved'] = true;
             if ((int) ($a['attemptIndex'] ?? 0) === 0) $it['firstTry'] = true;
@@ -87,7 +100,10 @@ function gradeRun(array $run, ?array $policyOverride = null): array
         unset($it);
     }
 
-    $credit = function (array $it) use ($rule, $grading): float {
+    $credit = function (array $it) use ($rule, $grading, $creditQcm): float {
+        if (isset($it['qcm'])) {
+            return $creditQcm ? (float) $creditQcm($it['qcm']['id'], $it['qcm']['rang']) : $it['creditDit'];
+        }
         if (!$it['solved']) return 0.0;
         if ($rule === 'ratio') return 1.0;
         if ($rule === 'ponderee') {

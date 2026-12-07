@@ -50,6 +50,7 @@ require_once __DIR__ . '/lib/jeu.php';
 require_once __DIR__ . '/lib/coffre.php';
 require_once __DIR__ . '/lib/eleves.php';
 require_once __DIR__ . '/lib/schema.php';
+require_once __DIR__ . '/lib/qcm.php';
 // `lireReglage` / `ecrireReglage` : le magasin clé/valeur du site.
 require_once __DIR__ . '/lib/guichet.php';
 
@@ -140,6 +141,11 @@ switch ($route) {
     case '/teacher/override': handleTeacherOverride(); break;
     case '/teacher/signalements': handleTeacherSignalements(); break;
     case '/teacher/connexions':  handleTeacherConnexions(); break;
+    // LE QCM DU PROFESSEUR (docs/qcm.md). Le professeur l'écrit et le range
+    // par la première route ; l'élève reçoit le sujet SANS la clé et rend sa
+    // copie par la seconde, qui corrige.
+    case '/teacher/qcm':     handleTeacherQcm(); break;
+    case '/qcm':             handleQcm(); break;
     // LES RÉGLAGES DU SITE. En lecture, la route est PUBLIQUE — et il le faut :
     // le mode libre décide de ce qu'un visiteur voit sur la porte d'entrée,
     // c'est-à-dire avant qu'il ait le moindre jeton. En écriture, il faut être
@@ -1352,7 +1358,7 @@ function handleTeacherReport(): void
         foreach ($runs as $run) {
             // Voir `runAuBilan` : la sonnerie n'est pas l'élève qui ferme.
             if (!runAuBilan($run)) continue;
-            $bilan = gradeRun($run);
+            $bilan = gradeRun($run, null, rejugeurQcm((string) $s['id']));
             if ($bilan['note'] !== null) $graded[] = $bilan;
         }
 
@@ -1671,7 +1677,7 @@ function handleTeacherStudent(): void
         'student' => ['id' => $student['id'], 'firstName' => $student['first_name']],
         'mastery' => array_values(masteryOf(attemptsOf($events))),
         'openErrors' => array_slice(openErrorsOf($events), 0, 30),
-        'runs' => array_map(fn($r) => gradeRun($r), array_slice($runs, 0, 15)),
+        'runs' => array_map(fn($r) => gradeRun($r, null, rejugeurQcm((string) $student['id'])), array_slice($runs, 0, 15)),
         'score' => scoreOf($events),
         'timeSeconds' => timeOf($events),
     ]);
@@ -3701,4 +3707,169 @@ function eventsOfStudent(string $studentId): array
         'deviceId' => $r['device_id'],
         'payload' => json_decode((string) dechiffrer($r['payload']), true) ?: [],
     ], $stmt->fetchAll());
+}
+
+// ---------------------------------------------------------------- QCM ------
+
+/** Un QCM rangé, lu et décodé ; null s'il n'existe pas. */
+function qcmRange(string $id): ?array
+{
+    $s = db()->prepare('SELECT id, teacher_id, titre, data FROM qcms WHERE id = ?');
+    $s->execute([$id]);
+    $l = $s->fetch();
+    $s->closeCursor();
+    if (!$l) return null;
+    $data = json_decode((string) $l['data'], true);
+    return is_array($data) ? ['id' => $l['id'], 'teacher_id' => $l['teacher_id'], 'titre' => $l['titre']] + $data : null;
+}
+
+/**
+ * LE PROFESSEUR ÉCRIT, RANGE, RELIT, RETIRE SES QCM.
+ *
+ * Seul celui qui l'a écrit le touche : un QCM porte sa clé, et la clé d'un
+ * collègue n'a pas à se lire (Rémy : la banque partagée, « pas tout de
+ * suite » — et en copie le jour venu).
+ */
+function handleTeacherQcm(): void
+{
+    $prof = requireTeacher();
+    $body = jsonBody();
+    $action = (string) ($body['action'] ?? 'lister');
+
+    if ($action === 'lister') {
+        $s = db()->prepare('SELECT id, titre, data, updated_at FROM qcms WHERE teacher_id = ? ORDER BY updated_at DESC');
+        $s->execute([$prof['id']]);
+        $liste = array_map(function ($l) {
+            $d = json_decode((string) $l['data'], true) ?: [];
+            return ['id' => $l['id'], 'titre' => $l['titre'], 'questions' => count($d['questions'] ?? []),
+                    'modifieLe' => instantDe($l['updated_at'])];
+        }, $s->fetchAll());
+        respond(['qcms' => $liste]);
+    }
+
+    $id = (string) ($body['id'] ?? ($body['qcm']['id'] ?? ''));
+    $existant = $id !== '' ? qcmRange($id) : null;
+    if ($existant && $existant['teacher_id'] !== $prof['id']) {
+        fail(403, 'pas_le_votre', 'Ce QCM appartient à un autre professeur.');
+    }
+
+    if ($action === 'lire') {
+        if (!$existant) fail(404, 'introuvable', 'Ce QCM n\'existe plus.');
+        unset($existant['teacher_id']);
+        respond(['qcm' => $existant]);
+    }
+
+    if ($action === 'supprimer') {
+        if (!$existant) respond(['ok' => true]);
+        db()->prepare('DELETE FROM qcm_copies WHERE qcm_id = ?')->execute([$id]);
+        db()->prepare('DELETE FROM qcms WHERE id = ?')->execute([$id]);
+        respond(['ok' => true, 'dit' => 'QCM retiré.']);
+    }
+
+    if ($action === 'enregistrer') {
+        $n = normaliserQcm(is_array($body['qcm'] ?? null) ? $body['qcm'] : []);
+        if ($n['erreur']) fail(400, 'qcm_invalide', $n['erreur']);
+        $q = $n['qcm'];
+        $data = json_encode(['questions' => $q['questions'], 'reglages' => $q['reglages']], JSON_UNESCAPED_UNICODE);
+        if ($existant) {
+            db()->prepare('UPDATE qcms SET titre = ?, data = ?, updated_at = ' . sqlMaintenant() . ' WHERE id = ?')
+                ->execute([$q['titre'], $data, $id]);
+        } else {
+            $id = uuidv4();
+            db()->prepare('INSERT INTO qcms (id, teacher_id, titre, data) VALUES (?, ?, ?, ?)')
+                ->execute([$id, $prof['id'], $q['titre'], $data]);
+        }
+        respond(['ok' => true, 'id' => $id, 'titre' => $q['titre'], 'questions' => count($q['questions'])]);
+    }
+
+    fail(400, 'action_inconnue', 'Action inconnue.');
+}
+
+/**
+ * QUI DEMANDE : un élève (par son jeton) ou un professeur qui essaie son QCM.
+ * Le jeton d'un professeur porte un point (« id.signature »), celui d'un élève
+ * n'en porte pas.
+ */
+function demandeurDuQcm(): array
+{
+    $jeton = bearerToken();
+    if ($jeton !== null && str_contains($jeton, '.')) return ['prof' => requireTeacher(), 'eleve' => null];
+    return ['prof' => null, 'eleve' => requireStudent()];
+}
+
+/** La copie déjà rendue par cet élève, décodée ; null s'il n'a rien rendu. */
+function copieQcmRendue(string $qcmId, string $eleveId): ?array
+{
+    $s = db()->prepare('SELECT corrige FROM qcm_copies WHERE qcm_id = ? AND student_id = ?
+                        ORDER BY created_at ASC LIMIT 1');
+    $s->execute([$qcmId, $eleveId]);
+    $l = $s->fetch();
+    $s->closeCursor();
+    return $l ? (json_decode((string) $l['corrige'], true) ?: null) : null;
+}
+
+/**
+ * L'ÉLÈVE REÇOIT LE SUJET ET REND SA COPIE — Rémy, remarque 100 : la clé
+ * reste ici. Le professeur peut faire les deux pour essayer : sa copie est
+ * corrigée et n'est pas gardée.
+ */
+function handleQcm(): void
+{
+    $qui = demandeurDuQcm();
+    $body = jsonBody();
+    $qcm = qcmRange((string) ($body['id'] ?? ''));
+    if (!$qcm) fail(404, 'introuvable', 'Ce QCM n\'existe plus. Préviens ton professeur.');
+
+    if ($qui['prof']) {
+        if ($qcm['teacher_id'] !== $qui['prof']['id']) fail(403, 'pas_le_votre', 'Ce QCM appartient à un autre professeur.');
+        $graine = 'prof';
+    } else {
+        // UN ÉLÈVE NE LIT QUE LES QCM DE SON PROFESSEUR : l'identifiant ne se
+        // devine pas, mais il voyage dans un parcours, et un parcours se copie.
+        $c = db()->prepare('SELECT teacher_id FROM classes WHERE id = ?');
+        $c->execute([$qui['eleve']['class_id']]);
+        $prof = $c->fetchColumn();
+        $c->closeCursor();
+        if ((string) $prof !== $qcm['teacher_id']) {
+            fail(403, 'pas_ta_classe', 'Ce QCM n\'est pas celui de ta classe.');
+        }
+        $graine = (string) $qui['eleve']['id'];
+    }
+    $action = (string) ($body['action'] ?? 'sujet');
+    $dejaRendue = $qui['eleve'] ? copieQcmRendue($qcm['id'], (string) $qui['eleve']['id']) : null;
+
+    if ($action === 'sujet') {
+        respond(['sujet' => sujetDuQcm($qcm, $graine), 'corrige' => $dejaRendue]);
+    }
+
+    if ($action === 'rendre') {
+        // DÉJÀ RENDUE : la correction de la PREMIÈRE copie, et rien d'autre.
+        if ($dejaRendue) respond(['corrige' => $dejaRendue, 'dejaRendue' => true]);
+        $reponses = is_array($body['reponses'] ?? null) ? $body['reponses'] : [];
+        $corrige = corrigerCopieQcm($qcm, $reponses);
+        if ($qui['eleve']) {
+            db()->prepare('INSERT INTO qcm_copies (id, qcm_id, student_id, corrige) VALUES (?, ?, ?, ?)')
+                ->execute([uuidv4(), $qcm['id'], $qui['eleve']['id'], json_encode($corrige, JSON_UNESCAPED_UNICODE)]);
+        }
+        respond(['corrige' => $corrige, 'dejaRendue' => false]);
+    }
+
+    fail(400, 'action_inconnue', 'Action inconnue.');
+}
+
+/**
+ * LE REJUGEMENT : le crédit d'une question de QCM, lu sur la copie que le
+ * serveur a gardée — jamais sur ce que dit le navigateur. Une fonction par
+ * élève, qui ne relit chaque copie qu'une fois.
+ */
+function rejugeurQcm(string $eleveId): callable
+{
+    $cache = [];
+    return function (string $qcmId, int $rang) use ($eleveId, &$cache): float {
+        if (!array_key_exists($qcmId, $cache)) $cache[$qcmId] = copieQcmRendue($qcmId, $eleveId);
+        foreach (($cache[$qcmId]['questions'] ?? []) as $q) {
+            if ((int) ($q['rang'] ?? -1) === $rang) return (float) ($q['credit'] ?? 0);
+        }
+        return 0.0;
+    };
 }

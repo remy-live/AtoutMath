@@ -12310,3 +12310,12 @@ vérifiée. Chaque ligne mesurée au navigateur avant et après, et gardée par 
 
 Restent, dans l'ordre : le QCM du professeur (lots 1 à 4), puis les exercices
 de 3e (probabilités, statistiques, volumes, contenances, pourcentages).
+
+LE QCM DU PROFESSEUR, LOT 1 — fait, et mesuré de bout en bout au navigateur
+(voir docs/qcm.md, « Où l'on en est »). Dans Préparer, « QCM du Professeur »
+ouvre une fenêtre : choisir un QCM rangé, ou en coller un nouveau, avec
+l'aperçu de ce que le logiciel a compris et ce qui empêche d'enregistrer. Les
+bonnes réponses restent au serveur, comme Rémy l'a tranché : la page de
+l'élève reçoit le sujet sans elles, le serveur corrige la copie, garde la
+première rendue, et la note du professeur est rejugée sur elle. Note
+partielle, pénalité en option avec « Je ne sais pas », mélange en option.

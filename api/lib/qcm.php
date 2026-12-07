@@ -1,0 +1,200 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * LE QCM DU PROFESSEUR — ce que le serveur sait, et que l'élève ne voit pas.
+ *
+ * Rémy, remarque 95 : « la possibilité de générer facilement un qcm pour un
+ * prof et que ça puisse être noté » ; remarque 100 : « On reste connecté pas
+ * de hors ligne ». LA CLÉ VIT ICI ET NULLE PART AILLEURS : le sujet part chez
+ * l'élève sans elle, la copie revient, et c'est ce fichier qui la corrige.
+ * Voir docs/qcm.md pour le chemin entier.
+ */
+
+/** Les trois façons de montrer la correction, de la plus sobre à la plus parlante. */
+const QCM_MONTRER = ['rien', 'bonne', 'pourquoi'];
+/** Ce qu'une faute coûte : rien (défaut), la moitié, ou toute la question. */
+const QCM_PENALITES = [0.0, 0.5, 1.0];
+
+/** Un texte nettoyé : espaces resserrés, longueur bornée, jamais null. */
+function qcmTexte($v, int $max): string
+{
+    $t = trim(preg_replace('/[ \t]+/u', ' ', (string) ($v ?? '')) ?? '');
+    return mb_substr($t, 0, $max);
+}
+
+/**
+ * VÉRIFIER CE QU'ENVOIE LE PROFESSEUR, et le ranger sous une seule forme.
+ *
+ * On ne range que ce qu'on saura relire : un QCM sans question, une question
+ * sans bonne réponse, une proposition vide sont REFUSÉS avec une phrase qui
+ * dit laquelle — l'écran les montre avant d'envoyer, et un QCM rangé à moitié
+ * serait pire qu'un refus.
+ *
+ * @return array{qcm:?array, erreur:?string}
+ */
+function normaliserQcm(array $brut): array
+{
+    $titre = qcmTexte($brut['titre'] ?? '', 120);
+    if ($titre === '') return ['qcm' => null, 'erreur' => 'Il faut un titre.'];
+    $questions = [];
+    foreach (array_values((array) ($brut['questions'] ?? [])) as $n => $q) {
+        if (count($questions) >= 60) break;
+        $num = $n + 1;
+        $texte = qcmTexte(is_array($q) ? ($q['texte'] ?? '') : '', 1000);
+        if ($texte === '') return ['qcm' => null, 'erreur' => "La question $num n'a pas d'énoncé."];
+        $props = [];
+        foreach (array_values((array) ($q['propositions'] ?? [])) as $p) {
+            if (count($props) >= 8) break;
+            $t = qcmTexte(is_array($p) ? ($p['texte'] ?? '') : '', 300);
+            if ($t === '') continue;
+            $props[] = ['texte' => $t, 'juste' => !empty($p['juste']),
+                        'pourquoi' => qcmTexte($p['pourquoi'] ?? '', 300)];
+        }
+        if (count($props) < 2) {
+            return ['qcm' => null, 'erreur' => "La question $num a besoin d'au moins deux propositions."];
+        }
+        if (!array_filter($props, fn ($p) => $p['juste'])) {
+            return ['qcm' => null, 'erreur' => "La question $num n'a pas de bonne réponse."];
+        }
+        $points = (float) ($q['points'] ?? 1);
+        $questions[] = [
+            'texte' => $texte,
+            'propositions' => $props,
+            'explication' => qcmTexte($q['explication'] ?? '', 1000),
+            'points' => ($points > 0 && $points <= 20) ? round($points * 2) / 2 : 1.0,
+        ];
+    }
+    if (!$questions) return ['qcm' => null, 'erreur' => 'Il faut au moins une question.'];
+    $r = (array) ($brut['reglages'] ?? []);
+    $penalite = (float) ($r['penalite'] ?? 0);
+    $montrer = (string) ($r['montrer'] ?? 'pourquoi');
+    return ['qcm' => [
+        'titre' => $titre,
+        'questions' => $questions,
+        'reglages' => [
+            'melange' => !empty($r['melange']),
+            'penalite' => in_array($penalite, QCM_PENALITES, true) ? $penalite : 0.0,
+            'montrer' => in_array($montrer, QCM_MONTRER, true) ? $montrer : 'pourquoi',
+        ],
+    ], 'erreur' => null];
+}
+
+/** Un ordre tiré d'une graine, stable : la même élève revoit le même sujet. */
+function qcmOrdre(int $n, string $graine): array
+{
+    $ordre = range(0, $n - 1);
+    usort($ordre, fn ($a, $b) => strcmp(hash('sha256', "$graine|$a"), hash('sha256', "$graine|$b")));
+    return $ordre;
+}
+
+/**
+ * LE SUJET, SANS LA CLÉ. Ce qui part chez l'élève : les énoncés, les
+ * propositions avec leur identifiant d'ORIGINE (la place qu'elles avaient chez
+ * le professeur — l'identifiant ne dit donc rien de la bonne réponse), et si
+ * la question attend plusieurs réponses : cela, l'élève doit le savoir
+ * (Rémy : la case est carrée, et c'est écrit).
+ *
+ * MÉLANGÉ SEULEMENT SI LE RÉGLAGE LE DEMANDE (Rémy : « un réglage », le même
+ * sujet par défaut). La graine est l'élève : il retrouve son ordre en
+ * rechargeant, son voisin en a un autre.
+ */
+function sujetDuQcm(array $qcm, string $graine): array
+{
+    $melange = !empty($qcm['reglages']['melange']);
+    $rangs = $melange ? qcmOrdre(count($qcm['questions']), "q|$graine") : array_keys($qcm['questions']);
+    $questions = [];
+    foreach ($rangs as $rang) {
+        $q = $qcm['questions'][$rang];
+        $ids = $melange ? qcmOrdre(count($q['propositions']), "p|$graine|$rang") : array_keys($q['propositions']);
+        $bonnes = count(array_filter($q['propositions'], fn ($p) => $p['juste']));
+        $questions[] = [
+            'rang' => $rang,
+            'texte' => $q['texte'],
+            'points' => $q['points'],
+            'plusieurs' => $bonnes > 1,
+            'propositions' => array_map(fn ($id) => ['id' => $id, 'texte' => $q['propositions'][$id]['texte']], $ids),
+        ];
+    }
+    return [
+        'titre' => $qcm['titre'],
+        'questions' => $questions,
+        // LE « JE NE SAIS PAS » N'EXISTE QU'AVEC UNE PÉNALITÉ : sans elle, ne
+        // rien cocher ne coûte déjà rien, et la case serait un bruit de plus.
+        'penalite' => $qcm['reglages']['penalite'],
+        'jeNeSaisPas' => $qcm['reglages']['penalite'] > 0,
+    ];
+}
+
+/**
+ * LE CRÉDIT D'UNE QUESTION — Rémy, remarques 97 et 100.
+ *
+ *   · une seule bonne réponse : juste → 1 ; faux → −pénalité ; rien coché ou
+ *     « Je ne sais pas » → 0 ;
+ *   · plusieurs : (bonnes cochées − fausses cochées) / nombre de bonnes,
+ *     borné à [−pénalité, 1] — donc jamais sous zéro sans pénalité.
+ *
+ * Les identifiants inconnus sont ignorés : ce n'est pas à une copie trafiquée
+ * de décider ce qui compte.
+ *
+ * @param array $choix  identifiants des propositions cochées, ou ['nsp']
+ */
+function creditDeQuestion(array $question, array $choix, float $penalite = 0.0): float
+{
+    if (in_array('nsp', $choix, true)) return 0.0;
+    $props = $question['propositions'];
+    $coches = [];
+    foreach ($choix as $c) {
+        if (is_int($c) || ctype_digit((string) $c)) {
+            $i = (int) $c;
+            if (isset($props[$i])) $coches[$i] = true;
+        }
+    }
+    if (!$coches) return 0.0;
+    $bonnes = array_keys(array_filter($props, fn ($p) => $p['juste']));
+    $nb = count($bonnes);
+    if ($nb === 1) {
+        return (count($coches) === 1 && isset($coches[$bonnes[0]])) ? 1.0 : -$penalite;
+    }
+    $justes = count(array_filter(array_keys($coches), fn ($i) => $props[$i]['juste']));
+    $fausses = count($coches) - $justes;
+    return max(-$penalite, min(1.0, ($justes - $fausses) / $nb));
+}
+
+/**
+ * CORRIGER UNE COPIE. `reponses` : rang d'origine → identifiants cochés.
+ *
+ * Ce qu'on renvoie dépend du réglage `montrer` : rien que juste/faux, la bonne
+ * réponse, ou la bonne réponse avec le « pourquoi » de chaque proposition
+ * fausse que l'élève a cochée, et l'explication de la question.
+ */
+function corrigerCopieQcm(array $qcm, array $reponses): array
+{
+    $penalite = (float) $qcm['reglages']['penalite'];
+    $montrer = $qcm['reglages']['montrer'];
+    $questions = [];
+    $points = 0.0;
+    $total = 0.0;
+    foreach ($qcm['questions'] as $rang => $q) {
+        $choix = array_values((array) ($reponses[$rang] ?? $reponses[(string) $rang] ?? []));
+        $credit = creditDeQuestion($q, $choix, $penalite);
+        $points += $credit * $q['points'];
+        $total += $q['points'];
+        $c = ['rang' => $rang, 'credit' => round($credit, 4), 'juste' => $credit >= 1.0, 'choix' => $choix];
+        if ($montrer !== 'rien') {
+            $c['bonnes'] = array_keys(array_filter($q['propositions'], fn ($p) => $p['juste']));
+        }
+        if ($montrer === 'pourquoi') {
+            $pourquoi = [];
+            foreach ($choix as $id) {
+                $p = $q['propositions'][(int) $id] ?? null;
+                if ($p && !$p['juste'] && $p['pourquoi'] !== '') $pourquoi[(string) (int) $id] = $p['pourquoi'];
+            }
+            $c['pourquoi'] = (object) $pourquoi;
+            $c['explication'] = $q['explication'];
+        }
+        $questions[] = $c;
+    }
+    // LA NOTE NE DESCEND JAMAIS SOUS ZÉRO, même quand les fautes coûtent.
+    return ['questions' => $questions, 'points' => max(0.0, round($points, 2)), 'total' => $total];
+}

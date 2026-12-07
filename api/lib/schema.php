@@ -1072,6 +1072,35 @@ function lesTablesDuSchema(bool $sqlite): array
         FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE,
         FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE";
 
+    // LES QCM DU PROFESSEUR, AVEC LEUR CLÉ. Rémy, remarque 100 : « On reste
+    // connecté pas de hors ligne » — la clé ne part jamais chez l'élève, elle
+    // vit ici, et c'est le serveur qui corrige (docs/qcm.md). `data` porte
+    // les questions, leurs propositions, les bonnes réponses et les réglages ;
+    // `titre` est à part pour lister sans tout relire.
+    $tables['qcms'] = "
+        id          $id,
+        teacher_id  $ref,
+        titre       $txt,
+        data        $json,
+        created_at  $date,
+        updated_at  $date,
+        FOREIGN KEY (teacher_id) REFERENCES teachers(id) ON DELETE CASCADE";
+
+    // LA PREMIÈRE COPIE RENDUE, ET ELLE SEULE. Si la correction se redonnait à
+    // chaque rendu, une copie bidon rendue d'abord montrerait les bonnes
+    // réponses, et la vraie viendrait ensuite. Le serveur garde donc la
+    // première, renvoie SA correction à toute nouvelle demande, et c'est sur
+    // elle — pas sur ce que dit le navigateur — que la note est rejugée
+    // (`gradeRun`, docs/qcm.md).
+    $tables['qcm_copies'] = "
+        id          $id,
+        qcm_id      $ref,
+        student_id  $ref,
+        corrige     $json,
+        created_at  $date,
+        FOREIGN KEY (qcm_id) REFERENCES qcms(id) ON DELETE CASCADE,
+        FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE";
+
     return $tables;
 }
 

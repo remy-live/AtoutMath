@@ -40,6 +40,16 @@ const BASE = {
         descriptor: 'Répondre vite et juste, sans calculatrice, à des questions courtes de tous les thèmes de l\'année.',
         lesson: 'Une épreuve d\'automatismes ne demande pas de justification : seule la réponse compte. Commence par ce que tu sais faire tout de suite, saute ce qui te bloque, et reviens-y à la fin. Relis chaque réponse : une virgule oubliée ou un signe moins perdu coûtent autant qu\'une erreur de méthode.'
     },
+    // LE QCM DU PROFESSEUR : chaque question est la sienne, et il n'a pas
+    // d'autre compétence à dire que celle-ci. Voir docs/qcm.md.
+    'auto.qcm': {
+        label: 'QCM du professeur',
+        chemin: [D.NUMERIQUE, SD.CALCUL_MENTAL],
+        niveaux: [N.SIXIEME, N.CINQUIEME, N.QUATRIEME, N.TROISIEME],
+        prereqs: [],
+        descriptor: 'Répondre aux questions à choix que le professeur a écrites.',
+        lesson: 'Lis toutes les propositions avant de cocher. Une case ronde : une seule bonne réponse. Une case carrée : il peut y en avoir plusieurs, et une case cochée à tort retire des points.'
+    },
     'num.add.entiers': {
         label: 'Additionner des entiers',
         chemin: [D.NUMERIQUE, SD.CALCUL_MENTAL],

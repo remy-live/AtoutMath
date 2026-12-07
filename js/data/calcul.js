@@ -53,6 +53,30 @@ export const calculExercises = [
         },
         instruction: "Comme la première partie du brevet : dix questions de dix thèmes différents, vingt minutes, sans calculatrice. Tout est sur une seule copie : réponds dans l'ordre que tu veux, saute une question qui te bloque et reviens-y. Seule la réponse compte — pas de justification. Quand tu as fini, ou quand le temps est écoulé, tu rends ta copie, et la correction arrive d'un coup, avec ta note sur 10."
     },
+    // LE QCM DU PROFESSEUR. Rémy, remarque 95 : « la possibilité de générer
+    // facilement un qcm pour un prof et que ça puisse être noté ». Ses
+    // questions sont celles du professeur, rangées au serveur avec leur clé
+    // (docs/qcm.md) : ajouté à un parcours, il ouvre la fenêtre où l'on en
+    // choisit un ou en colle un nouveau. `professeurSeul` : il n'est proposé
+    // qu'au professeur — un élève qui l'ouvrirait sans séance n'aurait rien à
+    // faire —, et une séance qui le contient tourne comme les autres.
+    {
+        id: 'qcm-prof',
+        cree: '2026-12-07',
+        title: 'QCM du Professeur',
+        professeurSeul: true,
+        generatorId: 'qcm.prof', activityId: 'qcm-copie',
+        epreuve: true,
+        sansRevision: true,
+        skills: ['auto.qcm'],
+        params: {},
+        motsClefs: ['qcm', 'questionnaire', 'choix multiple', 'interrogation', 'évaluation', 'quiz'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Les questions de ton professeur, sur une seule copie. Une case ronde : une seule bonne réponse. Une case carrée : il peut y en avoir plusieurs. Réponds dans l'ordre que tu veux, puis rends ta copie : la correction arrive d'un coup."
+    },
     {
         id: 'calc-add',
         cree: '2026-07-26',

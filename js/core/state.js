@@ -382,7 +382,12 @@ export const state = {
             // Le thème d'une question d'automatismes — voir itemSession.submit.
             // Absent partout ailleurs : on ne l'écrit pas pour rien.
             ...(a.theme ? { theme: a.theme } : {}),
-            ...(a.automatisme ? { automatisme: a.automatisme } : {})
+            ...(a.automatisme ? { automatisme: a.automatisme } : {}),
+            // UNE QUESTION DE QCM DU PROFESSEUR : son QCM, son rang, ce qui a
+            // été coché, et le crédit que le serveur a donné en corrigeant
+            // (partiel ou négatif). Voir docs/qcm.md : la note du professeur
+            // le rejuge sur la copie gardée au serveur.
+            ...(a.qcm ? { qcm: a.qcm, credit: Number(a.credit) || 0 } : {})
         };
         journal.emit(EventTypes.ATTEMPT, payload);
         // Le chronomètre du contexte REPART à zéro.
