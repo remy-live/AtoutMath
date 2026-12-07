@@ -12046,3 +12046,18 @@ Rémy est inchangé, et la sonde le vérifie (Rayons 3D, 44°, sans recul).
   même que Rémy avait photographié sur une autre droite, « La Chute des
   Décimaux ». Ils sont passés sous `@media (hover: hover)` : rien ne change à
   la souris.
+
+### 95. « tout ce qui rendra AtoutMath irrésistible », Labomep, et un QCM de professeur — 7 décembre
+
+> « J aimerai ensuite que tu lances un ou plusieurs agents pour vérifier la
+> cohérence graphique les bugs l ergonomie la logique. Bref tu balayes tous
+> les points qui vont rendre atout math irrésistible et aussi tu me faire un
+> point de comparaison avec labomep je veux qu on soit bien meilleur qu eux »
+>
+> « Je pensais aussi à la possibilité de générer facilement un qcm pour un
+> prof et que ça puisse être noté ou les questions et les réponses sont
+> définis et on peut les piocher aussi dans une banque »
+
+Trois demandes : un balayage (graphisme, défauts, ergonomie, logique), une
+comparaison avec Labomep, et un QCM que le professeur compose — questions et
+réponses écrites par lui ou piochées dans une banque —, noté.
