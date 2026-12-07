@@ -12061,3 +12061,34 @@ Rémy est inchangé, et la sonde le vérifie (Rayons 3D, 44°, sans recul).
 Trois demandes : un balayage (graphisme, défauts, ergonomie, logique), une
 comparaison avec Labomep, et un QCM que le professeur compose — questions et
 réponses écrites par lui ou piochées dans une banque —, noté.
+
+Rendu : `docs/audit-2026-12.md` — 59 lignes repérées A1 à F7, 54 défauts
+rejoués et confirmés par un second agent, aucun réfuté ; la comparaison avec
+Labomep ; la conception du QCM et ses six questions.
+
+### 96. « corrige tout ce qui est urgent et important » — 7 décembre
+
+> « corrige tout ce que ce qui est urgent et important
+> B3 : oui
+> B4 : ok
+> B7. : ok
+> B9 : OK
+> E9 -> ca depent l'exercice c'est trop au cas par cas »
+
+Ce qui est demandé : corriger les lignes « bloquant » et « important » du
+balayage — A1 à A5, B1 à B4, B7, B8, C1 à C3, D1 à D4, E1, E2 — et trancher
+selon mes recommandations :
+
+- **B3** : une interrogation arrêtée par la sonnerie compte 0 pour chaque
+  question prévue et jamais posée, et elle paraît au bilan du professeur.
+- **B4** : une seule définition du taux, la réussite du premier coup, partout ;
+  le direct dit « 6 justes sur 9 essais ».
+- **B7** : quand il ne reste qu'une carte, le second essai ne compte plus pour
+  le seuil de l'étape.
+- **B9** : une paire fausse du Memory reste dans le score du jeu, mais n'entre
+  plus au carnet ni dans la maîtrise de la table.
+- **E9** : PAS d'échelle de tailles commune. « ça dépend l'exercice c'est trop
+  au cas par cas » : la taille d'un texte se décide écran par écran.
+
+Les six questions du QCM restent ouvertes : le QCM n'est pas dans cette
+demande.
