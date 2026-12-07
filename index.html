@@ -119,12 +119,12 @@
     <!-- Le suffixe ?v= force le navigateur à retélécharger la feuille après
          une modification : une URL jamais vue ne peut pas venir du cache.
          À incrémenter quand on touche au CSS. -->
-    <link rel="stylesheet" href="css/base.css?v=1315">
-    <link rel="stylesheet" href="css/layout.css?v=1315">
-    <link rel="stylesheet" href="css/ui.css?v=1315">
-    <link rel="stylesheet" href="css/games.css?v=1315">
-    <link rel="stylesheet" href="css/components.css?v=1315">
-    <link rel="stylesheet" href="css/modules.css?v=1315">
+    <link rel="stylesheet" href="css/base.css?v=1316">
+    <link rel="stylesheet" href="css/layout.css?v=1316">
+    <link rel="stylesheet" href="css/ui.css?v=1316">
+    <link rel="stylesheet" href="css/games.css?v=1316">
+    <link rel="stylesheet" href="css/components.css?v=1316">
+    <link rel="stylesheet" href="css/modules.css?v=1316">
     <!-- LES BIBLIOTHÈQUES SONT SERVIES AVEC L'APPLICATION, plus depuis un CDN.
          Une classe derrière un filtre d'établissement, un réseau qui tombe, un
          bloqueur de publicité : il suffisait de l'un des trois pour que le
@@ -1380,7 +1380,10 @@
                             <span class="profile-qui-label">Qui travaille ?</span>
                             <div id="profile-switcher" class="profile-switcher"></div>
                             <button id="btn-add-profile" class="btn-toggle btn-toggle--sm"
-                                title="Plusieurs élèves peuvent utiliser ce poste : chacun garde sa progression et ses statistiques séparément.">➕ Nouveau profil</button>
+                                title="Plusieurs élèves peuvent utiliser ce poste : chacun garde sa progression et ses statistiques séparément."><svg class="ico" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nouveau profil</button>
+                            <!-- Le « plus » est DESSINÉ, comme celui du catalogue (js/ui/icones.js,
+                                 plusSvg) : l'émoji ➕ était un carré gris de la police du système,
+                                 posé à côté d'icônes au trait (balayage de décembre, ligne E8). -->
                             <!-- LA SORTIE EST ICI PARCE QUE C'EST ICI QU'ON LA CHERCHE.
 
                                  Rémy : « Dans la partie élève il n'y a pas d'endroit

@@ -282,3 +282,21 @@ test('LA CORRECTION AU TABLEAU : la dernière épreuve, question par question, t
     assert.equal(c.questions[1].texte, questionDuTheme('fractions', '5ème', 'neuve', 1).item.prompt.text);
     assert.equal(correctionDeLaDerniere([{ automatismes: { copies: [] } }]), null);
 });
+
+test('LA CORRECTION DIT QUELLES RÉPONSES FAUSSES ONT ÉTÉ DONNÉES — balayage de décembre, F6', async () => {
+    // « 0 / 1 » disait qu'une question était ratée, jamais comment. Le
+    // serveur garde maintenant la réponse fausse (`donnee`) ; la correction
+    // les compte, la plus donnée d'abord. Une copie d'avant n'en a pas.
+    const { correctionDeLaDerniere } = await import('../js/core/automatismes.js');
+    const copie = (ts, rep) => ({ graine: 'g', niveau: '5ème', ts, reponses: { 0: rep } });
+    const lignes = [
+        { automatismes: { copies: [copie(1, { theme: 'fractions', juste: false, donnee: '3/11' })] } },
+        { automatismes: { copies: [copie(2, { theme: 'fractions', juste: false, donnee: '1' })] } },
+        { automatismes: { copies: [copie(3, { theme: 'fractions', juste: false, donnee: '3/11' })] } },
+        { automatismes: { copies: [copie(4, { theme: 'fractions', juste: false })] } },
+        { automatismes: { copies: [copie(5, { theme: 'fractions', juste: true })] } }
+    ];
+    const q = correctionDeLaDerniere(lignes).questions[0];
+    assert.deepEqual(q.fausses, [{ donnee: '3/11', n: 2 }, { donnee: '1', n: 1 }]);
+    assert.equal(q.posees, 5);
+});

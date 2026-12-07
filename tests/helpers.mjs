@@ -119,6 +119,24 @@ export function sourceDesFiches() {
  * @param {string} texte  le contenu du fichier
  * @returns {string} le même, sans ses commentaires
  */
+/**
+ * LA MÊME CHOSE, POUR UNE FEUILLE DE STYLE.
+ *
+ * `sansCommentaires` jette les lignes qui COMMENCENT par `#` — les
+ * commentaires PHP. En CSS, ce sont les règles écrites sur un identifiant :
+ * `#btn-new-path { margin-left: 4px; }` disparaissait, et les lignes qui
+ * commencent par `*` aussi. MESURÉ sur css/components.css : 86 845 signes
+ * avant, 36 706 après, quand on en attendait 38 491. Une épreuve POSITIVE
+ * tombe, on cherche ; une épreuve NÉGATIVE (« ce motif ne doit plus être
+ * là ») passe au vert sans rien garder.
+ *
+ * En CSS, il n'y a qu'une forme de commentaire : `/* … *‌/`. On ne retire
+ * qu'elle.
+ */
+export function sansCommentairesCss(texte) {
+    return String(texte).replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
 export function sansCommentaires(texte) {
     return String(texte)
         // UN « /* » N'OUVRE UN COMMENTAIRE QUE S'IL EN A LE DROIT.

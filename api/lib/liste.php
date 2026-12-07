@@ -81,6 +81,68 @@ function ressembleAUnIdentifiant(string $cellule): bool
     return (bool) preg_match('/^[a-z0-9]+(?:[._-][a-z0-9]+)*$/', $cellule);
 }
 
+/**
+ * L'IDENTIFIANT QU'ON FABRIQUE, QUAND LA LISTE N'EN DONNE PAS.
+ *
+ * Balayage de décembre, ligne D12 : « DE LA FONTAINE Jean-Baptiste » donnait
+ * « de.la.fontaine.jean-baptiste », vingt-huit signes à taper au doigt en
+ * sixième, sans une faute, avec deux points et un tiret.
+ *
+ * ON NE RACCOURCIT QUE CE QUI EST LONG. Jusqu'à vingt signes, rien ne change :
+ * « martin.lea », « nguyen.thi.mai » restent ce qu'ils étaient, et ce qu'un
+ * élève a déjà sur son billet.
+ *
+ * ET SEULEMENT QUAND ON SAIT OÙ EST LE NOM. La forme de Pronote écrit le nom de
+ * famille en CAPITALES, puis le prénom : c'est le seul cas où l'on sait quels
+ * mots sont le nom. Alors, dans l'ordre :
+ *   1. les particules du nom partent — de, du, la, le, van… —, sauf si le nom
+ *      n'est fait que d'elles (« LE Minh » reste « le.minh ») ;
+ *   2. si c'est encore trop long, le prénom se réduit à son premier morceau
+ *      (« Jean-Baptiste » devient « jean »).
+ * « DE LA FONTAINE Jean-Baptiste » donne « fontaine.jean ». Deux Jean
+ * Fontaine dans la classe ? La numérotation des homonymes, plus bas, les
+ * sépare, et l'aperçu le montre avant qu'on écrive.
+ *
+ * Sans capitales (« Jean-Baptiste de la Fontaine »), on ne devine pas : on
+ * garde l'identifiant long, et le professeur peut écrire le sien dans sa liste.
+ */
+const PARTICULES_DU_NOM = ['de', 'du', 'des', 'la', 'le', 'les', 'd', 'van', 'von', 'der', 'den',
+    'di', 'da', 'del', 'dos', 'das'];
+const IDENTIFIANT_LONG = 20;
+
+function identifiantFabrique(string $nom): string
+{
+    $long = identifiantDe($nom);
+    if (strlen($long) <= IDENTIFIANT_LONG) {
+        return $long;
+    }
+    $famille = [];
+    $prenoms = [];
+    foreach (preg_split('/\s+/u', trim($nom)) ?: [] as $mot) {
+        $lettres = preg_replace('/[^\p{L}]/u', '', $mot) ?? '';
+        $capitales = mb_strlen($lettres) > 1 && mb_strtoupper($lettres, 'UTF-8') === $lettres;
+        if ($capitales && !$prenoms) {
+            $famille[] = $mot;
+        } else {
+            $prenoms[] = $mot;
+        }
+    }
+    if (!$famille || !$prenoms) {
+        return $long;
+    }
+    $sansParticules = array_values(array_filter($famille,
+        static fn ($m) => !in_array(identifiantDe($m), PARTICULES_DU_NOM, true)));
+    if (!$sansParticules) {
+        $sansParticules = $famille;
+    }
+    $court = identifiantDe(implode(' ', $sansParticules) . ' ' . implode(' ', $prenoms));
+    if (strlen($court) > IDENTIFIANT_LONG) {
+        $premier = preg_split('/[-\s]+/u', $prenoms[0])[0] ?? $prenoms[0];
+        $court = identifiantDe(implode(' ', $sansParticules) . ' ' . $premier);
+    }
+    return $court !== '' ? $court : $long;
+}
+
 /** Un code de billet : court, en capitales, sans ambiguïté possible. */
 function ressembleAUnCode(string $cellule): bool
 {
@@ -161,7 +223,7 @@ function lireListe(string $texte, string $codeCommun = ''): array
             $nom = mb_substr($nom, 0, 80);
         }
         if ($login === '') {
-            $login = identifiantDe($nom);
+            $login = identifiantFabrique($nom);
         }
         if ($login === '') {
             // Un nom qui ne donne aucune lettre latine — que des idéogrammes,

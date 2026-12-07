@@ -347,10 +347,20 @@ export function mount(container, session, opts = {}) {
         majValider();
     }
 
+    // UNE CASE MARQUÉE FAUSSE SE RÉÉCRIT, ELLE NE SE CONTINUE PAS. Le « 16 »
+    // reste affiché en rouge — on voit ce qu'on a écrit et que ce n'est pas
+    // ça —, mais la touche suivante le REMPLACE : avant, elle s'ajoutait au
+    // bout, et l'élève qui tapait 8 obtenait « 168 » (balayage de décembre,
+    // ligne F4). La touche d'effacement, elle, garde son sens : elle retire le
+    // dernier chiffre. (Le calcul littéral garde la ligne, et c'est voulu :
+    // « l'élève a souvent écrit la moitié juste ». Une case de fraction ne
+    // porte qu'un nombre.)
     function taper(k) {
         if (session.locked || !choisie) return;
         const actuel = valeurs[choisie] || '';
+        const marqueeFausse = cases[choisie] && cases[choisie].el.classList.contains('fa-case--faux');
         if (k === '←') poser(choisie, actuel.slice(0, -1));
+        else if (marqueeFausse) poser(choisie, k);
         else if (actuel.length < 3) poser(choisie, actuel + k);
     }
 
@@ -395,9 +405,14 @@ export function mount(container, session, opts = {}) {
                 if (ligne.nom === 'commun' || ligne.nom === 'entier') revelerCommun();
                 if (note) note.textContent = '';
                 ouvrirSuivante();
-            } else if (note) {
-                note.textContent = diagnostic(ligne, justes);
+            } else {
+                if (note) note.textContent = diagnostic(ligne, justes);
                 secouer(ligne.el);
+                // ET L'ON SE PLACE SUR LA PREMIÈRE CASE FAUSSE : sinon la
+                // touche suivante allait à la dernière case tapée, qui pouvait
+                // être juste.
+                const premier = ligne.noms.find(n => !justes[n]);
+                if (premier) selectionner(premier);
             }
             return;
         }

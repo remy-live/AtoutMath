@@ -12215,3 +12215,98 @@ Arrivée pendant la livraison des 22 « moyen » : c'est ce lot-là. Réponse
 donnée : ils sont faits et livrés dans ce commit ; s'il parlait des
 « mineur », il le dira, et ils prendront la place qu'il choisira par rapport
 au QCM.
+
+### 100. « tu corriges tous les mineurs », et la suite tranchée — 7 décembre
+
+> « tu corriges tous les mineurs. »
+
+Puis, sur les sept pistes de « Pour être nettement meilleurs »
+(docs/audit-2026-12.md, partie G) :
+
+> « 1 oui / 2? oui / 3. Non / 4. Non / 5. Oui / 6. Pas tout de suite /
+> 7. Je pense qu'on l'a déjà fait »
+
+Et sur les questions du QCM :
+
+> « 1. -2 : Je suis ta recommandation / 3. Non on est encore connecté /
+> 4. Un réglage / 5. Pas tout de suite / 6. On reste connecté pas de hors
+> ligne »
+
+Ce qui est demandé :
+
+- **Les neuf « mineur »** : D12, D13, E10 à E13, F4 à F6. (Les « idée » —
+  A10, A11, F7 — ne sont pas dans la demande.)
+- **1. Le QCM du professeur**, noté, avec une banque (partie H).
+- **2. Combler la 3e, les données et les grandeurs** : probabilités,
+  statistiques (moyenne, médiane, étendue), volumes, contenances,
+  pourcentages en 3e.
+- **5. Un bouton « Tableur (CSV) » dans Les bilans.**
+- **Non** : l'étape qui aiguille (3), la bibliothèque partagée (4).
+  **Pas tout de suite** : la page pour le DPO (6).
+- **7.** Rémy pense que les mots sous les icônes de Préparer existent déjà :
+  à mesurer, et à lui dire ce qui est vrai.
+
+Le QCM, tranché :
+
+- **Plusieurs bonnes réponses** et **pénalité** (1 et 2) : la recommandation —
+  note partielle (bonnes cochées moins fausses cochées, jamais sous zéro),
+  « plusieurs réponses possibles » dit à l'élève, case carrée ; pas de
+  pénalité par défaut, en option la règle du défi avec « Je ne sais pas ».
+- **Hors ligne** (3) : non, « on est encore connecté ». Le QCM est rangé au
+  serveur, le lien le désigne.
+- **Ordre** (4) : un réglage, le même sujet pour toute la classe par défaut.
+- **Banque partagée** (5) : pas tout de suite.
+- **La clé** (6) : « On reste connecté pas de hors ligne ». **C'EST UN
+  CHANGEMENT par rapport à la remarque 97** (« Oui, le serveur recalcule ») :
+  la question proposait « sinon, seul le serveur corrige, et il n'y a plus de
+  correction hors ligne », et c'est ce parti qui est pris. Les bonnes réponses
+  ne partent donc PAS dans la page de l'élève : le serveur garde la clé,
+  corrige au rendu, et renvoie ce que le réglage du professeur permet de
+  montrer (rien, la bonne réponse, ou la bonne réponse et le pourquoi).
+
+CE QUI A ÉTÉ FAIT, PREMIER LOT — les neuf « mineur », la piste 5, la piste 7
+vérifiée. Chaque ligne mesurée au navigateur avant et après, et gardée par une
+épreuve vue tomber (`tests/balayageMineurs.test.mjs`, `tests/bilanCsv.test.mjs`,
+`tests/automatismes.test.mjs`, et sept vérifications de plus à l'API).
+
+- **E10** : le thème sombre prévient le navigateur (`color-scheme: dark`) ;
+  cases à cocher, listes et barres de défilement ne restent plus blanches.
+- **E11** : un seul anneau de foyer par défaut (3 px, couleur principale), et
+  plus aucun autour du plateau entier après une frappe : avant, un cadre noir
+  de 1280 × 830 sur « Développer » et « Brouillon testé ».
+- **E12** : au téléphone, la barre du parcours tient en 7 sur une ligne
+  (avant 6 + « Donner » seul), « Les élèves » n'est plus coupé, la ligne sous
+  le code commence par « porte fermée » (avant « · »), le profil fait 2 + 2
+  (avant 3 + « Badges » seul) ; mesuré à 390 et 360 px. En passant : le code
+  de classe, qui n'est plus un bouton, gardait 44 px de haut et laissait un
+  vide sous lui ; et « 0 en ligne sur 6 · » finissait sur un point seul.
+- **E13** : « 8 + 10 = ? » passe de 23,8 à 35 px au téléphone, à égalité
+  avec les bulles ; 1280 et 768 px inchangés, les énoncés longs aussi.
+- **D13** : le nom de l'exercice, dans le direct, n'est plus en police
+  machine à écrire.
+- **D12** : « DE LA FONTAINE Jean-Baptiste » reçoit « fontaine.jean » (avant
+  28 signes). On ne raccourcit qu'au-delà de 20 signes, et seulement quand le
+  nom est en capitales comme dans Pronote ; un élève déjà inscrit sous l'ancien
+  identifiant reste reconnu, et son billet ouvre toujours.
+- **F4** : après « 18 » faux dans l'addition de fractions posée, la touche 9
+  écrit « 9 » ; avant, elle s'ajoutait au bout (« 16 » puis 8 donnait
+  « 168 »). Et le curseur va à la case fausse.
+- **F5** : la copie d'automatismes porte une rangée de pastilles 1 à 10 dans
+  l'en-tête qui reste en haut — pleine quand la question a sa réponse, verte ou
+  rouge après le rendu ; un toucher mène à la question, le curseur dans sa
+  case vide. Au téléphone, une seule rangée, en-tête de 132 px.
+- **F6** : le serveur garde la réponse fausse donnée, et la correction au
+  tableau l'écrit sous chaque question : « Réponses fausses données : « 3/11 »
+  × 4 · « 1 » × 2 ». C'est aussi ce dont le QCM aura besoin.
+- **E8 (suite)** : « ➕ Nouveau profil » porte le « plus » dessiné.
+- **Piste 5** : « Tableur (CSV) » dans Les bilans, à côté de « Imprimer ce
+  bilan ». Des nombres qu'on peut trier et moyenner (68 et non « 68 % », 65
+  minutes, « 13,5 »), le même format que le CSV des billets. Téléchargé au
+  navigateur : `bilan-5e-tableur-2026-12-07.csv`, BOM compris.
+- **Piste 7** : Rémy avait raison. Le « ? » de la barre de Préparer affiche
+  « Ce que font les icônes de la barre », le nom de chacune ; il s'ouvrait de
+  lui-même, et depuis « le que font les icones est toujours ouvert de base »
+  il ne s'ouvre plus que sur demande. Rien à faire.
+
+Restent, dans l'ordre : le QCM du professeur (lots 1 à 4), puis les exercices
+de 3e (probabilités, statistiques, volumes, contenances, pourcentages).

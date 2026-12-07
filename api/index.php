@@ -1473,9 +1473,17 @@ function handleTeacherReport(): void
             // LA CLEF DE LA QUESTION : le professeur peut changer UNE question
             // de la feuille ou la déplacer, et l'énoncé se régénère de sa clef,
             // non de son rang. Vide pour les copies d'avant — le rang suffit.
+            // ET CE QUE L'ÉLÈVE A RÉPONDU, quand c'est faux. Le serveur le
+            // recevait et ne le gardait pas : le bilan disait « 0 / 1 » sans
+            // jamais dire QUELLE réponse avait été donnée (balayage de
+            // décembre, ligne F6). La réponse arrive déjà sous sa forme lisible
+            // (« 3/11 », « 6 h 19 ») ; quarante signes suffisent à la
+            // reconnaître au tableau.
+            $juste = !empty($a['correct']);
             $copies[$g]['reponses'][(string) (int) ($au['rang'] ?? 0)] = [
-                'theme' => (string) ($au['theme'] ?? ''), 'juste' => !empty($a['correct']),
-                'clef' => mb_substr((string) ($au['clef'] ?? ''), 0, 12)];
+                'theme' => (string) ($au['theme'] ?? ''), 'juste' => $juste,
+                'clef' => mb_substr((string) ($au['clef'] ?? ''), 0, 12)]
+                + ($juste ? [] : ['donnee' => mb_substr(trim((string) ($a['given'] ?? '')), 0, 40)]);
         }
         usort($copies, fn ($x, $y) => $y['ts'] <=> $x['ts']);
         $auto['copies'] = array_slice(array_values($copies), 0, 5);

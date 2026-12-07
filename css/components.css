@@ -155,6 +155,13 @@
 @media (hover: hover) {
     .prof-onglet-btn:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
 }
+/* AU TÉLÉPHONE, DEUX ET DEUX. Les quatre onglets se repliaient en trois plus
+   un : « Badges » seul sur sa ligne, étiré sur toute la largeur, se lisait
+   comme un bouton à part (balayage de décembre, ligne E12). Deux colonnes
+   égales gardent la même hauteur — deux rangées — et le même poids à chacun. */
+@media (max-width: 520px) {
+    .prof-onglets { display: grid; grid-template-columns: 1fr 1fr; }
+}
 .prof-onglet-btn--actif { background: var(--primary); color: #fff; }
 /* Le compteur DIT S'IL Y A QUELQUE CHOSE À VOIR avant qu'on clique. Vide, il
    disparaît : un « 0 » posé sur un onglet se lit comme une erreur. */
@@ -237,6 +244,17 @@
 #path-count-badge { font-size: 0.9rem; background: var(--primary-hover); color: white; padding: 2px 8px; border-radius: 12px; }
 .btn-toggle--sm { padding: 4px 8px; font-size: 0.8rem; }
 #btn-new-path { margin-left: 10px; }
+/* AU TÉLÉPHONE, « DONNER CE PARCOURS » RESTE SUR LA LIGNE DES AUTRES. Sept
+   boutons de 44 px, six écarts et ce retrait de 10 px faisaient 354 px pour
+   350 de place : la flèche, le bouton principal de la barre, tombait seule sur
+   une seconde rangée (balayage de décembre, ligne E12). Le retrait se réduit,
+   les marges aussi : il reste un écart visible entre les deux groupes, et les
+   sept tiennent jusqu'à 360 px. */
+@media (max-width: 420px) {
+    #btn-new-path { margin-left: 4px; }
+}
+/* (Les marges de la barre se resserrent plus bas, APRÈS la règle des 700 px
+   qui les pose : écrites ici, elles étaient recouvertes.) */
 .path-header-actions { display: flex; gap: 10px; }
 .preview-mode-group { display: flex; align-items: center; gap: 5px; background: var(--bg-body); border: 1px solid var(--border); border-radius: 10px; padding: 4px; }
 .preview-mode-btn { padding: 6px; border: none; background: transparent; color: var(--text-muted); border-radius: 6px; cursor: pointer; }
@@ -273,6 +291,11 @@ body.mobile-view .path-header-toggle { position: static; padding-top: 20px; }
                           position: static; }
     .path-header-left, .builder-header-actions { gap: 6px; }
     .toolbar-icon-btn { width: 36px; height: 36px; border-radius: 10px; }
+}
+/* Voir « DONNER CE PARCOURS RESTE SUR LA LIGNE DES AUTRES », plus haut : sous
+   390 px, le retrait seul ne suffit plus, les marges se resserrent. */
+@media (max-width: 380px) {
+    .path-header-toggle { padding-left: 12px; padding-right: 12px; column-gap: 4px; }
 }
 
 /* DEUX BOÎTES QUI SE PARTAGENT UNE LIGNE NE SE PARTAGENT RIEN DU TOUT.

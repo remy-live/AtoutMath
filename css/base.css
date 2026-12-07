@@ -190,6 +190,13 @@
 }
 
 :root[data-theme="dark"] {
+    /* LE NAVIGATEUR EST PRÉVENU QUE LE THÈME EST SOMBRE. Sans cette ligne,
+       ce qu'il dessine lui-même — cases à cocher, boutons radio, listes
+       déroulantes, barres de défilement — restait en blanc sur le fond
+       sombre, les seules taches claires de l'écran du professeur (balayage
+       de décembre, ligne E10). Les quatre autres thèmes sont clairs, et le
+       disent sur :root. */
+    color-scheme: dark;
     /* Indigo clair : 8,5 de contraste sur le fond des fenetres, contre 4,00
        pour `--primary`. Elle ne sert QUE de couleur de texte. */
     --primary-texte: #a5b4fc;
@@ -387,6 +394,21 @@ button { cursor: pointer; border: none; background: none; }
 button, [role="button"], input, select, textarea, label, summary, a {
     touch-action: manipulation;
 }
+
+/* UN SEUL ANNEAU DE FOYER PAR DÉFAUT. Là où un écran n'a rien dit, c'était
+   l'anneau du navigateur — noir, d'un pixel, autre chose à chaque système —,
+   à côté des anneaux de 3 px à la couleur principale que la plupart des écrans
+   posent déjà ; le balayage de décembre en comptait cinq sortes (ligne E11).
+   Ce défaut-ci est celui de la majorité. `:where` le garde à la plus faible
+   priorité possible : toute règle d'écran qui dit autre chose l'emporte.
+
+   LE PLATEAU D'EXERCICE N'EST PAS UNE COMMANDE. Huit activités lui donnent le
+   foyer (`tabIndex = -1`) pour que le clavier écrive dans le pavé ; après une
+   frappe, le navigateur le jugeait « atteint au clavier » et encadrait de noir
+   TOUT l'écran de jeu, 1280 × 830. Le foyer y est pour recevoir les touches,
+   pas pour être montré : ce qui se voit, c'est ce qui s'écrit. */
+:where(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+.canvas-area[tabindex="-1"]:focus { outline: none; }
 /* ET DEUX TAPES NE DOIVENT PAS SÉLECTIONNER UN MOT NON PLUS. Sur un bouton,
    le double-tap surligne son texte en bleu — sur « + », c'est le signe
    lui-même qui devient une sélection, et il faut toucher ailleurs pour s'en

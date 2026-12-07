@@ -496,7 +496,7 @@ foreach ([['run-auto-1', 'fractions', true], ['run-auto-1', 'volumes', false],
         'ts' => (int) (microtime(true) * 1000),
         'payload' => ['exerciseId' => 'auto-epreuve', 'skillId' => 'num.frac.comparer',
                       'correct' => $juste, 'attemptIndex' => 0, 'runId' => $run,
-                      'theme' => $theme, 'definitif' => true,
+                      'theme' => $theme, 'definitif' => true, 'given' => $juste ? '1/2' : '3/11',
                       'automatisme' => ['theme' => $theme, 'rang' => $k, 'graine' => $run === 'run-auto-1' ? 'sujet-a' : 'sujet-b',
                                         'niveau' => '5ème', 'exercice' => 'frac-add']],
     ];
@@ -523,6 +523,14 @@ verifier('les copies se rangent par sujet, question par question',
     $graines === ['sujet-a', 'sujet-b']
     && count(array_values(array_filter($auto['copies'], fn ($c) => $c['graine'] === 'sujet-a'))[0]['reponses'] ?? []) === 2,
     json_encode($auto['copies'] ?? null));
+// ET LA RÉPONSE FAUSSE DONNÉE, que la correction au tableau compte
+// (balayage de décembre, ligne F6) — la juste, elle, n'a pas à voyager.
+$copieA = array_values(array_filter($auto['copies'] ?? [], fn ($c) => $c['graine'] === 'sujet-a'))[0] ?? [];
+$repsA = array_values((array) ($copieA['reponses'] ?? []));
+verifier('LA COPIE GARDE LA RÉPONSE FAUSSE DONNÉE, PAS LA JUSTE',
+    count(array_filter($repsA, fn ($r) => ($r['donnee'] ?? null) === '3/11')) === 1
+    && count(array_filter($repsA, fn ($r) => array_key_exists('donnee', $r))) === 1,
+    json_encode($repsA));
 verifier('le bilan rend aussi les notions SOLIDES, pas seulement les fragiles',
     in_array('calc.add.entiers', $fortes, true),
     'solides : ' . implode(', ', $fortes));
@@ -1602,6 +1610,34 @@ verifier('un identifiant donné à la main est respecté', isset($liste['jeanluc
 verifier('un code donné à la main aussi', ($liste['emma.dupont'][1] ?? '') === '4KP2');
 verifier('les codes fabriqués font quatre signes dictables',
     (bool) preg_match('/^[2-9A-HJ-NP-Z]{4}$/', $liste['lea.durand'][1] ?? ''), $liste['lea.durand'][1] ?? '');
+
+// --- Les identifiants trop longs (balayage de décembre, ligne D12)
+require_once $API . '/lib/liste.php';
+verifier('UN NOM COMPOSÉ DE PRONOTE DONNE UN IDENTIFIANT COURT',
+    identifiantFabrique('DE LA FONTAINE Jean-Baptiste') === 'fontaine.jean',
+    identifiantFabrique('DE LA FONTAINE Jean-Baptiste'));
+verifier('un nom court ne change pas',
+    identifiantFabrique('MARTIN Léa') === 'martin.lea' && identifiantFabrique('NGUYEN Thi Mai') === 'nguyen.thi.mai');
+verifier('« LE Minh » garde son nom, qui n\'est fait que d\'une particule',
+    identifiantFabrique('LE Minh-Châu Bao-Ngoc Thanh') === 'le.minh',
+    identifiantFabrique('LE Minh-Châu Bao-Ngoc Thanh'));
+verifier('sans capitales, on ne devine pas où est le nom',
+    identifiantFabrique('Jean-Baptiste de la Fontaine') === 'jean-baptiste.de.la.fontaine');
+$classeD12 = uuidv4();
+db()->prepare('INSERT INTO classes (id, teacher_id, name, join_code) VALUES (?, ?, ?, ?)')
+    ->execute([$classeD12, $profId, 'Longs', 'LONGS1']);
+json('/teacher/roster', ['classId' => $classeD12, 'action' => 'importer',
+    'liste' => "DE LA FONTAINE Jean-Baptiste ; de.la.fontaine.jean-baptiste ; 7KQ3\nMARTIN-DUPONT Marie-Charlotte"],
+    $jetonProf);
+$ap = json('/teacher/roster', ['classId' => $classeD12, 'action' => 'apercu',
+    'texte' => "DE LA FONTAINE Jean-Baptiste\nMARTIN-DUPONT Marie-Charlotte"], $jetonProf);
+$sorts = array_map(static fn ($l) => $l['login'] . ':' . $l['sort'], $ap['json']['apercu']['lignes'] ?? []);
+verifier('RECOLLÉ, L\'ÉLÈVE INSCRIT SOUS L\'IDENTIFIANT LONG EST CONNU, PAS UN HOMONYME',
+    in_array('fontaine.jean:connu', $sorts, true), implode(', ', $sorts) ?: $ap['brut']);
+verifier('et celui entré sous la règle courte est reconnu sous « martin-dupont.marie »',
+    in_array('martin-dupont.marie:connu', $sorts, true), implode(', ', $sorts));
+verifier('l\'ancien billet ouvre toujours',
+    json('/login', ['login' => 'de.la.fontaine.jean-baptiste', 'code' => '7KQ3'])['code'] === 200);
 
 // --- La connexion
 $r = json('/login', ['login' => 'emma.dupont', 'code' => '4KP2']);

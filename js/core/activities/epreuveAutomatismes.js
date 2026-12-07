@@ -126,6 +126,26 @@ const STYLE = `
     .au-rendre { padding: 0 24px; border: 0; background: var(--primary, #4f46e5); color: #fff; }
     .au-rendre--sur { background: var(--danger, #b91c1c); }
     .au-rendre:focus-visible, .au-touche:focus-visible { outline: 3px solid var(--primary, #4f46e5); outline-offset: 2px; }
+    /* LES PASTILLES 1 A 10, dans l'en-tete qui reste en haut. Au telephone, dix
+       questions font plus de trois ecrans, et rien ne menait a celle restee
+       vide (balayage de decembre, ligne F5). Une pastille pleine : la question
+       a sa reponse. Un toucher : on y va, le curseur dans la case vide. Apres
+       le rendu, elles disent juste ou faux. (Sans accent grave ici.) */
+    .au-pastilles { flex: 1 1 100%; display: grid; gap: 3px;
+        grid-template-columns: repeat(var(--au-n, 10), minmax(0, 1fr)); }
+    .au-pastille {
+        font: inherit; font-size: .9rem; font-weight: 800; min-height: 34px; padding: 0; min-width: 0;
+        border-radius: 9px; cursor: pointer; font-variant-numeric: tabular-nums;
+        border: 2px solid var(--border, #cbd5e1); background: var(--bg-hover, #f1f5f9);
+        color: var(--text-muted, #64748b);
+    }
+    .au-pastille--faite { border-color: var(--primary, #4f46e5); color: var(--primary-texte, #4338ca);
+        background: color-mix(in srgb, var(--primary, #4f46e5) 14%, var(--bg-panel, #fff)); }
+    .au-pastille--juste { border-color: var(--success, #16a34a); color: var(--success-texte, #15803d);
+        background: color-mix(in srgb, var(--success, #16a34a) 14%, var(--bg-panel, #fff)); }
+    .au-pastille--faux { border-color: var(--danger, #dc2626); color: var(--danger-texte, #b91c1c);
+        background: color-mix(in srgb, var(--danger, #dc2626) 12%, var(--bg-panel, #fff)); }
+    .au-pastille:focus-visible { outline: 3px solid var(--primary, #4f46e5); outline-offset: 2px; }
 </style>`;
 
 /** « 19:58 » */
@@ -196,6 +216,11 @@ export function mount(container, session, opts = {}) {
                     <span class="au-chrono" data-chrono role="timer" aria-live="off">${mmss(minutes * 60)}</span>
                     <span class="au-compte" data-compte></span>
                     <span class="ec-note">Sans calculatrice · seule la réponse compte</span>
+                    <nav class="au-pastilles" aria-label="Aller à une question"
+                         style="--au-n: ${Math.min(n, 12)}">
+                        ${questions.map((_, i) => `<button type="button" class="au-pastille" data-aller="${i}"
+                            aria-label="Aller à la question ${i + 1}">${i + 1}</button>`).join('')}
+                    </nav>
                 </div>
                 <div class="au-feuille">
                     ${questions.map((q, i) => `
@@ -243,6 +268,11 @@ export function mount(container, session, opts = {}) {
         if (!el || rendue) return;
         const faites = questions.filter((_, i) => remplie(i)).length;
         el.textContent = `${faites} / ${n} réponses`;
+        container.querySelectorAll('[data-aller]').forEach(p => {
+            const i = Number(p.dataset.aller);
+            p.classList.toggle('au-pastille--faite', remplie(i));
+            p.setAttribute('aria-label', `Aller à la question ${i + 1}${remplie(i) ? ', répondue' : ', sans réponse'}`);
+        });
     }
 
     let dernierChamp = null;
@@ -281,6 +311,19 @@ export function mount(container, session, opts = {}) {
             });
         });
         container.querySelector('[data-rendre]').addEventListener('click', demanderARendre);
+        // UNE PASTILLE MÈNE À SA QUESTION, et pose le curseur dans la première
+        // case vide — sans le clavier qui s'ouvre au téléphone si la question
+        // est déjà remplie : on y va pour relire, pas pour réécrire.
+        container.querySelectorAll('[data-aller]').forEach(p => {
+            p.addEventListener('click', () => {
+                const i = Number(p.dataset.aller);
+                const carte = container.querySelector(`[data-q="${i}"]`);
+                if (!carte) return;
+                carte.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                const vide = rendue ? null : champsDe(i).find(c => c.value.trim() === '');
+                if (vide) vide.focus({ preventScroll: true });
+            });
+        });
     }
 
     // RENDRE EN DEUX TOUCHERS, SANS FENÊTRE. « Aucune fenêtre native » — et une
@@ -363,6 +406,12 @@ export function mount(container, session, opts = {}) {
         questions.forEach((q, i) => {
             const carte = container.querySelector(`[data-q="${i}"]`);
             carte.classList.add(verdicts[i] ? 'au-q--juste' : 'au-q--faux');
+            const pastille = container.querySelector(`[data-aller="${i}"]`);
+            if (pastille) {
+                pastille.classList.remove('au-pastille--faite');
+                pastille.classList.add(verdicts[i] ? 'au-pastille--juste' : 'au-pastille--faux');
+                pastille.setAttribute('aria-label', `Question ${i + 1}, ${verdicts[i] ? 'juste' : 'fausse'}`);
+            }
             const c = container.querySelector(`[data-corrige="${i}"]`);
             c.hidden = false;
             c.className = `au-corrige au-corrige--${verdicts[i] ? 'juste' : 'faux'}`;

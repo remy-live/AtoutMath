@@ -558,9 +558,16 @@ export function correctionDeLaDerniere(lignes = []) {
                 // LA CLEF DE LA QUESTION voyage avec la copie : sans elle, une
                 // question changée ou déplacée par le professeur serait
                 // régénérée d'après son rang — donc une AUTRE question au tableau.
-                const q = g.rangs.get(Number(r)) || { theme: rep.theme, clef: rep.clef || null, justes: 0, posees: 0 };
+                const q = g.rangs.get(Number(r)) || { theme: rep.theme, clef: rep.clef || null, justes: 0, posees: 0, fausses: new Map() };
                 q.posees++;
                 if (rep.juste) q.justes++;
+                // CE QUI A ÉTÉ RÉPONDU DE FAUX, compté : « 3/11 » quatre fois
+                // dit l'erreur à reprendre mieux que « 2 / 6 » (balayage de
+                // décembre, ligne F6). Les copies d'avant n'ont pas la réponse.
+                else if (rep.donnee !== undefined) {
+                    const d = String(rep.donnee);
+                    q.fausses.set(d, (q.fausses.get(d) || 0) + 1);
+                }
                 g.rangs.set(Number(r), q);
             }
             parGraine.set(c.graine, g);
@@ -573,7 +580,9 @@ export function correctionDeLaDerniere(lignes = []) {
         const sujet = questionDuTheme(q.theme, niveau, derniere.graine, q.clef ?? rang);
         return { rang, theme: q.theme, nom: (themeDe(q.theme) || { nom: q.theme }).nom,
             texte: sujet ? sujet.item.prompt.text : '', html: sujet ? (sujet.item.prompt.html || '') : '',
-            reponse: sujet ? reponseLisible(sujet.item) : '', justes: q.justes, posees: q.posees };
+            reponse: sujet ? reponseLisible(sujet.item) : '', justes: q.justes, posees: q.posees,
+            fausses: [...q.fausses.entries()].map(([donnee, n]) => ({ donnee, n }))
+                .sort((a, b) => b.n - a.n || a.donnee.localeCompare(b.donnee, 'fr')) };
     });
     return { graine: derniere.graine, niveau, copies: derniere.copies, questions };
 }

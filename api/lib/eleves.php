@@ -86,6 +86,14 @@ function sortDeLaLigne(array $l, string $classeId, string $profId): array
     // aujourd'hui « Maëlle Nguyên ». On ne crée pas un second élève, et on ne
     // change pas non plus son identifiant en douce : un billet est distribué.
     // On le dit, et le professeur tranche.
+    // L'IDENTIFIANT D'AVANT LA RÈGLE COURTE. Un élève inscrit sous
+    // « de.la.fontaine.jean-baptiste » recolle aujourd'hui en « fontaine.jean »
+    // (voir `identifiantFabrique`) : c'est lui, sous l'identifiant que la
+    // règle d'avant lui avait donné. Il est connu — son billet ne change pas.
+    if ($parPrenom && (string) dechiffrer($parPrenom['login']) === identifiantDe($l['nom'])) {
+        return ['sort' => 'connu', 'eleve' => $parPrenom,
+                'dit' => 'déjà dans la liste — son identifiant et son code ne changent pas'];
+    }
     if ($parPrenom) {
         return ['sort' => 'homonyme', 'eleve' => $parPrenom,
                 'dit' => 'déjà dans la liste sous « ' . dechiffrer($parPrenom['login'])

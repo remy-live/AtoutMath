@@ -9137,3 +9137,17 @@ deux** — 19 novembre
 - *Combien de fois* — |  (la comparaison avec Labomep revient : remarques 91 et 95)
 - *Ce qui manque* — ces deux hôtes dans les hôtes autorisés de
   l'environnement, que seul Rémy peut accorder.
+
+**`sansCommentaires` jette les règles CSS écrites sur un `#identifiant`** — 7 décembre
+
+- *Ce que je voulais faire* — garder par une épreuve la règle
+  `#btn-new-path { margin-left: 4px; }` du téléphone (balayage, E12).
+- *Ce qui a coûté* — une épreuve rouge sur du code juste, puis dix minutes à
+  chercher : l'outil retire les lignes qui commencent par `#` (commentaires
+  PHP), donc en CSS les règles d'identifiant, et celles qui commencent par
+  `*`. Sur css/components.css : 86 845 signes avant, 36 706 après, au lieu de
+  38 491. Une épreuve négative y serait restée verte sans rien garder.
+- *Combien de fois* — |  (des dizaines d'épreuves passent des feuilles CSS par
+  cet outil ; aucune n'a été relue pour ce piège)
+- *Ce qui manque* — fait : `sansCommentairesCss` dans tests/helpers.mjs.
+  Reste à relire les épreuves qui passent une feuille CSS à `sansCommentaires`.

@@ -927,8 +927,13 @@
 .ec-rang-qui b { color: var(--text-main); overflow-wrap: anywhere; }
 .ec-rang-quand { font-size: .76rem; color: var(--text-muted); }
 .ec-rang-quoi { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+/* LE NOM DE L'EXERCICE, DANS LA POLICE DE TOUT LE RESTE. Cette case montrait
+   autrefois l'identifiant brut (« calc-add »), d'où la machine à écrire ; elle
+   montre depuis le titre du catalogue, « Additions Mystères », qui se lisait
+   comme un nom de variable (balayage de décembre, ligne D13, vu par deux
+   agents). */
 .ec-exo {
-    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem;
+    font-size: .84rem; font-weight: 600;
     color: var(--text-main); overflow-wrap: anywhere;
 }
 .ec-score {
@@ -1272,6 +1277,23 @@
     .ec-tete, .ec-onglets, .ec-corps, .ec-grille, .ec-pied, .ec-alerte {
         padding-left: 15px; padding-right: 15px;
     }
+    /* LES QUATRE ONGLETS TIENNENT DANS LA LARGEUR, et « Les élèves » n'est
+       plus coupé au bord. MESURÉ à 390 px : 391 px d'onglets pour 360 de
+       place — le dernier dépassait d'un pouce, rogné, sans que rien ne dise
+       qu'il y avait une suite (balayage de décembre, ligne E12). Neuf pixels
+       de marge intérieure au lieu de quatorze suffisent ; sous 370 px, la
+       rangée défile comme avant. */
+    .ec-onglets { gap: 0; }
+    .ec-onglet { padding-left: 9px; padding-right: 9px; }
+    /* LE CODE PREND SA LIGNE, et le « · » qui le suivait disparaît avec elle.
+       Sinon la ligne suivante commençait par un point — « · porte fermée ·
+       4 élèves » —, un séparateur qui ne sépare rien. */
+    .ec-sous .ec-code--petit { flex-basis: 100%; }
+    .ec-sous .ec-code--petit + .ec-sous-sep { display: none; }
+    /* Même défaut, de l'autre côté : au téléphone, « Aucune séance imposée… »
+       passe toujours à la ligne, et le point qui l'annonçait restait seul au
+       bout de « 0 en ligne sur 6 · ». */
+    .ec-entete-sep { display: none; }
     .ec-alerte { margin-left: 15px; margin-right: 15px; }
     .ec-titre { font-size: 1.18rem; }
     .ec-qui { display: none; }
@@ -2295,7 +2317,12 @@ body.plein-ecran .pe-sortir { display: block; }
        pressé. */
     .ec-mini, .ec-onglet, .ec-pilote-btn, .ec-bouton,
     .ec-retour, .ec-fermer, .ec-carte-jeter, .ec-lien,
-    .ec-code, .ec-alarme-qui { min-height: 44px; }
+    .ec-alarme-qui { min-height: 44px; }
+    /* LE CODE N'Y EST PLUS : il n'est plus un bouton (Rémy : « le code ne me
+       sert pas, ne le rend pas cliquables »), et ses 44 px de cible laissaient
+       sous lui, au téléphone, un vide de la hauteur d'une ligne entre le code
+       et « porte fermée » (balayage de décembre, ligne E12, mesuré en la
+       corrigeant). */
     /* Les deux gestes du direct gardent leur dessin : c'est le champ autour
        qui grandit, pas la pastille. Sans ce remplissage, `min-height` seul
        étire le texte au milieu d'une boîte vide et la rangée se déforme. */
@@ -6737,6 +6764,9 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .ec-auto-q-texte { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ec-auto-q-score { font-weight: 800; font-variant-numeric: tabular-nums; }
 .ec-auto-q-corps { padding: 8px 0; max-width: 520px; }
+/* Les réponses fausses données, sous la bonne : plus discrètes qu'elle, mais
+   lisibles de loin quand on projette (balayage de décembre, ligne F6). */
+.ec-auto-fausses { margin: 6px 0 0; font-size: .88rem; color: var(--text-muted); }
 .ec-auto-q-corps .figure-wrap { max-width: 320px; }
 .ec-auto-q-corps svg { width: 100%; height: auto; }
 @media (max-width: 640px) {

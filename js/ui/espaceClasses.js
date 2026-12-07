@@ -1253,7 +1253,7 @@ function directHtml() {
         ? (imposee ? imposee.nom : 'une séance imposée') : '';
     const entete = `<p class="ec-compte ec-entete">
         <b>${enLigne} en ligne</b> <span class="ec-note">sur ${eleves.length}</span>
-        <span class="ec-note">·</span>
+        <span class="ec-note ec-entete-sep">·</span>
         ${nomImpose
             ? `<span title="Elle s'ouvre toute seule chez eux, ${esc(jusquaDit())}."
                 >Séance : <b>${esc(nomImpose)}</b></span>`
@@ -2450,6 +2450,23 @@ function bilansHtml() {
 }
 
 /**
+ * CE QUI A ÉTÉ RÉPONDU DE FAUX À UNE QUESTION, les plus fréquentes d'abord.
+ *
+ * « 0 / 1 » disait qu'une question était ratée, jamais comment (balayage de
+ * décembre, ligne F6). Au tableau, c'est la réponse fausse la plus donnée qui
+ * dit l'erreur à reprendre : « 3/11 » quatre fois, c'est « on a additionné
+ * les dénominateurs ». Quatre au plus ; une réponse laissée vide se dit.
+ */
+function reponsesFaussesHtml(fausses) {
+    if (!Array.isArray(fausses) || !fausses.length) return '';
+    const montrees = fausses.slice(0, 4).map(f => `${f.donnee === ''
+        ? 'laissée vide' : `« ${afficherEnColonnes(f.donnee)} »`}${f.n > 1 ? ` × ${f.n}` : ''}`);
+    const reste = fausses.slice(4).reduce((t, f) => t + f.n, 0);
+    return `<p class="ec-auto-fausses">Réponses fausses données : ${montrees.join(' · ')}${
+        reste ? ` · et ${reste} autre${reste > 1 ? 's' : ''}` : ''}.</p>`;
+}
+
+/**
  * LA DERNIÈRE ÉPREUVE, QUESTION PAR QUESTION — pour corriger au tableau.
  *
  * Rémy : « Comment un élève qui se plante à une question peut s'améliorer ? »,
@@ -2477,7 +2494,8 @@ function correctionAuTableauHtml(lignes) {
                     <summary><span class="ec-auto-q-nom">${esc(q.nom)}</span>
                         <span class="ec-auto-q-texte">${esc(q.texte)}</span>
                         <span class="ec-auto-q-score">${q.justes}&nbsp;/&nbsp;${q.posees}</span></summary>
-                    <div class="ec-auto-q-corps">${q.html}<p>Réponse : <b>${afficherEnColonnes(q.reponse)}</b></p></div>
+                    <div class="ec-auto-q-corps">${q.html}<p>Réponse : <b>${afficherEnColonnes(q.reponse)}</b></p>${
+                        reponsesFaussesHtml(q.fausses)}</div>
                 </details>
             </li>`).join('')}</ol>
     </section>`;
@@ -2674,6 +2692,9 @@ function barreDuBilanHtml() {
         <button type="button" class="ec-bouton ec-bouton--doux" data-bilan-pdf
             title="Une feuille A4 : ce qu'il faut reprendre, ce qui est compris, le tableau de la classe — et le détail par exercice si vous l'avez ouvert."
             >Imprimer ce bilan</button>
+        <button type="button" class="ec-bouton ec-bouton--doux" data-bilan-csv
+            title="Le tableau élève par élève, pour un tableur : des nombres qu'on peut trier et moyenner. S'ouvre d'un double-clic dans Excel ou LibreOffice."
+            >Tableur (CSV)</button>
         <button type="button" class="ec-bouton ec-bouton--doux" data-feuilles-reprise
             title="Une feuille par élève, toutes différentes : ses trois notions les plus fragiles, avec des nombres neufs. Vos corrigés à la fin."
             >Fiches de reprise…</button>
@@ -4908,7 +4929,7 @@ async function brancher(e, redessiner) {
         + '[data-choix], [data-calc-donner], [data-calc-retirer], [data-bac-minutes],'
         + '[data-calc-eleve], [data-saut-tout], [data-bilan-eleve],'
         + '[data-signalement], [data-signalements], [data-voir-photo], [data-classer],'
-        + '[data-ordre-direct], [data-ordre-bilan], [data-sous-bilan], [data-bilan-pdf],'
+        + '[data-ordre-direct], [data-ordre-bilan], [data-sous-bilan], [data-bilan-pdf], [data-bilan-csv],'
         + '[data-feuilles-reprise], [data-feuilles-parents],'
         + '[data-outil], [data-forme-direct], [data-gerer],'
         + '[data-libre-ajout], [data-libre-retire],'
@@ -5071,6 +5092,25 @@ async function brancher(e, redessiner) {
             nommer: nomDExercice
         });
         showToast('Le bilan est dans vos téléchargements.', 'success');
+        return;
+    }
+
+    // LE TABLEUR — balayage de décembre, piste 5 (Rémy : « 5. Oui »). Le même
+    // ordre que le tableau qu'on lit, et le fichier tout fait : le module
+    // `core/bilanCsv.js` dit pourquoi ce sont des nombres et pas des phrases.
+    if (d.bilanCsv !== undefined) {
+        const lignes = (vue.bilans && vue.bilans.students) || [];
+        if (!lignes.length) {
+            showToast('Il n\'y a rien à exporter : cette classe n\'a pas encore d\'élèves.', 'info');
+            return;
+        }
+        const classe = (vue.bilans && vue.bilans.class) || vue.classe || {};
+        const nom = classe.name || classe.nom || '';
+        const [{ csvDuBilan, nomDuFichierDuBilan }, { telechargerTexte }] = await Promise.all([
+            import('../core/bilanCsv.js'), import('./exporter.js')]);
+        telechargerTexte(nomDuFichierDuBilan(nom), csvDuBilan(trieurDuBilan(ordreDesBilans)(lignes), nom),
+            'text/csv');
+        showToast('Le tableau est dans vos téléchargements.', 'success');
         return;
     }
 

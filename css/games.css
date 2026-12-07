@@ -134,7 +134,16 @@
     /* PLAFOND ABAISSÉ. À 3,6 rem, deux lignes d'énoncé remplissaient la moitié
        haute de l'écran et écrasaient tout le reste. La question doit dominer,
        pas régner. */
-    font-size: clamp(1.3rem, min(6.8cqw, 9cqh, 5.4vw + 14px), 2.9rem); font-weight: 800;
+    /* AU TÉLÉPHONE, LE CALCUL N'EST PLUS PLUS PETIT QUE SES RÉPONSES. La borne
+       en largeur de plateau était de 6,8 cqw : à 390 px, « 6 + 4 = ? » sortait
+       à 23,8 px sous des bulles de 35,2 px — la question, la seule chose à
+       lire, était la plus petite de l'écran (balayage de décembre, ligne
+       E13). À 10 cqw, elle rejoint la borne par l'écran (5,4vw + 14px, 35 px)
+       ; sur tablette et ordinateur, ce sont les autres bornes qui décident,
+       comme avant. Ce palier ne porte que les énoncés de 14 signes au plus
+       (`ui/enonce.js`) : quatorze signes à 35 px tiennent sur une ligne. Les
+       paliers des énoncés longs, que Rémy a voulus moins gros, ne bougent pas. */
+    font-size: clamp(1.3rem, min(10cqw, 9cqh, 5.4vw + 14px), 2.9rem); font-weight: 800;
     margin-bottom: clamp(16px, 4vh, 40px); text-align: center;
     color: var(--text-main); text-shadow: 0 2px 10px rgba(0,0,0,0.05);
     text-wrap: balance; line-height: 1.25; max-width: 26ch; margin-inline: auto;
