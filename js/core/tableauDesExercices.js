@@ -101,8 +101,39 @@ export function caseDExercice(brut) {
  *                            l'ordre reçu) — le tableau ne choisit pas son
  *                            ordre, il suit celui que le professeur a cliqué.
  */
+/**
+ * LES EXERCICES TRAVAILLÉS QUI NE SONT PLUS DANS LA SÉANCE.
+ *
+ * RÉMY, 7 décembre : « j'ai fait une séance avec une classe (que j'ai modifié
+ * après) mais je n'ai eu aucun bilan ». MESURÉ (`tools/seanceRetouchee.mjs`) :
+ * l'élève avait fait l'addition — 35 questions, au serveur, sous la bonne
+ * séance —, puis le professeur avait remplacé les deux exercices. Le tableau
+ * prenait ses colonnes dans la séance TELLE QU'ELLE EST : deux colonnes neuves,
+ * zéro case remplie sur douze. Le travail existait ; il n'avait plus de place.
+ *
+ * LA RÈGLE D'EN HAUT TIENT TOUJOURS — les colonnes sont le plan, pour qu'un
+ * exercice que personne n'a ouvert se voie. On lui ajoute sa réciproque : un
+ * exercice que quelqu'un A FAIT dans cette séance a sa colonne, même si la
+ * séance ne le porte plus. Il vient APRÈS le plan, et l'écran le dit.
+ */
+export function colonnesRetirees(lignes, seance) {
+    const pathId = (seance && seance.pathId) || '';
+    const plan = new Set(colonnesDeLaSeance(seance));
+    const out = [];
+    for (const l of lignes || []) {
+        const par = (l && l.parSeance && l.parSeance[pathId]) || {};
+        for (const [ex, brut] of Object.entries(par)) {
+            if (!ex || plan.has(ex) || out.includes(ex)) continue;
+            if (!(Number(brut && brut.posees) >= ASSEZ_POUR_UN_TAUX)) continue;
+            out.push(ex);
+        }
+    }
+    return out;
+}
+
 export function tableauDesExercices(lignes, seance, trier) {
-    const exercices = colonnesDeLaSeance(seance);
+    const retirees = colonnesRetirees(lignes, seance);
+    const exercices = [...colonnesDeLaSeance(seance), ...retirees];
     const pathId = (seance && seance.pathId) || '';
     const rangees = trier ? trier(lignes || []) : (lignes || []).slice();
 
@@ -151,7 +182,7 @@ export function tableauDesExercices(lignes, seance, trier) {
         };
     });
 
-    return { pathId, nom: (seance && seance.nom) || '', exercices, rangs, pieds };
+    return { pathId, nom: (seance && seance.nom) || '', exercices, retirees, rangs, pieds };
 }
 
 /**

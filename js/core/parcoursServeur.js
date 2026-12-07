@@ -444,6 +444,10 @@ export async function viderLaCorbeille() {
  * @param {string} classId   l'identifiant SERVEUR de la classe
  * @param {object} [opts]    { dueAt, studentId }
  */
+/** Le parcours lui-même, qu'on reçoive une entrée de bibliothèque ou lui. */
+export const contenuDe = (p) => (p && p.data && typeof p.data === 'object'
+    && Array.isArray(p.data.steps) ? p.data : p);
+
 export async function donnerAuServeur(parcours, classId, opts = {}) {
     const m = await monterUnParcours(parcours);
     if (!m.monte) return { erreur: m.erreur || "Le parcours n'a pas pu être enregistré." };
@@ -460,7 +464,16 @@ export async function donnerAuServeur(parcours, classId, opts = {}) {
         // chez lui, sur le contenu qu'il avait sous les yeux : MESURÉ, Tom
         // « path_cDPF7NX » et Emma « path_cK8LZGE » pour une même séance. Le
         // bilan filtre les travaux là-dessus ; il en perdait un des deux.
-        pathIdentity: identiteDeParcours(normalizePath(parcours, parcours.name))
+        //
+        // ET SUR LE CONTENU, PAS SUR L'ENVELOPPE — MESURÉ le 7 décembre
+        // (`tools/seanceRetouchee.mjs`). Une entrée de bibliothèque est
+        // `{ id, name, data: { steps… } }` : `normalizePath` n'y voit AUCUNE
+        // étape, et l'empreinte de « rien » est la même pour tous —
+        // « path_cVTV238 » pour deux séances sans rien de commun. Le bilan
+        // rangeait alors le travail de l'une sous l'autre. L'écran de Rémy
+        // passe le parcours lui-même (`state.currentPath`) et n'y tombait
+        // pas ; tout appel qui passe l'entrée y tombait, sans un mot.
+        pathIdentity: identiteDeParcours(normalizePath(contenuDe(parcours), parcours.name))
     });
     if (r.erreur) return r;
     return { ok: true, pathId: parcours.id };

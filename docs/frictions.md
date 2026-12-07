@@ -9051,3 +9051,20 @@ deux** — 19 novembre
   et factoriser ; il faudrait qu'elle joue TOUS les générateurs qui posent
   `meta.etapes` (fractions, racines, puissances), et qu'elle soit lancée
   avant chaque livraison qui touche `litteralSaisie.js`.
+
+**Une sonde qui fabrique ses séances autrement que l'écran mesure autre chose** — 7 décembre
+- *Ce que je voulais faire* — reproduire « je n'ai eu aucun bilan » avec deux
+  séances données à la même classe.
+- *Ce qui a coûté* — une passe de sonde à lire des clés : le travail de l'élève
+  arrivait sous l'AUTRE séance. Les sondes passaient l'entrée de bibliothèque
+  (`state.saveTeacherPath` → `{ id, name, data }`) à `donnerAuServeur`, l'écran
+  passe le parcours lui-même ; l'identité de l'enveloppe était la même pour
+  toutes. `tools/bilanParSeance.mjs` avait la même faute et passait par chance
+  (la dernière séance donnée gagnait le pont). Et la traversée de l'élève
+  cliquait « Jouer » sur la carte restée sous le jeu : vingt débuts de travail
+  pour vingt réponses, aucune étape close.
+- *Combien de fois* — |
+- *Ce qui manque* — dans `tools/sonde.mjs`, un `s.donnerUneSeance(nom, exos)`
+  qui passe par le même objet que l'écran, et un `s.faireLaSeance(page)` qui
+  ne relance rien tant qu'un travail tourne : trois sondes recopient la
+  traversée à la main.

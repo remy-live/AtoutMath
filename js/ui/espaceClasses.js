@@ -2082,6 +2082,11 @@ function seancesHtml() {
     // séance express s'impose PAR-DESSUS celle du jour, et c'est précisément
     // le cas d'usage : le travail est fini, il reste dix minutes.
     const boutonExpress = boutonExpressHtml();
+    // LES SÉANCES À FAIRE, PUIS CELLES DÉJÀ FAITES — voir `estFaite`. Celle qui
+    // est EN COURS reste en carte quoi qu'il arrive : c'est la séance de l'heure,
+    // et c'est sur sa carte qu'on la règle.
+    const faites = liste.filter(s => estFaite(s) && s.pathId !== impose);
+    const aFaire = liste.filter(s => !faites.includes(s));
     return `
         <div class="ec-encours${enCours ? '' : ' ec-encours--aucune'}">
             ${enCours
@@ -2098,8 +2103,71 @@ function seancesHtml() {
                    ${caseEcran}
                    ${boutonExpress}`}
         </div>
-        <p class="ec-note ec-note--bloc">De la plus récente à la plus ancienne.</p>
-        <div class="ec-seances">${liste.map(s => `
+        ${aFaire.length ? `<p class="ec-note ec-note--bloc">De la plus récente à la plus ancienne.</p>
+        <div class="ec-seances">${aFaire.map(s => carteDeSeance(s, impose)).join('')}</div>` : ''}
+        ${faites.length ? `<h3 class="ec-h3 ec-faites-titre" data-seances-faites>Déjà faites par la classe
+            <span class="ec-faites-compte">${faites.length}</span></h3>
+        <p class="ec-note ec-note--bloc">Au moins un élève y a terminé une étape. Une ligne
+            chacune ; « gérer » rouvre ses réglages, « bilan » montre qui a fait quoi.</p>
+        <ul class="ec-faites">${faites.map(s => ligneDeSeanceFaite(s, impose)).join('')}</ul>` : ''}`;
+}
+
+/**
+ * DÉJÀ FAITE : au moins un élève y a clos une étape.
+ *
+ * RÉMY, 7 décembre : « les séances déjà faite (donc faite au moins par un
+ * élève) dans la rubrique les séances dans une classe, il faut les signaler et
+ * peut etre les présenter en une ligne non ? ». Le compte vient du serveur
+ * (`quiAFaitLaSeance`, api/lib/eleves.php), qui sait ce que chaque élève a
+ * fait ; l'écran ne fait que le lire.
+ */
+const estFaite = (s) => !!(s && s.faite && s.faite.eleves > 0);
+
+/** « faite par 24 / 28 », « terminée par 20 » : ce qui a été fait, en chiffres. */
+function pastilleFaite(s) {
+    if (!estFaite(s)) return '';
+    const f = s.faite;
+    const sur = s.pour ? '' : ` / ${f.combien}`;
+    return `<span class="ec-pastille ec-pastille--faite" title="${esc(
+        `${f.eleves} élève${f.eleves > 1 ? 's y ont' : ' y a'} terminé au moins une étape, ${
+            f.finis} l’${f.finis > 1 ? 'ont' : 'a'} finie`)}">faite par ${f.eleves}${sur}${
+        f.finis && f.finis < f.eleves ? ` · ${f.finis} jusqu’au bout` : ''}</span>`;
+}
+
+/**
+ * LA LIGNE D'UNE SÉANCE DÉJÀ FAITE — son nom, qui l'a faite, quand ; et deux
+ * gestes : son bilan, et ses réglages, repliés.
+ *
+ * REPLIÉE, PAS RETIRÉE : on peut toujours la remettre en cours, lui poser une
+ * échéance, la compléter — ce sont les gestes de la carte, rangés dans le
+ * `<details>`. Ce qui change, c'est qu'elle ne prend plus la place d'une séance
+ * à faire.
+ *
+ * « BILAN » EMMÈNE AU TABLEAU DE CETTE SÉANCE-LÀ, et c'est l'autre moitié de
+ * la remarque : « je n'ai eu aucun bilan ». Le bilan existait, à trois clics et
+ * un menu déroulant de là ; il est maintenant sur la ligne.
+ */
+function ligneDeSeanceFaite(s, impose) {
+    return `<li class="ec-faite">
+        <details class="ec-faite-plis">
+            <summary class="ec-faite-ligne">
+                <b class="ec-faite-nom">${esc(s.nom)}</b>
+                ${s.pour ? `<span class="ec-pastille ec-pastille--nomme">à ${esc(s.pour)}</span>` : ''}
+                ${pastilleFaite(s)}
+                <span class="ec-faite-quand">${esc(quandLisible(s.donneeLe))}</span>
+                <span class="ec-faite-gerer" aria-hidden="true">gérer</span>
+            </summary>
+            ${carteDeSeance(s, impose)}
+        </details>
+        ${(s.exercices || []).length ? `<button type="button" class="ec-mini ec-faite-bilan"
+                data-onglet="bilans" data-voir-seance="${esc(s.pathId)}"
+                title="Le tableau élèves × exercices de cette séance">bilan</button>` : ''}
+    </li>`;
+}
+
+/** LA CARTE D'UNE SÉANCE, telle qu'elle était dans la liste — gestes compris. */
+function carteDeSeance(s, impose) {
+    return `
             <div class="ec-seance${s.pathId === impose ? ' ec-seance--imposee' : ''}">
                 <div class="ec-seance-haut">
                     <b>${esc(s.nom)}</b>
@@ -2115,6 +2183,7 @@ function seancesHtml() {
                             ? '<span class="ec-pastille ec-pastille--impose">en cours</span>'
                             : `<button type="button" class="ec-mini" data-mettre-en-cours="${esc(s.pathId)}"
                                        data-nom="${esc(s.nom)}">mettre en cours</button>`)}
+                    ${pastilleFaite(s)}
                     <span class="ec-seance-quand">${esc(quandLisible(s.donneeLe))}</span>
                 </div>
                 <div class="ec-seance-bas">
@@ -2186,8 +2255,9 @@ function seancesHtml() {
                             title="L'exercice disparaît pour toute la classe, tout de suite, même chez celui qui est dessus. Le travail déjà fait reste au bilan et le réglage s'annule."
                             >retirer un exercice</button>` : ''}
                 </div>`}
-            </div>`).join('')}</div>`;
+            </div>`;
 }
+
 
 const MODES = {
     entrainement: 'entraînement', evaluation: 'évaluation',
@@ -2754,8 +2824,15 @@ function detailParExerciceHtml(lignes) {
     </label>`;
 
     const colonnes = t.exercices.map(ex => nomDExercice(ex));
-    const entete = `<tr><th>Élève</th>${colonnes.map((nom, i) =>
-        `<th class="ec-th-exo" title="${esc(nom)}">${esc(abreger(nom))}</th>`).join('')}
+    // UNE COLONNE RETIRÉE SE DIT — voir `colonnesRetirees` : la séance a été
+    // modifiée après coup, et le travail fait sur l'ancien exercice reste là.
+    const retiree = new Set(t.retirees || []);
+    const entete = `<tr><th>Élève</th>${colonnes.map((nom, i) => {
+        const ancienne = retiree.has(t.exercices[i]);
+        return `<th class="ec-th-exo${ancienne ? ' ec-th-exo--retire' : ''}" title="${esc(nom)}${
+            ancienne ? ' — n’est plus dans la séance' : ''}">${esc(abreger(nom))}${
+            ancienne ? '<span class="ec-th-retire">retiré</span>' : ''}</th>`;
+    }).join('')}
         <th class="ec-th-exo">Sa séance</th></tr>`;
 
     const corps = t.rangs.map(r => `<tr class="ec-tr-bilan${
@@ -2786,6 +2863,10 @@ function detailParExerciceHtml(lignes) {
            rattrapée. Une case <b>vide</b> veut dire que cet élève n'a pas atteint cet
            exercice — ce qui n'est pas « il a tout raté ».</p>
         ${phrase ? `<p class="ec-phrase-tableau">${esc(phrase)}</p>` : ''}
+        ${(t.retirees || []).length ? `<p class="ec-note ec-note--bloc" data-colonnes-retirees>Cette séance a été
+           modifiée après coup : ${t.retirees.length === 1 ? 'la dernière colonne est un exercice'
+            : `les ${t.retirees.length} dernières colonnes sont des exercices`} qui n’y
+           ${t.retirees.length === 1 ? 'est' : 'sont'} plus, mais que des élèves ont faits avant.</p>` : ''}
         <div class="ec-table-cadre"><table class="ec-table ec-table--croise">
             <thead>${entete}</thead>
             <tbody>${corps}</tbody>
@@ -5582,6 +5663,8 @@ async function brancher(e, redessiner) {
     }
 
     if (d.onglet) {
+        // DEPUIS LA LIGNE D'UNE SÉANCE FAITE : son tableau, directement.
+        if (d.voirSeance) { vue.sousBilan = 'seance'; vue.seanceDetail = d.voirSeance; }
         vue.onglet = d.onglet;
         vue.apercu = null;
         redessiner();

@@ -180,6 +180,90 @@ function importerListe(string $listeNormalisee, string $classeId, string $profId
     return $bilan;
 }
 
+/**
+ * CE QUE CHAQUE ÉLÈVE D'UNE CLASSE A FAIT, TRAVAIL PAR TRAVAIL — en UNE lecture.
+ *
+ * RÉMY, 7 décembre : « les séances déjà faite (donc faite au moins par un
+ * élève) dans la rubrique les séances dans une classe, il faut les signaler ».
+ *
+ * `rendus`, sur la même liste, lit deux cents événements PAR ÉLÈVE ET PAR
+ * SÉANCE : c'est pour cela qu'on ne le calcule que pour les devoirs datés. Ici,
+ * la question est posée pour TOUTES les séances, donc on la retourne : une
+ * seule requête pour la classe, et seulement les trois sortes d'événements qui
+ * bornent un travail — son début, ses étapes closes, sa fin. Pas une réponse
+ * n'est lue ; le déchiffrement porte sur quelques lignes par élève.
+ *
+ * @return array [studentId => [runId => ['pathId', 'pathName', 'etapes', 'fini']]]
+ */
+function travauxDeLaClasse(string $classeId): array
+{
+    $s = db()->prepare(
+        "SELECT student_id, type, payload FROM events
+          WHERE student_id IN (SELECT id FROM students WHERE class_id = ?)
+            AND type IN ('run_started', 'step_completed', 'run_finished')
+          ORDER BY ts ASC"
+    );
+    $s->execute([$classeId]);
+    $out = [];
+    foreach ($s->fetchAll() as $r) {
+        $p = json_decode((string) dechiffrer($r['payload']), true) ?: [];
+        $run = (string) ($p['runId'] ?? '');
+        if ($run === '') continue;
+        $eleve = (string) $r['student_id'];
+        if (!isset($out[$eleve][$run])) {
+            $out[$eleve][$run] = ['pathId' => '', 'pathName' => '', 'etapes' => 0, 'fini' => false];
+        }
+        $t = &$out[$eleve][$run];
+        if ($r['type'] === 'run_started') {
+            $t['pathId'] = (string) ($p['pathId'] ?? '');
+            $t['pathName'] = (string) ($p['pathName'] ?? '');
+        } elseif ($r['type'] === 'step_completed') {
+            $t['etapes']++;
+        } elseif ($r['type'] === 'run_finished' && empty($p['aborted'])) {
+            $t['fini'] = true;
+        }
+        unset($t);
+    }
+    return $out;
+}
+
+/**
+ * QUI A DÉJÀ FAIT CETTE SÉANCE — terminée, ou au moins une étape close.
+ *
+ * « FAITE » ET NON « OUVERTE » : une séance imposée s'ouvre toute seule chez
+ * l'élève, et un travail commencé sans une seule étape close n'est pas une
+ * séance faite. On compte donc l'élève qui a CLOS une étape ; et, parmi eux,
+ * celui qui est allé au bout.
+ *
+ * LA MÊME RECONNAISSANCE QUE LE DIRECT (`derniereActivite`) : l'identité figée
+ * quand la séance a été donnée, ou l'identifiant du parcours — et le NOM
+ * seulement quand la séance n'a pas d'identité, c'est-à-dire pour celles
+ * données avant que la colonne n'existe.
+ *
+ * @param array $travaux  ce que rend `travauxDeLaClasse`
+ * @param array $eleves   les identifiants des élèves à compter
+ */
+function quiAFaitLaSeance(array $travaux, array $eleves, string $pathId,
+                          ?string $identite, string $nom): array
+{
+    $commences = 0; $finis = 0;
+    foreach ($eleves as $e) {
+        $aFait = false; $aFini = false;
+        foreach ($travaux[$e] ?? [] as $t) {
+            $cle = $t['pathId'];
+            $sienne = ($identite !== null && $identite !== '' && $cle === $identite)
+                || $cle === $pathId
+                || (($identite === null || $identite === '') && $nom !== '' && $t['pathName'] === $nom);
+            if (!$sienne) continue;
+            if ($t['etapes'] > 0 || $t['fini']) $aFait = true;
+            if ($t['fini']) $aFini = true;
+        }
+        if ($aFait) $commences++;
+        if ($aFini) $finis++;
+    }
+    return ['eleves' => $commences, 'finis' => $finis, 'combien' => count($eleves)];
+}
+
 /** Le bilan d'un import, en une phrase de français. */
 function phraseDImport(array $b): string
 {

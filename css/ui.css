@@ -5360,6 +5360,15 @@ body.classe-ouverte #bottom-nav { display: none !important; }
     text-align: center; vertical-align: bottom; padding: 4px 3px;
     min-width: 54px; max-width: 72px;
 }
+/* UNE COLONNE D'UN EXERCICE QUI N'EST PLUS DANS LA SÉANCE — Rémy, 7 décembre :
+   « j'ai fait une séance avec une classe (que j'ai modifié après) mais je n'ai
+   eu aucun bilan ». Le travail fait avant reste ; la colonne dit qu'elle est
+   d'avant, en italique et avec son mot, jamais par la seule couleur. */
+.ec-th-exo--retire { font-style: italic; color: var(--text-muted); }
+.ec-th-retire {
+    display: block; margin-top: 2px; font-size: .6rem; font-weight: 800;
+    letter-spacing: .02em; text-transform: uppercase; color: var(--text-muted);
+}
 .ec-case {
     text-align: center; padding: 4px 3px; font-size: .78rem; font-weight: 700;
     border: 1px solid var(--border);
@@ -5689,6 +5698,50 @@ body.classe-ouverte #bottom-nav { display: none !important; }
     color: var(--primary-texte);
     border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
 }
+
+/* ── LES SÉANCES DÉJÀ FAITES, UNE LIGNE CHACUNE ───────────────────────────────
+   Rémy, 7 décembre : « les séances déjà faite (donc faite au moins par un
+   élève) […] il faut les signaler et peut etre les présenter en une ligne
+   non ? ». La pastille dit combien ; la ligne se déplie sur la carte entière
+   (« gérer »), et « bilan » mène au tableau de la séance. */
+.ec-pastille--faite {
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+    color: var(--success-texte);
+    border: 1px solid color-mix(in srgb, var(--success) 40%, var(--border));
+}
+.ec-faites-titre { margin-top: 18px; display: flex; align-items: center; gap: 8px; }
+.ec-faites-compte {
+    font-size: .74rem; font-weight: 800; padding: 1px 8px; border-radius: 999px;
+    background: var(--bg-hover); color: var(--text-muted);
+}
+.ec-faites { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ec-faite { display: flex; align-items: flex-start; gap: 8px; }
+.ec-faite-plis {
+    flex: 1; min-width: 0; background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 9px;
+}
+.ec-faite-ligne {
+    display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    padding: 7px 12px; cursor: pointer; list-style: none; font-size: .86rem;
+}
+.ec-faite-ligne::-webkit-details-marker { display: none; }
+.ec-faite-nom { color: var(--text-main); min-width: 0; overflow-wrap: anywhere; }
+.ec-faite-quand { margin-left: auto; font-size: .76rem; color: var(--text-muted); }
+.ec-faite-gerer {
+    font-size: .74rem; font-weight: 700; color: var(--text-muted);
+}
+.ec-faite-gerer::after { content: ' ▸'; }
+.ec-faite-plis[open] .ec-faite-gerer::after { content: ' ▾'; }
+.ec-faite-plis[open] .ec-faite-ligne { border-bottom: 1px dashed var(--border); }
+/* Dépliée, la carte perd son propre cadre : elle EST le corps de la ligne. */
+.ec-faite-plis .ec-seance { border: none; border-radius: 0 0 9px 9px; background: transparent; }
+/* Son nom, sa date et ses pastilles sont déjà sur la ligne ; « mettre en
+   cours », lui, reste — c'est le premier geste qu'on vient y chercher. */
+.ec-faite-plis .ec-seance-haut > b,
+.ec-faite-plis .ec-seance-haut > .ec-pastille,
+.ec-faite-plis .ec-seance-haut > .ec-seance-quand { display: none; }
+.ec-faite-bilan { margin-top: 5px; flex: none; }
+.ec-faite-ligne:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 9px; }
 /* Les réglages de la classe ferment l'onglet « La classe » : on les cherche
    après la liste, jamais avant. */
 .ec-bloc--reglages { margin-top: 22px; }

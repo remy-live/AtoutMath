@@ -1212,6 +1212,48 @@ verifier('CELUI QUI A FINI SA SÉANCE EST MONTRÉ COMME AYANT FINI',
     is_array($av) && ($av['etat'] ?? '') === 'fini', json_encode($av));
 json('/teacher/class', ['classId' => $classId, 'action' => 'imposer', 'pathId' => ''], $jetonProf);
 
+// ── LES SÉANCES DÉJÀ FAITES SE SIGNALENT ───────────────────────────────────
+//
+// RÉMY, 7 décembre : « les séances déjà faite (donc faite au moins par un
+// élève) dans la rubrique les séances dans une classe, il faut les signaler ».
+// La liste porte désormais `faite` : combien d'élèves y ont clos une étape, et
+// combien sont allés au bout. Léa a clos une étape d'« hier » sans finir ;
+// Sacha a fini « celle qu'on termine » ; personne n'a ouvert la dernière.
+$personne = $unParcours('Celle que personne n\'a ouverte');
+json('/teacher/assign', ['pathId' => $personne, 'classId' => $classId,
+                         'pathIdentity' => 'path_cPERSONNE'], $jetonProf);
+// ET UNE QUE LÉA A SEULEMENT OUVERTE : une séance imposée s'ouvre toute seule,
+// un « Jouer » se presse sans rien faire — ce n'est pas une séance faite.
+$ouverte = $unParcours('Ouverte, rien de clos');
+json('/teacher/assign', ['pathId' => $ouverte, 'classId' => $classId,
+                         'pathIdentity' => 'path_cOUVERTE'], $jetonProf);
+json('/sync', ['deviceId' => 'sien', 'cursor' => 0, 'events' => [
+    ['id' => '0a0b0c0d-7777-4222-8333-0000000000a1', 'type' => 'run_started', 'ts' => $msNow + 5000,
+     'payload' => ['runId' => 'run-ouverte', 'pathId' => 'path_cOUVERTE',
+                   'pathName' => 'Ouverte, rien de clos', 'mode' => 'entrainement', 'stepCount' => 1]]]], $lea);
+$fait = [];
+foreach (json('/teacher/assign', ['classId' => $classId, 'action' => 'list'], $jetonProf)['json']['seances'] ?? [] as $x) {
+    $fait[$x['nom']] = $x['faite'] ?? null;
+}
+verifier('UNE SÉANCE DONT UNE ÉTAPE EST CLOSE EST « FAITE »',
+    ($fait['La séance d\'hier']['eleves'] ?? 0) === 1 && ($fait['La séance d\'hier']['finis'] ?? -1) === 0,
+    json_encode($fait['La séance d\'hier'] ?? null));
+verifier('ET CELLE QU\'UN ÉLÈVE A FINIE LE DIT AUSSI',
+    ($fait['La séance qu\'on termine']['eleves'] ?? 0) === 1 && ($fait['La séance qu\'on termine']['finis'] ?? 0) === 1,
+    json_encode($fait['La séance qu\'on termine'] ?? null));
+verifier('CELLE QUE PERSONNE N\'A OUVERTE NE L\'EST PAS — et l\'effectif est là',
+    ($fait['Celle que personne n\'a ouverte']['eleves'] ?? -1) === 0
+        && ($fait['Celle que personne n\'a ouverte']['combien'] ?? 0) >= 2,
+    json_encode($fait['Celle que personne n\'a ouverte'] ?? null));
+verifier('OUVRIR SANS RIEN CLORE N\'EST PAS FAIRE',
+    ($fait['Ouverte, rien de clos']['eleves'] ?? -1) === 0,
+    json_encode($fait['Ouverte, rien de clos'] ?? null));
+// LE TRAVAIL D'UNE SÉANCE NE COMPTE PAS POUR UNE AUTRE : les 250 réponses de
+// Sacha sur « ses exercices à lui » ne font d'aucune séance une séance faite.
+verifier('UN TRAVAIL HORS SÉANCE NE FAIT AUCUNE SÉANCE',
+    count(array_filter($fait, fn ($f) => ($f['eleves'] ?? 0) > 1)) === 0,
+    json_encode($fait));
+
 // ── UNE SÉANCE NEUVE EFFACE LE COMPTE À REBOURS DE LA PRÉCÉDENTE ───────────
 //
 // RÉMY : « Les élèves ont fait une nouvelle séance. Certains étaient déjà

@@ -1035,6 +1035,14 @@ function handleTeacherAssign(): void
                     'combien' => count($elevesDuCompte)];
         };
 
+        // QUI A DÉJÀ FAIT CHAQUE SÉANCE — Rémy, 7 décembre : « les séances
+        // déjà faite (donc faite au moins par un élève) […] il faut les
+        // signaler ». Une lecture pour la classe entière, voir
+        // `travauxDeLaClasse` ; et pour une séance donnée à un élève nommé, on
+        // ne compte que lui.
+        $travaux = travauxDeLaClasse((string) $classId);
+        $idsDeLaClasse = array_map(fn ($e) => (string) $e['id'], elevesDeLaClasse((string) $classId));
+
         $seances = [];
         foreach ($s->fetchAll() as $a) {
             // LE PARCOURS EST RANGÉ ENTIER, ENVELOPPE COMPRISE.
@@ -1078,6 +1086,9 @@ function handleTeacherAssign(): void
                 // l'ont pas fait. C'est pour cela qu'elle vit ici, sur la
                 // ligne de la séance, et pas dans un écran de plus.
                 'rendus'   => $compteRendus($a),
+                'faite'    => quiAFaitLaSeance($travaux,
+                    $a['student_id'] ? [(string) $a['student_id']] : $idsDeLaClasse,
+                    (string) $a['path_id'], $a['path_identity'] ?: null, (string) $a['name']),
                 'etapes'   => count($etapes),
                 // CE QU'IL Y A DEDANS, ET PAS SEULEMENT COMBIEN.
                 //

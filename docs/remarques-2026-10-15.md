@@ -11841,3 +11841,68 @@ DÉCIDÉ SANS LUI, à lui dire :
   MOINS (« on a quand même beaucoup d'exercices pour la même chose ») : deux
   « au brouillon », comme les « pas à pas » prêtes qu'il avait aimées, et deux
   pour les contenus neufs. À replier s'il préfère.
+
+### 92. « je n'ai eu aucun bilan » — et les séances déjà faites, en une ligne — 7 décembre
+
+> « j'ai fait une séance avec une classe (que j'ai modifié après) mais je n'ai
+> eu aucun bilan et aussi les séances déjà faite (donc faite au moins par un
+> élève) dans la rubrique les séances dans une classe, il faut les signaler et
+> peut etre les présenter en une ligne non ? »
+
+Capture à l'appui : la rubrique « De la plus récente à la plus ancienne. »,
+deux cartes — « Ordre - Graduation » (18 étapes · 194 questions ·
+entraînement, il y a 3 jours) et « Révisions - 6ème » (18 étapes · 150
+questions, le 5 novembre) —, chacune avec « mettre en cours », « à rendre
+pour… », « + un exercice », « retirer un exercice ». Rien ne dit qu'elles ont
+déjà été faites, ni par combien d'élèves.
+
+DEUX CHOSES :
+1. une séance faite par la classe, puis MODIFIÉE, n'a donné aucun bilan ;
+2. dans « Les séances » d'une classe, une séance déjà faite (au moins un
+   élève) doit se SIGNALER, et peut-être se replier sur une ligne.
+
+CE QUI A ÉTÉ FAIT (v1309)
+
+**1. Le bilan d'une séance modifiée après coup.** MESURÉ en refaisant son
+geste (`tools/seanceRetouchee.mjs`) : séance donnée et mise en cours, faite par
+l'élève, puis ses exercices remplacés dans Préparer. Le travail était bien au
+serveur, sous la bonne séance (l'addition, 20 questions) ; mais le tableau
+« Par séance » prenait ses colonnes dans la séance TELLE QU'ELLE EST — deux
+colonnes neuves, 0 case remplie sur 12. Le tableau garde maintenant une colonne
+pour chaque exercice que des élèves ont fait dans cette séance, même retiré
+depuis : il vient après le plan, en italique, marqué « retiré », et une phrase
+le dit au-dessus du tableau (`colonnesRetirees`, core/tableauDesExercices.js).
+
+**2. Les séances déjà faites, signalées et repliées.** Le serveur dit, pour
+chaque séance de la classe, combien d'élèves y ont clos au moins une étape et
+combien l'ont finie (`travauxDeLaClasse`, `quiAFaitLaSeance`,
+api/lib/eleves.php) — en UNE lecture pour toute la classe, pas une par séance.
+L'onglet « Les séances » montre d'abord celles à faire, en cartes comme avant ;
+puis « Déjà faites par la classe », une ligne chacune : le nom, « faite par
+24 / 28 · 20 jusqu'au bout », la date, « gérer ▸ » qui déplie la carte entière
+(mettre en cours, échéance, + un exercice, retirer), et « bilan » qui ouvre
+directement le tableau de cette séance. La séance EN COURS reste une carte.
+
+TROUVÉ EN MESURANT, et corrigé : `donnerAuServeur` calculait l'identité de la
+séance sur ce qu'on lui passait. Reçue dans son enveloppe de bibliothèque
+(`{ id, name, data }`), une séance n'avait aucune étape visible, et TOUTES
+avaient la même identité — « path_cVTV238 » pour deux séances sans rien de
+commun ; le serveur rangeait alors le travail de l'une sous l'autre. L'écran
+de Rémy passe le parcours lui-même et n'y tombait pas ; deux sondes du dépôt y
+tombaient, dont celle du 26 novembre, qui passait par chance.
+
+MESURÉ :
+- `tools/seanceRetouchee.mjs` (neuve) : 15 exigences, dont le tableau rempli
+  après modification, la ligne de 37 px, « gérer » qui rend ses gestes,
+  « bilan » qui ouvre la bonne séance, la ligne au téléphone (390 px) ; avant
+  correction, 0 case sur 12 ;
+- `tools/bilanParSeance.mjs` rejouée : verte, et désormais pour la bonne raison ;
+- `tools/testApi.php` : cinq vérifications de plus (688) — étape close =
+  faite, finie = finie, ouverte sans rien clore ≠ faite, personne = 0, un
+  travail hors séance n'en fait aucune ; trois défauts remis, vus tomber ;
+- `tests/seancesFaites.test.mjs` : cinq épreuves, cinq défauts vus tomber.
+
+DÉCIDÉ SANS LUI, à lui dire :
+- « faite » veut dire qu'au moins un élève y a CLOS une étape : un « Jouer »
+  pressé sans rien faire ne replie pas la séance ;
+- repliée n'est pas retirée : les élèves la voient toujours dans leur liste.
