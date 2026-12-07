@@ -93,8 +93,22 @@ function memeRacine(a, b) {
     return i >= RACINE;
 }
 
-/** Le meilleur score d'UN mot sur UNE fiche — 0 si le mot ne s'y trouve pas. */
+/**
+ * Le meilleur score d'UN mot sur UNE fiche — 0 si le mot ne s'y trouve pas.
+ *
+ * ET AU SINGULIER, À DÉFAUT. « médiatrices » ne trouvait rien alors que
+ * « médiatrice » trouvait six exercices : le mot tapé était plus long que
+ * celui qu'on cherchait dans le texte. Les noms de chapitres sont au pluriel
+ * (« Médiatrices », « Triangles rectangles ») et c'est eux qu'on recopie
+ * (balayage de décembre, ligne D4).
+ */
 function scoreMot(fiche, mot) {
+    const s = scoreTel(fiche, mot);
+    if (s || mot.length < 4 || !/[sx]$/.test(mot)) return s;
+    return scoreTel(fiche, mot.slice(0, -1));
+}
+
+function scoreTel(fiche, mot) {
     const titre = fiche._titre;
     if (titre.startsWith(mot)) return POINTS.titreDebut;
     if (titre.split(' ').some(m => m.startsWith(mot))) return POINTS.titreMot;

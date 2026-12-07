@@ -28,6 +28,7 @@ import {
     decouperConsigne, meilleurExemple, peutMontrerUnExemple, phrasePourLEleve
 } from './aideExercice.js';
 import { hydratePath, estUnMessage } from './path.js';
+import { repriseDeLEtape } from './repriseEtape.js';
 import { messageEnHtml, titreNettoye } from './messageEtape.js';
 import { gradeRun } from './grading.js';
 import { computeRuns } from './projections.js';
@@ -1296,6 +1297,28 @@ export class Runner {
         // mais hors du seuil — et l'écran de fin doit dire pourquoi.
         this.itemsParElimination = new Set();
         this.autonomousCounter = 0;
+
+        // L'ÉTAPE QU'IL AVAIT QUITTÉE REPREND OÙ IL EN ÉTAIT.
+        //
+        // Balayage de décembre (docs/audit-2026-12.md, ligne C1) : « 3 / 6 »,
+        // la croix, et l'étape revenait à « 0 / 6 » ; même chose après un
+        // rechargement. Le journal savait tout — voir core/repriseEtape.js.
+        //
+        // EN ENTRAÎNEMENT, DANS UNE SÉANCE : c'est là que l'étape de vingt
+        // questions se perd. Une INTERROGATION ne se reprend pas ainsi : sa
+        // note se calcule sur le run, et une copie reprise dans un autre run
+        // compterait à zéro ce qui a été fait dans le premier.
+        this.reprise = (!this.sansTrace && this.isStudentPath && !isEvaluation(this.policy)
+            && !step.bonus && !estUnMessage(step) && this.path && this.path.id)
+            ? repriseDeLEtape(journal.all(), this.path.id, step.stepId,
+                { maxTries: this.policy.maxAttemptsPerItem, nbItems: step.nbItems })
+            : null;
+        if (this.reprise) {
+            this.reprise.resolues.forEach(k => this.itemsResolved.add(k));
+            this.reprise.justes.forEach(k => this.itemsSolved.add(k));
+            this.reprise.premierCoup.forEach(k => this.itemsPremierCoup.add(k));
+            this.reprise.parElimination.forEach(k => this.itemsParElimination.add(k));
+        }
         // L'ÉTAPE EST-ELLE DÉJÀ JOUÉE ? Voir `onAttempt` : le drapeau se pose
         // dès la question décisive, la conclusion s'affiche une seconde et
         // demie plus tard, et entre les deux plus rien ne compte.
@@ -1350,7 +1373,9 @@ export class Runner {
             // faux, donc une partie du bac à sable serait passée pour du
             // travail de séance dans le direct — précisément ce que le
             // commentaire de `run_started` dit d'éviter.
-            bac: !!(this.path && this.path.bac)
+            bac: !!(this.path && this.path.bac),
+            // UNE REPRISE SE CHAÎNE : la prochaine relira aussi ce morceau-ci.
+            ...(this.reprise ? { reprise: this.reprise.resolues.length } : {})
         });
 
         // LE MOT QUI PRÉCÈDE, S'IL Y EN AVAIT UN. Sa fenêtre est posée AVANT
@@ -1525,6 +1550,9 @@ export class Runner {
             forceSeed: step.forceSeed || null,
             rejeu: step.rejeu || null,
             preferredKind: activity.accepts[0],
+            // REPRISE : la série continue au rang où l'élève l'avait laissée
+            // (un générateur à marches ne repart pas de la première).
+            depuis: this.reprise ? this.reprise.resolues.length : 0,
             // COMBIEN DE QUESTIONS COMPTE L'ÉTAPE. La session ne le savait
             // pas : c'est le Runner qui arrête l'étape. Une activité qui
             // change de forme en cours de route — le QCM qui passe au pavé à

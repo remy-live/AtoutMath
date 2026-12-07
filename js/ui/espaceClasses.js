@@ -1914,9 +1914,22 @@ function boutonExpressHtml() {
  * quelle, ce qui est le bon repli : on ne refuse pas de jouer parce qu'une
  * case est vide.
  */
+/**
+ * LE NIVEAU D'UNE CLASSE — et, quand il n'est pas renseigné, celui que dit son
+ * nom. Une classe « 5e B » créée par l'écran n'avait PAS de niveau : l'épreuve
+ * d'automatismes lui proposait d'office un sujet de troisième (cône, masse
+ * volumique), et aucun écran ne permettait de le corriger (balayage de
+ * décembre, ligne D1). Le nom le disait pourtant. Une classe dont le nom ne
+ * dit rien (« Club maths ») reste sans niveau, et voit tout.
+ */
+function niveauDeLInfo(info) {
+    const niveau = (info && info.level) || (vue.classe && vue.classe.level) || '';
+    if (niveau) return niveau;
+    return niveauDeLaClasse((info && info.name) || (vue.classe && vue.classe.name) || '');
+}
+
 function sessionExpressDeLaClasse(minutes) {
-    const niveau = (vue.liste && vue.liste.classe && vue.liste.classe.level)
-        || (vue.classe && vue.classe.level) || '';
+    const niveau = niveauDeLInfo((vue.liste && vue.liste.classe) || vue.classe);
     return faireUneSessionExpress({ jeux: jeuxDuBac(getExerciseById), minutes, niveau });
 }
 
@@ -2165,6 +2178,12 @@ function pastilleFaite(s) {
  * « BILAN » EMMÈNE AU TABLEAU DE CETTE SÉANCE-LÀ, et c'est l'autre moitié de
  * la remarque : « je n'ai eu aucun bilan ». Le bilan existait, à trois clics et
  * un menu déroulant de là ; il est maintenant sur la ligne.
+ *
+ * « METTRE EN COURS » Y EST AUSSI, COMME « BILAN ». Le bandeau dit « cliquez
+ * mettre en cours », et le bouton n'était que dans le repli « gérer » : six
+ * clics de « Donné à 5e B » à la séance imposée (balayage de décembre, ligne
+ * D3). Le repli voulu par Rémy reste ; le geste du jour en sort, et la séance
+ * imposée porte « en cours » sur sa ligne.
  */
 function ligneDeSeance(s, impose) {
     return `<li class="ec-faite${estFaite(s) ? '' : ' ec-faite--a-faire'}">
@@ -2172,6 +2191,7 @@ function ligneDeSeance(s, impose) {
             <summary class="ec-faite-ligne">
                 <b class="ec-faite-nom">${esc(s.nom)}</b>
                 ${s.pour ? `<span class="ec-pastille ec-pastille--nomme">à ${esc(s.pour)}</span>` : ''}
+                ${s.pathId === impose ? '<span class="ec-pastille ec-pastille--impose">en cours</span>' : ''}
                 ${pastilleFaite(s)}
                 ${s.pourLe ? `<span class="ec-devoir-quand">${esc(direAuProf(instantDe(s.pourLe)))}</span>` : ''}
                 <span class="ec-faite-quand">${esc(quandLisible(s.donneeLe))}</span>
@@ -2179,6 +2199,9 @@ function ligneDeSeance(s, impose) {
             </summary>
             ${carteDeSeance(s, impose)}
         </details>
+        ${!s.pour && s.pathId !== impose ? `<button type="button" class="ec-mini ec-faite-bilan"
+                data-mettre-en-cours="${esc(s.pathId)}" data-nom="${esc(s.nom)}"
+                title="Ouvrir cette séance-là toute seule chez les élèves">mettre en cours</button>` : ''}
         ${estFaite(s) && (s.exercices || []).length ? `<button type="button" class="ec-mini ec-faite-bilan"
                 data-onglet="bilans" data-voir-seance="${esc(s.pathId)}"
                 title="Le tableau élèves × exercices de cette séance">bilan</button>` : ''}
@@ -5316,7 +5339,7 @@ async function brancher(e, redessiner) {
         const classId = vue.classe && vue.classe.id;
         ouvrirLaFenetreDAutomatismes({
             nomDeLaClasse: info.name || (vue.classe && vue.classe.name) || '',
-            niveau: niveauDe(info.level || (vue.classe && vue.classe.level) || ''),
+            niveau: niveauDe(niveauDeLInfo(info)),
             reglage: info.automatismes || null,
             bilans: (vue.bilans && vue.bilans.students) || [],
             garder: async (reglage) => {
@@ -5727,7 +5750,10 @@ async function brancher(e, redessiner) {
             aide: 'Celui que vous utilisez pour en parler — il ne sert qu\'à vous.'
         });
         if (!nom) return;
-        const c = await fait(creerClasse(nom));
+        // LE NIVEAU PART AVEC LE NOM, quand le nom le dit (« 5e B » → 5ème) :
+        // voir `niveauDeLInfo`. Le serveur l'acceptait déjà ; on ne le lui
+        // donnait pas.
+        const c = await fait(creerClasse(nom, niveauDeLaClasse(nom)));
         if (c && c.id) {
             vue.classes = [c, ...(vue.classes || [])];
             showToast(`« ${c.name} » est créée. Le code à dicter est ${c.join_code}.`, 'success');
@@ -6804,7 +6830,7 @@ async function brancher(e, redessiner) {
             valeur: info.name || '', bouton: 'Renommer', max: 80
         });
         if (!nom) return;
-        await fait(renommerClasse(cid, nom, info.level || null), () => {
+        await fait(renommerClasse(cid, nom, info.level || niveauDeLaClasse(nom) || null), () => {
             if (vue.liste && vue.liste.classe) vue.liste.classe.name = nom;
             vue.classe.name = nom;
             const c = (vue.classes || []).find(x => x.id === cid);
@@ -7188,13 +7214,13 @@ function marchesPourLeDefi(exoId, choisie = '') {
 function niveauDuDefi(info) {
     const voulu = vue && vue.defiVoulu && vue.defiVoulu[classeDuDefi()];
     if (voulu && voulu.niveau !== undefined) return voulu.niveau === 'tous' ? '' : voulu.niveau;
-    return niveauDeLaClasse((info && info.level) || (vue.classe && vue.classe.level) || '');
+    return niveauDeLaClasse(niveauDeLInfo(info));
 }
 
 /** Le petit déroulant du niveau, réglé sur celui de la classe. */
 function niveauxPourLeDefi(info) {
     const actuel = niveauDuDefi(info);
-    const classe = niveauDeLaClasse((info && info.level) || (vue.classe && vue.classe.level) || '');
+    const classe = niveauDeLaClasse(niveauDeLInfo(info));
     return niveauxDuDefi(catalogueComplet).map(n =>
         `<option value="${esc(n.valeur)}"${n.valeur === actuel ? ' selected' : ''}>`
         + `${esc(n.court)}${n.valeur === classe ? ' — la classe' : ''}</option>`).join('')

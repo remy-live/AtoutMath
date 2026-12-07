@@ -78,6 +78,12 @@ export class Journal {
         this.deviceId = null;
         this._saveTimer = null;
         this._dirty = false;
+        // CE QUI A ÉTÉ RETIRÉ EXPRÈS (un oubli ordonné par le serveur, un
+        // compactage) : l'union avec le disque ne doit pas le faire revenir.
+        this._retires = new Set();
+        // UNE REMISE À ZÉRO ÉCRASE : elle ne s'unit pas à ce qu'elle efface.
+        this._ecraser = false;
+        this._canal = null;
     }
 
     async load(store, { profileId, deviceId }) {
@@ -88,6 +94,8 @@ export class Journal {
         // Défense : un journal corrompu ne doit pas empêcher l'app de démarrer.
         if (!Array.isArray(this.events)) this.events = [];
         this.events.sort((a, b) => a.ts - b.ts);
+        this._retires = new Set();
+        this._ouvrirLeCanal();
         return this.events.length;
     }
 
@@ -152,6 +160,7 @@ export class Journal {
     oublier(estAOublier) {
         if (typeof estAOublier !== 'function') return 0;
         const avant = this.events.length;
+        this.events.forEach(e => { if (e.synced && estAOublier(e)) this._retires.add(e.id); });
         this.events = this.events.filter(e => !(e.synced && estAOublier(e)));
         const partis = avant - this.events.length;
         if (partis) {
@@ -231,6 +240,7 @@ export class Journal {
         });
 
         const oldIds = new Set(old.map(e => e.id));
+        oldIds.forEach(id => this._retires.add(id));
         this.events = this.events.filter(e => !oldIds.has(e.id));
         this.events.push({
             id: uuid(),
@@ -258,15 +268,80 @@ export class Journal {
         }, 400);
     }
 
+    // ── DEUX ONGLETS SUR LE MÊME PROFIL NE S'ÉCRASENT PLUS ──────────────────
+    //
+    // Balayage de décembre (docs/audit-2026-12.md, ligne C2), avec de vraies
+    // réponses : l'onglet A répond trois fois, l'onglet B une fois, on ferme B
+    // et l'on recharge A — UNE réponse sur quatre restait sur le disque.
+    // Chaque onglet écrivait SON tableau entier par-dessus celui de l'autre.
+    // Hors ligne (les tablettes), le travail était perdu ; en ligne, il était
+    // au serveur mais ne redescendait jamais sur cet appareil, qui a le même
+    // identifiant d'appareil : l'écran de l'élève contredisait le tien.
+    //
+    // ON ÉCRIT L'UNION, PAS LE SIEN. Avant d'écrire, on relit le disque et l'on
+    // y prend ce qu'on n'a pas — la même union par identifiant que `merge`,
+    // mais qui GARDE l'état « poussé ou pas » de chaque événement : un
+    // événement de l'autre onglet qui n'est pas encore parti doit encore
+    // partir. Et l'on prévient l'autre onglet, qui relit à son tour.
+    _unirLocal(stocke) {
+        if (!Array.isArray(stocke)) return 0;
+        const parId = new Map(this.events.map(e => [e.id, e]));
+        let ajoutes = 0;
+        for (const ev of stocke) {
+            if (!ev || !ev.id || this._retires.has(ev.id)) continue;
+            const moi = parId.get(ev.id);
+            if (moi) {
+                // L'autre onglet l'a poussé : on ne le repoussera pas.
+                if (ev.synced && !moi.synced) moi.synced = true;
+                continue;
+            }
+            const copie = { ...ev };
+            this.events.push(copie);
+            parId.set(copie.id, copie);
+            ajoutes++;
+        }
+        if (ajoutes) this.events.sort((a, b) => a.ts - b.ts);
+        return ajoutes;
+    }
+
+    _ouvrirLeCanal() {
+        if (this._canal || typeof BroadcastChannel === 'undefined') return;
+        try {
+            this._canal = new BroadcastChannel('atoutmath-journal');
+            // Sous Node (les épreuves), un canal ouvert retiendrait le
+            // processus pour toujours ; le navigateur n'a pas cette méthode.
+            if (typeof this._canal.unref === 'function') this._canal.unref();
+            this._canal.onmessage = (m) => {
+                const d = m && m.data;
+                if (d && d.profileId === this.profileId) this._relire();
+            };
+        } catch (e) { this._canal = null; }
+    }
+
+    async _relire() {
+        if (!this.store) return;
+        let ajoutes = 0;
+        try { ajoutes = this._unirLocal(await this.store.get(STORE_KEY, [])); } catch (e) { return; }
+        if (ajoutes) document.dispatchEvent(new CustomEvent('journal_merged', { detail: { added: ajoutes, onglet: true } }));
+    }
+
     async flush() {
         if (!this.store || !this._dirty) return;
         this._dirty = false;
+        let ajoutes = 0;
+        if (!this._ecraser) {
+            try { ajoutes = this._unirLocal(await this.store.get(STORE_KEY, [])); } catch (e) { /* on écrit le sien */ }
+        }
+        this._ecraser = false;
         await this.store.set(STORE_KEY, this.events);
+        if (ajoutes) document.dispatchEvent(new CustomEvent('journal_merged', { detail: { added: ajoutes, onglet: true } }));
+        try { if (this._canal) this._canal.postMessage({ profileId: this.profileId }); } catch (e) { /* seul onglet */ }
     }
 
     async reset() {
         this.events = [];
         this._dirty = true;
+        this._ecraser = true;
         await this.flush();
         document.dispatchEvent(new CustomEvent('journal_merged', { detail: { added: 0, reset: true } }));
     }

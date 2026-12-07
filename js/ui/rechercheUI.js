@@ -42,6 +42,25 @@ import { state } from '../core/state.js';
 import { exercices, seJoueAussiADeux } from '../data/catalog.js';
 import { isGame } from '../core/gameAccess.js';
 import { preparer } from '../core/recherche.js';
+import { CHAPITRES } from '../data/chapitres.js';
+import { competencesDuChapitre } from '../core/chapitres.js';
+import { skillsOf } from '../data/catalog.js';
+
+// LES CHAPITRES DU PROGRAMME, SE CHERCHENT PAR LEUR NOM. « Symétrie axiale »,
+// « Médiatrices », « Triangles rectangles » et « Triangles semblables » sont
+// des chapitres du catalogue, et les taper dans la recherche ne trouvait
+// AUCUN exercice (balayage de décembre, ligne D4) : le nom du chapitre n'était
+// écrit nulle part dans la fiche. Un exercice porte maintenant en mots-clés le
+// nom de chaque chapitre dont il travaille une compétence — la même règle que
+// celle qui le propose dans ce chapitre (`proposePar`).
+let competencesParChapitre = null;
+function chapitresDe(exo) {
+    if (!competencesParChapitre) {
+        competencesParChapitre = CHAPITRES.map(c => ({ nom: c.nom, skills: new Set(competencesDuChapitre(c)) }));
+    }
+    const siennes = skillsOf(exo);
+    return competencesParChapitre.filter(c => siennes.some(id => c.skills.has(id))).map(c => c.nom);
+}
 import { openGameLayer } from '../games/engine.js';
 
 /** Là où la recherche pose ses résultats : la liste à plat de la colonne. */
@@ -78,6 +97,7 @@ export function ficheDe(exo) {
                 // activité pour un binôme, qu'elle l'impose ou qu'elle le
                 // permette. Les six jeux de plateau doivent sortir.
                 seJoueAussiADeux(exo) ? 'deux joueurs duo a deux' : '',
+                ...chapitresDe(exo),
                 ...(exo.motsClefs || [])
             ].filter(Boolean),
             texte: exo.instruction || '',

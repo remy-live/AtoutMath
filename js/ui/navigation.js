@@ -5,7 +5,8 @@ import { destroyAllDemoCursors } from '../core/demoPointer.js';
 import { accessOf, lockLabel, isGame } from '../core/gameAccess.js';
 import { state } from '../core/state.js';
 import { launchPreview, openGameLayer } from '../games/engine.js';
-import { chercher, decouper } from '../core/recherche.js';
+import { chercher, decouper, normaliser } from '../core/recherche.js';
+import { CHAPITRES, SANS_EXERCICE } from '../data/chapitres.js';
 import { estJeuCatalogue } from '../core/revue.js';
 import { cheminsDe, modeRangement, setModeRangement, RANGEMENTS, HORS_CHAPITRE, familleSiNumerote }
     from '../core/rangement.js';
@@ -14,6 +15,9 @@ import { dansLaZoneDeDepot } from './zoneDeDepotParcours.js';
 import { montrerApercu, fermerApercu, laisserPartir, retenir, glissementEnCours } from './apercuTiroir.js';
 import { pendantLeGlissement, arreterLeDefilement, brancherDefilementGlisse }
     from './defilementGlisse.js';
+
+/** Un nom de chapitre posé dans du HTML : il vient des données, on l'échappe quand même. */
+const escapeHtmlNav = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // L'APERÇU DU CATALOGUE VIT DANS SON PROPRE MODULE.
 //
@@ -724,7 +728,17 @@ export function renderDrilldown() {
         filtered.forEach(exo =>
             content.appendChild(createLibraryItem(exo, { horsDossier: true })));
         if (!filtered.length) {
-            content.innerHTML = '<div class="empty-state-msg">Aucun exercice ne correspond à cette recherche.</div>';
+            // UN CHAPITRE DU PROGRAMME SANS EXERCICE LE DIT. « Triangles
+            // semblables » ne trouvait rien, et « aucun exercice ne correspond »
+            // laissait croire à une faute de frappe (balayage de décembre,
+            // ligne D4) : c'est un chapitre que le catalogue ne couvre pas
+            // encore — `SANS_EXERCICE` le sait, l'écran le dit.
+            const q = normaliser(state.searchQuery);
+            const vide = CHAPITRES.find(c => SANS_EXERCICE[c.id] && normaliser(c.nom) === q);
+            content.innerHTML = vide
+                ? `<div class="empty-state-msg">« ${escapeHtmlNav(vide.nom)} » est un chapitre du programme
+                    qui n'a pas encore d'exercice dans le catalogue.</div>`
+                : '<div class="empty-state-msg">Aucun exercice ne correspond à cette recherche.</div>';
         }
         return;
     }

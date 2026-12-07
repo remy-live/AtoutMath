@@ -12092,3 +12092,36 @@ selon mes recommandations :
 
 Les six questions du QCM restent ouvertes : le QCM n'est pas dans cette
 demande.
+
+CE QUI A ÉTÉ FAIT — chaque ligne mesurée au navigateur avant et après, avec
+la sonde du vérificateur du balayage, et gardée par une épreuve vue tomber.
+
+- **Ce que l'élève lit** (A1 à A5, et A7). En interrogation, « La bonne
+  réponse était : ok » devient « 2x + 12 », « un pavé droit », 4/3 en
+  colonnes. Le bilan et le carnet écrivent « Ta réponse : 3/11 — attendu :
+  6/11 » au lieu de « faux0 — attendu : ok », et les erreurs anciennes se
+  relisent depuis leur graine. Les fractions entre parenthèses et la lettre
+  seule s'empilent (« (5 × 7)/(8 × 9) », « 1/n »). Plus de « undefined »
+  dans Chasse au Chiffre, plus de « 0.700 » dans l'indice des décimaux.
+- **Des notes honnêtes** (B1 à B5, B7 à B9). La note du serveur suit celle du
+  navigateur (une épreuve croisée leur donne le même journal). Un indice ne
+  coûte plus le point de la question d'avant. La sonnerie : 2/20, et
+  l'interrogation reste au bilan. Le direct dit « 6 justes sur 9 essais »,
+  D'ensemble et Par séance disent tous deux 50 %. Deux cartes au hasard ne
+  valident plus l'étape, et l'écran dit pourquoi. Ctrl+A puis 6 ne fait plus
+  tomber l'exigence à 1. Une paire fausse du Memory n'entre plus au carnet.
+- **Rien ne se perd** (C1 à C3). Une étape quittée reprend où elle était
+  (« 3 / 6 » après la croix, « 4 / 6 » après un rechargement) — en
+  entraînement ; une interrogation ne se reprend pas ainsi. Deux onglets
+  gardent 4 réponses sur 4. La copie d'automatismes garde ses réponses et son
+  chronomètre au rechargement.
+- **Le professeur** (D1 à D4). Une classe « 5e Y » reçoit le niveau 5ème, et
+  ses automatismes sont de 5ème. Le corrigé PDF garde « Exercice 2 »,
+  questions 11 à 16. « mettre en cours » est sur la ligne repliée. Les noms de
+  chapitres trouvent leurs exercices ; « Triangles semblables » dit qu'il n'en
+  a pas encore — la note de `SANS_EXERCICE` laisse à Rémy de dire si Thalès
+  doit y figurer.
+- **L'écran** (E1, E2). Les vingt-deux jetons employés sans déclaration sont
+  déclarés (ou nommés comme crochets locaux) : les traits de cote se voient,
+  la fiche en sombre se lit. « AtoutMath » a retrouvé sa graisse.
+- **E9** : rien, comme Rémy l'a dit.

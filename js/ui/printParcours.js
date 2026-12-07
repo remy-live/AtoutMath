@@ -1605,8 +1605,11 @@ export function ouvrirFicheParcours(chemin) {
         // lignes suffisaient à pousser la planche de vignettes, qui prend la
         // page entière, sur la page d'après : on obtenait une page de bandeau
         // seul, puis le corrigé en « (suite) ».
-        const aGrilles = exos.filter(x => x.grilles.length)
-            .map(x => (x.jeuUnique ? { ...x, consigne: '' } : x));
+        //
+        // ET ILS GARDENT LEUR NUMÉRO D'EXERCICE ET DE QUESTION (`rang`,
+        // `depart`), comme la liste des réponses : voir `composerBlocs`.
+        const aGrilles = exos.map((x, i) => ({ x, i })).filter(({ x }) => x.grilles.length)
+            .map(({ x, i }) => ({ ...(x.jeuUnique ? { ...x, consigne: '' } : x), rang: i + 1, _i: i }));
 
         // L'APERÇU MONTRE LE DOCUMENT ENTIER, solutions comprises.
         //
@@ -1623,6 +1626,7 @@ export function ouvrirFicheParcours(chemin) {
         // donné. Sans cette ligne, « 1. 8 + 2 = 10 » renverrait à une question
         // que la feuille n'a pas.
         sections.forEach(sec => { sec.depart = (mise.departs || [])[sec._i] || 0; });
+        aGrilles.forEach(g => { g.depart = (mise.departs || [])[g._i] || 0; });
         const listeSol = (avecSolutions && toutes.length)
             ? composerSolutions(toutes, { mode: o.modeSolution, orientation: o.orientation, sections,
                 numerotation: o.numerotation, colonnesSolutions: o.colonnesSolutions }, mesurer)

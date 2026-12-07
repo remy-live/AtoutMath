@@ -1212,6 +1212,15 @@ export function composerBlocs(exos, opts, mesurer) {
         const zoneW = zone.w - retraitT * 2;
         // Le premier numéro que CET exercice va poser sur la feuille. En
         // numérotation par exercice, on repart à 1 : c'est dit juste après.
+        //
+        // UN EXERCICE QUI SAIT SA PLACE SUR LA FEUILLE la garde : c'est le
+        // corrigé des blocs (la rédaction de Pythagore, le sudoku rempli), qui
+        // ne reçoit qu'une partie des exercices et repartait à « Exercice 1 »,
+        // questions 1 à 6, sous une feuille qui disait Exercice 2, questions
+        // 11 à 16 (balayage de décembre, ligne D2). `rang` est le numéro de
+        // l'exercice, `depart` le premier numéro de question que la feuille lui
+        // a donné — rapportés par la mise en page de la feuille elle-même.
+        if (numerote && exo.depart > 0 && o.numerotation !== 'exercice') numero = exo.depart - 1;
         departsParExo[iExo] = numerote
             ? (o.numerotation === 'exercice' ? 1 : numero + 1) : null;
         // LA GOUTTIÈRE DU NUMÉRO SUIT LA LARGEUR DE LA CELLULE. Sept
@@ -1325,7 +1334,7 @@ export function composerBlocs(exos, opts, mesurer) {
                 // L'IDENTIFIANT SUIT LE BANDEAU. L'aperçu accroche dessus un
                 // engrenage qui ouvre les réglages de CET exercice : sans lui,
                 // il faudrait deviner de quel exercice vient un bandeau.
-                type: 'exo', n: iExo + 1, suite: false, id: exo.id ?? null,
+                type: 'exo', n: exo.rang || iExo + 1, suite: false, id: exo.id ?? null,
                 titre: exo.titre, points: exo.points ?? null,
                 x: zone.x, y, w: zone.w, h: o.bandeauH
             });
@@ -1345,7 +1354,7 @@ export function composerBlocs(exos, opts, mesurer) {
                 if (y + hauteurBloc2 + entreRangees > basPage) {
                     nouvellePage();
                     page.items.push({
-                        type: 'exo', n: iExo + 1, suite: true, id: exo.id ?? null,
+                        type: 'exo', n: exo.rang || iExo + 1, suite: true, id: exo.id ?? null,
                         titre: exo.titre, points: null,
                         x: zone.x, y, w: zone.w, h: o.bandeauH
                     });
@@ -1784,7 +1793,7 @@ export function composerBlocs(exos, opts, mesurer) {
 
         const poserBandeau = (suite) => {
             page.items.push({
-                type: 'exo', n: iExo + 1, suite, id: exo.id ?? null,
+                type: 'exo', n: exo.rang || iExo + 1, suite, id: exo.id ?? null,
                 titre: exo.titre, points: exo.points ?? null,
                 x: zone.x, y, w: zone.w, h: o.bandeauH
             });

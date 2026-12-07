@@ -26,6 +26,36 @@
 import { afficherEnColonnes } from '../maths/fractionColonne.js';
 import { automatismesGenerator, nouvelleGraine, casesDe, MINUTES_EPREUVE, reponseLisible as lisible, themesDesParams } from '../automatismes.js';
 import { evaluate } from '../items.js';
+import { journal } from '../journal.js';
+
+// ── LA COPIE NE SE PERD PLUS AU RECHARGEMENT ──────────────────────────────
+//
+// Balayage de décembre (docs/audit-2026-12.md, ligne C3), mesuré par une
+// sonde qui suit l'élève arrivé par le lien du professeur : trois réponses
+// écrites, la page rechargée, ZÉRO réponse — et le chronomètre repartait de
+// 19:59. Un élève qui recharge regagnait ses vingt minutes ; un autre, dont
+// la tablette s'était mise en veille, perdait sa copie.
+//
+// LE BROUILLON EST GARDÉ À CHAQUE FRAPPE, dans le navigateur de l'élève, sous
+// une clé qui désigne CETTE copie : le profil, le sujet (sa graine) et
+// l'étape. Il porte l'INSTANT DU DÉBUT, rangé une fois : le temps restant se
+// recalcule à partir de lui, jamais à partir du montage de la page. Rendre
+// la copie efface le brouillon.
+//
+// Un sujet sans graine donnée (l'élève s'entraîne seul) en tire une neuve à
+// chaque montage : ce n'est plus la même copie, et il n'y a rien à reprendre.
+const PREFIXE_BROUILLON = 'atoutmath-copie-auto:';
+const cleDuBrouillon = (session) => PREFIXE_BROUILLON + [journal.profileId || 'anonyme',
+    session.params.graine, session.stepId || '', session.nbItems || ''].join('|');
+function lireBrouillon(cle) {
+    try { return JSON.parse(window.localStorage.getItem(cle) || 'null'); } catch (e) { return null; }
+}
+function ecrireBrouillon(cle, b) {
+    try { window.localStorage.setItem(cle, JSON.stringify(b)); } catch (e) { /* stockage refusé : la copie vit, sans filet */ }
+}
+function effacerBrouillon(cle) {
+    try { window.localStorage.removeItem(cle); } catch (e) { /* rien à effacer */ }
+}
 
 const STYLE = `
 <style>
@@ -111,13 +141,28 @@ export function mount(container, session, opts = {}) {
     // LE SUJET A TOUJOURS UNE GRAINE. Donnée par le professeur, elle fait la
     // même copie pour toute la classe ; absente — l'élève s'entraîne seul —,
     // on en tire une ici, et c'est elle que la session relira en rendant.
+    const graineDonnee = !!session.params.graine;
     if (!session.params.graine) session.params.graine = nouvelleGraine();
     const n = Number(session.nbItems) || themesDesParams(session.params).length || 10;
     const questions = [];
     for (let i = 0; i < n; i++) questions.push(automatismesGenerator.generate(session.params, { index: i }));
 
     const minutes = Number(session.params.minutes) || MINUTES_EPREUVE;
-    const fin = Date.now() + minutes * 60 * 1000;
+    // LE DÉBUT EST CELUI DE LA COPIE, PAS CELUI DE LA PAGE (voir plus haut).
+    const cle = graineDonnee ? cleDuBrouillon(session) : null;
+    const brouillon = (cle && lireBrouillon(cle)) || null;
+    const debut = brouillon && Number(brouillon.debut) > 0 ? Number(brouillon.debut) : Date.now();
+    const fin = debut + minutes * 60 * 1000;
+    const garder = () => {
+        if (!cle || rendue || destroyed) return;
+        const valeurs = {};
+        questions.forEach((_, i) => {
+            const v = champsDe(i).map(c => c.value);
+            if (v.some(x => x !== '')) valeurs[i] = v;
+        });
+        ecrireBrouillon(cle, { debut, valeurs });
+    };
+    if (cle && !brouillon) ecrireBrouillon(cle, { debut, valeurs: {} });
 
     // ── LES TOUCHES QUE LE CLAVIER NE DONNE PAS, À CÔTÉ DE CHAQUE RÉPONSE ───
     //
@@ -179,6 +224,12 @@ export function mount(container, session, opts = {}) {
                     inputmode="numeric" autocomplete="off" aria-label="Question ${i + 1}, case ${k + 1}">`;
             });
         });
+        // LE BROUILLON REVIENT À SA PLACE, case par case.
+        if (brouillon && brouillon.valeurs) {
+            for (const [i, v] of Object.entries(brouillon.valeurs)) {
+                champsDe(i).forEach((c, k) => { if (Array.isArray(v) && v[k] != null) c.value = String(v[k]); });
+            }
+        }
         brancher();
         compter();
     }
@@ -198,7 +249,7 @@ export function mount(container, session, opts = {}) {
     function brancher() {
         container.querySelectorAll('[data-champ]').forEach(c => {
             c.addEventListener('focus', () => { dernierChamp = c; });
-            c.addEventListener('input', () => { compter(); desarmer(); });
+            c.addEventListener('input', () => { compter(); desarmer(); garder(); });
             c.addEventListener('keydown', (ev) => {
                 if (ev.key !== 'Enter') return;
                 ev.preventDefault();
@@ -226,6 +277,7 @@ export function mount(container, session, opts = {}) {
                 c.focus();
                 c.setSelectionRange(a + 1, a + 1);
                 compter();
+                garder();
             });
         });
         container.querySelector('[data-rendre]').addEventListener('click', demanderARendre);
@@ -273,6 +325,7 @@ export function mount(container, session, opts = {}) {
     function rendre() {
         if (rendue || destroyed) return;
         rendue = true;
+        if (cle) effacerBrouillon(cle);
         desarmer();
         clearInterval(minuteur);
         container.querySelectorAll('[data-champ]').forEach(c => { c.disabled = true; });

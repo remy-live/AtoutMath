@@ -282,6 +282,38 @@
     --tag-sous-bg: #e9d5ff; --tag-sous-txt: #4c1d95;
 }
 
+/* --- LES NOMS QU'ON EMPLOYAIT SANS LES AVOIR DÉCLARÉS ------------------------
+
+   Balayage de décembre (docs/audit-2026-12.md, ligne E1) : vingt-deux jetons
+   employés dans les feuilles et les jeux n'étaient déclarés nulle part. Un
+   jeton inconnu ne fait aucune erreur, il vaut RIEN : les traits de cote des
+   aires et des volumes (`stroke: var(--text-soft)`) étaient invisibles dans
+   les cinq thèmes, « 3 cm » flottait à côté du pavé. Et un jeton inconnu muni
+   d'un repli écrit pour le thème clair (`var(--primary-soft, #eceafd)`)
+   restait clair en sombre : les propositions de la fiche y tombaient à 1,69.
+
+   ON LES DÉCLARE ICI, UNE FOIS, COMME DES ALIAS DES JETONS DU THÈME. Ils se
+   résolvent sur la racine, là où chaque thème pose les siens : ils suivent
+   donc le thème sans être recopiés dans les cinq blocs. Les jetons LOCAUX
+   d'un composant (posés par son propre code, avec un repli) ne sont pas
+   ici : `tests/jetonsDeclares.test.mjs` en tient la liste, avec la raison. */
+:root {
+    --text-soft: var(--text-muted);
+    --text: var(--text-main);
+    --muted: var(--text-muted);
+    --text-secondary: var(--text-muted);
+    --text-fort: var(--text-main);
+    --bg: var(--bg-app);
+    --bg-body: var(--bg-app);
+    --bg-main: var(--bg-app);
+    --bg-input: var(--bg-panel);
+    --border-fort: color-mix(in srgb, var(--text-muted) 45%, var(--border));
+    --shadow: var(--shadow-md);
+    --primary-soft: color-mix(in srgb, var(--primary) 16%, var(--bg-panel));
+    --warning-fort: var(--warning-texte);
+    --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
 /* --- QUAND ON DEMANDE MOINS DE MOUVEMENT ------------------------------------
 
    `prefers-reduced-motion` est un réglage du système d'exploitation. Les gens
