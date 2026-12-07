@@ -104,11 +104,58 @@ try {
     });
 
     /** Un clic de l'élève ; si l'élément bouge sans cesse (les gemmes tournent), un clic direct. */
-    const appuyer = async (loc) => {
-        try { await loc.click({ timeout: 2500 }); } catch (e) { await loc.evaluate((el) => el.click()); }
+    // UN GESTE D'ÉLÈVE : le doigt au téléphone, la souris ailleurs — au CENTRE
+    // de ce qu'on vise, là où il est à cet instant. La première version
+    // cliquait à la souris partout, et un clic s'est perdu sur l'Astrolabe
+    // sans qu'on sache si un doigt s'y perdrait aussi (il ne s'y perd pas :
+    // tools/tmp/prisma/toucherPetale.mjs). On COMPTE donc les gestes qui ne
+    // produisent aucune réponse : c'est ce qu'un élève vivrait comme « ça ne
+    // marche pas ».
+    let gestesPerdus = 0;
+    const fantomes = [];
+    const nbTentatives = () => page.evaluate(() => (window.__tentatives || []).length);
+    const appuyer = async (selecteur, n) => {
+        const avant = await nbTentatives();
+        for (let essai = 0; essai < 2; essai++) {
+            const pt = await page.evaluate(([sel, i]) => {
+                const R = document.querySelector('.pr-hote').shadowRoot;
+                const el = R.querySelectorAll(sel)[i];
+                if (!el) return null;
+                const r = el.getBoundingClientRect();
+                const x = r.left + r.width / 2, y = r.top + r.height / 2;
+                const dessous = R.elementFromPoint(x, y);
+                return { x, y, vise: el.textContent.trim(), dessous: dessous ? dessous.textContent.trim().slice(0, 30) : null };
+            }, [selecteur, n]);
+            if (!pt) return;
+            if (largeur < 768) await page.touchscreen.tap(pt.x, pt.y); else await page.mouse.click(pt.x, pt.y);
+            await dormir(450);
+            if (process.env.SONDE_BAVARDE) {
+                const der = await page.evaluate(() => (window.__tentatives || []).slice(-1)[0]);
+                console.log(`  geste : vise « ${pt.vise} », sous le doigt « ${pt.dessous} » → ${der ? `${der.correct ? 'juste' : 'faux'} ${der.given}` : 'rien'}`);
+            }
+            if (await nbTentatives() > avant) return;
+            gestesPerdus++;
+        }
     };
 
     const pas = { dalle: 0, croix: 0 };
+    // L'ÉCRAN AU PREMIER CALCUL (remarque 94, « Oui carrément ») : la part du
+    // bandeau permanent, la présentation des propositions, l'angle et le recul
+    // de la caméra, et les propositions qui sortent du cadre.
+    let ecran = null;
+    const mesurerLEcran = () => page.evaluate(() => {
+        const h = document.querySelector('.pr-hote');
+        const a = h.jeuPrisma.app;
+        const b = h.getBoundingClientRect();
+        const sous = h.shadowRoot.querySelector('.pr-sous');
+        const dehors = [...h.shadowRoot.querySelectorAll('#astral-orbs-container .astral-choice-btn')]
+            .filter((o) => o.offsetWidth > 0).filter((o) => {
+                const r = o.getBoundingClientRect();
+                return r.left < b.left || r.right > b.right || r.top < b.top || r.bottom > b.bottom;
+            }).length;
+        return { bandeau: sous ? Math.round((100 * (sous.getBoundingClientRect().bottom - b.top)) / b.height) : -1,
+            style: a.answerDisplayStyle, fov: a.camera.fov, recul: a.recul || 1, dehors };
+    });
     let fautePosee = false;
     let photoCalcul = false;
     let portails = 0;
@@ -135,14 +182,19 @@ try {
             continue;
         }
         if (e.calc) {
-            if (!photoCalcul) { photoCalcul = true; await dormir(600); await photo('.pr-hote', `tools/tmp/prisma-calcul${suffixe}.png`); }
+            if (!photoCalcul) {
+                photoCalcul = true;
+                await dormir(600);
+                ecran = await mesurerLEcran();
+                await photo('.pr-hote', `tools/tmp/prisma-calcul${suffixe}.png`);
+            }
             const bon = e.choix.indexOf(e.attendu);
             let cible = bon;
             if (!fautePosee) {
                 const faux = e.choix.findIndex((v, i) => i !== bon && !e.elimines.includes(i));
                 if (faux >= 0) { cible = faux; fautePosee = true; }
             }
-            await appuyer(page.locator('#astral-orbs-container .astral-choice-btn').nth(cible));
+            await appuyer('#astral-orbs-container .astral-choice-btn', cible);
             await dormir(cible === bon ? 900 : 500);
             continue;
         }
@@ -164,7 +216,7 @@ try {
             continue;
         }
         if (e.pont) {
-            await appuyer(page.locator('#bridge-choices-list button').nth(Math.max(0, e.bonPont)));
+            await appuyer('#bridge-choices-list button', Math.max(0, e.bonPont));
             await dormir(900);
             continue;
         }
@@ -200,8 +252,16 @@ try {
                 sens, croix: !!croix && croix.getBoundingClientRect().width > 0 };
         }, ou);
         if (pt.visible) {
+            const avantLePas = await page.evaluate(() => (window.__tentatives || []).length);
             if (largeur < 768) await page.touchscreen.tap(pt.x, pt.y); else await page.mouse.click(pt.x, pt.y);
             pas.dalle++;
+            // LE TOUCHER D'UNE DALLE NE RÉPOND À RIEN. Il ouvre un calcul ; si
+            // une réponse part dans la foulée, c'est le clic fantôme du
+            // toucher, tombé sur la proposition apparue sous le doigt.
+            await dormir(700);
+            const parties = await page.evaluate((n) => (window.__tentatives || []).slice(n)
+                .filter((x) => x.partiel).map((x) => `${x.questionText} → ${x.given}`), avantLePas);
+            if (parties.length) { fantomes.push(...parties); }
         } else if (pt.croix) {
             await page.locator(`.dpad-btn[data-dir="${pt.sens}"]`).click();
             pas.croix++;
@@ -217,6 +277,18 @@ try {
         }
     }
     dire(portails === 2, `deux portails franchis en jouant (${portails}), plus un rejeu — ${pas.dalle} pas en touchant la dalle, ${pas.croix} par la croix`);
+    console.log(`  écran au premier calcul : ${JSON.stringify(ecran)}`);
+    if (largeur < 640) {
+        dire(!!ecran && ecran.bandeau <= 25, `au téléphone, le bandeau tient dans le quart du haut (${ecran && ecran.bandeau} %, 38 % avant)`);
+        dire(!!ecran && ecran.style === 'astrolabe', `au téléphone, les propositions viennent en Astrolabe (${ecran && ecran.style})`);
+        dire(!!ecran && ecran.recul > 1 && ecran.fov > 44, `au téléphone, la caméra s'ouvre et recule (${ecran && ecran.fov}°, ×${ecran && ecran.recul})`);
+    } else {
+        dire(!!ecran && ecran.style === 'linked3d' && ecran.fov === 44 && ecran.recul === 1,
+            `en paysage, le jeu de Rémy est inchangé : Rayons 3D, 44°, sans recul (${JSON.stringify(ecran)})`);
+    }
+    dire(!!ecran && ecran.dehors === 0, `aucune proposition ne sort du cadre (${ecran && ecran.dehors})`);
+    dire(fantomes.length === 0, `aucune réponse ne part au simple ${largeur < 768 ? 'toucher' : 'clic'} d'une dalle (${fantomes.length}${fantomes.length ? ` : ${fantomes.join(' | ')}` : ''})`);
+    dire(gestesPerdus === 0, `aucun ${largeur < 768 ? 'toucher' : 'clic'} sur une proposition ne se perd (${gestesPerdus})`);
     dire(resolusApresRejeu === 1, `le niveau 1 rejoué ne compte pas un portail de plus (résolus après le rejeu : ${resolusApresRejeu})`);
 
     await dormir(2200);
@@ -234,11 +306,15 @@ try {
             // LA REPRISE D'UN CALCUL RATÉ, numérotée par l'entonnoir (core/state.js) :
             // même énoncé, même graine, second essai.
             reprise: (() => {
-                const f = t.find((x) => x.partiel && !x.correct);
-                const j = f && t.find((x) => x.partiel && x.correct && x.questionText === f.questionText);
+                // LA BONNE RÉPONSE QUI SUIT LA FAUTE, et non la première de la
+                // partie qui porte le même énoncé : « 2 + 2 » revient au rejeu.
+                const i = t.findIndex((x) => x.partiel && !x.correct);
+                const f = t[i];
+                const j = f && t.slice(i + 1).find((x) => x.partiel && x.correct && x.questionText === f.questionText);
                 return f && j ? { faux: f.attemptIndex, juste: j.attemptIndex, memeGraine: f.itemSeed === j.itemSeed } : null;
             })(),
-            exercice: [...new Set(t.map((x) => x.exerciseId))]
+            exercice: [...new Set(t.map((x) => x.exerciseId))],
+            suite: t.map((x) => `${x.partiel ? '·' : 'P'} ${x.correct ? 'juste' : 'faux '} #${x.attemptIndex} ${x.questionText} → ${x.given} [${String(x.itemSeed).slice(0, 14)}]`)
         };
     });
     console.log(JSON.stringify(bilan, null, 2));

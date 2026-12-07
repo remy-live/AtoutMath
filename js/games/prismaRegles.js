@@ -117,3 +117,48 @@ export function competenceDuPortail(niveau, comptes = new Map()) {
     comptes.forEach((n, c) => { if (n > plus) { plus = n; choisie = c; } });
     return choisie;
 }
+
+/**
+ * LE CADRAGE DE LA CAMÉRA, SELON LA FORME DE L'ÉCRAN.
+ *
+ * Rémy, remarque 94 : « Oui carrément » — alléger PRISMA au téléphone.
+ *
+ * Sa caméra a un angle VERTICAL fixe de 44°, réglé pour un écran en
+ * paysage. En portrait, l'angle horizontal s'effondre : MESURÉ à 390 px,
+ * 22° de large, deux ou trois dalles visibles, jamais le portail. On garde
+ * ses 44° en paysage — l'ordinateur et la tablette couchée ne changent pas.
+ * En portrait, deux gestes, dans cet ordre :
+ *
+ *   · OUVRIR l'angle vertical, mais pas au-delà de 60° : plus large, l'image
+ *     se déforme comme dans un judas de porte (essayé à 70° : les dalles du
+ *     bas s'étirent) ;
+ *   · RECULER la caméra jusqu'à voir environ 5,2 unités de part et d'autre
+ *     du gardien — quatre à cinq dalles de large —, sans dépasser une fois et
+ *     demie sa distance d'origine.
+ *
+ * Reculer éloigne les gemmes qui tournent autour du gardien : leur cercle
+ * rétrécit à l'écran quand leurs étiquettes gardent leur taille. C'est
+ * pourquoi le téléphone présente les propositions en Astrolabe (voir
+ * games/prisma.js, « presentationDuTelephone »).
+ *
+ * @returns {{fov: number, recul: number}} l'angle vertical en degrés, et le
+ *          facteur par lequel la distance de la caméra est multipliée.
+ */
+export const FOV_PAYSAGE = 44;
+const DISTANCE_DU_JEU = 12.4;            // celle que le jeu prend en suivant le gardien
+const DEMI_LARGEUR_VOULUE = 5.2;         // en unités de la scène — une dalle mesure 2,25
+const FOV_MAXI = 60;
+const RECUL_MAXI = 1.5;
+export function cadragePrisma(largeur, hauteur) {
+    const w = Math.max(1, Number(largeur) || 1), h = Math.max(1, Number(hauteur) || 1);
+    const a = w / h;
+    if (a >= 1) return { fov: FOV_PAYSAGE, recul: 1 };
+    const rad = (d) => (d * Math.PI) / 180;
+    // L'angle vertical qui donnerait la largeur voulue sans reculer…
+    const voulu = (2 * Math.atan(DEMI_LARGEUR_VOULUE / DISTANCE_DU_JEU / a) * 180) / Math.PI;
+    const fov = Math.round(Math.min(FOV_MAXI, Math.max(FOV_PAYSAGE, voulu)) * 10) / 10;
+    // … et ce qui manque encore, on le prend en reculant.
+    const demiLargeur = DISTANCE_DU_JEU * Math.tan(rad(fov / 2)) * a;
+    const recul = Math.min(RECUL_MAXI, Math.max(1, DEMI_LARGEUR_VOULUE / demiLargeur));
+    return { fov, recul: Math.round(recul * 100) / 100 };
+}

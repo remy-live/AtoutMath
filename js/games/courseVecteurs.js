@@ -244,7 +244,9 @@ class CourseVecteurs extends BaseGame {
                 .cv-choix { cursor: pointer; }
                 .cv-choix circle { stroke-width: .8; }
                 .cv-choix--ok circle { fill: color-mix(in srgb, currentColor 55%, transparent); stroke: currentColor; }
-                .cv-choix--ok:hover circle { fill: currentColor; }
+                @media (hover: hover) {
+                    .cv-choix--ok:hover circle { fill: currentColor; }
+                }
                 .cv-choix--arrivee circle { fill: #10b981; stroke: #065f46; }
                 .cv-choix--ko circle { fill: none; stroke: var(--danger, #ef4444); stroke-dasharray: 1.6 1.4; }
                 .cv-choix--ko line { stroke: var(--danger, #ef4444); stroke-width: .9; }

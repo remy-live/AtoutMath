@@ -153,7 +153,9 @@ class Trigonometrie extends BaseGame {
                 .tg-cote--trouve { stroke: var(--success); stroke-width: 4; }
                 .tg-cote--faux { stroke: var(--danger); animation: tg-non .4s ease; }
                 @keyframes tg-non { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
-                .tg-fig:not(.tg-fig--fige) .tg-prise:hover + .tg-cote { stroke: var(--primary); }
+                @media (hover: hover) {
+                    .tg-fig:not(.tg-fig--fige) .tg-prise:hover + .tg-cote { stroke: var(--primary); }
+                }
 
                 .tg-sommet { fill: var(--text-main); }
                 /* MESURÉ, ET C'EST LA SURPRISE DU SVG : dans un <text> sous

@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { sansCommentaires } from './helpers.mjs';
-import { competencePrisma, competenceDuPortail, verrousPrisma, CHAPITRES_PRISMA } from '../js/games/prismaRegles.js';
+import { competencePrisma, competenceDuPortail, verrousPrisma, CHAPITRES_PRISMA, cadragePrisma, FOV_PAYSAGE } from '../js/games/prismaRegles.js';
 import { CAMPAIGN_LEVELS, generateValidatedEndlessLevel } from '../js/games/prismaMoteur.js';
 import { SKILLS } from '../js/data/skills.js';
 import { getExerciseById } from '../js/data/catalog.js';
@@ -175,4 +175,69 @@ test('three.js et les polices sont servis avec l\'application, et gardés hors l
     // Rien n'est demandé ailleurs : ni CDN de three.js, ni Google Fonts, ni Tailwind.
     const tout = lire('js/games/prismaMoteur.js') + lire('js/games/prisma.js') + lire('vendor/prisma/polices.css');
     assert.doesNotMatch(tout, /https?:\/\/(cdnjs|cdn\.tailwindcss|fonts\.googleapis|fonts\.gstatic)/);
+});
+
+test('au téléphone, la caméra s\'ouvre et recule ; en paysage, elle reste celle de Rémy', () => {
+    // Remarque 94, « Oui carrément ». MESURÉ avant : 22° de large à 390 px.
+    assert.deepEqual(cadragePrisma(1060, 610), { fov: FOV_PAYSAGE, recul: 1 }, 'ordinateur');
+    assert.deepEqual(cadragePrisma(1024, 700), { fov: FOV_PAYSAGE, recul: 1 }, 'tablette couchée');
+    const tel = cadragePrisma(350, 718);
+    assert.ok(tel.fov > FOV_PAYSAGE && tel.fov <= 60, `angle borné : ${tel.fov}`);
+    assert.ok(tel.recul > 1 && tel.recul <= 1.5, `recul borné : ${tel.recul}`);
+    // Ce que l'on voit de part et d'autre du gardien : quatre dalles et plus.
+    const demi = (c, w, h) => 12.4 * c.recul * Math.tan((c.fov * Math.PI) / 360) * (w / h);
+    assert.ok(demi(tel, 350, 718) >= 5, `demi-largeur vue : ${demi(tel, 350, 718).toFixed(2)}`);
+    const avant = 12.4 * Math.tan((44 * Math.PI) / 360) * (350 / 718);
+    assert.ok(avant < 2.5, 'c\'était bien le défaut mesuré');
+    // Pas de saut quand on tourne une tablette : de part et d'autre du carré,
+    // l'angle et le recul restent proches.
+    const presque = cadragePrisma(999, 1000), carre = cadragePrisma(1000, 1000);
+    assert.ok(Math.abs(presque.fov - carre.fov) < 3 && Math.abs(presque.recul - carre.recul) < 0.1);
+});
+
+test('au téléphone, le bandeau se resserre et les propositions passent en Astrolabe', () => {
+    const jeu = sansCommentaires(lire('js/games/prisma.js'));
+    // Les règles du téléphone vivent sous 640 px, le seuil tactile du jeu
+    // lui-même. LUES DANS LE TEXTE BRUT : « sansCommentaires » efface toute
+    // ligne qui commence par « # » (un commentaire PHP), donc toute règle CSS
+    // par identifiant d'un gabarit — voir docs/frictions.md.
+    const brut = lire('js/games/prisma.js');
+    const tel = brut.slice(brut.indexOf('@media (max-width: 639px)'));
+    assert.ok(brut.includes('@media (max-width: 639px)'));
+    for (const r of ['.pr-rangee', '.pr-outils', '#hud-chapter-label', '#live-style-switcher', '.pr-mot']) {
+        assert.ok(tel.includes(r), r);
+    }
+    // Le nom de l'outil reste lu par le lecteur d'écran : on le cache par
+    // découpe, jamais par « display: none ».
+    assert.match(tel, /\.pr-outils \.pr-mot, #btn-hud-menu \.pr-mot \{[^}]*clip/);
+    // Le choix de présentation se lit AVANT de construire le jeu : en
+    // démarrant, il réécrit le sien, et l'on ne distinguait plus « choisi » de
+    // « par défaut » — MESURÉ, l'Astrolabe ne s'appliquait jamais.
+    const lancer = jeu.slice(jeu.indexOf('lancer() {'));
+    assert.ok(lancer.indexOf('this.styleChoisi =') >= 0);
+    assert.ok(lancer.indexOf('this.styleChoisi =') < lancer.indexOf('new PrismaGame('));
+    const tel2 = jeu.slice(jeu.indexOf('presentationDuTelephone(app) {'));
+    assert.match(tel2, /largeur\(\) >= 640 \|\| this\.styleChoisi\) return;/);
+    assert.match(tel2, /removeItem\('prisma6_answer_style'\)/, 'un choix que l\'élève n\'a pas fait ne se retient pas');
+    // Le recul passe par le moteur, et vaut 1 tant que personne ne le pose.
+    const moteur = sansCommentaires(lire('js/games/prismaMoteur.js'));
+    assert.match(moteur, /const distance = this\.camDistance \* \(this\.recul \|\| 1\);/);
+});
+
+test('le toucher qui ouvre un calcul n\'y répond pas', () => {
+    // MESURÉ au téléphone : toucher la dalle « + 2 », et rien d'autre,
+    // enregistrait « 2 + 2 = 22 » — 2 calculs sur 7 avec l'Astrolabe, 1 sur 7
+    // avec les Rayons 3D. Le clic du toucher arrive APRÈS l'ouverture du
+    // calcul, sur la proposition apparue sous le doigt.
+    const jeu = sansCommentaires(lire('js/games/prisma.js'));
+    const lancer = jeu.slice(jeu.indexOf('lancer() {'), jeu.indexOf('resserrerLeBandeau() {'));
+    assert.match(lancer, /this\.ignorerLeClicFantome\(app\);/);
+    const garde = jeu.slice(jeu.indexOf('ignorerLeClicFantome(app) {'));
+    assert.match(garde, /app\.tryMoveTo = \(tx, tz\) => \{ this\.dernierPas = performance\.now\(\);/);
+    // À la capture, avant que le jeu ne l'entende…
+    assert.match(garde, /this\.racine\.addEventListener\('click', \(e\) => \{[^]*?\}, true\);/);
+    // … et seulement sur les trois fenêtres de réponse, pendant une demi-seconde.
+    assert.match(garde, /performance\.now\(\) - this\.dernierPas > 500\) return;/);
+    for (const f of ['#astral-ring-overlay', '#sliding-comma-overlay', '#bridge-tags-overlay']) assert.ok(garde.includes(f), f);
+    assert.match(garde, /e\.stopImmediatePropagation\(\);/);
 });

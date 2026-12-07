@@ -35,7 +35,7 @@ import { BaseGame } from '../core/BaseGame.js';
 import { poserThree, STYLE_PRISMA, TAILWIND_PRISMA, GABARIT_PRISMA, PrismaGame } from './prismaMoteur.js';
 import {
     CHAPITRES_PRISMA, THEMES_PRISMA, DIFFICULTES_PRISMA,
-    reglage, verrousPrisma, competencePrisma, competenceDuPortail
+    reglage, verrousPrisma, competencePrisma, competenceDuPortail, cadragePrisma
 } from './prismaRegles.js';
 
 /* ────────────────────────── LES DÉPENDANCES ─────────────────────────────── */
@@ -96,6 +96,43 @@ const RETOUCHES = `
     }
     .pr-attente[hidden] { display: none; }
     .pr-attente.pr-echec { color: #fecdd3; }
+
+    /* AU TÉLÉPHONE, UN BANDEAU RESSERRÉ. Rémy, remarque 94 : « Oui carrément ».
+       MESURÉ à 390 px : le bandeau du jeu prenait 38 % de la hauteur, en
+       quatre rangées — les boutons d'outils débordaient à droite, et la case
+       visée tombait sous lui. Sous 640 px (le seuil où le jeu de Rémy passe
+       lui-même en mise en page tactile), deux rangées et une ligne :
+         · le menu, le titre du niveau, et « Gardien / Cible » ;
+         · les six outils, en icônes — leur nom reste lu par le lecteur
+           d'écran, et leur bulle d'aide reste au survol ;
+         · les coups et la chaîne de calcul.
+       Les sélecteurs de présentation et de nombre de gemmes quittent le
+       bandeau et la fenêtre de calcul : ce sont des réglages, ils restent sur
+       l'écran d'accueil du jeu. Rien ne change au-dessus de 640 px. */
+    .pr-mot { white-space: nowrap; }
+    @media (max-width: 639px) {
+        #screen-hud { padding: 8px; }
+        .pr-rangee { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: stretch; }
+        .pr-gauche { min-width: 0; gap: 6px; }
+        .pr-gauche > .glass-panel { min-width: 0; display: flex; align-items: center; padding: 4px 10px; }
+        #hud-chapter-label { display: none; }
+        #hud-level-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pr-centre { padding: 2px 10px; gap: 8px; }
+        .pr-centre .uppercase { font-size: 9px; letter-spacing: .04em; }
+        .pr-outils { grid-column: 1 / -1; justify-content: space-between; gap: 4px; }
+        .pr-outils > button { flex: 1 1 0; min-height: 40px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        #btn-hud-menu { min-width: 40px; min-height: 40px; padding: 0 10px; font-size: 1rem; }
+        .pr-outils .pr-mot, #btn-hud-menu .pr-mot {
+            position: absolute; width: 1px; height: 1px; overflow: hidden;
+            clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+        }
+        .pr-sous { flex-wrap: nowrap !important; gap: 6px; }
+        #hud-stats-campaign > :nth-child(n+3), #hud-stats-endless > :nth-child(n+5) { display: none !important; }
+        #hud-stats-campaign, #hud-stats-endless { flex-shrink: 0; }
+        #hud-equation-strip { min-width: 0; flex: 1 1 auto; }
+        #live-style-switcher, #live-count-switcher { display: none !important; }
+        #hint-banner, #toast-banner, #deadlock-banner { padding: 6px 10px; }
+    }
 `;
 
 /* ────────────────────────── LE JEU ──────────────────────────────────────── */
@@ -149,6 +186,11 @@ export class Prisma extends BaseGame {
     /** Le décor est prêt : on construit le jeu, puis on applique les réglages. */
     lancer() {
         let app;
+        // LE CHOIX DE PRÉSENTATION SE LIT AVANT LE JEU : en démarrant, il
+        // réécrit lui-même sa présentation en mémoire pour accorder ses
+        // boutons, et l'on ne distinguerait plus « choisi » de « par défaut ».
+        // MESURÉ : l'Astrolabe du téléphone ne s'appliquait jamais.
+        try { this.styleChoisi = localStorage.getItem('prisma6_answer_style'); } catch (e) { this.styleChoisi = null; }
         try {
             app = new PrismaGame(this.racine, { surReponse: (r) => this.rapporter(r) });
         } catch (e) {
@@ -183,8 +225,142 @@ export class Prisma extends BaseGame {
             if (t && t.nodeType === 3) t.nodeValue = t.nodeValue.replace(/^(\s*)([23])\. /, (m, e, n) => `${e}${Number(n) - 1}. `);
         });
 
+        this.resserrerLeBandeau();
+        this.cadrer(app);
+        this.garderDansLeCadre(app);
+        this.presentationDuTelephone(app);
+        this.ignorerLeClicFantome(app);
+
         if (this.isDemo) { this.montrer(); return; }
         this.appliquerLesReglages();
+    }
+
+    /**
+     * DES CROCHETS POUR LE BANDEAU RESSERRÉ (voir RETOUCHES). Les rangées du
+     * jeu n'ont pas d'identifiant : on les retrouve par les boutons qui en ont
+     * un, et le nom de chaque outil passe dans sa propre case, pour que le
+     * téléphone puisse n'en garder que l'icône.
+     */
+    resserrerLeBandeau() {
+        const R = this.racine;
+        const id = (x) => R.getElementById(x);
+        const marquer = (el, classe) => { if (el) el.classList.add(classe); };
+        const gauche = id('btn-hud-menu') && id('btn-hud-menu').parentElement;
+        marquer(gauche, 'pr-gauche');
+        marquer(gauche && gauche.parentElement, 'pr-rangee');
+        marquer(id('hud-current-val') && id('hud-current-val').closest('.glass-panel'), 'pr-centre');
+        marquer(id('btn-overview') && id('btn-overview').parentElement, 'pr-outils');
+        marquer(id('hud-equation-strip') && id('hud-equation-strip').parentElement, 'pr-sous');
+        for (const b of ['btn-hud-menu', 'btn-overview', 'btn-undo', 'btn-restart', 'btn-hint']) {
+            const bouton = id(b);
+            const texte = bouton ? bouton.textContent.trim() : '';
+            const blanc = texte.indexOf(' ');
+            if (blanc < 0) continue;
+            const icone = document.createElement('span');
+            icone.setAttribute('aria-hidden', 'true');
+            icone.textContent = texte.slice(0, blanc);
+            const mot = document.createElement('span');
+            mot.className = 'pr-mot';
+            mot.textContent = ` ${texte.slice(blanc + 1)}`;
+            bouton.replaceChildren(icone, mot);
+        }
+    }
+
+    /**
+     * LA CAMÉRA, CADRÉE POUR L'ÉCRAN — voir « cadragePrisma » dans
+     * prismaRegles.js. Le jeu recalcule sa projection à chaque changement de
+     * taille ; on passe juste avant lui, pour que l'angle et le recul suivent
+     * l'écran qu'on tourne. Le tir de rayon qui trouve la dalle touchée et la
+     * position des étiquettes lisent la même caméra : ils restent d'accord.
+     */
+    cadrer(app) {
+        const cam = app.camera;
+        const projeter = cam.updateProjectionMatrix.bind(cam);
+        cam.updateProjectionMatrix = () => {
+            const { fov, recul } = cadragePrisma(app.largeur(), app.hauteur());
+            cam.fov = fov;
+            app.recul = recul;
+            projeter();
+        };
+        cam.updateProjectionMatrix();
+    }
+
+    /**
+     * AU TÉLÉPHONE, LES PROPOSITIONS EN ASTROLABE — si l'élève n'a rien choisi.
+     *
+     * La présentation par défaut du jeu fait tourner les gemmes autour du
+     * gardien, dans la scène 3D. Sur 350 px de large, et la caméra reculée
+     * pour voir le plateau, six gemmes se chevauchent : MESURÉ au chapitre 6,
+     * six étiquettes et six « 5 + 7 » empilés dans un cercle de 130 px.
+     * L'Astrolabe de Rémy est dessiné à l'écran, en pétales qu'on touche du
+     * doigt, et ne dépend pas de la caméra.
+     *
+     * CE N'EST PAS RETENU : le jeu mémorise la présentation choisie, et ce
+     * choix-là, l'élève ne l'a pas fait. Celle qu'il choisira sur l'écran
+     * d'accueil — « Rayons 3D » compris — sera respectée, ici comme ailleurs.
+     */
+    presentationDuTelephone(app) {
+        if (app.largeur() >= 640 || this.styleChoisi) return;
+        app.setAnswerDisplayStyle('astrolabe');
+        try { localStorage.removeItem('prisma6_answer_style'); } catch (e) { /* rien à oublier */ }
+    }
+
+    /**
+     * LES ÉTIQUETTES RESTENT DANS LE CADRE. Le jeu place ses propositions à
+     * l'écran d'après la scène 3D, à chaque image ; au bord d'un écran étroit,
+     * une gemme pouvait n'y montrer que la moitié de son nombre — MESURÉ à
+     * 390 px, deux sur six. On passe juste après lui, et ce qui dépasse est
+     * ramené à quatre pixels du bord. Ce qui est déjà dedans ne bouge pas : sur
+     * un grand écran, rien ne change.
+     */
+    garderDansLeCadre(app) {
+        const placer = app.updateFloatingOverlays.bind(app);
+        app.updateFloatingOverlays = () => {
+            placer();
+            if (!app.pendingAstralMove) return;
+            const w = app.largeur(), h = app.hauteur(), marge = 4;
+            this.racine.querySelectorAll('#astral-orbs-container > *, #astral-center-pill').forEach((el) => {
+                const dw = el.offsetWidth / 2, dh = el.offsetHeight / 2;
+                if (!dw || !dh) return;
+                const x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+                if (Number.isFinite(x)) {
+                    const nx = Math.min(w - dw - marge, Math.max(dw + marge, x));
+                    if (nx !== x) el.style.left = `${nx}px`;
+                }
+                if (Number.isFinite(y)) {
+                    const ny = Math.min(h - dh - marge, Math.max(dh + marge, y));
+                    if (ny !== y) el.style.top = `${ny}px`;
+                }
+            });
+        };
+    }
+
+    /**
+     * LE TOUCHER QUI OUVRE UN CALCUL N'Y RÉPOND PAS.
+     *
+     * MESURÉ au téléphone (tools/tmp/prisma/toucherFantome.mjs) : toucher la
+     * dalle « + 2 », et rien d'autre, enregistrait « 2 + 2 = 22 » — une faute
+     * que l'élève n'avait pas commise, qui partait au carnet et lui retirait le
+     * premier coup du portail. Le jeu ouvre le calcul quand le doigt se LÈVE ;
+     * le navigateur envoie ENSUITE le « clic » de ce même toucher à ce qui se
+     * trouve maintenant sous le doigt — un pétale de l'Astrolabe, qui entoure
+     * le gardien et recouvre justement les dalles voisines. À la souris, le
+     * clic va à ce qu'on avait pressé (la scène) : l'ordinateur ne le voit pas.
+     *
+     * Une demi-seconde après un pas, un clic sur une proposition, un pont ou
+     * la virgule est donc ignoré : c'est l'écho du pas, pas une réponse. Aucun
+     * élève ne lit un calcul et choisit en moins de temps que cela.
+     */
+    ignorerLeClicFantome(app) {
+        const pas = app.tryMoveTo.bind(app);
+        app.tryMoveTo = (tx, tz) => { this.dernierPas = performance.now(); return pas(tx, tz); };
+        this.racine.addEventListener('click', (e) => {
+            if (!this.dernierPas || performance.now() - this.dernierPas > 500) return;
+            const cible = e.target instanceof Element ? e.target : null;
+            if (!cible || !cible.closest('#astral-ring-overlay, #sliding-comma-overlay, #bridge-tags-overlay')) return;
+            e.stopImmediatePropagation();
+            e.preventDefault();
+        }, true);
     }
 
     /** Le départ que le professeur a choisi, par les boutons du jeu lui-même. */

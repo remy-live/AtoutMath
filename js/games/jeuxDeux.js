@@ -133,13 +133,17 @@ class JeuADeux extends BaseGame {
                    survol elle s'éclaire un peu : à la souris, on veut savoir
                    quel trait on est en train de viser. */
                 .jd-cible { stroke: transparent; stroke-width: 16; cursor: pointer; }
-                .jd-cible:hover { stroke: color-mix(in srgb, var(--primary) 34%, transparent); }
+                @media (hover: hover) {
+                    .jd-cible:hover { stroke: color-mix(in srgb, var(--primary) 34%, transparent); }
+                }
                 .jd-carre { opacity: .28; }
                 .jd-initiale { font-weight: 900; text-anchor: middle; dominant-baseline: central; fill: #fff; }
 
                 /* --- Puissance 4 --- */
                 .jd-colonne { cursor: pointer; }
-                .jd-colonne:hover rect { fill: color-mix(in srgb, var(--primary) 12%, transparent); }
+                @media (hover: hover) {
+                    .jd-colonne:hover rect { fill: color-mix(in srgb, var(--primary) 12%, transparent); }
+                }
                 .jd-trou { fill: var(--bg-app); }
                 /* Le fond que laissent voir les trous vides. */
                 .jd-fond { fill: var(--bg-app); }

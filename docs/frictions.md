@@ -9086,3 +9086,17 @@ deux** — 19 novembre
   `getBoundingClientRect` dans la page (comme le fait maintenant la sonde de
   PRISMA) au lieu de `locator.boundingBox`, ou une option `{ lent: true }` qui
   saute le défilement : les jeux en 3D vont se multiplier (Star Multi, PRISMA).
+
+**`sansCommentaires` avale les règles CSS par identifiant d'un gabarit JS** — 7 décembre
+- *Ce que je voulais faire* — éprouver les règles du téléphone de PRISMA, écrites
+  en CSS dans un gabarit de `js/games/prisma.js`.
+- *Ce qui a coûté* — une épreuve rouge sur « #hud-chapter-label » alors que la
+  règle était là : `sansCommentaires` jette toute ligne qui commence par `#`
+  (pour les commentaires PHP et shell), donc `#screen-hud { … }`,
+  `#hud-chapter-label { … }` et la moitié d'une règle à deux sélecteurs. Une
+  épreuve NÉGATIVE (« ce sélecteur ne doit pas être là ») serait passée au vert
+  sans rien garder.
+- *Combien de fois* — |
+- *Ce qui manque* — une option `sansCommentaires(texte, { langage: 'js' })` qui
+  ne coupe pas le `#` d'un fichier JavaScript, où il n'ouvre jamais un
+  commentaire.

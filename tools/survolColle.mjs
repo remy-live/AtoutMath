@@ -43,8 +43,13 @@ import { execFileSync } from 'node:child_process';
 const LANCE = process.argv[1] && process.argv[1].endsWith('survolColle.mjs');
 const ECRIRE = process.argv.includes('--ecrire');
 const RACINES = ['css', 'js/games', 'js/core', 'js/ui'];
-/** Ce qui fait qu'un survol se VOIT — et donc qu'il ment quand il reste. */
-const APPARENCE = /background|border-color|(^|[;{\s])color\s*:|transform|box-shadow|opacity|filter/;
+/** Ce qui fait qu'un survol se VOIT — et donc qu'il ment quand il reste.
+ *
+ * « fill » ET « stroke » DEPUIS LE 7 DÉCEMBRE : un dessin SVG s'allume par
+ * eux, pas par « background ». Les pétales de l'Astrolabe de PRISMA — la
+ * présentation du téléphone — restaient allumés sous le doigt, et cet outil
+ * répondait « 0 règle » : il ne regardait que les propriétés d'une boîte. */
+const APPARENCE = /background|border-color|(^|[;{\s])color\s*:|(^|[;{\s])(fill|stroke)\s*:|transform|box-shadow|opacity|filter/;
 
 function tousLesFichiers() {
     const out = [];

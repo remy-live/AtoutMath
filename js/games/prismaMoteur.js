@@ -172,9 +172,9 @@ export const STYLE_PRISMA = String.raw`
             cursor: pointer;
             pointer-events: auto;
         }
-        .astrolabe-petal:hover {
-            fill: rgba(14, 165, 233, 0.38);
-            stroke: #fde68a;
+        @media (hover: hover) {
+            .astrolabe-petal:hover { fill: rgba(14, 165, 233, 0.38);
+            stroke: #fde68a; }
         }
         .astrolabe-petal-wrong {
             fill: rgba(159, 18, 57, 0.65) !important;
@@ -4702,9 +4702,12 @@ export class PrismaGame {
             targetLook = this.playerWorldPos.clone().lerp(this.boardCenter, blend);
         }
 
-        const cx = targetLook.x + this.camDistance * Math.cos(this.camElevation) * Math.sin(this.camAzimuth);
-        const cy = targetLook.y + this.camDistance * Math.sin(this.camElevation);
-        const cz = targetLook.z + this.camDistance * Math.cos(this.camElevation) * Math.cos(this.camAzimuth);
+        // RECUL : posé par le logiciel en portrait (voir « cadragePrisma »,
+        // prismaRegles.js) ; 1 partout ailleurs, et le jeu est alors le sien.
+        const distance = this.camDistance * (this.recul || 1);
+        const cx = targetLook.x + distance * Math.cos(this.camElevation) * Math.sin(this.camAzimuth);
+        const cy = targetLook.y + distance * Math.sin(this.camElevation);
+        const cz = targetLook.z + distance * Math.cos(this.camElevation) * Math.cos(this.camAzimuth);
         this.camera.position.set(cx, cy, cz);
         this.camera.lookAt(targetLook.x, targetLook.y + 0.4, targetLook.z);
 

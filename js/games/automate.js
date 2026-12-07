@@ -274,7 +274,9 @@ class Automate extends BaseGame {
                    plus souvent. */
                 [data-cibles], [data-marques], [data-trace], .au-robot { pointer-events: none; }
                 .au-case { cursor: pointer; }
-                .au-case:hover rect { fill: rgba(59,125,221,.14); }
+                @media (hover: hover) {
+                    .au-case:hover rect { fill: rgba(59,125,221,.14); }
+                }
 
                 .au-note {
                     min-height: 2.5em; margin: 0; text-align: center; width: 100%; max-width: 640px;

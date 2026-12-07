@@ -86,8 +86,8 @@ class Slitherlink extends BaseGame {
                     stroke-width: 2.4; stroke-linecap: round; opacity: 0; transition: opacity .12s; }
                 .sl-croix--vue { opacity: .75; }
                 .sl-clic { fill: transparent; cursor: pointer; }
-                .sl-clic:hover + .sl-arete:not(.sl-arete--trait) {
-                    stroke: color-mix(in srgb, var(--primary, #4f46e5) 35%, transparent);
+                @media (hover: hover) {
+                    .sl-clic:hover + .sl-arete:not(.sl-arete--trait) { stroke: color-mix(in srgb, var(--primary, #4f46e5) 35%, transparent); }
                 }
                 .sl-montre { animation: sl-clignote 1s ease 3; }
                 @keyframes sl-clignote { 50% { stroke: var(--warning, #f59e0b); stroke-width: 9; } }

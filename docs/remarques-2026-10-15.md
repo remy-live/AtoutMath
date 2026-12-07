@@ -12000,3 +12000,49 @@ mise en page n'est pas retouchée sans son avis ;
 niveaux (et du défi infini) qui trouve une compétence existante. Elle tombe sur
 six défauts remis, dont le rejeu compté comme un portail neuf. (Il y a 56 niveaux et 7 chapitres, et non 46 et 6 comme
 je l'avais écrit plus haut en lisant la page trop vite.)
+
+### 94. PRISMA au téléphone : « Oui carrément » — 7 décembre
+
+À ma question — « veux-tu que je l'allège sur petit écran (bandeau replié,
+gemmes rentrées), ou la gardes-tu pour les tablettes ? » — :
+
+> « Oui carrément »
+
+Ce qui avait été MESURÉ à 390 px par `tools/sondePrisma.mjs` : le bandeau du
+haut couvre la moitié du plateau, la case visée tombe dessous (7 pas sur 19
+joués par la croix faute de pouvoir toucher la dalle), et les propositions de
+calcul touchent les bords de l'écran.
+
+CE QUI A ÉTÉ FAIT — au téléphone seulement (sous 640 px de large, ou en
+portrait pour la caméra) ; sur l'ordinateur et la tablette couchée, le jeu de
+Rémy est inchangé, et la sonde le vérifie (Rayons 3D, 44°, sans recul).
+
+- **Le bandeau se resserre** : deux rangées et une ligne au lieu de quatre —
+  le menu, le titre du niveau et « Gardien / Cible » ; les six outils en
+  icônes (leur nom reste lu par le lecteur d'écran) ; les coups et la chaîne
+  de calcul. Les sélecteurs de présentation quittent le bandeau et la fenêtre
+  de calcul : ce sont des réglages, ils restent sur l'écran d'accueil. MESURÉ :
+  38 % de la hauteur avant, 19 % après.
+- **La caméra s'ouvre et recule en portrait** : angle vertical porté de 44° à
+  60° (au-delà, l'image se déforme — essayé à 70°), puis recul jusqu'à voir
+  quatre à cinq dalles de large. MESURÉ : 22° de large avant, deux ou trois
+  dalles visibles ; 15 pas sur 15 se font maintenant en touchant la dalle,
+  contre 12 sur 19 avant (7 par la croix, la dalle étant cachée).
+- **Les propositions viennent en Astrolabe**, si l'élève n'en a pas choisi
+  d'autre : six gemmes en orbite 3D s'empilaient dans un cercle de 130 px
+  (REGARDÉ au chapitre 6). Ce n'est pas mémorisé ; « Rayons 3D », choisi sur
+  l'accueil, reste respecté. Et ce qui dépasserait du cadre y est ramené.
+- **Le toucher qui ouvre un calcul n'y répond plus.** Trouvé par la sonde :
+  toucher la dalle « + 2 », et rien d'autre, enregistrait « 2 + 2 = 22 ». Le
+  navigateur envoie le clic du toucher APRÈS l'ouverture du calcul, à la
+  proposition apparue sous le doigt. MESURÉ sur sept calculs ouverts au
+  toucher : 2 répondus tout seuls avec l'Astrolabe, 1 avec les Rayons 3D —
+  la version d'hier l'avait donc déjà —, 0 après.
+- **Les survols de dessins SVG ne restent plus allumés sous le doigt** : les
+  pétales de l'Astrolabe s'allumaient par « fill », que `tools/survolColle.mjs`
+  ne regardait pas. L'outil voit maintenant « fill » et « stroke », et en a
+  trouvé onze, dans huit fichiers — dont les bornes et les intervalles de la
+  droite graduée d'arrondi (`js/core/activities/arrondiDroite.js`), le défaut
+  même que Rémy avait photographié sur une autre droite, « La Chute des
+  Décimaux ». Ils sont passés sous `@media (hover: hover)` : rien ne change à
+  la souris.

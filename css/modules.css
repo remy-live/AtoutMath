@@ -13642,7 +13642,9 @@ body.teacher-mode #view-accordion summary:active { cursor: grabbing; }
 .cg-marque { stroke: var(--primary); stroke-width: 3; stroke-linecap: round; }
 .cg-angle { fill: none; stroke: var(--primary); stroke-width: 2.4; stroke-linejoin: miter; }
 .cg-marque--jeton, .cg-angle--jeton { stroke: var(--text-main); }
-.cg-chip:hover .cg-marque--jeton, .cg-chip:hover .cg-angle--jeton { stroke: var(--primary); }
+@media (hover: hover) {
+    .cg-chip:hover .cg-marque--jeton, .cg-chip:hover .cg-angle--jeton { stroke: var(--primary); }
+}
 
 .cg-juste { stroke: var(--success); }
 .cg-faux { stroke: var(--danger); }
@@ -17891,7 +17893,9 @@ body.en-boite > #app-container { background: none; }
     fill: var(--text-main); font-size: 13px; font-weight: 800;
     pointer-events: none; user-select: none;
 }
-.rlm-jeton:hover circle { fill: color-mix(in srgb, var(--primary) 12%, transparent); }
+@media (hover: hover) {
+    .rlm-jeton:hover circle { fill: color-mix(in srgb, var(--primary) 12%, transparent); }
+}
 .rlm-jeton:focus-visible circle { outline: 3px solid var(--primary); outline-offset: 2px; }
 
 /* UN JETON POSÉ RESTE LISIBLE, ET C'EST VOULU : il se remplit au lieu de

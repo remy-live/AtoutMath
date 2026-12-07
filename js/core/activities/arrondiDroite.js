@@ -59,15 +59,20 @@ const STYLE = `
     .ad-borne--active { cursor: pointer; }
     .ad-borne--active .ad-borne-fond { stroke: var(--primary, #4f46e5); stroke-width: 3.5;
         fill: color-mix(in srgb, var(--primary, #4f46e5) 10%, var(--bg-panel, #fff)); }
-    .ad-borne--active:hover .ad-borne-fond, .ad-borne--active:focus-visible .ad-borne-fond {
-        fill: color-mix(in srgb, var(--primary, #4f46e5) 24%, var(--bg-panel, #fff)); }
+    .ad-borne--active:focus-visible .ad-borne-fond { fill: color-mix(in srgb, var(--primary, #4f46e5) 24%, var(--bg-panel, #fff)); }
+    @media (hover: hover) {
+        .ad-borne--active:hover .ad-borne-fond { fill: color-mix(in srgb, var(--primary, #4f46e5) 24%, var(--bg-panel, #fff)); }
+    }
     .ad-borne:focus-visible { outline: none; }
     .ad-borne--juste .ad-borne-fond { stroke: var(--success, #16a34a); stroke-width: 4;
         fill: color-mix(in srgb, var(--success, #16a34a) 18%, var(--bg-panel, #fff)); }
     .ad-borne--faux .ad-borne-fond { stroke: var(--danger, #dc2626); stroke-width: 4;
         fill: color-mix(in srgb, var(--danger, #dc2626) 14%, var(--bg-panel, #fff)); }
     .ad-cible { fill: transparent; cursor: pointer; }
-    .ad-cible:hover, .ad-cible:focus-visible { fill: color-mix(in srgb, var(--primary, #4f46e5) 14%, transparent); outline: none; }
+    .ad-cible:focus-visible { fill: color-mix(in srgb, var(--primary, #4f46e5) 14%, transparent); outline: none; }
+    @media (hover: hover) {
+        .ad-cible:hover { fill: color-mix(in srgb, var(--primary, #4f46e5) 14%, transparent); outline: none; }
+    }
     .ad-consigne { margin: 0; text-align: center; font-weight: 700; max-width: 46ch;
         font-size: clamp(1rem, 3.6vw, 1.2rem); color: var(--text-main, #0f172a); }
     .ad-rappel { margin: 0; padding: 8px 14px; border-radius: 12px; max-width: 46ch; text-align: center; font-weight: 700;
