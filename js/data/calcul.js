@@ -3735,6 +3735,12 @@ export const calculExercises = [
         id: 'num-pourcentages', title: 'Pourcentages',
         cree: '2026-09-06',
         generatorId: 'num.pourcentages', activityId: 'numpad',
+        // LES SEPT MARCHES D'ORIGINE, ÉPINGLÉES. Le générateur en a trois de plus
+        // depuis le 7 décembre (la troisième : évolutions successives, prix de
+        // départ, taux) ; elles vivent dans « Pourcentages : évolutions », plus
+        // bas. Sans cette ligne, toutes les marches étant cochées par défaut, une
+        // classe de sixième les aurait reçues dans ses séances déjà faites.
+        params: { marches: ['part', 'hausse-coef', 'baisse-coef', 'reduction', 'prix-reduit', 'prix-augmente', 'taxe'] },
         // LA FEUILLE DEMANDE LE CALCUL ET LA PHRASE, PAS LE NOMBRE.
         //
         // Rémy : « Énoncé : Réponds aux questions. Tu écriras le calcul et une
@@ -3763,6 +3769,35 @@ export const calculExercises = [
             + "pas le sens d'un coefficient en même temps que la division décimale. "
             + "Chaque étape a sa propre façon de répondre : les deux étapes du coefficient "
             + "se posent bien parmi quatre propositions, les calculs de prix se tapent."
+    },
+    {
+        // LES POURCENTAGES DE TROISIÈME. Rémy, remarque 100 : « 2? oui » —
+        // combler la 3e avant le brevet (docs/audit-2026-12.md, partie G). Le
+        // même générateur que « Pourcentages », avec les marches que le brevet
+        // demande et que les sept premières ne posaient pas : deux évolutions
+        // de suite (elles se multiplient, et +10 % puis −10 % ne ramènent pas
+        // au départ), le prix d'avant (on divise par le coefficient, on ne
+        // retire pas le pourcentage du nouveau prix) et le taux d'une évolution
+        // (l'écart sur le prix de DÉPART). Le coefficient d'une hausse et d'une
+        // baisse ouvre la série : tout le reste s'appuie dessus.
+        id: 'num-pourcentages-3e', title: 'Pourcentages : évolutions',
+        cree: '2026-12-07',
+        generatorId: 'num.pourcentages', activityId: 'numpad',
+        params: { marches: ['hausse-coef', 'baisse-coef', 'successives', 'prix-initial', 'taux-evolution'] },
+        consignePapier: 'Réponds aux questions. Tu écriras le calcul et une phrase réponse.',
+        lignesReponsePapier: 2,
+        skills: ['num.pourcentage.coefficient', 'num.pourcentage.variation'],
+        motsClefs: ['pourcentage', 'évolution', 'évolutions successives', 'coefficient multiplicateur',
+            'prix initial', 'taux', 'augmentation', 'baisse', 'brevet', 'troisième'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.PROBLEMES],
+            niveaux: [TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Cinq étapes, sur une seule idée : une évolution est une multiplication. "
+            + "+20 % se multiplie par 1,20, −20 % par 0,80. Deux évolutions de suite se "
+            + "multiplient — +10 % puis −10 %, c'est × 0,99, pas un retour au départ. Pour "
+            + "retrouver le prix d'avant, on divise par le coefficient. Et le taux d'une "
+            + "évolution, c'est l'écart divisé par le prix de DÉPART."
     },
     {
         // LE POINT À POINT. Les pastilles ne portent pas de numéro : elles

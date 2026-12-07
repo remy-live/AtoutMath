@@ -209,6 +209,8 @@ export const CODES_EXERCICES = {
     'num-problemes':              'HP',   // Histoires en Pagaille
     'num-proportion-tableau':     'TB',   // Tableau de Proportionnalité
     'num-pourcentages':           'PW',   // les POurcentages (les autres P étaient pris)
+    // Les pourcentages de troisième : EV, les ÉVolutions.
+    'num-pourcentages-3e':        'EV',   // Pourcentages : évolutions
     'calc-point-a-point':         'PF',   // Le Point à Point
     'jeu-petites-ailes':          'AL',   // Les Petites Ailes
     'frac-compare':               'DF',   // Duel de Fractions

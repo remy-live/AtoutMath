@@ -36,13 +36,17 @@ const SKILL_DE = {
     reduction: SKILL_VARIATION,
     'prix-reduit': SKILL_VARIATION,
     'prix-augmente': SKILL_VARIATION,
-    taxe: SKILL_VARIATION
+    taxe: SKILL_VARIATION,
+    successives: SKILL_COEF,
+    'prix-initial': SKILL_VARIATION,
+    'taux-evolution': SKILL_VARIATION
 };
 
 /** L'étape monte : la première se fait de tête, la dernière demande le coefficient. */
 const DIFFICULTE = {
     part: 1, 'hausse-coef': 2, 'baisse-coef': 2,
-    reduction: 2, 'prix-reduit': 3, 'prix-augmente': 3, taxe: 4
+    reduction: 2, 'prix-reduit': 3, 'prix-augmente': 3, taxe: 4,
+    successives: 4, 'prix-initial': 4, 'taux-evolution': 4
 };
 
 const MOT = 'étape';
@@ -90,7 +94,7 @@ export const pourcentagesGenerator = {
         // « 120,00 » : les deux décimales le déguisaient en coefficient, et le
         // piège perdait ce qui le rend instructif. Au-delà de 10, ce n'est plus
         // un coefficient.
-        const etiquette = (v) => (unite ? ecrireEuros(v)
+        const etiquette = (v) => (unite === '%' ? `${ecrireNombre(v)} %` : unite ? ecrireEuros(v)
             : (Math.abs(v) < 10 ? ecrireCoefficient(v) : ecrireNombre(v)));
 
         const choix = auChoix ? [
@@ -200,6 +204,24 @@ function indicesDe(t) {
             'La TVA s’AJOUTE au prix hors taxes.',
             `On paie donc ${100 + t.p} % du prix, soit le coefficient ${c}.`,
             `Le calcul : ${ecrireNombre(t.montant)} × ${c}.`
+        ];
+    case 'successives':
+        return [
+            'Chaque évolution est une multiplication par son coefficient.',
+            `Ici : × ${ecrireCoefficient(t.c1)}, puis × ${ecrireCoefficient(t.c2)}.`,
+            `Le calcul : ${ecrireCoefficient(t.c1)} × ${ecrireCoefficient(t.c2)}.`
+        ];
+    case 'prix-initial':
+        return [
+            `Le prix d’avant, multiplié par ${c}, donne ${ecrireEuros(t.final)}.`,
+            'Pour remonter, on fait l’opération inverse : on divise.',
+            `Le calcul : ${ecrireNombre(t.final)} ÷ ${c}.`
+        ];
+    case 'taux-evolution':
+        return [
+            `Combien d’euros d’écart entre ${ecrireEuros(t.montant)} et ${ecrireEuros(t.final)} ?`,
+            'Cet écart, rapporté au prix de DÉPART.',
+            `Le calcul : écart ÷ ${ecrireNombre(t.montant)}, puis × 100.`
         ];
     default:
         return [];

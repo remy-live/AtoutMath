@@ -31,8 +31,35 @@ export const MARCHES_POURCENTAGE = [
     { id: 'reduction', nom: '4. Combien on économise' },
     { id: 'prix-reduit', nom: '5. Le prix après la réduction' },
     { id: 'prix-augmente', nom: '6. Le prix après l’augmentation' },
-    { id: 'taxe', nom: '7. La TVA' }
+    { id: 'taxe', nom: '7. La TVA' },
+    // LA TROISIÈME. Rémy, remarque 100 : « 2? oui » — combler la 3e avant le
+    // brevet (docs/audit-2026-12.md, partie G). Les trois questions que le
+    // brevet pose et que les sept marches ne posaient pas : deux évolutions
+    // de suite (qui ne s'annulent pas), le prix d'AVANT (qu'on retrouve en
+    // divisant, pas en retirant), et le taux d'une évolution (l'écart sur le
+    // prix de DÉPART).
+    { id: 'successives', nom: '8. Deux évolutions de suite' },
+    { id: 'prix-initial', nom: '9. Retrouver le prix de départ' },
+    { id: 'taux-evolution', nom: '10. De combien de pour cent ?' }
 ];
+
+/** Les marches de la troisième : un prix qui varie, mais lu à l'envers. */
+const MARCHES_TROISIEME = ['successives', 'prix-initial', 'taux-evolution'];
+
+/** Deux évolutions dont le produit tombe sur deux décimales, et pas sur 1. */
+const PAIRES_SUCCESSIVES = (() => {
+    const out = [];
+    for (const a of [10, 20, 25, 50]) {
+        for (const b of [10, 20, 25, 50]) {
+            for (const [sa, sb] of [[1, -1], [-1, 1]]) {
+                const c = Math.round((100 + sa * a) * (100 + sb * b));
+                // c = coef × 10 000 : deux décimales si c est un multiple de 100.
+                if (c % 100 === 0 && c !== 10000) out.push({ a, b, sa, sb });
+            }
+        }
+    }
+    return out;
+})();
 
 /** Les pourcentages qu'on rencontre vraiment dans une vitrine. */
 const POURCENTAGES = [5, 10, 15, 20, 25, 30, 40, 50, 75];
@@ -166,6 +193,34 @@ export function montantsRonds(p, min, max) {
 export function tirerPourcentage(rng, marche = 'part') {
     const choisir = (liste) => liste[rng.int(0, liste.length - 1)];
 
+    if (marche === 'successives') {
+        const { a, b, sa, sb } = choisir(PAIRES_SUCCESSIVES);
+        const c1 = coefficient(a, sa), c2 = coefficient(b, sb);
+        return { marche, p: a, sens: sa, p2: b, sens2: sb, c1, c2,
+            coef: Math.round(c1 * c2 * 10000) / 10000 };
+    }
+
+    if (MARCHES_TROISIEME.includes(marche)) {
+        // UN PRIX QUI VARIE, comme aux marches 5 et 6 — mais l'élève reçoit
+        // l'arrivée (prix d'avant) ou les deux prix (taux), et remonte.
+        const sens = rng.int(0, 1) ? 1 : -1;
+        const taux = sens > 0 ? POURCENTAGES_HAUSSE : POURCENTAGES_SOLDE;
+        const catalogue = sens > 0 ? ABONNEMENTS : ARTICLES;
+        const objet = choisir(catalogue);
+        const bons = (q) => montantsRonds(q, objet.min, objet.max).filter(m => m !== BASE_INTERDITE);
+        let p = choisir(taux);
+        let montants = bons(p);
+        for (const candidat of rng.shuffle([...taux])) {
+            if (montants.length) break;
+            p = candidat;
+            montants = bons(p);
+        }
+        const montant = choisir(montants.length ? montants : [objet.min]);
+        const part = partDe(montant, p);
+        return { marche, p, sens, objet: objet.nom, feminin: !!objet.f, montant, part,
+            coef: coefficient(p, sens), final: Math.round((montant + sens * part) * 100) / 100 };
+    }
+
     if (marche === 'hausse-coef' || marche === 'baisse-coef') {
         const sens = marche === 'hausse-coef' ? 1 : -1;
         const p = choisir(sens > 0 ? POURCENTAGES_HAUSSE : POURCENTAGES);
@@ -232,6 +287,17 @@ export function enonceDe(t) {
     case 'taxe':
         return `${majuscule(t.objet)} coûte ${ecrireEuros(t.montant)} hors taxes. `
             + `La TVA est de ${t.p} %. Quel prix paie-t-on ?`;
+    case 'successives':
+        return `Un prix ${t.sens > 0 ? 'augmente' : 'baisse'} de ${t.p} %, puis ${t.sens2 > 0 ? 'augmente' : 'baisse'} `
+            + `de ${t.p2} %. Par combien est-il multiplié en tout ?`;
+    case 'prix-initial':
+        return t.sens > 0
+            ? `Après une hausse de ${t.p} %, ${t.objet} coûte ${ecrireEuros(t.final)}. Combien coûtait-${t.feminin ? 'elle' : 'il'} avant ?`
+            : `Après une remise de ${t.p} %, ${t.objet} coûte ${ecrireEuros(t.final)}. Combien coûtait-${t.feminin ? 'elle' : 'il'} avant ?`;
+    case 'taux-evolution':
+        return `Le prix d’${t.objet.replace(/^une? /, (m) => (m === 'une ' ? 'une ' : 'un '))} passe de `
+            + `${ecrireEuros(t.montant)} à ${ecrireEuros(t.final)}. De quel pourcentage a-t-il `
+            + `${t.sens > 0 ? 'augmenté' : 'baissé'} ?`;
     default:
         return '';
     }
@@ -244,12 +310,16 @@ export function reponseDe(t) {
     case 'hausse-coef':
     case 'baisse-coef': return t.coef;
     case 'reduction': return t.part;
+    case 'successives': return t.coef;
+    case 'prix-initial': return t.montant;
+    case 'taux-evolution': return t.p;
     default: return t.final;
     }
 }
 
 /** L'unité de la réponse, pour l'écran et pour la feuille. */
-export const uniteDe = (t) => (t.marche === 'hausse-coef' || t.marche === 'baisse-coef') ? '' : '€';
+export const uniteDe = (t) => (['hausse-coef', 'baisse-coef', 'successives'].includes(t.marche) ? ''
+    : t.marche === 'taux-evolution' ? '%' : '€');
 
 /**
  * L'EXPLICATION — deux lignes, et les nombres dedans.
@@ -287,6 +357,16 @@ export function expliquer(t) {
     case 'taxe':
         return `La TVA s’ajoute au prix : on paie ${100 + t.p} %, donc ${ecrireNombre(t.montant)} × ${c} = ${ecrireNombre(t.final)}. `
             + `La TVA de ${ecrireEuros(t.part)} s’ajoute, elle ne s’enlève pas.`;
+    case 'successives':
+        return `On multiplie les deux coefficients : ${ecrireCoefficient(t.c1)} × ${ecrireCoefficient(t.c2)} = ${ecrireNombre(t.coef)}. `
+            + `Deux évolutions ne s’additionnent pas : elles se multiplient.`;
+    case 'prix-initial':
+        return `Avant × ${c} = ${ecrireNombre(t.final)}, donc avant = ${ecrireNombre(t.final)} ÷ ${c} = ${ecrireNombre(t.montant)}. `
+            + `On divise par le coefficient : ${t.sens > 0 ? `retirer ${t.p} % du` : `ajouter ${t.p} % au`} nouveau prix ne redonne pas l’ancien.`;
+    case 'taux-evolution':
+        return `L’écart est de ${ecrireNombre(Math.abs(t.final - t.montant))} € sur ${ecrireNombre(t.montant)} € : `
+            + `${ecrireNombre(Math.abs(t.final - t.montant))} ÷ ${ecrireNombre(t.montant)} = ${ecrireNombre(t.p / 100)}, soit ${t.p} %. `
+            + `On divise par le prix de DÉPART.`;
     default:
         return '';
     }
@@ -357,6 +437,30 @@ export function leurresDe(t) {
                 { value: Math.round((t.montant - t.part) * 100) / 100, why: 'Tu as enlevé au lieu d’ajouter.' },
                 { value: t.montant + t.p, why: `Tu as ajouté ${t.p} € au lieu de ${t.p} %.` }
             ];
+        case 'successives':
+            return [
+                ...(t.p === t.p2 ? [{ value: 1, why: `+${t.p} % puis −${t.p} % ne s’annulent pas : le second pourcentage se prend sur un autre prix.` }] : []),
+                { value: Math.round((100 + t.sens * t.p + t.sens2 * t.p2)) / 100,
+                    why: 'Tu as additionné les pourcentages. Deux évolutions de suite se multiplient.' },
+                { value: Math.round((t.c1 + t.c2) * 100) / 100, why: 'On multiplie les coefficients, on ne les additionne pas.' },
+                { value: Math.round(Math.abs(t.sens * t.p + t.sens2 * t.p2)), why: 'C’est un pourcentage, pas un coefficient : et les pourcentages ne s’additionnent pas.' }
+            ];
+        case 'prix-initial':
+            return [
+                { value: Math.round(t.final * (1 - t.sens * t.p / 100) * 100) / 100,
+                    why: `Tu as ${t.sens > 0 ? 'retiré' : 'ajouté'} ${t.p} % du NOUVEAU prix. Le pourcentage portait sur l’ancien : il faut diviser par ${ecrireCoefficient(t.coef)}.` },
+                { value: Math.round((t.final - t.sens * t.p) * 100) / 100, why: `Tu as ${t.sens > 0 ? 'enlevé' : 'ajouté'} ${t.p} € au lieu de ${t.p} %.` },
+                { value: t.final, why: 'C’est le prix d’après. On demande celui d’avant.' },
+                { value: Math.round(t.final * t.coef * 100) / 100, why: 'Tu as appliqué l’évolution une seconde fois. Pour remonter, on divise.' }
+            ];
+        case 'taux-evolution': {
+            const ecart = Math.abs(t.final - t.montant);
+            return [
+                { value: ecart, why: `${ecrireNombre(ecart)}, c’est l’écart en euros. On demande un pourcentage : il faut le diviser par le prix de départ.` },
+                { value: Math.round(ecart / t.final * 10000) / 100, why: 'Tu as divisé par le nouveau prix. Le pourcentage se prend sur le prix de DÉPART.' },
+                { value: 100 + t.sens * t.p, why: 'C’est le nouveau prix en pourcentage de l’ancien. L’évolution, c’est ce qui a changé.' }
+            ];
+        }
         default:
             return [];
         }
@@ -370,7 +474,10 @@ export function leurresDe(t) {
     // propositions au lieu de quatre. Celui-ci est toujours disponible — un
     // prix qui varie n'est jamais égal à son point de départ — et c'est une
     // vraie erreur : recopier l'énoncé quand on ne sait pas quoi faire.
-    const recopie = t.montant === undefined ? [] : [{
+    // (Pas pour les marches qui lisent à l'envers : au prix d'avant, recopier
+    // l'énoncé, c'est recopier le prix d'APRÈS, déjà dans la liste ; au taux,
+    // un prix n'est pas un pourcentage.)
+    const recopie = (t.montant === undefined || MARCHES_TROISIEME.includes(t.marche)) ? [] : [{
         value: t.montant,
         why: t.marche === 'part' || t.marche === 'reduction'
             ? 'C’est le prix entier. On demande seulement une part de ce prix.'

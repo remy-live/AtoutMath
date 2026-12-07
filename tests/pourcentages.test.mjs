@@ -19,7 +19,7 @@ import { sameAnswer } from '../js/core/items.js';
 import {
     MARCHES_POURCENTAGE, coefficient, partDe, montantsRonds, ecrireNombre,
     ecrireCoefficient, tirerPourcentage, enonceDe, reponseDe, uniteDe,
-    expliquer, leurresDe
+    expliquer, leurresDe, ecrireEuros
 } from '../js/core/pourcentages.js';
 import { pourcentagesGenerator } from '../js/core/generators/pourcentages.js';
 
@@ -80,6 +80,14 @@ test('LES NOMBRES TOMBENT TOUJOURS JUSTE', () => {
                 assert.ok(t.p > 0 && t.p < 100, `${marche} : pourcentage ${t.p}`);
                 continue;
             }
+            // DEUX ÉVOLUTIONS DE SUITE : un coefficient, et il tombe sur deux
+            // décimales — 0,96, pas 1,125 —, sans jamais valoir 1 (la question
+            // serait alors un piège sans leçon).
+            if (marche === 'successives') {
+                assert.ok(Number.isInteger(Math.round(t.coef * 10000) / 100), `${marche} : coefficient ${t.coef}`);
+                assert.notEqual(t.coef, 1);
+                continue;
+            }
             assert.ok(entier(t.montant), `${marche} : montant ${t.montant}`);
             assert.ok(entier(t.part), `${marche} : part ${t.part} (${t.p} % de ${t.montant})`);
             assert.ok(entier(t.final), `${marche} : prix final ${t.final}`);
@@ -126,8 +134,25 @@ test('l\'énoncé nomme toujours un prix et un pourcentage', () => {
             const t = tirerPourcentage(makeRng(`dit-${marche}-${k}`), marche);
             const phrase = enonceDe(t);
             assert.ok(phrase.length > 20, `${marche} : « ${phrase} »`);
-            assert.ok(phrase.includes(`${t.p} %`), `${marche} : le pourcentage manque — ${phrase}`);
             assert.ok(phrase.trim().endsWith('?'), `${marche} : ce n'est pas une question`);
+            // LES MARCHES DE TROISIÈME LISENT À L'ENVERS, et l'énoncé ne doit
+            // pas donner la réponse : au taux, le pourcentage EST la réponse ;
+            // au prix d'avant, c'est le prix de départ.
+            if (marche === 'taux-evolution') {
+                assert.ok(phrase.includes(ecrireNombre(t.montant)) && phrase.includes(ecrireNombre(t.final)), phrase);
+                assert.ok(!phrase.includes(`${t.p} %`), `${marche} : l'énoncé donne la réponse — ${phrase}`);
+                continue;
+            }
+            assert.ok(phrase.includes(`${t.p} %`), `${marche} : le pourcentage manque — ${phrase}`);
+            if (marche === 'successives') {
+                assert.ok(phrase.includes(`${t.p2} %`), `${marche} : le second pourcentage manque — ${phrase}`);
+                continue;
+            }
+            if (marche === 'prix-initial') {
+                assert.ok(phrase.includes(ecrireNombre(t.final)), `${marche} : le prix d'après manque`);
+                assert.ok(!phrase.includes(ecrireEuros(t.montant)), `${marche} : l'énoncé donne la réponse — ${phrase}`);
+                continue;
+            }
             if (!marche.endsWith('-coef')) {
                 assert.ok(phrase.includes(ecrireNombre(t.montant)), `${marche} : le montant manque`);
             }
