@@ -208,6 +208,27 @@ export const donneesExercises = [
         },
         instruction: "LA CALCULATRICE EST AUTORISÉE, et le brouillon est ton meilleur outil : une moyenne de huit notes ne se fait pas de tête, et ce chapitre ne mesure pas ton calcul mental. AVANT TOUTE MÉDIANE, RANGE LA SÉRIE DANS L'ORDRE CROISSANT au brouillon, puis barre les valeurs deux par deux — une à gauche, une à droite — jusqu'à ce qu'il n'en reste qu'une au milieu. Douze marches, et trois d'entre elles sont des médianes — ce n'est pas un hasard. TROIS AUTRES SE FONT PAS À PAS : l'étendue, la moyenne et la médiane y demandent non pas un nombre mais TROIS, dans une phrase à trous — « il y a ? valeurs, leur somme vaut ?, la moyenne vaut ? ». Une question directe se répond juste ou faux, et l'élève qui rate ne sait pas OÙ : dans la somme, dans le compte, ou dans la division. Ici c'est la case fausse qui le dit. On coche les deux versions, ou l'une des deux. La moyenne, l'étendue et la fréquence se CALCULENT : on additionne, on soustrait, on divise. La médiane, elle, se CHERCHE, et on la cherche mal de deux façons. D'abord en oubliant de RANGER la série : la médiane de 7 ; 2 ; 9 vaut 7, pas 2, et le terme du milieu de la liste telle qu'elle est écrite est juste un nombre de la série. Ensuite quand la série a un nombre PAIR de valeurs : il y a alors deux valeurs au milieu, la médiane est leur moyenne, et elle n'est pas dans la série. Une marche par piège, pour que le bilan dise lequel coince. La dernière question est celle qui compte : deux groupes de même moyenne, et c'est l'étendue qui les sépare."
     },
+    {
+        // LA TROISIÈME : LE TABLEAU D'EFFECTIFS. Rémy, remarque 100 : « 2? oui »
+        // — combler la 3e avant le brevet. Les marches de quatrième travaillent
+        // sur des listes ; le brevet donne un tableau, et chaque résumé y a sa
+        // faute propre. Même générateur, temps D, épinglé ici.
+        id: 'don-statistiques-3e',
+        cree: '2026-12-07',
+        title: 'Statistiques : le tableau d\'effectifs',
+        generatorId: 'don.statistiques', activityId: 'numpad',
+        consignePapier: 'Recopie le tableau, compte l\'effectif total, puis réponds.',
+        lignesReponsePapier: 2,
+        params: { marches: ['etendue-tableau', 'moyenne-tableau', 'moyenne-ponderee', 'mediane-tableau'] },
+        skills: ['don.stat.lire', 'don.stat.moyenne', 'don.stat.mediane'],
+        motsClefs: ['statistiques', 'tableau', 'effectifs', 'effectif total', 'effectifs cumulés',
+            'moyenne pondérée', 'médiane', 'étendue', 'brevet', 'troisième', '3ème'],
+        tags: {
+            chemin: [TAGS.DOMAINE.DONNEES, TAGS.SOUS_DOMAINE.STATISTIQUES],
+            niveaux: [TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Quatre marches, et chacune a la faute que seul un tableau provoque. L'ÉTENDUE se lit sur les VALEURS, pas sur les effectifs — et une colonne d'effectif 0 n'a été prise par personne : elle ne compte pas. La MOYENNE se divise par l'EFFECTIF TOTAL, pas par le nombre de colonnes : une pointure d'effectif 5 compte cinq fois. La moyenne pondérée des notes est la même idée avec des coefficients. La MÉDIANE n'est ni la valeur du milieu du tableau, ni la plus fréquente : on compte l'effectif total, on cherche le rang du milieu, et l'on avance dans le tableau en ajoutant les effectifs jusqu'à l'atteindre. La calculatrice est autorisée."
+    },
     // ── LA MÉDIANE AU DOIGT ────────────────────────────────────────────────
     //
     // RÉMY, 17 novembre : « et pour la médiane, on peut ranger dans l'ordre
@@ -421,5 +442,26 @@ export const donneesExercises = [
             niveaux: [TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
         },
         instruction: "Sept marches. On commence par ce qu'une probabilité peut VALOIR — certain, impossible, possible, et un nombre entre 0 et 1 : un élève qui trouve 8/3 n'a pas besoin de la correction pour savoir qu'il s'est trompé. On compte ensuite les cas favorables et les cas possibles, et c'est là qu'est la faute du chapitre : « 3 rouges et 5 bleues » donne 3/5 au lieu de 3/8, parce qu'on oublie de compter les rouges dans le total. Chaque énoncé dit donc combien il y a d'objets EN TOUT. Aucune fraction ne se simplifie ici, et c'est voulu : 3/6 et 1/2 sont tous les deux justes, et un logiciel qui en choisit un compte faux la moitié des élèves qui ont raison. Les situations sont donc fabriquées pour que la fraction soit déjà irréductible."
+    },
+    {
+        // LA TROISIÈME : DEUX ÉPREUVES. Rémy, remarque 100 : « 2? oui » —
+        // combler la 3e avant le brevet. Les sept marches de quatrième
+        // s'arrêtent à UNE épreuve ; le brevet en enchaîne deux. Même
+        // générateur, temps D, épinglé ici comme la quatrième l'est au-dessus.
+        id: 'don-probabilites-3e',
+        cree: '2026-12-07',
+        title: 'Probabilités : deux épreuves',
+        generatorId: 'don.probabilites', activityId: 'numpad',
+        printable: 'probabilites',
+        consignePapier: 'Dessine l’arbre ou le tableau, puis écris la probabilité.',
+        params: { marches: ['issues', 'deux-des', 'piece-de', 'avec-remise', 'sans-remise', 'au-moins-un'] },
+        skills: ['don.proba.deux-epreuves'],
+        motsClefs: ['probabilité', 'deux épreuves', 'arbre', 'arbre des possibles', 'tableau à double entrée',
+            'deux dés', 'avec remise', 'sans remise', 'au moins un', 'brevet', 'troisième', '3ème'],
+        tags: {
+            chemin: [TAGS.DOMAINE.DONNEES, TAGS.SOUS_DOMAINE.PROBABILITES],
+            niveaux: [TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Six marches, deux épreuves de suite. D'abord COMPTER les issues : une pièce puis un dé, c'est 2 × 6 = 12, pas 2 + 6 — chaque branche de la première épreuve porte toutes celles de la seconde. Puis deux dés : les onze sommes de 2 à 12 n'ont pas la même chance, et c'est le tableau à double entrée, 36 cases, qui le montre — 1/11 est LA faute du chapitre, et elle est nommée quand on la tape. Sur un chemin de l'arbre, on MULTIPLIE les probabilités ; sans remise, le second tirage se fait dans un sac qui a perdu un objet. Et « au moins un » passe par le contraire : 1 − P(aucun). Ici, une fraction égale est juste : 6/36, 1/6 ou 2/12 sont toutes acceptées, et la correction écrit la forme comptée et la forme simple."
     }
 ];

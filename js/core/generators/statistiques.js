@@ -1,4 +1,5 @@
-// MOYENNE, MÉDIANE, ÉTENDUE, FRÉQUENCE — les statistiques de quatrième.
+// MOYENNE, MÉDIANE, ÉTENDUE, FRÉQUENCE — les statistiques de quatrième, et le
+// tableau d'effectifs de troisième (temps D).
 //
 // ─────────────────────────────────────────────────────────────────────────────
 //
@@ -116,6 +117,67 @@ const choisir = (liste, rng) => liste[rng.int(0, liste.length - 1)];
 // besoin à leur tour — « le nombre de heures » —, et une règle de langue
 // écrite à deux endroits finit par diverger.
 
+/**
+ * LES SITUATIONS D'UN TABLEAU D'EFFECTIFS — la 3e. Des valeurs CONSÉCUTIVES,
+ * comme au brevet : une pointure, un nombre de frères et sœurs, une note sur
+ * 10.
+ */
+const CONTEXTES_TABLEAU = [
+    { sujet: 'Les pointures des élèves d\'une classe', ligne: 'Pointure', depart: [35, 38] },
+    { sujet: 'Les frères et sœurs des élèves d\'une classe', ligne: 'Frères et sœurs',
+        depart: [0, 0] },
+    { sujet: 'Les livres lus cet été par une classe', ligne: 'Livres lus',
+        depart: [0, 1] },
+    { sujet: 'Les notes sur 10 d\'un contrôle', ligne: 'Note', depart: [3, 4] }
+];
+
+/** La médiane d'une série donnée par ses valeurs et leurs effectifs. */
+export function medianeDuTableau(valeurs, effectifs) {
+    const serie = [];
+    valeurs.forEach((v, k) => { for (let i = 0; i < effectifs[k]; i++) serie.push(v); });
+    const n = serie.length;
+    return n % 2 ? serie[(n - 1) / 2] : (serie[n / 2 - 1] + serie[n / 2]) / 2;
+}
+
+/** Deux leurres de même valeur s'afficheraient deux fois : on garde le premier. */
+function sansDoublons(leurres) {
+    const vus = new Set();
+    return leurres.filter(l => (vus.has(Number(l.v)) ? false : (vus.add(Number(l.v)), true)));
+}
+
+/**
+ * UN TABLEAU QUI TEND SON PIÈGE. On retire tant que la faute visée serait
+ * invisible : une moyenne qui ne tombe pas au dixième (on noterait un
+ * arrondi au lieu d'une méthode), une médiane égale à la valeur du milieu du
+ * tableau ou à la plus fréquente (la faute donnerait la bonne réponse). Le
+ * nombre d'essais est borné ; au-delà, on prend le dernier tirage, juste
+ * mais moins piégeux.
+ */
+export function tableauEffectifs(marche, rng) {
+    let dernier = null;
+    for (let essai = 0; essai < 300; essai++) {
+        const ctx = choisir(CONTEXTES_TABLEAU, rng);
+        const k = rng.int(5, 6);
+        const debut = rng.int(ctx.depart[0], ctx.depart[1]);
+        const valeurs = Array.from({ length: k }, (_, i) => debut + i);
+        const effectifs = valeurs.map(() => rng.int(1, 7));
+        // UNE COLONNE D'EFFECTIF 0, une fois sur deux, au bord du tableau :
+        // c'est là qu'elle change l'étendue.
+        if (marche === 'etendue-tableau' && rng.int(0, 1)) effectifs[rng.int(0, 1) ? 0 : k - 1] = 0;
+        const N = effectifs.reduce((a, b) => a + b, 0);
+        const total = valeurs.reduce((a, v, i) => a + v * effectifs[i], 0);
+        dernier = { ctx, valeurs, effectifs };
+        if (marche === 'moyenne-tableau' && (total * 10) % N !== 0) continue;
+        if (marche === 'mediane-tableau') {
+            const med = medianeDuTableau(valeurs, effectifs);
+            const mode = valeurs[effectifs.indexOf(Math.max(...effectifs))];
+            if (med === valeurs[Math.floor(k / 2)] || med === mode) continue;
+        }
+        return dernier;
+    }
+    return dernier;
+}
+
 /** La série telle qu'on l'écrit dans un énoncé : séparée par des points-virgules. */
 const ecrireSerie = (serie) => serie.join(' ; ');
 
@@ -154,13 +216,20 @@ export const ETAPES = [
     { id: 'mediane-etapes', temps: 'B', titre: 'La médiane, pas à pas', skill: S_MEDIANE },
     { id: 'frequence', temps: 'C', titre: 'La fréquence, en pourcentage', skill: S_FREQUENCE },
     { id: 'moyenne-manquante', temps: 'C', titre: 'La valeur qui manque', skill: S_MOYENNE },
-    { id: 'comparer', temps: 'C', titre: 'Même moyenne, pas même série', skill: S_LIRE }
+    { id: 'comparer', temps: 'C', titre: 'Même moyenne, pas même série', skill: S_LIRE },
+    // LA TROISIÈME : LE TABLEAU D'EFFECTIFS. « Moyenne, médiane, étendue »
+    // épingle ses douze marches dans le catalogue ; ces trois-ci vivent dans
+    // « Statistiques : le tableau d'effectifs ».
+    { id: 'etendue-tableau', temps: 'D', titre: 'L\'étendue, dans un tableau', skill: S_LIRE },
+    { id: 'moyenne-tableau', temps: 'D', titre: 'La moyenne, dans un tableau', skill: S_MOYENNE },
+    { id: 'mediane-tableau', temps: 'D', titre: 'La médiane, dans un tableau', skill: S_MEDIANE }
 ];
 
 const TEMPS = {
     A: 'A — lire une série',
     B: 'B — les trois résumés',
-    C: 'C — s\'en servir'
+    C: 'C — s\'en servir',
+    D: 'D — le tableau d\'effectifs (3e)'
 };
 
 /**
@@ -387,6 +456,132 @@ export function question(etape, rng) {
                     why: 'Tu as fait la moyenne ordinaire : les coefficients n\'ont pas '
                         + 'servi. Une note de coefficient 3 compte trois fois.' }
             ]
+        };
+    }
+
+    // ── LE TABLEAU D'EFFECTIFS — LA TROISIÈME ─────────────────────────────
+    //
+    // Rémy, remarque 100 : « 2? oui » — combler la 3e avant le brevet. Les
+    // marches au-dessus travaillent sur des LISTES : « 12 ; 15 ; 9 ». Le
+    // brevet donne un TABLEAU — pointure, effectif —, et chaque résumé y a
+    // sa faute propre, qu'une liste ne peut pas provoquer :
+    //   · la moyenne se divise par l'EFFECTIF TOTAL, pas par le nombre de
+    //     colonnes ;
+    //   · la médiane est la valeur du milieu des N individus rangés, pas la
+    //     valeur du milieu du tableau, ni la plus fréquente ;
+    //   · l'étendue se lit sur les VALEURS, pas sur les effectifs — et une
+    //     colonne d'effectif 0 n'a été prise par personne.
+    if (etape.id === 'moyenne-tableau' || etape.id === 'mediane-tableau'
+        || etape.id === 'etendue-tableau') {
+        const t = tableauEffectifs(etape.id, rng);
+        const { ctx, valeurs, effectifs } = t;
+        const prises = valeurs.filter((v, k) => effectifs[k] > 0);
+        const N = effectifs.reduce((a, b) => a + b, 0);
+        const total = valeurs.reduce((a, v, k) => a + v * effectifs[k], 0);
+        const rangee = (nom, vals) => `<tr><th scope="row">${nom}</th>`
+            + vals.map(v => `<td>${v}</td>`).join('') + '</tr>';
+        const htmlSerie = '<table class="st-coefs">'
+            + rangee(ctx.ligne, valeurs) + rangee('Effectif', effectifs) + '</table>';
+        // LE NOMBRE TOTAL N'EST PAS DANS L'ÉNONCÉ : le compter est la première
+        // moitié du travail, et la faute de la moyenne vient de ne pas l'avoir
+        // fait.
+        //
+        // SUR LA FEUILLE, LE TABLEAU S'ÉCRIT COMME IL SE LIT : une ligne de
+        // valeurs, une ligne d'effectifs, dans le même ordre. « pointure 36 :
+        // 3 ; pointure 37 : 5 » se lisait, mais ne se recopiait pas en tableau.
+        //
+        // ET IL TIENT SOUS LE PLAFOND DE 160 SIGNES (Rémy : « les énoncés
+        // doivent être plus court, vraiment sans exception ») : « avec le
+        // nombre d'élèves pour chaque valeur » le portait à 185 — c'est le mot
+        // « Effectif » de la seconde ligne qui le dit.
+        const enonce = `${ctx.sujet} :\n`
+            + `${ctx.ligne} : ${valeurs.join(' ; ')}\nEffectif : ${effectifs.join(' ; ')}`;
+        const base = { enonce, htmlSerie, kind: 'numeric', serie: prises };
+
+        if (etape.id === 'moyenne-tableau') {
+            const m = total / N;
+            return {
+                ...base,
+                question: 'Moyenne ?',
+                reponse: m, decimal: !Number.isInteger(m),
+                pourquoi: `Chaque valeur compte autant de fois que son effectif : `
+                    + `${valeurs.map((v, k) => `${v} × ${effectifs[k]}`).join(' + ')} = ${total}. `
+                    + `On divise par l'effectif TOTAL, ${effectifs.join(' + ')} = ${N}, et non par `
+                    + `${valeurs.length}, le nombre de colonnes : ${total} ÷ ${N} = ${enFrancais(m)}.`,
+                aide: 'Une valeur d\'effectif 5 compte CINQ fois. On divise ensuite par l\'effectif '
+                    + 'total, pas par le nombre de colonnes.',
+                calcul: `Je fais ${valeurs.map((v, k) => `${v} × ${effectifs[k]}`).join(' + ')}, `
+                    + `puis je divise par ${N}.`,
+                leurres: sansDoublons([
+                    { v: Number((total / valeurs.length).toFixed(2)),
+                        why: `Tu as divisé par ${valeurs.length}, le nombre de colonnes. Il faut `
+                            + `diviser par l'effectif TOTAL, ${N}.` },
+                    { v: Number((valeurs.reduce((a, b) => a + b, 0) / valeurs.length).toFixed(2)),
+                        why: 'Tu as fait la moyenne des valeurs du tableau : les effectifs n\'ont '
+                            + 'pas servi.' }
+                ])
+            };
+        }
+
+        if (etape.id === 'mediane-tableau') {
+            const med = medianeDuTableau(valeurs, effectifs);
+            const cumules = [];
+            effectifs.reduce((a, e) => { cumules.push(a + e); return a + e; }, 0);
+            const pair = N % 2 === 0;
+            const rangs = pair ? `la ${N / 2}e et la ${N / 2 + 1}e` : `la ${(N + 1) / 2}e`;
+            const mode = valeurs[effectifs.indexOf(Math.max(...effectifs))];
+            return {
+                ...base,
+                question: 'Médiane ?',
+                reponse: med, decimal: !Number.isInteger(med),
+                pourquoi: `Il y a ${N} valeurs : rangées dans l'ordre, la médiane est ${rangs} — `
+                    + `${pair ? `donc la moyenne des deux, ` : ''}`
+                    + `${enFrancais(med)}. Les effectifs cumulés le disent : `
+                    + `${valeurs.map((v, k) => `jusqu'à ${v}, ${cumules[k]}`).join(' ; ')}.`,
+                aide: 'Compte d\'abord l\'effectif TOTAL. Puis cherche quel rang est au milieu, et '
+                    + 'avance dans le tableau en ajoutant les effectifs jusqu\'à l\'atteindre.',
+                calcul: `Je cherche ${rangs} des ${N} valeurs rangées, en ajoutant les effectifs.`,
+                leurres: sansDoublons([
+                    { v: mode, why: 'C\'est la valeur la plus FRÉQUENTE, celle du plus grand '
+                        + 'effectif. La médiane est celle du milieu, une fois tout rangé.' },
+                    { v: valeurs[Math.floor(valeurs.length / 2)],
+                        why: 'C\'est la valeur du milieu du TABLEAU. La médiane est celle du milieu '
+                            + `des ${N} valeurs : chacune compte autant de fois que son effectif.` },
+                    { v: Number((total / N).toFixed(2)),
+                        why: 'C\'est la MOYENNE. La médiane ne se calcule pas : elle se cherche au '
+                            + 'milieu de la série rangée.' }
+                ])
+            };
+        }
+
+        // 'etendue-tableau'
+        const e = Math.max(...prises) - Math.min(...prises);
+        const zero = valeurs.filter((v, k) => effectifs[k] === 0);
+        return {
+            ...base,
+            question: 'Étendue ?',
+            reponse: e,
+            pourquoi: `L'étendue se lit sur les VALEURS : la plus grande moins la plus petite, `
+                + `${Math.max(...prises)} − ${Math.min(...prises)} = ${e}.`
+                + (zero.length ? ` ${zero.join(' et ')} n'a été obtenu${zero.length > 1 ? 's' : ''} `
+                    + 'par personne (effectif 0) : cette colonne ne compte pas.' : ''),
+            aide: 'L\'étendue est un écart entre deux VALEURS de la première ligne — et seulement '
+                + 'celles que quelqu\'un a obtenues.',
+            calcul: `Je fais ${Math.max(...prises)} − ${Math.min(...prises)}.`,
+            // LA COLONNE VIDE D'ABORD : c'est le sujet de la question quand
+            // elle existe. Placée après, elle disparaissait chaque fois que
+            // l'écart des effectifs tombait sur la même valeur — vu par
+            // l'épreuve, sur « 0 frère ou sœur : effectif 0 ».
+            leurres: sansDoublons([
+                ...(zero.length ? [{ v: Math.max(...valeurs) - Math.min(...valeurs),
+                    why: `${zero.join(' et ')} a un effectif 0 : personne ne l'a obtenu. `
+                        + 'L\'étendue ne prend que les valeurs de la série.' }] : []),
+                { v: Math.max(...effectifs) - Math.min(...effectifs),
+                    why: 'Tu as calculé l\'écart des EFFECTIFS. L\'étendue se lit sur les valeurs : '
+                        + 'la plus grande moins la plus petite.' },
+                { v: Math.max(...prises), why: 'C\'est la plus grande valeur. L\'étendue est un '
+                    + 'ÉCART : on lui retire la plus petite.' }
+            ])
         };
     }
 
@@ -691,7 +886,7 @@ export function question(etape, rng) {
 
 const MOT = 'marche';
 const LISTE_MARCHES = ETAPES.map((e, i) => ({ id: e.id, nom: `${i + 1}. ${e.titre}`, groupe: e.temps }));
-const DIFFICULTE = { A: 1, B: 2, C: 3 };
+const DIFFICULTE = { A: 1, B: 2, C: 3, D: 3 };
 
 export const statistiquesGenerator = {
     id: 'don.statistiques',

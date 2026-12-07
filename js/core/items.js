@@ -38,6 +38,8 @@ import { avecSigne, sansSigne, signeChoisi, SIGNE_PAR_DEFAUT } from './signeFois
  * @property {Choice[]} [choices]
  * @property {boolean} [ecritureExacte] - la réponse est une ÉCRITURE, pas un
  *   nombre : « 53,300 » ne vaut alors plus « 53,3 ». Voir `makeItem`.
+ * @property {boolean} [fractionsEgales] - la réponse est une fraction en deux
+ *   cases (« 6|36 »), et toute fraction ÉGALE est juste. Voir `memeFraction`.
  * @property {string[]} hints       - aides graduées, de la plus légère à la plus explicite
  * @property {string} explanation   - correction affichée après coup
  * @property {string} [reponsePapier] - la réponse telle qu'on l'écrit dans le
@@ -141,6 +143,16 @@ export function makeItem(spec) {
          * @type {boolean}
          */
         ecritureExacte: !!spec.ecritureExacte,
+        /**
+         * UNE FRACTION ÉGALE EST JUSTE. « Obtenir 7 avec deux dés », c'est
+         * 6/36 — et 1/6, et 2/12. Au brevet, les trois sont comptées justes,
+         * et aucune situation honnête à deux épreuves ne rend la fraction
+         * irréductible d'avance (voir le temps D de generators/probabilites.js).
+         * Un logiciel qui en choisit une compte faux des élèves qui ont raison.
+         *
+         * @type {boolean}
+         */
+        fractionsEgales: !!spec.fractionsEgales,
         explanation: spec.explanation || '',
         // Vide = l'explication de l'écran convient au papier. C'est le cas
         // général : on ne double que les corrections qui décrivent une image.
@@ -331,6 +343,25 @@ export function memeEcriture(a, b) {
     return norm(a) === norm(b);
 }
 
+/**
+ * MÊME VALEUR, ÉCRITE EN FRACTION. « 6|36 » (la réponse en deux cases du pavé)
+ * vaut « 1|6 » et « 2|12 » : on compare les produits en croix, en ENTIERS —
+ * 6 × 6 = 36 × 1 —, jamais des quotients à virgule. Ce qui n'est pas une
+ * fraction en deux cases retombe sur la comparaison ordinaire.
+ */
+export function memeFraction(a, b) {
+    const lire = (v) => {
+        const m = String(v === undefined || v === null ? '' : v).replace(/\s/g, '')
+            .match(/^(-?\d+)\|(-?\d+)$/);
+        return m ? [Number(m[1]), Number(m[2])] : null;
+    };
+    const fa = lire(a), fb = lire(b);
+    if (!fa || !fb) return sameAnswer(a, b);
+    // UN DÉNOMINATEUR NUL N'EST PAS UNE FRACTION : « 0|0 » vaudrait tout.
+    if (fa[1] === 0 || fb[1] === 0) return false;
+    return fa[0] * fb[1] === fb[0] * fa[1];
+}
+
 /** La chaîne est-elle un nombre, et RIEN QUE lui ? */
 const estNombreEntier = (s) => /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/.test(s);
 
@@ -345,7 +376,8 @@ export function evaluate(item, given) {
     // la règle tolérante, et le distracteur « il reste des zéros à la fin »,
     // qui vaut le même nombre que la bonne réponse, serait reconnu... comme
     // la bonne réponse.
-    const pareil = item.ecritureExacte ? memeEcriture : sameAnswer;
+    const pareil = item.ecritureExacte ? memeEcriture
+        : item.fractionsEgales ? memeFraction : sameAnswer;
     const correct = pareil(given, item.answer);
     let misconception = null;
     if (!correct && item.choices) {

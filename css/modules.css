@@ -16705,6 +16705,18 @@ body.en-boite > #app-container { background: none; }
     border-bottom: 2px solid var(--border);
 }
 .st-coefs tr:last-child td { color: var(--primary-texte); }
+/* LE TABLEAU D'EFFECTIFS DE 3e TIENT DANS LE TÉLÉPHONE. Le tableau des
+   coefficients n'avait que deux ou trois colonnes ; celui des effectifs en a
+   six, et son en-tête « Frères et sœurs » ne se coupait pas. MESURÉ à 390 px :
+   558 px de large, coupé des deux côtés (−20 à 538). L'en-tête passe donc à la
+   ligne, et sous 480 px les cases se resserrent — les chiffres restent
+   tabulaires, donc les colonnes restent alignées. */
+.st-coefs th { white-space: normal; max-width: 6.5em; }
+@media (max-width: 480px) {
+    .st-coefs th, .st-coefs td { padding: .15em .28em; }
+    .st-coefs td { min-width: 1.4em; font-size: .82em; }
+    .st-coefs th { max-width: 5.2em; }
+}
 
 /* LES QUATRE VUES DE L'OUTIL « Tourner » — Rémy, devant « Dénombrer des cubes
    par tranche » : « j'aimerai bien ce genre d'exercices ». L'exercice qu'il a

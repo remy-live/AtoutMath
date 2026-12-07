@@ -514,9 +514,13 @@ function construirePdf(jsPDF, rendu, items, cols, rows, titre = null, sansSoluti
         // `rendu.titre` PEUT ÊTRE UNE FONCTION — un rendu qui sert deux
         // exercices n'a pas un seul titre. Passée telle quelle à l'entête, elle
         // s'imprimerait « (items) => … » en haut de la feuille.
-        entetePdf(doc, titre || (typeof rendu.titre === 'function'
-            ? rendu.titre(items || []) : rendu.titre),
-            (solution ? (rendu.nomSolutions || 'Solutions') : '') + rang,
+        //
+        // ET LE RANG SE COLLE AU TITRE QUAND IL N'Y A PAS DE SOUS-TITRE.
+        // REGARDÉ sur la feuille de probabilités en deux pages : « Les
+        // probabilités —  (1/2) », un tiret devant un sous-titre vide.
+        entetePdf(doc, (titre || (typeof rendu.titre === 'function'
+            ? rendu.titre(items || []) : rendu.titre)) + (solution ? '' : rang),
+            solution ? (rendu.nomSolutions || 'Solutions') + rang : '',
             solution ? '' : rendu.consigne(items),
             avecPieces ? MENTION_PIECES : '');
         if (rendu.separateurs) {

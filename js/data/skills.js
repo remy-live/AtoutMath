@@ -2046,6 +2046,14 @@ const BASE = {
         descriptor: 'Passer de la probabilité d\'un événement à celle de son contraire.',
         lesson: 'Un événement arrive, ou il n\'arrive pas : il n\'y a pas de troisième possibilité. Les deux probabilités font donc 1 à elles deux, et celle du contraire vaut 1 MOINS celle de l\'événement. C\'est souvent le chemin le plus court : « au moins une rouge » est long à compter, « aucune rouge » ne l\'est pas.'
     },
+    'don.proba.deux-epreuves': {
+        label: 'Deux épreuves : l\'arbre et le tableau',
+        chemin: [D.DONNEES, SD.PROBABILITES],
+        niveaux: [N.TROISIEME],
+        prereqs: ['don.proba.calculer', 'don.proba.contraire'],
+        descriptor: 'Calculer une probabilité dans une expérience à deux épreuves : deux dés, une pièce puis un dé, deux tirages avec ou sans remise.',
+        lesson: 'Deux épreuves de suite se représentent par un ARBRE, ou par un tableau à double entrée. Le nombre d\'issues se MULTIPLIE : une pièce puis un dé, c\'est 2 × 6 = 12 issues, pas 2 + 6. Sur un chemin de l\'arbre, on multiplie les probabilités des branches : Pile puis un 6, c\'est 1/2 × 1/6 = 1/12. Sans remise, le sac a changé au second tirage. Et « au moins un » se calcule par le contraire : 1 − P(aucun).'
+    },
     // PARALLÈLES, PERPENDICULAIRES, SÉCANTES. Rémy, 28 novembre : « On a fait
     // aucun exercice sur les parallèles et perpendiculaires. Je ne veux pas de
     // tracé. » Rangé avec le vocabulaire du cercle : c'est le même travail —
@@ -2321,6 +2329,14 @@ const BASE = {
         prereqs: ['mes.volume.pyramide'],
         descriptor: 'Connaître l\'effet d\'un agrandissement ou d\'une réduction de rapport k sur les longueurs, les aires et les volumes.',
         lesson: 'Avec le rapport k, les longueurs sont multipliées par k, les aires par k × k (k²), les volumes par k × k × k (k³). Un agrandissement a k > 1, une réduction 0 < k < 1.'
+    },
+    'mes.volume.contenance': {
+        label: 'Volumes et contenances',
+        chemin: [D.GRANDEURS, SD.VOLUMES],
+        niveaux: [N.CINQUIEME, N.QUATRIEME, N.TROISIEME],
+        prereqs: [],
+        descriptor: 'Passer d\'un volume (m³, dm³, cm³) à une contenance (L, mL), et retour.',
+        lesson: '1 dm³ = 1 L : c\'est la seule égalité à retenir. Comme 1 m³ = 1 000 dm³, 1 m³ = 1 000 L ; comme 1 dm³ = 1 000 cm³, 1 cm³ = 1 mL. Entre un volume et des litres, on décale donc de TROIS rangs à la fois, pas d\'un seul comme pour une longueur.'
     },
     'mes.volume.boule': {
         label: 'Volume de la boule',

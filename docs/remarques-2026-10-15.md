@@ -12319,3 +12319,43 @@ bonnes réponses restent au serveur, comme Rémy l'a tranché : la page de
 l'élève reçoit le sujet sans elles, le serveur corrige la copie, garde la
 première rendue, et la note du professeur est rejugée sur elle. Note
 partielle, pénalité en option avec « Je ne sais pas », mélange en option.
+
+LA 3e — « 2? oui » : cinq exercices neufs, tous de niveau 3e, chacun gardé par
+des épreuves vues tomber, sa feuille imprimée REGARDÉE et son écran ouvert au
+téléphone. 58 exercices portent maintenant la 3e (52 au balayage).
+
+- **Pourcentages : évolutions** (v1319) : coefficient d'une hausse et d'une
+  baisse, évolutions successives (+10 % puis −10 %, c'est × 0,99), prix
+  d'avant, taux d'une évolution. « Pourcentages » de 5e/4e garde ses étapes.
+- **Agrandir, Réduire** (v1320) : longueurs × k, aires × k², volumes × k³,
+  « par combien est-ce multiplié ? », retrouver k. Le premier leurre de chaque
+  étape est l'erreur du chapitre : multiplier l'aire ou le volume par k seul.
+- **Probabilités : deux épreuves** (v1321) : combien d'issues (2 × 6, pas
+  2 + 6), deux dés et le tableau (1/11 est nommé quand on le tape), une pièce
+  puis un dé, deux tirages avec et sans remise, « au moins un » par le
+  contraire. ICI, UNE FRACTION ÉGALE EST JUSTE — 6/36, 1/6 et 2/12 : avec deux
+  épreuves, aucune situation honnête ne tombe sur une fraction déjà
+  irréductible, et choisir une écriture compterait faux des élèves qui ont
+  raison (la règle des 4e, elle, ne change pas). Mesuré au téléphone : huit
+  écritures égales tapées dans les deux cases, huit « Bonne réponse ».
+- **Statistiques : le tableau d'effectifs** (v1321) : étendue (sur les
+  valeurs, et une colonne d'effectif 0 ne compte pas), moyenne (divisée par
+  l'effectif total, pas par le nombre de colonnes), moyenne pondérée,
+  médiane par les effectifs cumulés — le tirage s'arrange pour qu'elle ne soit
+  ni la valeur du milieu du tableau, ni la plus fréquente. Au téléphone, le
+  tableau à six colonnes faisait 558 px dans un écran de 390 : il en fait 266.
+- **Volumes et Contenances** (v1321, aussi en 5e et 4e) : 1 dm³ = 1 L, puis
+  m³ ↔ L, cm³ ↔ mL, cm³ → L, et le volume d'un pavé en litres. Le Tableau de
+  Conversion avait les deux familles, chacune chez soi ; le pont manquait.
+  Taper 25 pour 2,5 m³ s'entend dire « tu as décalé d'UN rang, comme pour une
+  longueur ».
+
+En passant, sur la feuille de probabilités : « Les probabilités —  (1/2) »
+avait un tiret devant un sous-titre vide (toutes les feuilles en grille sur
+plusieurs pages) ; un « ? » partait seul à la ligne ; et la consigne de 4e
+(« compte sur le dessin ») coiffait une feuille d'arbres. Corrigés.
+
+Restent, pour la 3e : rien de ce que la liste nommait. Pour le QCM : les lots
+2 à 4 (composer question par question, « Mes questions », la banque du
+catalogue, neutraliser une question, la colonne Pronote, le papier).
+

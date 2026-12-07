@@ -77,6 +77,7 @@ export const CODES_EXERCICES = {
     'num-pgcd-ppcm':              'DP',   // Décomposer, Pgcd et ppcm
     'num-pgcd-ppcm-problemes':    'MP',   // probleMes de Pgcd et ppcm
     'don-statistiques':           'SA',   // StAtistiques
+    'don-statistiques-3e':        'KU',   // les effectifs cUmulés — « CU » était pris
     'don-mediane-doigt':          'MN',   // MédiaNe — « MD » et « ME » étaient pris
     // Python, et ni « PY » ni aucune paire commençant par P n'était libre :
     // les vingt-deux étaient prises. « YP » se lit encore comme Python à
@@ -87,6 +88,7 @@ export const CODES_EXERCICES = {
     'algo-python-ecrire':         'YT',   // le serpent qu'on Tape
     'don-diagrammes':             'DU',   // le Diagramme, à lire — « DG » et « DI » sont pris ou hors alphabet
     'don-probabilites':           'HZ',   // haZard — « PB » et « PR » étaient pris
+    'don-probabilites-3e':        'HD',   // le Hasard, Deux fois
     'frac-division':              'FD',   // Fraction, Division
     'geo-pythagore-reciproque':   'VS',   // la réciproque : le théorème à l'enVerS
     'alg-equations':              'TS',   // TeSter, et les programmes de calcul
@@ -301,6 +303,7 @@ export const CODES_EXERCICES = {
     // Agrandir, réduire : AR, AG, GR, RD, KK étaient pris. KC, le rapport K
     // et ses puissanCes.
     'mes-agrandissement':         'KC',   // Agrandir, Réduire
+    'mes-contenances':            'LV',   // Litres et Volumes
     'mes-aires':                  'FC',   // les Figures et leur Contenu (AI, AR sont pris)
     'mes-perimetre':              'TU',   // Le Tour du Rectangle
     'mes-perimetre-qcm':          'PH',   // Périmètre : à toi de choisir

@@ -131,6 +131,9 @@ function reponseLisible(brut) {
 }
 
 /** L'énoncé entier, question comprise, tel qu'on l'écrit sur la feuille. */
+/** Une question à deux épreuves — le temps D de `generators/probabilites.js`. */
+const deuxEpreuves = (item) => !!(item && item.meta && item.meta.temps === 'D');
+
 function texteDuBloc(item) {
     const p = item.prompt || {};
     return String(p.papier || p.text || '').trim();
@@ -224,7 +227,17 @@ function dessinerProbabilitesPdf(doc, item, slot, solution, champ) {
     doc.setFontSize(g.taille * 2.83);
     doc.setTextColor(...TRAIT);
     const interligne = g.taille * 1.28;
-    const lignes = doc.splitTextToSize(pourPdf(texteDuBloc(item)), g.texte.w);
+    // LE « ? » NE PART PAS SEUL À LA LIGNE. REGARDÉ sur la feuille de 3e :
+    // « …une somme égale à 6 » en bout de ligne, et le « ? » tout seul
+    // dessous. `pourPdf` rend l'insécable en espace ordinaire AVANT la
+    // coupe (voir son commentaire : jsPDF la mesure deux fois trop large),
+    // donc rien ne retenait le signe. On le colle au mot d'avant par un
+    // caractère qui n'est pas une espace, le temps de couper, puis on rend
+    // l'espace.
+    const COLLE = '\u0001';
+    const lignes = doc.splitTextToSize(
+        pourPdf(texteDuBloc(item)).replace(/ ([?!:;])/g, `${COLLE}$1`), g.texte.w)
+        .map(l => l.split(COLLE).join(' '));
     // ON NE DÉBORDE PAS SUR LA FIGURE : au-delà de ce qui tient, le texte
     // serait écrit PAR-DESSUS le dessin, ce qui rend les deux illisibles.
     const combien = Math.max(1, Math.floor(g.texte.h / interligne));
@@ -423,9 +436,20 @@ function probabilitesPreviewHtml(item, slot, k, solution) {
 
 export const RENDUS_DONNEES = {
     probabilites: {
-        titre: 'Les probabilités',
+        // LA FEUILLE DE 3e SE NOMME ET SE CONSIGNE ELLE-MÊME. Deux épreuves ne
+        // se comptent pas sur le dessin : elles se comptent sur un ARBRE ou
+        // un tableau que l'élève trace. Une feuille de 3e qui disait « les
+        // dessins montrent la situation : compte dessus » envoyait chercher
+        // les 36 issues de deux dés dans un dessin qui n'existe pas.
+        titre: (items) => (items.length && items.every(deuxEpreuves)
+            ? 'Probabilités : deux épreuves' : 'Les probabilités'),
         consigne: (items) => {
             const aDesFigures = items.some(i => i.meta && i.meta.dessin);
+            if (items.some(deuxEpreuves)) {
+                return 'Dessine l\'arbre ou le tableau à double entrée, puis compte les issues. '
+                    + 'Sur un chemin de l\'arbre, on MULTIPLIE les probabilités. Écris la '
+                    + 'probabilité en fraction : une fraction égale est juste.';
+            }
             return 'Compte les cas FAVORABLES, puis les cas POSSIBLES — tout ce qui peut '
                 + 'sortir, l\'objet cherché compris. Écris la probabilité en fraction : le '
                 + 'nombre du HAUT est le numérateur, celui du BAS le dénominateur.'

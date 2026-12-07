@@ -1,4 +1,4 @@
-// LES PROBABILITÉS — niveau quatrième.
+// LES PROBABILITÉS — niveau quatrième, et deux épreuves en troisième (temps D).
 //
 // ─────────────────────────────────────────────────────────────────────────────
 //
@@ -43,6 +43,7 @@ import { enFrancais } from '../statistiques.js';
 const S_VOCABULAIRE = 'don.proba.vocabulaire';
 const S_CALCULER = 'don.proba.calculer';
 const S_CONTRAIRE = 'don.proba.contraire';
+const S_DEUX = 'don.proba.deux-epreuves';
 
 const choisir = (liste, rng) => liste[rng.int(0, liste.length - 1)];
 
@@ -53,6 +54,17 @@ const trou = (i) => `<u class="np-trou" data-trou="${i}">&nbsp;?&nbsp;</u>`;
 const fractionATrous = () => '<span class="fraction fraction--grande">'
     + `<span class="fraction-num">${trou(0)}</span>`
     + `<span class="fraction-den">${trou(1)}</span></span>`;
+
+/**
+ * « 6/36, soit 1/6 » : la fraction telle qu'on l'a comptée, puis sa forme
+ * simple quand elle en a une. Les deux sont justes (voir `fractionsEgales`) ;
+ * la correction les écrit toutes les deux, pour que celui qui a simplifié
+ * s'y retrouve autant que celui qui ne l'a pas fait.
+ */
+function fractionEtSimple(n, d) {
+    const g = pgcd(n, d);
+    return g > 1 ? `${n}/${d}, soit ${n / g}/${d / g}` : `${n}/${d}`;
+}
 
 // ── LES SITUATIONS ─────────────────────────────────────────────────────────
 //
@@ -238,13 +250,24 @@ export const ETAPES = [
     { id: 'roue', temps: 'B', titre: 'La roue et ses secteurs', skill: S_CALCULER },
     { id: 'pas-cette-couleur', temps: 'B', titre: 'Ne PAS tirer cette couleur', skill: S_CONTRAIRE },
     { id: 'contraire', temps: 'C', titre: 'La probabilité du contraire', skill: S_CONTRAIRE },
-    { id: 'comparer', temps: 'C', titre: 'Où a-t-on le plus de chances ?', skill: S_CALCULER }
+    { id: 'comparer', temps: 'C', titre: 'Où a-t-on le plus de chances ?', skill: S_CALCULER },
+    // LA TROISIÈME — voir le temps D, plus bas. « Les Probabilités » de 4e
+    // épingle ses sept marches dans le catalogue (`params.marches`) : un
+    // élève de quatrième ne voit pas arriver un arbre qu'on ne lui a pas
+    // appris. « Probabilités : deux épreuves » épingle les six-ci.
+    { id: 'issues', temps: 'D', titre: 'Combien d\'issues ?', skill: S_DEUX },
+    { id: 'deux-des', temps: 'D', titre: 'Deux dés : le tableau', skill: S_DEUX },
+    { id: 'piece-de', temps: 'D', titre: 'Une pièce, puis un dé : l\'arbre', skill: S_DEUX },
+    { id: 'avec-remise', temps: 'D', titre: 'Deux tirages, avec remise', skill: S_DEUX },
+    { id: 'sans-remise', temps: 'D', titre: 'Deux tirages, sans remise', skill: S_DEUX },
+    { id: 'au-moins-un', temps: 'D', titre: '« Au moins un » : par le contraire', skill: S_DEUX }
 ];
 
 const TEMPS = {
     A: 'A — ce qu\'une probabilité peut valoir',
     B: 'B — compter les cas',
-    C: 'C — raisonner'
+    C: 'C — raisonner',
+    D: 'D — deux épreuves (3e)'
 };
 
 /** Une question d'une marche : l'énoncé, la réponse, la correction. */
@@ -460,6 +483,210 @@ export function question(etape, rng) {
         };
     }
 
+    // ── TEMPS D : DEUX ÉPREUVES — LA TROISIÈME ─────────────────────────────
+    //
+    // Rémy, remarque 100 : « 2? oui » — combler la 3e avant le brevet. Les
+    // sept marches au-dessus s'arrêtent à UNE épreuve : un sac, une roue, un
+    // dé. Le brevet en demande deux de suite — deux dés, deux tirages, une
+    // pièce puis un dé —, et c'était le seul morceau du programme de
+    // probabilités que rien ne posait.
+    //
+    // ICI, UNE FRACTION ÉGALE EST JUSTE — et c'est la règle du haut, pas son
+    // contraire. Elle disait : 3/6 et 1/2 sont tous deux justes, et un
+    // logiciel qui choisit compte faux la moitié des élèves qui ont raison ;
+    // on fabriquait donc des situations déjà irréductibles. Avec deux
+    // épreuves on ne le peut plus : « obtenir 7 avec deux dés », c'est 6/36,
+    // et aucune situation honnête ne le rend irréductible. On ne choisit
+    // donc toujours pas — on accepte les deux (`fractionsEgales`, voir
+    // `memeFraction` dans core/items.js), et la correction écrit les deux.
+
+    if (etape.id === 'issues') {
+        // L'ARBRE SE COMPTE PAR UNE MULTIPLICATION. La faute : ajouter —
+        // « une pièce et un dé, 2 + 6 = 8 issues ». Elle se reconnaît au
+        // nombre tapé, et le diagnostic la nomme.
+        const S = [
+            { fait: 'On lance une pièce, puis un dé à 6 faces', a: 2, b: 6,
+                exemple: '(Pile ; 1), (Pile ; 2)… (Face ; 6)' },
+            { fait: 'On lance deux dés à 6 faces, l\'un après l\'autre', a: 6, b: 6,
+                exemple: '(1 ; 1), (1 ; 2)… (6 ; 6)' },
+            { fait: 'On lance un dé à 4 faces, puis une pièce', a: 4, b: 2,
+                exemple: '(1 ; Pile), (1 ; Face)… (4 ; Face)' },
+            { fait: 'On fait tourner une roue de 5 secteurs numérotés, puis on lance une pièce', a: 5, b: 2,
+                exemple: '(1 ; Pile)… (5 ; Face)' },
+            { fait: 'Un sac contient une boule rouge, une verte et une bleue. On en tire une, '
+                + 'on la remet, et on en tire une seconde', a: 3, b: 3,
+                exemple: '(rouge ; rouge), (rouge ; verte)… (bleue ; bleue)' }
+        ];
+        const c = choisir(S, rng);
+        const n = c.a * c.b;
+        return {
+            enonce: `${c.fait}.`,
+            question: 'Combien y a-t-il d\'issues possibles ?',
+            kind: 'numeric', reponse: n,
+            diagnostics: c.a + c.b === n ? [] : [{ value: c.a + c.b,
+                why: `${c.a} + ${c.b} : tu as ajouté. Chacune des ${c.a} issues de la première `
+                    + `épreuve se combine avec chacune des ${c.b} de la seconde : on multiplie.` }],
+            pourquoi: `Chacune des ${c.a} issues de la première épreuve se combine avec chacune des `
+                + `${c.b} de la seconde : ${c.a} × ${c.b} = ${n} issues — ${c.exemple}.`,
+            aide: 'Dessine l\'arbre : une branche par issue de la première épreuve, et au bout de '
+                + 'CHACUNE, autant de branches que la seconde a d\'issues.',
+            aide2: 'On compte les bouts de branches. Ce n\'est pas une addition.'
+        };
+    }
+
+    if (etape.id === 'deux-des') {
+        // LA FAUTE CÉLÈBRE : « 11 sommes, de 2 à 12, donc 1/11 ». Les onze
+        // sommes n'ont pas la même chance — 7 se fait de six façons, 2 d'une
+        // seule —, et c'est le tableau à double entrée qui le montre.
+        const evt = choisir(['somme', 'somme', 'somme', 'double'], rng);
+        if (evt === 'double') {
+            return {
+                enonce: 'On lance deux dés à 6 faces.',
+                question: 'Quelle est la probabilité d\'obtenir un double (deux fois le même nombre) ?',
+                htmlReponse: fractionATrous(),
+                kind: 'numeric', reponse: '6|36', cases: 2, fractionsEgales: true,
+                diagnostics: [{ value: '6|11',
+                    why: 'Il y a 36 couples, pas 11 sommes : (2 ; 5) et (5 ; 2) sont deux issues différentes.' }],
+                pourquoi: `Les doubles : (1 ; 1), (2 ; 2)… (6 ; 6), soit 6 cas favorables sur 36 `
+                    + `possibles : ${fractionEtSimple(6, 36)}.`,
+                aide: 'Fais le tableau à double entrée : 6 lignes pour le premier dé, 6 colonnes '
+                    + 'pour le second, 36 cases en tout.',
+                aide2: 'Les doubles sont sur la diagonale du tableau.'
+            };
+        }
+        const s = rng.int(2, 12);
+        const couples = [];
+        for (let a = 1; a <= 6; a++) if (s - a >= 1 && s - a <= 6) couples.push(`(${a} ; ${s - a})`);
+        const k = couples.length;
+        return {
+            enonce: 'On lance deux dés à 6 faces et on ajoute les deux nombres obtenus.',
+            question: `Quelle est la probabilité d'obtenir une somme égale à ${s} ?`,
+            htmlReponse: fractionATrous(),
+            kind: 'numeric', reponse: `${k}|36`, cases: 2, fractionsEgales: true,
+            diagnostics: [{ value: '1|11',
+                why: 'Les 11 sommes, de 2 à 12, n\'ont pas toutes la même chance : 7 se fait de '
+                    + 'six façons, 2 d\'une seule. On compte les 36 couples, pas les sommes.' }],
+            pourquoi: `${k === 1 ? 'Un seul couple donne' : `${k} couples donnent`} ${s} : `
+                + `${couples.join(', ')}. ${k} cas favorable${k > 1 ? 's' : ''} sur 36 possibles : `
+                + `${fractionEtSimple(k, 36)}.`,
+            aide: 'Fais le tableau à double entrée : 6 lignes pour le premier dé, 6 colonnes '
+                + 'pour le second, la somme dans chaque case — 36 cases en tout.',
+            aide2: 'Les 11 sommes possibles n\'ont pas la même chance : on compte les CASES, '
+                + 'pas les sommes.'
+        };
+    }
+
+    if (etape.id === 'piece-de') {
+        const FACES = [
+            { evt: 'un 6', k: 1, liste: '' },
+            { evt: 'un nombre pair', k: 3, liste: '2, 4 ou 6' },
+            { evt: 'un nombre supérieur à 4', k: 2, liste: '5 ou 6' },
+            { evt: 'un multiple de 3', k: 2, liste: '3 ou 6' },
+            { evt: 'un nombre inférieur à 3', k: 2, liste: '1 ou 2' }
+        ];
+        const f = choisir(FACES, rng);
+        const cote = choisir(['Pile', 'Face'], rng);
+        return {
+            enonce: 'On lance une pièce, puis un dé à 6 faces.',
+            question: `Quelle est la probabilité d'obtenir ${cote}, puis ${f.evt} ?`,
+            htmlReponse: fractionATrous(),
+            kind: 'numeric', reponse: `${f.k}|12`, cases: 2, fractionsEgales: true,
+            diagnostics: [
+                { value: `${f.k}|8`, why: 'Il y a 2 × 6 = 12 issues, pas 2 + 6 = 8.' },
+                { value: `${f.k}|6`, why: `C'est la probabilité de ${f.evt} seul. Il faut AUSSI ${cote} : `
+                    + 'une chance sur deux de plus à franchir.' }
+            ],
+            pourquoi: `Sur la branche ${cote} (1/2), puis ${f.evt}${f.liste ? ` — ${f.liste} —` : ''} (${f.k}/6) : `
+                + `1/2 × ${f.k}/6 = ${fractionEtSimple(f.k, 12)}. On peut aussi compter : ${f.k} `
+                + `issue${f.k > 1 ? 's' : ''} sur les 12 de l'arbre.`,
+            aide: 'Dessine l\'arbre : 2 branches pour la pièce, puis 6 au bout de chacune.',
+            aide2: 'Sur un chemin de l\'arbre, on MULTIPLIE les probabilités des branches.'
+        };
+    }
+
+    if (etape.id === 'avec-remise' || etape.id === 'sans-remise') {
+        const h = choisir(SACS, rng);
+        // PAS `casIrreductibles` ICI : une fraction égale est juste, et il
+        // rendait UN seul objet de la couleur quand le total valait 6 — rien
+        // n'y est premier avec 6 entre 2 et 4. « Tirer deux rouges sans
+        // remise » dans un sac qui n'en a qu'une valait alors 0/30 : une
+        // question piège sans l'avoir voulu. Vu par l'épreuve, pas à l'œil.
+        const total = rng.int(5, 9);
+        const favorables = rng.int(2, total - 2);
+        const autres = total - favorables;
+        const i = rng.int(0, h.couleurs.length - 2);
+        const j = i + 1;
+        const remise = etape.id === 'avec-remise';
+        const article = h.genre === 'f' ? 'une' : 'un';
+        const le = h.genre === 'f' ? 'la' : 'le';
+        const objet = h.objets.replace(/s$/, '');
+        const num = remise ? favorables * favorables : favorables * (favorables - 1);
+        const den = remise ? total * total : total * (total - 1);
+        const second = remise ? `${favorables}/${total}` : `${favorables - 1}/${total - 1}`;
+        return {
+            enonce: `${h.contenant} : ${favorables} ${h.objets} ${h.couleurs[i]} et ${autres} ${
+                h.couleurs[j]} (${total} en tout). On en tire ${article} au hasard, `
+                + (remise ? `on ${le} remet, puis on en tire ${article} autre.`
+                    : `on ${le} garde, puis on en tire ${article} autre.`),
+            question: `Probabilité de tirer deux ${h.objets} ${h.couleurs[i]} ?`,
+            htmlReponse: fractionATrous(),
+            figure: sacSvg(favorables, autres, encreDe(h.singulier[i]), encreDe(h.singulier[j])),
+            dessin: { forme: 'sac', favorables, autres,
+                couleurA: encreDe(h.singulier[i]), couleurB: encreDe(h.singulier[j]) },
+            kind: 'numeric', reponse: `${num}|${den}`, cases: 2, fractionsEgales: true,
+            diagnostics: [
+                { value: `${2 * favorables}|${total}`,
+                    why: 'Tu as ajouté les deux probabilités. « L\'un PUIS l\'autre », c\'est un '
+                        + 'chemin de l\'arbre : on multiplie.' },
+                ...(remise ? [] : [{ value: `${favorables * favorables}|${total * total}`,
+                    why: `C'est le calcul AVEC remise. Ici ${le} premier reste dehors : au second `
+                        + `tirage, il n'y a plus que ${total - 1} ${h.objets}, dont ${favorables - 1} ${
+                            h.couleurs[i]}.` }])
+            ],
+            pourquoi: `Premier tirage : ${favorables}/${total}. `
+                + (remise ? `${le === 'la' ? 'La' : 'Le'} ${objet} est remis${h.genre === 'f' ? 'e' : ''} : le sac est le même, `
+                    : `Il reste ${total - 1} ${h.objets}, dont ${favorables - 1} ${h.couleurs[i]} : `)
+                + `${second}. ${favorables}/${total} × ${second} = ${fractionEtSimple(num, den)}.`,
+            aide: 'Dessine l\'arbre des deux tirages, et écris la probabilité sur chaque branche.',
+            aide2: remise
+                ? 'Avec remise, le sac est le même au second tirage.'
+                : 'Sans remise, au second tirage il manque un objet — et c\'était un de la couleur cherchée.'
+        };
+    }
+
+    if (etape.id === 'au-moins-un') {
+        // PAR LE CONTRAIRE. « Au moins un 6 en deux lancers » ne vaut pas
+        // 1/6 + 1/6 : le double 6 serait compté deux fois. Le chemin court
+        // passe par « aucun 6 », qui est un seul chemin de l'arbre.
+        const S = [
+            { fait: 'On lance deux fois un dé à 6 faces', evt: 'au moins un 6',
+                aucun: 'aucun 6', p: [5, 6], faute: '2|6', fauteDit: '1/6 + 1/6 compte deux fois le double 6.' },
+            { fait: 'On lance deux fois une pièce', evt: 'au moins une fois Pile',
+                aucun: 'deux fois Face', p: [1, 2], faute: '2|2', fauteDit: '1/2 + 1/2 = 1 : ce serait certain, et Face-Face est pourtant possible.' },
+            { fait: 'On lance deux fois un dé à 4 faces', evt: 'au moins un 4',
+                aucun: 'aucun 4', p: [3, 4], faute: '2|4', fauteDit: '1/4 + 1/4 compte deux fois le double 4.' }
+        ];
+        const c = choisir(S, rng);
+        const [a, b] = c.p;
+        const den = b * b;
+        const num = den - a * a;
+        return {
+            enonce: `${c.fait}.`,
+            question: `Quelle est la probabilité d'obtenir ${c.evt} ?`,
+            htmlReponse: fractionATrous(),
+            kind: 'numeric', reponse: `${num}|${den}`, cases: 2, fractionsEgales: true,
+            diagnostics: [
+                { value: c.faute, why: `On ne peut pas ajouter : ${c.fauteDit}` },
+                { value: `${a * a}|${den}`, why: `C'est la probabilité de ${c.aucun} — le CONTRAIRE. `
+                    + 'Il reste à la retirer de 1.' }
+            ],
+            pourquoi: `Le contraire de « ${c.evt} », c'est « ${c.aucun} » : ${a}/${b} × ${a}/${b} = `
+                + `${a * a}/${den}. Donc 1 − ${a * a}/${den} = ${fractionEtSimple(num, den)}.`,
+            aide: `Le contraire de « ${c.evt} » est plus simple : c'est « ${c.aucun} ».`,
+            aide2: 'Calcule la probabilité du contraire avec l\'arbre, puis retire-la de 1.'
+        };
+    }
+
     // 'comparer'
     //
     // DEUX SACS, ET LE PIÈGE EST DE COMPARER LES NUMÉRATEURS. « 4 rouges d'un
@@ -494,12 +721,12 @@ export function question(etape, rng) {
 
 const MOT = 'marche';
 const LISTE_MARCHES = ETAPES.map((e, i) => ({ id: e.id, nom: `${i + 1}. ${e.titre}`, groupe: e.temps }));
-const DIFFICULTE = { A: 1, B: 2, C: 3 };
+const DIFFICULTE = { A: 1, B: 2, C: 3, D: 3 };
 
 export const probabilitesGenerator = {
     id: 'don.probabilites',
     label: 'Les Probabilités',
-    skills: [S_VOCABULAIRE, S_CALCULER, S_CONTRAIRE],
+    skills: [S_VOCABULAIRE, S_CALCULER, S_CONTRAIRE, S_DEUX],
     answerKinds: ['numeric', 'choice'],
     ecrit: true,
     // DES FRACTIONS SUR LE PAPIER : le rendu les empile, numérateur sur
@@ -555,9 +782,13 @@ export const probabilitesGenerator = {
             // fraction, et « 7|9 » n'en est pas une.
             reponsePapier: String(q.reponse).replace('|', '/'),
             choices: choix,
+            // LES FAUTES TAPÉES, RECONNUES — « 1/11 » pour deux dés, les deux
+            // branches ajoutées au lieu d'être multipliées. Voir `makeItem`.
+            diagnostics: q.diagnostics && q.diagnostics.length ? q.diagnostics : null,
+            fractionsEgales: !!q.fractionsEgales,
             hints: [
                 q.aide,
-                'Compte les cas possibles EN ENTIER : c\'est tout ce qui peut sortir, et pas '
+                q.aide2 || 'Compte les cas possibles EN ENTIER : c\'est tout ce qui peut sortir, et pas '
                     + 'seulement ce qui n\'est pas la couleur cherchée.'
             ],
             explanation: q.pourquoi,

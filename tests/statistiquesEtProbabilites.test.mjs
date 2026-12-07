@@ -444,10 +444,13 @@ test('LES SEPT COMPÉTENCES SONT DISTINGUÉES — c\'est le diagnostic utile', (
 
     const vuesPR = new Set(ETAPES_PR.map(e =>
         PR.generate({ marches: [e.id] }, { rng: makeRng('pk' + e.id), index: 0, total: 1 }).skillId));
+    // ET LA QUATRIÈME, POUR LA 3e : deux épreuves (remarque 100, « 2? oui »),
+    // une compétence à part — un élève qui réussit un sac et rate tous les
+    // arbres n'a pas raté « les probabilités ».
     assert.deepEqual([...vuesPR].sort(),
-        ['don.proba.calculer', 'don.proba.contraire', 'don.proba.vocabulaire']);
+        ['don.proba.calculer', 'don.proba.contraire', 'don.proba.deux-epreuves', 'don.proba.vocabulaire']);
     assert.deepEqual([...PR.skills].sort(),
-        ['don.proba.calculer', 'don.proba.contraire', 'don.proba.vocabulaire']);
+        ['don.proba.calculer', 'don.proba.contraire', 'don.proba.deux-epreuves', 'don.proba.vocabulaire']);
 });
 
 test('LA VIRGULE N\'EST OFFERTE QUE LÀ OÙ ELLE A UN SENS', () => {
@@ -462,7 +465,9 @@ test('LA VIRGULE N\'EST OFFERTE QUE LÀ OÙ ELLE A UN SENS', () => {
     // dans l'autre. Elle dit donc la vérité de SA question — et l'épreuve
     // garde alors davantage, puisqu'elle compare les deux au lieu de lire une
     // liste écrite à la main.
-    const AU_TIRAGE = { 'moyenne-ponderee': true };
+    // Les moyenne et médiane d'un TABLEAU d'effectifs (3e) sont dans le même
+    // cas : un dixième, un demi, ou un entier, selon le tirage.
+    const AU_TIRAGE = { 'moyenne-ponderee': true, 'moyenne-tableau': true, 'mediane-tableau': true };
     for (const e of ETAPES_ST) {
         for (let k = 0; k < 10; k++) {
             const it = ST.generate({ marches: [e.id] },

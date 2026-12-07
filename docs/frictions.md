@@ -9151,3 +9151,17 @@ deux** — 19 novembre
   cet outil ; aucune n'a été relue pour ce piège)
 - *Ce qui manque* — fait : `sansCommentairesCss` dans tests/helpers.mjs.
   Reste à relire les épreuves qui passent une feuille CSS à `sansCommentaires`.
+
+**Le plafond de 160 signes, vu quatre minutes trop tard** — 7 décembre 2026
+
+- *Ce que je voulais faire* — ajouter trois marches de 3e au générateur des
+  statistiques (« le tableau d'effectifs »).
+- *Ce qui a coûté* — `node tools/nouvelExercice.mjs` disait « les quatre
+  pièges sont évités » ; c'est `npm test`, quatre minutes plus tard, qui a vu
+  quatre énoncés à 167–185 signes (`tests/enoncesCourts.test.mjs`). Un tour de
+  harnais entier refait, dix minutes.
+- *Combien de fois* — |
+- *Ce qui manque* — que `nouvelExercice.mjs` mesure aussi les énoncés de
+  l'exercice qu'on lui nomme contre le plafond (il tire déjà le catalogue) :
+  deux cents millisecondes au lieu de quatre minutes.
+

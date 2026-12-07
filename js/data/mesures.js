@@ -417,6 +417,27 @@ export const mesuresExercises = [
             + "Un volume en a trois : k × k × k. Le piège, c'est de multiplier l'aire ou le "
             + "volume par k tout seul."
     },
+    {
+        // LE PONT ENTRE LES DEUX TABLEAUX. Rémy, remarque 100 : « 2? oui » —
+        // combler la 3e, dont les contenances. Le Tableau de Conversion avait
+        // les contenances (hL → mL) et les volumes (m³ → mm³), chacun chez
+        // soi ; « une cuve de 2,5 m³, combien de litres ? » n'était nulle part.
+        id: 'mes-contenances', title: 'Volumes et Contenances',
+        cree: '2026-12-07',
+        generatorId: 'mes.volume-contenance', activityId: 'numpad',
+        consignePapier: 'Réponds aux questions. Tu écriras la conversion.',
+        skills: ['mes.volume.contenance'],
+        motsClefs: ['contenance', 'capacité', 'litre', 'volume', 'dm³', 'm³', 'cm³', 'mL',
+            '1 dm³ = 1 L', 'conversion', 'brevet', 'troisième'],
+        tags: {
+            chemin: [TAGS.DOMAINE.GRANDEURS, TAGS.SOUS_DOMAINE.VOLUMES],
+            niveaux: [TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Une seule égalité à retenir : 1 dm³ = 1 L. Tout le reste en découle : "
+            + "1 m³ = 1 000 dm³ = 1 000 L, et 1 cm³ = 1 mL. Entre un volume et des litres, on "
+            + "décale de TROIS rangs à la fois — 2,5 m³ font 2 500 L, pas 25. La dernière étape "
+            + "calcule d'abord le volume d'un pavé, puis le convertit."
+    },
     // SIX QUESTIONS PAR DÉFAUT ET NON DIX : un volume se pose, se calcule et
     // s'écrit avec son unité — c'est trois minutes, pas trente secondes.
     {
