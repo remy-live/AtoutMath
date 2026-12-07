@@ -9100,3 +9100,40 @@ deux** — 19 novembre
 - *Ce qui manque* — une option `sansCommentaires(texte, { langage: 'js' })` qui
   ne coupe pas le `#` d'un fichier JavaScript, où il n'ouvre jamais un
   commentaire.
+
+**`s.theme('sombre')` ne pose aucun thème, et ne le dit pas** — 7 décembre
+- *Ce que je voulais faire* — photographier les écrans en thème sombre pendant
+  le balayage de la remarque 95.
+- *Ce qui a coûté* — un passage « en sombre » qui photographiait le thème
+  clair, relevé par l'agent de l'écran (coût non chiffré dans son rapport) :
+  le thème s'appelle `dark` dans la source (`ocean`, `forest`, `sunset` pour
+  les autres), tout le reste du dépôt parle français, et `s.theme(nom)` pose
+  n'importe quel nom sur `data-theme` sans vérifier qu'une règle le lit. Même
+  famille que le sélecteur inventé : une entrée fausse rend un écran plausible.
+- *Combien de fois* — |
+- *Ce qui manque* — que `s.theme` accepte `'sombre'` comme synonyme de `'dark'`
+  et JETTE sur un nom qu'aucune feuille ne déclare, comme `doitExister`.
+
+**`s.contrasteRendu` prend le fond pour l'encre sur une petite étiquette arrondie** — 7 décembre
+- *Ce que je voulais faire* — mesurer, en thème sombre, les propositions de la
+  carte « Ce que l'élève travaillera » de la fiche.
+- *Ce qui a coûté* — un 12,37 annoncé pour un 1,69 réel (relu sur les couleurs
+  calculées, puis sur la photo) : sur une puce de quelques pixels aux coins
+  arrondis, le pixel du coin est la couleur de la CARTE, que l'outil prend pour
+  celle du texte. Une mesure qui ment dans le sens rassurant ne se rattrape
+  qu'en regardant l'image.
+- *Combien de fois* — |
+- *Ce qui manque* — dans `contrasteRendu`, prendre le fond au centre de la
+  boîte privée de son texte (ou au rayon de bordure près) plutôt qu'au coin, et
+  dire « mesure douteuse » quand le style calculé et les pixels divergent.
+
+**Labomep ne se lit qu'en extraits de moteur de recherche** — 7 décembre
+- *Ce que je voulais faire* — comparer AtoutMath à Labomep pour Rémy
+  (remarque 95), après ses photos de la remarque 91.
+- *Ce qui a coûté* — `labomep.sesamath.net` et `aide.labomep.sesamath.net`
+  refusés par la règle réseau de la session : toute la comparaison repose sur
+  des extraits (académies, IREM, APMEP), dont beaucoup ont plusieurs années,
+  et la date de la « nouvelle version » de Labomep reste inconnue.
+- *Combien de fois* — |  (la comparaison avec Labomep revient : remarques 91 et 95)
+- *Ce qui manque* — ces deux hôtes dans les hôtes autorisés de
+  l'environnement, que seul Rémy peut accorder.
