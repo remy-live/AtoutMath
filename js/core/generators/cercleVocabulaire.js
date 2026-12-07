@@ -595,10 +595,19 @@ function itemTrouver(rng, mot, liste) {
     // l'élève qui désigne le diamètre aurait raison. Trois tracés au lieu de
     // quatre valent mieux qu'une question fausse.
     const permis = new Set(liste.map(m => m.id));
-    const voisins = (VOISINS[mot.id] || MOTS_CERCLE.filter(m => m.id !== mot.id).map(m => m.id))
-        .filter(id => permis.has(id) && !GLOBAUX.has(id));
-    const compagnons = rng.shuffle(voisins.map(motDe).filter(Boolean)
-        .filter(m => !(mot.id === 'corde' && m.id === 'diametre'))).slice(0, 3);
+    const proches = (VOISINS[mot.id] || MOTS_CERCLE.filter(m => m.id !== mot.id).map(m => m.id))
+        .filter(id => !GLOBAUX.has(id));
+    const lisibles = (ids) => ids.map(motDe).filter(Boolean)
+        .filter(m => !(mot.id === 'corde' && m.id === 'diametre'));
+    // LES LEURRES SONT DES TRACÉS, PAS DES QUESTIONS. Un seul mot coché par le
+    // professeur — « rayon » — laissait la figure sans aucun voisin : « Parmi
+    // ces tracés, lequel est un rayon ? », un seul tracé, un seul bouton
+    // (balayage de décembre, ligne A9). Les mots cochés disent ce qu'on
+    // DEMANDE ; les voisins dessinés à côté n'ont pas à en faire partie, et
+    // l'élève n'a pas à savoir les nommer pour les écarter.
+    let candidats = lisibles(proches.filter(id => permis.has(id)));
+    if (candidats.length < 2) candidats = lisibles(proches);
+    const compagnons = rng.shuffle(candidats).slice(0, 3);
     const tous = rng.shuffle([mot, ...compagnons]);
     const elements = nommerPoints(tirerLisible(rng, () => tous.map(m => m.tirer(rng))));
     const spec = { elements, surligne: [] };

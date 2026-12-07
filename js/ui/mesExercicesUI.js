@@ -25,6 +25,30 @@ import { exercices, getExerciseById, estADeux, filterByStatus } from '../data/ca
 import { estJeuCatalogue } from '../core/revue.js';
 import { chercher } from '../core/recherche.js';
 import { ficheDe } from './rechercheUI.js';
+import { instantane } from './maSeance.js';
+import { niveauDeLaClasse } from '../core/defiListe.js';
+
+// SON NIVEAU D'ABORD. En sixième, « fraction » proposait d'abord « Fractions
+// pas à pas » et « Fractions : les quatre opérations » — de seconde, quatre
+// suggestions sur sept, sans que rien ne dise le niveau (balayage de décembre,
+// ligne F3). Le lien de l'élève connaît sa classe : on range d'abord ce qui
+// est de son niveau, puis de l'année d'avant, puis le reste, et chaque ligne
+// dit son niveau.
+const ORDRE_DES_NIVEAUX = ['CM2', '6ème', '5ème', '4ème', '3ème', '2nde'];
+function niveauDeLEleve() {
+    const lien = instantane().lien;
+    if (!lien) return '';
+    return niveauDeLaClasse(lien.niveau || '') || niveauDeLaClasse(lien.classeNom || '');
+}
+function rangSelonLeNiveau(fiche, niveau) {
+    const siens = fiche.niveaux || [];
+    if (!niveau || !siens.length) return 1;
+    if (siens.includes(niveau)) return 0;
+    const avant = ORDRE_DES_NIVEAUX[ORDRE_DES_NIVEAUX.indexOf(niveau) - 1];
+    return avant && siens.includes(avant) ? 1 : 2;
+}
+const niveauxLisibles = (f) => (f.niveaux || []).length
+    ? (f.niveaux.length > 1 ? `${f.niveaux[0]}–${f.niveaux[f.niveaux.length - 1]}` : f.niveaux[0]) : '';
 import { showModal, showToast, quandLEcranEstLibre } from './modal.js';
 import {
     LIMITES, LIMITE_DEFAUT, creerExercicePerso, decrireLimite, enParcours,
@@ -174,7 +198,13 @@ export function ouvrirAjout() {
 
     const peindreListe = () => {
         const q = champ.value.trim();
-        const trouves = q ? chercher(fiches, q, { max: 7 }) : [];
+        const niveau = niveauDeLEleve();
+        const trouves = q
+            ? chercher(fiches, q, { max: 40 })
+                .map((t, i) => ({ t, i, r: rangSelonLeNiveau(t.fiche, niveau) }))
+                .sort((a, b) => a.r - b.r || a.i - b.i)
+                .slice(0, 7).map(x => x.t)
+            : [];
         if (!q) {
             listeEl.innerHTML = '<li class="mes-ajout-vide">Tape un mot : le nom d\'une notion, '
                 + 'ou « jeu » pour voir les jeux.</li>';
@@ -188,7 +218,8 @@ export function ouvrirAjout() {
             <li><button type="button" class="mes-ajout-choix${choisi === t.fiche.id ? ' is-actif' : ''}"
                 data-id="${t.fiche.id}">
                 <span class="mes-ajout-choix-titre">${echapper(t.fiche.titre)}</span>
-                <span class="mes-ajout-choix-sous">${echapper((t.fiche.chemin || []).join(' · '))}</span>
+                <span class="mes-ajout-choix-sous">${echapper([niveauxLisibles(t.fiche), ...(t.fiche.chemin || [])]
+                    .filter(Boolean).join(' · '))}</span>
             </button></li>`).join('');
         listeEl.querySelectorAll('[data-id]').forEach(b => {
             b.onclick = () => {

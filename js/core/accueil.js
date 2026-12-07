@@ -194,13 +194,17 @@ export function bilanExercice({ repondues = 0, justes = 0, titre = '', lecon = '
         return { verdict: 'court', taux: null, titre: '', texte: '', relancer: false };
     }
     const taux = justes / repondues;
+    // CE QU'ON COMPTE ICI, CE SONT DES ESSAIS, ET ÇA SE DIT. Posée sur l'écran
+    // de fin d'étape — qui compte des QUESTIONS —, la carte écrivait « 4 sur
+    // 8 » par-dessus « Tout trouvé ! 4 sur 4 » : deux nombres, le même mot,
+    // l'un des deux faux aux yeux de l'élève (balayage de décembre, ligne B6).
+    const compte = `${justes} juste${justes > 1 ? 's' : ''} en ${repondues} essai${repondues > 1 ? 's' : ''}`;
 
     if (taux < seuil) {
         return {
             verdict: 'loupe', taux, relancer: true,
             titre: 'On reprend calmement.',
-            texte: `${justes} bonne${justes > 1 ? 's' : ''} réponse${justes > 1 ? 's' : ''} sur ${repondues}`
-                + `${titre ? ` en « ${titre} »` : ''} : ce n'est pas toi, c'est que la règle n'est pas encore posée. `
+            texte: `${compte}${titre ? ` en « ${titre} »` : ''} : ce n'est pas toi, c'est que la règle n'est pas encore posée. `
                 + `Relis-la, regarde l'exemple, puis on recommence — cette fois avec le robot si tu veux.`,
             lecon
         };
@@ -209,12 +213,12 @@ export function bilanExercice({ repondues = 0, justes = 0, titre = '', lecon = '
         return {
             verdict: 'reussi', taux, relancer: false,
             titre: 'Bravo !',
-            texte: `${justes} sur ${repondues}${titre ? ` en « ${titre} »` : ''}. C'est acquis : tu peux monter d'un cran.`
+            texte: `${compte}${titre ? ` en « ${titre} »` : ''}. C'est acquis : tu peux monter d'un cran.`
         };
     }
     return {
         verdict: 'moyen', taux, relancer: false,
         titre: 'C\'est en train de rentrer.',
-        texte: `${justes} sur ${repondues}${titre ? ` en « ${titre} »` : ''}. Encore une série et ce sera solide.`
+        texte: `${compte}${titre ? ` en « ${titre} »` : ''}. Encore une série et ce sera solide.`
     };
 }

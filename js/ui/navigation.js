@@ -11,6 +11,7 @@ import { estJeuCatalogue } from '../core/revue.js';
 import { cheminsDe, modeRangement, setModeRangement, RANGEMENTS, HORS_CHAPITRE, familleSiNumerote }
     from '../core/rangement.js';
 import { ficheDe } from './rechercheUI.js';
+import { plusSvg } from './icones.js';
 import { dansLaZoneDeDepot } from './zoneDeDepotParcours.js';
 import { montrerApercu, fermerApercu, laisserPartir, retenir, glissementEnCours } from './apercuTiroir.js';
 import { pendantLeGlissement, arreterLeDefilement, brancherDefilementGlisse }
@@ -139,7 +140,11 @@ export function createLibraryItem(exo, { horsDossier = false } = {}) {
     (pile || item).appendChild(titleSpan);
 
     const btnAdd = document.createElement('button');
-    btnAdd.textContent = '➕';
+    // UN « PLUS » DESSINÉ, et non ➕ : l'émoji est un carré de couleur dont la
+    // forme change d'un appareil à l'autre, posé à côté des pastilles au trait
+    // de la même ligne (balayage de décembre, ligne E8). Il prend la couleur
+    // du texte, donc celle du thème.
+    btnAdd.innerHTML = plusSvg(18);
     btnAdd.className = 'teacher-only';
     btnAdd.title = 'Ajouter au parcours';
     btnAdd.setAttribute('aria-label', `Ajouter ${exo.title} au parcours`);
@@ -147,6 +152,10 @@ export function createLibraryItem(exo, { horsDossier = false } = {}) {
     btnAdd.style.border = 'none';
     btnAdd.style.cursor = 'pointer';
     btnAdd.style.fontSize = '1.2rem';
+    btnAdd.style.color = 'var(--primary-texte)';
+    btnAdd.style.display = 'inline-flex';
+    btnAdd.style.alignItems = 'center';
+    btnAdd.style.justifyContent = 'center';
 
     btnAdd.onclick = (e) => {
         e.stopPropagation();

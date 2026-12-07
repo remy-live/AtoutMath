@@ -229,7 +229,11 @@ export function avancementDuRun(run, maintenant = Date.now()) {
         titre: enPlan.titre || '',
         posees: poseesIci,
         prevues: Number(enPlan.questions) || 0,
-        justes: justesIci
+        justes: justesIci,
+        // L'EXERCICE DE L'ÉTAPE OÙ IL EST — et non le dernier répondu. Voir
+        // `ficheDeLEleve` : entre deux étapes, « Laisse tomber celui-là »
+        // visait l'exercice fini (balayage de décembre, ligne D6).
+        exerciseId: enPlan.exerciseId || null
     } : null;
 
     // LES QUESTIONS FAITES : celles des étapes closes, plus celles de l'étape

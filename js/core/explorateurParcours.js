@@ -192,19 +192,28 @@ export function ordonner(resumes, ordre = 'recent') {
 }
 
 /**
- * CHERCHER PAR LE NOM, SANS DEMANDER L'ORTHOGRAPHE EXACTE.
+ * CHERCHER PAR LE NOM ET PAR CE QU'IL CONTIENT, SANS DEMANDER L'ORTHOGRAPHE.
  *
  * Sans accent et sans casse : un professeur qui cherche « equations » doit
  * trouver « Équations », et celui qui tape « FRACTIONS » aussi. On coupe la
  * recherche en mots, et tous doivent s'y retrouver — dans n'importe quel ordre.
  * « mardi fractions » trouve « Fractions du mardi ».
+ *
+ * LES ACTIVITÉS COMPTENT AUSSI. On ne cherchait que dans le nom, et
+ * « pythagore » ne retrouvait pas « Séance du 12 mars » qui le contient
+ * (balayage de décembre, ligne D10) : on se souvient de ce qu'on a mis dans
+ * une séance bien plus souvent que du nom qu'on lui a donné. Les titres des
+ * activités — ceux du catalogue, que `resumeDeParcours` a déjà retrouvés —
+ * entrent donc dans le texte cherché, et chaque mot peut venir de l'un ou de
+ * l'autre : « mardi pythagore » trouve la séance du mardi qui le contient.
  */
 export function chercher(resumes, texte) {
     const q = sansAccent(String(texte || '').toLowerCase()).trim();
     if (!q) return resumes || [];
     const mots = q.split(/\s+/).filter(Boolean);
     return (resumes || []).filter(r => {
-        const dans = sansAccent(String(r.nom).toLowerCase());
+        const titres = (r.etapes || []).map(e => e.titre || '').join(' ');
+        const dans = sansAccent(`${r.nom} ${titres}`.toLowerCase());
         return mots.every(m => dans.includes(m));
     });
 }
@@ -269,7 +278,7 @@ export function vueDeLExplorateur(entrees, dossiers, opts = {}) {
         if (!trouves.length) {
             return {
                 mode: 'recherche', sections: [], total: 0,
-                message: `Aucun parcours ne porte « ${recherche} » dans son nom.`
+                message: `Aucun parcours ne porte « ${recherche} », ni dans son nom ni dans ses activités.`
             };
         }
         return {

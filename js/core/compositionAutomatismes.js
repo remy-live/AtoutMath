@@ -295,7 +295,7 @@ export function feuille(cases, niveau, graine) {
             numero: i + 1, theme: c.theme, clef: String(c.clef), nom: t ? t.nom : c.theme,
             recent: !!c.recent, depuis: c.depuis || null, manque: !q,
             html: q ? (q.item.prompt.html || '') : '', texte: q ? q.item.prompt.text : '',
-            cases: q ? casesDe(q.item) : 1, reponse: q ? reponseLisible(q.item.answer) : '',
+            cases: q ? casesDe(q.item) : 1, reponse: q ? reponseLisible(q.item) : '',
             exercice: q ? q.exerciseId : null
         };
     });

@@ -119,8 +119,22 @@ export class ItemSession {
         // tout : « Quel est ce solide ? » est le même pour tous les dessins du
         // Nom des Solides, qui ne se reconnaissent qu'à leur figure. Sans elle,
         // chaque dessin passait pour une question déjà posée.
-        this._clef = (it) => (it && it.meta && it.meta.clef)
-            || (it && it.prompt && it.prompt.text) || '';
+        //
+        // ET L'ÉNONCÉ SEUL NE SUFFIT PAS : 27 exercices posent TOUTES leurs
+        // questions sous le même texte (« Quelle fraction est marquée par la
+        // croix rouge ? », « Quelle affirmation est vraie ? »). Toute question y
+        // passait pour déjà posée, les douze retirages échouaient, et le hasard
+        // décidait seul : la même graduation revenait deux fois de suite 27
+        // fois sur 400 (balayage de décembre, ligne B11). La clef par défaut
+        // est donc l'énoncé ET la bonne réponse telle qu'on la lit.
+        this._clef = (it) => {
+            if (!it) return '';
+            if (it.meta && it.meta.clef) return it.meta.clef;
+            const texte = (it.prompt && it.prompt.text) || '';
+            if (!texte) return '';
+            const lu = reponseLisibleDe(it);
+            return `${texte}|${lu != null ? lu : String(it.answer ?? '')}`;
+        };
         // L'ESCALIER DE L'AIDE VIT SUR LA SESSION, pas sur l'activité.
         //
         // Il doit survivre au passage du QCM au pavé numérique — c'est même
@@ -221,6 +235,11 @@ export class ItemSession {
         // porter le MÊME rang.
         const rang = this.depuis + this.history.length;
         let item = null;
+        // SI TOUT A DÉJÀ ÉTÉ POSÉ, AU MOINS PAS LA MÊME DEUX FOIS DE SUITE. Un
+        // petit exercice épuise ses questions avant la fin de la série : on
+        // garde alors le premier tirage qui n'est pas la question d'avant,
+        // plutôt que le douzième venu (ligne B11).
+        let pasLaPrecedente = null;
         for (let tirage = 0; tirage < (forcee ? 1 : TIRAGES_MAX); tirage++) {
             if (tirage) seed = randomSeed();
             item = this._tirer(seed, rang, forcee ? this.rejeu : null);
@@ -228,12 +247,15 @@ export class ItemSession {
             // UNE GRAINE IMPOSÉE NE SE REDISCUTE PAS : c'est un retour en
             // arrière (`rewind`), ou la question que le professeur veut voir
             // telle que l'élève l'a eue sous les yeux. La reposer est le but.
-            if (forcee || !clef || !this.dejaPosees.has(clef)) break;
+            if (forcee || !clef || !this.dejaPosees.has(clef)) { pasLaPrecedente = null; break; }
+            if (!pasLaPrecedente && clef !== this._derniereClef) pasLaPrecedente = { seed, item };
         }
+        if (pasLaPrecedente) ({ seed, item } = pasLaPrecedente);
         if (rejeuPose) this.rejeu = null;
         this.history.push(seed);
         const clefPosee = this._clefDe(item);
         if (clefPosee) this.dejaPosees.add(clefPosee);
+        this._derniereClef = clefPosee;
 
         return this._finirItem(item);
     }

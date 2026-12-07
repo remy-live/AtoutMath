@@ -108,15 +108,27 @@ function scoreMot(fiche, mot) {
     return scoreTel(fiche, mot.slice(0, -1));
 }
 
+// UN MOT SE CHERCHE PAR SON DÉBUT, PAS AU MILIEU D'UN AUTRE.
+//
+// « aire » rendait 87 cartes — « linéaire », « vocabulaire », « parallèles,
+// perpendiculaires » — et « ratio » 45, toutes par « opération », sans un seul
+// exercice sur les ratios (balayage de décembre, ligne D5). Les premiers rangs
+// étaient bons ; c'est la queue de liste qui faisait douter de la recherche.
+// Un mot trouvé ailleurs qu'au début d'un mot ne compte plus que dans le
+// titre, et seulement s'il est long : « fraction » dans « Les Fractions »
+// oui, « aire » dans « linéaire » non.
+const DEDANS_MIN = 6;
+const unMotCommencePar = (texte, mot) => texte.split(' ').some(m => m.startsWith(mot));
+
 function scoreTel(fiche, mot) {
     const titre = fiche._titre;
     if (titre.startsWith(mot)) return POINTS.titreDebut;
-    if (titre.split(' ').some(m => m.startsWith(mot))) return POINTS.titreMot;
-    if (titre.includes(mot)) return POINTS.titreDedans;
-    if (fiche._chemin.some(c => c.includes(mot))) return POINTS.chemin;
+    if (unMotCommencePar(titre, mot)) return POINTS.titreMot;
+    if (mot.length >= DEDANS_MIN && titre.includes(mot)) return POINTS.titreDedans;
+    if (fiche._chemin.some(c => unMotCommencePar(c, mot))) return POINTS.chemin;
     if (fiche._niveaux.some(n => n.includes(mot))) return POINTS.niveau;
-    if (fiche._motsCles.some(k => k.includes(mot))) return POINTS.motCle;
-    if (fiche._texte.includes(mot)) return POINTS.texte;
+    if (fiche._motsCles.some(k => unMotCommencePar(k, mot))) return POINTS.motCle;
+    if (unMotCommencePar(fiche._texte, mot)) return POINTS.texte;
     if (fiche._chemin.some(c => c.split(' ').some(m => memeRacine(m, mot)))) return POINTS.racineChemin;
     if (titre.split(' ').some(m => memeRacine(m, mot))) return POINTS.racineTitre;
     return 0;

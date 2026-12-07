@@ -201,7 +201,7 @@ const formeRetenue = () => {
     } catch (e) { return FORME_PAR_DEFAUT; }
 };
 import { enMinutes } from './leMoment.js';
-import { ficheDeLEleve, gestesPossibles, pourquoiDebloquer } from '../core/ficheEleve.js';
+import { ficheDeLEleve, gestesPossibles, pourquoiDebloquer, exerciceCourant } from '../core/ficheEleve.js';
 import { notionsAReprendre, notionsComprises, resumeDeClasse, enHeures,
     ORDRES_DU_BILAN, trieurDuBilan, elevesPourLesFeuilles,
     SEUIL_DU_SERVEUR } from '../core/bilanClasse.js';
@@ -1184,10 +1184,19 @@ function directHtml() {
     // ce même écran. Voir l'interrupteur, plus bas.
     const enTuiles = vue.formeDuDirect === 'tuiles';
     if (!eleves.length) {
+        // LA CONSIGNE SUIT L'ÉTAT DE LA PORTE. « Dictez le code de classe »
+        // sous un en-tête qui dit « porte fermée » — l'état PAR DÉFAUT — ne peut
+        // pas marcher : le portail n'a aucun champ pour un code de classe, et le
+        // serveur répond « Cette classe ne s'ouvre qu'avec le billet donné par
+        // ton professeur » (balayage de décembre, ligne D8). Porte fermée, on
+        // parle des billets ; ouverte, du code.
+        const porte = etatDuCodeDeClasse(vue.reglagesSite ? vue.reglagesSite.inscriptionLibre : null);
         return `<div class="ec-vide ec-vide--invite">
             <p class="ec-vide-grand">Personne dans cette classe pour l'instant.</p>
-            <p>Dictez le code de classe, ou collez votre liste dans l'onglet
-               <b>Les élèves</b>.</p>
+            <p>${porte.ouvert === false
+                ? 'Collez votre liste dans l\'onglet <b>Les élèves</b>, puis imprimez les billets : '
+                    + 'chaque élève entre avec le sien.'
+                : 'Dictez le code de classe, ou collez votre liste dans l\'onglet <b>Les élèves</b>.'}</p>
         </div>`;
     }
     const enLigne = eleves.filter(e => estEnLigne(e.vu, maintenant)).length;
@@ -1457,7 +1466,7 @@ function rangHtml(e, maintenant) {
             <span class="ec-rang-quand">${esc(depuis(e.vu, maintenant))}</span>
         </div>
         <div class="ec-rang-quoi">
-            ${e.exo ? `<span class="ec-exo">${esc(nomDExercice(e.exo))}</span>`
+            ${exerciceCourant(e) ? `<span class="ec-exo">${esc(nomDExercice(exerciceCourant(e)))}</span>`
                     : '<span class="ec-note">—</span>'}
             ${avanceHtml(e.avancement, e.quand, maintenant)}
         </div>
@@ -1466,7 +1475,7 @@ function rangHtml(e, maintenant) {
             <button type="button" class="ec-mini" data-mot-eleve="${esc(e.id)}"
                     data-prenom="${esc(e.prenom)}" title="Lui écrire un mot">mot</button>
             <button type="button" class="ec-mini ec-mini--indice" data-indice-eleve="${esc(e.id)}"
-                    data-prenom="${esc(e.prenom)}" data-exo="${esc(e.exo || '')}"
+                    data-prenom="${esc(e.prenom)}" data-exo="${esc(exerciceCourant(e) || '')}"
                     title="Lui souffler un coup de pouce, sans l'interrompre">indice</button>
             ${ecranDeSeanceActif() ? `
             <button type="button" class="ec-mini${e.profilOuvert ? ' ec-mini--rendu' : ''}"
@@ -1539,9 +1548,9 @@ function ficheHtml(e, maintenant) {
             <button type="button" class="ec-bouton ec-bouton--doux" data-mot-eleve="${esc(e.id)}"
                     data-prenom="${esc(e.prenom)}"${g.mot ? '' : ' disabled'}>Lui \u00e9crire</button>
             <button type="button" class="ec-bouton ec-bouton--doux" data-indice-eleve="${esc(e.id)}"
-                    data-prenom="${esc(e.prenom)}" data-exo="${esc(e.exo || '')}"${
+                    data-prenom="${esc(e.prenom)}" data-exo="${esc(exerciceCourant(e) || '')}"${
                     g.indice ? '' : ' disabled'}>Coup de pouce</button>
-            <button type="button" class="ec-bouton ec-bouton--doux" data-voir-exo="${esc(e.exo || '')}"
+            <button type="button" class="ec-bouton ec-bouton--doux" data-voir-exo="${esc(exerciceCourant(e) || '')}"
                     data-prenom="${esc(e.prenom)}" data-graine="${esc(f.graine || '')}"
                     data-reglages="${esc(f.reglages ? JSON.stringify(f.reglages) : '')}"${
                     g.indice ? '' : ' disabled'}
@@ -1550,7 +1559,7 @@ function ficheHtml(e, maintenant) {
                         : 'Son étape, avec SES réglages. Il n\'a pas encore dit quelle question il a sous les yeux : ce sera le même travail, pas forcément la même question. Pour voir ce qu\'il a sous les yeux, c\'est « Ouvrir son poste », dans Les élèves.'}"
                     >${f.graine ? 'Sa question, chez moi' : 'Son exercice, chez moi'}</button>
             <button type="button" class="ec-bouton" data-saut-eleve="${esc(e.id)}"
-                    data-exo="${esc(e.exo || '')}" data-prenom="${esc(e.prenom)}"${
+                    data-exo="${esc(exerciceCourant(e) || '')}" data-prenom="${esc(e.prenom)}"${
                     g.debloquer ? '' : ' disabled'}
                     title="${g.debloquer
                         ? 'Il pourra passer cet exercice. L\'\u00e9tape ne comptera ni pour ni contre lui.'
@@ -1847,7 +1856,7 @@ function tuileHtml(v) {
             <button type="button" class="ec-mini" data-mot-eleve="${esc(e.id)}"
                     data-prenom="${esc(e.prenom)}" title="Lui écrire un mot">mot</button>
             <button type="button" class="ec-mini ec-mini--indice" data-indice-eleve="${esc(e.id)}"
-                    data-prenom="${esc(e.prenom)}" data-exo="${esc(e.exo || '')}"
+                    data-prenom="${esc(e.prenom)}" data-exo="${esc(exerciceCourant(e) || '')}"
                     title="Lui souffler un coup de pouce">indice</button>
         </div>
     </div>`;
@@ -1889,19 +1898,36 @@ function tuileHtml(v) {
  * que rien ne rougisse — c'est le défaut que la sonde vient d'attraper sur
  * l'écran « aucune séance donnée », qui sortait avant le bandeau.
  */
+// CHAQUE EXPLICATION SOUS SON BOUTON. Les trois boutons et les deux phrases
+// étaient cinq enfants à plat d'une rangée qui passe à la ligne : « 10 minutes
+// de jeux de maths, en un clic » tombait à droite de « Aperçu » et se lisait
+// comme SA légende, et au téléphone les trois boutons sortaient en dents de
+// scie (balayage de décembre, ligne E7). Chaque lanceur est maintenant UN bloc
+// — ses boutons, puis sa phrase dessous —, et les deux blocs se rangent côte
+// à côte quand la place le permet, l'un sous l'autre sinon.
 function boutonExpressHtml() {
-    return `<button type="button" class="ec-bouton ec-bouton--express"
-            data-session-express="${MINUTES_PAR_DEFAUT}">⚡ Session express</button>
-        <button type="button" class="ec-bouton ec-bouton--doux"
-            data-express-apercu="${MINUTES_PAR_DEFAUT}"
-            title="Voir les jeux de la session, et l'essayer comme un élève, avant de la lancer">👁 Aperçu</button>
-        <span class="ec-note">${MINUTES_PAR_DEFAUT} minutes de jeux de maths, en un clic —
-            avec son code à dicter.</span>
-        <button type="button" class="ec-bouton ec-bouton--express"
-            data-epreuve-auto="1">📝 Épreuve d'automatismes</button>
-        <span class="ec-note">Dix questions tirées de ce que la classe a déjà vu, ${MINUTES_EPREUVE} minutes,
-            sans calculatrice, notée sur 10 — le même sujet pour toute la classe.
-            On voit le sujet, et on peut l'essayer, avant de lancer.</span>`;
+    return `<div class="ec-lanceurs">
+        <div class="ec-lanceur">
+            <div class="ec-lanceur-boutons">
+                <button type="button" class="ec-bouton ec-bouton--express"
+                    data-session-express="${MINUTES_PAR_DEFAUT}">⚡ Session express</button>
+                <button type="button" class="ec-bouton ec-bouton--doux"
+                    data-express-apercu="${MINUTES_PAR_DEFAUT}"
+                    title="Voir les jeux de la session, et l'essayer comme un élève, avant de la lancer">👁 Aperçu</button>
+            </div>
+            <span class="ec-lanceur-dit">${MINUTES_PAR_DEFAUT} minutes de jeux de maths, en un clic —
+                avec son code à dicter.</span>
+        </div>
+        <div class="ec-lanceur">
+            <div class="ec-lanceur-boutons">
+                <button type="button" class="ec-bouton ec-bouton--express"
+                    data-epreuve-auto="1">📝 Épreuve d'automatismes</button>
+            </div>
+            <span class="ec-lanceur-dit">Dix questions tirées de ce que la classe a déjà vu, ${MINUTES_EPREUVE} minutes,
+                sans calculatrice, notée sur 10 — le même sujet pour toute la classe.
+                On voit le sujet, et on peut l'essayer, avant de lancer.</span>
+        </div>
+    </div>`;
 }
 
 /**
@@ -2005,7 +2031,7 @@ function seancesHtml() {
             <p class="ec-vide-grand">Aucune séance donnée à cette classe.</p>
             <p>Ouvrez un parcours dans <b>Préparer</b>, et cochez cette classe
                dans le panneau <b>À qui ce parcours est donné</b>.</p>
-            <p>${boutonExpressHtml()}</p>
+            ${boutonExpressHtml()}
         </div>`;
     }
     const impose = (vue.liste && vue.liste.classe && vue.liste.classe.impose_path_id) || null;
@@ -6120,11 +6146,14 @@ async function brancher(e, redessiner) {
     // vient de cliquer sur LUI.
     if (d.sautEleve) {
         if (!d.exo) { showToast('Il faut qu\'il soit sur un exercice.', 'info'); return; }
+        // UN SEUL BANDEAU, ET AVEC LE NOM. Le serveur répond « Le saut de
+        // « calc-add » est autorisé » — l'identifiant brut : il n'a pas le
+        // catalogue — et l'écran ajoutait le sien par-dessus. Deux bandeaux,
+        // dont un illisible (balayage de décembre, ligne D6). Le nôtre
+        // remplace le sien.
         await fait(reglerUnExercice(cid, d.exo, 'saut', d.sautEleve), (r) => {
             vue.reglages = r.reglages || vue.reglages;
-            showToast(`${d.prenom || 'L\'élève'} pourra passer « ${nomDExercice(d.exo)} ».`,
-                'success');
-        });
+        }, `${d.prenom || 'L\'élève'} pourra passer « ${nomDExercice(d.exo)} ».`);
         return;
     }
 
@@ -6663,7 +6692,9 @@ async function brancher(e, redessiner) {
         }
         await fait(reglerUnExercice(cid, exo, d.retire !== undefined ? 'retire' : 'saut'), (r) => {
             vue.reglages = r.reglages || vue.reglages;
-        });
+        }, d.retire !== undefined
+            ? `« ${nomDExercice(exo)} » est retiré du parcours.`
+            : `Le saut de « ${nomDExercice(exo)} » est autorisé : un bouton « passer » apparaîtra.`);
         return;
     }
 

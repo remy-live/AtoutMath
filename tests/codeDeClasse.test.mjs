@@ -64,8 +64,10 @@ test('LES DEUX ÉCRANS DU PROFESSEUR EMPLOIENT LA MÊME RÈGLE', () => {
     const EC = lire('js/ui/espaceClasses.js');
     // La carte, dans la liste des classes ; et le sous-titre, à l'intérieur de
     // la classe. S'il n'y en avait qu'un, il suffirait d'entrer dans la classe
-    // pour retrouver la promesse qu'on vient de retirer.
-    assert.equal((EC.match(/etatDuCodeDeClasse\(/g) || []).length, 2);
+    // pour retrouver la promesse qu'on vient de retirer. LE TROISIÈME est la
+    // classe vide : « Dictez le code de classe » sous « porte fermée » ne
+    // pouvait pas marcher (balayage de décembre, ligne D8).
+    assert.equal((EC.match(/etatDuCodeDeClasse\(/g) || []).length, 3);
     assert.match(EC, /data-inscription-libre="0"[\s\S]{0,120}\$\{esc\(porte\.quoiFaire\)\}/);
     // Et le mot après copie vient de la règle, pas d'une chaîne recopiée.
     assert.match(EC, /motApresCopie\(code,/);

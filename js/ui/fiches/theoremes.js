@@ -11,7 +11,7 @@ import {
 import { ECART_NOM, ancrageNom, placeNoms } from '../../core/thales.js';
 import { LIGNES_CADRE as LIGNES_CADRE_Q } from '../../core/generators/thalesRedactionFiche.js';
 import { cotesDe as cotesDePythagore, etapesCalcul as etapesCalculPythagore, ligneEnTexte as ligneEnTextePythagore } from '../../core/pythagore.js';
-import { encre, pourPdf } from '../ficheRendu.js';
+import { encre, pourPdf, dessinerExposant } from '../ficheRendu.js';
 import { pointsDe as pointsDeTrigo } from '../../core/trigonometrie.js';
 import { trame as trameRaisonnement } from '../../core/raisonnement.js';
 
@@ -647,11 +647,22 @@ function dessinerPythagorePdf(doc, item, slot, solution, champ) {
  * d'un PDF ne connaissent pas « √ » — il en sortait un « V », et « V225 » n'est
  * pas ce qu'on demande d'écrire. On trace donc le radical : la potence et sa
  * barre au-dessus du nombre.
+ *
+ * ET LES EXPOSANTS SE DESSINENT LEVÉS, comme sur le reste de la feuille. Cette
+ * ligne passait par `pourPdf`, le chemin de secours, qui met un chapeau après
+ * un chiffre pour que « 10³ » et « 10⁴ » s'écrivent pareil : le corrigé de
+ * Pythagore disait donc « MN² = 5^2 − 4^2 », juste sous « NP² = MN² + MP² »
+ * (balayage de décembre, ligne D11). `dessinerExposant` est celui des énoncés :
+ * même corps réduit, même hauteur, après une lettre comme après un chiffre.
  */
-function ecrireAvecRacines(doc, texte, x0, y, corps) {
+export function ecrireAvecRacines(doc, texte, x0, y, corps) {
     let x = x0;
-    for (const morceau of String(texte).split(/(√\d+)/)) {
+    for (const morceau of String(texte).split(/(√\d+|[\u2070\u00B9\u00B2\u00B3\u2074-\u2079\u207B]+)/)) {
         if (!morceau) continue;
+        if (/^[\u2070\u00B9\u00B2\u00B3\u2074-\u2079\u207B]+$/.test(morceau)) {
+            x += dessinerExposant(doc, morceau, x, y, corps);
+            continue;
+        }
         const rac = /^√(\d+)$/.exec(morceau);
         if (!rac) { doc.text(pourPdf(morceau), x, y); x += doc.getTextWidth(pourPdf(morceau)); continue; }
         const n = rac[1];

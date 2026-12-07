@@ -383,6 +383,8 @@ function avancementDeRun(?array $run, ?int $maintenant = null): ?array
         'posees'  => $poseesIci,
         'prevues' => (int) ($enPlan['questions'] ?? 0),
         'justes'  => $justesIci,
+        // L'exercice de l'étape où il est : voir js/core/avancement.js.
+        'exerciseId' => $enPlan['exerciseId'] ?? null,
     ] : null;
 
     // LES QUESTIONS D'AVANT SE LISENT DANS LE PLAN : elles ont été répondues

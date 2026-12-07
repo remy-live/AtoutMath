@@ -3081,6 +3081,20 @@ html[data-point="plus"] .pt-croix { display: none; }
 .run-screen-title--ko { color: var(--warning-texte); }
 .run-screen-text { font-size: 1.1rem; color: var(--text-main); max-width: 480px; line-height: 1.5; }
 .run-screen-btn { font-size: 1.25rem; padding: 14px 32px; margin-top: 10px; }
+/* LE BOUTON PRINCIPAL DE L'ÉLÈVE EST PLEIN. « Commencer ma séance » et « Voir
+   mon bilan » portaient l'habit d'un ONGLET choisi (`.btn-toggle.active` :
+   fond blanc, texte indigo), pendant que toutes les autres actions
+   principales — « Entrer », « Réviser » — sont pleines : le bouton le plus
+   important de sa journée était le moins appuyé de son écran (balayage de
+   décembre, ligne E6). « Refaire pour m'améliorer » garde son habit doux. */
+.btn-toggle.active.run-screen-btn:not(.run-screen-btn--doux),
+.btn-toggle.active.path-ouvrir-seance {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+}
+@media (hover: hover) {
+    .btn-toggle.active.run-screen-btn:not(.run-screen-btn--doux):hover,
+    .btn-toggle.active.path-ouvrir-seance:hover { background: var(--primary-hover); }
+}
 /* « REFAIRE POUR M'AMÉLIORER » EST UNE OFFRE, PAS UNE CONSIGNE.
    Il est plus petit et plus discret que « Continuer » : l'élève qui veut
    avancer ne doit pas hésiter une seconde entre les deux, et celui qui veut
@@ -11860,6 +11874,11 @@ html[data-theme="dark"] .ad-col--moins .ad-col-titre { color: #93c5fd; }
     .ls-layout { gap: 10px; }
     .ls-clavier { gap: 5px; }
     .ls-t { min-height: 44px; font-size: 1.2rem; }
+    /* ET LE « ² » GARDE SA TAILLE. La règle d'au-dessus, de même poids et
+       écrite plus bas, ramenait la touche de l'exposant à 19,2 px, comme « x »
+       — la « poussière dans le coin du bouton » qu'on avait corrigée plus haut
+       (balayage de décembre, ligne E3). */
+    .ls-t.ls-t--expo { font-size: 1.9rem; }
     .ls-note { min-height: 3.6em; font-size: .85rem; }
 }
 
@@ -13329,6 +13348,19 @@ body.teacher-mode #view-accordion summary:active { cursor: grabbing; }
     font-size: clamp(.74rem, 2.3cqw, .95rem);
 }
 .fa-touche--ok:disabled { opacity: .45; cursor: default; }
+/* AU DOIGT, QUARANTE-QUATRE PIXELS. Les touches faisaient 36 × 38 px au
+   téléphone — sous le plancher tactile, dont la règle générale les exclut par
+   `[class*="touche"]`, à juste titre pour les grilles et à tort pour ce pavé de
+   six colonnes — alors qu'il restait plus de 200 px vides dessous (balayage de
+   décembre, ligne F2). Six colonnes de 44 px tiennent dans 390 px, gouttières
+   comprises. Les cases de la fraction (29 × 23 px), qu'on touche pour choisir
+   où l'on écrit, gagnent la même zone de toucher SANS grandir à l'écran : une
+   case de 44 px de haut déformerait la fraction écrite dans le cahier. */
+@media (pointer: coarse) {
+    .fa-touche { min-width: 44px; min-height: 44px; }
+    .fa-case { position: relative; }
+    .fa-case::before { content: ''; position: absolute; inset: -11px -8px; }
+}
 .fa-note {
     min-height: 2.2em; max-width: 40em; text-align: center; line-height: 1.3;
     font-size: clamp(.7rem, max(2.2cqw, 2.2cqh), .9rem); color: var(--danger-texte); font-weight: 600;

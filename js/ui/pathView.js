@@ -687,7 +687,23 @@ export function renderStudentPathView() {
  * tenir d'accord ; on emprunte celui qui existe.
  */
 function sectionSansParcours(box) {
-    const etat = instantane().etat;
+    const { etat, pret } = instantane();
+
+    // ON NE DIT « RIEN » QU'APRÈS AVOIR REGARDÉ. Au démarrage, les séances ne
+    // sont pas encore lues : `etat` est vide parce qu'on ne sait pas, pas parce
+    // qu'il n'y a rien. L'écran disait pourtant « Ton professeur ne t'a rien
+    // donné » — caché sous le voile de chargement 8 fois sur 10, mais RESTÉ à
+    // l'écran 2 fois sur 10, encore là au bout de 30 s une fois sur 8 : la
+    // relecture redessinait l'autre accueil, pas celui-ci (balayage de
+    // décembre, ligne C4). On attend, et `maSeance.rafraichir` redessine cet
+    // écran-ci quand il a lu.
+    if (!pret) {
+        box.innerHTML = `
+            <h2 class="path-section-title">Ta séance</h2>
+            <div class="empty-state-msg" data-seance-en-lecture>Je regarde si ton professeur
+            t'a donné une séance…</div>`;
+        return box;
+    }
 
     // RIEN À FAIRE, POUR DE VRAI. C'est le seul cas où le message d'avant
     // disait la vérité — et l'on peut alors parler de code, puisque c'est bien

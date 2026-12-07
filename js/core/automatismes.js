@@ -35,6 +35,7 @@
 // Aucun DOM ici : on reçoit des réglages, on rend des questions.
 
 import { makeRng } from './ids.js';
+import { reponseLisibleDe } from './reponseLisible.js';
 import { getGenerator } from './registry.js';
 import { getExerciseById } from '../data/catalog.js';
 import { makePath, makeStep } from './path.js';
@@ -493,9 +494,24 @@ export function niveauDuTaux(justes, posees) {
 
 // ── LE SUJET, POUR LE PAPIER ─────────────────────────────────────────────
 
-/** La réponse telle qu'on l'écrit : virgule, vrai signe moins, fraction a/b. */
-export function reponseLisible(rep) {
-    const m = String(rep).split('|').map(x => x.replace('.', ',').replace(/^-/, '−'));
+/**
+ * La réponse telle qu'on l'écrit : virgule, vrai signe moins, fraction a/b.
+ *
+ * DONNE-LUI LA QUESTION, PAS SA SEULE RÉPONSE. Lue seule, toute réponse en
+ * deux cases passait pour une fraction : « 228 minutes en heures et minutes »
+ * était corrigé « 3/48 », empilé, chez l'élève comme dans le bilan question par
+ * question du professeur (balayage de décembre, ligne A6). La question, elle,
+ * sait comment se lisent ses cases — une fraction dans son énoncé, ou
+ * « {0} h {1} min » — : c'est `reponseLisibleDe`, la même règle que partout.
+ * Une valeur seule garde l'ancienne lecture, pour qui n'a que la valeur.
+ */
+export function reponseLisible(repOuQuestion) {
+    if (repOuQuestion && typeof repOuQuestion === 'object' && 'answer' in repOuQuestion) {
+        const lu = reponseLisibleDe(repOuQuestion);
+        if (lu != null) return lu;
+        repOuQuestion = repOuQuestion.answer;
+    }
+    const m = String(repOuQuestion).split('|').map(x => x.replace('.', ',').replace(/^-/, '−'));
     return m.length === 2 ? `${m[0]}/${m[1]}` : m.join(' ; ');
 }
 
@@ -512,7 +528,7 @@ export function sujetDeLEpreuve({ niveau = NIVEAU_PAR_DEFAUT, themes = null, cle
         const it = automatismesGenerator.generate(params, { index: i });
         return { numero: i + 1, theme: it.meta.automatisme.theme, nom: it.meta.automatisme.nom,
             html: it.prompt.html || '', texte: it.prompt.text, cases: it.meta.automatisme.cases,
-            reponse: reponseLisible(it.answer) };
+            reponse: reponseLisible(it) };
     });
 }
 
@@ -557,7 +573,7 @@ export function correctionDeLaDerniere(lignes = []) {
         const sujet = questionDuTheme(q.theme, niveau, derniere.graine, q.clef ?? rang);
         return { rang, theme: q.theme, nom: (themeDe(q.theme) || { nom: q.theme }).nom,
             texte: sujet ? sujet.item.prompt.text : '', html: sujet ? (sujet.item.prompt.html || '') : '',
-            reponse: sujet ? reponseLisible(sujet.item.answer) : '', justes: q.justes, posees: q.posees };
+            reponse: sujet ? reponseLisible(sujet.item) : '', justes: q.justes, posees: q.posees };
     });
     return { graine: derniere.graine, niveau, copies: derniere.copies, questions };
 }

@@ -47,6 +47,30 @@ import {
     paramMarches, marchesCochees, marcheAuRang, conseilProgression, totalDe
 } from '../progression.js';
 
+/**
+ * CE QUI NE VA PAS DANS UNE EXPRESSION QUI N'EST PAS ÉGALE À LA BONNE : le
+ * terme, sans sa valeur.
+ *
+ * Balayage de décembre (docs/audit-2026-12.md, ligne A8) : pour 2(x + 4),
+ * l'élève valide « 2×x + 2×4 », puis tape « 2x + 9 ». Il lisait « Le facteur
+ * multiplie CHAQUE terme de la parenthèse » — c'était fait, et juste — et
+ * « l'exposant, lui, ne bouge pas », dans une expression sans exposant. Sa
+ * faute était un produit : 2 × 4. On lui dit donc QUEL terme ne va pas, du
+ * plus haut degré au nombre seul, et l'on ne donne pas sa valeur : il lui
+ * reste un essai, et le refaire est le travail.
+ */
+function termeQuiNeVaPas(lu, attendu) {
+    let a, b;
+    try { a = P.coefficients(lu); b = P.coefficients(attendu); } catch (e) { return ''; }
+    for (let d = Math.max(a.length, b.length) - 1; d >= 0; d--) {
+        if ((a[d] || 0) === (b[d] || 0)) continue;
+        if (d === 0) return 'Le nombre seul ne va pas : refais la multiplication qui le donne.';
+        if (d === 1) return 'Le terme en x ne va pas : refais les produits qui donnent des x, puis réunis-les.';
+        return `Le terme en x${d === 2 ? '²' : '³'} ne va pas : refais le produit qui le donne.`;
+    }
+    return '';
+}
+
 const M = '−';
 
 // ── LES TERMES, ET COMMENT ON LES ÉCRIT ─────────────────────────────────────
@@ -991,7 +1015,7 @@ const fabriquer = ({ id, label, liste, groupes, ancien }) => ({
                         pourquoi: 'Je n\'arrive pas à lire cette expression. '
                             + 'Écris-la avec les touches, par exemple 2x² + 3x − 5.' };
                 }
-                if (!P.egaux(lu, q.poly)) return { juste: false };
+                if (!P.egaux(lu, q.poly)) return { juste: false, pourquoi: termeQuiNeVaPas(lu, q.poly) };
                 // « PUIS RÉDUIS-LA » EST LA MOITIÉ DE LA CONSIGNE, et l'égalité
                 // seule ne la vérifie pas : `lireSaisie` regroupe les termes
                 // semblables en chemin, si bien que 2x + 4x + 30 rentrait

@@ -26,6 +26,7 @@
 
 import { normaliser } from './classes.js';
 import { seancesDe, etatSeance, estRetiree, concerne, ETATS } from './seances.js';
+import { estUnMessage } from './path.js';
 
 /**
  * LA CLÉ D'UN ÉLÈVE — « emma.durand ».
@@ -194,7 +195,10 @@ export function monMot(seance, lien) {
  */
 export function etatDeMaSeance(seance, lien, parcours = null, maintenant = Date.now()) {
     if (!seance || !lien) return null;
-    const etapes = ((seance.path && seance.path.steps) || []);
+    // UN MOT DU PROFESSEUR N'EST PAS UN EXERCICE À FAIRE. Une séance d'un mot
+    // et de quatre exercices annonçait « 5 exercices à faire » (balayage de
+    // décembre, ligne F1). Le mot se lit ; il ne se compte pas.
+    const etapes = ((seance.path && seance.path.steps) || []).filter(s => !estUnMessage(s));
     const total = etapes.length;
     const memeParcours = !!(parcours && seance.path && parcours.id === seance.path.id);
     const faites = memeParcours

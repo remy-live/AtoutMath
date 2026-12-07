@@ -5949,6 +5949,24 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 /* Aucune séance imposée n'est pas une panne : c'est un mode de travail, où
    chacun choisit. On le dit sans alarmer. */
 .ec-encours--aucune { border-left-color: var(--border); border-color: var(--border); }
+/* LES DEUX LANCEURS — session express, épreuve d'automatismes —, chacun avec
+   sa phrase SOUS ses boutons (balayage de décembre, ligne E7). Ils occupent
+   toute une ligne du bandeau, et se rangent en deux colonnes ou en une.
+   Les sélecteurs portent deux classes : « .ec-encours span » donnait à toute
+   phrase un « flex: 1 1 260px », et « .ec-encours button » un
+   « margin-left: auto » qui envoyait chaque bouton au bord droit. */
+.ec-lanceurs {
+    flex: 1 1 100%; margin-top: 6px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px 18px; text-align: left;
+}
+.ec-lanceur { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.ec-lanceur-boutons { display: flex; flex-wrap: wrap; gap: 6px; }
+.ec-lanceur .ec-bouton { margin-left: 0; }
+.ec-lanceur .ec-lanceur-dit {
+    flex: none; font-size: .84rem; line-height: 1.45; color: var(--text-muted);
+}
+.ec-vide .ec-lanceurs { margin-top: 18px; }
 .ec-encours-fil { margin-top: -8px; }
 
 /* LA CASE DU PLEIN ÉCRAN, à côté de « mettre en cours ».

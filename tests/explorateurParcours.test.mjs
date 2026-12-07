@@ -197,6 +197,20 @@ test('les mots se cherchent dans n\'importe quel ordre', () => {
     assert.equal(chercher(l, 'fractions jeudi').length, 0);
 });
 
+test('LA RECHERCHE REGARDE AUSSI LES ACTIVITÉS — balayage de décembre, D10', () => {
+    // « pythagore » doit retrouver la séance qui le contient, quel que soit
+    // son nom ; et un mot du nom, un mot d'une activité, se combinent.
+    const l = [
+        resumeDeParcours(unParcours({ id: 'm', nom: 'Séance du mardi', etapes: [
+            { stepId: 'a', exerciseId: 'geo-pyth', titre: 'Théorème de Pythagore', nbItems: 5 }] })),
+        resumeDeParcours(unParcours({ id: 'j', nom: 'Séance du jeudi' }))
+    ];
+    assert.deepEqual(chercher(l, 'pythagore').map(x => x.id), ['m']);
+    assert.deepEqual(chercher(l, 'mardi theoreme').map(x => x.id), ['m']);
+    assert.deepEqual(chercher(l, 'jeudi pythagore').map(x => x.id), []);
+    assert.deepEqual(chercher(l, 'soustractions').map(x => x.id), ['j']);
+});
+
 test('une recherche vide rend tout, elle ne cache rien', () => {
     const l = [resumeDeParcours(unParcours())];
     assert.equal(chercher(l, '').length, 1);

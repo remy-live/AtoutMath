@@ -149,7 +149,10 @@ test('un exercice vraiment loupé fait réexpliquer et relancer', () => {
     assert.equal(b.verdict, 'loupe');
     assert.equal(b.relancer, true);
     assert.equal(b.lecon, 'Même signe : on ajoute.');
-    assert.match(b.texte, /2 bonnes réponses sur 10/);
+    // DES ESSAIS, ET DITS COMME TELS : posée sur l'écran de fin d'étape, qui
+    // compte des questions, la carte disait « 4 sur 8 » sous « 4 sur 4 »
+    // (balayage de décembre, ligne B6).
+    assert.match(b.texte, /2 justes en 10 essais/);
     // Le ton compte autant que le seuil : on ne dit pas à l'élève qu'il est mauvais.
     assert.match(b.texte, /ce n'est pas toi/);
     assert.ok(b.taux < SEUIL_LOUPE);
@@ -164,6 +167,8 @@ test('un exercice réussi est salué, un exercice moyen encouragé', () => {
     const m = bilanExercice({ repondues: 10, justes: 6 });
     assert.equal(m.verdict, 'moyen');
     assert.equal(m.relancer, false);
+    assert.match(m.texte, /^6 justes en 10 essais\./);
+    assert.doesNotMatch(m.texte, /\d+ sur \d+/, 'la carte écrit encore « N sur M », comme l\'écran d\'étape');
 });
 
 test('les seuils se tiennent : loupé < moyen < réussi, sans trou ni recouvrement', () => {

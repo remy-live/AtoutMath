@@ -928,7 +928,11 @@ export function mount(container, session, opts = {}) {
             // ON SOUMET LA FORME NORMALISÉE quand elle est juste : le journal
             // et le carnet d'erreurs n'ont pas à conserver quinze écritures du
             // même résultat selon que l'élève a mis des espaces ou non.
-            const result = session.submit(juste ? String(item.answer) : saisie, { element: champ });
+            // LE POURQUOI DE L'ITEM VA AUSSI À LA CARTE. Sans lui, la carte
+            // prenait l'indice suivant — « le facteur multiplie CHAQUE terme »
+            // sous une distribution juste (balayage de décembre, ligne A8).
+            const result = session.submit(juste ? String(item.answer) : saisie,
+                { element: champ, ...(!juste && pourquoi ? { misconception: pourquoi } : {}) });
             if (result.ignored) return;
 
             champ.classList.toggle('ls-champ--ok', result.correct);
@@ -1081,8 +1085,11 @@ export function mount(container, session, opts = {}) {
             return (item.hints || [])[0]
                 || 'Ce n\'est pas cela. Relis la ligne précédente.';
         }
-        return 'Range chaque terme dans son sac, puis additionne les nombres de devant — '
-            + 'l\'exposant, lui, ne bouge pas.';
+        // ET L'EXPOSANT N'EST NOMMÉ QUE S'IL Y EN A UN : « l'exposant, lui, ne
+        // bouge pas » sous 2(x + 4) parlait d'une chose absente.
+        const exposant = /[²³⁴^]/.test(String(item.prompt && item.prompt.text || ''));
+        return 'Range chaque terme dans son sac, puis additionne les nombres de devant'
+            + (exposant ? ' — l\'exposant, lui, ne bouge pas.' : '.');
     }
 
     /** La démonstration : le robot trie à voix haute avant d'écrire. */

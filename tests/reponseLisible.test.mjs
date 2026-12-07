@@ -242,3 +242,23 @@ test('A2 — bilan, carnet et liste du professeur empilent l\'énoncé et les de
     const carnet = sansCommentaires(readFileSync('js/ui/profileUI.js', 'utf8'));
     assert.match(carnet, /lectureDuCarnet\(q, err\.exoId\)/, 'le carnet ne relit plus les erreurs anciennes');
 });
+
+// ── A6 : les automatismes lisaient toute réponse en deux cases comme une fraction
+test('A6 — automatismes : « 379 minutes » se corrige « 6 h 19 », pas « 6/19 »', async () => {
+    const { automatismesGenerator, reponseLisible: lisibleAuto } = await import('../js/core/automatismes.js');
+    let durees = 0;
+    for (const niveau of ['6ème', '5ème', '4ème', '3ème']) {
+        for (let g = 0; g < 30; g++) {
+            for (let i = 0; i < 10; i++) {
+                let it;
+                try { it = automatismesGenerator.generate({ niveau, graine: `a6|${g}` }, { index: i }); } catch { continue; }
+                if (!/minutes|min\b/.test(it.prompt.text) || !String(it.answer).includes('|')) continue;
+                durees++;
+                const lu = lisibleAuto(it);
+                assert.ok(!/^\d+\/\d+$/.test(lu), `« ${it.prompt.text} » corrigé « ${lu} », comme une fraction`);
+                assert.match(lu, /h|min/, `« ${it.prompt.text} » corrigé « ${lu} »`);
+            }
+        }
+    }
+    assert.ok(durees > 5, `trop peu de durées tirées (${durees}) : l'épreuve ne mesure plus rien`);
+});

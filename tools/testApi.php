@@ -1615,6 +1615,13 @@ verifier('le jeton obtenu vaut pour la synchro',
 verifier('la casse ne compte pas — ni pour l\'identifiant ni pour le code',
     json('/login', ['login' => 'EMMA.Dupont', 'code' => '4kp2'])['code'] === 200);
 
+// Balayage de décembre, ligne D9 : l'import écrit le nom dans l'ordre de la
+// liste, l'élève tape son prénom d'abord.
+verifier('L\'IDENTIFIANT À L\'ENVERS OUVRE AUSSI — « dupont.emma » pour « emma.dupont »',
+    json('/login', ['login' => 'dupont.emma', 'code' => '4KP2'])['code'] === 200);
+verifier('mais à l\'envers, un mauvais code reste refusé',
+    json('/login', ['login' => 'dupont.emma', 'code' => 'ZZZZ'])['code'] === 401);
+
 $mauvais = json('/login', ['login' => 'emma.dupont', 'code' => 'ZZZZ']);
 $inconnu = json('/login', ['login' => 'personne.ici', 'code' => '4KP2']);
 verifier('un mauvais code est refusé', $mauvais['code'] === 401);

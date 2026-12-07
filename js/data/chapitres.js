@@ -275,7 +275,16 @@ export const CHAPITRES = [
         id: '4-triangles-rectangles', niveau: QUATRIEME, nom: 'Triangles rectangles',
         skills: ['geo.pythagore']
     },
-    { id: '4-triangles-semblables', niveau: QUATRIEME, nom: 'Triangles semblables', skills: [] }
+    {
+        // THALÈS SOUS LES TRIANGLES SEMBLABLES. Le chapitre était vide, et sa
+        // ligne de `SANS_EXERCICE` laissait la décision à Rémy : « Proche de
+        // Thalès, mais c'est une décision de progression ». Rémy, 7 décembre :
+        // « Oui, rattacher Thalès » (remarque 97). Les triangles emboîtés de
+        // Thalès sont des triangles semblables : mêmes angles, côtés
+        // proportionnels.
+        id: '4-triangles-semblables', niveau: QUATRIEME, nom: 'Triangles semblables',
+        skills: ['geo.thales']
+    }
 ];
 
 /**
@@ -299,9 +308,7 @@ export const SANS_EXERCICE = {
     '6-triangles': 'Construire et caractériser un triangle — rien pour l\'instant.',
     '6-probabilites': 'Aucune notion de hasard dans le catalogue, à aucun niveau.',
     '4-solides': 'Volumes et patrons : `geo.espace.denombrer` s\'arrête à la 5e.',
-    '4-probabilite': 'Même manque qu\'en 6e.',
-    '4-triangles-semblables': 'Proche de Thalès, mais c\'est une décision de progression '
-        + 'et non un câblage : à Rémy de dire si `geo.thales` doit y figurer.'
+    '4-probabilite': 'Même manque qu\'en 6e.'
 };
 
 /** Les niveaux qui ont une progression, dans l'ordre de la scolarité. */

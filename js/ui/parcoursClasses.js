@@ -195,9 +195,15 @@ function completerAuServeur(info, servie) {
     };
 }
 
+// « OUVERTE », PAS « EN COURS ». Dans « La classe › Les séances », « en cours »
+// veut dire la séance IMPOSÉE, celle qui s'ouvre toute seule chez les élèves.
+// Ici, c'est seulement que sa fenêtre de dates est ouverte. Le même mot, au
+// même moment, sur deux écrans voisins : « 5e B · En cours » ici, « Aucune
+// séance imposée… cliquez mettre en cours » là — Rémy avait déjà dit « il y a
+// une incohérence » sur ce couple d'écrans (balayage de décembre, ligne D7).
 const PUCE = {
     [ETATS.A_VENIR]: ['À venir', 'pc-attente'],
-    [ETATS.EN_COURS]: ['En cours', 'pc-vif'],
+    [ETATS.EN_COURS]: ['Ouverte', 'pc-vif'],
     [ETATS.CLOSE]: ['Close', 'pc-calme']
 };
 

@@ -313,6 +313,25 @@ function handleLogin(): void
     // On referme avant d'écrire : voir `requireStudent`, même raison.
     $stmt->closeCursor();
 
+    // L'IDENTIFIANT TAPÉ À L'ENVERS. L'import fabrique l'identifiant dans
+    // l'ordre où le nom est écrit — « MARTIN Léa », la forme de Pronote, donne
+    // « martin.lea » —, et l'élève, lui, écrit son prénom d'abord : « lea.martin »
+    // était refusé (balayage de décembre, ligne D9). Le jour de la rentrée, ces
+    // refus arrivent au bureau du professeur.
+    //
+    // On essaie donc l'autre ordre, et SEULEMENT si le premier ne désigne
+    // personne : deux élèves « lea.martin » et « martin.lea » resteraient
+    // chacun le sien. Rien ne s'affaiblit — le code reste exigé, et le nombre
+    // d'essais est compté sur ce que l'élève a tapé, comme avant.
+    if (!$student) {
+        $parties = explode('.', identifiantDe($login));
+        if (count($parties) === 2 && $parties[0] !== '' && $parties[1] !== '') {
+            $stmt->execute([empreinteLogin($parties[1] . '.' . $parties[0])]);
+            $student = $stmt->fetch();
+            $stmt->closeCursor();
+        }
+    }
+
     // Une seconde d'attente sur l'échec : de quoi rendre l'essai en boucle
     // inintéressant, sans que l'élève qui se trompe une fois le remarque.
     // `hash_equals` et non `===` : la comparaison ne doit pas s'arrêter au

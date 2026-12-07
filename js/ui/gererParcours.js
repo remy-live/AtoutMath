@@ -142,7 +142,7 @@ export async function ouvrirLeGestionnaire() {
                     <span class="gp-col gp-col--date">${esc(r.modifieLe ? quandLisible(r.modifieLe) : '')}</span>
                 </div>`).join('')
         : `<p class="ec-note gp-vide">${recherche
-            ? `Aucun parcours ne porte « ${esc(recherche)} » dans son nom.`
+            ? `Aucun parcours ne porte « ${esc(recherche)} », ni dans son nom ni dans ses activités.`
             : 'Aucun parcours enregistré.'}</p>`}`;
         liste.appendChild(cadre);
         direCombien();

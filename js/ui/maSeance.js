@@ -115,6 +115,13 @@ export async function rafraichir({ redessiner = true } = {}) {
     if (redessiner) {
         const m = await import('./aujourdhui.js');
         m.rendreAujourdhui();
+        // ET L'ACCUEIL DE L'ÉLÈVE, S'IL ATTENDAIT CETTE LECTURE. Sans cela, il
+        // restait sur ce qu'il avait écrit avant de savoir (balayage de
+        // décembre, ligne C4) — voir `sectionSansParcours`.
+        if (document.querySelector('#student-path-container [data-seance-en-lecture]')) {
+            const v = await import('./pathView.js');
+            v.renderStudentPathView();
+        }
     }
     return cache;
 }

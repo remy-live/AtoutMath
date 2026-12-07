@@ -24,6 +24,7 @@
 // navigateur.
 
 import { direBareme } from './grading.js';
+import { estUnMessage } from './path.js';
 
 /**
  * @param {Object} step    l'étape (nbItems, timeLimit, stepId)
@@ -36,6 +37,11 @@ const nombre = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
 
 export function sousLaPastille(step, opts = {}, forme = {}) {
     const resultat = opts.resultats ? opts.resultats[step.stepId] : null;
+
+    // UN MOT DU PROFESSEUR SE LIT, IL NE SE NOTE PAS. Sous « Bonjour la 6e B »,
+    // l'élève lisait « 0 sur 1 », comme une note de zéro (balayage de
+    // décembre, ligne F1).
+    if (estUnMessage(step)) return resultat ? 'Lu' : 'À lire';
 
     // ── L'ÉTAPE EST FAITE : ON DIT CE QU'IL EN A FAIT ────────────────────────
     //

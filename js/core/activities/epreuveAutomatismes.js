@@ -370,7 +370,7 @@ export function mount(container, session, opts = {}) {
             // « pour les fractions mets-les toujours en colonne et considère ce
             // réglage par défaut ». `afficherEnColonnes` échappe tout le reste.
             c.innerHTML = verdicts[i] ? '✓ Juste'
-                : montrer ? `✗ La réponse était : ${afficherEnColonnes(lisible(q.answer))}` : '✗';
+                : montrer ? `✗ La réponse était : ${afficherEnColonnes(lisible(q))}` : '✗';
             // « VOIR COMMENT FAIRE », REPLIÉ. Rémy : « Comment un élève qui se
             // plante à une question peut s'améliorer ? ». La réponse seule lui
             // dit QU'il s'est trompé, pas POURQUOI ; l'exercice d'origine sait

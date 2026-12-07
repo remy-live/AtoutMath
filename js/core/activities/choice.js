@@ -17,6 +17,7 @@ import { aideSelonEtat, reduireChoix, itemPeutAllerAuClavier,
     reponseEnPlusieursCases, itemPeutEtreChoisi } from '../aide.js';
 import { barreOutils, boiteOutils, brancherOutils, brancherCasesPosees } from './outils.js';
 import { meneurDemo } from '../meneurDemo.js';
+import { ampouleSvg, oeilSvg } from '../../ui/icones.js';
 
 /**
  * Ce que le robot dit avant de choisir, et après avoir choisi.
@@ -624,15 +625,18 @@ function answerLabelOf(item) {
     return String(item.answer);
 }
 
+// LES DEUX BOUTONS PORTENT DES DESSINS AU TRAIT, plus des émojis : 💡 et 🤝
+// étaient les seuls émojis en couleur de l'écran d'exercice, à côté d'icônes
+// au trait (balayage de décembre, ligne E8). Voir `js/ui/icones.js`.
 export function hintBar(session) {
     const showMe = canShowMe(session);
     if (!session.hintsAvailable && !showMe) return '';
     return `<div class="hint-bar"><div class="hint-btns">
         ${session.hintsAvailable ? `<button type="button" class="btn-hint" data-hint>
-            <span aria-hidden="true">💡</span> Un indice
+            ${ampouleSvg(18, 'ico')} Un indice
         </button>` : ''}
         ${showMe ? `<button type="button" class="btn-hint btn-showme" data-showme>
-            <span aria-hidden="true">🤝</span> Montre-moi
+            ${oeilSvg(18)} Montre-moi
         </button>` : ''}
     </div></div>`;
 }

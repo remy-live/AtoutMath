@@ -43,6 +43,14 @@ export function cleQuestion(err) {
     if (!texte) return null;
     const exo = err.exoId || err.exerciseId || '?';
     const attendu = q.expected == null ? '' : String(q.expected);
+    // UNE RÉPONSE RANGÉE NE DISTINGUE RIEN. « Quelle affirmation est vraie ? »,
+    // attendu « ok » : dix questions différentes — dix figures, dix bonnes
+    // affirmations — fondaient en une seule ligne « ×10 », et « Réviser » n'en
+    // rejouait qu'une (balayage de décembre, ligne B10). Depuis la ligne A2,
+    // le journal écrit la réponse lisible, qui distingue ; les erreurs écrites
+    // AVANT portent encore « ok » ou « faux1 » : pour elles, la graine décide.
+    const seed = q.itemSeed || err.itemSeed || err.seed || null;
+    if (/^(ok|faux\d*|vrai\d*)$/.test(attendu.trim()) && seed) return `${exo}|${texte}|#${seed}`;
     return `${exo}|${texte}|${attendu}`;
 }
 

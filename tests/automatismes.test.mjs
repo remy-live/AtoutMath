@@ -182,7 +182,10 @@ test('LE SUJET IMPRIMÉ EST CELUI DE L\'ÉCRAN, AVEC SON CORRIGÉ', async () => 
     papier.forEach((q, i) => {
         const ecran = G.generate({ niveau: '5ème', themes, graine: 'imprime' }, { index: i });
         assert.equal(q.texte, ecran.prompt.text, `question ${i + 1} : le papier et l'écran divergent`);
-        assert.equal(q.reponse, reponseLisible(ecran.answer));
+        // LE CORRIGÉ SE LIT DEPUIS LA QUESTION ENTIÈRE, plus depuis la seule
+        // clé : « 6 h 19 » et non « 6/19 », « 7 € » et non « 7 » — l'unité
+        // est sur l'écran, à côté de la case (balayage de décembre, ligne A6).
+        assert.equal(q.reponse, reponseLisible(ecran));
     });
     // Le corrigé s'écrit comme on l'écrit à la main.
     assert.equal(reponseLisible('3|8'), '3/8');

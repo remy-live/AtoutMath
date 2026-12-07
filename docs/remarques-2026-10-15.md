@@ -12145,3 +12145,73 @@ posées (ma recommandation était proposée en premier) :
 - **QCM, banque partagée** : « Plus tard, en copie » — les collègues de son
   serveur, chacun sa version.
 - **QCM, clé lisible dans la page** : « Oui, le serveur recalcule ».
+
+CE QUI A ÉTÉ FAIT — les 22 « moyen », chacun gardé par une épreuve vue tomber
+avec le défaut remis (`tests/balayageMoyens.test.mjs` et les épreuves voisines),
+et remesuré au navigateur avec la sonde du vérificateur du balayage, sauf D7.
+
+- **Thalès sous « Triangles semblables »** : le chapitre de 4e montre les deux
+  exercices de Thalès ; « triangles semblables » dans la recherche en trouve 2
+  (avant : rien).
+- **Ce que l'élève lit et compte.** A6 : « 379 minutes » se corrige
+  « 6 h 19 » (avant « 6/19 »), et le corrigé imprimé écrit « 7 € ». A8 : une
+  faute de calcul à la réduction reçoit « Le nombre seul ne va pas : refais la
+  multiplication qui le donne » (avant « l'exposant, lui, ne bouge pas » et
+  « Le facteur multiplie CHAQUE terme »). A9 : avec un seul mot coché, le
+  vocabulaire du cercle propose quatre tracés (avant un seul). B6 : la carte de
+  fin dit « 4 justes en 6 essais » (avant « 4 sur 6 » sous « 4 sur 4 »). B10 :
+  quatre questions ratées font quatre cartes au carnet (avant une, « ×4 »).
+  B11 : sur 400 questions de cinq exercices, plus aucune question deux fois de
+  suite (avant 19, 27, 5, 25 et 11). F1 : le mot du professeur se lit « À
+  lire » puis « Lu », et ne compte plus comme un exercice à faire.
+- **L'élève au doigt et à l'accueil.** C4 : « Pas de séance » ne s'affiche plus
+  avant d'avoir lu les séances (0 rechargement sur 10, avant 10 sur 10). F2 :
+  les touches du pavé des fractions font 44 × 44 (avant 36 × 38). E3 : la
+  touche « ² » est plus grande que « x » au téléphone. E6 : « Commencer ma
+  séance » est un bouton plein. F3 : « Un exercice pour toi » propose d'abord
+  le niveau de l'élève, et dit le niveau de chaque ligne.
+- **Le professeur.** D5 : « aire » rend 18 exercices au lieu de 87 (plus de
+  « Fonction linéaire »), « ratio » 2 au lieu de 45. D6 : la ligne du direct
+  nomme l'étape où est l'élève, et « passer », « voir », « indice » la visent.
+  D7 : le panneau des dates dit « Ouverte », « En cours » reste réservé à la
+  séance imposée. D8 : une classe vide, porte fermée, dit « Collez votre liste
+  dans l'onglet Les élèves, puis imprimez les billets ». D9 : « lea.martin »
+  entre quand le billet dit « martin.lea » (avant : refusé) — le code reste
+  exigé, et le serveur n'essaie l'autre ordre que si le premier ne désigne
+  personne. D10 : « pythagore » dans Mes parcours trouve la séance qui le
+  contient (avant : « Aucun parcours »). D11 : le corrigé imprimé de
+  Pythagore écrit « 29² − 20² », exposants levés (avant « 29^2 − 20^2 », six
+  fois sur la feuille, zéro maintenant). E7 : chaque explication des séances est
+  sous son bouton, à 1280 comme à 390 px.
+- **L'écran.** E4 : en thème sombre, la croix de fermeture d'un exercice est
+  une pastille sombre au texte rose (avant une pastille rose clair, la seule
+  claire de l'en-tête). E8 : la barre d'indices et le bouton d'ajout au parcours
+  portent des dessins au trait (avant 💡, 🤝, ➕).
+
+Deux épreuves anciennes ont été mises à jour parce que le comportement
+qu'elles gardaient a changé exprès : le corrigé imprimé d'automatismes lit la
+question entière (A6), et un troisième écran lit l'état de la porte (D8).
+
+Reste, dans l'ordre décidé : le QCM du professeur (docs/audit-2026-12.md,
+partie H), en commençant par F6 — garder la réponse donnée au serveur, sans
+quoi le bilan ne peut pas dire « 6 élèves ont choisi C ».
+
+### 98. « et puis après il faudra faire quoi ? » — 7 décembre
+
+> « et puis après il faudra faire quoi ? »
+
+Posée pendant la livraison des « moyen ». Réponse donnée : le QCM du
+professeur, en lots qui se livrent seuls (docs/audit-2026-12.md, partie H) —
+d'abord F6 (le serveur garde la réponse donnée), puis le modèle et la copie à
+cocher avec la note partielle rejugée au serveur, la fenêtre pour écrire et
+« Coller une liste », le bilan par proposition, le papier ; la banque des
+collègues plus tard. Ensuite, quand il le dira, les « mineur » et les « idée ».
+
+### 99. « tu feras les moyens alors » — 7 décembre
+
+> « tu feras les moyens alors »
+
+Arrivée pendant la livraison des 22 « moyen » : c'est ce lot-là. Réponse
+donnée : ils sont faits et livrés dans ce commit ; s'il parlait des
+« mineur », il le dira, et ils prendront la place qu'il choisira par rapport
+au QCM.

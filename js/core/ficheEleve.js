@@ -59,6 +59,16 @@ export const ETATS = {
  * @param {number} maintenant l'heure du serveur, en SECONDES
  * @param {object} [opts]     { enPause } — une classe en pause ne « bloque » pas
  */
+/**
+ * L'EXERCICE SUR LEQUEL EST L'ÉLÈVE : celui de son étape en cours quand on la
+ * connaît, le dernier répondu à défaut. Exporté parce que la ligne du direct
+ * et les gestes de la fiche doivent viser le MÊME exercice.
+ */
+export function exerciceCourant(e) {
+    const ec = e && e.avancement && e.avancement.etapeEnCours;
+    return (ec && ec.exerciseId) || (e && e.exo) || null;
+}
+
 export function ficheDeLEleve(eleve, maintenant, opts = {}) {
     const e = eleve || {};
     const av = e.avancement || null;
@@ -70,7 +80,13 @@ export function ficheDeLEleve(eleve, maintenant, opts = {}) {
         ecarte: !!e.ecarte,
         // L'EXERCICE SUR LEQUEL IL EST, parce que c'est celui qu'on va
         // éventuellement lui laisser tomber. Sans lui, le bouton n'a pas d'objet.
-        exercice: e.exo || null,
+        //
+        // CELUI DE L'ÉTAPE OÙ IL EST, d'abord. `e.exo` est le DERNIER exercice
+        // répondu : entre la fin d'une étape et la première réponse de la
+        // suivante, la fiche disait « Étape 2 sur 3 — Flash Mult » et
+        // « Laisse tomber celui-là » dispensait Additions Mystères, déjà fini
+        // (balayage de décembre, ligne D6).
+        exercice: exerciceCourant(e),
         parcours: (av && av.pathName) || e.parcours || '',
         ou: ouEnEstIl(av),
         etapes: lesEtapes(av),

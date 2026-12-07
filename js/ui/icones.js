@@ -82,3 +82,18 @@ export const reglagesSvg = (t = 18, c = '') => TRAIT(t, c,
 
 /** La croix qui retire un champ de l'en-tête. */
 export const croixSvg = (t = 14, c = '') => TRAIT(t, c, `<path d="m6 6 12 12M18 6 6 18"/>`);
+
+// --- LES DERNIERS ÉMOJIS DES BOUTONS DE TOUS LES JOURS -----------------------
+//
+// Balayage de décembre, ligne E8 : « quatre familles d'icônes se côtoient —
+// dessins au trait, émojis en couleur, glyphes, ➕ —, parfois sur la même
+// carte ». L'ampoule dessinée plus haut n'était employée qu'une fois, et la
+// barre d'indices, que chaque élève voit après sa première erreur, montrait
+// 💡 et 🤝. Même règle que le reste : 24 × 24, au trait, couleur du texte.
+
+/** Ajouter : la croix droite du « plus », sans le carré de couleur de ➕. */
+export const plusSvg = (t = 18, c = '') => TRAIT(t, c, `<path d="M12 5v14M5 12h14"/>`);
+
+/** Montre-moi : un œil — on va REGARDER faire, pas recevoir la réponse. */
+export const oeilSvg = (t = 18, c = '') => TRAIT(t, c,
+    `<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>`);
