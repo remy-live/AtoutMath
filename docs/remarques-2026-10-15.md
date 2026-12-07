@@ -11925,3 +11925,21 @@ MESURÉ : `tools/seanceRetouchee.mjs`, 17 exigences — la séance jamais ouvert
 est une ligne dans « Pas encore faites », sans « bilan », et aucune carte ne
 reste quand rien n'est en cours ; `tests/seancesFaites.test.mjs` tombe sur
 l'écran d'avant (les séances à faire en cartes).
+
+### 93. « j'ai fait ce jeu » — PRISMA 6ème : l'Architecte des Nombres — 7 décembre
+
+> « j'ai fait ce jeu »
+
+Un fichier HTML de 254 Ko, 4 714 lignes : un parcours en 3D (three.js r128)
+où l'on avance de dalle en dalle, chaque dalle appliquant une opération de
+sixième au nombre courant — décimaux en virgule fixe exacte, fraction d'une
+quantité, « virgule magnétique » pour ×10 / ÷10, pourcentages, ponts à
+condition (pair, divisible par 3, encadrement…) — jusqu'au portail. 46 niveaux
+en 6 chapitres, un solveur en largeur, un mode sans fin, neuf présentations
+des réponses, une ardoise, un mémo de cours.
+
+CE QUI DEMANDE UNE DÉCISION AVANT DE L'INTÉGRER : il charge Tailwind et
+three.js depuis des CDN, que la politique de sécurité du logiciel refuse
+(`script-src 'self'` + empreintes). Il faudrait ranger three.js dans le dépôt
+(environ 600 Ko, chargé seulement à l'ouverture du jeu) et traduire une fois
+pour toutes ses classes Tailwind en CSS ordinaire.
