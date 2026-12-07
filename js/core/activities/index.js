@@ -1273,6 +1273,12 @@ const legacy = [
     // carnet. Vingt, c'est une mission de douze vagues bien menée — deux
     // vaisseaux égaux par escadron, une porte toutes les quatre vagues.
     ['star-multi', 'Star Multi 3D', 'starMulti', 'engineStarMulti', 'calcul', 20],
+    // PRISMA 6ÈME SE COMPTE EN PORTAILS. Un niveau demande trois à six
+    // calculs, et c'est le portail franchi qui est le travail fini : les
+    // calculs vont au carnet comme les chiffres d'une opération posée, sans
+    // faire avancer le compte (voir « rapporter » dans games/prisma.js). Trois
+    // portails, c'est un chapitre entamé en une dizaine de minutes.
+    ['prisma', 'PRISMA 6ème', 'prisma', 'enginePrisma', 'portail', 3],
     ['tetris', 'Math Tetris', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],
@@ -1553,6 +1559,13 @@ const SANS_NOTE = [
     // traverse : il se déclare ici au lieu de fausser une moyenne.
     'trefles',
     'trigo-cotes',
+    // PRISMA 6ÈME NE SE NOTE PAS NON PLUS : un portail ne se rate pas. Chaque
+    // fausse proposition est retirée, et l'on finit toujours par passer — en
+    // « ratio », tout élève qui traverse aurait 20. Ses calculs, eux, sont
+    // jugés un par un : ils vont au carnet et au bilan par compétence, avec la
+    // réponse donnée, et un portail franchi après une faute n'est pas compté
+    // « du premier coup ». C'est un casse-tête, comme le Pousseur.
+    'prisma',
     // ── LES QUATRE JEUX DE CLASSE NE SE NOTENT PAS ────────────────────────
     //
     // Une partie n'est pas une série de questions. On y marque des points en

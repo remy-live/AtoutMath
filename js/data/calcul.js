@@ -1693,6 +1693,75 @@ export const calculExercises = [
         instruction: "Dans le cockpit : un nombre s'affiche en haut, et des vaisseaux arrivent, chacun portant un calcul. Vise et abats ceux qui valent ce nombre — 7 × 8 et 8 × 7 pour 56 —, épargne les autres. Aux portes, passe par le bon résultat. Tonneau (Espace) pour esquiver les tirs, Nova (N) après cinq bons tirs."
     },
     {
+        // RÉMY, 7 décembre, en joignant sa page : « j'ai fait ce jeu ». Le jeu
+        // est le sien, porté tel quel (js/games/prismaMoteur.js) ; ce qui a
+        // changé pour qu'il vive ici est dit en tête de js/games/prisma.js.
+        //
+        // IL NE DOUBLE AUCUN EXERCICE : c'est un CHEMIN DE CALCULS. Chaque dalle
+        // change le nombre du gardien, les ponts ne s'ouvrent qu'à un nombre
+        // pair, divisible par 3, compris entre 3,6 et 3,7… et l'on cherche
+        // l'ordre des dalles qui mène au nombre du portail. Le calcul juste ne
+        // suffit pas : il faut le bon chemin, ce qu'aucun autre exercice de
+        // sixième ne demande.
+        id: 'calc-prisma', title: 'PRISMA 6ème',
+        cree: '2026-12-07',
+        activityId: 'prisma',
+        skills: ['num.arith.decomposition', 'num.parite', 'num.dec.puissances10', 'num.decimal.fraction',
+            'num.probleme.fraction', 'num.dec.encadrer', 'num.decimal.parties', 'num.pourcentage.part'],
+        params: { depart: 'menu', chapitre: 'all', theme: 'all', difficulte: 1 },
+        paramSchema: [
+            {
+                id: 'depart', type: 'select', label: 'Mode de jeu', default: 'menu',
+                aide: 'La campagne enchaîne 56 sanctuaires dessinés à la main. Le défi infini en fabrique sans fin, sur le thème choisi.',
+                options: [
+                    { value: 'menu', label: 'L\'élève choisit' },
+                    { value: 'campagne', label: 'Campagne — les niveaux du chapitre' },
+                    { value: 'infini', label: 'Défi infini' }
+                ]
+            },
+            {
+                id: 'chapitre', type: 'select', label: 'Chapitre (campagne)', default: 'all',
+                aide: 'Dans la campagne, l\'élève ne voit que les niveaux de ce chapitre.',
+                options: [
+                    { value: 'all', label: 'Tous les chapitres' },
+                    { value: '1', label: 'Ch.1 Divisibilité' },
+                    { value: '2', label: 'Ch.2 ×10 / ×100' },
+                    { value: '3', label: 'Ch.3 Fractions' },
+                    { value: '4', label: 'Ch.4 Encadrer' },
+                    { value: '5', label: 'Ch.5 Cycles' },
+                    { value: '6', label: 'Ch.6 Maîtrise' },
+                    { value: '7', label: 'Ch.7 Chemins & Limite' }
+                ]
+            },
+            {
+                id: 'theme', type: 'select', label: 'Thème (défi infini)', default: 'all',
+                options: [
+                    { value: 'all', label: 'Tout mélangé' },
+                    { value: 'div', label: 'Divisibilité' },
+                    { value: 'dec', label: 'Décimaux' },
+                    { value: 'frac', label: 'Fractions & %' }
+                ]
+            },
+            {
+                id: 'difficulte', type: 'select', label: 'Difficulté (défi infini)', default: 1,
+                aide: 'Archimède limite le nombre de coups au plus court chemin.',
+                options: [
+                    { value: 1, label: 'Apprenti' },
+                    { value: 2, label: 'Architecte' },
+                    { value: 3, label: 'Archimède' }
+                ]
+            }
+        ],
+        motsClefs: ['prisma', 'sanctuaire', 'portail', 'gardien', 'pont', '3D', 'chemin', 'divisibilité',
+            'critères', 'pair', 'impair', 'multiplier par 10', 'virgule', 'fraction', 'encadrer',
+            'pourcentage', 'énigme', 'casse-tête'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.SIXIEME]
+        },
+        instruction: "Mène le gardien jusqu'au portail. Il porte un nombre, et chaque dalle le change : + 2, × 10, × 3/4… Avant chaque pas, choisis le bon résultat parmi les propositions. Un pont ne s'ouvre que si ton nombre vérifie sa condition : PAIR, DIV. 3, ENTIER, 3,6 < x < 3,7. Le portail s'ouvre quand ton nombre est égal à sa cible. Cherche le bon ordre des dalles ! Le bouton Plan montre tout le sanctuaire, Annuler reprend un pas, Indice aide quand on bloque."
+    },
+    {
         id: 'calc-tetris', title: 'Math Tetris',
         cree: '2026-07-26',
         activityId: 'tetris', skills: ['num.mult.table.*'],

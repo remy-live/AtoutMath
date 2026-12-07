@@ -1,0 +1,14 @@
+/* Les deux polices de PRISMA 6ème, servies avec l'application.
+   Rémy, 7 décembre : « j'ai fait ce jeu ». Il les prenait chez Google Fonts,
+   que la politique de sécurité du logiciel refuse — et qu'une salle derrière
+   un filtre n'atteint pas. Cinzel fait ses titres gravés, JetBrains Mono ses
+   nombres alignés ; la troisième, Inter, est remplacée par Outfit, la police
+   du logiciel. Deux graisses chacune, woff2 latin : 74 Ko.
+
+   DÉCLARÉES DANS LE DOCUMENT, PAS DANS L'OMBRE DU JEU : une règle
+   @font-face posée dans une racine d'ombre n'y est pas chargée par
+   Chromium. Le jeu ajoute ce fichier au document en s'ouvrant. */
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 700; font-display: swap; src: url('./cinzel-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 800; font-display: swap; src: url('./cinzel-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('./jetbrains-mono-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 800; font-display: swap; src: url('./jetbrains-mono-latin-800-normal.woff2') format('woff2'); }

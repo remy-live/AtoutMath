@@ -178,8 +178,14 @@ test('COMBIEN, EXACTEMENT', () => {
     // une réussite personnelle serait faux — c'est la décision déjà prise pour
     // le défi de la classe, et la notice la dit mot pour mot : « Pas de note.
     // C'est un jeu de classe, et il doit le rester. »
+    //
+    // LE TRENTE-NEUVIÈME EST PRISMA 6ÈME, le jeu de Rémy, 7 décembre. Un
+    // portail ne se rate pas : chaque fausse proposition est retirée, et l'on
+    // finit toujours par passer. Ses calculs sont jugés un par un et vont au
+    // carnet ; c'est la note de l'étape qu'il ne fausse pas.
     const sans = exercices.filter(e => !estNotable(e));
-    assert.equal(sans.length, 38, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
+    assert.equal(sans.length, 39, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
+    assert.ok(sans.some(e => e.id === 'calc-prisma'), 'PRISMA 6ème doit être sans note');
     // ET LES QUATRE Y SONT NOMMÉS, pas seulement comptés : un repère qui ne
     // compte que des lignes ne dit pas LESQUELLES, et c'est la friction que ce
     // dépôt a payée deux fois sur le compte des onglets du pilote.

@@ -9,18 +9,18 @@
 //     toujours la dernière version — le cache ne sert que hors ligne.
 //
 // À incrémenter à chaque déploiement pour purger l'ancien cache.
-const CACHE = 'atoutmath-v1249';
+const CACHE = 'atoutmath-v1250';
 
 const NOYAU = [
     './',
     './index.html',
     './manifest.webmanifest',
-    './css/base.css?v=1310',
-    './css/layout.css?v=1310',
-    './css/ui.css?v=1310',
-    './css/games.css?v=1310',
-    './css/components.css?v=1310',
-    './css/modules.css?v=1310',
+    './css/base.css?v=1311',
+    './css/layout.css?v=1311',
+    './css/ui.css?v=1311',
+    './css/games.css?v=1311',
+    './css/components.css?v=1311',
+    './css/modules.css?v=1311',
     './icones/icon-192.png',
     './icones/icon-512.png',
     // LES BIBLIOTHÈQUES, désormais servies avec l'application. Elles sont dans
@@ -50,7 +50,17 @@ const NOYAU = [
     './vendor/outfit/outfit.css',
     './vendor/outfit/outfit-latin-400-normal.woff2',
     './vendor/outfit/outfit-latin-700-normal.woff2',
-    './vendor/outfit/outfit-latin-800-normal.woff2'
+    './vendor/outfit/outfit-latin-800-normal.woff2',
+    // PRISMA 6ÈME, LE JEU DE RÉMY. three.js (603 Ko) n'est chargé qu'à
+    // l'ouverture du jeu (« chargerThree », js/games/prisma.js), comme Python
+    // à l'ouverture de l'éditeur ; il est ici pour la même raison : la
+    // tablette de la classe qui n'a pas de réseau. Ses deux polices avec lui.
+    './vendor/three/three.min.js',
+    './vendor/prisma/polices.css',
+    './vendor/prisma/cinzel-latin-700-normal.woff2',
+    './vendor/prisma/cinzel-latin-800-normal.woff2',
+    './vendor/prisma/jetbrains-mono-latin-700-normal.woff2',
+    './vendor/prisma/jetbrains-mono-latin-800-normal.woff2'
 ];
 
 self.addEventListener('install', (e) => {

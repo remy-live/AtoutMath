@@ -9068,3 +9068,21 @@ deux** — 19 novembre
   qui passe par le même objet que l'écran, et un `s.faireLaSeance(page)` qui
   ne relance rien tant qu'un travail tourne : trois sondes recopient la
   traversée à la main.
+
+**`s.photo` reste trente secondes devant un jeu en 3D, sur un élément qui existe** — 7 décembre
+- *Ce que je voulais faire* — photographier l'écran des niveaux de PRISMA 6ème
+  (three.js) dans `tools/sondePrisma.mjs`.
+- *Ce qui a coûté* — trois passes de sonde de quatre minutes, puis une sonde
+  instrumentée : « locator.boundingBox: Timeout 30000ms exceeded — waiting for
+  locator('.pr-hote') » alors que `document.querySelectorAll('.pr-hote')`
+  rendait 1, que le même `boundingBox` appelé seul répondait en une seconde, et
+  que la photo de l'écran d'avant avait réussi. Sur le serveur d'essai, sans
+  carte graphique, la scène tourne à 5 images par seconde. Le coupable
+  PROBABLE — déduit, pas démontré — est le `scrollIntoViewIfNeeded` qui
+  précède, dans `photo`, et attend une boîte immobile deux images de suite :
+  c'est la seule différence avec l'appel seul qui répond.
+- *Combien de fois* — |
+- *Ce qui manque* — dans `s.photo`, lire le rectangle par
+  `getBoundingClientRect` dans la page (comme le fait maintenant la sonde de
+  PRISMA) au lieu de `locator.boundingBox`, ou une option `{ lent: true }` qui
+  saute le défilement : les jeux en 3D vont se multiplier (Star Multi, PRISMA).

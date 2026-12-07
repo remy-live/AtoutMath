@@ -11943,3 +11943,60 @@ three.js depuis des CDN, que la politique de sécurité du logiciel refuse
 (`script-src 'self'` + empreintes). Il faudrait ranger three.js dans le dépôt
 (environ 600 Ko, chargé seulement à l'ouverture du jeu) et traduire une fois
 pour toutes ses classes Tailwind en CSS ordinaire.
+
+À ma question — l'intégrer au catalogue, l'intégrer avec un jeu de classe, ou
+seulement un avis — : « L'intégrer au catalogue » (comme Star Multi : un
+exercice de sixième qu'on pose dans une séance ou qu'on envoie par lien, les
+erreurs de calcul au carnet, le jeu gardé tel quel).
+
+CE QUI A ÉTÉ FAIT. Le jeu est au catalogue sous « PRISMA 6ème » (code RY),
+en calcul mental de sixième, et il reste le sien : `js/games/prismaMoteur.js`
+est sa page portée, `js/games/prisma.js` ce qui la relie au logiciel.
+
+- **three.js r128 est servi avec l'application** (`vendor/three`, 603 Ko, la
+  version exacte de sa page) et chargé à l'ouverture du jeu SEULEMENT ; il est
+  gardé dans le cache hors ligne comme Python. Tailwind est traduit une fois
+  pour toutes en CSS (22 Ko, les seules classes employées) ; Cinzel et
+  JetBrains Mono sont servies avec l'application (74 Ko), Inter devient
+  Outfit, la police du logiciel.
+- **Le jeu vit dans sa boîte** : racine d'ombre, taille lue sur la boîte et
+  non sur la fenêtre, écouteurs détachés et boucle 3D arrêtée en sortant —
+  MESURÉ : après la sortie, la boucle et les écouteurs sont coupés.
+- **Le professeur règle le départ** : l'élève choisit, la campagne (un
+  chapitre seulement, s'il le veut — les autres boutons disparaissent), ou le
+  défi infini (thème et difficulté imposés).
+- **Le « Mode Libre » est caché** : on s'y déplace sans calculer, et dans le
+  logiciel le calcul EST l'exercice.
+- **L'étape se compte en PORTAILS** (trois par défaut), et chaque calcul va
+  au carnet en morceau, à sa compétence — « 4,7 × 100 » sous ×10/×100, un pont
+  IMPAIR sous la parité, « + 3/4 » sous l'écriture décimale d'une fraction. Un
+  portail franchi après une erreur de calcul ne compte pas « du premier coup ».
+- **La compétence du portail est ce que le niveau enseigne** : la première
+  version prenait le calcul le plus fréquent, et « Le Sentier Impair » se
+  rangeait en addition (MESURÉ dans la sonde) ; il va maintenant sous la
+  parité.
+- **Un niveau rejoué n'est pas un portail de plus.** Le bouton « Rejouer » du
+  bilan relançait le même sanctuaire comme une question neuve : trois
+  « Rejouer » du niveau 1 finissaient une étape de trois portails. Un niveau
+  de la campagne est maintenant UNE question, et rejoué sans faute il ne
+  passe pas « du premier coup » — MESURÉ dans la sonde, qui rejoue le
+  niveau 1 entre les deux portails.
+- **PRISMA ne se note pas**, comme le Pousseur ou la Tour de Hanoï : un
+  portail ne se rate pas, chaque fausse proposition étant retirée, et en
+  barème « ratio » tout élève qui traverse aurait 20. C'est l'épreuve des
+  exercices notables qui l'a dit. Les calculs, eux, sont jugés un par un :
+  carnet, bilan par compétence, réponse donnée et attendue.
+
+MESURÉ : `tools/sondePrisma.mjs` ouvre l'exercice comme un élève et JOUE deux
+niveaux en cliquant les dalles à l'écran et les propositions (une fausse
+d'abord), et rejoue le premier entre les deux — 14 exigences sur 14, sans
+erreur de page ni fenêtre native, sur
+ordinateur ET au téléphone (390 px). Au téléphone, le jeu se joue mais serré :
+le bandeau du haut couvre la moitié du plateau, et la case visée tombe parfois
+dessous — l'élève passe alors par la croix de Rémy, comme la sonde (12 pas au
+doigt, 7 par la croix) ; les propositions touchent les bords de l'écran. Sa
+mise en page n'est pas retouchée sans son avis ;
+`tests/prisma.test.mjs`, 9 épreuves, dont chaque dalle et chaque pont des 56
+niveaux (et du défi infini) qui trouve une compétence existante. Elle tombe sur
+six défauts remis, dont le rejeu compté comme un portail neuf. (Il y a 56 niveaux et 7 chapitres, et non 46 et 6 comme
+je l'avais écrit plus haut en lisant la page trop vite.)
