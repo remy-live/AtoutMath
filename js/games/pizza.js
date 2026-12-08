@@ -169,9 +169,18 @@ class Pizza extends BaseGame {
                 .pz-pastille { width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; }
                 .pz-compteur { font-variant-numeric: tabular-nums; color: var(--text-muted); font-weight: 800; }
 
+                /* LA NAPPE DE LA PIZZERIA (remarque 135, jeu 26/30). AVANT : la
+                   pizza posée sur la page blanche. APRÈS : sur une nappe à
+                   carreaux rouges, comme sur la table d'une pizzeria — la
+                   pizza n'a pas changé d'un trait, elle a une table. */
                 .pz-scene {
                     flex: 1 1 auto; min-height: 0; width: 100%;
                     display: flex; align-items: center; justify-content: center;
+                    border-radius: 18px;
+                    background:
+                        repeating-linear-gradient(0deg, rgba(220, 38, 38, .16) 0 18px, transparent 18px 36px),
+                        repeating-linear-gradient(90deg, rgba(220, 38, 38, .16) 0 18px, transparent 18px 36px), #fffaf0;
+                    box-shadow: inset 0 0 0 1px rgba(153, 27, 27, .12);
                 }
                 .pz-svg { width: 100%; height: 100%; display: block; touch-action: none; }
                 .pz-part { cursor: pointer; }

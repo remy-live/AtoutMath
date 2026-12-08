@@ -9454,5 +9454,9 @@ deux** — 19 novembre
 - *Combien de fois* — I
 - *Ce qui est fait* — `testApi.php` ne prend plus qu'un port où personne ne
   répond.
-- *Ce qui manque* — que `tools/sonde.mjs` tue son serveur quand le processus
-  reçoit SIGTERM (le `timeout` du shell), pas seulement dans `fermer()`.
+- *Ce qui manque* — un serveur reste AUSSI après une sonde terminée
+  normalement (vu après les deux sondes de la Pizzeria : un `php -S` de
+  deux minutes, parent 1), alors que `fermer()` tue le groupe de
+  `siteEssai.php` : le `php -S` qu'il lance vit donc dans un autre groupe.
+  Il faut que `siteEssai.php` tue son serveur en partant, ou que la sonde
+  le retrouve par son port.

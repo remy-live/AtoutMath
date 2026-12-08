@@ -13949,3 +13949,12 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   `tools/avantApres.mjs` : « LA MESURE DISTINGUE LES DEUX CODES » aux deux
   largeurs.
 - Épreuve : `tests/duelTable.test.mjs` (1), vue tomber.
+
+**Fait, remarque 135 — 26/30, la Pizzeria des Fractions (v1365)** :
+
+- AVANT (`tools/sondeDessinJeu.mjs frac-pizza .pz-wrap`) : la pizza posée sur
+  la page blanche.
+- APRÈS : sur une nappe à carreaux rouges et blancs, comme sur la table d'une
+  pizzeria (les carreaux pâles, pour ne pas disputer la vue aux parts). La
+  pizza n'a pas changé d'un trait : elle a une table.
+- Épreuve : `tests/pizzeriaNappe.test.mjs` (1), vue tomber.
