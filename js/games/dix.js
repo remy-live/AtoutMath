@@ -76,17 +76,33 @@ class AmisDeDix extends BaseGame {
                 .dx-table {
                     display: grid; gap: 9px; justify-content: center; flex: 0 0 auto;
                     grid-template-columns: repeat(var(--dx-cols, 4), minmax(0, 1fr));
-                    width: min(100%, calc(var(--dx-cols, 4) * 92px));
+                    width: min(100%, calc(var(--dx-cols, 4) * 92px + 28px));
+                    /* UN TAPIS DE CARTES (remarque 135, jeu 18/30). AVANT : des
+                       carrés au trait noir posés en haut d'une page blanche.
+                       APRÈS : un tapis vert bordé de bois, et de vraies cartes
+                       — carton blanc, coins arrondis, un losange rouge dans
+                       deux coins. Couleurs fixes : le tapis ne suit pas le
+                       thème, ses cartes non plus. */
+                    box-sizing: border-box; padding: 14px; border-radius: 18px;
+                    background: radial-gradient(ellipse at 50% 35%, #1f8a4c, #0f5132);
+                    box-shadow: inset 0 0 0 4px #6b4423, inset 0 0 22px rgba(0, 0, 0, .35), 0 10px 24px rgba(0, 0, 0, .2);
                 }
                 .dx-carte {
-                    aspect-ratio: 1; border: 2.5px solid var(--text-main); border-radius: 14px;
-                    background: var(--bg-panel); font-weight: 900; cursor: pointer;
+                    aspect-ratio: 3 / 4; border: 1px solid #d6d3d1; border-radius: 10px;
+                    background: #fffdf8; font-weight: 900; cursor: pointer; position: relative;
+                    box-shadow: 0 3px 0 rgba(0, 0, 0, .18), 0 6px 12px rgba(0, 0, 0, .25);
                     display: flex; align-items: center; justify-content: center;
                     font-size: clamp(15px, 6.4cqw, 30px); font-family: inherit;
                     ${CSS_CIBLE_QUI_BOUGE}
-                    color: var(--text-main);
+                    color: #1e1b4b;
                     transition: transform .1s ease, opacity .25s ease, box-shadow .1s ease;
                 }
+                .dx-carte::before, .dx-carte::after {
+                    content: ''; position: absolute; width: 12%; aspect-ratio: 1;
+                    background: #dc2626; transform: rotate(45deg); pointer-events: none;
+                }
+                .dx-carte::before { left: 10%; top: 8%; }
+                .dx-carte::after { right: 10%; bottom: 8%; }
                 @media (hover: hover) {
                     .dx-carte:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.15); }
                 }
@@ -97,8 +113,7 @@ class AmisDeDix extends BaseGame {
                 .dx-table--mouvante {
                     display: block; position: relative; width: 100%;
                     height: min(58cqh, 420px); flex: 1 1 auto; min-height: 220px;
-                    border: 2px dashed color-mix(in srgb, var(--text-main) 18%, transparent);
-                    border-radius: 16px; overflow: hidden;
+                    border: 0; border-radius: 18px; overflow: hidden; padding: 0;
                 }
                 .dx-table--mouvante .dx-carte {
                     position: absolute; aspect-ratio: auto;
@@ -110,7 +125,7 @@ class AmisDeDix extends BaseGame {
                     .dx-table--mouvante .dx-carte:hover { transform: none; }
                 }
                 .dx-carte--prise {
-                    border-color: var(--primary); background: color-mix(in srgb, var(--primary) 16%, var(--bg-panel));
+                    border-color: #fbbf24; background: #fef3c7; transform: translateY(-4px);
                     box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
                 }
                 .dx-carte--partie { opacity: 0; transform: scale(.4) rotate(14deg); pointer-events: none; }

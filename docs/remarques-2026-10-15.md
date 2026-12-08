@@ -13846,3 +13846,15 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   page blanche domine donc toujours ; le gain se voit sur les pièces, et
   surtout en thème sombre.
 - Épreuve : `tests/dominosIvoire.test.mjs` (2), vue tomber.
+
+**Fait, remarque 135 — 18/30, les Amis de Dix (v1357)** :
+
+- AVANT (`tools/sondeDessinJeu.mjs num-amis-de-dix .dx-wrap`) : des carrés
+  au trait noir posés en haut d'une page blanche.
+- APRÈS : un tapis de cartes. Un feutre vert bordé de bois, et de vraies
+  cartes — carton blanc cassé (rgb(255, 253, 248), la teinte dominante de la
+  photo au téléphone), coins arrondis, un losange rouge en haut à gauche et
+  en bas à droite, une ombre portée. Le chiffre est à l'encre fixe : il ne
+  devient plus blanc sur blanc en thème sombre. La carte prise se soulève,
+  dorée.
+- Épreuve : `tests/dixTapis.test.mjs` (2), vue tomber.
