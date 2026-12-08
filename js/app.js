@@ -52,6 +52,7 @@ import { initJeuDeClasseUI } from './ui/jeuDeClasseUI.js';
 import { modeLibre, estRattache, adresseApiDeduite } from './core/portail.js';
 import { chargerReglagesSite } from './core/reglagesSite.js';
 import { outilsAuteur, reglerOutilsAuteur, appliquerOutilsAuteur } from './core/outilsAuteur.js';
+import { prenomDuRegistre } from './data/motsGentils.js';
 import { initPortail, majPortail, porteASuivre } from './ui/portailUI.js';
 import { initPosteEleve } from './ui/posteEleve.js';
 import { initParcoursServeur, ecouterLesAssignations } from './core/parcoursServeur.js';
@@ -1444,8 +1445,8 @@ function initDebugToolbar() {
     const nomDeLEleve = () => {
         try {
             const p = getActiveProfile();
-            const prenom = (p && p.remote && p.remote.firstName) || '';
-            return prenom ? prenom.trim().split(/\s+/).pop() : 'Élève';
+            // « NOM Prénom » : la règle est celle du bonjour (data/motsGentils.js).
+            return prenomDuRegistre(p && p.remote && p.remote.firstName) || 'Élève';
         } catch (e) { return 'Élève'; }
     };
 

@@ -6992,3 +6992,20 @@ body.classe-ouverte #bottom-nav { display: none !important; }
     .dp-part { animation: none; opacity: .14; }
     .dp-sort { animation: none; opacity: 0; }
 }
+
+/* « BONJOUR RÉMY ! » (remarque 126) — une ligne sous l'en-tête de « Mes
+   classes ». Sobre : c'est son outil de travail, pas une page d'accueil.
+   ALIGNÉ SUR LES CARTES DES CLASSES (les 26 px de .ec-grille, 15 au
+   téléphone) : MESURÉ sans marge, il collait aux deux bords de la fenêtre,
+   coins arrondis compris, pendant que les cartes juste dessous s'en écartaient. */
+.bonjour-prof {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+    margin: 18px 26px 0; padding: 10px 16px; border-radius: 14px;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--primary) 8%, var(--bg-panel));
+}
+.bonjour-prof-salut { font-size: 1.15rem; font-weight: 900; color: var(--text-main); }
+.bonjour-prof-phrase { font-size: .95rem; color: var(--text-muted); }
+/* Écrite ICI et non avec les autres règles du téléphone, plus haut : à
+   égalité de poids, la règle écrite plus bas gagne. */
+@media (max-width: 560px) { .bonjour-prof { margin-left: 15px; margin-right: 15px; } }

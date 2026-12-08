@@ -9363,3 +9363,19 @@ deux** — 19 novembre
 - *Combien de fois* — |
 - *Ce qui manque* — la règle : **pour dire « pas zéro », `assert.ok(x !== 0)`**,
   jamais `notEqual(x, 0)` ni `equal(x, 0)` sur un nombre qui sort d'un `-a`.
+
+## ~~`\b` ne connaît pas les accents : « prêtes » contient le mot « tes »~~ — 8 décembre 2026
+
+- *Fermée le 8 décembre 2026* — `motFrancais(alternatives)` dans `tests/helpers.mjs`,
+  borné par « pas une lettre, pas un chiffre » au sens d'Unicode.
+
+- *Ce que je voulais faire* — garder que le professeur est vouvoyé dans ses
+  phrases du bonjour, et l'élève tutoyé (remarque 126).
+- *Ce qui a coûté* — une épreuve rouge sur du texte sain : « Vos séances sont
+  prêtes » tombait sur l'interdit `/\b(tu|ton|ta|tes)\b/`. Pour `\b`, « ê »
+  n'est pas une lettre : il voit une frontière au milieu de « prêtes ». Le
+  défaut inverse existe aussi — `\bl` trouve un mot au milieu d'« élève ».
+  C'est le cousin français de « `\bwidth` trouve `max-width` » (13 octobre).
+- *Combien de fois* — || — et toute épreuve qui interdit un mot dans une
+  phrase française le paiera.
+- *Ce qui manque* — rien de plus : `motFrancais('tu|ton|ta|tes')`.

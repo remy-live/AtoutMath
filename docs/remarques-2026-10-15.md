@@ -13103,3 +13103,52 @@ différentes —, puis des maquettes à montrer avant de toucher au code.
 Sur l'écran du parcours : le prénom de l'élève (ou du professeur), et une
 phrase gentille et motivante.
 
+**Réponse de Rémy aux maquettes** (le chemin en lacets, toute la séance dans
+l'écran couché, et le bonjour) : « oui c'est très bien pour la maquette ».
+Puis : « donc parfait sur la largeur et la taille des étapes ».
+
+### 127. Une loupe sur l'axe au centième — 8 décembre
+
+> « Pour l'axe au centième, ce serait cool de pouvoir sortir une loupe »
+
+Avec la remarque 122 (les zéros ajoutés en rouge clignotant) : sur un axe
+gradué au centième, une loupe que l'élève sort pour voir les petites
+graduations en grand.
+
+
+**Fait, remarques 125 et 126 — le parcours en lacets et le bonjour (v1332)** :
+
+- **Mesuré avant**, comme un élève, à 1366 × 768 (l'écran d'une salle) : le
+  chemin vertical d'une séance de huit étapes faisait 162 % de la hauteur de
+  l'écran, celui de quinze 295 % ; pendant la séance, la carte tenait dans
+  900 px au milieu. Ce n'était pas la largeur qui manquait, c'était la forme :
+  une colonne sur un écran couché.
+- **Le chemin en lacets**, celui des maquettes : de gauche à droite, puis de
+  droite à gauche, le sentier tourne au bout de chaque rangée. Une rangée
+  jusqu'à cinq étapes, quatre de front jusqu'à huit, cinq jusqu'à quinze, six
+  au-delà. Les pastilles suivent la formule des maquettes (la hauteur qui reste
+  ÷ les rangées, entre 56 et 128 px). Sur la vue « Parcours » et sur la carte
+  entre deux étapes, qui prend maintenant toute la largeur. **Au téléphone, ou
+  debout, rien ne change** : le serpentin vertical remplit déjà la largeur.
+- **Mesuré après** (`node tools/parcoursEnLacets.mjs`) : 3 étapes → 1 rangée,
+  8 → 2, 15 → 3 ; toute la séance tient dans l'écran (bas à 589, 751 et
+  757 px pour 768) ; sur la carte de séance, « C'est parti » reste visible
+  (732 px). Au téléphone, 390 × 844 : une pastille par rangée, rien ne déborde.
+  Une première version sortait de 13 px avec huit étapes dans « Parcours » —
+  le bonjour et les décors y prennent plus de place que sur la carte de séance :
+  chaque écran a maintenant sa propre mesure de ce qui précède la carte.
+- **« Bonjour Tom ! »** et une phrase, en haut du parcours de l'élève ;
+  « Bonjour Rémy ! » en haut de « Mes classes », vouvoyé. « Bonsoir » à partir
+  de 18 heures. **Une phrase par jour**, pas à chaque retour d'exercice (sinon
+  elle clignote et on ne la lit plus), et deux voisins n'ont pas la même. Les
+  phrases parlent de l'effort et du chemin, jamais « bravo » à qui n'a encore
+  rien fait.
+- **Un défaut trouvé en mesurant** : la première version disait « Bonjour
+  Bernard ! » à Tom. Le registre s'écrit « NOM Prénom », comme l'appel ; la
+  pastille du haut prenait le dernier mot, le bonjour le premier. **Une seule
+  règle maintenant pour les deux** : les mots qui ne sont pas en capitales
+  (« DUPONT Marie Claire » → « Marie Claire »), sinon le dernier mot. Un profil
+  resté « Mon profil » n'a pas de prénom : « Bonjour ! » tout court.
+- Épreuve : `tests/lacetsEtBonjour.test.mjs` (9), vue tomber sur cinq défauts
+  remis (rangées non retournées, premier mot du registre, seconde règle dans la
+  pastille, même mesure pour les deux écrans, bonjour collé aux bords).

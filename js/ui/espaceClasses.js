@@ -69,6 +69,7 @@ import { choisirLesColonnes } from './collerListeUI.js';
 import { htmlDesBillets, csvDesBillets, nomDuFichierCsv, brancherLesBoutons } from './billets.js';
 import { oublierLesClasses } from './donnerSeance.js';
 import { nomDuProf } from '../core/verrouProf.js';
+import { salutation } from '../data/motsGentils.js';
 import {
     mesClasses, creerClasse, listeDeClasse, apercuDeListe, importerListe,
     nouveauCode, refaireLesCodes, retirerEleve, ecarterEleve, renommerLEleve,
@@ -767,6 +768,17 @@ function enTeteHtml(titre, sous, retour = false) {
     </header>`;
 }
 
+/**
+ * « BONJOUR RÉMY ! » ET UNE PHRASE (remarque 126) — en tête de « Mes classes »,
+ * l'écran par où il commence sa journée de classe. Vouvoyé, comme tout son
+ * espace ; la phrase change chaque jour (voir data/motsGentils.js).
+ */
+function bonjourDuProfHtml() {
+    const { salut, phrase } = salutation({ nom: nomDuProf(), pour: 'prof' });
+    return `<div class="bonjour-prof"><b class="bonjour-prof-salut">${esc(salut)}</b>
+        <span class="bonjour-prof-phrase">${esc(phrase)}</span></div>`;
+}
+
 function messageHtml() {
     if (!vue.erreur) return '';
     return `<div class="ec-alerte">${esc(vue.erreur)}</div>`;
@@ -826,7 +838,7 @@ function classesHtml() {
         </div>`;
     }
 
-    return enTeteHtml('Mes classes', esc(sous)) + messageHtml() + corps
+    return enTeteHtml('Mes classes', esc(sous)) + bonjourDuProfHtml() + messageHtml() + corps
         + modeLibreHtml() + piedHtml();
 }
 

@@ -45,6 +45,9 @@ import {
     LONGUEUR_CLE, normaliserCle, verifierCle, finDe, etatVerrou, clefOuverture, direFermeture
 } from '../core/verrou.js';
 import { ordreLibreMaintenant } from '../core/seanceDistante.js';
+import { salutation, prenomDeLEleve } from '../data/motsGentils.js';
+import { placementEnLacets } from './placementEnLacets.js';
+import { getActiveProfile } from '../core/profile.js';
 import { showModal, showToast, showAlert } from './modal.js';
 import { laCameraEstPossible } from './scannerQr.js';
 import { scannerUnCodeDeSeance } from './studentCodeUI.js';
@@ -637,6 +640,7 @@ export function renderStudentPathView() {
     if (!container) return;
     container.innerHTML = '';
 
+    container.appendChild(bandeauBonjour());
     container.appendChild(assignedSection());
     // LA PORTE D'UN AUTRE CODE, ET SEULEMENT QUAND UN PARCOURS EST DÉJÀ LÀ :
     // l'écran « Pas de séance » porte déjà ses deux boutons, et les répéter
@@ -661,6 +665,24 @@ export function renderStudentPathView() {
 }
 
 // --- 1. Parcours assigné ----------------------------------------------------
+
+/**
+ * « BONJOUR TOM ! » ET UNE PHRASE GENTILLE (remarque 126).
+ *
+ * Rémy : « Ce serait bien que le logiciel note Bonjour Rémy (ou le prénom de
+ * l'élève) un peu comme ce que tu fais quand j'ouvre ton logiciel et une phrase
+ * gentille et motivante ». Le prénom vient du registre de la classe, écrit
+ * « NOM Prénom » (`prenomDeLEleve`, data/motsGentils.js) ; la phrase change
+ * chaque jour, pas à chaque retour d'exercice.
+ */
+function bandeauBonjour() {
+    const { salut, phrase } = salutation({ prenom: prenomDeLEleve(getActiveProfile()), pour: 'eleve' });
+    const b = document.createElement('div');
+    b.className = 'bonjour-eleve';
+    b.innerHTML = `<p class="bonjour-eleve-salut">${escapeHtml(salut)}</p>
+        <p class="bonjour-eleve-phrase">${escapeHtml(phrase)}</p>`;
+    return b;
+}
 
 /**
  * QUAND AUCUN PARCOURS N'EST CHARGÉ — et c'était le pire écran du logiciel.
@@ -1331,12 +1353,16 @@ function tracerSentier(hote, ouverture) {
         if (coupe === -1) coupe = noeuds.every(n => n.classList.contains('world-node--done')) ? pts.length - 1 : 0;
 
         const milieu = cadre.width / 2;
+        // EN LACETS, LE BOUT DE RANGÉE EST UN VIRAGE (voir `placementEnLacets`) :
+        // la feuille de style a posé les pastilles en grille, et c'est elle qui
+        // décide, selon l'écran — on le lui demande plutôt que de le deviner.
+        const enLacets = hote.classList.contains('duo-path') && getComputedStyle(hote).display === 'grid';
         const trace = (de, a) => {
             if (a - de < 1) return '';
             let d = `M ${pts[de].x} ${pts[de].y}`;
             for (let i = de + 1; i <= a; i++) {
                 const p = pts[i - 1], q = pts[i];
-                if (noeuds[i].dataset.virage) {
+                if (noeuds[i].dataset.virage || (enLacets && noeuds[i].dataset.virageLacets)) {
                     // Changement de rangée : le sentier fait un virage bombé
                     // VERS L'EXTÉRIEUR, sinon il descend tout droit à travers
                     // le titre de l'étape qu'il vient de quitter.
@@ -1627,6 +1653,13 @@ export function buildDuoPath(steps, opts = {}) {
     chemin.className = 'duo-path';
 
     const montres = etapesMontrees(steps, opts);
+    // LES LACETS, PRÊTS À SERVIR. Sur un écran couché, la feuille de style pose
+    // les pastilles en rangées (voir `.duo-path` dans css/modules.css) ; elle a
+    // besoin, pour chacune, de sa rangée et de sa colonne. Au téléphone, debout,
+    // ces valeurs ne servent à rien et le serpentin vertical reste.
+    const lacets = placementEnLacets(montres.length);
+    chemin.style.setProperty('--lacets-colonnes', String(lacets.colonnes));
+    chemin.style.setProperty('--lacets-rangees', String(lacets.rangees));
     montres.forEach(({ step, i, numero }, rang) => {
         const node = creerNoeud(step, i, statutEtape(step, i, opts), opts, numero);
         node.classList.add('duo-node');
@@ -1634,6 +1667,10 @@ export function buildDuoPath(steps, opts = {}) {
         // la largeur disponible pour que la courbe tienne aussi sur un
         // téléphone (en pixels fixes, les pastilles sortaient du cadre).
         node.style.setProperty('--duo-decalage', `${(Math.sin(rang * 1.05) * 20).toFixed(1)}%`);
+        const place = lacets.places[rang];
+        node.style.setProperty('--lacets-rang', String(place.rang));
+        node.style.setProperty('--lacets-col', String(place.col));
+        if (place.virage) node.dataset.virageLacets = '1';
         chemin.appendChild(node);
     });
     chemin.__ouvertureRang = rangDansLaCarte(montres, opts.ouverture);

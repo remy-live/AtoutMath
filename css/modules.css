@@ -4904,6 +4904,69 @@ html[data-theme="dark"] .medal-chip--platine { background: linear-gradient(160de
    d'avant poussaient les pastilles hors du cadre. */
 .duo-node { position: relative; left: var(--duo-decalage, 0); width: 150px; }
 
+/* ── LE CHEMIN EN LACETS, SUR UN ÉCRAN COUCHÉ (remarque 125) ─────────────────
+   Rémy : « pourquoi le parcours de l'élève n'occupe pas tout l'écran […] et
+   juste une partie de la fenêtre ». MESURÉ à 1366 × 768 : le chemin vertical
+   d'une séance de huit étapes faisait 162 % de la hauteur, celui de quinze
+   295 %, et pendant la séance la carte tenait dans 900 px. Maquettes
+   montrées, réponse : « parfait sur la largeur et la taille des étapes ».
+
+   LES RANGÉES ET LES COLONNES viennent de `placementEnLacets`
+   (js/ui/placementEnLacets.js), posées en variables sur chaque pastille ; la feuille ne
+   fait que les appliquer, et seulement ICI : à l'élève, sur sa vue « Parcours »
+   et sur la carte du meneur entre deux étapes. Les aperçus du professeur
+   gardent leur forme.
+
+   LA TAILLE DES PASTILLES SUIT LE NOMBRE DE RANGÉES, par la formule des
+   maquettes approuvées : la hauteur laissée sous ce qui précède la carte,
+   divisée par les rangées, moins 96 px pour le nom de l'étape et son compte —
+   entre 56 et 128 px. Ce qui précède n'est pas le même sur les deux écrans :
+   le bonjour, le titre et les décors dans « Parcours » (350 px) ; la barre de
+   séance et la consigne sur la carte du meneur, qui garde « C'est parti » en
+   dessous (300 px). MESURÉ avec une seule formule pour les deux (56vh) : la
+   séance de huit étapes sortait de 13 px dans « Parcours ».
+
+   DEBOUT, OU SOUS 900 PX, RIEN NE CHANGE : au téléphone, le serpentin vertical
+   remplit déjà la largeur, et c'est le bon geste — on fait défiler du pouce. */
+.duo-path { --lacets-colonnes: 1; --lacets-rangees: 1; }
+.duo-node { --lacets-rang: auto; --lacets-col: auto; }
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+    #view-path .duo-path { --lacets-dessus: 350px; }
+    .run-carte .duo-path { --lacets-dessus: 300px; }
+    #view-path .duo-path, .run-carte .duo-path {
+        --lacets-taille: clamp(56px, calc((100vh - var(--lacets-dessus)) / var(--lacets-rangees) - 96px), 128px);
+        display: grid; grid-template-columns: repeat(var(--lacets-colonnes), minmax(0, 1fr));
+        column-gap: 8px; row-gap: clamp(10px, 2.4vh, 22px);
+        justify-items: center; align-items: start;
+        padding: 22px 16px;
+    }
+    #view-path .duo-path > .duo-node, .run-carte .duo-path > .duo-node {
+        grid-row: var(--lacets-rang); grid-column: var(--lacets-col);
+        left: 0; width: 100%; max-width: 220px;
+    }
+    #view-path .duo-path > .duo-node .world-node-btn, .run-carte .duo-path > .duo-node .world-node-btn {
+        width: var(--lacets-taille); height: var(--lacets-taille);
+        font-size: calc(var(--lacets-taille) * .42);
+    }
+    /* LA CARTE DU MENEUR PREND TOUTE LA LARGEUR quand elle porte le chemin —
+       les autres présentations gardent leur cadre. */
+    .run-carte-scene:has(.duo-path) { max-width: min(1400px, 100%); }
+}
+
+/* « BONJOUR TOM ! » ET UNE PHRASE GENTILLE (remarque 126). Le bandeau ouvre la
+   vue du parcours ; il ne prend qu'une ligne et demie, pour ne pas repousser
+   la carte sous le bord de l'écran. */
+.bonjour-eleve {
+    width: 100%; box-sizing: border-box;
+    padding: 12px 20px; margin: 0 0 14px; border-radius: 18px;
+    border: 1px solid var(--border);
+    background: linear-gradient(120deg,
+        color-mix(in srgb, var(--primary) 14%, var(--bg-panel)),
+        color-mix(in srgb, var(--accent) 12%, var(--bg-panel)));
+}
+.bonjour-eleve-salut { margin: 0; font-size: clamp(1.25rem, 2.4vw, 1.6rem); font-weight: 900; color: var(--text-main); }
+.bonjour-eleve-phrase { margin: 2px 0 0; font-size: clamp(.92rem, 1.5vw, 1.02rem); color: var(--text-muted); }
+
 /* --- DAMIER : tout le parcours sur un écran -------------------------------
    Rémy : « serait-il possible d'avoir d'autres thèmes ? » Celui-ci répond à
    une gêne précise : un parcours de quatorze étapes fait quatre hauteurs

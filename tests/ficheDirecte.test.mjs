@@ -364,8 +364,10 @@ test('LE RÔLE SE LIT EN HAUT, ET SE RETOURNE D\'UN CLIC', () => {
     assert.match(fsLire('../css/layout.css'),
         /\.role-badge--nomme span:not\(\.role-badge-point\) \{ display: inline; \}/);
     // Le repli reste « Élève » : un poste sans rattachement n'a pas de prénom
-    // à donner, et une pastille vide serait pire que le mot générique.
-    assert.match(src, /return prenom \? prenom\.trim\(\)[\s\S]{0,40}: 'Élève';/);
+    // à donner, et une pastille vide serait pire que le mot générique. Le
+    // prénom lui-même vient de la règle du bonjour (`prenomDuRegistre`,
+    // data/motsGentils.js : « NOM Prénom »), gardée par lacetsEtBonjour.
+    assert.match(src, /return prenomDuRegistre\(p && p\.remote && p\.remote\.firstName\) \|\| 'Élève';/);
     // Et elle se remet à jour quand le prénom arrive, c'est-à-dire APRÈS elle.
     assert.match(src, /addEventListener\('profiles_updated', syncRole\)/);
 

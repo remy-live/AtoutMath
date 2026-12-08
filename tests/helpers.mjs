@@ -162,3 +162,19 @@ export function sansCommentaires(texte) {
         .filter(l => !/^\s*(\/\/|\*|#)/.test(l))
         .join('\n');
 }
+
+/**
+ * UN MOT ENTIER, EN FRANÇAIS. `\b` de JavaScript ne connaît que [A-Za-z0-9_] :
+ * il voit une frontière entre « ê » et « t », si bien que « prêtes » contient
+ * le mot « tes » et que « élève » commence au « l ». Une épreuve qui interdit
+ * un mot tombait sur du texte sain (lacetsEtBonjour, 8 décembre).
+ *
+ *   assert.doesNotMatch(phrase, motFrancais('tu|ton|ta|tes'));
+ *
+ * @param {string} alternatives  une ou plusieurs formes, séparées par « | »
+ * @param {string} [drapeaux]    « u » est toujours ajouté
+ */
+export function motFrancais(alternatives, drapeaux = 'i') {
+    const d = drapeaux.includes('u') ? drapeaux : drapeaux + 'u';
+    return new RegExp(`(?<![\\p{L}\\p{N}_])(?:${alternatives})(?![\\p{L}\\p{N}_])`, d);
+}
