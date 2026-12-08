@@ -118,8 +118,15 @@ class Dominos extends BaseGame {
                    épouse son emplacement — c'est lui qui décide du sens. */
                 .dm-piece {
                     display: flex; align-items: stretch; box-sizing: border-box;
-                    border: 2px solid var(--text-main); border-radius: 9px;
-                    background: var(--bg-panel); overflow: hidden; position: absolute;
+                    /* UNE VRAIE PIÈCE (remarque 135, jeu 17/30). AVANT : un
+                       rectangle au trait noir, sur le fond du thème — en thème
+                       sombre, une pièce noire. APRÈS : l'ivoire d'un domino,
+                       sa tranche, son ombre, et la goupille dorée au milieu
+                       du trait. Couleurs fixes : une pièce ne change pas de
+                       matière avec le thème, et son encre non plus. */
+                    border: 1.5px solid #78716c; border-radius: 9px;
+                    background: #fffaf0; overflow: hidden; position: absolute;
+                    box-shadow: 0 3px 0 #d6d3d1, 0 6px 12px rgba(0, 0, 0, .22);
                     user-select: none; -webkit-tap-highlight-color: transparent;
                     touch-action: none; cursor: grab;
                 }
@@ -128,17 +135,24 @@ class Dominos extends BaseGame {
                     flex: 1 1 0; display: flex; box-sizing: border-box;
                     align-items: center; justify-content: center; text-align: center;
                     padding: 2px; line-height: 1.1; font-weight: 800; overflow: hidden;
-                    color: var(--text-main);
+                    color: #1c1917;
                     /* On ne coupe JAMAIS au milieu d'un mot : un nombre scié en
                        deux ne se lit plus. La taille de police garantit que le
                        plus long mot tient — voir ajusterAuCarre. */
                     word-break: normal; overflow-wrap: normal;
                 }
-                .dm-demi--question { background: color-mix(in srgb, #fcd34d 26%, var(--bg-panel)); }
-                .dm-demi--reponse { background: color-mix(in srgb, #7dd3fc 26%, var(--bg-panel)); }
-                .dm-demi--bout { background: color-mix(in srgb, #c4b5fd 34%, var(--bg-panel)); letter-spacing: .04em; }
-                .dm-piece:not(.dm-piece--v) .dm-demi + .dm-demi { border-left: 2px solid var(--text-main); }
-                .dm-piece--v .dm-demi + .dm-demi { border-top: 2px solid var(--text-main); }
+                .dm-demi--question { background: color-mix(in srgb, #fcd34d 24%, #fffaf0); }
+                .dm-demi--reponse { background: color-mix(in srgb, #7dd3fc 24%, #fffaf0); }
+                .dm-demi--bout { background: color-mix(in srgb, #c4b5fd 32%, #fffaf0); letter-spacing: .04em; }
+                .dm-piece:not(.dm-piece--v) .dm-demi + .dm-demi { border-left: 2px solid #1c1917; }
+                .dm-piece--v .dm-demi + .dm-demi { border-top: 2px solid #1c1917; }
+                /* La goupille : un clou doré au milieu du trait. */
+                .dm-piece::after {
+                    content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px;
+                    transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+                    background: radial-gradient(circle at 35% 30%, #fef3c7, #b45309);
+                    box-shadow: 0 0 0 1px rgba(28, 25, 23, .5);
+                }
 
                 .dm-piece--choisie { box-shadow: 0 0 0 3px var(--primary); z-index: 3; }
                 /* LA JOINTURE FAUTIVE S'ENTOURE. On ne dit pas « c'est faux » :
@@ -159,7 +173,10 @@ class Dominos extends BaseGame {
                     width: var(--dm-cote); height: calc(var(--dm-cote) * 2);
                     transition: transform .12s ease, box-shadow .12s ease;
                 }
-                .dm-piece--reserve .dm-demi + .dm-demi { border-top: 2px solid var(--text-main); border-left: 0; }
+                /* Le trait qui sépare les deux moitiés est GRAVÉ dans l'ivoire, comme
+                   sur la pièce posée : une couleur de thème deviendrait claire sur
+                   l'ivoire en thème sombre, et le domino n'aurait plus de milieu. */
+                .dm-piece--reserve .dm-demi + .dm-demi { border-top: 2px solid #1c1917; border-left: 0; }
                 @media (hover: hover) {
                     .dm-piece--reserve:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.17); }
                 }

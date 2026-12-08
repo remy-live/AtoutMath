@@ -13829,3 +13829,20 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   clôture de bois. Les parcelles des deux joueurs, en dégradés saturés bleu
   et ambre, tranchent sur le vert ; la règle est inchangée.
 - Épreuve : `tests/arpenteursPre.test.mjs` (1), vue tomber.
+
+**Fait, remarque 135 — 17/30, les Dominos (v1356) — retouche légère** :
+
+- AVANT : des rectangles au trait noir sur le fond du thème — en thème
+  sombre, des pièces NOIRES, et le trait qui sépare les deux moitiés en
+  couleur de thème, clair sur clair.
+- APRÈS : de vraies pièces. L'ivoire d'un domino, une encre fixe (#1c1917),
+  la goupille de laiton au milieu, et le trait du milieu GRAVÉ à l'encre
+  fixe partout — pièce posée ou en réserve, couchée ou debout. Les moitiés
+  gardent leur teinte (question, réponse, départ, arrivée), adoucie sur
+  l'ivoire.
+- Ce qui ne change pas, et pourquoi : la planche reste sans cadre ni tapis.
+  La source le décide (« PAS DE CADRE AUTOUR DE LA PLANCHE ») : c'est la
+  FORME du serpentin qui dit ce qu'il y a à reconstituer. Sur la photo, la
+  page blanche domine donc toujours ; le gain se voit sur les pièces, et
+  surtout en thème sombre.
+- Épreuve : `tests/dominosIvoire.test.mjs` (2), vue tomber.
