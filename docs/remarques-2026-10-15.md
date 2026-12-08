@@ -13780,3 +13780,18 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   violet d'avant se perdait sur le bois). Les étiquettes se lisent à 5,8 ;
   la seconde reste entière au téléphone.
 - Épreuve : `tests/mastermindPlanche.test.mjs` (2), vue tomber.
+
+**Fait, remarque 135 — 13/30, la Tour de Brahma (v1352)** :
+
+- AVANT (`tools/sondeDefis.mjs tour`) : un socle gris-bleu, des conduits
+  gris pâle, des boules plates — les trois couleurs dominantes de la photo
+  étaient le gris pâle, le gris-bleu et le vert du liseré.
+- APRÈS : le même dessin — celui de Rémy, des conduits et non des piquets —,
+  mais un socle de bois, des conduits de verre (un reflet, une ombre sur les
+  bords) et des boules bombées avec leur reflet. Le reflet est posé en
+  surimpression : la boule garde exactement sa taille, donc la pile tient
+  comme avant.
+- En chemin : la sonde ne jouait aucun coup sur la Tour, ancien code comme
+  neuf (0 → 0). Son indice est une PHRASE (« du conduit gauche vers
+  droite ») et ne marque aucune pièce ; la sonde lit maintenant la phrase.
+- Épreuve : `tests/tourDessin.test.mjs` (2), vue tomber.

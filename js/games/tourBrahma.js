@@ -67,7 +67,16 @@ class TourBrahma extends BaseGame {
                     display: flex; gap: clamp(4px, 1.5cqw, 14px);
                     padding: clamp(4px, 1.2cqw, 12px);
                     padding-bottom: clamp(8px, 2.4cqw, 22px);
-                    background: #7c93b0; border-radius: 10px; flex: 0 0 auto;
+                    /* LE SOCLE EST DE BOIS, LES CONDUITS DE VERRE (remarque
+                       135, jeu 13/30). AVANT : un socle gris-bleu, des
+                       conduits gris pâle, des boules plates. APRÈS : le même
+                       dessin — celui de Rémy, des conduits et non des
+                       piquets —, fait d'un socle de bois verni, de tubes
+                       transparents qui accrochent la lumière, et de boules
+                       bombées. */
+                    background: linear-gradient(180deg, #a0703f, #6b4423);
+                    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25), 0 10px 22px rgba(0, 0, 0, .22);
+                    border-radius: 12px; flex: 0 0 auto;
                     /* UNE BOULE EST UN CERCLE, PAS UNE PASTILLE. Sa largeur DIT
                        sa taille — c'est la règle du jeu en dessin —, donc sa
                        hauteur doit suivre. Ce qu'on dimensionne est le diamètre
@@ -82,8 +91,10 @@ class TourBrahma extends BaseGame {
                 .tb-conduit {
                     width: calc(var(--tb-d) * 1.14);
                     height: calc(var(--tb-d) * var(--tb-somme, 3.2) * 1.06);
-                    background: #e6eaee; border: 2px solid #5b7391;
-                    border-radius: 8px;
+                    background: linear-gradient(90deg, rgba(255, 255, 255, .7), rgba(226, 232, 240, .92) 28%,
+                        rgba(203, 213, 225, .95) 72%, rgba(255, 255, 255, .6));
+                    border: 2px solid rgba(71, 85, 105, .55);
+                    border-radius: 12px 12px 8px 8px;
                     display: flex; flex-direction: column-reverse; align-items: center;
                     justify-content: flex-start; gap: 2px; padding-bottom: 3px;
                     cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -114,8 +125,15 @@ class TourBrahma extends BaseGame {
                     border-radius: 50%;
                     display: flex; align-items: center; justify-content: center;
                     color: #fff; font-weight: 800;
-                    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .25);
-                    flex: 0 0 auto;
+                    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .22), 0 2px 4px rgba(0, 0, 0, .3);
+                    text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+                    flex: 0 0 auto; position: relative;
+                }
+                /* La boule est bombée : un reflet en haut à gauche, posé
+                   par-dessus sa couleur (qui vient du style de la boule). */
+                .tb-boule::after {
+                    content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+                    background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .5), transparent 46%);
                 }
                 /* La consigne du moment. Sa hauteur est RÉSERVÉE : une ligne
                    qui apparaît est une ligne qui pousse tout le reste. */
