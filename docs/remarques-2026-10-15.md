@@ -12523,3 +12523,34 @@ tableau se mesurait dans la police laissée par l'en-tête (le gras), et
 Épreuves : `tests/qcmPresentations.test.mjs`, sept, dessinées dans le faux
 jsPDF du dépôt auquel on a donné une coupure de lignes qui casse les mots
 trop longs, comme la vraie. Chacune vue tomber, défaut remis.
+
+### 105. « j'ai jamais vu des qcm où il y avait 4 réponses puis 3 réponses » — 8 décembre
+
+> « J'aime bien la 2 mais par contre j'ai jamais vu des qcm où il y avait 4
+> réponses puis 3 réponses ça fait chelou dans le tableau tu as d'autres
+> suggestions avant de coder »
+
+Ce qui est dit : la présentation 2 (« à la suite ») lui plaît. Ce qui ne va
+pas : un même QCM mêle des questions à 4 propositions et à 3 — ça ne se fait
+pas, et le tableau le montre (une colonne D vide une ligne sur deux). Ce qui
+est demandé : des SUGGESTIONS, avant d'écrire du code.
+
+**Mesuré avant de répondre** — 94 exercices du catalogue donnent des
+questions de QCM ; dix tirages chacun, 859 questions :
+
+| propositions | questions | part |
+| --- | --- | --- |
+| 4 | 706 | 82 % |
+| 2 (Oui / Non, « 0261 = 261 ? ») | 83 | 10 % |
+| 3 | 63 | 7 % |
+| 8 (`calc-mult-missing` : « 4 × … = 16 », huit nombres) | 7 | 1 % |
+
+Seize exercices donnent tantôt 2, tantôt 3, tantôt 4 selon le rang. Le
+mélange que Rémy voit n'est donc pas un accident de la maquette : un QCM
+généré de douze questions en porte presque toujours.
+
+Suggestions faites (rien n'est codé) : un nombre de propositions fixé pour
+tout le QCM (4 par défaut, 3 au choix), les questions complétées par un
+leurre ou écartées ; les Oui / Non écartés d'un QCM à 3 ou 4 ; dans la
+présentation « à la suite », les lettres en colonnes alignées d'une question
+à l'autre ; et la présentation « à la suite » par défaut.
