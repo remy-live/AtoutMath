@@ -12934,6 +12934,106 @@ sonde du professeur, jouée par `tom.b` puis `dupont.emma`, au poste et à
 
 En attente de Rémy : garder « un bout », ou revenir à « fini la séance » ?
 
+**Réponse de Rémy** :
+
+> « Je vois bien qu'il faut le mettre en option. Quand une séance est lancée
+> et que l'élève la commence, on peut se dire que ça va durer une heure et du
+> coup après, on fait le 1. Qu'en penses tu ? »
+
+Une OPTION de la séance imposée : le profil reste fermé UNE HEURE à partir du
+moment où l'élève commence ; passé l'heure, la règle 1 (« au moins un bout »).
+Finir toute la séance, ou l'autorisation du professeur, l'ouvrent toujours.
+
+### 117. Pourcentages : évolutions — d'abord convertir, et la calculatrice — 8 décembre
+
+> « Pour l'exercice avec les pourcentages d'abord convertir des pourcentages
+> en nombre décimal. Exemple 105% = 1,05. Autoriser la calculatrice »
+
+`num-pourcentages-3e` : une première marche « pourcentage → nombre décimal »
+(105 % = 1,05) avant le coefficient d'une hausse, et la calculatrice ouverte
+par défaut.
+
+### 118. Agrandir, Réduire — la calculatrice — 8 décembre
+
+> « Pour agrandir réduire, autorise la calculatrice »
+
+### 119. Statistiques — la calculatrice — 8 décembre
+
+> « Pour statistiques : Autorise la calculatrice »
+
+À noter avant d'y toucher : la consigne de `don-statistiques-3e` dit DÉJÀ
+« La calculatrice est autorisée. » — et l'exercice ne porte pas le drapeau.
+La phrase promettait un outil que l'écran ne donnait pas.
+
+### 120. Probabilités : deux épreuves — un arbre ou un tableau — 8 décembre
+
+> « Pour probabilités deux épreuves, illustre avec un arbre par exemple pour
+> le lancer de deux dés ou un tableau, car c'est pas évident »
+
+### 121. « Mode et barème » : le décor imposé, le robot en option — 8 décembre
+
+> « Dans mode et barèmes, par défaut, on ne laisse pas choisir le décor et
+> aussi permets ou non d'activer le robot. Par défaut (sauf pour le mode
+> apprentissage, il est désactivé) »
+
+Deux réglages de la séance : le décor n'est plus laissé à l'élève par défaut ;
+une case « robot » (le robot qui joue l'exercice devant l'élève), décochée
+par défaut, cochée en mode apprentissage.
+
+### 122. Graduer un axe — rajouter les zéros — 8 décembre
+
+> « Pour graduer un axe, les élèves galèrent. Par exemple pour le 0,01 entre
+> 6,5 et 6,6, on peut leur dire de rajouter un 0. Il peut se rajouter si
+> l'élève se trompe (et pour la plupart des exercices avec des axes, ils ont
+> du mal alors qu'on pourrait après une erreur ou une longue attente rajouter
+> les 0 (en rouge clignotant) »
+
+Après une erreur, ou une longue attente : 6,5 et 6,6 s'écrivent 6,50 et 6,60,
+le zéro ajouté en rouge qui clignote. Sur « Graduer un Axe » et les autres
+exercices d'axe.
+
+### 123. Fonctions affines — des graphiques — 8 décembre
+
+> « Je pense que pour les fonctions affines, ce serait bien aussi d'avoir des
+> graphiques et il faut trouver quel graphique pour quel fonction, voire même
+> de placer des points de la fonction. »
+
+### 124. Lire un tableau, lire un graphique — d'autres fonctions — 8 décembre
+
+> « Pour lire un tableau, lire un graphique, on peut aussi avoir autre chose
+> que des fonctions linéaires et affines (à moins qu'il y ait déjà un
+> exercice dessus) »
+
+**Fait, remarques 116 (réponse), 117, 118, 119 et 121 (v1330)** — mesuré par
+`node tools/verrouEtRobot.mjs`, élève et professeur dans le navigateur :
+
+- **116 — le profil, une heure d'abord.** Un menu dans la classe, sous
+  « Écran de séance » : « Son profil revient au bout d'une heure, s'il a fini
+  une étape » (par défaut) ou « dès qu'il a fini une étape ». L'heure part du
+  moment où l'élève commence, se garde sur sa tablette (un rechargement ne la
+  remet pas à zéro) et se compte chaque seconde, même hors ligne ; la même
+  séance remise en cours un autre jour rouvre une heure neuve. Finir toute la
+  séance, ou « Ouvrir les profils », le rend tout de suite. AVANT : une étape
+  de deux questions finie, profil rouvert. APRÈS : toujours fermé ; rouvert
+  quand Rémy passe à « dès une étape » (≤ 15 s), refermé quand il revient,
+  rouvert une fois l'heure passée. La phrase de l'écran de départ dit la règle
+  choisie, et se tait quand le profil est déjà ouvert.
+- **117 — pourcentages.** Une marche « Un pourcentage en nombre décimal »
+  (105 % = 1,05 ; 5 % = 0,05 ; jamais 100 %) ouvre « Pourcentages :
+  évolutions », avec les deux confusions de la marche suivante en leurres
+  (0,05 pour 105 %, 1,05 pour 5 %). Calculatrice ouverte. Mesuré : la
+  première question est « Quel nombre décimal est égal à 8 % ? ».
+- **118, 119 — calculatrice** sur « Agrandir, Réduire » et « Statistiques : le
+  tableau d'effectifs » (dont la consigne la promettait déjà). Une épreuve
+  cherche maintenant toute consigne qui promet la calculatrice sans l'ouvrir.
+- **121 — Mode & barème.** Une case « Permettre à l'élève de regarder le
+  robot faire l'exercice », décochée par défaut, cochée en apprentissage ; elle
+  commande l'écran de leçon, l'aide d'un jeu (l'onglet « Le robot joue »
+  disparaît) et « Recommencer avec le robot ». Hors séance, le robot reste. Le
+  décor d'une séance NEUVE est « le décor du moment — l'élève ne choisit
+  pas ». Les séances déjà enregistrées gardent leur réglage : changer le
+  défaut d'usine aurait changé leur empreinte, et détaché le travail des élèves.
+
 **Fait, remarques 113 à 115 — La Traversée Piégée (v1329)** :
 
 - Le jeu de Rémy porté tel quel dans une racine d'ombre

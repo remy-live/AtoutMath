@@ -861,7 +861,11 @@ const CLES_POLITIQUE = {
     // mode, donc un parcours d'avant ce réglage n'émet RIEN de plus : son
     // empreinte de contenu — et donc le code que ses élèves ont déjà — ne
     // bouge pas d'un caractère.
-    decor: 'dc'
+    decor: 'dc',
+    // ET LE ROBOT (remarque 121). Un parcours d'avant ce réglage n'a pas le
+    // champ : il reçoit la valeur de son mode, n'émet rien, et son empreinte
+    // ne bouge pas.
+    robot: 'rb'
 };
 const CLES_BAREME = {
     scale: 's', rule: 'r', penalties: 'p', arrondi: 'a',

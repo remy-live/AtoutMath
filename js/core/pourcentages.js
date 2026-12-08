@@ -26,21 +26,29 @@
 /** L'échelle, dans l'ordre où Rémy l'a dictée. */
 export const MARCHES_POURCENTAGE = [
     { id: 'part', nom: '1. Prendre un pourcentage' },
-    { id: 'hausse-coef', nom: '2. Augmenter, c’est multiplier' },
-    { id: 'baisse-coef', nom: '3. Réduire, c’est multiplier aussi' },
-    { id: 'reduction', nom: '4. Combien on économise' },
-    { id: 'prix-reduit', nom: '5. Le prix après la réduction' },
-    { id: 'prix-augmente', nom: '6. Le prix après l’augmentation' },
-    { id: 'taxe', nom: '7. La TVA' },
+    // AVANT LE COEFFICIENT, LE NOMBRE QU'IL EST. Rémy, remarque 117 : « Pour
+    // l'exercice avec les pourcentages d'abord convertir des pourcentages en
+    // nombre décimal. Exemple 105% = 1,05 ». Tout le chapitre repose sur ce
+    // geste — « 120 %, c'est × 1,20 » —, et l'élève qui ne le fait pas encore
+    // sans réfléchir bute sur la marche suivante sans savoir pourquoi. Rangée
+    // ici, juste avant le coefficient, pour qu'elle OUVRE « Pourcentages :
+    // évolutions » : les marches cochées se jouent dans l'ordre de cette liste.
+    { id: 'pourcent-decimal', nom: '2. Un pourcentage en nombre décimal' },
+    { id: 'hausse-coef', nom: '3. Augmenter, c’est multiplier' },
+    { id: 'baisse-coef', nom: '4. Réduire, c’est multiplier aussi' },
+    { id: 'reduction', nom: '5. Combien on économise' },
+    { id: 'prix-reduit', nom: '6. Le prix après la réduction' },
+    { id: 'prix-augmente', nom: '7. Le prix après l’augmentation' },
+    { id: 'taxe', nom: '8. La TVA' },
     // LA TROISIÈME. Rémy, remarque 100 : « 2? oui » — combler la 3e avant le
     // brevet (docs/audit-2026-12.md, partie G). Les trois questions que le
     // brevet pose et que les sept marches ne posaient pas : deux évolutions
     // de suite (qui ne s'annulent pas), le prix d'AVANT (qu'on retrouve en
     // divisant, pas en retirant), et le taux d'une évolution (l'écart sur le
     // prix de DÉPART).
-    { id: 'successives', nom: '8. Deux évolutions de suite' },
-    { id: 'prix-initial', nom: '9. Retrouver le prix de départ' },
-    { id: 'taux-evolution', nom: '10. De combien de pour cent ?' }
+    { id: 'successives', nom: '9. Deux évolutions de suite' },
+    { id: 'prix-initial', nom: '10. Retrouver le prix de départ' },
+    { id: 'taux-evolution', nom: '11. De combien de pour cent ?' }
 ];
 
 /** Les marches de la troisième : un prix qui varie, mais lu à l'envers. */
@@ -60,6 +68,19 @@ const PAIRES_SUCCESSIVES = (() => {
     }
     return out;
 })();
+
+/**
+ * LES POURCENTAGES À CONVERTIR — des deux côtés de 100 %.
+ *
+ * AU-DESSUS DE 100, parce que c'est l'exemple de Rémy (« 105% = 1,05 ») et
+ * que c'est là que l'élève hésite : « un pourcentage, c'est moins que 1 ».
+ * EN DESSOUS DE 10, parce que 5 % = 0,05 et non 0,5 — le zéro qu'on oublie.
+ * JAMAIS 100, qui vaut 1 et se répond sans rien convertir. ET QUE DES
+ * ENTIERS : 2,5 % vaut 0,025, et un coefficient s'écrit ici avec deux
+ * décimales — l'écran l'afficherait « 0,03 ».
+ */
+const POURCENTAGES_A_CONVERTIR = [3, 5, 8, 12, 25, 40, 50, 75, 80, 95,
+    102, 105, 110, 115, 120, 125, 130, 150, 200, 250];
 
 /** Les pourcentages qu'on rencontre vraiment dans une vitrine. */
 const POURCENTAGES = [5, 10, 15, 20, 25, 30, 40, 50, 75];
@@ -221,6 +242,11 @@ export function tirerPourcentage(rng, marche = 'part') {
             coef: coefficient(p, sens), final: Math.round((montant + sens * part) * 100) / 100 };
     }
 
+    if (marche === 'pourcent-decimal') {
+        const p = choisir(POURCENTAGES_A_CONVERTIR);
+        return { marche, p, coef: p / 100 };
+    }
+
     if (marche === 'hausse-coef' || marche === 'baisse-coef') {
         const sens = marche === 'hausse-coef' ? 1 : -1;
         const p = choisir(sens > 0 ? POURCENTAGES_HAUSSE : POURCENTAGES);
@@ -271,6 +297,8 @@ export function enonceDe(t) {
     switch (t.marche) {
     case 'part':
         return `Combien font ${t.p} % de ${ecrireEuros(t.montant)} ?`;
+    case 'pourcent-decimal':
+        return `Quel nombre décimal est égal à ${t.p} % ?`;
     case 'hausse-coef':
         return `Augmenter un prix de ${t.p} %, c’est le multiplier par combien ?`;
     case 'baisse-coef':
@@ -307,6 +335,7 @@ export function enonceDe(t) {
 export function reponseDe(t) {
     switch (t.marche) {
     case 'part': return t.part;
+    case 'pourcent-decimal': return t.coef;
     case 'hausse-coef':
     case 'baisse-coef': return t.coef;
     case 'reduction': return t.part;
@@ -318,7 +347,7 @@ export function reponseDe(t) {
 }
 
 /** L'unité de la réponse, pour l'écran et pour la feuille. */
-export const uniteDe = (t) => (['hausse-coef', 'baisse-coef', 'successives'].includes(t.marche) ? ''
+export const uniteDe = (t) => (['pourcent-decimal', 'hausse-coef', 'baisse-coef', 'successives'].includes(t.marche) ? ''
     : t.marche === 'taux-evolution' ? '%' : '€');
 
 /**
@@ -339,6 +368,10 @@ export function expliquer(t) {
     case 'part':
         return `${t.p} % de ${ecrireNombre(t.montant)}, c’est ${ecrireNombre(t.montant)} × ${t.p} ÷ 100 = ${ecrireNombre(t.part)}. `
             + `Un pourcentage, c’est une part sur 100.`;
+    case 'pourcent-decimal':
+        return `${t.p} % = ${t.p} ÷ 100 = ${ecrireNombre(t.coef)}. `
+            + (t.p > 100 ? 'Plus de 100 %, c’est plus que 1 : on garde tout, et un peu plus.'
+                : 'Moins de 100 %, c’est moins que 1 : une part seulement.');
     case 'hausse-coef':
         return `On garde les 100 % de départ et on en ajoute ${t.p} : cela fait ${100 + t.p} %, donc × ${c}. `
             + `Augmenter, c’est multiplier par plus que 1.`;
@@ -396,6 +429,19 @@ export function leurresDe(t) {
                 { value: Math.round(t.montant / t.p * 100) / 100, why: 'Tu as divisé par le pourcentage : il faut multiplier, puis diviser par 100.' },
                 { value: Math.round(t.montant / 2 * 100) / 100, why: 'C’est la moitié, donc 50 % — le pourcentage demandé n’est pas 50.' },
                 { value: t.montant * t.p, why: 'Tu as oublié de diviser par 100.' }
+            ];
+        // LES TROIS FAÇONS DE RATER LA VIRGULE, plus la confusion avec le
+        // coefficient : 5 % lu comme « × 1,05 », ou 105 % lu comme les 5 %
+        // qui dépassent. Ce sont les deux erreurs que la marche suivante
+        // rencontrera, et autant les voir ici d'abord.
+        case 'pourcent-decimal':
+            return [
+                { value: t.p / 10, why: `Tu as divisé par 10. « Pour cent », c’est « sur 100 » : ${t.p} ÷ 100.` },
+                t.p > 100
+                    ? { value: (t.p - 100) / 100, why: `${ecrireNombre((t.p - 100) / 100)}, c’est seulement ce qui dépasse 100 %. Les 100 % de départ valent 1.` }
+                    : { value: 1 + t.p / 100, why: `${ecrireNombre(1 + t.p / 100)}, c’est le coefficient d’une HAUSSE de ${t.p} %. ${t.p} % tout seul est plus petit que 1.` },
+                { value: t.p, why: `C’est le pourcentage recopié : il reste à diviser par 100.` },
+                { value: t.p * 100, why: 'Tu as multiplié par 100 au lieu de diviser.' }
             ];
         // LE « × 1 » FERME LE TROU DE 50 %. À −50 %, « garder ce qu'on enlève »
         // et « garder le pourcentage restant » donnent tous deux 0,50 et 50 :

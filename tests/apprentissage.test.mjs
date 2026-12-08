@@ -170,8 +170,10 @@ test('IL MONTRE UN EXEMPLE, ET PAS SA RÉPONSE', () => {
     const R = lireSrc('js/core/runner.js');
     assert.match(R, /this\._exemple = this\._exempleDe\(exo\);/);
     assert.match(R, /this\._devoiles = 0;/);
-    const peindre = R.slice(R.indexOf('_peindreExemple(exo) {'),
-        R.indexOf('_peindreExemple(exo) {') + 2600);
+    // LA FONCTION ENTIÈRE, ET NON 2 600 SIGNES : la fenêtre s'est périmée au
+    // premier commentaire ajouté au-dessus (le robot réglable, remarque 121).
+    const debut = R.indexOf('_peindreExemple(exo) {');
+    const peindre = R.slice(debut, R.indexOf('\n    }\n', debut));
     // LA RÉPONSE EST UNE MARCHE DE PLUS, jamais la conséquence de la dernière
     // étape : `>` et non `>=`. Avec `>=`, un exercice SANS indice montrerait
     // la question et sa réponse ensemble — c'est-à-dire ne laisserait pas une

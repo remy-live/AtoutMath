@@ -404,7 +404,11 @@ export const mesuresExercises = [
         id: 'mes-agrandissement', title: 'Agrandir, Réduire',
         cree: '2026-12-07',
         generatorId: 'mes.agrandissement', activityId: 'numpad',
-        consignePapier: 'Réponds aux questions. Tu écriras le calcul.',
+        // LA CALCULATRICE EST OUVERTE. Rémy, remarque 118 : « Pour agrandir
+        // réduire, autorise la calculatrice ». Ce qui s'apprend ici, c'est
+        // QUEL nombre multiplier — k, k² ou k³ —, pas le calcul de 1,5³.
+        calculatrice: true,
+        consignePapier: 'Réponds aux questions. Tu écriras le calcul. Calculatrice autorisée.',
         skills: ['mes.agrandissement'],
         motsClefs: ['agrandissement', 'réduction', 'rapport', 'échelle', 'maquette', 'k²', 'k³',
             'aire', 'volume', 'brevet', 'troisième'],

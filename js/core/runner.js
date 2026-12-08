@@ -17,7 +17,7 @@ import { journal, EventTypes } from './journal.js';
 import { clearEngines, regTimeout } from './timers.js';
 import { getActivity, getGenerator, uniteDe } from './registry.js';
 import { ItemSession } from './itemSession.js';
-import { resolvePolicy, isEvaluation, isApprentissage, describePolicy } from './policy.js';
+import { resolvePolicy, isEvaluation, isApprentissage, describePolicy, robotPermis } from './policy.js';
 import { seuilRequis } from './seuilEtape.js';
 import {
     etatRecompenses, prochaineObligatoire, etapesDeTravail, estRecompense
@@ -1819,16 +1819,25 @@ export class Runner {
     _peindreExemple(exo) {
         const boite = document.getElementById('learn-exemple');
         if (!boite) return;
-        const robot = `<button type="button" id="btn-learn-watch" class="learn-btn">
-            ▶ Voir le robot le faire</button>`;
+        // LE ROBOT N'EST LÀ QUE SI LA SÉANCE LE PERMET (remarque 121 : « permets
+        // ou non d'activer le robot »). Un apprentissage le permet de base ; le
+        // professeur peut le retirer, et le bouton disparaît alors — un bouton
+        // qui ne marcherait pas serait pire qu'un bouton absent.
+        const avecRobot = robotPermis(this.policy, this.isStudentPath);
+        const robot = avecRobot ? `<button type="button" id="btn-learn-watch" class="learn-btn">
+            ▶ Voir le robot le faire</button>` : '';
         const ex = this._exemple;
         if (!ex) {
             // UN JEU DE PLATEAU N'A PAS DE « QUESTION » À MONTRER, il a un
             // plateau. Le robot est alors le seul exemple possible, et c'est
-            // lui qu'on propose — pas une boîte vide.
-            boite.innerHTML = `<p class="learn-exemple-mot">Celui-ci est un jeu : le mieux
-                est de regarder le robot y jouer une fois.</p>
-                <div class="learn-exemple-actions">${robot}</div>`;
+            // lui qu'on propose — pas une boîte vide. Sans robot, on dit quoi
+            // faire à la place, plutôt que de promettre un exemple absent.
+            boite.innerHTML = avecRobot
+                ? `<p class="learn-exemple-mot">Celui-ci est un jeu : le mieux
+                    est de regarder le robot y jouer une fois.</p>
+                    <div class="learn-exemple-actions">${robot}</div>`
+                : `<p class="learn-exemple-mot">Celui-ci est un jeu : lis bien la
+                    consigne, puis lance-toi — c'est en jouant qu'on comprend la règle.</p>`;
         } else {
             const total = ex.etapes.length;
             const vu = this._devoiles;

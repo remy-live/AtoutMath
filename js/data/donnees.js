@@ -217,6 +217,14 @@ export const donneesExercises = [
         cree: '2026-12-07',
         title: 'Statistiques : le tableau d\'effectifs',
         generatorId: 'don.statistiques', activityId: 'numpad',
+        // LA CALCULATRICE EST OUVERTE — et la consigne le promettait déjà.
+        // Rémy, remarque 119 : « Pour statistiques : Autorise la
+        // calculatrice ». Mesuré en relisant : l'instruction ci-dessous dit
+        // « La calculatrice est autorisée. » depuis le 7 décembre, et le
+        // drapeau manquait. L'élève lisait une promesse que l'écran ne tenait
+        // pas. Même raison que « Moyenne, Médiane, Étendue » plus haut : une
+        // moyenne pondérée de huit pointures ne se fait pas de tête.
+        calculatrice: true,
         consignePapier: 'Recopie le tableau, compte l\'effectif total, puis réponds.',
         lignesReponsePapier: 2,
         params: { marches: ['etendue-tableau', 'moyenne-tableau', 'moyenne-ponderee', 'mediane-tableau'] },

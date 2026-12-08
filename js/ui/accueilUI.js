@@ -10,6 +10,7 @@
 // parce qu'un seuil mal réglé ici se paie en découragement.
 
 import { state } from '../core/state.js';
+import { robotPermis } from '../core/policy.js';
 import { estRevisable, getExerciseById } from '../data/catalog.js';
 import { messageDArrivee, bilanExercice } from '../core/accueil.js';
 import { deposerBilan } from './finDeSerie.js';
@@ -161,7 +162,13 @@ export function initBilanExercice() {
         // ET JAMAIS APRÈS UNE INTERROGATION. Rémy : « en mode interrogation, il
         // ne faut pas proposer à la fin de refaire l'exercice ». Une évaluation
         // qu'on recommence jusqu'à ce qu'elle tombe juste ne mesure plus rien.
-        if (bilan.relancer && exo && !d.evaluation) {
+        //
+        // ET PAS SI LA SÉANCE A RETIRÉ LE ROBOT (remarque 121) : l'offre
+        // s'appelle « Recommencer avec le robot », et c'est le robot qui joue
+        // le premier. Hors séance, rien n'a été réglé : elle reste.
+        const meneur = state.activeSequenceRunner;
+        const robotOk = robotPermis(meneur && meneur.policy, !!(meneur && meneur.isStudentPath));
+        if (bilan.relancer && exo && !d.evaluation && robotOk) {
             actions.push({
                 mot: 'Recommencer avec le robot', principal: true,
                 faire: () => import('../games/engine.js').then(g => g.openGameLayer(exo, true))

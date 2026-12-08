@@ -103,6 +103,21 @@ export function defaultPolicy() {
         // qui ment six mois plus tard, et celui-ci disait encore « noel,
         // halloween, paques, robot » quand il y en avait seize.
         decor: 'libre',
+        // LE ROBOT QUI JOUE L'EXERCICE DEVANT L'ÉLÈVE — l'écran de leçon,
+        // l'aide « ? » d'un jeu, et « Recommencer avec le robot » en fin
+        // d'exercice raté.
+        //
+        // Rémy, remarque 121 : « permets ou non d'activer le robot. Par défaut
+        // (sauf pour le mode apprentissage, il est désactivé) ». En
+        // entraînement, le robot fait l'exercice À LA PLACE de l'élève, et
+        // celui qui coince le regarde jouer au lieu de chercher. En
+        // apprentissage, c'est l'inverse : on découvre, et le voir faire une
+        // fois est la leçon.
+        //
+        // UN DÉFAUT QUI NE BOUGE AUCUNE EMPREINTE : le champ n'existait pas, un
+        // parcours enregistré avant lui reçoit donc la valeur de son mode, et
+        // `compact` (core/shortcodes.js) n'émet que les écarts au mode.
+        robot: false,
         allowRetryStep: true,   // réessayer une étape ratée
         pointsPerItem: 10,
         hintPenalty: 0.25,      // part de points perdue par aide utilisée
@@ -128,6 +143,9 @@ export function apprentissagePolicy(overrides = {}) {
         allowRetryStep: true,
         // Écran d'accueil de chaque étape : leçon + démonstration du robot.
         guided: true,
+        // LE ROBOT EST PERMIS EN APPRENTISSAGE, et lui seul l'est par défaut :
+        // voir `robot` dans `defaultPolicy`.
+        robot: true,
         // Bouton « Montre-moi » dans l'exercice : révèle la réponse et
         // l'explique, puis l'élève fait le geste lui-même.
         showMe: true,
@@ -184,6 +202,40 @@ export function evaluationPolicy(overrides = {}) {
         },
         ...overrides
     };
+}
+
+/**
+ * LE ROBOT PEUT-IL JOUER L'EXERCICE DEVANT L'ÉLÈVE ?
+ *
+ * SEULEMENT DANS UNE SÉANCE, la séance décide. Hors séance — l'élève qui
+ * explore le catalogue chez lui —, personne n'a réglé « Mode & barème », et
+ * le robot reste ce qu'il a toujours été : une aide qu'on va chercher.
+ *
+ * @param {object} policy         la politique de la séance en cours
+ * @param {boolean} dansUneSeance le meneur fait-il un parcours de l'élève ?
+ */
+export function robotPermis(policy, dansUneSeance) {
+    if (!dansUneSeance) return true;
+    return resolvePolicy(policy).robot !== false;
+}
+
+/**
+ * LA POLITIQUE D'UNE SÉANCE QU'ON CRÉE MAINTENANT DANS « PRÉPARER ».
+ *
+ * Rémy, remarque 121 : « Dans mode et barèmes, par défaut, on ne laisse pas
+ * choisir le décor ». La séance neuve impose donc LE DÉCOR DU MOMENT — celui
+ * qu'il pose pour tout le site, ou la carte nue s'il n'en a pas posé.
+ *
+ * ICI, ET NON DANS `defaultPolicy`, ET C'EST LE POINT QUI COMPTE. L'empreinte
+ * d'un parcours (`compact`, core/shortcodes.js) compare sa politique à celle de
+ * son mode. Changer le défaut du mode ferait de tous les `decor: 'libre'` déjà
+ * enregistrés un ÉCART : l'empreinte de toutes les séances données
+ * changerait, et le travail des élèves ne s'y rattacherait plus — « ça a remis
+ * à zéro tous les élèves », la remarque qu'on ne veut plus jamais relire. Les
+ * séances déjà faites gardent leur réglage ; les neuves naissent avec celui-ci.
+ */
+export function politiqueDUneSeanceNeuve() {
+    return { ...defaultPolicy(), decor: 'moment' };
 }
 
 /** L'interrogation explique-t-elle après chaque réponse ? */
@@ -252,7 +304,9 @@ export function describePolicy(policy) {
         return `Évaluation : une seule réponse par question, sans aide.${note}${ordre}`;
     }
     if (isApprentissage(p)) {
-        return 'Apprentissage : leçon et robot pour découvrir, essais illimités, aides gratuites.';
+        // LE ROBOT N'EST ANNONCÉ QUE S'IL EST LÀ : le professeur peut le
+        // retirer d'un apprentissage (remarque 121), et la phrase le promettrait.
+        return `Apprentissage : leçon${p.robot === false ? '' : ' et robot'} pour découvrir, essais illimités, aides gratuites.`;
     }
     const essais = p.maxAttemptsPerItem > 1 ? `${p.maxAttemptsPerItem} essais par question` : 'un essai par question';
     return `Entraînement : ${essais}, aides disponibles, correction immédiate.`;

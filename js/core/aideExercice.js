@@ -357,12 +357,18 @@ export function leconsDe(liste, maximum = 3) {
  * LES ONGLETS RÉELLEMENT OFFERTS. Un onglet vide est pire qu'un onglet absent :
  * on clique, il ne se passe rien, et l'on cesse de croire au panneau.
  */
-export function ongletsPour({ exo, lecons = [] } = {}) {
+export function ongletsPour({ exo, lecons = [], robot = true } = {}) {
     const onglets = [{ id: 'consigne', label: 'Ce qu\'il faut faire' }];
     // « Le robot joue » plutôt que « Voir jouer » : c'est le nom que portent
     // désormais la bande de démonstration et le bouton de l'en-tête, et l'élève
     // doit reconnaître la même chose sous le même mot.
-    onglets.push({ id: 'exemple', label: peutMontrerUnExemple(exo) ? 'Un exemple' : 'Le robot joue' });
+    //
+    // ET PAS D'ONGLET « LE ROBOT JOUE » QUAND LA SÉANCE A RETIRÉ LE ROBOT
+    // (remarque 121) : un onglet qui porte son nom et ne le montre pas serait
+    // une promesse non tenue. L'exemple d'un exercice, lui, n'est pas le
+    // robot — il reste.
+    const exemple = peutMontrerUnExemple(exo);
+    if (exemple || robot) onglets.push({ id: 'exemple', label: exemple ? 'Un exemple' : 'Le robot joue' });
     // LA NOTION EN IMAGES, quand elle existe — voir core/diaporama.js. Rémy :
     // « une sorte de diaporama animé qui présente la notion ». AVANT la leçon :
     // l'image d'abord, le texte ensuite pour qui veut le détail.

@@ -82,7 +82,7 @@ import {
     lesConnexions,
     accorderLaCalculatrice, retirerLaCalculatrice,
     imposerLaSeance, lancerLeChrono, arreterLeChrono, lancerLeDefi, lancerUnJeuDeClasse,
-    ouvrirLeProfil, ouvrirLesProfils, tempsMajore,
+    ouvrirLeProfil, ouvrirLesProfils, reglerLeRetourDuProfil, tempsMajore,
     auServeur, reglagesDuSite,
     lesSignalements, photoDuSignalement, classerSignalement, effacerSignalement
 } from '../core/espaceProf.js';
@@ -449,6 +449,20 @@ export async function ouvrirEspaceClasses() {
                 showToast(code === 'sans' ? 'Sans chrono : ses QCM chronométrés ne le presseront pas.'
                     : code ? `Temps majoré : + ${pc} % sur chaque question chronométrée.`
                         : 'Il revient au temps de tous.', 'success');
+            });
+            return;
+        }
+        // QUAND LE PROFIL REVIENT TOUT SEUL (remarque 116) — un réglage de
+        // classe, qui ne touche pas à la séance en cours : voir l'action
+        // `profilHeure` dans api/index.php. On croit le serveur, comme pour
+        // le décor juste en dessous.
+        const regleProfil = e.target.closest('[data-profil-heure]');
+        if (regleProfil) {
+            const voulu = regleProfil.value === '1';
+            reglerLeRetourDuProfil(vue.classe && vue.classe.id, voulu).then((r) => {
+                if (r.erreur) { showToast(r.erreur, 'error'); return; }
+                if (vue.liste && vue.liste.classe) vue.liste.classe.impose_profil_une_heure = !!r.uneHeure;
+                showToast(r.dit || 'Réglage enregistré.', 'success');
             });
             return;
         }
@@ -2107,6 +2121,19 @@ function seancesHtml() {
     // ce qu'il FERA, pas poser la même question à chaque clic.
     const profilsOuverts = !!(vue.liste && vue.liste.classe
         && vue.liste.classe.impose_profil_ouvert);
+    // ── QUAND LE PROFIL REVIENT TOUT SEUL (remarque 116) ────────────────────
+    //
+    // Rémy : « Je vois bien qu'il faut le mettre en option. Quand une séance
+    // est lancée et que l'élève la commence, on peut se dire que ça va durer
+    // une heure et du coup après, on fait le 1 ». UN MENU ET NON UNE CASE : les
+    // deux choix sont deux règles, et une case « une heure » décochée ne dirait
+    // pas ce qui la remplace.
+    //
+    // « UNE HEURE » QUAND LE SERVEUR NE DIT RIEN, parce que c'est le défaut de
+    // la colonne : un menu qui montrerait l'autre choix mentirait au premier
+    // élève entré avant le premier clic — la leçon de la case juste au-dessus.
+    const uneHeure = !(vue.liste && vue.liste.classe
+        && vue.liste.classe.impose_profil_une_heure === false);
     const caseEcran = `
         <label class="ec-encours-ecran">
             <input type="checkbox" data-ecran-seance${ecranSeance ? ' checked' : ''}>
@@ -2115,7 +2142,16 @@ function seancesHtml() {
         <span class="ec-note">Un écran de départ à valider, puis le plein écran —
             un navigateur ne l'accorde pas autrement. Le bouton pour en sortir
             reste à l'écran, et sur iPad Safari ne le donne pas du tout. Le profil
-            de l'élève est fermé jusqu'à sa première étape terminée.</span>`;
+            de l'élève est fermé le temps de s'y mettre.</span>
+        <label class="ec-encours-profil">
+            <span>Son profil revient</span>
+            <select data-profil-heure aria-label="Quand le profil de l'élève revient">
+                <option value="1"${uneHeure ? ' selected' : ''}>au bout d'une heure, s'il a fini une étape</option>
+                <option value="0"${uneHeure ? '' : ' selected'}>dès qu'il a fini une étape</option>
+            </select>
+        </label>
+        <span class="ec-note">L'heure part du moment où l'élève commence. Finir
+            toute la séance, ou « Ouvrir les profils », le rend tout de suite.</span>`;
     // ── RENDRE LES PROFILS À TOUTE LA CLASSE ────────────────────────────────
     //
     // Rémy : « il ne peut accéder à son profil que si je l'y autorise ». C'est
@@ -2133,7 +2169,9 @@ function seancesHtml() {
         }</button>
            <span class="ec-note">${profilsOuverts
             ? 'Les profils sont rendus : chacun peut aller voir ses badges et ses erreurs.'
-            : 'Sans cela, chaque élève retrouve le sien en terminant une étape.'}</span>`
+            : uneHeure
+                ? 'Sans cela, chacun retrouve le sien à la séance finie, ou au bout d\'une heure s\'il a fini une étape.'
+                : 'Sans cela, chaque élève retrouve le sien en terminant une étape.'}</span>`
         : '';
     // ── LA SESSION EXPRESS ─────────────────────────────────────────────
     //
@@ -5432,7 +5470,7 @@ async function brancher(e, redessiner) {
             if (lui) lui.profilOuvert = ouvert;
         }, ouvert
             ? `${prenom} retrouve son profil.`
-            : `Le profil de ${prenom} se referme jusqu'à sa première étape finie.`);
+            : `Le profil de ${prenom} se referme : il le retrouve selon la règle de la classe.`);
         return;
     }
 

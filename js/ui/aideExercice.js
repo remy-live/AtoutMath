@@ -22,6 +22,7 @@
 // désynchroniser de ce que l'élève voit à l'écran.
 
 import { state } from '../core/state.js';
+import { robotPermis } from '../core/policy.js';
 import { getGenerator } from '../core/registry.js';
 import { makeRng } from '../core/ids.js';
 import { decouperConsigne, meilleurExemple, peutMontrerUnExemple, leconsDe, ongletsPour } from '../core/aideExercice.js';
@@ -78,7 +79,7 @@ function peindre(exo, lecons) {
     const corps = document.getElementById('aide-corps');
     if (!barre || !corps) return;
 
-    const onglets = ongletsPour({ exo, lecons });
+    const onglets = ongletsPour({ exo, lecons, robot: robotIci() });
     if (!onglets.some(o => o.id === onglet)) onglet = 'consigne';
 
     barre.innerHTML = onglets.map(o => `
@@ -120,6 +121,15 @@ function vueConsigne(exo) {
             : '');
 }
 
+/**
+ * LE ROBOT PEUT-IL JOUER ICI ? Hors séance, rien n'a été réglé et il reste ;
+ * dans une séance, c'est « Mode & barème » qui décide (remarque 121).
+ */
+function robotIci() {
+    const meneur = state.activeSequenceRunner;
+    return robotPermis(meneur && meneur.policy, !!(meneur && meneur.isStudentPath));
+}
+
 function vueLecon(lecons) {
     // MISES EN PAGE, PAS EMPILÉES. Rémy : « quand tu vois l'explication, ça
     // donne pas envie de lire ». Voir `ui/leconHtml.js`.
@@ -135,6 +145,17 @@ function vueLecon(lecons) {
  */
 function vueExemple(exo, corps, lecons) {
     if (!peutMontrerUnExemple(exo)) {
+        // LE ROBOT SEULEMENT SI LA SÉANCE LE PERMET (remarque 121). L'onglet
+        // n'existe alors même pas (`ongletsPour`) ; ceci est le filet, si l'on
+        // y arrivait quand même par un onglet resté ouvert.
+        if (!robotIci()) {
+            corps.innerHTML = `
+                <p class="aide-essentiel">Celui-ci est un jeu : il n'a pas de « question » à montrer,
+                    il a un plateau.</p>
+                <p class="aide-details-p">Relis la consigne dans l'onglet d'à côté, puis lance-toi :
+                    c'est en jouant qu'on comprend la règle.</p>`;
+            return;
+        }
         corps.innerHTML = `
             <p class="aide-essentiel">Celui-ci est un jeu : il n'a pas de « question » à montrer,
                 il a un plateau.</p>

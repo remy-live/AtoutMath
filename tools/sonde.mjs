@@ -1181,19 +1181,28 @@ async function habiller(page, { ctx, nav, port, info, doigt, serveur, eleve, the
          * @param {string} [o.classe]   la 6e B d'essai par défaut
          * @param {boolean} [o.imposer] « mettre en cours » : elle s'ouvre seule chez l'élève
          * @param {boolean} [o.ecran]   avec l'écran de séance (plein écran, profil fermé)
+         * @param {object}  [o.politique] ce qu'on change dans « Mode & barème » —
+         *   `{ mode: 'apprentissage' }`, `{ robot: true }`… — posé sur la
+         *   politique DU MODE, comme le fait la fenêtre
          * @returns {Promise<{pathId:string, nom:string, impose:boolean, erreur:string}>}
          */
         async donnerUneSeance(etapes, o = {}) {
             if (eleve) throw new Error('donnerUneSeance() se demande à la sonde du PROFESSEUR.');
-            const r = await page.evaluate(async ([liste, nom, cid, imposer, ecran]) => {
+            const r = await page.evaluate(async ([liste, nom, cid, imposer, ecran, politique]) => {
                 const { state } = await import('./js/core/state.js');
                 const { makeStep, makePath } = await import('./js/core/path.js');
+                const P = await import('./js/core/policy.js');
+                // LA POLITIQUE DU MODE D'ABORD, puis ce qu'on change : c'est ce
+                // que fait la fenêtre « Mode & barème » (`baseFor`, configUI.js).
+                const base = !politique ? null
+                    : politique.mode === 'apprentissage' ? P.apprentissagePolicy()
+                        : politique.mode === 'evaluation' ? P.evaluationPolicy() : P.defaultPolicy();
                 const { donnerAuServeur } = await import('./js/core/parcoursServeur.js');
                 const { imposerLaSeance } = await import('./js/core/espaceProf.js');
                 const brut = makePath(nom, liste.map(([id, reg], i) => {
                     const { nbItems, threshold, ...reglages } = reg;
                     return makeStep(id, reglages, { stepId: 'e' + (i + 1), nbItems, threshold });
-                }));
+                }), base ? { ...base, ...politique } : null);
                 const entree = state.saveTeacherPath(nom, brut);
                 const p = { ...brut, id: entree.id };
                 const d = await donnerAuServeur(p, cid);
@@ -1201,7 +1210,8 @@ async function habiller(page, { ctx, nav, port, info, doigt, serveur, eleve, the
                 if (!imposer) return { pathId: p.id, nom, impose: false, erreur: '' };
                 const m = await imposerLaSeance(cid, p.id, !!ecran);
                 return { pathId: p.id, nom, impose: !(m && m.erreur), erreur: (m && m.erreur) || '' };
-            }, [etapesNettes(etapes), o.nom || 'Séance de la sonde', o.classe || info.classe, !!o.imposer, !!o.ecran]);
+            }, [etapesNettes(etapes), o.nom || 'Séance de la sonde', o.classe || info.classe, !!o.imposer, !!o.ecran,
+                o.politique || null]);
             if (r.erreur) throw new Error(`donnerUneSeance : ${r.erreur}`);
             return r;
         },

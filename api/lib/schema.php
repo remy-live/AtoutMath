@@ -273,6 +273,30 @@ function lesTablesDuSchema(bool $sqlite): array
         --     « Undefined variable » à chaque migration — un avertissement
         --     dans un COMMENTAIRE SQL, que seul `php tools/testApi.php` a vu.
         impose_profil_ouvert $bool,
+        --   · impose_profil_une_heure : QUAND LE PROFIL REVIENT TOUT SEUL.
+        --
+        --     Rémy, 8 décembre, après qu'un élève a retrouvé son profil en
+        --     pleine heure : « Je vois bien qu'il faut le mettre en option.
+        --     Quand une séance est lancée et que l'élève la commence, on peut
+        --     se dire que ça va durer une heure et du coup après, on fait le
+        --     1 » — le 1, c'est la règle du 17 novembre, « au moins un bout ».
+        --
+        --     À UN, le profil reste fermé UNE HEURE à partir du moment où
+        --     l'élève commence, puis la première étape finie le rouvre. À
+        --     ZÉRO, la première étape finie le rouvre tout de suite — la règle
+        --     d'avant. Finir toute la séance, ou l'autorisation du
+        --     professeur, l'ouvrent dans les deux cas.
+        --
+        --     UN PAR DÉFAUT, DANS LA COLONNE : c'est la règle qu'il propose,
+        --     et mesuré le 8 décembre, une étape courte se finit en trois
+        --     minutes — l'ancienne règle rendait le profil en plein cours.
+        --
+        --     L'HEURE SE COMPTE SUR L'ARDOISE, pas ici : c'est elle qui sait
+        --     quand l'élève a commencé, et elle le sait hors ligne. Le serveur
+        --     ne porte que le choix du professeur. Un réglage de CLASSE, comme
+        --     la case de l'écran de séance juste au-dessus, et pour la même
+        --     raison : il ne s'efface pas quand la séance change.
+        impose_profil_une_heure INTEGER NOT NULL DEFAULT 1,
         --   · hors_seance : la classe est FERMÉE quand aucune séance n'est
         --     imposée, et l'élève ne voit alors que le mot du professeur.
         --

@@ -17,7 +17,7 @@ import { state } from '../core/state.js';
 import { makePath, makeStep, formeImposee, makeMessage, estUnMessage, normalizePath, totalItems, memeContenu }
     from '../core/path.js';
 import { TITRE_MAX, LONGUEUR_MAX, inviteDuMot } from '../core/messageEtape.js';
-import { resolvePolicy, isEvaluation, describePolicy, MODES } from '../core/policy.js';
+import { resolvePolicy, isEvaluation, describePolicy, MODES, politiqueDUneSeanceNeuve } from '../core/policy.js';
 import { poserLeBandeauDesOutils, basculerLeBandeauDesOutils } from './bandeauOutils.js';
 import { communDe, appliquerAuxEtapes } from '../core/reglagesGroupes.js';
 import { ouvrirReglagesEtape, fermerReglagesEtape } from './reglagesEtape.js';
@@ -2185,7 +2185,9 @@ function initToolbar() {
             // seuil de bonus. Le faire à la main ici, c'était en oublier un —
             // et c'est l'identifiant qui manquait, celui dont l'absence faisait
             // cocher la mauvaise classe (voir `state.currentPath`).
-            state.currentPath = makePath('Nouveau parcours');
+            // LA POLITIQUE D'UNE SÉANCE NEUVE, et non celle d'usine : le décor
+            // n'y est plus laissé à l'élève (remarque 121).
+            state.currentPath = makePath('Nouveau parcours', [], politiqueDUneSeanceNeuve());
             state.currentPathId = null;
             selectedStepId = null;
             const input = document.getElementById('path-name-input');

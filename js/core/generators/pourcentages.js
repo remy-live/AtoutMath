@@ -31,6 +31,7 @@ const SKILL_VARIATION = 'num.pourcentage.variation';
 /** Quelle compétence travaille chaque étape. */
 const SKILL_DE = {
     part: SKILL_PART,
+    'pourcent-decimal': SKILL_COEF,
     'hausse-coef': SKILL_COEF,
     'baisse-coef': SKILL_COEF,
     reduction: SKILL_VARIATION,
@@ -44,7 +45,7 @@ const SKILL_DE = {
 
 /** L'étape monte : la première se fait de tête, la dernière demande le coefficient. */
 const DIFFICULTE = {
-    part: 1, 'hausse-coef': 2, 'baisse-coef': 2,
+    part: 1, 'pourcent-decimal': 1, 'hausse-coef': 2, 'baisse-coef': 2,
     reduction: 2, 'prix-reduit': 3, 'prix-augmente': 3, taxe: 4,
     successives: 4, 'prix-initial': 4, 'taux-evolution': 4
 };
@@ -123,7 +124,11 @@ export const pourcentagesGenerator = {
             difficulty: DIFFICULTE[id] || 2,
             meta: {
                 marche: id, titre: (MARCHES_POURCENTAGE.find(m => m.id === id) || {}).nom,
-                p: t.p, sens: t.sens, coef: t.coef, unite,
+                p: t.p, coef: t.coef, unite,
+                // LE SENS N'EXISTE QUE POUR UNE ÉVOLUTION : la conversion d'un
+                // pourcentage (remarque 117) n'en a pas, et un `meta` ne porte
+                // pas de trou — l'épreuve de progression l'a rappelé aussitôt.
+                ...(t.sens === undefined ? {} : { sens: t.sens }),
                 // LES DEUX ÉTAPES DU COEFFICIENT N'ONT NI PRIX NI OBJET, et un
                 // `meta` ne porte pas de trous : `objet: undefined` finit
                 // affiché tel quel le jour où un écran s'en sert, comme le
@@ -168,6 +173,12 @@ function indicesDe(t) {
             `${t.p} %, c’est ${t.p} sur 100.`,
             `On multiplie par ${t.p}, puis on divise par 100.`,
             `Le calcul : ${ecrireNombre(t.montant)} × ${t.p} ÷ 100.`
+        ];
+    case 'pourcent-decimal':
+        return [
+            '« Pour cent », c’est « sur 100 ».',
+            'Diviser par 100, c’est décaler la virgule de deux rangs vers la gauche.',
+            `Le calcul : ${t.p} ÷ 100.`
         ];
     case 'hausse-coef':
         return [

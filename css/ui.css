@@ -6037,6 +6037,22 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 }
 .ec-encours-ecran span { flex: 0 0 auto; font-size: inherit; color: inherit; }
 
+/* QUAND LE PROFIL REVIENT (remarque 116). Même plancher tactile et même
+   graisse que la case juste au-dessus : c'est la suite de la même phrase,
+   réglée depuis la même tablette. Le menu PEUT rétrécir — ses deux libellés
+   sont longs, et au téléphone ils doivent passer à la ligne plutôt que de
+   pousser la page de côté. */
+.ec-encours-profil {
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    flex: 0 1 auto; min-height: 44px; max-width: 100%;
+    font-size: .88rem; font-weight: 700; color: var(--text-main);
+}
+.ec-encours-profil span { flex: 0 0 auto; font-size: inherit; color: inherit; }
+.ec-encours-profil select {
+    font: inherit; font-weight: 600; min-height: 44px; min-width: 0; max-width: 100%;
+    padding: 4px 8px; border-radius: 8px;
+}
+
 /* LA CASE DU PILOTE : « Fermé hors séance ». Même forme et même plancher
    tactile que celle du plein écran, juste au-dessus — c'est le même geste, fait
    depuis la même tablette, et deux cases qui se ressemblent se cochent sans

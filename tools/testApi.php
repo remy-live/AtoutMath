@@ -3889,6 +3889,48 @@ $qEcr2->execute([$idApp]);
 verifier('COCHÉ, IL LE RESTE AUSSI — un réglage se souvient dans les deux sens',
     (int) $qEcr2->fetchColumn() === 1);
 
+// ── QUAND LE PROFIL REVIENT TOUT SEUL : UNE HEURE, PUIS « UN BOUT » ────────
+//
+// Rémy, remarque 116 : « Je vois bien qu'il faut le mettre en option. Quand une
+// séance est lancée et que l'élève la commence, on peut se dire que ça va durer
+// une heure et du coup après, on fait le 1 ». Le même chemin en trois couches
+// que la case juste au-dessus : le choix du professeur, la colonne, ce que
+// l'élève reçoit — et l'heure se compte ensuite sur son ardoise.
+$saRegle = fn () => json('/sync', ['deviceId' => 'sien', 'cursor' => 0, 'events' => []],
+    $jetonEleve)['json']['session']['impose'] ?? [];
+json('/teacher/class',
+    ['classId' => $idApp, 'action' => 'imposer', 'pathId' => $leParcours,
+     'pleinEcran' => true], $jetonNotre);
+$recu = $saRegle();
+verifier('PAR DÉFAUT, LE PROFIL ATTEND UNE HEURE — c\'est la règle que Rémy propose',
+    ($recu['profilUneHeure'] ?? null) === true, var_export($recu['profilUneHeure'] ?? null, true));
+// L'ARDOISE RANGE L'INSTANT OÙ L'ÉLÈVE COMMENCE SOUS CETTE IMPOSITION-CI : sans
+// la fin de l'imposition, la même séance remise en cours jeudi continuerait
+// l'heure commencée mardi.
+verifier('ET L\'ÉLÈVE SAIT JUSQU\'À QUAND LA SÉANCE S\'IMPOSE',
+    ($recu['jusqua'] ?? 0) > time(), var_export($recu['jusqua'] ?? null, true));
+$repRegle = json('/teacher/class',
+    ['classId' => $idApp, 'action' => 'profilHeure', 'uneHeure' => false], $jetonNotre);
+verifier('« DÈS UNE ÉTAPE » SE CHOISIT, ET L\'ÉLÈVE LE REÇOIT',
+    $repRegle['code'] === 200 && ($saRegle()['profilUneHeure'] ?? null) === false,
+    'code ' . $repRegle['code'] . ' · ' . ($repRegle['json']['dit'] ?? ''));
+$vuRegle = json('/teacher/roster', ['classId' => $idApp, 'action' => 'list'], $jetonNotre);
+verifier('le menu du professeur montre ce qui est posé',
+    $vuRegle['code'] === 200 && ($vuRegle['json']['classe']['impose_profil_une_heure'] ?? null) === false,
+    var_export($vuRegle['json']['classe']['impose_profil_une_heure'] ?? null, true));
+// UN RÉGLAGE DE CLASSE NE S'EFFACE PAS AVEC LA SÉANCE — l'inverse des
+// autorisations, qui ne valent que pour l'heure.
+json('/teacher/class', ['classId' => $idApp, 'action' => 'imposer', 'pathId' => ''], $jetonNotre);
+json('/teacher/class',
+    ['classId' => $idApp, 'action' => 'imposer', 'pathId' => $leParcours,
+     'pleinEcran' => true], $jetonNotre);
+verifier('LE CHOIX SURVIT AU RETRAIT DE LA SÉANCE',
+    ($saRegle()['profilUneHeure'] ?? null) === false);
+json('/teacher/class', ['classId' => $idApp, 'action' => 'profilHeure', 'uneHeure' => true], $jetonNotre);
+verifier('et il revient à « une heure » dans l\'autre sens',
+    ($saRegle()['profilUneHeure'] ?? null) === true);
+json('/teacher/class', ['classId' => $idApp, 'action' => 'imposer', 'pathId' => ''], $jetonNotre);
+
 // ── ET IL EST COCHÉ DE BASE SUR UNE CLASSE NEUVE ───────────────────────────
 //
 // Rémy : « en option chèck de base ». Une colonne à zéro par défaut ne sait pas

@@ -125,3 +125,25 @@ test('LE RÉGLAGE VOYAGE DANS LE CODE À DICTER', async () => {
     assert.ok(relu, 'le code ne se relit pas');
     assert.equal(relu.steps[0].overrides.calculatrice, true);
 });
+
+// ── TROIS EXERCICES DE TROISIÈME, OUVERTS (remarques 117, 118, 119) ─────────
+//
+// Rémy, 8 décembre : « Pourcentage : Evolutions […] Autoriser la
+// calculatrice », « Pour agrandir réduire, autorise la calculatrice », « Pour
+// statistiques : Autorise la calculatrice ». Et le troisième PROMETTAIT déjà la
+// calculatrice dans sa consigne, sans le drapeau : on garde donc aussi que la
+// phrase et le drapeau disent la même chose.
+test('POURCENTAGES, AGRANDIR-RÉDUIRE ET STATISTIQUES OUVRENT LA CALCULATRICE', async () => {
+    const { getExerciseById, exercices } = await import('../js/data/catalog.js');
+    for (const id of ['num-pourcentages-3e', 'mes-agrandissement', 'don-statistiques-3e']) {
+        const exo = getExerciseById(id);
+        assert.ok(exo, `${id} a disparu du catalogue`);
+        assert.equal(calculatricePermise({ exercice: exo }), true, `${id} : la calculatrice reste fermée`);
+    }
+    // UNE CONSIGNE QUI LA PROMET ET UN EXERCICE QUI LA REFUSE : c'est le défaut
+    // trouvé sur `don-statistiques-3e`, et il peut se reproduire ailleurs.
+    const promesses = exercices.filter(e => /calculatrice est autorisée/i.test(e.instruction || '')
+        && !calculatricePermise({ exercice: e }));
+    assert.deepEqual(promesses.map(e => e.id), [],
+        'ces consignes promettent la calculatrice, et l\'exercice ne l\'ouvre pas');
+});

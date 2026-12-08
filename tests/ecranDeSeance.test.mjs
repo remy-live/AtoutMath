@@ -28,7 +28,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import './helpers.mjs';
-import { aFaitUnBout, profilFerme, CLASSE_FERME } from '../js/ui/ecranDeSeance.js';
+import { aFaitUnBout, aToutFait, profilFerme, debutDeLaSeance, oublierLesDebuts, UNE_HEURE, CLASSE_FERME }
+    from '../js/ui/ecranDeSeance.js';
 
 const lire = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const ES = lire('js/ui/ecranDeSeance.js');
@@ -180,4 +181,79 @@ test('LA CLASSE POSÉE SUR LE CORPS EST CELLE QUE LA FEUILLE ET LA ROUTE ATTENDE
         /body\.seance-profil-ferme #top-btn-profile/);
     assert.match(lire('js/ui/navigation.js'),
         /classList\.contains\('seance-profil-ferme'\)/);
+});
+
+// ── UNE HEURE D'ABORD, PUIS « UN BOUT » (remarque 116, 8 décembre) ─────────
+//
+// Mesuré ce jour-là dans un navigateur : une étape de deux questions finie, et
+// le profil revenait — en plein cours. Rémy : « Quand une séance est lancée et
+// que l'élève la commence, on peut se dire que ça va durer une heure et du
+// coup après, on fait le 1 ».
+
+const T = 1_800_000_000_000;
+const MIN = 60 * 1000;
+const uneHeure = (sur = {}) => imposee({ profilUneHeure: true, jusqua: 1_800_100_000, ...sur });
+
+test('UNE HEURE : UNE ÉTAPE FINIE NE ROUVRE PAS LE PROFIL AVANT L\'HEURE', () => {
+    const fait1 = charge({ completed: ['a'], steps: [{ stepId: 'a' }, { stepId: 'b' }] });
+    assert.equal(profilFerme(uneHeure(), fait1, { debut: T, maintenant: T + 10 * MIN }), true,
+        'dix minutes après le début, une étape finie ne suffit pas');
+    assert.equal(profilFerme(uneHeure(), fait1, { debut: T, maintenant: T + 61 * MIN }), false,
+        'passé l\'heure, « on fait le 1 » : une étape finie rouvre le profil');
+    assert.equal(profilFerme(uneHeure(), charge(), { debut: T, maintenant: T + 61 * MIN }), true,
+        'passé l\'heure SANS étape finie, il reste fermé — c\'est encore la règle 1');
+    assert.equal(profilFerme(uneHeure(), fait1, { debut: null, maintenant: T }), true,
+        'sans début connu, l\'heure n\'a pas couru');
+    assert.equal(UNE_HEURE, 60 * MIN);
+});
+
+test('FINIR TOUTE LA SÉANCE OUVRE TOUT DE SUITE, DANS LES DEUX RÈGLES', () => {
+    const tout = charge({ completed: ['a', 'b'], steps: [{ stepId: 'a' }, { stepId: 'b' }] });
+    assert.equal(profilFerme(uneHeure(), tout, { debut: T, maintenant: T + 5 * MIN }), false,
+        '« ou qu\'il a fini la séance » : avant l\'heure aussi');
+    // ON COMPTE LES ÉTAPES DU PARCOURS, PAS LA LONGUEUR DE `completed` : un
+    // identifiant d'étape retirée depuis peut y traîner.
+    const trompeur = charge({ completed: ['a', 'retiree', 'b'],
+        steps: [{ stepId: 'a' }, { stepId: 'b' }, { stepId: 'c' }] });
+    assert.equal(aToutFait(uneHeure(), trompeur), false,
+        'trois identifiants faits, mais l\'étape c ne l\'est pas');
+    assert.equal(aToutFait(uneHeure(), charge({ completed: ['a'], steps: [] })), false,
+        'un parcours sans étapes ne se dit pas fini');
+});
+
+test('UN SERVEUR D\'AVANT CE RÉGLAGE GARDE LA RÈGLE D\'AVANT', () => {
+    // `profilUneHeure` absent : on ne ferme pas une heure des profils que
+    // personne n'a demandé de fermer si longtemps.
+    assert.equal(profilFerme(imposee(), charge({ completed: ['a'] }), { debut: T, maintenant: T + MIN }),
+        false);
+    assert.equal(profilFerme(uneHeure({ profilUneHeure: false }), charge({ completed: ['a'] }),
+        { debut: T, maintenant: T + MIN }), false, '« dès qu\'il a fini une étape »');
+});
+
+test('L\'INSTANT DU DÉBUT SE GARDE, ET PAR IMPOSITION', () => {
+    oublierLesDebuts();
+    const mardi = uneHeure({ jusqua: 1_800_100_000 });
+    assert.equal(debutDeLaSeance(mardi, T), T, 'la première fois, on note maintenant');
+    assert.equal(debutDeLaSeance(mardi, T + 30 * MIN), T,
+        'ensuite on relit : recharger la page ne remet pas l\'heure à zéro');
+    // LA MÊME SÉANCE REMISE EN COURS JEUDI : une heure neuve. Mesuré le
+    // 8 décembre, l'élève qui avait fini une étape au cours d'avant avait son
+    // profil ouvert dès l'arrivée.
+    const jeudi = uneHeure({ jusqua: 1_800_300_000 });
+    assert.equal(debutDeLaSeance(jeudi, T + 2 * 24 * MIN * 60 - MIN), T + 2 * 24 * MIN * 60 - MIN);
+    oublierLesDebuts();
+});
+
+test('L\'HEURE SE COMPTE AUSSI SANS LE SERVEUR, ET LE SERVEUR PORTE LE CHOIX', () => {
+    // CHAQUE SECONDE, dans `battre` : hors ligne, aucun état de séance
+    // n'arrive plus, et le profil doit revenir à la minute dite.
+    const i = MOMENT.indexOf('function battre()');
+    assert.notEqual(i, -1);
+    assert.match(MOMENT.slice(i, MOMENT.indexOf('\n}', i)), /appliquerEcranDeSeance\(\)/,
+        'le battement d\'une seconde doit réappliquer la règle du profil');
+    assert.match(SCHEMA, /impose_profil_une_heure INTEGER NOT NULL DEFAULT 1/,
+        '« une heure » est le défaut, et il est dans la COLONNE');
+    const j = SEANCE_PHP.indexOf("'profilUneHeure'");
+    assert.notEqual(j, -1, 'l\'élève doit recevoir la règle de sa classe');
+    assert.match(SEANCE_PHP, /'jusqua' => \(int\)/, 'et la fin de l\'imposition, qui range son début');
 });

@@ -346,6 +346,12 @@ function dessiner() {
  */
 function battre() {
     dessiner();
+    // L'HEURE DU PROFIL SE COMPTE ICI AUSSI, et pas seulement au battement du
+    // serveur : la règle « une heure, puis un bout » (remarque 116) doit rendre
+    // le profil à la minute dite, même hors ligne, quand aucun état de séance
+    // n'arrive plus. Poser une classe sur le corps chaque seconde ne coûte
+    // rien ; la poser en retard d'un battement réseau, si.
+    appliquerEcranDeSeance();
     // EN PAUSE, ON NE TERMINE RIEN. Le professeur a pris la parole ; que le
     // compte à rebours tombe pendant qu'il parle ne doit pas clore la séance
     // sous le voile, là où l'élève ne verrait même pas son bilan.

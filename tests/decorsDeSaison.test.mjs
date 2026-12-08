@@ -261,7 +261,7 @@ test('LE PROFESSEUR CHOISIT DANS LA MÊME LISTE QUE L\'ÉLÈVE', () => {
     // l'élève ne sait pas poser — le défaut qu'on vient d'éviter pour les
     // habillages, par l'autre bout.
     const CFG = lire('js/games/configUI.js');
-    assert.match(CFG, /import \{ HABILLAGES, DECORS \} from '\.\.\/ui\/pathView\.js';/);
+    assert.match(CFG, /import \{ HABILLAGES, DECORS, decorImpose \} from '\.\.\/ui\/pathView\.js';/);
     // LA LISTE VIENT DE `DECORS`, quelle que soit la façon dont elle est
     // parcourue. Elle l'était par un `.map` simple ; depuis que les décors sont
     // seize, elle est rangée en deux familles — et l'épreuve tombait sur la
@@ -277,7 +277,11 @@ test('LE PROFESSEUR CHOISIT DANS LA MÊME LISTE QUE L\'ÉLÈVE', () => {
     assert.match(CFG, /decor: \(document\.getElementById\('cfg-decor'\) \|\| \{\}\)\.value \|\| base\.decor,/);
     // L'APERÇU MONTRE LE DÉCOR AUSSI. Rémy avait demandé l'aperçu pour les
     // habillages ; un décor qu'on choisit sans le voir pose la même question.
-    assert.match(CFG, /decor: quelDecor === 'libre' \? 'aucun' : quelDecor,/);
+    // « LE DÉCOR DU MOMENT » (remarque 121) N'EST PAS UN DÉCOR MAIS UN
+    // RENVOI : l'aperçu le résout par `decorImpose`, le même chemin que la
+    // carte de l'élève, et `libre` y reste la carte nue.
+    assert.match(CFG, /const decorVu = decorImpose\(\{ decor: quelDecor \}\) \|\| 'aucun';/);
+    assert.match(CFG, /decor: decorVu,/);
 });
 
 test('ET LES BOUTONS DE L\'ÉLÈVE SE CACHENT RANGÉE PAR RANGÉE', () => {

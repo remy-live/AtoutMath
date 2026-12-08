@@ -59,6 +59,7 @@
 
 import { state } from '../core/state.js';
 import { seanceImposee } from '../core/seanceDistante.js';
+import { getActiveProfileId } from '../core/profile.js';
 import { basculerPleinEcran, estEnPleinEcran, pleinEcranNatifPossible } from './fullscreen.js';
 
 /** La classe posée sur `<body>` quand le profil est fermé. */
@@ -98,15 +99,125 @@ export function aFaitUnBout(impose, charge) {
 }
 
 /**
+ * A-T-IL FAIT TOUTE LA SÉANCE ? « ou qu'il a fini la séance » — la porte qui
+ * s'ouvre quelle que soit la règle, et avant l'heure.
+ *
+ * ON COMPTE LES ÉTAPES DU PARCOURS QUI SONT FAITES, et non la longueur de
+ * `completed` : un identifiant d'étape retirée depuis peut y traîner, et une
+ * séance de trois étapes se dirait finie avec deux.
+ */
+export function aToutFait(impose, charge) {
+    if (!aFaitUnBout(impose, charge)) return false;
+    const etapes = charge.steps || [];
+    if (!etapes.length) return false;
+    const faites = new Set(charge.completed || []);
+    return etapes.every(e => e && faites.has(e.stepId));
+}
+
+/** Une heure, en millisecondes — l'heure de cours dont parle Rémy. */
+export const UNE_HEURE = 60 * 60 * 1000;
+
+/**
  * LE PROFIL EST-IL FERMÉ, MAINTENANT, POUR CET ÉLÈVE ?
  *
  * Trois choses l'ouvrent, et l'une d'elles est locale — d'où cette fonction
  * plutôt qu'un simple drapeau du serveur. Séparée de la pose pour qu'elle
  * s'éprouve sans navigateur.
+ *
+ * ── ET DEPUIS LE 8 DÉCEMBRE, UNE HEURE D'ABORD (remarque 116) ─────────────
+ *
+ * Mesuré ce jour-là : une étape courte se finit en trois minutes, et
+ * « au moins un bout » rendait le profil en plein cours. Rémy : « Quand une
+ * séance est lancée et que l'élève la commence, on peut se dire que ça va
+ * durer une heure et du coup après, on fait le 1 ». Quand la classe le veut
+ * (`impose.profilUneHeure`), le profil reste donc fermé UNE HEURE à partir de
+ * l'instant où l'élève a commencé (`o.debut`), puis la première étape finie
+ * le rouvre. Finir toute la séance l'ouvre tout de suite, dans les deux règles.
+ *
+ * `profilUneHeure` ABSENT veut dire un serveur d'avant ce réglage : on garde
+ * alors la règle d'avant, plutôt que de fermer une heure des profils qu'il
+ * n'a jamais demandé de fermer si longtemps.
+ *
+ * @param {object} [o] `{ debut, maintenant }` en millisecondes
  */
-export function profilFerme(impose, charge) {
+export function profilFerme(impose, charge, o = {}) {
     if (!impose || !impose.profilFerme) return false;
+    if (aToutFait(impose, charge)) return false;
+    if (impose.profilUneHeure === true) {
+        const maintenant = o.maintenant == null ? Date.now() : o.maintenant;
+        // PAS ENCORE COMMENCÉ = L'HEURE N'A PAS COURU : on ferme. C'est le cas
+        // de l'instant qui précède sa première ouverture, pas un cas réel.
+        if (!o.debut || maintenant - o.debut < UNE_HEURE) return true;
+    }
     return !aFaitUnBout(impose, charge);
+}
+
+// ─────────────────────────────────────── QUAND L'ÉLÈVE A COMMENCÉ ──────────
+
+const CLE_DEBUTS = 'atoutmath-seance-debuts';
+let debuts = null;
+
+/**
+ * SOUS QUEL NOM ON RANGE L'INSTANT OÙ IL A COMMENCÉ.
+ *
+ * TROIS MORCEAUX, ET CHACUN FERME UN DÉFAUT :
+ *   · l'élève — une tablette de la salle passe de main en main, et l'heure de
+ *     Tom n'est pas celle de Léa ;
+ *   · la séance ;
+ *   · la FIN de cette imposition-ci (`jusqua`) — la même séance remise en
+ *     cours jeudi rouvre une heure neuve, au lieu de continuer celle de mardi.
+ */
+function cleDuDebut(impose) {
+    let eleve = '';
+    try { eleve = getActiveProfileId() || ''; } catch (e) { eleve = ''; }
+    return `${eleve}|${impose.pathId}|${impose.jusqua || 0}`;
+}
+
+function lireDebuts() {
+    if (debuts) return debuts;
+    debuts = {};
+    try {
+        const brut = JSON.parse(localStorage.getItem(CLE_DEBUTS) || '{}');
+        if (brut && typeof brut === 'object') debuts = brut;
+    } catch (e) { /* navigateur sans stockage : on garde en mémoire */ }
+    return debuts;
+}
+
+/**
+ * L'INSTANT OÙ CET ÉLÈVE A COMMENCÉ CETTE SÉANCE — noté la première fois
+ * qu'elle arrive sur son ardoise, et GARDÉ SUR L'APPAREIL.
+ *
+ * GARDÉ, parce qu'un rechargement de page ne doit pas remettre l'heure à zéro :
+ * l'élève qui recharge à 9 h 50 n'a pas une heure de plus devant lui. Et si le
+ * navigateur refuse de garder quoi que ce soit, l'heure repart au rechargement
+ * — le profil reste fermé PLUS longtemps, jamais moins : c'est le bon sens
+ * d'erreur.
+ *
+ * ON RANGE AUSSI : au-delà de deux jours, une entrée ne sert plus à rien (la
+ * séance imposée s'éteint à la fin de la journée), et on ne la garde pas.
+ */
+export function debutDeLaSeance(impose, maintenant = Date.now()) {
+    if (!impose || !impose.pathId) return null;
+    const tous = lireDebuts();
+    const cle = cleDuDebut(impose);
+    if (tous[cle]) return tous[cle];
+    for (const k of Object.keys(tous)) {
+        if (!(maintenant - tous[k] < 2 * 24 * UNE_HEURE)) delete tous[k];
+    }
+    tous[cle] = maintenant;
+    try { localStorage.setItem(CLE_DEBUTS, JSON.stringify(tous)); } catch (e) { /* en mémoire seulement */ }
+    return maintenant;
+}
+
+/** Pour les essais : on oublie tous les débuts gardés en mémoire. */
+export function oublierLesDebuts() {
+    debuts = null;
+}
+
+/** La décision complète, avec l'instant où il a commencé — ce que la page applique. */
+function fermeMaintenant(impose, charge) {
+    const debut = impose && impose.profilFerme ? debutDeLaSeance(impose) : null;
+    return profilFerme(impose, charge, { debut });
 }
 
 /**
@@ -123,7 +234,7 @@ export function appliquerEcranDeSeance() {
     let impose = null;
     try { impose = seanceImposee(); } catch (e) { impose = null; }
     const charge = state.studentPath || null;
-    const ferme = profilFerme(impose, charge);
+    const ferme = fermeMaintenant(impose, charge);
     document.body.classList.toggle(CLASSE_FERME, ferme);
     // ET S'IL ÉTAIT DÉJÀ SUR SON PROFIL AU MOMENT OÙ LA SÉANCE TOMBE, on le
     // ramène sur la carte. Sans cela, le professeur met la séance en cours et
@@ -190,6 +301,14 @@ export function montrerLEcranDeDepart(impose) {
     // élève dont la tablette a redémarré au milieu de l'heure ne recommence
     // rien, et lui dire « Commencer » lui ferait croire le contraire.
     const repris = aFaitUnBout(impose, state.studentPath);
+    // LA PHRASE DU PROFIL DIT LA RÈGLE DE LA CLASSE — et se tait quand le
+    // profil est déjà ouvert. Mesuré le 8 décembre : l'élève qui avait fini
+    // une étape au cours d'avant lisait « Ton profil revient dès que tu as
+    // terminé une étape » avec son profil déjà ouvert, sous les yeux.
+    const phrase = !fermeMaintenant(impose, state.studentPath) ? ''
+        : impose.profilUneHeure === true
+            ? 'Ton profil revient quand tu as fini la séance — ou au bout d\'une heure, si tu as terminé au moins une étape.'
+            : 'Ton profil revient dès que tu as terminé une étape.';
     voile.innerHTML = `
         <div class="es-carte">
             <p class="es-sur">Séance en cours</p>
@@ -198,7 +317,7 @@ export function montrerLEcranDeDepart(impose) {
             <button type="button" class="es-go" id="es-go">
                 ${repris ? 'Reprendre' : 'Commencer'}
             </button>
-            <p class="es-note">Ton profil revient dès que tu as terminé une étape.</p>
+            ${phrase ? `<p class="es-note">${esc(phrase)}</p>` : ''}
         </div>`;
     document.body.appendChild(voile);
 

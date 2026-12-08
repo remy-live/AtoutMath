@@ -30,7 +30,7 @@ import { MODES, evaluationPolicy, apprentissagePolicy, defaultPolicy, resolvePol
 // LES HABILLAGES ET CE QUE CHACUN PROMET — une seule liste, celle qui sert
 // aussi à les dessiner. Deux listes de présentations finiraient par offrir
 // ici un habillage que l'écran de l'élève ne sait pas rendre.
-import { HABILLAGES, DECORS } from '../ui/pathView.js';
+import { HABILLAGES, DECORS, decorImpose } from '../ui/pathView.js';
 
 /**
  * UNE LIGNE DU MENU DES DÉCORS, avec ce que le décor promet.
@@ -3788,13 +3788,17 @@ export function renderPolicyEditor(path, onChange, containerId = 'builder-policy
              quatorze etapes aurait perdu Noel, et qui veut Noel aurait perdu
              le damier. Les deux reglages ne repondent pas a la meme question.
 
-             ET « LAISSER L'ELEVE CHOISIR » EST LE DEFAUT ICI, contrairement a
-             la presentation : le decor ne change rien a ce qu'on travaille.
-             (Sans accent grave dans ce commentaire : il fermerait le gabarit
-             qui l'entoure.) -->
+             « LAISSER L'ELEVE CHOISIR » N'EST PLUS LE DEFAUT D'UNE SEANCE
+             NEUVE. Remy, remarque 121 : « par defaut, on ne laisse pas choisir
+             le decor ». Une seance creee dans Preparer impose le decor DU
+             MOMENT (voir politiqueDUneSeanceNeuve, core/policy.js) ; celles
+             qui existaient gardent leur reglage, sans quoi leur empreinte
+             changerait. (Sans accent grave dans ce commentaire : il fermerait
+             le gabarit qui l'entoure.) -->
         <div class="cfg-field cfg-field--wide">
             <label class="cfg-label" for="cfg-decor">Décor</label>
             <select id="cfg-decor" class="cfg-input">
+                <option value="moment" ${p.decor === 'moment' ? 'selected' : ''}>Le décor du moment — l'élève ne choisit pas</option>
                 <option value="libre" ${p.decor === 'libre' || !p.decor ? 'selected' : ''}>Laisser l'élève choisir</option>
                 ${optionDecor(p, DECORS.find(d => d.id === 'aucun'))}
                 ${['fete', 'monde'].map(f => `<optgroup label="${
@@ -3803,6 +3807,15 @@ export function renderPolicyEditor(path, onChange, containerId = 'builder-policy
             </select>
             <p class="cfg-help">Le décor ne touche pas aux pictogrammes des étapes : ils disent la notion travaillée. Imposez « Sans décor » pour une interrogation.</p>
         </div>
+        <!-- LE ROBOT. Remy, remarque 121 : « permets ou non d'activer le
+             robot. Par defaut (sauf pour le mode apprentissage, il est
+             desactive) ». Il commande les trois endroits ou l'eleve peut le
+             lancer : l'ecran de lecon, l'aide d'un jeu, et « Recommencer avec
+             le robot » apres un exercice rate. -->
+        <label class="cfg-check">
+            <input type="checkbox" id="cfg-robot" ${p.robot === false ? '' : 'checked'}>
+            Permettre à l'élève de regarder le robot faire l'exercice
+        </label>
 
         <div class="cfg-group ${isEval ? '' : 'cfg-group--muted'}">
             <div class="cfg-group-title">Barème</div>
@@ -3897,6 +3910,7 @@ export function renderPolicyEditor(path, onChange, containerId = 'builder-policy
             ordreLibre: document.getElementById('cfg-ordre-libre').checked,
             presentation: (document.getElementById('cfg-presentation') || {}).value || base.presentation,
             decor: (document.getElementById('cfg-decor') || {}).value || base.decor,
+            robot: !!(document.getElementById('cfg-robot') || {}).checked,
             // Ce que l'ordinateur fait après chaque réponse. `resolvePolicy`
             // en déduira `showCorrection` : c'est le mot qui commande.
             correction: (document.getElementById('cfg-correction') || {}).value || base.correction,
@@ -3926,7 +3940,11 @@ export function renderPolicyEditor(path, onChange, containerId = 'builder-policy
             // avant de le régler.
             const base = {
                 ...baseFor(btn.dataset.mode),
-                bonusSeuil: Math.max(0, Math.min(100, intVal('cfg-bonus-seuil', 75))) / 100
+                bonusSeuil: Math.max(0, Math.min(100, intVal('cfg-bonus-seuil', 75))) / 100,
+                // LE DÉCOR SURVIT AUSSI. Il ne contredit aucun mode, et la
+                // politique d'usine le remettait à « Laisser l'élève choisir » —
+                // précisément ce que Rémy ne veut plus par défaut (remarque 121).
+                decor: (document.getElementById('cfg-decor') || {}).value || baseFor(btn.dataset.mode).decor
             };
             onChange(base);
             renderPolicyEditor({ ...path, policy: base }, onChange, containerId);
@@ -3980,7 +3998,12 @@ export function renderPolicyEditor(path, onChange, containerId = 'builder-policy
         // auraient coûté la moitié de la place à chacune, et c'est la carte
         // ENTIÈRE qu'on vient regarder ici.
         const quelDecor = (document.getElementById('cfg-decor') || {}).value || 'libre';
-        const nomDuDecor = (DECORS.find(d => d.id === quelDecor) || {}).label;
+        // « LE DÉCOR DU MOMENT » N'EST PAS UN DÉCOR, C'EST UN RENVOI : on montre
+        // celui qu'il désigne aujourd'hui — `decorImpose` fait le même chemin
+        // que la carte de l'élève. `libre` reste sans décor imposé.
+        const decorVu = decorImpose({ decor: quelDecor }) || 'aucun';
+        const nomDuDecor = quelDecor === 'libre' ? ''
+            : (DECORS.find(d => d.id === decorVu && d.id !== 'aucun') || {}).label;
         // « Laisser l'élève choisir » n'a pas d'aperçu : ce qu'il verra dépend
         // de lui. On le DIT, plutôt que de montrer un habillage au hasard —
         // ce serait promettre celui-là. Mais on dit aussi ce qui s'appliquera
@@ -4002,7 +4025,7 @@ export function renderPolicyEditor(path, onChange, containerId = 'builder-policy
             style: choix.value,
             // `libre` n'est pas un décor : l'aperçu montre alors la carte nue,
             // qui est ce que voit l'élève qui n'a rien choisi.
-            decor: quelDecor === 'libre' ? 'aucun' : quelDecor,
+            decor: decorVu,
             doneIds: new Set(['a1', 'a2']),
             currentIndex: 2,
             montrerCadeaux: true,

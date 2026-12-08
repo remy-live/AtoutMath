@@ -16,6 +16,7 @@ import { LocalStore } from './store.js';
 // `ids.js` n'a aucune dépendance : on peut l'appeler ici sans entraîner
 // `path.js`, qui tirerait le catalogue entier dans le noyau.
 import { shortId } from './ids.js';
+import { politiqueDUneSeanceNeuve } from './policy.js';
 import { journal, EventTypes } from './journal.js';
 import { initIdentity, getActiveProfileId, getDeviceId, namespaceFor } from './profile.js';
 import {
@@ -175,7 +176,9 @@ export const state = {
     // les classes qui avaient reçu n'importe quel autre parcours sans
     // identifiant. Ce n'était pas une mémoire de la dernière classe : c'était
     // deux inconnus qui se prenaient pour le même.
-    currentPath: { id: 'path_' + shortId(8), version: 2, name: 'Nouveau parcours', policy: null, steps: [] },
+    // LA POLITIQUE D'UNE SÉANCE NEUVE, comme le bouton « Nouveau parcours » :
+    // le décor n'y est plus laissé à l'élève (remarque 121).
+    currentPath: { id: 'path_' + shortId(8), version: 2, name: 'Nouveau parcours', policy: politiqueDUneSeanceNeuve(), steps: [] },
     currentPathId: null,
     isTeacherMode: false,
     isMobileView: false,

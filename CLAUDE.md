@@ -91,6 +91,7 @@ sonde que le professeur (`node tools/jouerCommeUnEleve.mjs` en est la preuve) :
 
 ```js
 await s.donnerUneSeance(['calc-add', ['num-rang', { nbItems: 3 }]], { imposer: true });
+//     … { ecran: true, politique: { mode: 'apprentissage', robot: false } }  // Mode & barème
 const e = await s.entrerCommeEleve();       // tom.b ; { login } seul suffit, le code se lit
 const r = await e.faireLaSeance();          // jusqu'au bilan ; r.fin dit POURQUOI il s'arrête
 await e.repondre({ juste: false });         // une question, par le geste de son activité

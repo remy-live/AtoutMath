@@ -237,6 +237,7 @@ function etatDeSeance(array $eleve): array
     $s = $pdo->prepare('SELECT id, name, join_code, locked, notice, impose_path_id,
                               hors_seance_exos,
                               impose_jusqu_a, impose_ecran_seance, impose_profil_ouvert,
+                              impose_profil_une_heure,
                               chrono_fin, chrono_a_zero,
                               pause_mot, bac_ferme, bac_minutes, bac_jeux,
                               tout_ouvert_jusqu_a,
@@ -256,7 +257,7 @@ function etatDeSeance(array $eleve): array
     $classe = $s->fetch() ?: ['id' => '', 'name' => '', 'join_code' => '', 'locked' => 0,
                               'notice' => null, 'impose_path_id' => null,
                               'impose_jusqu_a' => null, 'impose_ecran_seance' => 1,
-                              'impose_profil_ouvert' => 0,
+                              'impose_profil_ouvert' => 0, 'impose_profil_une_heure' => 1,
                               'chrono_fin' => null,
                               'chrono_a_zero' => null, 'bac_ferme' => 0,
                               'bac_minutes' => null, 'bac_jeux' => null];
@@ -427,6 +428,17 @@ function etatDeSeance(array $eleve): array
                        'profilFerme' => (bool) ($classe['impose_ecran_seance'] ?? 1)
                            && empty($classe['impose_profil_ouvert'])
                            && !$profilRenduALui,
+                       // ET QUAND IL REVIENT TOUT SEUL — voir la colonne
+                       // `impose_profil_une_heure` dans api/lib/schema.php.
+                       // C'est encore le choix du professeur, pas une
+                       // conclusion : l'heure se compte sur l'ardoise, qui
+                       // seule sait quand l'élève a commencé.
+                       'profilUneHeure' => (bool) ($classe['impose_profil_une_heure'] ?? 1),
+                       // JUSQU'À QUAND ELLE S'IMPOSE, pour que l'ardoise range
+                       // l'instant où l'élève a commencé sous CETTE imposition-ci :
+                       // la même séance remise en cours jeudi doit rouvrir une
+                       // heure neuve, et non continuer celle de mardi.
+                       'jusqua' => (int) ($classe['impose_jusqu_a'] ?? 0),
                        'path' => json_decode($p['data'], true)];
         }
     }

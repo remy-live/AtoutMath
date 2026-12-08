@@ -2316,7 +2316,27 @@ function handleTeacherClass(): void
         respond(['ok' => true, 'profilsOuverts' => (bool) $ouvert,
                  'dit' => $ouvert
                      ? 'Les profils sont rendus à toute la classe.'
-                     : 'Les profils se referment : il faut finir une étape pour les rouvrir.']);
+                     : 'Les profils se referment : chacun retrouve le sien selon la règle de la classe.']);
+    }
+
+    // ── QUAND LE PROFIL REVIENT TOUT SEUL (remarque 116) ────────────────────
+    //
+    // RÉMY : « Je vois bien qu'il faut le mettre en option. Quand une séance
+    // est lancée et que l'élève la commence, on peut se dire que ça va durer
+    // une heure et du coup après, on fait le 1 ».
+    //
+    // UN RÉGLAGE DE CLASSE, PAS UN GESTE DE L'HEURE : il ne passe donc pas
+    // par `imposer`, qui remet les autorisations à zéro quand la séance
+    // change, et il ne s'efface pas avec elle. Voir la colonne dans
+    // api/lib/schema.php.
+    if ($action === 'profilHeure') {
+        $uneHeure = !empty($body['uneHeure']) ? 1 : 0;
+        db()->prepare('UPDATE classes SET impose_profil_une_heure = ? WHERE id = ?')
+            ->execute([$uneHeure, $classe['id']]);
+        respond(['ok' => true, 'uneHeure' => (bool) $uneHeure,
+                 'dit' => $uneHeure
+                     ? 'Le profil revient au bout d\'une heure, si une étape est faite — ou à la séance finie.'
+                     : 'Le profil revient dès qu\'une étape est faite.']);
     }
 
     // LE BAC À SABLE DE CEUX QUI ONT FINI.
@@ -2578,7 +2598,7 @@ function handleTeacherRoster(): void
         if ($maj->rowCount() === 0) fail(404, 'student_not_found', 'Élève introuvable.');
         respond(['ok' => true, 'eleves' => rosterLisible($classe['id']),
                  'dit' => $on ? 'Son profil lui est rendu.'
-                              : 'Son profil se referme jusqu\'à la première étape finie.']);
+                              : 'Son profil se referme : il le retrouve selon la règle de la classe.']);
     }
 
     // LE TEMPS MAJORÉ D'UN ÉLÈVE (remarque 107 : « configurer dans les
@@ -2631,6 +2651,9 @@ function handleTeacherRoster(): void
             // ET SI LES PROFILS ONT ÉTÉ RENDUS À TOUTE LA CLASSE. Même leçon
             // encore : un bouton qui ne montre pas son état se reclique.
             'impose_profil_ouvert' => (bool) ($classe['impose_profil_ouvert'] ?? 0),
+            // ET QUAND IL REVIENT TOUT SEUL : une heure, ou une étape. Le menu
+            // doit montrer ce qui est posé — même leçon, encore.
+            'impose_profil_une_heure' => (bool) ($classe['impose_profil_une_heure'] ?? 1),
             // FERMÉ HORS SÉANCE, et le mot qu'on lit alors. Même raison que
             // ci-dessus : une case qui ne montre pas son état se recoche.
             'hors_seance' => (bool) ($classe['hors_seance'] ?? 0),

@@ -112,7 +112,9 @@ test('TOUTES LES VALEURS EXISTENT, DONT CELLE QUI REND LA MAIN', () => {
     // offrir ici un habillage que l'écran de l'élève ne sait pas rendre.
     const CFG = lire('js/games/configUI.js');
     assert.match(CFG, /\$\{HABILLAGES\.map\(h => /);
-    assert.match(CFG, /import \{ HABILLAGES, DECORS \} from '\.\.\/ui\/pathView\.js';/);
+    // (et `decorImpose`, depuis que l'aperçu résout « le décor du moment » —
+    // remarque 121 — par le même chemin que la carte de l'élève).
+    assert.match(CFG, /import \{ HABILLAGES, DECORS, decorImpose \} from '\.\.\/ui\/pathView\.js';/);
     assert.ok(/<option value="libre"/.test(CFG), 'libre');
     // Et chaque habillage dit ce qu'il promet : un nom seul ne dit pas ce que
     // « damier » fait, et l'on ne donne pas une séance à six classes pour le

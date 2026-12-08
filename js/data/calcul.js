@@ -3830,8 +3830,15 @@ export const calculExercises = [
         id: 'num-pourcentages-3e', title: 'Pourcentages : évolutions',
         cree: '2026-12-07',
         generatorId: 'num.pourcentages', activityId: 'numpad',
-        params: { marches: ['hausse-coef', 'baisse-coef', 'successives', 'prix-initial', 'taux-evolution'] },
-        consignePapier: 'Réponds aux questions. Tu écriras le calcul et une phrase réponse.',
+        // LA CONVERSION D'ABORD, ET LA CALCULATRICE. Rémy, remarque 117 :
+        // « d'abord convertir des pourcentages en nombre décimal. Exemple 105%
+        // = 1,05. Autoriser la calculatrice ». La marche ouvre la série parce
+        // que les marches cochées se jouent dans l'ordre du générateur. Et la
+        // calculatrice parce que ce chapitre apprend le SENS d'un coefficient :
+        // 140 × 0,85 de tête mesurerait la multiplication, pas l'évolution.
+        params: { marches: ['pourcent-decimal', 'hausse-coef', 'baisse-coef', 'successives', 'prix-initial', 'taux-evolution'] },
+        calculatrice: true,
+        consignePapier: 'Réponds aux questions. Tu écriras le calcul et une phrase réponse. Calculatrice autorisée.',
         lignesReponsePapier: 2,
         skills: ['num.pourcentage.coefficient', 'num.pourcentage.variation'],
         motsClefs: ['pourcentage', 'évolution', 'évolutions successives', 'coefficient multiplicateur',
@@ -3840,7 +3847,8 @@ export const calculExercises = [
             chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.PROBLEMES],
             niveaux: [TAGS.NIVEAU.TROISIEME]
         },
-        instruction: "Cinq étapes, sur une seule idée : une évolution est une multiplication. "
+        instruction: "Six étapes, sur une seule idée : une évolution est une multiplication. "
+            + "D'abord, un pourcentage est un nombre : 105 % = 105 ÷ 100 = 1,05, et 5 % = 0,05. "
             + "+20 % se multiplie par 1,20, −20 % par 0,80. Deux évolutions de suite se "
             + "multiplient — +10 % puis −10 %, c'est × 0,99, pas un retour au départ. Pour "
             + "retrouver le prix d'avant, on divise par le coefficient. Et le taux d'une "

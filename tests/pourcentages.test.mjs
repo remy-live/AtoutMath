@@ -80,6 +80,14 @@ test('LES NOMBRES TOMBENT TOUJOURS JUSTE', () => {
                 assert.ok(t.p > 0 && t.p < 100, `${marche} : pourcentage ${t.p}`);
                 continue;
             }
+            // UN POURCENTAGE EN NOMBRE DÉCIMAL (remarque 117) : un entier,
+            // jamais 100 (qui se répond sans rien convertir), et un nombre qui
+            // s'écrit avec deux décimales au plus — l'écran n'en montre pas plus.
+            if (marche === 'pourcent-decimal') {
+                assert.ok(Number.isInteger(t.p) && t.p > 0 && t.p !== 100, `${marche} : ${t.p} %`);
+                assert.equal(Math.round(t.coef * 100), t.p, `${marche} : ${t.p} % ≠ ${t.coef}`);
+                continue;
+            }
             // DEUX ÉVOLUTIONS DE SUITE : un coefficient, et il tombe sur deux
             // décimales — 0,96, pas 1,125 —, sans jamais valoir 1 (la question
             // serait alors un piège sans leçon).
@@ -144,6 +152,14 @@ test('l\'énoncé nomme toujours un prix et un pourcentage', () => {
                 continue;
             }
             assert.ok(phrase.includes(`${t.p} %`), `${marche} : le pourcentage manque — ${phrase}`);
+            // ET AUCUN PRIX : c'est un nombre qu'on convertit, pas un achat.
+            if (marche === 'pourcent-decimal') {
+                // UN NOMBRE ENTIER, PAS UN MORCEAU : « 2 » est dans « 200 % »
+                // sans que l'énoncé donne la réponse.
+                const seul = new RegExp(`(^|[^\\d,])${ecrireNombre(t.coef).replace(',', '[.,]')}([^\\d,]|$)`);
+                assert.ok(!seul.test(phrase), `${marche} : l'énoncé donne la réponse — ${phrase}`);
+                continue;
+            }
             if (marche === 'successives') {
                 assert.ok(phrase.includes(`${t.p2} %`), `${marche} : le second pourcentage manque — ${phrase}`);
                 continue;
@@ -299,4 +315,26 @@ test('les indices ne donnent jamais la réponse', () => {
             });
         }
     }
+});
+
+test('105 % = 1,05 — LE POURCENTAGE EN NOMBRE DÉCIMAL OUVRE LES ÉVOLUTIONS', () => {
+    // Rémy, remarque 117 : « Pour l'exercice avec les pourcentages d'abord
+    // convertir des pourcentages en nombre décimal. Exemple 105% = 1,05 ».
+    const t = { marche: 'pourcent-decimal', p: 105, coef: 1.05 };
+    assert.equal(reponseDe(t), 1.05);
+    assert.equal(uniteDe(t), '', 'un nombre, pas un prix');
+    assert.ok(expliquer(t).includes('1,05'), expliquer(t));
+    // LES DEUX CONFUSIONS DE LA MARCHE SUIVANTE, vues ici d'abord.
+    const valeurs = leurresDe(t).map(l => l.value);
+    assert.ok(valeurs.includes(0.05), 'ce qui dépasse 100 %, pris pour le tout');
+    assert.ok(valeurs.includes(10.5), 'divisé par 10 au lieu de 100');
+    const petit = leurresDe({ marche: 'pourcent-decimal', p: 5, coef: 0.05 }).map(l => l.value);
+    assert.ok(petit.includes(1.05), '5 % pris pour le coefficient d\'une hausse de 5 %');
+    // ET C'EST LA PREMIÈRE QUESTION DE « Pourcentages : évolutions ».
+    const premiere = pourcentagesGenerator.generate(
+        { marches: ['hausse-coef', 'baisse-coef', 'successives', 'prix-initial', 'taux-evolution', 'pourcent-decimal'] },
+        { index: 0, total: 12, rng: makeRng('ouvre') });
+    assert.equal(premiere.meta.marche, 'pourcent-decimal',
+        'les marches cochées se jouent dans l\'ordre de la liste : la conversion vient d\'abord');
+    assert.equal(premiere.meta.decimal, true, 'la virgule du pavé numérique doit être là');
 });

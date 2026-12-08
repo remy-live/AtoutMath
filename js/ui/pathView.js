@@ -414,6 +414,11 @@ function memoriserDecor(id) {
  */
 export function decorImpose(policy) {
     const v = policy && policy.decor;
+    // « LE DÉCOR DU MOMENT », SANS CHOIX POUR L'ÉLÈVE — le défaut des séances
+    // neuves (remarque 121, voir `politiqueDUneSeanceNeuve`). C'est une
+    // imposition : les boutons de décor disparaissent. Mais elle suit le
+    // réglage du site, pour que Noël arrive aussi dans ces séances-là.
+    if (v === 'moment') return decorDuMoment() || DECOR_PAR_DEFAUT;
     return DECORS.some(d => d.id === v) ? v : null;
 }
 

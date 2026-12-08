@@ -210,6 +210,15 @@ export const tempsMajore = (classId, studentId, temps) =>
 export const ouvrirLesProfils = (classId, ouvert) =>
     auServeur('/teacher/class', { classId, action: 'profils', ouvert: !!ouvert });
 
+/**
+ * QUAND LE PROFIL REVIENT TOUT SEUL (remarque 116) : `true` = au bout d'une
+ * heure à partir du moment où l'élève commence, s'il a fini une étape ;
+ * `false` = dès sa première étape finie. Un réglage de CLASSE, qui ne
+ * s'efface pas quand la séance change.
+ */
+export const reglerLeRetourDuProfil = (classId, uneHeure) =>
+    auServeur('/teacher/class', { classId, action: 'profilHeure', uneHeure: !!uneHeure });
+
 export const leDirect = (classId) => auServeur('/teacher/live', { classId });
 
 /**
