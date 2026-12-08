@@ -191,6 +191,43 @@ export function enTexte(qcm) {
 export const MAX_QUESTIONS = 60;
 export const MAX_PROPOSITIONS = 8;
 
+// ── LES RÉGLAGES DU QCM ──────────────────────────────────────────────────
+//
+// Rémy, remarque 105 : « j'ai jamais vu des qcm où il y avait 4 réponses puis
+// 3 réponses » ; remarque 106 : « 4 par défaut. Et une option pour dire qu'il
+// y a plusieurs réponses ».
+//
+//   · `propositions` — le nombre de propositions de CHAQUE question : 4 par
+//     défaut, 3 au choix. Les questions générées s'y plient (voir
+//     `auNombreDePropositions`) ; celles qu'on écrit soi-même le disent sous
+//     leur carte quand elles s'en écartent, sans rien bloquer ;
+//   · `plusieurs` — des questions à plusieurs bonnes réponses sont-elles
+//     permises ? Non par défaut : une seule, des cases rondes, comme au
+//     brevet. Oui : une question peut en avoir plusieurs, la case est carrée,
+//     c'est écrit, et le serveur met une note partielle.
+//
+// `plusieurs` SE LIT AUSSI DANS LES QUESTIONS : un QCM qui en porte une à
+// plusieurs bonnes réponses l'a, même rangé avant ce réglage — sans quoi
+// l'ouvrir ferait passer ces questions « à reprendre ». Le serveur lit de
+// même (`normaliserQcm`).
+export const NOMBRES_DE_PROPOSITIONS = [4, 3];
+
+/** Les réglages d'un QCM neuf. */
+export const reglagesNeufs = () => ({ montrer: 'pourquoi', penalite: 0, melange: false, propositions: 4, plusieurs: false });
+
+/** Les réglages d'un QCM rangé, complétés — voir plus haut pour `plusieurs`. */
+export function reglagesDuQcm(reg, questions) {
+    const r = reg || {};
+    const n = Number(r.propositions);
+    return {
+        montrer: r.montrer || 'pourquoi',
+        penalite: Number(r.penalite) || 0,
+        melange: !!r.melange,
+        propositions: NOMBRES_DE_PROPOSITIONS.includes(n) ? n : 4,
+        plusieurs: !!r.plusieurs || (questions || []).some(plusieursBonnes)
+    };
+}
+
 /**
  * UNE QUESTION NEUVE, AVEC SES QUATRE CASES DÉJÀ LÀ. Un QCM de collège a
  * presque toujours quatre propositions ; les cases vides ne partent pas au
@@ -219,18 +256,38 @@ export const questionVierge = (q) => !rempli(q.texte) && !rempli(q.explication)
  * mêmes refus que le serveur (`normaliserQcm`), dits AVANT d'envoyer, sous la
  * carte qui les porte — et non au bas d'une fenêtre où l'on cherche laquelle.
  */
-export function problemesDeLaQuestion(q) {
+export function problemesDeLaQuestion(q, reglages = null) {
     if (questionVierge(q)) return [];
     const dits = [];
     if (!rempli(q.texte)) dits.push('Il manque l\'énoncé.');
     const remplies = propositionsRemplies(q);
     if (remplies.length < 2) dits.push('Il faut au moins deux propositions écrites.');
+    const une = !!reglages && !reglages.plusieurs;
     if ((q.propositions || []).some(p => p.juste && !rempli(p.texte))) {
         dits.push('Une case cochée « bonne réponse » est vide.');
     } else if (remplies.length >= 2 && !remplies.some(p => p.juste)) {
-        dits.push('Cochez la bonne réponse (ou les bonnes).');
+        dits.push(une ? 'Cochez la bonne réponse.' : 'Cochez la bonne réponse (ou les bonnes).');
+    } else if (une && remplies.filter(p => p.juste).length > 1) {
+        // UNE SEULE BONNE RÉPONSE PAR QUESTION dans ce QCM (remarque 106) :
+        // on dit comment s'en sortir des deux côtés.
+        dits.push('Ce QCM n\'admet qu\'une bonne réponse par question : décochez-en une, '
+            + 'ou permettez « plusieurs bonnes réponses » dans les réglages.');
     }
     return dits;
+}
+
+/**
+ * UNE QUESTION QUI N'A PAS LE NOMBRE DE PROPOSITIONS DU QCM — dit sous sa
+ * carte, SANS RIEN BLOQUER : le professeur peut avoir ses raisons (un « vrai
+ * ou faux » glissé exprès). Chaîne vide quand tout va bien.
+ */
+export function avertissementDeLaQuestion(q, reglages) {
+    if (!reglages || questionVierge(q)) return '';
+    const m = propositionsRemplies(q).length;
+    const n = reglages.propositions;
+    if (m < 2 || m === n) return '';
+    return `${m} propositions, quand ce QCM en a ${n} par question`
+        + (m < n ? ` : il en manque ${n - m === 1 ? 'une' : n - m}.` : ` : ${m - n === 1 ? 'une' : m - n} de trop.`);
 }
 
 /** Les questions telles qu'elles partent : sans cartes vierges ni cases vides. */
@@ -251,9 +308,9 @@ export function questionsAEnregistrer(questions) {
  * LE QCM EST-IL PRÊT ? Une phrase pour le pied de la fenêtre, et la liste des
  * cartes à reprendre. Une seule phrase à la fois : la première chose à faire.
  */
-export function etatDuQcm(titre, questions) {
+export function etatDuQcm(titre, questions, reglages = null) {
     const a = questionsAEnregistrer(questions);
-    const problemes = (questions || []).map((q, rang) => ({ rang, dits: problemesDeLaQuestion(q) }))
+    const problemes = (questions || []).map((q, rang) => ({ rang, dits: problemesDeLaQuestion(q, reglages) }))
         .filter(x => x.dits.length);
     const n = a.length;
     let dit;
@@ -398,6 +455,71 @@ export function questionDepuisItem(item, texteDeChoix) {
     // un dessin ; en texte, l'élève ne saurait pas laquelle cocher.
     if (new Set(propositions.map(x => x.texte)).size < propositions.length) return { raison: 'dessin' };
     return { question: { texte, propositions, explication: sansBalises(item.explanation || '') } };
+}
+
+// ── LE MÊME NOMBRE DE PROPOSITIONS PARTOUT ───────────────────────────────
+
+/** La valeur d'une proposition écrite — « 2 500 », « −3 », « 4/8 », « 0,5 » — ou NaN. */
+function valeurEcrite(texte) {
+    const t = String(texte ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(/\u2212/g, '-').replace(',', '.');
+    const f = t.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+    if (f) return Number(f[2]) ? Number(f[1]) / Number(f[2]) : NaN;
+    return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+}
+const memeValeur = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) < 1e-9;
+
+/**
+ * UNE QUESTION GÉNÉRÉE, MISE AU NOMBRE DE PROPOSITIONS DU QCM (remarques 105
+ * et 106). Rémy : « j'ai jamais vu des qcm où il y avait 4 réponses puis 3
+ * réponses ». MESURÉ sur 859 questions tirées de 94 exercices : 82 % en ont
+ * 4, 10 % en ont 2 (des Oui / Non), 7 % en ont 3, 1 % en ont 8.
+ *
+ *   · TROP : on garde la ou les bonnes, puis les leurres qui disent POURQUOI
+ *     ils sont faux (ce sont des erreurs qu'on fait vraiment), dans l'ordre
+ *     où ils étaient — la bonne réponse ne change pas de place pour autant ;
+ *   · PAS ASSEZ : on complète avec les erreurs classiques du calcul quand il
+ *     se lit (`lu`, de `lireLeCalcul`) ET qu'il donne la même bonne réponse
+ *     que la question. On n'invente pas de leurre qu'on ne sait pas
+ *     justifier : sans calcul lisible, la question est écartée — c'est le sort
+ *     des « Oui / Non », qu'on ne complète pas ;
+ *   · PLUSIEURS BONNES RÉPONSES quand le QCM n'en veut qu'une : écartée.
+ *
+ * @param {object} question  { texte, propositions: [{texte, juste, pourquoi}], … }
+ * @param {number} n         le nombre voulu
+ * @param {{plusieurs?: boolean, lu?: object|null}} o
+ * @returns {object|null}    une COPIE à `n` propositions, ou null
+ */
+export function auNombreDePropositions(question, n, { plusieurs = false, lu = null } = {}) {
+    if (!question || !Array.isArray(question.propositions)) return null;
+    const props = question.propositions.map(p => ({ ...p }));
+    const justes = props.filter(p => p.juste).length;
+    if (!justes || (!plusieurs && justes > 1) || justes >= n) return null;
+    const copie = (liste) => ({ ...question, propositions: liste });
+    if (props.length === n) return copie(props);
+    if (props.length > n) {
+        const fausses = props.filter(p => !p.juste);
+        // SANS DOUBLON : un leurre qui dit pourquoi figure dans les deux
+        // listes, et compté deux fois il prenait la place d'un autre — une
+        // question sur sept cents sortait à trois propositions (mesuré).
+        const gardees = new Set([...new Set([...fausses.filter(p => String(p.pourquoi || '').trim()), ...fausses])]
+            .slice(0, n - justes));
+        return copie(props.filter(p => p.juste || gardees.has(p)));
+    }
+    // PAS ASSEZ : le calcul doit se lire, et donner la bonne réponse de la question.
+    if (!lu || !Array.isArray(lu.leurres)) return null;
+    const bonnes = props.filter(p => p.juste).map(p => valeurEcrite(p.texte));
+    if (justes !== 1 || !memeValeur(bonnes[0], valeurEcrite(lu.juste))) return null;
+    const ajout = [];
+    for (const l of lu.leurres) {
+        if (props.length + ajout.length >= n) break;
+        const v = valeurEcrite(l.texte);
+        if (!Number.isFinite(v) || [...props, ...ajout].some(p => memeValeur(valeurEcrite(p.texte), v))) continue;
+        ajout.push({ texte: l.texte, juste: false, pourquoi: l.pourquoi || '' });
+    }
+    if (props.length + ajout.length < n) return null;
+    // LES LEURRES AJOUTÉS NE FINISSENT PAS TOUJOURS EN D : on remélange,
+    // avec l'énoncé pour graine — la même question donne le même ordre.
+    return copie(melangerParGraine([...props, ...ajout], `${question.texte}|${n}`));
 }
 
 // ── LOT 3 : LA COLONNE PRONOTE, ET LA REPRISE ────────────────────────────

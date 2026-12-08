@@ -80,6 +80,21 @@ function normaliserQcm(array $brut): array
     $r = (array) ($brut['reglages'] ?? []);
     $penalite = (float) ($r['penalite'] ?? 0);
     $montrer = (string) ($r['montrer'] ?? 'pourquoi');
+    // LE NOMBRE DE PROPOSITIONS ET « PLUSIEURS BONNES RÉPONSES » (remarques
+    // 105 et 106 : « 4 par défaut. Et une option pour dire qu'il y a
+    // plusieurs réponses »). Ce sont des réglages de COMPOSITION : la
+    // correction ne les lit pas, elle lit la clé de chaque question.
+    //
+    // `plusieurs` NE PEUT PAS MENTIR : un QCM qui porte une question à
+    // plusieurs bonnes réponses l'a, quoi qu'on envoie — l'élève y voit une
+    // case carrée et le serveur y met une note partielle. Un QCM rangé avant
+    // ce réglage le reçoit donc de ses questions, comme dans `reglagesDuQcm`
+    // (js/core/qcm.js), et l'écran, lui, refuse d'enregistrer l'inverse.
+    $nProps = (int) ($r['propositions'] ?? 4);
+    $avecPlusieurs = false;
+    foreach ($questions as $q) {
+        if (count(array_filter($q['propositions'], fn ($p) => !empty($p['juste']))) > 1) { $avecPlusieurs = true; break; }
+    }
     return ['qcm' => [
         'titre' => $titre,
         'questions' => $questions,
@@ -87,6 +102,8 @@ function normaliserQcm(array $brut): array
             'melange' => !empty($r['melange']),
             'penalite' => in_array($penalite, QCM_PENALITES, true) ? $penalite : 0.0,
             'montrer' => in_array($montrer, QCM_MONTRER, true) ? $montrer : 'pourquoi',
+            'propositions' => in_array($nProps, [3, 4], true) ? $nProps : 4,
+            'plusieurs' => $avecPlusieurs || !empty($r['plusieurs']),
         ],
     ], 'erreur' => null];
 }

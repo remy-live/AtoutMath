@@ -228,3 +228,73 @@ test('LA FENÊTRE PROPOSE LES TROIS PRÉSENTATIONS ET OÙ L\'ÉLÈVE COCHE, et l
     const { pages: sans } = dessiner(QCM_COURT, { presentation: 'ligne', grille: false });
     assert.equal(avec, sans + 1);
 });
+
+// ── REMARQUE 106 : « à la suite » par défaut, en colonnes alignées ─────────
+
+/** Les lettres écrites, question par question, avec leur position. */
+function lettresParQuestion(journal) {
+    const par = [];
+    for (const e of journal.filter(x => x.quoi === 'texte')) {
+        if (/^\d+\.$/.test(e.t) && e.x === MARGE) par.push([]);
+        else if (par.length && /^[A-H]\.$/.test(e.t)) par[par.length - 1].push(e);
+    }
+    return par;
+}
+
+test('À LA SUITE, LES LETTRES SONT EN COLONNES : toutes les A l\'une sous l\'autre, toutes les B…', () => {
+    // Des propositions de largeurs très différentes : rangées selon leur
+    // longueur, le B de la question 2 ne tombait pas sous celui de la 1 (vu
+    // sur la planche des propositions).
+    const largeurs = [['1', '2', '3', '4'], ['123 456', '7', '4/8', '12'], ['0,5', '1 000 000', '9', '3/16'], ['8', '88', '888', '8 888']];
+    const qcm = { id: 'colonnes', titre: 'Colonnes', reglages: {}, questions: largeurs.map((l, i) => ({
+        texte: `Question ${i + 1} ?`, propositions: l.map((t, k) => pr(t, k === 0)) })) };
+    for (const grille of OU) {
+        const par = lettresParQuestion(dessiner(qcm, { presentation: 'ligne', grille }).journal);
+        assert.equal(par.length, 4);
+        for (let k = 0; k < 4; k++) {
+            const xs = new Set(par.map(l => l[k].x.toFixed(2)));
+            assert.equal(xs.size, 1, `grille ${grille}, lettre ${'ABCD'[k]} : ${[...xs].join(', ')}`);
+        }
+        assert.ok(par.every(l => new Set(l.map(e => e.y.toFixed(2))).size === 1), 'les quatre sur une rangée');
+    }
+});
+
+test('UNE PROPOSITION TROP LONGUE POUR SA COLONNE : la question passe en deux colonnes, A B puis C D, toujours alignées', () => {
+    const qcm = { id: 'deux-col', titre: 'Deux colonnes', reglages: {}, questions: [
+        { texte: 'Court ?', propositions: ['1', '2', '3', '4'].map((t, k) => pr(t, k === 0)) },
+        { texte: 'Long ?', propositions: ['Le triangle est rectangle en A', 'Le triangle est isocèle en B',
+            'Le triangle est équilatéral', 'On ne peut pas savoir'].map((t, k) => pr(t, k === 0)) }
+    ] };
+    const [court, long] = lettresParQuestion(dessiner(qcm, { presentation: 'ligne', grille: false }).journal);
+    assert.equal(long[0].y.toFixed(2), long[1].y.toFixed(2), 'A et B sur la même rangée');
+    assert.equal(long[2].y.toFixed(2), long[3].y.toFixed(2), 'C et D sur la même rangée');
+    assert.ok(long[2].y > long[0].y, 'C et D en dessous');
+    assert.equal(long[0].x.toFixed(2), long[2].x.toFixed(2), 'C sous A');
+    assert.equal(long[1].x.toFixed(2), long[3].x.toFixed(2), 'D sous B');
+    assert.equal(long[0].x.toFixed(2), court[0].x.toFixed(2), 'la colonne A est celle des autres questions');
+});
+
+test('LA CONSIGNE NE PARLE DE CASES CARRÉES QUE S\'IL Y EN A — sur le sujet comme sur la grille', () => {
+    const une = { id: 'une', titre: 'Une', reglages: {}, questions: [
+        { texte: 'a ?', propositions: [pr('1', true), pr('2'), pr('3'), pr('4')] }] };
+    const deux = { id: 'deux', titre: 'Deux', reglages: {}, questions: [
+        { texte: 'a ?', plusieurs: true, propositions: [pr('1', true), pr('2', true), pr('3'), pr('4')] }] };
+    for (const grille of OU) {
+        const dit = (qcm) => dessiner(qcm, { presentation: 'ligne', grille }).journal
+            .filter(e => e.quoi === 'texte').map(e => e.t).join(' ');
+        assert.doesNotMatch(dit(une), /carrée/, `grille ${grille} : une case carrée annoncée sur une feuille qui n'en a pas`);
+        assert.match(dit(une), /une seule bonne réponse par question/);
+        assert.match(dit(deux), /case carrée/);
+    }
+});
+
+test('« À LA SUITE » EST LA PRÉSENTATION PAR DÉFAUT (remarque 105 : « J\'aime bien la 2 »)', async () => {
+    const qcm = { id: 'defaut', titre: 'Défaut', reglages: {}, questions: [
+        { texte: 'a ?', propositions: ['1', '2', '3', '4'].map((t, k) => pr(t, k === 0)) }] };
+    const [l] = lettresParQuestion(dessiner(qcm, { grille: false }).journal);
+    assert.equal(new Set(l.map(e => e.y.toFixed(2))).size, 1, 'sans présentation demandée, les quatre sont sur une rangée');
+    const { readFileSync } = await import('node:fs');
+    const { sansCommentaires } = await import('./helpers.mjs');
+    const src = sansCommentaires(readFileSync('js/ui/impressionQcm.js', 'utf8'));
+    assert.match(src, /PRESENTATIONS\.includes\(v\.presentation\) \? v\.presentation : 'ligne'/, 'la fenêtre coche « à la suite » la première fois');
+});

@@ -39,8 +39,8 @@ const PRESENTATIONS = ['liste', 'ligne', 'tableau'];
 const lirePresentation = () => {
     try {
         const v = JSON.parse(localStorage.getItem(CLE_PRESENTATION) || '{}');
-        return { presentation: PRESENTATIONS.includes(v.presentation) ? v.presentation : 'liste', grille: v.grille !== false };
-    } catch (e) { return { presentation: 'liste', grille: true }; }
+        return { presentation: PRESENTATIONS.includes(v.presentation) ? v.presentation : 'ligne', grille: v.grille !== false };
+    } catch (e) { return { presentation: 'ligne', grille: true }; }
 };
 const garderPresentation = (v) => {
     try { localStorage.setItem(CLE_PRESENTATION, JSON.stringify(v)); } catch (e) { /* navigation privée */ }
@@ -157,15 +157,17 @@ export function fabriquerLePdf(JsPDF, outils, qcm, o) {
     // que tu as fait soit les réponses en lignes soit dans un tableau ».
     //
     //   · « liste »   — une proposition par ligne sous la question (la première) ;
-    //   · « ligne »   — les propositions côte à côte, à la suite : deux fois
-    //                    plus de questions par page ;
+    //   · « ligne »   — les propositions côte à côte, en colonnes alignées :
+    //                    deux fois plus de questions par page. LA PRÉSENTATION
+    //                    PAR DÉFAUT (remarque 105 : « J'aime bien la 2 ») ;
     //   · « tableau » — une ligne par question, une colonne par lettre.
     //
     // ET UN SECOND CHOIX, QUI LES TRAVERSE TOUTES : où l'élève coche. Sur une
     // GRILLE-RÉPONSE à part (le sujet resservira, on ramasse la grille), ou
     // DIRECTEMENT SUR LE SUJET — une case devant chaque proposition, et la
     // feuille ramassée est le sujet lui-même.
-    const presentation = o.presentation || 'liste';
+    // « À LA SUITE » PAR DÉFAUT — Rémy, remarque 105 : « J'aime bien la 2 ».
+    const presentation = o.presentation || 'ligne';
     const surLeSujet = o.grille === false;
     const RC = 1.9;   // le rayon d'une case à cocher, en millimètres
 
@@ -187,11 +189,18 @@ export function fabriquerLePdf(JsPDF, outils, qcm, o) {
             : m.texte !== undefined ? doc.getTextWidth(pourPdf(m.texte)) : TAILLE * 1.2), 0);
     };
 
+    // LA CONSIGNE NE PARLE DE CASES CARRÉES QUE S'IL Y EN A. Un QCM à une
+    // seule bonne réponse par question — le réglage par défaut depuis la
+    // remarque 106 — lisait « une case carrée, il peut y en avoir plusieurs »
+    // au-dessus d'une feuille qui n'en portait aucune (vu sur la première
+    // feuille imprimée).
+    const avecCarrees = sujets.some(su => su.questions.some(q => q.plusieurs));
+    const cases = avecCarrees
+        ? 'une case ronde, une seule bonne réponse ; une case carrée, il peut y en avoir plusieurs.'
+        : 'une seule bonne réponse par question.';
     const consigne = surLeSujet
-        ? 'Lis toutes les propositions et coche ta réponse sur cette feuille : une case ronde, une seule bonne '
-            + 'réponse ; une case carrée, il peut y en avoir plusieurs.'
-        : 'Lis toutes les propositions. Réponds sur la GRILLE-RÉPONSE : une case ronde, une seule bonne '
-            + 'réponse ; une case carrée, il peut y en avoir plusieurs.';
+        ? `Lis toutes les propositions et coche ta réponse sur cette feuille : ${cases}`
+        : `Lis toutes les propositions. Réponds sur la GRILLE-RÉPONSE : ${cases}`;
 
     /** L'énoncé numéroté, et « plusieurs réponses » dessous ; rend l'ordonnée d'après. */
     const enonce = (q, i, y, retrait, w) => {
@@ -226,19 +235,32 @@ export function fabriquerLePdf(JsPDF, outils, qcm, o) {
         return ecrire(p.texte, x + 7, y, w - 7, { abaisser });
     };
 
-    /** Les propositions côte à côte, en rangées ; null si l'une ne tient pas — on repasse alors en liste. */
-    const rangees = (q, w) => {
-        const items = q.propositions.map((p, k) => ({ p, k,
-            w: (surLeSujet ? 2 * RC + 2.5 : 0) + 7 + largeurDe(p.texte) + 7 }));
-        if (items.some(it => it.w > w)) return null;
-        const lignes = [[]];
-        let reste = w;
-        for (const it of items) {
-            if (it.w > reste && lignes[lignes.length - 1].length) { lignes.push([]); reste = w; }
-            lignes[lignes.length - 1].push(it);
-            reste -= it.w;
+    /** La largeur du texte À PLAT, telle que la coupure des lignes la mesure (voir le tableau). */
+    const aPlat = (t) => { police(); return doc.getTextWidth(pourPdf(String(t))); };
+
+    /**
+     * LES PROPOSITIONS CÔTE À CÔTE, EN COLONNES ALIGNÉES d'une question à
+     * l'autre (remarque 106). Les rangées se remplissaient selon la longueur
+     * des propositions : le B de la question 5 ne tombait pas sous le B de la
+     * question 6, et la page se lisait mal (vu sur la planche des
+     * propositions). On pose donc `colonnes` colonnes fixes — autant que le
+     * QCM a de propositions —, et toutes les A sont l'une sous l'autre.
+     * Quand une proposition n'y tient pas, la question passe en DEUX colonnes
+     * (A B / C D), puis en liste.
+     */
+    const rangees = (q, w, colonnes) => {
+        const deCase = surLeSujet ? 2 * RC + 2.5 : 0;
+        const besoin = q.propositions.map(p => deCase + 7 + Math.max(largeurDe(p.texte), aPlat(p.texte)) + 3);
+        for (const parRangee of [...new Set([colonnes, Math.min(2, colonnes)])]) {
+            const cw = w / parRangee;
+            if (!besoin.every(b => b <= cw)) continue;
+            const lignes = [];
+            for (let i = 0; i < q.propositions.length; i += parRangee) {
+                lignes.push(q.propositions.slice(i, i + parRangee).map((p, j) => ({ p, k: i + j, w: cw })));
+            }
+            return lignes;
         }
-        return lignes;
+        return null;
     };
 
     const sujetEnListeOuEnLigne = (s) => {
@@ -246,8 +268,9 @@ export function fabriquerLePdf(JsPDF, outils, qcm, o) {
         let y = entete(qcm.titre, s.nom, consigne);
         const retrait = 8;
         const w = largeur - retrait;
+        const colonnes = Math.max(2, ...s.questions.map(q => q.propositions.length));
         s.questions.forEach((q, i) => {
-            const enRangees = presentation === 'ligne' ? rangees(q, w) : null;
+            const enRangees = presentation === 'ligne' ? rangees(q, w, colonnes) : null;
             const hProps = enRangees
                 ? enRangees.reduce((h, l) => h + (l.some(it => aUneFraction(it.p.texte)) ? TAILLE * 2.65 : TAILLE * 1.6), 0)
                 : q.propositions.reduce((h, p) => h + hauteur(p.texte, w - 8), 0);
@@ -302,8 +325,7 @@ export function fabriquerLePdf(JsPDF, outils, qcm, o) {
         // signes), pas la fraction empilée (deux chiffres de large) : réglée sur
         // la seule fraction empilée, la colonne coupait « 3/16 » en « 3/1 » et
         // « 6 » (vu, un QCM dont toutes les propositions étaient courtes). On
-        // prend donc la plus large des deux mesures.
-        const aPlat = (t) => { police(); return doc.getTextWidth(pourPdf(String(t))); };
+        // prend donc la plus large des deux mesures (`aPlat`, plus haut).
         const plusLongue = Math.max(...s.questions.flatMap(q => q.propositions.map(p => Math.max(largeurDe(p.texte), aPlat(p.texte)))));
         const auPlus = Math.min(34, (largeur - colNum - 64) / nP);
         const colP = Math.max(Math.min(16, auPlus), Math.min(auPlus, plusLongue + 2 * pad + deCase + 1));
@@ -375,7 +397,7 @@ export function fabriquerLePdf(JsPDF, outils, qcm, o) {
         nouvellePage();
         let y = entete(corrige ? `${qcm.titre} — corrigé` : qcm.titre, s.nom, corrige
             ? `Corrigé${s.nom ? ` du sujet ${s.nom}` : ''} : ${corrigeEnLettres(s).join(' · ')}`
-            : 'Grille-réponse. Coche la case de la bonne réponse — ou des bonnes, quand la case est carrée. '
+            : `Grille-réponse. Coche la case de la bonne réponse${avecCarrees ? ' — ou des bonnes, quand la case est carrée' : ''}. `
                 + 'Pour changer d\'avis, noircis la case entièrement et entoure la bonne.', { eleve: !corrige });
         if (!corrige) {
             doc.setFont('helvetica', 'bold');

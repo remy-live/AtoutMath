@@ -12554,3 +12554,73 @@ tout le QCM (4 par défaut, 3 au choix), les questions complétées par un
 leurre ou écartées ; les Oui / Non écartés d'un QCM à 3 ou 4 ; dans la
 présentation « à la suite », les lettres en colonnes alignées d'une question
 à l'autre ; et la présentation « à la suite » par défaut.
+
+### 106. « 4 par défaut », plusieurs réponses en option, un chrono avec temps majoré — 8 décembre
+
+> « 4 par défaut. Et une option pour dire qu'il y a plusieurs réponses et on
+> peut le faire en ligne et le logiciel corrige tout seul. On peut aussi
+> proposer un chrono par question avec temps supplémentaire pour certains
+> élèves si dys. Ton avis »
+
+Ce qui est tranché : quatre propositions par question, par défaut, dans tout
+le QCM (suggestion 1 de la remarque 105) ; les questions à plusieurs bonnes
+réponses restent possibles, mais comme une OPTION du QCM, et en ligne le
+logiciel les corrige seul (il le fait déjà : note partielle, clé au serveur).
+
+Ce qui est demandé : un AVIS sur un chrono par question, avec du temps en
+plus pour certains élèves (dys).
+
+Ce qui existe déjà, lu avant de répondre : l'« allure » des exercices
+chronométrés (`js/core/allure.js`, cinq crans de ×0,75 à ×2,5, « Posée — un
+tiers de temps en plus ») — mais réglée pour tout l'exercice, donc pour toute
+la classe. Rien n'existe par élève : la table `students` n'a aucune colonne
+d'aménagement.
+
+**Fait (ce qui était tranché).**
+
+- **Quatre propositions par défaut**, trois au choix — un réglage du QCM.
+  Les questions générées s'y plient : trop, on garde la bonne et les leurres
+  qui disent pourquoi ; pas assez, on complète avec les erreurs classiques du
+  calcul quand il se lit, sinon la question est écartée et une autre est
+  tirée. Les « Oui / Non » sont écartés d'eux-mêmes (on ne leur invente pas
+  de leurre). Une question écrite à la main qui n'a pas le compte le dit
+  sous sa carte, sans rien bloquer.
+- **« Plusieurs bonnes réponses » devient une option**, fermée par défaut.
+  Fermée : cocher une lettre décoche l'autre, et une question à deux bonnes
+  ne s'enregistre pas (la carte dit comment en sortir). Ouverte : case
+  carrée, « Plusieurs réponses possibles », note partielle au serveur — ce
+  qui existait. Une liste collée qui en porte ouvre l'option seule.
+- **Imprimé** : « à la suite » par défaut, les lettres en colonnes alignées
+  d'une question à l'autre (deux colonnes quand une proposition est longue),
+  et la consigne ne parle plus de cases carrées sur une feuille qui n'en a
+  pas.
+
+Mesuré, dans le navigateur : vingt questions générées en 5e, toutes à 4
+propositions et une seule bonne ; le serveur range `propositions: 4,
+plusieurs: false` ; l'impression s'ouvre sur « à la suite ». Sur tout le
+catalogue, à 4 : 717 questions de 82 exercices, toutes à 4 ; à 3 : 778
+questions de 90 exercices. Une question sur sept cents sortait d'abord à
+trois propositions (un leurre compté deux fois) : corrigé, et gardé par une
+épreuve.
+
+**Attend Rémy** : le chrono par question et le temps majoré par élève (avis
+donné : oui pour les automatismes, option fermée par défaut, « temps
+majoré » réglé une fois par élève, la raison jamais gardée).
+
+### 107. « Oui tu peux y aller » — le chrono, et le temps majoré dans les classes — 8 décembre
+
+> « Oui tu peux y aller et donc on peut configurer dans les classes en
+> rajoutant un temps majoré pour certains élèves »
+
+Ce qui est accordé : le chrono par question du QCM et le temps majoré, dans
+la forme proposée à la remarque 106. Ce qui est précisé : le temps majoré se
+règle DANS LES CLASSES, élève par élève.
+
+Ce qui sera fait :
+- une option du QCM, « Temps par question », fermée par défaut (sans, 15,
+  30, 45, 60 ou 90 secondes) ; en ligne seulement ; à zéro, la question
+  passe et compte « sans réponse » — 0, jamais de pénalité — et l'on ne
+  revient pas en arrière ; une barre discrète qui se vide ;
+- dans la classe, pour chaque élève, « Temps majoré » : normal, un tiers en
+  plus, la moitié en plus, double, sans chrono. On garde le facteur, jamais
+  la raison ; rien ne le montre aux autres élèves.

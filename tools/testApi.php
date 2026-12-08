@@ -1654,6 +1654,23 @@ $r = json('/teacher/qcm', ['action' => 'enregistrer', 'qcm' => $unQcm], $jetonPr
 verifier('LE PROFESSEUR RANGE SON QCM AU SERVEUR', $r['code'] === 200 && !empty($r['json']['id'])
     && ($r['json']['questions'] ?? 0) === 2, $r['brut']);
 $idQcm = (string) ($r['json']['id'] ?? '');
+// LE NOMBRE DE PROPOSITIONS ET « PLUSIEURS BONNES RÉPONSES » (remarques 105 et
+// 106 : « 4 par défaut. Et une option pour dire qu'il y a plusieurs réponses »).
+$regLu = json('/teacher/qcm', ['action' => 'lire', 'id' => $idQcm], $jetonProf)['json']['qcm']['reglages'] ?? [];
+verifier('UN QCM RANGÉ SANS CES RÉGLAGES les reçoit : 4 propositions, et « plusieurs » puisqu\'il en porte une',
+    ($regLu['propositions'] ?? null) === 4 && ($regLu['plusieurs'] ?? null) === true, json_encode($regLu));
+$uneSeule = ['titre' => 't', 'questions' => [['texte' => 'a', 'propositions' => [
+    ['texte' => '1', 'juste' => true], ['texte' => '2', 'juste' => false], ['texte' => '3', 'juste' => false]]]]];
+$reg = fn ($r) => normaliserQcm($uneSeule + ['reglages' => $r])['qcm']['reglages'];
+verifier('« plusieurs » est faux par défaut quand aucune question n\'en a deux, et 3 propositions restent 3',
+    $reg([])['plusieurs'] === false && $reg(['propositions' => 3])['propositions'] === 3
+    && $reg(['plusieurs' => true])['plusieurs'] === true);
+verifier('un nombre de propositions inconnu revient à 4',
+    $reg(['propositions' => 7])['propositions'] === 4 && $reg(['propositions' => 'x'])['propositions'] === 4);
+$avecDeux = $unQcm;
+$avecDeux['reglages']['plusieurs'] = false;
+verifier('« plusieurs » NE MENT PAS : un QCM qui porte une question à deux bonnes réponses l\'a, quoi qu\'on envoie',
+    normaliserQcm($avecDeux)['qcm']['reglages']['plusieurs'] === true);
 $sansBonne = $unQcm;
 $sansBonne['questions'][1]['propositions'][0]['juste'] = false;
 $sansBonne['questions'][1]['propositions'][2]['juste'] = false;

@@ -19,12 +19,18 @@
 // été tirée. C'est ce qui permet au sujet B imprimé de reprendre la MÊME
 // question avec d'autres nombres (piste 3, voir `autreVersion`).
 //
+// LE MÊME NOMBRE DE PROPOSITIONS PARTOUT (remarques 105 et 106) : chaque
+// fonction qui tire prend les réglages du QCM (`{ propositions, plusieurs }`)
+// et ne rend que des questions qui s'y plient — voir `auNombreDePropositions`.
+// Sans réglages, elle rend la question comme l'exercice la donne.
+//
 // Sans DOM : il se teste sous Node, une fois les générateurs enregistrés.
 
 import { getGenerator } from './registry.js';
 import { makeRng } from './ids.js';
 import { texteDeChoix } from './apercuChoix.js';
-import { questionDepuisItem, signatureDe } from './qcm.js';
+import { questionDepuisItem, signatureDe, auNombreDePropositions, plusieursBonnes } from './qcm.js';
+import { lireLeCalcul } from './qcmLeurres.js';
 import { chapitresDuNiveau, exercicesDuChapitre } from './chapitres.js';
 
 /** Le nombre de rangs d'où l'on tire : de quoi parcourir toutes les marches d'un exercice. */
@@ -42,9 +48,10 @@ function graineDe(texte) {
  * Le rang choisit la MARCHE (`marcheAuRang`), la graine choisit les nombres :
  * même rang, autre graine, c'est la même question avec d'autres nombres.
  *
+ * @param {{propositions: number, plusieurs: boolean}|null} reglages  ceux du QCM
  * @returns {{question?: object, raison?: string}}
  */
-export function tirerUneQuestion(exo, index, graine) {
+export function tirerUneQuestion(exo, index, graine, reglages = null) {
     const gen = exo && exo.generatorId ? getGenerator(exo.generatorId) : null;
     if (!gen) return { raison: 'saisie' };
     let item;
@@ -55,20 +62,41 @@ export function tirerUneQuestion(exo, index, graine) {
         return { raison: 'saisie' };
     }
     const r = questionDepuisItem(item, texteDeChoix);
-    if (r.question) r.question.origine = { exo: exo.id, index, total: RANGS };
+    if (!r.question) return r;
+    if (reglages) {
+        const q = auNombreDePropositions(r.question, reglages.propositions,
+            { plusieurs: reglages.plusieurs, lu: lireLeCalcul(r.question.texte) });
+        if (!q) return { raison: !reglages.plusieurs && plusieursBonnes(r.question) ? 'plusieurs' : 'propositions' };
+        r.question = q;
+    }
+    r.question.origine = { exo: exo.id, index, total: RANGS };
     return r;
 }
 
+/** La clé des réglages qui comptent pour tirer : deux QCM aux mêmes réglages tirent pareil. */
+const cleDe = (reglages) => (reglages ? `${reglages.propositions}|${reglages.plusieurs ? 1 : 0}` : 'brut');
+
 const memo = new Map();
-/** CET EXERCICE DONNE-T-IL DES QUESTIONS DE QCM ? Trois essais, mémorisés. */
-export function donneDesQuestions(exo) {
+/**
+ * CET EXERCICE DONNE-T-IL DES QUESTIONS DE QCM, AUX RÉGLAGES DE CE QCM ?
+ * Mémorisé. SIX ESSAIS, À DES RANGS ÉCARTÉS, et non plus trois : seize
+ * exercices donnent tantôt 2, tantôt 4 propositions selon la marche, et trois
+ * essais au même bout de l'échelle disaient « rien » d'un exercice qui en
+ * donne à moitié.
+ */
+export function donneDesQuestions(exo, reglages = null) {
+    // ELLE SERT DE FILTRE (`liste.filter(donneDesQuestions)`) : le rang que
+    // `filter` passe en second n'est pas un réglage. Tombé sur l'épreuve des
+    // thèmes, où le rang 1 se lisait « un QCM à undefined propositions ».
+    if (!reglages || typeof reglages !== 'object') reglages = null;
     if (!exo || !exo.generatorId || exo.id === 'qcm-prof' || exo.jeu === true) return false;
-    if (!memo.has(exo.id)) {
+    const cle = `${exo.id}|${cleDe(reglages)}`;
+    if (!memo.has(cle)) {
         let ok = false;
-        for (let k = 0; k < 3 && !ok; k++) ok = !!tirerUneQuestion(exo, k * 13, `essai-${exo.id}-${k}`).question;
-        memo.set(exo.id, ok);
+        for (let k = 0; k < 6 && !ok; k++) ok = !!tirerUneQuestion(exo, (k * 7) % RANGS, `essai-${exo.id}-${k}`, reglages).question;
+        memo.set(cle, ok);
     }
-    return memo.get(exo.id);
+    return memo.get(cle);
 }
 
 /**
@@ -80,16 +108,16 @@ export function donneDesQuestions(exo) {
  * @param {string} niveau  « 6ème », « 3ème »… (TAGS.NIVEAU)
  * @param {Array} liste    les exercices visibles du professeur
  */
-export function themesDuNiveau(niveau, liste) {
+export function themesDuNiveau(niveau, liste, reglages = null) {
     const chapitres = chapitresDuNiveau(niveau).filter(c => c.niveau === niveau);
     let themes;
     if (chapitres.length) {
         themes = chapitres.map(c => ({ id: c.id, nom: c.nom,
-            exercices: exercicesDuChapitre(c.id, liste).filter(donneDesQuestions) }));
+            exercices: exercicesDuChapitre(c.id, liste).filter(e => donneDesQuestions(e, reglages)) }));
     } else {
         const parSous = new Map();
         for (const e of liste) {
-            if (!((e.tags || {}).niveaux || []).includes(niveau) || !donneDesQuestions(e)) continue;
+            if (!((e.tags || {}).niveaux || []).includes(niveau) || !donneDesQuestions(e, reglages)) continue;
             const nom = ((e.tags || {}).chemin || [])[1] || ((e.tags || {}).chemin || [])[0] || 'Autres';
             if (!parSous.has(nom)) parSous.set(nom, []);
             parSous.get(nom).push(e);
@@ -109,7 +137,7 @@ export function themesDuNiveau(niveau, liste) {
  *
  * @returns {{questions: object[], parExercice: Map<string, number>}}
  */
-export function composerUnQcm(exercices, n, graine, deja = new Set()) {
+export function composerUnQcm(exercices, n, graine, deja = new Set(), reglages = null) {
     const vus = new Set(deja);
     const questions = [];
     const parExercice = new Map();
@@ -122,9 +150,11 @@ export function composerUnQcm(exercices, n, graine, deja = new Set()) {
             if (questions.length >= n) break;
             // LE RANG EST TIRÉ, pour parcourir les marches de l'exercice : au
             // rang 0, tous donneraient leur question la plus facile.
-            for (let essai = 0; essai < 4; essai++) {
+            // SIX ESSAIS : une marche sur deux d'un exercice peut ne rien
+            // donner aux réglages du QCM (des Oui / Non, quand il en faut 4).
+            for (let essai = 0; essai < 6; essai++) {
                 const index = graineDe(`${graine}|${exo.id}|${tour}|${essai}|rang`) % RANGS;
-                const r = tirerUneQuestion(exo, index, `${graine}|${exo.id}|${tour}|${essai}`);
+                const r = tirerUneQuestion(exo, index, `${graine}|${exo.id}|${tour}|${essai}`, reglages);
                 if (!r.question) continue;
                 const sig = signatureDe(r.question);
                 if (vus.has(sig)) continue;
@@ -148,6 +178,11 @@ export function composerUnQcm(exercices, n, graine, deja = new Set()) {
  * par hasard), et l'on renonce après dix essais : la question reste alors
  * celle du sujet A, mélangée.
  *
+ * LA VERSION B A LE MÊME NOMBRE DE PROPOSITIONS que la question du sujet A,
+ * et pas plus de bonnes réponses permises : un sujet B à trois propositions
+ * quand le A en a quatre serait le défaut de la remarque 105 entre deux
+ * voisins de table.
+ *
  * @param {object} question     une question qui porte `origine`
  * @param {Function} exoDe      id → exercice du catalogue
  * @param {string} graine
@@ -158,8 +193,9 @@ export function autreVersion(question, exoDe, graine) {
     const exo = exoDe(o.exo);
     if (!exo) return null;
     const sigA = signatureDe(question);
+    const memes = { propositions: (question.propositions || []).length, plusieurs: plusieursBonnes(question) };
     for (let k = 0; k < 10; k++) {
-        const r = tirerUneQuestion(exo, Number(o.index) || 0, `${graine}|${k}`);
+        const r = tirerUneQuestion(exo, Number(o.index) || 0, `${graine}|${k}`, memes);
         if (r.question && signatureDe(r.question) !== sigA) return r.question;
     }
     return null;

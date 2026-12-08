@@ -244,7 +244,7 @@ export function lireLeCalcul(enonce) {
  * professeur a déjà écrit RESTE : on complète les cases vides, sans doublon,
  * et la bonne réponse calculée est cochée si on l'ajoute.
  */
-export function remplirAvecLeCalcul(question, lu) {
+export function remplirAvecLeCalcul(question, lu, n = 8) {
     const q = JSON.parse(JSON.stringify(question));
     const ecrites = q.propositions.filter(p => String(p.texte).trim());
     const deja = new Set(ecrites.map(p => String(p.texte).replace(/\s+/g, '').replace(/[−-]/g, '-')));
@@ -261,7 +261,14 @@ export function remplirAvecLeCalcul(question, lu) {
         const [j] = nouvelles.splice(juste, 1);
         nouvelles.splice(h % (nouvelles.length + 1), 0, j);
     }
-    q.propositions = [...ecrites, ...nouvelles].slice(0, 8);
+    // PAS PLUS QUE LE QCM N'EN VEUT (remarque 106 : « 4 par défaut ») — mais
+    // jamais au prix de la bonne réponse : couper la liste au rang voulu la
+    // perdait quand elle tombait au bout. On garde la bonne, puis les leurres
+    // dans leur ordre, jusqu'au compte.
+    const place = Math.max(0, Math.min(8, Math.max(n, ecrites.length)) - ecrites.length);
+    const laBonne = nouvelles.find(p => p.juste);
+    const gardees = new Set([...(laBonne ? [laBonne] : []), ...nouvelles.filter(p => !p.juste)].slice(0, place));
+    q.propositions = [...ecrites, ...nouvelles.filter(p => gardees.has(p))];
     while (q.propositions.length < 2) q.propositions.push({ texte: '', juste: false, pourquoi: '' });
     return q;
 }
