@@ -35,6 +35,14 @@ const pgcd = (a, b) => b === 0 ? a : pgcd(b, a % b);
 // en plan finisse quand même.
 const PAUSE_LECTURE = 9000;
 
+// LES MONTAGNES DU DÉCOR : deux crêtes en silhouette, la plus proche plus
+// sombre. En image de données — la politique du site permet `data:`.
+const MONTAGNES = 'data:image/svg+xml,' + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 300' preserveAspectRatio='none'>"
+    + "<path d='M0 300L0 170L90 112L170 160L262 78L360 150L452 98L540 168L642 88L730 140L822 66L912 128L1000 96L1000 300Z' fill='#2a1838'/>"
+    + "<path d='M0 300L0 232L120 192L232 240L342 202L470 252L600 206L720 246L850 212L1000 240L1000 300Z' fill='#140b1f'/>"
+    + "</svg>");
+
 class FracSamurai extends BaseGame {
     render() {
         this.level = Math.min(5, Math.max(1, parseInt(this.params.startLevel) || 1));
@@ -52,7 +60,15 @@ class FracSamurai extends BaseGame {
                    occupe désormais toute la zone de jeu, et le titre disparaît
                    — il est déjà écrit en haut de l'écran. */
                 .sam-wrap { position: absolute; inset: 0; display: flex; flex-direction: column;
-                    background: linear-gradient(160deg, #1a1a2e, #2d1b36); font-family: 'Outfit', sans-serif;
+                    /* UN DÉCOR (remarque 135, jeu 4/30). AVANT : un fond violet
+                       uni, et au milieu une carte sombre au texte petit. APRÈS :
+                       le soir sur les montagnes, une lune pâle, et la fraction
+                       écrite à l'encre sur un rouleau de papier. */
+                    background:
+                        radial-gradient(circle at 82% 17%, rgba(255, 240, 210, .95) 0 6.5%, rgba(255, 214, 160, .2) 7%, transparent 14%),
+                        url("${MONTAGNES}") center bottom / 100% 36% no-repeat,
+                        linear-gradient(180deg, #1b1537 0%, #3b1f4a 55%, #7a3b3b 100%);
+                    font-family: 'Outfit', sans-serif;
                     overflow: hidden; container-type: size; }
                 .sam-top { display: flex; justify-content: center; align-items: center; padding: clamp(6px, 1.6cqh, 12px) 16px; color: #fff; flex-wrap: wrap; gap: 6px 22px; }
                 .sam-rang { font-weight: 900; font-size: 1.1rem; color: #fcc419; }
@@ -64,45 +80,59 @@ class FracSamurai extends BaseGame {
                    pose au milieu, à la taille de ce qu'elle contient. Étirée, elle
                    laissait 250 px de vide au-dessus de la fraction et autant en
                    dessous — d'où le sentiment d'une page vide dans un cadre. */
-                .sam-card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
-                    border-radius: 20px; margin: auto; padding: clamp(14px, 3cqh, 28px) clamp(16px, 4cqw, 34px);
-                    width: min(560px, 92cqw); box-sizing: border-box;
+                /* LE ROULEAU : du papier crème entre deux baguettes de bois. */
+                .sam-card { background: linear-gradient(180deg, #f8f0dd, #eee0c0); border: 2px solid rgba(120, 90, 40, .28);
+                    border-radius: 6px; margin: auto; padding: clamp(20px, 4cqh, 34px) clamp(16px, 4cqw, 34px);
+                    width: min(560px, 86cqw); box-sizing: border-box; position: relative;
+                    box-shadow: 0 18px 40px rgba(0, 0, 0, .45), inset 0 0 2.5em rgba(150, 110, 50, .18);
                     display: flex; flex-direction: column; align-items: center; justify-content: center;
                     gap: clamp(10px, 2.2cqh, 18px); transition: transform .08s, border-color .3s; }
+                .sam-card::before, .sam-card::after { content: ''; position: absolute; left: -14px; right: -14px; height: 16px;
+                    border-radius: 8px; background: linear-gradient(180deg, #7a4a24, #3b200c 60%, #6b3f1d);
+                    box-shadow: 0 3px 6px rgba(0, 0, 0, .45); }
+                .sam-card::before { top: -11px; }
+                .sam-card::after { bottom: -11px; }
                 .sam-eq { display: flex; align-items: center; gap: clamp(8px, 2.4cqw, 14px); flex-wrap: wrap; justify-content: center; }
                 .sam-frac { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-                .sam-num, .sam-den { font-size: clamp(1.5rem, min(6.5cqh, 9cqw), 3.2rem); font-weight: 900; color: #fff; display: flex; align-items: center; gap: 6px; }
-                .sam-bar { width: 100%; min-width: 56px; height: 4px; background: #fff; border-radius: 2px; }
+                .sam-num, .sam-den { font-size: clamp(1.5rem, min(6.5cqh, 9cqw), 3.2rem); font-weight: 900; color: #1f1a17; display: flex; align-items: center; gap: 6px; }
+                .sam-bar { width: 100%; min-width: 56px; height: 4px; background: #1f1a17; border-radius: 2px; }
                 /* L'ÉGALITÉ FINALE : le départ pâlit, la simplifiée s'allume.
                    Les deux restent EN COLONNE — c'est l'écriture du cours. */
                 .sam-frac--pale { opacity: .5; }
-                .sam-frac--gagne .sam-num, .sam-frac--gagne .sam-den { color: #51cf66; }
-                .sam-frac--gagne .sam-bar { background: #51cf66; }
+                .sam-frac--gagne .sam-num, .sam-frac--gagne .sam-den { color: #2b8a3e; }
+                .sam-frac--gagne .sam-bar { background: #2b8a3e; }
                 .sam-frac--gagne { animation: sam-gagne .45s ease-out; }
                 @keyframes sam-gagne { from { transform: scale(.7); opacity: 0; } }
                 @media (prefers-reduced-motion: reduce) { .sam-frac--gagne { animation: none; } }
-                .sam-egal { font-size: clamp(1.5rem, min(6.5cqh, 9cqw), 3.2rem); color: #fcc419; font-weight: 900; }
-                .sam-mini { width: clamp(40px, 6cqw, 54px); height: clamp(32px, 8cqh, 46px); font-size: clamp(.95rem, 3.6cqh, 1.3rem); text-align: center; border-radius: 8px; border: 2px solid rgba(255,255,255,.3); background: rgba(0,0,0,.3); color: #fff; font-weight: 700; }
-                .sam-mini:focus { outline: none; border-color: #fcc419; }
-                .sam-fois { color: #aaa; font-size: 1.3rem; }
-                .sam-msg { min-height: 1.6em; font-size: clamp(.82rem, 3cqh, 1.02rem); font-weight: 700; text-align: center; padding: 0 10px; }
-                .sam-msg.ok { color: #51cf66; } .sam-msg.ko { color: #ff6b6b; } .sam-msg.info { color: #74c0fc; }
+                .sam-egal { font-size: clamp(1.5rem, min(6.5cqh, 9cqw), 3.2rem); color: #b4441b; font-weight: 900; }
+                .sam-mini { width: clamp(40px, 6cqw, 54px); height: clamp(32px, 8cqh, 46px); font-size: clamp(.95rem, 3.6cqh, 1.3rem); text-align: center; border-radius: 8px; border: 2px solid #b9a27a; background: #fffaf0; color: #1f1a17; font-weight: 700; }
+                .sam-mini:focus { outline: none; border-color: #b4441b; }
+                .sam-fois { color: #8a7a60; font-size: 1.3rem; }
+                .sam-msg { min-height: 1.6em; font-size: clamp(.95rem, 3.2cqh, 1.15rem); font-weight: 700; text-align: center; padding: 0 10px; color: #3b3024; }
+                .sam-msg.ok { color: #2b8a3e; } .sam-msg.ko { color: #c92a2a; } .sam-msg.info { color: #1864ab; }
                 .sam-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
                 .sam-btn { border: none; border-radius: 10px; padding: clamp(6px, 2.4cqh, 12px) clamp(14px, 3cqw, 22px); font-size: clamp(.86rem, 3cqh, 1.05rem); font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.4); font-family: inherit; }
                 .sam-btn:active { transform: translateY(3px); box-shadow: none; }
                 .sam-ok { background: #fcc419; color: #1a1a2e; }
                 .sam-shield { background: #364fc7; color: #fff; }
-                .sam-input1 { width: clamp(64px, 9cqw, 90px); height: clamp(34px, 9cqh, 50px); font-size: clamp(1rem, 4cqh, 1.5rem); text-align: center; border-radius: 10px; border: 2px solid rgba(255,255,255,.3); background: rgba(0,0,0,.3); color: #fff; font-weight: 900; }
-                .sam-input1:focus { outline: none; border-color: #fcc419; }
+                .sam-input1 { width: clamp(64px, 9cqw, 90px); height: clamp(34px, 9cqh, 50px); font-size: clamp(1rem, 4cqh, 1.5rem); text-align: center; border-radius: 10px; border: 2px solid #b9a27a; background: #fffaf0; color: #1f1a17; font-weight: 900; }
+                .sam-input1:focus { outline: none; border-color: #b4441b; }
                 /* Quel champ le pavé tactile remplit-il ? */
-                .sam-vise { outline: 2px solid #fcc419; outline-offset: 1px; }
+                .sam-vise { outline: 2px solid #b4441b; outline-offset: 1px; }
                 .sam-facteur { padding: 0 4px; position: relative; }
                 .sam-cible { cursor: pointer; border-radius: 6px; }
                 @media (hover: hover) {
-                    .sam-cible:hover { background: rgba(252,196,25,.25); }
+                    .sam-cible:hover { background: rgba(180, 68, 27, .14); }
                 }
-                .sam-barre { color: #888; }
-                .sam-barre::after { content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 4px; background: #ff6b6b; border-radius: 2px; transform: rotate(-18deg); box-shadow: 0 0 8px #ff6b6b; }
+                /* LE COUP DE SABRE : le trait part de la gauche, blanc au
+                   tranchant, et barre le facteur commun. */
+                .sam-barre { color: #a8987c; }
+                .sam-barre::after { content: ''; position: absolute; left: -6px; right: -6px; top: 50%; height: 4px;
+                    background: linear-gradient(90deg, #fff, #e03131 35%); border-radius: 2px;
+                    transform: rotate(-18deg); transform-origin: left center; box-shadow: 0 0 10px #ff8787;
+                    animation: sam-coup .22s ease-out; }
+                @keyframes sam-coup { from { transform: rotate(-18deg) scaleX(0); } }
+                @media (prefers-reduced-motion: reduce) { .sam-barre::after { animation: none; } }
             </style>
             <div class="sam-wrap">
                 <div class="sam-top">

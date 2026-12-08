@@ -13642,3 +13642,18 @@ mots-clefs de Mathy).
 `tests/nomsDeRemy.test.mjs` refuse désormais tout ancien nom À L'ÉCRAN dans
 les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
 « BUMPY » remis).
+
+**Fait, remarque 135 — 4/30, le Samouraï des Fractions (v1343)** :
+
+- MESURÉ AVANT (`tools/sondeSamourai.mjs`, au poste et à 390 px) : un fond
+  violet uni, une carte sombre translucide au milieu ; la consigne à
+  16,3 px ; le facteur barré d'un trait rouge, sans mouvement.
+- APRÈS : le soir sur les montagnes — deux crêtes en silhouette, une lune
+  pâle —, et la fraction écrite à l'ENCRE sur un rouleau de papier crème
+  tenu entre deux baguettes de bois. Contraste mesuré sur les pixels : 14,9
+  (il était de 14,2 en blanc sur sombre : la lecture ne perd rien). La
+  consigne passe à 18,4 px. Le facteur commun se barre d'un COUP DE SABRE
+  animé, blanc au tranchant ; le mouvement se coupe pour qui l'a demandé.
+- Les règles, redites des deux côtés : un diviseur tapé, « Couper », deux
+  facteurs barrés, l'égalité en colonnes, et la fraction simplifiée compte.
+- Épreuve : `tests/samouraiDessin.test.mjs` (3), vue tomber.
