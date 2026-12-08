@@ -13273,3 +13273,11 @@ fonctions que les linéaires et les affines.
 - Les exercices existants (« La Fonction Affine », « Lire un Tableau, Lire un
   Graphique ») gardent exactement leurs réglages : les séances déjà données
   ne changent pas.
+
+### 128. « Ok pour tout et A10 a11 c est quoi ? » — 8 décembre
+
+> « Ok pour tout et A10 a11 c est quoi ? »
+
+Accord sur les livraisons v1332 à v1335. Question sur A10 et A11 (audit de
+décembre, `docs/audit-2026-12.md`) : réexpliquées, avec une proposition
+chacune, en attente de son oui.
