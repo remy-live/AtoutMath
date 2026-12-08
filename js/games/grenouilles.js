@@ -76,19 +76,36 @@ class Grenouilles extends BaseGame {
                 }
                 .gr-ruban {
                     display: flex; gap: clamp(2px, .8cqw, 8px); flex: 0 0 auto;
-                    --gr-pad: clamp(26px, min(calc(88cqw / var(--gr-cases, 9)), 62cqh), 82px);
+                    --gr-pad: clamp(26px, min(calc(84cqw / var(--gr-cases, 9)), 62cqh), 82px);
+                    /* L'ÉTANG (remarque 135, jeu 14/30). AVANT : des cases
+                       carrées sur la page blanche. APRÈS : une bande d'eau,
+                       et des nénuphars RONDS posés dessus — la case vide est
+                       un nénuphar libre, et l'on voit où sauter. */
+                    padding: clamp(6px, 1.4cqw, 14px) clamp(10px, 2cqw, 20px);
+                    border-radius: 999px;
+                    background:
+                        radial-gradient(ellipse at 18% 30%, rgba(255, 255, 255, .28) 0 6%, transparent 7%),
+                        radial-gradient(ellipse at 64% 72%, rgba(255, 255, 255, .2) 0 5%, transparent 6%),
+                        linear-gradient(180deg, #38bdf8, #0e7490);
+                    box-shadow: inset 0 3px 10px rgba(0, 0, 0, .25), 0 8px 20px rgba(14, 116, 144, .25);
                 }
                 /* Le nénuphar : une case carrée, vide ou occupée. Le fond dit la
                    couleur qui l'occupe, comme sur la fiche de Rémy. */
                 .gr-pad {
                     width: var(--gr-pad); height: var(--gr-pad);
-                    border-radius: 12px; border: 2px solid #94a3b8; background: #eef2f7;
+                    /* Le nénuphar libre : une feuille ronde, sa nervure. */
+                    border-radius: 50%; border: 2px solid #3f6212;
+                    background:
+                        linear-gradient(28deg, transparent 49%, rgba(63, 98, 18, .35) 50% 52%, transparent 53%),
+                        radial-gradient(circle at 40% 35%, #ecfccb, #bef264 70%, #84cc16);
                     display: flex; align-items: center; justify-content: center;
                     position: relative; flex: 0 0 auto;
                     -webkit-tap-highlight-color: transparent;
                 }
-                .gr-pad--V { background: #dcf0d6; border-color: #4a8f3c; }
-                .gr-pad--R { background: #fbdcdc; border-color: #c1392b; }
+                /* Le fond dit encore QUI occupe la feuille, comme sur la fiche
+                   de Rémy : la feuille verte pâle, ou la fleur rose. */
+                .gr-pad--V { background: radial-gradient(circle at 40% 35%, #f0fdf4, #bbf7d0 70%, #4ade80); border-color: #166534; }
+                .gr-pad--R { background: radial-gradient(circle at 40% 35%, #fff1f2, #fecdd3 70%, #fb7185); border-color: #9f1239; }
                 /* Une grenouille qui PEUT bouger se touche ; les autres non, et
                    cela se voit avant d'essayer. */
                 .gr-pad--jouable { cursor: pointer; }

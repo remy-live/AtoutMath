@@ -13795,3 +13795,14 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   neuf (0 → 0). Son indice est une PHRASE (« du conduit gauche vers
   droite ») et ne marque aucune pièce ; la sonde lit maintenant la phrase.
 - Épreuve : `tests/tourDessin.test.mjs` (2), vue tomber.
+
+**Fait, remarque 135 — 14/30, les Grenouilles (v1353)** :
+
+- AVANT (`tools/sondeDefis.mjs grenouilles`) : des cases carrées posées sur
+  la page blanche — vert pâle, rose pâle, gris pâle pour la case vide.
+- APRÈS : un étang. Une bande d'eau, et des nénuphars RONDS posés dessus ;
+  la feuille libre a sa nervure. Le fond dit encore QUI occupe la feuille,
+  comme sur la fiche de Rémy : feuille verte pâle, ou fleur rose. Les
+  grenouilles, leurs flèches et le bon coup sont inchangés (0 → 1 coup aux
+  deux largeurs).
+- Épreuve : `tests/grenouillesEtang.test.mjs` (2), vue tomber.
