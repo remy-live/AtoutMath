@@ -206,6 +206,19 @@ const SRC = sansCommentaires(lire('js/core/activities/medianeAuDoigt.js'));
 Et l'on **lit une fonction, pas une fenêtre de caractères** : `SRC.slice(i, i + 900)`
 se périme au premier commentaire qu'on ajoute au-dessus.
 
+### Une SONDE aussi : la même mesure avant, puis après
+
+```sh
+node tools/avantApres.mjs [--depuis <révision>] <sonde …> -- <fichier …>
+```
+
+Il pose la version de la révision (HEAD par défaut) des seuls fichiers nommés —
+par `git show`, **jamais `checkout` ni `stash`**, qui ont emporté dix-huit
+lignes non committées —, lance la sonde, remet les fichiers quoi qu'il arrive
+et le vérifie octet pour octet, relance, et met les deux relevés côte à côte.
+Un relevé identique des deux côtés se dit : **une mesure qui ne distingue pas
+les deux codes ne mesure pas la retouche**.
+
 ### Une épreuve neuve se voit échouer avant qu'on la croie
 
 Deux fois dans la même journée, une épreuve écrite pour garder une règle ne
@@ -309,11 +322,17 @@ Les messages de commit suivent la même règle : ce qui a été demandé, ce qui
   ```sh
   node tools/remplacer.mjs <fichier> <ancien> <nouveau> [...]
   node tools/remplacer.mjs <fichier> --depuis <paires.json>   # pour du multiligne
+  node tools/remplacer.mjs --depuis <paires.json>   # [{ "fichier", "ancien", "nouveau", "combien" }]
   ```
 
   Il compte **avant** d'écrire, n'écrit qu'une fois tout vérifié (donc jamais à
-  moitié), refuse zéro occurrence, et repasse `node --check` en remettant le
-  fichier si la syntaxe ne tient plus.
+  moitié, même sur plusieurs fichiers), refuse zéro occurrence, et repasse
+  `node --check` en remettant TOUS les fichiers si la syntaxe ne tient plus.
+  **Et il dit pourquoi il refuse** : le passage le plus ressemblant, et le
+  premier signe qui diffère, en mots (« une espace INSÉCABLE », « une
+  apostrophe COURBE », « tu demandes 20 espaces, le fichier en a 12 ») ; les
+  lignes des occurrences en trop ; ce qu'il efface (au-delà de 30 lignes
+  perdues, `--gros`) ; et il refuse un « \u2019 » écrit en six signes.
 
 ## 7. Le journal des frictions
 

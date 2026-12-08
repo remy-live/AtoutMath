@@ -734,7 +734,9 @@ fait, et `node tools/frictions.mjs` dit ce qui reste et ce qui récidive.
   conteneur peut rattraper en défilant — ce qui est un geste de plus, pas une
   perte.
 
-## `remplacer.mjs` est tout-ou-rien, et je l'ai oublié dans un lot mixte — 2026-09-28
+## ~~`remplacer.mjs` est tout-ou-rien, et je l'ai oublié dans un lot mixte~~ — 2026-09-28
+
+- *Fermée le 8 décembre 2026* — `remplacer.mjs --depuis` accepte maintenant des paires qui nomment chacune leur `"fichier"`, et n'écrit AUCUN fichier tant qu'une seule paire manque : le lot mixte n'a plus à être découpé à la main.
 
 - **Ce que je voulais faire** : poser un halo sur les noms de points (CSS) et
   élargir le choix des places (JS), dans un même appel `--depuis`.
@@ -4413,7 +4415,9 @@ lignes** — 2026-10-01
 
 ---
 
-## Deux retouches liées, en deux appels, laissent un fichier qui ne compile pas — 13 octobre 2026
+## ~~Deux retouches liées, en deux appels, laissent un fichier qui ne compile pas~~ — 13 octobre 2026
+
+- *Fermée le 8 décembre 2026* — Toujours vrai, et étendu : des retouches liées dans PLUSIEURS fichiers vont dans le même fichier de paires (`"fichier"` par paire) ; si `node --check` refuse l'un, TOUS sont remis.
 
 
 - *Ce que je voulais faire* : remplacer une aide locale par un import, dans une
@@ -5384,7 +5388,9 @@ le résultat n'existe pas** — 15 octobre 2026
   dernier geste qu'on oublie, et le seul que la machine ne fait pas à notre
   place.
 
-## `remplacer.mjs` refuse la paire qu'il trouve trois fois, et n'offre rien
+## ~~`remplacer.mjs` refuse la paire qu'il trouve trois fois, et n'offre rien~~
+
+- *Fermée le 8 décembre 2026* — `"combien": 3` sur la paire EXIGE le nombre annoncé (deux ou quatre refusent encore), et un compte faux nomme les lignes où le texte se trouve.
 
 - *Ce qui s'est passé* : une phrase d'en-tête écrite à l'identique dans trois
   branches voisines d'un générateur — « Voici un programme de calcul : » — se
@@ -5714,7 +5720,9 @@ le résultat n'existe pas** — 15 octobre 2026
   outil de vérification qui félicite sur une question qu'il n'a pas comprise
   est pire qu'un outil absent.
 
-## `remplacer.mjs` ne dit pas combien de lignes il efface — 2026-10-21
+## ~~`remplacer.mjs` ne dit pas combien de lignes il efface~~ — 2026-10-21
+
+- *Fermée le 8 décembre 2026* — `remplacer.mjs` annonce « (−77 ligne(s), +12) » au-delà de trois lignes, et refuse une paire qui en perd plus de 30 sans `--gros`.
 
 - *Ce que je voulais faire* : remplacer un bloc d'une quinzaine de lignes dans
   `js/ui/portailUI.js`, bloc que j'avais découpé entre deux ancres avec un
@@ -5805,7 +5813,9 @@ le résultat n'existe pas** — 15 octobre 2026
   `tools/sonde.mjs` tape dans le champ comme le professeur, exige qu'au moins
   une carte paraisse, et rend les titres. Une sonde ne retombera plus dedans.
 
-## Une commande refusée au milieu d'une chaîne laisse mesurer le code d'avant — 2026-10-22
+## ~~Une commande refusée au milieu d'une chaîne laisse mesurer le code d'avant~~ — 2026-10-22
+
+- *Fermée le 8 décembre 2026* — `node tools/avantApres.mjs <sonde> -- <fichier…>` : la sonde tourne sur la version de la révision puis sur celle d'aujourd'hui, les fichiers reviennent quoi qu'il arrive, et un relevé identique des deux côtés se DIT (« la mesure ne distingue pas les deux codes », code 1).
 
 - *Ce que je voulais faire* : vérifier qu'une sonde neuve devient ROUGE sur
   l'ancien code — remettre le défaut, lancer la sonde, remettre le fichier.
@@ -7003,7 +7013,9 @@ plus d'un.**
   `s.deborde('.ma-grille')`. Elle aurait dit la vérité au premier lancement
   dans les deux cas, et elle vaut pour tout débordement silencieux.
 
-## `remplacer.mjs` imprime « ok » sur les paires qui ne seront pas écrites — 8 novembre
+## ~~`remplacer.mjs` imprime « ok » sur les paires qui ne seront pas écrites~~ — 8 novembre
+
+- *Fermée le 8 décembre 2026* — Plus aucun « ok » tant que l'outil n'a pas décidé d'écrire : une paire trouvée mais non écrite s'affiche « · … trouvée, PAS écrite : une autre paire manque ».
 
 - *Ce que je voulais faire* : poser un déroulant dans la barre de pilotage et
   brancher sa valeur. Deux paires dans le même appel ; la seconde n'a pas
@@ -7064,7 +7076,9 @@ plus d'un.**
   fichier tout seul quand la syntaxe ne tient plus — c'est la seule raison pour
   laquelle j'ai cru avoir besoin de git, et je me suis trompé de direction.
 
-## `remplacer.mjs` cherche un texte que j'ai ÉCRIT, et ne le trouve pas — 12 novembre
+## ~~`remplacer.mjs` cherche un texte que j'ai ÉCRIT, et ne le trouve pas~~ — 12 novembre
+
+- *Fermée le 8 décembre 2026* — Une paire sans occurrence nomme le passage le plus ressemblant (ligne, pourcentage) et le premier signe qui diffère, en mots — « une espace INSÉCABLE (U+00A0) », « une apostrophe COURBE ’ » —, et compte les espaces d'un retrait des deux côtés (« tu demandes 20 espace(s), le fichier en a 12 »).
 
 - *Ce que je voulais faire* : corriger deux lignes d'un fichier que je venais
   d'écrire moi-même, dans le même quart d'heure. Les paires ont été retapées
@@ -7540,7 +7554,9 @@ plus d'un.**
   désormais la mesure et son commentaire porte la règle. À reprendre comme
   patron pour toute figure dont on relève la hauteur.
 
-## Mesurer l'état d'AVANT en revenant en arrière sur un fichier — 13 novembre
+## ~~Mesurer l'état d'AVANT en revenant en arrière sur un fichier~~ — 13 novembre
+
+- *Fermée le 8 décembre 2026* — `node tools/avantApres.mjs [--depuis <révision>] <sonde> -- <fichier…>` : l'avant est écrit depuis `git show`, jamais par `checkout` ni `stash` ; rien d'autre que les fichiers nommés ne bouge ; une copie reste dans tools/tmp/avantApres/ ; l'outil relit le disque pour vérifier le retour. Mesuré sur la croix de recherche de la v1328.
 
 - *Ce que je voulais faire* : comparer l'écran avant et après une retouche CSS.
 - *Ce qui s'est passé* : `git checkout css/modules.css` a emporté TOUT ce que le
@@ -8076,7 +8092,9 @@ plus d'un.**
   qui rende la position du premier caractère VISIBLE, en sautant les décors.
   Trois exercices ont déjà eu besoin de mesurer où commence un texte.
 
-## `remplacer.mjs --depuis` ramène le piège de la séquence d'échappement — 2026-11-18
+## ~~`remplacer.mjs --depuis` ramène le piège de la séquence d'échappement~~ — 2026-11-18
+
+- *Fermée le 8 décembre 2026* — `remplacer.mjs` refuse un nouveau texte qui APPORTE une séquence « \uXXXX » écrite en six signes (celles que l'ancien portait déjà passent), sauf `--echappements`.
 
 - **Ce que je voulais faire** : insérer trois compétences avec des apostrophes
   françaises dans `js/data/skills.js`.
@@ -9035,7 +9053,9 @@ deux** — 19 novembre
   les élèves en décalé par défaut (et dit de combien) — c'est le même outil
   que `classeQuiTravaille`, déjà demandé plus haut.
 
-## Une retouche sur plusieurs fichiers s'arrête au milieu — 1er décembre 2026
+## ~~Une retouche sur plusieurs fichiers s'arrête au milieu~~ — 1er décembre 2026
+
+- *Fermée le 8 décembre 2026* — `remplacer.mjs --depuis` : chaque paire peut nommer son `"fichier"`, aucun n'est écrit tant qu'un texte manque, et une syntaxe cassée dans l'un remet TOUS les fichiers.
 
 - *Ce que je voulais faire* — greffer le mode « classe » dans quatre fichiers
   d'un coup.
@@ -9300,7 +9320,9 @@ deux** — 19 novembre
   long comme jsPDF, et mesure le gras plus large ; le carnet garde les
   coupures (`carnet.coupures`).
 
-## Une épreuve qui tombe une fois sur dix-sept, au hasard — 8 décembre
+## ~~Une épreuve qui tombe une fois sur dix-sept, au hasard~~ — 8 décembre
+
+- *Fermée le 8 décembre 2026* — Corrigé en v1327 (remarque 110) : `ItemSession` retire une question qui retomberait sur la précédente (`_autreQueLaPrecedente`), et l'épreuve B11 fait 3 000 séries sans hasard d'échec.
 
 - *Ce que je voulais faire* — lire le verdict de `npm test` avant de
   committer l'impression du QCM (remarque 104).
@@ -9314,3 +9336,18 @@ deux** — 19 novembre
 - *Ce qui manque* — une épreuve sans hasard (une graine fixe pour la série),
   ou, dans `ItemSession`, plus de tirages quand seule la précédente revient ;
   le produit aussi repose la même question une fois sur 4096.
+
+## `node --check` rend 0 sur une syntaxe cassée, hors d'un paquet « type: module » — 8 décembre 2026
+
+- *Ce que je voulais faire* — éprouver que `remplacer.mjs` remet TOUS les
+  fichiers quand l'un d'eux ne compile plus, sur des fichiers temporaires.
+- *Ce qui a coûté* — une épreuve rouge qui accusait l'outil. Dans un dossier de
+  `/tmp` sans `package.json`, `node --check b.js` sur « export const b = ; »
+  rend 0 et se tait ; dans le dépôt (`"type": "module"`), le même fichier
+  tombe. Node 22 lit le `.js` comme CommonJS, puis détecte la syntaxe de
+  module, et la vérification ne dit plus rien.
+- *Combien de fois* — |
+- *Ce qui manque* — rien dans l'outil, qui ne vérifie que des fichiers du
+  dépôt. La règle : **un dossier d'essai qui fait passer `node --check` sur des
+  `.js` porte un `package.json` à `"type": "module"`, comme le dépôt** — ou
+  emploie des `.mjs`. `tests/remplacerDitPourquoi.test.mjs` le fait.

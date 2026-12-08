@@ -12807,3 +12807,58 @@ harnais), 5 (un sélecteur qui vise plusieurs éléments jette), 7
   Leurs classes posaient `display: flex`, qui l'emporte sur `[hidden]`. Vu de
   mes yeux avant, puis après : la croix et la bande disparaissent du champ
   vide, et reviennent dès qu'on cherche.
+
+### 112. « 4 et 6 alors, E9, tu laisses tomber » — 8 décembre
+
+> « 4 et 6 alors, E9, tu laisses tomber.
+> A10 : Tu suggères quoi
+> Quel est le problème de A11 ?
+> Et F7 N »
+
+Ce qui est demandé :
+
+- **Faire les outils 4 et 6** de la distillation : `remplacer.mjs` qui dit
+  pourquoi il refuse, et rejouer un essai sur le code d'avant puis d'après.
+- **E9 (l'échelle des tailles de texte) est abandonné.** **F7 (montrer les
+  progrès à l'accueil de l'élève) : non** — lu « N » comme « non ».
+- **A10 et A11 : des questions**, pas encore des décisions. A10 : que
+  proposer pour le premier indice de « Le résultat de 4 + 2 s'appelle… » ?
+  A11 : quel est le problème ?
+
+Ce qui a été mesuré pour répondre à A11, qui n'était que DÉDUIT dans l'audit
+(« pas vu à l'écran ») : il se voit. Dans « Les Dominos » sur les additions de
+relatifs, les pièces affichent « -8.8 », « -9 », « -12 » — point anglais et
+trait d'union — à côté de questions écrites « (−7,7) + (−1,1) » avec le vrai
+signe moins et la virgule. La réponse part brute (`String(item.answer)`, dans
+`js/core/generators/dominos.js`).
+
+### 113. « 3 jeux que j'aimerai intégrer » — 8 décembre
+
+> « 3 jeux que j'aimerai intégrer »
+
+Trois fichiers HTML joints : `bomber_math_jeu_d_arcade_ducatif.html`,
+`la_travers_e_pi_g_e_correction_des_d_placements.html`,
+`micro_d_fis_clairs_math.html`. Arrivés pendant l'outil 6 de la remarque 112 :
+celui-ci se finit d'abord, puis les trois fichiers se lisent EN ENTIER avant
+toute proposition d'intégration (comme PRISMA et Star Multi 3D).
+
+**Fait, outils 4 et 6 (remarque 112)** :
+
+- **4. `remplacer.mjs` dit pourquoi il refuse.** Pour un texte introuvable, le
+  passage le plus ressemblant et le premier signe qui diffère, en mots :
+  mesuré sur une espace insécable, un retrait de 12 espaces au lieu de 20, une
+  apostrophe courbe dans un morceau court (que la première version manquait :
+  « rien de ressemblant »). Les lignes des occurrences en trop, et `"combien"`
+  par paire pour exiger le nombre annoncé. Le volume effacé, et `--gros`
+  au-delà de 30 lignes perdues. Plus de « ok » sur une paire qui ne sera pas
+  écrite. Le refus d'un « ’ » écrit en six signes. Plusieurs fichiers en
+  une fois, tout ou rien, et tous remis si la syntaxe casse dans l'un.
+  Treize épreuves, vues tomber sur cinq défauts remis.
+- **6. `node tools/avantApres.mjs <sonde> -- <fichier…>`.** La même sonde sur
+  la version d'une révision, puis sur celle d'aujourd'hui, côte à côte ; les
+  fichiers reviennent quoi qu'il arrive (Ctrl-C compris, et la commande lancée
+  meurt avec l'outil) ; un relevé identique des deux côtés se dit. Mesuré sur
+  la croix de recherche de la v1328 : l'avant montre la croix et la bande
+  grise, l'après rien. Cinq épreuves, vues tomber sur trois défauts remis.
+- En chemin, noté au journal : hors d'un paquet `"type": "module"`,
+  `node --check` rend 0 sur un `.js` à la syntaxe cassée.
