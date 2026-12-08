@@ -47,18 +47,56 @@ class Vault extends BaseGame {
                        jamais se déformer. */
                     width: min(660px, 94cqw, 62cqh); max-width: 100%; margin: 0 auto;
                     font-size: clamp(11px, min(3.1cqw, 1.85cqh), 20px);
-                    background: #2c3e50; padding: .9em; border-radius: 20px;
-                    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+                    /* UNE PORTE DE COFFRE (remarque 135, jeu 3/30). AVANT : un
+                       boîtier gris uni, plat. APRÈS : de l'acier brossé, quatre
+                       rivets aux coins, deux gonds à gauche, deux voyants. Les
+                       rivets sont des dégradés ronds du fond : rien à placer. */
+                    --vault-rivet: radial-gradient(circle, #dfe6ee 0 .26em, #7b8796 .27em .36em, #1c222b .37em .42em, transparent .43em);
+                    background:
+                        var(--vault-rivet) .45em .45em / 1.1em 1.1em no-repeat,
+                        var(--vault-rivet) calc(100% - .45em) .45em / 1.1em 1.1em no-repeat,
+                        var(--vault-rivet) .45em calc(100% - .45em) / 1.1em 1.1em no-repeat,
+                        var(--vault-rivet) calc(100% - .45em) calc(100% - .45em) / 1.1em 1.1em no-repeat,
+                        repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px),
+                        linear-gradient(160deg, #56637a 0%, #343e4e 55%, #262d38 100%);
+                    padding: 1.5em 1.5em 1.4em;
+                    border-radius: 22px;
+                    box-shadow: inset 0 2px 0 rgba(255,255,255,.2), inset 0 -3px 0 rgba(0,0,0,.35),
+                        0 0 0 3px #3b4554, 0 16px 36px rgba(0,0,0,.45);
                     font-family: 'Courier New', monospace;
-                    border: 4px solid #34495e; box-sizing: border-box;
+                    border: 5px solid #1c222b; box-sizing: border-box;
+                    position: relative;
                     user-select: none; -webkit-user-select: none;
                     /* Jamais plus haut que la zone de jeu : le coffre se
                        resserre, il ne déborde pas. */
                     max-height: 100%;
                 }
-                .vault-header { display: flex; justify-content: space-between; color: #95a5a6; margin-bottom: .6em; font-weight: bold; font-size: .82em; }
+                /* Les deux gonds de la porte, côté gauche. */
+                .vault-wrapper::before, .vault-wrapper::after {
+                    content: ''; position: absolute; left: -.75em; width: .7em; height: 13%;
+                    background: linear-gradient(90deg, #1c222b, #6b7788 45%, #1c222b);
+                    border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,.4);
+                }
+                .vault-wrapper::before { top: 16%; }
+                .vault-wrapper::after { bottom: 16%; }
+                .vault-header { display: flex; justify-content: space-between; align-items: center; gap: .6em;
+                    color: #c3ccd8; margin-bottom: .7em; font-weight: bold; font-size: .82em; }
+                /* DEUX VOYANTS : le rouge veille, le vert s'allume quand le
+                   coffre s'ouvre ; à l'alarme, le rouge clignote. */
+                .vault-voyants { display: flex; gap: .45em; }
+                .vault-led { width: .85em; height: .85em; border-radius: 50%; background: #3a1414;
+                    box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
+                .vault-led--rouge { background: #ef4444; box-shadow: 0 0 .5em #ef4444, inset 0 -2px 2px rgba(0,0,0,.25); }
+                .vault-led--vert { background: #143a22; }
+                .vault-wrapper:has(.vault-screen.success) .vault-led--vert { background: #22c55e; box-shadow: 0 0 .6em #22c55e; }
+                .vault-wrapper:has(.vault-screen.success) .vault-led--rouge { background: #3a1414; box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
+                .vault-wrapper:has(.vault-screen.error) .vault-led--rouge { animation: vault-alarme .5s steps(2) infinite; }
+                @keyframes vault-alarme { 50% { background: #3a1414; box-shadow: none; } }
+                @media (prefers-reduced-motion: reduce) { .vault-wrapper:has(.vault-screen.error) .vault-led--rouge { animation: none; } }
                 .vault-screen {
-                    background: #000; border: 4px solid #555; border-radius: 10px; padding: 10px;
+                    background: radial-gradient(ellipse at 50% 40%, #06210f, #000 75%);
+                    border: 4px solid #11161d; border-radius: 10px; padding: 10px;
+                    box-shadow: inset 0 0 1.2em rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.15);
                     margin-bottom: .55em; text-align: center; color: #2ecc71; text-shadow: 0 0 10px #2ecc71;
                     transition: all 0.3s; min-height: 4.2em;
                     display: flex; flex-direction: column; justify-content: center;
@@ -71,17 +109,22 @@ class Vault extends BaseGame {
                     line-height: 1.15; }
                 .vault-sub { font-size: .85em; margin-top: .3em; min-height: 1.2em; }
                 .vault-log {
-                    background: rgba(0,0,0,0.25); height: 5em; overflow-y: auto; margin-bottom: .55em;
-                    border-radius: 6px; padding: 5px; border: 1px solid #444;
+                    background: rgba(10,14,20,.55); height: 5em; overflow-y: auto; margin-bottom: .7em;
+                    border-radius: 6px; padding: 5px; border: 1px solid #11161d;
+                    box-shadow: inset 0 2px 6px rgba(0,0,0,.5);
                 }
                 .vault-log-item { display: flex; justify-content: space-between; padding: .2em .5em; border-bottom: 1px solid rgba(255,255,255,0.08); color: #fff; font-size: .9em; }
                 .vault-log-item.haut small { color: #5dade2; }
                 .vault-log-item.bas small { color: #e67e22; }
                 .vault-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45em; }
                 .vault-pad button {
-                    padding: 2px; font-size: 1.25em; background: #ecf0f1; border: none;
-                    border-bottom: 4px solid #bdc3c7; border-radius: 8px; cursor: pointer;
-                    color: #2c3e50; font-weight: bold; transition: all 0.1s;
+                    /* DES TOUCHES D'ACIER, le chiffre gravé. */
+                    padding: 2px; font-size: 1.3em;
+                    background: linear-gradient(180deg, #f3f6f9 0%, #cfd7e1 100%);
+                    border: 1px solid #8995a5; border-bottom: 4px solid #6b7788; border-radius: 9px; cursor: pointer;
+                    color: #1f2937; font-weight: bold; transition: all 0.1s;
+                    text-shadow: 0 1px 0 rgba(255,255,255,.8);
+                    box-shadow: 0 2px 3px rgba(0,0,0,.35);
                     /* LA TOUCHE SE MESURE SUR SA PROPRE LARGEUR. Rémy, au banc
                        iPhone : « le pavé numérique fait très écrasé
                        verticalement ». La hauteur valait 2,5 em d'une taille de
@@ -92,11 +135,12 @@ class Vault extends BaseGame {
                     height: auto; aspect-ratio: 3 / 2; min-height: 2.5em;
                 }
                 .vault-pad button:active { border-bottom-width: 0; transform: translateY(4px); }
-                .vault-pad .v-ok { background: #2ecc71; border-color: #27ae60; color: white; }
-                .vault-pad .v-del { background: #f1c40f; border-color: #f39c12; color: white; }
+                .vault-pad .v-ok { background: linear-gradient(180deg, #34d399, #16a34a); border-color: #15803d; color: white; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+                .vault-pad .v-del { background: linear-gradient(180deg, #fcd34d, #f59e0b); border-color: #b45309; color: #422006; text-shadow: none; }
             </style>
             <div class="vault-wrapper">
                 <div class="vault-header">
+                    <div class="vault-voyants" aria-hidden="true"><span class="vault-led vault-led--rouge"></span><span class="vault-led vault-led--vert"></span></div>
                     <div>Essais : <span data-lives>${this.attempts}</span></div>
                     <div>Code entre 1 et ${this.maxNumber}</div>
                 </div>

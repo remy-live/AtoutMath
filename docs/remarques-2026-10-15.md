@@ -13622,3 +13622,23 @@ mots-clefs de Mathy).
 - En chemin : la plaque de la cible restait blanche — « .tetris-panel »,
   déclarée plus bas, l'emportait à égalité. Deux classes.
 - Épreuve : `tests/chuteDesNombresDessin.test.mjs` (4), vue tomber.
+
+**Fait, remarque 135 — 3/30, le Coffre-Fort (v1342)** :
+
+- MESURÉ AVANT (`tools/sondeCoffre.mjs`, au poste et à 390 px) : un
+  boîtier gris-bleu uni, plat, un écran noir, des touches blanches ; aucun
+  voyant (la sonde n'en trouvait pas).
+- APRÈS : une porte de coffre. Acier brossé, quatre rivets, deux gonds à
+  gauche, un écran vert au fond noir creusé, des touches d'acier au chiffre
+  gravé. Deux voyants : le rouge veille, le VERT s'allume quand le coffre
+  s'ouvre (mesuré : rgb(34, 197, 94) à l'ouverture, éteint avant), le rouge
+  clignote à l'alarme — sauf pour qui a demandé un écran calme.
+- La règle, redite des deux côtés : la dichotomie ouvre le coffre en sept
+  essais au plus (six et sept mesurés), et compte pour l'étape. Touches de
+  82 px au poste, 61 au téléphone.
+
+**Correction, remarque 136 (v1342)** : le panneau de Mathy affichait encore
+« BUMPY » en gros — vu en préparant son dessin. Corrigé, et
+`tests/nomsDeRemy.test.mjs` refuse désormais tout ancien nom À L'ÉCRAN dans
+les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
+« BUMPY » remis).

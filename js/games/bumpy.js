@@ -162,7 +162,7 @@ class Bumpy extends BaseGame {
                             <rect x="9" y="9" width="8" height="15" fill="#0b1226"/></svg>
                         <em>Porte</em><b data-bp-porte>Fermée</b>
                     </div>
-                    <div class="bp-logo"><b>BUMPY</b><span data-bp-tableau>Tableau 1</span></div>
+                    <div class="bp-logo"><b>MATHY</b><span data-bp-tableau>Tableau 1</span></div>
                 </div>
             </div></div>`;
         this.toile = this.container.querySelector('.bp-toile');
