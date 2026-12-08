@@ -12429,3 +12429,24 @@ vérifications de plus à l'API). Le détail est dans docs/qcm.md.
 - **Lot 4** : sujet, grille-réponse, sujets A et B, corrigé — huit pages
   regardées.
 
+### 103. « Le logiciel pourrait même générer de questions non ? » — 8 décembre
+
+Après la livraison des lots 2 à 4 du QCM (v1322).
+
+> « Le logiciel pourrait même générer de questions non ? »
+
+Ce qui existe déjà : la source « Du catalogue » du compositeur tire cinq
+questions d'UN exercice et les fige — mais seulement des exercices qui
+proposent des choix, et un exercice à la fois. Les exercices à saisie ont
+souvent leurs fautes nommées (`diagnostics`, avec leur « pourquoi ») et n'y
+passent pas.
+
+Pistes soumises à Rémy, à trancher avant d'écrire :
+1. « Générer un QCM » en un geste — niveau, chapitre(s), nombre de
+   questions ; le logiciel pioche dans plusieurs exercices, et les questions
+   à saisie deviennent des QCM avec leurs fautes nommées pour leurres.
+2. Des leurres proposés pour SES questions — il écrit l'énoncé et la bonne
+   réponse, le logiciel propose les fausses réponses classiques et leur
+   pourquoi, quand il sait lire le calcul.
+3. Un sujet B avec d'autres nombres, et non seulement mélangé.
+
