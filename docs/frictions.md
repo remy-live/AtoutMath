@@ -9440,3 +9440,19 @@ deux** — 19 novembre
 - *Ce qui manque* — que `sansCommentaires` ne retire `#` qu'en tête d'une
   ligne PHP (`# ` suivi d'une espace, hors d'un gabarit), ou une variante
   `sansCommentairesJs` sans la règle `#`, que les épreuves de CSS emploient.
+
+## Des serveurs d'essai orphelins, et l'essai de l'API parle au mauvais — 8 décembre
+
+- *Ce que je voulais faire* — lancer les harnais de la v1364.
+- *Ce qui a coûté* — « API : pas de verdict » en 6 s, sur un arbre qui ne
+  touchait aucun PHP. Vingt-huit serveurs `php -S … routeurEssai.php`
+  tournaient encore, laissés par des sondes tuées par `timeout` (la sonde
+  meurt, son serveur reste). `tools/testApi.php` tire son port au hasard
+  sans vérifier qu'il est libre, et l'un des orphelins était sur 8556 :
+  l'attente « que le port réponde » a réussi tout de suite, et l'essai a
+  parlé au serveur d'une sonde — 200 partout, puis une erreur fatale.
+- *Combien de fois* — I
+- *Ce qui est fait* — `testApi.php` ne prend plus qu'un port où personne ne
+  répond.
+- *Ce qui manque* — que `tools/sonde.mjs` tue son serveur quand le processus
+  reçoit SIGTERM (le `timeout` du shell), pas seulement dans `fermer()`.

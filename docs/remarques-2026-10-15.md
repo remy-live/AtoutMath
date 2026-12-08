@@ -13933,3 +13933,19 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   bouton de visée assorti ; le bouton de TIR reste doré, c'est lui qu'on
   cherche du doigt. Le terrain et les dalles sont inchangés.
 - Épreuve : `tests/peintreManette.test.mjs` (1), vue tomber.
+
+**Fait, remarque 135 — 25/30, le Duel des Tables (v1364)** :
+
+- AVANT : le jeu avait déjà sa balle et son filet ; le terrain, lui, était
+  une bande noire (rgb(2, 6, 23), 40 % de la photo du plateau en jeu au
+  poste, 49 % au téléphone), coupée d'un pointillé gris.
+- APRÈS : une table de ping-pong. Le bleu d'une table (rgb(30, 58, 138)),
+  ses lignes de côté blanches, un filet blanc plein avec son ombre ; la
+  balle qui porte le calcul se voit passer au-dessus de quelque chose. Les
+  deux moitiés des joueurs sont inchangées.
+- Comment c'est mesuré : la sonde commune photographie l'écran d'accueil,
+  qui recouvre la table. Une sonde jetable fait toucher leur moitié aux deux
+  joueurs, le voile tombe, puis elle photographie la table — passée par
+  `tools/avantApres.mjs` : « LA MESURE DISTINGUE LES DEUX CODES » aux deux
+  largeurs.
+- Épreuve : `tests/duelTable.test.mjs` (1), vue tomber.

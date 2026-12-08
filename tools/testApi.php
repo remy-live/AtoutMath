@@ -38,7 +38,16 @@ if (PHP_SAPI !== 'cli') {
 $RACINE = dirname(__DIR__);
 $API    = $RACINE . '/api';
 $BAC    = sys_get_temp_dir() . '/atoutmath-essai-' . bin2hex(random_bytes(4));
-$PORT   = 8300 + random_int(0, 400);
+// UN PORT OÙ PERSONNE NE RÉPOND. Tiré au hasard sans vérifier, il est tombé
+// (8 décembre) sur un serveur d'essai orphelin laissé par une sonde tuée :
+// l'attente « que le port réponde » ci-dessous a réussi tout de suite, et
+// l'essai a parlé au MAUVAIS serveur — « /health répond 200 » faux, une route
+// inconnue en 200, puis une erreur fatale et « API : pas de verdict ».
+do {
+    $PORT = 8300 + random_int(0, 400);
+    $occupe = @fsockopen('127.0.0.1', $PORT, $e, $m, 0.2);
+    if ($occupe) { fclose($occupe); }
+} while ($occupe);
 $BASE   = "http://127.0.0.1:$PORT";
 
 @mkdir($BAC, 0700, true);

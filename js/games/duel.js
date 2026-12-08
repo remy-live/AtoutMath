@@ -227,12 +227,19 @@ class Duel extends BaseGame {
                    pas. */
                 .du-terrain {
                     position: relative; min-height: 96px;
-                    background: #020617; border-top: 2px solid #1e293b; border-bottom: 2px solid #1e293b;
+                    /* UNE TABLE DE PING-PONG (remarque 135, jeu 25/30). Le jeu en
+                       a déjà la balle et le filet ; le terrain, lui, était une
+                       bande noire. APRÈS : le bleu d'une table, ses lignes
+                       blanches, un filet blanc — la balle qui passe d'un camp à
+                       l'autre se voit passer au-dessus de quelque chose. */
+                    background:
+                        radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, .08), transparent 70%), #1e3a8a;
+                    border-top: 3px solid #f8fafc; border-bottom: 3px solid #f8fafc;
                     overflow: hidden;
                 }
                 .du-filet {
                     position: absolute; left: 0; right: 0; top: 50%;
-                    border-top: 3px dashed #334155;
+                    border-top: 4px solid #e2e8f0; box-shadow: 0 2px 0 rgba(2, 6, 23, .45);
                 }
                 .du-balle {
                     position: absolute; left: 50%; top: 0;
@@ -379,9 +386,9 @@ class Duel extends BaseGame {
                         grid-template-columns: var(--camp) minmax(120px, 1fr) var(--camp);
                     }
                     .du-terrain { height: auto; min-height: 0; border: 0;
-                                  border-left: 2px solid #1e293b; border-right: 2px solid #1e293b; }
+                                  border-left: 3px solid #f8fafc; border-right: 3px solid #f8fafc; }
                     .du-filet { top: 0; bottom: 0; left: 50%; right: auto;
-                                border-top: 0; border-left: 3px dashed #334155; }
+                                border-top: 0; border-left: 4px solid #e2e8f0; box-shadow: 2px 0 0 rgba(2, 6, 23, .45); }
                     /* ET LA BANDE EST SON PROPRE CONTENEUR.
                        C'est le vrai bogue, et il ne se voyait pas : le contenu
                        pivoté se dimensionne « aux côtés échangés », donc en
