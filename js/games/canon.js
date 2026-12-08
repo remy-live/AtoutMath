@@ -259,7 +259,13 @@ class Canon extends BaseGame {
                 .cn-wrap--colonne .cn-canon--tire { animation: cn-recul-bas .28s ease-out; }
                 @keyframes cn-recul-bas { 30% { translate: 0 9px; } }
 
-                .cn-pupitre { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+                /* LE PUPITRE DU CANON (remarque 135, jeu 22/30). AVANT : des
+                   touches blanches posées sur la page, sous une scène
+                   spatiale — deux mondes. APRÈS : un pupitre sombre, de la
+                   même nuit que la scène, aux touches de métal. */
+                .cn-pupitre { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center;
+                    background: linear-gradient(180deg, #1e293b, #0f172a); padding: 10px 14px; border-radius: 16px;
+                    border: 1px solid #334155; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 8px 18px rgba(2, 6, 23, .3); }
                 /* LA CHAMBRE DE CHARGE : c'est le boulet qu'on prépare, alors
                    elle EST un boulet — même rondeur, même lueur. */
                 .cn-charge {
@@ -270,17 +276,18 @@ class Canon extends BaseGame {
                     box-shadow: 0 0 16px rgba(251,191,36,.7), inset -5px -5px 10px rgba(120,53,15,.45);
                 }
                 .cn-charge--vide {
-                    color: var(--text-muted); font-size: .8rem; font-weight: 700;
-                    background: var(--bg-panel); border: 2.5px dashed var(--border); box-shadow: none;
+                    color: #94a3b8; font-size: .8rem; font-weight: 700;
+                    background: #0f172a; border: 2.5px dashed #475569; box-shadow: none;
                 }
                 .cn-pave { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; max-width: 300px; }
                 .cn-chiffre {
-                    width: 44px; height: 44px; border: 1.5px solid var(--border); border-radius: 12px;
-                    background: var(--bg-panel); color: var(--text-main); font: inherit;
+                    width: 44px; height: 44px; border: 1px solid #475569; border-radius: 12px;
+                    background: linear-gradient(180deg, #334155, #1e293b); color: #e2e8f0; font: inherit;
+                    box-shadow: 0 3px 0 #020617;
                     font-weight: 900; font-size: 1.05rem; cursor: pointer;
                     transition: transform .1s ease, background .1s ease;
                 }
-                .cn-chiffre:active { transform: scale(.9); background: var(--bg-hover); }
+                .cn-chiffre:active { transform: translateY(3px); box-shadow: none; background: #0f172a; }
                 .cn-note { min-height: 2.4em; text-align: center; font-size: .88rem;
                     color: var(--text-muted); max-width: 640px; }
                 .cn-note--ok { color: var(--success, #16a34a); font-weight: 700; }

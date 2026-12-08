@@ -13897,3 +13897,14 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   faut lire. Elle se coupe à son « · » en deux lignes, à la taille des
   autres cartes.
 - Épreuve : `tests/novaFrancais.test.mjs` (2), vue tomber.
+
+**Fait, remarque 135 — 22/30, le Canon des Compléments (v1361)** :
+
+- AVANT (`tools/sondeDessinJeu.mjs num-canon-complements .cn-wrap`) : une
+  scène spatiale soignée, et dessous des touches blanches posées sur la page
+  — deux mondes l'un sur l'autre.
+- APRÈS : un pupitre de la même nuit que la scène, aux touches de métal
+  (dégradé ardoise, chiffre clair, une ombre portée qui s'écrase quand on
+  appuie) ; l'emplacement de la charge (« prépare… ») en pointillés sur le
+  pupitre. La scène, les astéroïdes et le canon sont inchangés.
+- Épreuve : `tests/canonPupitre.test.mjs` (1), vue tomber.
