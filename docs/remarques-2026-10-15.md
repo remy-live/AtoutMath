@@ -13737,3 +13737,20 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   rebond turquoise à la place du métal — la balle rebondit DESSUS, le dessin
   le dit. Clés, fruits, piques et porte inchangés : la consigne les nomme.
 - Épreuve : `tests/mathyDessin.test.mjs` (2), vue tomber.
+
+**Fait, remarque 135 — 10/30, la Course aux Calculs (v1349)** :
+
+- AVANT (`tools/sondeCourse.mjs`) : la route était le fond lui-même — un
+  crème presque blanc dans la campagne, traversé de pointillés gris pâle.
+  On roulait sur une page.
+- APRÈS : chaque biome a sa chaussée — l'asphalte (rgb(70, 76, 88) mesuré
+  sur les pixels, luminance 0,30), la piste de sable, la glace, la terre, la
+  route de nuit, la roche de lave… —, bordée de deux bordures rouges et
+  blanches qui défilent avec la vitesse. Les pointillés se lisent sur la
+  chaussée dans les dix biomes (3 de contraste au moins, calculé biome par
+  biome) ; la couleur de la chaussée suit le changement de biome comme le
+  reste.
+- En chemin : la sonde cherchait le rouge des bordures dans une fenêtre de
+  12 pixels de haut, plus courte que le pointillé (22 rouges, 22 blancs) —
+  0 colonne rouge une fois sur deux, sur la même route. Elle lit 48 pixels.
+- Épreuve : `tests/courseRoute.test.mjs` (3), vue tomber.

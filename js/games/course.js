@@ -8,17 +8,23 @@ export function engineCourse(container, isDemo, params) {
     return game;
 }
 
+// UNE VRAIE ROUTE (remarque 135, jeu 10/30). AVANT : la route était le fond
+// lui-même — un crème presque blanc dans la campagne, traversé de pointillés
+// gris pâle —, et l'on roulait sur une page. APRÈS : chaque biome a sa
+// chaussée (`route`) — l'asphalte, la piste de sable, la glace, la terre
+// de la jungle — et ses marquages (`line`) assez clairs pour s'y lire, entre
+// deux bordures rouges et blanches qui défilent avec la vitesse.
 const biomes = [
-    { bg: [244, 241, 234], line: [220, 220, 220], gate: [255,255,255], gateB: [44, 62, 80] }, // 0: Campagne
-    { bg: [245, 230, 202], line: [224, 208, 176], gate: [255,255,255], gateB: [139, 69, 19] }, // 1: Désert
-    { bg: [200, 220, 230], line: [230, 240, 250], gate: [255,255,255], gateB: [100, 149, 237] }, // 2: Glacier
-    { bg: [34, 139, 34],   line: [60, 179, 113],  gate: [255,255,255], gateB: [139, 69, 19] }, // 3: Jungle
-    { bg: [44, 62, 80],    line: [52, 73, 94],    gate: [52, 73, 94],  gateB: [236, 240, 241] }, // 4: Nuit Ville
-    { bg: [150, 40, 27],   line: [70, 70, 70],    gate: [255,255,255], gateB: [0, 0, 0] }, // 5: Lave
-    { bg: [135, 206, 250], line: [240, 220, 130], gate: [255,255,255], gateB: [139, 69, 19] }, // 6: Plage
-    { bg: [210, 105, 30],  line: [184, 134, 11],  gate: [255,255,255], gateB: [139, 69, 19] }, // 7: Automne
-    { bg: [10, 10, 30],    line: [50, 50, 80],    gate: [50, 50, 80],  gateB: [255, 255, 255] }, // 8: Espace
-    { bg: [255, 192, 203], line: [255, 255, 0],   gate: [255,255,255], gateB: [255, 0, 0] } // 9: Arc-en-ciel
+    { bg: [244, 241, 234], route: [70, 76, 88],   line: [235, 235, 235], gate: [255,255,255], gateB: [44, 62, 80] }, // 0: Campagne
+    { bg: [245, 230, 202], route: [168, 132, 92], line: [255, 250, 235], gate: [255,255,255], gateB: [139, 69, 19] }, // 1: Désert
+    { bg: [200, 220, 230], route: [104, 128, 152], line: [250, 253, 255], gate: [255,255,255], gateB: [100, 149, 237] }, // 2: Glacier
+    { bg: [34, 139, 34],   route: [96, 74, 52],   line: [214, 190, 140], gate: [255,255,255], gateB: [139, 69, 19] }, // 3: Jungle
+    { bg: [44, 62, 80],    route: [36, 40, 52],   line: [236, 240, 241], gate: [52, 73, 94],  gateB: [236, 240, 241] }, // 4: Nuit Ville
+    { bg: [150, 40, 27],   route: [50, 46, 46],   line: [255, 140, 60],  gate: [255,255,255], gateB: [0, 0, 0] }, // 5: Lave
+    { bg: [135, 206, 250], route: [214, 190, 140], line: [120, 80, 40], gate: [255,255,255], gateB: [139, 69, 19] }, // 6: Plage
+    { bg: [210, 105, 30],  route: [88, 78, 74],   line: [240, 200, 120], gate: [255,255,255], gateB: [139, 69, 19] }, // 7: Automne
+    { bg: [10, 10, 30],    route: [22, 22, 46],   line: [120, 120, 200], gate: [50, 50, 80],  gateB: [255, 255, 255] }, // 8: Espace
+    { bg: [255, 192, 203], route: [110, 96, 150], line: [255, 240, 120], gate: [255,255,255], gateB: [255, 0, 0] } // 9: Arc-en-ciel
 ];
 
 // Décor : chaque biome a ses silhouettes ET ses couleurs. Auparavant tout le
@@ -1035,6 +1041,7 @@ class Course extends BaseGame {
         const ease = 0.02;
         this.col.bg = lerpColor(this.col.bg, tgt.bg, ease);
         this.col.line = lerpColor(this.col.line, tgt.line, ease);
+        this.col.route = lerpColor(this.col.route, tgt.route, ease);
         this.col.gate = lerpColor(this.col.gate, tgt.gate, ease);
         this.col.gateB = lerpColor(this.col.gateB, tgt.gateB, ease);
 
@@ -1107,6 +1114,17 @@ class Course extends BaseGame {
         c.fillStyle = 'rgba(0,0,0,.12)';
         c.fillRect(bordG - 6, 0, 6, h);
         c.fillRect(bordD, 0, 6, h);
+        // LA CHAUSSÉE, puis ses deux bordures rouges et blanches, qui
+        // défilent comme les pointillés : on sent la vitesse sur les bords.
+        c.fillStyle = `rgb(${this.col.route[0]},${this.col.route[1]},${this.col.route[2]})`;
+        c.fillRect(bordG, 0, bordD - bordG, h);
+        c.lineWidth = 8;
+        c.strokeStyle = '#f8fafc';
+        c.beginPath(); c.moveTo(bordG + 4, 0); c.lineTo(bordG + 4, h); c.moveTo(bordD - 4, 0); c.lineTo(bordD - 4, h); c.stroke();
+        c.strokeStyle = '#dc2626'; c.setLineDash([22, 22]);
+        c.lineDashOffset = -Date.now() * (this.currentSpeed / 30) % 44;
+        c.beginPath(); c.moveTo(bordG + 4, 0); c.lineTo(bordG + 4, h); c.moveTo(bordD - 4, 0); c.lineTo(bordD - 4, h); c.stroke();
+        c.setLineDash([]);
 
         // Le décor est PEINT, plus seulement tracé : il était entièrement en
         // gris pâle, ce qui donnait des arbres en sucettes sur un bas-côté
