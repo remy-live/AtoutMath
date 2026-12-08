@@ -2489,6 +2489,10 @@ body.mobile-view .sidebar-top-controls > .select-wrap,
 #sidebar-search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
 #sidebar-search-input::-webkit-search-cancel-button { display: none; }  /* la nôtre suffit */
 .rech-croix { position: absolute; right: 4px; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.15rem; line-height: 1; color: var(--text-muted); background: none; border: none; cursor: pointer; }
+/* LE PIÈGE DE [hidden], ENCORE : le `display: flex` du dessus l'emportait, et la
+   croix restait dans un champ VIDE, qu'elle n'avait rien à effacer. Mesuré par
+   `cachesQuiSeVoient` (tools/sonde.mjs), que boutEnBout passe désormais. */
+.rech-croix[hidden] { display: none; }
 @media (hover: hover) {
     .rech-croix:hover { color: var(--text-main); background: rgba(0,0,0,0.06); }
 }

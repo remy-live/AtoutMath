@@ -1773,6 +1773,10 @@ html[data-theme="dark"] .sprint-tuile--ok { background: rgba(16,185,129,.22); co
     font-size: .8rem; line-height: 1.35; color: var(--text-muted);
     background: var(--bg-hover); border-bottom: 1px solid var(--border);
 }
+/* ET « NE S'AFFICHE QUE SI » NE VALAIT RIEN SANS CETTE LIGNE : le `display:
+   flex` du dessus l'emportait sur [hidden], et une bande grise VIDE de 15 px
+   restait sous la recherche. Mesuré par `cachesQuiSeVoient` (tools/sonde.mjs). */
+.cat-compte[hidden] { display: none; }
 .cat-compte-nb { font-weight: 800; color: var(--text-main); }
 .cat-compte-quoi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cat-compte-tout {

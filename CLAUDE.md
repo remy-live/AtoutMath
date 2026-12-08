@@ -80,7 +80,22 @@ await s.contrasteRendu('.title');           // sur les PIXELS, donc lit les colo
 await s.doitExister('.game-question');      // JETTE si le crochet ne désigne rien
 await s.doitEtreUnique('[data-qcm-papier]'); // JETTE s'il en désigne PLUSIEURS, et dit lesquels
 await s.deplier('#pp-champs');              // ouvre le <details> qui cache un réglage
+await s.seVoit('#sidebar-search-clear');    // la boîte ET le centre ; s.vu() dit POURQUOI non
+await s.doitSeVoir('.title');               // JETTE en nommant la cause : <details>, hidden, recouvert…
+await s.cachesQuiSeVoient();                // les [hidden] qu'une classe affiche quand même
 await s.fermer();                           // ne tue que SON serveur
+```
+
+Et **comme un élève** — par sa porte, dans un autre contexte, avec la même
+sonde que le professeur (`node tools/jouerCommeUnEleve.mjs` en est la preuve) :
+
+```js
+await s.donnerUneSeance(['calc-add', ['num-rang', { nbItems: 3 }]], { imposer: true });
+const e = await s.entrerCommeEleve();       // tom.b ; { login } seul suffit, le code se lit
+const r = await e.faireLaSeance();          // jusqu'au bilan ; r.fin dit POURQUOI il s'arrête
+await e.repondre({ juste: false });         // une question, par le geste de son activité
+await s.poserParcours(['calc-add']);        // dans « Préparer », étapes faites par makeStep
+await e.fermer();                           // son contexte seulement
 ```
 
 `doitExister` ferme la friction la plus chère du dépôt : **un sélecteur inventé
@@ -95,7 +110,18 @@ et quatre sondes pour un identifiant en double, journal du 23 octobre).
 « visible »** — 13 × 13, `display: block`, `visibility: visible` — pendant que
 Playwright répète « element is not visible » trente secondes. L'outil a raison,
 la mesure ment, et forcer le clic ne coche rien. Avant de douter de l'outil, on
-demande `document.elementFromPoint` au centre : il nomme QUI est là.
+demande `document.elementFromPoint` au centre : il nomme QUI est là — c'est ce
+que fait `s.vu(sel)`, qui distingue aussi « caché » de « il faut défiler ».
+**On n'écrit plus `.hidden` ni `getComputedStyle` à la main dans une sonde** :
+`[hidden]` perd contre la moindre classe qui pose `display`, et l'élément reste
+à l'écran pendant que la propriété dit « caché ». `boutEnBout` le demande
+maintenant au navigateur, chez le professeur et chez l'élève.
+
+`faireLaSeance` ferme la troisième : chaque sonde de classe recopiait sa
+traversée et payait un piège — le « Jouer » de la carte cliqué SOUS le jeu, la
+touche 7 du pavé prise pour la bulle « 7 », l'entrée de bibliothèque donnée à la
+place du parcours. Quand il s'arrête avant le bilan, il dit ce que l'écran
+montrait (`fin: 'immobile'`, `ecran`).
 
 `s.page` reste la page Playwright pour tout le reste ; `s.erreurs` et
 `s.fenetresNatives` se remplissent tout seuls.

@@ -21,6 +21,7 @@
 // Usage :  node tools/boutEnBout.mjs           (monte le serveur lui-même)
 //          node tools/boutEnBout.mjs 8460      (sur un serveur déjà monté)
 import { chromium } from 'playwright';
+import { cachesQuiSeVoient } from './sonde.mjs';
 
 import { spawn } from 'node:child_process';
 import { setTimeout as attendre } from 'node:timers/promises';
@@ -78,6 +79,19 @@ const role = await prof.evaluate(async () => {
              mode: !!state.isTeacherMode, jeton: !!jetonProf(), rattache: estRattache() };
 });
 ok('il revient en mode professeur sans se réidentifier', role.classe, JSON.stringify(role));
+
+// CE QUI EST MARQUÉ « hidden » NE SE VOIT PAS — demandé au NAVIGATEUR.
+//
+// `[hidden]` n'est qu'une règle du navigateur, de spécificité nulle : la
+// moindre classe qui pose `display` l'emporte, et l'élément reste à l'écran
+// pendant que le code le croit caché. Le dépôt l'a payé une quinzaine de fois,
+// une règle `.x[hidden]` à la fois (journal, 21 octobre) ; Rémy l'a vu sur
+// « Tester » et « Lien ». Une épreuve qui LIRAIT les feuilles se tromperait sur
+// les sélecteurs descendants — mesuré : six suspects lus, deux vrais. Le
+// navigateur, lui, ne se trompe pas. Mesuré en écrivant ces lignes : la croix
+// d'effacement de la recherche, à l'écran dans un champ vide.
+const cachesProf = await cachesQuiSeVoient(prof);
+ok('rien de ce qui est marqué caché ne se voit, chez le professeur', !cachesProf.length, cachesProf.join(' · '));
 
 console.log('\nLA CLASSE, DEPUIS L\'APPLICATION');
 console.log('─'.repeat(64));
@@ -157,6 +171,8 @@ const entre = await eleve.evaluate(() => ({
     etat: (document.getElementById('portail-etat-login') || {}).textContent || ''
 }));
 ok('son billet l\'ouvre', !entre.porte, entre.etat);
+const cachesEleve = await cachesQuiSeVoient(eleve);
+ok('rien de ce qui est marqué caché ne se voit, chez l\'élève', !cachesEleve.length, cachesEleve.join(' · '));
 
 // ON ATTEND QUE LA SÉANCE DU SERVEUR SOIT ARRIVÉE AVANT DE FAIRE TRAVAILLER.
 //

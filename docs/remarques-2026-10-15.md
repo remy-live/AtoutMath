@@ -12772,3 +12772,38 @@ harnais), 5 (un sélecteur qui vise plusieurs éléments jette), 7
   dans `qcm.js`). Et quand la suite est tuée par la minuterie, l'outil dit
   maintenant « le fichier a gelé avec le défaut » au lieu de « ne compile sans
   doute pas ».
+
+**Fait, second lot (2, 3)** :
+
+- **2. Jouer comme un élève.** `tools/sonde.mjs` sait faire entrer un élève
+  par sa porte, dans un autre contexte et avec la même sonde que le
+  professeur (`s.entrerCommeEleve`, `s.billets`) ; donner une séance par le
+  même objet que l'écran (`s.donnerUneSeance`, `{ imposer: true }`) ; poser
+  un parcours dans « Préparer » (`s.poserParcours`) ; répondre à une question
+  par le geste de son activité (`e.repondre`) ; traverser une séance jusqu'au
+  bilan (`e.faireLaSeance`). Mesuré par `node tools/jouerCommeUnEleve.mjs`
+  (53 s, tout vert) : juste et faux sur les boutons, les bulles, les choix du
+  pavé et le pavé ; tom.b 6/6 jusqu'au bilan en 11 s ; une élève au téléphone,
+  une erreur sur deux, qui se reprend et va jusqu'au bilan ; un billet faux
+  refusé en 3,6 s avec la phrase de la porte. Quatre défauts de l'outil vus en
+  l'écrivant et corrigés avant de le croire : la fausse réponse prise dans les
+  données alors que deux bulles seulement sont dessinées ; la carte du meneur
+  (`#btn-run-carte`) oubliée, et quatre minutes immobile ; la carte de fin de
+  série qu'il faut fermer ; un motif « une sur deux » compté à l'essai, qui
+  faisait recommencer une étape sans fin.
+- **3. « Ça existe mais ne se voit pas ».** `s.vu(sel)` dit pourquoi un
+  élément présent ne se voit pas — `<details>` fermé, `display: none` (et si
+  c'est l'attribut `hidden`), opacité, `visibility`, boîte vide, rognage,
+  « il faut défiler » distingué de « caché », recouvert (par qui, à quel
+  étage) — treize cas mesurés un par un ; `s.seVoit`, `s.neSeVoitPas`,
+  `s.doitSeVoir`, `s.quiEstDevant` ; `s.photo` prévient quand elle
+  photographie ce qui ne se voit pas. Et `cachesQuiSeVoient` : tout élément
+  marqué `hidden` qui s'affiche quand même, demandé au navigateur —
+  `boutEnBout` l'exige désormais chez le professeur et chez l'élève.
+- **Ce que la garde a trouvé du premier coup**, et qui est corrigé : dans le
+  catalogue, la croix d'effacement de la recherche restait dans le champ
+  VIDE, et une bande grise vide de 15 px restait dessous (le compte « 41
+  exercices sur 314 », qui ne doit paraître que quand quelque chose filtre).
+  Leurs classes posaient `display: flex`, qui l'emporte sur `[hidden]`. Vu de
+  mes yeux avant, puis après : la croix et la bande disparaissent du champ
+  vide, et reviennent dès qu'on cherche.

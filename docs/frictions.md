@@ -900,7 +900,9 @@ fait, et `node tools/frictions.mjs` dit ce qui reste et ce qui récidive.
 
 ---
 
-## La sonde s'identifie en PROFESSEUR, et l'écran de l'élève n'existe pas là — 2026-09-28
+## ~~La sonde s'identifie en PROFESSEUR, et l'écran de l'élève n'existe pas là~~ — 2026-09-28
+
+- *Fermée le 8 décembre 2026* — `s.entrerCommeEleve({ login, code })` dans `tools/sonde.mjs` : un AUTRE contexte (le profil du professeur reste intact), l'élève tape son billet dans la porte, et l'on reçoit une sonde entière sur sa page. Mesuré par `node tools/jouerCommeUnEleve.mjs`.
 
 - **Ce que je voulais faire** : mesurer le bouton « Signaler un problème »,
   qui ne paraît que chez un élève RATTACHÉ à une classe.
@@ -2884,7 +2886,9 @@ lignes** — 2026-10-01
   sont jamais sorties. C'est le même calcul que `tests/progression.test.mjs`,
   mais au moment où l'on écrit le générateur, pas quatre minutes plus tard.
 
-## Un écran qui se mesure pendant qu'il est caché se mesure à zéro — 2026-10-06
+## ~~Un écran qui se mesure pendant qu'il est caché se mesure à zéro~~ — 2026-10-06
+
+- *Fermée le 8 décembre 2026* — `s.doitSeVoir(sel)` jette en nommant la cause — « boîte de 0 × 0 px », « display none », « dans un <details> fermé » — au lieu de rendre une mesure à zéro ; `s.photo` dit « photo IMPOSSIBLE … ne se voit pas » au lieu de rendre `null` tout court.
 
 - **Ce que je voulais faire** : ouvrir l'atelier des dingbats sur une toile où
   chaque élément s'attrape, y compris entre deux lettres.
@@ -4776,7 +4780,9 @@ le résultat n'existe pas** — 15 octobre 2026
   et rien n'oblige à lire les deux. À défaut d'outil : un `↔ api/lib/seance.php`
   dans l'en-tête de chaque moitié, que `node tools/miroirs.mjs` saurait vérifier.
 
-## Trois élèves à la fois, c'est trois navigateurs — 16 octobre 2026
+## ~~Trois élèves à la fois, c'est trois navigateurs~~ — 16 octobre 2026
+
+- *Fermée le 8 décembre 2026* — `s.billets()` rend les billets de la classe d'essai, et `s.entrerCommeEleve({ login })` en fait entrer autant qu'on veut, chacun dans son contexte, au poste ou au doigt (mesuré : deux élèves sur la même séance, l'un à 1100 px, l'autre à 390).
 
 - *Ce que je voulais faire* : mesurer un défi de classe, où le classement n'a de
   sens qu'à plusieurs. J'ai ouvert trois onglets du même contexte Playwright,
@@ -4834,7 +4840,9 @@ le résultat n'existe pas** — 15 octobre 2026
   avant d'écrire une fonction, `grep -rn "function <nom>" js/` — deux secondes
   contre dix minutes.
 
-## Répondre à une question, dans une sonde, n'a pas UN geste mais deux — 16 octobre 2026
+## ~~Répondre à une question, dans une sonde, n'a pas UN geste mais deux~~ — 16 octobre 2026
+
+- *Fermée le 8 décembre 2026* — `e.repondre({ juste })` (le geste de chaque activité : boutons, bulles, choix du pavé par leur indice, pavé touche par touche, champ au clavier — jamais une touche du pavé tactile) et `e.faireLaSeance()`, qui pousse la correction, la fenêtre de début, les écrans du meneur (`.run-screen-btn`) et la carte jusqu'au bilan.
 
 - *Ce que je voulais faire* : traverser un parcours comme un élève, en répondant
   juste à chaque question, pour relire les deux compteurs du haut.
@@ -5006,7 +5014,9 @@ le résultat n'existe pas** — 15 octobre 2026
   Le quatrième cas est celui du professeur qui essaie son logiciel, c'est-à-dire
   de l'utilisateur qu'on a sous la main tous les jours.
 
-## Un bouton visible, lisible, et mort : `showModal` repose son étage en ligne — 17 octobre 2026
+## ~~Un bouton visible, lisible, et mort : `showModal` repose son étage en ligne~~ — 17 octobre 2026
+
+- *Fermée le 8 décembre 2026* — `s.vu(sel)` demande `elementFromPoint` au centre de la partie visible et nomme celui qui est devant, avec son étage (mesuré : « div#game-progress-container, div#game-layer à l'étage 10000 » sur un onglet sous le jeu) ; `s.quiEstDevant(sel)` le rend seul.
 
 
 - *Ce que je voulais faire* : poser « Se déconnecter » sur le voile de la porte
@@ -5740,7 +5750,9 @@ le résultat n'existe pas** — 15 octobre 2026
   générale est plus large et vaut d'être retenue : **pour mesurer un écran, il
   faut une entrée qui ne le fasse pas changer.**
 
-## `[hidden]` ne cache rien quand une classe pose `display` — 2026-10-21
+## ~~`[hidden]` ne cache rien quand une classe pose `display`~~ — 2026-10-21
+
+- *Fermée le 8 décembre 2026* — Une garde VIVANTE plutôt qu'une lecture des feuilles (qui donnait six suspects pour deux vrais) : `cachesQuiSeVoient(page)` relève tout `[hidden]` dont le style calculé n'est pas `display: none`, et `boutEnBout` l'exige chez le professeur et chez l'élève. Vue tomber sur la croix de recherche et le compte du catalogue, corrigés le même jour.
 
 - *Ce que je voulais faire* : montrer un bouton de la barre du bas seulement
   hors ligne, en posant et retirant l'attribut `hidden`.
@@ -8122,7 +8134,9 @@ plus d'un.**
 
 ---
 
-## Une sonde qui lit l'écran APRÈS la bonne réponse mesure la question suivante — 19 novembre
+## ~~Une sonde qui lit l'écran APRÈS la bonne réponse mesure la question suivante~~ — 19 novembre
+
+- *Fermée le 8 décembre 2026* — `s.guetter(avant)` interroge toutes les 120 ms et rend le PREMIER changement (« correction », « question suivante », « fin d'étape ») ; `repondre` s'en sert après chaque geste.
 
 
 - *Ce que je voulais faire* : vérifier que l'éditeur Python lance le programme
@@ -8635,7 +8649,9 @@ deux** — 19 novembre
 - *Ce qui manque* — une ligne dans CLAUDE.md §4 : une épreuve ne lit jamais
   la règle qu'elle garde pour décider si elle vérifie.
 
-## Faire entrer un élève dans sa séance imposée, encore à la main — 29 novembre
+## ~~Faire entrer un élève dans sa séance imposée, encore à la main~~ — 29 novembre
+
+- *Fermée le 8 décembre 2026* — `s.entrerCommeEleve()` puis `e.faireLaSeance()` : la porte, la fenêtre de début (`#es-go`), la carte, l'annonce et les écrans du meneur sont visés par ce que la source écrit, et un bouton n'est cliqué que s'il est DEVANT.
 
 - *Ce que je voulais faire* — mesurer l'épreuve chez l'élève tom.b.
 - *Ce qui a coûté* — quatre essais : le premier bouton « Commencer » trouvé
@@ -8898,7 +8914,9 @@ deux** — 19 novembre
   `locator.screenshot` sait déjà photographier un élément plus grand que la
   fenêtre.
 
-## Une sonde qui pose un parcours « à la main » oublie le `stepId`, et conclut que le logiciel est cassé — 1er décembre
+## ~~Une sonde qui pose un parcours « à la main » oublie le `stepId`, et conclut que le logiciel est cassé~~ — 1er décembre
+
+- *Fermée le 8 décembre 2026* — `s.poserParcours([...])` : étapes par `makeStep` (identifiants e1, e2…), parcours par `makePath`, nom dans le champ, liste redessinée (mesuré dans « Préparer » : rangées `data-step-id` e1, e2, e3 avec leurs réglages).
 
 - *Ce que je voulais faire* — charger une séance de huit étapes dans
   « Préparer » pour mesurer ses lignes.
@@ -8989,7 +9007,9 @@ deux** — 19 novembre
   dessus quand il n'aboutit pas, au lieu d'un `.click()` de script qui passe
   à travers.
 
-## Lire l'attribut `hidden` au lieu de ce qui se voit — 1er décembre 2026
+## ~~Lire l'attribut `hidden` au lieu de ce qui se voit~~ — 1er décembre 2026
+
+- *Fermée le 8 décembre 2026* — `s.seVoit(sel)`, `s.neSeVoitPas(sel)` (qui jette aussi sur un crochet inventé), `s.doitSeVoir(sel)` et `s.vu(sel)` pour la raison : une boîte non nulle ET le point du centre qui lui appartient, plus tout ce qui cache entre les deux.
 
 - *Ce que je voulais faire* — vérifier que le compte à rebours quitte l'écran
   projeté quand la course part.
@@ -9145,7 +9165,9 @@ deux** — 19 novembre
   `meta.etapes` (fractions, racines, puissances), et qu'elle soit lancée
   avant chaque livraison qui touche `litteralSaisie.js`.
 
-## Une sonde qui fabrique ses séances autrement que l'écran mesure autre chose — 7 décembre
+## ~~Une sonde qui fabrique ses séances autrement que l'écran mesure autre chose~~ — 7 décembre
+
+- *Fermée le 8 décembre 2026* — `s.donnerUneSeance(etapes, { imposer, ecran })` range le parcours dans la bibliothèque et donne LE PARCOURS sous l'identifiant de son entrée, comme l'écran ; `e.faireLaSeance()` ne clique qu'un bouton devant, donc jamais le « Jouer » de la carte restée sous le jeu.
 - *Ce que je voulais faire* — reproduire « je n'ai eu aucun bilan » avec deux
   séances données à la même classe.
 - *Ce qui a coûté* — une passe de sonde à lire des clés : le travail de l'élève
