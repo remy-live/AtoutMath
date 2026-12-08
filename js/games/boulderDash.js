@@ -45,12 +45,21 @@ const ecranCalme = () => {
 import { faireJouer } from '../core/boulderRobot.js';
 
 /** Les couleurs de la mine. */
+// LA MINE, DESSINÉE À NEUF (remarque 135, jeu 8/30, et remarque 136 pour
+// le nom). AVANT : des tuiles plates — murs d'acier bleu, terre orange à
+// grains, pierres en disques gris-bleu — qui reprenaient les couleurs du jeu
+// de 1984 dont ce jeu reprend le principe. APRÈS : une mine à soi. Des murs
+// de moellons maçonnés, une terre brune à cailloux, des tunnels bruns et non
+// bleu nuit, des rochers en relief, fendus, des cristaux taillés à facettes,
+// et une porte de bois dans son cadre. Les couleurs que nomme la consigne
+// restent vraies : rochers GRIS, diamants BLEUS, porte qui devient VERTE.
 const ENCRE = {
-    fond: '#0b1226',
-    terre: '#a16207', terreClair: '#ca8a04',
-    roche: '#3f4e86', rocheHaut: '#6b7cc4',
-    rocher: '#64748b', rocherClair: '#cbd5e1',
-    diamant: '#22d3ee', diamantClair: '#cffafe',
+    fond: '#1c140d', fondClair: '#2a1e14',
+    terre: '#8b5a2b', terreClair: '#b07a43', terreSombre: '#6b4220',
+    joint: '#2b2320', moellon: '#857a6e', moellonClair: '#a89d90', moellonSombre: '#5f564d',
+    rocher: '#8a817a', rocherClair: '#d6d3d1', rocherSombre: '#4f4943',
+    diamant: '#22d3ee', diamantClair: '#cffafe', diamantSombre: '#0e7490',
+    bois: '#8b5a2b', boisSombre: '#5b3a1e',
     sortie: '#22c55e', sortieFermee: '#334155',
     peau: '#fcd9b6', casque: '#f59e0b', corps: '#ef4444'
 };
@@ -75,8 +84,14 @@ class BoulderDash extends BaseGame {
                 .bd-wrap { display: flex; flex-direction: column; align-items: center;
                     gap: 10px; width: 100%; user-select: none;
                     -webkit-user-select: none; touch-action: none; }
-                .bd-hud { display: flex; gap: 18px; align-items: baseline;
+                /* « 0 / 5 » NE SE COUPE PLUS : au téléphone, le « 5 » tombait
+                   sous le « 0 / » (photo à 390 px, 8 décembre). Chaque compteur
+                   reste d'un bloc ; c'est la rangée qui passe à la ligne. */
+                .bd-hud { display: flex; flex-wrap: wrap; justify-content: center;
+                    gap: 4px 18px; align-items: baseline;
                     font-weight: 800; font-variant-numeric: tabular-nums; }
+                .bd-hud > div { white-space: nowrap; }
+                @media (max-width: 480px) { .bd-hud { column-gap: 12px; } }
                 .bd-hud span { color: var(--text-muted); font-size: .8rem;
                     text-transform: uppercase; letter-spacing: .05em; }
                 .bd-hud b { font-size: 1.1rem; color: var(--text-main); }
@@ -482,52 +497,96 @@ class BoulderDash extends BaseGame {
     }
 
     dessinerTuile(g, t, x, y) {
+        // Un tunnel n'est pas un trou noir : un brun très sombre, un peu plus
+        // clair en haut — la mine se lit en creux.
+        if (t !== TUILE.ROCHE && t !== TUILE.TERRE) {
+            g.fillStyle = ENCRE.fondClair; g.fillRect(x, y, CASE, 3);
+        }
         if (t === TUILE.ROCHE) {
-            g.fillStyle = ENCRE.roche; g.fillRect(x, y, CASE, CASE);
-            g.fillStyle = ENCRE.rocheHaut; g.fillRect(x, y, CASE, 4);
+            // DES MOELLONS MAÇONNÉS : un grand en haut, deux en bas, décalés
+            // d'une case à l'autre pour que le mur ne fasse pas damier.
+            g.fillStyle = ENCRE.joint; g.fillRect(x, y, CASE, CASE);
+            const h = CASE / 2, dec = (Math.round(x / CASE) + Math.round(y / CASE)) % 2;
+            const moellon = (x0, y0, w) => {
+                g.fillStyle = ENCRE.moellon; g.fillRect(x0, y0, w, h - 3);
+                g.fillStyle = ENCRE.moellonClair; g.fillRect(x0, y0, w, 2.5);
+                g.fillStyle = ENCRE.moellonSombre; g.fillRect(x0, y0 + h - 5.5, w, 2.5);
+            };
+            const haut = dec ? y + h : y, bas = dec ? y : y + h;
+            moellon(x + 1.5, haut + 1.5, CASE - 3);
+            moellon(x + 1.5, bas + 1.5, CASE / 2 - 3);
+            moellon(x + CASE / 2 + 1.5, bas + 1.5, CASE / 2 - 3);
         } else if (t === TUILE.TERRE) {
             g.fillStyle = ENCRE.terre; g.fillRect(x, y, CASE, CASE);
-            // DES GRAINS, et non un aplat : la terre doit se distinguer d'un
-            // mur au premier coup d'œil, et la couleur seule ne suffit jamais.
-            g.fillStyle = ENCRE.terreClair;
-            for (let i = 0; i < 7; i++) {
+            // DES GRAINS ET DES CAILLOUX, et non un aplat : la terre doit se
+            // distinguer d'un mur au premier coup d'œil, et la couleur seule
+            // ne suffit jamais.
+            for (let i = 0; i < 9; i++) {
                 const a = (Math.round(x) * 7 + Math.round(y) * 13 + i * 29) % (CASE - 8) + 4;
                 const b = (Math.round(x) * 11 + Math.round(y) * 5 + i * 17) % (CASE - 8) + 4;
-                g.fillRect(x + a, y + b, 2.5, 2.5);
+                g.fillStyle = i % 3 === 0 ? ENCRE.terreClair : ENCRE.terreSombre;
+                const r = i % 3 === 0 ? 2.2 : 1.5;
+                g.beginPath(); g.arc(x + a, y + b, r, 0, Math.PI * 2); g.fill();
             }
         } else if (t === TUILE.ROCHER) {
-            // LA PIERRE REMPLIT SA CASE, et c'est une correction d'apparence
-            // qui compte : à 0,42 de côté, elle flottait au milieu d'un carré
-            // noir, et une pierre PRISE DANS LA TERRE ressemblait à une pierre
-            // posée au fond d'un trou. On ne peut pas anticiper une chute si
-            // l'on ne voit pas ce qui la retient.
+            // LA PIERRE REMPLIT SA CASE (une pierre prise dans la terre doit
+            // se voir prise), en relief : éclairée d'en haut à gauche, fendue.
             const cx = x + CASE / 2, cy = y + CASE / 2;
-            g.fillStyle = ENCRE.rocher;
-            g.beginPath(); g.arc(cx, cy, CASE * .49, 0, Math.PI * 2); g.fill();
-            g.fillStyle = ENCRE.rocherClair;
-            g.beginPath(); g.arc(cx - CASE * .15, cy - CASE * .15, CASE * .13, 0, Math.PI * 2);
-            g.fill();
+            const d = g.createRadialGradient(cx - CASE * .16, cy - CASE * .18, CASE * .04, cx, cy, CASE * .5);
+            d.addColorStop(0, ENCRE.rocherClair);
+            d.addColorStop(.55, ENCRE.rocher);
+            d.addColorStop(1, ENCRE.rocherSombre);
+            g.fillStyle = d;
+            g.beginPath(); g.ellipse(cx, cy + 1, CASE * .49, CASE * .46, 0, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = 'rgba(40, 30, 25, .55)'; g.lineWidth = 1.5; g.lineCap = 'round';
+            g.beginPath();
+            g.moveTo(cx + CASE * .08, cy - CASE * .3); g.lineTo(cx - CASE * .03, cy - CASE * .05);
+            g.lineTo(cx + CASE * .12, cy + CASE * .16);
+            g.stroke();
         } else if (t === TUILE.DIAMANT) {
-            const cx = x + CASE / 2, cy = y + CASE / 2, R = CASE * .5;
+            // UN CRISTAL TAILLÉ : une table claire, deux flancs, une pointe
+            // sombre, un liseré blanc et une étincelle.
+            const cx = x + CASE / 2, cy = y + CASE / 2, R = CASE * .46;
+            const haut = cy - R * .55, ceinture = cy - R * .1;
             g.fillStyle = ENCRE.diamant;
             g.beginPath();
-            g.moveTo(cx, cy - R); g.lineTo(cx + R * .85, cy);
-            g.lineTo(cx, cy + R); g.lineTo(cx - R * .85, cy);
-            g.closePath(); g.fill();
+            g.moveTo(cx - R * .55, haut); g.lineTo(cx + R * .55, haut); g.lineTo(cx + R, ceinture);
+            g.lineTo(cx, cy + R); g.lineTo(cx - R, ceinture); g.closePath(); g.fill();
             g.fillStyle = ENCRE.diamantClair;
             g.beginPath();
-            g.moveTo(cx, cy - R); g.lineTo(cx + R * .36, cy - R * .25);
-            g.lineTo(cx, cy + R * .1); g.lineTo(cx - R * .36, cy - R * .25);
+            g.moveTo(cx - R * .55, haut); g.lineTo(cx + R * .55, haut); g.lineTo(cx + R * .3, ceinture);
+            g.lineTo(cx - R * .3, ceinture); g.closePath(); g.fill();
+            g.fillStyle = ENCRE.diamantSombre;
+            g.beginPath();
+            g.moveTo(cx + R * .3, ceinture); g.lineTo(cx + R, ceinture); g.lineTo(cx, cy + R); g.closePath(); g.fill();
+            g.strokeStyle = 'rgba(255, 255, 255, .85)'; g.lineWidth = 1.2;
+            g.beginPath();
+            g.moveTo(cx - R * .55, haut); g.lineTo(cx + R * .55, haut); g.lineTo(cx + R, ceinture);
+            g.lineTo(cx, cy + R); g.lineTo(cx - R, ceinture); g.closePath(); g.stroke();
+            g.fillStyle = '#ffffff';
+            const ex = cx + R * .62, ey = haut - 1;
+            g.beginPath();
+            g.moveTo(ex, ey - 4); g.lineTo(ex + 1.2, ey - 1.2); g.lineTo(ex + 4, ey); g.lineTo(ex + 1.2, ey + 1.2);
+            g.lineTo(ex, ey + 4); g.lineTo(ex - 1.2, ey + 1.2); g.lineTo(ex - 4, ey); g.lineTo(ex - 1.2, ey - 1.2);
             g.closePath(); g.fill();
         } else if (t === TUILE.SORTIE) {
+            // UNE PORTE DE BOIS DANS SON CADRE. Fermée : des planches.
+            // Ouverte : la galerie, et une lumière verte au fond.
             const ouverte = this.etat && this.etat.ouverte;
-            g.fillStyle = ouverte ? ENCRE.sortie : ENCRE.sortieFermee;
-            g.fillRect(x + 3, y + 2, CASE - 6, CASE - 2);
-            g.fillStyle = ENCRE.fond;
-            g.fillRect(x + 10, y + 11, CASE - 20, CASE - 11);
+            g.fillStyle = ENCRE.boisSombre;
+            g.fillRect(x + 2, y + 1, CASE - 4, CASE - 1);
             if (ouverte) {
-                g.fillStyle = '#86efac';
-                g.fillRect(x + 10, y + 11, CASE - 20, 3);
+                const l = g.createRadialGradient(x + CASE / 2, y + CASE * .62, 1, x + CASE / 2, y + CASE * .62, CASE * .42);
+                l.addColorStop(0, '#bbf7d0'); l.addColorStop(.5, ENCRE.sortie); l.addColorStop(1, '#052e16');
+                g.fillStyle = l;
+                g.fillRect(x + 7, y + 7, CASE - 14, CASE - 7);
+            } else {
+                g.fillStyle = ENCRE.bois;
+                g.fillRect(x + 7, y + 7, CASE - 14, CASE - 7);
+                g.fillStyle = ENCRE.boisSombre;
+                for (let k = 1; k < 3; k++) g.fillRect(x + 7 + k * (CASE - 14) / 3 - .6, y + 7, 1.2, CASE - 7);
+                g.fillStyle = ENCRE.sortieFermee;
+                g.fillRect(x + 7, y + CASE * .55, CASE - 14, 2);
             }
         }
     }

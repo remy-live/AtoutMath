@@ -13710,3 +13710,18 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   avec l'allée indigo ; elle devient lavande, chiffre nuit (13 de contraste).
 - Épreuve : `tests/labyrintheDecors.test.mjs` (4, dont deux qui CALCULENT le
   contraste décor par décor), vue tomber.
+
+**Fait, remarque 135 — 8/30, Boulder Math (v1347)** :
+
+- AVANT (`tools/sondeMine.mjs boulder`) : des tuiles plates qui reprenaient
+  les couleurs du jeu de 1984 dont celui-ci reprend le principe — murs
+  d'acier bleu, terre orange à grains, pierres en disques gris-bleu.
+- APRÈS : une mine à soi. Murs de moellons maçonnés (le mur du bord mesuré
+  rgb(43, 35, 32), le bleu ne domine plus), terre brune à cailloux, tunnels
+  bruns et non bleu nuit, rochers en relief et fendus, diamants taillés à
+  facettes, porte de bois dans son cadre. Ce que nomme la consigne reste
+  vrai : rochers GRIS, diamants BLEUS, porte qui devient VERTE.
+- En chemin, au téléphone : « Diamants 0 / 5 » se coupait en deux lignes
+  (le « 5 » sous le « 0 / »), avant comme après. Chaque compteur reste d'un
+  bloc.
+- Épreuve : `tests/boulderMathDessin.test.mjs` (4), vue tomber.
