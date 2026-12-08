@@ -93,6 +93,21 @@ function auCoeur(el, x, y) {
     return dx * dx + dy * dy <= COEUR * COEUR;
 }
 
+// LES BAMBOUS DU DÉCOR : trois tiges à nœuds et quelques feuilles, en
+// silhouette. Le bord droit est le même dessin retourné. En images de
+// données — la politique du site permet `data:`.
+const BAMBOUS = (miroir) => 'data:image/svg+xml,' + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' width='130' height='600' viewBox='0 0 130 600'>"
+    + (miroir ? "<g transform='translate(130 0) scale(-1 1)'>" : "<g>")
+    + "<g fill='#0a1f1d'><rect x='12' y='0' width='14' height='600' rx='4'/>"
+    + "<rect x='52' y='70' width='10' height='530' rx='4'/>"
+    + "<rect x='90' y='-20' width='16' height='620' rx='4'/>"
+    + "<path d='M26 140q32-20 56-8q-28 4-56 15zM62 260q-36-15-56 0q26-2 56 7zM106 95q-28-22-50-13q24 2 50 19zM26 390q30-15 52-4q-26 2-52 11zM106 330q26-18 22-30q-8 16-22 22z'/></g>"
+    + "<g stroke='#1d3f39' stroke-width='3'><path d='M12 110h14M12 230h14M12 350h14M12 470h14M52 170h10M52 300h10M52 430h10M90 70h16M90 200h16M90 330h16M90 460h16'/></g>"
+    + "</g></svg>");
+const BAMBOUS_GAUCHE = BAMBOUS(false);
+const BAMBOUS_DROITE = BAMBOUS(true);
+
 class Ninja extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'ninja');
@@ -144,7 +159,20 @@ class Ninja extends BaseGame {
                 .nj-scene {
                     position: relative; flex: 1; width: 100%; min-height: 0;
                     overflow: hidden; border-radius: 14px;
-                    background: var(--bg-plateau); box-shadow: var(--shadow-md);
+                    /* LA BAMBOUSERAIE AU CRÉPUSCULE (remarque 135, jeu 5/30).
+                       AVANT : une zone BLANCHE, vide à l'ouverture — les bulles
+                       n'arrivent qu'après un temps, et l'élève regardait un
+                       rectangle nu. APRÈS : un ciel de soir, une lune, des
+                       bambous en silhouette aux deux bords et une brume au
+                       sol. Les bulles violettes s'y détachent. Le stand de
+                       fête foraine (mode « positifs ») garde son décor. */
+                    background:
+                        radial-gradient(circle at 80% 18%, rgba(254, 249, 195, .95) 0 4.5%, rgba(254, 240, 138, .16) 5%, transparent 11%),
+                        url("${BAMBOUS_GAUCHE}") left bottom / auto 100% no-repeat,
+                        url("${BAMBOUS_DROITE}") right bottom / auto 100% no-repeat,
+                        linear-gradient(180deg, transparent 72%, rgba(226, 232, 240, .16) 100%),
+                        linear-gradient(180deg, #0f2a3d 0%, #1e4d5c 58%, #2b6352 100%);
+                    box-shadow: var(--shadow-md);
                     touch-action: none; cursor: crosshair;
                 }
                 /* LE STAND DE FÊTE FORAINE. Le désert western disait « western »
@@ -225,7 +253,15 @@ class Ninja extends BaseGame {
                     width: clamp(66px, 17cqw, 118px); height: clamp(66px, 17cqw, 118px);
                     border-radius: 50%; font-size: clamp(13px, 3.4cqw, 21px);
                 }
-                .nj-obj--bulle { background: radial-gradient(circle at 35% 30%, #a78bfa, #6d28d9); box-shadow: 0 4px 0 rgba(0,0,0,.24); }
+                /* Une bulle de savon violette : un reflet en haut à gauche, un
+                   liseré clair, une ombre portée sur le décor. */
+                .nj-obj--bulle {
+                    background:
+                        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .75) 0 9%, transparent 10%),
+                        radial-gradient(circle at 35% 30%, #c4b5fd, #7c3aed 62%, #5b21b6);
+                    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35), 0 6px 14px rgba(0, 0, 0, .35);
+                    text-shadow: 0 1px 2px rgba(30, 10, 60, .8);
+                }
                 /* LE COMPTE À REBOURS, ÉCRIT AUTOUR DE LA CIBLE.
                    Une bulle qui redescend montre son délai : on VOIT qu'elle
                    va sortir. Une cible du stand, elle, se baissait d'un coup,

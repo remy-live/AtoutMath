@@ -13657,3 +13657,21 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
 - Les règles, redites des deux côtés : un diviseur tapé, « Couper », deux
   facteurs barrés, l'égalité en colonnes, et la fraction simplifiée compte.
 - Épreuve : `tests/samouraiDessin.test.mjs` (3), vue tomber.
+
+**Fait, remarque 135 — 5/30, le Ninja des Relatifs (v1344)** :
+
+- MESURÉ AVANT (`tools/sondeNinja.mjs`, au poste et à 390 px) : à
+  l'ouverture, une scène BLANCHE (couleur dominante de la photo :
+  rgb(255, 255, 255)), vide le temps que les premières bulles arrivent.
+- APRÈS : une bambouseraie au crépuscule — un ciel du soir, une lune, des
+  bambous en silhouette aux deux bords, une brume au sol (dominante
+  rgb(10, 31, 29)). Les bulles prennent un reflet et une ombre portée ; leur
+  calcul se lit à 5,8 de contraste sur les pixels (5,25 avant : on ne perd
+  rien). Le Ninja des Zéros, qui partage le moteur, prend le même décor ; le
+  stand de fête foraine garde le sien.
+- En chemin : la première sonde mesurait le contraste d'une bulle EN
+  MOUVEMENT et rendait 1,03 — le fond contre lui-même. Elle mesure une
+  copie immobile. Et la première épreuve lisait la règle CSS jusqu'à la
+  première accolade, celle d'une interpolation : elle tombait sur du code
+  sain.
+- Épreuve : `tests/ninjaDecor.test.mjs` (2), vue tomber.
