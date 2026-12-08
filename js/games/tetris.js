@@ -22,6 +22,58 @@ const COLORS = [
     '#c8d6e5'  // 9: Light Slate
 ];
 
+/** Une couleur « #rrggbb » mêlée de noir (k < 0) ou de blanc (k > 0). */
+function nuance(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    const v = [n >> 16, (n >> 8) & 255, n & 255].map((c) => Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k));
+    return 'rgb(' + v.join(', ') + ')';
+}
+
+/**
+ * UNE TUILE NUMÉROTÉE, EN RELIEF (remarque 135, jeu 2/30). AVANT : un carré
+ * plat aux coins ronds, un bandeau plus clair, le chiffre en noir — illisible
+ * sur le violet du 8. APRÈS : une tuile vue d'un peu au-dessus. Sa tranche
+ * sombre dépasse en bas, son dessus va du clair au franc, un reflet court le
+ * long du bord haut, et le chiffre est BLANC CERNÉ DE NUIT — lisible sur les
+ * neuf couleurs.
+ */
+function dessinerTuile(ctx, bx, by, bs, valeur, police) {
+    const couleur = COLORS[valeur];
+    const r = Math.max(4, bs * 0.2);
+    const joint = Math.max(1.5, bs * 0.05);
+    const tranche = Math.max(3, bs * 0.11);
+    const x = bx + joint, y = by + joint, w = bs - 2 * joint, h = bs - 2 * joint;
+    ctx.save();
+    ctx.fillStyle = nuance(couleur, -0.42);
+    drawRoundRect(ctx, x, y + tranche, w, h - tranche, r);
+    ctx.fill();
+    const g = ctx.createLinearGradient(x, y, x + w, y + h);
+    g.addColorStop(0, nuance(couleur, 0.38));
+    g.addColorStop(1, couleur);
+    ctx.fillStyle = g;
+    drawRoundRect(ctx, x, y, w, h - tranche, r);
+    ctx.fill();
+    const reflet = Math.max(1, bs * 0.045);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+    ctx.lineWidth = reflet;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + r, y + reflet * 1.2);
+    ctx.lineTo(x + w - r, y + reflet * 1.2);
+    ctx.stroke();
+    ctx.font = '900 ' + Math.round(bs * 0.56) + 'px ' + police;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(2.5, bs * 0.1);
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.88)';
+    const cx = x + w / 2, cy = y + (h - tranche) / 2 + bs * 0.03;
+    ctx.strokeText(valeur, cx, cy);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(valeur, cx, cy);
+    ctx.restore();
+}
+
 function drawRoundRect(ctx, x, y, width, height, radius) {
     ctx.beginPath();
     ctx.moveTo(x + radius, y);
@@ -93,12 +145,24 @@ class Tetris extends BaseGame {
                     display: flex; align-items: center; justify-content: center;
                     min-width: 0; min-height: 0;
                 }
+                /* LE PUITS (remarque 135, jeu 2/30). AVANT : une grille blanche
+                   nue au trait gris, sur le fond de la page. APRÈS : un puits de
+                   nuit encadré, où les tuiles se détachent — le fond est peint
+                   par draw(), le cadre ici. */
                 .tetris-canvas-area canvas {
                     display: block; border-radius: 12px;
-                    background: var(--bg-panel);
-                    border: 2px solid var(--border);
-                    box-shadow: inset 0 4px 12px rgba(0,0,0,.06);
+                    background: #12123a;
+                    border: 2px solid #312e81;
+                    box-shadow: 0 0 0 4px color-mix(in srgb, #312e81 22%, transparent),
+                        0 10px 24px rgba(15, 23, 42, .28);
                 }
+                /* LA CIBLE, le seul nombre qu'on regarde en jouant : une
+                   plaque sombre au chiffre doré, comme le puits. */
+                /* Deux classes : « .tetris-panel », déclarée plus bas, l'emportait
+                   à égalité (mesuré : la plaque restait blanche). */
+                .tetris-panel.tetris-panel--cible { background: linear-gradient(160deg, #1e1b4b, #12123a); border-color: #312e81; }
+                .tetris-panel.tetris-panel--cible h2 { color: #c7d2fe; }
+                .tetris-panel--cible #tetris-target-val { color: #fbbf24; }
                 .tetris-infos {
                     grid-area: infos; display: flex; flex-direction: column; gap: 10px;
                     min-width: 0; min-height: 0;
@@ -151,8 +215,10 @@ class Tetris extends BaseGame {
                 .tetris-regle { display: flex; align-items: center; gap: 10px; margin-top: 14px;
                     color: #e2e8f0; font-weight: 700; font-size: 1.05rem; }
                 .tetris-demo-bloc {
-                    width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center;
-                    justify-content: center; font-weight: 900; font-size: 1.3rem; color: #1c2833;
+                    width: 40px; height: 40px; border-radius: 9px; display: flex; align-items: center;
+                    justify-content: center; font-weight: 900; font-size: 1.3rem; color: #fff;
+                    text-shadow: 0 0 3px #0f172a, 0 1px 0 #0f172a;
+                    box-shadow: inset 0 -5px 0 rgba(15, 23, 42, .32), inset 0 2px 0 rgba(255, 255, 255, .5);
                 }
 
                 /* Écran haut et étroit (téléphone) : la colonne de droite
@@ -196,7 +262,7 @@ class Tetris extends BaseGame {
                     </div>
 
                     <div class="tetris-infos">
-                        <div class="tetris-panel">
+                        <div class="tetris-panel tetris-panel--cible">
                             <h2>Cible</h2>
                             <div id="tetris-target-val" class="tetris-value">?</div>
                         </div>
@@ -799,31 +865,7 @@ class Tetris extends BaseGame {
         const police = getComputedStyle(document.body).fontFamily;
         matrix.forEach((row, y) => {
             row.forEach((value, x) => {
-                if (value !== 0) {
-                    const bx = (x + offset.x) * bs;
-                    const by = (y + offset.y) * bs;
-                    const r = Math.max(3, bs * 0.18);
-
-                    context.fillStyle = COLORS[value];
-                    drawRoundRect(context, bx + 1, by + 1, bs - 2, bs - 2, r);
-                    context.fill();
-
-                    context.fillStyle = 'rgba(255,255,255,0.22)';
-                    drawRoundRect(context, bx + 1, by + 1, bs - 2, bs / 3, r);
-                    context.fill();
-
-                    context.fillStyle = 'rgba(0,0,0,0.1)';
-                    drawRoundRect(context, bx + 1, by + bs - bs / 3 - 1, bs - 2, bs / 3, r);
-                    context.fill();
-
-                    // Le chiffre suit la case : figé à 20 px, il devenait
-                    // minuscule dans une grande case et débordait d'une petite.
-                    context.fillStyle = '#1c2833';
-                    context.font = `900 ${Math.round(bs * 0.6)}px ${police}`;
-                    context.textAlign = 'center';
-                    context.textBaseline = 'middle';
-                    context.fillText(value, bx + bs / 2, by + bs / 2 + bs * 0.04);
-                }
+                if (value !== 0) dessinerTuile(context, (x + offset.x) * bs, (y + offset.y) * bs, bs, value, police);
             });
         });
     }
@@ -857,13 +899,19 @@ class Tetris extends BaseGame {
         const bs = this.BLOCK_SIZE, W = bs * this.COLS, H = bs * this.ROWS;
         this.ctx.clearRect(0, 0, W, H);
 
-        this.ctx.strokeStyle = 'rgba(100, 116, 139, 0.14)';
+        // LE FOND DU PUITS : la nuit, plus claire en haut ; une colonne sur
+        // deux à peine éclairée, pour viser sans compter les cases.
+        const fond = this.ctx.createLinearGradient(0, 0, 0, H);
+        fond.addColorStop(0, '#1e1b4b');
+        fond.addColorStop(1, '#0b1026');
+        this.ctx.fillStyle = fond;
+        this.ctx.fillRect(0, 0, W, H);
+        this.ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+        for (let i = 0; i < this.COLS; i += 2) this.ctx.fillRect(i * bs, 0, bs, H);
+        this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
         this.ctx.lineWidth = 1;
-        for (let i = 0; i <= this.COLS; i++) {
-            this.ctx.beginPath(); this.ctx.moveTo(i * bs, 0); this.ctx.lineTo(i * bs, H); this.ctx.stroke();
-        }
-        for (let i = 0; i <= this.ROWS; i++) {
-            this.ctx.beginPath(); this.ctx.moveTo(0, i * bs); this.ctx.lineTo(W, i * bs); this.ctx.stroke();
+        for (let i = 1; i < this.ROWS; i++) {
+            this.ctx.beginPath(); this.ctx.moveTo(0, i * bs + 0.5); this.ctx.lineTo(W, i * bs + 0.5); this.ctx.stroke();
         }
 
         this.drawMatrix(this.grid, { x: 0, y: 0 }, this.ctx);
@@ -872,12 +920,19 @@ class Tetris extends BaseGame {
             const f = this.positionFantome();
             if (f) {
                 this.ctx.save();
-                this.ctx.globalAlpha = 0.26;
+                // LE FANTÔME : le contour pointillé de la pièce, à sa couleur —
+                // un aplat pâle se perdait sur le fond de nuit.
+                this.ctx.setLineDash([Math.max(3, bs * 0.14), Math.max(3, bs * 0.1)]);
+                this.ctx.lineWidth = 2;
                 this.player.matrix.forEach((row, y) => row.forEach((v, x) => {
                     if (!v) return;
+                    this.ctx.globalAlpha = 0.14;
                     this.ctx.fillStyle = COLORS[v];
-                    drawRoundRect(this.ctx, (x + f.x) * bs + 2, (y + f.y) * bs + 2, bs - 4, bs - 4, Math.max(3, bs * 0.18));
+                    drawRoundRect(this.ctx, (x + f.x) * bs + 3, (y + f.y) * bs + 3, bs - 6, bs - 6, Math.max(3, bs * 0.18));
                     this.ctx.fill();
+                    this.ctx.globalAlpha = 0.9;
+                    this.ctx.strokeStyle = COLORS[v];
+                    this.ctx.stroke();
                 }));
                 this.ctx.restore();
             }

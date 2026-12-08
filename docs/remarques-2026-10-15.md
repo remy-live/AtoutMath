@@ -13602,3 +13602,23 @@ mots-clefs de Mathy).
   entrer au carnet, toutes les cartes tiennent dans l'arène.
 - Épreuve : `tests/memoryDessin.test.mjs` (4), vue tomber sur quatre
   défauts remis.
+
+**Fait, remarque 135 — 2/30, La Chute des Nombres (v1341)** :
+
+- MESURÉ AVANT (`tools/sondeChuteDesNombres.mjs`, au poste et à 390 px) :
+  un plateau BLANC (le canevas ne peignait rien, la page se voyait au
+  travers — luminance 255), quadrillé au trait gris ; des carrés plats, le
+  chiffre en noir — sur le violet du 8, il se devinait ; un fantôme en aplat
+  pâle ; la cible sur une plaque blanche comme les autres.
+- APRÈS : un puits de nuit encadré, une colonne sur deux à peine éclairée
+  pour viser sans compter ; des tuiles en relief (tranche sombre, dessus du
+  clair au franc, reflet) ; chaque chiffre BLANC CERNÉ DE NUIT, lisible sur
+  les neuf couleurs (240 chiffres relevés au poste, 210 au téléphone : tous
+  blancs, tous cernés, 20 px au moins) ; un fantôme en pointillés à la
+  couleur de la pièce ; la cible sur une plaque sombre au chiffre doré.
+  L'aperçu « suivant » et l'écran d'accueil prennent les mêmes tuiles.
+- Les règles ne changent pas : la sonde pose des pièces au pavé, elles
+  tombent, s'associent, le score monte.
+- En chemin : la plaque de la cible restait blanche — « .tetris-panel »,
+  déclarée plus bas, l'emportait à égalité. Deux classes.
+- Épreuve : `tests/chuteDesNombresDessin.test.mjs` (4), vue tomber.
