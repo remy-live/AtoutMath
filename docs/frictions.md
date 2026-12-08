@@ -16,7 +16,10 @@ discute avec Rémy).
 **Quand** : au moment où ça arrive. Après, on ne s'en souvient plus — et une
 friction qu'on ne peut plus décrire ne se corrige pas.
 
-**Format** : un titre en gras, la date, puis quatre lignes.
+**Format** : un titre `## Titre — date`, puis quatre lignes. (Écrit autrement —
+en gras, sans `## `, la date sur la ligne d'après —, le titre passait sous le
+rappel de début de session : le 8 décembre, il en voyait 43 sur 435.
+`node tools/frictions.mjs --normaliser` remet tout d'aplomb.)
 
 - *Ce que je voulais faire* — la tâche, pas l'outil.
 - *Ce qui a coûté* — en minutes, en allers-retours, en essais ratés. Chiffré.
@@ -24,7 +27,9 @@ friction qu'on ne peut plus décrire ne se corrige pas.
 - *Ce qui manque* — l'outil qu'on aurait voulu avoir. Une phrase, pas un devis.
 
 `/distill` lit ce fichier, regroupe ce qui se ressemble et fabrique ce qui
-manque.
+manque. Une entrée traitée se FERME : `## ~~Titre~~ — date`, et sous le titre
+ce qui la remplace — `node tools/frictions.mjs --fermer <fermetures.json>` le
+fait, et `node tools/frictions.mjs` dit ce qui reste et ce qui récidive.
 
 ---
 
@@ -123,7 +128,9 @@ manque.
   il ramasse les jetons de couleur dans tout `css/`, pas seulement dans
   `base.css`.
 
-## **L'outil d'écriture réécrit mes séquences d'échappement** — 2026-09-26
+## ~~L'outil d'écriture réécrit mes séquences d'échappement~~ — 2026-09-26
+
+- *Fermée le 8 décembre 2026* — la règle est écrite au CLAUDE.md, § 6 : « on écrit les caractères français DIRECTEMENT, jamais en séquences d'échappement ».
 
 - **Ce que je voulais faire** : écrire un fichier JavaScript contenant `\u2019`
   en toutes lettres, puis le retoucher par script.
@@ -136,7 +143,9 @@ manque.
   qu'on l'aura vérifiée — on écrit les caractères français DIRECTEMENT, jamais
   en séquences d'échappement, et l'on relit le fichier avant de le retoucher.
 
-## **Retoucher un fichier pendant que le harnais tourne invalide la mesure** — 2026-09-26
+## ~~Retoucher un fichier pendant que le harnais tourne invalide la mesure~~ — 2026-09-26
+
+- *Fermée le 8 décembre 2026* — `node tools/harnais.mjs` note l'empreinte de l'arbre au départ et à l'arrivée ; `--dire`, juste avant le commit, répond « VALABLE » ou nomme les fichiers qui ont bougé depuis (mesuré : un fichier retouché → PÉRIMÉ, nommé ; remis → VALABLE).
 
 - **Ce que je voulais faire** : occuper les quatre minutes de `npm test` en
   relisant le code que je venais d'écrire.
@@ -151,7 +160,7 @@ manque.
   mesuré, et qu'une commande de fin de course refuse de committer si l'arbre a
   bougé depuis — au lieu de compter sur ma mémoire.
 
-## **Un essai unitaire ne voit pas deux unités de temps qui se croisent** — 2026-09-26
+## Un essai unitaire ne voit pas deux unités de temps qui se croisent — 2026-09-26
 
 - **Ce que je voulais faire** : faire voyager un horodatage du navigateur de
   l'élève jusqu'à la fiche du professeur.
@@ -168,7 +177,7 @@ manque.
   qui compare ce que le client écrit et ce que le serveur rend, champ par champ,
   pour tout ce qui traverse.
 
-## **J'ai cru un outil sur parole, et j'ai accusé du code juste** — 2026-09-26
+## J'ai cru un outil sur parole, et j'ai accusé du code juste — 2026-09-26
 
 - **Ce que je voulais faire** : dire à Rémy ce qui restait à réparer.
 - **Ce qui a coûté** : `apercusVides.mjs` signalait huit aperçus « vides ». Je
@@ -188,7 +197,7 @@ manque.
   Et le corollaire, qui est pour moi : on ne rapporte pas le verdict d'un outil
   à Rémy sans avoir regardé la chose elle-même.
 
-## **Une grille se défait en silence quand on lui ajoute un enfant** — 2026-09-26
+## Une grille se défait en silence quand on lui ajoute un enfant — 2026-09-26
 
 - **Ce que je voulais faire** : ajouter une case à cocher dans la ligne d'élève
   du direct, pour donner la calculatrice à des élèves choisis.
@@ -209,7 +218,9 @@ manque.
   ajoute un enfant à une grille, on place les cases explicitement** plutôt que
   de compter sur l'ordre — c'est ce qui a été fait ici.
 
-## **`fullPage: true` ment partout où le défilement n'est pas sur le document** — 2026-09-26
+## ~~`fullPage: true` ment partout où le défilement n'est pas sur le document~~ — 2026-09-26
+
+- *Fermée le 8 décembre 2026* — `s.photo(sélecteur, fichier)` (tools/sonde.mjs) photographie un ÉLÉMENT après l'avoir amené sous les yeux, jamais par `fullPage`.
 
 - **Ce que je voulais faire** : capturer un écran entier du professeur.
 - **Ce qui a coûté** : dans l'espace du professeur, c'est `#zone-classe` qui
@@ -221,7 +232,7 @@ manque.
   navigateur repart de zéro ») capture par ÉLÉMENT après l'avoir amené sous les
   yeux, jamais par `fullPage`.
 
-## **Un jeton de couleur fait pour le texte ne va pas sous du blanc** — 2026-09-26
+## Un jeton de couleur fait pour le texte ne va pas sous du blanc — 2026-09-26
 
 - **Ce que je voulais faire** : colorer un bouton et deux cartes.
 - **Ce qui a coûté** : trois contrastes sous le seuil, trouvés par un agent et
@@ -238,7 +249,7 @@ manque.
   positifs sur six parce que ce dépôt emploie beaucoup de dégradés et de
   `color-mix`, invisibles à une lecture de propriété.
 
-## **Le centrage en flex mange le haut, et on le repaie écran par écran** — 2026-09-26
+## Le centrage en flex mange le haut, et on le repaie écran par écran — 2026-09-26
 
 - **Ce que je voulais faire** : centrer un contenu dans une zone qui défile.
 - **Ce qui a coûté** : quatre écrans distincts avec la même panne, trouvés en un
@@ -255,7 +266,7 @@ manque.
   lit les feuilles de style et signale la paire `overflow: auto` + `center` sans
   `safe` coûterait dix lignes et fermerait la famille entière.
 
-## **Le navigateur décide où l'on regarde, et personne ne le lui a retiré** — 2026-09-27
+## Le navigateur décide où l'on regarde, et personne ne le lui a retiré — 2026-09-27
 
 - **Ce que je voulais faire** : ouvrir une fenêtre de bilan en haut.
 - **Ce qui a coûté** : deux tentatives. Poser `scrollTop = 0` à la pose ne suffit
@@ -269,7 +280,9 @@ manque.
   le centrage en flex : une valeur par défaut du navigateur, raisonnable
   ailleurs, fausse ici.
 
-## **Une cible tactile ne se mesure pas avec une souris** — 2026-09-27
+## ~~Une cible tactile ne se mesure pas avec une souris~~ — 2026-09-27
+
+- *Fermée le 8 décembre 2026* — `ouvrirSonde` met `hasTouch` et `isMobile` par défaut sous 768 px (tools/sonde.mjs, en tête du fichier).
 
 - **Ce que je voulais faire** : vérifier que les boutons font 44 px.
 - **Ce qui a coûté** : deux agents sur quatre ont d'abord rendu des listes
@@ -288,7 +301,9 @@ manque.
   de tableau : neuf colonnes dans 360 px ne feront jamais 44 px chacune, et les
   signaler rend cinquante-huit fausses pistes par exercice.
 
-## **Un `pkill` par motif tue aussi ce qu'on vient de lancer** — 2026-09-27
+## ~~Un `pkill` par motif tue aussi ce qu'on vient de lancer~~ — 2026-09-27
+
+- *Fermée le 8 décembre 2026* — chaque `ouvrirSonde` lance son site en `detached`, et `s.fermer()` ne tue que SON groupe de processus — plus de `pkill` par motif.
 
 - **Ce que je voulais faire** : faire le ménage des serveurs d'essai avant de
   relancer un balayage.
@@ -303,7 +318,7 @@ manque.
   serveurs QU'ON A LAISSÉS, nommément — jamais par motif de ligne de commande.
   En attendant : on ne fait pas le ménage dans la commande qui lance.
 
-## **Une règle de tableau nommait la classe, pas le tableau** — 2026-09-27
+## Une règle de tableau nommait la classe, pas le tableau — 2026-09-27
 
 - **Ce que je voulais faire** : cacher la colonne « Vu » sur téléphone.
 - **Ce qui a coûté** : la règle s'écrivait `.ec-table th:nth-child(4)`, c'est-à-
@@ -336,7 +351,7 @@ manque.
 
 - **FERMÉE PAR UN HOOK** — 2026-09-28. `tools/hooks/verifierSyntaxe.sh` passe `node --check` sur tout fichier JavaScript écrit, en `PostToolUse` sur `Edit` et `Write`. Il se tait quand la syntaxe tient, et quand elle ne tient pas il rend le message de node SUIVI de la piste — parce que ce message désigne souvent une ligne sans rapport. MESURÉ dans les deux sens sur un gabarit contenant un accent grave dans un commentaire : refusé avec la piste, et silence sur un fichier sain. Sept occurrences dans ce dépôt avant lui.
 
-## **Une sonde qui mesure une position au lieu de refaire le geste : 95 fausses pistes sur 95** — 2026-09-27
+## Une sonde qui mesure une position au lieu de refaire le geste : 95 fausses pistes sur 95 — 2026-09-27
 
 - **Ce que je voulais faire** : balayer les 216 exercices du catalogue sur trois
   tailles d'écran et corriger ce qui ne tient pas.
@@ -358,7 +373,9 @@ manque.
   qu'un `min-height` et exclut les cases ; une sonde qui refuse aussi les
   largeurs rend cinquante lignes par exercice.
 
-## **`getComputedStyle().backgroundColor` ne rend pas du `rgb()` pour un `color-mix`** — 2026-09-27
+## ~~`getComputedStyle().backgroundColor` ne rend pas du `rgb()` pour un `color-mix`~~ — 2026-09-27
+
+- *Fermée le 8 décembre 2026* — `s.contrasteRendu(sélecteur)` mesure le contraste sur les PIXELS, `color-mix` compris.
 
 - **Ce que je voulais faire** : mesurer les contrastes des trois nouveaux thèmes.
 - **Ce qui a coûté** : une passe complète refaite, environ trente minutes.
@@ -373,7 +390,7 @@ manque.
   existe déjà deux fois, dans `tools/tmp/auditTheme-silencePixels.py` et dans
   `tools/tmp/ambre.mjs`.
 
-## **Un site d'essai neuf n'a pas les états qu'on veut mesurer** — 2026-09-27
+## Un site d'essai neuf n'a pas les états qu'on veut mesurer — 2026-09-27
 
 - **Ce que je voulais faire** : vérifier ma correction du mot « rien depuis
   N min » du direct, que l'audit avait mesuré à 4,24 en thème océan.
@@ -388,7 +405,9 @@ manque.
   semaine dernière. Sans ça, tout écran qui dépend de l'âge d'une donnée est
   hors de portée d'une sonde, et c'est la moitié du direct.
 
-## **Deux sondes sur le même site d'essai se marchent dessus** — 2026-09-27
+## ~~Deux sondes sur le même site d'essai se marchent dessus~~ — 2026-09-27
+
+- *Fermée le 8 décembre 2026* — chaque `ouvrirSonde` monte son propre site d'essai, sur une base neuve.
 
 - **Ce que je voulais faire** : enchaîner deux passes de mesure sur un site déjà
   monté, pour ne pas repayer le démarrage de PHP.
@@ -402,7 +421,7 @@ manque.
   d'un `siteEssai` neuf**, ou bien elle dit dans son titre qu'elle mesure un site
   déjà joué.
 
-## **Un balayage tire une question au hasard, donc il ne voit qu'un exercice sur six** — 2026-09-27
+## Un balayage tire une question au hasard, donc il ne voit qu'un exercice sur six — 2026-09-27
 
 - **Ce que je voulais faire** : vérifier un défaut que le balayage venait de
   signaler dans « Les Fonctions » — deux cibles de 38 x 26.
@@ -419,7 +438,7 @@ manque.
   **parcourir les valeurs de `params.quoi`** au lieu d'en tirer une. Un exercice
   à sept formes demande sept écrans, pas un.
 
-## **`onExit` du meneur n'est pas appelé quand on ferme par la croix** — 2026-09-27
+## `onExit` du meneur n'est pas appelé quand on ferme par la croix — 2026-09-27
 
 - **Ce que je voulais faire** : ramener au menu de la boîte à jeux quand le
   joueur referme un jeu.
@@ -436,7 +455,7 @@ manque.
   dire « attention : `#btn-close-game` ne passe pas par ici ». Tout écran qui
   rend la main après une partie retombera dans ce trou.
 
-## **Un outil qui compare tout rend dix-neuf faux positifs ; celui qui pose la bonne question en trouve douze vrais** — 2026-09-27
+## Un outil qui compare tout rend dix-neuf faux positifs ; celui qui pose la bonne question en trouve douze vrais — 2026-09-27
 
 - **Ce que je voulais faire** : savoir si les trois nouveaux thèmes cassaient des
   contrastes dans les exercices, sans ouvrir 648 écrans.
@@ -456,7 +475,7 @@ manque.
   l'intention était écrite dans `css/base.css`, à dix lignes des jetons
   concernés. La lire d'abord aurait fait gagner la première passe entière.
 
-## **Une famille de couleur oubliée dans la feuille de style, et rien ne le dit** — 2026-09-27
+## Une famille de couleur oubliée dans la feuille de style, et rien ne le dit — 2026-09-27
 
 - **Ce que je voulais faire** : colorer les tuiles de la boîte à jeux par famille
   d'exercice.
@@ -475,7 +494,7 @@ manque.
   que chaque famille déclarée y ait sa règle, et que chaque famille rendue soit
   déclarée. Il aurait attrapé celle-ci en une seconde.
 
-## **Un réglage offert par l'activité à soixante-dix exercices, muet dans vingt et un** — 2026-09-28
+## Un réglage offert par l'activité à soixante-dix exercices, muet dans vingt et un — 2026-09-28
 
 - **Ce que je voulais faire** : répondre à Rémy — « dans le mot juste, dans les
   réglages, le clavier est proposé mais le jeu ne propose jamais le clavier
@@ -500,7 +519,7 @@ manque.
   passer sous silence. Premier verdict : six réglages partagés, deux règles
   écrites, trente et un exercices assainis.
 
-## **Deux réglages de même nom, deux réglages différents** — 2026-09-28
+## Deux réglages de même nom, deux réglages différents — 2026-09-28
 
 - **Ce que je voulais faire** : écrire une règle pour chacun des six réglages
   servis par une activité, et dire lesquels sont muets.
@@ -571,7 +590,7 @@ manque.
 
 - **À MOITIÉ FERMÉE PAR `node tools/epreuveTombe.mjs`** — 2026-09-28. Le second réflexe demandé est devenu un outil : il applique au code le remplacement qui REMET le défaut, relance l'épreuve, exige qu'elle tombe, et remet le fichier dans un `finally`. MESURÉ dans les deux sens : sur le garde des ombres indigo il annonce « elle TOMBE » ; sur une épreuve sans rapport il annonce « CETTE ÉPREUVE NE GARDE RIEN ». Le premier réflexe — chercher la FORME et non la valeur — reste une habitude, pas un outil.
 
-## **Un cadre dans un cadre a son propre état, et le réglage du parent n'y va pas** — 2026-09-28
+## Un cadre dans un cadre a son propre état, et le réglage du parent n'y va pas — 2026-09-28
 
 - **Ce que je voulais faire** : comprendre pourquoi l'aperçu de l'Atelier
   repassait en téléphone quand Rémy cliquait sur le robot.
@@ -601,7 +620,7 @@ manque.
   L'outil existe désormais : `tools/apercuDeLAtelier.mjs`, qui encode les trois
   erreurs ci-dessus pour ne pas les repayer.
 
-## **Une sonde qui choisit ses éléments par leur TAILLE mesure la décoration** — 2026-09-28
+## Une sonde qui choisit ses éléments par leur TAILLE mesure la décoration — 2026-09-28
 
 - **Ce que je voulais faire** : trouver dans quelle condition la grille du
   mathdoku s'écrase, après « pas lisible » et une capture.
@@ -625,7 +644,7 @@ manque.
   quadrillage — 1,23 à 1,56 selon le thème. « Pas lisible » disait littéralement
   ce qu'il fallait mesurer, et j'ai cherché une déformation pendant deux sondes.
 
-## **`1fr` n'est pas `minmax(0, 1fr)`, et la différence se mange en silence** — 2026-09-28
+## `1fr` n'est pas `minmax(0, 1fr)`, et la différence se mange en silence — 2026-09-28
 
 - **Ce que je voulais faire** : comprendre la capture de Rémy — un binairo à six
   colonnes, cases trois fois plus hautes que larges, grille tronquée.
@@ -651,7 +670,7 @@ manque.
   « Valider » tombait sous l'écran dans onze conditions sur trente. Une sonde
   qui change de taille de fenêtre voit des choses qu'aucune relecture ne voit.
 
-## **`getBoundingClientRect` rend la boîte, pas ce qui est peint** — 2026-09-28
+## `getBoundingClientRect` rend la boîte, pas ce qui est peint — 2026-09-28
 
 - **Ce que je voulais faire** : vérifier qu'une grille de mots croisés ne se
   pose plus par-dessus le clavier, après avoir mis le conteneur en
@@ -669,7 +688,7 @@ manque.
   elles la sonde condamne exactement la correction qu'on vient d'écrire — le
   pire moment pour une fausse alerte.
 
-## **`overflow-y: auto` ne contraint rien sans plafond** — 2026-09-28
+## `overflow-y: auto` ne contraint rien sans plafond — 2026-09-28
 
 - **Ce que je voulais faire** : comprendre pourquoi l'énoncé d'un exercice se
   peignait sous le clavier, alors que le code disait explicitement le contraire.
@@ -692,7 +711,7 @@ manque.
   rangée se déverse donc sur la suivante, et pas dehors — ce qui explique qu'on
   voie le défaut à l'écran sans qu'aucune boîte ne sorte du cadre.
 
-## **Découper n'est pas recouvrir : une sonde d'occlusion se teste sur le défaut** — 2026-09-28
+## Découper n'est pas recouvrir : une sonde d'occlusion se teste sur le défaut — 2026-09-28
 
 - **Ce que je voulais faire** : chercher moi-même les écrans où du contenu
   disparaît, au lieu d'attendre la cinquième capture de Rémy.
@@ -715,7 +734,7 @@ manque.
   conteneur peut rattraper en défilant — ce qui est un geste de plus, pas une
   perte.
 
-## **`remplacer.mjs` est tout-ou-rien, et je l'ai oublié dans un lot mixte** — 2026-09-28
+## `remplacer.mjs` est tout-ou-rien, et je l'ai oublié dans un lot mixte — 2026-09-28
 
 - **Ce que je voulais faire** : poser un halo sur les noms de points (CSS) et
   élargir le choix des places (JS), dans un même appel `--depuis`.
@@ -731,7 +750,7 @@ manque.
   deux fichiers, deux appels.** Et relire la dernière ligne de l'outil, pas la
   première : « RIEN n'est écrit » y est écrit en toutes lettres.
 
-## **Une règle CSS ordinaire a maintenant un `cssRules`, et ma sonde a compté zéro** — 2026-09-28
+## Une règle CSS ordinaire a maintenant un `cssRules`, et ma sonde a compté zéro — 2026-09-28
 
 - **Ce que je voulais faire** : compter, dans le navigateur, combien de règles
   `:hover` s'appliquent encore sur un téléphone.
@@ -752,7 +771,7 @@ manque.
   présence de propriété vieillit mal : la plateforme ajoute des propriétés, et
   la branche qu'on croyait étroite devient la branche générale.
 
-## **Un proxy de défaut doit se comporter comme le défaut** — 2026-09-28
+## Un proxy de défaut doit se comporter comme le défaut — 2026-09-28
 
 - **Ce que je voulais faire** : prouver qu'un ajusteur de taille de texte mord
   vraiment, alors que le défaut vient d'un iPhone que je n'ai pas.
@@ -771,7 +790,7 @@ manque.
   son symptôme.** Reproduire « c'est trop large » ne suffit pas si la correction
   agit sur « c'est trop grand » : on teste alors sa propre impuissance.
 
-## **Le repli d'un `var()` n'est pas un filet, c'est le prix d'une faute de nom** — 2026-09-28
+## Le repli d'un `var()` n'est pas un filet, c'est le prix d'une faute de nom — 2026-09-28
 
 - **Ce que je voulais faire** : comprendre deux boutons blancs portant un texte
   blanc, en thème sombre.
@@ -796,7 +815,7 @@ manque.
   demande au navigateur de peindre la couleur dans un canevas d'un pixel et l'on
   relit le pixel. Exact, et valable pour toutes les syntaxes à venir.
 
-## **Deux pièges déjà écrits, repayés le même jour** — 2026-09-28
+## Deux pièges déjà écrits, repayés le même jour — 2026-09-28
 
 - **L'accent grave dans un gabarit, NEUVIÈME fois.** Mon commentaire de
   correction citait les noms de jetons entre accents graves, à l'intérieur d'un
@@ -811,7 +830,7 @@ manque.
   `ps -eo pid,comm,args | awk '$2=="node" && /motif/ {print $1}' | xargs -r kill`,
   qui ne vise que les processus `node`.
 
-## **Un dégradé n'est pas une couleur, et une opacité fait partie de l'encre** — 2026-09-28
+## Un dégradé n'est pas une couleur, et une opacité fait partie de l'encre — 2026-09-28
 
 - **Ce que je voulais faire** : faire confiance à la liste de 49 exercices que
   `tools/quiEstIllisible.mjs` venait de rendre.
@@ -837,7 +856,7 @@ manque.
   la foi d'une liste, en ouvrir les cinq pires.** Trente secondes, et elles
   disent si la liste mérite qu'on la suive.
 
-## **Le nom du fichier n'est pas le nom du jeu** — 2026-09-28
+## Le nom du fichier n'est pas le nom du jeu — 2026-09-28
 
 - **Ce que je voulais faire** : élargir la prise tactile de « Relier sans
   Croiser ».
@@ -856,7 +875,7 @@ manque.
   GESTE et non le code. Une correction qu'on ne voit pas agir n'est pas une
   correction, et celle-ci n'agissait sur rien.
 
-## **Une mesure qui ne regarde qu'un thème ne voit pas le défaut d'un thème** — 2026-09-28
+## Une mesure qui ne regarde qu'un thème ne voit pas le défaut d'un thème — 2026-09-28
 
 > Rémy : « en fait il faut faire attention aux contrastes selon les modes si on
 > a pris mode nuit ou non ».
@@ -881,7 +900,7 @@ manque.
 
 ---
 
-## **La sonde s'identifie en PROFESSEUR, et l'écran de l'élève n'existe pas là** — 2026-09-28
+## La sonde s'identifie en PROFESSEUR, et l'écran de l'élève n'existe pas là — 2026-09-28
 
 - **Ce que je voulais faire** : mesurer le bouton « Signaler un problème »,
   qui ne paraît que chez un élève RATTACHÉ à une classe.
@@ -902,7 +921,7 @@ manque.
 
 ---
 
-## **Un rechargement emporte le thème, et cinq thèmes rendent le même chiffre** — 2026-09-28
+## Un rechargement emporte le thème, et cinq thèmes rendent le même chiffre — 2026-09-28
 
 - **Ce que je voulais faire** : lire les contrastes de deux écrans neufs dans
   les cinq thèmes, comme la règle du 28 septembre l'exige.
@@ -926,7 +945,7 @@ manque.
 
 ---
 
-## **Un robot muet ne casse rien : aucun essai ne peut le voir** — 2026-09-29
+## Un robot muet ne casse rien : aucun essai ne peut le voir — 2026-09-29
 
 > Rémy, capture d'iPhone : « bug avec le robot ».
 
@@ -952,7 +971,7 @@ manque.
 
 ---
 
-## **Trois fausses alertes d'affilée, et chacune a sa raison** — 2026-09-29
+## Trois fausses alertes d'affilée, et chacune a sa raison — 2026-09-29
 
 - **Ce que je voulais faire** : chercher si d'autres robots étaient muets.
 - **Ce qui a coûté** : ~30 min, à poursuivre trois défauts qui n'existaient pas.
@@ -975,7 +994,7 @@ manque.
 
 ---
 
-## **Une erreur qui n'apparaît qu'en série n'est pas forcément celle de la sonde** — 2026-09-29
+## Une erreur qui n'apparaît qu'en série n'est pas forcément celle de la sonde — 2026-09-29
 
 - **Ce qui s'est passé** : en enchaînant plusieurs robots, la page rendait
   « Cannot set properties of null (setting 'textContent') ». Seule, chaque
@@ -996,7 +1015,7 @@ manque.
 
 ---
 
-## **Le bon reproche existait, c'est le mauvais qui sortait** — 2026-09-29
+## Le bon reproche existait, c'est le mauvais qui sortait — 2026-09-29
 
 > Rémy, capture d'iPhone sur « Fractions pas à pas » : « je sais que je n'ai pas
 > simplifié mais il me dit faux ».
@@ -1020,7 +1039,7 @@ manque.
 
 ---
 
-## **Quatre fois de suite, c'est ma sonde qui avait tort** — 2026-09-29
+## Quatre fois de suite, c'est ma sonde qui avait tort — 2026-09-29
 
 - **Ce qui a coûté** : ~35 min sur une correction qui en valait dix. À chaque
   fois, un résultat alarmant venait de la sonde, pas du logiciel :
@@ -1044,7 +1063,7 @@ manque.
 
 ---
 
-**Une sonde peut passer au vert faute de sujet** — 29 septembre 2026
+## Une sonde peut passer au vert faute de sujet — 29 septembre 2026
 
 - **Ce que je voulais faire** : vérifier dans un vrai navigateur que les trois
   notations du signe fois (`×`, `·`, `*`) s'affichent bien jusqu'à l'écran.
@@ -1068,7 +1087,7 @@ manque.
 
 ---
 
-**L'accent grave, douzième fois — et cette fois c'est bash qui l'avale** — 30 septembre 2026
+## L'accent grave, douzième fois — et cette fois c'est bash qui l'avale — 30 septembre 2026
 
 - **Ce que je voulais faire** : ajouter un commentaire CSS citant une propriété
   entre accents graves, via `node tools/remplacer.mjs` lancé depuis `bash`.
@@ -1089,7 +1108,7 @@ manque.
 
 ---
 
-**Le moteur savait, l'écran ne savait pas — et aucune épreuve ne reliait les deux** — 30 septembre 2026
+## Le moteur savait, l'écran ne savait pas — et aucune épreuve ne reliait les deux — 30 septembre 2026
 
 - **Ce que je voulais faire** : ajouter un jeton au moteur de priorités (le
   moins unaire) et le voir jouable à l'écran.
@@ -1111,7 +1130,7 @@ manque.
 
 ---
 
-**Une sonde qui vise un sélecteur qui n'existe pas accuse le logiciel** — 30 septembre 2026
+## Une sonde qui vise un sélecteur qui n'existe pas accuse le logiciel — 30 septembre 2026
 
 - **Ce que je voulais faire** : vérifier au navigateur qu'une opération est
   cliquable dans le jeu des priorités.
@@ -1133,7 +1152,7 @@ manque.
 
 ---
 
-**Supposer la forme d'un retour au lieu de la lire** — 30 septembre 2026
+## Supposer la forme d'un retour au lieu de la lire — 30 septembre 2026
 
 - **Ce que je voulais faire** : afficher la liste des archives présentes sur le
   site, dans la nouvelle page d'administration.
@@ -1154,7 +1173,7 @@ manque.
 
 ---
 
-**Une épreuve qui interdit d'écrire pourquoi** — 30 septembre 2026
+## Une épreuve qui interdit d'écrire pourquoi — 30 septembre 2026
 
 - **Ce que je voulais faire** : garder, par une épreuve, que les pages des
   classes ne reviennent pas dans l'administration.
@@ -1172,7 +1191,7 @@ manque.
 
 ---
 
-**Un signe assez contrasté, et pourtant invisible** — 30 septembre 2026
+## Un signe assez contrasté, et pourtant invisible — 30 septembre 2026
 
 - **Ce que je voulais faire** : savoir POURQUOI les virgules de « Poser une
   opération » ne se voient pas, avant de les changer.
@@ -1194,7 +1213,7 @@ manque.
 
 ---
 
-**Photographier une grille que personne n'a remplie** — 30 septembre 2026
+## Photographier une grille que personne n'a remplie — 30 septembre 2026
 
 - **Ce que je voulais faire** : juger la taille d'une virgule dans la grille de
   l'addition posée — donc la voir ENTRE DES CHIFFRES, ce qui suppose d'avoir
@@ -1214,7 +1233,7 @@ manque.
 
 ---
 
-**Une épreuve qui cherche son motif trop loin** — 30 septembre 2026
+## Une épreuve qui cherche son motif trop loin — 30 septembre 2026
 
 - **Ce que je voulais faire** : garder qu'Entrée, dans le champ de recherche,
   descend dans les résultats au lieu d'ajouter le premier au parcours.
@@ -1234,7 +1253,7 @@ manque.
 
 ---
 
-**`elementFromPoint` rend aussi les ancêtres** — 30 septembre 2026
+## `elementFromPoint` rend aussi les ancêtres — 30 septembre 2026
 
 - **Ce que je voulais faire** : compter les lignes de résultat qu'une boîte
   flottante recouvre.
@@ -1251,7 +1270,7 @@ manque.
 
 ---
 
-**Le piège de l'accent grave, quatorzième fois** — 30 septembre 2026
+## Le piège de l'accent grave, quatorzième fois — 30 septembre 2026
 
 - **Ce que je voulais faire** : écrire un commentaire citant un nom de classe
   (`choice--ok`) et un nom de fichier, par `tools/remplacer.mjs`, depuis la
@@ -1275,7 +1294,7 @@ manque.
 
 ---
 
-**Une sonde qui ne joue que les réglages qu'elle pose** — 30 septembre 2026
+## Une sonde qui ne joue que les réglages qu'elle pose — 30 septembre 2026
 
 - **Ce que je voulais faire** : éprouver un exercice neuf, barreau par barreau.
 - **Ce qui a coûté** : la sonde ouvrait l'exercice avec `{ marches: [...] }` à
@@ -1295,7 +1314,7 @@ manque.
 
 ---
 
-**Une règle hors d'atteinte des épreuves** — 30 septembre 2026
+## Une règle hors d'atteinte des épreuves — 30 septembre 2026
 
 - **Ce que je voulais faire** : comprendre pourquoi « Enlever les parenthèses »
   refusait une ligne juste. Rémy : « il me compte faux ».
@@ -1317,7 +1336,7 @@ manque.
 
 ---
 
-**Trois mesures fausses de suite sur le même écran** — 30 septembre 2026
+## Trois mesures fausses de suite sur le même écran — 30 septembre 2026
 
 - **Ce que je voulais faire** : taper une ligne dans le champ de
   `litteralSaisie` et lire le verdict.
@@ -1338,7 +1357,7 @@ manque.
 
 ---
 
-**Une règle écrite dans un fichier, appliquée dans trois sur cent six** — 1er octobre 2026
+## Une règle écrite dans un fichier, appliquée dans trois sur cent six — 1er octobre 2026
 
 - **Ce que je voulais faire** : rendre au robot de démonstration un rythme et
   des phrases courtes, sur tout le logiciel.
@@ -1362,7 +1381,7 @@ manque.
 
 ---
 
-**Un harnais qui accuse le commentaire expliquant le défaut** — 1er octobre 2026
+## Un harnais qui accuse le commentaire expliquant le défaut — 1er octobre 2026
 
 - **Ce que je voulais faire** : compter les emplois fautifs de `DEMO_SPEED`.
 - **Ce qui a coûté** : cinq minutes, et une ligne de rapport fausse — mon outil
@@ -1381,7 +1400,7 @@ manque.
 
 ---
 
-**Un réglage qui voyage mais qui n'arrive nulle part** — 1er octobre 2026
+## Un réglage qui voyage mais qui n'arrive nulle part — 1er octobre 2026
 
 - **Ce que je voulais faire** : comprendre pourquoi l'aperçu du professeur,
   réglé sur « ordinateur », passait en téléphone dès qu'on cliquait le robot.
@@ -1407,7 +1426,9 @@ manque.
 
 ---
 
-**Le serveur d'essai ne pose pas la CSP, donc on ne mesure pas la vraie page** — 1er octobre 2026
+## ~~Le serveur d'essai ne pose pas la CSP, donc on ne mesure pas la vraie page~~ — 1er octobre 2026
+
+- *Fermée le 8 décembre 2026* — `tools/routeurEssai.php` pose les en-têtes de `.htaccess` au serveur d'essai, et `tools/sousLaVraiePolitique.mjs` mesure sous la vraie politique.
 
 - **Ce que je voulais faire** : ajouter un tableau et un export CSV à la page
   des billets, comme Rémy l'a demandé.
@@ -1432,7 +1453,7 @@ manque.
 
 ---
 
-**Mon propre détecteur a crié au loup sur quatre mots français** — 1er octobre 2026
+## Mon propre détecteur a crié au loup sur quatre mots français — 1er octobre 2026
 
 - **Ce qui a coûté** : le détecteur de gestionnaires d'attribut cherchait `on`
   suivi de lettres. Il a désigné `{ only = 'tout' }` et `let onglet =
@@ -1446,7 +1467,7 @@ manque.
 
 ---
 
-**La sonde accuse, et c'est la sonde qui a tort** — 1er octobre 2026
+## La sonde accuse, et c'est la sonde qui a tort — 1er octobre 2026
 
 - **Ce qui a coûté** : Rémy demandait si l'on pouvait retirer un élève. Ma
   sonde cliquait « retirer » sur une ligne, écrivait RETIRER, cliquait
@@ -1466,7 +1487,7 @@ manque.
 
 ---
 
-**J'invente les sélecteurs de mes sondes, et je recommence** — 1er octobre 2026
+## J'invente les sélecteurs de mes sondes, et je recommence — 1er octobre 2026
 
 - **Combien de fois** : ||||| (cinq, dans la même journée : `[data-classe]`,
   le « retirer » de la première ligne, `.toast`, et deux autres)
@@ -1483,7 +1504,7 @@ manque.
 
 ---
 
-**Une empreinte qui ne regarde que trois champs choisis** — 1er octobre 2026
+## Une empreinte qui ne regarde que trois champs choisis — 1er octobre 2026
 
 - **Ce que je mesurais** : si le bouton « + un exercice » atteignait le
   serveur. Ce que j'ai trouvé : **un parcours retouché dans Préparer ne
@@ -1504,7 +1525,7 @@ manque.
 
 ---
 
-**« Convertir dix échelles » en était quatre, cinq erreurs et quatre bornes** — 1er octobre 2026
+## « Convertir dix échelles » en était quatre, cinq erreurs et quatre bornes — 1er octobre 2026
 
 - **Ce que je croyais faire** : convertir dix menus déroulants en colonnes de
   cases, parce qu'un outil de cohérence les signalait tous les dix.
@@ -1554,7 +1575,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Aucun harnais ne regardait un SECOND ordinateur** — 2026-10-01
+## Aucun harnais ne regardait un SECOND ordinateur — 2026-10-01
 
 - *Ce que je voulais faire* : comprendre pourquoi un parcours créé au collège
   n'était pas sur le Mac de Rémy chez lui. Trois défauts sur la même chaîne,
@@ -1577,7 +1598,9 @@ lignes** — 2026-10-01
 
 ---
 
-**Une épreuve qui lit le commentaire au lieu du code** — 2026-10-01
+## ~~Une épreuve qui lit le commentaire au lieu du code~~ — 2026-10-01
+
+- *Fermée le 8 décembre 2026* — `sansCommentaires(source)` dans `tests/helpers.mjs` ; la règle est au CLAUDE.md, § 4.
 
 - *Ce que je voulais faire* : garder par une épreuve l'ORDRE de deux appels
   (`ramenerLaBibliotheque()` avant `monterLaBibliotheque()`), et le fait que la
@@ -1599,7 +1622,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Une épreuve qui lit du source accuse le commentaire qui explique la correction** — 2026-10-01
+## Une épreuve qui lit du source accuse le commentaire qui explique la correction — 2026-10-01
 
 - *Ce que je voulais faire* : garder par des épreuves quatre décisions qui ne
   vivent que dans le source — l'opérateur PHP, l'ordre de deux appels, la
@@ -1624,7 +1647,7 @@ lignes** — 2026-10-01
 
 ---
 
-**La sonde mesurait son propre réglage, puis son propre à-peu-près** — 2026-10-01
+## La sonde mesurait son propre réglage, puis son propre à-peu-près — 2026-10-01
 
 - *Ce que je voulais faire* : mesurer le mot du professeur de bout en bout dans
   un navigateur — l'atelier, l'écran de l'élève, le fil.
@@ -1647,7 +1670,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Un sélecteur inventé, encore — et le témoin qui l'a dit** — 2026-10-01
+## Un sélecteur inventé, encore — et le témoin qui l'a dit — 2026-10-01
 
 - *Ce que je voulais faire* : vérifier dans une sonde qu'aucune fenêtre modale
   ne s'ouvre quand on écrit un mot dans la ligne du parcours.
@@ -1670,7 +1693,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Un re-rendu au départ d'un champ vole le clic suivant** — 2026-10-01
+## Un re-rendu au départ d'un champ vole le clic suivant — 2026-10-01
 
 - *Ce que je voulais faire* : écrire un mot du professeur directement dans la
   ligne du parcours, avec deux champs — le titre, puis le texte.
@@ -1691,7 +1714,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Un panneau qui ne se dessine qu'au CLIC sur son onglet** — 2026-10-01
+## Un panneau qui ne se dessine qu'au CLIC sur son onglet — 2026-10-01
 
 - *Ce que je voulais faire* : mesurer le gestionnaire de parcours dans le
   navigateur — cocher, ranger, jeter.
@@ -1712,7 +1735,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Une sonde qui cherche une faute en trouve une autre** — 2026-10-01
+## Une sonde qui cherche une faute en trouve une autre — 2026-10-01
 
 - *Ce que je voulais faire* : vérifier que les quatre rangements rangent.
 - *Ce qui a coûté* : rien — et c'est pour cela que je le note. La sonde a
@@ -1731,7 +1754,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Une colonne ajoutée sans monter le numéro de schéma casse le site de Rémy** — 2026-10-01
+## Une colonne ajoutée sans monter le numéro de schéma casse le site de Rémy — 2026-10-01
 
 - *Ce que je voulais faire* : ajouter deux colonnes (`classes.bac_jeux`,
   `paths.supprime_le`).
@@ -1757,7 +1780,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Deux connexions SQLite ne voient pas le même schéma au même instant** — 2026-10-01
+## Deux connexions SQLite ne voient pas le même schéma au même instant — 2026-10-01
 
 - *Ce que je voulais faire* : vérifier dans `testApi.php` qu'une base à qui l'on
   arrache une colonne la retrouve au premier appel de l'API.
@@ -1775,7 +1798,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Deux écrivains, une seule ligne, deux formes différentes** — 2026-10-01
+## Deux écrivains, une seule ligne, deux formes différentes — 2026-10-01
 
 - *Ce que je voulais faire* : comprendre pourquoi une séance donnée arrivait
   chez l'élève avec « 0 exercice à faire ».
@@ -1797,7 +1820,7 @@ lignes** — 2026-10-01
   s'aperçoit qu'un lecteur doit deviner la forme, c'est qu'il y en a déjà deux —
   et le prochain lecteur, lui, ne devinera pas.
 
-**Une sonde qui écrit les noms attendus à la main mesure son arithmétique** — 2026-10-01
+## Une sonde qui écrit les noms attendus à la main mesure son arithmétique — 2026-10-01
 
 - *Ce que je voulais faire* : mesurer la fenêtre « Gérer mes parcours » — clic,
   Maj, Ctrl, Ctrl+A, le cadre qu'on tire, exporter, importer.
@@ -1818,7 +1841,9 @@ lignes** — 2026-10-01
   vraie quand le catalogue change. Les noms écrits à la main ne valent que pour
   ce que la sonde vient elle-même de poser, jamais pour ce qu'elle a trouvé.
 
-**Un crochet inventé rend la même réponse qu'un logiciel cassé** — 2026-10-01
+## ~~Un crochet inventé rend la même réponse qu'un logiciel cassé~~ — 2026-10-01
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : `s.doitExister(sélecteur, pourquoi)` jette à zéro ; la règle est au CLAUDE.md, § 3 (« quinze occurrences avant lui »).
 
 - *Ce que je voulais faire* : un témoin disant « l'exercice est bien monté
   derrière la bulle », pour que la mesure de la bulle ne passe pas au vert sur
@@ -1837,7 +1862,7 @@ lignes** — 2026-10-01
   désigne rien » coûte dix secondes ; une sonde qui répond `false` en coûte
   vingt minutes, parce qu'on cherche alors au mauvais endroit.
 
-**Insérer un bloc de code par script double les barres obliques** — 2026-10-01
+## Insérer un bloc de code par script double les barres obliques — 2026-10-01
 
 - *Ce que je voulais faire* : ajouter soixante lignes de mesure au milieu d'une
   sonde, par un script Python (`remplacer.mjs --depuis` pour le reste).
@@ -1852,7 +1877,7 @@ lignes** — 2026-10-01
   `node --check`, mais `/(\\d+)/` est du JavaScript parfaitement valide. La
   syntaxe ne protège que de la syntaxe.
 
-**Un énoncé qui parle d'un dessin doit porter le dessin, partout** — 2026-10-02
+## Un énoncé qui parle d'un dessin doit porter le dessin, partout — 2026-10-02
 
 - *Ce que je voulais faire* : rien. C'est Rémy qui a trouvé, capture à
   l'appui : « dans l'aide j'ai cela, mais il manque le schéma ». L'onglet
@@ -1876,7 +1901,7 @@ lignes** — 2026-10-01
   défaut reviendra sous un autre nom.** La première fois, on avait fabriqué
   `figuresDe` — le bon outil — et on ne l'avait branché qu'à un seul écran.
 
-**Deux élèves de la même classe, deux versions de la même séance** — 2026-10-02
+## Deux élèves de la même classe, deux versions de la même séance — 2026-10-02
 
 - *Ce que je voulais faire* : répondre à Rémy — « si je modifie une séance dans
   les parcours, le parcours se modifie aussi sur la séance en cours ? »
@@ -1903,7 +1928,7 @@ lignes** — 2026-10-01
   mauvais étage — chaque navigateur l'applique contre ce qu'il a, et ils n'ont
   pas tous la même chose.
 
-**La règle protégeait l'erreur du professeur autant que le travail de l'élève** — 2026-10-02
+## La règle protégeait l'erreur du professeur autant que le travail de l'élève — 2026-10-02
 
 - *Ce que je voulais faire* : répondre à Rémy — « et un élève qui a fait 5
   exercices et je change le 6ème, il reçoit les modifs ? », puis « si je
@@ -1928,7 +1953,7 @@ lignes** — 2026-10-01
   au-dessus d'une garde avant de la croire : elle dit souvent, déjà, où elle
   s'arrête.
 
-**On a failli écrire une fonctionnalité qui existait déjà** — 2026-10-02
+## On a failli écrire une fonctionnalité qui existait déjà — 2026-10-02
 
 - *Ce que je voulais faire* : répondre à Rémy — « je peux réinitialiser un
   élève sur une séance, ça m'aiderait à tester mon élève test ».
@@ -1949,7 +1974,7 @@ lignes** — 2026-10-01
   pas, il fallait vérifier que le serveur ne renvoie pas aussitôt ce que
   l'appareil vient d'effacer.
 
-**« Réinitialiser » : j'ai répondu à la question d'à côté** — 2026-10-02
+## « Réinitialiser » : j'ai répondu à la question d'à côté — 2026-10-02
 
 - *Ce que je voulais faire* : répondre à « je peux réinitialiser un élève sur
   une séance, ça m'aiderait à tester mon élève test ».
@@ -1969,7 +1994,7 @@ lignes** — 2026-10-01
   écrire, la demande n'est pas comprise — et c'est le moment de demander, pas
   après avoir livré.
 
-**Un bouton gardé par une information que l'écran ne possède pas** — 2026-10-02
+## Un bouton gardé par une information que l'écran ne possède pas — 2026-10-02
 
 - *Ce que je voulais faire* : poser « remettre à zéro » à côté du bilan d'un
   élève, dans le panneau « Donner à une classe ».
@@ -2016,7 +2041,9 @@ lignes** — 2026-10-01
   « rare ». L'épreuve doit promettre la même chose — trois cents séries et une
   moyenne —, sinon elle est plus fausse que le code qu'elle garde.
 
-## La mesure d'une répétition se réécrivait à chaque fois — 2026-10-02
+## ~~La mesure d'une répétition se réécrivait à chaque fois~~ — 2026-10-02
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `tools/repetitionsDUneSerie.mjs <identifiant>` »
 
 - *Ce que je voulais faire* : savoir combien de fois la même question revient
   dans une série de vingt, avant et après correction.
@@ -2034,7 +2061,9 @@ lignes** — 2026-10-01
 
 ---
 
-## Deux accents graves gardent la syntaxe, et l'écran affiche NaN — 2026-10-02
+## ~~Deux accents graves gardent la syntaxe, et l'écran affiche NaN~~ — 2026-10-02
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `tools/accentGrave.mjs`, branché dans »
 
 - *Ce que je voulais faire* : poser deux boutons sur la fiche d'un élève
   (« lui donner la calculatrice », « tout lui débloquer »).
@@ -2717,7 +2746,9 @@ lignes** — 2026-10-01
 
 ---
 
-## Un clic au centre n'est pas un clic sur l'objet — 2026-10-06
+## ~~Un clic au centre n'est pas un clic sur l'objet~~ — 2026-10-06
+
+- *Fermée le 8 décembre 2026* — `s.cliquer(sélecteur, pourquoi)` demande à `elementFromPoint` qui est au centre, et nomme ce qui recouvre au lieu de cliquer à travers.
 
 - **Ce que je voulais faire** : mesurer, dans un navigateur, qu'un compte à
   rebours arrivé à zéro rend bien son champ au professeur.
@@ -3028,7 +3059,9 @@ lignes** — 2026-10-01
   page défile** ; il faut le demander, et on ne pense à le demander qu'une fois
   qu'on a payé.
 
-## Deux couches du même panneau portent le même nom de crochet — 2026-10-07
+## ~~Deux couches du même panneau portent le même nom de crochet~~ — 2026-10-07
+
+- *Fermée le 8 décembre 2026* — `s.doitEtreUnique(selecteur)` dans `tools/sonde.mjs` (et `doitExister(sel, pourquoi, { unique: true })`) : il JETTE quand le crochet désigne plusieurs éléments et décrit chacun — balise, identifiant, classes, attributs `data-`, texte (mesuré sur les deux boutons « Saisir des grilles papier »).
 
 - **Ce que je voulais faire** : mesurer, à 390 px, la consigne que le tri au
   pouce prépare — `page.inputValue('[data-consigne]')`.
@@ -3240,7 +3273,9 @@ lignes** — 2026-10-01
   **crie en jaune** quand elle a dû découper, en disant de combien et ce qu'il
   faut faire. Une sonde peut donc en faire une mesure, comme `ficheAxes.mjs`.
 
-## Une garde qui lit la source trouve son propre commentaire — 2026-10-08
+## ~~Une garde qui lit la source trouve son propre commentaire~~ — 2026-10-08
+
+- *Fermée le 8 décembre 2026* — `sansCommentaires(source)` dans `tests/helpers.mjs`, importée partout.
 
 - **Ce que je voulais faire** : interdire un import précis dans `ficheRendu.js`.
 - **Ce qui coûte** : un aller-retour. Ce dépôt explique chaque décision à
@@ -3805,7 +3840,9 @@ lignes** — 2026-10-01
   rejouable au lieu d'être une rumeur. Fait pour `opposeSurLaFiche` ; les six
   autres fichiers attendent, et c'est un bon lot pour `/distill`.
 
-## Un réglage dans un repli fermé se mesure « visible » — 2026-10-12
+## ~~Un réglage dans un repli fermé se mesure « visible »~~ — 2026-10-12
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `sonde.deplier(selecteur)` clique le `<summary>` »
 
 - **Ce que je voulais faire** : cocher « Champs remplissables » dans le panneau
   d'impression d'un poly, avec Playwright, pour compter les champs du PDF.
@@ -3870,7 +3907,9 @@ lignes** — 2026-10-01
   `epreuveTombe`, vaut aussi pour les corrections de mise en page — **remettre
   le défaut et voir la feuille changer**. Ici, deux images suffisaient.
 
-## Un tableau de bord qui ne lit que le PREMIER de chaque groupe — 2026-10-12
+## ~~Un tableau de bord qui ne lit que le PREMIER de chaque groupe~~ — 2026-10-12
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « l'outil affiche maintenant le compte de chacun »
 
 - **Ce que je voulais faire** : savoir quels exercices posent des champs
   remplissables, pour équiper ceux qui le peuvent (demande de Rémy).
@@ -3887,7 +3926,9 @@ lignes** — 2026-10-01
   **un tableau de bord qui groupe doit dire ce qu'il a fait des membres du
   groupe.** Déclarer mort un exercice vivant fait chercher un défaut ailleurs.
 
-## Trois copies du même faux jsPDF, et l'une d'elles était fausse — 2026-10-12
+## ~~Trois copies du même faux jsPDF, et l'une d'elles était fausse~~ — 2026-10-12
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `tools/fauxPdf.mjs`, importé par les deux outils »
 
 - **Ce que je voulais faire** : mesurer, sans navigateur, ce que les rendus de
   fiche font de leurs arguments.
@@ -3922,7 +3963,9 @@ lignes** — 2026-10-01
   La règle à retenir : **quand un réglage commande une fonctionnalité, la
   mesurer en appelant la fonctionnalité ne dit rien du réglage.**
 
-## Un balayage qui ne regarde qu'une des deux portes — 2026-10-12 (soir)
+## ~~Un balayage qui ne regarde qu'une des deux portes~~ — 2026-10-12 (soir)
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « une épreuve qui lit ce que CHAQUE rendu de »
 
 - **Ce que je voulais faire** : vérifier trois corrections de feuille en les
   REGARDANT. Sur l'image, « |x − 2| = 1 » s'imprimait « |x " 2| = 1 » : le
@@ -3962,7 +4005,9 @@ lignes** — 2026-10-01
   autre chose que ce qu'elle vise ? ». **Quand une épreuve neuve ROUGIT sur du
   code qu'on n'a pas touché, lire ce qu'elle accuse avant de corriger le code.**
 
-## Le même défaut, le même mois, l'autre exercice — 2026-10-13
+## ~~Le même défaut, le même mois, l'autre exercice~~ — 2026-10-13
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `tools/boutonsEtires.mjs` ouvre les »
 
 - **Ce que je voulais faire** : corriger « les retenues font des ovales », que
   Rémy signale pour la DEUXIÈME fois.
@@ -4001,8 +4046,8 @@ lignes** — 2026-10-01
 
 ---
 
-**Une mesure de mise en page répond toujours, même quand elle regarde le mauvais bord**
-— 13 octobre 2026
+## Une mesure de mise en page répond toujours, même quand elle regarde le mauvais bord — 13 octobre 2026
+
 
 - *Ce que je voulais faire* : vérifier que mon correctif rendait les sept
   colonnes du tableau de numération égales **sans** faire déborder le tableau.
@@ -4026,7 +4071,9 @@ lignes** — 2026-10-01
 
 ---
 
-**Un motif d'épreuve qui cherche `width` trouve `max-width`** — 13 octobre 2026
+## ~~Un motif d'épreuve qui cherche `width` trouve `max-width`~~ — 13 octobre 2026
+
+- *Fermée le 8 décembre 2026* — `declare(corps, propriété, valeur)` dans `tests/aidesCss.mjs`, avec `corpsDeLaRegle` et `valeurDe`.
 
 - *Ce que je voulais faire* : garder, par une épreuve sur la feuille de style,
   que le panneau du tableau déclare bien `width` et non `max-width` — les deux
@@ -4049,8 +4096,8 @@ lignes** — 2026-10-01
 
 ---
 
-**Trois mesures justes et un défaut intact : la dimension qu'on n'a pas fait varier**
-— 13 octobre 2026
+## Trois mesures justes et un défaut intact : la dimension qu'on n'a pas fait varier — 13 octobre 2026
+
 
 - *Ce que je voulais faire* : reproduire ce que montrait la capture de Rémy —
   la jauge du contre-la-montre passant entre les deux lignes de la question.
@@ -4075,7 +4122,7 @@ lignes** — 2026-10-01
 
 ---
 
-**« Une épreuve neuve se voit échouer » ne valait pas pour le harnais PHP** — 13 octobre 2026
+## « Une épreuve neuve se voit échouer » ne valait pas pour le harnais PHP — 13 octobre 2026
 
 - *Ce que je voulais faire* : vérifier que les onze vérifications neuves de
   `tools/testApi.php` gardaient bien quelque chose.
@@ -4096,7 +4143,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Un crochet neuf non inscrit chez le répartiteur échoue en silence** — 13 octobre 2026
+## Un crochet neuf non inscrit chez le répartiteur échoue en silence — 13 octobre 2026
 
 - *Ce que je voulais faire* : ajouter un bouton « renommer » dans l'espace
   classes.
@@ -4117,8 +4164,8 @@ lignes** — 2026-10-01
 
 ---
 
-**Une sonde qui ne distingue pas « caché » de « qui défile » accuse une décision déjà prise**
-— 13 octobre 2026
+## Une sonde qui ne distingue pas « caché » de « qui défile » accuse une décision déjà prise — 13 octobre 2026
+
 
 - *Ce que je voulais faire* : vérifier que le tableau à double entrée ne
   débordait plus, après avoir réparé sa troncature verticale.
@@ -4145,8 +4192,8 @@ lignes** — 2026-10-01
 
 ---
 
-**La feuille d'un jeu bat celle du dépôt, et mes essais injectés ne mesurent rien**
-— 13 octobre 2026
+## La feuille d'un jeu bat celle du dépôt, et mes essais injectés ne mesurent rien — 13 octobre 2026
+
 
 - *Ce que je voulais faire* : essayer trois correctifs dans le navigateur avant
   d'en écrire un, comme d'habitude — un `<style>` posé dans `<head>`, et l'on
@@ -4168,7 +4215,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Un essai qui refuse de s'appliquer peut avoir raison** — 13 octobre 2026
+## Un essai qui refuse de s'appliquer peut avoir raison — 13 octobre 2026
 
 - *Ce que je voulais faire* : resserrer cinq boutons qui prennent 144 px de
   haut dans un jeu, pour rendre de la place à la grille.
@@ -4186,8 +4233,8 @@ lignes** — 2026-10-01
 
 ---
 
-**Un attribut `data-` qui sert de PORTEUR DE VALEUR n'est pas un crochet d'action**
-— 13 octobre 2026
+## Un attribut `data-` qui sert de PORTEUR DE VALEUR n'est pas un crochet d'action — 13 octobre 2026
+
 
 - *Ce que je voulais faire* : brancher un double-clic sur les trois cellules
   modifiables d'une ligne d'élève, en cliquant le bouton correspondant plutôt
@@ -4209,7 +4256,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Une sonde qui recopie le code qu'elle mesure ne mesure que la recopie** — 13 octobre 2026
+## Une sonde qui recopie le code qu'elle mesure ne mesure que la recopie — 13 octobre 2026
 
 - *Ce que je voulais faire* : vérifier qu'une opération posée ne comptait plus
   que pour une question, après avoir marqué l'alignement `partiel`.
@@ -4231,8 +4278,8 @@ lignes** — 2026-10-01
 
 ---
 
-**J'écris des dangers que je n'ai pas mesurés, et je les commente avec aplomb**
-— 13 octobre 2026
+## J'écris des dangers que je n'ai pas mesurés, et je les commente avec aplomb — 13 octobre 2026
+
 
 - *Ce que je voulais faire* : écrire un générateur qui compose un décimal à
   partir de ses chiffres plutôt que par une division.
@@ -4254,8 +4301,8 @@ lignes** — 2026-10-01
 
 ---
 
-**Une garde qui regarde la FORME laisse passer le fichier à moitié corrigé**
-— 13 octobre 2026
+## Une garde qui regarde la FORME laisse passer le fichier à moitié corrigé — 13 octobre 2026
+
 
 - *Ce que je voulais faire* : garder d'un seul coup les huit jeux qui
   comptaient une question de trop par manche.
@@ -4276,7 +4323,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Une règle écrite deux fois ne se corrige qu'une** — 13 octobre 2026
+## Une règle écrite deux fois ne se corrige qu'une — 13 octobre 2026
 
 - *Ce que je voulais faire* : masquer les trois boutons d'aperçu sur un écran
   étroit, comme Rémy l'a tranché.
@@ -4299,7 +4346,7 @@ lignes** — 2026-10-01
 
 ---
 
-**Une sonde qui ne mesure rien répond « tout va bien »** — 13 octobre 2026
+## Une sonde qui ne mesure rien répond « tout va bien » — 13 octobre 2026
 
 - *Ce que je voulais faire* : vérifier qu'aucun exercice du catalogue ne coche
   une valeur de réglage que son générateur ignore.
@@ -4320,7 +4367,9 @@ lignes** — 2026-10-01
 
 ---
 
-**« Étiré » ne dit pas QUI a étiré** — 13 octobre 2026
+## ~~« Étiré » ne dit pas QUI a étiré~~ — 13 octobre 2026
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « L'outil sépare désormais « étirés par le plancher » »
 
 - *Ce que je voulais faire* : corriger les 53 boutons plus hauts que larges que
   `tools/boutonsEtires.mjs` signale.
@@ -4339,7 +4388,9 @@ lignes** — 2026-10-01
 
 ---
 
-**Lire une règle CSS dans une épreuve était écrit trois fois** — 13 octobre 2026
+## ~~Lire une règle CSS dans une épreuve était écrit trois fois~~ — 13 octobre 2026
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `tests/aidesCss.mjs`, et les trois épreuves »
 
 - *Ce que je voulais faire* : garder quatre valeurs de mise en page que Rémy
   vient d'arbitrer.
@@ -4358,8 +4409,8 @@ lignes** — 2026-10-01
 
 ---
 
-**Deux retouches liées, en deux appels, laissent un fichier qui ne compile pas**
-— 13 octobre 2026
+## Deux retouches liées, en deux appels, laissent un fichier qui ne compile pas — 13 octobre 2026
+
 
 - *Ce que je voulais faire* : remplacer une aide locale par un import, dans une
   épreuve — donc changer l'en-tête ET supprimer la fonction, ensemble.
@@ -4376,8 +4427,8 @@ lignes** — 2026-10-01
 
 ---
 
-**Un code de quatre caractères cherché dans un fichier binaire tombe au hasard**
-— 13 octobre 2026
+## Un code de quatre caractères cherché dans un fichier binaire tombe au hasard — 13 octobre 2026
+
 
 - *Ce que je voulais faire* : lire le verdict de `php tools/testApi.php` avant de
   committer.
@@ -4402,8 +4453,8 @@ lignes** — 2026-10-01
 
 ---
 
-**Une épreuve verte depuis toujours, qui interrogeait une route inexistante**
-— 14 octobre 2026
+## Une épreuve verte depuis toujours, qui interrogeait une route inexistante — 14 octobre 2026
+
 
 - *Ce que je voulais faire* : vérifier que l'écran du professeur montre la case
   « Plein écran chez les élèves » qu'il vient de cocher.
@@ -4427,7 +4478,9 @@ lignes** — 2026-10-01
 
 ---
 
-**La garde des crochets ne regardait que les boutons** — 14 octobre 2026
+## ~~La garde des crochets ne regardait que les boutons~~ — 14 octobre 2026
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « , elle lit `<input` aussi. Et `epreuveTombe` a refusé de »
 
 - *Ce que je voulais faire* : ajouter une case à cocher dans l'espace classes.
 - *Ce qui a coûté* : rien cette fois, et c'est le seul mérite — mais le trou
@@ -4447,7 +4500,7 @@ lignes** — 2026-10-01
 
 ---
 
-**J'avais fait de Rémy mon instrument de mesure** — 14 octobre 2026
+## J'avais fait de Rémy mon instrument de mesure — 14 octobre 2026
 
 - *Ce que je voulais faire* : choisir le seuil de l'indice poussé sur ses
   séances réelles, plutôt que sur mon intuition.
@@ -4470,8 +4523,10 @@ lignes** — 2026-10-01
 
 ---
 
-**Une sonde qui CLIQUE un crochet inventé ne crie pas, elle mesure l'autre écran**
-— 14 octobre 2026
+## ~~Une sonde qui CLIQUE un crochet inventé ne crie pas, elle mesure l'autre écran~~ — 14 octobre 2026
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `s.cliquer(selecteur, pourquoi)` est dans »
+
 
 - *Ce que je voulais faire* : mesurer la liste du catalogue au doigt, dans le
   tiroir qu'on ouvre à 390 px.
@@ -4491,8 +4546,10 @@ lignes** — 2026-10-01
 
 ---
 
-**Une garde qui cherche les erreurs PHP dans la PAGE ne les trouve jamais**
-— 14 octobre 2026
+## ~~Une garde qui cherche les erreurs PHP dans la PAGE ne les trouve jamais~~ — 14 octobre 2026
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « Elle lit maintenant `$BAC/serveur.log`, là où PHP »
+
 
 - *Ce que je voulais faire* : déplacer les phrases de la section vers le noyau,
   pour qu'elles soient éprouvables sans serveur ni session.
@@ -4515,8 +4572,8 @@ lignes** — 2026-10-01
 
 ---
 
-**Une garde de crochets qui ne lit que la PREMIÈRE ligne de chaque bouton**
-— 14 octobre 2026
+## Une garde de crochets qui ne lit que la PREMIÈRE ligne de chaque bouton — 14 octobre 2026
+
 
 - *Ce que je voulais faire* : ajouter `data-parcours` sur deux boutons du
   direct, pour rattacher le saut autorisé à la séance où on l'accorde.
@@ -4538,8 +4595,10 @@ lignes** — 2026-10-01
 
 ---
 
-**Remettre un défaut qui est « cette ligne en moins » se recopie à la main**
-— 14 octobre 2026
+## ~~Remettre un défaut qui est « cette ligne en moins » se recopie à la main~~ — 14 octobre 2026
+
+- *Fermée le 8 décembre 2026* — `node tools/epreuveTombe.mjs <essai> <source> --retirer "<texte>"` : le texte doit s'y trouver UNE fois ; s'il remplit sa ligne, la ligne part entière avec son retrait et son saut (mesuré sur la garde du secours vain de `itemSession.js`).
+
 
 - *Ce que je voulais faire* : voir tomber huit gardes neuves sur les tableaux à
   compléter, avec `tools/epreuveTombe.mjs`.
@@ -4560,8 +4619,8 @@ lignes** — 2026-10-01
 
 ---
 
-**Rien ne mesure ce que l'élève a À LIRE, et c'est Rémy qui l'a vu**
-— 14 octobre 2026
+## Rien ne mesure ce que l'élève a À LIRE, et c'est Rémy qui l'a vu — 14 octobre 2026
+
 
 - *Ce que je voulais faire* : aider un élève arrêté devant un tableau à
   compléter.
@@ -4595,8 +4654,8 @@ lignes** — 2026-10-01
 
 ---
 
-**Un filtre ajouté pour taire un faux positif a emporté le vrai défaut**
-— 15 octobre 2026
+## Un filtre ajouté pour taire un faux positif a emporté le vrai défaut — 15 octobre 2026
+
 
 - *Ce que je voulais faire* : détecter les aides qui répètent la même phrase.
 - *Ce qui a coûté* : trois écritures du même détecteur. La première criait sur
@@ -4615,8 +4674,10 @@ lignes** — 2026-10-01
 
 ---
 
-**`epreuveTombe` ne reconnaissait pas la chute d'une vérification PHP qui a un détail**
-— 15 octobre 2026
+## ~~`epreuveTombe` ne reconnaissait pas la chute d'une vérification PHP qui a un détail~~ — 15 octobre 2026
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « Le lecteur PHP range maintenant les DEUX formes du »
+
 
 - *Ce que je voulais faire* : voir tomber cinq gardes neuves du défi chronométré,
   écrites dans `tools/testApi.php`.
@@ -4677,7 +4738,7 @@ le résultat n'existe pas** — 15 octobre 2026
   Une garde tient en plus les mots-clefs du détour à la table `VOISINS` : on ne
   peut plus ajouter un voisin sans le rendre cherchable.
 
-**Une sonde ne peut pas atteindre le jeu qu'elle regarde** — 15 octobre 2026
+## Une sonde ne peut pas atteindre le jeu qu'elle regarde — 15 octobre 2026
 
 - *Ce que je voulais faire* : mesurer le cassage de `1000 − 3`, c'est-à-dire une
   soustraction qui emprunte sur TOUTES ses colonnes. Tirée au hasard, elle ne
@@ -4694,7 +4755,7 @@ le résultat n'existe pas** — 15 octobre 2026
   qui retire une question jusqu'à ce qu'elle remplisse une condition : c'est la
   même boucle de quinze lignes dans trois sondes.
 
-**La décision est écrite d'un côté, le défaut est de l'autre** — 16 octobre 2026
+## La décision est écrite d'un côté, le défaut est de l'autre — 16 octobre 2026
 
 - *Ce que je voulais faire* : corriger « temps écoulé » qui traversait une séance
   neuve. Le défaut est au serveur (`api/lib/seance.php` envoie `chrono` sans
@@ -4715,7 +4776,7 @@ le résultat n'existe pas** — 15 octobre 2026
   et rien n'oblige à lire les deux. À défaut d'outil : un `↔ api/lib/seance.php`
   dans l'en-tête de chaque moitié, que `node tools/miroirs.mjs` saurait vérifier.
 
-**Trois élèves à la fois, c'est trois navigateurs** — 16 octobre 2026
+## Trois élèves à la fois, c'est trois navigateurs — 16 octobre 2026
 
 - *Ce que je voulais faire* : mesurer un défi de classe, où le classement n'a de
   sens qu'à plusieurs. J'ai ouvert trois onglets du même contexte Playwright,
@@ -4734,7 +4795,7 @@ le résultat n'existe pas** — 15 octobre 2026
   rebours. Et, à défaut, une ligne dans l'en-tête de `sonde.mjs` : un élève,
   un contexte.
 
-**`.path-ouvrir-seance` n'est pas le bouton « Jouer »** — 16 octobre 2026
+## `.path-ouvrir-seance` n'est pas le bouton « Jouer » — 16 octobre 2026
 
 - *Ce que je voulais faire* : faire jouer un élève depuis sa séance imposée, dans
   deux sondes différentes (la largeur du parcours, puis la pause de classe).
@@ -4751,7 +4812,7 @@ le résultat n'existe pas** — 15 octobre 2026
   s'employer même — surtout — quand on a LU le crochet dans la source, parce que
   lire ne dit pas sur quelle branche il est rendu.
 
-**Une règle recopiée diverge avant même d'être relue** — 16 octobre 2026
+## Une règle recopiée diverge avant même d'être relue — 16 octobre 2026
 
 - *Ce que je voulais faire* : appliquer à la séance IMPOSÉE la règle de
   complément qui existait déjà pour la séance DONNÉE (`majDeSeance`,
@@ -4773,7 +4834,7 @@ le résultat n'existe pas** — 15 octobre 2026
   avant d'écrire une fonction, `grep -rn "function <nom>" js/` — deux secondes
   contre dix minutes.
 
-**Répondre à une question, dans une sonde, n'a pas UN geste mais deux** — 16 octobre 2026
+## Répondre à une question, dans une sonde, n'a pas UN geste mais deux — 16 octobre 2026
 
 - *Ce que je voulais faire* : traverser un parcours comme un élève, en répondant
   juste à chaque question, pour relire les deux compteurs du haut.
@@ -4794,7 +4855,7 @@ le résultat n'existe pas** — 15 octobre 2026
   `detail === 0`), l'attente de la correction qui tient les clics, et les deux
   écrans d'entre-deux-étapes. Trois sondes au moins auront à les refaire.
 
-**Une sonde qui traverse tout droit ne voit pas ce qui se casse en revenant** — 16 octobre 2026
+## Une sonde qui traverse tout droit ne voit pas ce qui se casse en revenant — 16 octobre 2026
 
 - *Ce que je voulais faire* : mesurer la barre d'étape que Rémy voyait pleine à
   mi-chemin.
@@ -4811,7 +4872,7 @@ le résultat n'existe pas** — 15 octobre 2026
   a une jumelle : *une mesure qui ne suit que le chemin prévu ne voit pas celui
   que l'élève prend.*
 
-**Un identifiant inventé dans une épreuve la rend verte pour la mauvaise raison** — 16 octobre 2026
+## Un identifiant inventé dans une épreuve la rend verte pour la mauvaise raison — 16 octobre 2026
 
 - *Ce que je voulais faire* : garder la règle « le parcours de révision ne sort
   pas des exercices de la séance ».
@@ -4831,7 +4892,7 @@ le résultat n'existe pas** — 15 octobre 2026
   lesquelles ne sont dans aucun catalogue coûterait quelques secondes et
   fermerait la famille entière.
 
-**Une règle CSS juste, placée trop tôt, ne fait rien et ne le dit pas** — 16 octobre 2026
+## Une règle CSS juste, placée trop tôt, ne fait rien et ne le dit pas — 16 octobre 2026
 
 - *Ce que je voulais faire* : donner à la phrase de présentation de l'écran de
   classe la même marge que le reste, sur ordinateur ET sur téléphone.
@@ -4847,7 +4908,7 @@ le résultat n'existe pas** — 15 octobre 2026
   correction ne corrigeait rien. Le réflexe à garder : une marge se vérifie sur
   `getBoundingClientRect`, jamais sur la feuille de style.
 
-**Une sonde gardée rouille en silence quand l'écran qu'elle pilote est refait** — 16 octobre 2026
+## Une sonde gardée rouille en silence quand l'écran qu'elle pilote est refait — 16 octobre 2026
 
 - *Ce que je voulais faire* : relancer `tools/fermeHorsSeance.mjs` pour vérifier
   qu'un réglage déjà construit marchait toujours.
@@ -4863,7 +4924,7 @@ le résultat n'existe pas** — 15 octobre 2026
   que celles qui JETTENT (crochet disparu, pas assertion rouge) dirait en une
   fois lesquelles ont rouillé.
 
-**Un réglage nommé d'après son drapeau en base ne se retrouve pas** — 16 octobre 2026
+## Un réglage nommé d'après son drapeau en base ne se retrouve pas — 16 octobre 2026
 
 - *Ce que je voulais faire* : répondre à « je ne sais pas comment on fait pour
   que les élèves ne se connectent pas à la maison ».
@@ -4878,7 +4939,7 @@ le résultat n'existe pas** — 15 octobre 2026
   écrit. Et son état se lit dans les DEUX sens quand le défaut est celui qui
   gêne : « · ouverte » autant que « · fermée ».
 
-**« Exister » et « se voir » sont deux questions, et une seule était la sienne** — 16 octobre 2026
+## « Exister » et « se voir » sont deux questions, et une seule était la sienne — 16 octobre 2026
 
 - *Ce que je voulais faire* : répondre à « dans la partie élève il n'y a pas
   d'endroit pour se déconnecter ».
@@ -4894,7 +4955,7 @@ le résultat n'existe pas** — 15 octobre 2026
   l'on liste ce qui est cliquable à l'écran. Le dire en une ligne vaut mieux que
   relire trois modules.
 
-**Un tableau rendu tel quel se lit comme un objet, et personne ne le dit** — 16 octobre 2026
+## Un tableau rendu tel quel se lit comme un objet, et personne ne le dit — 16 octobre 2026
 
 - *Ce que je voulais faire* : rafraîchir la carte d'une classe après avoir fermé
   sa porte.
@@ -4910,7 +4971,7 @@ le résultat n'existe pas** — 15 octobre 2026
   yeux. À défaut, un commentaire de type sur les helpers d'`espaceProf.js` qui
   ne suivent pas la forme enveloppée.
 
-**Un bouton de sortie a trois chemins, et deux ne préviennent personne** — 16 octobre 2026
+## Un bouton de sortie a trois chemins, et deux ne préviennent personne — 16 octobre 2026
 
 - *Ce que je voulais faire* : remettre le voile de la porte fermée quand l'élève
   termine l'exercice qu'on lui avait laissé.
@@ -4927,7 +4988,7 @@ le résultat n'existe pas** — 15 octobre 2026
   non le chemin. Un `MutationObserver` de six lignes le fait ; une épreuve qui
   interdirait à `app.js` de cacher `#game-layer` lui-même le ferait mieux.
 
-**Une identité qui en cache une autre** — 16 octobre 2026
+## Une identité qui en cache une autre — 16 octobre 2026
 
 - *Ce que je voulais faire* : donner à Rémy une porte de sortie du compte élève
   qu'il venait d'essayer.
@@ -4945,8 +5006,8 @@ le résultat n'existe pas** — 15 octobre 2026
   Le quatrième cas est celui du professeur qui essaie son logiciel, c'est-à-dire
   de l'utilisateur qu'on a sous la main tous les jours.
 
-**Un bouton visible, lisible, et mort : `showModal` repose son étage en ligne**
-— 17 octobre 2026
+## Un bouton visible, lisible, et mort : `showModal` repose son étage en ligne — 17 octobre 2026
+
 
 - *Ce que je voulais faire* : poser « Se déconnecter » sur le voile de la porte
   close, parce que Rémy s'y était enfermé lui-même.
@@ -4969,7 +5030,7 @@ le résultat n'existe pas** — 15 octobre 2026
   fichiers : on demande `document.elementFromPoint` au centre du bouton, et il
   nomme QUI est là. Les deux défauts de ce chantier ont été trouvés comme ça.
 
-**Un `<rect>` SVG n'a pas de méthode `click()`** — 17 octobre 2026
+## Un `<rect>` SVG n'a pas de méthode `click()` — 17 octobre 2026
 
 - *Ce que je voulais faire* : colorier cinq cases d'un quadrillage depuis une
   sonde, pour rejouer l'erreur d'un élève.
@@ -4984,7 +5045,7 @@ le résultat n'existe pas** — 15 octobre 2026
   `element.click()` dans la page. C'est aussi le vrai chemin de l'élève, qui
   n'appelle pas de méthode.
 
-**Une mesure de fiche qui saute `teindreHtml` accuse soixante innocents** — 19 octobre 2026
+## Une mesure de fiche qui saute `teindreHtml` accuse soixante innocents — 19 octobre 2026
 
 - *Ce que je voulais faire* : répondre à « Vérifie aussi les autres pour les
   couleurs », c'est-à-dire trouver les fiches que le mode couleur laisse
@@ -5002,7 +5063,7 @@ le résultat n'existe pas** — 15 octobre 2026
   **une mesure qui n'emprunte pas le chemin de l'utilisateur ne mesure pas son
   problème**, et le chemin d'une fiche ne s'arrête pas au rendu.
 
-**`locator.screenshot({ clip })` accepte le découpage et l'ignore** — 19 octobre 2026
+## `locator.screenshot({ clip })` accepte le découpage et l'ignore — 19 octobre 2026
 
 - *Ce que je voulais faire* : regarder la jonction de deux dominos imprimés,
   donc découper un morceau de la page rendue à grande échelle.
@@ -5018,7 +5079,7 @@ le résultat n'existe pas** — 15 octobre 2026
   règle derrière : **un outil annonce ce qu'il a FAIT, jamais ce qu'on lui a
   demandé** — la ligne de sortie se lit sur l'objet qu'on photographie.
 
-**Mesurer large ne reproduit pas ce que l'autre voit** — 19 octobre 2026
+## Mesurer large ne reproduit pas ce que l'autre voit — 19 octobre 2026
 
 - *Ce que je voulais faire* : reproduire « dans l'atelier, il faut que l'on voit
   l'apercu pour l'impression à chaque fois c'est replié ».
@@ -5035,7 +5096,7 @@ le résultat n'existe pas** — 15 octobre 2026
   n'est pas la largeur de l'écran : c'est celle du cadre, et toute règle de
   média s'y trompe de contexte.
 
-**Obtenir le PDF d'une fiche se réécrivait à chaque sonde** — 19 octobre 2026
+## Obtenir le PDF d'une fiche se réécrivait à chaque sonde — 19 octobre 2026
 
 - *Ce que je voulais faire* : regarder la feuille imprimée du Strimko en
   couleur, puis celle de la Tour de Brahma, puis celle des dominos.
@@ -5053,7 +5114,7 @@ le résultat n'existe pas** — 15 octobre 2026
   remplissables. Il choisit tout seul entre la fiche et la liste de questions
   selon que l'exercice a un `printable`.
 
-**Un réglage `type: 'checkbox'` n'est pas une case à cocher dans la page** — 19 octobre 2026
+## Un réglage `type: 'checkbox'` n'est pas une case à cocher dans la page — 19 octobre 2026
 
 - *Ce que je voulais faire* : vérifier, depuis une sonde, que l'option
   « Montrer les traits de séparation » de la fiche « Lis la Fraction » dessine
@@ -5069,7 +5130,7 @@ le résultat n'existe pas** — 15 octobre 2026
   le constat général est celui de `doitExister` : un sélecteur qui ne désigne
   rien rend la même chose qu'un logiciel cassé.
 
-**jsPDF applique `align` et `baseline` AVANT de tourner le texte** — 19 octobre 2026
+## jsPDF applique `align` et `baseline` AVANT de tourner le texte — 19 octobre 2026
 
 - *Ce que je voulais faire* : centrer un mot vertical sur un point, pour les
   dingbats « deux mots qui se croisent » et « un mot autour d'une forme ».
@@ -5087,7 +5148,7 @@ le résultat n'existe pas** — 15 octobre 2026
   une CROIX dessinée à l'endroit demandé, le mot écrit par-dessus, et l'on
   regarde. Trois minutes, contre vingt à raisonner.
 
-**Le défaut DÉDUIT qui n'existait pas : l'identité d'un parcours sauvegardé** — 20 octobre 2026
+## Le défaut DÉDUIT qui n'existait pas : l'identité d'un parcours sauvegardé — 20 octobre 2026
 
 - *Ce que je voulais faire* : trouver pourquoi « quand je recharge le parcours,
   je ne vois plus les classes à qui je l'ai donné ».
@@ -5103,7 +5164,7 @@ le résultat n'existe pas** — 15 octobre 2026
   AVANT qu'on écrive la correction.** Trois minutes de mesure contre une demi-
   journée à corriger ce qui marchait.
 
-**Une boîte qui se mesure d'après ce qu'elle contient se mord la queue** — 20 octobre 2026
+## Une boîte qui se mesure d'après ce qu'elle contient se mord la queue — 20 octobre 2026
 
 - *Ce que je voulais faire* : l'aperçu d'un habillage de parcours — la vraie
   carte, réduite pour tenir dans le panneau de réglages.
@@ -5121,7 +5182,7 @@ le résultat n'existe pas** — 15 octobre 2026
   écarts en `clamp(…vw…)` et les sentiers SVG ne sont pas posés à l'instant du
   `appendChild`.
 
-**Un argument manquant qui sort en « délai dépassé », trente secondes plus tard** — 20 octobre 2026
+## Un argument manquant qui sort en « délai dépassé », trente secondes plus tard — 20 octobre 2026
 
 - *Ce que je voulais faire* : regarder le PDF d'une fiche de QUESTIONS, pour
   juger l'option tableau que Rémy venait de demander.
@@ -5139,7 +5200,7 @@ le résultat n'existe pas** — 15 octobre 2026
   délai dépassé ne dit rien. À mettre dans `sonde.mjs` : si l'attente échoue et
   que `s.erreurs` n'est pas vide, les imprimer AVANT de lever.
 
-**Un `!important` dans la feuille bat un style en ligne — et la mesure rend 0** — 20 octobre 2026
+## Un `!important` dans la feuille bat un style en ligne — et la mesure rend 0 — 20 octobre 2026
 
 - *Ce que je voulais faire* : mesurer les boutons d'habillage et de décor sur
   un téléphone, c'est-à-dire montrer la vue de l'élève depuis un compte
@@ -5155,7 +5216,7 @@ le résultat n'existe pas** — 15 octobre 2026
   de largeur refuse 0** — une boîte à zéro n'est pas une boîte qui tient, c'est
   une boîte qu'on ne mesure pas.
 
-**Un getter calculé qu'on affecte en silence** — 20 octobre 2026
+## Un getter calculé qu'on affecte en silence — 20 octobre 2026
 
 - *Ce que je voulais faire* : poser une séance d'essai sur le compte élève
   d'une sonde, avec `state.studentPath = { … }`.
@@ -5169,7 +5230,9 @@ le résultat n'existe pas** — 15 octobre 2026
   emprunter la porte du logiciel, ce qui est de toute façon la doctrine de
   mesure du dépôt.
 
-**Une photo d'un élément sous la ligne de flottaison rend « hauteur 0 »** — 20 octobre 2026
+## ~~Une photo d'un élément sous la ligne de flottaison rend « hauteur 0 »~~ — 20 octobre 2026
+
+- *Fermée le 8 décembre 2026* — `s.photo` fait `scrollIntoViewIfNeeded` avant de découper (tools/sonde.mjs).
 
 - *Ce que je voulais faire* : photographier la barre de boutons d'un parcours,
   posée à 958 px dans une fenêtre haute de 844.
@@ -5183,7 +5246,7 @@ le résultat n'existe pas** — 15 octobre 2026
   avant de découper, ou dire « il est à 958 px, la fenêtre fait 844 » plutôt
   que « hauteur 0 ». En attendant, on ramène l'élément à l'écran avant.
 
-**`\b` ne voit pas les accents, et se tait** — 20 octobre 2026
+## `\b` ne voit pas les accents, et se tait — 20 octobre 2026
 
 - *Ce que je voulais faire* : écarter les phrases de rangement qui ouvrent une
   consigne — « Dix marches. », « Six étapes qui se cochent. »
@@ -5201,7 +5264,7 @@ le résultat n'existe pas** — 15 octobre 2026
   partie. Une garde dans `npm test` sur les `\b` suivis d'une lettre accentuée
   fermerait la friction pour de bon.
 
-**Une épreuve qui garde le moteur, pas le démarreur** — 20 octobre 2026
+## Une épreuve qui garde le moteur, pas le démarreur — 20 octobre 2026
 
 - *Ce que je voulais faire* : garder l'exemple qui se joue tout seul sur
   l'écran d'apprentissage.
@@ -5216,7 +5279,7 @@ le résultat n'existe pas** — 15 octobre 2026
   même oubli que l'outil déclaré hors de `meta.outils` — un objet parfait que
   personne ne va chercher.
 
-**`??` ne distingue pas « nul » de « absent », et l'épreuve accuse le bon code** — 21 octobre 2026
+## `??` ne distingue pas « nul » de « absent », et l'épreuve accuse le bon code — 21 octobre 2026
 
 - *Ce que je voulais faire* : vérifier qu'un parcours rangé à la racine porte
   `folder_id = NULL` au serveur, et non la chaîne « root ».
@@ -5231,7 +5294,7 @@ le résultat n'existe pas** — 15 octobre 2026
   peut valoir NULL, on écrit `array_key_exists(…) && … === null`, jamais `??`.**
   Les deux opérateurs ont l'air de dire ce qu'on pense et disent autre chose.
 
-**Une réponse à plusieurs nombres n'ouvre pas de cases toute seule** — 20 octobre 2026
+## Une réponse à plusieurs nombres n'ouvre pas de cases toute seule — 20 octobre 2026
 
 - *Ce que je voulais faire* : demander une fraction irréductible et les
   exposants d'une décomposition — deux, puis trois nombres à donner.
@@ -5251,7 +5314,7 @@ le résultat n'existe pas** — 15 octobre 2026
   `tests/catalog.test.mjs`, à côté de « un générateur qui écrit des fractions
   le déclare », qui garde exactement la même famille de promesse non tenue.
 
-**Un `\n` écrit sur la ligne de commande devient un commentaire, et la syntaxe tient** — 20 octobre 2026
+## Un `\n` écrit sur la ligne de commande devient un commentaire, et la syntaxe tient — 20 octobre 2026
 
 - *Ce que je voulais faire* : insérer trois lignes de commentaire et une ligne
   de code (`if (…) continue;`) dans une épreuve, avec
@@ -5272,7 +5335,7 @@ le résultat n'existe pas** — 15 octobre 2026
   dans l'outil, contre un défaut que la vérification de syntaxe ne peut pas
   voir.
 
-**La sonde jouait huit questions, en dur** — 20 octobre 2026
+## La sonde jouait huit questions, en dur — 20 octobre 2026
 
 - *Ce que je voulais faire* : regarder les dix-sept marches d'un exercice à
   progression, à l'écran, dans l'ordre où l'élève les reçoit.
@@ -5286,7 +5349,7 @@ le résultat n'existe pas** — 15 octobre 2026
   mesure a besoin d'un réglage d'étape (le seuil, le mélange), il a désormais
   une place où aller.
 
-**Un exercice neuf est juste à l'écran et faux sur le papier, trois fois dans la journée** — 20 octobre 2026
+## Un exercice neuf est juste à l'écran et faux sur le papier, trois fois dans la journée — 20 octobre 2026
 
 - *Ce que je voulais faire* : livrer quatre exercices neufs (PGCD, problèmes,
   statistiques, probabilités).
@@ -5712,7 +5775,9 @@ le résultat n'existe pas** — 15 octobre 2026
   des caméras : **pour mesurer un écran, il faut une entrée qui ne le fasse pas
   changer.** Elle est maintenant écrite dans CLAUDE.md, à côté de l'outil.
 
-## Une carte du catalogue existe sans se voir — 2026-10-22
+## ~~Une carte du catalogue existe sans se voir~~ — 2026-10-22
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `s.chercherDansLeCatalogue(mot)` dans »
 
 - *Ce que je voulais faire* : glisser un exercice de la bibliothèque jusqu'au
   parcours, dans une sonde, pour mesurer où le dépôt est accepté.
@@ -5814,7 +5879,9 @@ le résultat n'existe pas** — 15 octobre 2026
   épreuve verte qui ne garde rien », et `epreuveTombe.mjs` reste la seule
   façon de s'en apercevoir.
 
-## Un sélecteur qui désigne QUELQU'UN D'AUTRE — `#atl-avant` — 2026-10-23
+## ~~Un sélecteur qui désigne QUELQU'UN D'AUTRE — `#atl-avant`~~ — 2026-10-23
+
+- *Fermée le 8 décembre 2026* — `s.doitEtreUnique('#atl-avant')` aurait jeté à la première sonde : `querySelectorAll` rend les DEUX éléments d'un identifiant écrit deux fois, et l'outil les décrit l'un sous l'autre.
 
 - *Ce que je voulais faire* : ajouter un quatrième volet à l'Atelier, avec son
   cadre `<iframe id="atl-avant">`.
@@ -6210,7 +6277,7 @@ le résultat n'existe pas** — 15 octobre 2026
   une épreuve ne tombe pas, si le fichier abîmé est IMPORTÉ par l'épreuve —
   c'est le signe le plus courant de ce piège, et il se lit en une regex.
 
-**`npm test` passe de 4 min à 25 min et ne dit pas qui la retient** — 26 octobre 2026
+## `npm test` passe de 4 min à 25 min et ne dit pas qui la retient — 26 octobre 2026
 
 - *Ce que je voulais faire* : committer six jeux neufs. La suite, qui tournait
   en quatre minutes, en demandait plus de vingt-cinq.
@@ -6227,7 +6294,7 @@ le résultat n'existe pas** — 15 octobre 2026
   Trente secondes pour 154 réglages, là où `npm test` met quatre minutes sans
   rien nommer. **À passer avant `npm test`, pas après.**
 
-**Une MOYENNE ne voit pas ce qui fait exploser une suite** — 26 octobre 2026
+## Une MOYENNE ne voit pas ce qui fait exploser une suite — 26 octobre 2026
 
 - *Ce que je voulais faire* : vérifier que le Kakuro était assez rapide.
 - *Ce qui a coûté* : une première mesure sur cinq graines a répondu
@@ -6242,7 +6309,7 @@ le résultat n'existe pas** — 15 octobre 2026
   **une médiane ne dit rien du temps d'une suite d'épreuves ; c'est la queue
   qui la fait.**
 
-**J'ai plafonné la recherche qui pouvait réussir longtemps, pas celle qui pouvait échouer** — 26 octobre 2026
+## J'ai plafonné la recherche qui pouvait réussir longtemps, pas celle qui pouvait échouer — 26 octobre 2026
 
 - *Ce que je voulais faire* : borner le temps du Suguru, à sept secondes par
   grille en 6 × 6.
@@ -6260,7 +6327,7 @@ le résultat n'existe pas** — 15 octobre 2026
   réussite cherchée trop loin. Et, avant de corriger : chronométrer la
   FONCTION, pas la grille, pour savoir où est le temps.
 
-**Un guetteur qui se reconnaît lui-même n'arrive jamais** — 26 octobre 2026
+## Un guetteur qui se reconnaît lui-même n'arrive jamais — 26 octobre 2026
 
 - *Ce que je voulais faire* : attendre la fin de `npm test` en tâche de fond,
   puis lire le verdict.
@@ -6274,7 +6341,7 @@ le résultat n'existe pas** — 15 octobre 2026
   (`until grep -q "^# fail" <journal>`), jamais un processus désigné par un
   motif que la commande d'attente contient.
 
-**Un chronomètre muet pendant qu'il mesure la chose lente** — 26 octobre 2026
+## Un chronomètre muet pendant qu'il mesure la chose lente — 26 octobre 2026
 
 - *Ce que je voulais faire* : chronométrer les six jeux d'un coup.
 - *Ce qui a coûté* : l'outil s'est fait tuer au bout de 400 s **sans avoir
@@ -6288,7 +6355,9 @@ le résultat n'existe pas** — 15 octobre 2026
   qu'il mesure AVANT de le mesurer, sur une ligne entière**, jamais avec `\r`
   ni sur `stdout` tamponné.
 
-**`epreuveTombe` confond « ça ne compile pas » et « ça ne rend pas la main »** — 26 octobre 2026
+## ~~`epreuveTombe` confond « ça ne compile pas » et « ça ne rend pas la main »~~ — 26 octobre 2026
+
+- *Fermée le 8 décembre 2026* — `epreuveTombe` distingue maintenant le délai dépassé : « LE FICHIER A GELÉ AVEC LE DÉFAUT » quand la suite a été tuée par la minuterie, au lieu de « ne compile sans doute pas ».
 
 - *Ce que je voulais faire* : voir tomber la garde qui plafonne la recherche du
   chemin hamiltonien, en remettant `PLAFOND_CHEMIN = Infinity`.
@@ -6309,7 +6378,7 @@ le résultat n'existe pas** — 15 octobre 2026
   AVANT celle qui met sept secondes et peut boucler** — les deux ont été
   échangées dans `tests/sixJeux.test.mjs` pour cette raison.
 
-**Une règle globale écrasait ma géométrie, et le symptôme ne la désignait pas** — 27 octobre 2026
+## Une règle globale écrasait ma géométrie, et le symptôme ne la désignait pas — 27 octobre 2026
 
 - *Ce que je voulais faire* : donner aux sept segments d'un chiffre sept zones
   tactiles qui pavent la case sans se recouvrir.
@@ -6331,7 +6400,7 @@ le résultat n'existe pas** — 15 octobre 2026
   contenant `touche`, `case` ou `cell` — mais on ne la trouve qu'une fois la
   règle trouvée.)
 
-**Une mesure chiffrée verte sur un écran illisible** — 27 octobre 2026
+## Une mesure chiffrée verte sur un écran illisible — 27 octobre 2026
 
 - *Ce que je voulais faire* : vérifier que les allumettes s'affichaient bien.
 - *Ce qui a coûté* : une correction entière écrite pour rien, puis une
@@ -6351,7 +6420,7 @@ le résultat n'existe pas** — 15 octobre 2026
   imprimer un emplacement vide. Quand deux rendus d'une même chose divergent,
   **c'est le plus contraint qui a raison**.
 
-**Une référence au DOM survit au redessin et répond « non » pour toujours** — 27 octobre 2026
+## Une référence au DOM survit au redessin et répond « non » pour toujours — 27 octobre 2026
 
 - *Ce que je voulais faire* : faire exactement deux erreurs dans le pendu, pour
   mesurer que le décor bouge.
@@ -6372,7 +6441,7 @@ le résultat n'existe pas** — 15 octobre 2026
   qui redessine, on ne relit jamais l'élément cliqué — on réinterroge la
   page.**
 
-**Trois jetons de couleur par teinte, et deux sont des pièges** — 27 octobre 2026
+## Trois jetons de couleur par teinte, et deux sont des pièges — 27 octobre 2026
 
 - *Ce que je voulais faire* : une touche verte quand la lettre y est, rouge
   sinon.
@@ -6392,7 +6461,7 @@ le résultat n'existe pas** — 15 octobre 2026
   lance les quatre gardes de couleur et de survol seules**. Elles tournent en
   une seconde ; c'est `npm test` autour d'elles qui en met deux cents.
 
-**Un glisser déclenche AUSSI un clic, et le navigateur le fabrique tout seul** — 27 octobre 2026
+## Un glisser déclenche AUSSI un clic, et le navigateur le fabrique tout seul — 27 octobre 2026
 
 - *Ce que je voulais faire* : ajouter le glisser-déposer des jetons sans
   toucher au chemin du toucher.
@@ -6408,7 +6477,7 @@ le résultat n'existe pas** — 15 octobre 2026
   invisibles tant qu'on n'a pas mesuré le chemin raté : un glisser qui RÉUSSIT
   ne montre rien, puisque le clic repose la même valeur au même endroit.
 
-**Une mesure du cas qui RATE doit viser un point calculé, pas deviné** — 27 octobre 2026
+## Une mesure du cas qui RATE doit viser un point calculé, pas deviné — 27 octobre 2026
 
 - *Ce que je voulais faire* : vérifier qu'un jeton lâché à côté de la grille
   ne pose rien.
@@ -6426,7 +6495,7 @@ le résultat n'existe pas** — 15 octobre 2026
   sur l'écran où on l'a écrit et faux sur les deux autres.
 
 
-**Un `viewBox` mis à l'échelle rend des textes de sept pixels, et tous les compteurs restent verts** — 27 octobre 2026
+## Un `viewBox` mis à l'échelle rend des textes de sept pixels, et tous les compteurs restent verts — 27 octobre 2026
 
 - *Ce que je voulais faire* : dessiner six droites graduées, avec leurs
   nombres, sur un écran de téléphone.
@@ -6446,7 +6515,7 @@ le résultat n'existe pas** — 15 octobre 2026
   règles CSS — c'est la même idée appliquée à la taille plutôt qu'à la
   couleur, et elle attraperait ces trois-là d'un coup.
 
-**Une photo prise après une validation montre la question SUIVANTE** — 27 octobre 2026
+## Une photo prise après une validation montre la question SUIVANTE — 27 octobre 2026
 
 - *Ce que je voulais faire* : photographier le dessin coloré, juste après que
   l'élève a validé.
@@ -6462,7 +6531,7 @@ le résultat n'existe pas** — 15 octobre 2026
   écrite une fois : après un `submit`, on photographie AVANT de compter.
 
 
-**Une épreuve qui ÉCHANTILLONNE doit chiffrer son échantillon, sinon elle ne garde rien** — 27 octobre 2026
+## Une épreuve qui ÉCHANTILLONNE doit chiffrer son échantillon, sinon elle ne garde rien — 27 octobre 2026
 
 - *Ce que je voulais faire* : garder la règle « au plus une division par arbre
   de calculs ».
@@ -6483,7 +6552,7 @@ le résultat n'existe pas** — 15 octobre 2026
   pourrait comparer le nombre d'assertions au lieu du seul verdict.
 
 
-**`closest('[data-x]')` remonte jusqu'à `<html>`, qui porte des réglages** — 27 octobre 2026
+## `closest('[data-x]')` remonte jusqu'à `<html>`, qui porte des réglages — 27 octobre 2026
 
 - *Ce que je voulais faire* : savoir si le doigt s'est posé sur un jeton du
   plan, avec `e.target.closest('[data-point]')`.
@@ -6508,7 +6577,7 @@ le résultat n'existe pas** — 15 octobre 2026
 
 ---
 
-**J'ai écrasé une sonde qui existait déjà, et rien ne me l'a dit** — 27 octobre 2026
+## J'ai écrasé une sonde qui existait déjà, et rien ne me l'a dit — 27 octobre 2026
 
 - *Ce que je voulais faire* : mesurer les quatre nouveaux décors du Pendu par
   le chemin de l'élève, et j'ai écrit `tools/penduAuDoigt.mjs`.
@@ -6531,7 +6600,7 @@ le résultat n'existe pas** — 15 octobre 2026
 
 ---
 
-**Un accent grave dans un commentaire CSS passe `node --check`** — 28 octobre 2026
+## Un accent grave dans un commentaire CSS passe `node --check` — 28 octobre 2026
 
 - *Ce que je voulais faire* : écrire, dans le bloc `<style>` d'un jeu, un
   commentaire qui cite un sélecteur — « la règle passe après `.eq-tag` ».
@@ -6554,7 +6623,7 @@ le résultat n'existe pas** — 15 octobre 2026
 
 ---
 
-**Une épreuve de durée à 1 % de marge clignote** — 28 octobre 2026
+## Une épreuve de durée à 1 % de marge clignote — 28 octobre 2026
 
 - *Ce que je voulais faire* : lire le verdict de `npm test` avant de
   committer.
@@ -6629,7 +6698,7 @@ de durée mesure la machine autant que le code, et se pose en conséquence.
 
 ---
 
-**Un verdict de sonde qui compte sans nommer** — 2 novembre 2026
+## Un verdict de sonde qui compte sans nommer — 2 novembre 2026
 
 - *Ce que je voulais faire* : lire le résultat de `tools/pentaminosAuDoigt.mjs`.
 - *Ce qui a coûté* : « 1 chose(s) à regarder » sous quinze lignes toutes
@@ -6712,7 +6781,7 @@ erreur qui ne parle pas d'elles** — 3 novembre 2026
   accepte une option doit la poser ou le dire. Les autres options de
   `ficheEnPdf` le font déjà (`ORIENTATION` crie quand le sélecteur manque).
 
-**On livre une fonction sur l'écran que Rémy n'utilise pas** — 4 novembre
+## On livre une fonction sur l'écran que Rémy n'utilise pas — 4 novembre
 
 - *Ce que je voulais faire* : donner au professeur un bouton « Pages pour les
   parents ». Je l'ai posé sur `ui/classesUI.js`, mesuré par le chemin de
@@ -6732,7 +6801,7 @@ erreur qui ne parle pas d'elles** — 3 novembre 2026
   demande, et « mesuré par le chemin de l'utilisateur » ne suffit pas : j'ai
   emprunté un chemin d'utilisateur, pas CELUI de Rémy.
 
-**Une sonde d'écran ne distingue pas « cassé » de « impossible »** — 5 novembre
+## Une sonde d'écran ne distingue pas « cassé » de « impossible » — 5 novembre
 
 - *Ce que je voulais faire* : savoir si Bumpy était jouable. La sonde ouvrait le
   jeu, tenait la flèche droite deux secondes et constatait que le compteur
@@ -6758,7 +6827,9 @@ erreur qui ne parle pas d'elles** — 3 novembre 2026
   est-il faisable ? » revient à chaque nouveau jeu, et c'est la seule que
   l'écran ne sait pas poser.
 
-**Un sélecteur qui désigne autre chose rend une valeur plausible** — 5 novembre
+## ~~Un sélecteur qui désigne autre chose rend une valeur plausible~~ — 5 novembre
+
+- *Fermée le 8 décembre 2026* — `s.doitEtreUnique(selecteur)` (ou `doitExister(…, { unique: true })`) crie quand un crochet désigne plusieurs éléments de la page, et nomme chacun.
 
 - *Ce que je voulais faire* : lire le score de Bumpy dans une sonde. Elle
   demandait `document.querySelector('[data-score]')`. Il en existe un AUTRE
@@ -6776,7 +6847,7 @@ erreur qui ne parle pas d'elles** — 3 novembre 2026
   dans la page de l'application partage son `document` : tout crochet non
   préfixé est un tirage au sort.
 
-**Rien ne mesurait ce qui n'arrive qu'à TRENTE** — 6 novembre
+## Rien ne mesurait ce qui n'arrive qu'à TRENTE — 6 novembre
 
 - *Ce que je voulais faire* : comprendre pourquoi des élèves de Rémy
   n'apparaissaient pas au podium du défi. Le dépôt a trois harnais et une
@@ -6817,7 +6888,7 @@ que du voile. **Et l'outil qui manque reste le même, en plus précis : que
 `doitExister` dise combien d'éléments le sélecteur désigne dès qu'il en désigne
 plus d'un.**
 
-**Un renommage d'attribut à la main en oublie une forme** — 5 novembre
+## Un renommage d'attribut à la main en oublie une forme — 5 novembre
 
 - *Ce que je voulais faire* : préfixer les crochets `data-…` d'un jeu. Mon
   script remplaçait `data-x]`, `data-x>` et `data-x/>` — et pas
@@ -6834,7 +6905,7 @@ plus d'un.**
   jour-là ; elle devrait vivre dans `tools/nouvelExercice.mjs`, qui est déjà
   le filet des quatre pièges.
 
-**Une sonde qui lance un défi par-dessus un autre mesure le mauvais écran** — 7 novembre
+## Une sonde qui lance un défi par-dessus un autre mesure le mauvais écran — 7 novembre
 
 - *Ce que je voulais faire* : mesurer la barre de la classe et les deux équipes
   sur l'écran de l'élève. La sonde lançait trois défis à la suite. Le deuxième
@@ -6858,7 +6929,7 @@ plus d'un.**
   lancer par-dessus un défi qui tourne, ou au moins que l'ardoise démonte sa
   carte quand le début change.
 
-**`s.photo` découpe la page de la sonde, pas celle de l'élève** — 7 novembre
+## `s.photo` découpe la page de la sonde, pas celle de l'élève — 7 novembre
 
 - *Ce que je voulais faire* : regarder la barre de la classe sur l'ardoise de
   l'élève. `s.photo('.defi-carte--jeu', …)` cherche dans la page du
@@ -6876,7 +6947,9 @@ plus d'un.**
   CRIE quand le sélecteur ne désigne rien, comme `doitExister` le fait déjà.
   Une photo ratée en silence est pire qu'une photo ratée.
 
-**Un préfixe de classes CSS neuf peut être déjà pris, et rien ne le dit** — 7 novembre
+## ~~Un préfixe de classes CSS neuf peut être déjà pris, et rien ne le dit~~ — 7 novembre
+
+- *Fermée le 8 décembre 2026* — `node tools/prefixeLibre.mjs <préfixe>` dit si un préfixe est pris, dans css/ et dans les gabarits de js/ ; la règle est au CLAUDE.md, § 4 ter.
 
 - *Ce que je voulais faire* : écrire l'écran du plateau des nombres. J'ai pris
   le préfixe `pdn-`… après avoir perdu une heure sur `pn-`, qui est **celui des
@@ -6896,7 +6969,7 @@ plus d'un.**
   `grep -c "\.<prefixe>" css/*.css`. **Et la règle que je n'ai pas appliquée :
   avant d'écrire une feuille de style, chercher son préfixe dans l'existante.**
 
-**`aspect-ratio` ment deux fois sur la taille réelle d'un élément** — 7 novembre
+## `aspect-ratio` ment deux fois sur la taille réelle d'un élément — 7 novembre
 
 - *Ce que je voulais faire* : une grille de carrés qui remplit l'écran. Deux
   pièges, et les deux font que **l'élément se peint à la bonne taille pendant
@@ -6918,7 +6991,7 @@ plus d'un.**
   `s.deborde('.ma-grille')`. Elle aurait dit la vérité au premier lancement
   dans les deux cas, et elle vaut pour tout débordement silencieux.
 
-**`remplacer.mjs` imprime « ok » sur les paires qui ne seront pas écrites** — 8 novembre
+## `remplacer.mjs` imprime « ok » sur les paires qui ne seront pas écrites — 8 novembre
 
 - *Ce que je voulais faire* : poser un déroulant dans la barre de pilotage et
   brancher sa valeur. Deux paires dans le même appel ; la seconde n'a pas
@@ -6939,7 +7012,7 @@ plus d'un.**
   un vert qui ment, et c'est la même famille de défaut que les épreuves vertes
   qui ne gardent rien.
 
-**Une liste de colonnes tenue à la main dans un SELECT, que rien ne vérifie** — 9 novembre
+## Une liste de colonnes tenue à la main dans un SELECT, que rien ne vérifie — 9 novembre
 
 - *Ce que je voulais faire* : qu'une ardoise APPRENNE qu'un jeu de classe a
   commencé. Le serveur lançait la partie, `/teacher/live` la voyait, `/jeu` la
@@ -6962,7 +7035,7 @@ plus d'un.**
   table qui a grandi depuis. Et une règle de conduite : un champ ajouté à l'état
   de séance se vérifie dans un NAVIGATEUR, jamais par l'API, qui répondra juste.
 
-**`git checkout <fichier>` pour défaire une écriture rate, et emporte le reste** — 9 novembre
+## `git checkout <fichier>` pour défaire une écriture rate, et emporte le reste — 9 novembre
 
 - *Ce que je voulais faire* : annuler un `remplacer.mjs` dont le commentaire SQL
   contenait une apostrophe et cassait le fichier PHP. Réflexe : `git checkout
@@ -6979,7 +7052,7 @@ plus d'un.**
   fichier tout seul quand la syntaxe ne tient plus — c'est la seule raison pour
   laquelle j'ai cru avoir besoin de git, et je me suis trompé de direction.
 
-**`remplacer.mjs` cherche un texte que j'ai ÉCRIT, et ne le trouve pas** — 12 novembre
+## `remplacer.mjs` cherche un texte que j'ai ÉCRIT, et ne le trouve pas — 12 novembre
 
 - *Ce que je voulais faire* : corriger deux lignes d'un fichier que je venais
   d'écrire moi-même, dans le même quart d'heure. Les paires ont été retapées
@@ -7001,7 +7074,7 @@ plus d'un.**
   qu'une distance de Levenshtein sur les lignes. C'est la différence entre
   « ça ne marche pas » et « voilà pourquoi ».
 
-**Un fichier de paires mal formé vomit son contenu entier** — 12 novembre
+## Un fichier de paires mal formé vomit son contenu entier — 12 novembre
 
 - *Ce que je voulais faire* : ajouter deux sections au journal des remarques
   avec `remplacer.mjs --depuis`. Le texte citait Rémy avec des guillemets
@@ -7019,7 +7092,7 @@ plus d'un.**
   position fautive avec un accent dessous — et qu'il nomme le coupable le plus
   fréquent : « un guillemet droit non échappé ? le dépôt écrit « » ».
 
-**Regarder UN DÉTAIL d'une feuille demande de la recadrer à l'aveugle** — 12 novembre
+## Regarder UN DÉTAIL d'une feuille demande de la recadrer à l'aveugle — 12 novembre
 
 - *Ce que je voulais faire* : savoir si « MW mégawatt » touchait les traits de
   sa case sur la feuille des préfixes. `pdfEnImage.mjs` rend la page ENTIÈRE —
@@ -7037,7 +7110,9 @@ plus d'un.**
   texte demandé, avec une marge. On dirait « montre-moi autour de mégawatt »
   au lieu de chercher 385, 358, 760, 52.
 
-**Pour voir l'état interne d'un jeu, il faut l'instrumenter à la main** — 12 novembre
+## ~~Pour voir l'état interne d'un jeu, il faut l'instrumenter à la main~~ — 12 novembre
+
+- *Fermée le 8 décembre 2026* — `s.etatDuJeu()` (tools/sonde.mjs) rend les champs simples du jeu ouvert par `ouvrirExercice`.
 
 - *Ce que je voulais faire* : comprendre pourquoi le geste à deux touches du
   jeu de reliage ne marchait plus après un trait lâché dans le vide. Tout se
@@ -7062,7 +7137,7 @@ plus d'un.**
   Employé le jour même pour mesurer la latence du clavier de Boulder Dash —
   156 ms avant, 26 après — ce qu'aucune lecture du DOM n'aurait donné.
 
-**Le cadre d'un jeu neuf s'effondre, et rien ne le dit** — 12 novembre
+## Le cadre d'un jeu neuf s'effondre, et rien ne le dit — 12 novembre
 
 - *Ce que je voulais faire* : ouvrir un jeu que je venais d'écrire. Le cadre
   s'affichait en **une colonne de soixante pixels**, à 390 comme à 1280 px :
@@ -7086,7 +7161,9 @@ plus d'un.**
 
 ---
 
-**`ficheEnPdf.mjs` perdait les réglages pour les fiches de QUESTIONS** — 12 novembre
+## ~~`ficheEnPdf.mjs` perdait les réglages pour les fiches de QUESTIONS~~ — 12 novembre
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « le jour même. `--reglage=marches=[ppcm,premiers]` »
 
 - *Ce que je voulais faire* : regarder la feuille imprimée d'« Addition de
   Fractions » à la marche du PPCM, avant de la livrer à Rémy.
@@ -7108,7 +7185,9 @@ plus d'un.**
 
 ---
 
-**`etatDuJeu` ne voit pas les activités à items** — 12 novembre
+## ~~`etatDuJeu` ne voit pas les activités à items~~ — 12 novembre
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « le jour même. `s.questionCourante()` lit »
 
 - *Ce que je voulais faire* : cliquer la BONNE bulle dans une sonde, pour
   vérifier qu'une bonne réponse est comptée juste.
@@ -7129,7 +7208,9 @@ plus d'un.**
 
 ---
 
-**Un corrigé imprimé ne se voit qu'en le regardant** — 12 novembre
+## ~~Un corrigé imprimé ne se voit qu'en le regardant~~ — 12 novembre
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « le jour même. `tests/corrigeSansTuyau.test.mjs` »
 
 - *Ce que je voulais faire* : vérifier la page des solutions d'un exercice
   qu'on venait d'élargir.
@@ -7149,7 +7230,9 @@ plus d'un.**
 
 ---
 
-**La planche d'images, refaite à la main à chaque fois** — 13 novembre
+## ~~La planche d'images, refaite à la main à chaque fois~~ — 13 novembre
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « le jour même. `node tools/planche.mjs <sortie.png>` »
 
 - *Ce que je voulais faire* : juger seize mondes, puis treize dessins de
   pastilles. Pas un par un — TOUS ENSEMBLE, parce que c'est la seule façon de
@@ -7168,7 +7251,7 @@ plus d'un.**
 
 ---
 
-**Une épreuve qui récite sa liste ne voit pas ce qu'on ajoute** — 13 novembre
+## Une épreuve qui récite sa liste ne voit pas ce qu'on ajoute — 13 novembre
 
 - *Ce que je voulais faire* : savoir si onze mondes neufs tenaient le contraste
   de 4,5 exigé sur la gommette de rang.
@@ -7189,7 +7272,7 @@ plus d'un.**
 
 ---
 
-**Deux listes de part et d'autre du réseau, et rien ne les compare** — 13 novembre
+## Deux listes de part et d'autre du réseau, et rien ne les compare — 13 novembre
 
 - *Ce que je voulais faire* : ajouter onze décors, et que le professeur puisse
   les choisir.
@@ -7212,7 +7295,7 @@ plus d'un.**
 
 ---
 
-**Une épreuve qui cherche un NOM trouve le commentaire qui l'explique** — 13 novembre
+## Une épreuve qui cherche un NOM trouve le commentaire qui l'explique — 13 novembre
 
 - *Ce que je voulais faire* : garder qu'un réglage met bien le cache à jour
   (`noterReglagesSite`).
@@ -7233,7 +7316,7 @@ plus d'un.**
 
 ---
 
-**Un commentaire qui affirme là où il aurait fallu mesurer** — 13 novembre
+## Un commentaire qui affirme là où il aurait fallu mesurer — 13 novembre
 
 - *Ce que je voulais faire* : faire voler les cartes du reliage « partout dans
   l'écran », comme Rémy l'a demandé.
@@ -7256,7 +7339,7 @@ plus d'un.**
 
 ---
 
-**Une épreuve qui épingle une LIGNE s'oppose à toute ligne qui grandit** — 13 novembre
+## Une épreuve qui épingle une LIGNE s'oppose à toute ligne qui grandit — 13 novembre
 
 - *Ce que je voulais faire* : ajouter une troisième raison d'ouvrir le bouton
   « Passer » — un exercice récompense se passe de lui-même.
@@ -7275,7 +7358,7 @@ plus d'un.**
 
 ---
 
-**`page.evaluate` autorise ce que le site interdit** — 13 novembre
+## `page.evaluate` autorise ce que le site interdit — 13 novembre
 
 - *Ce que je voulais faire* : reproduire le refus que Rémy voit à l'écran — le
   Tableur répondait « le calcul 9+0 ne se fait pas » à la formule `=A1+B1`.
@@ -7303,7 +7386,7 @@ plus d'un.**
 
 ---
 
-**Une épreuve qui épingle l'écriture entière tombe quand l'écriture change** — 13 novembre
+## Une épreuve qui épingle l'écriture entière tombe quand l'écriture change — 13 novembre
 
 - *Ce que je voulais faire* : retirer le « 10^( ) » de la ligne du milieu, pour
   que l'élève n'écrive que l'exposant.
@@ -7323,7 +7406,7 @@ plus d'un.**
 
 ---
 
-**Une épreuve qui lit une fenêtre de N caractères bascule sur un caractère** — 13 novembre
+## Une épreuve qui lit une fenêtre de N caractères bascule sur un caractère — 13 novembre
 
 - *Ce que je voulais faire* : ajouter deux gardes en tête de `valider`, dans
   `litteralSaisie` — une élève s'était retrouvée devant un bouton qui jetait.
@@ -7346,7 +7429,7 @@ plus d'un.**
 
 ---
 
-**Cinq fois : l'épreuve épingle la liste d'arguments entière** — 13 novembre
+## Cinq fois : l'épreuve épingle la liste d'arguments entière — 13 novembre
 
 - *Ce que je voulais faire* : ajouter deux réglages au lancement d'un défi —
   ce que coûte une faute, et la marche travaillée.
@@ -7368,7 +7451,7 @@ plus d'un.**
 
 ---
 
-**Sixième fois : une épreuve qui COMPTE les occurrences** — 13 novembre
+## Sixième fois : une épreuve qui COMPTE les occurrences — 13 novembre
 
 - *Ce que je voulais faire* : ajouter « Graduer un Axe », dont le rendu imprimé
   reprend la géométrie d'axe déjà écrite pour « La Loupe sur la Droite ».
@@ -7392,7 +7475,7 @@ plus d'un.**
   un `node tools/epreuveTropSerree.mjs` qui relit `tests/` et nomme ces quatre
   formes.
 
-**jsPDF ne remplit pas un quadrilatère, et `'FD'` dessine la couture** — 13 novembre
+## jsPDF ne remplit pas un quadrilatère, et `'FD'` dessine la couture — 13 novembre
 
 - *Ce que je voulais faire* : une loupe — un trapèze — sous l'axe d'une cascade, sur
   la feuille imprimée.
@@ -7409,7 +7492,7 @@ plus d'un.**
   triangulation. Trois lignes à écrire une fois ; sinon chaque figure à quatre
   côtés repaiera la couture.
 
-**On ne sait pas quelle règle CSS gagne, et on écrit la sienne pour rien** — 13 novembre
+## On ne sait pas quelle règle CSS gagne, et on écrit la sienne pour rien — 13 novembre
 
 - *Ce que je voulais faire* : relever le plafond de hauteur d'UNE figure, la
   cascade, sur l'écran d'un téléphone.
@@ -7431,7 +7514,7 @@ plus d'un.**
   est aux `z-index` : il nomme QUI est là, au lieu de laisser deviner. La boucle
   est déjà écrite trois fois dans `tools/tmp/`.
 
-**« Il reste de la place » ne se calcule pas en additionnant des hauteurs** — 13 novembre
+## « Il reste de la place » ne se calcule pas en additionnant des hauteurs — 13 novembre
 
 - *Ce que je voulais faire* : savoir combien de pixels une figure pouvait gagner
   sans pousser le pavé hors de l'écran.
@@ -7445,7 +7528,7 @@ plus d'un.**
   désormais la mesure et son commentaire porte la règle. À reprendre comme
   patron pour toute figure dont on relève la hauteur.
 
-**Mesurer l'état d'AVANT en revenant en arrière sur un fichier** — 13 novembre
+## Mesurer l'état d'AVANT en revenant en arrière sur un fichier — 13 novembre
 
 - *Ce que je voulais faire* : comparer l'écran avant et après une retouche CSS.
 - *Ce qui s'est passé* : `git checkout css/modules.css` a emporté TOUT ce que le
@@ -7460,7 +7543,9 @@ plus d'un.**
   remet les fichiers quoi qu'il arrive, relance, imprime sous « APRÈS », et met
   les deux relevés côte à côte. Jamais de `checkout` à la main.
 
-**Trois sondes « sur les quatre écrans », écrites trois fois** — 13 novembre
+## ~~Trois sondes « sur les quatre écrans », écrites trois fois~~ — 13 novembre
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `node tools/surLesEcrans.mjs <exercice>` »
 
 - *Ce que je voulais faire* : savoir si un exercice neuf est jouable sur un
   téléphone, une tablette et un ordinateur.
@@ -7475,7 +7560,9 @@ plus d'un.**
   dessous duquel une cible n'est plus une cible. Vérifié : il retrouve au pixel
   les chiffres de la sonde dédiée à la cascade, qui a donc été supprimée.
 
-**La vérification la moins chère du dépôt, réécrite à la main trois fois** — 13 novembre
+## ~~La vérification la moins chère du dépôt, réécrite à la main trois fois~~ — 13 novembre
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `node tools/leJugeAccepte.mjs [exercice]` »
 
 - *Ce que je voulais faire* : savoir si le juge accepte la bonne réponse que le
   générateur annonce — trois lignes : tirer, donner `item.answer` à `evaluate`,
@@ -7491,7 +7578,7 @@ plus d'un.**
   dans un tirage mélangé. Passé sur tout le catalogue d'un coup : 34 640 bonnes
   réponses mesurées, zéro refusée.
 
-**Retirer une entrée « de l'ancre A à l'ancre B » emporte ce qu'il y a entre** — 14 novembre
+## Retirer une entrée « de l'ancre A à l'ancre B » emporte ce qu'il y a entre — 14 novembre
 
 - *Ce que je voulais faire* : retirer du catalogue l'exercice « La Cascade de
   Loupes », que Rémy ne comprenait pas.
@@ -7511,7 +7598,7 @@ plus d'un.**
   catalogue et refuse si le compte des exercices n'a pas baissé d'exactement
   un. Deux cents millisecondes contre les quinze minutes que ça vient de coûter.
 
-**Les quatre écrans de référence n'ont pas de portable** — 16 novembre
+## Les quatre écrans de référence n'ont pas de portable — 16 novembre
 
 - *Ce que je voulais faire* : savoir si « Pose la Loupe » tient sur les écrans
   de Rémy. `surLesEcrans.mjs` répondait « TIENT SUR LES QUATRE ÉCRANS ».
@@ -7530,7 +7617,7 @@ plus d'un.**
   machine réelle, c'est une tablette debout déguisée en ordinateur. La hauteur
   est la contrainte rare, pas la largeur.
 
-**Un jeton de couleur qui n'existe pas rend l'aplat NOIR, sans un mot** — 16 novembre
+## Un jeton de couleur qui n'existe pas rend l'aplat NOIR, sans un mot — 16 novembre
 
 - *Ce que je voulais faire* : donner au verre de la loupe le fond des cartes.
   J'ai écrit `fill: var(--bg-main)`.
@@ -7548,7 +7635,7 @@ plus d'un.**
   jetons DÉCLARÉS dans `base.css`. Deux cents millisecondes, et cela attrape la
   faute de frappe que ni `node --check`, ni la console, ni une épreuve ne voient.
 
-**Un dessin qu'on fait glisser ne peut pas déborder en largeur** — 16 novembre
+## Un dessin qu'on fait glisser ne peut pas déborder en largeur — 16 novembre
 
 - *Ce que je voulais faire* : donner à la loupe la même largeur confortable
   qu'à « L'Axe au Centième », qui s'offre un `min-width: 860px` et une barre de
@@ -7566,7 +7653,7 @@ plus d'un.**
   défile en largeur — la contradiction est silencieuse, et son symptôme (« le
   glissé s'arrête après dix pixels ») envoie chercher le défaut dans le code.
 
-**Un exercice sans mots-clefs est invisible à toute recherche par mot** — 16 novembre
+## Un exercice sans mots-clefs est invisible à toute recherche par mot — 16 novembre
 
 - *Ce que je voulais faire* : répondre à « ai-je oublié des choses dans le
   programme de collège ? ». J'ai croisé les titres et les `motsClefs` du
@@ -7589,7 +7676,7 @@ plus d'un.**
   signalé. Et une commande qui liste les 70, pour les reprendre un jour.
 
 
-**Une marche neuve change ce que « mélangé » tirait, sans prévenir** — 16 novembre
+## Une marche neuve change ce que « mélangé » tirait, sans prévenir — 16 novembre
 
 - *Ce que je voulais faire* : ajouter la somme des angles d'un triangle à « La
   Valeur Manquante », qui avait trois marches.
@@ -7610,7 +7697,7 @@ plus d'un.**
   d'être découverte par une épreuve quatre minutes plus tard.
 
 
-**Un outil qui règle l'équilibre d'un jeu ne peut pas vivre dans `tools/tmp/`** — 17 novembre
+## Un outil qui règle l'équilibre d'un jeu ne peut pas vivre dans `tools/tmp/` — 17 novembre
 
 - *Ce que je voulais faire* : ajouter sept mondes aux Petites Ailes. Leurs
   vitesses de nuit se calent sur l'allure mesurée du bon joueur.
@@ -7632,7 +7719,7 @@ plus d'un.**
   lignes de grep dans un harnais, et la contradiction se voit le jour où on
   l'écrit, pas six mois plus tard.
 
-**Ajouter un monde change l'équilibre de ceux d'avant** — 17 novembre
+## Ajouter un monde change l'équilibre de ceux d'avant — 17 novembre
 
 - *Ce que je voulais faire* : ajouter sept mondes à la suite des six existants,
   sans toucher aux six.
@@ -7651,7 +7738,7 @@ plus d'un.**
 
 ---
 
-**Un réglage de physique se cherche à la main, un balayage à la fois** — 17 novembre
+## Un réglage de physique se cherche à la main, un balayage à la fois — 17 novembre
 
 - *Ce que je voulais faire* — répondre aux trois remarques de Rémy sur Les
   Petites Ailes : des sauts plus hauts, une côte qui coûte, un oiseau qui peut
@@ -7672,7 +7759,7 @@ plus d'un.**
   vitesse, saut, rampement et arrêts. Les balayages ne seraient plus que des
   boucles autour de lui, et la mesure serait la même d'un essai à l'autre.
 
-**Une constante dérivée d'une mesure périme en silence toutes les autres** — 17 novembre
+## Une constante dérivée d'une mesure périme en silence toutes les autres — 17 novembre
 
 - *Ce que je voulais faire* — changer deux constantes de physique. Les treize
   vitesses de nuit en dépendent : elles valent une fraction de l'allure mesurée
@@ -7694,7 +7781,7 @@ plus d'un.**
 
 ---
 
-**Un commentaire SQL dans une chaîne PHP à guillemets interpole ses dollars** — 17 novembre
+## Un commentaire SQL dans une chaîne PHP à guillemets interpole ses dollars — 17 novembre
 
 - *Ce que je voulais faire* — documenter une colonne neuve de `classes` en
   citant, comme le dépôt le fait partout, la fonction PHP qui s'en sert :
@@ -7716,7 +7803,7 @@ plus d'un.**
   une citation, pas une interpolation. Une ligne de plus dans le hook, contre
   une erreur qu'on ne voit qu'au bout de quatre minutes.
 
-**Une épreuve qui lit N caractères de code tombe quand on documente ce code** — 17 novembre
+## Une épreuve qui lit N caractères de code tombe quand on documente ce code — 17 novembre
 
 - *Ce que je voulais faire* — ajouter un second mode au refus de route de
   `setTopNavMode`, et l'expliquer en six lignes de commentaire comme le dépôt
@@ -7733,7 +7820,7 @@ plus d'un.**
   FONCTION et non une fenêtre de caractères. La fenêtre est toujours arbitraire,
   et elle se périme au premier commentaire qu'on ajoute.
 
-**Troisième récidive du même piège, et j'ai réécrit l'aide à la main** — 17 novembre
+## Troisième récidive du même piège, et j'ai réécrit l'aide à la main — 17 novembre
 
 - *Ce que je voulais faire* — garder la règle « une saisie d'élève ne s'évalue
   jamais » sur le juge de la moyenne écrite.
@@ -7757,7 +7844,7 @@ plus d'un.**
   et non une fenêtre de caractères — la fenêtre est toujours arbitraire, et
   elle se périme au premier commentaire qu'on ajoute.
 
-**Une activité branchée en dur ne lit pas ce que l'item déclare** — 17 novembre
+## Une activité branchée en dur ne lit pas ce que l'item déclare — 17 novembre
 
 - *Ce que je voulais faire* — ajouter une question dont la réponse s'écrit avec
   des parenthèses, dans un exercice existant.
@@ -7776,7 +7863,7 @@ plus d'un.**
   dire si l'item réclame une activité que celle du catalogue ne sait pas
   servir. Deux cents millisecondes, et il nomme le fichier à corriger.
 
-**Un canal de dessin ajouté à la fiche se branche à SEPT endroits** — 17 novembre
+## Un canal de dessin ajouté à la fiche se branche à SEPT endroits — 17 novembre
 
 - *Ce que je voulais faire* — mettre un schéma coté sous chaque question des
   aires et des volumes, comme il en existe déjà un pour les « bonds ».
@@ -7799,7 +7886,7 @@ plus d'un.**
   au lieu de six endroits qui nomment chaque canal à la main. Tant que c'est à
   la main, le huitième canal oubliera le septième endroit.
 
-**Une sonde qui lit un champ inventé accuse le logiciel** — 17 novembre
+## Une sonde qui lit un champ inventé accuse le logiciel — 17 novembre
 
 - *Ce que je voulais faire* — mesurer que la session express est bien celle qui
   est imposée, et que l'élève la voit arriver.
@@ -7818,7 +7905,7 @@ plus d'un.**
   `undefined`. Deux lignes, et la même friction fermée pour les réponses du
   serveur.
 
-**Un point de départ de mesure que le terrain périme sans le dire** — 18 novembre
+## Un point de départ de mesure que le terrain périme sans le dire — 18 novembre
 
 - *Ce que je voulais faire* — remesurer les treize vitesses de nuit après avoir
   creusé un vide à chaque frontière.
@@ -7838,7 +7925,7 @@ plus d'un.**
   les outils. Et l'épreuve qui va avec : « le départ d'un monde n'est jamais le
   vide ».
 
-**Une demande de Rémy sans épreuve, et personne ne le dit** — 18 novembre
+## Une demande de Rémy sans épreuve, et personne ne le dit — 18 novembre
 
 - *Ce que je voulais faire* — vérifier que l'accélération qu'il réclamait
   (« l'appui donnait vraiment une accélération ») était gardée.
@@ -7857,7 +7944,7 @@ plus d'un.**
   une constante ; une constante sans épreuve est une demande qu'on peut effacer
   sans bruit.
 
-**Un sélecteur trop LARGE accuse le logiciel, comme un sélecteur inventé** — 18 novembre
+## Un sélecteur trop LARGE accuse le logiciel, comme un sélecteur inventé — 18 novembre
 
 - *Ce que je voulais faire* — mesurer qu'une question à choix efface bien le
   pavé de chiffres.
@@ -7874,7 +7961,7 @@ plus d'un.**
   RACINE nommée et jette si elle n'existe pas, pour qu'on ne puisse pas compter
   « dans toute la page » sans l'avoir écrit.
 
-**L'outil des quatre pièges ne voyait pas un code à TROIS lettres** — 18 novembre
+## L'outil des quatre pièges ne voyait pas un code à TROIS lettres — 18 novembre
 
 - *Ce que je voulais faire* — ajouter « Lire un Diagramme » au catalogue.
 - *Ce qui a coûté* — quatre minutes de `npm test`, c'est-à-dire exactement ce
@@ -7890,7 +7977,7 @@ plus d'un.**
   générale — **un outil qui vérifie « les lettres » ne vérifie pas « le
   mot »** : quand une règle a une forme ET une taille, il faut les deux.
 
-**L'accent grave dans un gabarit, huitième occurrence — et le hook l'a attrapé** — 18 novembre
+## L'accent grave dans un gabarit, huitième occurrence — et le hook l'a attrapé — 18 novembre
 
 - *Ce que je voulais faire* — expliquer, dans un commentaire HTML à l'intérieur
   d'un gabarit, pourquoi trois crochets de fenêtre portent le préfixe d'un
@@ -7907,7 +7994,7 @@ plus d'un.**
   outil fait gagner**, et ne pas le supprimer un jour en le croyant inutile
   parce qu'on ne voit plus le piège qu'il désamorce.
 
-**« C'est dans la page » ne veut pas dire « il le voit »** — 18 novembre
+## « C'est dans la page » ne veut pas dire « il le voit » — 18 novembre
 
 - *Ce que je voulais faire* — mesurer que l'élève voit l'échéance de son devoir
   en arrivant.
@@ -8035,8 +8122,8 @@ plus d'un.**
 
 ---
 
-**Une sonde qui lit l'écran APRÈS la bonne réponse mesure la question suivante**
-— 19 novembre
+## Une sonde qui lit l'écran APRÈS la bonne réponse mesure la question suivante — 19 novembre
+
 
 - *Ce que je voulais faire* : vérifier que l'éditeur Python lance le programme
   de l'élève et dit « c'est juste ».
@@ -8249,8 +8336,8 @@ deux** — 19 novembre
 
 ---
 
-**Une sonde qui n'a pas suivi ce qu'elle mesure reste rouge sur du code juste**
-— 20 novembre
+## Une sonde qui n'a pas suivi ce qu'elle mesure reste rouge sur du code juste — 20 novembre
+
 
 - *Ce que je voulais faire* : vérifier la trigonométrie après y avoir touché.
 - *Ce qui a coûté* : vingt minutes à chercher ce que j'avais cassé. Rien.
@@ -8270,7 +8357,7 @@ deux** — 19 novembre
 
 ---
 
-**Une sonde dont la fenêtre suit ce qu'elle mesure ne compare rien** — 20 novembre
+## Une sonde dont la fenêtre suit ce qu'elle mesure ne compare rien — 20 novembre
 
 - *Ce que je voulais faire* : dire de combien le saut de fin de monde avait
   grandi après avoir creusé le tremplin, pour Rémy et pour le commentaire.
@@ -8293,7 +8380,7 @@ deux** — 19 novembre
 
 ---
 
-**Deux `arc` dans le même chemin sont reliés par une droite** — 20 novembre
+## Deux `arc` dans le même chemin sont reliés par une droite — 20 novembre
 
 - *Ce que je voulais faire* : poser des buissons ronds sur les crêtes, trois
   cercles par touffe.
@@ -8309,7 +8396,7 @@ deux** — 19 novembre
 
 ---
 
-**Une garde qui mesure le MEILLEUR cas ne voit pas les cas cassés** — 22 novembre
+## Une garde qui mesure le MEILLEUR cas ne voit pas les cas cassés — 22 novembre
 
 - *Ce que je voulais faire* : garder « le saut de fin d'île est un super long
   saut ».
@@ -8330,7 +8417,7 @@ deux** — 19 novembre
 
 ---
 
-**Chronométrer un canevas ne mesure pas ce qu'il peint** — 22 novembre
+## Chronométrer un canevas ne mesure pas ce qu'il peint — 22 novembre
 
 - *Ce que je voulais faire* : dire ce que coûte une image du jeu refait.
 - *Ce qui a coûté* : deux mesures fausses à un facteur cent dans les deux sens.
@@ -8345,7 +8432,7 @@ deux** — 19 novembre
 
 ---
 
-**Une épreuve qui mesure une couleur qui n'est pas à l'écran** — 22 novembre
+## Une épreuve qui mesure une couleur qui n'est pas à l'écran — 22 novembre
 
 - *Ce que je voulais faire* : garder « chaque île se détache de son ciel ».
 - *Ce qui a coûté* : une demi-heure à réaccorder treize palettes pour une garde
@@ -8360,7 +8447,7 @@ deux** — 19 novembre
   fallait s'en servir dès la première garde de couleur d'un jeu neuf, et pas
   seulement pour le HUD à la fin.
 
-**Un fichier COLLÉ dans le message n'est pas sur le disque** — 23 novembre
+## Un fichier COLLÉ dans le message n'est pas sur le disque — 23 novembre
 
 - *Ce que je voulais faire* — reprendre le rendu de MultiKart, que Rémy a collé
   en entier dans son message (4 046 lignes), après que le fil a été résumé.
@@ -8374,7 +8461,7 @@ deux** — 19 novembre
   réception, avant toute autre lecture : un `node tools/recuDuFil.mjs <mot>`
   qui le ressort du journal ferait l'affaire après coup.
 
-**Une épreuve qui PILOTE elle-même peut effacer le défaut qu'elle garde** — 23 novembre
+## Une épreuve qui PILOTE elle-même peut effacer le défaut qu'elle garde — 23 novembre
 
 - *Ce que je voulais faire* — garder « le kart ne change pas de voie tout seul
   quand la piste passe de deux à trois voies ».
@@ -8390,7 +8477,7 @@ deux** — 19 novembre
   d'un fichier de paires rangé à côté de l'épreuve, TOUS les défauts qu'elle
   prétend garder, et le faire dans `npm test` plutôt qu'à la main.
 
-**Une épreuve de CONTINUITÉ ne voit pas un mur** — 24 novembre
+## Une épreuve de CONTINUITÉ ne voit pas un mur — 24 novembre
 
 - *Ce que je voulais faire* — garder « la piste de MultiKart ne se casse pas ».
 - *Ce qui a coûté* — un aller-retour avec Rémy : « au début, tu fais une sorte
@@ -8404,7 +8491,7 @@ deux** — 19 novembre
   même temps que celle sur le raccord. Une règle déjà payée dans un jeu doit
   être relue en écrivant le suivant.
 
-**Un faux document qui recopie l'hypothèse du code ne peut pas la contredire** — 24 novembre
+## Un faux document qui recopie l'hypothèse du code ne peut pas la contredire — 24 novembre
 
 - *Ce que je voulais faire* — retenir la carte des badges jusqu'à la fin d'une étape.
 - *Ce qui a coûté* — la carte retenue s'ouvrait SOUS l'écran de fin d'étape :
@@ -8502,7 +8589,7 @@ deux** — 19 novembre
   quand ce pas tombe (`tools/tmp/boutEnBout-prof-bloque.png`). Il faudra lire
   cette photo au prochain échec, au lieu de relancer jusqu'à ce que ça passe.
 
-**Un texte tourné sur la fiche PDF sort de sa place** — 28 novembre
+## Un texte tourné sur la fiche PDF sort de sa place — 28 novembre
 
 - *Ce que je voulais faire* — écrire le nom d'une rue le long de la rue, sur la
   fiche de « Parallèles, Perpendiculaires, Sécantes ».
@@ -8514,7 +8601,7 @@ deux** — 19 novembre
 - *Ce qui manque* — une aide `texteTourne(doc, texte, x, y, degres)` dans
   `fiches/socle.js`, qui centre à la main (voir `dessinerDroitesPdf`).
 
-**Une page d'essai qui ne charge qu'un bloc de la feuille de style ment** — 28 novembre
+## Une page d'essai qui ne charge qu'un bloc de la feuille de style ment — 28 novembre
 
 - *Ce que je voulais faire* — regarder vite six plans du quartier côte à côte.
 - *Ce qui a coûté* — une page d'essai faite à la main n'emportait que le bloc
@@ -8527,7 +8614,7 @@ deux** — 19 novembre
   dans une page chargeant TOUTES les feuilles de l'application (`css/*.css`),
   pour comparer des tirages sans ouvrir un exercice à chaque fois.
 
-**jsPDF ne découpe rien** — 28 novembre
+## jsPDF ne découpe rien — 28 novembre
 
 - *Ce que je voulais faire* — des rues qui s'arrêtent au bord du plan imprimé.
 - *Ce qui a coûté* — un rendu : un trait épais en biais dépasse du cadre par
@@ -8537,7 +8624,7 @@ deux** — 19 novembre
 - *Ce qui manque* — la même aide dans `fiches/socle.js`, pour la prochaine
   figure qui déborde.
 
-**Une épreuve conditionnée par ce qu'elle garde ne garde rien** — 29 novembre
+## Une épreuve conditionnée par ce qu'elle garde ne garde rien — 29 novembre
 
 - *Ce que je voulais faire* — garder « sans calculatrice » dans l'épreuve
   d'automatismes.
@@ -8548,7 +8635,7 @@ deux** — 19 novembre
 - *Ce qui manque* — une ligne dans CLAUDE.md §4 : une épreuve ne lit jamais
   la règle qu'elle garde pour décider si elle vérifie.
 
-**Faire entrer un élève dans sa séance imposée, encore à la main** — 29 novembre
+## Faire entrer un élève dans sa séance imposée, encore à la main — 29 novembre
 
 - *Ce que je voulais faire* — mesurer l'épreuve chez l'élève tom.b.
 - *Ce qui a coûté* — quatre essais : le premier bouton « Commencer » trouvé
@@ -8561,7 +8648,7 @@ deux** — 19 novembre
   qui ouvre un second navigateur, passe la porte, la carte et l'annonce, et
   rend la page de l'élève dans sa séance.
 
-**Un `$$` avalé par `String.replace`** — 29 novembre
+## Un `$$` avalé par `String.replace` — 29 novembre
 
 - *Ce que je voulais faire* — insérer dans une sonde un bloc de code
   Playwright (`page.$$(…)`) avec un `node -e` et `s.replace(ancre, bloc)`.
@@ -8573,7 +8660,7 @@ deux** — 19 novembre
   `split`/`join` et ne connaît pas ce piège. C'est lui qu'il faut prendre,
   même pour un gros bloc.
 
-**~~Le rechargement du professeur dans `boutEnBout` : on a enfin son écran~~** — 29 novembre — CAUSE TROUVÉE le 30
+## ~~**~~Le rechargement du professeur dans `boutEnBout` : on a enfin son écran~~** — 29 novembre — CAUSE TROUVÉE le 30~~
 
 - *Ce que je voulais faire* — lire le verdict du harnais avant de committer la
   v1264.
@@ -8670,7 +8757,7 @@ deux** — 19 novembre
   un préfixe de classe est pris, dans `css/` et dans les gabarits de `js/`,
   et par qui. Premier emploi : « cn- » était pris lui aussi, « cdn- » libre.
 
-**Une planche capturée pendant qu'un harnais tourne porte des pavés blancs** — 30 novembre
+## Une planche capturée pendant qu'un harnais tourne porte des pavés blancs — 30 novembre
 
 - *Ce que je voulais faire* — relire la planche du diaporama des équations
   pendant que `boutEnBout` tournait à côté.
@@ -8682,7 +8769,9 @@ deux** — 19 novembre
   sa voisine ne vient pas du dessin (chaque vue rogne le sien). On refait la
   planche avant de relire le code.
 
-**Un harnais lancé pendant qu'une sonde longue tourne tombe sur un délai** — 30 novembre
+## ~~Un harnais lancé pendant qu'une sonde longue tourne tombe sur un délai~~ — 30 novembre
+
+- *Fermée le 8 décembre 2026* — `node tools/harnais.mjs` refuse un second harnais (verrou), et annonce en tête « un navigateur de sonde tourne déjà (n processus) » quand Chromium de sonde est vivant (mesuré, sonde de vingt secondes lancée à côté) ; `planchesDiaporamas.mjs [id …]` ne rejoue que les notions nommées.
 
 - *Ce que je voulais faire* — committer la v1280 (le décor au téléphone)
   pendant que la sonde animée des 64 diaporamas (25 minutes par largeur)
@@ -8697,7 +8786,9 @@ deux** — 19 novembre
   déjà ; et que la sonde des diaporamas sache ne rejouer que les notions
   qu'on lui nomme, pour ne pas coûter cinquante minutes à chaque série.
 
-**Un verdict de harnais PÉRIMÉ se lit comme un verdict frais** — 1er décembre
+## ~~Un verdict de harnais PÉRIMÉ se lit comme un verdict frais~~ — 1er décembre
+
+- *Fermée le 8 décembre 2026* — `node tools/harnais.mjs` : UNE commande, les trois harnais à la suite, l'ancien verdict effacé au départ, une ligne finale « HARNAIS : TOUT PASSE — npm …/… · API … · bout en bout propre — empreinte … », et `--dire` pour savoir si elle vaut encore.
 
 - *Ce que je voulais faire* — lire les trois verdicts de la v1284 avant de la
   committer, pendant que d'autres remarques arrivaient.
@@ -8715,7 +8806,7 @@ deux** — 19 novembre
   ne l'est pas. On ne lirait plus trois fichiers, et un verdict absent ne
   pourrait plus passer pour un verdict vert.
 
-**Un défaut qui dépend du TIRAGE ne se reproduit pas en tirant une fois** — 1er décembre
+## Un défaut qui dépend du TIRAGE ne se reproduit pas en tirant une fois — 1er décembre
 
 - *Ce que je voulais faire* — reproduire « la question n'est pas finie » de
   Rémy (PGCD) sur la fiche du parcours.
@@ -8729,7 +8820,7 @@ deux** — 19 novembre
   un texte manque, ou apparaît dans la consigne. Et, plus largement, lire le
   texte collé par Rémy AVANT de choisir l'étage où chercher.
 
-**`sansCommentaires` appliquée à une feuille de style rend une feuille fausse** — 1er décembre
+## `sansCommentaires` appliquée à une feuille de style rend une feuille fausse — 1er décembre
 
 - *Ce que je voulais faire* — garder par une épreuve que toutes les règles
   d'une fenêtre excluent sa forme détachée.
@@ -8742,7 +8833,9 @@ deux** — 19 novembre
   ligne : tout ce qui est entre « /* » et « */ »), et que `sansCommentaires`
   REFUSE un texte qui ressemble à du CSS au lieu de le rendre abîmé.
 
-**Le harnais de bout en bout tombe encore, ailleurs : une passe unique sur les boutons de départ** — 1er décembre
+## ~~Le harnais de bout en bout tombe encore, ailleurs : une passe unique sur les boutons de départ~~ — 1er décembre
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « pour cette boucle : elle cherche le bouton jusqu'à »
 
 - *Ce que je voulais faire* — lire le verdict des trois harnais avant de
   committer la v1286.
@@ -8758,7 +8851,7 @@ deux** — 19 novembre
   vient pas. À faire : relire les AUTRES `waitForTimeout` du harnais avec la
   même question — « qu'est-ce qu'on attend, au juste ? ».
 
-**Une sonde gardée « pour remesurer » ne tourne plus, et personne ne le sait** — 1er décembre
+## Une sonde gardée « pour remesurer » ne tourne plus, et personne ne le sait — 1er décembre
 
 - *Ce que je voulais faire* — repasser les sondes existantes de la barre de
   pilotage après l'avoir redessinée.
@@ -8776,7 +8869,7 @@ deux** — 19 novembre
   est pire qu'une sonde absente : on la relance le jour où l'on doute, et elle
   répond « cassé » pour une raison qui n'a rien à voir.
 
-**L'aperçu et le PDF ne disent pas la même hauteur, et rien ne les compare** — 1er décembre
+## L'aperçu et le PDF ne disent pas la même hauteur, et rien ne les compare — 1er décembre
 
 - *Ce que je voulais faire* — centrer une fraction dans sa case de tableau.
 - *Ce qui a coûté* — le défaut était invisible sur l'aperçu que je mesurais
@@ -8793,7 +8886,7 @@ deux** — 19 novembre
   l'encre de l'aperçu et celle du PDF, en millimètres. Au-dessus de 0,3 mm, il
   le dit.
 
-**`s.photo` refuse un élément plus haut que la fenêtre, et je repasse à Playwright nu** — 1er décembre
+## `s.photo` refuse un élément plus haut que la fenêtre, et je repasse à Playwright nu — 1er décembre
 
 - *Ce que je voulais faire* — photographier l'aperçu entier d'une fiche (deux
   pages l'une sous l'autre).
@@ -8805,7 +8898,7 @@ deux** — 19 novembre
   `locator.screenshot` sait déjà photographier un élément plus grand que la
   fenêtre.
 
-**Une sonde qui pose un parcours « à la main » oublie le `stepId`, et conclut que le logiciel est cassé** — 1er décembre
+## Une sonde qui pose un parcours « à la main » oublie le `stepId`, et conclut que le logiciel est cassé — 1er décembre
 
 - *Ce que je voulais faire* — charger une séance de huit étapes dans
   « Préparer » pour mesurer ses lignes.
@@ -8820,7 +8913,7 @@ deux** — 19 novembre
   `state.currentPath` et redessine la liste. Une ligne au lieu de douze, et
   des étapes faites comme le logiciel les fait.
 
-**Encore une sonde gardée qui ne tourne plus : `motDansLeParcours`** — 1er décembre
+## Encore une sonde gardée qui ne tourne plus : `motDansLeParcours` — 1er décembre
 
 - *Ce que je voulais faire* — vérifier que la liste des étapes n'avait rien
   cassé pour le mot du professeur.
@@ -8830,7 +8923,7 @@ deux** — 19 novembre
 - *Combien de fois* — | | | (avec `chronoQuiFinit` et `polyDu12Octobre`)
 - *Ce qui manque* — toujours `node tools/toutesLesSondes.mjs`.
 
-**J'ai ouvert et mesuré le mauvais écran avant qu'il précise** — 1er décembre
+## J'ai ouvert et mesuré le mauvais écran avant qu'il précise — 1er décembre
 
 - *Ce que je voulais faire* — mettre la touche π « à côté », comme Rémy le
   demandait en citant un énoncé (« Calcule le volume de ce cône… »).
@@ -8845,7 +8938,7 @@ deux** — 19 novembre
   y répond. Une ligne à lui citer avant de commencer : « dans l'exercice, ou
   dans l'épreuve ? »
 
-**Jouer DEUX questions de suite dans une sonde : le voile de verdict** — 1er décembre
+## Jouer DEUX questions de suite dans une sonde : le voile de verdict — 1er décembre
 
 - *Ce que je voulais faire* — jouer douze questions d'un exercice à
   propositions, en cliquant la bonne à chaque fois.
@@ -8861,7 +8954,7 @@ deux** — 19 novembre
   taper au pavé) comme un élève, attendre le verdict, le passer, et rendre la
   question suivante avec ses propositions lues.
 
-**Une classe d'essai où personne ne joue cache les défauts du direct** — 1er décembre
+## Une classe d'essai où personne ne joue cache les défauts du direct — 1er décembre
 
 - *Ce que je voulais faire* — reproduire « les marches ne sont pas
   sélectionnables » et « ça remonte tout seul », vus par Rémy sur une vraie
@@ -8880,7 +8973,7 @@ deux** — 19 novembre
   quelque chose. `tools/sondeAutomatismesClasse.mjs` sait déjà ouvrir des
   pages d'élèves : il faudrait le sortir en aide.
 
-**Un clic lancé par le script traverse ce qui recouvre l'écran** — 1er décembre 2026
+## Un clic lancé par le script traverse ce qui recouvre l'écran — 1er décembre 2026
 
 - *Ce que je voulais faire* — suivre l'élève jusqu'à la fin d'une étape, dans
   la sonde à deux navigateurs de « Ouvrir toutes les étapes ».
@@ -8896,7 +8989,7 @@ deux** — 19 novembre
   dessus quand il n'aboutit pas, au lieu d'un `.click()` de script qui passe
   à travers.
 
-**Lire l'attribut `hidden` au lieu de ce qui se voit** — 1er décembre 2026
+## Lire l'attribut `hidden` au lieu de ce qui se voit — 1er décembre 2026
 
 - *Ce que je voulais faire* — vérifier que le compte à rebours quitte l'écran
   projeté quand la course part.
@@ -8910,7 +9003,7 @@ deux** — 19 novembre
   boîte non nulle ET le point du centre qui lui appartient. Qu'on n'écrive
   plus jamais `.hidden` ni `getComputedStyle` à la main dans une sonde.
 
-**Des élèves d'essai connectés d'un seul geste battent à l'unisson** — 1er décembre 2026
+## Des élèves d'essai connectés d'un seul geste battent à l'unisson — 1er décembre 2026
 
 - *Ce que je voulais faire* — mesurer si trois tablettes partent ensemble.
 - *Ce qui a coûté* — une première mesure rassurante et fausse (67 ms, 119 ms)
@@ -8922,7 +9015,7 @@ deux** — 19 novembre
   les élèves en décalé par défaut (et dit de combien) — c'est le même outil
   que `classeQuiTravaille`, déjà demandé plus haut.
 
-**Une retouche sur plusieurs fichiers s'arrête au milieu** — 1er décembre 2026
+## Une retouche sur plusieurs fichiers s'arrête au milieu — 1er décembre 2026
 
 - *Ce que je voulais faire* — greffer le mode « classe » dans quatre fichiers
   d'un coup.
@@ -8934,7 +9027,7 @@ deux** — 19 novembre
 - *Ce qui manque* — `node tools/remplacer.mjs --depuis <paires.json>` acceptant
   PLUSIEURS fichiers, et n'écrivant aucun d'eux tant qu'un seul texte manque.
 
-**Une toile qui remplit sa boîte se laisse étirer sans rien dire** — 2 décembre 2026
+## Une toile qui remplit sa boîte se laisse étirer sans rien dire — 2 décembre 2026
 
 - *Ce que je voulais faire* — empêcher la scène du Chat Géomètre de changer de
   taille au lancement.
@@ -8950,7 +9043,7 @@ deux** — 19 novembre
   que j'ai réécrites à la main dans deux sondes de suite.
 
 
-**Une épreuve PHP qui cherche un `null` avec `?? 'x'`** — 2 décembre
+## Une épreuve PHP qui cherche un `null` avec `?? 'x'` — 2 décembre
 - *Ce que je voulais faire* — garder « cet élève n'a pas de record » et « ce
   défi n'a pas de paliers », deux `null` que le serveur ENVOIE.
 - *Ce qui a coûté* — quatre épreuves rouges sur un serveur juste, et un
@@ -8962,7 +9055,7 @@ deux** — 19 novembre
 - *Ce qui manque* — dans `tools/testApi.php`, une aide `estNul($tableau, 'cle')`
   (la clé existe ET vaut null), à côté de `verifier`.
 
-**Une coupure réseau trop courte pour couper quoi que ce soit** — 2 décembre
+## Une coupure réseau trop courte pour couper quoi que ce soit — 2 décembre
 - *Ce que je voulais faire* — prouver que la barre de l'élève monte sans le
   serveur.
 - *Ce qui a coûté* — une exigence verte qui ne mesurait rien : trois secondes
@@ -8973,7 +9066,7 @@ deux** — 19 novembre
   qui coupe, ATTEND qu'une requête au moins soit tombée dans le vide, et jette
   sinon : une coupure qui n'a rien coupé ne doit pas pouvoir passer au vert.
 
-**Un régime de serveur dégradé qu'on ne peut regarder qu'en réécrivant une route coupée** — 2 décembre
+## Un régime de serveur dégradé qu'on ne peut regarder qu'en réécrivant une route coupée — 2 décembre
 - *Ce que je voulais faire* — voir ce que lit un élève quand le serveur se tait
   au milieu d'un jeu, puis revient.
 - *Ce qui a coûté* — trois variantes écrites à la main dans la même sonde
@@ -8986,7 +9079,7 @@ deux** — 19 novembre
   — pour que « et si le serveur se tait ici ? » soit une ligne, pas une
   variante de sonde.
 
-**« La copie est arrivée » ne dit pas que la NOTE est arrivée** — 2 décembre
+## « La copie est arrivée » ne dit pas que la NOTE est arrivée — 2 décembre
 
 - *Ce que je voulais faire* — vérifier qu'une épreuve d'automatismes ouverte
   par un lien, à la maison, remonte au professeur notée sur 10.
@@ -9003,7 +9096,7 @@ deux** — 19 novembre
   que cet appareil a écrit, et qu'est-ce qui lui manque ? » est la première
   question dès qu'un bilan du professeur est incomplet.
 
-**`cut -c1-180` sur une source coupe un caractère en deux, et l'ancre recopiée ne se retrouve plus** — 2 décembre
+## `cut -c1-180` sur une source coupe un caractère en deux, et l'ancre recopiée ne se retrouve plus — 2 décembre
 
 - *Ce que je voulais faire* — retoucher `fenetreAutomatismes.js` par un script
   à ancres, après l'avoir lu à travers `cut` pour ne pas noyer l'écran.
@@ -9016,7 +9109,7 @@ deux** — 19 novembre
   `tools/lire.mjs <fichier> <début> <fin> [largeur]` qui coupe sur des
   CARACTÈRES), et ne jamais ancrer une retouche sur une ligne décorative.
 
-**Les pions du jeu de classe ne rendent leurs points que pour le kart** — 4 décembre
+## Les pions du jeu de classe ne rendent leurs points que pour le kart — 4 décembre
 - *Ce que je voulais faire* — vérifier au banc de l'API qu'un pion de la mission
   Star garde ses points bornés par le temps écoulé.
 - *Ce qui a coûté* — une relance du banc (quatre minutes) : `mondeDuJeu` n'ajoute
@@ -9028,7 +9121,7 @@ deux** — 19 novembre
   toutes les autres.
 
 
-**La question courante s'appelle `session.item`, pas `session.currentItem`** — 6 décembre
+## La question courante s'appelle `session.item`, pas `session.currentItem` — 6 décembre
 - *Ce que je voulais faire* — dans `tools/sondeVecteurs.mjs`, cliquer une
   mauvaise lettre puis la bonne.
 - *Ce qui a coûté* — une passe de sonde (deux minutes) : `currentItem`
@@ -9040,7 +9133,7 @@ deux** — 19 novembre
   rend la question posée et JETTE quand il n'y en a pas — comme `doitExister`
   pour les sélecteurs.
 
-**Un pas à pas se casse sans qu'aucune épreuve le voie** — 6 décembre
+## Un pas à pas se casse sans qu'aucune épreuve le voie — 6 décembre
 - *Ce que je voulais faire* — ajouter le brouillon testé à côté du pas à pas.
 - *Ce qui a coûté* — rien cette fois, mais par chance : c'est en jouant « dev-pas »
   pour une autre raison que j'ai vu la première ligne demandée refusée. Le
@@ -9052,7 +9145,7 @@ deux** — 19 novembre
   `meta.etapes` (fractions, racines, puissances), et qu'elle soit lancée
   avant chaque livraison qui touche `litteralSaisie.js`.
 
-**Une sonde qui fabrique ses séances autrement que l'écran mesure autre chose** — 7 décembre
+## Une sonde qui fabrique ses séances autrement que l'écran mesure autre chose — 7 décembre
 - *Ce que je voulais faire* — reproduire « je n'ai eu aucun bilan » avec deux
   séances données à la même classe.
 - *Ce qui a coûté* — une passe de sonde à lire des clés : le travail de l'élève
@@ -9069,7 +9162,7 @@ deux** — 19 novembre
   ne relance rien tant qu'un travail tourne : trois sondes recopient la
   traversée à la main.
 
-**`s.photo` reste trente secondes devant un jeu en 3D, sur un élément qui existe** — 7 décembre
+## `s.photo` reste trente secondes devant un jeu en 3D, sur un élément qui existe — 7 décembre
 - *Ce que je voulais faire* — photographier l'écran des niveaux de PRISMA 6ème
   (three.js) dans `tools/sondePrisma.mjs`.
 - *Ce qui a coûté* — trois passes de sonde de quatre minutes, puis une sonde
@@ -9087,7 +9180,7 @@ deux** — 19 novembre
   PRISMA) au lieu de `locator.boundingBox`, ou une option `{ lent: true }` qui
   saute le défilement : les jeux en 3D vont se multiplier (Star Multi, PRISMA).
 
-**`sansCommentaires` avale les règles CSS par identifiant d'un gabarit JS** — 7 décembre
+## `sansCommentaires` avale les règles CSS par identifiant d'un gabarit JS — 7 décembre
 - *Ce que je voulais faire* — éprouver les règles du téléphone de PRISMA, écrites
   en CSS dans un gabarit de `js/games/prisma.js`.
 - *Ce qui a coûté* — une épreuve rouge sur « #hud-chapter-label » alors que la
@@ -9101,7 +9194,7 @@ deux** — 19 novembre
   ne coupe pas le `#` d'un fichier JavaScript, où il n'ouvre jamais un
   commentaire.
 
-**`s.theme('sombre')` ne pose aucun thème, et ne le dit pas** — 7 décembre
+## `s.theme('sombre')` ne pose aucun thème, et ne le dit pas — 7 décembre
 - *Ce que je voulais faire* — photographier les écrans en thème sombre pendant
   le balayage de la remarque 95.
 - *Ce qui a coûté* — un passage « en sombre » qui photographiait le thème
@@ -9114,7 +9207,7 @@ deux** — 19 novembre
 - *Ce qui manque* — que `s.theme` accepte `'sombre'` comme synonyme de `'dark'`
   et JETTE sur un nom qu'aucune feuille ne déclare, comme `doitExister`.
 
-**`s.contrasteRendu` prend le fond pour l'encre sur une petite étiquette arrondie** — 7 décembre
+## `s.contrasteRendu` prend le fond pour l'encre sur une petite étiquette arrondie — 7 décembre
 - *Ce que je voulais faire* — mesurer, en thème sombre, les propositions de la
   carte « Ce que l'élève travaillera » de la fiche.
 - *Ce qui a coûté* — un 12,37 annoncé pour un 1,69 réel (relu sur les couleurs
@@ -9127,7 +9220,7 @@ deux** — 19 novembre
   boîte privée de son texte (ou au rayon de bordure près) plutôt qu'au coin, et
   dire « mesure douteuse » quand le style calculé et les pixels divergent.
 
-**Labomep ne se lit qu'en extraits de moteur de recherche** — 7 décembre
+## Labomep ne se lit qu'en extraits de moteur de recherche — 7 décembre
 - *Ce que je voulais faire* — comparer AtoutMath à Labomep pour Rémy
   (remarque 95), après ses photos de la remarque 91.
 - *Ce qui a coûté* — `labomep.sesamath.net` et `aide.labomep.sesamath.net`
@@ -9138,7 +9231,9 @@ deux** — 19 novembre
 - *Ce qui manque* — ces deux hôtes dans les hôtes autorisés de
   l'environnement, que seul Rémy peut accorder.
 
-**`sansCommentaires` jette les règles CSS écrites sur un `#identifiant`** — 7 décembre
+## ~~`sansCommentaires` jette les règles CSS écrites sur un `#identifiant`~~ — 7 décembre
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `sansCommentairesCss` dans tests/helpers.mjs. »
 
 - *Ce que je voulais faire* — garder par une épreuve la règle
   `#btn-new-path { margin-left: 4px; }` du téléphone (balayage, E12).
@@ -9152,7 +9247,7 @@ deux** — 19 novembre
 - *Ce qui manque* — fait : `sansCommentairesCss` dans tests/helpers.mjs.
   Reste à relire les épreuves qui passent une feuille CSS à `sansCommentaires`.
 
-**Le plafond de 160 signes, vu quatre minutes trop tard** — 7 décembre 2026
+## Le plafond de 160 signes, vu quatre minutes trop tard — 7 décembre 2026
 
 - *Ce que je voulais faire* — ajouter trois marches de 3e au générateur des
   statistiques (« le tableau d'effectifs »).
@@ -9166,7 +9261,9 @@ deux** — 19 novembre
   deux cents millisecondes au lieu de quatre minutes.
 
 
-**Le faux jsPDF ne coupait jamais une ligne** — 8 décembre
+## ~~Le faux jsPDF ne coupait jamais une ligne~~ — 8 décembre
+
+- *Fermée le 8 décembre 2026* — l'entrée le disait déjà : « `fauxPdf({ couper: true })` casse un mot trop »
 
 - *Ce que je voulais faire* — garder par une épreuve trois défauts de mise
   en page du QCM imprimé (remarque 104) : « 3/16 » coupé dans sa case, une
@@ -9181,7 +9278,7 @@ deux** — 19 novembre
   long comme jsPDF, et mesure le gras plus large ; le carnet garde les
   coupures (`carnet.coupures`).
 
-**Une épreuve qui tombe une fois sur dix-sept, au hasard** — 8 décembre
+## Une épreuve qui tombe une fois sur dix-sept, au hasard — 8 décembre
 
 - *Ce que je voulais faire* — lire le verdict de `npm test` avant de
   committer l'impression du QCM (remarque 104).

@@ -78,6 +78,7 @@ await s.ouvrirExercice('calc-add');         // monte le meneur, clique « JOUER 
 await s.photo('.title', 'tools/tmp/t.png'); // découpe la page, dit si l'image est UNIE
 await s.contrasteRendu('.title');           // sur les PIXELS, donc lit les color-mix
 await s.doitExister('.game-question');      // JETTE si le crochet ne désigne rien
+await s.doitEtreUnique('[data-qcm-papier]'); // JETTE s'il en désigne PLUSIEURS, et dit lesquels
 await s.deplier('#pp-champs');              // ouvre le <details> qui cache un réglage
 await s.fermer();                           // ne tue que SON serveur
 ```
@@ -85,7 +86,10 @@ await s.fermer();                           // ne tue que SON serveur
 `doitExister` ferme la friction la plus chère du dépôt : **un sélecteur inventé
 rend `false`, c'est-à-dire la même réponse qu'un logiciel cassé** — on cherche
 alors le défaut dans le code pendant vingt minutes. Quinze occurrences avant
-lui. On l'emploie sur tout crochet qu'on n'a pas LU dans la source.
+lui. On l'emploie sur tout crochet qu'on n'a pas LU dans la source. Et
+`doitEtreUnique` ferme sa sœur : un crochet qui désigne DEUX éléments ne jette
+rien, le clic prend le premier, et la sonde mesure un autre bouton (une heure
+et quatre sondes pour un identifiant en double, journal du 23 octobre).
 
 `deplier` ferme la deuxième : **un réglage dans un `<details>` fermé se mesure
 « visible »** — 13 × 13, `display: block`, `visibility: visible` — pendant que
@@ -136,6 +140,21 @@ mesurent quelque chose qu'on voudra remesurer.
 
 ## 4. Les trois harnais, avant chaque commit
 
+**Une commande les lance tous, à la suite, et dit de quel code elle parle :**
+
+```sh
+node tools/harnais.mjs            # les trois (≈ 10 min) ; une ligne de verdict à la fin
+node tools/harnais.mjs --seul api # un seul : npm, api ou bout
+node tools/harnais.mjs --dire     # le dernier verdict vaut-il pour l'arbre actuel ?
+```
+
+Elle note au départ l'**empreinte de l'arbre** (le commit, et le contenu de
+chaque fichier modifié) : un fichier touché pendant la mesure est nommé et le
+verdict déclaré périmé ; `--dire`, juste avant le commit, répond « VALABLE »
+ou nomme ce qui a changé depuis. Un commit poussé sur le verdict d'un autre
+code est arrivé (journal, 1er décembre) ; c'est ce qu'elle empêche. Les
+sorties restent dans `tools/tmp/npm-test.txt`, `api.txt`, `bout.txt`.
+
 | Commande | Ce qu'elle dit |
 | --- | --- |
 | `npm test` | ~4 min. **Ne jamais la passer dans `tail`** : rediriger vers un fichier, puis `grep -E "^# (pass\|fail\|tests)"`. |
@@ -170,6 +189,7 @@ assurance qui n'existe pas — c'est pire que pas d'épreuve.
 ```sh
 node tools/epreuveTombe.mjs <essai> <source> <ancien> <nouveau>
 node tools/epreuveTombe.mjs <essai> <source> --depuis <paires.json>   # multiligne
+node tools/epreuveTombe.mjs <essai> <source> --retirer "<texte>"      # « cette ligne en moins »
 ```
 
 Il remet le défaut dans le code, relance l'épreuve, **exige qu'elle tombe**, et
@@ -282,6 +302,17 @@ qu'en réécrivant la même sonde, un aller-retour évitable — **on l'écrit d
 est décrit en tête du fichier.
 
 On ne note pas ses propres étourderies isolées : on note ce qui se **répétera**.
+
+```sh
+node tools/frictions.mjs              # combien d'entrées ouvertes, les plus récidivistes
+node tools/frictions.mjs --liste      # toutes, avec leur ligne
+node tools/frictions.mjs --fermer <fermetures.json>   # [{ "ligne": 146, "par": "ce qui la remplace" }]
+```
+
+Une entrée close par un outil se **ferme** (son titre barré, et sous lui ce qui
+la remplace) : le rappel de début de session ne compte que les ouvertes. Il
+n'en voyait que 43 sur 435, parce que la moitié des titres étaient écrits
+autrement — un titre s'écrit `## Titre — date`, et une épreuve y veille.
 
 Quand Rémy le décide, `/distill` lit ce journal et fabrique les outils qui
 manquent. Le journal ne sert à rien s'il n'est pas nourri au moment où la

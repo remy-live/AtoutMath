@@ -319,7 +319,8 @@ export async function ouvrirSonde(o = {}) {
          * @param {string} [pourquoi] ce qu'on croyait mesurer, pour le message
          * @returns {Promise<number>} combien d'éléments, au moins 1
          */
-        async doitExister(selecteur, pourquoi = '') {
+        async doitExister(selecteur, pourquoi = '', { unique = false } = {}) {
+            if (unique) return this.doitEtreUnique(selecteur, pourquoi);
             const n = await page.evaluate((s) => document.querySelectorAll(s).length, selecteur);
             if (!n) {
                 throw new Error(`le crochet « ${selecteur} » ne désigne RIEN dans la page`
@@ -328,6 +329,46 @@ export async function ouvrirSonde(o = {}) {
                     + ' même réponse qu\'un logiciel cassé.');
             }
             return n;
+        },
+
+        /**
+         * CE SÉLECTEUR DÉSIGNE-T-IL UN SEUL ÉLÉMENT ? Sinon, on dit LESQUELS.
+         *
+         * ── LA FRICTION QUE CETTE FONCTION FERME (remarque 111) ──
+         *
+         * L'autre moitié de `doitExister`. Un crochet qui désigne PLUSIEURS
+         * éléments ne jette rien : `page.click`, `$eval`, `fill` prennent le
+         * PREMIER, et la sonde mesure un autre bouton que celui qu'on croit —
+         * la même réponse crédible qu'un logiciel cassé. Neuf entrées du
+         * journal des frictions, dont « une heure, et quatre sondes complètes »
+         * pour un identifiant en double (23 octobre).
+         *
+         * On jette au-delà d'un, en décrivant chacun (balise, identifiant,
+         * classes, début du texte, « invisible » s'il n'a pas de boîte) : le
+         * message dit quoi préciser.
+         *
+         * @returns {Promise<number>} 1
+         */
+        async doitEtreUnique(selecteur, pourquoi = '') {
+            const qui = await page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => {
+                const r = e.getBoundingClientRect();
+                const texte = (e.textContent || e.value || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+                // SES CROCHETS AUSSI : deux boutons au même texte et aux mêmes
+                // classes ne se distinguent souvent QUE par eux (vu sur les deux
+                // « Saisir des grilles papier », `data-qcm-papier=""` et `="id"`).
+                const crochets = [...e.attributes].filter(a => a.name.startsWith('data-')).slice(0, 3)
+                    .map(a => `[${a.name}="${a.value.slice(0, 24)}"]`).join('');
+                return `<${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.classList.length ? '.' + [...e.classList].join('.') : ''}${crochets}>`
+                    + `${texte ? ` « ${texte} »` : ''}${r.width && r.height ? '' : ' (invisible)'}`;
+            }), selecteur);
+            if (!qui.length) return this.doitExister(selecteur, pourquoi);
+            if (qui.length > 1) {
+                throw new Error(`le crochet « ${selecteur} » désigne ${qui.length} éléments`
+                    + `${pourquoi ? ' (' + pourquoi + ')' : ''}, et un clic prendrait le PREMIER :\n    `
+                    + qui.slice(0, 8).join('\n    ') + (qui.length > 8 ? `\n    … et ${qui.length - 8} de plus` : '')
+                    + '\n  Préciser le crochet : une racine, un attribut, une valeur.');
+            }
+            return 1;
         },
 
         /**

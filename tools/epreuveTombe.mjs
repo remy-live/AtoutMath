@@ -35,6 +35,13 @@
 // d'objets `{ "ancien": …, "nouveau": … }`, comme `remplacer.mjs`. On en
 // applique plusieurs d'un coup quand un seul défaut se répare à deux endroits.
 //
+// LE DÉFAUT LE PLUS COURANT EST UNE LIGNE QU'ON ENLÈVE — une garde, un appel :
+//
+//     node tools/epreuveTombe.mjs <essai> <source> --retirer "if (!el) return;"
+//
+// la ligne entière s'en va quand le texte la remplit (indentation et saut de
+// ligne compris), sinon le texte seul ; il doit être présent une fois.
+//
 // ET DANS UN FICHIER QUI PORTE VINGT ÉPREUVES, ON DIT LAQUELLE DOIT TOMBER :
 //
 //     node tools/epreuveTombe.mjs <essai> <source> --epreuve "<nom>" <ancien> <nouveau>
@@ -110,9 +117,37 @@ if (ancien === '--depuis') {
             + ' — ou d\'objets { "ancien": …, "nouveau": … }.');
         process.exit(2);
     }
+} else if (ancien === '--retirer') {
+    // « --retirer <texte> » (remarque 111, `/distill` du 8 décembre) : le
+    // défaut le plus courant est une LIGNE qu'on enlève — une garde, un appel,
+    // une condition. On l'écrivait en paire « ancien → vide », et quand la
+    // ligne tenait seule, il restait sa ligne blanche et son indentation ; à
+    // plusieurs lignes, il fallait un fichier JSON (« onze fichiers de paires,
+    // et un script Python jetable », journal du 14 octobre).
+    //
+    // ON DONNE LE TEXTE, l'outil retire la LIGNE ENTIÈRE quand le texte la
+    // remplit (indentation et saut de ligne compris), sinon le texte seul. Il
+    // doit être présent UNE fois : deux, et l'on ne saurait pas lequel.
+    if (!nouveau) {
+        console.error('« --retirer » attend le texte à retirer (une ligne, ou plusieurs entre guillemets).');
+        process.exit(2);
+    }
+    let src;
+    try { src = readFileSync(source, 'utf8'); } catch (e) { console.error(`${source} ne se lit pas : ${e.message}`); process.exit(2); }
+    const fois = src.split(nouveau).length - 1;
+    if (fois !== 1) {
+        console.error(`« ${nouveau.slice(0, 70)} » se trouve ${fois} fois dans ${source} : il faut qu'il y soit UNE fois.`);
+        process.exit(2);
+    }
+    const i = src.indexOf(nouveau);
+    const debutLigne = src.lastIndexOf('\n', i - 1) + 1;
+    const finLigne = src.indexOf('\n', i + nouveau.length);
+    const ligneEntiere = /^[ \t]*$/.test(src.slice(debutLigne, i)) && /^[ \t]*$/.test(src.slice(i + nouveau.length, finLigne < 0 ? src.length : finLigne));
+    paires = [[ligneEntiere ? src.slice(debutLigne, finLigne < 0 ? src.length : finLigne + 1) : nouveau, '']];
 } else if (!essai || !source || ancien === undefined || nouveau === undefined) {
     console.error('emploi : node tools/epreuveTombe.mjs <essai> <source> <ancien> <nouveau>');
     console.error('         node tools/epreuveTombe.mjs <essai> <source> --depuis <paires.json>');
+    console.error('         node tools/epreuveTombe.mjs <essai> <source> --retirer "<la ligne à retirer>"');
     console.error('  <ancien> → <nouveau> doit RÉINTRODUIRE le défaut que l\'épreuve prétend garder.');
     process.exit(2);
 } else {
@@ -130,6 +165,7 @@ if (ancien === '--depuis') {
 function lancer() {
     let sortie = '';
     let verte = true;
+    let gele = false;
     try {
         // UN DÉLAI, PARCE QU'UNE ÉPREUVE QUI TOMBE PEUT EMPÊCHER NODE DE SORTIR.
         //
@@ -162,6 +198,7 @@ function lancer() {
         verte = false;
         sortie = `${e.stdout || ''}${e.stderr || ''}`;
         if (e.killed || e.signal) {
+            gele = true;
             // On le DIT, plutôt que de compter cela comme une chute ordinaire :
             // une épreuve qui gèle le harnais en échouant ne peut pas être vue
             // échouer, et c'est elle qu'il faut corriger — pas le code.
@@ -204,7 +241,7 @@ function lancer() {
             const i = nom.indexOf(' — ');
             if (i > 0) tombees.add(nom.slice(0, i));
         }
-        return { verte, vues, tombees };
+        return { verte, vues, tombees, gele };
     }
     for (const ligne of sortie.split('\n')) {
         const m = /^(not ok|ok) \d+ - (.*)$/.exec(ligne.trim());
@@ -212,7 +249,7 @@ function lancer() {
         vues.add(m[2]);
         if (m[1] === 'not ok') tombees.add(m[2]);
     }
-    return { verte, vues, tombees };
+    return { verte, vues, tombees, gele };
 }
 
 const avant = readFileSync(source, 'utf8');
@@ -300,10 +337,12 @@ let avecElle = [];
 // « ta garde ne garde rien », exactement le contraire de ce qui se passait.
 // Le seul indice était le nom du FICHIER listé parmi les épreuves tombées.
 let vuesAbimee = null;
+let geleAbimee = false;
 try {
     writeFileSync(source, abime());
     const abimee = lancer();
     vuesAbimee = abimee.vues.size;
+    geleAbimee = abimee.gele;
     tombe = nomVoulu ? abimee.tombees.has(nomVoulu) : !abimee.verte;
     avecElle = [...abimee.tombees].filter(n => n !== nomVoulu);
 } finally {
@@ -330,6 +369,15 @@ if (!remis) {
 }
 // UN FICHIER QUI NE TOURNE PLUS N'EST PAS UNE MESURE. On le dit avant tout le
 // reste : le remède est dans le DÉFAUT qu'on a écrit, pas dans l'épreuve.
+// UN FICHIER TUÉ PAR LE DÉLAI n'a pas « mal compilé » : il a GELÉ, et
+// l'avertissement plus haut le dit déjà. Les deux messages sortaient ensemble,
+// et le second envoyait chercher une accolade qui n'existait pas (journal,
+// 26 octobre).
+if (geleAbimee && vuesAbimee !== null && vuesAbimee < intact.vues.size) {
+    console.error(`\nLE FICHIER A GELÉ AVEC LE DÉFAUT : ${vuesAbimee} épreuve(s) vues au lieu de`
+        + ` ${intact.vues.size} avant le délai. Rien n'est mesuré — voir l'avertissement plus haut.`);
+    process.exit(1);
+}
 if (vuesAbimee !== null && vuesAbimee < intact.vues.size) {
     console.error(`\nLE DÉFAUT REMIS EMPÊCHE LE FICHIER DE TOURNER : ${vuesAbimee} épreuve(s)`
         + ` vues au lieu de ${intact.vues.size}.`);

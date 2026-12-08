@@ -12732,3 +12732,43 @@ l'espace des classes ne lisait que 3 000 signes après « closest( », et la
 liste en fait 3 180 — elle lit maintenant l'appel entier ; et le plafond des
 retirages (65 pour trois questions sur un exercice à une seule question) a
 fait limiter les tirages de secours à une fois en vain.
+
+### 111. « oui go » — `/distill`, dans l'ordre recommandé — 8 décembre
+
+> « oui go »
+
+Ce qui est accordé : les outils proposés après lecture du journal des
+frictions, dans l'ordre recommandé — d'abord 0 (le journal d'aplomb : le
+rappel n'en voit plus que 43 entrées sur 435), 1 (une commande pour les trois
+harnais), 5 (un sélecteur qui vise plusieurs éléments jette), 7
+(`epreuveTombe --retirer`) ; puis 2 (jouer comme un élève dans une sonde) et
+3 (« ça existe mais ne se voit pas »).
+
+**Fait, premier lot (0, 1, 5, 7)** :
+
+- **0. Le journal d'aplomb.** `tools/frictions.mjs` lit le journal comme un
+  journal (un titre suivi d'une puce ou d'une citation), et le rappel de début
+  de session compte avec lui : **43 entrées ouvertes vues avant, 388 après** —
+  les 284 titres écrits en gras ou sans date échappaient au compte.
+  `--normaliser` a remis ces titres au format `## Titre — date` ; `--fermer`
+  barre une entrée et écrit sous son titre ce qui la remplace. 46 entrées
+  fermées aujourd'hui : 23 dont « Ce qui manque » commençait par « fait »,
+  23 que couvre un outil (dont 8 par ce lot même). Une épreuve garde le format, les
+  fermetures et le rappel.
+- **1. Une commande pour les trois harnais.** `node tools/harnais.mjs` lance
+  npm, l'API et le bout en bout à la suite, efface l'ancien verdict en partant,
+  refuse un second harnais, prévient quand un navigateur de sonde tourne déjà,
+  et finit par UNE ligne. Il note l'empreinte de l'arbre (le commit et le
+  contenu de chaque fichier modifié) : `--dire` répond « VALABLE », ou nomme le
+  fichier retouché depuis — mesuré dans les deux sens.
+- **5. Un crochet qui vise plusieurs éléments jette.** `s.doitEtreUnique(sel)`
+  dans `tools/sonde.mjs` décrit chacun des éléments trouvés (balise,
+  identifiant, classes, attributs `data-`, texte) : mesuré sur les deux
+  boutons « Saisir des grilles papier » de la v1327, que rien ne distinguait
+  avant qu'il lise les attributs `data-`.
+- **7. `epreuveTombe --retirer "<texte>"`.** Le texte doit s'y trouver une
+  fois ; s'il remplit sa ligne, la ligne part entière. Mesuré : la garde du
+  secours vain tombe quand on retire sa ligne ; « return » est refusé (62 fois
+  dans `qcm.js`). Et quand la suite est tuée par la minuterie, l'outil dit
+  maintenant « le fichier a gelé avec le défaut » au lieu de « ne compile sans
+  doute pas ».
