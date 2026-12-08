@@ -198,10 +198,14 @@ export class Serpent extends BaseGame {
                     .sp-bandeau { grid-area: bandeau; }
                     .sp-note { grid-area: note; min-height: 1.3em; font-size: 11px; }
                 }
-                .sp-fond { fill: #fff; stroke: #d7dae3; stroke-width: .04; }
-                .sp-quadrillage { stroke: #d7dae3; stroke-width: .015; opacity: .55; }
+                /* UN PRÉ, PAS UNE FEUILLE (remarque 135, jeu 20/30). AVANT : un
+                   terrain blanc quadrillé de gris, un serpent de carrés dont la
+                   tête ne se distinguait que par son trait. APRÈS : un pré, un
+                   quadrillage d'herbe plus claire, et une tête qui a des yeux. */
+                .sp-fond { fill: #8cc66d; stroke: #4d7c3a; stroke-width: .06; }
+                .sp-quadrillage { stroke: #d9f0c8; stroke-width: .015; opacity: .6; }
                 .sp-anneau { stroke: #fff; stroke-width: .05; }
-                .sp-tete { stroke: var(--text-main); stroke-width: .09; }
+                .sp-tete { stroke: #1f2937; stroke-width: .09; }
                 .sp-graine { stroke-width: .04; }
                 .sp-txt {
                     text-anchor: middle; dominant-baseline: central; font-weight: 800;
@@ -388,6 +392,10 @@ export class Serpent extends BaseGame {
     }
 
     dessiner() {
+        // LES YEUX DE LA TÊTE : deux points blancs, deux pupilles, en haut de
+        // l'anneau — au-dessus du terme qu'il porte, sans le toucher.
+        const YEUX = '<circle cx=".3" cy=".19" r=".085" fill="#fff"/><circle cx=".7" cy=".19" r=".085" fill="#fff"/>'
+            + '<circle cx=".32" cy=".2" r=".04" fill="#111827"/><circle cx=".72" cy=".2" r=".04" fill="#111827"/>';
         const e = this.etat, niv = e.niv;
         const teinte = (t, claire) => (claire ? CLAIRES : COULEURS)[t.e] || COULEURS[0];
 
@@ -417,7 +425,7 @@ export class Serpent extends BaseGame {
                 <rect class="sp-anneau${tete}" x=".04" y=".04" width=".92" height=".92" rx=".18"
                     fill="${teinte(t)}"/>
                 <text class="sp-txt" x=".5" y=".52" font-size=".3" fill="#fff">${texteTerme(t)}</text>
-                </g>`;
+                ${i === 0 ? YEUX : ''}</g>`;
         });
 
         // LA CIBLE DU DOIGT, dessinée en dernier pour rester au-dessus.

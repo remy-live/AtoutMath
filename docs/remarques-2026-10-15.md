@@ -13871,3 +13871,15 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   et la règle sont inchangées ; la brique juste vire au vert, la fausse au
   rouge, comme avant.
 - Épreuve : `tests/chuteDecimauxCiel.test.mjs` (1), vue tomber.
+
+**Fait, remarque 135 — 20/30, le Serpent Littéral (v1359)** :
+
+- AVANT (`tools/sondeDessinJeu.mjs num-serpent .sp-wrap`) : un terrain blanc
+  quadrillé de gris (le blanc : 53 % de la photo au poste, 70 % au
+  téléphone), un serpent de carrés dont la tête ne se distinguait que par
+  son trait.
+- APRÈS : un pré (rgb(140, 198, 109), 53 % puis 69 %), quadrillé d'une herbe
+  plus claire, bordé d'un vert foncé ; et la tête a des YEUX, posés en haut
+  de l'anneau, au-dessus du terme qu'elle porte, sans le toucher. Les jetons
+  x et nombres gardent leurs couleurs et se lisent sur le vert.
+- Épreuve : `tests/serpentPre.test.mjs` (2), vue tomber.
