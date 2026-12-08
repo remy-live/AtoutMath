@@ -173,6 +173,8 @@ export const CODES_EXERCICES = {
     'calc-traversee-piegee':      'VG',   // VaGues (La Traversée Piégée) — TP et tous les P sont pris
     'calc-micro-defis':           'EZ',   // ÉclairZ (Micro-Défis Éclairs) — MD, EM et DF étaient pris
     'calc-bomber-math':           'BM',   // Bomber-Math
+    'calc-divi-bulles':           'DX',   // DiviX (Divi-Bulles) — DB, DV et DL étaient pris
+    'calc-bubble-math':           'BU',   // BUbble Math — BL était pris
     'calc-tetris':                'MH',   // Math Tetris
     'calc-vault':                 'CF',   // Le Coffre-Fort
     'calc-duel':                  'DT',   // Duel des Tables (à deux)

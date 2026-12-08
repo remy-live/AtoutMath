@@ -105,8 +105,11 @@ test('SEULS LES JEUX QUI AVANCENT TOUT SEULS GARDENT LA CARTE FUGACE', () => {
     // « bomberMath » s'ajoute le 8 décembre, le troisième jeu de Rémy : les
     // monstres patrouillent et les mèches brûlent pendant qu'on lit, et lui
     // non plus ne rapporte aucune erreur (remarque 115).
-    const attendus = ['astroSimplif', 'bomberMath', 'boulderDash', 'bumpy', 'canon', 'course', 'demineur',
-        'diviseurs', 'duel', 'escadrille', 'galactic', 'jeuxDeClasse', 'jezzball',
+    // « bubbleMath » et « diviBulles » s'ajoutent le même soir (remarque 130) :
+    // les billes tombent et les bulles rebondissent pendant qu'on lit ; rien
+    // au carnet.
+    const attendus = ['astroSimplif', 'bomberMath', 'boulderDash', 'bubbleMath', 'bumpy', 'canon', 'course', 'demineur',
+        'diviBulles', 'diviseurs', 'duel', 'escadrille', 'galactic', 'jeuxDeClasse', 'jezzball',
         'microDefis', 'multiKart', 'ninja', 'nova', 'pousseur', 'serpent', 'skweek', 'starMulti', 'tetris',
         'traverseePiegee'];
     assert.deepEqual(declarent, attendus,

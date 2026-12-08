@@ -1312,6 +1312,15 @@ const legacy = [
     // (remarque 115), et seuls les stages réussis remontent (voir
     // games/bomberMath.js).
     ['bomber-math', 'Bomber-Math', 'bomberMath', 'engineBomberMath', 'stage', 3],
+    // DIVI-BULLES SE COMPTE EN VAGUES. Une vague nettoyée, c'est chaque bulle
+    // décomposée jusqu'à 1 (ou simplifiée jusqu'à l'irréductible) : une
+    // dizaine de divisions justes. Trois, en quatre à six minutes. Rien au
+    // carnet (remarque 115).
+    ['divi-bulles', 'Divi-Bulles', 'diviBulles', 'engineDiviBulles', 'vague', 3],
+    // BUBBLE MATH SE COMPTE EN ASSOCIATIONS. Chacune est une réponse juste
+    // (7×8 et 56) ; douze, c'est une grille entamée en quatre minutes
+    // environ. Rien au carnet, et seules les justes remontent.
+    ['bubble-math', 'Bubble Math', 'bubbleMath', 'engineBubbleMath', 'association', 12],
     ['tetris', 'Math Tetris', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],
@@ -1611,6 +1620,10 @@ const SANS_NOTE = [
     // encore — une partie perdue fait rejouer une arène neuve. Rien au carnet
     // (remarque 115) ; en « ratio », tout élève qui joue aurait 20.
     'bomber-math',
+    // DIVI-BULLES ET BUBBLE MATH NON PLUS : seules les vagues nettoyées et
+    // les associations justes remontent (rien au carnet, remarque 115) ; en
+    // « ratio », tout élève qui joue aurait 20.
+    'divi-bulles', 'bubble-math',
     // ── LES QUATRE JEUX DE CLASSE NE SE NOTENT PAS ────────────────────────
     //
     // Une partie n'est pas une série de questions. On y marque des points en

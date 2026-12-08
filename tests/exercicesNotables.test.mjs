@@ -194,10 +194,16 @@ test('COMBIEN, EXACTEMENT', () => {
     //
     // LE QUARANTE-DEUXIÈME EST BOMBER-MATH, le troisième jeu de Rémy : un stage
     // se réussit ou pas encore, et rien ne va au carnet.
+    //
+    // LES QUARANTE-TROISIÈME ET QUARANTE-QUATRIÈME SONT DIVI-BULLES ET BUBBLE
+    // MATH (remarque 130) : seules les vagues nettoyées et les associations
+    // justes remontent.
     const sans = exercices.filter(e => !estNotable(e));
-    assert.equal(sans.length, 42, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
+    assert.equal(sans.length, 44, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
     assert.ok(sans.some(e => e.id === 'calc-micro-defis'), 'Micro-Défis doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-bomber-math'), 'Bomber-Math doit être sans note');
+    assert.ok(sans.some(e => e.id === 'calc-divi-bulles'), 'Divi-Bulles doit être sans note');
+    assert.ok(sans.some(e => e.id === 'calc-bubble-math'), 'Bubble Math doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-traversee-piegee'), 'La Traversée Piégée doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-prisma'), 'PRISMA 6ème doit être sans note');
     // ET LES QUATRE Y SONT NOMMÉS, pas seulement comptés : un repère qui ne

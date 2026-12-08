@@ -13410,6 +13410,35 @@ Deux questions posées, deux réponses :
 > Couleurs de Bubble Math : « Couleurs sans lien » — elles ne disent plus
 > rien de la réponse.
 
+**Fait, remarque 130 — Divi-Bulles et Bubble Math (v1339)** :
+
+- Deux exercices du catalogue, sans note (comme les autres jeux en temps
+  réel) : « Divi-Bulles » (`calc-divi-bulles`, code DX, 5e à 3e ; mode
+  nombres, fractions ou boss, rythme posé ou arcade) et « Bubble Math »
+  (`calc-bubble-math`, code BU, 6e et 5e ; tables, compléments à 100,
+  angles complémentaires, écritures d'un même nombre). Le mode réglé dans
+  la séance quitte le bandeau : l'élève ne le change pas.
+- Une vague nettoyée de Divi-Bulles compte pour l'étape, une association
+  juste de Bubble Math aussi ; rien au carnet.
+- Ce qui est corrigé de sa page : le nom (« Pang ») ; « 2 ne divise pas
+  35 ✗ » au lieu de « 35 ÷ 2 ✗ », « 12/18 = 6/9 » pour une simplification ;
+  toutes les fractions peintes en colonnes sur le canevas ; des couleurs au
+  hasard, héritées par les bulles filles, jamais celles des boutons de
+  diviseur ; dans Bubble Math, des couleurs sans lien avec les familles et
+  sans anneau qui désignait la bonne cible, une ligne de danger qui ne
+  descend plus avec le plafond, une bille joker qui ne compte pas.
+- MESURÉ (`tools/sondeArcadeLab.mjs`, au poste et à 390 px, au clavier
+  et au doigt par la roue des diviseurs) : une vague nettoyée = un essai
+  juste au journal, zéro au carnet ; trois associations = trois essais ;
+  aucune fraction peinte à plat (chaque fillText lu) ; le plafond descendu
+  dix-huit fois fait perdre, la ligne de danger n'a pas bougé ; rien ne
+  sort des barres ; en quittant, les bulles s'arrêtent et le clavier ne
+  tire plus. En chemin : à 390 px, les pastilles de mode étaient coupées
+  par le score (seconde rangée), quatre billes et « Échanger » sortaient de
+  la barre du bas (la pastille de couleur s'efface), et les numéros de
+  touche étaient peints en 9,5 px (11 px, et pas au téléphone).
+- Épreuves : `tests/arcadeLab.test.mjs` (18), chacune vue tomber.
+
 ### 131. « au passage tu peux améliorer le graphisme de sokoban » — 8 décembre
 
 > « au passage tu peux améliorer le graphisme de sokoban »
@@ -13446,3 +13475,79 @@ du code.
   tiers de leur case. Elle se compte maintenant sur la case.
 - Le jeu ne change pas d'une ligne. Épreuve : `tests/pousseurDessin.test.mjs`
   (5), vue tomber sur quatre défauts remis.
+
+### 133. « du coup tu vas me faire des propositions ? » — 8 décembre
+
+> « du coup tu vas me faire des propositions ? »
+
+La suite de la remarque 132. Les 90 jeux du catalogue ont été photographiés
+en cours de partie au poste (`tools/tmp/jeuxEnPhoto.mjs`), puis mis côte à
+côte. Douze tranchent avec les jeux récents ; propositions faites, le DESSIN
+seul, les règles intactes, un jeu par version, avant/après en photo :
+
+1. Memory des Tables — cartes hachurées → vraies cartes, retournement animé.
+2. Math Tetris — grille blanche nue, pièces minuscules → puits en relief,
+   blocs biseautés, pièce suivante. Et un nom à changer (marque déposée).
+3. Le Coffre-Fort — pavé gris plat → un coffre (porte, molette, voyants).
+4. Le Samouraï des Fractions — carte sombre au texte minuscule → un décor,
+   la fraction sur un rouleau, un sabre qui tranche.
+5. Ninja des Relatifs — zone blanche vide à l'ouverture → un décor.
+6. Le Démineur — grille grise → cases en relief, drapeaux, chiffres colorés.
+7. Labyrinthe Mathématique — vert pâle, nombres peu contrastés.
+8. Boulder Dash et Bumpy — tuiles plates ; et deux noms de jeux existants
+   (1984, 1989), à changer comme « Pang ».
+9. Course Mathématique, Chantier des Blocs, Mastermind — corrects mais nus.
+
+En attente : l'ordre, que Rémy choisit (« ceux que tes élèves utilisent le
+plus »).
+
+### 134. « et les autres ? » — 8 décembre
+
+> « et les autres ? »
+
+Les 78 autres jeux, rangés d'après les mêmes photos :
+
+- **Déjà modernes** (rien à faire) : Météorites, MultiKart, Star Multi 3D,
+  PRISMA, la Traversée Piégée, Micro-Défis, Bomber-Math, Math Crush,
+  Galactic, Astro-Simplif, Escadrille, Nova, Les Petites Ailes, le Canon des
+  Compléments, Le Peintre, le Chasseur de Diviseurs, le Duel, la Pizzeria,
+  Othello, les Dames, les Échecs, et le Pousseur depuis la v1338.
+- **Sobres exprès, façon papier** : les grilles de logique (Hashi,
+  Futoshiki, Tasuko, Slitherlink, Logigramme, Pipopipette, Sim, Carré
+  magique), les jeux de mots (Mots cachés, Anagrammes, Mots croisés, Mot
+  codé, Pyramide), les exercices de rédaction et de géométrie. La sobriété
+  y est une qualité ; on n'y touche que pour un contraste faible.
+- **Une seconde vague possible, plus légère** : 2048, Prio-Bot Relatifs,
+  Les Amis de Dix, Les Dominos à l'écran, la Tour de Hanoï, les
+  Grenouilles, le Parking, les Arpenteurs, la Chute des Décimaux, le Compte
+  est Bon, le Serpent Littéral, le Patron qui se plie.
+- Othello et Mastermind sont des marques aussi, mais passées dans l'usage :
+  à Rémy de dire s'il veut d'autres noms.
+
+### 135. Le choix des jeux à redessiner, en JSON — 8 décembre
+
+> « fais moi un html avec les photos d'écran je sélectionne et ca exporte un
+> json je te le renvoie »
+
+Une planche-contact des 90 photos, en page à part (hors du dépôt) : on
+entoure, l'ordre d'entourage est l'ordre de passage, une note et « changer
+aussi le nom » par jeu, puis le JSON. Rémy l'a renvoyé : **30 jeux**, dans
+cet ordre —
+
+1. Les douze proposés (remarque 133), dans l'ordre proposé : Memory des
+   Tables, Math Tetris, le Coffre-Fort, le Samouraï des Fractions, Ninja des
+   Relatifs, le Démineur, Labyrinthe Mathématique, Boulder Dash, Bumpy,
+   Course Mathématique, le Chantier des Blocs, Mastermind.
+2. Puis : la Tour de Hanoï, les Grenouilles, le Parking, les Arpenteurs, les
+   Dominos, les Amis de Dix, la Chute des Décimaux, le Serpent Littéral,
+   Nova, le Canon des Compléments, le Chasseur de Diviseurs, le Peintre, le
+   Duel des Tables, la Pizzeria des Fractions, les Serpents, la Balance des
+   Équations, la Course de Vecteurs, les Dédales.
+
+Aucune note, aucun « changer aussi le nom » coché. Le dessin de Tetris,
+Boulder Dash et Bumpy ne reprendra pas celui des jeux d'origine ; la
+question du nom se repose au moment de les faire.
+
+Méthode, celle du Pousseur (remarque 131) : le dessin seul, les règles
+intactes, un jeu par version, photographié avant et après au poste et à
+390 px.

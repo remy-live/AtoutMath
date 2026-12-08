@@ -1926,6 +1926,85 @@ export const calculExercises = [
         instruction: "Pose des bombes pour ne détruire QUE les caisses qui respectent la règle affichée en haut. Une caisse piège coûte 100 points et fait naître un monstre. Quand toutes les bonnes caisses ont sauté, le portail s'ouvre : file au stage suivant. « Devant toi » écrit en grand la caisse que tu regardes. Flèches ou ZQSD pour bouger, Espace pour la bombe ; au doigt, la croix et le bouton BOMBE."
     },
     {
+        // DIVI-BULLES — le premier jeu de « Arcade Math Lab » (remarque 130),
+        // porté (js/games/arcadeLabMoteur.js), ses vagues éprouvées
+        // (js/games/arcadeLabBanques.js). Sa page l'appelait « Pang Math » :
+        // Pang est un jeu d'arcade de 1989 ; Rémy a choisi ce nom-ci.
+        id: 'calc-divi-bulles', title: 'Divi-Bulles',
+        cree: '2026-12-08',
+        activityId: 'divi-bulles',
+        skills: ['num.arith.decomposition', 'num.frac.simplification'],
+        params: { mode: 'choix', rythme: 'choix' },
+        paramSchema: [
+            {
+                id: 'mode', type: 'select', label: 'Mode', default: 'choix',
+                aide: 'Nombres : diviser chaque bulle par 2, 3, 5 ou 7 jusqu\'à 1 (la décomposition en facteurs premiers). Fractions : simplifier jusqu\'à l\'irréductible. Boss : une seule grosse bulle, de 420 à 2 520.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'arith', label: 'Nombres' },
+                    { value: 'frac', label: 'Fractions' },
+                    { value: 'boss', label: 'Défi Boss' }
+                ]
+            },
+            {
+                id: 'rythme', type: 'select', label: 'Rythme', default: 'choix',
+                aide: 'En Arcade, les bulles vont une fois et demie plus vite, et rapportent une fois et demie plus de points.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'pose', label: 'Posé' },
+                    { value: 'arcade', label: 'Arcade' }
+                ]
+            }
+        ],
+        motsClefs: ['bulles', 'harpon', 'diviseur', 'décomposition', 'facteurs premiers', 'nombre premier',
+            'simplifier', 'fraction irréductible', 'arcade', 'boss'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Des bulles rebondissent. Tire sur chacune avec le bon diviseur — 2, 3, 5 ou 7 — pour la couper en deux bulles plus petites, jusqu'à ce qu'il ne reste que 1 ; en Fractions, simplifie-la jusqu'à ce qu'elle soit irréductible. Un diviseur qui ne divise pas rebondit et accélère la bulle. Au doigt : touche l'écran, garde le doigt posé et glisse vers ÷2 (haut), ÷3 (droite), ÷5 (bas) ou ÷7 (gauche), puis relâche ; ou verrouille un diviseur en bas. Au clavier : flèches pour bouger, 2, 3, 5, 7 pour tirer."
+    },
+    {
+        // BUBBLE MATH — le second jeu de « Arcade Math Lab » (remarque 130).
+        // Ses billes ont des couleurs SANS LIEN avec la réponse (Rémy) : c'est
+        // le calcul qui associe.
+        id: 'calc-bubble-math', title: 'Bubble Math',
+        cree: '2026-12-08',
+        activityId: 'bubble-math',
+        skills: ['num.mult.table.*', 'num.complement', 'geo.angles.relations', 'num.decimal.fraction'],
+        params: { mode: 'choix', tables: 'choix' },
+        paramSchema: [
+            {
+                id: 'mode', type: 'select', label: 'Mode', default: 'choix',
+                aide: 'Ce qu\'on associe : un produit et son calcul (7×8 et 56), deux nombres dont la somme fait 100, deux angles complémentaires, deux écritures d\'un même nombre (1/2, 0,5 et 50 %).',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'tables', label: 'Tables de multiplication' },
+                    { value: 'comp100', label: 'Compléments à 100' },
+                    { value: 'comp90', label: 'Angles complémentaires' },
+                    { value: 'equiv', label: 'Équivalences' }
+                ]
+            },
+            {
+                id: 'tables', type: 'select', label: 'Tables', default: 'choix',
+                aide: 'Pour le mode Tables seulement.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'all', label: 'Toutes, de 2 à 9' },
+                    { value: 'hard', label: 'De 6 à 9' },
+                    { value: 'easy', label: 'De 2 à 5' }
+                ]
+            }
+        ],
+        motsClefs: ['bulles', 'billes', 'canon', 'associer', 'tables', 'multiplication', 'compléments',
+            'angles complémentaires', 'fraction', 'décimal', 'pourcentage', 'équivalence', 'arcade'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME]
+        },
+        instruction: "Un canon tire des billes vers la grille. Accroche chaque bille à celle qui lui est ASSOCIÉE : un produit et son calcul (56 et 7×8), deux nombres qui font 100, deux angles complémentaires, deux écritures du même nombre (1/2, 0,5 et 50 %). Les couleurs ne disent rien : c'est le calcul qui associe. Tu as quatre billes au choix (touches 1 à 4, ou touche-les). Six tirs sans association, et le plafond descend. Vise avec la souris ou le doigt, tire d'un clic ou d'un toucher."
+    },
+    {
         id: 'calc-tetris', title: 'Math Tetris',
         cree: '2026-07-26',
         activityId: 'tetris', skills: ['num.mult.table.*'],

@@ -9408,3 +9408,18 @@ deux** — 19 novembre
 - *Ce qui manque* — `s.textesDuCanevas(sel)` : chaque `fillText` d'une image,
   avec sa police, sa largeur mesurée et sa boîte, pour dire « sous 10 px » ou
   « plus large que sa case » sans réécrire l'interception.
+
+## Lire le carnet d'erreurs dans une sonde, sous son vrai nom — 8 décembre
+
+- *Ce que je voulais faire* — vérifier dans une sonde que Divi-Bulles et
+  Bubble Math ne mettent rien au carnet.
+- *Ce qui a coûté* — j'ai écrit `state.errors || state.carnet || []` de
+  mémoire : aucun des deux n'existe (c'est `state.errorHistory`), la mesure
+  rendait 0 quoi qu'il arrive, et la ligne « rien au carnet » est passée au
+  vert dans une sonde commitée (v1339). Vu en relisant pour la sonde
+  suivante, pas par la mesure. Même famille que `doitExister` : un nom
+  inventé rend la même réponse qu'un logiciel sain.
+- *Combien de fois* — I
+- *Ce qui manque* — `s.carnet()` et `s.journal(motif)` dans `tools/sonde.mjs`,
+  qui lisent `state.errorHistory` et `journal.all()` et JETTENT si la forme
+  attendue n'y est pas ; chaque sonde de jeu les réécrit.
