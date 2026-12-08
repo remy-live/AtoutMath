@@ -5,6 +5,14 @@ import { generateMultFact } from '../core/generators.js';
 import { getWeakTables } from '../core/stats.js';
 import { meilleuresColonnes, mesurerCarte } from './memoryLayout.js';
 
+// LE MOTIF DU DOS DES CARTES : un « × » et un « + » au trait blanc, en
+// tuile. En image de données — la politique de sécurité du site permet
+// `data:` pour les images.
+const MOTIF_DOS = 'data:image/svg+xml,' + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'>"
+    + "<g fill='none' stroke='white' stroke-opacity='.2' stroke-width='2' stroke-linecap='round'>"
+    + "<path d='M6 6l6 6M12 6l-6 6'/><path d='M22 23h8M26 19v8'/></g></svg>");
+
 class MathMemory extends BaseGame {
     render() {
         this.container.innerHTML = `
@@ -38,38 +46,123 @@ class MathMemory extends BaseGame {
                     align-content: center;
                     max-width: var(--mem-largeur-plateau, 100%);
                 }
+                /* ── LES CARTES, DESSINÉES COMME DE VRAIES CARTES ──────────
+                   Rémy a choisi de redessiner le Memory en premier
+                   (remarque 135). AVANT (photo au poste et à 390 px) : des
+                   pavés bleus hachurés, le texte caché en le peignant
+                   transparent, une carte qui changeait de couleur sans se
+                   retourner. APRÈS : un dos de carte (cadre, motif de
+                   signes, médaillon), une face en carton blanc avec ses
+                   index de coin — « × » sur une opération, « = » sur un
+                   résultat —, et un vrai retournement. Les règles ne
+                   changent pas d'une ligne : mêmes classes (hidden,
+                   matched, error), mêmes délais. */
                 .memory-card {
-                    background: var(--bg-panel);
-                    border: 2px solid var(--border);
-                    border-radius: 12px;
                     flex: 0 0 auto;
                     width: var(--mem-w, 80px);
                     height: var(--mem-h, 64px);
                     box-sizing: border-box;
+                    font-size: var(--mem-font, 1.5rem);
+                    font-weight: 800;
+                    white-space: nowrap;   /* « 8 × 6 » ne se coupe jamais en deux */
+                    cursor: pointer;
+                    user-select: none;
+                    -webkit-user-select: none;
+                    perspective: 800px;
+                    border-radius: 12px;
+                    position: relative;
+                }
+                .memory-tourne {
+                    position: absolute;
+                    inset: 0;
+                    transform-style: preserve-3d;
+                    transition: transform .42s cubic-bezier(.2, .75, .3, 1), opacity .35s;
+                }
+                .memory-card.hidden .memory-tourne { transform: rotateY(180deg); }
+                .memory-dos, .memory-face {
+                    position: absolute;
+                    inset: 0;
+                    border-radius: 12px;
+                    backface-visibility: hidden;
+                    -webkit-backface-visibility: hidden;
+                    box-sizing: border-box;
+                    box-shadow: 0 2px 0 rgba(15, 23, 42, .18), 0 6px 14px rgba(15, 23, 42, .16);
+                }
+                /* LE DOS : le même pour toutes les cartes, et vide de texte —
+                   rien ne s'y lit, pas même en sélectionnant. */
+                .memory-dos {
+                    transform: rotateY(180deg);
+                    background:
+                        url("${MOTIF_DOS}") center / 34px 34px,
+                        linear-gradient(150deg, #4f46e5 0%, #3730a3 100%);
+                    border: 2px solid #312e81;
+                }
+                .memory-dos::before {
+                    content: '';
+                    position: absolute;
+                    inset: 7%;
+                    border: 2px solid rgba(255, 255, 255, .78);
+                    border-radius: 8px;
+                }
+                .memory-dos::after {
+                    content: '×';
+                    position: absolute;
+                    left: 50%;
+                    top: 50%;
+                    width: 1.55em;
+                    height: 1.55em;
+                    transform: translate(-50%, -50%);
+                    display: grid;
+                    place-items: center;
+                    border-radius: 50%;
+                    background: #fbbf24;
+                    color: #312e81;
+                    font-size: min(1em, 26px);
+                    line-height: 1;
+                    box-shadow: 0 0 0 3px #312e81, 0 0 0 5px rgba(255, 255, 255, .78);
+                }
+                /* LA FACE : carton blanc, le calcul au centre, un index dans
+                   deux coins opposés, comme une carte à jouer. */
+                .memory-face {
+                    background: #fffdf8;
+                    border: 2px solid #d6d3d1;
+                    color: #1e1b4b;
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    font-size: var(--mem-font, 1.5rem);
-                    font-weight: bold;
-                    white-space: nowrap;   /* « 8 × 6 » ne se coupe jamais en deux */
-                    color: var(--text-main);
-                    cursor: pointer;
-                    transition: transform 0.3s, background 0.3s, opacity 0.3s;
-                    user-select: none;
-                    -webkit-user-select: none;
-                    box-shadow: var(--shadow-sm);
-                    transform-style: preserve-3d;
+                    transition: background .25s, border-color .25s, color .25s;
                 }
-                .memory-card.hidden {
-                    background: var(--primary);
-                    color: transparent;
-                    border-color: var(--primary-hover);
-                    background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.1) 10px, rgba(255,255,255,0.1) 20px);
+                .memory-face::before, .memory-face::after {
+                    content: attr(data-coin);
+                    position: absolute;
+                    font-size: max(11px, .55em);
+                    line-height: 1;
+                    font-weight: 900;
+                    color: #6366f1;
                 }
-                .memory-card.matched {
-                    opacity: 0;
-                    transform: scale(0.4);
-                    pointer-events: none;
+                .memory-face[data-coin="="]::before, .memory-face[data-coin="="]::after { color: #d97706; }
+                .memory-face::before { top: 7%; left: 8%; }
+                .memory-face::after { bottom: 7%; right: 8%; transform: rotate(180deg); }
+                @media (hover: hover) {
+                    .memory-card.hidden:hover .memory-tourne { transform: rotateY(180deg) translateY(-3px); }
+                }
+                /* UNE PAIRE TROUVÉE : la face verdit, puis la carte s'efface
+                   et laisse sa place en pointillés — on voit le plateau se
+                   vider. */
+                .memory-card.matched { pointer-events: none; }
+                .memory-card.matched .memory-tourne { opacity: 0; transform: scale(.4); }
+                .memory-card.matched::before {
+                    content: '';
+                    position: absolute;
+                    inset: 4px;
+                    border: 2px dashed var(--border);
+                    border-radius: 10px;
+                }
+                .memory-card.error { animation: shake 0.4s; }
+                .memory-card.error .memory-face { background: #fee2e2; border-color: var(--danger); color: #991b1b; }
+                @media (prefers-reduced-motion: reduce) {
+                    .memory-tourne, .memory-face { transition: none; }
+                    .memory-card.error { animation: none; }
                 }
                 .memory-particle {
                     position: fixed;
@@ -82,11 +175,6 @@ class MathMemory extends BaseGame {
                 @keyframes memoryBurst {
                     0%   { opacity: 1; transform: translate(0, 0) scale(1); }
                     100% { opacity: 0; transform: translate(var(--px), var(--py)) scale(.3); }
-                }
-                .memory-card.error {
-                    background: var(--danger);
-                    color: white;
-                    animation: shake 0.4s;
                 }
                 @keyframes shake {
                     0%, 100% { transform: translateX(0); }
@@ -221,11 +309,24 @@ class MathMemory extends BaseGame {
             const el = document.createElement('div');
             el.className = 'memory-card hidden';
             el.dataset.index = index;
-            // The text is stored in dataset but not displayed because color is transparent in .hidden
-            el.textContent = data.text; 
-            
+            // DEUX FACES DANS UN SUPPORT QUI TOURNE. Le calcul n'est écrit
+            // QUE sur la face ; le dos est vide. Avant, le texte était sur la
+            // carte et peint transparent. Les index de coin (« × », « = »)
+            // sont peints par la feuille de style (attr), si bien que le
+            // texte de la carte reste « 7 × 8 » — ce que lisent les sondes.
+            const tourne = document.createElement('div');
+            tourne.className = 'memory-tourne';
+            const dos = document.createElement('div');
+            dos.className = 'memory-dos';
+            const face = document.createElement('div');
+            face.className = 'memory-face';
+            face.dataset.coin = data.type === 'question' ? '×' : '=';
+            face.textContent = data.text;
+            tourne.append(dos, face);
+            el.appendChild(tourne);
+
             el.onclick = () => this.handleCardClick(el, data);
-            
+
             this.gridEl.appendChild(el);
             this.cards.push({ el, data, isMatched: false });
         });

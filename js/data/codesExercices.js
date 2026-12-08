@@ -160,7 +160,7 @@ export const CODES_EXERCICES = {
     'logi-allumettes-egalite':       'AJ',   // Les Allumettes à Déplacer
     'logi-traversee':                'TV',   // La Traversée
     'logi-pont-lampe':               'AK',   // Le Pont et la lampe (PL, PT et PN sont pris)
-    'jeu-bumpy':                     'AW',   // Bumpy — la balle qui rebondit
+    'jeu-bumpy':                     'AW',   // Mathy (ex-Bumpy) — la balle qui rebondit
     'jeu-boulder-dash':              'AY',
     'geo-estimer-angle':             'AZ',   // À vue d'œil — estimer un angle   // Boulder Dash — la mine et les rochers
     'logi-pendu':                    'ME',   // Le Pendu Mathématique (MOT)
@@ -175,7 +175,7 @@ export const CODES_EXERCICES = {
     'calc-bomber-math':           'BM',   // Bomber-Math
     'calc-divi-bulles':           'DX',   // DiviX (Divi-Bulles) — DB, DV et DL étaient pris
     'calc-bubble-math':           'BU',   // BUbble Math — BL était pris
-    'calc-tetris':                'MH',   // Math Tetris
+    'calc-tetris':                'MH',   // La Chute des Nombres (ex-Math Tetris)
     'calc-vault':                 'CF',   // Le Coffre-Fort
     'calc-duel':                  'DT',   // Duel des Tables (à deux)
     'calc-arpenteurs':            'AP',   // Les Arpenteurs

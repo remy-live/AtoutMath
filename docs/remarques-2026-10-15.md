@@ -13551,3 +13551,54 @@ question du nom se repose au moment de les faire.
 Méthode, celle du Pousseur (remarque 131) : le dessin seul, les règles
 intactes, un jeu par version, photographié avant et après au poste et à
 390 px.
+
+
+### 136. Trois noms, et la nuit pour tout faire — 8 décembre
+
+> « Pour Tetris : Appelle le La chute des nombres
+> Pour Boulder Dash : Boulder Math
+> Et Bumpy : Mathy »
+
+> « je te laisse faire TOUS les changements cette nuit et faire le
+> graphisme. Je verrais tout cela demain. Merci de tout faire, j'accepte
+> toutes tes idées. A demain »
+
+Les trois noms répondent à la question laissée ouverte à la remarque 135.
+Ils changent partout où un élève ou un professeur les lit : titre au
+catalogue, nom de l'activité, description du plateau pour un lecteur
+d'écran, texte de la tentative au journal, mots-clefs de recherche. Les noms
+de fichiers et de classes (`tetris.js`, `boulderDash.js`, `bumpy.js`) ne se
+lisent nulle part : ils restent. Une remarque faite à Rémy : « La Chute des
+Nombres » voisine au catalogue avec « La Chute des Décimaux » ; son nom est
+gardé tel quel.
+
+La seconde phrase vaut feu vert pour les trente jeux de la remarque 135,
+dans son ordre, sans attendre son avis entre deux : un jeu par version,
+photographié avant et après, au poste et à 390 px, harnais à chaque fois.
+Le récapitulatif l'attend au matin.
+
+**Fait, remarque 136 — les trois noms (v1340)** : « La Chute des Nombres »
+(titre, activité, écran d'accueil du jeu), « Boulder Math » et « Mathy »
+(titre, activité, description du plateau, texte de la partie au journal,
+mots-clefs ; « loriciels », le nom de l'éditeur de 1989, quitte les
+mots-clefs de Mathy).
+
+**Fait, remarque 135 — 1/30, le Memory des Tables (v1340)** :
+
+- MESURÉ AVANT (`tools/sondeMemory.mjs`, au poste et à 390 px) : des pavés
+  bleus hachurés ; le calcul d'une carte cachée était écrit sur elle et
+  peint transparent (au centre, le navigateur désignait la carte, couleur
+  du texte `rgba(0, 0, 0, 0)`) ; aucune rotation ; une paire trouvée
+  disparaissait sans laisser sa place.
+- APRÈS : de vraies cartes. Un dos (cadre blanc, motif de « × » et de
+  « + », médaillon doré), une face en carton blanc avec ses index de coin —
+  « × » sur une opération, « = » sur un résultat —, et un vrai
+  retournement. Le calcul n'est écrit QUE sur la face : au centre d'une
+  carte cachée, le navigateur désigne le dos, vide. Une paire trouvée
+  laisse sa place en pointillés. Une paire fausse rougit sur sa face, puis
+  se retourne. Le mouvement se coupe pour qui l'a demandé.
+- Les règles ne changent pas d'une ligne, et la sonde le redit des deux
+  côtés : une paire juste compte, une paire fausse va au journal sans
+  entrer au carnet, toutes les cartes tiennent dans l'arène.
+- Épreuve : `tests/memoryDessin.test.mjs` (4), vue tomber sur quatre
+  défauts remis.

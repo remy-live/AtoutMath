@@ -2005,7 +2005,9 @@ export const calculExercises = [
         instruction: "Un canon tire des billes vers la grille. Accroche chaque bille à celle qui lui est ASSOCIÉE : un produit et son calcul (56 et 7×8), deux nombres qui font 100, deux angles complémentaires, deux écritures du même nombre (1/2, 0,5 et 50 %). Les couleurs ne disent rien : c'est le calcul qui associe. Tu as quatre billes au choix (touches 1 à 4, ou touche-les). Six tirs sans association, et le plafond descend. Vise avec la souris ou le doigt, tire d'un clic ou d'un toucher."
     },
     {
-        id: 'calc-tetris', title: 'Math Tetris',
+        id: 'calc-tetris', title: 'La Chute des Nombres',
+        // LE NOM EST DE RÉMY (remarque 136) : « Tetris » est une marque, et le
+        // jeu ne lui emprunte que le principe des pièces qui tombent.
         cree: '2026-07-26',
         activityId: 'tetris', skills: ['num.mult.table.*'],
         params: { tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], speed: 1000 },
@@ -4110,13 +4112,15 @@ export const calculExercises = [
         // dessous : une récréation qui porterait une compétence remplirait le
         // bilan de lignes qui ne mesurent rien. Elle se range en « Adresse et
         // réflexes », hors progression et hors révision.
-        id: 'jeu-bumpy', title: 'Bumpy',
+        id: 'jeu-bumpy', title: 'Mathy',
+        // LE NOM EST DE RÉMY (remarque 136) : « Bumpy » est le nom d'un jeu de
+        // 1989, qu'il cite plus haut — le principe reste, le nom change.
         cree: '2026-11-05',
         activityId: 'bumpy', skills: [], horsProgression: true,
         sansRevision: true,
         params: {},
-        motsClefs: ['bumpy', 'balle', 'rebond', 'plateformes', 'arcade', 'réflexe',
-            'adresse', 'récréation', 'loriciels', 'tableaux'],
+        motsClefs: ['mathy', 'balle', 'rebond', 'plateformes', 'arcade', 'réflexe',
+            'adresse', 'récréation', 'tableaux'],
         tags: {
             chemin: [TAGS.DOMAINE.DEFIS, TAGS.SOUS_DOMAINE.ADRESSE],
             niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME]
@@ -4124,7 +4128,9 @@ export const calculExercises = [
         instruction: "IL N'Y A RIEN À CALCULER : c'est un jeu d'adresse. La balle rebondit TOUTE SEULE et tu ne peux pas l'arrêter — tu la diriges seulement à gauche et à droite, avec les flèches ou les deux moitiés de l'écran. Il n'y a pas de bouton pour sauter, et c'est toute l'idée du jeu : il faut avoir décidé où aller AVANT qu'elle retombe. LE PANNEAU DE DROITE DIT CE QU'IL TE FAUT : des clés. Quand tu les as toutes, la porte devient verte et tu peux sortir. LES MURS DE COULEUR SE CASSENT quand tu retombes dessus, une case à la fois, par le haut — c'est ainsi qu'on s'ouvre un passage. Les barres grises, elles, ne se cassent pas. ATTENTION AUX PICS ROUGES : ils coûtent une vie. Les fruits ne servent qu'à marquer des points, mais ils sont souvent posés là où c'est risqué. Tu as trois vies, et quand tu en perds une tu reprends le tableau où tu en étais."
     },
     {
-        id: 'jeu-boulder-dash', title: 'Boulder Dash',
+        id: 'jeu-boulder-dash', title: 'Boulder Math',
+        // LE NOM EST DE RÉMY (remarque 136) : « Boulder Dash » est le nom d'un
+        // jeu de 1984 — le principe reste, le nom change.
         cree: '2026-11-05',
         // PAS DE COMPÉTENCE, ET C'EST VOULU. Rémy a choisi « B — la partie » :
         // grand tableau, chronomètre, trois vies, rien de noté. C'est une
@@ -4141,7 +4147,7 @@ export const calculExercises = [
         activityId: 'boulder-dash', skills: [], horsProgression: true,
         sansRevision: true,
         params: {},
-        motsClefs: ['boulder dash', 'mine', 'rochers', 'diamants', 'creuser',
+        motsClefs: ['boulder math', 'mine', 'rochers', 'diamants', 'creuser',
             'anticipation', 'arcade', 'réflexe', 'récréation', 'tableaux'],
         tags: {
             chemin: [TAGS.DOMAINE.DEFIS, TAGS.SOUS_DOMAINE.ADRESSE],

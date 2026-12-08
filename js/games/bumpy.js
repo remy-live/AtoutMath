@@ -121,7 +121,7 @@ class Bumpy extends BaseGame {
             <div class="bp-wrap"><div class="bp-jeu">
                 <div class="bp-cadre">
                     <canvas class="bp-toile" width="${L}" height="${H}"
-                        role="img" aria-label="Le plateau de Bumpy"></canvas>
+                        role="img" aria-label="Le plateau de Mathy"></canvas>
                     <div class="bp-moitie bp-moitie--g" data-bp-cote="-1"
                         aria-label="Aller à gauche"></div>
                     <div class="bp-moitie bp-moitie--d" data-bp-cote="1"
@@ -373,7 +373,7 @@ class Bumpy extends BaseGame {
         this.fige = true;
         if (!this.isDemo) {
             this.onCorrectAnswer(null, null, {
-                questionText: `Une partie de Bumpy — jusqu'au tableau ${this.rang + 1}`,
+                questionText: `Une partie de Mathy — jusqu'au tableau ${this.rang + 1}`,
                 expected: 'une partie', given: `tableau ${this.rang + 1}`,
                 points: 10 + this.rang * 8 + Math.floor(this.score / 100)
             });

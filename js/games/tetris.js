@@ -223,7 +223,7 @@ class Tetris extends BaseGame {
                     </div>
 
                     <div id="tetris-start-screen" class="tetris-overlay">
-                        <h1 style="font-size: 2.4rem; color: var(--primary-texte); margin: 0;">MATH TETRIS</h1>
+                        <h1 style="font-size: 2.4rem; color: var(--primary-texte); margin: 0;">LA CHUTE DES NOMBRES</h1>
                         <p style="font-size: 1.05rem; color: #fff; margin: 10px 0 0;">
                             Colle deux chiffres dont le PRODUIT fait la cible.</p>
                         <div class="tetris-regle">

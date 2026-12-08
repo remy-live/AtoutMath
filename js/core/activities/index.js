@@ -1321,7 +1321,7 @@ const legacy = [
     // (7×8 et 56) ; douze, c'est une grille entamée en quatre minutes
     // environ. Rien au carnet, et seules les justes remontent.
     ['bubble-math', 'Bubble Math', 'bubbleMath', 'engineBubbleMath', 'association', 12],
-    ['tetris', 'Math Tetris', 'tetris', 'engineTetris'],
+    ['tetris', 'La Chute des Nombres', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],
     ['galactic', 'Galactic : Tir aux Angles', 'galactic', 'engineGalactic'],
@@ -1409,12 +1409,12 @@ const legacy = [
     // raison : c'est une récréation. Rémy, sur l'autre : « pas besoin de 5/6
     // obligatoire c'est un jeu ». Exiger trois tableaux ferait d'une
     // récompense un devoir déguisé.
-    ['bumpy', 'Bumpy', 'bumpy', 'engineBumpy', 'partie', 1],
+    ['bumpy', 'Mathy', 'bumpy', 'engineBumpy', 'partie', 1],
     // BOULDER DASH AUSSI, et pour la même raison. Rémy, 5 novembre : « et
     // j'adorai aussi boulder dash », puis « B — la partie ». Une partie, c'est
     // les trois tableaux ou les trois vies ; compter en tableaux ferait sortir
     // l'élève au premier, puisqu'un tableau se finit en une minute.
-    ['boulder-dash', 'Boulder Dash', 'boulderDash', 'engineBoulderDash', 'partie', 1],
+    ['boulder-dash', 'Boulder Math', 'boulderDash', 'engineBoulderDash', 'partie', 1],
     // Le hashi se compte en GRILLES : une partie, c'est une carte entière
     // reliée, et rien ne se valide avant.
     ['hashi', 'Hashi — les ponts', 'hashi', 'engineHashi', 'grille', 3],

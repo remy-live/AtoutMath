@@ -114,7 +114,7 @@ class BoulderDash extends BaseGame {
                 </div>
                 <div class="bd-cadre">
                     <canvas class="bd-toile" width="${L}" height="${H}"
-                        role="img" aria-label="La mine de Boulder Dash"></canvas>
+                        role="img" aria-label="La mine de Boulder Math"></canvas>
                     <div class="bd-fin" data-fin>
                         <div>
                             <h3 data-fin-titre></h3>
@@ -382,7 +382,7 @@ class BoulderDash extends BaseGame {
         this.fige = true;
         if (!this.isDemo) {
             this.onCorrectAnswer(null, null, {
-                questionText: `Une partie de Boulder Dash — jusqu'au tableau ${this.rang + 1}`,
+                questionText: `Une partie de Boulder Math — jusqu'au tableau ${this.rang + 1}`,
                 expected: 'une partie', given: `tableau ${this.rang + 1}`,
                 points: 10 + this.rang * 10 + this.diamantsTotal * 2
             });
