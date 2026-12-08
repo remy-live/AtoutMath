@@ -12682,3 +12682,11 @@ Mesuré dans Chromium, au téléphone : 75 s tapées s'affichent « 1 min 15 » 
 le résumé le dit ; 33 % pour un élève et « sans chrono » pour un autre sont
 écrits au serveur (`33`, `sans`), le champ du second grisé. Côté élève : 17 s
 par question pour Léa, 23 pour Tom (+ 33 %), la copie chronométrée inchangée.
+
+### 109. « non pour ta question, il reste autre chose ? » — 8 décembre
+
+> « non pour ta question, il reste autre chose ? »
+
+Tranché : le temps majoré NE ralentit PAS les exercices chronométrés
+(contre-la-montre, taupes, Ninja) ; il vaut pour les QCM chronométrés
+seulement. Demandé : ce qui reste.

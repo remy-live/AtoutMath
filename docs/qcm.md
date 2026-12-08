@@ -172,7 +172,33 @@ logiciel pourrait même générer de questions non ? », puis « 1,2,3 ».
   le sujet B la retire au même rang avec une autre graine. Une question
   retouchée perd son origine : elle est alors seulement mélangée.
 
-Restent, si Rémy le veut : la banque partagée entre professeurs (« pas tout de
-suite », remarque 100) ; saisir au clavier les réponses d'une grille papier ;
-un chronomètre facultatif.
+**Puis (8 décembre) — le papier en trois présentations, les réglages, le
+chrono.** Remarques 104 à 109.
+
+- **Trois présentations du sujet imprimé** (`ui/impressionQcm.js`) : une
+  proposition par ligne, « à la suite » (le défaut, remarque 105 : « J'aime
+  bien la 2 » — les lettres en colonnes alignées d'une question à l'autre,
+  deux colonnes quand une proposition est longue), en tableau. Et l'élève
+  coche sur une grille-réponse à part ou sur le sujet. La fenêtre les montre
+  en miniature et retient le dernier choix.
+- **Quatre propositions partout** (remarque 105 : « j'ai jamais vu des qcm où
+  il y avait 4 réponses puis 3 ») : un réglage, 4 par défaut ou 3. Les
+  questions générées s'y plient (`auNombreDePropositions`) : trop, on garde
+  la bonne et les leurres qui disent pourquoi ; pas assez, on complète avec
+  le calcul quand il se lit, sinon la question est écartée — les Oui / Non
+  le sont d'eux-mêmes.
+- **« Plusieurs bonnes réponses » en option** (remarque 106), fermée par
+  défaut : une seule bonne, cocher une lettre décoche l'autre. Ouverte : case
+  carrée, note partielle — ce qui existait.
+- **Le chrono par question et le temps majoré** (remarques 106 à 108) : à la
+  seconde dans les réglages du QCM (5 s à 10 min), au pour-cent dans « ⋯
+  gérer » de chaque élève (+ 0 à 300 %, ou « sans chrono »). L'élève ne
+  reçoit que des secondes, calculées au serveur ; sa copie passe à une
+  question à la fois, sans retour, et part seule après la dernière. Le temps
+  majoré ne touche pas les exercices chronométrés (remarque 109 : « non »).
+
+Restent, si Rémy le veut : saisir au clavier les réponses d'une grille
+papier (pour que les copies papier entrent dans le bilan et la colonne
+Pronote) ; la banque partagée entre professeurs (« pas tout de suite »,
+remarque 100).
 
