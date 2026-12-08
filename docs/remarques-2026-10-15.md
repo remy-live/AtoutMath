@@ -13691,3 +13691,22 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   CSS seule sur sa ligne disparaissait. Noté au journal des frictions ; trois
   brouillons suivants portaient le même motif.
 - Épreuve : `tests/demineurChamp.test.mjs` (2), vue tomber.
+
+**Fait, remarque 135 — 7/30, le Labyrinthe Mathématique (v1346)** :
+
+- AVANT (`tools/sondeLabyrinthe.mjs`) : des fonds pastel presque blancs, des
+  murs d'un vert d'eau à peine plus foncé que les cases — un damier pâle
+  plus qu'un labyrinthe. Et la pastille du calcul, blanc sur l'accent,
+  passait sous 4,5 de contraste dans quatre décors sur six (3,2 sur l'orange
+  du désert).
+- APRÈS : six décors aux murs FONCÉS (haie, récif, roche, lave refroidie,
+  nuit, glace profonde) entre des allées claires — 6,89 de contraste entre le
+  mur et l'allée sur les pixels de la forêt. La case éclairée devient la plus
+  claire du plateau, le héros prend un liseré blanc, le départ et la sortie
+  gardent le sol de l'allée (la sortie, teintée de l'accent, se lisait comme
+  un trou dans le mur). Le calcul se lit de 5,02 à 6,47 selon le décor ; les
+  six ont été photographiés l'un après l'autre sur la même arène.
+- En chemin, dans l'Espace : une case éclairée indigo foncé se confondait
+  avec l'allée indigo ; elle devient lavande, chiffre nuit (13 de contraste).
+- Épreuve : `tests/labyrintheDecors.test.mjs` (4, dont deux qui CALCULENT le
+  contraste décor par décor), vue tomber.

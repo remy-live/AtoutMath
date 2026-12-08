@@ -4,13 +4,21 @@ import { createDemoGate, createDemoCursor } from '../core/demoPointer.js';
 
 // Un DÉCOR par niveau : même règle, ambiance neuve — c'est le décor qui
 // récompense la progression, pas des objets à ramasser.
+// SIX DÉCORS, ET CHACUN SE VOIT (remarque 135, jeu 7/30). AVANT : des fonds
+// pastel presque blancs, des murs d'un vert d'eau qui se confondaient avec
+// les cases — on ne lisait pas un labyrinthe mais un damier pâle. Et la
+// pastille du calcul, blanc sur l'accent, tombait sous 4,5 de contraste
+// dans quatre décors sur six (3,2 sur l'orange du désert). APRÈS : des murs
+// FONCÉS — la haie, le récif, la roche, la lave refroidie, la nuit, la glace
+// profonde —, des allées claires entre eux, et des accents assez foncés pour
+// porter du blanc (5 ou plus).
 const DECORS = [
-    { nom: 'Forêt', emoji: '🌲', fond: 'linear-gradient(160deg, #ecfdf5, #d1fae5)', casebg: '#f0fdf4', accent: '#059669', mur: '#a7f3d0' },
-    { nom: 'Océan', emoji: '🌊', fond: 'linear-gradient(160deg, #eff6ff, #dbeafe)', casebg: '#f0f9ff', accent: '#0284c7', mur: '#bae6fd' },
-    { nom: 'Désert', emoji: '🏜️', fond: 'linear-gradient(160deg, #fffbeb, #fef3c7)', casebg: '#fffdf5', accent: '#d97706', mur: '#fde68a' },
-    { nom: 'Volcan', emoji: '🌋', fond: 'linear-gradient(160deg, #fef2f2, #fee2e2)', casebg: '#fff5f5', accent: '#dc2626', mur: '#fecaca' },
-    { nom: 'Espace', emoji: '🌌', fond: 'linear-gradient(160deg, #1e1b4b, #312e81)', casebg: '#3730a3', accent: '#a78bfa', mur: '#4c1d95', sombre: true },
-    { nom: 'Banquise', emoji: '❄️', fond: 'linear-gradient(160deg, #f0fdfa, #ccfbf1)', casebg: '#f0fdff', accent: '#0d9488', mur: '#99f6e4' }
+    { nom: 'Forêt', emoji: '🌲', fond: 'radial-gradient(ellipse at 50% -10%, #f0fdf4, transparent 60%), linear-gradient(170deg, #dcfce7, #86efac)', casebg: '#f7fee7', accent: '#15803d', mur: '#166534' },
+    { nom: 'Océan', emoji: '🌊', fond: 'radial-gradient(ellipse at 50% -10%, #f0f9ff, transparent 60%), linear-gradient(170deg, #e0f2fe, #7dd3fc)', casebg: '#f0f9ff', accent: '#0369a1', mur: '#075985' },
+    { nom: 'Désert', emoji: '🏜️', fond: 'radial-gradient(ellipse at 50% -10%, #fffbeb, transparent 60%), linear-gradient(170deg, #fef3c7, #fcd34d)', casebg: '#fffbeb', accent: '#b45309', mur: '#92400e' },
+    { nom: 'Volcan', emoji: '🌋', fond: 'radial-gradient(ellipse at 50% -10%, #fff7ed, transparent 60%), linear-gradient(170deg, #fee2e2, #fca5a5)', casebg: '#fff7ed', accent: '#b91c1c', mur: '#7f1d1d' },
+    { nom: 'Espace', emoji: '🌌', fond: 'radial-gradient(circle at 18% 22%, rgba(255,255,255,.5) 0 1px, transparent 2px), radial-gradient(circle at 72% 64%, rgba(255,255,255,.4) 0 1px, transparent 2px), radial-gradient(circle at 44% 86%, rgba(255,255,255,.35) 0 1px, transparent 2px), linear-gradient(160deg, #1e1b4b, #312e81)', casebg: '#5048e5', accent: '#7c3aed', mur: '#05040f', sombre: true },
+    { nom: 'Banquise', emoji: '❄️', fond: 'radial-gradient(ellipse at 50% -10%, #ffffff, transparent 60%), linear-gradient(170deg, #ecfeff, #a5f3fc)', casebg: '#f8feff', accent: '#0e7490', mur: '#155e75' }
 ];
 
 class Labyrinthe extends BaseGame {
@@ -40,26 +48,35 @@ class Labyrinthe extends BaseGame {
                 .laby-calc.success { background: #10b981; box-shadow: 0 4px 15px rgba(16,185,129,0.3); transform: translateX(-50%) scale(1.1); }
                 .laby-calc.error { background: #ef4444; box-shadow: 0 4px 15px rgba(239,68,68,0.3); animation: shake 0.4s; }
                 
-                .laby-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: var(--laby-mur, var(--border)); border: 6px solid var(--laby-mur, var(--border)); border-radius: 12px; padding: 4px; box-shadow: var(--shadow-md); margin-top: var(--laby-haut);
+                .laby-board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; background: var(--laby-mur, var(--border)); border: 7px solid var(--laby-mur, var(--border)); border-radius: 14px; padding: 4px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .5), 0 14px 30px rgba(0, 0, 0, .22); margin-top: var(--laby-haut);
                     /* Le plus petit des trois : la largeur disponible, le
                        confort maximal, et LA HAUTEUR qui reste une fois le
                        bandeau et la phrase servis. */
                     width: min(92cqw, 450px, calc(100cqh - var(--laby-haut) - var(--laby-bas)));
                     aspect-ratio: 1/1; position: relative; transition: background .6s, border-color .6s; }
-                .laby-cell { background: var(--laby-case, var(--bg-panel)); border-radius: 6px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; user-select: none; transition: 0.2s; }
-                .laby-cell.lit { background: rgba(79, 70, 229, 0.08); box-shadow: inset 0 0 0 2px var(--laby-accent, rgba(79, 70, 229, 0.3)); }
-                .laby-cell.visited { background: rgba(16, 185, 129, 0.15); }
+                .laby-cell { background: var(--laby-case, var(--bg-panel)); border-radius: 6px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .07); display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; user-select: none; transition: 0.2s; }
+                .laby-cell.lit { background: #fff; box-shadow: inset 0 0 0 3px var(--laby-accent, rgba(79, 70, 229, 0.3)); }
+                /* La case éclairée devient la plus CLAIRE du plateau, pour sortir de
+                   l'allée. Dans l'Espace aussi : un indigo foncé (#4338ca) se
+                   confondait avec l'allée (#5048e5) sur la photo du 8 décembre ;
+                   une lavande, avec un chiffre nuit, se lit à 13 de contraste. */
+                .laby-arena.laby-sombre .laby-cell.lit { background: #e0e7ff; }
+                .laby-cell.visited { background: color-mix(in srgb, var(--laby-accent, #10b981) 22%, var(--laby-case, #fff)); }
                 .laby-arena.laby-sombre .laby-door { color: #e0e7ff; }
-                .laby-arena.laby-sombre .laby-cell.lit .laby-door { color: #fff; }
+                .laby-arena.laby-sombre .laby-cell.lit .laby-door { color: #1e1b4b; }
                 
                 .laby-door { font-size: 1.1rem; font-weight: 700; color: var(--text-muted); opacity: 0.15; transition: 0.3s; z-index: 2; pointer-events: none; }
                 .laby-cell.lit .laby-door { opacity: 1; color: var(--text-main); }
                 
-                .laby-start { background: rgba(79,70,229,0.05); }
-                .laby-end { background: rgba(16,185,129,0.05); }
-                .laby-end::after { content: ''; position: absolute; width: 45%; height: 45%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'%3E%3C/path%3E%3Cpolyline points='16 17 21 12 16 7'%3E%3C/polyline%3E%3Cline x1='21' y1='12' x2='9' y2='12'%3E%3C/line%3E%3C/svg%3E"); background-size: contain; background-repeat: no-repeat; background-position: center; opacity: 0.7; pointer-events: none; z-index: 1; }
+                /* Le départ et la sortie gardent le sol de l'allée : avec des murs
+                   FONCÉS, un fond presque transparent laissait voir le mur, et la
+                   sortie se lisait comme un trou (photo du 8 décembre). La sortie
+                   prend une teinte de l'accent et un liseré : c'est le but. */
+                .laby-start { background: var(--laby-case, var(--bg-panel)); }
+                .laby-end { background: color-mix(in srgb, var(--laby-accent, #10b981) 18%, var(--laby-case, #fff)); box-shadow: inset 0 0 0 3px var(--laby-accent, #10b981); }
+                .laby-end::after { content: ''; position: absolute; width: 45%; height: 45%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'%3E%3C/path%3E%3Cpolyline points='16 17 21 12 16 7'%3E%3C/polyline%3E%3Cline x1='21' y1='12' x2='9' y2='12'%3E%3C/line%3E%3C/svg%3E"); background-size: contain; background-repeat: no-repeat; background-position: center; opacity: 1; pointer-events: none; z-index: 1; }
                 
-                .laby-hero { position: absolute; background: var(--laby-accent, var(--primary)); border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.35); z-index: 3; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none; display: flex; align-items: center; justify-content: center; left: 0; top: 0; }
+                .laby-hero { position: absolute; background: var(--laby-accent, var(--primary)); border-radius: 50%; border: 3px solid #fff; box-sizing: border-box; box-shadow: 0 4px 10px rgba(0,0,0,0.35); z-index: 3; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events: none; display: flex; align-items: center; justify-content: center; left: 0; top: 0; }
                 .laby-hero::after { content: ''; width: 40%; height: 40%; background: rgba(255,255,255,0.8); border-radius: 50%; }
                 
                 .laby-msg { position: absolute; bottom: clamp(6px, 2.4cqh, 30px); left: 50%; transform: translateX(-50%); font-size: 0.9rem; color: var(--text-muted); text-align: center; }
