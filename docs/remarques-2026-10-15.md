@@ -13375,3 +13375,74 @@ carnet**, sans note. Le nom reste (remarque 114).
   du jeu arrêtée et clavier rendu en quittant, aucune erreur de page.
   Épreuve : `tests/bomberMath.test.mjs` (16), vue tomber sur douze défauts
   remis.
+
+### 130. « il y a deux jeux, tu me les intègres » — 8 décembre
+
+> « [arcade_math_lab_pang_bubble.html] il y a deux jeux, tu me les intègres »
+
+Une page jointe, deux jeux dedans. Elle se lit EN ENTIER avant d'écrire une
+ligne, comme les trois précédentes (remarque 113). Ce qui vaut déjà pour ses
+jeux, tranché aux remarques 114 et 115 : un exercice par jeu, le niveau réglé
+dans la séance ; les erreurs mathématiques corrigées à la française ; vrai
+signe moins et fractions en colonnes ; rien au carnet ; records sur
+l'appareil ; un héros qui reprendrait celui d'un jeu existant est redessiné.
+
+**Lu en entier** (3 746 lignes) : un « Arcade Math Lab » à deux onglets.
+
+- « Pang Math » : un harpon tiré vers le haut coupe en deux des bulles qui
+  rebondissent ; on choisit le diviseur (2, 3, 5 ou 7) — un nombre jusqu'à
+  1 (décomposition en facteurs premiers), une fraction jusqu'à
+  l'irréductible, ou un boss (420 à 2 520). Plateformes, échelles, capsules.
+  Ses calculs sont justes ; ses fractions s'écrivent à plat, et « 12/18 ÷ 5 »
+  (pour « on ne simplifie pas par 5 ») dit autre chose que ce qu'il veut dire.
+- « Bubble Math » : un canon tire des billes dans une grille ; une bille
+  s'accroche à celle qui lui est ASSOCIÉE (7×8 et 56, 20 et 80, 30° et 60°,
+  1/2, 0,5 et 50 %). Toutes ses associations sont justes. Mais chaque
+  famille a sa couleur : on gagne en associant les couleurs, sans calculer.
+  Et le plafond qui descend ne rapproche pas la ligne de danger : elle
+  descend avec lui.
+
+Deux questions posées, deux réponses :
+
+> Nom du premier jeu : « Divi-Bulles » (« Pang » est le nom d'un jeu
+> d'arcade de 1989, dont il reprend le principe).
+>
+> Couleurs de Bubble Math : « Couleurs sans lien » — elles ne disent plus
+> rien de la réponse.
+
+### 131. « au passage tu peux améliorer le graphisme de sokoban » — 8 décembre
+
+> « au passage tu peux améliorer le graphisme de sokoban »
+
+Arrivé pendant la lecture des deux jeux de la remarque 130. Avant d'y
+toucher : regarder le Sokoban du logiciel tel qu'un élève le voit, au poste
+et au téléphone, et dire ce qui fait pauvre ou peu lisible.
+
+### 132. « Y a-t-il d'autres jeux un peu vieillots ? » — 8 décembre
+
+> « Y a - t-il d'autre jeu un peu vieillot ? »
+
+Une question, pas encore une demande. Pour y répondre sur pièces : chaque
+jeu du catalogue ouvert dans un navigateur et photographié en cours de
+partie, au poste, puis regardé côte à côte — pas un avis tiré de la lecture
+du code.
+
+**Fait, remarque 131 — le Pousseur redessiné (v1338)** :
+
+- MESURÉ AVANT (photos au poste et à 390 px) : murs en blocs gris unis, sol
+  uni, caisses en carrés ambre, ronds verts pâles, personnage réduit à un
+  rond bleu vu de dessus — qui, au téléphone, cachait le rond vert sur
+  lequel il se tenait.
+- APRÈS : un entrepôt vu de trois quarts. Murs en briques, avec leur face
+  avant et leur ombre portée sur la dalle du dessous ; ce qui est hors de
+  l'entrepôt reste sombre (les blocs pleins des niveaux 30 et plus) ; sol
+  en dalles claires alternées ; caisses en bois (cadre, planches,
+  traverse, clous) ; buts peints en cible (anneau plein, point au centre),
+  qui dépassent encore autour des pieds du magasinier ; caisse rangée verte
+  ET cochée. Le personnage est un magasinier à casquette : de face, de dos,
+  de profil quand il pousse.
+- Mesuré en chemin : la marge des caisses était en pourcentage du PLATEAU
+  (3 % = 11 px dans une case de 61) — elles ne remplissaient que les deux
+  tiers de leur case. Elle se compte maintenant sur la case.
+- Le jeu ne change pas d'une ligne. Épreuve : `tests/pousseurDessin.test.mjs`
+  (5), vue tomber sur quatre défauts remis.

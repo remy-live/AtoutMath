@@ -33,6 +33,69 @@ import {
 
 const COMPETENCE = 'defi.pousseur';
 
+// ── LE DESSIN DE L'ENTREPÔT ─────────────────────────────────────────────────
+//
+// Rémy, 8 décembre (remarque 131) : « au passage tu peux améliorer le
+// graphisme de sokoban ». MESURÉ AVANT (photos au poste et à 390 px) : des
+// blocs gris unis pour les murs, un sol uni, des caisses en carrés ambre, des
+// ronds verts pâles, et un personnage réduit à un rond bleu vu de dessus — qui,
+// au téléphone, cachait le rond vert sur lequel il se tenait.
+//
+// CE QUI NE CHANGE PAS : les trois choses à distinguer d'un coup d'œil (mur,
+// sol, but) et la règle de Rémy sur les buts au téléphone — une FORME pleine,
+// pas un pointillé. Le jeu lui-même ne bouge pas d'une ligne.
+//
+// LES TEXTURES SONT DES SVG EN « data: » (la politique du site les admet pour
+// les images) : elles suivent la taille de la case sans un pixel flou, et
+// aucun fichier de plus n'est à servir ni à mettre en cache.
+const enUrl = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
+/** Des briques, quatre rangs par case, les joints décalés d'un rang à l'autre. */
+const BRIQUES = enUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' preserveAspectRatio='none'>`
+    + `<rect width='40' height='40' fill='#7a3825'/>`
+    + `<g fill='#b6593d'>`
+    + `<rect x='1' y='1' width='18' height='8' rx='1'/><rect x='21' y='1' width='18' height='8' rx='1'/>`
+    + `<rect x='0' y='11' width='9' height='8' rx='1'/><rect x='11' y='11' width='18' height='8' rx='1'/>`
+    + `<rect x='31' y='11' width='9' height='8' rx='1'/>`
+    + `<rect x='1' y='21' width='18' height='8' rx='1'/><rect x='21' y='21' width='18' height='8' rx='1'/>`
+    + `<rect x='0' y='31' width='9' height='8' rx='1'/><rect x='11' y='31' width='18' height='8' rx='1'/>`
+    + `<rect x='31' y='31' width='9' height='8' rx='1'/></g>`
+    + `<g fill='#a34d33'><rect x='21' y='1' width='18' height='8' rx='1'/><rect x='0' y='11' width='9' height='8' rx='1'/>`
+    + `<rect x='11' y='31' width='18' height='8' rx='1'/></g>`
+    + `<g fill='#d27a5c' opacity='.55'><rect x='1' y='1' width='18' height='1.6'/><rect x='11' y='11' width='18' height='1.6'/>`
+    + `<rect x='1' y='21' width='18' height='1.6'/><rect x='21' y='21' width='18' height='1.6'/>`
+    + `<rect x='31' y='31' width='9' height='1.6'/></g></svg>`);
+
+/** Une dalle de béton clair, son joint en bas et à droite, sa lumière en haut. */
+const dalle = (fond) => enUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' preserveAspectRatio='none'>`
+    + `<rect width='40' height='40' fill='${fond}'/>`
+    + `<path d='M0 39.5H40M39.5 0V40' stroke='#d3c5aa' stroke-width='1.2'/>`
+    + `<path d='M0 .6H40M.6 0V40' stroke='#f7f1e6' stroke-width='1.2'/></svg>`);
+const DALLE = dalle('#ebe3d2');
+const DALLE_B = dalle('#e4dac6');
+
+/**
+ * UNE CAISSE EN BOIS : un cadre, trois planches, une traverse en biais et
+ * quatre clous. Posée sur son but, elle passe au vert ET reçoit une coche :
+ * le vert seul ne se lit pas pour un élève qui distingue mal les couleurs.
+ */
+const caisseSvg = ({ cadre, bois, planche, fil, traverse, coche }) => enUrl(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'>`
+    + `<rect x='1.5' y='1.5' width='37' height='37' rx='4' fill='${bois}' stroke='${cadre}' stroke-width='3'/>`
+    + `<rect x='6.5' y='6.5' width='27' height='27' fill='${planche}' stroke='${fil}' stroke-width='1.4'/>`
+    + `<path d='M6.5 15.5H33.5M6.5 24.5H33.5' stroke='${fil}' stroke-width='1.2'/>`
+    + `<path d='M8.5 31.5L31.5 8.5' stroke='${traverse}' stroke-width='5.5' stroke-linecap='round'/>`
+    + `<path d='M8.5 31.5L31.5 8.5' stroke='${bois}' stroke-width='2.2' stroke-linecap='round'/>`
+    + `<g fill='${cadre}'><circle cx='4.6' cy='4.6' r='1.3'/><circle cx='35.4' cy='4.6' r='1.3'/>`
+    + `<circle cx='4.6' cy='35.4' r='1.3'/><circle cx='35.4' cy='35.4' r='1.3'/></g>`
+    + (coche ? `<circle cx='29' cy='11' r='8' fill='#ffffff' stroke='${cadre}' stroke-width='1.6'/>`
+        + `<path d='M25.2 11.2l2.6 2.6 5-5.4' stroke='${cadre}' stroke-width='2.4' fill='none'`
+        + ` stroke-linecap='round' stroke-linejoin='round'/>` : '')
+    + `</svg>`);
+const CAISSE = caisseSvg({ cadre: '#6e4214', bois: '#c98b42', planche: '#dca35a', fil: '#a8722f', traverse: '#8a5a1e' });
+const CAISSE_POSEE = caisseSvg({ cadre: '#1b4d34', bois: '#3f9e66', planche: '#68c38a', fil: '#2f7d52',
+    traverse: '#256b45', coche: true });
+
 class Pousseur extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'pousseur');
@@ -65,7 +128,8 @@ class Pousseur extends BaseGame {
                                      calc(80cqh / var(--sk-h, 7))), 76px);
                     width: calc(var(--sk-case) * var(--sk-l, 7));
                     height: calc(var(--sk-case) * var(--sk-h, 7));
-                    background: #f4f5f8; border-radius: 6px;
+                    background: #2e3242; border-radius: 10px; overflow: hidden;
+                    box-shadow: 0 0 0 3px #2e3242, 0 10px 26px rgba(20, 24, 40, .28);
                 }
                 /* LES ENFANTS SE DIMENSIONNENT EN POURCENTAGE DU PLATEAU, et
                    surtout pas avec la variable qui a servi a le construire.
@@ -81,12 +145,39 @@ class Pousseur extends BaseGame {
                     position: absolute; box-sizing: border-box;
                     width: calc(100% / var(--sk-l, 7)); height: calc(100% / var(--sk-h, 7));
                 }
-                /* LE MUR EST PLEIN, LE SOL EST CLAIR, LE BUT EST MARQUÉ. Trois
-                   choses à distinguer d'un coup d'œil, et la troisième doit
-                   rester visible SOUS une caisse posée dessus. */
-                .sk-mur { background: #6b7480; border-radius: 3px;
-                    box-shadow: inset 0 0 0 2px #59626d; }
-                .sk-sol { background: #e8ebf2; box-shadow: inset 0 0 0 1px #dfe3ec; }
+                /* LE MUR, LE SOL, LE BUT — trois choses à distinguer d'un coup
+                   d'œil, et la troisième doit rester visible SOUS une caisse
+                   posée dessus, comme SOUS le pousseur.
+
+                   L'ENTREPÔT EST VU DE TROIS QUARTS : un mur posé au-dessus du
+                   sol montre sa FACE avant (la bande sombre du bas) et jette
+                   son OMBRE sur la dalle au-dessous. C'est ce qui fait lire les
+                   murs comme des murs, et non comme des cases grises.
+
+                   LE DEHORS N'EST PAS UN MUR : un mur qui ne touche aucun sol
+                   (les blocs pleins des niveaux 30 et plus) reste sombre, comme
+                   le fond du plateau. Le dessin de l'entrepôt se lit alors d'un
+                   trait. */
+                .sk-mur { background: ${BRIQUES} center / 100% 100% no-repeat; }
+                .sk-mur--face {
+                    background:
+                        linear-gradient(to bottom, rgba(255, 236, 220, .16) 0 5%,
+                            transparent 5% 68%, rgba(45, 16, 8, .42) 68% 100%),
+                        ${BRIQUES} center / 100% 100% no-repeat;
+                }
+                .sk-dehors { background: transparent; }
+                .sk-sol { background: ${DALLE} center / 100% 100% no-repeat; }
+                .sk-sol--b { background-image: ${DALLE_B}; }
+                .sk-sol--ombre {
+                    background:
+                        linear-gradient(to bottom, rgba(70, 35, 18, .26), transparent 26%),
+                        ${DALLE} center / 100% 100% no-repeat;
+                }
+                .sk-sol--b.sk-sol--ombre {
+                    background:
+                        linear-gradient(to bottom, rgba(70, 35, 18, .26), transparent 26%),
+                        ${DALLE_B} center / 100% 100% no-repeat;
+                }
                 /* UN BUT SE VOIT AUSSI SUR UN TÉLÉPHONE. Rémy : « les cercles
                    pointillés ne se voient pas sur portable. »
 
@@ -97,24 +188,30 @@ class Pousseur extends BaseGame {
                    sur un cercle de dix pixels ne dessinent rien.
 
                    UN POINTILLÉ EST UNE TEXTURE, et une texture a besoin de
-                   pixels pour exister. À cette taille il faut une FORME : un
-                   anneau plein, et un fond teinté qui dit « ici, il manque une
-                   caisse » même quand l'anneau se réduit à un trait. Le cercle
-                   grandit au passage — 22 % d'inset au lieu de 30. */
+                   pixels pour exister. À cette taille il faut une FORME. C'est
+                   maintenant une CIBLE peinte au sol : un anneau plein, un fond
+                   teinté, un point au centre — 14 % d'inset, pour que l'anneau
+                   dépasse encore autour des pieds du pousseur. */
                 .sk-but::after {
-                    content: ''; position: absolute; inset: 22%;
-                    border-radius: 50%; border: 2px solid #2f855a;
-                    background: rgba(47, 133, 90, .16);
+                    content: ''; position: absolute; inset: 14%;
+                    border-radius: 50%; border: 3px solid #2f855a;
+                    background: radial-gradient(circle, #2f855a 0 20%, rgba(47, 133, 90, .22) 22% 100%);
+                    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .7);
                     box-sizing: border-box;
                 }
                 .sk-marche { cursor: pointer; }
                 @media (hover: hover) {
-                    .sk-marche:hover { background: #dbe3f5; }
+                    .sk-marche:hover { box-shadow: inset 0 0 0 999px rgba(76, 63, 208, .13); }
                 }
                 .sk-caisse {
                     position: absolute; box-sizing: border-box;
                     width: calc(100% / var(--sk-l, 7)); height: calc(100% / var(--sk-h, 7));
-                    padding: 1.2%;
+                    /* UNE MARGE EN POURCENTAGE SE LIT SUR LA LARGEUR DU PLATEAU,
+                       pas sur celle de la case : 3 % faisaient 11 px dans une
+                       case de 61 (MESURÉ), et la caisse ne remplissait plus que
+                       les deux tiers de sa case. Divisée par le nombre de
+                       colonnes, elle redevient 6 % d'une case. */
+                    padding: calc(6% / var(--sk-l, 7));
                     cursor: pointer; -webkit-tap-highlight-color: transparent;
                     transition: left .12s ease, top .12s ease;
                 }
@@ -123,22 +220,22 @@ class Pousseur extends BaseGame {
                    comme un point. */
                 .sk-boite {
                     width: 100%; height: 100%; box-sizing: border-box;
-                    background: #d69e2e; border: 3px solid #8a5f11;
-                    border-radius: 14%;
-                    box-shadow: inset 0 0 0 3px #b5811d;
+                    background: ${CAISSE} center / 100% 100% no-repeat;
+                    border-radius: 12%;
+                    filter: drop-shadow(0 2px 1.5px rgba(40, 20, 5, .35));
                 }
-                /* Une caisse arrivée sur son but change de couleur : c'est la
-                   seule récompense immédiate du jeu, et elle se voit de loin. */
-                .sk-caisse--posee .sk-boite { background: #48bb78; border-color: #1b4d34;
-                    box-shadow: inset 0 0 0 3px #2f855a; }
+                /* Une caisse arrivée sur son but change de couleur ET reçoit une
+                   coche : c'est la seule récompense immédiate du jeu, et elle
+                   doit se voir de loin — même sans distinguer le vert. */
+                .sk-caisse--posee .sk-boite { background-image: ${CAISSE_POSEE}; }
                 .sk-caisse--montre .sk-boite { box-shadow: 0 0 0 4px #b7791f; }
                 .sk-pousseur {
                     position: absolute; box-sizing: border-box;
                     width: calc(100% / var(--sk-l, 7)); height: calc(100% / var(--sk-h, 7));
-                    padding: 1.5%; pointer-events: none;
+                    padding: calc(2% / var(--sk-l, 7)); pointer-events: none;
                     transition: left .1s ease, top .1s ease;
                 }
-                .sk-pousseur svg { width: 100%; height: 100%; display: block; }
+                .sk-pousseur svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
                 .sk-compte {
                     font-weight: 700; font-size: clamp(11px, 2.3cqh, 15px);
@@ -233,15 +330,46 @@ class Pousseur extends BaseGame {
             + `Minimum : <b>${this.jeu.mini}</b> poussées.`);
     }
 
-    /** Un petit personnage vu de dessus, tourné dans le sens de la marche. */
+    /**
+     * LE MAGASINIER, tourné dans le sens de la marche (0 haut, 1 droite, 2 bas,
+     * 3 gauche). Sa page d'avant le dessinait vu de dessus — un rond bleu et un
+     * rond orange, qui ne disaient ni qui il était ni où il regardait. De face,
+     * on voit ses yeux ; de dos, sa casquette ; de profil, il tend les bras vers
+     * ce qu'il va pousser.
+     */
     pousseurSvg(dir = 2) {
-        const angle = [0, 90, 180, 270][dir];
-        return `<svg viewBox="0 0 60 60" aria-hidden="true">
-            <g transform="rotate(${angle} 30 30)">
-                <circle cx="30" cy="34" r="19" fill="#4c3fd0" stroke="#2a2183" stroke-width="3"/>
-                <circle cx="30" cy="24" r="11" fill="#f6ad55" stroke="#9c5b12" stroke-width="2.5"/>
-                <rect x="12" y="44" width="36" height="8" rx="4" fill="#2a2183"/>
-            </g></svg>`;
+        const PEAU = '#f6c48b', BORD = '#b9783f', CASQUETTE = '#e0533f', VISIERE = '#a93624';
+        const jambes = `<ellipse cx="30" cy="55.5" rx="14" ry="3.5" fill="rgba(0,0,0,.22)"/>
+            <rect x="21" y="44" width="7.5" height="10" rx="3" fill="#2d2a5a"/>
+            <rect x="31.5" y="44" width="7.5" height="10" rx="3" fill="#2d2a5a"/>`;
+        const salopette = `<rect x="16.5" y="27.5" width="27" height="20" rx="8" fill="#4c3fd0" stroke="#2a2183" stroke-width="2"/>
+            <rect x="23" y="31" width="14" height="10" rx="3" fill="#6d61f2"/>`;
+        const brasLeLongDuCorps = `<rect x="10.5" y="30" width="7" height="14" rx="3.5" fill="${PEAU}" stroke="${BORD}" stroke-width="1.3"/>
+            <rect x="42.5" y="30" width="7" height="14" rx="3.5" fill="${PEAU}" stroke="${BORD}" stroke-width="1.3"/>`;
+        const face = `${jambes}${brasLeLongDuCorps}${salopette}
+            <circle cx="30" cy="18.5" r="11" fill="${PEAU}" stroke="${BORD}" stroke-width="1.5"/>
+            <path d="M19 17a11 11 0 0 1 22 0z" fill="${CASQUETTE}"/>
+            <ellipse cx="30" cy="17" rx="13" ry="3" fill="${VISIERE}"/>
+            <circle cx="26" cy="21.5" r="1.8" fill="#1e1b4b"/><circle cx="34" cy="21.5" r="1.8" fill="#1e1b4b"/>
+            <path d="M26.5 25.2q3.5 2.6 7 0" stroke="#9a4a1a" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+        const dos = `${jambes}${brasLeLongDuCorps}${salopette}
+            <circle cx="30" cy="18.5" r="11" fill="${PEAU}" stroke="${BORD}" stroke-width="1.5"/>
+            <path d="M18.6 21a11.4 11.4 0 0 1 22.8 0z" fill="${CASQUETTE}"/>
+            <rect x="25" y="19.5" width="10" height="3" rx="1.5" fill="${VISIERE}"/>`;
+        const profil = `${jambes}
+            <rect x="12" y="31" width="7" height="13" rx="3.5" fill="${PEAU}" stroke="${BORD}" stroke-width="1.3"/>
+            ${salopette}
+            <rect x="37" y="31" width="14" height="6.5" rx="3.2" fill="${PEAU}" stroke="${BORD}" stroke-width="1.3"/>
+            <circle cx="29" cy="18.5" r="11" fill="${PEAU}" stroke="${BORD}" stroke-width="1.5"/>
+            <path d="M18 17a11 11 0 0 1 22 0z" fill="${CASQUETTE}"/>
+            <path d="M36 14.8h9.5a2.3 2.3 0 0 1 0 4.6H36z" fill="${VISIERE}"/>
+            <circle cx="35" cy="21.5" r="1.8" fill="#1e1b4b"/>
+            <path d="M33.4 25.4q2.2 1.5 4.5 0" stroke="#9a4a1a" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+        const vue = dir === 0 ? dos
+            : dir === 1 ? profil
+                : dir === 3 ? `<g transform="translate(60 0) scale(-1 1)">${profil}</g>`
+                    : face;
+        return `<svg viewBox="0 0 60 60" aria-hidden="true">${vue}</svg>`;
     }
 
     dessiner() {
@@ -255,9 +383,19 @@ class Pousseur extends BaseGame {
         for (let i = 0; i < p.cases.length; i++) {
             const x = i % p.l, y = Math.floor(i / p.l);
             const cls = ['sk-case'];
-            if (p.cases[i] === MUR) cls.push('sk-mur');
-            else {
+            const estMur = (cx, cy) => cx < 0 || cy < 0 || cx >= p.l || cy >= p.h || p.cases[cy * p.l + cx] === MUR;
+            if (p.cases[i] === MUR) {
+                // Un mur qui ne touche aucun sol, même en diagonale, est DEHORS.
+                let toucheLeSol = false;
+                for (let dy = -1; dy <= 1; dy++) {
+                    for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && !estMur(x + dx, y + dy)) toucheLeSol = true;
+                }
+                if (!toucheLeSol) cls.push('sk-dehors');
+                else cls.push('sk-mur', ...(estMur(x, y + 1) ? [] : ['sk-mur--face']));
+            } else {
                 cls.push('sk-sol');
+                if ((x + y) % 2) cls.push('sk-sol--b');
+                if (estMur(x, y - 1)) cls.push('sk-sol--ombre');
                 if (p.cases[i] === BUT) cls.push('sk-but');
                 if (!this.fini && z.vu[i] && !surCaisse.has(i)) cls.push('sk-marche');
             }
