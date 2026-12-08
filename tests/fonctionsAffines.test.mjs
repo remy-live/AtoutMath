@@ -54,11 +54,15 @@ function droiteDe(texte, debut = 'Elle') {
     return { a: n(m[2]) - n(m[1]), b: n(m[1]) };
 }
 
-test('DIX-HUIT MARCHES, QUATRE FAMILLES — et chaque marche a sa fabrique', () => {
-    assert.equal(MARCHES.length, 18);
-    assert.deepEqual(Object.keys(FAMILLES), ['L', 'A', 'T', 'X']);
+// VINGT-TROIS DEPUIS LE 8 DÉCEMBRE : deux pour ASSOCIER un graphique et une
+// écriture (famille G, remarque 123), trois pour LIRE UNE COURBE (famille C,
+// remarque 124). Voir tests/fonctionsGraphiques.test.mjs.
+test('VINGT-TROIS MARCHES, SIX FAMILLES — et chaque marche a sa fabrique', () => {
+    assert.equal(MARCHES.length, 23);
+    assert.deepEqual(Object.keys(FAMILLES), ['L', 'A', 'T', 'X', 'G', 'C']);
     assert.deepEqual(marchesDeLaFamille('L'), ['lin-image', 'lin-coef', 'lin-proportion', 'lin-antecedent']);
-    assert.equal(new Set(MARCHES.map(m => m.id)).size, 18);
+    assert.deepEqual(marchesDeLaFamille('G'), ['assoc-droite', 'assoc-formule']);
+    assert.equal(new Set(MARCHES.map(m => m.id)).size, 23);
     for (const m of MARCHES) {
         const it = tirer(m.id, 0);
         assert.equal(it.meta.marche, m.id, `${m.id} rend une autre marche`);
@@ -72,7 +76,15 @@ test('DIX-HUIT MARCHES, QUATRE FAMILLES — et chaque marche a sa fabrique', () 
 test('TOUT SE TAPE : un nombre entier, avec son signe — c\'est ce qui fait entrer ces questions dans les automatismes', () => {
     for (const m of MARCHES) {
         pour(m.id, (it) => {
-            assert.ok(Number.isInteger(Number(it.answer)), `${m.id} : réponse « ${it.answer} »`);
+            // SAUF L'ASSOCIATION (famille G) : ses propositions sont des
+            // DESSINS, elle se choisit — et `seTape` la tient hors de l'épreuve.
+            if (m.choix) {
+                assert.equal(it.answerKind, 'choice', m.id);
+                assert.ok(!seTape(it), `${m.id} entrerait dans l'épreuve tapée`);
+                return;
+            }
+            // DEUX ANTÉCÉDENTS : deux entiers, deux cases.
+            assert.ok(String(it.answer).split('|').every(v => Number.isInteger(Number(v))), `${m.id} : réponse « ${it.answer} »`);
             assert.equal(it.answerKind, 'numeric');
             assert.ok(seTape(it), `${m.id} ne se tape pas : ${it.prompt.text}`);
             assert.ok(!renvoieAuxChoix(it), `${m.id} a l'air d'un choix : ${it.prompt.text}`);

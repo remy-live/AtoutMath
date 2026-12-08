@@ -203,6 +203,30 @@ export function repereSvg(o) {
         if (y % pasY === 0) g += `<text x="${X(0) - 6}" y="${Y(y) + 3.4}" text-anchor="end" font-size="9.5" fill="currentColor">${nb(y)}</text>`;
     }
     g += `<text x="${X(0) - 6}" y="${Y(0) + 13}" text-anchor="end" font-size="9.5" fill="currentColor">0</text>`;
+    // LES COURBES (remarque 124 — Rémy : « on peut aussi avoir autre chose que
+    // des fonctions linéaires et affines »). Échantillonnées tous les vingtièmes
+    // de carreau, et COUPÉES AU CADRE comme les droites : le tracé s'interrompt
+    // où la courbe sort du quadrillage, et reprend où elle y rentre.
+    for (const c of o.courbes || []) {
+        const teinte = c.teinte || TEINTES.f;
+        let d = '', dedans = false;
+        for (let k = 0; k <= (xmax - xmin) * 20; k++) {
+            const x = xmin + k / 20, y = c.f(x);
+            const ici = Number.isFinite(y) && y >= ymin && y <= ymax;
+            if (ici) d += `${dedans ? 'L' : 'M'} ${X(x).toFixed(1)} ${Y(y).toFixed(1)} `;
+            dedans = ici;
+        }
+        if (d) g += `<path d="${d.trim()}" stroke="${teinte}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+        if (c.nom) {
+            // LE NOM PRÈS DU HAUT DE LA COURBE, côté droit, loin des axes.
+            const xs = [];
+            for (let x = xmax - 0.6; x > xmin; x -= 0.25) xs.push(x);
+            const x = xs.find(v => { const y = c.f(v); return y <= ymax - 0.6 && y >= ymin + 0.6 && Math.abs(v) > 0.8; });
+            if (x !== undefined) {
+                g += `<text x="${(X(x) + 10).toFixed(1)}" y="${(Y(c.f(x)) + 4).toFixed(1)}" font-size="13" font-weight="800" font-style="italic" fill="${teinte}">${esc(c.nom)}</text>`;
+            }
+        }
+    }
     // LES DROITES, coupées au cadre. On calcule les deux points où chacune
     // entre et sort de la fenêtre : un trait qui dépasserait du quadrillage
     // ferait lire des carreaux qui n'existent pas.

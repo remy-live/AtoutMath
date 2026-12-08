@@ -153,6 +153,8 @@ export function makeItem(spec) {
          * @type {boolean}
          */
         fractionsEgales: !!spec.fractionsEgales,
+        // LES CASES DANS N'IMPORTE QUEL ORDRE — voir `memeEnsemble`.
+        casesSansOrdre: !!spec.casesSansOrdre,
         explanation: spec.explanation || '',
         // Vide = l'explication de l'écran convient au papier. C'est le cas
         // général : on ne double que les corrections qui décrivent une image.
@@ -362,6 +364,26 @@ export function memeFraction(a, b) {
     return fa[0] * fb[1] === fb[0] * fa[1];
 }
 
+/**
+ * LES MÊMES NOMBRES, DANS N'IMPORTE QUEL ORDRE. « Les antécédents de 4 par
+ * x ↦ x² » sont −2 et 2 : l'élève qui écrit « 2 » puis « −2 » a raison, et
+ * l'ordre des cases n'est pas la question (remarque 124). Chaque case se
+ * compare par `sameAnswer` ; une réponse qui n'a pas le même nombre de cases
+ * est fausse.
+ */
+export function memeEnsemble(a, b) {
+    const lire = (v) => String(v === undefined || v === null ? '' : v).split('|').map(x => x.trim());
+    const la = lire(a), lb = lire(b);
+    if (la.length !== lb.length) return false;
+    const reste = [...lb];
+    for (const x of la) {
+        const k = reste.findIndex(y => sameAnswer(x, y));
+        if (k < 0) return false;
+        reste.splice(k, 1);
+    }
+    return true;
+}
+
 /** La chaîne est-elle un nombre, et RIEN QUE lui ? */
 const estNombreEntier = (s) => /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/.test(s);
 
@@ -377,7 +399,8 @@ export function evaluate(item, given) {
     // qui vaut le même nombre que la bonne réponse, serait reconnu... comme
     // la bonne réponse.
     const pareil = item.ecritureExacte ? memeEcriture
-        : item.fractionsEgales ? memeFraction : sameAnswer;
+        : item.fractionsEgales ? memeFraction
+            : item.casesSansOrdre ? memeEnsemble : sameAnswer;
     const correct = pareil(given, item.answer);
     let misconception = null;
     if (!correct && item.choices) {

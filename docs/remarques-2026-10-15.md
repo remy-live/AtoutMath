@@ -13230,3 +13230,46 @@ entrée (le lancer de deux dés).
   remis. Les tirages avec et sans remise finissaient déjà sous le bord d'un
   téléphone avant ce lot (le dessin du sac) : je n'y ai rien ajouté dans
   l'énoncé, et c'est à reprendre à part si tu veux.
+
+**Lot 4 accordé** (remarques 123 et 124) — Rémy : « oui vas-y pour le lot 4 » :
+les fonctions affines en graphiques (associer un graphique à sa fonction,
+placer des points), et des lectures de tableau ou de graphique avec d'autres
+fonctions que les linéaires et les affines.
+
+**Fait, remarques 123 et 124 — les graphiques des fonctions (v1335)** :
+
+- **« Quel Graphique pour Quelle Fonction ? »** (exercice neuf, 3ᵉ) : dans un
+  sens, « Soit f(x) = −3x − 2. Quelle droite la représente ? » parmi QUATRE
+  repères ; dans l'autre, une droite et quatre écritures. Les trois mauvaises
+  propositions sont les trois fautes du chapitre : le signe de a (elle monte
+  au lieu de descendre), le signe de b (elle coupe l'axe vertical du mauvais
+  côté), a et b échangés. En choisir une dit pourquoi elle est fausse.
+  Quatre propositions dès la première question (l'aide par défaut n'en
+  montrait que deux) ; au téléphone les repères se rangent deux par deux, au
+  poste quatre de front. Sur la feuille imprimée, la question devient « lire
+  a et b dans l'écriture » — sans dessin, « quelle droite ? » était impossible.
+- **Placer des points** : c'est déjà « Tracer une Fonction » (on calcule une
+  image, on clique le nœud du repère). Il se trouve maintenant aussi en
+  cherchant « placer des points ».
+- **« Lire une Courbe »** (exercice neuf, 3ᵉ). Mesuré avant : les tableaux de
+  « Lire un tableau » n'étaient déjà pas affines (valeurs au hasard) ; les
+  graphiques, eux, n'étaient QUE des droites. Ce qui manquait, c'est ce qu'une
+  courbe seule apprend : **une image peut avoir DEUX antécédents**. Trois
+  questions : lire une image sur une courbe (parabole ou courbe en vague),
+  lire les deux antécédents sur une parabole, et un tableau où l'image est
+  écrite deux fois. Deux cases au pavé, **dans l'ordre qu'on veut**
+  (« 2 puis −2 » est juste). Sur la feuille : la jumelle au tableau, comme
+  pour les lectures de droite.
+- **Défauts trouvés en mesurant, avant livraison** : deux propositions au lieu
+  de quatre ; des repères de 480 × 573 px empilés jusqu'à 1 179 px sur un
+  écran de 768 ; la question « quelle droite ? » imprimée sans droite ; une
+  ligne de trop qui poussait « Valider » sous le bord d'un téléphone ; et une
+  valeur « 1,3 » qui passait pour le nombre 1,3 aux yeux de l'épreuve
+  d'automatismes.
+- Mesure : `node tools/fonctionsGraphiques.mjs`. Épreuves :
+  `tests/fonctionsGraphiques.test.mjs` (11), vue tomber sur huit défauts
+  remis ; `tests/fonctionsAffines.test.mjs` mise à jour (23 étapes, 6
+  familles ; « tout se tape » sauf l'association, qui se choisit).
+- Les exercices existants (« La Fonction Affine », « Lire un Tableau, Lire un
+  Graphique ») gardent exactement leurs réglages : les séances déjà données
+  ne changent pas.

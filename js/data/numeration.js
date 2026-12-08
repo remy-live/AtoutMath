@@ -1490,8 +1490,12 @@ export const numerationExercises = [
         // coché en ouvrant le panneau.
         params: { marches: ['tableau', 'image', 'image-relatifs', 'ordonnee-origine',
             'antecedent-simple', 'antecedent', 'zero'] },
+        // « PLACER DES POINTS » — les mots de Rémy (remarque 123 : « voire même
+        // de placer des points de la fonction »). C'est ce que fait cet
+        // exercice : on calcule, on clique le nœud. Les mots ne changent rien
+        // aux séances données ; ils le font seulement trouver.
         motsClefs: ['fonction', 'affine', 'droite', 'repère', 'coefficient',
-            'ordonnée à l\'origine', 'tracer', 'graphique'],
+            'ordonnée à l\'origine', 'tracer', 'graphique', 'placer des points', 'représentation graphique'],
         tags: {
             chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LITTERAL],
             niveaux: [TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
@@ -1565,6 +1569,51 @@ export const numerationExercises = [
             niveaux: [TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
         },
         instruction: "Ici on ne calcule rien : on LIT. Dans un tableau de valeurs, chaque colonne est un couple — en haut le nombre de départ x, en bas son image f(x). L'image se lit en DESCENDANT, l'antécédent en REMONTANT. Sur un graphique, c'est le même geste avec le doigt : pour une image, on part de l'axe horizontal, on rejoint la droite, on tourne vers l'axe vertical ; pour un antécédent, on fait le chemin inverse. Attention : le nombre demandé est souvent écrit des deux côtés. C'est fait exprès."
+    },
+    {
+        // REMARQUE 123 — Rémy : « pour les fonctions affines, ce serait bien
+        // aussi d'avoir des graphiques et il faut trouver quel graphique pour
+        // quelle fonction ». Les propositions sont des DESSINS : ce QCM-ci est à
+        // boutons, pas au pavé. Les trois leurres sont les trois fautes du
+        // chapitre — le signe de a, le signe de b, a et b échangés.
+        id: 'alg-fonction-associer',
+        cree: '2026-12-08',
+        title: 'Quel Graphique pour Quelle Fonction ?',
+        generatorId: 'alg.fonctions-affines', activityId: 'buttons',
+        skills: ['alg.fonction.graphique', 'alg.fonction.affine'],
+        // QUATRE PROPOSITIONS D'EMBLÉE, ET JAMAIS LE CLAVIER. MESURÉ : l'escalier
+        // par défaut n'en montrait que DEUX aux trois premières questions — une
+        // chance sur deux de deviner —, puis passait au pavé en fin d'exercice,
+        // où une droite ne se tape pas.
+        params: { marches: ['assoc-droite', 'assoc-formule'], aide: 'propositions' },
+        motsClefs: ['fonction', 'affine', 'graphique', 'droite', 'associer', 'représentation graphique',
+            'coefficient directeur', 'ordonnée à l\'origine'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LITTERAL],
+            niveaux: [TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Une fonction affine f(x) = ax + b se reconnaît sur son dessin à DEUX choses, et elles suffisent. Le nombre tout seul, b, est l'endroit où la droite coupe l'axe VERTICAL. Le nombre qui multiplie x, a, est sa MARCHE : quand x avance de 1, la droite monte de a (ou descend, si a est négatif). Dans un sens, on lit l'écriture et l'on cherche la droite ; dans l'autre, on regarde la droite et l'on cherche l'écriture. Les mauvaises propositions ne sont pas prises au hasard : l'une a le mauvais signe pour a, une autre le mauvais signe pour b, une autre échange a et b — on ne les écarte qu'en lisant les deux nombres."
+    },
+    {
+        // REMARQUE 124 — Rémy : « Pour lire un tableau, lire un graphique, on
+        // peut aussi avoir autre chose que des fonctions linéaires et affines ».
+        // Des courbes, et ce qu'elles seules apprennent : DEUX antécédents.
+        id: 'alg-fonction-courbes',
+        cree: '2026-12-08',
+        title: 'Lire une Courbe',
+        generatorId: 'alg.fonctions-affines', activityId: 'numpad',
+        consignePapier: 'Lis la réponse dans le tableau : entoure les colonnes que tu as lues.',
+        colonnesPapier: 2,
+        lignesReponsePapier: 1,
+        skills: ['alg.fonction.image', 'alg.fonction.antecedent', 'alg.fonction.graphique'],
+        params: { marches: ['tab-antecedents', 'graph-courbe-image', 'graph-courbe-antecedents'] },
+        motsClefs: ['fonction', 'courbe', 'parabole', 'graphique', 'lecture graphique', 'tableau de valeurs',
+            'image', 'antécédent', 'deux antécédents', 'brevet'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LITTERAL],
+            niveaux: [TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Une fonction ne se dessine pas toujours en ligne droite. Sur une courbe, on LIT exactement comme sur une droite : pour une image, on part de l'axe horizontal, on rejoint la courbe, on tourne vers l'axe vertical. Mais l'antécédent réserve une surprise : la ligne horizontale qui part d'une image peut rencontrer la courbe DEUX fois — et chaque rencontre donne un antécédent. Un nombre n'a jamais qu'UNE image ; une image peut avoir PLUSIEURS antécédents. C'est la faute classique du brevet : n'en donner qu'un. Dans un tableau, c'est le même nombre écrit deux fois dans la ligne du bas. Les deux antécédents se tapent dans l'ordre qu'on veut."
     },
     {
         id: 'alg-fonction-intersection',

@@ -9379,3 +9379,17 @@ deux** — 19 novembre
 - *Combien de fois* — || — et toute épreuve qui interdit un mot dans une
   phrase française le paiera.
 - *Ce qui manque* — rien de plus : `motFrancais('tu|ton|ta|tes')`.
+
+## Une valeur de proposition « a,b » passe pour un nombre décimal — 8 décembre 2026
+
+- *Ce que je voulais faire* — donner une valeur aux quatre droites de « Quel
+  Graphique pour Quelle Fonction ? » (remarque 123) : « 2,-3 », « 1,3 »…
+- *Ce qui a coûté* — `seTape` (core/automatismes.js) lit « 1,3 » comme le
+  DÉCIMAL 1,3 : la question à choisir entre des dessins devenait, pour lui, une
+  question à taper, et l'épreuve d'automatismes l'aurait posée au pavé. Rien
+  ne plantait ; une épreuve existante (« tout se tape ») l'a vu par hasard.
+- *Combien de fois* — |
+- *Ce qui manque* — une règle, et une garde : **la valeur d'une proposition
+  qui n'est pas un nombre ne contient ni virgule ni point** (« 1;3 »). Une
+  épreuve commune pourrait vérifier, pour tout générateur, qu'un item
+  `choice` dont la réponse n'est pas un nombre n'est pas `seTape`.

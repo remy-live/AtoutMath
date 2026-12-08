@@ -101,6 +101,8 @@ export const CODES_EXERCICES = {
     'alg-fonction-affine':        'FF',   // La Fonction aFFine
     'alg-fonction-lectures':      'FV',   // Fonctions : lire des Valeurs (tableau, graphique)
     'alg-fonction-intersection':  'FX',   // Fonctions : deux droites qui se croisent (X)
+    'alg-fonction-associer':      'FJ',   // Fonctions : Joindre un graphique à son écriture (FA, FG pris)
+    'alg-fonction-courbes':       'FY',   // Fonctions : une courbe (FC pris ; Y, l'axe des images)
     'num-litteral-reduire':       'SR',   // Simplifier et Réduire
     'num-litteral-puissances':    'CR',   // Carrés, Cubes et Réduction
     'num-virgule':                'VD',   // La Virgule qui se décale

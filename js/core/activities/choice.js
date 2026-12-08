@@ -296,8 +296,16 @@ export function mount(container, session, opts = {}) {
         // qui décide de la taille des bulles pour qu'elles tiennent TOUTES SUR
         // UNE LIGNE. Trois en haut et une orpheline en dessous, c'est laid, et
         // surtout ça suggère un groupement qui n'existe pas.
-        const wrapped = habillage.containerClass
-            ? `<div class="${habillage.containerClass}" style="--n:${choices.length}">${itemsHtml}</div>`
+        // DES REPÈRES EN PROPOSITIONS SE RANGENT EN GRILLE — « Quel Graphique
+        // pour Quelle Fonction ? » (remarque 123). MESURÉ : posés directement
+        // dans la colonne de la zone de jeu, les quatre repères s'empilaient
+        // jusqu'à 1 179 px sur un écran de 768. Seules les propositions qui
+        // portent un repère reçoivent ce conteneur : les notations [AB], (AB),
+        // dessinées aussi, gardent leur mise en page.
+        const conteneur = habillage.containerClass
+            || (choices.some(c => /class="fd-repere"/.test(String(c.label))) ? 'choix-dessins' : '');
+        const wrapped = conteneur
+            ? `<div class="${conteneur}" style="--n:${choices.length}">${itemsHtml}</div>`
             : itemsHtml;
 
         // `context` permet à une variante d'ajouter un support visuel entre

@@ -345,6 +345,22 @@
 .prio-btn:hover { border-color: var(--primary); transform: translateX(5px); box-shadow: var(--shadow-md); color: var(--primary-texte); }
 }
 
+/* LES PROPOSITIONS DESSINÉES — « Quel Graphique pour Quelle Fonction ? »
+   (remarque 123). MESURÉ : empilées en pleine largeur, chaque repère faisait
+   350 × 418 px au téléphone et 480 × 573 au poste — quatre propositions
+   descendaient à quatre écrans de haut. Deux par rangée au téléphone, quatre
+   sur un écran large : on les compare d'un regard, ce qui est la question.
+   Seuls les boutons qui portent un repère changent ; les autres QCM non. */
+.choix-dessins {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    width: 100%; max-width: 860px; margin: 4px auto;
+}
+.choix-dessins > .prio-btn { width: calc(50% - 5px); max-width: 210px; margin: 0; padding: 6px; }
+.prio-btn > svg.fd-repere { display: block; width: 100%; height: auto; }
+@media (min-width: 900px) {
+    .choix-dessins > .prio-btn { width: calc(25% - 8px); max-width: 200px; }
+}
+
 /* --- HOVER PREVIEW DEMO MODAL --- */
 /* LA VIGNETTE EST CLIQUABLE, et c'etait le premier defaut.
    `pointer-events: none` interdisait tout clic dedans — epinglee ou non — si

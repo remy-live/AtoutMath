@@ -39,7 +39,7 @@
 // support). Le sujet d'automatismes, lui, est imprimé par le navigateur — il
 // garde ses graphiques.
 
-import { makeItem } from '../items.js';
+import { makeItem, finalizeChoices } from '../items.js';
 import {
     paramMarches, marchesCochees, marcheAuRang, conseilProgression, totalDe
 } from '../progression.js';
@@ -74,7 +74,16 @@ export const FAMILLES = {
     L: 'La fonction linéaire',
     A: 'La fonction affine',
     T: 'Lire un tableau, lire un graphique',
-    X: 'Deux droites : l\'intersection'
+    X: 'Deux droites : l\'intersection',
+    // REMARQUE 123 — Rémy : « pour les fonctions affines, ce serait bien aussi
+    // d'avoir des graphiques et il faut trouver quel graphique pour quelle
+    // fonction ». Des propositions DESSINÉES : elles se posent dans le QCM à
+    // boutons (« Quel Graphique pour Quelle Fonction ? »), pas au pavé.
+    G: 'Graphique et fonction : les associer',
+    // REMARQUE 124 — « on peut aussi avoir autre chose que des fonctions
+    // linéaires et affines ». Des COURBES, et ce qu'elles seules apprennent :
+    // un nombre peut avoir DEUX antécédents.
+    C: 'Lire une courbe, qui n\'est pas une droite'
 };
 
 /**
@@ -99,7 +108,15 @@ export const MARCHES = [
     { id: 'inter-y', nom: 'Intersection : l\'ordonnée du point', groupe: 'X', skill: S_INTER, diff: 2 },
     { id: 'inter-x', nom: 'Intersection : résoudre f(x) = g(x)', groupe: 'X', skill: S_INTER, diff: 4 },
     { id: 'graph-inter', nom: 'Graphique : lire le point d\'intersection', groupe: 'X', skill: S_INTER, diff: 2, papier: 'inter-y' },
-    { id: 'inter-axe', nom: 'Où la droite coupe l\'axe horizontal', groupe: 'X', skill: S_INTER, diff: 3 }
+    { id: 'inter-axe', nom: 'Où la droite coupe l\'axe horizontal', groupe: 'X', skill: S_INTER, diff: 3 },
+    // SUR LA FEUILLE, « lire a et b dans l'écriture » : c'est ce qu'il faut savoir
+    // lire pour associer. MESURÉ (tools/ficheEnPdf.mjs) : sans jumelle, la fiche
+    // imprimait « Quelle droite la représente ? » sans aucune droite.
+    { id: 'assoc-droite', nom: 'Quelle droite pour cette fonction ?', groupe: 'G', skill: S_GRAPH, diff: 2, choix: true, papier: 'aff-lire' },
+    { id: 'assoc-formule', nom: 'Quelle fonction pour cette droite ?', groupe: 'G', skill: S_GRAPH, diff: 2, choix: true, papier: 'aff-lire' },
+    { id: 'tab-antecedents', nom: 'Tableau : un nombre qui a DEUX antécédents', groupe: 'C', skill: S_ANTE, diff: 2 },
+    { id: 'graph-courbe-image', nom: 'Courbe : lire une image', groupe: 'C', skill: S_GRAPH, diff: 2, papier: 'tab-image' },
+    { id: 'graph-courbe-antecedents', nom: 'Courbe : lire les DEUX antécédents', groupe: 'C', skill: S_GRAPH, diff: 3, papier: 'tab-antecedents' }
 ];
 const PAR_ID = new Map(MARCHES.map(m => [m.id, m]));
 const LISTE = MARCHES.map(m => ({ id: m.id, nom: m.nom, groupe: m.groupe }));
@@ -112,7 +129,10 @@ export const fonctionsAffinesGenerator = {
     id: 'alg.fonctions-affines',
     label: 'Fonctions linéaires et affines',
     skills: [S_LIN, S_AFF, S_IMAGE, S_ANTE, S_GRAPH, S_INTER],
-    answerKinds: ['numeric'],
+    // `choice` POUR LA SEULE FAMILLE G, dont les propositions sont des dessins.
+    // Tout le reste se tape, et c'est ce qui le fait entrer dans l'épreuve
+    // d'automatismes (`seTape` écarte d'elle-même une réponse à choisir).
+    answerKinds: ['numeric', 'choice'],
     ecrit: true,
     conseil: (p) => conseilProgression(marchesCochees(p, LISTE).length),
     params: [paramMarches({ marches: LISTE, groupes: FAMILLES, mot: MOT })],
@@ -142,7 +162,11 @@ function item(rng, marche, o) {
         seed: rng.seed,
         generatorId: 'alg.fonctions-affines',
         skillId: m.skill,
-        answerKind: 'numeric',
+        answerKind: o.choices ? 'choice' : 'numeric',
+        ...(o.choices ? { choices: o.choices } : {}),
+        // DEUX ANTÉCÉDENTS SE DONNENT DANS L'ORDRE QU'ON VEUT — `memeEnsemble`.
+        ...(o.casesSansOrdre ? { casesSansOrdre: true } : {}),
+        ...(o.reponsePapier ? { reponsePapier: o.reponsePapier } : {}),
         diagnostics: (o.diagnostics || []).filter(d => d && Number(d.value) !== Number(o.reponse)),
         prompt: {
             text: question(o.lignes),
@@ -799,10 +823,288 @@ function interAxe(rng) {
     });
 }
 
+/* ──────────────── G · GRAPHIQUE ET FONCTION : LES ASSOCIER ─────────────── */
+//
+// RÉMY, remarque 123 : « il faut trouver quel graphique pour quelle fonction ».
+//
+// LES TROIS LEURRES SONT LES TROIS FAUTES DU CHAPITRE, chacune isolée : le
+// signe du coefficient (la droite monte au lieu de descendre), le signe de
+// l'ordonnée à l'origine (elle coupe l'axe vertical du mauvais côté), et a et
+// b échangés. Un leurre quelconque se reconnaîtrait sans rien lire ; celui-ci
+// ne se démasque qu'en lisant EXACTEMENT ce qui le distingue.
+
+/**
+ * LA VALEUR D'UNE DROITE : « a;b ». PAS « a,b » — MESURÉ par l'épreuve :
+ * « 1,3 » (pente 1, ordonnée 3) se lit comme le DÉCIMAL 1,3, et `seTape` la
+ * laissait entrer dans l'épreuve d'automatismes, où elle n'a aucun sens.
+ */
+const cle = (a, b) => `${a};${b}`;
+
+/** La bonne droite et ses trois leurres, tous différents et tous lisibles. */
+function quatreDroites(rng) {
+    for (let essai = 0; essai < 80; essai++) {
+        const a = rng.pick([1, 2, 3, -1, -2, -3]);
+        const b = rng.pick([-3, -2, -1, 1, 2, 3]);
+        if (Math.abs(a) === Math.abs(b)) continue;
+        const pente = (x) => (x > 0 ? 'monte' : 'descend');
+        const leurres = [
+            { a: -a, b, faute: 'signe-a', why: `Cette droite coupe bien l'axe vertical en ${nb(b)}, mais elle ${pente(-a)} : son coefficient est ${nb(-a)}, pas ${nb(a)}.` },
+            { a, b: -b, faute: 'signe-b', why: `Cette droite a bien la marche ${nb(a)}, mais elle coupe l'axe vertical en ${nb(-b)}, pas en ${nb(b)}.` },
+            { a: b, b: a, faute: 'echange', why: `Ici a et b sont échangés : elle coupe l'axe vertical en ${nb(a)} et sa marche est ${nb(b)}.` },
+            { a: -a, b: -b, faute: 'deux-signes', why: `Les DEUX signes sont faux : elle ${pente(-a)}, et coupe l'axe vertical en ${nb(-b)}.` }
+        ];
+        const vus = new Set([cle(a, b)]);
+        const gardes = [];
+        for (const l of leurres) {
+            const k = cle(l.a, l.b);
+            if (vus.has(k)) continue;
+            vus.add(k);
+            gardes.push(l);
+        }
+        if (gardes.length < 3) continue;
+        return { a, b, leurres: gardes.slice(0, 3) };
+    }
+    return { a: 2, b: -1, leurres: [
+        { a: -2, b: -1, why: 'Le signe du coefficient est faux.' },
+        { a: 2, b: 1, why: 'Le signe de l\'ordonnée à l\'origine est faux.' },
+        { a: -1, b: 2, why: 'a et b sont échangés.' }] };
+}
+
+/** LA MÊME FENÊTRE POUR LES QUATRE : sinon on comparerait des cadres, pas des droites. */
+const FENETRE_ASSOC = { xmin: -4, xmax: 4, ymin: -5, ymax: 5 };
+const vignette = (a, b, plus = {}) => repereSvg({ ...FENETRE_ASSOC, droites: [{ a, b }], ...plus,
+    titre: plus.titre || `Une droite qui coupe l'axe vertical en ${nb(b)} et dont la marche est ${nb(a)}` });
+
+function assocDroite(rng) {
+    const { a, b, leurres } = quatreDroites(rng);
+    const ecrit = `f(x) = ${ecrireAffine(a, b)}`;
+    const dire = (u, v) => `la droite qui coupe l'axe vertical en ${nb(v)} et ${u > 0 ? 'monte' : 'descend'} de ${Math.abs(u)} pour 1 carreau`;
+    const choices = finalizeChoices(rng, [
+        { value: cle(a, b), label: vignette(a, b), texte: dire(a, b), correct: true },
+        ...leurres.map(l => ({ value: cle(l.a, l.b), label: vignette(l.a, l.b), texte: dire(l.a, l.b), why: l.why }))
+    ], { count: 4 });
+    return item(rng, 'assoc-droite', {
+        reponse: cle(a, b),
+        choices,
+        lignes: [soit(ecrit), 'Quelle droite la représente ?'],
+        lignesHtml: [soitHtml(ecrit), 'Quelle droite la représente ?'],
+        hints: [
+            `Commence par le nombre TOUT SEUL : ${nb(b)}. La droite coupe l'axe vertical en ${nb(b)}.`,
+            `Puis le nombre qui multiplie x : ${nb(a)}. Quand x avance de 1, la droite ${a > 0 ? `MONTE de ${a}` : `DESCEND de ${-a}`}.`,
+            `C'est la droite qui passe par (0 ; ${nb(b)}) et (1 ; ${nb(a + b)}).`
+        ],
+        schemas: [
+            repereSvg({ ...FENETRE_ASSOC, points: [{ x: 0, y: b, nom: nb(b) }], titre: `Le point (0 ; ${nb(b)})` }),
+            repereSvg({ ...FENETRE_ASSOC, points: [{ x: 0, y: b }], escalier: { x: 0, y: b, a }, titre: `La marche : ${nb(a)}` }),
+            vignette(a, b, { points: [{ x: 0, y: b }, { x: 1, y: a + b }], escalier: { x: 0, y: b, a } })
+        ],
+        explanation: `Dans f(x) = ${ecrireAffine(a, b)}, b = ${nb(b)} : la droite coupe l'axe vertical en ${nb(b)}. `
+            + `Et a = ${nb(a)} : elle ${a > 0 ? 'monte' : 'descend'} de ${Math.abs(a)} quand x avance de 1. `
+            + `Elle passe donc par (0 ; ${nb(b)}) et (1 ; ${nb(a + b)}).`,
+        meta: { reponseLisible: dire(a, b) }
+    });
+}
+
+function assocFormule(rng) {
+    const { a, b, leurres } = quatreDroites(rng);
+    const formule = (u, v) => `f(x) = ${ecrireAffine(u, v)}`;
+    const choices = finalizeChoices(rng, [
+        { value: cle(a, b), label: formule(a, b), correct: true },
+        ...leurres.map(l => ({ value: cle(l.a, l.b), label: formule(l.a, l.b), why: l.why
+            .replace('Cette droite', 'Avec cette écriture, la droite').replace('Ici a et b', 'Dans cette écriture, a et b') }))
+    ], { count: 4 });
+    return item(rng, 'assoc-formule', {
+        reponse: cle(a, b),
+        choices,
+        lignes: ['Voici la droite qui représente une fonction affine f.', ditLaDroite(a, b), 'Quelle est son expression ?'],
+        lignesHtml: ['Quelle fonction cette droite représente-t-elle ?'],
+        figure: figure(vignette(a, b)),
+        hints: [
+            'Regarde d\'abord où la droite coupe l\'axe VERTICAL : c\'est le nombre tout seul, b.',
+            'Puis sa marche : avance de 1 carreau vers la droite et regarde de combien elle monte (ou descend). C\'est a, le nombre qui multiplie x.',
+            `Elle coupe l'axe vertical en ${nb(b)} et ${a > 0 ? `monte de ${a}` : `descend de ${-a}`} : f(x) = ${ecrireAffine(a, b)}.`
+        ],
+        schemas: [
+            vignette(a, b, { points: [{ x: 0, y: b, nom: `b = ${nb(b)}` }] }),
+            vignette(a, b, { points: [{ x: 0, y: b }], escalier: { x: 0, y: b, a } }),
+            vignette(a, b, { points: [{ x: 0, y: b, nom: `b = ${nb(b)}` }], escalier: { x: 0, y: b, a } })
+        ],
+        explanation: `La droite coupe l'axe vertical en ${nb(b)} (b = ${nb(b)}) et ${a > 0 ? 'monte' : 'descend'} de `
+            + `${Math.abs(a)} quand x avance de 1 (a = ${nb(a)}) : f(x) = ${ecrireAffine(a, b)}.`,
+        meta: { reponseLisible: formule(a, b) }
+    });
+}
+
+/* ───────────── C · LIRE UNE COURBE, QUI N'EST PAS UNE DROITE ──────────── */
+//
+// RÉMY, remarque 124 : « Pour lire un tableau, lire un graphique, on peut
+// aussi avoir autre chose que des fonctions linéaires et affines ».
+//
+// MESURÉ AVANT : les tableaux de « Lire un tableau » n'étaient déjà pas
+// affines — leurs valeurs sont tirées au hasard (`tableauPiege`). Les
+// graphiques, eux, n'étaient QUE des droites. Ce qui manquait n'est donc pas
+// « d'autres nombres » mais ce qu'une courbe seule apprend : une image n'a
+// qu'un antécédent sur une droite, et souvent DEUX sur une courbe. C'est la
+// question du brevet sur les courbes, et la faute qu'on y fait — n'en donner
+// qu'un.
+
+/** Une case du pavé dans la phrase — voir `aTrous` dans activities/numeric.js. */
+const trou = (i) => `<u class="np-trou" data-trou="${i}">&nbsp;?&nbsp;</u>`;
+
+/**
+ * UNE PARABOLE LISIBLE : x ↦ ±(x − h)² + c, entière sur les nœuds, dont on
+ * montre les cinq nœuds autour du sommet. Au-delà, la courbe sort du cadre —
+ * comme sur une copie, où l'on ne voit qu'un morceau de la courbe.
+ */
+function parabole(rng) {
+    const s = rng.pick([1, -1]);
+    const h = rng.pick([0, 0, 1, -1]);
+    const c = s > 0 ? rng.pick([-4, -3, -2, -1]) : rng.pick([2, 3, 4]);
+    const f = (x) => s * (x - h) * (x - h) + c;
+    const noeuds = [-2, -1, 0, 1, 2].map(k => ({ x: h + k, y: f(h + k) }));
+    const fenetre = fenetrePour(noeuds, { minLargeur: 8, minHauteur: 8 });
+    return { f, noeuds, fenetre, s, h, c, sorte: 'parabole' };
+}
+
+/**
+ * UNE COURBE QUELCONQUE : une vague qui passe EXACTEMENT par des nœuds du
+ * quadrillage (Catmull-Rom). On n'y lit que des images, en ces nœuds : entre
+ * deux, la courbe peut repasser par une même hauteur, et une question
+ * d'antécédents y aurait des réponses qu'on ne lit pas.
+ */
+function vague(rng) {
+    for (let essai = 0; essai < 40; essai++) {
+        const xs = [-3, -2, -1, 0, 1, 2, 3];
+        const ys = xs.map(() => rng.int(-3, 4));
+        // ELLE ONDULE VRAIMENT : au moins deux changements de sens.
+        let virages = 0;
+        for (let k = 1; k < ys.length - 1; k++) if ((ys[k] - ys[k - 1]) * (ys[k + 1] - ys[k]) < 0) virages++;
+        if (virages < 2 || new Set(ys).size < 4) continue;
+        const P = (k) => ys[Math.max(0, Math.min(ys.length - 1, k))];
+        const f = (x) => {
+            const t0 = Math.floor(x - xs[0]), t = x - xs[0] - t0;
+            const p0 = P(t0 - 1), p1 = P(t0), p2 = P(t0 + 1), p3 = P(t0 + 2);
+            return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+        };
+        const noeuds = xs.map((x, k) => ({ x, y: ys[k] }));
+        const fenetre = fenetrePour(noeuds.map(n => ({ x: n.x, y: n.y + Math.sign(n.y) })), { minLargeur: 8, minHauteur: 8 });
+        return { f, noeuds, fenetre, sorte: 'vague' };
+    }
+    return parabole(rng);
+}
+
+const courbe = (k, plus = {}) => repereSvg({ ...k.fenetre, courbes: [{ f: k.f, nom: 'f' }], ...plus,
+    titre: plus.titre || 'La courbe d\'une fonction f' });
+
+/** Ce que dit le texte de la question, pour que deux courbes différentes fassent deux questions. */
+// SANS « Voici la courbe… » devant : MESURÉ, sept nœuds et deux phrases
+// faisaient 163 caractères, au-delà du plafond du catalogue (160,
+// tests/enoncesCourts.test.mjs).
+const ditLaCourbe = (k) => `La courbe de f passe par les points ${k.noeuds.map(n => `(${nb(n.x)} ; ${nb(n.y)})`).join(', ')}.`;
+
+function graphCourbeImage(rng) {
+    const k = rng.bool() ? parabole(rng) : vague(rng);
+    // UN NŒUD OÙ L'ABSCISSE ET L'ORDONNÉE DIFFÈRENT, et pas sur un axe : lu
+    // dans le mauvais sens, il ne donnerait pas la bonne réponse par hasard.
+    const candidats = k.noeuds.filter(n => n.x !== 0 && n.y !== n.x && n.y !== 0);
+    const p = rng.pick(candidats.length ? candidats : k.noeuds);
+    return item(rng, 'graph-courbe-image', {
+        reponse: p.y,
+        lignes: [ditLaCourbe(k), `Lis sur le graphique l'image de ${nb(p.x)}.`],
+        // AUSSI COURT QUE SA JUMELLE SUR UNE DROITE : MESURÉ au téléphone, une
+        // ligne de plus poussait « Valider » de 820 à 860 px (écran de 844).
+        lignesHtml: ['Voici la courbe d\'une fonction f.', `Lis l'image de ${nb(p.x)}.`],
+        lignesPapier: ['Lis l\'image dans le tableau de valeurs.'],
+        figure: figure(courbe(k)),
+        hints: [
+            `Le geste est le même que pour une droite : on PART de ${nb(p.x)} sur l'axe horizontal.`,
+            `Depuis ${nb(p.x)}, ${p.y > 0 ? 'monte' : 'descends'} jusqu'à la courbe, puis tourne vers l'axe vertical.`,
+            `On arrive à ${nb(p.y)} : f(${nb(p.x)}) = ${nb(p.y)}.`
+        ],
+        schemas: [
+            courbe(k, { points: [{ x: p.x, y: 0, nom: nb(p.x) }] }),
+            courbe(k, { lectures: [{ x: p.x, y: p.y, sens: 'image' }] }),
+            courbe(k, { lectures: [{ x: p.x, y: p.y, sens: 'image' }], points: [{ x: 0, y: p.y, nom: nb(p.y), teinte: TEINTES.lu }] })
+        ],
+        explanation: `On part de ${nb(p.x)} sur l'axe horizontal, on rejoint la courbe, on lit ${nb(p.y)} sur l'axe vertical : f(${nb(p.x)}) = ${nb(p.y)}. Sur une courbe comme sur une droite, l'image se lit de la même façon.`
+    });
+}
+
+function graphCourbeAntecedents(rng) {
+    const k = parabole(rng);
+    const n = rng.pick([1, 2]);
+    const x1 = k.h - n, x2 = k.h + n, y = k.f(x2);
+    return item(rng, 'graph-courbe-antecedents', {
+        reponse: `${x1}|${x2}`,
+        casesSansOrdre: true,
+        reponsePapier: `${nb(x1)} et ${nb(x2)}`,
+        lignes: [ditLaCourbe(k), `Lis les deux nombres qui ont pour image ${nb(y)}.`],
+        // DEUX CASES DISENT « DEUX » : la phrase n'a pas besoin de le répéter.
+        // MESURÉ au téléphone : à trois lignes, « Valider » tombait à 894 px.
+        lignesHtml: [`Quels nombres ont pour image ${nb(y)} par f ?`, `${trou(0)} et ${trou(1)}`],
+        figure: figure(courbe(k)),
+        diagnostics: [],
+        hints: [
+            `${nb(y)} est une IMAGE : pars de ${nb(y)} sur l'axe vertical, et suis la ligne horizontale.`,
+            'Cette ligne rencontre la courbe DEUX fois. Chaque rencontre donne un antécédent : descends vers l\'axe horizontal à chacune.',
+            `On lit ${nb(x1)} et ${nb(x2)} : f(${nb(x1)}) = f(${nb(x2)}) = ${nb(y)}.`
+        ],
+        schemas: [
+            courbe(k, { points: [{ x: 0, y, nom: nb(y) }] }),
+            courbe(k, { lectures: [{ x: x1, y, sens: 'antecedent' }, { x: x2, y, sens: 'antecedent' }] }),
+            courbe(k, { lectures: [{ x: x1, y, sens: 'antecedent' }, { x: x2, y, sens: 'antecedent' }],
+                points: [{ x: x1, y: 0, nom: nb(x1), teinte: TEINTES.lu }, { x: x2, y: 0, nom: nb(x2), teinte: TEINTES.lu }] })
+        ],
+        explanation: `La ligne horizontale de hauteur ${nb(y)} coupe la courbe en deux points, d'abscisses ${nb(x1)} et ${nb(x2)} : `
+            + `${nb(y)} a DEUX antécédents. Sur une droite, il n'y en aurait qu'un.`,
+        meta: { cases: 2 }
+    });
+}
+
+function tabAntecedents(rng) {
+    // CINQ COLONNES, des valeurs au hasard — ce n'est pas une fonction affine —,
+    // et le nombre demandé DEUX fois dans la ligne du bas.
+    const depart = rng.int(-3, 0);
+    const xs = [0, 1, 2, 3, 4].map(k => depart + k);
+    const [i, j] = rng.shuffle([0, 1, 2, 3, 4]).slice(0, 2).sort((u, v) => u - v);
+    const libres = rng.shuffle([-6, -5, -4, -3, 5, 6, 7, 8, 9, 10, 11].filter(v => !xs.includes(v)));
+    const ys = xs.map((_, k) => libres[k]);
+    ys[j] = ys[i];
+    const v = ys[i];
+    return item(rng, 'tab-antecedents', {
+        reponse: `${xs[i]}|${xs[j]}`,
+        casesSansOrdre: true,
+        reponsePapier: `${nb(xs[i])} et ${nb(xs[j])}`,
+        lignes: ['Voici un tableau de valeurs d\'une fonction f.', `Quels sont les deux nombres qui ont pour image ${nb(v)} ?`, tableTexte(xs, ys)],
+        lignesHtml: ['Voici un tableau de valeurs d\'une fonction f.', `Quels sont les DEUX nombres qui ont pour image ${nb(v)} ?`,
+            `${trou(0)} et ${trou(1)}`],
+        lignesPapier: ['Voici un tableau de valeurs d\'une fonction f.', `Quels sont les deux nombres qui ont pour image ${nb(v)} ?`],
+        figure: tableHtml(xs, ys),
+        tableau: tablePapier(xs, ys),
+        hints: [
+            `${nb(v)} est une image : cherche-le dans la ligne du BAS. Il y est DEUX fois.`,
+            'Au-dessus de chacun, dans la ligne du haut, se lit un antécédent.',
+            `Au-dessus des deux ${nb(v)}, on lit ${nb(xs[i])} et ${nb(xs[j])}.`
+        ],
+        schemas: [
+            tableauSvg({ xs, ys, titre: 'Le tableau de valeurs' }),
+            tableauSvg({ xs, ys, vu: i, sens: 'antecedent', titre: `Un premier ${nb(v)}, lu vers le haut` }),
+            tableauSvg({ xs, ys, vu: j, sens: 'antecedent', titre: `Et le second : ${nb(xs[i])} et ${nb(xs[j])}` })
+        ],
+        explanation: `${nb(v)} apparaît deux fois dans la ligne des images : f(${nb(xs[i])}) = f(${nb(xs[j])}) = ${nb(v)}. `
+            + `${nb(v)} a donc deux antécédents, ${nb(xs[i])} et ${nb(xs[j])}. Une image peut avoir plusieurs antécédents ; un nombre n'a jamais qu'une image.`,
+        meta: { cases: 2 }
+    });
+}
+
 const FABRIQUES = {
     'lin-image': linImage, 'lin-coef': linCoef, 'lin-proportion': linProportion, 'lin-antecedent': linAntecedent,
     'aff-image': affImage, 'aff-lire': affLire, 'aff-coef': affCoef, 'aff-equation': affEquation,
     'graph-b': graphB, 'graph-a': graphA,
     'tab-image': tabImage, 'tab-antecedent': tabAntecedent, 'graph-image': graphImage, 'graph-antecedent': graphAntecedent,
-    'inter-y': interY, 'inter-x': interX, 'graph-inter': graphInter, 'inter-axe': interAxe
+    'inter-y': interY, 'inter-x': interX, 'graph-inter': graphInter, 'inter-axe': interAxe,
+    'assoc-droite': assocDroite, 'assoc-formule': assocFormule,
+    'tab-antecedents': tabAntecedents, 'graph-courbe-image': graphCourbeImage,
+    'graph-courbe-antecedents': graphCourbeAntecedents
 };
