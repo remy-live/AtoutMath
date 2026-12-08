@@ -13318,3 +13318,60 @@ enfreignaient des deux côtés.)
   débordait déjà avant (même relevé sur le code d'avant), sans rapport avec
   cette retouche.
 - Épreuve : `tests/a10a11.test.mjs` (5), vue tomber sur six défauts remis.
+
+**Fait, remarques 113 à 115 — Bomber-Math (v1337)** :
+
+Le troisième jeu de Rémy, après la Traversée Piégée (v1329) et Micro-Défis
+(v1331). Un exercice au catalogue (`calc-bomber-math`, code « BM »), le niveau
+réglable dans la séance ou laissé à l'élève, chaque **stage réussi** compté
+comme une réussite de l'étape sous la compétence de sa règle, **rien au
+carnet**, sans note. Le nom reste (remarque 114).
+
+- **Le héros est redessiné** : une chouette violette, aux grands yeux qui
+  regardent où elle va (de dos, on ne les voit plus). Celui de sa page —
+  casque blanc, pompon rose, visière — était celui d'un jeu existant.
+- **Un piège détruit coûte 100 points** (ce que rapporte une bonne caisse sans
+  combo), en plus du monstre et du combo remis à 1 ; le score peut passer sous
+  0 et s'écrit alors « −100 pts ». L'accueil le dit. Mesuré : une bombe posée
+  à la touche Espace à côté d'un piège, 0 → −100.
+- **Mais l'arène se gagne toujours sans piège.** MESURÉ sur 3 240 arènes
+  tirées comme dans sa page : 30 % imposaient de détruire au moins un piège
+  pour atteindre toutes les bonnes caisses (la flamme s'arrête sur la première
+  caisse, et un piège pouvait barrer le seul couloir), 54 % une fois la flamme
+  allongée par un bonus. L'élève qui avait bien lu aurait payé quand même.
+  Chaque arène est maintenant jouée avant d'être montrée, et tirée de nouveau
+  si elle impose un piège (2 tirages en médiane) ; aux stages chargés (22
+  caisses), les pièges se posent un à un, là où ils ne barrent rien.
+- **Les caisses se lisent.** MESURÉ sur sa page : le texte des caisses
+  descendait à 7–9 px dès qu'elles portaient un calcul — **au poste aussi**
+  (« (−8) + (+12) » en 8 px dans des cases de 64 px) — et, au téléphone, les
+  calculs débordaient sur la caisse voisine (cases de 29 px). Maintenant : un
+  calcul se coupe sur deux ou trois lignes devant un signe (jamais dans une
+  parenthèse) ; les cases ne descendent pas sous 54 px — la première taille
+  où aucun calcul de ses listes ne passe sous 10 px — et, au téléphone,
+  l'arène défile avec la chouette (7 colonnes sur 13 à l'écran). Mesuré : plus
+  petit calcul à 10 px au poste, 11 px au téléphone, aucun qui déborde, sur
+  une quinzaine d'arènes par niveau.
+- **« Devant toi »** : sous la règle, le calcul de la caisse que la chouette
+  regarde, écrit en grand, et la caisse entourée de pointillés sur l'arène.
+- **Ses libellés corrigés** (remarque 115, « 2. ») — ses calculs étaient tous
+  bien classés, ses titres disaient autre chose : « Multiples de 4 (ou table
+  de 4) » contenait 44 et 48 (une table s'arrête à 10 fois) → « Multiples de
+  4 », de même pour 7 et 9 ; « Décimaux supérieurs à 0,5 » refusait 0,5 →
+  « strictement » ; « Sommes positives (> 0) » refusait (−5) + (+5), qui vaut
+  0 → « strictement », de même pour les négatives ; « Développements égaux à
+  (x + 3)² » rangeait (x + 3)(x + 3) parmi les bonnes → « Expressions égales
+  à (x + 3)² ».
+- **Le vrai signe moins** partout (caisses, règle, pause, points perdus) ;
+  aucune caisse ne porte de fraction, mais la première qui en portera
+  s'empilera.
+- **Au téléphone**, le bandeau tient sur deux rangées au lieu de trois (147 →
+  123 px) : le record se lit sur l'écran de fin, le combo ne s'affiche qu'à
+  partir de ×2. La croix et le bouton BOMBE répondent au doigt, au stylet et
+  à la souris (sa croix ne répondait qu'au toucher). Espace, qui est la
+  bombe, ne saute plus l'écran de fin.
+- Mesuré dans le navigateur (`node tools/sondeBomberMath.mjs`, au poste, à la
+  tablette et à 390 px) : trois stages réussis comptés, carnet vide, horloge
+  du jeu arrêtée et clavier rendu en quittant, aucune erreur de page.
+  Épreuve : `tests/bomberMath.test.mjs` (16), vue tomber sur douze défauts
+  remis.

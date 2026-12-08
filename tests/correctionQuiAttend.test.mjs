@@ -102,7 +102,10 @@ test('SEULS LES JEUX QUI AVANCENT TOUT SEULS GARDENT LA CARTE FUGACE', () => {
     // jeu, sur l'écran de chute.
     // « microDefis » s'ajoute le 8 décembre aussi : la mèche brûle pendant
     // qu'on lit, et il ne rapporte aucune erreur non plus (remarque 115).
-    const attendus = ['astroSimplif', 'boulderDash', 'bumpy', 'canon', 'course', 'demineur',
+    // « bomberMath » s'ajoute le 8 décembre, le troisième jeu de Rémy : les
+    // monstres patrouillent et les mèches brûlent pendant qu'on lit, et lui
+    // non plus ne rapporte aucune erreur (remarque 115).
+    const attendus = ['astroSimplif', 'bomberMath', 'boulderDash', 'bumpy', 'canon', 'course', 'demineur',
         'diviseurs', 'duel', 'escadrille', 'galactic', 'jeuxDeClasse', 'jezzball',
         'microDefis', 'multiKart', 'ninja', 'nova', 'pousseur', 'serpent', 'skweek', 'starMulti', 'tetris',
         'traverseePiegee'];

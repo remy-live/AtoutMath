@@ -15,79 +15,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BANQUES_TP, NOTIONS_TP, tirerUneRegle, ecrireMoins } from '../js/games/traverseePiegeeRegles.js';
 import { morceauxEnColonnes, porteUneFractionEnLigne, enColonnes } from '../js/core/maths/fractionColonne.js';
+import { valeurDExpression } from './helpers.mjs';
 
-// ── UN PETIT ÉVALUATEUR, POUR CE QUE LES RADEAUX PORTENT ─────────────────────
-
-const HAUTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-
-function jetons(source) {
-    const s = String(source).replace(/−/g, '-').replace(/(\d) (?=\d{3}(?!\d))/g, '$1');
-    const out = [];
-    for (let i = 0; i < s.length;) {
-        const c = s[i];
-        if (c === ' ') { i++; continue; }
-        if (/\d/.test(c)) {
-            const m = /^\d+(?:,\d+)?/.exec(s.slice(i));
-            out.push({ t: 'n', v: Number(m[0].replace(',', '.')) });
-            i += m[0].length; continue;
-        }
-        if (HAUTS.includes(c) || c === '⁻') {
-            let j = i, signe = 1, txt = '';
-            if (s[j] === '⁻') { signe = -1; j++; }
-            while (j < s.length && HAUTS.includes(s[j])) { txt += HAUTS.indexOf(s[j]); j++; }
-            out.push({ t: 'exp', v: signe * Number(txt) });
-            i = j; continue;
-        }
-        if ('+-×÷/()%√πx'.includes(c)) { out.push({ t: c }); i++; continue; }
-        throw new Error(`signe inattendu « ${c} » dans « ${source} »`);
-    }
-    return out;
-}
-
-/** La valeur d'une expression, x étant donné. */
-function valeur(source, x = NaN) {
-    const j = jetons(source);
-    let k = 0;
-    const voir = () => j[k] && j[k].t;
-    const commenceUnPrimaire = () => ['n', 'x', 'π', '√', '('].includes(voir());
-    function primaire() {
-        const a = j[k++];
-        if (!a) throw new Error(`fin inattendue dans « ${source} »`);
-        if (a.t === 'n') return a.v;
-        if (a.t === 'x') return x;
-        if (a.t === 'π') return Math.PI;
-        if (a.t === '√') return Math.sqrt(primaire());
-        if (a.t === '(') { const v = somme(); k++; return v; }
-        throw new Error(`« ${a.t} » inattendu dans « ${source} »`);
-    }
-    function puissance() {
-        let v = primaire();
-        if (voir() === '%') { k++; v /= 100; }
-        if (voir() === 'exp') v = v ** j[k++].v;
-        return v;
-    }
-    function unaire() { if (voir() === '-') { k++; return -unaire(); } return puissance(); }
-    function produit() {
-        let v = unaire();
-        for (;;) {
-            if (voir() === '×') { k++; v *= unaire(); }
-            else if (voir() === '÷' || voir() === '/') { k++; v /= unaire(); }
-            else if (commenceUnPrimaire()) v *= unaire();
-            else return v;
-        }
-    }
-    function somme() {
-        let v = produit();
-        for (;;) {
-            if (voir() === '+') { k++; v += produit(); }
-            else if (voir() === '-') { k++; v -= produit(); }
-            else return v;
-        }
-    }
-    const v = somme();
-    if (k !== j.length) throw new Error(`reste illisible dans « ${source} »`);
-    return v;
-}
+// L'ÉVALUATEUR vit dans tests/helpers.mjs (`valeurDExpression`) : Bomber-Math
+// s'en sert aussi.
+const valeur = valeurDExpression;
 
 const proche = (a, b) => Math.abs(a - b) < 1e-9;
 const entier = (v) => proche(v, Math.round(v));

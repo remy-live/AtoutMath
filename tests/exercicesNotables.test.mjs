@@ -191,9 +191,13 @@ test('COMBIEN, EXACTEMENT', () => {
     // LE QUARANTE ET UNIÈME EST MICRO-DÉFIS, le même jour et pour la même
     // raison : seules les manches GAGNÉES remontent — rien au carnet —, donc en
     // « ratio » tout élève qui joue aurait 20.
+    //
+    // LE QUARANTE-DEUXIÈME EST BOMBER-MATH, le troisième jeu de Rémy : un stage
+    // se réussit ou pas encore, et rien ne va au carnet.
     const sans = exercices.filter(e => !estNotable(e));
-    assert.equal(sans.length, 41, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
+    assert.equal(sans.length, 42, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
     assert.ok(sans.some(e => e.id === 'calc-micro-defis'), 'Micro-Défis doit être sans note');
+    assert.ok(sans.some(e => e.id === 'calc-bomber-math'), 'Bomber-Math doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-traversee-piegee'), 'La Traversée Piégée doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-prisma'), 'PRISMA 6ème doit être sans note');
     // ET LES QUATRE Y SONT NOMMÉS, pas seulement comptés : un repère qui ne

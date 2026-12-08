@@ -1890,6 +1890,42 @@ export const calculExercises = [
         instruction: "Une épreuve de cinq secondes, puis une autre : calcul éclair, angle, périmètre, intrus… Choisis la bonne réponse avant que la mèche n'arrive au bout. Toutes les cinq manches, le tempo accélère ; en Arcade, un boss en trois étapes rend une batterie. Touches 1 à 4 pour choisir, flèches gauche et droite pour Vrai ou Faux, Espace pour la roulette."
     },
     {
+        // BOMBER-MATH — le troisième jeu de Rémy (remarque 113), porté
+        // (js/games/bomberMathMoteur.js), ses règles corrigées et éprouvées
+        // (js/games/bomberMathRegles.js). Un seul exercice pour les quatre
+        // niveaux (remarque 115). Les compétences sont celles de ses règles,
+        // écrites à la main : un fichier de js/data n'importe pas js/games.
+        id: 'calc-bomber-math', title: 'Bomber-Math',
+        cree: '2026-12-08',
+        activityId: 'bomber-math',
+        skills: ['num.arith.decomposition', 'num.dec.compare', 'num.calc.recherche', 'num.parite',
+            'num.relatifs.somme', 'num.relatifs.sens', 'num.prio', 'num.relatifs.produit',
+            'num.puissances.regles', 'num.litteral.reduire', 'num.prio.relatifs', 'nb.racines.calculer',
+            'alg.fonction.image', 'alg.equation.tester', 'lit.developper.double', 'num.puissances.scientifique'],
+        params: { niveau: 'choix' },
+        paramSchema: [
+            {
+                id: 'niveau', type: 'select', label: 'Niveau', default: 'choix',
+                aide: 'Les règles du niveau choisi : multiples, diviseurs et décimaux en 6e, premiers, relatifs et priorités en 5e, signes, carrés et puissances en 4e, racines, fonctions et identités en 3e.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: '6e', label: '6ème' },
+                    { value: '5e', label: '5ème' },
+                    { value: '4e', label: '4ème' },
+                    { value: '3e', label: '3ème' }
+                ]
+            }
+        ],
+        motsClefs: ['bomber', 'bombe', 'caisse', 'piège', 'arène', 'arcade', 'règle', 'multiple', 'diviseur',
+            'pair', 'premier', 'décimal', 'relatif', 'priorités', 'signe', 'carré', 'puissance',
+            'racine carrée', 'image', 'fonction', 'équation', 'identité remarquable', 'écriture scientifique'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Pose des bombes pour ne détruire QUE les caisses qui respectent la règle affichée en haut. Une caisse piège coûte 100 points et fait naître un monstre. Quand toutes les bonnes caisses ont sauté, le portail s'ouvre : file au stage suivant. « Devant toi » écrit en grand la caisse que tu regardes. Flèches ou ZQSD pour bouger, Espace pour la bombe ; au doigt, la croix et le bouton BOMBE."
+    },
+    {
         id: 'calc-tetris', title: 'Math Tetris',
         cree: '2026-07-26',
         activityId: 'tetris', skills: ['num.mult.table.*'],

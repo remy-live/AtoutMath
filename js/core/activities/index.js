@@ -1306,6 +1306,12 @@ const legacy = [
     // de deux montées de tempo. Rien au carnet (remarque 115), et seules les
     // réussites remontent (voir games/microDefis.js).
     ['micro-defis', 'Micro-Défis', 'microDefis', 'engineMicroDefis', 'manche', 5],
+    // BOMBER-MATH SE COMPTE EN STAGES. Un stage, c'est une arène entière
+    // triée sur la bonne règle, portail franchi ; trois, c'est trois règles
+    // travaillées et le premier boss, en cinq à huit minutes. Rien au carnet
+    // (remarque 115), et seuls les stages réussis remontent (voir
+    // games/bomberMath.js).
+    ['bomber-math', 'Bomber-Math', 'bomberMath', 'engineBomberMath', 'stage', 3],
     ['tetris', 'Math Tetris', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],
@@ -1601,6 +1607,10 @@ const SANS_NOTE = [
     // GAGNÉES remontent (rien au carnet, remarque 115), donc en « ratio »
     // tout élève qui joue aurait 20.
     'micro-defis',
+    // BOMBER-MATH NON PLUS : un stage ne se rate pas, il se réussit ou pas
+    // encore — une partie perdue fait rejouer une arène neuve. Rien au carnet
+    // (remarque 115) ; en « ratio », tout élève qui joue aurait 20.
+    'bomber-math',
     // ── LES QUATRE JEUX DE CLASSE NE SE NOTENT PAS ────────────────────────
     //
     // Une partie n'est pas une série de questions. On y marque des points en

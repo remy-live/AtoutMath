@@ -9393,3 +9393,18 @@ deux** — 19 novembre
   qui n'est pas un nombre ne contient ni virgule ni point** (« 1;3 »). Une
   épreuve commune pourrait vérifier, pour tout générateur, qu'un item
   `choice` dont la réponse n'est pas un nombre n'est pas `seTape`.
+
+## Lire le texte qu'un canevas peint — 8 décembre
+
+- *Ce que je voulais faire* — mesurer si les calculs des caisses de
+  Bomber-Math se lisent (taille, débordement), sur la page de Rémy puis sur
+  le portage.
+- *Ce qui a coûté* — un canevas ne laisse rien dans le DOM : ni `doitExister`,
+  ni `contrasteRendu`, ni `seVoit` n'y voient. Deux mesures écrites à la
+  main : intercepter `fillText` par `addInitScript` pour la page de Rémy,
+  relire le cache du moteur pour le portage. La Traversée Piégée l'avait déjà
+  demandé pour ses radeaux.
+- *Combien de fois* — ||
+- *Ce qui manque* — `s.textesDuCanevas(sel)` : chaque `fillText` d'une image,
+  avec sa police, sa largeur mesurée et sa boîte, pour dire « sous 10 px » ou
+  « plus large que sa case » sans réécrire l'interception.

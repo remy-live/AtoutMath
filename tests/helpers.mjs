@@ -178,3 +178,91 @@ export function motFrancais(alternatives, drapeaux = 'i') {
     const d = drapeaux.includes('u') ? drapeaux : drapeaux + 'u';
     return new RegExp(`(?<![\\p{L}\\p{N}_])(?:${alternatives})(?![\\p{L}\\p{N}_])`, d);
 }
+
+// ── UN PETIT ÉVALUATEUR, POUR CE QUE LES JEUX DE RÉMY PORTENT ─────────────────
+//
+// Écrit pour les radeaux de la Traversée Piégée (8 décembre), il servait de
+// nouveau, mot pour mot, aux caisses de Bomber-Math : il vit ici. Il lit la
+// virgule décimale, le vrai moins comme le trait d'union, les exposants
+// (« 10⁻³ »), √, π, %, « × », « ÷ », « / », les parenthèses, et la
+// multiplication sous-entendue (« 3(x + 2) », « 2x »). `x` reçoit sa valeur
+// en second argument.
+//
+//   valeurDExpression('24 - 8 ÷ 2')        // 20
+//   valeurDExpression('(x + 3)(x + 3)', 2) // 25
+
+const HAUTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+function jetons(source) {
+    const s = String(source).replace(/−/g, '-').replace(/(\d) (?=\d{3}(?!\d))/g, '$1');
+    const out = [];
+    for (let i = 0; i < s.length;) {
+        const c = s[i];
+        if (c === ' ') { i++; continue; }
+        if (/\d/.test(c)) {
+            const m = /^\d+(?:,\d+)?/.exec(s.slice(i));
+            out.push({ t: 'n', v: Number(m[0].replace(',', '.')) });
+            i += m[0].length; continue;
+        }
+        if (HAUTS.includes(c) || c === '⁻') {
+            let j = i, signe = 1, txt = '';
+            if (s[j] === '⁻') { signe = -1; j++; }
+            while (j < s.length && HAUTS.includes(s[j])) { txt += HAUTS.indexOf(s[j]); j++; }
+            out.push({ t: 'exp', v: signe * Number(txt) });
+            i = j; continue;
+        }
+        if ('+-×÷/()%√πx'.includes(c)) { out.push({ t: c }); i++; continue; }
+        throw new Error(`signe inattendu « ${c} » dans « ${source} »`);
+    }
+    return out;
+}
+
+/** La valeur d'une expression, x étant donné. */
+export function valeurDExpression(source, x = NaN) {
+    const j = jetons(source);
+    let k = 0;
+    const voir = () => j[k] && j[k].t;
+    const commenceUnPrimaire = () => ['n', 'x', 'π', '√', '('].includes(voir());
+    function primaire() {
+        const a = j[k++];
+        if (!a) throw new Error(`fin inattendue dans « ${source} »`);
+        if (a.t === 'n') return a.v;
+        if (a.t === 'x') return x;
+        if (a.t === 'π') return Math.PI;
+        if (a.t === '√') return Math.sqrt(primaire());
+        if (a.t === '(') { const v = somme(); k++; return v; }
+        throw new Error(`« ${a.t} » inattendu dans « ${source} »`);
+    }
+    function puissance() {
+        let v = primaire();
+        if (voir() === '%') { k++; v /= 100; }
+        if (voir() === 'exp') v = v ** j[k++].v;
+        return v;
+    }
+    // LE PLUS UNAIRE : « (+8) », « +3 » — les relatifs de Bomber-Math l'écrivent.
+    function unaire() {
+        if (voir() === '-') { k++; return -unaire(); }
+        if (voir() === '+') { k++; return unaire(); }
+        return puissance();
+    }
+    function produit() {
+        let v = unaire();
+        for (;;) {
+            if (voir() === '×') { k++; v *= unaire(); }
+            else if (voir() === '÷' || voir() === '/') { k++; v /= unaire(); }
+            else if (commenceUnPrimaire()) v *= unaire();
+            else return v;
+        }
+    }
+    function somme() {
+        let v = produit();
+        for (;;) {
+            if (voir() === '+') { k++; v += produit(); }
+            else if (voir() === '-') { k++; v -= produit(); }
+            else return v;
+        }
+    }
+    const v = somme();
+    if (k !== j.length) throw new Error(`reste illisible dans « ${source} »`);
+    return v;
+}

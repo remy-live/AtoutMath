@@ -9,18 +9,18 @@
 //     toujours la dernière version — le cache ne sert que hors ligne.
 //
 // À incrémenter à chaque déploiement pour purger l'ancien cache.
-const CACHE = 'atoutmath-v1275';
+const CACHE = 'atoutmath-v1276';
 
 const NOYAU = [
     './',
     './index.html',
     './manifest.webmanifest',
-    './css/base.css?v=1336',
-    './css/layout.css?v=1336',
-    './css/ui.css?v=1336',
-    './css/games.css?v=1336',
-    './css/components.css?v=1336',
-    './css/modules.css?v=1336',
+    './css/base.css?v=1337',
+    './css/layout.css?v=1337',
+    './css/ui.css?v=1337',
+    './css/games.css?v=1337',
+    './css/components.css?v=1337',
+    './css/modules.css?v=1337',
     './icones/icon-192.png',
     './icones/icon-512.png',
     // LES BIBLIOTHÈQUES, désormais servies avec l'application. Elles sont dans
