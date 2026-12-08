@@ -9165,3 +9165,33 @@ deux** — 19 novembre
   l'exercice qu'on lui nomme contre le plafond (il tire déjà le catalogue) :
   deux cents millisecondes au lieu de quatre minutes.
 
+
+**Le faux jsPDF ne coupait jamais une ligne** — 8 décembre
+
+- *Ce que je voulais faire* — garder par une épreuve trois défauts de mise
+  en page du QCM imprimé (remarque 104) : « 3/16 » coupé dans sa case, une
+  hauteur de ligne mesurée dans la mauvaise police, une question coupée
+  entre deux pages.
+- *Ce qui a coûté* — `fauxPdf().splitTextToSize` rendait le texte d'un bloc
+  et `getTextWidth` ignorait la police : aucun des deux premiers défauts ne
+  pouvait tomber. Vingt minutes à écrire une coupure réaliste dans l'épreuve,
+  puis à la remonter.
+- *Combien de fois* — |
+- *Ce qui manque* — fait : `fauxPdf({ couper: true })` casse un mot trop
+  long comme jsPDF, et mesure le gras plus large ; le carnet garde les
+  coupures (`carnet.coupures`).
+
+**Une épreuve qui tombe une fois sur dix-sept, au hasard** — 8 décembre
+
+- *Ce que je voulais faire* — lire le verdict de `npm test` avant de
+  committer l'impression du QCM (remarque 104).
+- *Ce qui a coûté* — 6685 sur 6686 : « B11 — un exercice qui a épuisé ses
+  questions ne repose pas la précédente » est tombée, sans rapport avec ce
+  qui changeait. Dix minutes pour l'établir : relancée huit fois, verte huit
+  fois. Le calcul le confirme : à deux questions, les douze tirages
+  (`TIRAGES_MAX`) retombent tous sur la précédente une fois sur 4096, et
+  l'épreuve en offre environ 240 occasions — 5,7 % d'échec par passage.
+- *Combien de fois* — |
+- *Ce qui manque* — une épreuve sans hasard (une graine fixe pour la série),
+  ou, dans `ItemSession`, plus de tirages quand seule la précédente revient ;
+  le produit aussi repose la même question une fois sur 4096.

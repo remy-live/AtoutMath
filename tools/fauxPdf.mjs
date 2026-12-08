@@ -55,14 +55,22 @@ export function poserUnDocumentDeSecours() {
 /**
  * Un jsPDF de papier : il accepte tout, et note ce qu'on lui demande.
  *
+ * @param {{couper?: boolean}} [o]
+ *   `couper` : une COUPURE DES LIGNES qui fait ce que fait la vraie — des mots
+ *   tant qu'ils tiennent, et un mot plus long que la place CASSÉ en morceaux —,
+ *   et une largeur qui dépend de la police (le gras plus large). Sans elle,
+ *   `splitTextToSize` rend le texte d'un bloc et une mise en page qui coupe
+ *   « 3/16 » en « 3/1 » et « 6 », ou qui mesure dans la mauvaise police, ne
+ *   se voit pas (remarque 104 : écrit d'abord dans l'épreuve du QCM imprimé,
+ *   puis remonté ici pour la suivante).
  * @returns {object} le faux document, avec un `carnet` :
  *   · `textes` — `{ t, x, y, police, rang }`, le texte écrit ;
  *   · `traits` — `{ x1, y1, x2, y2, rang }` ;
  *   · `rects`  — `{ x, y, w, h, remplissage, rang }` ;
  *   · `ordre`  — tout cela dans l'ordre, pour les questions de SUCCESSION.
  */
-export function fauxPdf() {
-    const carnet = { textes: [], traits: [], rects: [], ordre: [] };
+export function fauxPdf({ couper = false } = {}) {
+    const carnet = { textes: [], traits: [], rects: [], ordre: [], coupures: [] };
     let remplissage = [0, 0, 0];
     let police = { fontName: 'helvetica', fontStyle: 'normal' };
     const noter = (quoi, o) => {
@@ -74,9 +82,29 @@ export function fauxPdf() {
     const vrai = {
         carnet,
         // Celles qui doivent RENDRE quelque chose de plausible.
-        getTextWidth: (t) => String(t == null ? '' : t).length * 1.9,
+        getTextWidth: (t) => String(t == null ? '' : t).length * (couper && police.fontStyle === 'bold' ? 2.1 : 1.9),
         getStringUnitWidth: (t) => String(t == null ? '' : t).length * 0.5,
-        splitTextToSize: (t) => [String(t == null ? '' : t)],
+        splitTextToSize: (t, w) => {
+            if (!couper) return [String(t == null ? '' : t)];
+            const largeurDe = vrai.getTextWidth;
+            const lignes = [];
+            let cur = '';
+            for (const mot of String(t == null ? '' : t).split(' ')) {
+                let m = mot;
+                while (m.length > 1 && largeurDe(m) > w) {
+                    let k = m.length;
+                    while (k > 1 && largeurDe(m.slice(0, k)) > w) k--;
+                    if (cur) { lignes.push(cur); cur = ''; }
+                    lignes.push(m.slice(0, k));
+                    m = m.slice(k);
+                }
+                const essai = cur ? `${cur} ${m}` : m;
+                if (cur && largeurDe(essai) > w) { lignes.push(cur); cur = m; } else cur = essai;
+            }
+            if (cur) lignes.push(cur);
+            carnet.coupures.push({ t: String(t), w, lignes });
+            return lignes;
+        },
         getFontSize: () => 10,
         getLineHeight: () => 12,
         getNumberOfPages: () => 1,

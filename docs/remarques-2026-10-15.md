@@ -12475,3 +12475,51 @@ tomber) et deux vérifications de plus à l'API.
 - **Le sujet B** : six questions générées, six reprises avec d'autres
   nombres — 4/7 + 2/7 devient 9/10 + 3/10, (+4) + (−8) devient (−2) + (+1).
 
+### 104. « plusieurs présentations » du QCM imprimé — 8 décembre
+
+> « Au niveau présentation du pdf on peut faire plusieurs présentations soit
+> celle que tu as fait soit les réponses en lignes soit dans un tableau. Tu me
+> fais des propositions »
+
+Ce qui est demandé : des PROPOSITIONS de mise en page du sujet imprimé, à
+regarder et à choisir — au moins les trois qu'il nomme : la présentation
+actuelle (une proposition par ligne sous la question), les réponses en ligne
+(côte à côte), et un tableau.
+
+**Fait.** Les trois présentations, et un second choix qui les traverse :
+où l'élève coche.
+
+- **Une par ligne** (celle d'avant) — la plus aérée : la maquette de douze
+  questions tient en 2 pages de sujet.
+- **À la suite** — les propositions côte à côte, en rangées ; une question
+  dont une proposition ne tient pas repasse en liste. 1 page.
+- **En tableau** — une ligne par question, une colonne par lettre, l'en-tête
+  répété à chaque page. 1 page.
+- **Où l'élève coche** : sur une grille-réponse à part (comme avant : on
+  ramasse la grille, le sujet resservira), ou sur le sujet — une case ronde
+  ou carrée devant chaque proposition, et plus de grille.
+
+La fenêtre d'impression montre les trois en miniature et retient le dernier
+choix (dans ce navigateur).
+
+**Regardé avant de livrer** — six maquettes, page par page, et quatre
+défauts que les maquettes ont montrés :
+
+1. le tableau réglait ses colonnes sur « BC² = AB² + AC² » et ne laissait
+   que 38 mm à la question : « Combien font 2 × 3 ? » sur deux lignes. La
+   question garde désormais au moins 64 mm ;
+2. réglé ensuite sur la fraction empilée, il coupait « 3/16 » en « 3/1 » et
+   « 6 » : la coupure des lignes mesure le texte à plat ;
+3. le « 1 » posé à côté de « 4/8 » dans une rangée, et le numéro « 4. »
+   d'une question à fraction, flottaient à la hauteur du numérateur ;
+4. une question qui tenait juste en bas de page laissait sa dernière
+   proposition seule sur la page suivante (deux seuils différents — et la
+   maquette y tombait à un cheveu de virgule flottante près).
+
+Plus un cinquième, vu en écrivant l'épreuve : la hauteur d'une ligne du
+tableau se mesurait dans la police laissée par l'en-tête (le gras), et
+« Plusieurs réponses possibles » pouvait déborder sur la ligne suivante.
+
+Épreuves : `tests/qcmPresentations.test.mjs`, sept, dessinées dans le faux
+jsPDF du dépôt auquel on a donné une coupure de lignes qui casse les mots
+trop longs, comme la vraie. Chacune vue tomber, défaut remis.
