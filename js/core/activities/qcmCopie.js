@@ -77,6 +77,9 @@ const STYLE = `
         background: color-mix(in srgb, var(--danger, #dc2626) 8%, var(--bg-panel, #fff)); }
     .qc-marque { margin-left: auto; font-weight: 800; }
     .qc-pourquoi { margin: 0; font-size: .92rem; color: var(--danger-texte, #b91c1c); }
+    .qc-neutre { margin: 0; font-size: .92rem; font-weight: 700; color: var(--text-muted, #64748b); }
+    .qc-q--neutre { border-style: dashed; }
+    .qc-pastille--neutre { border-style: dashed; color: var(--text-muted, #64748b); }
     .qc-explication { margin: 0; font-size: .92rem; color: var(--text-muted, #64748b); line-height: 1.45; }
     .qc-pied { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding-bottom: 8px; }
     .qc-rendre { font: inherit; font-weight: 800; min-height: 44px; padding: 0 24px; border: 0;
@@ -292,13 +295,16 @@ export function mount(container, session) {
             container.querySelectorAll(`[data-q="${i}"] input`).forEach(x => {
                 x.checked = choix.includes(x.value === 'nsp' ? 'nsp' : Number(x.value));
             });
-            const etat = c.credit >= 1 ? 'juste' : c.credit > 0 ? 'partiel' : 'faux';
+            // UNE QUESTION NEUTRALISÉE PAR LE PROFESSEUR se montre comme
+            // telle : ni verte ni rouge, et l'on dit pourquoi elle ne compte pas.
+            const etat = c.neutralisee ? 'neutre' : c.credit >= 1 ? 'juste' : c.credit > 0 ? 'partiel' : 'faux';
             container.querySelector(`[data-q="${i}"]`).classList.add(`qc-q--${etat}`);
             const pastille = container.querySelector(`[data-aller="${i}"]`);
             if (pastille) {
                 pastille.classList.remove('qc-pastille--faite');
                 pastille.classList.add(`qc-pastille--${etat}`);
-                pastille.setAttribute('aria-label', `Question ${i + 1}, ${etat === 'juste' ? 'juste' : etat === 'partiel' ? 'en partie juste' : 'fausse'}`);
+                pastille.setAttribute('aria-label', `Question ${i + 1}, ${etat === 'neutre' ? 'neutralisée'
+                    : etat === 'juste' ? 'juste' : etat === 'partiel' ? 'en partie juste' : 'fausse'}`);
             }
             const bonnes = Array.isArray(c.bonnes) ? c.bonnes.map(Number) : null;
             q.propositions.forEach((p) => {
@@ -308,14 +314,18 @@ export function mount(container, session) {
                 if (bonnes && bonnes.includes(p.id)) {
                     l.classList.add('qc-prop--bonne');
                     l.insertAdjacentHTML('beforeend', '<span class="qc-marque" aria-label="bonne réponse">✓</span>');
-                } else if (cochee && etat !== 'juste') {
+                // PAS DE CROIX SUR UNE QUESTION NEUTRALISÉE : elle ne compte
+                // plus, et « faux » contredirait la phrase qui le dit dessous.
+                } else if (cochee && etat !== 'juste' && etat !== 'neutre') {
                     l.classList.add('qc-prop--fausse');
                     l.insertAdjacentHTML('beforeend', '<span class="qc-marque" aria-label="fausse">✗</span>');
                 }
             });
             const zone = container.querySelector(`[data-corrige="${i}"]`);
             const pourquoi = c.pourquoi ? Object.values(c.pourquoi) : [];
-            zone.innerHTML = pourquoi.map(t => `<p class="qc-pourquoi">${texte(t)}</p>`).join('')
+            zone.innerHTML = (c.neutralisee ? '<p class="qc-neutre">Question neutralisée par ton professeur : '
+                + 'elle ne compte pas dans la note.</p>' : '')
+                + pourquoi.map(t => `<p class="qc-pourquoi">${texte(t)}</p>`).join('')
                 + (c.explication ? `<p class="qc-explication">${texte(c.explication)}</p>` : '');
             zone.hidden = !zone.innerHTML;
             return { q, c, choix, bonnes };
@@ -338,7 +348,7 @@ export function mount(container, session) {
                 copie: true,
                 verdict: { correct: v.c.credit >= 1 },
                 credit: Number(v.c.credit) || 0,
-                qcm: { id, rang: v.q.rang, choix: v.choix },
+                qcm: { id, rang: v.q.rang, choix: v.choix, ...(v.c.neutralisee ? { neutralisee: true } : {}) },
                 dire: { given: v.choix.length ? lettres(v.choix) : '(sans réponse)',
                     expected: v.bonnes ? lettres(v.bonnes) : '' },
                 element: container.querySelector(`[data-q="${sujet.questions.indexOf(v.q)}"]`)

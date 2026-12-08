@@ -12359,3 +12359,73 @@ Restent, pour la 3e : rien de ce que la liste nommait. Pour le QCM : les lots
 2 à 4 (composer question par question, « Mes questions », la banque du
 catalogue, neutraliser une question, la colonne Pronote, le papier).
 
+### 101. « Bah non il faut faire 2,3,4 » — 8 décembre
+
+Après l'explication des lots restants du QCM, et la suggestion de commencer
+par le lot 3 :
+
+> « c'est à dire lot 2 à 4 ? »
+>
+> « Bah non il faut faire 2,3,4 »
+
+Ce qui est demandé : LES TROIS LOTS, pas un choix entre eux.
+
+- **Lot 2, écrire vite** : l'éditeur question par question ; « Mes
+  questions », rangées au serveur pour ce professeur seul (la banque
+  partagée reste « pas tout de suite », remarque 100) ; les questions du
+  catalogue figées dans un QCM.
+- **Lot 3, le bilan** : neutraliser une question (les notes se recalculent) ;
+  la colonne Pronote ; « refaire pour ceux qui ont raté ».
+- **Lot 4, le papier** : la grille-réponse ; les sujets A et B.
+
+Ce qui reste tranché par la remarque 100 et ne bouge pas : la clé reste au
+serveur, pas de hors ligne, note partielle et pas de pénalité par défaut.
+
+### 102. « parce que là c'est léger quand même... » — 8 décembre
+
+Avec une capture de la fenêtre « QCM du professeur » telle qu'elle est (lot 1) :
+« Mes QCM — Aucun pour l'instant », « En écrire un nouveau », un champ de titre,
+une grande zone de texte à gauche avec l'exemple en grisé, un aperçu vide à
+droite, deux listes et une case en bas.
+
+> « parce que là c'est léger quand même... »
+
+Ce que la capture montre, en plus du reste :
+
+- LA FENÊTRE N'EST QU'UNE ZONE DE TEXTE. Écrire un QCM y demande d'apprendre
+  une syntaxe (étoiles, //, « Réponses : ») — le geste d'un document Word
+  qu'on colle, pas celui d'un professeur qui compose son QCM dans le logiciel.
+- LA CONSIGNE EST COUPÉE : sa dernière ligne passe sous le champ du titre
+  (« … la page de l'élève ne les reçoit jamais » à moitié masqué).
+- L'APERÇU EST VIDE et la moitié de la fenêtre avec lui tant qu'on n'a rien
+  collé ; le bouton d'enregistrement n'est pas visible sans défiler.
+- « Mes QCM » ne dit rien de plus qu'un titre : ni la date, ni les copies
+  rendues, ni ce qu'on peut en faire (essayer, dupliquer, imprimer, retirer).
+
+Ce que cela change au lot 2 : l'éditeur question par question devient LE
+geste principal de la fenêtre, et « Coller une liste » un onglet parmi
+d'autres (« Mes questions », « Depuis le catalogue »). La fenêtre doit
+ressembler à un outil de composition, pas à un formulaire.
+
+CE QUI A ÉTÉ FAIT (101 et 102) — les trois lots, chacun mesuré au navigateur,
+gardé par des épreuves vues tomber (`tests/qcm.test.mjs`, 23 ; onze
+vérifications de plus à l'API). Le détail est dans docs/qcm.md.
+
+- **La fenêtre (102)** : MESURÉ AVANT — la consigne finissait pile où le titre
+  commence (0 px), d'où l'anneau du champ sur sa dernière ligne ; au téléphone,
+  « Enregistrer » à 986 px dans un écran de 844. APRÈS : « Mes QCM » en
+  accueil, puis un compositeur à cartes, trois sources à droite, le pied
+  toujours visible (bouton à 745–789 px sur 844 au téléphone, 300 px de
+  contenu pour 300 de large à 360 — la grille débordait de 32 px avant d'être
+  bornée). En chemin : « modifié le 21 janvier » (des secondes lues comme des
+  millisecondes), un résumé des réglages sans espaces, des boutons inactifs
+  qui avaient l'air actifs, un exemple en grisé qu'on prenait pour du texte,
+  un panneau collant dont le bas ne remontait jamais.
+- **Lot 2** : éditeur question par question, Mes questions, catalogue figé.
+- **Lot 3** : neutraliser (la moyenne passe de 2/4 à 2/3, la copie de l'élève
+  se relit 1/3, et « Remettre » rend la note d'avant), la colonne Pronote, la
+  reprise donnée aux seuls élèves sous le seuil (vérifié : elle arrive chez
+  Léa, pas chez Léo).
+- **Lot 4** : sujet, grille-réponse, sujets A et B, corrigé — huit pages
+  regardées.
+

@@ -1,24 +1,41 @@
-// LA FENÊTRE DU QCM DU PROFESSEUR — en choisir un, ou en coller un nouveau.
+// LA FENÊTRE DU QCM DU PROFESSEUR — ses QCM, et l'atelier où on les compose.
 //
 // ─────────────────────────────────────────────────────────────────────────────
 //
-// Rémy, remarque 95 : « générer FACILEMENT un qcm ». Le premier geste est donc
-// celui qu'on fait déjà : écrire ses questions dans un document, puis les
-// COLLER — sur le modèle de la liste Pronote (docs/qcm.md). On devine, on
-// montre ce qu'on a compris à côté, on dit ce qui ne va pas avant
-// d'enregistrer, et rien n'est jeté en silence.
+// Rémy, remarque 95 : « générer FACILEMENT un qcm ». Le lot 1 l'avait pris au
+// pied de la lettre : une zone de texte où l'on colle un document. Remarque
+// 102, devant la capture : « parce que là c'est léger quand même... ». Elle
+// avait raison sur trois points mesurés — écrire y demandait d'apprendre une
+// syntaxe ; la consigne finissait pile où le titre commence (0 px d'écart),
+// si bien que l'anneau du champ, posé dessus à l'ouverture, en masquait la
+// dernière ligne ; et au téléphone le bouton d'enregistrement était à 986 px
+// dans un écran de 844.
 //
-// Elle s'ouvre quand on ajoute « QCM du Professeur » à une séance : on y
-// choisit le QCM, et c'est elle qui pose l'étape, réglée (son identifiant,
-// son titre, son nombre de questions). L'éditeur question par question vient
-// au lot suivant.
+// LA FENÊTRE A DEUX VUES :
+//   · « Mes QCM » — l'accueil quand on en a déjà : chaque QCM avec ce qu'on
+//     peut en faire (l'ajouter à la séance, le modifier, le dupliquer, le
+//     retirer) et ce qu'il porte (questions, copies rendues, date) ;
+//   · « Composer » — une CARTE PAR QUESTION, une case « bonne réponse » par
+//     proposition, le « pourquoi » d'un leurre juste à côté de lui. À droite,
+//     trois façons d'ajouter des questions sans les taper : coller une liste
+//     (l'ancien geste, gardé), reprendre une de « Mes questions », en tirer du
+//     catalogue — figées. Le pied reste visible : réglages, état, enregistrer.
+//
+// Le modèle est dans core/qcm.js (sans DOM, éprouvé sous Node) ; ce fichier
+// ne fait que le dessiner et le brancher.
 
-import { showModal, showToast } from './modal.js';
+import { showModal, showToast, showConfirm } from './modal.js';
 import { auServeur } from '../core/espaceProf.js';
-import { lireUneListe, plusieursBonnes, lettreDe, enTexte } from '../core/qcm.js';
+import {
+    lireUneListe, plusieursBonnes, lettreDe, questionVide, problemesDeLaQuestion, etatDuQcm,
+    questionsAEnregistrer, deplacer, dupliquerQuestion, signatureDe, questionDepuisItem,
+    questionVierge, MAX_PROPOSITIONS, MAX_QUESTIONS
+} from '../core/qcm.js';
 import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
+import { texteDeChoix } from '../core/apercuChoix.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const montre = (s) => afficherEnColonnes(String(s ?? ''));
 
 const EXEMPLE = `1. Combien font 3/4 + 1/4 ?
 A. 1 *
@@ -32,165 +49,882 @@ B. 7
 C. 30
 Réponses : A, C`;
 
+const MONTRER = {
+    pourquoi: 'la bonne réponse et le pourquoi',
+    bonne: 'la bonne réponse',
+    rien: 'seulement juste ou faux'
+};
+const PENALITE = { 0: 'une faute ne coûte rien', 0.5: 'une faute coûte la moitié de la question',
+    1: 'une faute coûte toute la question' };
+
 const STYLE = `<style>
-    .qf { display: grid; gap: 16px; }
-    .qf-mes { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow: auto; }
-    .qf-ligne { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px;
-        border: 1px solid var(--border); background: var(--bg-app); }
-    .qf-ligne b { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--text-main); }
-    .qf-ligne span { font-size: .84rem; color: var(--text-muted); white-space: nowrap; }
-    .qf-deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
-    .qf-champ { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 12px; border-radius: 10px;
+    /* UNE SEULE COLONNE, BORNÉE À LA PLACE QU'ON A : sans minmax(0, 1fr), la
+       base de 220 px du titre élargissait toute la grille au téléphone
+       (332 px de contenu dans 300, mesuré à 360 px) et rognait la droite. */
+    .qf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; color: var(--text-main); }
+    .qf-note { font-size: .86rem; color: var(--text-muted); margin: 0; line-height: 1.45; }
+
+    /* ── LA VUE « MES QCM » ── */
+    .qf-accueil { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: space-between; }
+    .qf-accueil .qf-note { flex: 1 1 320px; }
+    .qf-mes { display: grid; gap: 10px; }
+    .qf-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px;
+        padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-app); }
+    .qf-ligne-titre { font-weight: 750; overflow-wrap: anywhere; }
+    .qf-ligne-dit { display: block; font-size: .84rem; color: var(--text-muted); margin-top: 2px; }
+    .qf-ligne-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .qf-ligne-actions .ec-bouton { padding: 7px 12px; }
+    @media (max-width: 640px) {
+        .qf-ligne { grid-template-columns: 1fr; }
+        .qf-ligne-actions { justify-content: flex-start; }
+    }
+
+    /* ── LA VUE « COMPOSER » ── */
+    .qf-barre { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .qf-titre { flex: 1 1 220px; min-width: 0; font: inherit; font-size: 1.08rem; font-weight: 700;
+        padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--border);
+        background: var(--bg-panel); color: var(--text-main); }
+    .qf-titre:focus { border-color: var(--primary); outline: none; }
+    .qf-bascule { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .qf-bascule button { font: inherit; font-size: .86rem; font-weight: 700; padding: 8px 12px; border: 0;
+        background: var(--bg-panel); color: var(--text-muted); cursor: pointer; }
+    .qf-bascule button[aria-pressed="true"] { background: var(--primary); color: #fff; }
+    .qf-corps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .qf-corps { grid-template-columns: minmax(0, 1fr); } }
+    .qf-questions { display: grid; gap: 12px; }
+
+    .qf-carte { border: 1px solid var(--border); border-radius: 14px; background: var(--bg-panel); padding: 12px 14px;
+        display: grid; gap: 8px; }
+    .qf-carte--a-reprendre { border-color: var(--warning); }
+    .qf-carte-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    .qf-num { font-weight: 800; }
+    .qf-genre { font-size: .8rem; color: var(--text-muted); }
+    .qf-outils { margin-left: auto; display: flex; gap: 4px; }
+    .qf-outil { font: inherit; font-size: .82rem; font-weight: 700; min-width: 34px; min-height: 34px; padding: 4px 9px;
+        border-radius: 8px; border: 1px solid var(--border); background: var(--bg-app); color: var(--text-main); cursor: pointer; }
+    .qf-outil:disabled { opacity: .35; cursor: default; }
+    .qf-outil--rouge { color: var(--danger-texte); }
+    .qf-enonce, .qf-expl-texte { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 12px; border-radius: 10px;
+        border: 1px solid var(--border); background: var(--bg-app); color: var(--text-main); resize: vertical; min-height: 44px; }
+    .qf-enonce { font-weight: 600; }
+    .qf-rendu { font-size: .9rem; color: var(--text-muted); }
+    .qf-props { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .qf-prop { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+    .qf-prop--bonne .qf-prop-texte { border-color: var(--success); background: color-mix(in srgb, var(--success) 8%, var(--bg-panel)); }
+    @media (max-width: 640px) {
+        .qf-prop { grid-template-columns: auto minmax(0, 1fr) auto; }
+        .qf-prop-pourquoi { grid-column: 2 / 3; }
+    }
+    .qf-bonne { position: relative; display: inline-grid; place-items: center; width: 38px; height: 38px; cursor: pointer; }
+    .qf-bonne input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+    .qf-bonne span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+        border: 2px solid var(--border); font-weight: 800; color: var(--text-muted); background: var(--bg-app); }
+    .qf-carte--plusieurs .qf-bonne span { border-radius: 8px; }
+    .qf-bonne input:checked + span { border-color: var(--success); background: var(--success); color: #fff; }
+    .qf-bonne input:focus-visible + span { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .qf-prop-texte, .qf-prop-pourquoi { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border-radius: 9px;
+        border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); min-height: 40px; }
+    .qf-prop-pourquoi { font-size: .86rem; color: var(--text-muted); }
+    .qf-prop-pourquoi:disabled { visibility: hidden; }
+    .qf-sous { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+    .qf-lien { font: inherit; font-size: .86rem; font-weight: 700; background: none; border: 0; padding: 6px 0;
+        color: var(--primary-texte); cursor: pointer; }
+    .qf-expl summary { cursor: pointer; font-size: .86rem; font-weight: 700; color: var(--primary-texte); padding: 4px 0; }
+    .qf-probleme { margin: 0; font-size: .86rem; font-weight: 600; color: var(--warning-texte); }
+    .qf-ajouter-q { justify-self: start; }
+
+    .qf-eleve { border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: var(--bg-app); display: grid; gap: 6px; }
+    .qf-eleve-num { font-weight: 800; }
+    .qf-eleve-tag { font-size: .78rem; font-weight: 700; color: var(--primary-texte); margin-left: 6px; }
+    .qf-eleve-prop { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1.5px solid var(--border);
+        border-radius: 10px; background: var(--bg-panel); }
+    .qf-eleve-case { width: 18px; height: 18px; border: 2px solid var(--text-muted); border-radius: 50%; flex: 0 0 auto; }
+    .qf-eleve--plusieurs .qf-eleve-case { border-radius: 4px; }
+
+    /* ── LES SOURCES ── */
+    .qf-sources { border: 1px solid var(--border); border-radius: 14px; background: var(--bg-app); padding: 12px;
+        display: grid; gap: 10px; align-content: start; position: sticky; top: 0;
+        max-height: calc(90vh - 250px); overflow: auto; }
+    @media (max-width: 900px) { .qf-sources { position: static; max-height: none; overflow: visible; } }
+    .qf-sources h3 { margin: 0; font-size: .95rem; }
+    .qf-onglets { display: flex; flex-wrap: wrap; gap: 4px; }
+    .qf-onglet { font: inherit; font-size: .84rem; font-weight: 700; padding: 7px 10px; border-radius: 999px;
+        border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); cursor: pointer; }
+    .qf-onglet[aria-selected="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .qf-champ { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 11px; border-radius: 9px;
         border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); }
-    .qf-texte { min-height: 280px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88rem;
-        line-height: 1.5; resize: vertical; }
-    .qf-apercu { border: 1px dashed var(--border); border-radius: 12px; padding: 10px 14px; max-height: 360px;
-        overflow: auto; background: var(--bg-app); }
-    .qf-q { margin: 0 0 12px; }
-    .qf-q p { margin: 0 0 4px; font-weight: 700; white-space: pre-line; color: var(--text-main); }
-    .qf-q ol { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 2px; }
-    .qf-q li { color: var(--text-main); }
-    .qf-q li.qf-bonne { color: var(--success-texte); font-weight: 700; }
-    .qf-q small { color: var(--text-muted); }
-    .qf-alerte { margin: 0; padding: 8px 12px; border-radius: 10px; color: var(--warning-texte);
+    .qf-coller { min-height: 200px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; line-height: 1.5; resize: vertical; }
+    .qf-alerte { margin: 0; padding: 7px 10px; border-radius: 9px; font-size: .84rem; color: var(--warning-texte);
         background: color-mix(in srgb, var(--warning) 14%, var(--bg-panel)); }
-    .qf-reglages { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
-    .qf-reglages label { display: flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--text-main); }
-    .qf-pied { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; align-items: center; }
-    .qf-note { font-size: .84rem; color: var(--text-muted); margin: 0; }
+    .qf-banque { display: grid; gap: 6px; max-height: 380px; overflow: auto; }
+    .qf-pioche { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 10px;
+        border-radius: 10px; border: 1px solid var(--border); background: var(--bg-panel); }
+    .qf-pioche-texte { font-size: .88rem; overflow-wrap: anywhere; }
+    .qf-pioche-dit { display: block; font-size: .76rem; color: var(--text-muted); margin-top: 2px; }
+    .qf-pioche .ec-bouton { padding: 6px 10px; font-size: .82rem; }
+    .qf-exo { display: block; width: 100%; text-align: left; font: inherit; font-size: .88rem; padding: 7px 10px; border-radius: 9px;
+        border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); cursor: pointer; }
+    .qf-exo small { color: var(--text-muted); }
+
+    /* ── LE PIED, TOUJOURS VISIBLE ── */
+    .qf-pied { position: sticky; bottom: calc(-1 * var(--qf-pad-b, 20px));
+        margin: 0 calc(-1 * var(--qf-pad-x, 20px)) calc(-1 * var(--qf-pad-b, 20px));
+        padding: 12px var(--qf-pad-x, 20px);
+        background: var(--bg-panel); border-top: 1px solid var(--border); display: grid; gap: 8px; z-index: 1; }
+    .qf-reglages summary { cursor: pointer; font-size: .86rem; color: var(--text-muted); }
+    .qf-reglages summary b { color: var(--text-main); }
+    .qf-reglages-corps { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 8px 0 2px; }
+    .qf-reglages-corps label { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+    .qf-reglages-corps select { width: auto; }
+    .qf-pied-ligne { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: flex-end; }
+    .qf-dit { margin: 0 auto 0 0; font-size: .9rem; font-weight: 650; }
+    .qf-dit--pret { color: var(--success-texte); }
+    .qf-dit--reprendre { color: var(--warning-texte); }
+    .qf .ec-bouton:disabled { opacity: .45; cursor: not-allowed; }
+    .qf-legende { margin: 0; font-size: .82rem; color: var(--text-muted); }
+    .qf-exemple { margin: 6px 0 0; padding: 8px 10px; border-radius: 9px; background: var(--bg-panel);
+        border: 1px dashed var(--border); font-size: .8rem; line-height: 1.45; white-space: pre-wrap;
+        font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--text-main); }
 </style>`;
 
-/** L'aperçu de ce que le logiciel a compris, et ce qui empêche d'enregistrer. */
-function apercuHtml(lu) {
-    if (!lu.questions.length) return '<p class="qf-note">Collez vos questions à gauche : elles s\'affichent ici comme l\'élève les verra.</p>';
-    return lu.questions.map((q, i) => `<div class="qf-q">
-        <p>${i + 1}. ${afficherEnColonnes(q.texte)}${plusieursBonnes(q) ? ' <small>— plusieurs réponses</small>' : ''}</p>
-        <ol>${q.propositions.map((p, k) => `<li class="${p.juste ? 'qf-bonne' : ''}">${lettreDe(k)}. ${afficherEnColonnes(p.texte)}${
-            p.juste ? ' ✓' : ''}${p.pourquoi ? ` <small>— ${afficherEnColonnes(p.pourquoi)}</small>` : ''}</li>`).join('')}</ol>
-        ${q.explication ? `<small>Explication : ${afficherEnColonnes(q.explication)}</small>` : ''}
-    </div>`).join('');
+// ── LES MORCEAUX DE L'ÉCRAN ──────────────────────────────────────────────
+
+/** Le genre de la question, dit comme l'élève le verra : case ronde ou carrée. */
+function genreDe(q) {
+    const n = (q.propositions || []).filter(p => p.juste && String(p.texte).trim()).length;
+    if (!n) return '';
+    return n > 1 ? 'Plusieurs bonnes réponses — l\'élève a des cases carrées'
+        : 'Une seule bonne réponse — l\'élève a des cases rondes';
 }
+
+function carteHtml(q, i, total) {
+    const plusieurs = (q.propositions || []).filter(p => p.juste).length > 1;
+    const dits = problemesDeLaQuestion(q);
+    return `<article class="qf-carte${plusieurs ? ' qf-carte--plusieurs' : ''}${dits.length ? ' qf-carte--a-reprendre' : ''}"
+            data-q="${i}" aria-label="Question ${i + 1}">
+        <header class="qf-carte-tete">
+            <span class="qf-num">Question ${i + 1}</span>
+            <span class="qf-genre" data-genre>${esc(genreDe(q))}</span>
+            <span class="qf-outils">
+                <button type="button" class="qf-outil" data-qf-monter="${i}" ${i === 0 ? 'disabled' : ''}
+                    aria-label="Monter la question ${i + 1}" title="Monter">↑</button>
+                <button type="button" class="qf-outil" data-qf-descendre="${i}" ${i === total - 1 ? 'disabled' : ''}
+                    aria-label="Descendre la question ${i + 1}" title="Descendre">↓</button>
+                <button type="button" class="qf-outil" data-qf-dupliquer="${i}" ${total >= MAX_QUESTIONS ? 'disabled' : ''}
+                    aria-label="Dupliquer la question ${i + 1}" title="Dupliquer">Dupliquer</button>
+                <button type="button" class="qf-outil qf-outil--rouge" data-qf-retirer="${i}"
+                    aria-label="Retirer la question ${i + 1}" title="Retirer">Retirer</button>
+            </span>
+        </header>
+        <textarea class="qf-enonce" data-champ="texte" rows="2" spellcheck="true"
+            aria-label="Énoncé de la question ${i + 1}"
+            placeholder="L'énoncé — par exemple : Combien font 3/4 + 1/4 ?">${esc(q.texte)}</textarea>
+        <div class="qf-rendu" data-rendu ${/[/^]/.test(q.texte) ? '' : 'hidden'}>L'élève lit : ${montre(q.texte)}</div>
+        ${(q.propositions || []).some(p => p.juste) ? ''
+            : '<p class="qf-legende">Touchez la lettre de la bonne réponse — ou des bonnes : elle passe au vert.</p>'}
+        <ol class="qf-props">${(q.propositions || []).map((p, k) => `
+            <li class="qf-prop${p.juste ? ' qf-prop--bonne' : ''}" data-p="${k}">
+                <label class="qf-bonne" title="Cocher si c'est une bonne réponse">
+                    <input type="checkbox" data-champ="juste" ${p.juste ? 'checked' : ''}
+                        aria-label="${lettreDe(k)} est une bonne réponse"><span>${lettreDe(k)}</span></label>
+                <input class="qf-prop-texte" data-champ="prop" value="${esc(p.texte)}"
+                    aria-label="Proposition ${lettreDe(k)} de la question ${i + 1}" placeholder="Proposition ${lettreDe(k)}">
+                <input class="qf-prop-pourquoi" data-champ="pourquoi" value="${esc(p.pourquoi)}" ${p.juste ? 'disabled' : ''}
+                    aria-label="Pourquoi ${lettreDe(k)} est faux" placeholder="Pourquoi c'est faux (facultatif)">
+                <button type="button" class="qf-outil" data-qf-retirer-p="${k}"
+                    ${(q.propositions || []).length <= 2 ? 'disabled' : ''}
+                    aria-label="Retirer la proposition ${lettreDe(k)}" title="Retirer cette proposition">×</button>
+            </li>`).join('')}
+        </ol>
+        <div class="qf-sous">
+            ${(q.propositions || []).length < MAX_PROPOSITIONS
+                ? '<button type="button" class="qf-lien" data-qf-ajouter-p>＋ Une proposition</button>' : ''}
+            <details class="qf-expl" ${q.explication ? 'open' : ''}>
+                <summary>Explication montrée après le rendu</summary>
+                <textarea class="qf-expl-texte" data-champ="explication" rows="2"
+                    aria-label="Explication de la question ${i + 1}"
+                    placeholder="Par exemple : le dénominateur reste 4.">${esc(q.explication)}</textarea>
+            </details>
+        </div>
+        <p class="qf-probleme" data-probleme ${dits.length ? '' : 'hidden'}>${esc(dits.join(' '))}</p>
+    </article>`;
+}
+
+/** La même question, comme l'élève la voit : sans la clé. */
+function vueEleveHtml(q, i) {
+    const props = (q.propositions || []).filter(p => String(p.texte).trim());
+    const plusieurs = plusieursBonnes({ propositions: props });
+    return `<div class="qf-eleve${plusieurs ? ' qf-eleve--plusieurs' : ''}">
+        <div><span class="qf-eleve-num">${i + 1}.</span>${plusieurs ? '<span class="qf-eleve-tag">Plusieurs réponses possibles</span>' : ''}</div>
+        <div>${montre(q.texte) || '<i>(énoncé vide)</i>'}</div>
+        ${props.map((p, k) => `<div class="qf-eleve-prop"><span class="qf-eleve-case"></span><b>${lettreDe(k)}</b><span>${montre(p.texte)}</span></div>`).join('')}
+    </div>`;
+}
+
+/** Une ligne de « Mes QCM ». */
+function ligneMesQcm(q) {
+    // LE SERVEUR DIT DES SECONDES (`instantDe`), Date veut des millisecondes :
+    // lu tel quel, « modifié le 21 janvier » — de 1970. Vu sur la capture.
+    const date = q.modifieLe ? new Date(Number(q.modifieLe) * 1000)
+        .toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
+    const dit = [`${q.questions} question${q.questions > 1 ? 's' : ''}`,
+        q.copies ? `${q.copies} copie${q.copies > 1 ? 's' : ''} rendue${q.copies > 1 ? 's' : ''}` : 'aucune copie rendue',
+        date ? `modifié le ${date}` : ''].filter(Boolean).join(' · ');
+    return `<article class="qf-ligne" data-qf-ligne="${esc(q.id)}">
+        <div><span class="qf-ligne-titre">${esc(q.titre)}</span><span class="qf-ligne-dit">${esc(dit)}</span></div>
+        <div class="qf-ligne-actions">
+            <button type="button" class="ec-bouton" data-qf-choisir="${esc(q.id)}">Ajouter à la séance</button>
+            <button type="button" class="ec-bouton ec-bouton--doux" data-qf-modifier="${esc(q.id)}">Modifier</button>
+            <button type="button" class="ec-bouton ec-bouton--doux" data-qf-copier="${esc(q.id)}">Dupliquer</button>
+            <button type="button" class="ec-bouton ec-bouton--doux" data-qf-imprimer="${esc(q.id)}">Imprimer</button>
+            <button type="button" class="ec-bouton ec-bouton--rouge" data-qf-supprimer="${esc(q.id)}">Retirer</button>
+        </div>
+    </article>`;
+}
+
+// ── LE CATALOGUE ─────────────────────────────────────────────────────────
+
+/**
+ * TIRER DES QUESTIONS D'UN EXERCICE, À CHOIX ET SANS DESSIN.
+ *
+ * On demande les propositions quand l'exercice sait les offrir (`reponse:
+ * 'choix'`, le réglage commun des générateurs), on écarte ce qui ne passe pas
+ * (voir `questionDepuisItem`), et l'on s'arrête à `n` questions DIFFÉRENTES
+ * ou après quarante tirages — un exercice qui ne donne rien le dit au lieu de
+ * tourner.
+ */
+async function tirerDuCatalogue(exo, n, graine, deja) {
+    const [{ getGenerator }, { makeRng }] = await Promise.all([
+        import('../core/registry.js'), import('../core/ids.js')]);
+    const gen = getGenerator(exo.generatorId);
+    if (!gen) return { questions: [], dessins: 0, saisies: 0 };
+    const params = { ...(exo.params || {}), reponse: 'choix' };
+    const vues = new Set(deja);
+    const questions = [];
+    let dessins = 0, saisies = 0;
+    for (let k = 0; k < 40 && questions.length < n; k++) {
+        let item = null;
+        try { item = gen.generate(params, { rng: makeRng(`${graine}-${k}`), index: k, total: 40 }); } catch (e) { item = null; }
+        const r = item ? questionDepuisItem(item, texteDeChoix) : { raison: 'saisie' };
+        if (!r.question) { if (r.raison === 'dessin') dessins++; else saisies++; continue; }
+        const sig = signatureDe(r.question);
+        if (vues.has(sig)) continue;
+        vues.add(sig);
+        questions.push(r.question);
+    }
+    return { questions, dessins, saisies };
+}
+
+// ── LA FENÊTRE ───────────────────────────────────────────────────────────
 
 /**
  * @param {{quandChoisi: function({id:string, titre:string, questions:number})}} opts
  */
 export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
-    const fenetre = showModal('QCM du professeur', `${STYLE}
-        <div class="qf">
-            <section>
-                <h3 class="ec-h3">Mes QCM</h3>
-                <div class="qf-mes" data-qf-mes><p class="qf-note">On cherche vos QCM…</p></div>
-            </section>
-            <section>
-                <h3 class="ec-h3">En écrire un nouveau</h3>
-                <p class="qf-note">Écrivez ou collez vos questions comme dans un document : une étoile
-                    après la bonne réponse, <b>//</b> pour dire pourquoi une proposition est fausse,
-                    « Réponses : A, C » quand il y en a plusieurs. Les bonnes réponses restent sur le
-                    serveur : la page de l'élève ne les reçoit jamais.</p>
-                <input class="qf-champ" data-qf-titre type="text" maxlength="120" placeholder="Titre — par exemple : Fractions, rappels">
-                <div class="qf-deux" style="margin-top: 10px">
-                    <textarea class="qf-champ qf-texte" data-qf-texte spellcheck="false"
-                        aria-label="Les questions du QCM" placeholder="${esc(EXEMPLE)}"></textarea>
-                    <div class="qf-apercu" data-qf-apercu aria-live="polite"></div>
-                </div>
-                <div class="qf-reglages" style="margin-top: 10px">
-                    <label>Après le rendu, l'élève voit
-                        <select class="qf-champ" data-qf-montrer style="width: auto">
-                            <option value="pourquoi">la bonne réponse et le pourquoi</option>
-                            <option value="bonne">la bonne réponse</option>
-                            <option value="rien">seulement juste ou faux</option>
-                        </select></label>
-                    <label>Une faute coûte
-                        <select class="qf-champ" data-qf-penalite style="width: auto">
-                            <option value="0">rien</option>
-                            <option value="0.5">la moitié de la question</option>
-                            <option value="1">toute la question</option>
-                        </select></label>
-                    <label><input type="checkbox" data-qf-melange> Mélanger pour chaque élève</label>
-                </div>
-            </section>
-            <div data-qf-alertes></div>
-            <div class="qf-pied">
-                <p class="qf-note" data-qf-dit></p>
-                <button type="button" class="ec-bouton" data-qf-enregistrer disabled>Enregistrer et l'ajouter à la séance</button>
-            </div>
-        </div>`, { width: '920px' });
-    const el = fenetre.element;
-    const $ = (s) => el.querySelector(s);
+    const fenetre = showModal('QCM du professeur', `${STYLE}<div class="qf" data-qf></div>`, { width: '1180px' });
+    const racine = fenetre.element.querySelector('[data-qf]');
+    // LE PIED VA D'UN BORD À L'AUTRE DE LA FENÊTRE, et pour cela il doit
+    // connaître la marge du corps qui le contient. Elle vaut 20 px sur un
+    // ordinateur et moins au téléphone : supposée, elle rognait « Enregistrer »
+    // sur la droite à 360 px (vu sur la capture). On la LIT.
+    const corps = racine.parentElement;
+    if (corps) {
+        const st = getComputedStyle(corps);
+        racine.style.setProperty('--qf-pad-x', st.paddingRight);
+        racine.style.setProperty('--qf-pad-b', st.paddingBottom);
+    }
 
-    // MES QCM, du plus récent au plus ancien.
-    auServeur('/teacher/qcm', { action: 'lister' }).then((r) => {
-        const zone = $('[data-qf-mes]');
+    const etat = {
+        vue: 'liste',
+        mesQcm: null,
+        // LE QCM EN COURS DE COMPOSITION.
+        id: null, titre: '', questions: [questionVide()],
+        reglages: { montrer: 'pourquoi', penalite: 0, melange: false },
+        copiesDuQcm: 0,
+        modifie: false,
+        apercuEleve: false,
+        // LES SOURCES.
+        source: 'coller', coller: '', banque: null, filtreBanque: '',
+        exo: null, rechercheExo: '', tirees: null, tirage: 0
+    };
+
+    // ── « MES QCM » ──────────────────────────────────────────────────────
+    async function chargerMesQcm() {
+        const r = await auServeur('/teacher/qcm', { action: 'lister' });
+        etat.mesQcm = r.erreur ? { erreur: r.erreur } : (r.qcms || []);
+    }
+
+    function dessinerListe() {
+        const l = etat.mesQcm;
+        racine.innerHTML = `
+            <div class="qf-accueil">
+                <p class="qf-note">Vos QCM sont corrigés par le serveur : les bonnes réponses ne partent jamais
+                    chez l'élève. Note partielle quand il y a plusieurs bonnes réponses ; les réglages sont dans
+                    chaque QCM.</p>
+                <button type="button" class="ec-bouton" data-qf-nouveau>＋ Nouveau QCM</button>
+            </div>
+            <div class="qf-mes">${!l ? '<p class="qf-note">On cherche vos QCM…</p>'
+                : l.erreur ? `<p class="qf-alerte">${esc(l.erreur)}</p>`
+                    : l.length ? l.map(ligneMesQcm).join('')
+                        : '<p class="qf-note">Aucun QCM pour l\'instant.</p>'}</div>`;
+    }
+
+    // ── COMPOSER ─────────────────────────────────────────────────────────
+    function dessinerComposer() {
+        const mot = etat.id ? 'Enregistrer les changements' : 'Enregistrer';
+        racine.innerHTML = `
+            <div class="qf-barre">
+                <button type="button" class="ec-bouton ec-bouton--doux" data-qf-retour>← Mes QCM</button>
+                <input class="qf-titre" data-qf-titre type="text" maxlength="120" value="${esc(etat.titre)}"
+                    aria-label="Titre du QCM" placeholder="Titre du QCM — par exemple : Fractions, rappels">
+                <div class="qf-bascule" role="group" aria-label="Ce qu'on regarde">
+                    <button type="button" data-qf-eleve="0" aria-pressed="${!etat.apercuEleve}">Composer</button>
+                    <button type="button" data-qf-eleve="1" aria-pressed="${etat.apercuEleve}">Voir comme l'élève</button>
+                </div>
+            </div>
+            ${etat.id && etat.copiesDuQcm ? `<p class="qf-alerte">${etat.copiesDuQcm} copie${etat.copiesDuQcm > 1 ? 's' : ''}
+                déjà rendue${etat.copiesDuQcm > 1 ? 's' : ''} : elle${etat.copiesDuQcm > 1 ? 's' : ''} garde${etat.copiesDuQcm > 1 ? 'nt' : ''}
+                la correction reçue. Pour une question mal posée, préférez « Neutraliser » dans Les bilans.</p>` : ''}
+            <div class="qf-corps">
+                <div class="qf-questions" data-qf-questions></div>
+                <aside class="qf-sources" aria-label="Ajouter des questions">
+                    <h3>Ajouter des questions</h3>
+                    <div class="qf-onglets" role="tablist">
+                        ${[['coller', 'Coller une liste'], ['mes', 'Mes questions'], ['catalogue', 'Du catalogue']]
+                            .map(([cle, mot2]) => `<button type="button" role="tab" class="qf-onglet" data-qf-source="${cle}"
+                                aria-selected="${etat.source === cle}">${mot2}</button>`).join('')}
+                    </div>
+                    <div data-qf-source-corps></div>
+                </aside>
+            </div>
+            <footer class="qf-pied">
+                <details class="qf-reglages">
+                    <summary data-qf-resume-reglages></summary>
+                    <div class="qf-reglages-corps">
+                        <label>Après le rendu, l'élève voit
+                            <select class="qf-champ" data-qf-montrer>
+                                ${Object.entries(MONTRER).map(([v, m]) => `<option value="${v}" ${etat.reglages.montrer === v ? 'selected' : ''}>${m}</option>`).join('')}
+                            </select></label>
+                        <label>Une faute coûte
+                            <select class="qf-champ" data-qf-penalite>
+                                <option value="0" ${etat.reglages.penalite === 0 ? 'selected' : ''}>rien</option>
+                                <option value="0.5" ${etat.reglages.penalite === 0.5 ? 'selected' : ''}>la moitié de la question</option>
+                                <option value="1" ${etat.reglages.penalite === 1 ? 'selected' : ''}>toute la question</option>
+                            </select></label>
+                        <label><input type="checkbox" data-qf-melange ${etat.reglages.melange ? 'checked' : ''}>
+                            Mélanger questions et propositions pour chaque élève</label>
+                    </div>
+                </details>
+                <div class="qf-pied-ligne">
+                    <p class="qf-dit" data-qf-dit aria-live="polite"></p>
+                    <button type="button" class="ec-bouton ec-bouton--doux" data-qf-enregistrer="seul">${mot}</button>
+                    <button type="button" class="ec-bouton" data-qf-enregistrer="seance">${mot} et ajouter à la séance</button>
+                </div>
+            </footer>`;
+        dessinerQuestions();
+        dessinerSource();
+        majPied();
+    }
+
+    function dessinerQuestions(focus) {
+        const zone = racine.querySelector('[data-qf-questions]');
         if (!zone) return;
-        if (r.erreur) { zone.innerHTML = `<p class="qf-note">${esc(r.erreur)}</p>`; return; }
-        const liste = r.qcms || [];
-        zone.innerHTML = liste.length ? liste.map(q => `<div class="qf-ligne">
-                <b>${esc(q.titre)}</b><span>${q.questions} question${q.questions > 1 ? 's' : ''}</span>
-                <button type="button" class="ec-bouton ec-bouton--doux" data-qf-modifier="${esc(q.id)}">Modifier</button>
-                <button type="button" class="ec-bouton ec-bouton--doux" data-qf-choisir="${esc(q.id)}">Choisir</button>
-            </div>`).join('')
-            : '<p class="qf-note">Aucun pour l\'instant : écrivez le premier ci-dessous.</p>';
-        // MODIFIER, C'EST RECOLLER : le QCM revient dans la zone, sous la forme
-        // où on l'avait écrit, et s'enregistre sous le même identifiant — les
-        // séances qui le portent suivent. Les copies déjà rendues gardent la
-        // correction qu'elles ont reçue : on le dit avant qu'on enregistre.
-        zone.querySelectorAll('[data-qf-modifier]').forEach(b => b.addEventListener('click', async () => {
-            const r = await auServeur('/teacher/qcm', { action: 'lire', id: b.dataset.qfModifier });
-            if (r.erreur || !r.qcm) { showToast(r.erreur || 'Ce QCM ne se relit pas.', 'error'); return; }
-            enModification = r.qcm.id;
-            $('[data-qf-titre]').value = r.qcm.titre || '';
-            $('[data-qf-texte]').value = enTexte(r.qcm);
-            const reg = r.qcm.reglages || {};
-            $('[data-qf-montrer]').value = reg.montrer || 'pourquoi';
-            $('[data-qf-penalite]').value = String(reg.penalite || 0);
-            $('[data-qf-melange]').checked = !!reg.melange;
-            $('[data-qf-enregistrer]').textContent = 'Enregistrer les changements et l\'ajouter à la séance';
-            relire();
-            $('[data-qf-dit]').textContent += ' Les copies déjà rendues gardent leur correction.';
-            $('[data-qf-texte]').focus();
+        if (etat.apercuEleve) {
+            const a = questionsAEnregistrer(etat.questions);
+            zone.innerHTML = `<p class="qf-note">C'est ce que l'élève voit : la bonne réponse n'y est pas marquée,
+                et une question à plusieurs bonnes réponses le dit.</p>
+                ${a.length ? a.map(vueEleveHtml).join('') : '<p class="qf-note">Aucune question écrite.</p>'}`;
+            return;
+        }
+        zone.innerHTML = etat.questions.map((q, i) => carteHtml(q, i, etat.questions.length)).join('')
+            + (etat.questions.length < MAX_QUESTIONS
+                ? '<button type="button" class="ec-bouton ec-bouton--doux qf-ajouter-q" data-qf-ajouter-q>＋ Ajouter une question</button>'
+                : `<p class="qf-note">${MAX_QUESTIONS} questions : c'est le plus qu'un QCM peut porter.</p>`);
+        if (focus) {
+            const el = zone.querySelector(focus);
+            if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+        }
+    }
+
+    /** Ce qui change sans redessiner une carte : son genre, son problème, son rendu. */
+    function majCarte(i) {
+        const carte = racine.querySelector(`.qf-carte[data-q="${i}"]`);
+        const q = etat.questions[i];
+        if (!carte || !q) return;
+        const dits = problemesDeLaQuestion(q);
+        const p = carte.querySelector('[data-probleme]');
+        p.hidden = !dits.length;
+        p.textContent = dits.join(' ');
+        carte.classList.toggle('qf-carte--a-reprendre', !!dits.length);
+        carte.querySelector('[data-genre]').textContent = genreDe(q);
+        const r = carte.querySelector('[data-rendu]');
+        r.hidden = !/[/^]/.test(q.texte);
+        if (!r.hidden) r.innerHTML = `L'élève lit : ${montre(q.texte)}`;
+    }
+
+    function majPied() {
+        const e = etatDuQcm(etat.titre, etat.questions);
+        const dit = racine.querySelector('[data-qf-dit]');
+        if (!dit) return;
+        dit.textContent = e.dit;
+        dit.className = `qf-dit ${e.pret ? 'qf-dit--pret' : e.n ? 'qf-dit--reprendre' : ''}`;
+        racine.querySelectorAll('[data-qf-enregistrer]').forEach(b => { b.disabled = !e.pret; });
+        const r = racine.querySelector('[data-qf-resume-reglages]');
+        if (r) {
+            // DANS UN SEUL <span> : le <summary> est une boîte souple, et les
+            // espaces entre ses enfants tombaient — « voitla bonne réponse ».
+            r.innerHTML = `<span>Réglages : l'élève voit <b>${MONTRER[etat.reglages.montrer]}</b> · <b>${
+                PENALITE[etat.reglages.penalite]}</b> · <b>${etat.reglages.melange ? 'ordre mélangé' : 'même ordre pour tous'}</b>
+                — modifier</span>`;
+        }
+    }
+
+    /** Ajouter des questions à la fin — en remplaçant la carte vierge du départ. */
+    function ajouterQuestions(nouvelles) {
+        const garde = etat.questions.filter(q => !questionVierge(q));
+        const place = MAX_QUESTIONS - garde.length;
+        const prises = nouvelles.slice(0, Math.max(0, place)).map(dupliquerQuestion);
+        prises.forEach(q => {
+            // DEUX CASES AU MOINS : une question collée avec une seule
+            // proposition arrive quand même, et sa carte dit ce qui manque.
+            while (q.propositions.length < 2) q.propositions.push({ texte: '', juste: false, pourquoi: '' });
+            q.propositions.forEach(p => { p.pourquoi = p.pourquoi || ''; });
+        });
+        etat.questions = [...garde, ...prises];
+        if (!etat.questions.length) etat.questions = [questionVide()];
+        etat.modifie = true;
+        dessinerQuestions();
+        dessinerSource();
+        majPied();
+        if (prises.length < nouvelles.length) {
+            showToast(`${MAX_QUESTIONS} questions au plus : ${nouvelles.length - prises.length} n'ont pas été ajoutées.`, 'error');
+        } else {
+            showToast(`${prises.length} question${prises.length > 1 ? 's' : ''} ajoutée${prises.length > 1 ? 's' : ''}.`, 'success');
+        }
+    }
+
+    // ── LES SOURCES ──────────────────────────────────────────────────────
+    const signaturesPresentes = () => new Set(etat.questions.filter(q => !questionVierge(q)).map(signatureDe));
+
+    function dessinerSource() {
+        const corps = racine.querySelector('[data-qf-source-corps]');
+        if (!corps) return;
+        racine.querySelectorAll('[data-qf-source]').forEach(b =>
+            b.setAttribute('aria-selected', String(b.dataset.qfSource === etat.source)));
+        if (etat.source === 'coller') {
+            const lu = lireUneListe(etat.coller);
+            corps.innerHTML = `
+                <textarea class="qf-champ qf-coller" data-qf-coller spellcheck="false"
+                    aria-label="Coller une liste de questions"
+                    placeholder="Collez ici les questions d'un document : 1. … A. … B. …">${esc(etat.coller)}</textarea>
+                <details ${etat.coller ? '' : 'open'}><summary class="qf-note">Comment l'écrire</summary>
+                    <p class="qf-note">Une question par numéro (« 1. »), une proposition par lettre (« A. »).
+                        Une étoile après la bonne réponse, ou « Réponses : A, C ». Après <b>//</b>, pourquoi la
+                        proposition est fausse. « Explication : » à la fin.</p>
+                    <pre class="qf-exemple">${esc(EXEMPLE)}</pre></details>
+                ${lu.avertissements.map(a => `<p class="qf-alerte">${esc(a)}</p>`).join('')}
+                <button type="button" class="ec-bouton" data-qf-coller-ok ${lu.questions.length ? '' : 'disabled'}>
+                    ${lu.questions.length ? `Ajouter ${lu.questions.length === 1 ? 'cette question' : `ces ${lu.questions.length} questions`}` : 'Collez une liste'}</button>
+                <p class="qf-note">Elles arrivent en cartes, à gauche : on les retouche ensuite une par une.</p>`;
+            return;
+        }
+        if (etat.source === 'mes') {
+            if (!etat.banque) {
+                corps.innerHTML = '<p class="qf-note">On rassemble vos questions…</p>';
+                auServeur('/teacher/qcm', { action: 'banque' }).then(r => {
+                    etat.banque = r.erreur ? { erreur: r.erreur } : (r.questions || []);
+                    if (etat.source === 'mes') dessinerSource();
+                });
+                return;
+            }
+            if (etat.banque.erreur) { corps.innerHTML = `<p class="qf-alerte">${esc(etat.banque.erreur)}</p>`; return; }
+            const f = etat.filtreBanque.trim().toLowerCase();
+            const deja = signaturesPresentes();
+            const liste = etat.banque.filter(q => !f || `${q.texte} ${(q.depuis || []).join(' ')}`.toLowerCase().includes(f));
+            corps.innerHTML = `
+                <input class="qf-champ" data-qf-filtre type="search" value="${esc(etat.filtreBanque)}"
+                    aria-label="Chercher dans mes questions" placeholder="Chercher (fraction, Pythagore, titre d'un QCM…)">
+                <p class="qf-note">${etat.banque.length
+                    ? `Les questions de tous vos QCM, une fois chacune (${etat.banque.length}).`
+                    : 'Vos questions apparaîtront ici dès votre premier QCM enregistré.'}</p>
+                <div class="qf-banque">${liste.slice(0, 80).map(q => {
+                    const i = etat.banque.indexOf(q);
+                    const present = deja.has(signatureDe(q));
+                    return `<div class="qf-pioche">
+                        <span class="qf-pioche-texte">${montre(q.texte)}<span class="qf-pioche-dit">${
+                            q.propositions.length} propositions · ${esc((q.depuis || []).map(t => `« ${t} »`).join(', '))}</span></span>
+                        <button type="button" class="ec-bouton ${present ? 'ec-bouton--doux' : ''}" data-qf-pioche="${i}"
+                            ${present ? 'disabled' : ''}>${present ? 'Déjà là' : 'Ajouter'}</button></div>`;
+                }).join('')}${liste.length > 80 ? `<p class="qf-note">Et ${liste.length - 80} autres : précisez la recherche.</p>` : ''}</div>`;
+            return;
+        }
+        // 'catalogue'
+        if (!etat.exo) {
+            corps.innerHTML = `
+                <input class="qf-champ" data-qf-recherche-exo type="search" value="${esc(etat.rechercheExo)}"
+                    aria-label="Chercher un exercice du catalogue" placeholder="Chercher un exercice (fractions, Thalès…)">
+                <p class="qf-note">On tire des questions d'un exercice et on les FIGE dans votre QCM : toute la classe
+                    aura les mêmes. Seules passent les questions à choix et sans dessin.</p>
+                <div class="qf-banque" data-qf-exos></div>`;
+            listerExos();
+            return;
+        }
+        const t = etat.tirees;
+        const deja = signaturesPresentes();
+        corps.innerHTML = `
+            <p><b>${esc(etat.exo.title)}</b> <button type="button" class="qf-lien" data-qf-autre-exo>changer d'exercice</button></p>
+            ${!t ? '<p class="qf-note">On tire des questions…</p>' : !t.questions.length
+                ? `<p class="qf-alerte">Cet exercice ne donne pas de question à choix sans dessin${
+                    t.dessins ? ' : ses questions s\'appuient sur une figure' : ' : il se répond au clavier'}.</p>`
+                : `<div class="qf-banque">${t.questions.map((q, i) => {
+                    const present = deja.has(signatureDe(q));
+                    return `<div class="qf-pioche">
+                        <span class="qf-pioche-texte">${montre(q.texte)}<span class="qf-pioche-dit">${
+                            q.propositions.map((p, k) => `${lettreDe(k)}. ${montre(p.texte)}${p.juste ? ' ✓' : ''}`).join(' · ')}</span></span>
+                        <button type="button" class="ec-bouton ${present ? 'ec-bouton--doux' : ''}" data-qf-tiree="${i}"
+                            ${present ? 'disabled' : ''}>${present ? 'Déjà là' : 'Ajouter'}</button></div>`;
+                }).join('')}</div>
+                <div class="qf-sous">
+                    <button type="button" class="ec-bouton" data-qf-tout-ajouter>Tout ajouter</button>
+                    <button type="button" class="qf-lien" data-qf-retirer-tirage>Tirer d'autres questions</button>
+                </div>`}`;
+    }
+
+    /**
+     * LES EXERCICES QUI DONNENT DES QUESTIONS À CHOIX — et ceux-là seulement.
+     *
+     * Mesuré au premier essai : « fraction » proposait d'abord « Virgule ou
+     * Fraction ? », qui se répond au clavier, et le professeur cliquait pour
+     * lire « cet exercice ne donne rien ». On ESSAIE donc chaque candidat
+     * (trois tirages, quelques millisecondes) avant de le montrer, et l'on
+     * mémorise la réponse : on n'essaie qu'une fois par exercice.
+     */
+    const donneDesChoix = new Map();
+    async function listerExos() {
+        const zone = racine.querySelector('[data-qf-exos]');
+        if (!zone) return;
+        const f = etat.rechercheExo.trim().toLowerCase();
+        if (!f) { zone.innerHTML = '<p class="qf-note">Tapez un mot pour trouver l\'exercice.</p>'; return; }
+        const [{ exercices, filterByStatus }, { getGenerator }, { makeRng }] = await Promise.all([
+            import('../data/catalog.js'), import('../core/registry.js'), import('../core/ids.js')]);
+        const candidats = filterByStatus(exercices, { teacher: true })
+            .filter(e => e.generatorId && e.id !== 'qcm-prof' && e.jeu !== true)
+            .filter(e => `${e.title} ${(e.motsClefs || []).join(' ')}`.toLowerCase().includes(f));
+        const bons = [];
+        for (const e of candidats) {
+            if (bons.length >= 12) break;
+            if (!donneDesChoix.has(e.id)) {
+                const gen = getGenerator(e.generatorId);
+                let ok = false;
+                for (let k = 0; gen && k < 3 && !ok; k++) {
+                    try {
+                        const it = gen.generate({ ...(e.params || {}), reponse: 'choix' },
+                            { rng: makeRng(`essai-${e.id}-${k}`), index: k, total: 40 });
+                        ok = !!questionDepuisItem(it, texteDeChoix).question;
+                    } catch (x) { ok = false; }
+                }
+                donneDesChoix.set(e.id, ok);
+            }
+            if (donneDesChoix.get(e.id)) bons.push(e);
+        }
+        if (etat.rechercheExo.trim().toLowerCase() !== f) return;
+        zone.innerHTML = bons.length ? bons.map(e => `<button type="button" class="qf-exo" data-qf-exo="${esc(e.id)}">
+                ${esc(e.title)} <small>${esc(((e.tags || {}).niveaux || []).join(', '))}</small></button>`).join('')
+            : candidats.length
+                ? `<p class="qf-note">${candidats.length} exercice${candidats.length > 1 ? 's portent' : ' porte'} ce mot, mais
+                    aucun ne donne de question à choix sans dessin.</p>`
+                : '<p class="qf-note">Aucun exercice ne porte ce mot.</p>';
+    }
+
+    async function tirer() {
+        etat.tirees = null;
+        dessinerSource();
+        etat.tirage++;
+        etat.tirees = await tirerDuCatalogue(etat.exo, 5, `qcm-${etat.exo.id}-${Date.now()}-${etat.tirage}`, signaturesPresentes());
+        if (etat.source === 'catalogue') dessinerSource();
+    }
+
+    // ── OUVRIR UN QCM RANGÉ DANS LE COMPOSITEUR ──────────────────────────
+    async function ouvrirDansComposer(id, { copie = false } = {}) {
+        const r = await auServeur('/teacher/qcm', { action: 'lire', id });
+        if (r.erreur || !r.qcm) { showToast(r.erreur || 'Ce QCM ne se relit pas.', 'error'); return; }
+        const ligne = (Array.isArray(etat.mesQcm) ? etat.mesQcm : []).find(x => x.id === id) || {};
+        etat.id = copie ? null : r.qcm.id;
+        etat.titre = copie ? `${r.qcm.titre} (copie)` : r.qcm.titre;
+        etat.copiesDuQcm = copie ? 0 : (ligne.copies || 0);
+        etat.questions = (r.qcm.questions || []).map(q => ({
+            texte: q.texte, explication: q.explication || '',
+            propositions: (q.propositions || []).map(p => ({ texte: p.texte, juste: !!p.juste, pourquoi: p.pourquoi || '' }))
         }));
-        zone.querySelectorAll('[data-qf-choisir]').forEach(b => b.addEventListener('click', () => {
-            const q = liste.find(x => x.id === b.dataset.qfChoisir);
+        const reg = r.qcm.reglages || {};
+        etat.reglages = { montrer: reg.montrer || 'pourquoi', penalite: Number(reg.penalite) || 0, melange: !!reg.melange };
+        etat.modifie = copie;
+        etat.apercuEleve = false;
+        etat.vue = 'composer';
+        dessinerComposer();
+    }
+
+    function nouveau() {
+        etat.id = null; etat.titre = ''; etat.questions = [questionVide()];
+        etat.reglages = { montrer: 'pourquoi', penalite: 0, melange: false };
+        etat.copiesDuQcm = 0; etat.modifie = false; etat.apercuEleve = false;
+        etat.vue = 'composer';
+        dessinerComposer();
+        const t = racine.querySelector('[data-qf-titre]');
+        if (t) t.focus();
+    }
+
+    async function enregistrer(etAjouter) {
+        const e = etatDuQcm(etat.titre, etat.questions);
+        if (!e.pret) { showToast(e.dit, 'error'); return; }
+        racine.querySelectorAll('[data-qf-enregistrer]').forEach(b => { b.disabled = true; });
+        const r = await auServeur('/teacher/qcm', { action: 'enregistrer', qcm: {
+            ...(etat.id ? { id: etat.id } : {}),
+            titre: etat.titre.trim(),
+            questions: questionsAEnregistrer(etat.questions),
+            reglages: etat.reglages
+        } });
+        if (r.erreur) { showToast(r.erreur, 'error'); majPied(); return; }
+        etat.modifie = false;
+        etat.banque = null;
+        if (etAjouter) {
+            fenetre.close();
+            quandChoisi({ id: r.id, titre: r.titre, questions: r.questions });
+            return;
+        }
+        showToast(`« ${r.titre} » est enregistré.`, 'success');
+        await chargerMesQcm();
+        etat.vue = 'liste';
+        dessinerListe();
+    }
+
+    // ── LES GESTES ───────────────────────────────────────────────────────
+    racine.addEventListener('input', (ev) => {
+        const t = ev.target;
+        if (t.matches('[data-qf-titre]')) { etat.titre = t.value; etat.modifie = true; majPied(); return; }
+        if (t.matches('[data-qf-coller]')) {
+            etat.coller = t.value;
+            // On ne redessine que ce qui est sous la zone, pour garder le curseur.
+            const lu = lireUneListe(etat.coller);
+            const corps = t.closest('[data-qf-source-corps]');
+            corps.querySelectorAll('.qf-alerte').forEach(x => x.remove());
+            const ok = corps.querySelector('[data-qf-coller-ok]');
+            ok.insertAdjacentHTML('beforebegin', lu.avertissements.map(a => `<p class="qf-alerte">${esc(a)}</p>`).join(''));
+            ok.disabled = !lu.questions.length;
+            ok.textContent = lu.questions.length
+                ? `Ajouter ${lu.questions.length === 1 ? 'cette question' : `ces ${lu.questions.length} questions`}`
+                : 'Collez une liste';
+            return;
+        }
+        if (t.matches('[data-qf-filtre]')) {
+            etat.filtreBanque = t.value;
+            const pos = t.selectionStart;
+            dessinerSource();
+            const n = racine.querySelector('[data-qf-filtre]');
+            n.focus(); n.setSelectionRange(pos, pos);
+            return;
+        }
+        if (t.matches('[data-qf-recherche-exo]')) { etat.rechercheExo = t.value; listerExos(); return; }
+        const carte = t.closest('.qf-carte');
+        if (!carte) return;
+        const i = Number(carte.dataset.q);
+        const q = etat.questions[i];
+        const champ = t.dataset.champ;
+        const li = t.closest('[data-p]');
+        const k = li ? Number(li.dataset.p) : -1;
+        if (champ === 'texte') q.texte = t.value;
+        else if (champ === 'explication') q.explication = t.value;
+        else if (champ === 'prop') q.propositions[k].texte = t.value;
+        else if (champ === 'pourquoi') q.propositions[k].pourquoi = t.value;
+        else return;
+        etat.modifie = true;
+        majCarte(i);
+        majPied();
+    });
+
+    racine.addEventListener('change', (ev) => {
+        const t = ev.target;
+        if (t.matches('[data-qf-montrer]')) { etat.reglages.montrer = t.value; etat.modifie = true; majPied(); return; }
+        if (t.matches('[data-qf-penalite]')) { etat.reglages.penalite = Number(t.value); etat.modifie = true; majPied(); return; }
+        if (t.matches('[data-qf-melange]')) { etat.reglages.melange = t.checked; etat.modifie = true; majPied(); return; }
+        if (t.dataset.champ === 'juste') {
+            const i = Number(t.closest('.qf-carte').dataset.q);
+            const k = Number(t.closest('[data-p]').dataset.p);
+            etat.questions[i].propositions[k].juste = t.checked;
+            etat.modifie = true;
+            dessinerQuestions(`.qf-carte[data-q="${i}"] [data-p="${k}"] [data-champ="juste"]`);
+            majPied();
+        }
+    });
+
+    // ENTRÉE DANS UNE PROPOSITION : on passe à la suivante, et à la dernière
+    // on en ouvre une — on écrit un QCM d'une traite, sans la souris.
+    racine.addEventListener('keydown', (ev) => {
+        const t = ev.target;
+        if (ev.key !== 'Enter' || !t.matches('.qf-prop-texte')) return;
+        ev.preventDefault();
+        const i = Number(t.closest('.qf-carte').dataset.q);
+        const k = Number(t.closest('[data-p]').dataset.p);
+        const q = etat.questions[i];
+        if (k + 1 < q.propositions.length) {
+            racine.querySelector(`.qf-carte[data-q="${i}"] [data-p="${k + 1}"] .qf-prop-texte`).focus();
+        } else if (q.propositions.length < MAX_PROPOSITIONS) {
+            q.propositions.push({ texte: '', juste: false, pourquoi: '' });
+            dessinerQuestions(`.qf-carte[data-q="${i}"] [data-p="${k + 1}"] .qf-prop-texte`);
+            majPied();
+        }
+    });
+
+    racine.addEventListener('click', async (ev) => {
+        const b = ev.target.closest('button');
+        if (!b) return;
+        const d = b.dataset;
+
+        // « Mes QCM »
+        if (d.qfNouveau !== undefined) { nouveau(); return; }
+        if (d.qfChoisir) {
+            const q = etat.mesQcm.find(x => x.id === d.qfChoisir);
             fenetre.close();
             quandChoisi({ id: q.id, titre: q.titre, questions: q.questions });
-        }));
-    });
+            return;
+        }
+        if (d.qfModifier) { await ouvrirDansComposer(d.qfModifier); return; }
+        if (d.qfCopier) { await ouvrirDansComposer(d.qfCopier, { copie: true }); return; }
+        if (d.qfImprimer) {
+            const { ouvrirLImpressionDuQcm } = await import('./impressionQcm.js');
+            ouvrirLImpressionDuQcm(d.qfImprimer);
+            return;
+        }
+        if (d.qfSupprimer) {
+            const q = etat.mesQcm.find(x => x.id === d.qfSupprimer);
+            showConfirm(`Retirer « ${esc(q.titre)} » ?${q.copies ? `<br><br>Ses ${q.copies} copie${q.copies > 1 ? 's' : ''} rendue${
+                q.copies > 1 ? 's' : ''} seront effacées avec lui, et les séances qui le portent ne pourront plus l'ouvrir.` : ''}`,
+            async () => {
+                const r = await auServeur('/teacher/qcm', { action: 'supprimer', id: q.id });
+                if (r.erreur) { showToast(r.erreur, 'error'); return; }
+                showToast(`« ${q.titre} » est retiré.`, 'success');
+                etat.banque = null;
+                await chargerMesQcm();
+                dessinerListe();
+            }, { bouton: 'Retirer', titre: 'Retirer ce QCM' });
+            return;
+        }
 
-    let lu = { questions: [], avertissements: [] };
-    /** L'identifiant du QCM qu'on modifie, ou null pour un nouveau. */
-    let enModification = null;
-    const relire = () => {
-        lu = lireUneListe($('[data-qf-texte]').value);
-        $('[data-qf-apercu]').innerHTML = apercuHtml(lu);
-        $('[data-qf-alertes]').innerHTML = lu.avertissements.map(a => `<p class="qf-alerte">${esc(a)}</p>`).join('');
-        const titre = $('[data-qf-titre]').value.trim();
-        const pret = !!titre && lu.questions.length > 0 && !lu.avertissements.length;
-        $('[data-qf-enregistrer]').disabled = !pret;
-        $('[data-qf-dit]').textContent = !lu.questions.length ? ''
-            : !titre ? 'Il manque un titre.'
-                : lu.avertissements.length ? 'Corrigez ce qui est signalé pour enregistrer.'
-                    : `${lu.questions.length} question${lu.questions.length > 1 ? 's' : ''} prête${lu.questions.length > 1 ? 's' : ''}.`;
-    };
-    $('[data-qf-texte]').addEventListener('input', relire);
-    $('[data-qf-titre]').addEventListener('input', relire);
-    relire();
+        // Composer : la barre
+        if (d.qfRetour !== undefined) {
+            const revenir = async () => {
+                etat.modifie = false;
+                etat.vue = 'liste';
+                if (!etat.mesQcm) await chargerMesQcm();
+                dessinerListe();
+            };
+            if (etat.modifie && etatDuQcm(etat.titre, etat.questions).n) {
+                showConfirm('Revenir à « Mes QCM » sans enregistrer ? Ce que vous avez écrit ici sera perdu.',
+                    revenir, { bouton: 'Revenir sans enregistrer', titre: 'Changements non enregistrés' });
+            } else revenir();
+            return;
+        }
+        if (d.qfEleve !== undefined) {
+            etat.apercuEleve = d.qfEleve === '1';
+            racine.querySelectorAll('[data-qf-eleve]').forEach(x =>
+                x.setAttribute('aria-pressed', String(x.dataset.qfEleve === d.qfEleve)));
+            dessinerQuestions();
+            return;
+        }
+        if (d.qfEnregistrer) { await enregistrer(d.qfEnregistrer === 'seance'); return; }
 
-    $('[data-qf-enregistrer]').addEventListener('click', async () => {
-        const b = $('[data-qf-enregistrer]');
-        b.disabled = true;
-        const titre = $('[data-qf-titre]').value.trim();
-        const r = await auServeur('/teacher/qcm', { action: 'enregistrer', qcm: {
-            ...(enModification ? { id: enModification } : {}),
-            titre,
-            questions: lu.questions,
-            reglages: {
-                montrer: $('[data-qf-montrer]').value,
-                penalite: Number($('[data-qf-penalite]').value),
-                melange: $('[data-qf-melange]').checked
+        // Composer : les cartes
+        if (d.qfAjouterQ !== undefined) {
+            etat.questions.push(questionVide());
+            etat.modifie = true;
+            dessinerQuestions(`.qf-carte[data-q="${etat.questions.length - 1}"] .qf-enonce`);
+            majPied();
+            return;
+        }
+        const carte = b.closest('.qf-carte');
+        if (carte) {
+            const i = Number(carte.dataset.q);
+            const q = etat.questions[i];
+            if (d.qfMonter !== undefined || d.qfDescendre !== undefined) {
+                const sens = d.qfMonter !== undefined ? -1 : 1;
+                etat.questions = deplacer(etat.questions, i, sens);
+                etat.modifie = true;
+                dessinerQuestions(`.qf-carte[data-q="${i + sens}"] [data-qf-${sens < 0 ? 'monter' : 'descendre'}]`);
+                majPied();
+                return;
             }
-        } });
-        if (r.erreur) { showToast(r.erreur, 'error'); b.disabled = false; return; }
-        fenetre.close();
-        quandChoisi({ id: r.id, titre: r.titre, questions: r.questions });
+            if (d.qfDupliquer !== undefined) {
+                etat.questions.splice(i + 1, 0, dupliquerQuestion(q));
+                etat.modifie = true;
+                dessinerQuestions(`.qf-carte[data-q="${i + 1}"] .qf-enonce`);
+                majPied();
+                return;
+            }
+            if (d.qfRetirer !== undefined) {
+                const ote = () => {
+                    etat.questions.splice(i, 1);
+                    if (!etat.questions.length) etat.questions = [questionVide()];
+                    etat.modifie = true;
+                    dessinerQuestions();
+                    dessinerSource();
+                    majPied();
+                };
+                if (questionVierge(q)) ote();
+                else showConfirm(`Retirer la question ${i + 1} ?`, ote, { bouton: 'Retirer', titre: 'Retirer une question' });
+                return;
+            }
+            if (d.qfAjouterP !== undefined) {
+                q.propositions.push({ texte: '', juste: false, pourquoi: '' });
+                etat.modifie = true;
+                dessinerQuestions(`.qf-carte[data-q="${i}"] [data-p="${q.propositions.length - 1}"] .qf-prop-texte`);
+                majPied();
+                return;
+            }
+            if (d.qfRetirerP !== undefined) {
+                q.propositions.splice(Number(d.qfRetirerP), 1);
+                etat.modifie = true;
+                dessinerQuestions();
+                majPied();
+                return;
+            }
+        }
+
+        // Les sources
+        if (d.qfSource) { etat.source = d.qfSource; dessinerSource(); return; }
+        if (d.qfCollerOk !== undefined) {
+            const lu = lireUneListe(etat.coller);
+            if (!lu.questions.length) return;
+            // UNE QUESTION SIGNALÉE PASSE QUAND MÊME : elle arrive en carte, et
+            // la carte dit ce qui lui manque. Refuser toute la liste pour une
+            // étoile oubliée ferait recoller vingt questions.
+            ajouterQuestions(lu.questions.map(q => ({
+                texte: q.texte, explication: q.explication,
+                propositions: q.propositions.map(p => ({ texte: p.texte, juste: p.juste, pourquoi: p.pourquoi }))
+            })));
+            etat.coller = '';
+            dessinerSource();
+            return;
+        }
+        if (d.qfPioche !== undefined) { ajouterQuestions([etat.banque[Number(d.qfPioche)]]); return; }
+        if (d.qfExo) {
+            const { getExerciseById } = await import('../data/catalog.js');
+            etat.exo = getExerciseById(d.qfExo);
+            await tirer();
+            return;
+        }
+        if (d.qfAutreExo !== undefined) { etat.exo = null; etat.tirees = null; dessinerSource(); return; }
+        if (d.qfRetirerTirage !== undefined) { await tirer(); return; }
+        if (d.qfTiree !== undefined) { ajouterQuestions([etat.tirees.questions[Number(d.qfTiree)]]); return; }
+        if (d.qfToutAjouter !== undefined) {
+            const deja = signaturesPresentes();
+            ajouterQuestions(etat.tirees.questions.filter(q => !deja.has(signatureDe(q))));
+        }
     });
+
+    // L'OUVERTURE : « Mes QCM » s'il y en a, le compositeur sinon — un
+    // professeur qui n'en a aucun ne vient pas lire une liste vide.
+    dessinerListe();
+    await chargerMesQcm();
+    if (Array.isArray(etat.mesQcm) && !etat.mesQcm.length) nouveau();
+    else dessinerListe();
 }

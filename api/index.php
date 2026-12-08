@@ -3737,14 +3737,48 @@ function handleTeacherQcm(): void
     $action = (string) ($body['action'] ?? 'lister');
 
     if ($action === 'lister') {
-        $s = db()->prepare('SELECT id, titre, data, updated_at FROM qcms WHERE teacher_id = ? ORDER BY updated_at DESC');
+        // LES COPIES RENDUES, COMPTÉES ICI : « Mes QCM » le dit à côté du titre
+        // (remarque 102 : la liste ne disait rien de plus qu'un titre), et la
+        // fenêtre prévient avant qu'on modifie ou retire un QCM déjà composé.
+        $s = db()->prepare('SELECT q.id, q.titre, q.data, q.updated_at,
+                                   (SELECT COUNT(*) FROM qcm_copies c WHERE c.qcm_id = q.id) AS copies
+                              FROM qcms q WHERE q.teacher_id = ? ORDER BY q.updated_at DESC');
         $s->execute([$prof['id']]);
         $liste = array_map(function ($l) {
             $d = json_decode((string) $l['data'], true) ?: [];
             return ['id' => $l['id'], 'titre' => $l['titre'], 'questions' => count($d['questions'] ?? []),
-                    'modifieLe' => instantDe($l['updated_at'])];
+                    'copies' => (int) $l['copies'], 'modifieLe' => instantDe($l['updated_at'])];
         }, $s->fetchAll());
         respond(['qcms' => $liste]);
+    }
+
+    // « MES QUESTIONS » — remarque 101 : réutiliser une question d'un QCM à
+    // l'autre sans la recopier. Ce sont celles de SES QCM, les plus récents
+    // d'abord, une seule fois chacune (même énoncé, mêmes propositions) ; la
+    // banque partagée entre professeurs reste « pas tout de suite »
+    // (remarque 100). La clé vient avec : c'est le professeur qui lit.
+    if ($action === 'banque') {
+        $s = db()->prepare('SELECT titre, data FROM qcms WHERE teacher_id = ? ORDER BY updated_at DESC');
+        $s->execute([$prof['id']]);
+        $vues = [];
+        $banque = [];
+        foreach ($s->fetchAll() as $l) {
+            $d = json_decode((string) $l['data'], true) ?: [];
+            foreach ($d['questions'] ?? [] as $q) {
+                $sig = signatureQuestionQcm($q);
+                if (isset($vues[$sig])) {
+                    if (!in_array($l['titre'], $banque[$vues[$sig]]['depuis'], true)) {
+                        $banque[$vues[$sig]]['depuis'][] = $l['titre'];
+                    }
+                    continue;
+                }
+                if (count($banque) >= 600) break 2;
+                $vues[$sig] = count($banque);
+                $banque[] = ['texte' => $q['texte'], 'propositions' => $q['propositions'],
+                             'explication' => $q['explication'] ?? '', 'depuis' => [$l['titre']]];
+            }
+        }
+        respond(['questions' => $banque]);
     }
 
     $id = (string) ($body['id'] ?? ($body['qcm']['id'] ?? ''));
@@ -3788,10 +3822,58 @@ function handleTeacherQcm(): void
         respond(['qcms' => $bilans]);
     }
 
+    // NEUTRALISER UNE QUESTION — ou la remettre (remarque 101, lot 3). Les
+    // copies gardées ne bougent pas : elles se relisent à travers la liste
+    // (`neutraliserCopie`), donc la note de chacun suit, et se défait.
+    if ($action === 'neutraliser') {
+        if (!$existant) fail(404, 'introuvable', 'Ce QCM n\'existe plus.');
+        $rang = (int) ($body['rang'] ?? -1);
+        if ($rang < 0 || $rang >= count($existant['questions'] ?? [])) fail(400, 'rang_inconnu', 'Cette question n\'existe pas.');
+        $neutres = array_values(array_diff(rangsNeutralises($existant), [$rang]));
+        if (!empty($body['neutre'])) $neutres[] = $rang;
+        sort($neutres);
+        if (count($neutres) >= count($existant['questions'])) {
+            fail(400, 'tout_neutralise', 'Il doit rester au moins une question qui compte.');
+        }
+        $reglages = (array) ($existant['reglages'] ?? []);
+        $reglages['neutralisees'] = $neutres;
+        $data = json_encode(['questions' => $existant['questions'], 'reglages' => $reglages], JSON_UNESCAPED_UNICODE);
+        db()->prepare('UPDATE qcms SET data = ? WHERE id = ?')->execute([$data, $id]);
+        respond(['ok' => true, 'neutralisees' => $neutres]);
+    }
+
+    // LES NOTES D'UNE CLASSE À UN QCM, élève par élève — la colonne Pronote
+    // (remarque 101, lot 3). Chaque copie relue à travers les neutralisations ;
+    // un élève sans copie est rendu aussi, sans note : le professeur doit le
+    // voir dans la liste, pas le perdre. L'ordre de Pronote se fait à l'écran
+    // (`ordrePronote` dans js/core/qcm.js), qui l'éprouve.
+    if ($action === 'notes') {
+        if (!$existant) fail(404, 'introuvable', 'Ce QCM n\'existe plus.');
+        $classe = classeDuProf($prof, $body);
+        $total = 0.0;
+        foreach ($existant['questions'] as $rang => $q) {
+            if (!in_array($rang, rangsNeutralises($existant), true)) $total += (float) ($q['points'] ?? 1);
+        }
+        $lignes = [];
+        foreach (elevesDeLaClasse((string) $classe['id']) as $e) {
+            $c = copieQcmRendue($existant['id'], (string) $e['id']);
+            $c = $c ? neutraliserCopie($existant, $c) : null;
+            $lignes[] = ['id' => $e['id'], 'nom' => $e['first_name'],
+                         'points' => $c ? (float) $c['points'] : null, 'total' => $c ? (float) $c['total'] : $total];
+        }
+        respond(['titre' => $existant['titre'], 'total' => $total, 'eleves' => $lignes]);
+    }
+
     if ($action === 'enregistrer') {
         $n = normaliserQcm(is_array($body['qcm'] ?? null) ? $body['qcm'] : []);
         if ($n['erreur']) fail(400, 'qcm_invalide', $n['erreur']);
         $q = $n['qcm'];
+        // LES NEUTRALISATIONS SURVIVENT À UNE MODIFICATION : elles se règlent
+        // dans Les bilans, pas dans le compositeur, qui ne les connaît pas.
+        if ($existant) {
+            $q['reglages']['neutralisees'] = array_values(array_filter(rangsNeutralises($existant),
+                fn ($r) => $r < count($q['questions'])));
+        }
         $data = json_encode(['questions' => $q['questions'], 'reglages' => $q['reglages']], JSON_UNESCAPED_UNICODE);
         if ($existant) {
             db()->prepare('UPDATE qcms SET titre = ?, data = ?, updated_at = ' . sqlMaintenant() . ' WHERE id = ?')
@@ -3859,6 +3941,7 @@ function handleQcm(): void
     }
     $action = (string) ($body['action'] ?? 'sujet');
     $dejaRendue = $qui['eleve'] ? copieQcmRendue($qcm['id'], (string) $qui['eleve']['id']) : null;
+    if ($dejaRendue) $dejaRendue = neutraliserCopie($qcm, $dejaRendue);
 
     if ($action === 'sujet') {
         respond(['sujet' => sujetDuQcm($qcm, $graine), 'corrige' => $dejaRendue]);
@@ -3887,8 +3970,16 @@ function handleQcm(): void
 function rejugeurQcm(string $eleveId): callable
 {
     $cache = [];
-    return function (string $qcmId, int $rang) use ($eleveId, &$cache): float {
-        if (!array_key_exists($qcmId, $cache)) $cache[$qcmId] = copieQcmRendue($qcmId, $eleveId);
+    $neutres = [];
+    // NULL POUR UNE QUESTION NEUTRALISÉE : `gradeRun` la sort du barème, au
+    // lieu de la compter zéro.
+    return function (string $qcmId, int $rang) use ($eleveId, &$cache, &$neutres): ?float {
+        if (!array_key_exists($qcmId, $cache)) {
+            $cache[$qcmId] = copieQcmRendue($qcmId, $eleveId);
+            $qcm = qcmRange($qcmId);
+            $neutres[$qcmId] = $qcm ? rangsNeutralises($qcm) : [];
+        }
+        if (in_array($rang, $neutres[$qcmId], true)) return null;
         foreach (($cache[$qcmId]['questions'] ?? []) as $q) {
             if ((int) ($q['rang'] ?? -1) === $rang) return (float) ($q['credit'] ?? 0);
         }

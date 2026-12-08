@@ -1699,6 +1699,63 @@ verifier('LE BILAN COMPTE CHAQUE PROPOSITION : une copie, B choisie à la 1, A �
 verifier('et un autre professeur n\'y lit rien',
     json('/teacher/qcm', ['action' => 'bilanClasse', 'classId' => $classeL], $jetonAutre)['code'] !== 200);
 
+// LOT 2 : « MES QCM » DIT SES COPIES, « MES QUESTIONS » NE SE RÉPÈTE PAS (remarques 101, 102).
+$liste = json('/teacher/qcm', ['action' => 'lister'], $jetonProf)['json']['qcms'] ?? [];
+$ligne = array_values(array_filter($liste, fn ($x) => $x['id'] === $idQcm))[0] ?? [];
+verifier('« MES QCM » COMPTE LES COPIES RENDUES', ($ligne['copies'] ?? -1) === 1, json_encode($ligne));
+$autre = ['titre' => 'Fractions bis', 'questions' => [$unQcm['questions'][0],
+    ['texte' => 'Combien font 1/2 + 1/2 ?', 'propositions' => [['texte' => '1', 'juste' => true], ['texte' => '2/4', 'juste' => false]]]],
+    'reglages' => $unQcm['reglages']];
+$idBis = (string) (json('/teacher/qcm', ['action' => 'enregistrer', 'qcm' => $autre], $jetonProf)['json']['id'] ?? '');
+$banque = json('/teacher/qcm', ['action' => 'banque'], $jetonProf)['json']['questions'] ?? [];
+$troisQuarts = array_values(array_filter($banque, fn ($q) => $q['texte'] === 'Combien font 3/4 + 1/4 ?'));
+verifier('« MES QUESTIONS » : trois questions et non quatre — la même ne revient pas, elle dit ses deux QCM',
+    count($banque) === 3 && count($troisQuarts) === 1 && count($troisQuarts[0]['depuis'] ?? []) === 2
+    && ($troisQuarts[0]['propositions'][0]['juste'] ?? null) === true, json_encode($banque));
+verifier('et un autre professeur n\'y voit rien du nôtre',
+    (json('/teacher/qcm', ['action' => 'banque'], $jetonAutre)['json']['questions'] ?? null) === []);
+
+// LOT 3 : NEUTRALISER, LES NOTES DE LA CLASSE (remarque 101).
+$copieEmma = fn () => json('/qcm', ['action' => 'sujet', 'id' => $idQcm], $jetonQcm)['json']['corrige'] ?? [];
+$r = json('/teacher/qcm', ['action' => 'neutraliser', 'id' => $idQcm, 'rang' => 0, 'neutre' => true], $jetonProf);
+$ce = $copieEmma();
+verifier('NEUTRALISER LA QUESTION 1 : la copie déjà rendue se relit sur 1 point — 0,5 / 1 au lieu de 0,5 / 2',
+    $r['code'] === 200 && ($ce['points'] ?? null) == 0.5 && ($ce['total'] ?? null) == 1
+    && !empty($ce['questions'][0]['neutralisee']) && empty($ce['questions'][1]['neutralisee']), json_encode($ce));
+$bq = json('/teacher/qcm', ['action' => 'bilanClasse', 'classId' => $classeL], $jetonProf)['json']['qcms'] ?? [];
+$f = array_values(array_filter($bq, fn ($x) => $x['id'] === $idQcm))[0] ?? [];
+verifier('le bilan la marque, et sa moyenne est celle des notes relues',
+    !empty($f['questions'][0]['neutralisee']) && ($f['moyenne'] ?? null) == 0.5 && ($f['total'] ?? null) == 1, json_encode($f));
+$notes = json('/teacher/qcm', ['action' => 'notes', 'id' => $idQcm, 'classId' => $classeL], $jetonProf);
+$emma = array_values(array_filter($notes['json']['eleves'] ?? [], fn ($e) => $e['nom'] === 'Emma Dupont'))[0] ?? [];
+$sansCopie = array_filter($notes['json']['eleves'] ?? [], fn ($e) => $e['points'] === null);
+verifier('LES NOTES DE LA CLASSE : Emma 0,5 sur 1, et les élèves sans copie sont là, sans note',
+    $notes['code'] === 200 && ($emma['points'] ?? null) == 0.5 && ($emma['total'] ?? null) == 1 && count($sansCopie) >= 1,
+    $notes['brut']);
+$modifie = $unQcm;
+$modifie['id'] = $idQcm;
+$modifie['titre'] = 'Fractions (retouché)';
+json('/teacher/qcm', ['action' => 'enregistrer', 'qcm' => $modifie], $jetonProf);
+verifier('la neutralisation survit à une modification du QCM (elle se règle dans Les bilans)',
+    (json('/teacher/qcm', ['action' => 'lire', 'id' => $idQcm], $jetonProf)['json']['qcm']['reglages']['neutralisees'] ?? null) === [0]);
+verifier('on ne neutralise pas toutes les questions — il doit en rester une qui compte',
+    json('/teacher/qcm', ['action' => 'neutraliser', 'id' => $idQcm, 'rang' => 1, 'neutre' => true], $jetonProf)['code'] === 400);
+verifier('un autre professeur ne neutralise rien',
+    json('/teacher/qcm', ['action' => 'neutraliser', 'id' => $idQcm, 'rang' => 0, 'neutre' => false], $jetonAutre)['code'] === 403);
+$rejugeNeutre = gradeRun(['runId' => 'r', 'pathId' => 'p', 'pathName' => 'QCM', 'steps' => [], 'plan' => [],
+    'policy' => ['mode' => 'evaluation', 'grading' => ['rule' => 'firstTry', 'scale' => 20, 'arrondi' => 0.5]],
+    'attempts' => [
+        ['itemSeed' => "qcm|$idQcm|0", 'stepId' => 's', 'correct' => false, 'attemptIndex' => 0, 'credit' => 0,
+         'qcm' => ['id' => $idQcm, 'rang' => 0]],
+        ['itemSeed' => "qcm|$idQcm|1", 'stepId' => 's', 'correct' => false, 'attemptIndex' => 0, 'credit' => 0.5,
+         'qcm' => ['id' => $idQcm, 'rang' => 1]]]], null, fn ($id, $rang) => $rang === 0 ? null : 0.5);
+verifier('LE REJUGEMENT SORT LA QUESTION NEUTRALISÉE DU BARÈME : 0,5 sur 1 fait 10/20, et non 5/20',
+    $rejugeNeutre['note'] == 10, json_encode($rejugeNeutre['note']));
+$r = json('/teacher/qcm', ['action' => 'neutraliser', 'id' => $idQcm, 'rang' => 0, 'neutre' => false], $jetonProf);
+verifier('REMETTRE LA QUESTION rend la note d\'avant, rien n\'a été perdu',
+    $r['code'] === 200 && ($copieEmma()['total'] ?? null) == 2 && ($copieEmma()['points'] ?? null) == 0.5);
+json('/teacher/qcm', ['action' => 'supprimer', 'id' => $idBis], $jetonProf);
+
 // LE CRÉDIT, RÈGLE PAR RÈGLE (remarques 97 et 100).
 $q1 = normaliserQcm($unQcm)['qcm']['questions'][0];
 $q2 = normaliserQcm($unQcm)['qcm']['questions'][1];

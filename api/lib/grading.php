@@ -127,6 +127,12 @@ function gradeRun(array $run, ?array $policyOverride = null, ?callable $creditQc
         }
         return false;
     };
+    // UNE QUESTION DE QCM NEUTRALISÉE SORT DU BARÈME : le juge rend null pour
+    // elle (`rejugeurQcm`), et on ne la compte ni juste ni fausse — sur cinq
+    // questions dont une neutralisée, quatre sur quatre fait 20/20.
+    $neutralisee = fn(array $i): bool => isset($i['qcm']) && $creditQcm
+        && $creditQcm($i['qcm']['id'], $i['qcm']['rang']) === null;
+    $items = array_filter($items, fn($i) => !$neutralisee($i));
     $questions = array_values(array_filter($items,
         fn($i) => !$i['partiel'] && !$estBonus($i['stepId'])));
 

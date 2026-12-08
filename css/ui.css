@@ -6772,6 +6772,13 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .ec-qcm-repartition { margin: 4px 0 0; font-variant-numeric: tabular-nums; color: var(--text-main); }
 .ec-qcm-choix { white-space: nowrap; }
 .ec-qcm-choix--juste { color: var(--success-texte); font-weight: 800; }
+/* LE LOT 3 DU QCM (remarque 101) : les gestes d'après la lecture du bilan.
+   Une question neutralisée garde sa répartition, en pointillés : c'est elle
+   qui a montré que la question était mal posée. */
+.ec-qcm-gestes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.ec-auto-question--neutre { border-left-color: var(--border); border-left-style: dashed; }
+.ec-qcm-neutre { font-size: .8rem; font-weight: 700; color: var(--text-muted); margin-left: 6px; }
+.ec-qcm-neutraliser { margin-top: 4px; font-size: .84rem; }
 .ec-auto-q-corps .figure-wrap { max-width: 320px; }
 .ec-auto-q-corps svg { width: 100%; height: auto; }
 @media (max-width: 640px) {

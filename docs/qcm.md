@@ -115,7 +115,45 @@ navigateur :
   identifiant ; les copies déjà rendues gardent leur correction, et la
   fenêtre le dit.
 
-Restent : l'éditeur question par question, Mes questions et les questions du
-catalogue figées (lot 2) ; neutraliser une question, la colonne Pronote et
-« refaire pour ceux qui ont raté » (lot 3) ; le papier (lot 4).
+**Puis (8 décembre) — les lots 2, 3 et 4.** Rémy, remarque 101 : « Bah non
+il faut faire 2,3,4 » ; remarque 102, devant la fenêtre du lot 1 : « parce que
+là c'est léger quand même... ».
+
+- **Lot 2, la fenêtre refaite** (`ui/fenetreQcm.js`, modèle dans
+  `core/qcm.js`). « Mes QCM » en accueil : questions, copies rendues, date, et
+  Ajouter à la séance · Modifier · Dupliquer · Imprimer · Retirer. Le
+  compositeur : une CARTE par question, la lettre d'une proposition se touche
+  pour la marquer bonne (verte), le « pourquoi » à côté de chaque leurre,
+  monter, descendre, dupliquer, retirer ; « Voir comme l'élève ». À droite,
+  trois sources : Coller une liste (le geste du lot 1), Mes questions (toutes
+  celles de vos QCM, une fois chacune — action `banque`), Du catalogue (on
+  tire des questions d'un exercice et on les FIGE ; seuls sont proposés les
+  exercices qui donnent des questions à choix sans dessin). Le pied reste
+  visible : réglages, état, enregistrer.
+- **Lot 3, après le bilan** (`ui/bilanQcm.js`). « Neutraliser cette question »
+  sous chaque question du bilan : elle sort du barème pour toutes les copies,
+  déjà rendues comprises — le serveur RELIT chaque copie à travers la liste
+  (`neutraliserCopie`), donc « Remettre dans la note » rend la note d'avant ;
+  la note rejugée l'exclut (`rejugeurQcm` rend null, `gradeRun` la sort),
+  l'élève la voit en pointillés, « neutralisée par ton professeur ». « Notes
+  pour Pronote » : la colonne dans l'ordre de Pronote (nom de famille
+  d'abord), sur 20, 10 ou le total, « Abs » sans copie, à copier ou en CSV.
+  « Refaire pour ceux qui ont raté » : sous un seuil (10/20), pas ceux qui
+  n'ont pas rendu ; les questions ratées par la classe ou tout le QCM ; un QCM
+  « — reprise » donné à chacun par son nom.
+- **Lot 4, le papier** (`ui/impressionQcm.js`). Le sujet (fractions
+  empilées, comme sur toutes les fiches), sa grille-réponse sur une page à
+  part (case ronde : une bonne réponse, carrée : plusieurs), les sujets A et
+  B (questions et propositions mélangées, même clé — `sujetsPapier`), et le
+  corrigé du professeur, bonnes cases noircies, avec le barème.
+
+Mesuré au navigateur (`tools/tmp/qcm2/`) : composer à la main, coller,
+reprendre, tirer du catalogue, enregistrer ; au téléphone, rien ne déborde et
+le bouton reste visible ; neutraliser (2/4 → 2/3), Pronote (DURAND 6,67 · MARTIN
+Abs · ROUX 20), la reprise qui n'arrive qu'à Léa ; le PDF de huit pages,
+regardé page par page.
+
+Restent, si Rémy le veut : la banque partagée entre professeurs (« pas tout de
+suite », remarque 100) ; saisir au clavier les réponses d'une grille papier ;
+un chronomètre facultatif.
 

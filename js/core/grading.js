@@ -37,6 +37,10 @@ export function gradeRun(run, policyOverride = null) {
     // tentatives sur le même item ne comptent que pour une question.
     const items = new Map();
     for (const a of attempts) {
+        // UNE QUESTION DE QCM NEUTRALISÉE SORT DU BARÈME (remarque 101, lot 3) :
+        // ni juste ni fausse, elle n'existe plus pour la note. Le serveur fait
+        // de même en rejugeant (`rejugeurQcm`, api/index.php).
+        if (a.qcm && a.qcm.neutralisee) continue;
         const key = a.itemSeed || `${a.stepId || ''}|${a.questionText || ''}`;
         if (!items.has(key)) {
             items.set(key, {

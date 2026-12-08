@@ -2474,13 +2474,20 @@ function qcmBilanHtml() {
     const fr = (x) => String(x ?? '—').replace('.', ',');
     const lettre = (k) => String.fromCharCode(65 + k);
     return qcms.map(q => {
-        const dabord = q.questions.filter(x => x.copies && x.reussite < 0.5)
+        // UNE QUESTION NEUTRALISÉE N'EST PAS « À REPRENDRE » : on l'a retirée
+        // parce qu'elle était mal posée, pas parce que la notion manque.
+        const dabord = q.questions.filter(x => x.copies && !x.neutralisee && x.reussite < 0.5)
             .sort((a, b) => a.reussite - b.reussite).slice(0, 3);
+        const neutres = q.questions.filter(x => x.neutralisee).length;
         return `<section class="ec-bloc" data-qcm-bilan>
         <h3 class="ec-h3">${esc(q.titre)}</h3>
         <p class="ec-note ec-note--bloc">${q.copies} copie${q.copies > 1 ? 's' : ''} rendue${q.copies > 1 ? 's' : ''}
-            — moyenne ${fr(q.moyenne)} / ${fr(q.total)}.
+            — moyenne ${fr(q.moyenne)} / ${fr(q.total)}${neutres ? ` (${neutres} question${neutres > 1 ? 's' : ''} neutralisée${neutres > 1 ? 's' : ''})` : ''}.
             ${dabord.length ? `À reprendre d'abord : ${dabord.map(x => `<b>question ${x.rang + 1}</b>`).join(', ')}.` : ''}</p>
+        <div class="ec-qcm-gestes">
+            <button type="button" class="ec-bouton ec-bouton--doux" data-qcm-pronote="${esc(q.id)}">Notes pour Pronote</button>
+            <button type="button" class="ec-bouton ec-bouton--doux" data-qcm-reprise="${esc(q.id)}">Refaire pour ceux qui ont raté</button>
+        </div>
         <ol class="ec-auto-questions">${q.questions.map(x => {
             // LE TAUX RÉEL, et non un compte arrondi : une question réussie à
             // moitié (note partielle) n'est pas une question réussie — arrondie,
@@ -2488,14 +2495,20 @@ function qcmBilanHtml() {
             const fausses = x.propositions.filter(p => !p.juste && p.n > 0).sort((a, b) => b.n - a.n);
             const pire = fausses[0];
             const kPire = pire ? x.propositions.indexOf(pire) : -1;
-            return `<li class="ec-auto-question ec-auto-question--${niveauDuTaux(Math.round((x.reussite || 0) * 100), x.copies ? 100 : 0)}" value="${x.rang + 1}">
-                <div class="ec-auto-q-texte">${afficherEnColonnes(x.texte)}</div>
+            // UNE QUESTION NEUTRALISÉE garde sa répartition — c'est elle qui
+            // a montré qu'elle était mal posée —, mais elle se dit hors barème.
+            return `<li class="ec-auto-question ec-auto-question--${x.neutralisee ? 'neutre'
+                : niveauDuTaux(Math.round((x.reussite || 0) * 100), x.copies ? 100 : 0)}" value="${x.rang + 1}">
+                <div class="ec-auto-q-texte">${afficherEnColonnes(x.texte)}${x.neutralisee
+                    ? ' <span class="ec-qcm-neutre">neutralisée — hors barème</span>' : ''}</div>
                 <p class="ec-qcm-repartition">${x.propositions.map((p, k) => `<span class="ec-qcm-choix${p.juste ? ' ec-qcm-choix--juste' : ''}">${
                     lettre(k)}&nbsp;${p.n}${p.juste ? '&nbsp;✓' : ''}</span>`).join(' · ')}${
                     x.vides ? ` · <span class="ec-qcm-choix">sans réponse&nbsp;${x.vides}</span>` : ''}${
                     x.nsp ? ` · <span class="ec-qcm-choix">je ne sais pas&nbsp;${x.nsp}</span>` : ''}</p>
                 ${pire ? `<p class="ec-auto-fausses">${pire.n} élève${pire.n > 1 ? 's ont' : ' a'} choisi ${lettre(kPire)}
                     (${afficherEnColonnes(pire.texte)})${pire.pourquoi ? ` : ${afficherEnColonnes(pire.pourquoi)}` : ''}.</p>` : ''}
+                <button type="button" class="ec-lien ec-qcm-neutraliser" data-qcm-neutre="${esc(q.id)}|${x.rang}|${x.neutralisee ? 0 : 1}">${
+                    x.neutralisee ? 'Remettre dans la note' : 'Neutraliser cette question'}</button>
             </li>`;
         }).join('')}</ol>
     </section>`;
@@ -4986,7 +4999,9 @@ async function brancher(e, redessiner) {
         + '[data-feuilles-reprise], [data-feuilles-parents],'
         + '[data-outil], [data-forme-direct], [data-gerer],'
         + '[data-libre-ajout], [data-libre-retire],'
-        + '[data-effacer-signal]');
+        + '[data-effacer-signal],'
+        // LE LOT 3 DU QCM (remarque 101) : neutraliser, Pronote, la reprise.
+        + '[data-qcm-neutre], [data-qcm-pronote], [data-qcm-reprise]');
     if (!el) return;
     const d = el.dataset;
 
@@ -5154,6 +5169,26 @@ async function brancher(e, redessiner) {
             nommer: nomDExercice
         });
         showToast('Le bilan est dans vos téléchargements.', 'success');
+        return;
+    }
+
+    // ── LE LOT 3 DU QCM — voir ui/bilanQcm.js ─────────────────────────────
+    if (d.qcmNeutre || d.qcmPronote || d.qcmReprise) {
+        const m = await import('./bilanQcm.js');
+        const classe = vue.classe || {};
+        if (d.qcmNeutre) {
+            const [id, rang, neutre] = d.qcmNeutre.split('|');
+            const ok = await m.neutraliserQuestion(id, Number(rang), neutre === '1');
+            if (ok) {
+                const r = await auServeur('/teacher/qcm', { action: 'bilanClasse', classId: classe.id });
+                vue.bilanQcm = r.erreur ? { erreur: r.erreur } : r;
+                redessiner();
+            }
+            return;
+        }
+        if (d.qcmPronote) { await m.ouvrirNotesPronote(d.qcmPronote, classe); return; }
+        const bilan = ((vue.bilanQcm && vue.bilanQcm.qcms) || []).find(x => x.id === d.qcmReprise);
+        if (bilan) await m.ouvrirRepriseQcm(bilan, classe);
         return;
     }
 

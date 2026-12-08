@@ -174,3 +174,294 @@ export function enTexte(qcm) {
         ...(q.explication ? [`Explication : ${q.explication}`] : [])
     ].join('\n')).join('\n\n');
 }
+
+// ── L'ÉDITEUR QUESTION PAR QUESTION ──────────────────────────────────────
+//
+// Rémy, remarque 102, devant la fenêtre du lot 1 : « parce que là c'est léger
+// quand même... ». Elle n'offrait qu'une zone de texte, et écrire un QCM y
+// demandait d'apprendre une syntaxe. Le geste principal devient celui d'un
+// outil de composition : une carte par question, une case « bonne réponse »
+// par proposition. « Coller une liste » reste, comme une source parmi
+// d'autres. Tout ce qui suit est sans DOM : l'écran (ui/fenetreQcm.js) ne
+// fait que dessiner ce que ces fonctions décident.
+
+/** Au-delà, le serveur refuse : voir `normaliserQcm` dans api/lib/qcm.php. */
+export const MAX_QUESTIONS = 60;
+export const MAX_PROPOSITIONS = 8;
+
+/**
+ * UNE QUESTION NEUVE, AVEC SES QUATRE CASES DÉJÀ LÀ. Un QCM de collège a
+ * presque toujours quatre propositions ; les cases vides ne partent pas au
+ * serveur (`questionsAEnregistrer`), donc en offrir quatre ne coûte rien à
+ * celui qui n'en veut que trois.
+ */
+export function questionVide(n = 4) {
+    return {
+        texte: '',
+        propositions: Array.from({ length: n }, () => ({ texte: '', juste: false, pourquoi: '' })),
+        explication: ''
+    };
+}
+
+const rempli = (s) => String(s ?? '').trim() !== '';
+
+/** Les propositions qu'on a écrites — les cases vides ne comptent pas. */
+export const propositionsRemplies = (q) => (q.propositions || []).filter(p => rempli(p.texte));
+
+/** Une carte qu'on n'a pas touchée : elle ne bloque rien, elle ne part pas. */
+export const questionVierge = (q) => !rempli(q.texte) && !rempli(q.explication)
+    && !(q.propositions || []).some(p => rempli(p.texte) || rempli(p.pourquoi));
+
+/**
+ * CE QUI EMPÊCHE D'ENREGISTRER UNE QUESTION, dit en une phrase chacun. Les
+ * mêmes refus que le serveur (`normaliserQcm`), dits AVANT d'envoyer, sous la
+ * carte qui les porte — et non au bas d'une fenêtre où l'on cherche laquelle.
+ */
+export function problemesDeLaQuestion(q) {
+    if (questionVierge(q)) return [];
+    const dits = [];
+    if (!rempli(q.texte)) dits.push('Il manque l\'énoncé.');
+    const remplies = propositionsRemplies(q);
+    if (remplies.length < 2) dits.push('Il faut au moins deux propositions écrites.');
+    if ((q.propositions || []).some(p => p.juste && !rempli(p.texte))) {
+        dits.push('Une case cochée « bonne réponse » est vide.');
+    } else if (remplies.length >= 2 && !remplies.some(p => p.juste)) {
+        dits.push('Cochez la bonne réponse (ou les bonnes).');
+    }
+    return dits;
+}
+
+/** Les questions telles qu'elles partent : sans cartes vierges ni cases vides. */
+export function questionsAEnregistrer(questions) {
+    return (questions || []).filter(q => !questionVierge(q)).map(q => ({
+        texte: String(q.texte).trim(),
+        propositions: propositionsRemplies(q).map(p => ({
+            texte: String(p.texte).trim(), juste: !!p.juste, pourquoi: String(p.pourquoi || '').trim()
+        })),
+        explication: String(q.explication || '').trim()
+    }));
+}
+
+/**
+ * LE QCM EST-IL PRÊT ? Une phrase pour le pied de la fenêtre, et la liste des
+ * cartes à reprendre. Une seule phrase à la fois : la première chose à faire.
+ */
+export function etatDuQcm(titre, questions) {
+    const a = questionsAEnregistrer(questions);
+    const problemes = (questions || []).map((q, rang) => ({ rang, dits: problemesDeLaQuestion(q) }))
+        .filter(x => x.dits.length);
+    const n = a.length;
+    let dit;
+    if (!n) dit = 'Écrivez une première question.';
+    else if (problemes.length) {
+        dit = `${problemes.length === 1 ? `La question ${problemes[0].rang + 1}` : `${problemes.length} questions`} `
+            + `${problemes.length === 1 ? 'est' : 'sont'} à compléter.`;
+    } else if (!rempli(titre)) dit = 'Il manque un titre.';
+    else if (n > MAX_QUESTIONS) dit = `${n} questions : c'est ${n - MAX_QUESTIONS} de trop (${MAX_QUESTIONS} au plus).`;
+    else dit = `${n} question${n > 1 ? 's' : ''} prête${n > 1 ? 's' : ''}.`;
+    const pret = n > 0 && !problemes.length && rempli(titre) && n <= MAX_QUESTIONS;
+    return { pret, dit, problemes, n };
+}
+
+/** Déplacer une question d'un cran (`sens` = −1 ou +1), sans toucher à l'original. */
+export function deplacer(liste, i, sens) {
+    const j = i + sens;
+    if (j < 0 || j >= liste.length) return liste.slice();
+    const copie = liste.slice();
+    [copie[i], copie[j]] = [copie[j], copie[i]];
+    return copie;
+}
+
+/** Une copie profonde : dupliquer une carte ne doit pas lier les deux. */
+export const dupliquerQuestion = (q) => JSON.parse(JSON.stringify(q));
+
+/**
+ * LA SIGNATURE D'UNE QUESTION — pour ne pas proposer deux fois la même dans
+ * « Mes questions », ni rajouter celle qui est déjà dans le QCM. L'énoncé et
+ * les propositions, sans la casse ni les espaces ; pas la clé : la même
+ * question corrigée autrement reste la même question à reprendre.
+ */
+export function signatureDe(q) {
+    const n = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+    return `${n(q.texte)}|${propositionsRemplies(q).map(p => n(p.texte)).join('|')}`;
+}
+
+/** Un texte sans balises, pour ce qui vient d'un générateur. */
+const sansBalises = (s) => String(s ?? '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/?[a-z][^>]*>/gi, '')
+    .replace(/&nbsp;/g, ' ').replace(/&minus;/g, '−').replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ').trim();
+
+/**
+ * UNE QUESTION DU CATALOGUE, FIGÉE DANS UN QCM.
+ *
+ * Le QCM a besoin d'une question qui ne bouge plus : toute la classe compose
+ * sur le même énoncé, et la clé est rangée au serveur. On prend donc une
+ * question tirée par un générateur et on la RECOPIE — énoncé, propositions,
+ * bonne réponse, le « pourquoi » de chaque leurre, l'explication. Elle ne se
+ * retire plus jamais.
+ *
+ * CE QUI NE PASSE PAS, et pourquoi (la raison est montrée au professeur) :
+ *   · une question SANS propositions — une saisie ne devient pas un QCM sans
+ *     qu'on invente des leurres, et des leurres inventés n'apprennent rien ;
+ *   · une question qui porte un DESSIN — un QCM n'emporte que du texte, et
+ *     « mesure l'angle ci-dessous » sans l'angle n'a pas de réponse.
+ *
+ * @param {Object} item un item de `makeItem`
+ * @param {function} texteDeChoix voir core/apercuChoix.js (passé pour rester sans import d'écran)
+ * @returns {{question?: Object, raison?: string}}
+ */
+export function questionDepuisItem(item, texteDeChoix) {
+    const p = (item && item.prompt) || {};
+    if (/<svg|<img|<canvas/i.test(String(p.html || ''))) return { raison: 'dessin' };
+    const choix = Array.isArray(item && item.choices) ? item.choices : [];
+    if (choix.length < 2) return { raison: 'saisie' };
+    const texte = sansBalises(p.text || '');
+    if (!texte) return { raison: 'saisie' };
+    const propositions = choix.slice(0, MAX_PROPOSITIONS).map(c => ({
+        texte: sansBalises(texteDeChoix(c)), juste: !!c.correct, pourquoi: sansBalises(c.why || '')
+    }));
+    if (!propositions.some(x => x.juste) || propositions.some(x => !x.texte)) return { raison: 'saisie' };
+    // DEUX PROPOSITIONS QUI S'ÉCRIVENT PAREIL se distinguaient peut-être par
+    // un dessin ; en texte, l'élève ne saurait pas laquelle cocher.
+    if (new Set(propositions.map(x => x.texte)).size < propositions.length) return { raison: 'dessin' };
+    return { question: { texte, propositions, explication: sansBalises(item.explanation || '') } };
+}
+
+// ── LOT 3 : LA COLONNE PRONOTE, ET LA REPRISE ────────────────────────────
+//
+// Remarque 101 : « il faut faire 2,3,4 ». Le lot 3 porte trois gestes du
+// bilan : neutraliser une question (au serveur, `neutraliserCopie`), recopier
+// les notes dans Pronote, et redonner le QCM à ceux qui l'ont raté.
+
+const sansAccents = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/**
+ * LA CLÉ DE TRI DE PRONOTE : le nom de famille d'abord.
+ *
+ * Pronote range une classe par NOM. AtoutMath garde un nom en une chaîne, et
+ * de deux formes :
+ *   · « DURAND Léa » — la liste de Pronote importée : les mots en CAPITALES
+ *     du début sont le nom, et c'est le seul cas où on le SAIT ;
+ *   · « Léa Durand » — tapé à la main : on prend le dernier mot pour le nom.
+ * La seconde est une supposition ; c'est pourquoi l'écran montre chaque nom à
+ * côté de sa note, pour qu'on vérifie avant de coller.
+ */
+export function cleDePronote(nom) {
+    const mots = String(nom ?? '').trim().split(/\s+/).filter(Boolean);
+    const capitales = (m) => m.length > 1 && /\p{L}/u.test(m) && m === m.toUpperCase();
+    let i = 0;
+    while (i < mots.length && capitales(mots[i])) i++;
+    let famille, prenom;
+    if (i > 0) { famille = mots.slice(0, i); prenom = mots.slice(i); }
+    else { famille = mots.slice(-1); prenom = mots.slice(0, -1); }
+    return `${sansAccents(famille.join(' '))} ${sansAccents(prenom.join(' '))}`.trim();
+}
+
+/** « 13,5 » : la note sur `sur` (ou sur le total quand `sur` est nul), au centième. */
+export function noteSur(points, total, sur) {
+    if (points === null || points === undefined || !total) return null;
+    const v = sur ? (Number(points) / Number(total)) * sur : Number(points);
+    return Math.round(v * 100) / 100;
+}
+
+const ecrire = (v) => String(v).replace('.', ',');
+
+/**
+ * LA COLONNE À COLLER DANS PRONOTE — dans l'ordre de Pronote, une note par
+ * ligne, « Abs » pour qui n'a pas rendu (le code d'absence que Pronote lit
+ * dans une colonne de notes).
+ *
+ * @param {Array<{nom:string, points:?number, total:number}>} eleves
+ * @param {number} sur 20, ou 0 pour « sur le total du QCM »
+ */
+export function colonnePronote(eleves, sur = 20) {
+    return (eleves || []).slice()
+        .sort((a, b) => cleDePronote(a.nom).localeCompare(cleDePronote(b.nom), 'fr'))
+        .map(e => {
+            const n = noteSur(e.points, e.total, sur);
+            return { id: e.id, nom: e.nom, note: n, texte: n === null ? 'Abs' : ecrire(n) };
+        });
+}
+
+/** Le CSV de la colonne : nom ; note — séparé par des points-virgules, avec le BOM d'Excel. */
+export function csvPronote(lignes, titre, sur) {
+    const cellule = (t) => (/[;"\n]/.test(t) ? `"${String(t).replace(/"/g, '""')}"` : String(t));
+    return '﻿' + [`Élève;${cellule(`${titre} (sur ${sur || 'le total'})`)}`,
+        ...lignes.map(l => `${cellule(l.nom)};${l.texte}`)].join('\r\n') + '\r\n';
+}
+
+/**
+ * QUI REFAIT LE QCM : ceux qui l'ont rendu sous le seuil. PAS CEUX QUI NE
+ * L'ONT PAS RENDU — la règle du rattrapage (`aRattraper`, core/seances.js) :
+ * leur problème n'est pas la notion, c'est qu'ils n'ont pas composé.
+ *
+ * @param {number} seuil sur 20
+ */
+export function aReprendre(eleves, seuil = 10) {
+    return (eleves || []).filter(e => e.points !== null && e.points !== undefined && e.total
+        && noteSur(e.points, e.total, 20) < seuil);
+}
+
+/** Les questions à reprendre : réussies par moins de la moitié de la classe, non neutralisées. */
+export const questionsRatees = (bilan) => ((bilan && bilan.questions) || [])
+    .filter(q => q.copies && !q.neutralisee && q.reussite < 0.5).map(q => q.rang);
+
+// ── LOT 4 : LE PAPIER ────────────────────────────────────────────────────
+//
+// Remarque 101 : « il faut faire 2,3,4 ». Le QCM s'imprime : le sujet, une
+// grille-réponse où l'élève coche, et le corrigé du professeur. Avec deux
+// sujets, A et B, deux voisins de table n'ont ni les questions ni les
+// propositions dans le même ordre — c'est la parade ordinaire, et elle ne
+// coûte rien quand c'est la machine qui mélange et qui fait les deux grilles.
+
+/** Une graine entière tirée d'un texte (FNV-1a) : le sujet B est le même à chaque impression. */
+function graineDe(texte) {
+    let h = 2166136261;
+    for (const c of String(texte)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+}
+
+/** Un mélange reproductible, et jamais l'ordre de départ quand il y a de quoi changer. */
+function melangerAvec(liste, graine) {
+    const a = liste.slice();
+    let x = graine || 1;
+    for (let i = a.length - 1; i > 0; i--) {
+        x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+        const j = x % (i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    // LE MÊME ORDRE QUE LE SUJET A NE SERAIT PAS UN SUJET B : on décale d'un cran.
+    if (a.length > 1 && a.every((v, i) => v === liste[i])) a.push(a.shift());
+    return a;
+}
+
+/**
+ * LES SUJETS À IMPRIMER. Le sujet A est le QCM tel que le professeur l'a
+ * écrit ; le sujet B en mélange les questions ET, dans chaque question, les
+ * propositions. Chaque proposition garde sa place d'origine (`origine`) : la
+ * clé est la même, seules les lettres changent.
+ *
+ * @param {{id?:string, titre:string, questions:Array}} qcm  le QCM AVEC sa clé (c'est le professeur qui imprime)
+ * @param {{deux?:boolean}} o
+ */
+export function sujetsPapier(qcm, { deux = false } = {}) {
+    const base = (qcm.questions || []).map((q, rang) => ({
+        rang, texte: q.texte, plusieurs: plusieursBonnes(q),
+        propositions: (q.propositions || []).map((p, k) => ({ texte: p.texte, juste: !!p.juste, origine: k }))
+    }));
+    const sujets = [{ nom: deux ? 'A' : '', questions: base }];
+    if (deux) {
+        const g = graineDe(`${qcm.id || qcm.titre}|B`);
+        const ordre = melangerAvec(base.map((_, i) => i), g);
+        sujets.push({ nom: 'B', questions: ordre.map((i, n) => {
+            const q = base[i];
+            const props = melangerAvec(q.propositions.map((_, k) => k), g + 7919 * (n + 1));
+            return { ...q, propositions: props.map(k => q.propositions[k]) };
+        }) });
+    }
+    return sujets;
+}
+
+/** « 1 : B · 2 : A, C » — le corrigé d'un sujet, en lettres. */
+export const corrigeEnLettres = (sujet) => sujet.questions.map((q, i) =>
+    `${i + 1} : ${q.propositions.map((p, k) => (p.juste ? lettreDe(k) : null)).filter(Boolean).join(', ')}`);

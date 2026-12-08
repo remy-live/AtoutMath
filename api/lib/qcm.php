@@ -80,6 +80,19 @@ function normaliserQcm(array $brut): array
     ], 'erreur' => null];
 }
 
+/**
+ * LA SIGNATURE D'UNE QUESTION : l'énoncé et les propositions, sans la casse ni
+ * les espaces. La même que `signatureDe` dans js/core/qcm.js — c'est elle qui
+ * dit « déjà dans ce QCM » à l'écran.
+ */
+function signatureQuestionQcm(array $q): string
+{
+    $n = fn ($t) => trim(preg_replace('/\s+/u', ' ', mb_strtolower((string) $t)) ?? '');
+    $props = array_map(fn ($p) => $n($p['texte'] ?? ''), array_values(array_filter(
+        (array) ($q['propositions'] ?? []), fn ($p) => trim((string) ($p['texte'] ?? '')) !== '')));
+    return $n($q['texte'] ?? '') . '|' . implode('|', $props);
+}
+
 /** Un ordre tiré d'une graine, stable : la même élève revoit le même sujet. */
 function qcmOrdre(int $n, string $graine): array
 {
@@ -196,7 +209,48 @@ function corrigerCopieQcm(array $qcm, array $reponses): array
         $questions[] = $c;
     }
     // LA NOTE NE DESCEND JAMAIS SOUS ZÉRO, même quand les fautes coûtent.
-    return ['questions' => $questions, 'points' => max(0.0, round($points, 2)), 'total' => $total];
+    return neutraliserCopie($qcm, ['questions' => $questions, 'points' => max(0.0, round($points, 2)), 'total' => $total]);
+}
+
+/** Les rangs des questions neutralisées de ce QCM. */
+function rangsNeutralises(array $qcm): array
+{
+    return array_values(array_unique(array_map('intval', (array) ($qcm['reglages']['neutralisees'] ?? []))));
+}
+
+/**
+ * NEUTRALISER, C'EST RETIRER UNE QUESTION DU BARÈME — après coup, pour tous.
+ *
+ * Remarque 101 (lot 3) : une question mal posée — deux bonnes réponses quand
+ * on en attendait une, un énoncé ambigu — ne doit plus compter, et cela pour
+ * TOUTES les copies, celles déjà rendues comprises. On ne touche pas à la
+ * copie gardée : on la RELIT à travers la liste des questions neutralisées,
+ * chaque fois qu'on la lit. Défaire la neutralisation rend donc la note
+ * d'avant, sans rien avoir perdu.
+ *
+ * La question reste dans la copie, marquée : l'élève la voit, et lit
+ * pourquoi elle ne compte pas. Les points et le total se recalculent sur les
+ * autres.
+ */
+function neutraliserCopie(array $qcm, array $corrige): array
+{
+    $neutres = rangsNeutralises($qcm);
+    if (!$neutres) return $corrige;
+    $points = 0.0;
+    $total = 0.0;
+    foreach ($corrige['questions'] ?? [] as $i => $q) {
+        $rang = (int) ($q['rang'] ?? -1);
+        $pts = (float) ($qcm['questions'][$rang]['points'] ?? 1);
+        if (in_array($rang, $neutres, true)) {
+            $corrige['questions'][$i]['neutralisee'] = true;
+            continue;
+        }
+        $points += (float) ($q['credit'] ?? 0) * $pts;
+        $total += $pts;
+    }
+    $corrige['points'] = max(0.0, round($points, 2));
+    $corrige['total'] = $total;
+    return $corrige;
 }
 
 /**
@@ -224,11 +278,15 @@ function bilanDUnQcm(array $qcm, array $copies): array
                 'juste' => $p['juste'], 'pourquoi' => $p['pourquoi'], 'n' => 0],
                 $q['propositions'], array_keys($q['propositions'])),
             'copies' => 0, 'vides' => 0, 'nsp' => 0, 'credit' => 0.0,
+            'neutralisee' => in_array((int) $rang, rangsNeutralises($qcm), true),
         ];
     }
     $points = 0.0;
     $total = 0.0;
     foreach ($copies as $c) {
+        // CHAQUE COPIE RELUE À TRAVERS LES NEUTRALISATIONS : la moyenne de la
+        // classe est celle des notes que les élèves lisent.
+        $c = neutraliserCopie($qcm, $c);
         $points += (float) ($c['points'] ?? 0);
         $total = (float) ($c['total'] ?? $total);
         foreach ($c['questions'] ?? [] as $cq) {

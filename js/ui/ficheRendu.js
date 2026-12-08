@@ -1225,7 +1225,11 @@ function largeurFraction(pdf, m) {
  *   case du PDF était l'ancienne ligne de réponse, qu'on vient de retirer
  *   parce qu'elle proposait un second endroit pour la même réponse.
  */
-function dessinerLigne(pdf, ligne, x0, y, o, avecFractions, champ) {
+// EXPORTÉE POUR LE QCM IMPRIMÉ (ui/impressionQcm.js) : ses énoncés et ses
+// propositions portent des fractions, et sur le papier aussi elles s'empilent
+// (« aucune fraction à plat », Rémy). Une seconde façon de les dessiner
+// finirait par ne plus ressembler à celle des fiches.
+export function dessinerLigne(pdf, ligne, x0, y, o, avecFractions, champ) {
     let x = x0;
     for (const m of morceauxLigne(ligne, avecFractions)) {
         if (m.texte !== undefined) {
