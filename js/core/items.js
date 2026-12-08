@@ -399,6 +399,14 @@ export function evaluate(item, given) {
     };
 }
 
+/**
+ * LA MARQUE QU'UN ÉNONCÉ POSE LÀ OÙ IL VEUT SA BARRE D'OUTILS — voir
+ * `enonceEtOutils` (activities/outils.js). Ici et non là-bas : un générateur
+ * qui importerait une activité tirerait l'écran dans des modules qui doivent
+ * pouvoir tourner sans lui.
+ */
+export const OUTILS_ICI = '<span data-outils-ici></span>';
+
 /** Aide de niveau `index`, ou null s'il n'y en a plus. */
 export function hintAt(item, index) {
     return item.hints && index < item.hints.length ? item.hints[index] : null;

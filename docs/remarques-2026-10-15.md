@@ -13193,3 +13193,40 @@ modèle de « Pose la Loupe ».
 - Mesure : `node tools/axesZerosEtLoupe.mjs` (32 vérifications, téléphone et
   poste). Épreuve : `tests/zerosEtLoupe.test.mjs` (9), vue tomber sur sept
   défauts remis.
+
+**Lot 3 accordé** (remarque 120) — Rémy : « oui vas-y pour le lot 3 » :
+illustrer les probabilités à deux épreuves par un arbre ou un tableau à double
+entrée (le lancer de deux dés).
+
+**Fait, remarque 120 — les deux épreuves dessinées (v1334)** :
+
+- **Avant** : aucune des six marches de « Probabilités : deux épreuves »
+  n'avait de dessin ; les indices disaient « Dessine l'arbre », « Fais le
+  tableau » — ils demandaient précisément ce qui n'était pas évident.
+- **Deux dés** : un bouton « 🎲 Le tableau » ouvre, gratuitement, le tableau à
+  double entrée VIDE (6 lignes, 6 colonnes : il ne dit que « 36 cases »). Le
+  premier indice le montre rempli des 36 sommes ; le second colore les cases
+  de la somme cherchée (ou la diagonale des doubles).
+- **Une pièce puis un dé** : un bouton « 🌳 L'arbre » ouvre l'arbre nu (2
+  branches, puis 6 au bout de chacune). Le premier indice y écrit les
+  probabilités, en colonnes ; le second colore les chemins cherchés.
+- **Deux tirages, avec ou sans remise** : l'indice montre l'arbre pondéré du
+  tableau noir. Sans remise, on y voit les branches du second tirage CHANGER
+  selon le premier (2/7 après une rouge, 3/7 après une bleue) — ce que
+  l'élève ne voit pas tout seul.
+- **« Au moins un »** : l'arbre « 6 / pas 6 » à chaque lancer, puis le SEUL
+  chemin du contraire coloré.
+- **Combien d'issues** : l'indice montre l'arbre dont on compte les bouts (ou
+  le tableau pour deux dés, plus lisible que 36 branches).
+- **Au téléphone, le bouton se loge à droite de la fraction-réponse.** Posé
+  sur une ligne à lui, il poussait « Valider » à 877 px sur un écran de 844 ;
+  à côté de la fraction, « Valider » reste à 830.
+- **Un défaut trouvé en regardant** : au second niveau de l'arbre, les six
+  « 1/6 » s'empilaient au même endroit. Ils sont maintenant au bout de chaque
+  branche, juste avant l'issue.
+- Mesure : `node tools/probasDessinees.mjs` (les six marches, téléphone et
+  poste, aucune fraction qui en chevauche une autre, rien qui sort du dessin).
+  Épreuve : `tests/probasDessinees.test.mjs` (9), vue tomber sur sept défauts
+  remis. Les tirages avec et sans remise finissaient déjà sous le bord d'un
+  téléphone avant ce lot (le dessin du sac) : je n'y ai rien ajouté dans
+  l'énoncé, et c'est à reprendre à part si tu veux.

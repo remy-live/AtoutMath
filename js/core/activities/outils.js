@@ -25,6 +25,7 @@
 //     meta.outils = [{ id, label, html }]
 
 import { brancherLaLoupe } from './loupeVolante.js';
+import { OUTILS_ICI } from '../items.js';
 
 const echapper = (s) => String(s == null ? '' : s)
     .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -38,6 +39,21 @@ export function barreOutils(item) {
     return `<div class="np-outils">${outils.map((o, i) =>
         `<button type="button" class="np-outil-btn" data-outil-i="${i}"
             aria-expanded="false">${echapper(o.label)}</button>`).join('')}</div>`;
+}
+
+/**
+ * L'ÉNONCÉ ET SA BARRE D'OUTILS — après lui, ou là où il la demande.
+ *
+ * MESURÉ au téléphone (remarque 120, les probabilités à deux épreuves) : la
+ * barre posée SOUS l'énoncé prenait une ligne à elle seule, et le bouton
+ * « Valider » du pavé passait de 825 à 877 px sur un écran de 844 — sous le
+ * bord. À droite de la fraction à remplir, il y avait pourtant 140 px vides.
+ * L'énoncé qui a cette place l'annonce par `OUTILS_ICI`, et la barre s'y loge.
+ */
+export function enonceEtOutils(html, item) {
+    const barre = barreOutils(item);
+    const h = String(html || '');
+    return h.includes(OUTILS_ICI) ? h.replace(OUTILS_ICI, barre) : h + barre;
 }
 
 /** Le panneau qui reçoit l'outil ouvert. À poser où l'on veut le voir s'ouvrir. */

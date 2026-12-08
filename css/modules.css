@@ -2303,6 +2303,37 @@ html[data-point="plus"] .pt-croix { display: none; }
 }
 .np-outil svg { max-width: 100%; height: auto; }
 
+/* ── LE TABLEAU ET L'ARBRE DES DEUX ÉPREUVES (remarque 120) ──────────────────
+   Rémy : « illustre avec un arbre par exemple pour le lancer de deux dés ou un
+   tableau, car c'est pas évident ». Les dessins viennent de
+   core/figuresProba.js ; ici, leurs couleurs — par jetons, pour le thème
+   sombre comme le clair. Ce qui est « marqué » (les cases d'une somme, le
+   chemin cherché) prend la couleur principale : c'est ce que l'indice montre. */
+.pdx-svg { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
+/* LA FRACTION AU MILIEU, LE BOUTON À SA DROITE — dans la place vide de sa
+   rangée. Posé sur une ligne à lui, il poussait « Valider » sous le bord d'un
+   téléphone (MESURÉ : 877 px pour un écran de 844). */
+.pp-reponse.pdx-avec-outil {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 10px;
+}
+.pdx-avec-outil > :first-child { grid-column: 2; }
+.pdx-avec-outil > .np-outils { grid-column: 3; justify-self: start; margin: 0; }
+.pdx-titre { fill: var(--text-muted); font-size: 12px; font-weight: 800; }
+.pdx-coin, .pdx-entete { fill: color-mix(in srgb, var(--primary) 12%, var(--bg-panel)); stroke: var(--border); }
+.pdx-entete-nb { fill: var(--text-main); font-size: 15px; font-weight: 900; }
+.pdx-case { fill: var(--bg-panel); stroke: var(--border); }
+.pdx-case--marquee { fill: color-mix(in srgb, var(--primary) 34%, var(--bg-panel)); stroke: var(--primary); stroke-width: 2; }
+.pdx-nb { fill: var(--text-main); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pdx-nb--marque { font-weight: 900; }
+.pdx-racine { fill: var(--text-main); }
+.pdx-branche { stroke: var(--text-muted); stroke-width: 1.6; }
+.pdx-branche--marquee { stroke: var(--primary); stroke-width: 3.4; }
+.pdx-noeud, .pdx-feuille { fill: var(--text-main); font-size: 14px; font-weight: 700; }
+.pdx-noeud--marque { fill: var(--primary); font-weight: 900; }
+.pdx-frac rect { fill: var(--bg-panel); stroke: var(--border); }
+.pdx-frac text { fill: var(--text-main); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pdx-frac line { stroke: var(--text-main); stroke-width: 1.2; }
+
 /* LE TABLEAU DE NUMÉRATION, ouvert par le bouton de la Chasse au Chiffre.
    Il est VIDE : c'est l'élève qui y place son nombre. Les colonnes sont donc
    toutes de la même largeur — un chiffre par case — et la seule chose que le

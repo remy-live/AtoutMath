@@ -15,7 +15,7 @@ import { state } from '../state.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../demoPointer.js';
 import { aideSelonEtat, reduireChoix, itemPeutAllerAuClavier,
     reponseEnPlusieursCases, itemPeutEtreChoisi } from '../aide.js';
-import { barreOutils, boiteOutils, brancherOutils, brancherCasesPosees } from './outils.js';
+import { enonceEtOutils, boiteOutils, brancherOutils, brancherCasesPosees } from './outils.js';
 import { meneurDemo } from '../meneurDemo.js';
 import { ampouleSvg, oeilSvg } from '../../ui/icones.js';
 
@@ -310,7 +310,7 @@ export function mount(container, session, opts = {}) {
         // pour afficher un tableau de numération pour placer son nombre ». Le
         // rappel parle de CE QU'ON LIT : il se range du côté de l'énoncé, et
         // non sous les bulles où il passerait pour une quatrième réponse.
-        container.innerHTML = `${mot}${item.prompt.html}${barreOutils(item)}`
+        container.innerHTML = `${mot}${enonceEtOutils(item.prompt.html, item)}`
             + `${boiteOutils(item)}${context}${wrapped}${hintBar(session)}`;
 
         const cells = [...container.querySelectorAll(`[data-idx]`)];

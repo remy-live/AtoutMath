@@ -20,7 +20,7 @@ import { regTimeout } from '../timers.js';
 import { afficherEnColonnes } from '../maths/fractionColonne.js';
 import { espacerMilliers, FINE } from '../nombres.js';
 import { hintBar, wireHint } from './choice.js';
-import { barreOutils, boiteOutils, brancherOutils } from './outils.js';
+import { enonceEtOutils, boiteOutils, brancherOutils } from './outils.js';
 import { armerLesZeros } from './zerosAjoutes.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../demoPointer.js';
 import { meneurDemo } from '../meneurDemo.js';
@@ -382,8 +382,7 @@ export function mount(container, session, opts = {}) {
             <div class="numpad-layout">
                 <div class="numpad-context">
                     ${avis ? `<div class="numpad-avis">${avis}</div>` : ''}
-                    ${item.prompt.html}
-                    ${barreOutils(item)}
+                    ${enonceEtOutils(item.prompt.html, item)}
                     ${boiteOutils(item)}</div>
                 <div class="numpad-panel">
                     ${propositions(item) ? `<div class="np-choix" role="group"

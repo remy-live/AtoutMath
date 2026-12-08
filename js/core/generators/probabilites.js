@@ -33,12 +33,13 @@
 //
 // Pur : aucune dépendance au DOM, il se teste sous Node.
 
-import { makeItem, finalizeChoices } from '../items.js';
+import { makeItem, finalizeChoices, OUTILS_ICI } from '../items.js';
 import {
     paramMarches, marchesCochees, marcheAuRang, conseilProgression, totalDe
 } from '../progression.js';
 import { pgcd } from '../arithmetique.js';
 import { enFrancais } from '../statistiques.js';
+import { tableauDeuxDesSvg, arbreSvg } from '../figuresProba.js';
 
 const S_VOCABULAIRE = 'don.proba.vocabulaire';
 const S_CALCULER = 'don.proba.calculer';
@@ -80,6 +81,20 @@ const SACS = [
     { contenant: 'Une trousse', objets: 'stylos', un: 'un stylo', genre: 'm',
         couleurs: ['bleus', 'verts', 'rouges'], singulier: ['bleu', 'vert', 'rouge'] }
 ];
+
+// ── LES DESSINS DES DEUX ÉPREUVES (remarque 120) — voir core/figuresProba.js ──
+
+/** Le tableau vide des deux dés, en outil : gratuit, il ne dit que « 36 cases ». */
+const OUTIL_TABLEAU = () => ({ id: 'tableau', label: '🎲 Le tableau',
+    html: tableauDeuxDesSvg() });
+
+const PF_ = ['Pile', 'Face'];
+/** L'arbre d'une pièce puis d'un dé à 6 faces. */
+const arbrePieceDe = ({ probas = false, marquer } = {}) => arbreSvg({
+    premiers: PF_.map(nom => ({ nom, p: [1, 2] })),
+    seconds: () => Array.from({ length: 6 }, (v, k) => ({ nom: String(k + 1), p: [1, 6] })),
+    probas, marquer
+});
 
 const ROUES = [
     { nom: 'Une roue de loterie', secteurs: 'secteurs', un: 'un secteur', genre: 'm',
@@ -504,18 +519,21 @@ export function question(etape, rng) {
         // L'ARBRE SE COMPTE PAR UNE MULTIPLICATION. La faute : ajouter —
         // « une pièce et un dé, 2 + 6 = 8 issues ». Elle se reconnaît au
         // nombre tapé, et le diagnostic la nomme.
+        const PF = ['Pile', 'Face'];
+        const DE = (n) => Array.from({ length: n }, (v, k) => String(k + 1));
+        const RVB = ['rouge', 'verte', 'bleue'];
         const S = [
             { fait: 'On lance une pièce, puis un dé à 6 faces', a: 2, b: 6,
-                exemple: '(Pile ; 1), (Pile ; 2)… (Face ; 6)' },
+                exemple: '(Pile ; 1), (Pile ; 2)… (Face ; 6)', noms: [PF, DE(6)] },
             { fait: 'On lance deux dés à 6 faces, l\'un après l\'autre', a: 6, b: 6,
-                exemple: '(1 ; 1), (1 ; 2)… (6 ; 6)' },
+                exemple: '(1 ; 1), (1 ; 2)… (6 ; 6)', tableau: true },
             { fait: 'On lance un dé à 4 faces, puis une pièce', a: 4, b: 2,
-                exemple: '(1 ; Pile), (1 ; Face)… (4 ; Face)' },
+                exemple: '(1 ; Pile), (1 ; Face)… (4 ; Face)', noms: [DE(4), PF] },
             { fait: 'On fait tourner une roue de 5 secteurs numérotés, puis on lance une pièce', a: 5, b: 2,
-                exemple: '(1 ; Pile)… (5 ; Face)' },
+                exemple: '(1 ; Pile)… (5 ; Face)', noms: [DE(5), PF] },
             { fait: 'Un sac contient une boule rouge, une verte et une bleue. On en tire une, '
                 + 'on la remet, et on en tire une seconde', a: 3, b: 3,
-                exemple: '(rouge ; rouge), (rouge ; verte)… (bleue ; bleue)' }
+                exemple: '(rouge ; rouge), (rouge ; verte)… (bleue ; bleue)', noms: [RVB, RVB] }
         ];
         const c = choisir(S, rng);
         const n = c.a * c.b;
@@ -528,9 +546,21 @@ export function question(etape, rng) {
                     + `épreuve se combine avec chacune des ${c.b} de la seconde : on multiplie.` }],
             pourquoi: `Chacune des ${c.a} issues de la première épreuve se combine avec chacune des `
                 + `${c.b} de la seconde : ${c.a} × ${c.b} = ${n} issues — ${c.exemple}.`,
-            aide: 'Dessine l\'arbre : une branche par issue de la première épreuve, et au bout de '
-                + 'CHACUNE, autant de branches que la seconde a d\'issues.',
-            aide2: 'On compte les bouts de branches. Ce n\'est pas une addition.'
+            aide: c.tableau
+                ? 'Fais le tableau : une ligne par face du premier dé, une colonne par face du '
+                    + 'second. Chaque case est une issue.'
+                : 'Dessine l\'arbre : une branche par issue de la première épreuve, et au bout de '
+                    + 'CHACUNE, autant de branches que la seconde a d\'issues.',
+            aide2: c.tableau
+                ? 'On compte les cases : 6 lignes de 6. Ce n\'est pas une addition.'
+                : 'On compte les bouts de branches. Ce n\'est pas une addition.',
+            // LE DESSIN DE L'INDICE (remarque 120) : l'arbre lui-même, sans
+            // probabilités — les bouts de branches se comptent. Deux dés, c'est
+            // 36 bouts : le tableau les range mieux qu'un arbre illisible.
+            schemas: [c.tableau
+                ? tableauDeuxDesSvg()
+                : arbreSvg({ premiers: c.noms[0].map(nom => ({ nom })),
+                    seconds: () => c.noms[1].map(nom => ({ nom })) })]
         };
     }
 
@@ -551,7 +581,9 @@ export function question(etape, rng) {
                     + `possibles : ${fractionEtSimple(6, 36)}.`,
                 aide: 'Fais le tableau à double entrée : 6 lignes pour le premier dé, 6 colonnes '
                     + 'pour le second, 36 cases en tout.',
-                aide2: 'Les doubles sont sur la diagonale du tableau.'
+                aide2: 'Les doubles sont sur la diagonale du tableau.',
+                outils: [OUTIL_TABLEAU()],
+                schemas: [tableauDeuxDesSvg(), tableauDeuxDesSvg({ marquer: (a, b) => a === b })]
             };
         }
         const s = rng.int(2, 12);
@@ -572,17 +604,23 @@ export function question(etape, rng) {
             aide: 'Fais le tableau à double entrée : 6 lignes pour le premier dé, 6 colonnes '
                 + 'pour le second, la somme dans chaque case — 36 cases en tout.',
             aide2: 'Les 11 sommes possibles n\'ont pas la même chance : on compte les CASES, '
-                + 'pas les sommes.'
+                + 'pas les sommes.',
+            // LE TABLEAU, VIDE À LA DEMANDE, PUIS REMPLI DANS L'INDICE : les
+            // 36 sommes d'abord — on y voit que 7 revient six fois et 2 une seule —,
+            // puis les cases qui font la somme cherchée.
+            outils: [OUTIL_TABLEAU()],
+            schemas: [tableauDeuxDesSvg({ sommes: true }),
+                tableauDeuxDesSvg({ sommes: true, marquer: (a, b) => a + b === s })]
         };
     }
 
     if (etape.id === 'piece-de') {
         const FACES = [
-            { evt: 'un 6', k: 1, liste: '' },
-            { evt: 'un nombre pair', k: 3, liste: '2, 4 ou 6' },
-            { evt: 'un nombre supérieur à 4', k: 2, liste: '5 ou 6' },
-            { evt: 'un multiple de 3', k: 2, liste: '3 ou 6' },
-            { evt: 'un nombre inférieur à 3', k: 2, liste: '1 ou 2' }
+            { evt: 'un 6', k: 1, liste: '', ok: (n) => n === 6 },
+            { evt: 'un nombre pair', k: 3, liste: '2, 4 ou 6', ok: (n) => n % 2 === 0 },
+            { evt: 'un nombre supérieur à 4', k: 2, liste: '5 ou 6', ok: (n) => n > 4 },
+            { evt: 'un multiple de 3', k: 2, liste: '3 ou 6', ok: (n) => n % 3 === 0 },
+            { evt: 'un nombre inférieur à 3', k: 2, liste: '1 ou 2', ok: (n) => n < 3 }
         ];
         const f = choisir(FACES, rng);
         const cote = choisir(['Pile', 'Face'], rng);
@@ -600,7 +638,12 @@ export function question(etape, rng) {
                 + `1/2 × ${f.k}/6 = ${fractionEtSimple(f.k, 12)}. On peut aussi compter : ${f.k} `
                 + `issue${f.k > 1 ? 's' : ''} sur les 12 de l'arbre.`,
             aide: 'Dessine l\'arbre : 2 branches pour la pièce, puis 6 au bout de chacune.',
-            aide2: 'Sur un chemin de l\'arbre, on MULTIPLIE les probabilités des branches.'
+            aide2: 'Sur un chemin de l\'arbre, on MULTIPLIE les probabilités des branches.',
+            // L'ARBRE NU À LA DEMANDE, PUIS AVEC SES PROBABILITÉS, PUIS LES
+            // CHEMINS CHERCHÉS : chaque indice ajoute une seule chose au dessin.
+            outils: [{ id: 'arbre', label: '🌳 L’arbre', html: arbrePieceDe({}) }],
+            schemas: [arbrePieceDe({ probas: true }),
+                arbrePieceDe({ probas: true, marquer: (i, j) => PF_[i] === cote && f.ok(j + 1) })]
         };
     }
 
@@ -623,6 +666,19 @@ export function question(etape, rng) {
         const num = remise ? favorables * favorables : favorables * (favorables - 1);
         const den = remise ? total * total : total * (total - 1);
         const second = remise ? `${favorables}/${total}` : `${favorables - 1}/${total - 1}`;
+        // L'arbre des deux tirages, avec ses probabilités — voir `schemas` plus bas.
+        function arbreTirages(chemin) {
+            const n2 = remise ? total : total - 1;
+            const apres = (premier) => [
+                { nom: h.singulier[i], p: [favorables - (!remise && premier === 0 ? 1 : 0), n2] },
+                { nom: h.singulier[j], p: [autres - (!remise && premier === 1 ? 1 : 0), n2] }
+            ];
+            return arbreSvg({
+                premiers: [{ nom: h.singulier[i], p: [favorables, total] }, { nom: h.singulier[j], p: [autres, total] }],
+                seconds: apres, probas: true,
+                marquer: chemin ? (a, b) => a === 0 && b === 0 : undefined
+            });
+        }
         return {
             enonce: `${h.contenant} : ${favorables} ${h.objets} ${h.couleurs[i]} et ${autres} ${
                 h.couleurs[j]} (${total} en tout). On en tire ${article} au hasard, `
@@ -650,7 +706,11 @@ export function question(etape, rng) {
             aide: 'Dessine l\'arbre des deux tirages, et écris la probabilité sur chaque branche.',
             aide2: remise
                 ? 'Avec remise, le sac est le même au second tirage.'
-                : 'Sans remise, au second tirage il manque un objet — et c\'était un de la couleur cherchée.'
+                : 'Sans remise, au second tirage il manque un objet — et c\'était un de la couleur cherchée.',
+            // L'ARBRE PONDÉRÉ, celui du tableau noir. Sans remise, les branches
+            // du second tirage CHANGENT selon le premier — c'est exactement ce
+            // que l'élève ne voit pas, et ce que l'arbre montre.
+            schemas: [arbreTirages(false), arbreTirages(true)]
         };
     }
 
@@ -660,16 +720,25 @@ export function question(etape, rng) {
         // passe par « aucun 6 », qui est un seul chemin de l'arbre.
         const S = [
             { fait: 'On lance deux fois un dé à 6 faces', evt: 'au moins un 6',
-                aucun: 'aucun 6', p: [5, 6], faute: '2|6', fauteDit: '1/6 + 1/6 compte deux fois le double 6.' },
+                aucun: 'aucun 6', p: [5, 6], faute: '2|6', fauteDit: '1/6 + 1/6 compte deux fois le double 6.',
+                branches: ['6', 'pas 6'] },
             { fait: 'On lance deux fois une pièce', evt: 'au moins une fois Pile',
-                aucun: 'deux fois Face', p: [1, 2], faute: '2|2', fauteDit: '1/2 + 1/2 = 1 : ce serait certain, et Face-Face est pourtant possible.' },
+                aucun: 'deux fois Face', p: [1, 2], faute: '2|2', fauteDit: '1/2 + 1/2 = 1 : ce serait certain, et Face-Face est pourtant possible.',
+                branches: ['Pile', 'Face'] },
             { fait: 'On lance deux fois un dé à 4 faces', evt: 'au moins un 4',
-                aucun: 'aucun 4', p: [3, 4], faute: '2|4', fauteDit: '1/4 + 1/4 compte deux fois le double 4.' }
+                aucun: 'aucun 4', p: [3, 4], faute: '2|4', fauteDit: '1/4 + 1/4 compte deux fois le double 4.',
+                branches: ['4', 'pas 4'] }
         ];
         const c = choisir(S, rng);
         const [a, b] = c.p;
         const den = b * b;
         const num = den - a * a;
+        // L'arbre à deux issues par lancer — voir `schemas` plus bas.
+        function arbreContraire(chemin) {
+            const branches = () => [{ nom: c.branches[0], p: [b - a, b] }, { nom: c.branches[1], p: [a, b] }];
+            return arbreSvg({ premiers: branches(), seconds: branches, probas: true,
+                marquer: chemin ? (x, y) => x === 1 && y === 1 : undefined });
+        }
         return {
             enonce: `${c.fait}.`,
             question: `Quelle est la probabilité d'obtenir ${c.evt} ?`,
@@ -683,7 +752,11 @@ export function question(etape, rng) {
             pourquoi: `Le contraire de « ${c.evt} », c'est « ${c.aucun} » : ${a}/${b} × ${a}/${b} = `
                 + `${a * a}/${den}. Donc 1 − ${a * a}/${den} = ${fractionEtSimple(num, den)}.`,
             aide: `Le contraire de « ${c.evt} » est plus simple : c'est « ${c.aucun} ».`,
-            aide2: 'Calcule la probabilité du contraire avec l\'arbre, puis retire-la de 1.'
+            aide2: 'Calcule la probabilité du contraire avec l\'arbre, puis retire-la de 1.',
+            // L'ARBRE À DEUX ISSUES PAR LANCER, puis le SEUL chemin du contraire :
+            // « au moins un » en couvre trois, « aucun » un seul — c'est pourquoi
+            // on passe par lui.
+            schemas: [arbreContraire(false), arbreContraire(true)]
         };
     }
 
@@ -773,7 +846,11 @@ export const probabilitesGenerator = {
                     // c'est en le regardant qu'on lit la question.
                     + (q.figure ? `<span class="pb-figure">${q.figure}</span>` : '')
                     + `<span class="ap-question">${q.question}</span>`
-                    + (q.htmlReponse ? `<span class="pp-reponse">${q.htmlReponse}</span>` : '')
+                    // LA BARRE D'OUTILS À CÔTÉ DE LA FRACTION, et non sur une
+                    // ligne à elle : au téléphone, elle poussait « Valider » sous
+                    // le bord de l'écran (voir `enonceEtOutils`).
+                    + (q.htmlReponse ? `<span class="pp-reponse${q.outils ? ' pdx-avec-outil' : ''}">${
+                        q.htmlReponse}${q.outils ? OUTILS_ICI : ''}</span>` : '')
                     + '</div>'
             },
             answer: q.reponse,
@@ -791,6 +868,8 @@ export const probabilitesGenerator = {
                 q.aide2 || 'Compte les cas possibles EN ENTIER : c\'est tout ce qui peut sortir, et pas '
                     + 'seulement ce qui n\'est pas la couleur cherchée.'
             ],
+            // LES DESSINS DES INDICES — `schemas[i]` va avec `hints[i]`.
+            schemas: q.schemas || [],
             explanation: q.pourquoi,
             difficulty: DIFFICULTE[etape.temps] || 2,
             meta: {
@@ -801,7 +880,9 @@ export const probabilitesGenerator = {
                 // premier étage disparaît SANS RIEN DIRE. Payé une fois déjà,
                 // sur la réponse en fraction de « Lis la fraction ».
                 ...(q.dessin ? { dessin: q.dessin } : {}),
-                ...(q.cases ? { cases: q.cases } : {})
+                ...(q.cases ? { cases: q.cases } : {}),
+                // L'OUTIL GRATUIT : le tableau ou l'arbre VIDE (activities/outils.js).
+                ...(q.outils ? { outils: q.outils } : {})
             }
         });
     }
