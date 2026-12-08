@@ -38,6 +38,7 @@ import {
 } from '../core/dominos.js';
 import { chaineDepuisGenerateur, sourceDe } from '../core/generators/dominos.js';
 import { meneurDemo } from '../core/meneurDemo.js';
+import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 
 const COMPETENCE = 'num.logique.dominos';
 
@@ -341,7 +342,10 @@ class Dominos extends BaseGame {
         // reste sur une ligne au lieu de se lire en deux fois.
         const texte = insecable(d.texte);
         return `<span class="dm-demi dm-demi--${genre}"
-            style="font-size:${Math.round(taille * ajusterAuCarre(texte))}px">${echapper(texte)}</span>`;
+            style="font-size:${Math.round(taille * ajusterAuCarre(texte, { colonnes: true }))}px">${
+                // EN COLONNES, JAMAIS À PLAT — « 3/8 + 5/8 » sur une pièce, Rémy
+                // l'a dit quatre fois. `afficherEnColonnes` échappe le reste.
+                afficherEnColonnes(texte)}</span>`;
     }
 
     /** Une pièce rangée dans son emplacement : c'est la case qui décide du sens. */
@@ -632,7 +636,7 @@ class Dominos extends BaseGame {
         if (!pose) { this.note('Toutes les pièces sont posées.'); return; }
         this.aidesUtilisees++;
         // ON DIT LE CHEMIN, ON NE MONTRE PAS LA PIÈCE.
-        this.note(echapper(direJoint(this.chaine, this.etat, pose)));
+        this.note(afficherEnColonnes(direJoint(this.chaine, this.etat, pose)));
         const el = this.plateauEl.querySelector(`[data-case="${pose.index}"]`);
         if (el) {
             el.classList.add('dm-case--visee');

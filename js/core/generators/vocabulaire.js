@@ -107,7 +107,11 @@ function questionResultat(rng) {
         ],
         explication: `${calcul} est ${op.nom} : son résultat est ${op.resultat} de ${a} ${op.liaison} ${b}.`,
         indices: [
-            `Le signe est « ${op.signe} » : quelle opération est-ce ?`,
+            // A10 (audit de décembre, accordé par Rémy le 8 décembre). L'ancien
+            // premier indice — « Le signe est + : quelle opération est-ce ? » —
+            // faisait penser « une addition », c'est-à-dire le piège même que
+            // la question vise. Celui-ci nomme le piège au lieu d'y conduire.
+            'Attention : on ne te demande pas le nom de l\'OPÉRATION, mais celui de son RÉSULTAT.',
             `${op.nom.charAt(0).toUpperCase() + op.nom.slice(1)} a pour résultat ${op.resultat}.`
         ],
         theme: `resultat-${op.id}`

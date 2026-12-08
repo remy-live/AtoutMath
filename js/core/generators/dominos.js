@@ -48,13 +48,32 @@ export const SOURCES = [
 
 export const sourceDe = (id) => SOURCES.find(s => s.id === id) || SOURCES[2];
 
+/**
+ * LA RÉPONSE TELLE QU'ELLE S'ÉCRIT SUR UNE PIÈCE — à la française.
+ *
+ * A11 (audit de décembre, accordé par Rémy le 8 décembre). La réponse partait
+ * brute : MESURÉ à l'écran, « -8.8 » et « -5.5 » (point anglais, trait
+ * d'union) à côté de questions écrites « (−7,7) + (−1,1) », et « 3|7 » — le
+ * tuyau des réponses à deux cases — sur les dominos de fractions. Elle s'écrit
+ * maintenant comme au tableau : « −8,8 », et « 3/7 », que l'écran pose en
+ * colonnes (voir `demiHtml`, games/dominos.js).
+ */
+export function reponseDeDomino(r) {
+    const t = String(r).trim();
+    const moins = (s) => s.replace(/^-/, '−');
+    const frac = t.match(/^(-?\d+)\|(-?\d+)$/);
+    if (frac) return `${moins(frac[1])}/${moins(frac[2])}`;
+    if (/^-?\d+(\.\d+)?$/.test(t)) return moins(t.replace('.', ','));
+    return t.replace(/(^|[\s(])-(?=\d)/g, '$1−');
+}
+
 /** Le texte d'un item tel qu'il s'écrit sur une pièce, et sa réponse. */
 function coupleDe(item) {
     if (!item) return null;
     const q = (item.prompt && (item.prompt.papier || item.prompt.text)) || '';
     const r = item.answer;
     if (r === null || r === undefined) return null;
-    return { q, r: String(r), item };
+    return { q, r: reponseDeDomino(r), item };
 }
 
 /**

@@ -13281,3 +13281,40 @@ fonctions que les linéaires et les affines.
 Accord sur les livraisons v1332 à v1335. Question sur A10 et A11 (audit de
 décembre, `docs/audit-2026-12.md`) : réexpliquées, avec une proposition
 chacune, en attente de son oui.
+
+### 129. « ok pour A10 et A12 oui » — 8 décembre
+
+> « ok pour A10 et A12 oui »
+
+Lu « A12 » comme **A11** : il n'existe pas d'A12 dans l'audit, et la question
+posée portait sur A10 et A11. Donc oui aux deux : le premier indice de « Le
+résultat de 4 + 2 s'appelle… » ne mène plus au piège, et les dominos
+s'écrivent à la française (virgule, vrai signe moins).
+
+> « et tjs les fractions en colonne »
+
+(Arrivé pendant la correction des dominos : c'est la règle qu'ils
+enfreignaient des deux côtés.)
+
+**Fait, A10 et A11 (v1336)** :
+
+- **A10** : dans « Le résultat de 4 + 2 s'appelle… », le premier indice ne
+  dit plus « Le signe est + : quelle opération est-ce ? » (qui faisait penser
+  « une addition », le piège même) mais « Attention : on ne te demande pas le
+  nom de l'OPÉRATION, mais celui de son RÉSULTAT. » Le second indice ne
+  change pas.
+- **A11, plus large que prévu** : en mesurant, les dominos de fractions
+  écrivaient leurs réponses « 3|7 » (le tuyau des réponses à deux cases) et
+  leurs questions « 3/8 + 5/8 » à plat — 16 fractions à plat sur une
+  planche. Maintenant : réponses à la française (« −8,8 », « 3/7 ») et, à
+  l'écran, **toutes les fractions en colonnes**, sur les pièces comme dans le
+  message d'« Aide-moi » — 24 en colonnes, 0 à plat. Mesurées à plat puis
+  dessinées en colonnes, 8 moitiés de pièce débordaient : la taille du texte
+  compte maintenant une fraction sur deux étages (0 débordement).
+- **Ce qui reste à plat : la fiche imprimée des dominos.** Elle écrit
+  maintenant « 3/7 » au lieu de « 3|7 », comme ses questions — mais pas
+  encore en colonnes. C'est à faire à part si tu le veux.
+- Une moitié de pièce déborde dans « parties entière et décimale » : elle
+  débordait déjà avant (même relevé sur le code d'avant), sans rapport avec
+  cette retouche.
+- Épreuve : `tests/a10a11.test.mjs` (5), vue tomber sur six défauts remis.

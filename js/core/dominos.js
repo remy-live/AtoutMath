@@ -462,8 +462,16 @@ export function ajusterAuRectangle(texte, w, h, opts = {}) {
     return { taille: min, lignes: couper(min) || [String(texte ?? '')] };
 }
 
-export function ajusterAuCarre(texte) {
-    const t = String(texte ?? '');
+export function ajusterAuCarre(texte, { colonnes = false } = {}) {
+    let t = String(texte ?? '');
+    // LES FRACTIONS EN COLONNES (A11, et Rémy : « et tjs les fractions en
+    // colonne ») ne se mesurent pas comme à plat. « 1/7 + 6/7 » posé en
+    // colonnes a la largeur de « 1 + 6 » et la hauteur de DEUX étages.
+    // MESURÉ avant cette option : mesurées à plat puis dessinées en colonnes,
+    // huit moitiés sur dix-huit débordaient de leur case. La fiche imprimée,
+    // elle, écrit encore à plat : elle n'en demande pas.
+    const enColonnes = colonnes && /\d\/\d/.test(t);
+    if (enColonnes) t = t.replace(/(−?\d+)\/(\d+)/g, (m, a, b) => `${a.length >= b.length ? a : b}·`);
     // On coupe sur les espaces ORDINAIRES : l'insécable soude ce qu'il relie,
     // et c'est justement à quoi il sert ici.
     const mots = t.split(/[ \t\r\n]+/).filter(Boolean);
@@ -479,7 +487,7 @@ export function ajusterAuCarre(texte) {
             if ((courante + ajout) * f <= 0.92) courante += ajout;
             else { lignes++; courante = l; }
         }
-        return lignes * f * 1.18 <= 0.92;
+        return lignes * f * (enColonnes ? 2.6 : 1.18) <= 0.92;
     };
     for (let f = 0.34; f > 0.1; f -= 0.02) if (tient(f)) return f;
     return 0.1;
