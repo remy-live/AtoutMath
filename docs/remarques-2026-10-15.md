@@ -13958,3 +13958,14 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   pizzeria (les carreaux pâles, pour ne pas disputer la vue aux parts). La
   pizza n'a pas changé d'un trait : elle a une table.
 - Épreuve : `tests/pizzeriaNappe.test.mjs` (1), vue tomber.
+
+**Fait, remarque 135 — 27/30, les Serpents (v1366)** :
+
+- AVANT (`tools/sondeDessinJeu.mjs logi-serpents .cm-wrap`) : une grille de
+  cases blanches au filet gris, sur la page.
+- APRÈS : un terrarium. Du sable (rgb(251, 241, 214), la teinte dominante de
+  la photo au téléphone) dans un cadre de mousse, avec son ombre ; les têtes
+  de serpent gardent leurs couleurs et leur chiffre à l'encre fixe. Couleurs
+  fixes : le sable ne suit pas le thème. Le dessin est dans
+  `js/games/colorierMorceaux.js`, que seuls les Serpents emploient.
+- Épreuve : `tests/serpentsTerrarium.test.mjs` (1), vue tomber.

@@ -47,11 +47,16 @@ export const STYLE_COLORIER = `
     }
     .cm-consigne { font-size: clamp(.78rem, 2.3cqh, 1rem); text-align: center; max-width: 52ch; }
     .cm-grille {
-        display: grid; gap: 2px; background: var(--border);
-        padding: 2px; border-radius: 8px; flex: 0 1 auto; min-height: 0;
+        /* UN TERRARIUM (remarque 135, jeu 27/30). AVANT : une grille de
+           cases blanches au filet gris, sur la page. APRÈS : du sable dans
+           un cadre de mousse — les serpents de couleur s'y posent comme sur
+           leur terrain. Couleurs fixes : le sable ne suit pas le thème. */
+        display: grid; gap: 2px; background: #3f6212;
+        padding: 5px; border-radius: 12px; flex: 0 1 auto; min-height: 0;
+        box-shadow: inset 0 0 0 2px #2d4a0e, 0 10px 22px rgba(0, 0, 0, .18);
     }
     .cm-case {
-        background: var(--bg-panel); border-radius: 3px;
+        background: #fbf1d6; border-radius: 4px;
         display: flex; align-items: center; justify-content: center;
         font-weight: 700; font-size: clamp(.72rem, 2.8cqh, 1.25rem);
         cursor: pointer; position: relative; transition: background .12s ease;
