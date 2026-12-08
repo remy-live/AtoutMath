@@ -103,13 +103,19 @@ class Arpenteurs extends BaseGame {
                     position: relative; flex: none; touch-action: none;
                     width: calc(var(--pas) * var(--cols));
                     height: calc(var(--pas) * var(--rows));
-                    background: var(--bg-plateau);
+                    /* UN PRÉ À ARPENTER (remarque 135, jeu 16/30). AVANT : du
+                       papier quadrillé sur la page blanche. APRÈS : un pré vert
+                       tendre, quadrillé au cordeau, ceint d'une clôture de
+                       bois ; les parcelles bleues et ambre s'y détachent comme
+                       des champs. Couleurs fixes : le pré ne suit pas le thème. */
+                    background-color: #a7d98b;
                     background-image:
-                        linear-gradient(to right, color-mix(in srgb, var(--text-muted) 26%, transparent) 1px, transparent 1px),
-                        linear-gradient(to bottom, color-mix(in srgb, var(--text-muted) 26%, transparent) 1px, transparent 1px);
+                        linear-gradient(to right, rgba(30, 80, 30, .28) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(30, 80, 30, .28) 1px, transparent 1px),
+                        radial-gradient(circle at 30% 70%, rgba(255, 255, 255, .25) 0 1px, transparent 1.6px);
                     background-size: var(--pas) var(--pas);
                     background-position: 0 0;
-                    box-shadow: 0 0 0 2px color-mix(in srgb, var(--text-main) 35%, transparent), var(--shadow-md);
+                    box-shadow: 0 0 0 4px #8b5a2b, 0 0 0 6px #5b3a1e, var(--shadow-md);
                     border-radius: 4px; overflow: hidden;
                 }
                 .ar-parcelle {

@@ -13818,3 +13818,14 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   dessin et la règle sont inchangés ; le bon coup se joue (0 → 1) aux deux
   largeurs.
 - Épreuve : `tests/parkingDessin.test.mjs` (2), vue tomber.
+
+**Fait, remarque 135 — 16/30, les Arpenteurs (v1355)** :
+
+- AVANT (`tools/sondeDessinJeu.mjs calc-arpenteurs .ar-wrap`) : un
+  quadrillage gris sur la page blanche (dominante rgb(255, 255, 255), 50 %
+  de la photo au poste, 68 % au téléphone).
+- APRÈS : un pré. L'herbe (rgb(167, 217, 139), la moitié de la photo au
+  poste, 60 % au téléphone), quadrillée au cordeau, et ceinte d'une
+  clôture de bois. Les parcelles des deux joueurs, en dégradés saturés bleu
+  et ambre, tranchent sur le vert ; la règle est inchangée.
+- Épreuve : `tests/arpenteursPre.test.mjs` (1), vue tomber.
