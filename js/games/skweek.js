@@ -167,14 +167,20 @@ class Skweek extends BaseGame {
 
                 /* LES COMMANDES TACTILES : une croix, assez grosse pour un
                    pouce, posée SOUS la lucarne pour ne rien recouvrir. */
+                /* LA MANETTE (remarque 135, jeu 24/30). AVANT : des flèches
+                   grises posées sur la page blanche, sous un terrain de nuit.
+                   APRÈS : une manette de la même nuit que le terrain, aux
+                   touches sombres ; le bouton de tir reste doré. */
                 .sk-pied { display: flex; gap: 16px; align-items: center; justify-content: center;
-                    flex: 0 0 auto; flex-wrap: wrap; }
+                    flex: 0 0 auto; flex-wrap: wrap;
+                    background: linear-gradient(180deg, #2e2a6b, #1e1b4b); padding: 8px 16px; border-radius: 18px;
+                    border: 1px solid #4338ca; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 8px 18px rgba(30, 27, 75, .3); }
                 .sk-croix { display: grid; grid-template-columns: repeat(3, 46px);
                     grid-template-rows: repeat(3, 40px); gap: 3px; }
                 .sk-fleche {
                     border: 0; border-radius: 10px; cursor: pointer; font-size: 1.2rem;
-                    background: color-mix(in srgb, var(--text-main) 12%, var(--bg-panel));
-                    color: var(--text-main); font-weight: 900; font-family: inherit;
+                    background: linear-gradient(180deg, #4338ca, #312e81); box-shadow: 0 3px 0 #1e1b4b;
+                    color: #e0e7ff; font-weight: 900; font-family: inherit;
                     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
                 }
                 .sk-fleche:active { background: var(--primary); color: #fff; scale: .93; }
@@ -191,7 +197,7 @@ class Skweek extends BaseGame {
                 .sk-viser {
                     width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
                     font-size: 1.1rem; font-family: inherit; touch-action: manipulation;
-                    background: color-mix(in srgb, var(--text-main) 12%, var(--bg-panel));
+                    background: linear-gradient(180deg, #4338ca, #312e81); box-shadow: 0 3px 0 #1e1b4b;
                     -webkit-tap-highlight-color: transparent;
                 }
                 .sk-viser[aria-pressed="true"] {

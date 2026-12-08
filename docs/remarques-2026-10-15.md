@@ -13923,3 +13923,13 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   fixe (90 px) et sa place dans le ciel ; une épreuve refuse toute planète
   posée sous le bas du ciel.
 - Épreuve : `tests/diviseursCiel.test.mjs` (1), vue tomber.
+
+**Fait, remarque 135 — 24/30, le Peintre (v1363)** :
+
+- AVANT (`tools/sondeDessinJeu.mjs calc-skweek .sk-wrap`) : un terrain de
+  nuit soigné, et dessous des flèches grises posées sur la page blanche.
+- APRÈS : une manette de la même nuit que le terrain — un boîtier indigo,
+  des touches en relief (dégradé indigo, flèche claire, ombre portée), le
+  bouton de visée assorti ; le bouton de TIR reste doré, c'est lui qu'on
+  cherche du doigt. Le terrain et les dalles sont inchangés.
+- Épreuve : `tests/peintreManette.test.mjs` (1), vue tomber.
