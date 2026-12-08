@@ -96,14 +96,20 @@ class Parking extends BaseGame {
                    posé dessous, et les morceaux voisins se rejoignent d'eux-
                    mêmes en une route continue. */
                 .pk-sol {
-                    position: absolute; background: #9aa3ad; box-sizing: content-box;
+                    /* UN VRAI PARKING (remarque 135, jeu 15/30). AVANT : des
+                       cases blanches sur un goudron gris clair — une grille de
+                       papier plus qu'un parking. APRÈS : un goudron foncé, des
+                       places peintes en blanc, la place de dégagement en
+                       pointillés JAUNES ; les voitures bleues et rouges s'y
+                       détachent mieux que sur le blanc. */
+                    position: absolute; background: #4b5563; box-sizing: content-box;
                     width: var(--pk-case); height: var(--pk-case);
                     margin: calc(var(--pk-bord) * -1); padding: var(--pk-bord);
                     border-radius: calc(var(--pk-case) * .18);
                 }
                 .pk-case {
                     position: absolute; box-sizing: border-box;
-                    background: #fff; border: 2px solid #43506a; border-radius: 6px;
+                    background: #374151; border: 2px solid rgba(248, 250, 252, .92); border-radius: 4px;
                     display: flex; align-items: center; justify-content: center;
                     cursor: default; -webkit-tap-highlight-color: transparent;
                     /* En POURCENTAGE, ce creux se calculerait sur la largeur du
@@ -117,9 +123,9 @@ class Parking extends BaseGame {
                 }
                 /* La place de dégagement : la seule où l'on se range pour
                    laisser passer. On la marque, parce que c'est le sujet. */
-                .pk-case--place { border-style: dashed; background: #f2f5f9; }
+                .pk-case--place { border-style: dashed; border-color: #facc15; background: #3f4757; }
                 .pk-case--vise { box-shadow: 0 0 0 4px rgba(109, 92, 246, .6); }
-                .pk-case--cible { background: #ede9ff; border-color: #6d5cf6; }
+                .pk-case--cible { background: rgba(139, 92, 246, .4); border-color: #c4b5fd; }
                 .pk-case--montre { box-shadow: 0 0 0 4px rgba(183, 121, 31, .6); }
                 .pk-case svg { width: 100%; height: 100%; display: block; }
 

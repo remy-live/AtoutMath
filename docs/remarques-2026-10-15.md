@@ -13806,3 +13806,15 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   grenouilles, leurs flèches et le bon coup sont inchangés (0 → 1 coup aux
   deux largeurs).
 - Épreuve : `tests/grenouillesEtang.test.mjs` (2), vue tomber.
+
+**Fait, remarque 135 — 15/30, le Parking (v1354)** :
+
+- AVANT (`tools/sondeDefis.mjs parking`) : des cases blanches sur un goudron
+  gris clair (dominante rgb(255, 255, 255)) — une grille de papier plus qu'un
+  parking.
+- APRÈS : un goudron foncé (rgb(55, 65, 81)), des places délimitées par une
+  peinture blanche, la place de dégagement en pointillés JAUNES, les cases
+  où la voiture choisie peut aller teintées de violet. Les voitures, leur
+  dessin et la règle sont inchangés ; le bon coup se joue (0 → 1) aux deux
+  largeurs.
+- Épreuve : `tests/parkingDessin.test.mjs` (2), vue tomber.
