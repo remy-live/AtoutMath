@@ -212,8 +212,25 @@ export const MAX_PROPOSITIONS = 8;
 // même (`normaliserQcm`).
 export const NOMBRES_DE_PROPOSITIONS = [4, 3];
 
+/**
+ * LE TEMPS PAR QUESTION, À LA SECONDE (remarques 106 à 108 : « qu'on puisse
+ * le régler finement ») ; 0 : pas de chrono, le réglage par défaut. De 5 s à
+ * 10 min. En ligne seulement. Le serveur garde les mêmes bornes
+ * (`QCM_CHRONO_MIN`, `QCM_CHRONO_MAX`) et y ajoute le temps majoré de chaque
+ * élève.
+ */
+export const CHRONO_MIN = 5;
+export const CHRONO_MAX = 600;
+
+/** Un temps par question saisi, ramené dans les bornes ; 0 : pas de chrono. */
+export function chronoValide(v) {
+    const n = Math.round(Number(v));
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.max(CHRONO_MIN, Math.min(CHRONO_MAX, n));
+}
+
 /** Les réglages d'un QCM neuf. */
-export const reglagesNeufs = () => ({ montrer: 'pourquoi', penalite: 0, melange: false, propositions: 4, plusieurs: false });
+export const reglagesNeufs = () => ({ montrer: 'pourquoi', penalite: 0, melange: false, propositions: 4, plusieurs: false, chrono: 0 });
 
 /** Les réglages d'un QCM rangé, complétés — voir plus haut pour `plusieurs`. */
 export function reglagesDuQcm(reg, questions) {
@@ -224,7 +241,8 @@ export function reglagesDuQcm(reg, questions) {
         penalite: Number(r.penalite) || 0,
         melange: !!r.melange,
         propositions: NOMBRES_DE_PROPOSITIONS.includes(n) ? n : 4,
-        plusieurs: !!r.plusieurs || (questions || []).some(plusieursBonnes)
+        plusieurs: !!r.plusieurs || (questions || []).some(plusieursBonnes),
+        chrono: chronoValide(r.chrono)
     };
 }
 

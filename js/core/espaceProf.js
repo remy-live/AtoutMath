@@ -198,6 +198,14 @@ export const ouvrirLeProfil = (classId, studentId, ouvert) =>
     auServeur('/teacher/roster',
         { classId, action: 'profil', studentId, ouvert: !!ouvert });
 
+/**
+ * LE TEMPS MAJORÉ D'UN ÉLÈVE (remarque 107) : '', 'tiers', 'moitie',
+ * 'double' ou 'sans'. Il allonge le chrono des QCM qui en ont un ; le serveur
+ * fait le calcul et n'envoie à l'élève que ses secondes.
+ */
+export const tempsMajore = (classId, studentId, temps) =>
+    auServeur('/teacher/roster', { classId, action: 'temps', studentId, temps: String(temps || '') });
+
 /** Et à toute la classe d'un coup — le geste de fin d'heure. */
 export const ouvrirLesProfils = (classId, ouvert) =>
     auServeur('/teacher/class', { classId, action: 'profils', ouvert: !!ouvert });

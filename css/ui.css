@@ -253,6 +253,20 @@
     padding: 10px; border-radius: 10px;
     background: var(--bg-app); border: 1px solid var(--border);
 }
+/* LE TEMPS MAJORÉ (remarque 107) : un menu parmi les gestes, à la même
+   hauteur que les boutons — dans le panneau déplié, pas sur la ligne : une
+   liste de classe se projette, et ce réglage ne regarde que le professeur. */
+.ec-temps-majore { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .85rem; color: var(--text-muted); }
+.ec-temps-majore input[type="number"] {
+    width: 4.6em; min-height: 32px; font: inherit; font-size: .85rem; font-weight: 700;
+    padding: 4px 6px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--bg-panel); color: var(--text-main);
+}
+.ec-temps-majore input[type="number"]:disabled { opacity: .5; }
+.ec-temps-sans { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; cursor: pointer; }
+/* UNE AIDE ÉCRITE, ET NON UNE INFOBULLE : au doigt, un « title » ne se lit pas. */
+.ec-temps-aide { font-size: .76rem; color: var(--text-muted); margin-left: 6px; }
+.ec-temps-majore input:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ec-rangs { display: flex; flex-direction: column; gap: 6px; }
 /* SIX COLONNES, PARCE QUE LA LIGNE A SIX ENFANTS — et la panne est revenue.
    La note ci-dessous (« LES DEUX BOUTONS TIENNENT DANS UNE SEULE CELLULE »)

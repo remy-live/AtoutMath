@@ -82,7 +82,7 @@ import {
     lesConnexions,
     accorderLaCalculatrice, retirerLaCalculatrice,
     imposerLaSeance, lancerLeChrono, arreterLeChrono, lancerLeDefi, lancerUnJeuDeClasse,
-    ouvrirLeProfil, ouvrirLesProfils,
+    ouvrirLeProfil, ouvrirLesProfils, tempsMajore,
     auServeur, reglagesDuSite,
     lesSignalements, photoDuSignalement, classerSignalement, effacerSignalement
 } from '../core/espaceProf.js';
@@ -429,6 +429,29 @@ export async function ouvrirEspaceClasses() {
         // voir `retenirLeDefi`.
         retenirLeDefi(e.target);
         retenirLaCourse(e.target);
+        // LE TEMPS MAJORÉ D'UN ÉLÈVE (remarque 107), AU POUR-CENT PRÈS
+        // (remarque 108 : « qu'on puisse le régler finement ») : un nombre de
+        // 0 à 300, et « sans chrono » à part. On croit le serveur : la liste
+        // revient de lui, et le champ montre ce qu'il a écrit.
+        const champTemps = e.target.closest('[data-temps-majore], [data-temps-sans]');
+        if (champTemps) {
+            const groupe = champTemps.closest('.ec-temps-majore');
+            const nombre = groupe.querySelector('[data-temps-majore]');
+            const sans = groupe.querySelector('[data-temps-sans]');
+            const sid = nombre.dataset.tempsMajore;
+            const pc = Math.max(0, Math.min(300, Math.round(Number(nombre.value)) || 0));
+            nombre.value = String(pc);
+            nombre.disabled = sans.checked;
+            const code = sans.checked ? 'sans' : pc ? String(pc) : '';
+            tempsMajore(vue.classe && vue.classe.id, sid, code).then((r) => {
+                if (r.erreur) { showToast(r.erreur, 'error'); return; }
+                if (r.eleves) vue.liste = { ...(vue.liste || {}), eleves: r.eleves };
+                showToast(code === 'sans' ? 'Sans chrono : ses QCM chronométrés ne le presseront pas.'
+                    : code ? `Temps majoré : + ${pc} % sur chaque question chronométrée.`
+                        : 'Il revient au temps de tous.', 'success');
+            });
+            return;
+        }
         // LE DÉCOR DU MOMENT — un menu, pas un interrupteur : il a cinq états.
         // On croit le SERVEUR et non le menu, comme pour les trois
         // interrupteurs au-dessus : la route rend ce qu'elle a écrit.
@@ -3286,6 +3309,17 @@ function listeHtml() {
                 <button type="button" class="ec-mini ec-mini--rouge" data-retirer="${esc(e.id)}"
                         data-prenom="${esc(e.prenom)}"
                         title="Le retirer, avec tout son travail">Le retirer de la classe</button>
+                <span class="ec-temps-majore" role="group" aria-label="Temps majoré de ${esc(e.prenom)}"
+                      title="Pour les QCM chronométrés : le temps de chaque question est allongé pour lui seul. 33 % : le tiers-temps des examens. Rien sur son écran ne le distingue des autres, et la raison n'est gardée nulle part.">
+                    Temps majoré +
+                    <input type="number" inputmode="numeric" min="0" max="300" step="1"
+                           value="${/^\d+$/.test(e.tempsMajore || '') ? esc(e.tempsMajore) : '0'}"
+                           ${e.tempsMajore === 'sans' ? 'disabled' : ''}
+                           data-temps-majore="${esc(e.id)}" aria-label="Pour-cent de temps en plus pour ${esc(e.prenom)}"> %
+                    <label class="ec-temps-sans"><input type="checkbox" data-temps-sans="${esc(e.id)}"
+                           ${e.tempsMajore === 'sans' ? 'checked' : ''}> sans chrono</label>
+                    <small class="ec-temps-aide">tiers-temps : 33</small>
+                </span>
             </div>
         </td></tr>` : ''}`).join('')}
         </tbody>

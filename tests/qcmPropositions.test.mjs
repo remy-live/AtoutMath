@@ -122,7 +122,7 @@ test('PLUSIEURS BONNES RÉPONSES : écartée quand le QCM n\'en veut qu\'une, ga
 });
 
 test('LES RÉGLAGES : un QCM neuf a 4 propositions et une seule bonne réponse ; un QCM rangé à deux bonnes garde « plusieurs »', () => {
-    assert.deepEqual({ ...reglagesNeufs() }, { montrer: 'pourquoi', penalite: 0, melange: false, propositions: 4, plusieurs: false });
+    assert.deepEqual({ ...reglagesNeufs() }, { montrer: 'pourquoi', penalite: 0, melange: false, propositions: 4, plusieurs: false, chrono: 0 });
     const ancien = reglagesDuQcm({ montrer: 'rien', penalite: 0.5 }, [{ texte: 'a', propositions: [pr('1', true), pr('2', true), pr('3')] }]);
     assert.equal(ancien.plusieurs, true);
     assert.equal(ancien.propositions, 4);

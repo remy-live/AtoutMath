@@ -29,7 +29,8 @@ import { auServeur } from '../core/espaceProf.js';
 import {
     lireUneListe, plusieursBonnes, lettreDe, questionVide, problemesDeLaQuestion, etatDuQcm,
     questionsAEnregistrer, deplacer, dupliquerQuestion, signatureDe,
-    questionVierge, MAX_PROPOSITIONS, MAX_QUESTIONS, reglagesNeufs, reglagesDuQcm, avertissementDeLaQuestion
+    questionVierge, MAX_PROPOSITIONS, MAX_QUESTIONS, reglagesNeufs, reglagesDuQcm, avertissementDeLaQuestion,
+    CHRONO_MAX, chronoValide
 } from '../core/qcm.js';
 import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 import { TAGS } from '../data/tags.js';
@@ -37,6 +38,10 @@ import { lireLeCalcul, remplirAvecLeCalcul } from '../core/qcmLeurres.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const montre = (s) => afficherEnColonnes(String(s ?? ''));
+/** « sans chrono », « 30 s », « 1 min 30 ». */
+// ESPACES INSÉCABLES : « 1 min 30 » se coupait en bout de ligne du résumé,
+// « 1 min » d'un côté et « 30 par question » de l'autre (vu au téléphone).
+const dureeDe = (s) => (!s ? 'sans chrono' : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60}` : ''}`);
 
 const EXEMPLE = `1. Combien font 3/4 + 1/4 ?
 A. 1 *
@@ -64,6 +69,10 @@ const STYLE = `<style>
        (332 px de contenu dans 300, mesuré à 360 px) et rognait la droite. */
     .qf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; color: var(--text-main); }
     .qf-note { font-size: .86rem; color: var(--text-muted); margin: 0; line-height: 1.45; }
+    .qf-note--chrono { flex: 1 1 100%; }
+    .qf-chrono-champ { display: inline-flex; align-items: center; gap: 4px; }
+    .qf-champ.qf-secondes { width: 6.5em; }
+    .qf-chrono-dit { font-size: .85rem; color: var(--text-muted); }
 
     /* ── LA VUE « MES QCM » ── */
     .qf-accueil { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: space-between; }
@@ -189,7 +198,7 @@ const STYLE = `<style>
     /* AU TÉLÉPHONE, LE TEXTE D'UN RÉGLAGE NE SE TASSE PLUS en colonne d'un mot
        à gauche de sa liste (« Après / le / rendu, ») : il passe au-dessus. Les
        cases à cocher, elles, gardent leur texte à côté. */
-    .qf-reglages-corps label:has(> select) { flex-wrap: wrap; }
+    .qf-reglages-corps label:has(> select), .qf-reglages-corps label.qf-chrono { flex-wrap: wrap; }
     .qf-reglages-corps label > select { flex: 0 1 auto; max-width: 100%; }
     .qf-reglages-corps select { width: auto; }
     .qf-pied-ligne { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: flex-end; }
@@ -472,6 +481,15 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
                             </select></label>
                         <label><input type="checkbox" data-qf-plusieurs ${etat.reglages.plusieurs ? 'checked' : ''}>
                             Permettre plusieurs bonnes réponses (case carrée, note partielle)</label>
+                        <label class="qf-chrono">Temps par question
+                            <span class="qf-chrono-champ"><input type="number" class="qf-champ qf-secondes" data-qf-chrono
+                                inputmode="numeric" min="0" max="${CHRONO_MAX}" step="5" value="${etat.reglages.chrono}"
+                                aria-describedby="qf-chrono-dit"> s</span>
+                            <span class="qf-chrono-dit" id="qf-chrono-dit" data-qf-chrono-dit>${
+                                etat.reglages.chrono ? `soit ${dureeDe(etat.reglages.chrono)}` : '0 : sans chrono'}</span></label>
+                        <p class="qf-note qf-note--chrono">À la seconde près, de 5 s à 10 min ; les flèches avancent de
+                            5 s. En ligne seulement : une question à la fois, une barre qui se vide, et pas de retour en
+                            arrière. Le temps majoré d'un élève se règle dans sa classe (« ⋯ gérer »).</p>
                     </div>
                 </details>
                 <div class="qf-pied-ligne">
@@ -540,7 +558,8 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
             r.innerHTML = `<span>Réglages : <b>${etat.reglages.propositions} propositions</b> · <b>${
                 etat.reglages.plusieurs ? 'plusieurs bonnes réponses permises' : 'une seule bonne réponse'}</b> · l'élève voit <b>${
                 MONTRER[etat.reglages.montrer]}</b> · <b>${PENALITE[etat.reglages.penalite]}</b> · <b>${
-                etat.reglages.melange ? 'ordre mélangé' : 'même ordre pour tous'}</b> — modifier</span>`;
+                etat.reglages.melange ? 'ordre mélangé' : 'même ordre pour tous'}</b>${
+                etat.reglages.chrono ? ` · <b>${dureeDe(etat.reglages.chrono)} par question</b>` : ''} — modifier</span>`;
         }
     }
 
@@ -810,6 +829,13 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
     racine.addEventListener('input', (ev) => {
         const t = ev.target;
         if (t.matches('[data-qf-titre]')) { etat.titre = t.value; etat.modifie = true; majPied(); return; }
+        // PENDANT QU'ON TAPE, LA DURÉE SE DIT EN CLAIR — « 75 », soit 1 min 15.
+        if (t.matches('[data-qf-chrono]')) {
+            const v = chronoValide(t.value);
+            const dit = racine.querySelector('[data-qf-chrono-dit]');
+            if (dit) dit.textContent = v ? `soit ${dureeDe(v)}` : '0 : sans chrono';
+            return;
+        }
         if (t.matches('[data-qf-coller]')) {
             etat.coller = t.value;
             // On ne redessine que ce qui est sous la zone, pour garder le curseur.
@@ -860,6 +886,17 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
         if (t.matches('[data-qf-montrer]')) { etat.reglages.montrer = t.value; etat.modifie = true; majPied(); return; }
         if (t.matches('[data-qf-penalite]')) { etat.reglages.penalite = Number(t.value); etat.modifie = true; majPied(); return; }
         if (t.matches('[data-qf-melange]')) { etat.reglages.melange = t.checked; etat.modifie = true; majPied(); return; }
+        // LE TEMPS PAR QUESTION, À LA SECONDE (remarque 108) : ce qui est tapé
+        // est ramené dans les bornes, et le champ montre ce qui est retenu.
+        if (t.matches('[data-qf-chrono]')) {
+            etat.reglages.chrono = chronoValide(t.value);
+            t.value = String(etat.reglages.chrono);
+            const dit = racine.querySelector('[data-qf-chrono-dit]');
+            if (dit) dit.textContent = etat.reglages.chrono ? `soit ${dureeDe(etat.reglages.chrono)}` : '0 : sans chrono';
+            etat.modifie = true;
+            majPied();
+            return;
+        }
         // LES DEUX RÉGLAGES QUI CHANGENT CE QU'ON TIRE ET CE QUE LES CARTES
         // DISENT (remarque 106) : on redessine les cartes, et la liste des
         // thèmes de « Générer » se refait à ces réglages.

@@ -16,6 +16,58 @@ const QCM_MONTRER = ['rien', 'bonne', 'pourquoi'];
 /** Ce qu'une faute coûte : rien (défaut), la moitié, ou toute la question. */
 const QCM_PENALITES = [0.0, 0.5, 1.0];
 
+/**
+ * LE TEMPS PAR QUESTION, À LA SECONDE (remarque 108 : « qu'on puisse le
+ * régler finement ») : 0, pas de chrono ; sinon de 5 s à 10 min. Des crans
+ * tout faits (15, 30, 45, 60, 90) ne suffisaient pas.
+ */
+const QCM_CHRONO_MIN = 5;
+const QCM_CHRONO_MAX = 600;
+
+/** Un temps par question reçu, ramené dans les bornes ; 0 : pas de chrono. */
+function qcmChronoValide($v): int
+{
+    $n = is_numeric($v) ? (int) round((float) $v) : 0;
+    return $n <= 0 ? 0 : max(QCM_CHRONO_MIN, min(QCM_CHRONO_MAX, $n));
+}
+
+/**
+ * LE TEMPS MAJORÉ D'UN ÉLÈVE (remarques 107 et 108), rangé tel quel dans
+ * `students.temps_majore` : NULL, le temps de tous ; 'sans', pas de chrono ;
+ * sinon un POURCENTAGE EN PLUS, de 1 à 300 — « 33 » pour le tiers-temps des
+ * examens, « 50 », « 100 » pour le double, ou tout autre au pour-cent près.
+ */
+const TEMPS_MAJORE_MAX = 300;
+
+/** Un temps majoré reçu : '' (aucun), 'sans', ou un pourcentage en chaîne ; null s'il n'a pas de sens. */
+function tempsMajoreValide($v): ?string
+{
+    $t = trim((string) $v);
+    if ($t === '' || $t === '0') return '';
+    if ($t === 'sans') return 'sans';
+    if (!preg_match('/^\d{1,3}$/', $t)) return null;
+    $n = (int) $t;
+    return ($n >= 1 && $n <= TEMPS_MAJORE_MAX) ? (string) $n : null;
+}
+
+/**
+ * LE TEMPS PAR QUESTION QUE CET ÉLÈVE AURA, en secondes ; 0 : pas de chrono.
+ *
+ * CALCULÉ ICI, ET C'EST TOUT CE QUI PART : l'élève reçoit un nombre de
+ * secondes, pas son « temps majoré » — rien sur son écran ne le distingue de
+ * son voisin, sinon une barre qui se vide plus lentement. Le professeur qui
+ * essaie son QCM a le temps de tous.
+ */
+function chronoDuQcmPour(array $qcm, ?array $eleve): int
+{
+    $base = (int) ($qcm['reglages']['chrono'] ?? 0);
+    if ($base <= 0) return 0;
+    $code = $eleve ? (string) ($eleve['temps_majore'] ?? '') : '';
+    if ($code === 'sans') return 0;
+    $enPlus = ctype_digit($code) ? min(TEMPS_MAJORE_MAX, (int) $code) : 0;
+    return (int) ceil($base * (100 + $enPlus) / 100);
+}
+
 /** Un texte nettoyé : espaces resserrés, longueur bornée, jamais null. */
 function qcmTexte($v, int $max): string
 {
@@ -91,6 +143,9 @@ function normaliserQcm(array $brut): array
     // ce réglage le reçoit donc de ses questions, comme dans `reglagesDuQcm`
     // (js/core/qcm.js), et l'écran, lui, refuse d'enregistrer l'inverse.
     $nProps = (int) ($r['propositions'] ?? 4);
+    // LE TEMPS PAR QUESTION, EN SECONDES (remarques 106 à 108) : 0, pas de
+    // chrono — le réglage par défaut. En ligne seulement ; le papier l'ignore.
+    $chrono = qcmChronoValide($r['chrono'] ?? 0);
     $avecPlusieurs = false;
     foreach ($questions as $q) {
         if (count(array_filter($q['propositions'], fn ($p) => !empty($p['juste']))) > 1) { $avecPlusieurs = true; break; }
@@ -104,6 +159,7 @@ function normaliserQcm(array $brut): array
             'montrer' => in_array($montrer, QCM_MONTRER, true) ? $montrer : 'pourquoi',
             'propositions' => in_array($nProps, [3, 4], true) ? $nProps : 4,
             'plusieurs' => $avecPlusieurs || !empty($r['plusieurs']),
+            'chrono' => $chrono,
         ],
     ], 'erreur' => null];
 }

@@ -12624,3 +12624,61 @@ Ce qui sera fait :
 - dans la classe, pour chaque élève, « Temps majoré » : normal, un tiers en
   plus, la moitié en plus, double, sans chrono. On garde le facteur, jamais
   la raison ; rien ne le montre aux autres élèves.
+
+**Fait.**
+
+- **Le QCM** : « Temps par question » dans ses réglages — sans chrono (par
+  défaut), 15 s, 30 s, 45 s, 1 min, 1 min 30. Le résumé le dit.
+- **La classe** : dans « ⋯ gérer » de chaque élève, un menu « Temps majoré » —
+  non, un tiers en plus, la moitié en plus, double, sans chrono. Dans le
+  panneau déplié et pas sur la ligne : une liste de classe se projette. Au
+  serveur, une colonne `students.temps_majore` qui garde un code, jamais une
+  raison.
+- **L'élève** reçoit des SECONDES avec son sujet, calculées au serveur
+  (15 s : 20 au tiers-temps, 23 à la moitié, 30 au double, 0 sans chrono) —
+  rien d'autre ne le distingue de son voisin. Sa copie passe alors à une
+  question à la fois, une barre qui se vide, pas de retour en arrière ; à
+  zéro, la question passe avec ce qui est coché (rien : 0, jamais de
+  pénalité) ; un rechargement reprend où l'on en était ; après la dernière,
+  la copie part seule et la correction se lit en entier.
+
+Découvert en lisant avant d'écrire : la copie de QCM était UNE feuille où
+l'on revient à tout. Le chrono par question n'avait de sens qu'avec une
+question à la fois — c'est donc la seule forme qui change, et seulement
+quand le QCM a un chrono.
+
+Mesuré dans Chromium : Léa 15 s, Tom (tiers-temps) 20 s, et le sujet de Tom ne
+dit ni « tiers » ni « majoré » ; au téléphone, la barre passe de 85 % à 50 % en
+cinq secondes ; la question 2 laissée vide passe seule et compte 0 ; rechargée
+à 68 %, la question 3 reprend à 34 % ; note 2 / 3, les trois questions
+revenues. Le menu de la classe écrit au serveur, à 1280 et 390 px.
+
+**Pas fait, à proposer** : le même temps majoré pour les exercices
+chronométrés (contre-la-montre, taupes, Ninja), qui ont aujourd'hui une
+« allure » pour toute la classe.
+
+### 108. « Il faut que le réglage temps soit plus souple » — 8 décembre
+
+> « Il faut que le réglage temps soit plus souple qu'on puisse le régler
+> finement »
+
+Ce qui est dit : des crans tout faits (15, 30, 45, 60, 90 s ; un tiers, la
+moitié, le double) ne suffisent pas. Ce qui est demandé : régler le temps
+FINEMENT. Les deux réglages de temps sont concernés, et l'on fait les deux :
+- le temps par question du QCM, à la seconde (de 5 s à 10 min) ;
+- le temps majoré d'un élève, au pour-cent (de + 1 % à + 300 %), « sans
+  chrono » restant possible à part.
+
+**Fait, avant même de livrer la 107** (elle n'était pas encore partie) :
+- **le temps par question** est un champ en secondes : tout nombre de 5 s à
+  10 min, les flèches avancent de 5 s, et la durée se dit en clair pendant
+  qu'on tape (« 75 », soit 1 min 15) ; 0, sans chrono ; 2 devient 5, 900
+  devient 600 ;
+- **le temps majoré** est un champ en pour-cent, de 0 à 300, avec « sans
+  chrono » à part et l'aide écrite « tiers-temps : 33 » (une infobulle ne se
+  lit pas au doigt). Le serveur range le pourcentage tel quel.
+
+Mesuré dans Chromium, au téléphone : 75 s tapées s'affichent « 1 min 15 » et
+le résumé le dit ; 33 % pour un élève et « sans chrono » pour un autre sont
+écrits au serveur (`33`, `sans`), le champ du second grisé. Côté élève : 17 s
+par question pour Léa, 23 pour Tom (+ 33 %), la copie chronométrée inchangée.

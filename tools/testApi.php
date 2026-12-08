@@ -1705,6 +1705,59 @@ verifier('le professeur essaie son QCM : corrigé, et rien n\'est gardé',
     json('/qcm', ['action' => 'rendre', 'id' => $idQcm, 'reponses' => ['0' => [0]]], $jetonProf)['json']['dejaRendue'] === false
     && json('/qcm', ['action' => 'rendre', 'id' => $idQcm, 'reponses' => ['0' => [1]]], $jetonProf)['json']['corrige']['questions'][0]['credit'] == 0);
 
+// LE CHRONO PAR QUESTION ET LE TEMPS MAJORÉ (remarques 106 et 107 : « un
+// chrono par question avec temps supplémentaire pour certains élèves si dys »,
+// « configurer dans les classes »).
+$chronoQcm = $unQcm;
+$chronoQcm['titre'] = 'Chronométré';
+$chronoQcm['reglages']['chrono'] = 15;
+$idChrono = (string) (json('/teacher/qcm', ['action' => 'enregistrer', 'qcm' => $chronoQcm], $jetonProf)['json']['id'] ?? '');
+$secondes = fn () => json('/qcm', ['action' => 'sujet', 'id' => $idChrono], $jetonQcm)['json']['sujet']['chrono'] ?? null;
+verifier('UN QCM CHRONOMÉTRÉ : l\'élève reçoit ses secondes par question avec le sujet', $secondes() === 15);
+$chronoDe = fn ($v) => normaliserQcm(['reglages' => ['chrono' => $v]] + $chronoQcm)['qcm']['reglages']['chrono'];
+verifier('un QCM sans chrono en donne 0 ; le temps se règle À LA SECONDE (remarque 108), de 5 s à 10 min',
+    ($sujetQcm['json']['sujet']['chrono'] ?? null) === 0
+    && $chronoDe(17) === 17 && $chronoDe(3) === 5 && $chronoDe(900) === 600 && $chronoDe(0) === 0 && $chronoDe('x') === 0,
+    json_encode([$chronoDe(17), $chronoDe(3), $chronoDe(900)]));
+$emma = array_values(array_filter(json('/teacher/roster', ['classId' => $classeL, 'action' => 'list'], $jetonProf)['json']['eleves'] ?? [],
+    fn ($e) => $e['login'] === 'emma.dupont'))[0] ?? [];
+$temps = fn ($t, $jeton = null) => json('/teacher/roster',
+    ['classId' => $classeL, 'action' => 'temps', 'studentId' => $emma['id'] ?? '', 'temps' => $t], $jeton ?? $jetonProf);
+$r = $temps('33');
+verifier('LE PROFESSEUR DONNE UN TIERS-TEMPS À EMMA (+ 33 %), dans sa classe : 15 s deviennent 20',
+    $r['code'] === 200 && $secondes() === 20, $r['brut']);
+$emmaLue = array_values(array_filter($r['json']['eleves'] ?? [], fn ($e) => $e['login'] === 'emma.dupont'))[0] ?? [];
+verifier('et la liste de la classe le lui dit, à lui seul', ($emmaLue['tempsMajore'] ?? '') === '33');
+$sujetEmma = json('/qcm', ['action' => 'sujet', 'id' => $idChrono], $jetonQcm)['brut'];
+verifier('L\'ÉLÈVE NE REÇOIT QUE DES SECONDES : ni « tiers », ni « majoré » dans son sujet',
+    !preg_match('/tiers|major|temps_/i', $sujetEmma), $sujetEmma);
+$temps('100');
+$double = $secondes();
+$temps('50');
+$moitie = $secondes();
+$temps('7');
+$fin = $secondes();
+$temps('sans');
+$sans = $secondes();
+verifier('AU POUR-CENT PRÈS (remarque 108) : + 50 %, + 100 %, + 7 %, et « sans chrono »',
+    $moitie === 23 && $double === 30 && $fin === 17 && $sans === 0, json_encode([$moitie, $double, $fin, $sans]));
+$temps('');
+verifier('rendue au temps de tous', $secondes() === 15);
+verifier('un temps inconnu est refusé, et au-delà de + 300 % aussi',
+    $temps('triple')['code'] === 400 && $temps('400')['code'] === 400 && $temps('-5')['code'] === 400 && $secondes() === 15);
+verifier('un autre professeur ne règle pas le temps d\'un élève qui n\'est pas à lui', $temps('100', $jetonAutre)['code'] !== 200
+    && $secondes() === 15);
+// PAR UNE AUTRE DE SES CLASSES non plus : l'élève doit être DANS la classe
+// qu'on nomme — sans quoi « Coffre » réglerait le temps d'Emma.
+$parAilleurs = json('/teacher/roster',
+    ['classId' => $classeCoffre, 'action' => 'temps', 'studentId' => $emma['id'] ?? '', 'temps' => '100'], $jetonProf);
+verifier('ni par une autre classe du même professeur', $parAilleurs['code'] === 404 && $secondes() === 15, $parAilleurs['brut']);
+verifier('le professeur qui essaie son QCM a le temps de tous',
+    (json('/qcm', ['action' => 'sujet', 'id' => $idChrono], $jetonProf)['json']['sujet']['chrono'] ?? null) === 15);
+// IL PORTE LES MÊMES QUESTIONS QUE « Fractions » : on le retire, sans quoi
+// « Mes questions », plus bas, compterait un QCM de plus.
+json('/teacher/qcm', ['action' => 'supprimer', 'id' => $idChrono], $jetonProf);
+
 // LE BILAN PROPOSITION PAR PROPOSITION (lot 3 de docs/qcm.md).
 $bq = json('/teacher/qcm', ['action' => 'bilanClasse', 'classId' => $classeL], $jetonProf);
 $fractions = array_values(array_filter($bq['json']['qcms'] ?? [], fn ($x) => $x['id'] === $idQcm))[0] ?? [];

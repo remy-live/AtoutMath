@@ -619,6 +619,14 @@ function lesTablesDuSchema(bool $sqlite): array
         -- change : sans cela, l'autorisation d'une heure vaudrait pour toutes
         -- les suivantes, et le réglage serait à défaire élève par élève.
         profil_ouvert $bool,
+        -- LE TEMPS MAJORÉ DE CET ÉLÈVE (remarque 107 : « configurer dans les
+        -- classes en rajoutant un temps majoré pour certains élèves ») : un
+        -- pourcentage EN PLUS, « 33 » pour le tiers-temps, de 1 à 300 au
+        -- pour-cent près (remarque 108 : « le régler finement »), ou 'sans'
+        -- (pas de chrono) ; NULL, le temps de tous. ON GARDE LE TEMPS, JAMAIS
+        -- LA RAISON : un trouble dys est une donnée de santé, et le logiciel
+        -- n'a pas à la connaître.
+        temps_majore $txtNull,
         created_at   $date,
         last_seen_at $dateN,
         FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";

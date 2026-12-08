@@ -2581,6 +2581,26 @@ function handleTeacherRoster(): void
                               : 'Son profil se referme jusqu\'à la première étape finie.']);
     }
 
+    // LE TEMPS MAJORÉ D'UN ÉLÈVE (remarque 107 : « configurer dans les
+    // classes en rajoutant un temps majoré pour certains élèves » ; 108 : « le
+    // régler finement »). Un pourcentage en plus ou « sans », jamais une
+    // raison ; '' le rend au temps de tous.
+    if ($action === 'temps') {
+        $code = tempsMajoreValide($body['temps'] ?? '');
+        if ($code === null) fail(400, 'temps_inconnu', 'Le temps majoré se dit en pour-cent, de 1 à ' . TEMPS_MAJORE_MAX . ', ou « sans chrono ».');
+        $sid = (string) ($body['studentId'] ?? '');
+        $maj = db()->prepare('UPDATE students SET temps_majore = ? WHERE id = ? AND class_id = ?');
+        $maj->execute([$code === '' ? null : $code, $sid, $classe['id']]);
+        if ($maj->rowCount() === 0) {
+            // UNE LIGNE INCHANGÉE COMPTE ZÉRO sous MySQL : on vérifie que
+            // l'élève existe avant de le dire introuvable.
+            $existe = db()->prepare('SELECT 1 FROM students WHERE id = ? AND class_id = ?');
+            $existe->execute([$sid, $classe['id']]);
+            if (!$existe->fetchColumn()) fail(404, 'student_not_found', 'Élève introuvable.');
+        }
+        respond(['ok' => true, 'eleves' => rosterLisible($classe['id'])]);
+    }
+
     if ($action !== 'list') fail(400, 'bad_action', 'Action inconnue : ' . $action);
 
     respond([
@@ -2667,6 +2687,8 @@ function rosterLisible(string $classeId): array
         // cours ? Le bouton du direct doit dire ce qu'il fera — « rendre » ou
         // « refermer » — et non poser la même question à chaque clic.
         'profilOuvert' => !empty($e['profil_ouvert']),
+        // SON TEMPS MAJORÉ, pour le professeur seul (remarque 107).
+        'tempsMajore' => (string) ($e['temps_majore'] ?? ''),
     ], elevesDeLaClasse($classeId));
 }
 
@@ -3944,7 +3966,11 @@ function handleQcm(): void
     if ($dejaRendue) $dejaRendue = neutraliserCopie($qcm, $dejaRendue);
 
     if ($action === 'sujet') {
-        respond(['sujet' => sujetDuQcm($qcm, $graine), 'corrige' => $dejaRendue]);
+        // LE CHRONO DE CET ÉLÈVE-LÀ, temps majoré compris (remarque 107) :
+        // `requireStudent` a lu toute sa ligne, `temps_majore` y est.
+        $sujet = sujetDuQcm($qcm, $graine);
+        $sujet['chrono'] = chronoDuQcmPour($qcm, $qui['eleve']);
+        respond(['sujet' => $sujet, 'corrige' => $dejaRendue]);
     }
 
     if ($action === 'rendre') {
