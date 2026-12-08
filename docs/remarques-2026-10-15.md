@@ -13883,3 +13883,17 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   de l'anneau, au-dessus du terme qu'elle porte, sans le toucher. Les jetons
   x et nombres gardent leurs couleurs et se lisent sur le vert.
 - Épreuve : `tests/serpentPre.test.mjs` (2), vue tomber.
+
+**Fait, remarque 135 — 21/30, Nova (v1360) — retouche légère** :
+
+- Nova avait déjà sa nuit étoilée et ses cartes ; je n'y ai pas touché.
+- Ce qui change : les deux seuls mots anglais du jeu, et les plus gros —
+  « ▶ START » devient « ▶ JOUER », « GO ! » devient « PARTEZ ! ». La phrase
+  du bas (« Le reste s'explique en jeu… ») passe de #64748b à #94a3b8 : elle
+  faisait 3,4 de contraste sur la nuit et se devinait.
+- En chemin, sur la photo : la consigne de « GLISSE » (« touche le vaisseau :
+  il tire · dessous : il glisse ») se réduisait jusqu'à 9 px pour tenir dans
+  sa carte — la plus petite écriture de l'écran titre, sur la consigne qu'il
+  faut lire. Elle se coupe à son « · » en deux lignes, à la taille des
+  autres cartes.
+- Épreuve : `tests/novaFrancais.test.mjs` (2), vue tomber.

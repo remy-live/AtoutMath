@@ -3944,7 +3944,7 @@ class Nova extends BaseGame {
         };
 
         if (this.phase !== 'briefing') {
-            T(this.compte > 0 ? String(this.compte) : 'GO !', w / 2, h * 0.46,
+            T(this.compte > 0 ? String(this.compte) : 'PARTEZ !', w / 2, h * 0.46,
                 u * (this.compte > 0 ? 0.26 : 0.18), this.compte > 0 ? '#e2e8f0' : '#22d3ee');
             c.restore();
             return;
@@ -3990,7 +3990,14 @@ class Nova extends BaseGame {
                 const s = Math.min(fw * 0.28, fh * 0.22);
                 v.dessin(cx, y0 + fh * 0.32, s);
                 T(v.mot, cx, y0 + fh * 0.68, u * 0.05, v.couleur, 900, fw - 20);
-                T(v.sous, cx, y0 + fh * 0.85, u * 0.032, '#cbd5e1', 700, fw - 20);
+                // LA CONSIGNE LONGUE SUR DEUX LIGNES. « touche le vaisseau : il
+                // tire · dessous : il glisse » se réduisait jusqu'à 9 px pour
+                // tenir dans la carte — la plus petite écriture de l'écran
+                // titre, sur la consigne qu'il faut lire (photo du 8 décembre).
+                // Coupée à son « · », chaque moitié garde la taille des autres.
+                const lignes = v.sous.split(' · ');
+                lignes.forEach((l, k) => T(l, cx, y0 + fh * (lignes.length > 1 ? 0.8 + k * 0.11 : 0.85),
+                    u * 0.032, '#cbd5e1', 700, fw - 20));
             });
         } else {
             const marge = Math.max(12, w * 0.05);
@@ -4029,9 +4036,12 @@ class Nova extends BaseGame {
         c.strokeStyle = '#67e8f9'; c.lineWidth = 2.5; c.stroke();
         c.fillStyle = '#ecfeff';
         c.font = `900 ${Math.round(u * 0.058)}px 'Inter', system-ui, sans-serif`;
-        c.fillText('▶ START', w / 2, by + bh / 2);
+        // EN FRANÇAIS (remarque 135, jeu 21/30) : « START » et « GO ! » étaient
+        // les deux seuls mots anglais du jeu, et les plus gros.
+        c.fillText('▶ JOUER', w / 2, by + bh / 2);
         c.restore();
-        T('Le reste s\'explique en jeu, au moment où ça arrive.', w / 2, h * 0.93, u * 0.032, '#64748b', 700);
+        // #64748b sur la nuit faisait 3,4 de contraste : la phrase se devinait.
+        T('Le reste s\'explique en jeu, au moment où ça arrive.', w / 2, h * 0.93, u * 0.032, '#94a3b8', 700);
         c.restore();
     }
 
