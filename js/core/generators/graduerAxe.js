@@ -151,6 +151,9 @@ export const graduerAxeGenerator = {
         const crans = tirerLesCases(rng);
         const valeurs = crans.map(k => Number((debut + k * pas).toFixed(rang)));
         const label = (v) => fr(v, rang);
+        // LE MÊME NOMBRE AVEC TOUS SES CHIFFRES : 3,5 → « 3,50 » sur un axe des
+        // centièmes. C'est l'écriture du coup de pouce, jamais de la réponse.
+        const long = (v) => v.toFixed(rang).replace('.', ',');
         const ensemble = (liste) => liste.map(label).join('|');
 
         // ── LES TROIS FAUTES DU CHAPITRE, CHACUNE ENTIÈRE ─────────────────
@@ -230,8 +233,18 @@ export const graduerAxeGenerator = {
                 }
             }),
             hints: [
-                `Les deux grands traits valent ${label(debut)} et ${label(fin)} : entre eux, `
-                    + 'l\'axe est coupé en DIX intervalles égaux.',
+                // « ON PEUT LEUR DIRE DE RAJOUTER UN 0 » (Rémy, remarque 122) :
+                // entre 3,5 et 3,6 on ne voit rien à écrire, entre 3,50 et
+                // 3,60 on lit 3,51 ; 3,52… Le dessin montre les mêmes zéros en
+                // rouge au même moment (activities/zerosAjoutes.js).
+                // « Ajoute un zéro » était faux pour 9 → 9,00 : on dit combien
+                // de chiffres après la virgule, ce qui vaut à toutes les marches.
+                `Les deux grands traits valent ${label(debut)} et ${label(fin)}. Écris-les `
+                    + `avec ${['', 'un chiffre', 'deux chiffres', 'trois chiffres'][rang]} après la `
+                    + `virgule : ${long(debut)} et ${long(fin)}. Entre eux, l'axe est coupé en `
+                    // PAS DE « 8,91 ; 8,92 ; … » : une case peut tomber au
+                    // deuxième cran, et l'indice l'aurait remplie.
+                    + 'DIX intervalles égaux.',
                 `Un intervalle vaut donc ${fr(pas, rang)}. Pour chaque case, compte les `
                     + `intervalles depuis ${label(debut)}.`
             ],

@@ -21,6 +21,7 @@ import { afficherEnColonnes } from '../maths/fractionColonne.js';
 import { espacerMilliers, FINE } from '../nombres.js';
 import { hintBar, wireHint } from './choice.js';
 import { barreOutils, boiteOutils, brancherOutils } from './outils.js';
+import { armerLesZeros } from './zerosAjoutes.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../demoPointer.js';
 import { meneurDemo } from '../meneurDemo.js';
 
@@ -140,6 +141,9 @@ export function mount(container, session, opts = {}) {
     // Il ne s'affiche qu'une fois — la question suivante n'est plus une
     // surprise.
     let avis = opts.avis || '';
+    // Les zéros de l'axe de la question en cours (remarque 122) : une erreur
+    // les montre. Voir activities/zerosAjoutes.js.
+    let zeros = null;
     let cursor = null;
     let gate = null;
     // L'activité à qui l'on a passé la main, quand la question ne se tape pas
@@ -300,6 +304,7 @@ export function mount(container, session, opts = {}) {
                     element: btn, restantes: boutons.filter(b => !b.disabled).length
                 });
                 if (result.ignored) return;
+                if (!result.correct && zeros) zeros.erreur();
                 btn.classList.add(result.correct ? 'np-choix-btn--ok' : 'np-choix-btn--ko');
                 boutons.forEach(b => { b.disabled = true; });
                 result.dismissed.then(() => {
@@ -413,6 +418,7 @@ export function mount(container, session, opts = {}) {
             </div>`;
 
         avis = '';
+        zeros = session.isDemo ? null : armerLesZeros(container.querySelector('.numpad-layout'));
         if (propositions(item)) return brancherPropositions(item);
         const display = container.querySelector('[data-display]');
         const screen = container.querySelector('.numpad-screen');
@@ -525,6 +531,7 @@ export function mount(container, session, opts = {}) {
             const envoi = aTrous ? valeurs.join('|') : buffer;
             const result = session.submit(envoi, { element: display });
             if (result.ignored) return;
+            if (!result.correct && zeros) zeros.erreur();
 
             // L'état se joue sur l'écran entier, pas sur le seul nombre :
             // le retour est ainsi lisible d'un coup d'œil.

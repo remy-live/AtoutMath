@@ -567,6 +567,40 @@ export function traceSvg({ type, a = 'A', b = 'B', echelle = 1 } = {}) {
 }
 
 /**
+ * LES ZÉROS QU'ON AJOUTE AU BOUT D'UN NOMBRE — cachés jusqu'à ce qu'il le faille.
+ *
+ * RÉMY, 8 décembre (remarque 122) : « Pour graduer un axe, les élèves
+ * galèrent. Par exemple pour le 0,01 entre 6,5 et 6,6, on peut leur dire de
+ * rajouter un 0. Il peut se rajouter si l'élève se trompe (et pour la plupart
+ * des exercices avec des axes […] après une erreur ou une longue attente
+ * rajouter les 0 (en rouge clignotant) ».
+ *
+ * C'EST LE GESTE DU TABLEAU : entre 6,5 et 6,6 on ne voit rien à écrire ;
+ * entre 6,50 et 6,60, on lit 6,51, 6,52… sans rien avoir à comprendre de
+ * nouveau. Le nombre court reste ce qu'on écrit d'habitude — « 3,50 » n'est
+ * pas faux, mais ce n'est pas ce qu'on écrit au tableau (voir `fr` dans
+ * `axeSvg`) — et le zéro n'arrive que pour l'élève qui en a besoin.
+ *
+ * CACHÉ PAR UN ATTRIBUT, PAS SEULEMENT PAR LA FEUILLE DE STYLE : le dessin
+ * voyage (bilan, aperçus) et doit rester juste là où cette feuille-ci ne
+ * serait pas chargée. La feuille le MONTRE (`.ax-zeros-montres .ax-zero`),
+ * et une règle de style l'emporte sur un attribut de présentation. Caché, il
+ * ne compte pas dans le centrage : le nombre court reste centré sur son trait.
+ *
+ * @param {string} court  le nombre tel qu'on l'écrit (« 6,5 », « 8 »)
+ * @param {number} rang   les décimales de la réponse attendue
+ * @returns {string} du SVG : le nombre, suivi de ses zéros cachés s'il en manque
+ */
+export function nombreAvecZeros(court, rang) {
+    const t = String(court);
+    if (!(rang > 0) || !/^[−-]?\d+(,\d+)?$/.test(t)) return t;
+    const decimales = t.includes(',') ? t.split(',')[1].length : 0;
+    if (decimales >= rang) return t;
+    const ajout = (decimales ? '' : ',') + '0'.repeat(rang - decimales);
+    return `${t}<tspan class="ax-zero" display="none">${ajout}</tspan>`;
+}
+
+/**
  * UN AXE GRADUÉ ZOOMÉ, avec ses dix intervalles et un point à lire.
  *
  * Les deux bouts seuls sont chiffrés : si toutes les graduations portaient
@@ -629,7 +663,8 @@ export function axeSvg({
             ? empilee(xDeCran(e.i), e.num, e.den)
             : `<text class="ax-nb" x="${xDeCran(e.i).toFixed(1)}" y="${y + 30}" text-anchor="middle">${e.texte}</text>`))
         : [debut, fin].map(v =>
-            `<text class="ax-nb" x="${x(v).toFixed(1)}" y="${y + 30}" text-anchor="middle">${fr(v)}</text>`)
+            `<text class="ax-nb" x="${x(v).toFixed(1)}" y="${y + 30}" text-anchor="middle">${
+                nombreAvecZeros(fr(v), rang)}</text>`)
     ).join('');
 
     // LE POINT SE DONNE PAR SA VALEUR, OU PAR SON RANG DE CRAN. Sur une droite
@@ -737,7 +772,7 @@ export function axeSvg({
  * @param {boolean} [cfg.cases] poser une case à remplir par point
  */
 export function axeCentiemesSvg({ gauche = '0', droite = '1', points = [],
-    cases = false, dixiemes = null } = {}) {
+    cases = false, dixiemes = null, rang = 0 } = {}) {
     // LA LARGEUR EST LE SUJET, PAS UN RÉGLAGE. Rémy : « il faut évidemment
     // qu'il y ait de la place en largeur ». Cent intervalles sur 860 unités
     // font 8,6 unités chacun — mesuré à l'écran, cela donne 9,5 px sur un
@@ -774,10 +809,12 @@ export function axeCentiemesSvg({ gauche = '0', droite = '1', points = [],
     // moitié de la réponse : il ne resterait qu'à compter les petits depuis
     // l'étiquette la plus proche, et la lecture du grand trait — qui est le
     // premier savoir du chapitre — disparaîtrait.
+    // `rang` : les décimales de la réponse — « 8 » se lit « 8,00 » quand
+    // l'élève s'est trompé (voir `nombreAvecZeros`).
     morceaux.push(`<text class="ax-nb" x="${G}" y="${y + 40}"
-        text-anchor="middle">${gauche}</text>`);
+        text-anchor="middle">${nombreAvecZeros(gauche, rang)}</text>`);
     morceaux.push(`<text class="ax-nb" x="${D}" y="${y + 40}"
-        text-anchor="middle">${droite}</text>`);
+        text-anchor="middle">${nombreAvecZeros(droite, rang)}</text>`);
 
     // ── SAUF DANS UN INDICE, ET C'EST PRÉCISÉMENT CE QU'IL DOIT DONNER ──────
     //
@@ -798,7 +835,7 @@ export function axeCentiemesSvg({ gauche = '0', droite = '1', points = [],
     (dixiemes || []).forEach((mot, k) => {
         if (!mot) return;
         morceaux.push(`<text class="cent-dixieme" x="${xDe((k + 1) * 10).toFixed(1)}"
-            y="${y + 38}" text-anchor="middle">${mot}</text>`);
+            y="${y + 38}" text-anchor="middle">${nombreAvecZeros(mot, rang)}</text>`);
     });
 
     points.forEach((p) => {
@@ -904,7 +941,7 @@ export function axeCentiemesSvg({ gauche = '0', droite = '1', points = [],
  * @param {Function} cfg.nombre  (centièmes) → le nombre à écrire, en français
  */
 export function loupeSvg({ gauche = '0', droite = '1', croix = null,
-    centre = 50, nombre = (c) => String(c) } = {}) {
+    centre = 50, nombre = (c) => String(c), rang = 0 } = {}) {
     const { G, D, W } = LOUPE_GEO;
     const H = 222;
     const y = 60;                      // la droite
@@ -948,9 +985,9 @@ export function loupeSvg({ gauche = '0', droite = '1', croix = null,
             x2="${xDe(c).toFixed(1)}" y2="${(y + (bout ? 16 : 10)).toFixed(1)}"/>`);
     }
     m.push(`<text class="lp-bout" x="${G}" y="${y - 26}"
-        text-anchor="middle">${gauche}</text>`);
+        text-anchor="middle">${nombreAvecZeros(gauche, rang)}</text>`);
     m.push(`<text class="lp-bout" x="${D}" y="${y - 26}"
-        text-anchor="middle">${droite}</text>`);
+        text-anchor="middle">${nombreAvecZeros(droite, rang)}</text>`);
     if (croix !== null && croix !== undefined) {
         const xp = xDe(croix);
         m.push(`<g class="lp-croix">
@@ -1009,8 +1046,21 @@ export function loupeSvg({ gauche = '0', droite = '1', croix = null,
         // n'aurait plus de repère du tout.
         const place = dedans(xDe(c)) - (gx + LARGE / 2);
         if (dixieme && Math.abs(place) <= LARGE / 2 - 26) {
-            vu.push(`<text class="lp-vue-nb" x="${dedans(xDe(c)).toFixed(1)}"
-                y="${(ya + 40).toFixed(1)}" text-anchor="middle">${nombre(c)}</text>`);
+            // PRÈS D'UN BORD, LE NOMBRE S'ANCRE VERS L'INTÉRIEUR — et seulement
+            // quand il porte des zéros cachés. MESURÉ : « 6,2 » devenu « 6,20 »
+            // se recentrait, et son zéro rouge sortait du verre, rogné. Ancré
+            // à l'endroit exact de son bord d'aujourd'hui (la demi-largeur
+            // estimée à 26 px : 15 par chiffre, 8 pour la virgule), il ne bouge
+            // pas tant que le zéro est caché ; montré, le zéro pousse vers le
+            // dedans.
+            const xx = dedans(xDe(c));
+            const texte = nombre(c);
+            const demi = [...String(texte)].reduce((w, ch) => w + (ch === ',' ? 8 : 15), 0) / 2;
+            const [ancre, xt] = rang > 0 && LARGE / 2 - Math.abs(place) < 40
+                ? (place > 0 ? ['end', xx + demi] : ['start', xx - demi])
+                : ['middle', xx];
+            vu.push(`<text class="lp-vue-nb" x="${xt.toFixed(1)}"
+                y="${(ya + 40).toFixed(1)}" text-anchor="${ancre}">${nombreAvecZeros(texte, rang)}</text>`);
         }
     }
     if (croix !== null && croix !== undefined) {

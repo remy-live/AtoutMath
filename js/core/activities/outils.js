@@ -24,6 +24,8 @@
 // Le format déclaré par le générateur ne change pas :
 //     meta.outils = [{ id, label, html }]
 
+import { brancherLaLoupe } from './loupeVolante.js';
+
 const echapper = (s) => String(s == null ? '' : s)
     .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -174,6 +176,9 @@ export function brancherOutils(container, item) {
             b.setAttribute('aria-expanded', String(Number(b.dataset.outilI) === i)));
     };
     container.querySelectorAll('[data-outil-i]').forEach(btn => {
+        // LA LOUPE N'OUVRE PAS DE PANNEAU : elle se pose SUR le dessin
+        // (activities/loupeVolante.js, remarque 127).
+        if (outils[Number(btn.dataset.outilI)].loupe) { brancherLaLoupe(container, btn); return; }
         // Le même bouton referme : deux panneaux ouverts l'un sur l'autre
         // pousseraient le pavé numérique hors de l'écran.
         btn.onclick = () => montrer(ouvert === Number(btn.dataset.outilI)

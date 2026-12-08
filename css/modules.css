@@ -1519,6 +1519,18 @@ html[data-theme="dark"] .sprint-tuile--ok { background: rgba(16,185,129,.22); co
 .ax-cran { stroke: #94a3b8; stroke-width: 1.4; }
 .ax-cran--bout { stroke: var(--text-main); stroke-width: 2.6; }
 .ax-nb { fill: var(--text-main); font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* LES ZÉROS AJOUTÉS (remarque 122) — Rémy : « après une erreur ou une longue
+   attente rajouter les 0 (en rouge clignotant) ». Le dessin les porte cachés
+   (`nombreAvecZeros`, core/figures.js) ; activities/zerosAjoutes.js pose la
+   classe au bon moment. Ils clignotent TROIS FOIS puis restent rouges : un
+   clignotement qui ne s'arrête pas empêche de lire ce qu'il veut montrer.
+   Cette règle l'emporte sur l'attribut `display="none"` du dessin. */
+.ax-zeros-montres .ax-zero {
+    display: inline; fill: var(--danger-texte); font-weight: 900;
+    animation: ax-zero-clignote .7s ease-in-out 3;
+}
+@keyframes ax-zero-clignote { 50% { opacity: .12; } }
+@media (prefers-reduced-motion: reduce) { .ax-zeros-montres .ax-zero { animation: none; } }
 /* LA BARRE D'UNE FRACTION EMPILÉE, sous l'axe. On l'écrit ainsi et non
    « 3/4 » sur une ligne : ce n'est pas l'écriture du tableau, et c'est
    justement celle qu'on apprend en sixième. */
@@ -20275,6 +20287,40 @@ body.visite-en-cours .modal-overlay > * {
    colonne. */
 .numpad-layout:has(.figure-wrap--cent) { justify-items: center; }
 .numpad-layout:has(.figure-wrap--cent) > .numpad-panel { margin-inline: auto; }
+
+/* ── LA LOUPE QU'ON SORT (remarque 127) ─────────────────────────────────────
+   Rémy : « Pour l'axe au centième, ce serait cool de pouvoir sortir une
+   loupe ». Le verre se pose SUR le dessin (activities/loupeVolante.js) ; ses
+   dimensions — 190 × 130 — sont aussi écrites là-bas, qui calcule où il
+   tombe. Un cadre épais et une ombre : c'est un objet posé sur la feuille,
+   pas une fenêtre de plus. */
+.lv-hote { position: relative; }
+.lv-verre {
+    position: absolute; z-index: 6; width: 190px; height: 130px;
+    box-sizing: border-box; border-radius: 26px;
+    border: 5px solid var(--primary); background: var(--bg-panel);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, .28), inset 0 0 0 2px rgba(255, 255, 255, .55);
+    cursor: grab; touch-action: none; user-select: none;
+}
+.lv-verre--tenu { cursor: grabbing; }
+.lv-verre:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* LE VERRE COUPE, PAS LE CADRE : le ✕ se pose À CHEVAL sur le bord. MESURÉ
+   dedans, il couvrait deux petits traits dans le coin — au téléphone, c'est
+   un quart de ce que la loupe montre. */
+.lv-dedans { position: absolute; inset: 0; overflow: hidden; border-radius: 21px; pointer-events: none; }
+/* La copie garde sa taille calculée : les plafonds du pavé (max-height des
+   figures) l'écraseraient, et l'agrandissement ne serait plus le même dans
+   les deux sens — une croix redeviendrait un X aplati. */
+.lv-verre .lv-copie.fig-svg {
+    position: absolute; left: 0; top: 0; max-width: none; max-height: none; min-width: 0;
+    transform-origin: 0 0;
+}
+.lv-ranger {
+    position: absolute; top: -15px; right: -15px; z-index: 1;
+    width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--bg-panel);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .3);
+    background: var(--primary); color: #fff; font-weight: 900; cursor: pointer;
+}
 
 /* LA LETTRE D'UN POINT, ET L'ÉTIQUETTE DE SA CASE — Rémy : « tu peux mettre
    plusieurs points ». Sans la lettre, trois croix et trois cases ne se

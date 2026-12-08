@@ -13152,3 +13152,44 @@ graduations en grand.
 - Épreuve : `tests/lacetsEtBonjour.test.mjs` (9), vue tomber sur cinq défauts
   remis (rangées non retournées, premier mot du registre, seconde règle dans la
   pastille, même mesure pour les deux écrans, bonjour collé aux bords).
+
+**Lot 2 accordé** (remarques 122 et 127) — Rémy : « oui vas-y pour le lot 2 »,
+en réponse à : les zéros ajoutés en rouge clignotant dans le dessin commun des
+axes gradués, après une erreur ou une longue attente (6,5 → 6,5**0**) ; et une
+loupe qu'on sort à la demande dans « Graduer un axe », aux centièmes, sur le
+modèle de « Pose la Loupe ».
+
+**Fait, remarques 122 et 127 — les zéros ajoutés et la loupe qu'on sort (v1333)** :
+
+- **Les zéros, en rouge clignotant.** Le dessin de chaque axe décimal porte
+  maintenant ses zéros, cachés : « 3,5 » est écrit « 3,5<0> ». Ils apparaissent
+  **après une erreur**, tout de suite, ou **après trente secondes sans
+  réponse** ; ils clignotent trois fois, puis restent rouges (sans clignoter
+  pour qui a coupé les animations). Une question neuve les recache. Ce n'est
+  pas un indice : ça ne coûte rien. Exercices concernés : « Graduer un axe »
+  (3,5 → 3,50), « La Loupe sur la Droite », « L'Axe au Centième » (8 → 8,00, et
+  8,4 → 8,40 quand l'indice écrit les dixièmes), « Pose la Loupe » (6,1 → 6,10
+  sous le verre).
+- **L'indice dit le même geste** dans « Graduer un axe » : « Les deux grands
+  traits valent 3,5 et 3,6. Écris-les avec deux chiffres après la virgule :
+  3,50 et 3,60. » Il ne liste PAS 3,51 ; 3,52 : une case peut tomber au
+  deuxième cran, et l'indice l'aurait remplie. « Ajoute un zéro » avait été
+  écrit d'abord — c'était faux pour 9 → 9,00.
+- **La loupe va sur « L'Axe au Centième »**, et non sur « Graduer un axe » que
+  j'avais nommé : mesuré, c'est l'axe au centième qui a 7 px entre deux
+  petits traits au téléphone (9,5 au poste), quand « Graduer un axe » en a dix
+  sur toute sa largeur, à 50 px l'un de l'autre. Un bouton « 🔍 Sortir la
+  loupe » sous la droite ; le verre se pose sur l'axe et grossit de façon à
+  mettre deux petits traits à 24 px l'un de l'autre (×3 au téléphone, ×2,8 au
+  poste). On le tire ; on touche la droite à côté, il y glisse ; au téléphone,
+  on fait glisser l'axe dessous. Il reste sorti d'une question à l'autre, et se
+  range d'un clic. Gratuit, comme les autres outils.
+- **Trois défauts trouvés en mesurant, avant livraison** : le verre était vide
+  (la feuille de style des figures écrasait la taille de la copie) ; touché au
+  bord de la droite, il partait à moitié hors de l'écran ; au poste, reposé à
+  la question suivante, il tombait 32 px sous la droite (posé avant la fin de
+  la mise en page). Et dans « Pose la Loupe », « 6,20 » sortait de son verre,
+  rogné — ancré vers l'intérieur près du bord, il garde 3,7 px de marge.
+- Mesure : `node tools/axesZerosEtLoupe.mjs` (32 vérifications, téléphone et
+  poste). Épreuve : `tests/zerosEtLoupe.test.mjs` (9), vue tomber sur sept
+  défauts remis.

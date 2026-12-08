@@ -238,7 +238,7 @@ export const lireAuCentiemeGenerator = {
                 html: `<div class="game-question">${enonce}</div>`
                     + figure(axeCentiemesSvg({
                         gauche: fr(debut, ech.rang), droite: fr(fin, ech.rang),
-                        points, cases: true
+                        rang: ech.rang, points, cases: true
                     }), 'figure-wrap--cent'),
                 papier: combien > 1
                     ? 'Écris l’abscisse de chaque point.'
@@ -273,7 +273,7 @@ export const lireAuCentiemeGenerator = {
             schemas: [
                 figure(axeCentiemesSvg({
                     gauche: fr(debut, ech.rang), droite: fr(fin, ech.rang),
-                    points,
+                    rang: ech.rang, points,
                     // LES NEUF GRANDS TRAITS DU MILIEU. Les deux bouts portent
                     // déjà le leur ; les réécrire les doublerait.
                     dixiemes: Array.from({ length: 9 }, (vide, k) =>
@@ -308,6 +308,10 @@ export const lireAuCentiemeGenerator = {
                 decimal: true,
                 cases: combien,
                 debut, fin, points,
+                // LA LOUPE QU'ON SORT (remarque 127) — Rémy : « Pour l'axe au
+                // centième, ce serait cool de pouvoir sortir une loupe ». Un
+                // outil, pas un indice : gratuite, et rangée d'un clic.
+                outils: [{ id: 'loupe', label: '🔍 Sortir la loupe', loupe: true, html: '' }],
                 theme: `${marche.id}-${cle}-${entier}`
             }
         });

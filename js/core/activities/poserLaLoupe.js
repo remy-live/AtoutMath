@@ -66,6 +66,7 @@
 import { regTimeout } from '../timers.js';
 import { hintBar, wireHint } from './choice.js';
 import { loupeSvg, LOUPE_GEO } from '../figures.js';
+import { armerLesZeros } from './zerosAjoutes.js';
 
 const CHIFFRES = ['7', '8', '9', '4', '5', '6', '1', '2', '3'];
 
@@ -85,6 +86,8 @@ export function mount(container, session) {
     let tient = false;
     /** Le numéro du voyage en cours — l'incrémenter annule celui d'avant. */
     let vol = 0;
+    /** Les zéros du verre (remarque 122) : voir activities/zerosAjoutes.js. */
+    let zeros = null;
 
     function renderNext() {
         if (destroyed) return;
@@ -150,6 +153,9 @@ export function mount(container, session) {
         });
         brancherLeGeste();
         peindre();
+        // APRÈS le premier dessin : c'est lui qui pose les zéros cachés sous
+        // le verre, et `armerLesZeros` n'arme rien là où il n'en voit pas.
+        zeros = armerLesZeros(container.querySelector('.lp-layout'));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -301,7 +307,10 @@ export function mount(container, session) {
             plan.innerHTML = loupeSvg({
                 gauche: String(e), droite: String(e + 1),
                 croix: item.meta.croix, centre,
-                nombre: (c) => fr(e + c / 100, 1)
+                nombre: (c) => fr(e + c / 100, 1),
+                // La réponse a deux décimales : « 7,8 » sous le verre devient
+                // « 7,80 » quand l'élève s'est trompé (remarque 122).
+                rang: 2
             });
             plan.setAttribute('aria-valuenow', String(centre));
             plan.setAttribute('aria-valuetext', `la loupe est sur ${fr(e + centre / 100, 2)}`);
@@ -328,6 +337,7 @@ export function mount(container, session) {
         if (fini || !saisie || session.locked) return;
         fini = true;
         const result = session.submit(saisie);
+        if (!result.correct && zeros) zeros.erreur();
         message = result.correct
             ? `${saisie} — c'est bien là que tombait la croix.`
             : `Tu as écrit ${saisie}. ${item.explanation}`;
