@@ -13969,3 +13969,14 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   fixes : le sable ne suit pas le thème. Le dessin est dans
   `js/games/colorierMorceaux.js`, que seuls les Serpents emploient.
 - Épreuve : `tests/serpentsTerrarium.test.mjs` (1), vue tomber.
+
+**Fait, remarque 135 — 28/30, la Balance des équations (v1367)** :
+
+- AVANT (`tools/sondeDessinJeu.mjs alg-balance .bl-wrap`) : une silhouette à
+  l'encre du thème — noire sur blanc, blanche sur noir —, un dessin de
+  circuit plus qu'un instrument.
+- APRÈS : une balance de laiton sur un pied de noyer — fléau, couteau et
+  plateaux de laiton, axe d'ivoire. Couleurs fixes : l'instrument est le
+  même dans les deux thèmes. Les boîtes « x » et les poids « 1 » sont
+  inchangés, et l'équilibre se lit toujours au fléau.
+- Épreuve : `tests/balanceLaiton.test.mjs` (1), vue tomber.

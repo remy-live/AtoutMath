@@ -174,32 +174,38 @@ export class Balance extends BaseGame {
                     transition: transform .55s cubic-bezier(.34,1.3,.64,1);
                     transform-box: view-box; transform-origin: 0 0;
                 }
-                .bl-fleau { fill: var(--text-main); }
-                .bl-tete { fill: var(--text-main); }
+                /* UNE BALANCE DE LAITON SUR UN PIED DE BOIS (remarque 135, jeu
+                   28/30). AVANT : une silhouette à l'encre du thème — noire
+                   sur blanc, blanche sur noir —, un dessin de circuit plus
+                   qu'un instrument. APRÈS : un fléau et des plateaux de
+                   laiton, un pied de noyer, un axe d'ivoire. Couleurs fixes :
+                   le laiton reste du laiton dans les deux thèmes. */
+                .bl-fleau { fill: #b7791f; stroke: #78350f; stroke-width: 1.2; }
+                .bl-tete { fill: #92400e; }
                 /* L'axe se pose PAR-DESSUS le fléau : c'est lui qui tient. */
                 /* L'AXE SE VOIT SUR LES DEUX THÈMES. En « --card-bg », qui n'est
                    défini nulle part et retombe sur du blanc, il disparaissait
                    dans un fléau devenu blanc en thème nuit. Le fond du plateau,
                    lui, est toujours le contraire du trait. */
                 .bl-axe {
-                    fill: var(--bg-plateau);
-                    stroke: var(--text-main); stroke-width: 3;
+                    fill: #fef3c7;
+                    stroke: #78350f; stroke-width: 3;
                 }
                 .bl-pied {
-                    fill: color-mix(in srgb, var(--text-main) 86%, var(--bg-plateau));
-                    stroke: var(--text-main); stroke-width: 1.6; stroke-linejoin: round;
+                    fill: #6b4423;
+                    stroke: #3f2a14; stroke-width: 1.6; stroke-linejoin: round;
                 }
                 .bl-jour { fill: var(--bg-plateau, #fff); opacity: .22; }
-                .bl-couteau { fill: var(--text-main); }
+                .bl-couteau { fill: #92400e; }
                 /* Une ombre au sol, très pâle : elle pose la balance sur
                    quelque chose au lieu de la laisser flotter. */
                 .bl-ombre { fill: var(--text-main); opacity: .1; }
                 .bl-fil { stroke: var(--text-muted); stroke-width: 1.6; fill: none; }
                 .bl-plateau {
-                    fill: var(--bg-plateau); stroke: var(--text-main); stroke-width: 2.4;
+                    fill: #fde68a; stroke: #92400e; stroke-width: 2.4;
                     stroke-linejoin: round;
                 }
-                .bl-rebord { stroke: var(--text-main); stroke-width: 1.2; opacity: .35; }
+                .bl-rebord { stroke: #92400e; stroke-width: 1.2; opacity: .45; }
                 .bl-jeton { cursor: pointer; }
                 .bl-jeton rect, .bl-jeton circle { transition: opacity .18s; }
                 @media (hover: hover) {
