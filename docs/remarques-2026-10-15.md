@@ -13992,3 +13992,22 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   course. Le bord de piste, plus marqué, en couleur fixe. La ligne d'arrivée
   à damier et les points de départ sont inchangés.
 - Épreuve : `tests/courseVecteursCircuit.test.mjs` (1), vue tomber.
+
+**Fait, remarque 135 — 30/30, les Dédales (v1369)** :
+
+- AVANT (`tools/sondeDessinJeu.mjs geo-dedale-forme .dd-wrap`) : des cases
+  presque blanches, des murs d'encre.
+- APRÈS : un labyrinthe de jardin — des allées de gravier (rgb(241, 231,
+  200), la teinte dominante de la photo) entre des haies vertes, en couleurs
+  fixes. Le fil rose, la bille et la forme du dédale sont inchangés.
+- En chemin, sur la photo au téléphone : l'arrivée, ambre à 34 % sur le
+  gravier crème, se cherchait — un fond plus franc et un liseré ambre. Et
+  les impasses explorées, en couleur de thème, seraient devenues claires sur
+  le gravier en thème sombre — encre fixe.
+- Épreuve : `tests/dedaleJardin.test.mjs` (3), vue tomber.
+
+**Remarque 135 : les trente jeux sont redessinés (v1340 à v1369).** Un jeu
+par version, le dessin seul, les règles intactes ; chacun photographié avant
+et après au poste (1280 px) et au téléphone (390 px), et les trois harnais
+verts avant chaque livraison. Retouches légères, dites comme telles : les
+Dominos, Nova, le Chasseur de Diviseurs.

@@ -108,8 +108,12 @@ class Dedale extends BaseGame {
                    qu'aucune liste de segments n'ait à être tenue à jour. */
                 .dd-case {
                     position: absolute; box-sizing: border-box;
-                    background: color-mix(in srgb, var(--text-main) 5%, var(--bg-panel));
-                    border: 0 solid #1e293b;
+                    /* UN LABYRINTHE DE JARDIN (remarque 135, jeu 30/30). AVANT :
+                       des cases presque blanches, des murs d'encre. APRÈS :
+                       des allées de gravier entre des haies vertes. Couleurs
+                       fixes : le jardin ne suit pas le thème. */
+                    background: #f1e7c8;
+                    border: 0 solid #166534;
                 }
                 .dd-case.dd-m-h { border-top-width: var(--mur); }
                 .dd-case.dd-m-b { border-bottom-width: var(--mur); }
@@ -128,7 +132,9 @@ class Dedale extends BaseGame {
                 /* Les impasses explorées, quand on demande à les garder : gris
                    pâle, en dessous du fil, pour ne jamais brouiller le dessin. */
                 .dd-vieux { position: absolute; z-index: 1; border-radius: 2px;
-                    background: color-mix(in srgb, var(--text-main) 20%, transparent); }
+                    background: rgba(68, 64, 60, .22); }
+                /* Encre FIXE pour les impasses : sur le gravier (fixe lui aussi), une
+                   teinte du thème deviendrait claire sur clair en thème sombre. */
 
                 .dd-depart, .dd-arrivee {
                     position: absolute; z-index: 1; display: flex;
@@ -136,7 +142,11 @@ class Dedale extends BaseGame {
                     font-size: 74%; line-height: 1;
                 }
                 .dd-depart { background: rgba(16,185,129,.28); }
-                .dd-arrivee { background: rgba(245,158,11,.34); animation: dd-appel 1.5s ease-in-out infinite alternate; }
+                /* Sur le gravier crème, l'ambre à 34 % disparaissait : l'étoile
+                   jaune pâle se cherchait (photo du 8 décembre, au téléphone).
+                   Un fond plus franc et un liseré ambre : c'est le but. */
+                .dd-arrivee { background: rgba(245,158,11,.55); box-shadow: inset 0 0 0 2px #b45309;
+                    animation: dd-appel 1.5s ease-in-out infinite alternate; }
                 @keyframes dd-appel { to { filter: brightness(1.45); } }
 
                 .dd-heros {
