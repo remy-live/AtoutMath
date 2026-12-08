@@ -198,15 +198,21 @@ class CourseVecteurs extends BaseGame {
                 .cv-vitesse { font-variant-numeric: tabular-nums; }
                 .cv-piste-boite { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; }
                 .cv-svg { width: 100%; height: 100%; }
-                .cv-sol { fill: var(--bg-panel); }
+                /* UN CIRCUIT DANS L'HERBE (remarque 135, jeu 29/30). AVANT : une
+                   piste blanche entourée de gris — un tableau plus qu'un
+                   circuit. APRÈS : le hors-piste est une pelouse, la piste un
+                   bitume CLAIR (le quadrillage et les vecteurs doivent s'y lire
+                   comme sur une feuille : c'est un exercice de vecteurs, pas
+                   une course de nuit), bordée d'un trait sombre. */
+                .cv-sol { fill: #e5e7eb; }
                                 /* LE HORS-PISTE DOIT SE VOIR COMME UN MUR, pas comme un fond :
                    à contraste trop faible, l'élève cherche la route au lieu de
                    la suivre. */
-                .cv-hors { fill: color-mix(in srgb, var(--text-muted) 45%, transparent); }
-                .cv-grille { stroke: var(--border); stroke-width: .35; fill: none; }
+                .cv-hors { fill: #7cb860; }
+                .cv-grille { stroke: rgba(51, 65, 85, .32); stroke-width: .35; fill: none; }
                 .cv-depart { fill: color-mix(in srgb, #10b981 35%, transparent); }
                 .cv-arrivee { fill: url(#cv-damier); opacity: .85; }
-                .cv-bord { fill: none; stroke: var(--text-main); stroke-width: 1.1; }
+                .cv-bord { fill: none; stroke: #1f2937; stroke-width: 1.4; }
                 /* LA TRACE EST LE PASSÉ, LA FLÈCHE EST L'AVENIR : deux traits de la
                    même couleur qui voudraient dire deux choses différentes se
                    confondent. C'était la trace qui était en pointillé — mais un

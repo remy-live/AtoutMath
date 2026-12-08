@@ -13980,3 +13980,15 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   même dans les deux thèmes. Les boîtes « x » et les poids « 1 » sont
   inchangés, et l'équilibre se lit toujours au fléau.
 - Épreuve : `tests/balanceLaiton.test.mjs` (1), vue tomber.
+
+**Fait, remarque 135 — 29/30, la Course de Vecteurs (v1368)** :
+
+- AVANT (`tools/sondeDessinJeu.mjs geo-course-vecteurs .cv-wrap`) : une
+  piste blanche entourée de gris — un tableau plus qu'un circuit.
+- APRÈS : un circuit dans l'herbe. Le hors-piste est une pelouse
+  (rgb(124, 184, 96), un quart de la photo au téléphone), la piste un bitume
+  CLAIR (rgb(229, 231, 235)) : le quadrillage et les vecteurs doivent s'y
+  lire comme sur une feuille — c'est un exercice de vecteurs, pas un jeu de
+  course. Le bord de piste, plus marqué, en couleur fixe. La ligne d'arrivée
+  à damier et les points de départ sont inchangés.
+- Épreuve : `tests/courseVecteursCircuit.test.mjs` (1), vue tomber.
