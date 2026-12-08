@@ -13754,3 +13754,17 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   12 pixels de haut, plus courte que le pointillé (22 rouges, 22 blancs) —
   0 colonne rouge une fois sur deux, sur la même route. Elle lit 48 pixels.
 - Épreuve : `tests/courseRoute.test.mjs` (3), vue tomber.
+
+**Fait, remarque 135 — 11/30, le Chantier des Blocs (v1350)** :
+
+- AVANT (`tools/sondeChantier.mjs`) : un plateau gris uni (dominante de la
+  photo rgb(116, 120, 131)), des cases à peine plus claires, des murs du
+  même gris — on ne savait pas où l'on était. Le nombre de la dalle se
+  lisait à 4,58.
+- APRÈS : un chantier. Des allées de béton clair sur un sol de gravier
+  (dominante rgb(233, 223, 201)), des murs de parpaings jointoyés, une bande
+  jaune et noire qui ceint le plateau, la dalle à couler en creux, bordée de
+  tirets. Couleurs fixes, textes fixes : le nombre de la dalle se lit à 8,64
+  dans les deux thèmes. La bande est comptée dans la taille des cases : le
+  plateau tient toujours dans l'écran, au poste comme à 390 px.
+- Épreuve : `tests/chantierDessin.test.mjs` (3), vue tomber.

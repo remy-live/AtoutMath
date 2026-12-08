@@ -96,16 +96,28 @@ class Chantier extends BaseGame {
                    tablette. Le pas comprend la case ET son ecart. */
                 .ch-plateau {
                     --pas: clamp(21px, min(
-                        (100cqw - 18px) / var(--cols),
-                        (100cqh - 128px) / var(--rows)
+                        (100cqw - 32px) / var(--cols),
+                        (100cqh - 142px) / var(--rows)
                     ), 74px);
                     --case: calc(var(--pas) * .92);
                     position: relative; flex: none;
                     width: calc(var(--pas) * var(--cols));
                     height: calc(var(--pas) * var(--rows));
-                    background: var(--bg-plateau);
-                    border-radius: 14px; padding: 0;
-                    box-shadow: var(--shadow-md);
+                    /* UN CHANTIER (remarque 135, jeu 11/30). AVANT : un plateau
+                       gris uni, des cases à peine plus claires, des murs gris
+                       plus foncés — on ne savait pas où l'on était. APRÈS : le
+                       sol de gravier d'un chantier, ceint d'une bande jaune
+                       et noire, des allées de béton clair, des murs de
+                       parpaings, et la dalle à couler en creux. Les couleurs
+                       sont fixes : le chantier ne suit pas le thème, et ses
+                       textes non plus — sombres sur du clair, partout. */
+                    background:
+                        radial-gradient(circle at 30% 30%, rgba(0, 0, 0, .1) 0 1.2px, transparent 1.8px) 0 0 / 13px 13px,
+                        radial-gradient(circle at 70% 60%, rgba(255, 255, 255, .22) 0 1.2px, transparent 1.8px) 0 0 / 17px 17px, #b99257;
+                    border: 7px solid transparent;
+                    border-image: repeating-linear-gradient(45deg, #facc15 0 11px, #1f2937 11px 22px) 7;
+                    border-radius: 4px; padding: 0;
+                    box-shadow: 0 10px 26px rgba(15, 23, 42, .25);
                     touch-action: none; overflow: hidden;
                 }
                 .ch-plateau > * {
@@ -117,7 +129,7 @@ class Chantier extends BaseGame {
                     display: flex; align-items: center; justify-content: center;
                     box-sizing: border-box;
                 }
-                .ch-sol { background: color-mix(in srgb, var(--text-muted) 11%, transparent); }
+                .ch-sol { background: #e9dfc9; box-shadow: inset 0 -2px 0 rgba(68, 50, 20, .12); }
                 /* Les murs occupent TOUT leur pas, sans arrondi ni ecart : ils
                    se rejoignent alors en une paroi continue au lieu d'une file
                    de petits carres. La difference est enorme a la lecture — on
@@ -130,7 +142,11 @@ class Chantier extends BaseGame {
                        dessinait une ligne SOMBRE au meme endroit. Melangee au
                        fond plutot qu'au vide, la couleur est la meme a l'oeil
                        et le recouvrement ne se voit plus. */
-                    background: color-mix(in srgb, var(--text-main) 58%, var(--bg-plateau));
+                    /* Des parpaings : un joint au milieu de chaque pas, la
+                       face un peu plus claire en haut. Opaques, comme avant. */
+                    background:
+                        linear-gradient(#4b5563 0 0) 0 50% / 100% 2px no-repeat,
+                        linear-gradient(170deg, #8b939e, #646c78);
                     border-radius: 0;
                     /* UN DEMI-PIXEL DE PLUS QUE LEUR PAS. Le pas est une valeur
                        fractionnaire (il vient d'un clamp sur la largeur
@@ -150,10 +166,9 @@ class Chantier extends BaseGame {
                    difference doit se voir sans lire, sinon on cherche ou poser
                    au lieu de chercher quoi poser. */
                 .ch-dalle {
-                    border: max(2px, calc(var(--case) * .06)) dashed
-                        color-mix(in srgb, var(--text-muted) 62%, transparent);
-                    background: color-mix(in srgb, var(--text-muted) 6%, transparent);
-                    color: var(--text-muted);
+                    border: max(2px, calc(var(--case) * .06)) dashed #78716c;
+                    background: rgba(255, 255, 255, .38);
+                    color: #44403c;
                     font-weight: 800; font-size: calc(var(--case) * .38);
                 }
                 .ch-dalle--prise { opacity: 0; }
