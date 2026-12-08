@@ -1301,6 +1301,11 @@ const legacy = [
     // carnet — Rémy, remarque 115 : « Pas de carnet » (voir
     // games/traverseePiegee.js).
     ['traversee-piegee', 'La Traversée Piégée', 'traverseePiegee', 'engineTraverseePiegee', 'palier', 3],
+    // MICRO-DÉFIS SE COMPTE EN MANCHES GAGNÉES. Une manche, c'est une épreuve
+    // de cinq secondes réussie ; cinq, c'est une partie entamée, et le temps
+    // de deux montées de tempo. Rien au carnet (remarque 115), et seules les
+    // réussites remontent (voir games/microDefis.js).
+    ['micro-defis', 'Micro-Défis', 'microDefis', 'engineMicroDefis', 'manche', 5],
     ['tetris', 'Math Tetris', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],
@@ -1592,6 +1597,10 @@ const SANS_NOTE = [
     // pas encore. Une chute fait rejouer, elle n'est pas une faute — et Rémy
     // ne veut rien au carnet. En « ratio », tout élève qui joue aurait 20.
     'traversee-piegee',
+    // MICRO-DÉFIS NON PLUS, ET POUR LA MÊME RAISON : seules les manches
+    // GAGNÉES remontent (rien au carnet, remarque 115), donc en « ratio »
+    // tout élève qui joue aurait 20.
+    'micro-defis',
     // ── LES QUATRE JEUX DE CLASSE NE SE NOTENT PAS ────────────────────────
     //
     // Une partie n'est pas une série de questions. On y marque des points en

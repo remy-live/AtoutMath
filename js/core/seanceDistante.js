@@ -456,6 +456,18 @@ export function seanceImposee() {
 }
 
 /**
+ * LE FACTEUR DES DÉLAIS DE SES JEUX CHRONOMÉTRÉS (le temps majoré, remarques
+ * 107 et 108, appliqué aux jeux pour Micro-Défis). 1 : le temps de tous ;
+ * 1,33 : un tiers-temps ; `Infinity` : « sans chrono ». Sans réponse du
+ * serveur — hors ligne, pas de classe —, le temps de tous.
+ */
+export function coefTempsDesJeux() {
+    const c = Number(etat.coefTemps);
+    if (etat.coefTemps === 0 || c === 0) return Infinity;
+    return Number.isFinite(c) && c >= 1 ? c : 1;
+}
+
+/**
  * COMBIEN DE SECONDES RESTE-T-IL, corrigé de l'écart entre les horloges.
  *
  * Le serveur envoie l'INSTANT de fin et l'heure qu'il était chez lui ; on note

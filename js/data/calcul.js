@@ -1833,6 +1833,63 @@ export const calculExercises = [
         instruction: "Bondis de radeau en radeau en ne prenant que les expressions qui respectent la règle affichée en haut. Un radeau piège craque et coule : quitte-le vite ! À chaque berge, une nouvelle règle. Flèches ou ZQSD au clavier ; au doigt, glisse ou touche le haut, la gauche, la droite ou le bas de l'écran."
     },
     {
+        // MICRO-DÉFIS — le deuxième jeu de Rémy (remarque 113), porté tel quel
+        // (js/games/microDefisMoteur.js), ses deux banques de questions
+        // corrigées et éprouvées (js/games/microDefisBanques.js). Un seul
+        // exercice pour les quatre niveaux (remarque 115). Les compétences sont
+        // celles de ses épreuves, écrites à la main : un fichier de js/data
+        // n'importe pas js/games.
+        id: 'calc-micro-defis', title: 'Micro-Défis Éclairs',
+        cree: '2026-12-08',
+        activityId: 'micro-defis',
+        skills: ['geo.angles.relations', 'geo.transfo.axiale', 'mes.perimetre.rectangle', 'mes.aire.rectangle',
+            'geo.triangle.somme', 'geo.codage.lire', 'geo.espace.denombrer', 'geo.pythagore',
+            'geo.transfo.centrale', 'mes.agrandissement', 'geo.quadrilateres.familles', 'geo.repere.coord',
+            'num.calc.recherche', 'num.complement', 'num.calc.doublements', 'num.prio', 'num.proportion.tableau',
+            'alg.equation.tester', 'num.dec.compare', 'num.vocabulaire.multiples'],
+        params: { niveau: 'choix', mode: 'choix', theme: 'choix' },
+        paramSchema: [
+            {
+                id: 'niveau', type: 'select', label: 'Niveau', default: 'choix',
+                aide: 'Les épreuves du programme de la classe : la géométrie suit le niveau (pas de Pythagore en 6e, pas de pyramide avant la 4e).',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: '6', label: '6ème' },
+                    { value: '5', label: '5ème' },
+                    { value: '4', label: '4ème' },
+                    { value: '3', label: '3ème' }
+                ]
+            },
+            {
+                id: 'mode', type: 'select', label: 'Mode', default: 'choix',
+                aide: 'Arcade : quatre batteries et un boss toutes les dix manches. Survie : une seule erreur. Dojo : sans perdre, pour s\'entraîner.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'ARCADE', label: 'Arcade (4 batteries)' },
+                    { value: 'SURVIE', label: 'Survie (1 batterie)' },
+                    { value: 'DOJO', label: 'Dojo (sans perdre)' }
+                ]
+            },
+            {
+                id: 'theme', type: 'select', label: 'Thème', default: 'choix',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'ALL', label: 'Tout' },
+                    { value: 'CALC', label: 'Calcul mental' },
+                    { value: 'GEO', label: 'Géométrie' }
+                ]
+            }
+        ],
+        motsClefs: ['micro-défis', 'éclair', 'arcade', 'mèche', 'calcul mental', 'géométrie', 'angle',
+            'périmètre', 'aire', 'symétrie', 'solide', 'codage', 'quadrilatère', 'priorités', 'complément',
+            'double', 'moitié', 'proportionnalité', 'équation', 'repère', 'Pythagore', 'Thalès'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Une épreuve de cinq secondes, puis une autre : calcul éclair, angle, périmètre, intrus… Choisis la bonne réponse avant que la mèche n'arrive au bout. Toutes les cinq manches, le tempo accélère ; en Arcade, un boss en trois étapes rend une batterie. Touches 1 à 4 pour choisir, flèches gauche et droite pour Vrai ou Faux, Espace pour la roulette."
+    },
+    {
         id: 'calc-tetris', title: 'Math Tetris',
         cree: '2026-07-26',
         activityId: 'tetris', skills: ['num.mult.table.*'],

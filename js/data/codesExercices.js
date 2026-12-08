@@ -169,6 +169,7 @@ export const CODES_EXERCICES = {
     'calc-star-multi':            'XS',   // Star multi, à l'envers — « SM » est le Sim, « SX » le signe ×
     'calc-prisma':                'RY',   // pRisme — PR, RS, RM, SP, MP, AM, PM sont pris
     'calc-traversee-piegee':      'VG',   // VaGues (La Traversée Piégée) — TP et tous les P sont pris
+    'calc-micro-defis':           'EZ',   // ÉclairZ (Micro-Défis Éclairs) — MD, EM et DF étaient pris
     'calc-tetris':                'MH',   // Math Tetris
     'calc-vault':                 'CF',   // Le Coffre-Fort
     'calc-duel':                  'DT',   // Duel des Tables (à deux)

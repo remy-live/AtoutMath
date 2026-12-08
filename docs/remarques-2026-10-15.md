@@ -13056,3 +13056,50 @@ exercices d'axe.
   et se lisait « Image… » (elle a maintenant sa ligne) ; à la téléportation
   par les bords, le joueur passait seul et tombait (six fois sur six) ; le
   badge « NOUVEAU RECORD » restait toujours affiché.
+
+**Fait, remarques 113 à 115 — Micro-Défis Éclairs (v1331)** :
+
+- Le jeu de Rémy porté tel quel dans une racine d'ombre
+  (`js/games/microDefisMoteur.js`), un exercice au catalogue
+  (`calc-micro-defis`, code « EZ »), le niveau, le mode et le thème réglables
+  dans la séance ou laissés à l'élève, chaque manche GAGNÉE comptée comme une
+  réussite sous la compétence de son épreuve, rien au carnet, sans note.
+- Ses deux banques sorties dans `microDefisBanques.js` et TIRÉES des centaines
+  de fois par `tests/microDefis.test.mjs`. Corrigé : la manche « priorités »
+  impossible une fois sur cinq (bonne réponse coupée de la liste) ; 2³ et √64
+  à ranger alors qu'ils valent 8 tous les deux (la page trichait avec 8,01) ;
+  les propositions en double (carré de côté 4, rectangle 6 × 3, triangle
+  3-4-5…), maintenant filtrées et complétées à quatre ; « complète à 0 » depuis
+  0 ; les codages qui admettaient deux réponses (« le nom le plus précis ») ;
+  la parenthèse sur un positif ; le vrai signe moins et les fractions en
+  colonnes partout.
+- « Touche le sommet » retirée ; la géométrie suit la classe (le cube en 6e, le
+  prisme en 5e, la pyramide en 4e, l'angle d'un triangle et l'aire du disque à
+  partir de la 5e, les diagonales des quadrilatères à partir de la 5e).
+- Le temps majoré de l'élève (remarque 107) arrive maintenant aux jeux : le
+  serveur envoie un facteur avec sa séance, la mèche s'allonge d'autant, et
+  « sans chrono » l'éteint.
+- Mesuré (`node tools/sondeMicroDefis.mjs`, au poste et à 390 px) : six
+  manches gagnées en jouant juste, six réussites, carnet vide, aucune fraction
+  à plat ni trait d'union, rien qui déborde, tiers-temps 5,5 s → 7,3 s, et plus
+  aucune manche après la croix rouge.
+
+### 125. Le parcours de l'élève n'occupe qu'une partie de l'écran — 8 décembre
+
+> « et pourquoi le parcours de l'élève n'occupe pas tout l'écran (sauf la
+> bande en haut) et juste un partie de la fenetre. Fais moi des maquettes avec
+> des tailles d'épreuves différenteS. »
+
+D'abord mesurer, comme un élève, ce que la carte du parcours occupe et ce qui
+reste vide — à plusieurs tailles d'écran et pour des séances de longueurs
+différentes —, puis des maquettes à montrer avant de toucher au code.
+
+### 126. « Bonjour Rémy » et une phrase gentille — 8 décembre
+
+> « Ce serait bien que le logiciel note Bonjour Rémy (ou le prénom de l'élève)
+> un peu comme ce que tu fais quand j'ouvre ton logiciel et une phrase gentille
+> et motivante »
+
+Sur l'écran du parcours : le prénom de l'élève (ou du professeur), et une
+phrase gentille et motivante.
+

@@ -1743,6 +1743,20 @@ verifier('AU POUR-CENT PRÈS (remarque 108) : + 50 %, + 100 %, + 7 %, et « sans
     $moitie === 23 && $double === 30 && $fin === 17 && $sans === 0, json_encode([$moitie, $double, $fin, $sans]));
 $temps('');
 verifier('rendue au temps de tous', $secondes() === 15);
+// ── ET SES JEUX CHRONOMÉTRÉS (Micro-Défis, remarque 115 : « 5. ok ») ──────
+// Le même chemin : le professeur règle, l'élève reçoit un NOMBRE — le
+// facteur de ses délais —, jamais l'étiquette.
+$coef = fn () => json('/sync', ['deviceId' => 'emma-jeux', 'cursor' => 0, 'events' => []],
+    $jetonQcm)['json']['session']['coefTemps'] ?? null;
+$c1 = $coef();
+$temps('33');
+$c133 = $coef();
+$temps('sans');
+$c0 = $coef();
+$temps('');
+verifier('SES JEUX AUSSI : facteur 1 pour tous, 1,33 pour un tiers-temps, 0 pour « sans chrono »',
+    $c1 == 1 && abs((float) $c133 - 1.33) < 0.001 && $c0 == 0 && $coef() == 1,
+    json_encode([$c1, $c133, $c0]));
 verifier('un temps inconnu est refusé, et au-delà de + 300 % aussi',
     $temps('triple')['code'] === 400 && $temps('400')['code'] === 400 && $temps('-5')['code'] === 400 && $secondes() === 15);
 verifier('un autre professeur ne règle pas le temps d\'un élève qui n\'est pas à lui', $temps('100', $jetonAutre)['code'] !== 200

@@ -303,6 +303,19 @@ function etatDeSeance(array $eleve): array
         $profilRenduALui = !empty($qp->fetchColumn());
     }
 
+    // ── LE TEMPS DE SES JEUX CHRONOMÉTRÉS ──────────────────────────────────
+    //
+    // Le temps majoré (remarques 107 et 108) n'allait qu'aux QCM. Micro-Défis
+    // a une mèche qui brûle, et Rémy a demandé qu'il s'y applique (remarque
+    // 115, « 5. ok »). LA MÊME RÈGLE QUE POUR LE QCM : l'élève reçoit un
+    // NOMBRE — le facteur de ses délais —, pas l'étiquette « temps majoré ».
+    // 1 : le temps de tous ; 1,33 : un tiers-temps ; 0 : « sans chrono ».
+    $qt = $pdo->prepare('SELECT temps_majore FROM students WHERE id = ?');
+    $qt->execute([$eleve['id']]);
+    $codeTemps = trim((string) ($qt->fetchColumn() ?: ''));
+    $coefTemps = $codeTemps === 'sans' ? 0
+        : (ctype_digit($codeTemps) ? 1 + min(300, (int) $codeTemps) / 100 : 1);
+
     // LES MESSAGES NON LUS, adressés à lui ou à sa classe. « Non lus » et pas
     // « récents » : un élève qui arrive en retard doit voir le mot qu'on a
     // envoyé à la classe il y a dix minutes.
@@ -585,6 +598,8 @@ function etatDeSeance(array $eleve): array
         // LE DUEL : son tour, son adversaire NOMMÉ, son dernier match, et à la
         // fin le podium et sa place. Voir lib/duel.php.
         'duel' => function_exists('duelPourLEleve') ? duelPourLEleve($classe, (string) $eleve['id']) : null,
+        // LE FACTEUR DE SES DÉLAIS DE JEU — voir `$coefTemps` plus haut.
+        'coefTemps' => $coefTemps,
         'maintenant' => time(),
     ];
 }

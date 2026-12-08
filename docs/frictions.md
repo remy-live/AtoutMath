@@ -9351,3 +9351,15 @@ deux** — 19 novembre
   dépôt. La règle : **un dossier d'essai qui fait passer `node --check` sur des
   `.js` porte un `package.json` à `"type": "module"`, comme le dépôt** — ou
   emploie des `.mjs`. `tests/remplacerDitPourquoi.test.mjs` le fait.
+
+## `assert.notEqual(x, 0)` laisse passer −0 — 8 décembre 2026
+
+- *Ce que je voulais faire* — garder que « complète à 0 » de Micro-Défis ne
+  part plus jamais de 0 (la question se répondait sans calcul).
+- *Ce qui a coûté* — une épreuve verte sur le défaut remis : la réponse de
+  « 0 + (?) = 0 » vaut `-a`, donc −0, et l'égalité stricte de `node:assert`
+  (`Object.is`) distingue −0 de 0. `epreuveTombe` l'a vu ; sans lui, l'épreuve
+  aurait gardé rien du tout.
+- *Combien de fois* — |
+- *Ce qui manque* — la règle : **pour dire « pas zéro », `assert.ok(x !== 0)`**,
+  jamais `notEqual(x, 0)` ni `equal(x, 0)` sur un nombre qui sort d'un `-a`.
