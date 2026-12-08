@@ -13908,3 +13908,18 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   appuie) ; l'emplacement de la charge (« prépare… ») en pointillés sur le
   pupitre. La scène, les astéroïdes et le canon sont inchangés.
 - Épreuve : `tests/canonPupitre.test.mjs` (1), vue tomber.
+
+**Fait, remarque 135 — 23/30, le Chasseur de Diviseurs (v1362) — retouche légère** :
+
+- AVANT (`tools/sondeDessinJeu.mjs calc-diviseurs .dv-wrap`) : une nuit déjà
+  soignée, mais six étoiles sur un dégradé — un grand vide où les cibles
+  flottaient.
+- APRÈS : deux nébuleuses (violette en haut à droite, bleue à gauche), plus
+  d'étoiles, et une planète au bord droit du ciel. Le fond reste FIXE : un
+  fond qui bouge gênerait la lecture des nombres.
+- En chemin, sur la photo au téléphone : la planète, posée en pourcentages
+  « au ras de l'horizon », débordait sous la ligne rouge et passait SOUS la
+  consigne du bas — du texte sur du bleu vif. Elle a maintenant un rayon
+  fixe (90 px) et sa place dans le ciel ; une épreuve refuse toute planète
+  posée sous le bas du ciel.
+- Épreuve : `tests/diviseursCiel.test.mjs` (1), vue tomber.

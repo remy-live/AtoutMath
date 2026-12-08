@@ -69,8 +69,26 @@ class Diviseurs extends BaseGame {
                    qui bouge derrière des nombres qu'on doit lire est un fond
                    qui gêne. */
                 .dv-ciel {
-                    position: absolute; inset: 0; pointer-events: none; opacity: .55;
+                    /* UN CIEL QUI A DE LA PROFONDEUR (remarque 135, jeu 23/30).
+                       AVANT : six étoiles sur un dégradé — un grand vide où les
+                       cibles flottaient. APRÈS : deux nébuleuses, une planète
+                       au bord droit du ciel, plus d'étoiles. Toujours FIXE :
+                       un fond qui bouge gêne la lecture des nombres.
+                       La planète a un rayon FIXE (90 px) : posée d'abord en
+                       pourcentages au ras de l'horizon, elle débordait sous
+                       la ligne rouge et passait, au téléphone, SOUS la
+                       consigne du bas — du texte sur du bleu vif (photo du
+                       8 décembre). */
+                    position: absolute; inset: 0; pointer-events: none; opacity: .7;
                     background-image:
+                        radial-gradient(ellipse 42% 30% at 78% 30%, rgba(147, 51, 234, .28), transparent 70%),
+                        radial-gradient(ellipse 36% 26% at 18% 58%, rgba(14, 165, 233, .2), transparent 70%),
+                        radial-gradient(circle 90px at 100% 34%, #3b82f6 0, #1e3a8a 88%, rgba(147, 197, 253, .55) 90% 94%, transparent 96%),
+                        radial-gradient(1px 1px at 8% 9%, #fff, transparent),
+                        radial-gradient(1px 1px at 44% 18%, #e0e7ff, transparent),
+                        radial-gradient(1.5px 1.5px at 91% 8%, #fff, transparent),
+                        radial-gradient(1px 1px at 59% 66%, #c7d2fe, transparent),
+                        radial-gradient(1px 1px at 93% 82%, #fff, transparent),
                         radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent),
                         radial-gradient(1px 1px at 68% 14%, #c7d2fe, transparent),
                         radial-gradient(1.5px 1.5px at 82% 61%, #fff, transparent),
