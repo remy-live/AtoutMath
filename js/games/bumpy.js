@@ -31,10 +31,17 @@ import {
 } from '../core/bumpy.js';
 
 /** Les couleurs du tableau. */
+// LE JARDIN DE NUIT (remarque 135, jeu 9/30, et remarque 136 pour le nom).
+// AVANT : un fond bleu nuit en damier, un cadre d'acier bleu et des
+// plates-formes de métal gris — les couleurs du jeu de 1989 dont celui-ci
+// reprend le principe. APRÈS : un ciel du soir semé d'étoiles, un cadre de
+// bois, et des coussins de rebond turquoise — la balle rebondit DESSUS, le
+// dessin le dit. Ce que nomme la consigne reste vrai : barres GRISES qui ne
+// se cassent pas, murs de couleur, pics ROUGES, porte qui devient VERTE.
 const ENCRE = {
-    fond: '#0b1226', trame: '#101a36',
-    cadre: '#3f4e86', cadreHaut: '#6b7cc4',
-    plate: '#94a3b8', plateHaut: '#e2e8f0',
+    fond: '#16244d', fondBas: '#2a2f6b', trame: 'rgba(255, 255, 255, .55)',
+    cadre: '#7c4a1e', cadreHaut: '#b07a43', cadreJoint: '#5b3415',
+    plate: '#0f766e', plateHaut: '#5eead4',
     barre: '#475569', barreHaut: '#94a3b8',
     paroi: { R: ['#ef4444', '#fca5a5'], J: ['#eab308', '#fde047'], V: ['#22c55e', '#86efac'] },
     pic: '#dc2626', picClair: '#fca5a5',
@@ -389,16 +396,19 @@ class Bumpy extends BaseGame {
     dessiner() {
         const g = this.ctx, n = this.niveau;
         if (!g || !n) return;
-        g.fillStyle = ENCRE.fond;
+        const ciel = g.createLinearGradient(0, 0, 0, this.toile.height);
+        ciel.addColorStop(0, ENCRE.fond);
+        ciel.addColorStop(1, ENCRE.fondBas);
+        g.fillStyle = ciel;
         g.fillRect(0, 0, this.toile.width, this.toile.height);
-        // UNE TRAME DISCRÈTE, pour que le fond ait de la matière sans parasiter
-        // la lecture. Le portage moderne y répète le mot BUMPY ; ici, un damier
-        // de points, qui ne concurrence rien.
+        // DES ÉTOILES, et non plus un damier : le fond a de la matière sans
+        // parasiter la lecture. Placées par une suite fixe — elles ne
+        // scintillent pas d'une image à l'autre.
         g.fillStyle = ENCRE.trame;
-        for (let y = 0; y < this.toile.height; y += 18) {
-            for (let x = (y / 18 % 2) * 9; x < this.toile.width; x += 18) {
-                g.fillRect(x, y, 9, 9);
-            }
+        for (let i = 0; i < 70; i++) {
+            const x = (i * 97 + 31) % this.toile.width, y = (i * 61 + 17) % this.toile.height;
+            const r = i % 5 === 0 ? 1.6 : 0.9;
+            g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
         }
         for (let r = 0; r < n.hauteur; r++) {
             for (let c = 0; c < n.largeur; c++) this.dessinerTuile(g, n, c, r);
@@ -409,13 +419,21 @@ class Bumpy extends BaseGame {
     dessinerTuile(g, n, c, r) {
         const t = n.cases[r][c], x = c * CASE, y = r * CASE;
         if (t === TUILE.ROCHE) {
+            // LE CADRE DE BOIS : des planches, leur joint, un fil de lumière.
             g.fillStyle = ENCRE.cadre; g.fillRect(x, y, CASE, CASE);
-            g.fillStyle = ENCRE.cadreHaut; g.fillRect(x, y, CASE, 4);
+            g.fillStyle = ENCRE.cadreJoint;
+            g.fillRect(x, y + CASE / 2 - 1, CASE, 2);
+            g.fillRect(x + ((r % 2) ? CASE * .3 : CASE * .7), y, 2, CASE / 2);
+            g.fillRect(x + ((r % 2) ? CASE * .7 : CASE * .3), y + CASE / 2, 2, CASE / 2);
+            g.fillStyle = ENCRE.cadreHaut; g.fillRect(x, y, CASE, 3);
         } else if (t === TUILE.PLATEFORME) {
+            // UN COUSSIN DE REBOND : bombé, clair dessus, son ombre dessous.
+            g.fillStyle = 'rgba(0, 0, 0, .28)';
+            g.beginPath(); g.roundRect(x + 1, y + CASE * .36, CASE - 2, CASE * .38, 7); g.fill();
             g.fillStyle = ENCRE.plate;
-            g.beginPath(); g.roundRect(x, y + CASE * .3, CASE, CASE * .38, 5); g.fill();
+            g.beginPath(); g.roundRect(x + 1, y + CASE * .3, CASE - 2, CASE * .36, 7); g.fill();
             g.fillStyle = ENCRE.plateHaut;
-            g.beginPath(); g.roundRect(x, y + CASE * .3, CASE, CASE * .14, 4); g.fill();
+            g.beginPath(); g.roundRect(x + 3, y + CASE * .3, CASE - 6, CASE * .13, 5); g.fill();
         } else if (t === TUILE.BARRE) {
             g.fillStyle = ENCRE.barre;
             g.beginPath(); g.roundRect(x + CASE * .3, y, CASE * .4, CASE, 5); g.fill();

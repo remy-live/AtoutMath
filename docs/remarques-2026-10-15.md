@@ -13725,3 +13725,15 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   (le « 5 » sous le « 0 / »), avant comme après. Chaque compteur reste d'un
   bloc.
 - Épreuve : `tests/boulderMathDessin.test.mjs` (4), vue tomber.
+
+**Fait, remarque 135 — 9/30, Mathy (v1348)** :
+
+- AVANT (`tools/sondeMine.mjs mathy`) : un fond bleu nuit en damier, un
+  cadre d'acier bleu, des plates-formes de métal gris — les couleurs du jeu
+  de 1989 dont celui-ci reprend le principe.
+- APRÈS : un jardin de nuit. Un ciel du soir en dégradé semé d'étoiles (à
+  place fixe : elles ne scintillent pas sous les yeux de l'élève), un cadre
+  de planches de bois (le bord mesuré rgb(176, 122, 67)), et des coussins de
+  rebond turquoise à la place du métal — la balle rebondit DESSUS, le dessin
+  le dit. Clés, fruits, piques et porte inchangés : la consigne les nomme.
+- Épreuve : `tests/mathyDessin.test.mjs` (2), vue tomber.
