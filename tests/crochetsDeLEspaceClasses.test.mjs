@@ -52,9 +52,21 @@ function crochetsEcoutes() {
     //     gestionnaire local au choix des exercices.
     //
     // Un crochet écouté par N'IMPORTE LEQUEL fait son travail. On les réunit.
+    //
+    // ET L'ON LIT L'APPEL EN ENTIER, jusqu'à SA parenthèse fermante — et non
+    // trois mille signes après « closest( ». La liste du répartiteur en est
+    // venue à en faire 3 180 : le dernier crochet ajouté (`data-qcm-papier`,
+    // remarque 110) tombait hors de la fenêtre et l'épreuve le disait non
+    // écouté, alors qu'il l'était. Les sélecteurs n'ont que des parenthèses
+    // appariées (`:not(…)`) : compter suffit.
     const tous = new Set();
     for (const m of source.matchAll(/\.closest\(/g)) {
-        const bloc = source.slice(m.index, m.index + 3000);
+        let i = m.index + m[0].length;
+        for (let prof = 1; i < source.length && prof > 0; i++) {
+            if (source[i] === '(') prof++;
+            else if (source[i] === ')') prof--;
+        }
+        const bloc = source.slice(m.index, i);
         for (const x of bloc.matchAll(/\[data-([a-z-]+)\]/g)) tous.add(x[1]);
     }
     assert.ok(tous.size, `le répartiteur de ${SOURCE} n'appelle plus closest()`);
@@ -178,6 +190,13 @@ const enCamel = (nom) => nom.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 function crochetsLus() {
     const lus = new Set();
     for (const m of source.matchAll(/\b(?:d|dataset)\.([a-zA-Z]+)\b/g)) lus.add(m[1]);
+    // UN CHAMP DONT ON LIT LA VALEUR PAR SON SÉLECTEUR — `lu('[data-plateau-
+    // combien]', '')`, l'aide locale qui rend `.value`. Ce champ ne se clique
+    // pas : il se remplit, et le bouton voisin le lit. Il ne passait jusqu'ici
+    // que PAR HASARD : la fenêtre de trois mille signes d'un autre closest()
+    // l'englobait (vu quand l'épreuve s'est mise à lire chaque appel en
+    // entier, remarque 110).
+    for (const m of source.matchAll(/\blu\(\s*'\[data-([a-z]+(?:-[a-z]+)*)\]'/g)) lus.add(enCamel(m[1]));
     return lus;
 }
 

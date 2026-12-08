@@ -197,8 +197,13 @@ chrono.** Remarques 104 à 109.
   question à la fois, sans retour, et part seule après la dernière. Le temps
   majoré ne touche pas les exercices chronométrés (remarque 109 : « non »).
 
-Restent, si Rémy le veut : saisir au clavier les réponses d'une grille
-papier (pour que les copies papier entrent dans le bilan et la colonne
-Pronote) ; la banque partagée entre professeurs (« pas tout de suite »,
-remarque 100).
+- **Les grilles papier, saisies au clavier** (remarque 110) : Les bilans →
+  QCM → « Saisir des grilles papier ». L'élève, le sujet (A, B, B « avec
+  d'autres nombres »), ses lettres ; la note dite avant d'enregistrer ; le
+  serveur corrige avec sa clé (action `saisir`), la copie « papier » entre au
+  bilan et dans Pronote. La traduction des lettres est `lireUneGrille`
+  (core/qcm.js).
+
+Reste, si Rémy le veut : la banque partagée entre professeurs (« pas tout de
+suite », remarque 100).
 

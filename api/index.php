@@ -3886,6 +3886,54 @@ function handleTeacherQcm(): void
         respond(['titre' => $existant['titre'], 'total' => $total, 'eleves' => $lignes]);
     }
 
+    // LA GRILLE PAPIER D'UN ÉLÈVE, SAISIE PAR LE PROFESSEUR (remarques 109 et
+    // 110 : « saisir au clavier les réponses d'une grille papier »). L'écran
+    // a traduit les lettres de la grille — sujet A ou B — dans les termes du
+    // QCM rangé (rang, proposition d'origine) ; ICI, ON CORRIGE comme une
+    // copie en ligne, avec la clé du serveur, et la copie entre au bilan et
+    // dans la colonne Pronote. Elle porte `papier` : c'est la seule qu'on
+    // puisse remplacer (une faute de frappe se corrige ; une copie que l'élève
+    // a rendue lui-même, non).
+    if ($action === 'saisir') {
+        if (!$existant) fail(404, 'introuvable', 'Ce QCM n\'existe plus.');
+        $classe = classeDuProf($prof, $body);
+        $sid = (string) ($body['studentId'] ?? '');
+        $la = db()->prepare('SELECT 1 FROM students WHERE id = ? AND class_id = ?');
+        $la->execute([$sid, $classe['id']]);
+        $estLa = (bool) $la->fetchColumn();
+        $la->closeCursor();
+        if (!$estLa) fail(404, 'student_not_found', 'Élève introuvable dans cette classe.');
+        $deja = copieQcmRendue($existant['id'], $sid);
+        if ($deja && empty($deja['papier'])) {
+            fail(409, 'deja_rendue', 'Cet élève a rendu sa copie en ligne : c\'est elle qui compte, la grille papier ne la remplace pas.');
+        }
+        if ($deja && empty($body['remplacer'])) {
+            fail(409, 'deja_saisie', 'Sa grille papier est déjà saisie. Pour la corriger, remplacez-la.');
+        }
+        $reponses = is_array($body['reponses'] ?? null) ? $body['reponses'] : [];
+        $corrige = corrigerCopieQcm($existant, $reponses);
+        $corrige['papier'] = true;
+        if ($deja) db()->prepare('DELETE FROM qcm_copies WHERE qcm_id = ? AND student_id = ?')->execute([$existant['id'], $sid]);
+        db()->prepare('INSERT INTO qcm_copies (id, qcm_id, student_id, corrige) VALUES (?, ?, ?, ?)')
+            ->execute([uuidv4(), $existant['id'], $sid, json_encode($corrige, JSON_UNESCAPED_UNICODE)]);
+        respond(['ok' => true, 'corrige' => $corrige, 'remplacee' => (bool) $deja]);
+    }
+
+    // LES COPIES DÉJÀ LÀ, élève par élève — pour que la saisie des grilles
+    // papier dise qui a rendu en ligne, qui est déjà saisi, qui manque.
+    if ($action === 'copies') {
+        if (!$existant) fail(404, 'introuvable', 'Ce QCM n\'existe plus.');
+        $classe = classeDuProf($prof, $body);
+        $lignes = [];
+        foreach (elevesDeLaClasse((string) $classe['id']) as $e) {
+            $c = copieQcmRendue($existant['id'], (string) $e['id']);
+            $lignes[] = ['id' => $e['id'], 'prenom' => $e['first_name'],
+                         'copie' => $c ? (!empty($c['papier']) ? 'papier' : 'en ligne') : null,
+                         'points' => $c ? (float) neutraliserCopie($existant, $c)['points'] : null];
+        }
+        respond(['eleves' => $lignes]);
+    }
+
     if ($action === 'enregistrer') {
         $n = normaliserQcm(is_array($body['qcm'] ?? null) ? $body['qcm'] : []);
         if ($n['erreur']) fail(400, 'qcm_invalide', $n['erreur']);

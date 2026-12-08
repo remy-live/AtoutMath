@@ -681,6 +681,105 @@ export function sujetsPapier(qcm, { deux = false, autre = null } = {}) {
     return sujets;
 }
 
+// ── LA GRILLE PAPIER, TAPÉE AU CLAVIER (remarques 109 et 110) ────────────
+//
+// Le professeur a ramassé des grilles ; il tape, pour chaque élève, les
+// lettres cochées — « A C BD - A… ». On les LIT ici, on dit ce qui ne va pas
+// avant d'envoyer, et l'on TRADUIT la feuille dans les termes du QCM rangé :
+// le rang de la question, et l'identifiant d'origine de chaque proposition
+// (celui que la copie en ligne envoie). Le serveur corrige ensuite avec SA
+// clé, exactement comme une copie en ligne.
+//
+// LE SUJET B se traduit par le mélange qui l'a fait (`sujetsPapier`, une
+// graine fixe : la même feuille à chaque calcul). Une question du B
+// « avec d'autres nombres » n'a plus les propositions du QCM rangé : on la
+// traduit par sa JUSTESSE — une bonne cochée devient une bonne du QCM, une
+// fausse une fausse —, ce qui garde la note exacte (même nombre de
+// propositions et de bonnes, voir `autreVersion`) ; seul le détail « quel
+// leurre » du bilan en est approché.
+
+/** Le crédit d'une question, comme le serveur le calcule (`creditDeQuestion`). */
+export function creditDeChoix(justes, coches, penalite = 0) {
+    if (!coches.length) return 0;
+    const bonnes = justes.filter(Boolean).length;
+    const nbJustes = coches.filter(k => justes[k]).length;
+    // « 0 - pénalité », et non « -pénalité » : sans pénalité, -0 n'est pas 0
+    // pour une comparaison stricte (vu à l'épreuve).
+    if (bonnes === 1) return (coches.length === 1 && justes[coches[0]]) ? 1 : 0 - penalite;
+    return Math.max(0 - penalite, Math.min(1, (nbJustes - (coches.length - nbJustes)) / bonnes)) + 0;
+}
+
+/**
+ * LIRE UNE GRILLE TAPÉE.
+ *
+ *   · une lettre par question, dans l'ordre de la feuille ; sans espace,
+ *     « ACBDA » se lit lettre à lettre ;
+ *   · deux lettres collées pour une question à plusieurs réponses (« AC ») —
+ *     les questions se séparent alors par des espaces ;
+ *   · un tiret (ou un point, un zéro) pour une question laissée vide.
+ *
+ * @param {string} saisie
+ * @param {object} sujet  un des `sujetsPapier(qcm, …)`
+ * @param {object} qcm    le QCM rangé, clé comprise
+ * @returns {{ ok: boolean, dits: string[], lues: object[], reponses: object, points: number, total: number }}
+ */
+export function lireUneGrille(saisie, sujet, qcm) {
+    const qs = sujet.questions;
+    const brut = String(saisie || '').toUpperCase().replace(/[–—]/g, '-').trim();
+    const avecPlusieurs = qs.some(q => q.plusieurs);
+    const separe = /[\s,;/|]/.test(brut);
+    const jetons = !brut ? [] : separe ? brut.split(/[\s,;/|]+/).filter(Boolean) : [...brut];
+    const dits = [];
+    if (!separe && avecPlusieurs && jetons.length > 1) {
+        dits.push('Ce QCM a des questions à plusieurs réponses : séparez les questions par des espaces (« A BD C »).');
+    }
+    if (jetons.length !== qs.length) {
+        dits.push(`${jetons.length} réponse${jetons.length > 1 ? 's' : ''} lue${jetons.length > 1 ? 's' : ''} pour ${qs.length} questions`
+            + ' — un tiret pour une question laissée vide.');
+    }
+    const neutres = new Set(((qcm.reglages || {}).neutralisees || []).map(Number));
+    const penalite = Number((qcm.reglages || {}).penalite) || 0;
+    const reponses = {};
+    const lues = [];
+    let points = 0;
+    let total = 0;
+    qs.forEach((q, i) => {
+        const jeton = jetons[i];
+        const vide = jeton === undefined || /^[-._0?]+$/.test(jeton);
+        const coches = [];
+        let faute = '';
+        if (!vide) {
+            for (const c of jeton) {
+                const k = c.charCodeAt(0) - 65;
+                if (k < 0 || k >= q.propositions.length || !/[A-Z]/.test(c)) {
+                    faute = `question ${i + 1} : « ${c} » n'existe pas (${q.propositions.length} propositions)`;
+                    break;
+                }
+                if (!coches.includes(k)) coches.push(k);
+            }
+            if (!faute && !q.plusieurs && coches.length > 1) faute = `question ${i + 1} : une seule réponse attendue`;
+        }
+        if (faute) dits.push(faute.charAt(0).toUpperCase() + faute.slice(1) + '.');
+        // LA TRADUCTION : l'identifiant d'origine, ou la justesse pour une question variée.
+        const origine = (qcm.questions || [])[q.rang] || { propositions: [] };
+        let ids;
+        if (q.variee) {
+            const bonnes = origine.propositions.map((p, k) => (p.juste ? k : -1)).filter(k => k >= 0);
+            const fausses = origine.propositions.map((p, k) => (p.juste ? -1 : k)).filter(k => k >= 0);
+            ids = coches.map(k => (q.propositions[k].juste ? bonnes.shift() : fausses.shift())).filter(k => k !== undefined);
+        } else {
+            ids = coches.map(k => q.propositions[k].origine);
+        }
+        if (!faute) reponses[q.rang] = ids;
+        const credit = faute ? 0 : creditDeChoix(q.propositions.map(p => p.juste), coches, penalite);
+        const pts = Number(origine.points) || 1;
+        if (!neutres.has(q.rang)) { points += credit * pts; total += pts; }
+        lues.push({ num: i + 1, lettres: coches.map(lettreDe).join(''), vide, faute: !!faute,
+            credit, neutralisee: neutres.has(q.rang) });
+    });
+    return { ok: !dits.length, dits, lues, reponses, points: Math.max(0, Math.round(points * 100) / 100), total };
+}
+
 /** « 1 : B · 2 : A, C » — le corrigé d'un sujet, en lettres. */
 export const corrigeEnLettres = (sujet) => sujet.questions.map((q, i) =>
     `${i + 1} : ${q.propositions.map((p, k) => (p.juste ? lettreDe(k) : null)).filter(Boolean).join(', ')}`);

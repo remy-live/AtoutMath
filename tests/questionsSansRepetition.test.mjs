@@ -261,7 +261,9 @@ test('ON RETIRE UN NOMBRE BORNÉ DE FOIS — jamais « jusqu\'à trouver »', ()
     };
     const s = session(generator, 3);
     s.next(); s.next(); s.next();
-    assert.ok(appels <= 1 + 12 + 12, `${appels} tirages pour trois questions`);
+    // UNE FOIS LES VINGT TIRAGES DE SECOURS, ET PAS À CHAQUE QUESTION
+    // (remarque 110) : 1 + (12 + 20) + 12. À chaque question, c'était 65.
+    assert.ok(appels <= 1 + 12 + 20 + 12, `${appels} tirages pour trois questions`);
     assert.ok(appels > 3, 'aucun nouveau tirage : le dédoublonnage ne fait rien');
 });
 

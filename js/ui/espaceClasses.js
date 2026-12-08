@@ -2488,15 +2488,20 @@ function qcmBilanHtml() {
     if (!vue.bilanQcm) return '<div class="ec-vide">On compte les copies…</div>';
     if (vue.bilanQcm.erreur) return `<div class="ec-vide">${esc(vue.bilanQcm.erreur)}</div>`;
     const qcms = vue.bilanQcm.qcms || [];
+    // UN QCM FAIT SUR FEUILLE n'a aucune copie en ligne, donc aucun bloc
+    // ci-dessous : la porte de la saisie des grilles est donc AU-DESSUS, et
+    // toujours là (remarques 109 et 110).
+    const papier = `<p class="ec-note ec-note--bloc">Un QCM fait sur feuille ?
+        <button type="button" class="ec-bouton ec-bouton--doux" data-qcm-papier="">Saisir des grilles papier</button></p>`;
     if (!qcms.length) {
         return `<div class="ec-vide ec-vide--invite">
             <p class="ec-vide-grand">Aucune copie de QCM rendue dans cette classe.</p>
             <p class="ec-note">Ajoutez « QCM du Professeur » à une séance, dans Préparer : chaque copie
-                rendue arrive ici, proposition par proposition.</p></div>`;
+                rendue arrive ici, proposition par proposition.</p>${papier}</div>`;
     }
     const fr = (x) => String(x ?? '—').replace('.', ',');
     const lettre = (k) => String.fromCharCode(65 + k);
-    return qcms.map(q => {
+    return papier + qcms.map(q => {
         // UNE QUESTION NEUTRALISÉE N'EST PAS « À REPRENDRE » : on l'a retirée
         // parce qu'elle était mal posée, pas parce que la notion manque.
         const dabord = q.questions.filter(x => x.copies && !x.neutralisee && x.reussite < 0.5)
@@ -2510,6 +2515,7 @@ function qcmBilanHtml() {
         <div class="ec-qcm-gestes">
             <button type="button" class="ec-bouton ec-bouton--doux" data-qcm-pronote="${esc(q.id)}">Notes pour Pronote</button>
             <button type="button" class="ec-bouton ec-bouton--doux" data-qcm-reprise="${esc(q.id)}">Refaire pour ceux qui ont raté</button>
+            <button type="button" class="ec-bouton ec-bouton--doux" data-qcm-papier="${esc(q.id)}">Saisir des grilles papier</button>
         </div>
         <ol class="ec-auto-questions">${q.questions.map(x => {
             // LE TAUX RÉEL, et non un compte arrondi : une question réussie à
@@ -5035,7 +5041,7 @@ async function brancher(e, redessiner) {
         + '[data-libre-ajout], [data-libre-retire],'
         + '[data-effacer-signal],'
         // LE LOT 3 DU QCM (remarque 101) : neutraliser, Pronote, la reprise.
-        + '[data-qcm-neutre], [data-qcm-pronote], [data-qcm-reprise]');
+        + '[data-qcm-neutre], [data-qcm-pronote], [data-qcm-reprise], [data-qcm-papier]');
     if (!el) return;
     const d = el.dataset;
 
@@ -5207,6 +5213,18 @@ async function brancher(e, redessiner) {
     }
 
     // ── LE LOT 3 DU QCM — voir ui/bilanQcm.js ─────────────────────────────
+    // LES GRILLES PAPIER (remarques 109 et 110) : à la fermeture de la
+    // fenêtre, le bilan se refait — les copies saisies y entrent.
+    if (d.qcmPapier !== undefined) {
+        const m = await import('./bilanQcm.js');
+        const classe = vue.classe || {};
+        await m.ouvrirSaisiePapier(d.qcmPapier || null, classe, async () => {
+            const r = await auServeur('/teacher/qcm', { action: 'bilanClasse', classId: classe.id });
+            vue.bilanQcm = r.erreur ? { erreur: r.erreur } : r;
+            redessiner();
+        });
+        return;
+    }
     if (d.qcmNeutre || d.qcmPronote || d.qcmReprise) {
         const m = await import('./bilanQcm.js');
         const classe = vue.classe || {};

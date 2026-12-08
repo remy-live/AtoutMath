@@ -12690,3 +12690,45 @@ par question pour Léa, 23 pour Tom (+ 33 %), la copie chronométrée inchangée
 Tranché : le temps majoré NE ralentit PAS les exercices chronométrés
 (contre-la-montre, taupes, Ninja) ; il vaut pour les QCM chronométrés
 seulement. Demandé : ce qui reste.
+
+### 110. « oui 1, 2, 3 » — 8 décembre
+
+> « oui 1, 2, 3 »
+
+Ce qui est demandé, les trois pistes de la réponse à la remarque 109 :
+1. **saisir au clavier les réponses d'une grille papier** — l'élève choisi,
+   ses lettres tapées, le serveur corrige comme une copie en ligne, et la
+   copie entre dans le bilan et la colonne Pronote ;
+2. **l'épreuve qui tombe au hasard** (B11, une fois sur dix-sept) — et le
+   défaut du logiciel qu'elle révèle : à deux questions, la même revient deux
+   fois de suite une fois sur 4096 ;
+3. **`/distill`** sur le journal des frictions.
+
+**Fait (1 et 2).**
+
+1. **Les grilles papier** : dans Les bilans → QCM, « Saisir des grilles
+   papier » — en tête de l'onglet, toujours là (un QCM fait sur feuille n'a
+   aucune copie en ligne, donc aucun bloc), et sous chaque QCM. On choisit
+   l'élève et le sujet (A, ou B — « avec d'autres nombres » quand il en a),
+   on tape ses lettres (« A C BD - B »). Chaque question se montre lue (✓, ½,
+   ✗) et la note est dite AVANT d'enregistrer ; Entrée enregistre, passe à
+   l'élève suivant sans copie, vide le champ et garde le curseur. Le serveur
+   corrige avec SA clé (action `saisir`) ; la copie, marquée « papier », entre
+   au bilan et dans la colonne Pronote. Une copie rendue en ligne compte et ne
+   se remplace pas ; une grille saisie se remplace (faute de frappe).
+2. **B11** : quand les douze retirages retombent tous sur la question d'avant,
+   la session reprend la graine d'une AUTRE question déjà vue — c'est sûr dès
+   qu'on en a vu deux —, sinon vingt tirages de plus, une seule fois en vain
+   par session. L'épreuve tire 3 000 séries au lieu de 30 : l'ancien code y
+   tombe chaque fois (trois sur trois), le nouveau jamais (cinq sur cinq).
+
+Mesuré dans Chromium : Léa sur le sujet A, « a b c a ac » → 4 / 5 annoncé, la
+question 4 en rouge ; Tom sur le sujet B, la bonne grille → 5 / 5 ; une
+réponse de moins ou une lettre E bloquent ; au serveur, Léa 4, Tom 5, Zoé Abs,
+et le bilan montre le QCM. À 1280 et 390 px, 0 erreur de page.
+
+En chemin, deux épreuves ont parlé, à raison : l'épreuve des crochets de
+l'espace des classes ne lisait que 3 000 signes après « closest( », et la
+liste en fait 3 180 — elle lit maintenant l'appel entier ; et le plafond des
+retirages (65 pour trois questions sur un exercice à une seule question) a
+fait limiter les tirages de secours à une fois en vain.

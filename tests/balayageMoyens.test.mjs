@@ -101,7 +101,13 @@ test('B11 — un exercice qui a épuisé ses questions ne repose pas la précéd
                 answerKind: 'numeric', prompt: { text: `${a} + ${a} = ?` }, answer: 2 * a });
         }
     };
-    for (let s = 0; s < 30; s++) {
+    // TROIS MILLE SÉRIES, et non trente (remarque 110). À trente, le défaut
+    // — les douze retirages qui retombent tous sur la question d'avant, une
+    // fois sur 4096 — ne se voyait qu'une fois sur dix-sept : l'épreuve tombait
+    // AU HASARD, sur du code sain comme sur du code faux, et ne gardait rien.
+    // À trois mille, l'ancien code tombe 997 fois sur 1000 ; le nouveau, qui
+    // reprend la graine d'une autre question déjà vue, jamais.
+    for (let s = 0; s < 3000; s++) {
         const session = new ItemSession({ generator: deux, params: {}, nbItems: 10, sansTrace: true, policy: { adaptive: false } });
         let prec = null;
         for (let k = 0; k < 10; k++) {

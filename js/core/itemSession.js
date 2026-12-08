@@ -25,6 +25,9 @@ import { reponseLisibleDe, valeurLisible } from './reponseLisible.js';
 // d'avant et non une panne.
 const TIRAGES_MAX = 12;
 
+/** Les tirages de plus, quand tous les autres sont retombés sur la question d'avant. */
+const TIRAGES_SECOURS = 20;
+
 /**
  * UNE PROMESSE QUI NE SE RÉSOUT JAMAIS, et c'est exactement ce qu'on veut.
  *
@@ -112,6 +115,15 @@ export class ItemSession {
         // LES QUESTIONS DÉJÀ POSÉES, telles que l'élève les lit — voir
         // `clefDeQuestion` et `next()`.
         this.dejaPosees = new Set();
+        // ET LA GRAINE QUI A DONNÉ CHACUNE (remarque 110) : quand tout a été
+        // posé et que les retirages retombent tous sur la question d'avant, on
+        // reprend la graine d'une AUTRE question déjà vue au lieu d'espérer.
+        this.grainesParClef = new Map();
+        // LES TIRAGES DE SECOURS, UNE SEULE FOIS EN VAIN : un exercice qui
+        // n'a qu'UNE question possible les paierait à chaque question, pour
+        // rien (65 tirages pour trois questions, mesuré par l'épreuve « ON
+        // RETIRE UN NOMBRE BORNÉ DE FOIS »).
+        this._secoursVain = false;
         // Par défaut, deux questions sont la même quand leur ÉNONCÉ est le
         // même. Une activité qui ne montre qu'une partie de l'item redéfinit
         // cette clef.
@@ -251,10 +263,24 @@ export class ItemSession {
             if (!pasLaPrecedente && clef !== this._derniereClef) pasLaPrecedente = { seed, item };
         }
         if (pasLaPrecedente) ({ seed, item } = pasLaPrecedente);
+        // TOUS LES RETIRAGES SONT RETOMBÉS SUR LA QUESTION D'AVANT. À deux
+        // questions possibles, cela arrivait une fois sur 4096 (2 puissance 12),
+        // et l'épreuve B11 tombait au hasard une fois sur dix-sept (remarques
+        // 109 et 110). On ne s'en remet plus au hasard :
+        //   · d'abord une graine d'une AUTRE question déjà posée — c'est sûr dès
+        //     qu'on en a vu deux ;
+        //   · sinon, quelques tirages de plus (2 puissance 32 contre 1).
+        if (!forcee && item && this._clefDe(item) && this._clefDe(item) === this._derniereClef) {
+            const autre = this._autreQueLaPrecedente(rang);
+            if (autre) ({ seed, item } = autre);
+        }
         if (rejeuPose) this.rejeu = null;
         this.history.push(seed);
         const clefPosee = this._clefDe(item);
-        if (clefPosee) this.dejaPosees.add(clefPosee);
+        if (clefPosee) {
+            this.dejaPosees.add(clefPosee);
+            if (!this.grainesParClef.has(clefPosee)) this.grainesParClef.set(clefPosee, seed);
+        }
         this._derniereClef = clefPosee;
 
         return this._finirItem(item);
@@ -287,6 +313,23 @@ export class ItemSession {
      * d'événement. On peut donc l'appeler douze fois sans rien salir — c'est
      * exactement ce que fait `next()` quand la question tombe déjà posée.
      */
+    /** Une question qui n'est pas la précédente : une graine déjà vue, puis le hasard. Ou null. */
+    _autreQueLaPrecedente(rang) {
+        for (const [clef, graine] of this.grainesParClef) {
+            if (clef === this._derniereClef) continue;
+            const item = this._tirer(graine, rang);
+            if (this._clefDe(item) !== this._derniereClef) return { seed: graine, item };
+        }
+        if (this._secoursVain) return null;
+        for (let k = 0; k < TIRAGES_SECOURS; k++) {
+            const seed = randomSeed();
+            const item = this._tirer(seed, rang);
+            if (this._clefDe(item) !== this._derniereClef) return { seed, item };
+        }
+        this._secoursVain = true;
+        return null;
+    }
+
     _tirer(seed, rang, rejeu = null) {
         const rng = makeRng(seed);
         let item = this.generator.generate(this.params, {

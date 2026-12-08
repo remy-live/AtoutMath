@@ -1758,6 +1758,43 @@ verifier('le professeur qui essaie son QCM a le temps de tous',
 // « Mes questions », plus bas, compterait un QCM de plus.
 json('/teacher/qcm', ['action' => 'supprimer', 'id' => $idChrono], $jetonProf);
 
+// LES GRILLES PAPIER SAISIES PAR LE PROFESSEUR (remarques 109 et 110 :
+// « saisir au clavier les réponses d'une grille papier »).
+$papierQcm = ['titre' => 'Sur feuille', 'questions' => [
+    ['texte' => 'p ?', 'propositions' => [['texte' => 'p1', 'juste' => true], ['texte' => 'p2', 'juste' => false]]],
+    ['texte' => 'q ?', 'propositions' => [['texte' => 'q1', 'juste' => false], ['texte' => 'q2', 'juste' => true]]],
+], 'reglages' => []];
+$idPapier = (string) (json('/teacher/qcm', ['action' => 'enregistrer', 'qcm' => $papierQcm], $jetonProf)['json']['id'] ?? '');
+$saisir = fn ($id, $sid, $rep, $extra = [], $jeton = null) => json('/teacher/qcm',
+    ['action' => 'saisir', 'id' => $id, 'classId' => $classeL, 'studentId' => $sid, 'reponses' => $rep] + $extra, $jeton ?? $jetonProf);
+$r = $saisir($idPapier, $emma['id'] ?? '', ['0' => [0], '1' => [0]]);
+verifier('LA GRILLE PAPIER D\'EMMA, SAISIE : le serveur la corrige avec sa clé (1 / 2) et la marque « papier »',
+    $r['code'] === 200 && ($r['json']['corrige']['points'] ?? null) == 1 && !empty($r['json']['corrige']['papier']), $r['brut']);
+$notesPapier = json('/teacher/qcm', ['action' => 'notes', 'id' => $idPapier, 'classId' => $classeL], $jetonProf)['json']['eleves'] ?? [];
+$emmaNote = array_values(array_filter($notesPapier, fn ($e) => $e['id'] === ($emma['id'] ?? '')))[0]['points'] ?? null;
+verifier('elle entre dans la colonne Pronote', $emmaNote == 1, json_encode($notesPapier));
+verifier('une seconde saisie sans « remplacer » est refusée — une faute de frappe se corrige exprès',
+    $saisir($idPapier, $emma['id'] ?? '', ['0' => [0], '1' => [1]])['code'] === 409);
+$r = $saisir($idPapier, $emma['id'] ?? '', ['0' => [0], '1' => [1]], ['remplacer' => true]);
+verifier('« remplacer » la refait : 2 / 2, et une seule copie',
+    $r['code'] === 200 && ($r['json']['corrige']['points'] ?? null) == 2 && !empty($r['json']['remplacee'])
+    && db()->query("SELECT COUNT(*) FROM qcm_copies WHERE qcm_id = " . db()->quote($idPapier))->fetchColumn() == 1, $r['brut']);
+$r = $saisir($idQcm, $emma['id'] ?? '', ['0' => [0]], ['remplacer' => true]);
+verifier('UNE COPIE RENDUE EN LIGNE NE SE REMPLACE PAS par une grille papier, même « remplacer »',
+    $r['code'] === 409 && ($r['json']['error'] ?? '') === 'deja_rendue', $r['brut']);
+verifier('un autre professeur ne saisit rien dans un QCM qui n\'est pas le sien',
+    $saisir($idPapier, $emma['id'] ?? '', ['0' => [0]], ['remplacer' => true], $jetonAutre)['code'] === 403);
+verifier('ni pour un élève d\'une autre classe',
+    json('/teacher/qcm', ['action' => 'saisir', 'id' => $idPapier, 'classId' => $classeCoffre, 'studentId' => $emma['id'] ?? '',
+        'reponses' => ['0' => [0]]], $jetonProf)['code'] === 404);
+$copies = json('/teacher/qcm', ['action' => 'copies', 'id' => $idQcm, 'classId' => $classeL], $jetonProf)['json']['eleves'] ?? [];
+$copiesP = json('/teacher/qcm', ['action' => 'copies', 'id' => $idPapier, 'classId' => $classeL], $jetonProf)['json']['eleves'] ?? [];
+$de = fn ($l) => array_values(array_filter($l, fn ($e) => $e['id'] === ($emma['id'] ?? '')))[0]['copie'] ?? null;
+verifier('la liste des copies dit « en ligne » ou « papier », élève par élève',
+    $de($copies) === 'en ligne' && $de($copiesP) === 'papier', json_encode([$de($copies), $de($copiesP)]));
+// IL PORTE UNE COPIE : on le retire, pour ne pas changer les comptes plus bas.
+json('/teacher/qcm', ['action' => 'supprimer', 'id' => $idPapier], $jetonProf);
+
 // LE BILAN PROPOSITION PAR PROPOSITION (lot 3 de docs/qcm.md).
 $bq = json('/teacher/qcm', ['action' => 'bilanClasse', 'classId' => $classeL], $jetonProf);
 $fractions = array_values(array_filter($bq['json']['qcms'] ?? [], fn ($x) => $x['id'] === $idQcm))[0] ?? [];
