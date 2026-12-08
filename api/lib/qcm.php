@@ -58,12 +58,23 @@ function normaliserQcm(array $brut): array
             return ['qcm' => null, 'erreur' => "La question $num n'a pas de bonne réponse."];
         }
         $points = (float) ($q['points'] ?? 1);
-        $questions[] = [
+        $propre = [
             'texte' => $texte,
             'propositions' => $props,
             'explication' => qcmTexte($q['explication'] ?? '', 1000),
             'points' => ($points > 0 && $points <= 20) ? round($points * 2) / 2 : 1.0,
         ];
+        // L'ORIGINE D'UNE QUESTION TIRÉE D'UN EXERCICE (remarque 103) : son
+        // identifiant et son rang, rien d'autre. Elle ne part jamais chez
+        // l'élève (`sujetDuQcm` ne la recopie pas) ; elle sert au sujet B
+        // imprimé, qui reprend la même question avec d'autres nombres.
+        $o = is_array($q['origine'] ?? null) ? $q['origine'] : null;
+        if ($o && is_string($o['exo'] ?? null) && preg_match('/^[a-z0-9][a-z0-9-]{0,59}$/', $o['exo'])
+            && is_numeric($o['index'] ?? null) && is_numeric($o['total'] ?? null)) {
+            $propre['origine'] = ['exo' => $o['exo'], 'index' => max(0, min(999, (int) $o['index'])),
+                                  'total' => max(1, min(999, (int) $o['total']))];
+        }
+        $questions[] = $propre;
     }
     if (!$questions) return ['qcm' => null, 'erreur' => 'Il faut au moins une question.'];
     $r = (array) ($brut['reglages'] ?? []);

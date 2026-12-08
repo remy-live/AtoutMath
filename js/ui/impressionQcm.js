@@ -43,7 +43,7 @@ const PT = (mm) => mm / 0.3528;  // jsPDF compte les tailles de police en points
 export function fabriquerLePdf(JsPDF, outils, qcm, o) {
     const { dessinerLigne, morceauxLigne, pourPdf, teindreDoc } = outils;
     const doc = teindreDoc(new JsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }));
-    const sujets = sujetsPapier(qcm, { deux: o.deux });
+    const sujets = sujetsPapier(qcm, { deux: o.deux, autre: o.deux && o.autre ? o.autre : null });
     const largeur = PAGE.w - 2 * PAGE.marge;
     let premiere = true;
     const nouvellePage = () => { if (!premiere) doc.addPage(); premiere = false; };
@@ -215,7 +215,8 @@ export function fabriquerLePdf(JsPDF, outils, qcm, o) {
 
     for (const s of sujets) { sujet(s); grille(s, false); }
     if (o.corrige) for (const s of sujets) grille(s, true);
-    return { doc, pages: doc.getNumberOfPages(), sujets: sujets.length };
+    return { doc, pages: doc.getNumberOfPages(), sujets: sujets.length,
+        variees: sujets[1] ? sujets[1].questions.filter(q => q.variee).length : 0 };
 }
 
 /**
@@ -226,6 +227,9 @@ export async function ouvrirLImpressionDuQcm(id) {
     const r = await auServeur('/teacher/qcm', { action: 'lire', id });
     if (r.erreur || !r.qcm) { showToast(r.erreur || 'Ce QCM ne se relit pas.', 'error'); return; }
     const qcm = r.qcm;
+    // LES QUESTIONS QUI SAVENT D'OÙ ELLES VIENNENT (remarque 103, piste 3) :
+    // tirées d'un exercice, et pas retouchées depuis.
+    const tirees = (qcm.questions || []).filter(q => q.origine).length;
     const fenetre = showModal(`Imprimer « ${esc(qcm.titre)} »`, `<div style="display:grid; gap:12px" data-qr>
         <fieldset style="border:0; padding:0; margin:0; display:grid; gap:8px">
             <legend style="font-weight:750; margin-bottom:6px">Les sujets</legend>
@@ -234,6 +238,10 @@ export async function ouvrirLImpressionDuQcm(id) {
             <label style="display:flex; gap:8px; align-items:flex-start"><input type="radio" name="qr-sujets" value="2">
                 <span>Deux sujets, A et B — questions et propositions dans un autre ordre, chacun avec sa grille</span></label>
         </fieldset>
+        ${tirees ? `<label style="display:flex; gap:8px; align-items:flex-start" data-qr-varier-ligne hidden>
+            <input type="checkbox" data-qr-varier checked>
+            <span>Dans le sujet B, d'autres nombres pour ${tirees === 1 ? 'la question tirée' : `les ${tirees} questions tirées`}
+                d'un exercice — la même question, pas les mêmes réponses</span></label>` : ''}
         <label style="display:flex; gap:8px; align-items:center"><input type="checkbox" data-qr-corrige checked>
             Ajouter le corrigé du professeur (les grilles, bonnes cases noircies)</label>
         <p class="qr-dit" data-qr-dit style="margin:0; color:var(--text-muted); font-size:.9rem"></p>
@@ -244,10 +252,13 @@ export async function ouvrirLImpressionDuQcm(id) {
     const racine = fenetre.element.querySelector('[data-qr]');
     const choix = () => ({
         deux: racine.querySelector('[name="qr-sujets"]:checked').value === '2',
-        corrige: racine.querySelector('[data-qr-corrige]').checked
+        corrige: racine.querySelector('[data-qr-corrige]').checked,
+        varier: !!(racine.querySelector('[data-qr-varier]') || {}).checked
     });
     const dire = () => {
         const o = choix();
+        const ligne = racine.querySelector('[data-qr-varier-ligne]');
+        if (ligne) ligne.hidden = !o.deux;
         const parts = (o.deux ? ['A', 'B'] : ['']).flatMap(n => [`le sujet${n ? ` ${n}` : ''}`, `sa grille-réponse`]);
         if (o.corrige) parts.push(o.deux ? 'les deux corrigés' : 'le corrigé');
         racine.querySelector('[data-qr-dit]').textContent = `Vous recevrez, dans l'ordre : ${parts.join(', ')}. `
@@ -263,11 +274,17 @@ export async function ouvrirLImpressionDuQcm(id) {
             const [{ chargerJsPDF }, rendu] = await Promise.all([import('./printSheet.js'), import('./ficheRendu.js')]);
             const JsPDF = await chargerJsPDF();
             const o = choix();
-            const { doc, pages } = fabriquerLePdf(JsPDF, rendu, qcm, o);
+            if (o.deux && o.varier && tirees) {
+                const [{ autreVersion }, { getExerciseById }] = await Promise.all([
+                    import('../core/qcmGenere.js'), import('../data/catalog.js')]);
+                o.autre = (q, rang) => (q && q.origine ? autreVersion(q, getExerciseById, `${qcm.id}|B|${rang}`) : null);
+            }
+            const { doc, pages, variees } = fabriquerLePdf(JsPDF, rendu, qcm, o);
             const nom = qcm.titre.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'qcm';
             doc.save(`${nom}${o.deux ? ' — sujets A et B' : ''}.pdf`);
             fenetre.close();
-            showToast(`Le PDF est dans vos téléchargements — ${pages} page${pages > 1 ? 's' : ''}.`, 'success');
+            showToast(`Le PDF est dans vos téléchargements — ${pages} page${pages > 1 ? 's' : ''}${variees
+                ? `, dont ${variees} question${variees > 1 ? 's' : ''} du sujet B avec d'autres nombres` : ''}.`, 'success', 6000);
         } catch (e) {
             console.error('[qcm] PDF', e);
             showToast(`Le PDF n'a pas pu être fabriqué : ${e.message || e}`, 'error');

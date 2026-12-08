@@ -1756,6 +1756,20 @@ verifier('REMETTRE LA QUESTION rend la note d\'avant, rien n\'a été perdu',
     $r['code'] === 200 && ($copieEmma()['total'] ?? null) == 2 && ($copieEmma()['points'] ?? null) == 0.5);
 json('/teacher/qcm', ['action' => 'supprimer', 'id' => $idBis], $jetonProf);
 
+// REMARQUE 103 : L'ORIGINE D'UNE QUESTION TIRÉE D'UN EXERCICE — gardée, vérifiée, jamais chez l'élève.
+$genere = $unQcm;
+$genere['titre'] = 'Généré';
+$genere['questions'][0]['origine'] = ['exo' => 'frac-add', 'index' => 12, 'total' => 40];
+$genere['questions'][1]['origine'] = ['exo' => '../../etc/passwd', 'index' => 'x', 'total' => 40];
+$idGen = (string) (json('/teacher/qcm', ['action' => 'enregistrer', 'qcm' => $genere], $jetonProf)['json']['id'] ?? '');
+$luGen = json('/teacher/qcm', ['action' => 'lire', 'id' => $idGen], $jetonProf)['json']['qcm']['questions'] ?? [];
+verifier('L\'ORIGINE D\'UNE QUESTION GÉNÉRÉE EST GARDÉE — et une origine trafiquée est jetée',
+    ($luGen[0]['origine'] ?? null) === ['exo' => 'frac-add', 'index' => 12, 'total' => 40]
+    && !isset($luGen[1]['origine']), json_encode($luGen));
+verifier('l\'élève ne la reçoit pas avec le sujet',
+    !str_contains(json('/qcm', ['action' => 'sujet', 'id' => $idGen], $jetonQcm)['brut'], 'origine'));
+json('/teacher/qcm', ['action' => 'supprimer', 'id' => $idGen], $jetonProf);
+
 // LE CRÉDIT, RÈGLE PAR RÈGLE (remarques 97 et 100).
 $q1 = normaliserQcm($unQcm)['qcm']['questions'][0];
 $q2 = normaliserQcm($unQcm)['qcm']['questions'][1];

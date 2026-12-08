@@ -12450,3 +12450,28 @@ Pistes soumises à Rémy, à trancher avant d'écrire :
    pourquoi, quand il sait lire le calcul.
 3. Un sujet B avec d'autres nombres, et non seulement mélangé.
 
+Réponse de Rémy aux trois pistes :
+
+> « 1,2,3 »
+
+Les trois : générer un QCM en un geste, des leurres proposés pour ses propres
+questions quand le calcul se lit, et un sujet B avec d'autres nombres.
+
+CE QUI A ÉTÉ FAIT (103) — les trois pistes, mesurées au navigateur et
+gardées par `tests/qcmGenere.test.mjs` (9 épreuves, sept défauts remis et vus
+tomber) et deux vérifications de plus à l'API.
+
+- **Générer** : en 5e, Fractions et Relatifs cochés, dix questions tirées de
+  dix exercices différents, titre proposé « Fractions, Relatifs — 5ème »,
+  origine de chacune gardée au serveur. 91 exercices sur 218 donnent des
+  questions de QCM ; la conversion des questions à saisie n'en ajoute qu'un
+  (90 → 91) — la plupart de ceux qui nomment leurs fautes savaient déjà
+  proposer des choix. Les thèmes se calculent en moins d'un quart de seconde.
+- **Les leurres** : « Combien font 3/4 + 1/4 ? » propose 1 (juste), 4/8,
+  4/16, 3/16, chacun avec son pourquoi. Trois défauts vus en les lisant et
+  corrigés avant l'écran : une fausse réponse réduite cachait l'erreur
+  qu'elle illustre (1/2 au lieu de 4/8) ; (−2)⁴ proposait 0,0625 ; le
+  pourquoi de −4 − 9 ne correspondait pas à la faute.
+- **Le sujet B** : six questions générées, six reprises avec d'autres
+  nombres — 4/7 + 2/7 devient 9/10 + 3/10, (+4) + (−8) devient (−2) + (+1).
+

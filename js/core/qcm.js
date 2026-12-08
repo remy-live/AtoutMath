@@ -17,6 +17,8 @@
 //
 // Voir docs/qcm.md pour le chemin entier d'une copie.
 
+import { sameAnswer, memeFraction } from './items.js';
+
 // ── LE GÉNÉRATEUR ────────────────────────────────────────────────────────
 
 export const qcmGenerator = {
@@ -238,7 +240,10 @@ export function questionsAEnregistrer(questions) {
         propositions: propositionsRemplies(q).map(p => ({
             texte: String(p.texte).trim(), juste: !!p.juste, pourquoi: String(p.pourquoi || '').trim()
         })),
-        explication: String(q.explication || '').trim()
+        explication: String(q.explication || '').trim(),
+        // L'ORIGINE D'UNE QUESTION TIRÉE D'UN EXERCICE (core/qcmGenere.js) :
+        // c'est elle qui donne au sujet B imprimé d'autres nombres.
+        ...(q.origine ? { origine: q.origine } : {})
     }));
 }
 
@@ -291,6 +296,74 @@ const sansBalises = (s) => String(s ?? '').replace(/<br\s*\/?>/gi, ' ').replace(
     .replace(/&nbsp;/g, ' ').replace(/&minus;/g, '−').replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ').trim();
 
+/** « 2 500 », « 0,33 », « 6/36 » : une valeur de réponse écrite comme dans un QCM. */
+function ecrireValeur(v, fraction) {
+    const t = String(v ?? '').trim();
+    if (fraction && /^-?\d+\|-?\d+$/.test(t)) return t.replace('|', '/');
+    if (/^-?\d+(\.\d+)?$/.test(t)) {
+        const [ent, dec] = t.split('.');
+        const groupe = ent.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+        return dec ? `${groupe},${dec}` : groupe;
+    }
+    return t.replace(/^-/, '\u2212');
+}
+
+/** Un mélange tiré de la graine de l'item : la bonne réponse n'est pas toujours la A. */
+function melangerParGraine(liste, graine) {
+    let h = 2166136261;
+    for (const c of String(graine)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    const a = liste.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        h = (Math.imul(h, 1103515245) + 12345) >>> 0;
+        const j = h % (i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+/**
+ * UNE QUESTION À SAISIE DEVIENT UN QCM — quand elle connaît ses fautes.
+ *
+ * Remarque 103 (« Le logiciel pourrait même générer de questions non ? »,
+ * puis « 1,2,3 ») : les exercices où l'élève TAPE sa réponse étaient écartés
+ * du catalogue du QCM. Or beaucoup nomment déjà les fautes qu'on y tape
+ * (`diagnostics` : la valeur fausse ET son pourquoi — « tu as décalé d'UN
+ * rang, comme pour une longueur »). Ce sont exactement les leurres d'un bon
+ * QCM : des erreurs que les élèves font vraiment, et qui disent pourquoi.
+ *
+ * IL EN FAUT DEUX AU MOINS. Une bonne réponse et un seul leurre, c'est une
+ * chance sur deux à pile ou face ; on n'invente pas le troisième — un leurre
+ * inventé n'apprend rien quand on le coche.
+ *
+ * Ce qui ne passe pas : une réponse ÉCRITE (une expression, jugée par
+ * `verifieTexte`), une réponse en plusieurs cases qui n'est pas une fraction.
+ */
+function questionDepuisUneSaisie(item) {
+    const p = (item && item.prompt) || {};
+    if (!item || item.answerKind === 'text' || item.verifieTexte) return { raison: 'saisie' };
+    const fraction = /fraction-num/.test(String(p.html || ''));
+    const reponse = String(item.answer ?? '');
+    if (reponse.includes('|') && !(fraction && reponse.split('|').length === 2)) return { raison: 'saisie' };
+    const texte = sansBalises(p.text || '');
+    if (!texte || reponse === '') return { raison: 'saisie' };
+    const egal = (a, b) => (fraction ? memeFraction(a, b) : sameAnswer(a, b));
+    const vus = [reponse];
+    const leurres = [];
+    for (const d of (Array.isArray(item.diagnostics) ? item.diagnostics : [])) {
+        if (!d || d.value === undefined || d.value === null || !d.why) continue;
+        if (vus.some(v => egal(v, d.value))) continue;
+        vus.push(d.value);
+        leurres.push({ texte: ecrireValeur(d.value, fraction), juste: false, pourquoi: sansBalises(d.why) });
+        if (leurres.length >= 3) break;
+    }
+    if (leurres.length < 2) return { raison: 'saisie' };
+    const unite = (item.meta && (item.meta.unit || item.meta.unite)) || '';
+    const avecUnite = (t) => (unite ? `${t} ${unite}` : t);
+    const propositions = melangerParGraine([{ texte: ecrireValeur(reponse, fraction), juste: true, pourquoi: '' }, ...leurres],
+        item.seed || texte).map(x => ({ ...x, texte: avecUnite(x.texte) }));
+    return { question: { texte, propositions, explication: sansBalises(item.explanation || '') } };
+}
+
 /**
  * UNE QUESTION DU CATALOGUE, FIGÉE DANS UN QCM.
  *
@@ -314,7 +387,7 @@ export function questionDepuisItem(item, texteDeChoix) {
     const p = (item && item.prompt) || {};
     if (/<svg|<img|<canvas/i.test(String(p.html || ''))) return { raison: 'dessin' };
     const choix = Array.isArray(item && item.choices) ? item.choices : [];
-    if (choix.length < 2) return { raison: 'saisie' };
+    if (choix.length < 2) return questionDepuisUneSaisie(item);
     const texte = sansBalises(p.text || '');
     if (!texte) return { raison: 'saisie' };
     const propositions = choix.slice(0, MAX_PROPOSITIONS).map(c => ({
@@ -444,17 +517,23 @@ function melangerAvec(liste, graine) {
  * @param {{id?:string, titre:string, questions:Array}} qcm  le QCM AVEC sa clé (c'est le professeur qui imprime)
  * @param {{deux?:boolean}} o
  */
-export function sujetsPapier(qcm, { deux = false } = {}) {
-    const base = (qcm.questions || []).map((q, rang) => ({
+export function sujetsPapier(qcm, { deux = false, autre = null } = {}) {
+    const enPapier = (q, rang) => ({
         rang, texte: q.texte, plusieurs: plusieursBonnes(q),
         propositions: (q.propositions || []).map((p, k) => ({ texte: p.texte, juste: !!p.juste, origine: k }))
-    }));
+    });
+    const base = (qcm.questions || []).map(enPapier);
     const sujets = [{ nom: deux ? 'A' : '', questions: base }];
     if (deux) {
         const g = graineDe(`${qcm.id || qcm.titre}|B`);
         const ordre = melangerAvec(base.map((_, i) => i), g);
         sujets.push({ nom: 'B', questions: ordre.map((i, n) => {
-            const q = base[i];
+            // D'AUTRES NOMBRES QUAND ON LE PEUT (remarque 103, piste 3) : une
+            // question tirée d'un exercice est retirée au même rang, avec une
+            // autre graine (`autreVersion`, core/qcmGenere.js). Sinon, la même
+            // question, propositions mélangées.
+            const v = autre ? autre(qcm.questions[i], i) : null;
+            const q = v ? { ...enPapier(v, i), variee: true } : base[i];
             const props = melangerAvec(q.propositions.map((_, k) => k), g + 7919 * (n + 1));
             return { ...q, propositions: props.map(k => q.propositions[k]) };
         }) });

@@ -33,6 +33,8 @@ import {
 } from '../core/qcm.js';
 import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 import { texteDeChoix } from '../core/apercuChoix.js';
+import { TAGS } from '../data/tags.js';
+import { lireLeCalcul, remplirAvecLeCalcul } from '../core/qcmLeurres.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const montre = (s) => afficherEnColonnes(String(s ?? ''));
@@ -129,7 +131,16 @@ const STYLE = `<style>
     .qf-sous { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
     .qf-lien { font: inherit; font-size: .86rem; font-weight: 700; background: none; border: 0; padding: 6px 0;
         color: var(--primary-texte); cursor: pointer; }
+    /* OUVERTE, L'EXPLICATION PREND TOUTE LA LARGEUR : à côté de « + Une
+       proposition », sa zone tombait à 300 px et coupait la phrase (vu sur la
+       capture d'une question générée, qui arrive avec son explication). */
+    .qf-expl[open] { flex: 1 1 100%; }
+    .qf-expl-texte { margin-top: 4px; }
     .qf-expl summary { cursor: pointer; font-size: .86rem; font-weight: 700; color: var(--primary-texte); padding: 4px 0; }
+    .qf-calcul:empty { display: none; }
+    .qf-calcul { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 10px; border-radius: 10px;
+        background: color-mix(in srgb, var(--primary) 7%, var(--bg-panel)); font-size: .88rem; }
+    .qf-calcul .ec-bouton { padding: 5px 10px; font-size: .82rem; }
     .qf-probleme { margin: 0; font-size: .86rem; font-weight: 600; color: var(--warning-texte); }
     .qf-ajouter-q { justify-self: start; }
 
@@ -181,6 +192,12 @@ const STYLE = `<style>
     .qf-dit--pret { color: var(--success-texte); }
     .qf-dit--reprendre { color: var(--warning-texte); }
     .qf .ec-bouton:disabled { opacity: .45; cursor: not-allowed; }
+    .qf-gen-ligne { display: flex; align-items: center; gap: 8px; font-size: .9rem; flex-wrap: wrap; }
+    .qf-gen-themes { display: grid; gap: 4px; max-height: 300px; overflow: auto; }
+    .qf-gen-theme { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center;
+        padding: 6px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-panel); font-size: .9rem; cursor: pointer; }
+    .qf-gen-theme small { color: var(--text-muted); }
+    .qf-gen-theme:has(input:checked) { border-color: var(--primary); }
     .qf-legende { margin: 0; font-size: .82rem; color: var(--text-muted); }
     .qf-exemple { margin: 6px 0 0; padding: 8px 10px; border-radius: 9px; background: var(--bg-panel);
         border: 1px dashed var(--border); font-size: .8rem; line-height: 1.45; white-space: pre-wrap;
@@ -220,6 +237,7 @@ function carteHtml(q, i, total) {
             aria-label="Énoncé de la question ${i + 1}"
             placeholder="L'énoncé — par exemple : Combien font 3/4 + 1/4 ?">${esc(q.texte)}</textarea>
         <div class="qf-rendu" data-rendu ${/[/^]/.test(q.texte) ? '' : 'hidden'}>L'élève lit : ${montre(q.texte)}</div>
+        <div class="qf-calcul" data-calcul>${calculHtml(q)}</div>
         ${(q.propositions || []).some(p => p.juste) ? ''
             : '<p class="qf-legende">Touchez la lettre de la bonne réponse — ou des bonnes : elle passe au vert.</p>'}
         <ol class="qf-props">${(q.propositions || []).map((p, k) => `
@@ -248,6 +266,24 @@ function carteHtml(q, i, total) {
         </div>
         <p class="qf-probleme" data-probleme ${dits.length ? '' : 'hidden'}>${esc(dits.join(' '))}</p>
     </article>`;
+}
+
+/**
+ * « JE SAIS CALCULER 3/4 + 1/4 : 1 » — et le bouton qui remplit les
+ * propositions. Rien quand le calcul ne se lit pas : on ne propose pas de
+ * leurre qu'on ne sait pas justifier (core/qcmLeurres.js).
+ */
+function calculHtml(q) {
+    const lu = lireLeCalcul(q.texte);
+    if (!lu) return '';
+    const vides = (q.propositions || []).filter(p => !String(p.texte).trim()).length;
+    const cle = (t) => String(t).replace(/\s+/g, '').replace(/[\u2212-]/g, '-');
+    const ecrites = new Set((q.propositions || []).map(p => cle(p.texte)));
+    // TOUT EST DÉJÀ LÀ : le bouton n'ajouterait rien, on ne le montre plus.
+    const complet = [lu.juste, ...lu.leurres.map(l => l.texte)].every(t => ecrites.has(cle(t)));
+    return `<span>Je sais calculer <b>${montre(lu.calcul)}</b> : ${montre(lu.juste)}.</span>
+        ${complet ? '' : `<button type="button" class="ec-bouton ec-bouton--doux" data-qf-calcul>${
+            vides === (q.propositions || []).length ? 'Proposer les réponses' : 'Compléter les propositions'}</button>`}`;
 }
 
 /** La même question, comme l'élève la voit : sans la clé. */
@@ -294,18 +330,15 @@ function ligneMesQcm(q) {
  * tourner.
  */
 async function tirerDuCatalogue(exo, n, graine, deja) {
-    const [{ getGenerator }, { makeRng }] = await Promise.all([
-        import('../core/registry.js'), import('../core/ids.js')]);
-    const gen = getGenerator(exo.generatorId);
-    if (!gen) return { questions: [], dessins: 0, saisies: 0 };
-    const params = { ...(exo.params || {}), reponse: 'choix' };
+    // LE MÊME TIRAGE QUE « GÉNÉRER » (core/qcmGenere.js) : la question garde
+    // son ORIGINE — l'exercice et le rang —, et le sujet B imprimé pourra la
+    // reprendre avec d'autres nombres.
+    const { tirerUneQuestion, RANGS } = await import('../core/qcmGenere.js');
     const vues = new Set(deja);
     const questions = [];
     let dessins = 0, saisies = 0;
-    for (let k = 0; k < 40 && questions.length < n; k++) {
-        let item = null;
-        try { item = gen.generate(params, { rng: makeRng(`${graine}-${k}`), index: k, total: 40 }); } catch (e) { item = null; }
-        const r = item ? questionDepuisItem(item, texteDeChoix) : { raison: 'saisie' };
+    for (let k = 0; k < RANGS && questions.length < n; k++) {
+        const r = tirerUneQuestion(exo, k, `${graine}-${k}`);
         if (!r.question) { if (r.raison === 'dessin') dessins++; else saisies++; continue; }
         const sig = signatureDe(r.question);
         if (vues.has(sig)) continue;
@@ -344,7 +377,9 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
         modifie: false,
         apercuEleve: false,
         // LES SOURCES.
-        source: 'coller', coller: '', banque: null, filtreBanque: '',
+        source: 'generer', coller: '', banque: null, filtreBanque: '',
+        // GÉNÉRER (remarque 103) : le niveau, les thèmes cochés, le nombre.
+        gen: { niveau: '', themes: new Set(), n: 10, liste: null, dit: '' },
         exo: null, rechercheExo: '', tirees: null, tirage: 0
     };
 
@@ -361,7 +396,10 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
                 <p class="qf-note">Vos QCM sont corrigés par le serveur : les bonnes réponses ne partent jamais
                     chez l'élève. Note partielle quand il y a plusieurs bonnes réponses ; les réglages sont dans
                     chaque QCM.</p>
-                <button type="button" class="ec-bouton" data-qf-nouveau>＋ Nouveau QCM</button>
+                <span style="display:flex; gap:8px; flex-wrap:wrap">
+                    <button type="button" class="ec-bouton ec-bouton--doux" data-qf-nouveau>＋ Nouveau QCM</button>
+                    <button type="button" class="ec-bouton" data-qf-nouveau="generer">Générer un QCM</button>
+                </span>
             </div>
             <div class="qf-mes">${!l ? '<p class="qf-note">On cherche vos QCM…</p>'
                 : l.erreur ? `<p class="qf-alerte">${esc(l.erreur)}</p>`
@@ -390,7 +428,7 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
                 <aside class="qf-sources" aria-label="Ajouter des questions">
                     <h3>Ajouter des questions</h3>
                     <div class="qf-onglets" role="tablist">
-                        ${[['coller', 'Coller une liste'], ['mes', 'Mes questions'], ['catalogue', 'Du catalogue']]
+                        ${[['generer', 'Générer'], ['coller', 'Coller une liste'], ['mes', 'Mes questions'], ['catalogue', 'Du catalogue']]
                             .map(([cle, mot2]) => `<button type="button" role="tab" class="qf-onglet" data-qf-source="${cle}"
                                 aria-selected="${etat.source === cle}">${mot2}</button>`).join('')}
                     </div>
@@ -460,6 +498,7 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
         const r = carte.querySelector('[data-rendu]');
         r.hidden = !/[/^]/.test(q.texte);
         if (!r.hidden) r.innerHTML = `L'élève lit : ${montre(q.texte)}`;
+        carte.querySelector('[data-calcul]').innerHTML = calculHtml(q);
     }
 
     function majPied() {
@@ -511,6 +550,46 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
         if (!corps) return;
         racine.querySelectorAll('[data-qf-source]').forEach(b =>
             b.setAttribute('aria-selected', String(b.dataset.qfSource === etat.source)));
+        if (etat.source === 'generer') {
+            const g = etat.gen;
+            const niveaux = Object.values(TAGS.NIVEAU);
+            const tete = `<label class="qf-gen-ligne">Niveau
+                    <select class="qf-champ" data-qf-gen-niveau style="width:auto">
+                        <option value="">— choisir —</option>
+                        ${niveaux.map(n => `<option value="${esc(n)}" ${g.niveau === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+                    </select></label>`;
+            if (!g.niveau) {
+                corps.innerHTML = `${tete}<p class="qf-note">Le logiciel compose le QCM avec les questions des exercices du
+                    catalogue — leurs fausses réponses sont les erreurs que vos élèves font vraiment, avec leur pourquoi.
+                    Vous relisez et retouchez ensuite chaque question, à gauche.</p>`;
+                return;
+            }
+            if (!g.liste) {
+                corps.innerHTML = `${tete}<p class="qf-note">On regarde ce que chaque thème peut donner…</p>`;
+                Promise.all([import('../core/qcmGenere.js'), import('../data/catalog.js')]).then(([m, c]) => {
+                    g.liste = m.themesDuNiveau(g.niveau, c.filterByStatus(c.exercices, { teacher: true }));
+                    if (etat.source === 'generer') dessinerSource();
+                });
+                return;
+            }
+            const coches = g.liste.filter(t => g.themes.has(t.id));
+            const exos = new Set(coches.flatMap(t => t.exercices.map(e => e.id)));
+            corps.innerHTML = `${tete}
+                ${g.liste.length ? `<div class="qf-gen-themes" role="group" aria-label="Thèmes">${g.liste.map(t => `
+                    <label class="qf-gen-theme"><input type="checkbox" data-qf-gen-theme="${esc(t.id)}" ${g.themes.has(t.id) ? 'checked' : ''}>
+                        <span>${esc(t.nom)}</span><small>${t.exercices.length} exercice${t.exercices.length > 1 ? 's' : ''}</small></label>`).join('')}
+                    </div>` : '<p class="qf-alerte">Aucun exercice de ce niveau ne donne de questions à choix.</p>'}
+                <label class="qf-gen-ligne">Nombre de questions
+                    <select class="qf-champ" data-qf-gen-n style="width:auto">
+                        ${[5, 10, 15, 20].map(n => `<option value="${n}" ${g.n === n ? 'selected' : ''}>${n}</option>`).join('')}
+                    </select></label>
+                <button type="button" class="ec-bouton" data-qf-generer ${exos.size ? '' : 'disabled'}>${exos.size
+                    ? `Générer ${g.n} questions` : 'Cochez un thème'}</button>
+                ${g.dit ? `<p class="qf-note">${esc(g.dit)}</p>` : `<p class="qf-note">${exos.size
+                    ? `On alterne les ${exos.size} exercice${exos.size > 1 ? 's' : ''} de ${coches.length > 1 ? 'ces thèmes' : 'ce thème'} : chacun donne une question, puis un autre tour.`
+                    : 'Une question par exercice, tour à tour : le QCM couvre le thème au lieu de répéter un exercice.'}</p>`}`;
+            return;
+        }
         if (etat.source === 'coller') {
             const lu = lireUneListe(etat.coller);
             corps.innerHTML = `
@@ -654,7 +733,8 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
         etat.copiesDuQcm = copie ? 0 : (ligne.copies || 0);
         etat.questions = (r.qcm.questions || []).map(q => ({
             texte: q.texte, explication: q.explication || '',
-            propositions: (q.propositions || []).map(p => ({ texte: p.texte, juste: !!p.juste, pourquoi: p.pourquoi || '' }))
+            propositions: (q.propositions || []).map(p => ({ texte: p.texte, juste: !!p.juste, pourquoi: p.pourquoi || '' })),
+            ...(q.origine ? { origine: q.origine } : {})
         }));
         const reg = r.qcm.reglages || {};
         etat.reglages = { montrer: reg.montrer || 'pourquoi', penalite: Number(reg.penalite) || 0, melange: !!reg.melange };
@@ -664,7 +744,8 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
         dessinerComposer();
     }
 
-    function nouveau() {
+    function nouveau(source) {
+        if (source) etat.source = source;
         etat.id = null; etat.titre = ''; etat.questions = [questionVide()];
         etat.reglages = { montrer: 'pourquoi', penalite: 0, melange: false };
         etat.copiesDuQcm = 0; etat.modifie = false; etat.apercuEleve = false;
@@ -732,6 +813,11 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
         const champ = t.dataset.champ;
         const li = t.closest('[data-p]');
         const k = li ? Number(li.dataset.p) : -1;
+        // UNE QUESTION RETOUCHÉE N'EST PLUS CELLE DE L'EXERCICE : son origine
+        // tombe, et le sujet B la mélangera au lieu d'en tirer une autre —
+        // une version B « avec d'autres nombres » de la question d'origine
+        // ignorerait ce que le professeur vient d'écrire.
+        if (champ === 'texte' || champ === 'prop') delete q.origine;
         if (champ === 'texte') q.texte = t.value;
         else if (champ === 'explication') q.explication = t.value;
         else if (champ === 'prop') q.propositions[k].texte = t.value;
@@ -747,9 +833,22 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
         if (t.matches('[data-qf-montrer]')) { etat.reglages.montrer = t.value; etat.modifie = true; majPied(); return; }
         if (t.matches('[data-qf-penalite]')) { etat.reglages.penalite = Number(t.value); etat.modifie = true; majPied(); return; }
         if (t.matches('[data-qf-melange]')) { etat.reglages.melange = t.checked; etat.modifie = true; majPied(); return; }
+        if (t.matches('[data-qf-gen-niveau]')) {
+            etat.gen = { ...etat.gen, niveau: t.value, themes: new Set(), liste: null, dit: '' };
+            dessinerSource();
+            return;
+        }
+        if (t.matches('[data-qf-gen-theme]')) {
+            if (t.checked) etat.gen.themes.add(t.dataset.qfGenTheme); else etat.gen.themes.delete(t.dataset.qfGenTheme);
+            etat.gen.dit = '';
+            dessinerSource();
+            return;
+        }
+        if (t.matches('[data-qf-gen-n]')) { etat.gen.n = Number(t.value); etat.gen.dit = ''; dessinerSource(); return; }
         if (t.dataset.champ === 'juste') {
             const i = Number(t.closest('.qf-carte').dataset.q);
             const k = Number(t.closest('[data-p]').dataset.p);
+            delete etat.questions[i].origine;
             etat.questions[i].propositions[k].juste = t.checked;
             etat.modifie = true;
             dessinerQuestions(`.qf-carte[data-q="${i}"] [data-p="${k}"] [data-champ="juste"]`);
@@ -781,7 +880,7 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
         const d = b.dataset;
 
         // « Mes QCM »
-        if (d.qfNouveau !== undefined) { nouveau(); return; }
+        if (d.qfNouveau !== undefined) { nouveau(d.qfNouveau || 'coller'); return; }
         if (d.qfChoisir) {
             const q = etat.mesQcm.find(x => x.id === d.qfChoisir);
             fenetre.close();
@@ -873,6 +972,20 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
                 else showConfirm(`Retirer la question ${i + 1} ?`, ote, { bouton: 'Retirer', titre: 'Retirer une question' });
                 return;
             }
+            // LES RÉPONSES PROPOSÉES PAR LE CALCUL (remarque 103, piste 2) :
+            // ce qui est écrit reste, les cases vides se remplissent.
+            if (d.qfCalcul !== undefined) {
+                const lu = lireLeCalcul(q.texte);
+                if (!lu) return;
+                etat.questions[i] = remplirAvecLeCalcul(q, lu);
+                delete etat.questions[i].origine;
+                etat.modifie = true;
+                dessinerQuestions(`.qf-carte[data-q="${i}"] .qf-enonce`);
+                majPied();
+                showToast(`Propositions remplies : ${lu.juste} et ${lu.leurres.length} erreur${lu.leurres.length > 1 ? 's' : ''} classique${
+                    lu.leurres.length > 1 ? 's' : ''}, avec leur pourquoi. Relisez-les.`, 'success', 5000);
+                return;
+            }
             if (d.qfAjouterP !== undefined) {
                 q.propositions.push({ texte: '', juste: false, pourquoi: '' });
                 etat.modifie = true;
@@ -891,6 +1004,29 @@ export async function ouvrirLaFenetreDuQcm({ quandChoisi }) {
 
         // Les sources
         if (d.qfSource) { etat.source = d.qfSource; dessinerSource(); return; }
+        if (d.qfGenerer !== undefined) {
+            const g = etat.gen;
+            const coches = (g.liste || []).filter(t => g.themes.has(t.id));
+            const parId = new Map();
+            coches.forEach(t => t.exercices.forEach(e => parId.set(e.id, e)));
+            b.disabled = true;
+            b.textContent = 'Le logiciel compose…';
+            const { composerUnQcm } = await import('../core/qcmGenere.js');
+            const r = composerUnQcm([...parId.values()], g.n, `gen-${Date.now()}`, signaturesPresentes());
+            // UN TITRE PROPOSÉ, s'il n'y en a pas : les thèmes et le niveau.
+            if (!etat.titre.trim()) {
+                etat.titre = `${coches.map(t => t.nom).join(', ')} — ${g.niveau}`.slice(0, 120);
+                const champ = racine.querySelector('[data-qf-titre]');
+                if (champ) champ.value = etat.titre;
+            }
+            g.dit = r.questions.length < g.n
+                ? `${r.questions.length} questions seulement : ces thèmes n'en ont pas donné davantage de différentes.`
+                : `${r.questions.length} questions, tirées de ${r.parExercice.size} exercice${r.parExercice.size > 1 ? 's' : ''} : `
+                    + `${[...r.parExercice].map(([t, n]) => `${t}${n > 1 ? ` (${n})` : ''}`).join(', ')}. Relisez-les à gauche.`;
+            if (r.questions.length) ajouterQuestions(r.questions);
+            else dessinerSource();
+            return;
+        }
         if (d.qfCollerOk !== undefined) {
             const lu = lireUneListe(etat.coller);
             if (!lu.questions.length) return;

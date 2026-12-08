@@ -153,6 +153,25 @@ le bouton reste visible ; neutraliser (2/4 → 2/3), Pronote (DURAND 6,67 · MAR
 Abs · ROUX 20), la reprise qui n'arrive qu'à Léa ; le PDF de huit pages,
 regardé page par page.
 
+**Puis (8 décembre) — le logiciel génère.** Rémy, remarque 103 : « Le
+logiciel pourrait même générer de questions non ? », puis « 1,2,3 ».
+
+- **Générer un QCM en un geste** (`core/qcmGenere.js`, onglet « Générer » et
+  bouton « Générer un QCM » de Mes QCM). Un niveau, des thèmes — les
+  chapitres de Rémy en 6e, 5e, 4e, les sous-domaines du catalogue ailleurs —,
+  un nombre de questions. On alterne les exercices (une question chacun, puis
+  un autre tour), on fige, on propose un titre. Les questions à saisie qui
+  nomment au moins deux fautes deviennent des QCM (`questionDepuisUneSaisie`).
+- **Des leurres pour SES questions** (`core/qcmLeurres.js`). Sous l'énoncé
+  d'une carte : « Je sais calculer 3/4 + 1/4 : 1 », et « Proposer les
+  réponses » remplit 4/8, 4/16, 3/16 avec leur pourquoi — les fautes telles
+  que l'élève les écrit, non réduites. Fractions, pourcentage, priorités,
+  puissances, relatifs ; rien ailleurs, et rien n'est inventé.
+- **Un sujet B avec d'autres nombres.** Chaque question tirée d'un exercice
+  garde son ORIGINE (exercice, rang), au serveur mais jamais chez l'élève ;
+  le sujet B la retire au même rang avec une autre graine. Une question
+  retouchée perd son origine : elle est alors seulement mélangée.
+
 Restent, si Rémy le veut : la banque partagée entre professeurs (« pas tout de
 suite », remarque 100) ; saisir au clavier les réponses d'une grille papier ;
 un chronomètre facultatif.
