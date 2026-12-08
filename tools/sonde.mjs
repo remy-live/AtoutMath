@@ -651,16 +651,25 @@ async function habiller(page, { ctx, nav, port, info, doigt, serveur, eleve, the
         },
 
         /**
-         * REFERME L'EXERCICE QU'`ouvrirExercice` A OUVERT.
+         * REFERME L'EXERCICE QU'`ouvrirExercice` A OUVERT — PAR LA CROIX ROUGE.
          *
          * La couche de jeu est à l'étage 10000 : tant qu'elle est là, elle
          * recouvre toute l'application, et le clic suivant sur un onglet est
          * refusé par `cliquer` — à juste titre, mesuré en écrivant
          * `jouerCommeUnEleve.mjs` (« #top-btn-preparer est RECOUVERT »).
+         *
+         * PAR LE GESTE DE L'ÉLÈVE, ET NON PAR `exit()`. La première version
+         * appelait `exit()`, qui CACHE la couche sans détruire le jeu : mesuré
+         * sur la Traversée Piégée, son horloge avançait encore de 0,6 s en
+         * 0,6 s après la sortie, et la sonde accusait le jeu. La croix rouge
+         * (`#btn-close-game`, js/app.js) appelle `abort()`, qui détruit le jeu
+         * — c'est ce chemin que l'élève prend, c'est donc celui qu'on mesure.
          */
         async fermerExercice() {
             await page.evaluate(() => {
-                if (window.__sondeRunner) { try { window.__sondeRunner.exit(); } catch (e) { /* déjà sorti */ } }
+                const croix = document.getElementById('btn-close-game');
+                if (croix && croix.getClientRects().length) croix.click();
+                else if (window.__sondeRunner) { try { window.__sondeRunner.exit(); } catch (e) { /* déjà sorti */ } }
                 window.__sondeRunner = null;
             });
             await dormir(500);

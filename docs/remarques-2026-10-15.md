@@ -12862,3 +12862,77 @@ toute proposition d'intégration (comme PRISMA et Star Multi 3D).
   grise, l'après rien. Cinq épreuves, vues tomber sur trois défauts remis.
 - En chemin, noté au journal : hors d'un paquet `"type": "module"`,
   `node --check` rend 0 sur un `.js` à la syntaxe cassée.
+
+### 114. « Bomber-Math, La traverdsée piégée c'est autre chose » — 8 décembre
+
+> « Bomber-Math, La traverdsée piégée c'est autre chose, »
+
+Réponse aux deux questions de nom de la remarque 113 : **le nom
+« Bomber-Math » reste** ; **« La Traversée Piégée » garde le sien**, ce n'est
+pas le même exercice que « La Traversée » (`logi-traversee`).
+
+Ce qui est retenu de mon côté : « bomber » est un mot commun, porté par tout un
+genre de jeux, et le nom peut rester ; le HÉROS, lui, reprenait celui de
+Bomberman (casque blanc, pompon rose, visière) et sera redessiné, la mécanique
+(grille, bombes en croix, caisses à trier) restant celle de Rémy. Les six
+propositions de la remarque 113 n'ont pas été contredites : elles s'appliquent
+(un exercice par jeu, niveau réglé dans la séance ; toutes les erreurs
+mathématiques corrigées, « supérieur à » au sens large et 0 à la fois positif
+et négatif ; fractions en colonnes et vrai signe moins dessinés dans les jeux ;
+au carnet, un piège CHOISI par l'élève, pas un ricochet ni un temps écoulé ;
+Micro-Défis sans « Touche le sommet », géométrie suivant le niveau, temps
+majoré appliqué ; records sur l'appareil). Ordre : la Traversée Piégée, puis
+Micro-Défis, puis Bomber-Math — un jeu par version.
+
+### 115. Réponses aux six propositions — 8 décembre
+
+> « 1. un exercice par 2.
+> 2. Oui
+> 3. Oui
+> 4. Pas de carnet
+> 5. ok
+> 6. Oui »
+
+- **1. « un exercice par 2 »** — à préciser (un exercice par jeu ? par niveau ?
+  pour deux niveaux ?) : demandé avant d'écrire le catalogue.
+- **2. Oui** : toutes les erreurs mathématiques corrigées, « supérieur à » au
+  sens large, 0 à la fois positif et négatif.
+- **3. Oui** : fractions en colonnes et vrai signe moins dessinés dans les jeux.
+- **4. « Pas de carnet »** : ces jeux n'écrivent RIEN au carnet d'erreurs — ni
+  piège, ni temps écoulé. (C'est l'inverse de PRISMA, et c'est voulu.)
+- **5. ok** : Micro-Défis sans « Touche le sommet », géométrie selon le niveau,
+  temps majoré appliqué.
+- **6. Oui** : les records restent sur l'appareil.
+
+### 116. « pendant un parcours un élève a pu en sortir et aller sur son profil » — 8 décembre
+
+> « pendant un parcours un élève a pu en sortir et aller sur son profil,
+> comment cela se fait ? »
+
+Une question, pas encore une demande de correction : comprendre PAR OÙ
+l'élève est sorti. À établir d'abord — séance donnée ou imposée, avec ou sans
+« écran de séance » (plein écran, profil fermé), au poste ou au téléphone —,
+puis le chemin exact, essayé dans un navigateur comme un élève.
+
+**Fait, remarques 113 à 115 — La Traversée Piégée (v1329)** :
+
+- Le jeu de Rémy porté tel quel dans une racine d'ombre
+  (`js/games/traverseePiegeeMoteur.js`), un exercice au catalogue
+  (`calc-traversee-piegee`, code « VG »), le niveau et le rythme réglables dans
+  la séance ou laissés à l'élève, chaque palier atteint compté comme une
+  réussite de l'étape, RIEN au carnet, sans note.
+- Ses règles, dans `traverseePiegeeRegles.js`, CALCULÉES par l'épreuve
+  (`tests/traverseePiegee.test.mjs`) : huit corrections, dont deux pièges qui
+  vérifiaient la règle (« −2 − 1 » pour « Égal à −3 », « 24 − 8 ÷ 2 » pour
+  « Résultat = 20 »), « strictement » écrit là où l'égalité est refusée, et
+  « 0 n'est ni positif ni négatif » retiré.
+- Fractions empilées et vrai signe moins sur les radeaux (dessinés), dans le
+  bandeau, la pause et l'écran de fin ; π reconnu comme numérateur par
+  `fractionColonne.js`.
+- Mesuré dans le navigateur (`node tools/sondeTraversee.mjs`, au poste et à
+  390 px) : trois paliers et plus atteints sans piège, chacun compté, carnet
+  vide, horloge du jeu arrêtée et clavier rendu en quittant. Trois défauts de
+  sa page vus et corrigés en chemin : au téléphone, la règle n'avait que 59 px
+  et se lisait « Image… » (elle a maintenant sa ligne) ; à la téléportation
+  par les bords, le joueur passait seul et tombait (six fois sur six) ; le
+  badge « NOUVEAU RECORD » restait toujours affiché.

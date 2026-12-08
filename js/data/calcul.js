@@ -1786,6 +1786,53 @@ export const calculExercises = [
         instruction: "Mène le gardien jusqu'au portail. Il porte un nombre, et chaque dalle le change : + 2, × 10, × 3/4… Avant chaque pas, choisis le bon résultat parmi les propositions. Un pont ne s'ouvre que si ton nombre vérifie sa condition : PAIR, DIV. 3, ENTIER, 3,6 < x < 3,7. Le portail s'ouvre quand ton nombre est égal à sa cible. Cherche le bon ordre des dalles ! Le bouton Plan montre tout le sanctuaire, Annuler reprend un pas, Indice aide quand on bloque."
     },
     {
+        // LA TRAVERSÉE PIÉGÉE — le jeu de Rémy (remarque 113), porté tel quel
+        // (js/games/traverseePiegeeMoteur.js), ses règles corrigées et
+        // éprouvées (js/games/traverseePiegeeRegles.js). Un seul exercice pour
+        // les quatre niveaux : « un exercice par jeu », le niveau se règle ici
+        // (remarque 115). Les compétences sont celles de ses vingt-cinq règles,
+        // écrites à la main : un fichier de js/data n'importe pas js/games.
+        id: 'calc-traversee-piegee', title: 'La Traversée Piégée',
+        cree: '2026-12-08',
+        activityId: 'traversee-piegee',
+        skills: ['num.arith.decomposition', 'num.parite', 'num.decimal.fraction', 'num.dec.compare',
+            'num.calc.recherche', 'num.relatifs.somme', 'num.frac.equivalentes', 'num.prio',
+            'num.relatifs.produit', 'num.puissances.regles', 'num.puissances.dix', 'num.puissances.scientifique',
+            'alg.equation.tester', 'nb.fractions.calculer', 'nb.racines.calculer', 'alg.fonction.image',
+            'lit.developper.double', 'lit.developper.simple', 'nb.ensembles.appartenance'],
+        params: { niveau: 'choix', mode: 'choix' },
+        paramSchema: [
+            {
+                id: 'niveau', type: 'select', label: 'Niveau', default: 'choix',
+                aide: 'Les règles du niveau choisi : multiples et fractions en 6e, relatifs et priorités en 5e, puissances et équations en 4e, identités et fonctions en 3e.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: '6e', label: '6ème' },
+                    { value: '5e', label: '5ème' },
+                    { value: '4e', label: '4ème' },
+                    { value: '3e', label: '3ème' }
+                ]
+            },
+            {
+                id: 'mode', type: 'select', label: 'Rythme', default: 'choix',
+                aide: 'En Arcade, le décor monte tout seul et pousse à avancer. En Zen, rien ne presse : on lit chaque radeau.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'arcade', label: 'Arcade' },
+                    { value: 'zen', label: 'Zen (sans défilement)' }
+                ]
+            }
+        ],
+        motsClefs: ['traversée', 'radeau', 'rivière', 'piège', 'règle', 'arcade', 'multiple', 'diviseur',
+            'pair', 'impair', 'premier', 'fraction', 'décimal', 'relatif', 'priorités', 'puissance',
+            'écriture scientifique', 'équation', 'image', 'fonction', 'identité remarquable', 'rationnel'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Bondis de radeau en radeau en ne prenant que les expressions qui respectent la règle affichée en haut. Un radeau piège craque et coule : quitte-le vite ! À chaque berge, une nouvelle règle. Flèches ou ZQSD au clavier ; au doigt, glisse ou touche le haut, la gauche, la droite ou le bas de l'écran."
+    },
+    {
         id: 'calc-tetris', title: 'Math Tetris',
         cree: '2026-07-26',
         activityId: 'tetris', skills: ['num.mult.table.*'],

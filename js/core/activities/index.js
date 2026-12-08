@@ -1295,6 +1295,12 @@ const legacy = [
     // faire avancer le compte (voir « rapporter » dans games/prisma.js). Trois
     // portails, c'est un chapitre entamé en une dizaine de minutes.
     ['prisma', 'PRISMA 6ème', 'prisma', 'enginePrisma', 'portail', 3],
+    // LA TRAVERSÉE PIÉGÉE SE COMPTE EN PALIERS. Une berge atteinte, c'est une
+    // rivière entière traversée sur la bonne règle ; trois paliers, c'est
+    // trois règles différentes travaillées, en cinq minutes environ. Rien au
+    // carnet — Rémy, remarque 115 : « Pas de carnet » (voir
+    // games/traverseePiegee.js).
+    ['traversee-piegee', 'La Traversée Piégée', 'traverseePiegee', 'engineTraverseePiegee', 'palier', 3],
     ['tetris', 'Math Tetris', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],
@@ -1582,6 +1588,10 @@ const SANS_NOTE = [
     // réponse donnée, et un portail franchi après une faute n'est pas compté
     // « du premier coup ». C'est un casse-tête, comme le Pousseur.
     'prisma',
+    // LA TRAVERSÉE PIÉGÉE NON PLUS : un palier ne se rate pas, il s'atteint ou
+    // pas encore. Une chute fait rejouer, elle n'est pas une faute — et Rémy
+    // ne veut rien au carnet. En « ratio », tout élève qui joue aurait 20.
+    'traversee-piegee',
     // ── LES QUATRE JEUX DE CLASSE NE SE NOTENT PAS ────────────────────────
     //
     // Une partie n'est pas une série de questions. On y marque des points en

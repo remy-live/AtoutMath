@@ -183,8 +183,13 @@ test('COMBIEN, EXACTEMENT', () => {
     // portail ne se rate pas : chaque fausse proposition est retirée, et l'on
     // finit toujours par passer. Ses calculs sont jugés un par un et vont au
     // carnet ; c'est la note de l'étape qu'il ne fausse pas.
+    //
+    // LE QUARANTIÈME EST LA TRAVERSÉE PIÉGÉE, le jeu de Rémy, 8 décembre. Un
+    // palier ne se rate pas, il s'atteint ou pas encore ; une chute fait
+    // rejouer, et Rémy ne veut rien au carnet (remarque 115).
     const sans = exercices.filter(e => !estNotable(e));
-    assert.equal(sans.length, 39, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
+    assert.equal(sans.length, 40, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
+    assert.ok(sans.some(e => e.id === 'calc-traversee-piegee'), 'La Traversée Piégée doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-prisma'), 'PRISMA 6ème doit être sans note');
     // ET LES QUATRE Y SONT NOMMÉS, pas seulement comptés : un repère qui ne
     // compte que des lignes ne dit pas LESQUELLES, et c'est la friction que ce

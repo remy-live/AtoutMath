@@ -96,9 +96,14 @@ test('SEULS LES JEUX QUI AVANCENT TOUT SEULS GARDENT LA CARTE FUGACE', () => {
     // pendant qu'on lit. La correction s'écrit dans le bandeau du haut.
     // « starMulti » s'ajoute le 4 décembre : les vaisseaux arrivent pendant
     // qu'on lit. La correction s'écrit dans le bandeau du bas du cockpit.
+    // « traverseePiegee » s'ajoute le 8 décembre : les radeaux dérivent et le
+    // décor monte pendant qu'on lit. Elle ne rapporte d'ailleurs aucune erreur
+    // (Rémy : « Pas de carnet ») — l'explication d'un piège s'écrit dans le
+    // jeu, sur l'écran de chute.
     const attendus = ['astroSimplif', 'boulderDash', 'bumpy', 'canon', 'course', 'demineur',
         'diviseurs', 'duel', 'escadrille', 'galactic', 'jeuxDeClasse', 'jezzball',
-        'multiKart', 'ninja', 'nova', 'pousseur', 'serpent', 'skweek', 'starMulti', 'tetris'];
+        'multiKart', 'ninja', 'nova', 'pousseur', 'serpent', 'skweek', 'starMulti', 'tetris',
+        'traverseePiegee'];
     assert.deepEqual(declarent, attendus,
         'la liste des jeux en temps réel a changé — mesure-la avant de la corriger '
         + '(tools/tmp/boucleContinue.mjs)');

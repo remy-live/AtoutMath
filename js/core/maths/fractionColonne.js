@@ -65,7 +65,9 @@ export const fractionColonne = (haut, bas) => '<span class="fraction">'
 //     `answer` et ne s'affiche jamais — trois barres de suite, donc écartée.
 // (ET UNE RACINE : « √6/2 », « 3/√6 » — le chapitre des racines les écrivait
 // encore à plat dans ses indices, vu le 30 novembre.)
-const COTE = String.raw`(?:\d*√\d+)|(?:\d+(?:[.,]\d+)?)|(?:[A-Z]['′]?[A-Z]?['′]?)`;
+// (ET π : « π/2 », sur un radeau de la Traversée Piégée, le 8 décembre — le
+// motif ne le savait pas, et un nombre irrationnel restait à plat.)
+const COTE = String.raw`(?:\d*√\d+)|(?:\d*π)|(?:\d+(?:[.,]\d+)?)|(?:[A-Z]['′]?[A-Z]?['′]?)`;
 // LE DÉNOMINATEUR PEUT ÊTRE UN GRAND NOMBRE ÉCRIT PAR TRANCHES : « 1/25 000 »,
 // l'échelle d'une carte. MESURÉ le 30 novembre : sans cela, on empilait « 1 sur
 // 25 » et les trois zéros restaient à côté — une échelle fausse de mille fois.
@@ -129,6 +131,32 @@ export function enColonnes(texte) {
         reste = m.index + m[0].length;
     }
     return sortie + echapper(t.slice(reste));
+}
+
+/**
+ * LES MORCEAUX D'UN TEXTE, POUR QUI DESSINE au lieu d'écrire du HTML.
+ *
+ * Un canevas ne sait pas ce qu'est un `<span class="fraction">` : la Traversée
+ * Piégée dessine ses radeaux, et « 3/4 » y restait à plat. Plutôt que de
+ * réécrire dans le jeu ce qui est une fraction — et de diverger un jour du
+ * reste du logiciel —, on rend les morceaux que `enColonnes` empile : du
+ * texte, ou un numérateur et un dénominateur (sans leurs parenthèses, comme au
+ * tableau).
+ *
+ * @returns {Array<{texte:string}|{haut:string, bas:string}>}
+ */
+export function morceauxEnColonnes(texte) {
+    const t = String(texte == null ? '' : texte);
+    const out = [];
+    const pousser = (s) => { if (s) out.push({ texte: s }); };
+    let reste = 0;
+    for (const m of fractionsDe(t)) {
+        pousser(t.slice(reste, m.index) + m[1]);
+        out.push({ haut: sansParentheses(m[2]), bas: sansParentheses(m[3]) });
+        reste = m.index + m[0].length;
+    }
+    pousser(t.slice(reste));
+    return out;
 }
 
 /** Y a-t-il encore une fraction écrite EN LIGNE dans ce texte ? */
