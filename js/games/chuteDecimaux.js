@@ -74,15 +74,27 @@ class ChuteDecimaux extends BaseGame {
                 .cd-ciel {
                     position: relative; flex: 1 1 auto; min-height: 150px; max-height: 52vh;
                     border-radius: 14px; overflow: hidden;
-                    background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+                    /* UN CHANTIER EN PLEIN CIEL (remarque 135, jeu 19/30).
+                       AVANT : un fond lavande presque blanc, une pastille
+                       violette, des cases grises, un trait noir. APRÈS : un
+                       ciel bleu à nuages, une vraie BRIQUE de terre cuite qui
+                       tombe, des logements de mortier pour la recevoir, et la
+                       droite graduée en ruban de mètre jaune. */
+                    background:
+                        radial-gradient(ellipse 14% 7% at 18% 24%, rgba(255, 255, 255, .9) 60%, transparent 62%),
+                        radial-gradient(ellipse 10% 5% at 24% 21%, rgba(255, 255, 255, .9) 60%, transparent 62%),
+                        radial-gradient(ellipse 12% 6% at 78% 36%, rgba(255, 255, 255, .85) 60%, transparent 62%),
+                        linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 100%);
                 }
                 .cd-brique {
                     position: absolute; left: 50%; top: 0;
                     transform: translate(-50%, 0);
-                    background: var(--primary, #6366f1); color: #fff;
+                    background: linear-gradient(180deg, #c2410c, #9a3412); color: #fff;
                     font-weight: 800; font-size: clamp(1.1rem, 4cqw, 1.8rem);
-                    padding: 10px 20px; border-radius: 12px;
-                    box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 35%, transparent);
+                    padding: 10px 22px; border-radius: 5px;
+                    text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+                    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .25), inset 0 -4px 0 rgba(0, 0, 0, .25),
+                        0 8px 16px rgba(124, 45, 18, .35);
                     white-space: nowrap;
                 }
                 .cd-brique--juste { background: #10b981; box-shadow: 0 6px 16px rgba(16,185,129,.4); }
@@ -104,17 +116,17 @@ class ChuteDecimaux extends BaseGame {
                        touchent au doigt sans viser, et se voient du fond de la
                        salle quand le professeur projette. */
                     height: clamp(52px, 8vh, 78px); border-radius: 8px 8px 0 0; cursor: pointer;
-                    background: var(--bg-hover, #f1f5f9);
+                    background: linear-gradient(180deg, #d6d3d1, #e7e5e4);
                     border: 2px solid transparent; border-bottom: none;
                     transition: background .12s;
                 }
                 @media (hover: hover) {
-                    .cd-case:hover { background: #e0e7ff; }
+                    .cd-case:hover { background: #fde68a; }
                 }
-                .cd-case--vise { border-color: var(--primary, #6366f1); background: #e0e7ff; }
+                .cd-case--vise { border-color: #c2410c; background: #fed7aa; }
                 .cd-case--bonne { background: #bbf7d0; }
                 .cd-case--ratee { background: #fecaca; }
-                .cd-axe { height: 3px; background: var(--text-main); border-radius: 2px; }
+                .cd-axe { height: 7px; background: #facc15; border-top: 2px solid #1c1917; border-radius: 0 0 3px 3px; box-shadow: 0 2px 3px rgba(0, 0, 0, .2); }
                 /* ON NE MET PAS LES NOMBRES DANS UNE GRILLE, ON LES POSE SUR
                    LEURS TRAITS. La grille demandait une colonne de plus que de
                    cases et un décalage d'une demi-colonne — ce qui faisait

@@ -13858,3 +13858,16 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   devient plus blanc sur blanc en thème sombre. La carte prise se soulève,
   dorée.
 - Épreuve : `tests/dixTapis.test.mjs` (2), vue tomber.
+
+**Fait, remarque 135 — 19/30, la Chute des Décimaux (v1358)** :
+
+- AVANT (`tools/sondeDessinJeu.mjs dec-chute .cd-wrap`) : un fond lavande
+  presque blanc, une pastille violette qui tombait, des cases grises, un
+  trait noir pour droite graduée.
+- APRÈS : un chantier en plein ciel. Un ciel bleu à nuages ; une vraie
+  BRIQUE de terre cuite qui tombe (le nombre en blanc, ombré) ; des
+  logements de mortier pour la recevoir, le logement visé orangé ; la droite
+  graduée devient un ruban de mètre jaune, bordé de noir. Les graduations
+  et la règle sont inchangées ; la brique juste vire au vert, la fausse au
+  rouge, comme avant.
+- Épreuve : `tests/chuteDecimauxCiel.test.mjs` (1), vue tomber.
