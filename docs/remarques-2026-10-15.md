@@ -12914,6 +12914,26 @@ l'élève est sorti. À établir d'abord — séance donnée ou imposée, avec o
 « écran de séance » (plein écran, profil fermé), au poste ou au téléphone —,
 puis le chemin exact, essayé dans un navigateur comme un élève.
 
+**Mesuré le 8 décembre** (`tools/tmp/sonde116.mjs` : la séance donnée par la
+sonde du professeur, jouée par `tom.b` puis `dupont.emma`, au poste et à
+390 px) — AUCUNE FUITE pendant que le verrou tient :
+
+- séance imposée, « écran de séance » coché, aucune étape faite : le profil
+  est fermé 1,6 s après l'ouverture de la page ; ni l'onglet « Profil »
+  (caché), ni les étoiles, ni le carnet d'erreurs, ni l'appel direct de
+  `setTopNavMode('profile')` ne l'ouvrent — au poste comme au téléphone ;
+- **dès la première étape finie, il s'ouvre**, par les quatre chemins. C'est
+  la règle de Rémy du 17 novembre : « Le verrou meurt si il a fait la séance
+  ou au moins un bout » — et une étape courte se finit en trois minutes ;
+- **la même séance remise en cours au cours suivant** : l'élève qui avait
+  fini une étape la fois d'avant a son profil ouvert DÈS L'ARRIVÉE. Et son
+  écran de départ lui dit pourtant « Ton profil revient dès que tu as
+  terminé une étape » — une phrase fausse pour lui ;
+- « écran de séance » décoché, ou séance seulement DONNÉE : rien n'est fermé,
+  par construction.
+
+En attente de Rémy : garder « un bout », ou revenir à « fini la séance » ?
+
 **Fait, remarques 113 à 115 — La Traversée Piégée (v1329)** :
 
 - Le jeu de Rémy porté tel quel dans une racine d'ombre
