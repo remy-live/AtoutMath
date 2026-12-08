@@ -266,3 +266,30 @@ export function valeurDExpression(source, x = NaN) {
     if (k !== j.length) throw new Error(`reste illisible dans « ${source} »`);
     return v;
 }
+
+/**
+ * Le corps d'une règle CSS écrite dans un gabarit de jeu, de son sélecteur à
+ * SON accolade fermante — celle qui revient à l'indentation du sélecteur.
+ *
+ * POURQUOI PAS « jusqu'à la première accolade » : un décor porte des
+ * interpolations (une image de données entre accolades de gabarit), et
+ * l'accolade de l'interpolation fermait la règle trop tôt — une épreuve du
+ * Ninja est tombée sur du code sain pour cette seule raison (remarque 135).
+ * Trente épreuves de dessin la réécrivaient chacune ; la voici une fois.
+ *
+ * @param {string} source  le fichier, de préférence passé par sansCommentaires
+ * @param {string} selecteur  tel qu'écrit, sans l'accolade : '.sk-pied'
+ * @returns {string} la règle entière, ou '' si le sélecteur n'est pas là
+ */
+export function regleCss(source, selecteur) {
+    const i = source.indexOf(`${selecteur} {`);
+    if (i < 0) return '';
+    const debutLigne = source.lastIndexOf('\n', i) + 1;
+    const retrait = source.slice(debutLigne, i).match(/^\s*/)[0];
+    // Une règle écrite sur UNE ligne se ferme sur cette ligne.
+    const finLigne = source.indexOf('\n', i);
+    const ligne = source.slice(i, finLigne < 0 ? undefined : finLigne);
+    if (/\}\s*$/.test(ligne) && !/\$\{[^}]*$/.test(ligne)) return ligne;
+    const fin = source.indexOf(`\n${retrait}}`, i);
+    return fin < 0 ? source.slice(i) : source.slice(i, fin + retrait.length + 2);
+}

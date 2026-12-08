@@ -13675,3 +13675,19 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   première accolade, celle d'une interpolation : elle tombait sur du code
   sain.
 - Épreuve : `tests/ninjaDecor.test.mjs` (2), vue tomber.
+
+**Fait, remarque 135 — 6/30, le Démineur (v1345)** :
+
+- AVANT (`tools/sondeDemineur.mjs`, au poste et à 390 px) : un plateau
+  gris-bleu, case fermée rgb(184, 196, 214), case ouverte rgb(238, 242, 247)
+  — deux gris voisins qui disaient « connu » et « inconnu » par une nuance.
+- APRÈS : un CHAMP. La case fermée est de l'herbe (rgb(106, 170, 80), trois
+  brins clairs au pied), la case ouverte du sable (rgb(244, 236, 216)), la
+  terre (#5b4325) entre les deux. La décision d'avant tient : tout reste à
+  plat, sans le relief du bouton de 1990 qui brouillait le chiffre. Le « 1 »
+  se lit à 7,84 de contraste sur les pixels (4,90 avant).
+- En chemin : l'épreuve tombait sur du code sain — `sansCommentaires` retire
+  toute ligne qui commence par `#` (les commentaires PHP), donc une couleur
+  CSS seule sur sa ligne disparaissait. Noté au journal des frictions ; trois
+  brouillons suivants portaient le même motif.
+- Épreuve : `tests/demineurChamp.test.mjs` (2), vue tomber.

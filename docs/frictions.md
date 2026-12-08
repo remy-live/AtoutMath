@@ -9423,3 +9423,20 @@ deux** — 19 novembre
 - *Ce qui manque* — `s.carnet()` et `s.journal(motif)` dans `tools/sonde.mjs`,
   qui lisent `state.errorHistory` et `journal.all()` et JETTENT si la forme
   attendue n'y est pas ; chaque sonde de jeu les réécrit.
+
+## `sansCommentaires` avale une couleur CSS seule sur sa ligne — 8 décembre
+
+- *Ce que je voulais faire* — garder par une épreuve que la case fermée du
+  Démineur est de l'herbe (`#6aaa50`, dernière couche d'un `background` en
+  plusieurs lignes).
+- *Ce qui a coûté* — l'épreuve tombait sur du code sain : `sansCommentaires`
+  retire toute ligne qui COMMENCE par `#` (les commentaires PHP), donc la
+  ligne `#6aaa50;` d'une règle CSS écrite dans un gabarit n'existait plus
+  pour l'épreuve. Trois brouillons suivants (chantier, duel, pizzeria)
+  portaient le même motif. Contourné en recollant la couleur à la ligne
+  d'au-dessus. Le danger réel est l'épreuve NÉGATIVE : « ce motif ne doit
+  pas être là » passe au vert si le motif est sur une ligne en `#`.
+- *Combien de fois* — I
+- *Ce qui manque* — que `sansCommentaires` ne retire `#` qu'en tête d'une
+  ligne PHP (`# ` suivi d'une espace, hors d'un gabarit), ou une variante
+  `sansCommentairesJs` sans la règle `#`, que les épreuves de CSS emploient.

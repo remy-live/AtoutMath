@@ -110,8 +110,16 @@ class Demineur extends BaseGame {
                     grid-template-columns: repeat(var(--cols), var(--case));
                     grid-auto-rows: var(--case);
                     gap: 2px; padding: 6px;
-                    background: #dbe2ec; border-radius: 12px;
-                    border: 1px solid #c3cdda;
+                    /* UN CHAMP, PAS UNE GRILLE GRISE (remarque 135, jeu 6/30).
+                       AVANT : des cases fermées gris-bleu sur un fond gris-bleu,
+                       et des cases ouvertes presque blanches. APRÈS : la terre
+                       du champ entre les cases, l'herbe sur ce qui est fermé,
+                       le sable sur ce qui est ouvert. La décision d'avant tient
+                       toujours — le connu et l'inconnu se distinguent par leur
+                       COULEUR, à plat, et le chiffre se lit sur un aplat. */
+                    background: #5b4325; border-radius: 12px;
+                    border: 3px solid #3f2d17;
+                    box-shadow: 0 8px 20px rgba(0, 0, 0, .22);
                     touch-action: manipulation;
                 }
                 /* Une case fermée est en RELIEF, une case ouverte est à plat.
@@ -126,23 +134,29 @@ class Demineur extends BaseGame {
                    séparés par un cadre disent la même chose, plus vite. */
                 .dm-case {
                     border-radius: max(3px, calc(var(--case) * .14));
-                    background: #b8c4d6;
+                    /* L'herbe : un vert franc, et trois brins clairs en bas de
+                       la case pour qu'on lise « herbe » et non « bouton vert ». */
+                    background:
+                        linear-gradient(100deg, transparent 0 46%, rgba(255, 255, 255, .22) 47% 51%, transparent 52%) 22% 100% / 26% 34% no-repeat,
+                        linear-gradient(80deg, transparent 0 46%, rgba(255, 255, 255, .18) 47% 51%, transparent 52%) 52% 100% / 26% 40% no-repeat,
+                        linear-gradient(100deg, transparent 0 46%, rgba(255, 255, 255, .15) 47% 51%, transparent 52%) 80% 100% / 26% 30% no-repeat, #6aaa50;
                     display: flex; align-items: center; justify-content: center;
                     font-weight: 900; font-size: calc(var(--case) * .58);
                     line-height: 1; cursor: pointer; color: transparent;
                     transition: background .12s ease, transform .1s ease;
                 }
                 @media (hover: hover) {
-                    .dm-case:hover { background: #a7b5cb; }
+                    .dm-case:hover { background-color: #7bbd60; }
                 }
-                .dm-case:active { transform: scale(.92); background: #93a3bd; }
+                .dm-case:active { transform: scale(.92); background-color: #5a9642; }
+                /* Le sable : ce qui est ouvert est su. */
                 .dm-case--ouverte {
-                    background: #f7f9fc; box-shadow: none; cursor: default;
+                    background: #f4ecd8; box-shadow: none; cursor: default;
                 }
                 @media (hover: hover) {
-                    .dm-case--ouverte:hover { background: #f7f9fc; }
+                    .dm-case--ouverte:hover { background: #f4ecd8; }
                 }
-                .dm-case--vide { background: #eef2f7; box-shadow: none; }
+                .dm-case--vide { background: #ebe0c6; box-shadow: none; }
                 .dm-case--drapeau { font-size: calc(var(--case) * .62); color: #0f172a; }
                 .dm-case--mine { background: #fecaca; }
                 .dm-case--fatale { background: #dc2626; }
