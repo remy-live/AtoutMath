@@ -57,16 +57,27 @@ class Mastermind extends BaseGame {
                     --mm-jeton: clamp(16px, min(calc(58cqw / var(--mm-n, 4)),
                                       calc(80cqh / var(--mm-lignes, 9))), 40px);
                     display: flex; flex-direction: column; gap: 3px; flex: 0 0 auto;
+                    /* UNE PLANCHE DE BOIS (remarque 135, jeu 12/30). AVANT : des
+                       ronds creux posés sur la page blanche, rien qui dise un
+                       jeu de plateau. APRÈS : une planche de noyer, des trous
+                       où se plantent les fiches, des fiches bombées qui
+                       accrochent la lumière. Les réponses gardent leurs mots
+                       — « bien placés », « mal placés » — sur leurs étiquettes. */
+                    background:
+                        repeating-linear-gradient(176deg, rgba(0, 0, 0, .06) 0 2px, transparent 2px 9px),
+                        linear-gradient(170deg, #8a5a33, #64401f);
+                    padding: 10px 12px; border-radius: 14px;
+                    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .16), 0 10px 24px rgba(0, 0, 0, .25);
                 }
                 .mm-ligne {
                     display: flex; align-items: center; gap: 4px;
                     padding: 2px 4px; border-radius: 8px;
                 }
                 /* La ligne en cours se détache : c'est la seule où l'on écrit. */
-                .mm-ligne--ici { background: var(--bg-hover); }
+                .mm-ligne--ici { background: rgba(255, 255, 255, .16); }
                 .mm-ligne--vieille { opacity: .95; }
                 .mm-num {
-                    width: 1.6em; text-align: right; font-weight: 700; opacity: .55;
+                    width: 1.6em; text-align: right; font-weight: 700; color: #f5e6d3; opacity: .8;
                     font-size: calc(var(--mm-jeton) * .38);
                 }
                 .mm-jetons { display: flex; gap: 3px; }
@@ -89,16 +100,24 @@ class Mastermind extends BaseGame {
                     display: flex; align-items: center; justify-content: center;
                     font-weight: 800; color: #fff; letter-spacing: 0;
                     font-size: calc(var(--mm-jeton) * .5);
-                    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .18);
+                    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .18), 0 2px 3px rgba(0, 0, 0, .35);
                     cursor: default; -webkit-tap-highlight-color: transparent;
+                    position: relative;
+                }
+                /* La fiche est bombée : un reflet en haut à gauche, par-dessus
+                   sa couleur (posée en style, d'où le pseudo-élément). */
+                .mm-jeton:not(.mm-jeton--vide)::after {
+                    content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+                    background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .55), transparent 46%);
                 }
                 /* Une case encore vide de la ligne en cours : un rond creux. */
                 .mm-jeton--vide {
-                    background: var(--bg-panel, #fff); color: transparent;
-                    box-shadow: inset 0 0 0 2px var(--border);
+                    /* Un TROU dans la planche, où la fiche viendra se planter. */
+                    background: radial-gradient(circle at 50% 38%, #24150a, #4a2e18 72%); color: transparent;
+                    box-shadow: inset 0 2px 4px rgba(0, 0, 0, .65), 0 1px 0 rgba(255, 255, 255, .2);
                     cursor: pointer;
                 }
-                .mm-jeton--vise { box-shadow: inset 0 0 0 3px #6d5cf6; }
+                .mm-jeton--vise { box-shadow: inset 0 0 0 3px #fbbf24, 0 0 0 2px rgba(251, 191, 36, .35); }
                 /* LES DEUX RÉPONSES, NOMMÉES. Le vert compte ce qui est à sa
                    place, l'orange ce qui est dans le code mais ailleurs. */
                 .mm-rep { display: flex; gap: 4px; margin-left: 6px; }
@@ -157,6 +176,7 @@ class Mastermind extends BaseGame {
                         --mm-jeton: clamp(15px, min(calc(40cqw / var(--mm-n, 4)),
                                           calc(74cqh / var(--mm-lignes, 8))), 30px);
                     }
+                    .mm-table { padding: 6px 6px; }
                     .mm-ligne { gap: 2px; padding: 1px 2px; }
                     .mm-rep { gap: 3px; margin-left: 3px; }
                     .mm-rep span { font-size: clamp(8px, 2.5cqw, 11px); padding: 1px 4px; gap: 2px; }

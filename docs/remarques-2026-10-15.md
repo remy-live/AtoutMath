@@ -13768,3 +13768,15 @@ les fichiers de ces trois jeux et dans le catalogue (vue tomber sur le
   dans les deux thèmes. La bande est comptée dans la taille des cases : le
   plateau tient toujours dans l'écran, au poste comme à 390 px.
 - Épreuve : `tests/chantierDessin.test.mjs` (3), vue tomber.
+
+**Fait, remarque 135 — 12/30, le Mastermind (v1351)** :
+
+- AVANT (`tools/sondeMastermind.mjs`) : des ronds creux posés sur la page
+  blanche (dominante rgb(254, 254, 254)), rien qui dise un jeu de plateau ;
+  une étiquette « mal placés » à 2,22 de contraste sur les pixels.
+- APRÈS : une planche de noyer veinée (dominante rgb(119, 77, 41)), des
+  TROUS où se plantent les fiches, des fiches bombées avec leur reflet et
+  leur ombre, la ligne en cours éclairée, la case visée cerclée d'ambre (le
+  violet d'avant se perdait sur le bois). Les étiquettes se lisent à 5,8 ;
+  la seconde reste entière au téléphone.
+- Épreuve : `tests/mastermindPlanche.test.mjs` (2), vue tomber.
