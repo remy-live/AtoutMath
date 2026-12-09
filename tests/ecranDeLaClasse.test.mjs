@@ -246,7 +246,7 @@ test('LES ONGLETS SONT RANGÉS PAR MOMENT', () => {
     // L'épreuve s'y est fait prendre à sa première écriture.
     const dit = source.slice(source.indexOf('const DIT_ONGLET'),
         source.indexOf('// --- Onglet « Le direct »')).replace(/\\'/g, "'");
-    for (const moment of ['PENDANT L\'HEURE', 'AVANT L\'HEURE', 'APRÈS', 'TROIS FOIS PAR AN']) {
+    for (const moment of ['Pendant l\'heure', 'Avant l\'heure', 'Après', 'Trois fois par an']) {
         assert.ok(dit.includes(moment), `le moment « ${moment} » n'est plus écrit`);
     }
 });

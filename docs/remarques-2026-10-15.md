@@ -14159,3 +14159,14 @@ avec un aperçu de chaque mode pour choisir sur ce qu'on voit.
 - 144 · PRISMA : « Présentation des propositions » (avec un aperçu, photo du
   jeu) et « Nombre de propositions (gemmes) » dans les réglages de l'étape ;
   imposés, l'élève ne peut plus en changer.
+
+> « pour l'aide tu as bien regardé partout ? »
+
+Non, pas encore à la v1374 : l'inventaire ne lisait que les textes écrits dans
+le code. Un second inventaire, À L'ÉCRAN (`tools/aidesALEcran.mjs` : quinze
+écrans du professeur et de l'élève, chaque fenêtre ouverte et comptée), en a
+trouvé quatre de plus — la bulle du code de classe « porte fermée » (bâtie par
+une fonction, en capitales), les phrases sous les onglets d'une classe
+(« TROIS FOIS PAR AN… »), la note « Signaler un problème » (392 signes) et celle
+de « Dispenser toute la classe » (332 signes). Réécrites : les deux
+inventaires disent maintenant 0.

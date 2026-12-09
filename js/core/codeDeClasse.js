@@ -58,10 +58,13 @@ export function etatDuCodeDeClasse(inscriptionLibre) {
     return {
         ouvert: false,
         etiquette: 'code de classe · porte fermée',
-        dit: 'CE CODE N’OUVRE RIEN POUR L’INSTANT. Le champ pour le taper n’existe '
-            + 'pas chez l’élève tant que l’inscription libre est fermée : '
-            + 'seuls les billets ouvrent la porte. C’est le bon réglage si votre liste '
-            + 'vient de Pronote.',
+        // EN TÊTE ET EN PARAGRAPHE, SANS CAPITALES (remarque 140 : « des gros
+        // blocs illisibles »). Relevé à l'écran par tools/tmp/r140inventaire.mjs :
+        // la phrase était bâtie ici, hors de portée d'un inventaire des `title`.
+        dit: 'Ce code n’ouvre rien pour l’instant.\n\n'
+            + 'Tant que l’inscription libre est fermée, l’élève n’a pas de champ pour '
+            + 'le taper : seuls les billets ouvrent la porte. C’est le bon réglage si '
+            + 'votre liste vient de Pronote.',
         quoiFaire: 'Ouvrir la porte'
     };
 }

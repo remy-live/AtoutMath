@@ -28,7 +28,7 @@ test('PORTE FERMÉE : l\'étiquette le dit, et le geste est à côté', () => {
     assert.match(e.etiquette, /ferm/);
     assert.equal(e.quoiFaire, 'Ouvrir la porte');
     // LA RAISON EST ÉCRITE LÀ OÙ LE CODE EST AFFICHÉ, pas dans un autre écran.
-    assert.match(e.dit, /N.OUVRE RIEN/);
+    assert.match(e.dit, /^Ce code n.ouvre rien pour l.instant\./);
     assert.match(e.dit, /billets/);
     // ET L'ON NE DIT PAS QUE C'EST UNE ERREUR : « gardez-la éteinte si votre
     // liste vient de Pronote » est un conseil du logiciel lui-même.

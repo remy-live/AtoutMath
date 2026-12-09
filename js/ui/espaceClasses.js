@@ -979,12 +979,13 @@ function signalementReglageHtml() {
     return `
     <section class="ec-bloc ec-bloc--site">
         <h3 class="ec-h3">Signaler un problème</h3>
-        <p class="ec-note ec-note--bloc">Allumé, l'élève trouve un bouton dans l'en-tête de
-           chaque exercice pour vous dire ce qui ne marche pas. <b>L'exercice, la question
-           exacte et la taille de son écran partent avec</b> : vous rouvrez sa question chez
-           vous d'un clic. Il peut aussi joindre une photo de son écran — c'est lui qui la
-           prend, avec les boutons de son téléphone : aucun navigateur d'iPhone ne sait
-           photographier sa propre page.</p>
+        <!-- RACCOURCIE (remarque 140, « des gros blocs illisibles ») : 392 signes
+             relevés à l'écran, la plus longue note de « Mes classes ». Le pourquoi
+             de la photo prise par l'élève reste dans le code, pas à l'écran. -->
+        <p class="ec-note ec-note--bloc">Allumé, l'élève a un bouton dans chaque exercice pour
+           vous dire ce qui ne marche pas. <b>L'exercice, la question et la taille de son écran
+           partent avec</b> : vous rouvrez sa question d'un clic. Il peut joindre une photo de
+           son écran, qu'il prend lui-même avec son téléphone.</p>
         <button type="button" class="reglage-interrupteur${actif ? ' reglage-interrupteur--actif' : ''}"
                 data-signalement="${actif ? '1' : '0'}" aria-pressed="${actif}"
                 ${su ? 'disabled' : ''}>
@@ -1115,13 +1116,16 @@ function classeHtml() {
  * Elles disent une POSTURE, pas une liste de boutons : c'est ce qui manquait à
  * Rémy entre le direct et le mur, qui montrent pourtant la même classe.
  */
+//
+// LE MOMENT EN TÊTE, MAIS PLUS EN CAPITALES (remarque 140) : « TROIS FOIS PAR
+// AN » se lisait plus mal qu'en minuscules, et Rémy parle de blocs qui crient.
 const DIT_ONGLET = {
-    direct: 'PENDANT L\'HEURE — qui travaille, où il en est, et les commandes de '
+    direct: 'Pendant l\'heure — qui travaille, où il en est, et les commandes de '
         + 'la classe. En lignes pour le détail, en tuiles pour lire du fond de la salle.',
-    seances: 'AVANT L\'HEURE — ce que vous donnez à cette classe. Celle qui est en '
+    seances: 'Avant l\'heure — ce que vous donnez à cette classe. Celle qui est en '
         + 'cours est sur fond coloré.',
-    bilans: 'APRÈS — ce que la classe a travaillé, et ce qu\'il faudrait reprendre.',
-    liste: 'TROIS FOIS PAR AN — les prénoms, les identifiants et les codes, et '
+    bilans: 'Après — ce que la classe a travaillé, et ce qu\'il faudrait reprendre.',
+    liste: 'Trois fois par an — les prénoms, les identifiants et les codes, et '
         + 'c\'est ici qu\'on ajoute un élève.'
 };
 
@@ -4521,15 +4525,18 @@ function outilTableau(info, ch, enCours, defiCourt) {
                 </div>
 
                 <div class="ec-pilote-bloc">
-                    <span class="ec-pilote-eti">Dispenser TOUTE la classe d'un exercice</span>
-                    <p class="ec-note">Pour un seul élève, cliquez sur son nom : c'est presque
-                       toujours ce qu'il faut. Ici, c'est quand l'exercice lui-même pose problème.
+                    <span class="ec-pilote-eti">Dispenser toute la classe d'un exercice</span>
+                    <!-- RACCOURCIE (remarque 140) : 332 signes en un bloc. Ce qu'elle
+                         dit reste : où aller pour un seul élève, ce que montre la
+                         liste, jusqu'où vaut le retrait. -->
+                    <p class="ec-note">Pour un seul élève, cliquez sur son nom. Ici, c'est quand
+                       l'exercice lui-même pose problème.
                        <!-- ON DIT CE QUE LA LISTE CONTIENT, et c'est ce qui manquait : Rémy
                             a cherché un exercice sans le trouver, et rien ne lui disait ni
                             ce que le menu montrait, ni jusqu'où le retrait valait. -->
-                       La liste montre <b>tous les exercices de la séance en cours</b>, même
-                       ceux que personne n'a encore ouverts. <b>« Le retirer pour tous » vaut
-                       pour tous vos parcours</b>, et jusqu'à ce que vous l'annuliez ci-dessous.</p>
+                       La liste montre <b>tous les exercices de la séance en cours</b> ; « Le
+                       retirer pour tous » <b>vaut pour tous vos parcours</b>, jusqu'à ce que
+                       vous l'annuliez ci-dessous.</p>
                     <div class="ec-champ-ligne">
                         <!-- ON CHOISIT L'EXERCICE, ON NE L'ÉCRIT PLUS.
                              Rémy : « il faudrait pouvoir de façon globale
