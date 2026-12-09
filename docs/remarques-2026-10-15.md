@@ -14368,3 +14368,37 @@ une ligne juste rallumait les propositions de la suivante puis les éteignait (l
 marche 4 restait bloquée) ; et un second « OK » pendant les félicitations
 comptait la question deux fois — mesuré sur le code d'avant : 2 réussites pour
 une question, après : 1.
+
+### 149. Pythagore : le même bloc qu'ailleurs, pas un menu déroulant — 9 décembre
+
+> « oui mais tu le mets en menu déroulant, on avait pas fait qqch où justement il
+> y avait des étapes et on pouvait avec la barre choisir dans l'étape (on
+> définit), le QCM 2/4/ et clavier ? ne code rien »
+
+Il avait raison : la v1381 avait mis à Pythagore un menu à part au lieu du bloc
+« Comment l'élève répond » (« L'exercice s'adapte » / « Je définis », la frise, la
+bulle). Deux raisons, données sans avoir posé la question : la bulle tire sa
+question du générateur de la FEUILLE (« Calcule BC »), et la frise couvre
+l'exercice entier alors que seules les marches 3, 4 et 5 ont des QCM. Trois
+façons de faire proposées ; Rémy : « le 1 » — le même bloc, sa frise réglée DANS
+une marche et répétée à chacune, la bulle montrant les vrais écrans.
+
+**Fait (v1382).** Le bloc commun (`PARAMS_AIDE`, sorti dans `core/aide.js` pour que
+le catalogue le reprenne) ; dans « Je définis », la frise se dessine sur UNE marche
+à QCM (« dans chaque marche à QCM (4 questions) ») et le jeu la pose sur chacune à
+ses proportions (`zonesALaLongueur` : « 1, 2, 1 » sur quatre questions fait « 1, 1,
+1 » sur trois) ; la bulle montre l'égalité à choisir ou une ligne du calcul
+(`apercuAidePythagore`). Ailleurs, la frise court toujours sur l'exercice entier.
+Un parcours réglé avec la v1381 (`qcm`) se relit.
+
+`node tools/pythagoreQcm.mjs`, au téléphone : le titre, la bulle, la frise qui suit
+les marches cochées (4 questions → 3 quand on recoche la 6, ses trois paliers
+gardés) ; l'élève, frise « 1 à deux propositions, 3 au pavé » : 2 ⌨ ⌨ ⌨ dans
+chacune des marches 3, 4 et 5. Trouvé en route : à la marche 5 au pavé, la ligne
+donnée « AB² = BC² − AC² » s'ouvrait SANS champ, et il fallait toucher
+« Vérifier » sur une ligne vide pour passer — mesuré sur le code d'avant (0 champ
+sur la ligne ouverte), après : la ligne donnée se passe, le pavé écrit dans la
+suivante.
+
+Question laissée à Rémy : la frise par marche doit-elle valoir aussi dans les
+autres exercices à marches ? (Aujourd'hui, non.)

@@ -608,18 +608,30 @@ class Pythagore extends BaseGame {
         this.barreEl.innerHTML = `<button type="button" class="py-btn py-btn--valider" data-verif>Vérifier</button>`;
         this.barreEl.querySelector('[data-verif]').onclick = () => this.validerCalcul();
         this.poserPave();
+        this.passerLesLignesDonnees();
         this.majLignes();
     }
 
-    /** Les propositions de la ligne ouverte — remarque 148. */
-    poserChoixDeLigne() {
-        // UNE LIGNE SANS CASE EST DONNÉE — l'égalité retournée de la marche 5,
-        // « AB² = BC² − AC² » : il n'y a rien à y choisir. On l'allume et l'on
-        // passe à la suivante, sans « Bien » : l'élève n'y a rien fait.
+    /**
+     * UNE LIGNE SANS CASE EST DONNÉE — l'égalité retournée de la marche 5,
+     * « AB² = BC² − AC² » : il n'y a rien à y choisir ni à y taper. On l'allume
+     * et l'on passe à la suivante, sans « Bien » : l'élève n'y a rien fait.
+     *
+     * AU PAVÉ AUSSI, et c'était un défaut d'avant le QCM : la ligne s'ouvrait
+     * sans champ, le pavé n'écrivait nulle part, et il fallait toucher
+     * « Vérifier » sur une ligne vide pour passer — mesuré par la sonde
+     * (tools/pythagoreQcm.mjs, « Je définis » au pavé), restée devant.
+     */
+    passerLesLignesDonnees() {
         while (this.ligneCourante < this.calc.lignes.length - 1
             && !this.calc.lignes[this.ligneCourante].morceaux.some(x => x.champ !== undefined)) {
             this.ligneCourante++;
         }
+    }
+
+    /** Les propositions de la ligne ouverte — remarque 148. */
+    poserChoixDeLigne() {
+        this.passerLesLignesDonnees();
         this.majLignes();
         const ligne = this.calc.lignes[this.ligneCourante];
         const m = ligne.morceaux.find(x => x.champ !== undefined);
@@ -766,6 +778,7 @@ class Pythagore extends BaseGame {
         const derniere = this.ligneCourante === this.calc.lignes.length - 1;
         if (!derniere) {
             this.ligneCourante++;
+            this.passerLesLignesDonnees();
             this.majLignes();
             if (this.qcm) this.poserChoixDeLigne();
             this.note(`Bien : ${ligneEnTexte(ligne)}. On continue.`, 'ok');

@@ -15,6 +15,9 @@ import {
     lireEgaliteTapee, choixParmi, cotesDe, TRIPLETS, niveauPour
 } from '../js/core/pythagore.js';
 import { makeRng } from '../js/core/ids.js';
+import './helpers.mjs';
+import '../js/core/activities/index.js';
+import { apercuAideHtml } from '../js/games/configUI.js';
 
 /** La forme de chaque question, en une ligne : « 3:2 3:4 … 6:· ». */
 function deroule(params, total, { evaluation = false, premierCoup = () => true } = {}) {
@@ -55,9 +58,14 @@ test('DES MARCHES COURTES GARDENT L\'ESCALIER OÙ IL EN ÉTAIT', () => {
 });
 
 test('LES CRANS FIXES TIENNENT, ET L\'ÉVALUATION NE S\'ADAPTE PAS', () => {
+    assert.equal(deroule({ marches: ['3', '4'], aide: 'deux' }, 6), '3:2 3:2 3:2 4:2 4:2 4:2');
+    assert.equal(deroule({ marches: ['3', '4'], aide: 'propositions' }, 6), '3:4 3:4 3:4 4:4 4:4 4:4');
+    assert.equal(deroule({ marches: ['3', '4'], aide: 'clavier' }, 6), '3:P 3:P 3:P 4:P 4:P 4:P');
+    // LE RÉGLAGE DE LA v1381 S'APPELAIT `qcm`, dans un menu à part : un
+    // parcours réglé ce jour-là se relit tel quel (remarque 149).
     assert.equal(deroule({ marches: ['3', '4'], qcm: 'deux' }, 6), '3:2 3:2 3:2 4:2 4:2 4:2');
-    assert.equal(deroule({ marches: ['3', '4'], qcm: 'propositions' }, 6), '3:4 3:4 3:4 4:4 4:4 4:4');
-    assert.equal(deroule({ marches: ['3', '4'], qcm: 'clavier' }, 6), '3:P 3:P 3:P 4:P 4:P 4:P');
+    // « Autoriser le clavier » décoché : l'escalier s'arrête aux propositions.
+    assert.doesNotMatch(deroule({ marches: ['3', '4', '5'], clavier: false }, 12), /P/);
     // En évaluation, des erreurs à chaque question ne changent rien : le
     // calendrier est le même pour tous.
     const juste = deroule({ marches: ['3', '4', '5'] }, 12, { evaluation: true });
@@ -139,4 +147,63 @@ test('L\'ÉGALITÉ TAPÉE : CE QUI SE VAUT PASSE, LE RESTE DIT POURQUOI', () => 
     assert.match(pourquoi('BC²=AB²+AB²'), /DEUX côtés/);
     assert.match(pourquoi('BC²'), /«\s=\s»/);
     assert.match(pourquoi('XY²=AB²+AC²'), /deux sommets/);
+});
+
+// ── « JE DÉFINIS » : LA FRISE D'UNE MARCHE, RÉPÉTÉE À CHACUNE (remarque 149) ─
+//
+// Rémy : « on n'avait pas fait quelque chose où […] on pouvait avec la barre
+// choisir dans l'étape (on définit), le QCM 2/4 et clavier ? » La frise se
+// dessine sur UNE marche — le panneau l'écrit sur sa longueur — et se pose
+// sur chacune à ses proportions.
+
+test('LA FRISE D\'UNE MARCHE VAUT POUR CHACUNE', () => {
+    // Douze questions, trois marches de quatre : la frise dessinée sur quatre.
+    assert.equal(deroule({ marches: ['3', '4', '5'], repartition: '1:2,2:4,1:k' }, 12),
+        '3:2 3:4 3:4 3:P 4:2 4:4 4:4 4:P 5:2 5:4 5:4 5:P',
+        'la frise ne se répète pas : elle a été lue sur l\'exercice entier');
+    // Une frise dessinée ne s'adapte pas : des erreurs n'y changent rien.
+    assert.equal(deroule({ marches: ['3', '4', '5'], repartition: '1:2,2:4,1:k' }, 12,
+        { premierCoup: () => false }),
+    '3:2 3:4 3:4 3:P 4:2 4:4 4:4 4:P 5:2 5:4 5:4 5:P');
+});
+
+test('SUR DES MARCHES PLUS COURTES, LA FRISE GARDE SES PROPORTIONS', () => {
+    // Dix questions : 3, 3 et 4 (la question de plus va à la dernière marche).
+    // « 1, 2, 1 » dessiné sur quatre devient « 1, 1, 1 » sur trois — et le
+    // pavé reste au bout de chaque marche.
+    assert.equal(deroule({ marches: ['3', '4', '5'], repartition: '1:2,2:4,1:k' }, 10),
+        '3:2 3:4 3:P 4:2 4:4 4:P 5:2 5:4 5:4 5:P');
+    // Une seule marche cochée : la frise couvre l'exercice.
+    assert.equal(deroule({ marches: ['4'], repartition: '1:2,2:4,1:k' }, 8),
+        '4:2 4:2 4:4 4:4 4:4 4:4 4:P 4:P');
+    // Trois propositions : un palier que la frise offre, et que le jeu tient.
+    assert.equal(deroule({ marches: ['4'], repartition: '2:3,2:k' }, 4), '4:3 4:3 4:P 4:P');
+});
+
+// ── LE PANNEAU : LE MÊME BLOC, SA FRISE DANS UNE MARCHE (remarque 149) ───────
+
+/** Le texte d'un fragment de panneau, balises retirées. */
+const lu = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+test('LE TITRE DIT QUE LA FRISE VAUT DANS CHAQUE MARCHE, ET LA BULLE MONTRE LE JEU', () => {
+    const html = apercuAideHtml({ aide: 'progressive', repartition: '1:2,2:4,1:k' }, 4, 'geo-pythagore');
+    assert.match(lu(html), /dans chaque marche à QCM \(4 questions\)/,
+        'le titre dit « sur 4 questions » : on croirait que la frise couvre l\'exercice');
+    // La bulle : l'égalité à choisir — pas « Calcule BC », la question de la feuille.
+    assert.match(lu(html), /L'égalité \?/);
+    assert.match(lu(html), /Question 1 de chaque marche/);
+    assert.equal((html.match(/<b>[^<]*²[^<]*<\/b>/g) || []).length, 2, 'la bulle n\'a pas deux égalités à choisir');
+});
+
+test('SUR UNE MARCHE PLUS COURTE, LE PANNEAU MONTRE LES PROPORTIONS, COMME LE JEU', () => {
+    const html = apercuAideHtml({ aide: 'progressive', repartition: '1:2,2:4,1:k' }, 3, 'geo-pythagore');
+    const zones = (html.match(/class="cfg-zone cfg-zone--/g) || []).length;
+    assert.equal(zones, 3, 'la frise de quatre questions, montrée sur trois, a perdu un palier');
+    assert.match(lu(html), /\(3 questions\)/);
+});
+
+test('AILLEURS, LA FRISE COURT TOUJOURS SUR L\'EXERCICE ENTIER', () => {
+    const html = apercuAideHtml({ aide: 'progressive', repartition: '3:2,5:4,2:k' }, 10, 'calc-prio-resultat');
+    assert.match(lu(html), /sur 10 questions/);
+    assert.doesNotMatch(lu(html), /chaque marche/);
 });

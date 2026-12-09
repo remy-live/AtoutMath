@@ -9535,3 +9535,10 @@ deux** — 19 novembre
 - **Ce qui a coûté** : une conclusion fausse, écrite par la sonde elle-même : « catalogue PAS chargé au démarrage ». Le tampon du navigateur garde 250 ressources par défaut, l'application en charge davantage ; les suivantes n'y sont pas. Les requêtes vues par Playwright (`page.on('request')`), elles, sont toutes là.
 - **Combien de fois** : I
 - **Ce qui manque** : une phrase au § 3 de CLAUDE.md : « ce qu'une page a chargé se lit dans `page.on('request')`, pas dans `performance` ». (À vérifier aussi : `garnir`, dans `index.html`, envoie la même liste tronquée au service worker.)
+
+## La barre des marches et le bloc de l'aide portent les mêmes classes — 9 décembre
+
+- **Ce que je voulais faire** : lire, dans une sonde, le titre et la bulle du bloc « Comment l'élève répond » de Pythagore (remarque 149).
+- **Ce qui a coûté** : une course et quatre points rouges qui n'étaient pas des défauts : `.cfg-apercu-titre`, `.cfg-bulle-q`, `.cfg-legendes` existent DEUX fois dans le panneau — la barre des marches au-dessus les emprunte —, et `document.querySelector` répondait pour elle.
+- **Combien de fois** : I
+- **Ce qui manque** : une ligne au § 3 de CLAUDE.md, ou un `s.bloc('aide')` qui rende la racine `[data-apercu]` ; à défaut, toujours partir de `[data-apercu]` ou de `[data-barre-marches]`.

@@ -5,6 +5,7 @@
 // `mount()` et l'inscrire ici. La compatibilité entre les deux se déduit des
 // manifestes, elle ne se code pas.
 
+import { PARAMS_AIDE } from '../aide.js';
 import { registerGenerator, registerActivity, declarerSansNote } from '../registry.js';
 import { REGLAGE_SAISIE } from '../../ui/champsGrille.js';
 import { PARAM_ALLURE } from '../allure.js';
@@ -358,75 +359,9 @@ const choiceModule = () => import('./choice.js');
 // plus laquelle gouverne. La marque les rassemble sous un seul titre, met les
 // deux vis derrière « Affiner… » et place l'aperçu au milieu — il montre ce que
 // les trois font ENSEMBLE, ce qu'aucune des trois phrases ne pouvait dire.
-const PARAM_AIDE = [{
-    id: 'aide', type: 'select', label: 'L\'aide', default: 'progressive', papier: false,
-    echelle: true, groupe: 'aide',
-    aide: 'En progressif, l\'exercice monte tout seul : deux propositions, puis quatre, '
-        + 'puis la réponse au pavé. Une question dont la réponse n\'est pas un nombre '
-        + 'reste en propositions.',
-    // LES NOMS COURTS SONT LA GRADUATION DU RAIL. Rémy en a dessiné le croquis :
-    // « Qcm 2 · Qcm 4 · Libre — O———O———O ». Le rail ne montrait que le cran
-    // courant, en toutes lettres : on ne voyait ni les autres positions ni le
-    // sens de la progression, et il fallait traîner la poignée pour découvrir
-    // ce qu'il y avait à côté. La phrase complète reste dessous, pour le cran
-    // où l'on se trouve.
-    options: [
-        { value: 'deux', label: 'Toujours 2 propositions', court: 'QCM 2' },
-        { value: 'propositions', label: 'Toujours 4 propositions', court: 'QCM 4' },
-        { value: 'progressive', label: 'Progressive : 2, puis 4, puis le clavier (recommandé)', court: 'Progressif' },
-        { value: 'clavier', label: 'Directement au clavier', court: 'Libre' }
-    ]
-}, {
-    // LA RÉPARTITION ÉCRITE À LA MAIN — « 3-5 » : trois questions à deux
-    // propositions, cinq à quatre, le reste au clavier. Voir `repartitionDe`
-    // dans core/aide.js.
-    //
-    // Rémy, après trois essais sur ce panneau : « soit il faut expliquer au
-    // prof que l'exercice s'adapte, soit on définit vraiment ». Elle n'a pas de
-    // champ à elle : elle se règle aux compteurs de l'aperçu, sous les phases
-    // qu'elle décrit — c'est le seul endroit où l'on voit ce qu'elle fait.
-    // `'auto'` laisse le préréglage décider, et reste le défaut.
-    id: 'repartition', type: 'text', label: 'Répartition', default: 'auto',
-    papier: false, cache: true, groupe: 'aide'
-}, {
-    // AUTORISER LE CLAVIER, OU NON — la SEULE vis qui reste, et la seule qui
-    // servait vraiment.
-    //
-    // Rémy : « on a deux cas de figure : l'exercice s'adapte (par défaut), mais
-    // là c'est un peu configurable en autorisant ou non le clavier ; ou on
-    // configure. Du coup les sliders nombre de propositions et passage au
-    // clavier n'ont pas d'intérêt. »
-    //
-    // IL A RAISON, ET C'ÉTAIT PIRE QU'UN DOUBLON. Ces deux réglages faisaient
-    // globalement ce que la frise fait zone par zone, en moins précis — mais
-    // surtout, y toucher ÉTEIGNAIT L'ADAPTATIF sans le dire : `affine()` les
-    // lit, et un professeur qui croyait préciser un détail supprimait en fait
-    // l'adaptation. Deux commandes pour une décision, dont l'une agissait dans
-    // le dos de l'autre.
-    //
-    // Reste la question que la frise ne peut PAS poser, parce qu'elle ne
-    // s'applique qu'au mode adaptatif : jusqu'où l'échelle a-t-elle le droit de
-    // monter ? Une classe qui découvre une notion peut vouloir rester en
-    // propositions du début à la fin.
-    id: 'clavier', type: 'bool', label: 'Autoriser le clavier', default: true,
-    papier: false, groupe: 'aide',
-    aide: 'Décoché, l\'exercice ne demande jamais de taper la réponse : il monte '
-        + 'jusqu\'aux propositions et s\'y arrête. Utile pour une classe qui '
-        + 'découvre la notion.'
-}, {
-    // L'ESCALIER RECOMMENCE À CHAQUE MARCHE — remarque 146. Rémy : « On peut
-    // séparer une marche en qcm à 2 puis 4 puis réponse libre ? », puis, à la
-    // question du défaut : « par défaut partout ». La case ne sert qu'à revenir
-    // à l'ancien escalier, qui court sur l'exercice entier. Elle ne paraît que
-    // dans un exercice à marches (voir `selonLesFormes`, games/configUI.js).
-    id: 'escalierParMarche', type: 'bool', label: 'Recommencer à chaque marche', default: true,
-    papier: false, groupe: 'aide',
-    // (Une frise dessinée reste la loi de l'exercice entier ; les marches de
-    // moins de trois questions gardent l'escalier de l'exercice — voir
-    // `escalierParMarche` dans core/aide.js.)
-    aide: 'Chaque marche repart de deux propositions, puis quatre, puis le clavier. '
-        + 'Seulement dans les marches de trois questions ou plus.'
-}];
+// La définition est dans `core/aide.js` (`PARAMS_AIDE`) : le catalogue la
+// reprend pour les exercices qui ne passent pas par ces activités (Pythagore).
+const PARAM_AIDE = PARAMS_AIDE;
 
 registerActivity({
     id: 'bubbles',

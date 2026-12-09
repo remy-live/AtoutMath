@@ -22,8 +22,10 @@
 
 import { marchesCochees, marcheAuRang, zoneDeMarche } from './progression.js';
 import {
-    etatDepart, etatDeMarche, apresReponse, aideSelonEtat, escalierParMarche
+    etatDepart, etatDeMarche, apresReponse, aideSelonEtat, escalierParMarche,
+    zonesEcrites, zonesALaLongueur, zoneDuRang, modeZone, plafonnerClavier
 } from './aide.js';
+import { makeRng } from './ids.js';
 
 export const THEOREME = {
     id: 'pythagore',
@@ -532,6 +534,15 @@ export const MARCHES_A_QCM = new Set([3, 4, 5]);
 export const CRANS_QCM = ['deux', 'propositions', 'progressive', 'clavier'];
 
 /**
+ * LE CRAN CHOISI. C'est `aide`, le réglage commun (remarque 149 : « le même
+ * bloc » qu'ailleurs). La v1381 l'appelait `qcm`, dans un menu à part : un
+ * parcours réglé ce jour-là se relit sans rien perdre.
+ */
+export const cranDe = (params = {}) => (CRANS_QCM.includes(params.aide) ? params.aide
+    : CRANS_QCM.includes(params.qcm) ? params.qcm : 'progressive');
+
+
+/**
  * LES PROPOSITIONS D'UNE CASE DE LA RÉDACTION : la bonne en tête, puis ses
  * leurres dans l'ordre où l'auteur les a rangés. On écarte ce qui ne peut pas
  * en être : un leurre qui s'écrit comme la bonne réponse (36 + 64 n'a pas de
@@ -651,20 +662,37 @@ const PARAM_MARCHES = { type: 'marches', marches: MARCHES_PYTHAGORE, ancien: ANC
  * @param {{evaluation?: boolean}} [o]
  */
 export function escalierPythagore(params = {}, total = 10, o = {}) {
-    const reglage = { aide: CRANS_QCM.includes(params.qcm) ? params.qcm : 'progressive' };
+    const reglage = { aide: cranDe(params), clavier: params.clavier };
+    // LA FRISE DESSINÉE (« Je définis ») : celle d'UNE marche, que le panneau
+    // a écrite sur la longueur d'une marche à QCM (remarque 149).
+    const frise = zonesEcrites(params);
     let etat = etatDepart();
     let enCours = false;
     return {
-        /** `{ propositions: 2|4|null, clavier }`, ou `null` hors des marches 3 à 5. */
+        /** `{ propositions: 2|3|4|null, clavier }`, ou `null` hors des marches 3 à 5. */
         forme(rang) {
             enCours = false;
             if (!MARCHES_A_QCM.has(niveauPour(params, rang, total).id)) return null;
             const marche = zoneDeMarche(PARAM_MARCHES, params, rang, total);
-            if (escalierParMarche(reglage, marche) && marche.de === rang) etat = etatDeMarche(marche.n);
-            const f = aideSelonEtat(reglage, o.evaluation ? null : etat, rang, total, marche);
             enCours = true;
-            return f.clavier ? { propositions: null, clavier: true }
-                : { propositions: f.propositions === 2 ? 2 : 4, clavier: false };
+            let f;
+            if (frise) {
+                // « JE DÉFINIS » : la frise d'UNE marche, posée sur celle-ci à
+                // ses proportions. Une seule marche cochée : l'exercice est la
+                // marche. Le professeur a décidé, l'adaptation s'efface.
+                const n = marche ? marche.n : Math.max(1, Math.round(Number(total)) || 1);
+                const ici = marche ? rang - marche.de + 1 : rang;
+                const m = modeZone(zoneDuRang(zonesALaLongueur(frise, n), ici).zone.mode);
+                f = plafonnerClavier(m.clavier ? { propositions: 4, clavier: true }
+                    : { propositions: m.propositions, clavier: false }, reglage);
+            } else {
+                if (escalierParMarche(reglage, marche) && marche.de === rang) etat = etatDeMarche(marche.n);
+                f = aideSelonEtat(reglage, o.evaluation ? null : etat, rang, total, marche);
+            }
+            if (f.clavier) return { propositions: null, clavier: true };
+            // « Toutes » vaut quatre ici : chaque ligne en a quatre, pas plus.
+            const p = Number(f.propositions);
+            return { propositions: p >= 2 && p <= 4 ? p : 4, clavier: false };
         },
         /** La question est close : juste du premier coup, ou après une erreur. */
         apres(duPremierCoup) {
@@ -673,5 +701,42 @@ export function escalierPythagore(params = {}, total = 10, o = {}) {
             etat = apresReponse(etat, { reussi: true, duPremierCoup: !!duPremierCoup });
         },
         get etat() { return etat; }
+    };
+}
+
+/**
+ * L'APERÇU DU PANNEAU — remarque 149. La bulle au-dessus de la frise montre
+ * « la vraie question » ; elle la tirait du générateur de l'exercice, qui est
+ * pour Pythagore celui de la FEUILLE et ne pose que « Calcule BC » : on aurait
+ * vu un QCM de nombres, jamais l'égalité ni une ligne de la rédaction. On
+ * montre donc l'écran du jeu, sur un triangle fixe — l'égalité à choisir si la
+ * première marche à QCM cochée est la 3, sinon la première ligne du calcul.
+ *
+ * @param {{propositions:number|null, clavier:boolean}} p  le palier de la zone
+ * @param {Object} params  les réglages du panneau (`marches`)
+ * @returns {{texte:string, choix:string[]}}
+ */
+export function apercuAidePythagore(p = {}, params = {}) {
+    const t = { nom: 'ABC', sommets: ['A', 'B', 'C'], triplet: [6, 8, 10], angleDroit: 0, orientation: 0 };
+    const rng = makeRng('apercu-pythagore');
+    const n = p.clavier ? 0 : Math.max(2, Math.min(4, Number(p.propositions) || 4));
+    const marche = marchesPythagore(params).map(m => Number(m.id)).find(id => MARCHES_A_QCM.has(id)) || 4;
+    if (marche === 3) {
+        return {
+            // UNE LIGNE, PAS DEUX : la bulle a une hauteur réservée au-dessus de
+            // la frise, et deux lignes plus le pavé dessiné la faisaient
+            // déborder sur la frise (photo de la sonde, à 390 px).
+            texte: `${t.nom} rectangle en ${t.sommets[t.angleDroit]}. L'égalité ?`,
+            choix: n ? choixParmi(propositionsEgalite(t), n, rng).map(c => c.texte) : []
+        };
+    }
+    const chercher = marche === 5 ? cotesDe(t).cathetes[0].nom : null;
+    const calc = etapesCalcul(t, chercher);
+    const ligne = calc.lignes.find(l => l.morceaux.some(m => m.champ !== undefined));
+    const m = ligne.morceaux.find(x => x.champ !== undefined);
+    const debut = ligne.morceaux.filter(x => x.texte !== undefined).map(x => x.texte).join('');
+    return {
+        texte: `${donneesDe(t, chercher).replace(' et ', ', ')}. ${debut}…`,
+        choix: n ? choixParmi(propositionsDuChamp(m), n, rng).map(c => c.texte) : []
     };
 }

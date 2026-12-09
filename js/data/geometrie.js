@@ -8,7 +8,8 @@ import { PALIERS as MORPH_PALIERS } from '../core/quadriMorph.js';
 // fichier de js/data/ qui importe js/games/ fait tomber TOUS les tests sur
 // « document is not defined ».
 import { MARCHES_TRIGO, ANCIEN_TRIGO } from '../core/trigonometrie.js';
-import { MARCHES_PYTHAGORE, ANCIEN_PYTHAGORE } from '../core/pythagore.js';
+import { MARCHES_PYTHAGORE, ANCIEN_PYTHAGORE, MARCHES_A_QCM } from '../core/pythagore.js';
+import { PARAMS_AIDE } from '../core/aide.js';
 import { MARCHES_PROGRAMME, TEMPS_PROGRAMME, ANCIEN_PROGRAMME } from '../core/programmeConstruction.js';
 import { paramMarches } from '../core/progression.js';
 
@@ -631,30 +632,24 @@ export const geometrieExercises = [
         paramSchema: [
             paramMarches({ marches: MARCHES_PYTHAGORE, mot: 'marche',
                 ancien: ANCIEN_PYTHAGORE }),
-            // DEUX PROPOSITIONS, PUIS QUATRE, PUIS LE PAVÉ — remarque 148. Rémy :
-            // « comment mettre sur le début du qcm puis clavier ? », puis, pour
-            // « où ? » : l'égalité et chaque ligne du calcul (marches 3, 4 et 5).
-            // Les mêmes crans que « L'aide » des autres exercices, mais PAS le
-            // même réglage : celui-là montre un aperçu de l'exercice entier tiré
-            // du générateur de la FEUILLE, qui ne pose que des calculs — il
-            // montrerait des QCM aux marches 1, 2 et 6, qui n'en ont pas.
-            // Réservé au professeur : un élève ne s'allège pas son exercice.
-            {
-                id: 'qcm', type: 'select', label: 'L\'aide (marches 3, 4 et 5)',
-                // PAS DE RAIL : ses quatre noms courts se chevauchaient à 390 px
-                // (« ProgressifLibre », photo de la sonde). La liste dit tout.
-                default: 'progressive', prof: true, papier: false,
-                aide: 'Par défaut, l\'égalité et chaque ligne du calcul se choisissent parmi deux '
-                    + 'propositions, puis quatre, puis se tapent au pavé. L\'escalier repart à chaque marche.',
-                options: [
-                    { value: 'deux', label: 'Toujours 2 propositions', court: 'QCM 2' },
-                    { value: 'propositions', label: 'Toujours 4 propositions', court: 'QCM 4' },
-                    // Court, pour tenir dans le menu au téléphone (260 px).
-                    { value: 'progressive', label: '2, puis 4, puis le pavé', court: 'Progressif' },
-                    { value: 'clavier', label: 'Directement au pavé', court: 'Libre' }
-                ]
-            }
+            // DEUX PROPOSITIONS, PUIS QUATRE, PUIS LE PAVÉ — remarques 148 et 149.
+            // Rémy : « comment mettre sur le début du qcm puis clavier ? », pour
+            // l'égalité et chaque ligne du calcul (marches 3, 4 et 5). La v1381
+            // l'offrait dans un menu à part ; Rémy : « on n'avait pas fait quelque
+            // chose où […] on pouvait avec la barre choisir dans l'étape (on
+            // définit), le QCM 2/4 et clavier ? » C'est donc le MÊME bloc
+            // qu'ailleurs — « L'exercice s'adapte » ou « Je définis », la frise, la
+            // bulle —, sa frise réglée dans UNE marche (`aideParMarche`, plus bas).
+            // « Recommencer à chaque marche » n'y est pas : ici, l'escalier
+            // recommence toujours.
+            ...PARAMS_AIDE.filter(p => p.id !== 'escalierParMarche')
         ],
+        // LA FRISE DE « JE DÉFINIS » SE RÈGLE DANS UNE MARCHE — l'une de
+        // celles où l'on choisit avant de taper —, et vaut pour chacune
+        // (configUI.js, « La frise d'une marche »). La bulle montre l'écran du
+        // jeu, non la feuille (`apercuAidePythagore`).
+        aideParMarche: [...MARCHES_A_QCM].map(String),
+        apercuAide: 'pythagore',
         tags: { chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.REPERAGE], niveaux: [TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME] },
         instruction: "Tout part de l'angle droit : le côté d'en face est l'hypoténuse. Son carré vaut la somme des carrés des deux autres côtés. Chaque niveau ajoute UNE seule chose : d'abord montrer l'hypoténuse du doigt, puis la phrase du cours, puis l'égalité, puis les calculs — additionner pour l'hypoténuse, soustraire pour un côté — et enfin la rédaction complète. La racine carrée est la dernière marche : le calcul donne un carré, pas une longueur."
     },

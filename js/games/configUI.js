@@ -61,8 +61,96 @@ import { paliersAide, rangsEnMots, palierEnMots } from '../core/apercuAide.js';
 // La répartition explicite des phases — voir `apercuAideHtml`.
 import {
     lireZones, ecrireZones, normaliserZones, zonesDuMode,
-    modeZone, MODES_ZONE, ZONES_MAX, MODELES_FRISE, zonesDuModele
+    modeZone, MODES_ZONE, ZONES_MAX, MODELES_FRISE, zonesDuModele,
+    zonesEcrites, zonesALaLongueur
 } from '../core/aide.js';
+import { apercuAidePythagore } from '../core/pythagore.js';
+
+// ── LA FRISE D'UNE MARCHE — remarque 149 ─────────────────────────────────────
+//
+// Rémy, devant le menu déroulant que la v1381 avait mis à Pythagore : « on
+// n'avait pas fait quelque chose où justement il y avait des étapes et on
+// pouvait avec la barre choisir dans l'étape (on définit), le QCM 2/4/ et
+// clavier ? » — puis, entre trois façons de faire : « le 1 ». Le MÊME bloc
+// qu'ailleurs, donc, avec deux différences que l'exercice déclare lui-même :
+//
+//   · `aideParMarche` : les marches où l'on choisit avant de taper. La frise
+//     de « Je définis » se règle sur UNE de ces marches et vaut pour chacune —
+//     à ses proportions quand elles n'ont pas la même longueur ;
+//   · `apercuAide` : qui fabrique la question de la bulle. Le générateur de
+//     Pythagore est celui de la FEUILLE, qui ne pose que « Calcule BC » : la
+//     bulle aurait montré un QCM de nombres, jamais l'écran de l'élève.
+//
+// Ailleurs, rien ne change : la frise court sur l'exercice entier.
+const APERCUS_AIDE = {
+    pythagore: { question: apercuAidePythagore, plafond: 4 }
+};
+
+/** L'exercice que montre ce panneau, s'il le dit. */
+function exoDuPanneau(hote) {
+    const porteur = hote && (hote.dataset && hote.dataset.exo ? hote
+        : (hote.closest && hote.closest('[data-exo]')));
+    const id = porteur && porteur.dataset ? porteur.dataset.exo : '';
+    return id ? getExerciseById(id) : null;
+}
+
+/** Les marches à QCM de cet exercice, ou `null` : la frise court alors sur tout l'exercice. */
+const marchesDeFrise = (exo) => (exo && Array.isArray(exo.aideParMarche) && exo.aideParMarche.length
+    ? exo.aideParMarche.map(String) : null);
+
+/**
+ * LA LONGUEUR D'UNE MARCHE À QCM, cases du panneau en main : la plus longue de
+ * celles qui sont cochées, pour que la frise ait toute sa place. Sans les
+ * cases (côté élève, où elles ne paraissent pas), la frise dit elle-même sur
+ * combien de questions elle a été dessinée.
+ */
+function longueurDeMarche(hote, exo, total) {
+    const garde = marchesDeFrise(exo);
+    if (!garde) return null;
+    const param = paramSchemaOf(exo).find(q => q && q.type === 'marches');
+    const cases = hote && hote.querySelectorAll
+        ? hote.querySelectorAll('input[type="checkbox"][data-param="marches"]') : [];
+    if (param && cases.length) {
+        const p = { marches: [...cases].filter(c => c.checked).map(c => c.value) };
+        const coupe = decoupeMarches(marchesCochees(p, param.marches, param.ancien || {}), total, p)
+            .filter(z => z.n > 0 && garde.includes(String(z.id)));
+        if (coupe.length) return Math.max(...coupe.map(z => z.n));
+    }
+    const champ = hote && hote.querySelector && hote.querySelector('[data-param="repartition"]');
+    const ecrites = zonesEcrites({ repartition: champ ? champ.value : 'auto' });
+    return ecrites ? ecrites.reduce((s, z) => s + z.n, 0) : total;
+}
+
+/** Les cases de marche cochées, pour la bulle de Pythagore. */
+function marchesDuPanneau(hote) {
+    const cases = hote && hote.querySelectorAll
+        ? [...hote.querySelectorAll('input[type="checkbox"][data-param="marches"]')] : [];
+    return cases.length ? cases.filter(c => c.checked).map(c => c.value) : undefined;
+}
+
+/**
+ * LES ZONES ÉCRITES, sur la longueur de la frise. Celle d'une marche se pose
+ * à ses PROPORTIONS (`zonesALaLongueur`), comme le jeu la posera sur chaque
+ * marche ; celle d'un exercice se coupe sur le total, comme avant.
+ */
+function lireFrise(params, total, exo) {
+    return marchesDeFrise(exo)
+        ? zonesALaLongueur(zonesEcrites(params), total)
+        : lireZones(params, total);
+}
+
+/**
+ * LA FRISE DE DÉPART quand on passe à « Je définis ». Ailleurs, ce que le
+ * préréglage aurait fait ; dans une marche, le modèle « QCM 2, 4, puis
+ * clavier », qui est l'escalier que la marche monte en s'adaptant (voir
+ * `seuilsDeMarche`, core/aide.js).
+ */
+function zonesDeDepart(params, total, exo) {
+    if (marchesDeFrise(exo) && (params.aide === undefined || params.aide === 'progressive')) {
+        return zonesDuModele('q24k', total);
+    }
+    return normaliserZones(zonesDuMode(params, total), total);
+}
 
 // --- Champs -----------------------------------------------------------------
 
@@ -1213,6 +1301,8 @@ function vraieQuestion(exoId, p, params) {
     if (!exoId) return null;
     try {
         const exo = getExerciseById(exoId);
+        const propre = exo && APERCUS_AIDE[exo.apercuAide];
+        if (propre) return propre.question(p, params);
         const gen = exo && exo.generatorId ? getGenerator(exo.generatorId) : null;
         if (!gen || !gen.generate) return null;
         // Les réglages du palier PAR-DESSUS ceux de l'exercice : c'est le
@@ -1321,8 +1411,10 @@ function plafondPropositions(exoId, params, total = 10) {
     let max = null;
     try {
         const exo = getExerciseById(exoId);
+        const propre = exo && APERCUS_AIDE[exo.apercuAide];
         const gen = exo && exo.generatorId ? getGenerator(exo.generatorId) : null;
-        if (gen && gen.generate) {
+        if (propre) max = propre.plafond;
+        else if (gen && gen.generate) {
             const combien = Math.min(n, 8);
             for (let k = 0; k < combien; k++) {
                 const i = combien < 2 ? 0 : Math.round(k * (n - 1) / (combien - 1));
@@ -1424,7 +1516,8 @@ export function bulleApercuHtml(zones, i, params, total, exoId) {
         : `<div class="cfg-bulle-q cfg-bulle-q--vide">${p.nom}</div>`
         + (p.clavier ? pave
             : `<div class="cfg-bulle-choix">${'<b>&nbsp;</b>'.repeat(p.propositions || 6)}</div>`);
-    const rangs = zone.n === 1 ? `Question ${de}` : `Questions ${de} à ${a}`;
+    const rangs = (zone.n === 1 ? `Question ${de}` : `Questions ${de} à ${a}`)
+        + (marchesDeFrise(getExerciseById(exoId)) ? ' de chaque marche' : '');
     return `<div class="cfg-bulle-rang">${rangs}</div>${corps}`;
 }
 
@@ -1506,7 +1599,8 @@ const ICONE_REGLAGE = '<svg viewBox="0 0 24 24" aria-hidden="true" width="16" he
  * l'autre.
  */
 export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable = true) {
-    const ecrites = lireZones(params, total);
+    const exo = exoId ? getExerciseById(exoId) : null;
+    const ecrites = lireFrise(params, total, exo);
 
     // L'ADAPTATIF N'A PAS DE FRISE. Voir ci-dessus : il n'y a pas de déroulé à
     // montrer, parce qu'il n'y en a pas un seul.
@@ -1582,9 +1676,14 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
     // élève à la troisième personne parlerait de quelqu'un d'autre que lui.
     const qui = reglable ? 'Comment l\'élève répondra' : 'Comment tu répondras';
 
+    // DANS UNE MARCHE, LE TITRE LE DIT : la frise ne couvre pas l'exercice, elle
+    // couvre chacune des marches à QCM (remarque 149).
+    const surQuoi = marchesDeFrise(exo)
+        ? `dans chaque marche à QCM (${total} question${total > 1 ? 's' : ''})`
+        : `sur ${total} question${total > 1 ? 's' : ''}`;
     return `${reglable ? choixProgression(false) : ''}
         <div class="cfg-apercu-titre">
-            <span>${qui}, sur ${total} question${total > 1 ? 's' : ''}</span>
+            <span>${qui}, ${surQuoi}</span>
             ${reglable ? menuModeles() : ''}
         </div>
         <!-- data-zone-ici, ET SURTOUT PAS data-zone : les zones de la frise
@@ -1716,10 +1815,15 @@ function paramsAide(racine) {
 export function rafraichirApercu(racine, zone) {
     const boite = racine && racine.querySelector('[data-apercu]');
     if (!boite) return;
-    const nb = racine.querySelector('#cfg-nbitems');
-    const total = Math.max(1, parseInt(nb && nb.value, 10) || 10);
+    const total = totalDe(racine);
     const hote = racine.closest && racine.closest('[data-exo]');
     const params = paramsAide(racine);
+    // LES MARCHES COCHÉES, pour l'exercice qui fabrique lui-même sa bulle
+    // (Pythagore : l'égalité si la 3 est cochée, sinon une ligne du calcul).
+    // Pas pour les autres : leur générateur les recevrait, et leur aperçu
+    // changerait sans qu'on l'ait demandé.
+    const exoIci = exoDuPanneau(racine);
+    if (exoIci && APERCUS_AIDE[exoIci.apercuAide]) params.marches = marchesDuPanneau(racine);
     // LA ZONE CHOISIE SURVIT AU REDESSIN. Sans cela, chaque pas de borne
     // renverrait la bulle sur la première zone : on tirerait une frontière en
     // regardant une question qui parle d'ailleurs.
@@ -2063,12 +2167,12 @@ document.addEventListener('click', (e) => {
         const hote = prog.closest('.cfg-apercu-hote');
         const champ = hote && hote.querySelector('[data-param="repartition"]');
         if (!champ) return;
-        const nb = hote.querySelector('#cfg-nbitems');
-        const total = Math.max(1, parseInt(nb && nb.value, 10) || 10);
+        const total = totalDe(hote);
+        const exo = exoDuPanneau(hote);
         if (prog.dataset.prog === 'auto') champ.value = 'auto';
         else {
-            const zones = lireZones({ repartition: champ.value }, total)
-                || normaliserZones(zonesDuMode(paramsAide(hote), total), total);
+            const zones = lireFrise({ repartition: champ.value }, total, exo)
+                || zonesDeDepart(paramsAide(hote), total, exo);
             champ.value = ecrireZones(zones);
         }
         return rafraichirApercu(hote);
@@ -2091,17 +2195,22 @@ document.addEventListener('click', (e) => {
 // se posait (« que verrait-on à la question 9 ? ») pendant que la vraie
 // (« où commence le clavier ? ») n'avait pas de geste.
 
-/** Le total de questions du panneau qui porte cette frise. */
+/**
+ * La longueur de la frise de ce panneau : le nombre de questions — ou, pour
+ * un exercice dont la frise se règle dans une marche, celle d'une marche.
+ */
 const totalDe = (hote) => {
     const nb = hote && hote.querySelector('#cfg-nbitems');
-    return Math.max(1, parseInt(nb && nb.value, 10) || 10);
+    const total = Math.max(1, parseInt(nb && nb.value, 10) || 10);
+    return longueurDeMarche(hote, exoDuPanneau(hote), total) ?? total;
 };
 
 /** Les zones courantes d'un panneau, écrites ou déduites du préréglage. */
 function zonesDe(hote, total) {
     const champ = hote.querySelector('[data-param="repartition"]');
-    return lireZones({ repartition: champ ? champ.value : 'auto' }, total)
-        || normaliserZones(zonesDuMode(paramsAide(hote), total), total);
+    const exo = exoDuPanneau(hote);
+    return lireFrise({ repartition: champ ? champ.value : 'auto' }, total, exo)
+        || zonesDeDepart(paramsAide(hote), total, exo);
 }
 
 /** La zone que le panneau montre en ce moment. */

@@ -33,6 +33,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { exercices, getExerciseById, paramSchemaOf } from '../js/data/catalog.js';
+import { PARAMS_AIDE } from '../js/core/aide.js';
 
 /** Ceux qui gardent un menu, et la raison écrite dans l'outil. */
 const BORNES = ['don-tableur', 'geo-programme-construction', 'voc-mot-code', 'defi-pousseur'];
@@ -43,6 +44,13 @@ test('PLUS AUCUN DRAPEAU « echelle » SUR UN RÉGLAGE QUI N\'EN EST PAS UNE', (
         for (const p of paramSchemaOf(exo) || []) {
             if (!p || !p.echelle || p.type === 'marches') continue;
             if (BORNES.includes(exo.id)) continue;
+            // LE RÉGLAGE COMMUN DE L'AIDE N'EST PAS UNE PROGRESSION DU CATALOGUE.
+            // C'est le même objet pour toutes les activités à propositions : son
+            // rail, caché derrière la frise, porte la valeur que les cartes
+            // règlent. Pythagore le reprend tel quel (remarque 149) ; on le
+            // reconnaît à son identité, pas à son nom — un `aide` écrit à la
+            // main avec le drapeau resterait fautif.
+            if (PARAMS_AIDE.includes(p)) continue;
             fautifs.push(`${exo.id} · ${p.id}`);
         }
     }
