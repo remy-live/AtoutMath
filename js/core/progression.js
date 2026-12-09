@@ -546,6 +546,30 @@ export function paramMarches({ marches = [], groupes = {}, mot = 'marche', ancie
 // son panneau, où la frise, elle, ne s'affiche pas. Rien ne se perd donc quand
 // on passe d'un panneau à l'autre : le tableau précise, il ne remplace pas.
 
+/**
+ * LA MARCHE OÙ TOMBE LA QUESTION DE RANG `rang` (à partir de 1) — pour que
+ * l'escalier de l'aide recommence à chaque marche (remarque 146, voir
+ * `core/aide.js`). Le partage est celui que les générateurs font eux-mêmes
+ * (`decoupeMarches`, avec le même total), si bien que l'aide et la question
+ * changent de marche ensemble.
+ *
+ * @param {Object} param   le réglage `type: 'marches'` de l'exercice
+ * @returns {{id, de, a, n, i}|null} `null` sans liste qui partage des
+ *   questions, sans total connu, ou avec une seule marche : il n'y a alors
+ *   rien à recommencer.
+ */
+export function zoneDeMarche(param, params, rang, total) {
+    if (!param || param.type !== 'marches' || param.partage === false) return null;
+    const n = Math.round(Number(total));
+    if (!(n > 0)) return null;
+    const cochees = marchesCochees(params, param.marches || [], param.ancien || {});
+    const coupe = decoupeMarches(cochees, n, params).filter(z => z.n > 0);
+    if (coupe.length < 2) return null;
+    const r = Math.max(1, Math.round(Number(rang)) || 1);
+    const z = coupe.find(x => r >= x.de && r <= x.a) || coupe[coupe.length - 1];
+    return { id: z.id, de: z.de, a: z.a, n: z.n, i: coupe.indexOf(z) };
+}
+
 /** Le nom du réglage qui porte la table d'un réglage `parMarche`. */
 export const cleParMarche = (id) => `${id}ParMarche`;
 

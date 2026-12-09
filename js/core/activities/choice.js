@@ -222,7 +222,7 @@ export function mount(container, session, opts = {}) {
         // `history` contient déjà la graine de la question en cours : c'est son
         // rang, à partir de 1.
         const rang = session.history.length;
-        aide = aideSelonEtat(session.params || {}, etatAdaptatif(), rang, totalPrevu());
+        aide = aideSelonEtat(session.params || {}, etatAdaptatif(), rang, totalPrevu(), session.marche || null);
         const voulu = moduleVoulu(item, aide);
         if (!releve && voulu) return passerALaMain(item, voulu, avisPour(voulu, item));
         render(item);
@@ -255,7 +255,7 @@ export function mount(container, session, opts = {}) {
     function rendreLaMain(item) {
         if (destroyed) return false;
         const suite = aideSelonEtat(session.params || {}, etatAdaptatif(),
-            session.history.length, totalPrevu());
+            session.history.length, totalPrevu(), session.marche || null);
         const voulu = moduleVoulu(item, suite);
         // La question suivante veut la MÊME activité : rien à faire, elle
         // continue. C'est le cas ordinaire d'un exercice qui a atteint le haut

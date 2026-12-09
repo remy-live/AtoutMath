@@ -14279,3 +14279,40 @@ Bubble Math « la 7 et la 8 » restait sur toutes les tables.
 Il reste, volontairement, en menu : les plafonds de difficulté, la force de
 l'ordinateur, les grilles de casse-tête, les circuits, histoires et dessins au
 hasard, et les modes que l'élève choisit lui-même.
+
+### 146. Dans chaque marche : QCM à 2, puis à 4, puis réponse libre — 9 décembre
+
+> « On peut séparer une marche en qcm à 2 puis 4 puis réponse libre ? »
+
+Mesuré dans le code avant de répondre : l'escalier de l'aide (2 propositions,
+puis 4, puis le clavier) courait sur l'exercice ENTIER. L'escalier adaptatif
+part du bas à la première question, monte avec les réussites, et ne se remet
+jamais au bas quand la marche change (`itemSession.js`, `this.escalier`) ; la
+frise posée à la main découpe l'exercice entier. Une marche nouvelle — une
+notion nouvelle — commençait donc là où la précédente s'était arrêtée, souvent
+au clavier.
+
+Rémy, à la question « par défaut partout, ou une case à cocher ? » : par défaut
+partout, avec une case pour garder l'ancien escalier.
+
+**Fait (v1380).** Dans un exercice à marches, l'escalier de l'aide repart de deux
+propositions au début de chaque marche, monte à quatre, puis au clavier — par
+défaut partout ; la case « Recommencer à chaque marche » (dans « L'aide », seulement
+pour les exercices à marches) rend l'ancien escalier. Deux bornes, écrites dans
+`core/aide.js` :
+
+- TROIS QUESTIONS AU MOINS : une marche de deux questions ne porte pas trois
+  paliers, et six marches courtes seraient restées en vrai/faux du début à la fin.
+  Sous ce seuil, l'escalier de l'exercice continue.
+- L'ESCALIER SE RÈGLE SUR LA LONGUEUR DE LA MARCHE : quatre questions réussies font
+  2, 4, 4, clavier ; douze montent comme avant.
+
+Une frise dessinée par le professeur reste la loi de l'exercice entier — il a
+décidé. En séance notée (sans adaptation), le calendrier recommence aussi à chaque
+marche.
+
+`node tools/escalierParMarche.mjs`, comme un élève, par sa porte, « Priorités : le
+résultat » en deux marches de six questions, tout juste : avant, 2 2 2 3 3 ⌨ puis
+⌨ ⌨ ⌨ ⌨ ⌨ ⌨ — la seconde marche au clavier d'entrée ; après, 2 2 3 3 ⌨ ⌨ puis de
+nouveau 2 2 3 3 ⌨ ⌨ (le palier « 4 » montre 3 : l'exercice n'en donne pas plus).
+Case décochée : l'ancien escalier, mesuré aussi.

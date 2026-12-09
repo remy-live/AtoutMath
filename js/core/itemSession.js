@@ -13,7 +13,8 @@ import { evaluate, hintAt, schemaAt, toChoices } from './items.js';
 import { state } from './state.js';
 import { getWeakTables } from './stats.js';
 import { defaultPolicy } from './policy.js';
-import { etatDepart, apresReponse } from './aide.js';
+import { etatDepart, apresReponse, escalierParMarche, etatDeMarche } from './aide.js';
+import { zoneDeMarche } from './progression.js';
 import { laMemeBetiseQuAvant, noterUneQuestion } from './memoireCourte.js';
 import { reponseLisibleDe, valeurLisible } from './reponseLisible.js';
 
@@ -246,6 +247,15 @@ export class ItemSession {
         // en dépend, et douze tirages pour la même question doivent tous
         // porter le MÊME rang.
         const rang = this.depuis + this.history.length;
+        // LA MARCHE DE CETTE QUESTION, et l'escalier de l'aide qui y recommence
+        // — remarque 146, voir `escalierParMarche` dans core/aide.js. À la
+        // première question d'une marche assez longue, l'élève repart de deux
+        // propositions, avec des seuils réglés sur la longueur de la marche.
+        // Une question reposée (retour en arrière) ne remet rien à zéro.
+        this.marche = this._marcheDuRang(rang + 1);
+        if (!forcee && escalierParMarche(this.params, this.marche) && this.marche.de === rang + 1) {
+            this.escalier = etatDeMarche(this.marche.n);
+        }
         let item = null;
         // SI TOUT A DÉJÀ ÉTÉ POSÉ, AU MOINS PAS LA MÊME DEUX FOIS DE SUITE. Un
         // petit exercice épuise ses questions avant la fin de la série : on
@@ -328,6 +338,22 @@ export class ItemSession {
         }
         this._secoursVain = true;
         return null;
+    }
+
+    /**
+     * La marche où tombe la question de rang `r` (à partir de 1), ou `null`.
+     * Le réglage des marches se cherche là où le panneau le prend : le schéma
+     * du catalogue, sinon celui du générateur.
+     */
+    _marcheDuRang(r) {
+        if (this._reglageMarches === undefined) {
+            const schema = (this.exercise && this.exercise.paramSchema)
+                || (this.generator && this.generator.params) || [];
+            this._reglageMarches = schema.find(p => p && p.type === 'marches') || null;
+        }
+        return this._reglageMarches
+            ? zoneDeMarche(this._reglageMarches, this.params, r, this.nbItems)
+            : null;
     }
 
     _tirer(seed, rang, rejeu = null) {

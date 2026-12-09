@@ -9505,3 +9505,11 @@ deux** — 19 novembre
 - **Ce qui a coûté** : trois épreuves écrites « mot seul = liste d'un seul » sont restées vertes quand j'ai remis une pioche au sort de trop (mesuré par `epreuveTombe`) : elles comparaient le nouveau code à lui-même. Il a fallu poser les noyaux de HEAD à côté des vrais (`git show HEAD:js/core/x.js > js/core/__avant_x.mjs`, pour que leurs imports se résolvent), écrire un script d'empreintes, les recopier dans l'épreuve, retirer les fichiers. Une demi-heure, et la Solides demandait CINQ tirages de suite — la pioche de trop venait en dernier.
 - **Combien de fois** : I
 - **Ce qui manque** : `node tools/empreinteAvant.mjs <module> "<appel>"` — l'empreinte d'un appel sur la version HEAD du module (posée à côté, retirée quoi qu'il arrive), à recopier dans une épreuve.
+
+## ~~`faireLaSeance` restait planté devant « 🚀 C'est parti ! »~~ — 9 décembre
+
+- **Ce que je voulais faire** : jouer une séance comme un élève pour lire l'escalier de l'aide (remarque 146).
+- **Ce qui a coûté** : une course entière, `fin: 'immobile'`, zéro question : l'écran « Un exemple » des exercices à robot a un bouton « 🚀 C'est parti ! », et la sonde ne cherchait « c'est parti » qu'en DÉBUT de texte — l'émoji passait devant.
+- **Combien de fois** : I
+- **Ce qui manque** : que la sonde lise le mot, pas l'émoji.
+- *Fermée le 9 décembre 2026* — `tools/sonde.mjs` retire ce qui n'est pas une lettre en tête du bouton avant de le reconnaître (mesuré : douze questions jouées au lieu de zéro).

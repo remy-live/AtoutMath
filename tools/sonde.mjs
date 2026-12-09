@@ -1479,8 +1479,15 @@ async function habiller(page, { ctx, nav, port, info, doigt, serveur, eleve, the
                     }
                     return cliquer('.world-map-play', 'carte')
                         || (() => {
+                            // LE MOT, PAS L'ÉMOJI QUI LE PRÉCÈDE. « 🚀 C'est parti ! »
+                            // (l'écran « Un exemple » des exercices à robot) ne
+                            // commençait pas par « c'est parti » : l'élève de la
+                            // sonde restait planté devant, `fin: 'immobile'`
+                            // (remarque 146, 9 décembre). On retire d'abord tout
+                            // ce qui n'est pas une lettre.
                             const b = [...document.querySelectorAll('#game-layer button')].filter(devant)
-                                .find(x => /^(jouer|commencer|c'est parti|démarrer|à moi)/i.test((x.textContent || '').trim()));
+                                .find(x => /^(jouer|commencer|c'est parti|démarrer|à moi)/i
+                                    .test((x.textContent || '').trim().replace(/^[^\p{L}]+/u, '')));
                             if (b) { b.click(); return 'départ du jeu'; }
                             return 'rien';
                         })();

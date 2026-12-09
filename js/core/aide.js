@@ -352,7 +352,7 @@ export function repartitionDuMode(params = {}, total = 10) {
  *   `propositions` : combien en montrer, `null` pour toutes.
  *   `clavier` : la réponse se tape au lieu de se choisir.
  */
-export function aideAuRang(params = {}, rang = 1, total = 10) {
+export function aideAuRang(params = {}, rang = 1, total = 10, marche = null) {
     // LA RÉPARTITION ÉCRITE À LA MAIN PASSE AVANT TOUT LE RESTE — voir
     // `repartitionDe`. C'est le professeur qui a décidé ; aucun préréglage
     // n'a d'avis à donner par-dessus.
@@ -367,6 +367,20 @@ export function aideAuRang(params = {}, rang = 1, total = 10) {
         return m.clavier
             ? { propositions: 4, clavier: true }
             : { propositions: m.propositions, clavier: false };
+    }
+    // SANS FRISE, LE CALENDRIER RECOMMENCE À CHAQUE MARCHE — remarque 146.
+    // C'est celui des séances notées (l'adaptatif s'y efface : voir
+    // `etatAdaptatif` dans activities/choice.js) : le même pour tous, et dans
+    // chaque marche « 2, puis 4, puis le clavier », en parts du modèle. Une
+    // frise dessinée par le professeur, au-dessus, l'emporte : elle a décidé.
+    if (escalierParMarche(params, marche)) {
+        const local = Math.max(1, Math.min(marche.n, Number(rang) - marche.de + 1));
+        if (modeDe(params) === 'progressive' && !affine(params)) {
+            const m = modeZone(zoneDuRang(zonesDuModele('q24k', marche.n), local).zone.mode);
+            return plafonnerClavier(m.clavier ? { propositions: 4, clavier: true }
+                : { propositions: m.propositions, clavier: false }, params);
+        }
+        return aideAuRangAuto(params, local, marche.n);
     }
     return aideAuRangAuto(params, rang, total);
 }
@@ -488,6 +502,50 @@ export function etatDepart() {
     return { echelon: 0, preuves: 0, rates: 0 };
 }
 
+// ── L'ESCALIER RECOMMENCE À CHAQUE MARCHE ────────────────────────────────────
+//
+// Rémy, remarque 146 : « On peut séparer une marche en qcm à 2 puis 4 puis
+// réponse libre ? » L'escalier courait sur l'exercice ENTIER : il partait du
+// bas à la première question, montait avec les réussites, et ne redescendait
+// jamais quand la marche changeait. Une marche nouvelle — une notion
+// nouvelle — commençait là où la précédente s'était arrêtée, souvent au
+// clavier. Par défaut maintenant, il repart de deux propositions au début de
+// chaque marche (Rémy : « par défaut partout »), et `escalierParMarche: false`
+// rend l'ancien escalier.
+//
+// TROIS QUESTIONS AU MOINS. « 2, puis 4, puis la réponse libre » demande trois
+// paliers : une marche de deux questions ne les porte pas, et la faire
+// repartir de deux propositions à chaque fois laisserait un exercice de six
+// marches courtes en vrai/faux du début à la fin. Sous ce seuil, l'escalier de
+// l'exercice continue, comme avant.
+//
+// ET L'ESCALIER SE RÈGLE SUR LA LONGUEUR DE LA MARCHE. Trois réussites pour
+// quitter les deux propositions, c'est bien sur un exercice de quinze
+// questions ; sur une marche de quatre, l'élève n'atteindrait jamais le
+// clavier. Les preuves demandées sont donc bornées par les parts du modèle
+// « QCM 2, 4, puis clavier » (un quart, la moitié, un quart) : quatre
+// questions réussies font 2, 4, 4, clavier ; douze font comme avant.
+
+/** En dessous, une marche ne porte pas les trois paliers : l'escalier de l'exercice continue. */
+export const MARCHE_MIN_ESCALIER = 3;
+
+/** L'escalier recommence-t-il dans cette marche ? `marche` : voir `zoneDeMarche`. */
+export const escalierParMarche = (params = {}, marche = null) =>
+    !!marche && params.escalierParMarche !== false && params.escalierParMarche !== 'false'
+    && marche.n >= MARCHE_MIN_ESCALIER;
+
+/** Les réussites qu'il faut, dans une marche de `n` questions, pour monter d'un palier. */
+export function seuilsDeMarche(n) {
+    const z = zonesDuModele('q24k', n) || [];
+    const part = (k) => (z[k] && z[k].n > 0 ? z[k].n : PREUVES[k]);
+    return [Math.max(1, Math.min(PREUVES[0], part(0))), Math.max(1, Math.min(PREUVES[1], part(1))), PREUVES[2]];
+}
+
+/** L'état d'un élève qui entre dans une marche de `n` questions. */
+export function etatDeMarche(n) {
+    return { ...etatDepart(), seuils: seuilsDeMarche(n) };
+}
+
 /**
  * L'état après une réponse.
  *
@@ -498,23 +556,27 @@ export function apresReponse(etat, reponse = {}) {
     const e = etat && Number.isInteger(etat.echelon) ? etat : etatDepart();
     const echelon = Math.max(0, Math.min(ECHELONS.length - 1, e.echelon));
     const { reussi, duPremierCoup = true, avecIndice = false } = reponse;
+    // LES SEUILS D'UNE MARCHE la suivent jusqu'à la suivante — voir
+    // `etatDeMarche`. Sans eux, ceux de l'exercice.
+    const seuils = Array.isArray(e.seuils) ? e.seuils : PREUVES;
+    const garde = (x) => (Array.isArray(e.seuils) ? { ...x, seuils: e.seuils } : x);
 
     if (reussi === false) {
         const rates = (e.rates || 0) + 1;
         if (rates >= RATES_POUR_DESCENDRE && echelon > 0) {
-            return { echelon: echelon - 1, preuves: 0, rates: 0, vient: 'descendu' };
+            return garde({ echelon: echelon - 1, preuves: 0, rates: 0, vient: 'descendu' });
         }
-        return { echelon, preuves: 0, rates };
+        return garde({ echelon, preuves: 0, rates });
     }
 
     // Réussi, mais pas seul : ni preuve, ni raté.
-    if (!duPremierCoup || avecIndice) return { echelon, preuves: 0, rates: 0 };
+    if (!duPremierCoup || avecIndice) return garde({ echelon, preuves: 0, rates: 0 });
 
     const preuves = (e.preuves || 0) + 1;
-    if (preuves >= PREUVES[echelon] && echelon < ECHELONS.length - 1) {
-        return { echelon: echelon + 1, preuves: 0, rates: 0, vient: 'monte' };
+    if (preuves >= seuils[echelon] && echelon < ECHELONS.length - 1) {
+        return garde({ echelon: echelon + 1, preuves: 0, rates: 0, vient: 'monte' });
     }
-    return { echelon, preuves, rates: 0 };
+    return garde({ echelon, preuves, rates: 0 });
 }
 
 /** Ce que l'échelon courant demande d'afficher. */
@@ -531,9 +593,9 @@ export function echelonDe(etat) {
  * cette valeur, pas une valeur qui bouge. L'adaptation ne joue que là où le
  * réglage dit « progressive », c'est-à-dire là où l'on a demandé un escalier.
  */
-export function aideSelonEtat(params = {}, etat, rang = 1, total = 10) {
+export function aideSelonEtat(params = {}, etat, rang = 1, total = 10, marche = null) {
     if (modeDe(params) !== 'progressive' || affine(params) || !etat) {
-        return aideAuRang(params, rang, total);
+        return aideAuRang(params, rang, total, marche);
     }
     return plafonnerClavier({ ...echelonDe(etat) }, params);
 }

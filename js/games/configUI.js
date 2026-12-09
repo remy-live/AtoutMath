@@ -782,6 +782,12 @@ export function selonLesFormes(schema, exo) {
     return (schema || []).flatMap((c) => {
         if (!c) return [];
         if (c.id === 'clavier') return formes.clavier ? [c] : [];
+        // « RECOMMENCER À CHAQUE MARCHE » N'A DE SENS QU'AVEC DES MARCHES qui se
+        // partagent les questions (remarque 146), et des propositions à donner.
+        if (c.id === 'escalierParMarche') {
+            return formes.propositions && (schema || []).some(p => p && p.type === 'marches'
+                && p.partage !== false) ? [c] : [];
+        }
         // LA RÉPARTITION EST UN CHAMP CACHÉ, ET C'EST ELLE QUI TENAIT L'APERÇU.
         // MESURÉ : après avoir retiré le rail des cinq « pas à pas », le
         // panneau montrait encore DOUZE BANDES de frise — on avait retiré la

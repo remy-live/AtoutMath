@@ -413,6 +413,19 @@ const PARAM_AIDE = [{
     aide: 'Décoché, l\'exercice ne demande jamais de taper la réponse : il monte '
         + 'jusqu\'aux propositions et s\'y arrête. Utile pour une classe qui '
         + 'découvre la notion.'
+}, {
+    // L'ESCALIER RECOMMENCE À CHAQUE MARCHE — remarque 146. Rémy : « On peut
+    // séparer une marche en qcm à 2 puis 4 puis réponse libre ? », puis, à la
+    // question du défaut : « par défaut partout ». La case ne sert qu'à revenir
+    // à l'ancien escalier, qui court sur l'exercice entier. Elle ne paraît que
+    // dans un exercice à marches (voir `selonLesFormes`, games/configUI.js).
+    id: 'escalierParMarche', type: 'bool', label: 'Recommencer à chaque marche', default: true,
+    papier: false, groupe: 'aide',
+    // (Une frise dessinée reste la loi de l'exercice entier ; les marches de
+    // moins de trois questions gardent l'escalier de l'exercice — voir
+    // `escalierParMarche` dans core/aide.js.)
+    aide: 'Chaque marche repart de deux propositions, puis quatre, puis le clavier. '
+        + 'Seulement dans les marches de trois questions ou plus.'
 }];
 
 registerActivity({
