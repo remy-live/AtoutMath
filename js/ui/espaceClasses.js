@@ -91,6 +91,7 @@ import { noterReglagesSite } from '../core/reglagesSite.js';
 // LES DÉCORS VIENNENT DE LÀ OÙ ILS SONT DÉCLARÉS, pas d'une copie : la liste
 // du professeur et les boutons de l'élève doivent montrer les mêmes.
 import { decorsDeLaFamille } from './pathView.js';
+import { DESSINS_BOUTONS } from './boutonsReponse.js';
 import { adresseAdmin } from './classesServeur.js';
 import { adresseDuPoste } from './posteEleve.js';
 import { versionLisible } from '../core/versionDuSite.js';
@@ -488,6 +489,25 @@ export async function ouvrirEspaceClasses() {
                 showToast(ecran.value === 'kiosque'
                     ? 'Les élèves travailleront en plein écran, sans le profil.'
                     : 'Les élèves retrouvent leur écran habituel.');
+            });
+            return;
+        }
+        // LE DESSIN DES BOUTONS DE RÉPONSE (remarque 139). Même chemin que le
+        // décor : on croit la réponse du serveur, on la range, et
+        // `noterReglagesSite` prévient la page — qui redessine l'aperçu,
+        // puisqu'il porte les vraies classes.
+        const boutons = e.target.closest('[data-boutons-reponse]');
+        if (boutons) {
+            reglagesDuSite({ boutonsReponse: boutons.value }).then((r) => {
+                if (r.erreur) { showToast(r.erreur, 'error'); return; }
+                vue.reglagesSite = r.reglages || vue.reglagesSite;
+                noterReglagesSite(vue.reglagesSite);
+                const pris = (vue.reglagesSite && vue.reglagesSite.boutonsReponse) || '';
+                const d = DESSINS_BOUTONS.find(x => x.valeur === pris) || DESSINS_BOUTONS[0];
+                const dit = racine.querySelector('[data-boutons-dit]');
+                if (dit) dit.textContent = d.dit;
+                showToast(`Boutons de réponse : ${d.mot.toLowerCase()}. Vos élèves les verront à leur prochain exercice.`,
+                    'success');
             });
             return;
         }
@@ -1116,7 +1136,43 @@ function decorDuMomentHtml() {
             </select>
         </label>
         ${ecranDeLEleveHtml(su)}
+        ${boutonsReponseHtml(su)}
     </section>`;
+}
+
+/**
+ * LE DESSIN DES BOUTONS DE RÉPONSE — remarque 139.
+ *
+ * RÉMY : « par défaut je suis ton conseil mais on pourrait mettre le réglage
+ * dans le mode prof au final ».
+ *
+ * ICI, SOUS LE DÉCOR ET L'ÉCRAN, pour la même raison que l'écran rangé : les
+ * trois répondent à « de quoi l'écran de mes élèves a-t-il l'air ? ».
+ *
+ * UN APERÇU, ET C'EST LE VRAI DESSIN : les mêmes classes que dans un exercice,
+ * donc la même feuille de style. Le choix s'applique aussitôt à la page du
+ * professeur (`reglages_site` → `appliquerBoutonsReponse`), et l'aperçu change
+ * sous ses yeux — on ne choisit pas un dessin sur son nom. Il montre les trois
+ * états qui comptent : au repos, la bonne réponse, l'erreur.
+ */
+function boutonsReponseHtml(su) {
+    const actuel = (vue.reglagesSite && vue.reglagesSite.boutonsReponse) || '';
+    const choisi = DESSINS_BOUTONS.find(d => d.valeur === actuel) || DESSINS_BOUTONS[0];
+    return `
+        <label class="ec-champ-ligne">
+            <span class="ec-champ-mot">Les boutons de réponse</span>
+            <select class="cfg-input" data-boutons-reponse ${su ? '' : 'disabled'}>
+                ${DESSINS_BOUTONS.map(d => `<option value="${d.valeur}"${
+        d.valeur === actuel ? ' selected' : ''}>${esc(d.mot)}</option>`).join('')}
+            </select>
+        </label>
+        <div class="ec-boutons-apercu" aria-hidden="true">
+            <span class="bubble">42</span>
+            <span class="bubble choice--ok">36</span>
+            <span class="bubble choice--ko">24</span>
+            <span class="prio-btn">un cube</span>
+        </div>
+        <p class="ec-note ec-note--bloc" data-boutons-dit>${esc(choisi.dit)}</p>`;
 }
 
 /** Le pied de page : les deux chemins qu'on ne veut pas cacher. */

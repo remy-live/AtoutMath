@@ -3420,6 +3420,14 @@ function handleReglages(): void
         // que ce soit. Savoir qu'une salle travaille en plein écran n'apprend
         // rien à personne.
         'ecranDeLEleve' => lireReglage('site.ecranDeLEleve', '') ?: '',
+        // LE DESSIN DES BOUTONS DE RÉPONSE — remarque 139. Rémy : « par défaut
+        // je suis ton conseil mais on pourrait mettre le réglage dans le mode
+        // prof au final ».
+        //
+        // PUBLIC POUR LA MÊME RAISON QUE LE DÉCOR : il décide de l'allure de
+        // l'écran de l'élève. La chaîne vide est le dessin CONSEILLÉ — celui
+        // que voit une installation neuve, et celui qu'on voit hors ligne.
+        'boutonsReponse' => lireReglage('site.boutonsReponse', '') ?: '',
     ]]);
 }
 
@@ -3498,12 +3506,22 @@ function handleTeacherReglages(): void
         $e = (string) $body['ecranDeLEleve'];
         ecrireReglage('site.ecranDeLEleve', $e === 'kiosque' ? 'kiosque' : '');
     }
+    // LE DESSIN DES BOUTONS DE RÉPONSE. Même règle que le décor : la liste est
+    // écrite ICI, et une valeur inconnue rend le dessin conseillé (la chaîne
+    // vide) plutôt que de s'installer. Cette liste est la jumelle de
+    // `DESSINS_BOUTONS` dans `js/ui/boutonsReponse.js` ;
+    // `tests/boutonsReponse.test.mjs` compare les deux.
+    if (array_key_exists('boutonsReponse', $body)) {
+        $b = (string) $body['boutonsReponse'];
+        ecrireReglage('site.boutonsReponse', in_array($b, ['encre', 'classique'], true) ? $b : '');
+    }
     respond(['ok' => true, 'reglages' => [
         'modeLibre' => lireReglage('site.modeLibre', '0') === '1',
         'inscriptionLibre' => lireReglage('site.inscriptionLibre', '0') === '1',
         'signalement' => lireReglage('site.signalement', '0') === '1',
         'decorDuMoment' => lireReglage('site.decorDuMoment', '') ?: '',
         'ecranDeLEleve' => lireReglage('site.ecranDeLEleve', '') ?: '',
+        'boutonsReponse' => lireReglage('site.boutonsReponse', '') ?: '',
     ]]);
 }
 

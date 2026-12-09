@@ -597,6 +597,131 @@
     .choice-cartes { grid-template-columns: 1fr; }
 }
 
+/* --- LE DESSIN DES BOUTONS DE RÉPONSE (remarque 139) ------------------------
+   RÉMY, après trois tours de maquettes : « par défaut je suis ton conseil mais
+   on pourrait mettre le réglage dans le mode prof au final ». Le réglage vit
+   dans la zone du professeur (« Le décor du moment ») et arrive ici par
+   `data-boutons` sur la racine — voir `js/ui/boutonsReponse.js`.
+
+   TROIS DESSINS, ET LE CONSEIL EST CE QU'ON VOIT QUAND RIEN N'EST DIT :
+   - `conseil` (ou pas d'attribut du tout) : des cases à coins légers ;
+   - `encre`    : le même dessin, en ronds et en pilules ;
+   - `classique`: les bulles pleines d'avant — les règles du haut de ce
+                  fichier, auxquelles on ne touche pas.
+   Les deux premiers sont une même FAMILLE (`:not([data-boutons="classique"])`)
+   et ne diffèrent que par la forme et la couleur du texte au repos.
+
+   POURQUOI CE CONSEIL, PÉDAGOGIQUEMENT (remarque 138) : UNE couleur, celle du
+   thème — Rémy : « il ne faut pas mettre différente couleur » ; un texte
+   FONCÉ sur fond presque blanc, qui se lit mieux qu'un texte blanc sur un
+   dégradé, surtout pour une fraction en colonnes ; et une correction qui se
+   distingue par la FORME autant que par la couleur — plein vert pour la bonne
+   réponse, POINTILLÉS rouges pour l'erreur — pour l'élève qui ne voit pas le
+   rouge.
+
+   `:not(.demo-target)` PARTOUT OÙ L'ON POSE UNE COULEUR : la cible que le
+   robot désigne a son propre habit, en `!important` lui aussi, et une règle
+   plus précise que la sienne l'effacerait. On ne l'exclut PAS des règles de
+   FORME : une bulle qui changerait de forme au moment où le robot la montre,
+   c'est un écran qui saute. */
+
+/* LA CORRECTION SE VOIT SUR LA BULLE — DANS TOUS LES DESSINS, Y COMPRIS
+   L'ANCIEN. C'était un défaut, mesuré d'un vrai clic : `styleFeedback` pose
+   ses couleurs EN LIGNE, et la bulle porte un dégradé en `!important` — une
+   couleur en ligne n'y peut rien. Une bulle fausse restait bleue ; seule la
+   fenêtre de correction disait à l'élève qu'il s'était trompé, et une fois
+   fermée, rien ne lui montrait plus quelle bulle il avait déjà essayée. Les
+   cartes avaient déjà leur règle (plus haut) ; les bulles non. */
+.bubble.choice--ok:not(.demo-target) {
+    background: linear-gradient(135deg, #34d399, #16a34a) !important;
+}
+.bubble.choice--ko:not(.demo-target) {
+    background: linear-gradient(135deg, #f87171, #dc2626) !important;
+}
+
+/* LA FAMILLE « conseil » / « encre » : la FORME commune. */
+:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte) {
+    border-width: 3px !important; border-style: solid !important;
+}
+/* … et la COULEUR commune, au repos. */
+:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte):not(.demo-target) {
+    background: color-mix(in srgb, var(--primary) 8%, var(--bg-panel)) !important;
+    border-color: var(--primary) !important;
+    color: var(--text-main) !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--primary) 45%, transparent),
+        0 8px 18px color-mix(in srgb, var(--primary) 14%, transparent) !important;
+    transition: transform .1s ease, box-shadow .1s ease !important;
+}
+@media (hover: hover) and (pointer: fine) {
+    :root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte):not(.demo-target):hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 0 color-mix(in srgb, var(--primary) 45%, transparent),
+            0 12px 22px color-mix(in srgb, var(--primary) 18%, transparent) !important;
+    }
+}
+/* ON ENFONCE LA TOUCHE : l'ombre du dessous disparaît, la case descend. Au
+   doigt, c'est le seul retour qu'on a avant la correction. */
+:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte):not(.demo-target):active {
+    transform: translateY(3px) scale(.98) !important;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--primary) 45%, transparent) !important;
+}
+/* LA BONNE RÉPONSE : pleine. `--success-fond` et non `--success` : c'est le
+   jeton fait pour porter du BLANC (5,48 dans tous les thèmes, voir
+   `css/base.css`) — `--success` n'en donne que 2,54. Le cercle des éléments
+   marque ses boutons à sa façon (`cv-juste`, `cv-faux`) : ils suivent. */
+:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte):is(.choice--ok, .cv-juste):not(.demo-target) {
+    background: var(--success-fond) !important;
+    border-color: var(--success-fond) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 0 #064e3b !important;
+}
+/* L'ERREUR : en pointillés, et elle RESTE à l'écran pendant que l'élève
+   cherche — c'est la case déjà essayée. Pas de fond rouge : un grand aplat
+   rouge, c'est une punition ; un contour, c'est une information.
+   `--danger-texte` est le rouge fait pour se lire sur le fond de la page, dans
+   les deux sens : foncé sur clair, pâle sur sombre. */
+:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte):is(.choice--ko, .cv-faux):not(.demo-target) {
+    background: var(--bg-panel) !important;
+    border-color: var(--danger-texte) !important;
+    border-style: dashed !important;
+    color: var(--danger-texte) !important;
+    box-shadow: none !important;
+}
+
+/* LE CONSEIL : des cases à coins légers. La bulle perd un cinquième de sa
+   hauteur — un rond est un dessin d'enfant, une case est une touche qu'on
+   presse —, et cela rend de la place à l'énoncé sur un téléphone. */
+:root:not([data-boutons="classique"]):not([data-boutons="encre"]) .bubble {
+    border-radius: 12px !important;
+    height: calc(var(--bulle) * .8) !important;
+}
+:root:not([data-boutons="classique"]):not([data-boutons="encre"]) :is(.prio-btn, .choice-carte) {
+    border-radius: 10px !important;
+}
+
+/* L'ENCRE : ronds et pilules, trait plus épais sur la bulle, texte à l'encre
+   du thème. Les boutons qui portent un DESSIN (`.choix-dessins`) gardent des
+   coins : une pilule couperait les angles du repère qu'on y lit. */
+:root[data-boutons="encre"] .bubble { border-width: 4px !important; }
+:root[data-boutons="encre"] :is(.prio-btn, .choice-carte):not(.choix-dessins > *) {
+    border-radius: 999px !important;
+}
+:root[data-boutons="encre"] :is(.bubble, .prio-btn, .choice-carte):not(.demo-target, .choice--ok, .choice--ko, .cv-juste, .cv-faux) {
+    color: var(--primary-texte, var(--primary)) !important;
+}
+
+/* L'APERÇU DU RÉGLAGE, dans la zone du professeur : les vraies classes, donc
+   le vrai dessin, en petit. `--bulle` se pose ici parce que le calcul de
+   `.bubble-container` lit la largeur d'un plateau de jeu qui n'existe pas. */
+.ec-boutons-apercu {
+    --bulle: 64px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin: 8px 0 2px; pointer-events: none;
+}
+.ec-boutons-apercu .bubble { font-size: 1.3rem; }
+.ec-boutons-apercu .prio-btn { width: auto; margin: 0; padding: 10px 18px; font-size: 1rem; }
+
 /* --- LE TABLEAU DE VALEURS D'UNE FONCTION -----------------------------------
    Rémy, devant l'énoncé aplati : « je ne comprends pas… bizarre ». Il était
    écrit en texte, aligné à coups d'espaces ; l'écran replie les espaces et

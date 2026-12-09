@@ -3316,6 +3316,27 @@ json('/teacher/reglages', ['decorDuMoment' => ''], $jetonNotre);
 verifier('LE DÉCOR SE RETIRE',
     ((json('/reglages', [])['json']['reglages'] ?? [])['decorDuMoment'] ?? 'x') === '');
 
+// ─────────────────── LE DESSIN DES BOUTONS DE RÉPONSE ───────────────────────
+//
+// Remarque 139. Rémy : « par défaut je suis ton conseil mais on pourrait
+// mettre le réglage dans le mode prof au final ». La chaîne vide EST le
+// conseil : une installation neuve le montre sans que personne ait rien réglé.
+$pub0 = json('/reglages', [])['json']['reglages'] ?? [];
+verifier('LE DESSIN DES BOUTONS EST PUBLIC, ET VIDE (le conseil) SUR UN SITE NEUF',
+    array_key_exists('boutonsReponse', $pub0) && $pub0['boutonsReponse'] === '',
+    'reçu : ' . var_export($pub0['boutonsReponse'] ?? null, true));
+$ecrit = json('/teacher/reglages', ['boutonsReponse' => 'classique'], $jetonNotre);
+verifier('LE PROFESSEUR CHOISIT « classique », ET LA ROUTE REND CE QU\'ELLE A ÉCRIT',
+    (($ecrit['json']['reglages'] ?? [])['boutonsReponse'] ?? '') === 'classique'
+        && ((json('/reglages', [])['json']['reglages'] ?? [])['boutonsReponse'] ?? '') === 'classique');
+json('/teacher/reglages', ['boutonsReponse' => 'arc-en-ciel'], $jetonNotre);
+verifier('UN DESSIN INCONNU RAMÈNE LE CONSEIL PLUTÔT QUE DE S\'INSTALLER',
+    ((json('/reglages', [])['json']['reglages'] ?? [])['boutonsReponse'] ?? 'x') === '');
+$sansJeton = json('/teacher/reglages', ['boutonsReponse' => 'encre']);
+verifier('SANS JETON DE PROFESSEUR, LE DESSIN NE CHANGE PAS',
+    ((json('/reglages', [])['json']['reglages'] ?? [])['boutonsReponse'] ?? 'x') === '',
+    'code ' . $sansJeton['code']);
+
 
 
 // ─── LA CORBEILLE : JETER, RESTAURER, VIDER ────────────────────────────────

@@ -15,6 +15,7 @@ import { reposerUnParcoursSeme } from './core/parcoursSeme.js';
 import { SIGNES_FOIS } from './core/signeFois.js';
 import { jetonProf, verrouActif } from './core/verrouProf.js';
 import { copieDEssai } from './core/copieDEssai.js';
+import { appliquerBoutonsReponse } from './ui/boutonsReponse.js';
 import { journal } from './core/journal.js';
 import { clearEngines } from './core/timers.js';
 import { destroyAllDemoCursors, marquerDemo } from './core/demoPointer.js';
@@ -141,6 +142,13 @@ const demarrerLApplication = async () => {
     // jamais à lui.
     import('./ui/ecranDeLEleve.js')
         .then(m => m.appliquerEcranDeLEleve()).catch(() => {});
+    // LE DESSIN DES BOUTONS DE RÉPONSE, AVANT LE PREMIER EXERCICE — remarque
+    // 139. Import STATIQUE et appel SYNCHRONE, à la différence du mode
+    // kiosque juste au-dessus : une bulle dessinée dans l'ancien style puis
+    // retouchée sous les yeux de l'élève, c'est un écran qui clignote. On pose
+    // ce que dit le cache ; l'écouteur `reglages_site` corrige ensuite si le
+    // serveur dit autre chose.
+    appliquerBoutonsReponse();
     // LE VERROU DE LA CLASSE S'APPLIQUE AVANT LE PREMIER DESSIN.
     //
     // On relit l'état de séance connu AVANT `refreshViews()` : sinon l'élève
@@ -406,6 +414,10 @@ const demarrerLApplication = async () => {
         // `porteASuivre` ne la refait que si le mode libre a vraiment changé.
         if (!porteASuivre()) majPortail();
         setTopNavMode(modeLibre() || state.isTeacherMode ? 'grid' : 'path');
+        // LE DESSIN DES BOUTONS SUIT LE SERVEUR — et le professeur qui vient
+        // d'en changer le voit aussitôt sur son propre écran : c'est ce même
+        // évènement que `noterReglagesSite` envoie après son choix.
+        appliquerBoutonsReponse();
     });
 
     // ON DIT CE QU'EST CETTE COPIE, UNE FOIS, ET ON LAISSE TRAVAILLER.

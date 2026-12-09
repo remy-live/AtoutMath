@@ -14047,3 +14047,29 @@ quelque chose (un vert d'eau se lit « juste » avant qu'on ait répondu) et se
 disputent avec les couleurs des figures. Troisième tour : D2 seule, déclinée
 — moins d'arrondi (trois degrés), un trait plus fin, un fond et une encre
 plus marqués.
+
+
+### 139. Le conseil par défaut, et le dessin en réglage du professeur — 9 décembre
+
+> « par défaut je suis ton conseil mais on pourrait mettre le réglage dans le
+> mode prof au final »
+
+Le dessin conseillé (remarque 138 : des cases aux coins légers, trait de
+3 px, fond à peine violet, chiffre à l'encre de la page) devient celui de
+TOUS les boutons de réponse — bulles, boutons, cartes —, et le professeur
+peut en choisir un autre.
+
+**Fait.** Le réglage vit dans la zone du professeur, sous « Le décor du
+moment » et « L'écran de l'élève » : un menu « Les boutons de réponse » à trois
+dessins — les cases conseillées (par défaut), les bulles d'encre bien rondes,
+les bulles pleines d'avant —, avec un aperçu qui montre le vrai dessin dans ses
+trois états (au repos, juste, faux) et change dès qu'on choisit. Réglage de
+SITE, comme le décor : il vaut pour toutes les classes et toutes les séances
+déjà données, sans rien rouvrir.
+
+En chemin, un défaut réparé dans TOUS les dessins, l'ancien compris : une bulle
+fausse restait bleue — la couleur posée par le code ne pouvait rien contre le
+dégradé de la bulle. Mesuré d'un vrai clic avant (`tools/boutonsReponse.mjs`
+par `avantApres`) : la vérification « la bulle fausse devient rouge » échouait ; après, la
+faute se voit sur la bulle — rouge dans l'ancien dessin, en pointillés rouges
+dans le conseil, et elle reste à l'écran pendant que l'élève cherche la bonne.

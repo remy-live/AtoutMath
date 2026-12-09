@@ -9460,3 +9460,17 @@ deux** — 19 novembre
   `siteEssai.php` : le `php -S` qu'il lance vit donc dans un autre groupe.
   Il faut que `siteEssai.php` tue son serveur en partant, ou que la sonde
   le retrouve par son port.
+
+## Lire le toast dans une sonde, sans deviner sa classe — 9 décembre
+
+- *Ce que je voulais faire* — vérifier que le professeur reçoit un mot après
+  avoir choisi le dessin des boutons (remarque 139).
+- *Ce qui a coûté* — un premier passage où la sonde lisait « » : j'avais
+  écrit `.toast, [class*="toast"]` de mémoire, et le message vit dans
+  `#toast-container`. Une relance de deux minutes pour le voir. Cinq sondes
+  (`atelierCarnet`, `seanceDepuisLaClasse`, `tousLesCarnets`, `toutOuvrir`,
+  `boutonsReponse`) relisent ce conteneur chacune à leur façon.
+- *Combien de fois* — I
+- *Ce qui manque* — un `s.dernierToast()` dans `tools/sonde.mjs`, qui rende
+  le texte du dernier message affiché (et `null` s'il n'y en a pas), comme
+  `s.fenetresNatives` rend les fenêtres.
