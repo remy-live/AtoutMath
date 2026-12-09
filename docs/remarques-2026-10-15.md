@@ -14202,3 +14202,35 @@ consigne du jeu ; la 4 et la 5 gardent leur calcul, avec ses nombres.
 attend dix secondes et s'arrête) ; après, 11 points verts — six cases, la 4 et la 6
 seules cochées, la bulle juste sur chaque marche, et dans le jeu la première question
 de la marche 4.
+
+**Suite, même jour.** Rémy : « tu as regardé les exercices qui se présentaient
+de la même façon que Pythagore ? » — Non, pas assez : le premier inventaire ne
+retenait que les menus qui disent « marches » et « progressif ». Repris sur les
+210 menus du catalogue (`tools/tmp/r145bis.mjs`), deux autres familles
+empêchent le même « la 4 et la 6 » :
+
+1. des ESCALIERS offerts en « Commencer à… » — on choisit par où l'on entre, et
+   le jeu monte jusqu'au bout : Serpent, Programme de construction, Tableur,
+   Skweek ;
+2. des menus « tout, ou un seul » sur le CONTENU — tables (Plateau des nombres,
+   Bubble Math), thèmes (les quatre jeux de vocabulaire, Point à point, PRISMA),
+   familles (Puissances à relier, Solides à dénombrer, Problèmes, Chat perché /
+   La ruée / Pluie de nombres).
+
+Rémy, à la question « lesquels passer en cases » : les trois groupes.
+
+**Fait, premier groupe (v1377) — les escaliers « Commencer à… ».** Serpent
+(6 terrains), Tableur (9 leçons), Skweek (6 niveaux), Programme de construction
+(13 figures, à cinq entrées seulement dans l'ancien menu) : la même liste à
+cocher que Pythagore, SANS la barre de partage — ces jeux montent par leurs
+réussites (terrain nettoyé, leçon réussie trois fois, sol repeint), pas par un
+nombre de questions, et une barre « questions 1 à 6 » y mentirait. L'élève garde
+le réglage dans son panneau, comme il avait le menu. Le jeu ne passe que par les
+niveaux cochés, dans l'ordre : le Serpent saute du terrain 4 au 6, le Tableur
+n'affiche que les onglets cochés (une leçon non cochée ne s'atteint plus d'un
+clic), et « expert » ne se dit qu'au bout des neuf leçons. Un parcours enregistré
+« Commencer au 4 » se relit « le 4 et la suite ».
+
+`node tools/marchesEscaliers.mjs`, avant / après : 14 points rouges, puis les
+mêmes 14 verts — avant, aucune case, et le Serpent coché 4 et 6 partait du
+terrain 1 pour aller au 2 ; le Tableur montrait ses neuf onglets.

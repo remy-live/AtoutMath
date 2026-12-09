@@ -30,7 +30,7 @@ import { makeItem } from '../items.js';
 import {
     NIVEAUX, OPERATIONS, ORDRE_FAMILLES, FAMILLES,
     preparerNiveau, niveauxDisponibles, operationsDe, nomObjet, executer, cleObjet,
-    phrasesDuModele
+    phrasesDuModele, MARCHES_PROGRAMME, TEMPS_PROGRAMME, ANCIEN_PROGRAMME
 } from '../programmeConstruction.js';
 import {
     paramMarches, marchesCochees, marcheAuRang, conseilProgression, totalDe
@@ -51,22 +51,12 @@ const LIGNES_EN_PLUS = 2;
 //
 // AU-DELÀ DE ONZE MARCHES ON PLIE (voir core/progression.js) : les treize
 // figures se lisent en quatre temps, et l'on ouvre celui qu'on travaille.
-const TEMPS = {
-    points: 'Placer des points',
-    traits: 'Segments, droites, triangle',
-    cercles: 'Le cercle',
-    construire: 'Les constructions'
-};
-const LISTE_MARCHES = NIVEAUX.map((n, i) => ({
-    id: String(i),
-    nom: `${i + 1}. ${n.titre}`,
-    groupe: i <= 2 ? 'points' : (i <= 5 ? 'traits' : (i <= 8 ? 'cercles' : 'construire'))
-}));
-/**
- * Le réglage d'avant les cases. `depuis` : « commencer à la 8 » voulait dire
- * « la 8 et la suite » — voir `marchesCochees`.
- */
-const ANCIEN = { cle: 'depuis', depuis: true };
+//
+// LA LISTE VIT DANS LE NOYAU depuis que l'écran la coche aussi (remarque 145) :
+// deux copies finiraient par ne plus nommer les mêmes figures.
+const TEMPS = TEMPS_PROGRAMME;
+const LISTE_MARCHES = MARCHES_PROGRAMME;
+const ANCIEN = ANCIEN_PROGRAMME;
 
 /** UNE FIGURE, UN BLOC : deux blocs sur la même figure seraient deux fois le
  *  même travail sur la même feuille. */

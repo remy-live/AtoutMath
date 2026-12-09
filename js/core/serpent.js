@@ -131,6 +131,14 @@ export const NIVEAUX = [
     { titre: 'Tout à la fois', large: 14, haut: 14, exposants: [0, 1, 2, 3], negatifs: true, termes: 16, vitesse: 185 }
 ];
 
+// LES TERRAINS SE COCHENT. Rémy, remarque 145 : « je peux avoir envie de faire
+// la marche 4 et 6 ». Le catalogue n'offrait que « Commencer au terrain » :
+// par où l'on entre, et le serpent montait ensuite jusqu'au sixième. La liste
+// vit ici, où le jeu la lit ; le catalogue l'importe.
+export const MARCHES_SERPENT = NIVEAUX.map((n, i) => ({ id: String(i), nom: `${i + 1}. ${n.titre}` }));
+/** Le réglage d'avant les cases : `depuis: 3` voulait dire « le 4 et la suite ». */
+export const ANCIEN_SERPENT = { cle: 'depuis', depuis: true };
+
 /**
  * SEMER LES TERMES, SANS LES SEMER N'IMPORTE COMMENT.
  *

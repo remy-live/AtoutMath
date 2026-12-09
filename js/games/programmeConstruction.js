@@ -38,8 +38,9 @@ import {
     MONDE, OPERATIONS, FAMILLES, ORDRE_FAMILLES,
     NIVEAUX, preparerNiveau, niveauxDisponibles, operationsDe,
     executer, comparer, cleObjet, nomObjet, couperAuMonde, couperDemiDroite, lireProgramme,
-    ordreDeLaBanque
+    ordreDeLaBanque, MARCHES_PROGRAMME, ANCIEN_PROGRAMME
 } from '../core/programmeConstruction.js';
+import { marchesCochees } from '../core/progression.js';
 import { branches, descendre, remonter, phraseEnCours, phraseFinie, verbeDe } from '../core/arbrePhrase.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
@@ -310,9 +311,18 @@ export class ProgrammeConstruction extends BaseGame {
         // proposer une figure dont la construction en réclame.
         this.plan = niveauxDisponibles(familles);
         if (!this.plan.length) this.plan = niveauxDisponibles(ORDRE_FAMILLES);
-        const depuis = Math.max(0, Math.min(NIVEAUX.length - 1, (this.params.depuis | 0)));
-        const debut = this.plan.findIndex(i => i >= depuis);
-        this.rang = debut < 0 ? 0 : debut;
+        // ET LES FIGURES COCHÉES, comme sur la feuille — remarque 145 : « je
+        // peux avoir envie de faire la marche 4 et 6 ». On coche parmi les
+        // treize, puis on garde celles que les tournures permettent : une
+        // figure cochée qui réclamerait un mot absent serait infaisable. Si
+        // rien ne reste, on garde le plan des tournures plutôt qu'un jeu vide.
+        // Un ancien `depuis: 7` se relit « la 8 et la suite » — exactement ce
+        // que faisait le menu.
+        const cochees = new Set(marchesCochees(this.params, MARCHES_PROGRAMME, ANCIEN_PROGRAMME)
+            .map(m => Number(m.id)));
+        const gardees = this.plan.filter(i => cochees.has(i));
+        if (gardees.length) this.plan = gardees;
+        this.rang = 0;
         // LE COMPTE PART D'OÙ L'ON COMMENCE, pas du début du plan. « Commencer
         // au niveau 4 » avec « 3 figures à composer » doit donner trois figures
         // composées puis la rédaction — pas la rédaction d'emblée sous prétexte

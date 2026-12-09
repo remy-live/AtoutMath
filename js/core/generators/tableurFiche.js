@@ -17,6 +17,26 @@
 
 import { makeItem } from '../items.js';
 
+// LES LEÇONS DU JEU À L'ÉCRAN SE COCHENT. Rémy, remarque 145 : « je peux avoir
+// envie de faire la marche 4 et 6 ». Le catalogue n'offrait que « Leçon de
+// départ » : par où l'on entre, puis les leçons s'enchaînaient jusqu'à la
+// neuvième. Les noms sont ceux des consignes du jeu, mot pour mot (voir
+// `js/games/spreadsheet.js`) ; la liste vit dans le noyau parce que le
+// catalogue n'a pas le droit d'importer un jeu.
+export const MARCHES_TABLEUR = [
+    { id: '1', nom: '1. Cliquer sur une case (B3)' },
+    { id: '2', nom: '2. Sélectionner une plage (A1:B2)' },
+    { id: '3', nom: '3. Peindre des cases : le pixel art' },
+    { id: '4', nom: '4. Écrire un nombre dans une case' },
+    { id: '5', nom: '5. La formule qui additionne : =A1+B1' },
+    { id: '6', nom: '6. La formule qui multiplie : =A2*B2' },
+    { id: '7', nom: '7. =SOMME() sur une plage' },
+    { id: '8', nom: '8. =MOYENNE() sur une plage' },
+    { id: '9', nom: '9. La facture : plusieurs formules et le total' }
+];
+/** Le réglage d'avant les cases : `startLevel: 5` voulait dire « la 5 et la suite ». */
+export const ANCIEN_TABLEUR = { cle: 'startLevel', depuis: true };
+
 const LETTRES = 'ABCDEFGH';
 
 /** Le nom d'une case : la lettre de sa colonne, le numéro de sa ligne. */

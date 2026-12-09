@@ -1234,6 +1234,33 @@ export function ordreDeLaBanque(niv) {
 }
 
 /** Les niveaux jouables avec les familles cochées, dans l\'ordre de difficulté. */
+// ── LES TREIZE FIGURES, EN CASES À COCHER — à l'écran comme sur la feuille ──
+//
+// Rémy : « il y a pas mal de jeux où ce sont des étapes, et il faudrait
+// pouvoir faire les check box comme pour le calcul littéral. » La feuille les
+// avait ; l'écran n'offrait que « Commencer au niveau », à cinq entrées sur
+// treize — et Rémy l'a redit (remarque 145) : « je peux avoir envie de faire
+// la marche 4 et 6 ». La liste vit ici, où les deux la lisent.
+//
+// AU-DELÀ DE ONZE MARCHES ON PLIE (voir core/progression.js) : les treize
+// figures se lisent en quatre temps, et l'on ouvre celui qu'on travaille.
+export const TEMPS_PROGRAMME = {
+    points: 'Placer des points',
+    traits: 'Segments, droites, triangle',
+    cercles: 'Le cercle',
+    construire: 'Les constructions'
+};
+export const MARCHES_PROGRAMME = NIVEAUX.map((n, i) => ({
+    id: String(i),
+    nom: `${i + 1}. ${n.titre}`,
+    groupe: i <= 2 ? 'points' : (i <= 5 ? 'traits' : (i <= 8 ? 'cercles' : 'construire'))
+}));
+/**
+ * Le réglage d'avant les cases. `depuis` : « commencer à la 8 » voulait dire
+ * « la 8 et la suite » — voir `marchesCochees`.
+ */
+export const ANCIEN_PROGRAMME = { cle: 'depuis', depuis: true };
+
 export function niveauxDisponibles(familles) {
     const voulues = new Set(familles && familles.length ? familles : ORDRE_FAMILLES);
     return NIVEAUX

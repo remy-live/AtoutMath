@@ -1,4 +1,6 @@
 import { TAGS } from './tags.js';
+import { paramMarches } from '../core/progression.js';
+import { MARCHES_SERPENT, ANCIEN_SERPENT } from '../core/serpent.js';
 
 // Chapitre « Nombres entiers et décimaux » (6ᵉ), d'après la fiche de cours.
 //
@@ -1280,23 +1282,14 @@ export const numerationExercises = [
         activityId: 'serpent',
         skills: ['num.litteral.reduire'],
         sansRevision: true,
-        params: { depuis: 0, vies: 3 },
+        // LES TERRAINS SE COCHENT — remarque 145 : « je peux avoir envie de
+        // faire la marche 4 et 6 ». « Commencer au terrain » ne disait que par
+        // où l'on entrait. Un parcours enregistré avec `depuis: 3` se relit
+        // « le 4 et la suite ».
+        params: { vies: 3 },
         paramSchema: [
-            {
-                id: 'depuis', type: 'select', label: 'Commencer au terrain',
-                options: [
-                    { value: 0, label: '1 — Des x et des nombres' },
-                    { value: 1, label: '2 — Plus de termes' },
-                    { value: 2, label: '3 — Les carrés arrivent' },
-                    { value: 3, label: '4 — Carrés et cubes' },
-                    { value: 4, label: '5 — Les négatifs' },
-                    { value: 5, label: '6 — Tout à la fois' }
-                ],
-                default: 0,
-                aide: 'Les six terrains s\'enchaînent, chacun ajoutant une chose : les carrés, les '
-                    + 'cubes, puis les coefficients négatifs. Démarrer plus haut sert à reprendre '
-                    + 'un point qui coince.'
-            },
+            paramMarches({ marches: MARCHES_SERPENT, mot: 'terrain',
+                ancien: ANCIEN_SERPENT, partage: false }),
             {
                 id: 'vies', type: 'number', label: 'Nombre de vies', default: 3, min: 1, max: 9,
                 aide: 'Une vie perdue rejoue LE MÊME terrain : recommencer ailleurs '

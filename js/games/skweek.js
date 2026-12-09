@@ -33,8 +33,10 @@ import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointe
 import { meneurDemo } from '../core/meneurDemo.js';
 import {
     TROU, BLEUE, ROSE, CASSEE, NIVEAUX, niveauDe, genererNiveau, caseDe,
-    deplacer, viser, avancerEnnemis, toucheJoueur, tirer, avancerTirs, avancement, accessibles
+    deplacer, viser, avancerEnnemis, toucheJoueur, tirer, avancerTirs, avancement, accessibles,
+    MARCHES_SKWEEK, ANCIEN_SKWEEK
 } from '../core/skweek.js';
+import { marchesCochees } from '../core/progression.js';
 
 const COMPETENCE = 'num.calc.tri';
 const CASE_MAX = 62;             // le côté d'une dalle sur un grand écran
@@ -47,7 +49,12 @@ class Skweek extends BaseGame {
         // La correction y reste donc éphémère (voir `tempsReel` dans BaseGame).
         this.tempsReel = true;
         this.rng = makeRng(this.params.seed);
-        this.niveauCourant = Number(this.params.niveau) || 1;
+        // LES NIVEAUX COCHÉS, DANS L'ORDRE — remarque 145 : « je peux avoir
+        // envie de faire la marche 4 et 6 ». Chaque niveau trie selon une autre
+        // règle. Un ancien `niveau: 4` se relit « le 4 et la suite », ce que
+        // faisait « Niveau de départ ».
+        this.plan = marchesCochees(this.params, MARCHES_SKWEEK, ANCIEN_SKWEEK).map(m => Number(m.id));
+        this.niveauCourant = this.plan[0];
         this.viesDepart = Number(this.params.vies) || 3;
         this.rafId = null;
         this.cote = CASE_MAX;
@@ -573,7 +580,11 @@ class Skweek extends BaseGame {
             expected: 'sol repeint', given: 'sol repeint',
             points: 15 + this.etat.niveau * 5, partiel: true
         });
-        this.niveauCourant = Math.min(NIVEAUX.length, this.niveauCourant + 1);
+        // LE NIVEAU SUIVANT EST LE SUIVANT DU PLAN : après le 4, le 6 si le 5
+        // n'est pas coché. Au bout du plan, on rejoue le dernier — comme le
+        // jeu restait au sixième.
+        const ici = this.plan.indexOf(this.niveauCourant);
+        this.niveauCourant = this.plan[Math.min(this.plan.length - 1, ici + 1)];
         setTimeout(() => { if (this.isRunning) this.poser(); }, 1800);
     }
 
@@ -594,7 +605,7 @@ class Skweek extends BaseGame {
         this.finie = true;
         this.note(`${pourquoi} Plus de vies — on repart du premier niveau.`, 'ko');
         this.vies = this.viesDepart;
-        this.niveauCourant = 1;
+        this.niveauCourant = this.plan[0];
         setTimeout(() => { if (this.isRunning) this.poser(); }, 1900);
     }
 

@@ -9,6 +9,7 @@ import { PALIERS as MORPH_PALIERS } from '../core/quadriMorph.js';
 // « document is not defined ».
 import { MARCHES_TRIGO, ANCIEN_TRIGO } from '../core/trigonometrie.js';
 import { MARCHES_PYTHAGORE, ANCIEN_PYTHAGORE } from '../core/pythagore.js';
+import { MARCHES_PROGRAMME, TEMPS_PROGRAMME, ANCIEN_PROGRAMME } from '../core/programmeConstruction.js';
 import { paramMarches } from '../core/progression.js';
 
 // Les anciens exercices « grille » (cases à cliquer dans un quadrillage) sont
@@ -255,7 +256,7 @@ export const geometrieExercises = [
         printGeneratorId: 'geo.construction.programme.fiche',
         printable: 'programme-construction',
         skills: ['geo.construction.programme'],
-        params: { familles: ['points', 'traits', 'cercles', 'milieux', 'perpendiculaires', 'paralleles', 'intersections'], depuis: 0, assembler: 3 },
+        params: { familles: ['points', 'traits', 'cercles', 'milieux', 'perpendiculaires', 'paralleles', 'intersections'], assembler: 3 },
         paramSchema: [
             {
                 id: 'familles', type: 'multiselect', deroulant: true, tout: 'familles',
@@ -284,19 +285,13 @@ export const geometrieExercises = [
                     + 'toutes faites. Trouver la suite des tracés et savoir l\'écrire deviennent '
                     + 'deux exercices. À 0, on écrit dès la première figure.'
             },
-            {
-                id: 'depuis', type: 'select', label: 'Commencer au niveau', default: 0,
-                echelle: true,
-                aide: 'On entre au milieu de l\'échelle quand les premiers ont été faits en '
-                    + 'classe. Les niveaux s\'enchaînent ensuite jusqu\'au dernier disponible.',
-                options: [
-                    { value: 0, label: '1 — Un point', court: '1' },
-                    { value: 3, label: '4 — Un segment', court: '4' },
-                    { value: 4, label: '5 — Une demi-droite', court: '5' },
-                    { value: 7, label: '8 — Un cercle', court: '8' },
-                    { value: 10, label: '11 — Deux perpendiculaires', court: '11' }
-                ]
-            }
+            // LES TREIZE FIGURES SE COCHENT, comme sur la feuille. « Commencer
+            // au niveau » n'offrait que cinq entrées sur treize, et ne disait
+            // que par où l'on entrait. Rémy, remarque 145 : « je peux avoir
+            // envie de faire la marche 4 et 6 ». Un parcours enregistré avec
+            // `depuis: 7` se relit « la 8 et la suite ».
+            paramMarches({ marches: MARCHES_PROGRAMME, groupes: TEMPS_PROGRAMME,
+                mot: 'figure', ancien: ANCIEN_PROGRAMME, partage: false })
         ],
         motsClefs: ['programme de construction', 'construire', 'segment', 'droite', 'cercle',
             'milieu', 'médiatrice', 'perpendiculaire', 'parallèle', 'intersection', 'rédiger'],

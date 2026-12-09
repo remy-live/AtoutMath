@@ -13,6 +13,7 @@ import { casesDeNiveau } from '../core/generators/logigramme.js';
 // dans la feuille papier — et rien ne les tenait d'accord.
 import { MARCHES_PRIORITES, MARCHES_OPPOSE, ANCIEN_NIVEAU } from '../core/priorites.js';
 import { paramMarches } from '../core/progression.js';
+import { MARCHES_SKWEEK, ANCIEN_SKWEEK } from '../core/skweek.js';
 
 // `status` absent = validé. Ne sont marqués que les exercices qui ne le sont
 // pas encore — ici les jeux autonomes, qui n'ont pas été portés sur le contrat
@@ -3247,20 +3248,14 @@ export const calculExercises = [
         activityId: 'skweek',
         sansRevision: true,
         skills: ['num.calc.tri'],
-        params: { niveau: 1, vies: 3, ennemis: 'non' },
+        // LES NIVEAUX SE COCHENT — remarque 145 : « je peux avoir envie de
+        // faire la marche 4 et 6 ». « Niveau de départ » ne disait que par où
+        // l'on entrait ; un parcours enregistré avec `niveau: 4` se relit « le
+        // 4 et la suite ».
+        params: { vies: 3, ennemis: 'non' },
         paramSchema: [
-            {
-                id: 'niveau', type: 'select', label: 'Niveau de départ',
-                options: [
-                    { value: 1, label: '1 — Les résultats pairs' },
-                    { value: 2, label: '2 — Les multiples de 3' },
-                    { value: 3, label: '3 — Les multiples de 5' },
-                    { value: 4, label: '4 — Plus grands que 30' },
-                    { value: 5, label: '5 — Les multiples de 4' },
-                    { value: 6, label: '6 — Entre 20 et 40' }
-                ],
-                default: 1
-            },
+            paramMarches({ marches: MARCHES_SKWEEK, mot: 'niveau',
+                ancien: ANCIEN_SKWEEK, partage: false }),
             {
                 id: 'vies', type: 'select', label: 'Vies',
                 options: [

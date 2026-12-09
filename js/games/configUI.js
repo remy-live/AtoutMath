@@ -1083,18 +1083,21 @@ export function fieldHtml(param, value, options = {}) {
         // égales ». Les deux autres restent : « tout cocher » sans toucher au
         // partage, et « tout décocher » qui est le premier temps d'un choix
         // court.
+        // SANS PARTAGE, NI BARRE NI « À PARTS ÉGALES » : le jeu monte tout seul,
+        // et ce sont ses réussites qui font le partage — voir `paramMarches`.
+        const partage = param.partage !== false;
         control = `<div class="cfg-marches" data-marches>
             <div class="cfg-liste-actions">
-                <button type="button" class="cfg-liste-btn cfg-liste-btn--express"
+                ${partage ? `<button type="button" class="cfg-liste-btn cfg-liste-btn--express"
                         data-cocher="1" data-equitable="1"
                         title="Coche tout et partage les questions à parts égales"
-                        >Tout, à parts égales</button>
+                        >Tout, à parts égales</button>` : ''}
                 <button type="button" class="cfg-liste-btn" data-cocher="1">Tout cocher</button>
                 <button type="button" class="cfg-liste-btn" data-cocher="0">Tout décocher</button>
             </div>
             ${corps}
-            <div class="cfg-barre" data-barre-marches
-                data-mot="${escapeAttr(param.mot || 'marche')}"></div>
+            ${partage ? `<div class="cfg-barre" data-barre-marches
+                data-mot="${escapeAttr(param.mot || 'marche')}"></div>` : ''}
         </div>`;
         return `<div class="cfg-field cfg-field--wide">
             <label class="cfg-label">${param.label}${infoBtn(options.aide || param.aide, options.aideId)}</label>

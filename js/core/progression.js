@@ -462,11 +462,26 @@ export function conseilProgression(nbMarches, historique = PAR_MARCHE_DEFAUT) {
 // travaillés » et « Les niveaus travaillés ». C'est ce que lit un professeur
 // de mathématiques, et ses élèves de sixième derrière lui.
 
-export function paramMarches({ marches = [], groupes = {}, mot = 'marche', ancien = {} } = {}) {
+// UN JEU QUI MONTE TOUT SEUL N'A PAS DE PARTAGE À MONTRER — `partage: false`.
+//
+// Rémy, remarque 145 : « je peux avoir envie de faire la marche 4 et 6 ». Le
+// Serpent, le Tableur, Skweek, le Programme de construction n'offraient que
+// « Commencer à… » : on choisissait par où l'on entrait, et le jeu montait
+// jusqu'au bout. La liste à cocher leur va exactement — mais pas la barre.
+// Ce n'est pas un nombre de questions qui les fait monter : c'est le terrain
+// nettoyé, la leçon réussie trois fois, le sol repeint. Une barre « questions
+// 1 à 6 sur la marche 1 » y dirait un partage qui n'existe pas.
+//
+// Et l'élève garde le réglage. Il avait le menu « Commencer à… » dans son
+// panneau ; la liste sans barre n'est pas une question de préparation, c'est
+// la même chose en mieux. `prof` reste donc vrai pour les seules listes qui
+// partagent des questions.
+export function paramMarches({ marches = [], groupes = {}, mot = 'marche', ancien = {},
+    partage = true } = {}) {
     const liste = normaliserMarches(marches);
     const f = feminin(mot);
     return {
-        id: 'marches', type: 'marches',
+        id: 'marches', type: 'marches', partage,
         label: `Les ${pluriel(mot)} ${accorde('travaillé', mot)}`,
         // OUTIL DE PRÉPARATION, PAS RÉGLAGE D'ÉLÈVE.
         //
@@ -485,7 +500,7 @@ export function paramMarches({ marches = [], groupes = {}, mot = 'marche', ancie
         // Le panneau d'avant-partie retire donc ce réglage à l'élève, et le
         // garde entier pour le professeur. Ce qui a été préparé continue de
         // s'appliquer : ce qu'on cache n'est pas ce qu'on oublie.
-        prof: true,
+        prof: partage,
         default: liste.map(m => m.id),
         marches: liste,
         groupes,
@@ -495,10 +510,15 @@ export function paramMarches({ marches = [], groupes = {}, mot = 'marche', ancie
         // sans cela, rouvrir un parcours d'hier montrerait tout coché alors que
         // l'exercice, lui, ne jouerait qu'un temps.
         ancien,
-        aide: `Coche ce que la classe travaille aujourd’hui. Les ${pluriel(mot)} `
-            + `${accorde('coché', mot)} se partagent les questions, et la barre montre `
-            + `comment : tire une borne pour en donner plus à l’${f ? 'une' : 'un'} `
-            + `qu’à l’autre.`
+        aide: partage
+            ? `Coche ce que la classe travaille aujourd’hui. Les ${pluriel(mot)} `
+                + `${accorde('coché', mot)} se partagent les questions, et la barre montre `
+                + `comment : tire une borne pour en donner plus à l’${f ? 'une' : 'un'} `
+                + `qu’à l’autre.`
+            : `Coche ce que la classe travaille aujourd’hui. Le jeu passe par les `
+                + `${pluriel(mot)} ${accorde('coché', mot)}, dans l’ordre, et monte `
+                + (f ? 'à la suivante quand la précédente est réussie.'
+                    : 'au suivant quand le précédent est réussi.')
     };
 }
 

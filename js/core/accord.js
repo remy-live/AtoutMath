@@ -62,7 +62,9 @@ export function pluriel(mot) {
  * Elle vivait dans `progression.js`, et « figure » y manquait : le panneau du
  * Chat Géomètre titrait « Les figures travaillés ».
  */
-const FEMININS = new Set(['marche', 'étape', 'forme', 'figure', 'grille', 'question']);
+// « leçon » : les neuf leçons du Tableur (remarque 145) — sans elle, le
+// panneau titrait « Les leçons travaillés ».
+const FEMININS = new Set(['marche', 'étape', 'forme', 'figure', 'grille', 'question', 'leçon']);
 
 export const feminin = (mot) => FEMININS.has(String(mot || '').trim().toLowerCase());
 

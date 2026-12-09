@@ -28,8 +28,10 @@
 import { BaseGame } from '../core/BaseGame.js';
 import {
     NIVEAUX, CONSIGNE, EXPOSANTS,
-    nouvellePartie, avancer, expression, texteTerme, longueurIdeale
+    nouvellePartie, avancer, expression, texteTerme, longueurIdeale,
+    MARCHES_SERPENT, ANCIEN_SERPENT
 } from '../core/serpent.js';
+import { marchesCochees } from '../core/progression.js';
 import { makeRng } from '../core/ids.js';
 
 const COMPETENCE = 'num.litteral.reduire';
@@ -88,8 +90,13 @@ export class Serpent extends BaseGame {
         // La correction y reste donc éphémère (voir `tempsReel` dans BaseGame).
         this.tempsReel = true;
         this.rng = makeRng(this.params.graine);
-        const depuis = Math.max(0, Math.min(NIVEAUX.length - 1, (this.params.depuis | 0)));
-        this.rang = depuis;
+        // LES TERRAINS COCHÉS, DANS L'ORDRE — remarque 145 : « je peux avoir
+        // envie de faire la marche 4 et 6 ». `rang` reste le terrain joué
+        // (l'indice dans NIVEAUX) ; `etape` dit où l'on en est du plan. Un
+        // ancien `depuis: 3` se relit « le 4 et la suite » — `marchesCochees`.
+        this.plan = marchesCochees(this.params, MARCHES_SERPENT, ANCIEN_SERPENT).map(m => Number(m.id));
+        this.etape = 0;
+        this.rang = this.plan[0];
         this.vies = Math.max(1, this.params.vies | 0 || 3);
         this.fini = false;
         this.enAttente = true;      // on ne démarre qu'au premier geste du joueur
@@ -473,7 +480,7 @@ export class Serpent extends BaseGame {
             return this.terminerPartie({
                 gagne: false, concept: COMPETENCE,
                 quoi: 'Regrouper les termes semblables',
-                obtenu: `niveau ${this.rang + 1} sur ${NIVEAUX.length}`,
+                obtenu: `terrain ${this.etape + 1} sur ${this.plan.length}`,
                 conseil: 'Ramasse les termes semblables À LA SUITE : c\'est ce qui '
                     + 'raccourcit le serpent.'
             });
@@ -501,17 +508,17 @@ export class Serpent extends BaseGame {
             : `Terrain nettoyé, mais ${long} anneaux au lieu de ${this.ideal} : `
                 + 'des termes semblables sont restés séparés.', 'bravo');
 
-        if (this.rang + 1 >= NIVEAUX.length) {
+        if (this.etape + 1 >= this.plan.length) {
             this.fini = true;
             return this.terminerPartie({
                 gagne: true, concept: COMPETENCE,
                 quoi: 'Regrouper les termes semblables',
-                obtenu: `${NIVEAUX.length} terrains`, points: 25
+                obtenu: `${this.plan.length} terrain${this.plan.length > 1 ? 's' : ''}`, points: 25
             });
         }
         setTimeout(() => {
             if (!this.isRunning) return;
-            this.rang += 1;
+            this.monter(1);
             this.charger();
             this.dessiner();
             this.note(`${this.etat.niv.titre}. Une flèche pour repartir.`);
@@ -564,8 +571,8 @@ export class Serpent extends BaseGame {
             this.dessiner();
             return true;
         }
-        if (this.rang + 1 >= NIVEAUX.length) return false;
-        this.rang += 1;
+        if (this.etape + 1 >= this.plan.length) return false;
+        this.monter(1);
         this.charger();
         this.note('');
         this.dessiner();
@@ -582,15 +589,21 @@ export class Serpent extends BaseGame {
             this.dessiner();
             return true;
         }
-        if (this.rang <= 0) return false;
-        this.rang -= 1;
+        if (this.etape <= 0) return false;
+        this.monter(-1);
         this.charger();
         this.dessiner();
         return true;
     }
 
     planEtapes() {
-        return { courante: this.rang, liste: NIVEAUX.map(n => n.titre) };
+        return { courante: this.etape, liste: this.plan.map(i => NIVEAUX[i].titre) };
+    }
+
+    /** Un pas dans le plan des terrains cochés — jamais « le terrain d'à côté ». */
+    monter(pas) {
+        this.etape = Math.max(0, Math.min(this.plan.length - 1, this.etape + pas));
+        this.rang = this.plan[this.etape];
     }
 }
 

@@ -19,6 +19,8 @@ import { BaseGame } from '../core/BaseGame.js';
 import { regTimeout } from '../core/timers.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
+import { marchesCochees } from '../core/progression.js';
+import { MARCHES_TABLEUR, ANCIEN_TABLEUR } from '../core/generators/tableurFiche.js';
 
 const SKILL_REPERAGE = 'don.tableur.reperage';
 const SKILL_FORMULES = 'don.tableur.formules';
@@ -202,7 +204,11 @@ export function calculerExpression(expr) {
 
 class Tableur extends BaseGame {
     render() {
-        this.level = Math.min(9, Math.max(1, parseInt(this.params.startLevel) || 1));
+        // LES LEÇONS COCHÉES, DANS L'ORDRE — remarque 145 : « je peux avoir
+        // envie de faire la marche 4 et 6 ». Un ancien `startLevel: 5` se
+        // relit « la 5 et la suite », ce que faisait le menu.
+        this.plan = marchesCochees(this.params, MARCHES_TABLEUR, ANCIEN_TABLEUR).map(m => Number(m.id));
+        this.level = this.plan[0];
         this.goal = parseInt(this.params.goal) || 3;
         this.victoires = 0;
         this.taches = [];
@@ -374,10 +380,15 @@ class Tableur extends BaseGame {
             if (this.inputActif) this.validerSaisie(this.inputActif);
         };
 
-        for (let i = 1; i <= 9; i++) {
+        // LES ONGLETS NE MONTRENT QUE LES LEÇONS COCHÉES : neuf onglets
+        // auraient défait le choix du professeur d'un clic. Chacun garde son
+        // NUMÉRO de leçon — la 4 reste « 4 » —, c'est ce que le professeur et
+        // l'élève se disent à voix haute.
+        for (const i of this.plan) {
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'btn-carre tab-niv';
+            b.dataset.niv = String(i);
             b.textContent = i;
             b.onclick = () => { if (!this.isDemo) this.montrerNiveau(i, true); };
             this.ui.menu.appendChild(b);
@@ -437,7 +448,7 @@ class Tableur extends BaseGame {
         this.majProg();
         this.cols = ['A', 'B', 'C', 'D', 'E'];
         this.rows = lvl === 9 ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5];
-        this.ui.menu.querySelectorAll('.tab-niv').forEach((b, i) => b.classList.toggle('actif', i + 1 === lvl));
+        this.ui.menu.querySelectorAll('.tab-niv').forEach(b => b.classList.toggle('actif', Number(b.dataset.niv) === lvl));
         this.ui.titre.textContent = TITRES[lvl];
         if (annonce) this.message(INTROS[lvl], 'ok');
         this.ui.fx.hidden = lvl < 4;
@@ -998,12 +1009,21 @@ class Tableur extends BaseGame {
             points: 10, questionText: question, given: reponse, expected: reponse
         });
         if (this.victoires >= this.goal) {
-            if (this.level < 9) {
-                this.message(`Niveau terminé, bravo ! ${INTROS[this.level + 1]}`, 'ok');
-                regTimeout(() => { if (this.isRunning) this.montrerNiveau(this.level + 1, false); }, 2200);
-            } else {
+            // LA LEÇON SUIVANTE EST LA SUIVANTE DU PLAN, pas celle d'à côté :
+            // après la 4, la 6 si la 5 n'est pas cochée.
+            const ici = this.plan.indexOf(this.level);
+            const suite = ici >= 0 ? this.plan[ici + 1] : this.plan.find(l => l > this.level);
+            if (suite) {
+                this.message(`Niveau terminé, bravo ! ${INTROS[suite]}`, 'ok');
+                regTimeout(() => { if (this.isRunning) this.montrerNiveau(suite, false); }, 2200);
+            } else if (this.plan.length === 9) {
                 this.message('🏆 CERTIFIÉ EXPERT ! Tu as terminé toute l\'École du Tableur.', 'ok');
                 regTimeout(() => { if (this.isRunning) this.montrerNiveau(9, false); }, 3000);
+            } else {
+                // « EXPERT » DIRAIT FAUX : la classe n'a fait qu'une partie de
+                // l'école. On le dit, et l'on rejoue la dernière leçon.
+                this.message('🏆 Bravo ! Tu as terminé les leçons du jour.', 'ok');
+                regTimeout(() => { if (this.isRunning) this.montrerNiveau(this.level, false); }, 3000);
             }
         } else {
             this.message('Exact !', 'ok');

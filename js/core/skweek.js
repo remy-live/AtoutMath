@@ -53,6 +53,22 @@ export const NIVEAUX = [
 
 export const niveauDe = (n) => NIVEAUX.find(x => x.id === Number(n)) || NIVEAUX[0];
 
+// LES NIVEAUX SE COCHENT. Rémy, remarque 145 : « je peux avoir envie de faire
+// la marche 4 et 6 ». Le catalogue n'offrait que « Niveau de départ » : par où
+// l'on entre, et le sol suivant montait d'un cran. Chaque niveau trie selon
+// une AUTRE règle — les multiples de 3 et ceux de 4 se travaillent sans les
+// résultats pairs. La liste vit ici, où le jeu la lit.
+export const MARCHES_SKWEEK = [
+    { id: '1', nom: '1. Les résultats pairs' },
+    { id: '2', nom: '2. Les multiples de 3' },
+    { id: '3', nom: '3. Les multiples de 5' },
+    { id: '4', nom: '4. Plus grands que 30' },
+    { id: '5', nom: '5. Les multiples de 4' },
+    { id: '6', nom: '6. Entre 20 et 40' }
+];
+/** Le réglage d'avant les cases : `niveau: 4` voulait dire « le 4 et la suite ». */
+export const ANCIEN_SKWEEK = { cle: 'niveau', depuis: true };
+
 /**
  * Une écriture calculée qui vaut exactement `v`.
  * On varie les opérations pour que le sol ne soit pas une table de
