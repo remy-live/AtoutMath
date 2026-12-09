@@ -10,6 +10,7 @@ import { paramSchemaOf, getExerciseById } from '../data/catalog.js';
 import { formeImposee } from '../core/path.js';
 import { seuilDe } from '../core/recompenses.js';
 import { natureDe } from '../core/duree.js';
+import { mettreEnPageBulle } from '../ui/miseEnPageBulle.js';
 import { estimerEtape, mesuresParExercice, direDuree } from '../core/dureeParcours.js';
 import { state } from '../core/state.js';
 import { getGenerator, generateurDeFiche } from '../core/registry.js';
@@ -858,8 +859,10 @@ export function fieldHtml(param, value, options = {}) {
     // d'un cran — libellé au-dessus, menu pleine largeur en dessous — et
     // uniquement lui : les menus courts (« Normal », « 24 × 16 ») restent sur
     // une ligne, sinon le panneau doublerait de hauteur pour rien.
-    const longOptions = param.type === 'select' && !param.echelle && (param.options || [])
-        .some(o => String(libelleOption(o)).length > 18);
+    // UN MENU AVEC APERÇU prend aussi la ligne entière : l'image a besoin de
+    // largeur, et dans une demi-colonne elle ne montrerait rien.
+    const longOptions = param.type === 'select' && !param.echelle && ((param.options || [])
+        .some(o => String(libelleOption(o)).length > 18) || !!param.apercus);
     let control = '';
 
     // Mémorisée : `fieldHtml` s'en sert pour choisir la branche, `glissiereHtml`
@@ -942,12 +945,24 @@ export function fieldHtml(param, value, options = {}) {
             <button type="button" class="cfg-step" data-step="1" tabindex="-1" aria-label="Augmenter">+</button>
         </div>`;
     } else if (param.type === 'select') {
-        control = `<select id="${id}" class="cfg-input" data-param="${param.id}" data-kind="select">` +
+        // UN APERÇU SOUS LE MENU, quand le schéma en donne (remarque 144, Rémy :
+        // « le mode (pont calcul, arc celeste...) avec un apercu »). On choisit
+        // un DESSIN : son nom ne suffit pas. L'image suit le menu (écouteur
+        // `change` plus bas) ; une valeur sans aperçu — « L'élève choisit » —
+        // le cache.
+        const apercus = param.apercus && typeof param.apercus === 'object' ? param.apercus : null;
+        control = `<select id="${id}" class="cfg-input" data-param="${param.id}" data-kind="select"${
+            apercus ? ` data-apercus="${escapeAttr(JSON.stringify(apercus))}"` : ''}>` +
             param.options.map(o => {
                 const v = valeurOption(o);
                 return `<option value="${v}" ${String(value) === String(v) ? 'selected' : ''}>${libelleOption(o)}</option>`;
             }).join('') +
             `</select>`;
+        if (apercus) {
+            const src = apercus[String(value)] || '';
+            control = `<div class="cfg-vignette-bloc">${control}<img class="cfg-vignette" data-apercu-de="${escapeAttr(param.id)}"
+                alt="Aperçu de la présentation choisie" loading="lazy" src="${escapeAttr(src)}"${src ? '' : ' hidden'}></div>`;
+        }
     } else if (param.type === 'checkbox' || param.type === 'bool' || typeof value === 'boolean') {
         // OUI / NON, jamais « true » et « false ».
         //
@@ -1754,7 +1769,9 @@ function showTip(btn) {
     const texte = btn.dataset.tip;
     if (!texte) return;
     const el = tipNode();
-    el.textContent = texte;
+    // LA MÊME MISE EN PAGE QUE LES BULLES DES BOUTONS (remarque 140) : une
+    // tête, des paragraphes, des puces — deux bulles, une seule façon de lire.
+    mettreEnPageBulle(el, texte, 'cfg-tip--longue');
     el.classList.add('cfg-tip--on');
 
     const b = btn.getBoundingClientRect();
@@ -1967,6 +1984,18 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
     const liste = e.target.closest && e.target.closest('.cfg-liste');
     if (liste) majResumeListe(liste);
+    // L'APERÇU SUIT LE MENU (voir la branche `select` de `fieldHtml`).
+    const menu = e.target.closest && e.target.closest('select[data-apercus]');
+    if (menu) {
+        let apercus = {};
+        try { apercus = JSON.parse(menu.dataset.apercus) || {}; } catch (err) { apercus = {}; }
+        const img = menu.parentElement && menu.parentElement.querySelector('img.cfg-vignette');
+        if (img) {
+            const src = apercus[menu.value] || '';
+            if (src) img.src = src;
+            img.hidden = !src;
+        }
+    }
 });
 
 // La molette : elle ne doit agir que sur un champ SURVOLÉ, jamais emporter la

@@ -238,7 +238,7 @@ function ligneClasseHtml(classe, info) {
             <span class="pc-eff">${n}</span>
             ${puce ? `<span class="pc-puce ${puce[1]}">${puce[0]}</span>` : ''}
             ${info.ailleurs ? `<span class="pc-puce pc-calme"
-                title="Le serveur sert ce travail à cette classe, mais la séance n'est pas sur cet appareil : donnée depuis un autre poste, ou avant que l'atelier ne sache la retrouver. Le bilan se lit depuis le poste qui l'a donnée, ou par La classe."
+                title="Séance donnée depuis un autre poste.\n\nLe serveur la sert bien à cette classe, mais elle n'est pas sur cet appareil. Son bilan se lit sur le poste qui l'a donnée, ou dans La classe."
                 >Donné ailleurs</span>` : ''}
             ${info.travaille
         ? `<button type="button" class="pc-bilan" data-bilan-classe="${esc(classe.id)}"

@@ -16,7 +16,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { sansCommentaires } from './helpers.mjs';
-import { competencePrisma, competenceDuPortail, verrousPrisma, CHAPITRES_PRISMA, cadragePrisma, FOV_PAYSAGE } from '../js/games/prismaRegles.js';
+import { competencePrisma, competenceDuPortail, verrousPrisma, CHAPITRES_PRISMA, cadragePrisma, FOV_PAYSAGE,
+    STYLES_PRISMA, NOMBRES_PRISMA } from '../js/games/prismaRegles.js';
 import { CAMPAIGN_LEVELS, generateValidatedEndlessLevel } from '../js/games/prismaMoteur.js';
 import { SKILLS } from '../js/data/skills.js';
 import { getExerciseById } from '../js/data/catalog.js';
@@ -116,13 +117,54 @@ test('l\'exercice du catalogue : une activité comptée en portails, des réglag
     const index = sansCommentaires(lire('js/core/activities/index.js'));
     assert.match(index, /\['prisma', 'PRISMA 6ème', 'prisma', 'enginePrisma', 'portail', 3\]/);
     const regles = { depart: ['menu', 'campagne', 'infini'], chapitre: Object.keys(CHAPITRES_PRISMA),
-        theme: ['all', 'div', 'dec', 'frac'], difficulte: ['1', '2', '3'] };
+        theme: ['all', 'div', 'dec', 'frac'], difficulte: ['1', '2', '3'],
+        // Remarque 144 : la liste du catalogue est une COPIE de celle du jeu.
+        presentation: Object.keys(STYLES_PRISMA), propositions: Object.keys(NOMBRES_PRISMA) };
     for (const champ of exo.paramSchema) {
         const valides = regles[champ.id];
         assert.ok(valides, `réglage inattendu : ${champ.id}`);
         for (const o of champ.options) assert.ok(valides.includes(String(o.value)), `${champ.id} = ${o.value}`);
         assert.ok(valides.includes(String(champ.default)));
     }
+});
+
+test('la présentation et le nombre de propositions : réglés par le professeur, avec un aperçu', () => {
+    // Remarque 144. Rémy : « il faudrait pour prima que je puisse définir le
+    // nombre de possibilités le nombre de gems dans les paramètres », « et
+    // aussi le mode (pont calcul, arc celeste...) avec un apercu ».
+    const exo = getExerciseById('calc-prisma');
+    const pres = exo.paramSchema.find(c => c.id === 'presentation');
+    const nb = exo.paramSchema.find(c => c.id === 'propositions');
+    assert.ok(pres && nb, 'les deux réglages manquent au catalogue');
+    assert.equal(pres.default, 'choix', 'une séance d\'avant la remarque garderait sinon un dessin imposé');
+    assert.equal(nb.default, 'choix');
+    // Chaque clé est un bouton du jeu : c'est par lui qu'on règle.
+    const gabarit = lire('js/games/prismaMoteur.js');
+    for (const k of Object.keys(STYLES_PRISMA).filter(k => k !== 'choix')) {
+        assert.ok(gabarit.includes(`data-style="${k}" type="button" class="style-select-btn`), `présentation ${k}`);
+        // ET CHAQUE PRÉSENTATION A SON APERÇU, une vraie photo, sur le disque.
+        const f = pres.apercus && pres.apercus[k];
+        assert.ok(f && existsSync(new URL(`../${f}`, import.meta.url)), `aperçu manquant : ${k}`);
+        assert.ok(statSync(new URL(`../${f}`, import.meta.url)).size < 60 * 1024, `aperçu trop lourd : ${f}`);
+    }
+    for (const k of Object.keys(NOMBRES_PRISMA).filter(k => k !== 'choix')) {
+        assert.ok(gabarit.includes(`data-count="${k}" type="button" class="count-select-btn`), `nombre ${k}`);
+    }
+    // IMPOSÉ, IL NE SE CHANGE PLUS EN JEU ; LAISSÉ À L'ÉLÈVE, RIEN N'EST VERROUILLÉ.
+    const v = verrousPrisma({ presentation: 'arc', propositions: '4' });
+    assert.match(v, /#menu-style-selector, #live-style-switcher \{ display: none !important; \}/);
+    assert.match(v, /#menu-count-selector, #live-count-switcher \{ display: none !important; \}/);
+    assert.match(v, /#hud-style-cycle-btn, #hud-endless-style-btn \{ pointer-events: none/);
+    assert.equal(verrousPrisma({ presentation: 'choix', propositions: 'choix' }), '');
+    assert.equal(verrousPrisma({ presentation: '"]{}' }), '', 'une valeur inconnue ne verrouille rien');
+    // Le jeu applique le réglage par ses boutons, au départ.
+    const pont = sansCommentaires(lire('js/games/prisma.js'));
+    assert.match(pont, /const style = reglage\(STYLES_PRISMA, this\.params\.presentation, 'choix'\);/);
+    assert.match(pont, /q\(`\.count-select-btn\[data-count="\$\{combien\}"\]`\)/);
+    // ET LE PANNEAU DU PROFESSEUR MONTRE L'APERÇU, qui suit le menu.
+    const cfg = sansCommentaires(lire('js/games/configUI.js'));
+    assert.match(cfg, /<img class="cfg-vignette" data-apercu-de=/);
+    assert.match(cfg, /closest\('select\[data-apercus\]'\)/);
 });
 
 test('les calculs partent au carnet en morceaux, les portails en questions', () => {

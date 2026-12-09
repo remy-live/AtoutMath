@@ -79,15 +79,14 @@ test('ET L\'INFOBULLE DIT LA RÈGLE ASYMÉTRIQUE', () => {
     // tranche de neuf cents caractères coupait avant la fin.
     const bulle = src.slice(src.indexOf('el.title = ', fonction),
                             src.indexOf('el.title = ', fonction) + 5200);
-    assert.match(bulle, /À LA FIN leur arrive tout seul/);
+    // REMARQUE 140 : la bulle est réécrite en tête et en puces, sans
+    // capitales. Les trois règles restent, et c'est elles qu'on garde.
+    assert.match(bulle, /Ajouter un exercice à la fin : il leur arrive tout de suite/);
     // L'APOSTROPHE EST ÉCHAPPÉE DANS LA SOURCE : on cherche ce que le fichier
-    // contient, pas ce que l'écran affiche. Même piège que trois lignes plus
-    // bas, et il m'a repris.
-    assert.match(bulle, /n\\?'atteint PAS ceux/);
+    // contient, pas ce que l'écran affiche.
+    assert.match(bulle, /qui a déjà ouvert la séance garde ce qu\\?'il a vu/);
     // Et elle dit où aller pour enlever un exercice, puisque ce n'est pas ici.
-    // L'apostrophe est ÉCHAPPÉE dans la source JavaScript : on cherche ce qui
-    // est écrit dans le fichier, pas ce que l'écran affiche.
-    assert.match(bulle, /dispenser toute la classe d\\?'un exercice/);
+    assert.match(bulle, /La classe → « dispenser toute la classe »/);
 });
 
 test('ET PAS DE BADGE QUI MENT QUAND LE SERVEUR NE RÉPOND PAS', () => {
@@ -171,7 +170,7 @@ test('LE BADGE DIT LA RÈGLE ENTIÈRE, Y COMPRIS CE QUI FAIT DIVERGER DEUX ÉLÈ
     // texte qu'on cherche — l'épreuve échouait sur une phrase présente.
     const corps = b.slice(b.indexOf('function direLAuditoire'),
         b.indexOf('function direLAuditoire') + 5200);
-    assert.match(corps, /PAS ENCORE ouvert la séance recevra, lui, /,
+    assert.match(corps, /qui ne l\\?'a pas encore ouverte reçoit la version modifiée/,
         'le badge ne prévient plus que deux élèves peuvent diverger');
     assert.match(corps, /deux versions/);
     assert.match(corps, /redonner la séance/,

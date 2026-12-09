@@ -3163,7 +3163,7 @@ function listeHtml() {
                 title="Un seul élève, sans toucher aux autres : son identifiant et son code sont fabriqués, et vous verrez l'aperçu avant que rien ne soit écrit"
                 >+ Ajouter un élève</button>
         <button type="button" class="ec-bouton ec-bouton--doux" data-coller
-                title="Toute une classe d'un coup, depuis Pronote ou un tableur. Les élèves déjà là gardent leur code : une liste collée AJOUTE, elle n'efface jamais."
+                title="Toute une classe d'un coup, depuis Pronote ou un tableur.\n\nUne liste collée ajoute, elle n'efface jamais : les élèves déjà là gardent leur code."
                 >Coller une liste d'élèves</button>
         </span>
         ${avec.length ? `
@@ -3244,7 +3244,7 @@ function listeHtml() {
             <div class="ec-gestes-eleve">
                 <button type="button" class="ec-mini" data-poste="${esc(e.login)}"
                         data-poste-code="${esc(e.code || '')}"
-                        title="Une seconde fenêtre qui se comporte comme SON poste, connecté sous son nom. C'est plus fort que « Son exercice, chez moi » du Direct : ici vous êtes lui."
+                        title="Une seconde fenêtre qui se comporte comme son poste, connecté sous son nom.\n\nPlus fort que « Son exercice, chez moi » du Direct : ici, vous êtes lui."
                         >Ouvrir son poste</button>
                 <button type="button" class="ec-mini" data-billet="${esc(e.id)}"
                         title="Réimprimer CE billet, sans changer son code"
@@ -3267,7 +3267,7 @@ function listeHtml() {
                         data-prenom="${esc(e.prenom)}"
                         title="Le retirer, avec tout son travail">Le retirer de la classe</button>
                 <span class="ec-temps-majore" role="group" aria-label="Temps majoré de ${esc(e.prenom)}"
-                      title="Pour les QCM chronométrés : le temps de chaque question est allongé pour lui seul. 33 % : le tiers-temps des examens. Rien sur son écran ne le distingue des autres, et la raison n'est gardée nulle part.">
+                      title="Pour les QCM chronométrés.\n\nLe temps de chaque question est allongé pour cet élève seul (33 % : le tiers-temps des examens). Rien ne le distingue à l'écran, et la raison n'est gardée nulle part.">
                     Temps majoré +
                     <input type="number" inputmode="numeric" min="0" max="300" step="1"
                            value="${/^\d+$/.test(e.tempsMajore || '') ? esc(e.tempsMajore) : '0'}"
@@ -4560,7 +4560,7 @@ function outilTableau(info, ch, enCours, defiCourt) {
                                 title="Toute la classe verra un bouton « passer » sur cet exercice. L'étape ne comptera ni pour ni contre eux."
                                 >Autoriser le saut</button>
                         <button type="button" class="ec-bouton ec-bouton--rouge" data-retire
-                                title="L'exercice disparaît de la séance pour TOUTE la classe, comme s'il n'y était pas. On vous le fera confirmer, et le réglage s'annule juste en dessous."
+                                title="L'exercice disparaît de la séance pour toute la classe.\n\nOn vous le fera confirmer, et le réglage s'annule juste en dessous."
                                 >Le retirer pour tous</button>
                     </div>
                     ${reglagesHtml()}

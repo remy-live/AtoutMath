@@ -1586,14 +1586,14 @@ function stepRow(step, index, policy) {
             + 'il ne compte pas dans la note et s\'ouvre quand le travail qui le '
             + 'précède est réussi.">🎁</span>' : '')
         + (step.facultatif && !step.bonus
-            ? '<span class="path-step-facult" title="Non obligatoire : elle s\'ouvre quand '
-              + 'le travail obligatoire qui la précède est réussi, mais l\'élève peut passer '
+            ? '<span class="path-step-facult" title="Étape facultative.\n\nElle s\'ouvre quand '
+              + 'le travail obligatoire d\'avant est réussi ; l\'élève peut passer '
               + 'à la suite sans la faire.">facultative</span>' : '')
         // ET LAQUELLE, exactement. Le résumé dit combien ; sans la marque sur
         // la ligne, le professeur doit les retrouver de tête dans vingt étapes.
-        + (sansNote ? '<span class="path-step-sansnote" title="Cet exercice ne produit '
-            + 'aucune question à rater : on y construit ou l\'on y réfléchit. Il ne '
-            + 'comptera pas dans la note, mais reste au bilan par compétence.">hors '
+        + (sansNote ? '<span class="path-step-sansnote" title="Hors note.\n\nCet exercice ne produit '
+            + 'aucune question à rater : on y construit ou l\'on y réfléchit. Il reste '
+            + 'au bilan par compétence.">hors '
             + 'note</span>' : '')
         + `<span class="path-step-name">${index + 1}. ${escapeHtml(exo.title)}</span>`;
     title.title = step.bonus ? `${exo.title} — jeu de récompense`
@@ -2338,12 +2338,16 @@ function direLAuditoire() {
     // qui ne vit que dans un `title` n'est lue par personne : on écrit donc
     // sur le badge ce qu'il faut savoir AVANT de toucher au parcours.
     el.textContent = `Donné à ${qui} · on peut ajouter à la fin`;
-    el.title = `Cette séance est en cours chez ${qui}.\n\n`
-        + 'AJOUTER UN EXERCICE À LA FIN leur arrive tout seul, même à ceux qui ont '
-        + 'déjà commencé : ce qu\'ils ont fait est gardé.\n\n'
-        + 'RETIRER, DÉPLACER OU RERÉGLER une étape déjà donnée n\'atteint PAS ceux '
-        + 'qui ont ouvert la séance — ils gardent ce qu\'ils ont eu sous les yeux, '
-        + 'sans quoi leur bilan désignerait des exercices qu\'ils n\'ont jamais vus.\n\n'
+    //
+    // RÉÉCRITE EN TÊTE ET EN PUCES (remarque 140). Rémy, capture à l'appui :
+    // « Ca fait des gros blocs illisibles ». Elle faisait 727 signes et trois
+    // phrases EN CAPITALES ; la règle n'a pas changé d'un mot, seulement sa
+    // forme : une ligne de tête (ce qu'on lit si on ne lit qu'une ligne), puis
+    // une puce par cas. `miseEnPageBulle.js` lit les « · » et la ligne vide.
+    el.title = `Séance en cours chez ${qui}.\n\n`
+        + '· Ajouter un exercice à la fin : il leur arrive tout de suite, et ce qui est fait est gardé.\n'
+        + '· Retirer, déplacer ou rerégler une étape : qui a déjà ouvert la séance garde ce qu\'il a vu '
+        + '(son bilan ne citera pas d\'exercice qu\'il n\'a jamais eu).\n'
         // ── LA PHRASE QUI MANQUAIT, ET QUI EST TOUT LE DANGER ─────────────
         //
         // MESURÉ (tools/seanceQuiBouge.mjs) : après un reréglage, l\'élève qui
@@ -2354,12 +2358,9 @@ function direLAuditoire() {
         // La règle protège celui qui a commencé ; elle ne peut pas protéger
         // celui qui n\'a rien encore. Tant que le serveur n\'arbitre pas, le
         // seul remède est de le DIRE, ici, avant le geste.
-        + 'ATTENTION : un élève qui n\'a PAS ENCORE ouvert la séance recevra, lui, '
-        + 'la version modifiée. Deux élèves de la même classe peuvent donc se '
-        + 'retrouver avec deux versions. Pour changer une étape déjà donnée, le '
-        + 'plus sûr est de redonner la séance.\n\n'
-        + 'Pour enlever un exercice à une classe qui bute, allez dans La classe : '
-        + '« dispenser toute la classe d\'un exercice ».';
+        + '· Attention : qui ne l\'a pas encore ouverte reçoit la version modifiée — deux versions '
+        + 'dans la même classe. Pour changer une étape, le plus sûr est de redonner la séance.\n'
+        + '· Une classe bute sur un exercice : La classe → « dispenser toute la classe ».';
 }
 
 export function autoSavePath() {

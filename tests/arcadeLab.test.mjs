@@ -178,3 +178,50 @@ test('le stockage peut être refusé : rien ne l\'appelle sans garde', () => {
     assert.deepEqual(appels, ['localStorage.getItem', 'localStorage.setItem']);
     assert.ok(!/\b(alert|confirm|prompt)\(/.test(MOTEUR), 'aucune fenêtre native');
 });
+
+// ── REMARQUE 143 : L'APPUI LONG CHOISIT, L'APPUI COURT TIRE ──────────────────
+//
+// Rémy : « pour le divi bulle, l'appui long avec la souris propose les choix,
+// on choisit et l'appui court, fait le tir et on voit évidemment ce que l'on a
+// sélectionné comme diviseur ». MESURÉ avant / après au vrai pointeur
+// (tools/diviBullesGestes.mjs) : avant, le relâché de la roue tirait — choisir
+// coûtait un coup ; après, rien ne part, et le clic suivant tire avec ÷3.
+
+/** Le corps d'une méthode de DiviBullesGame, de sa signature à sa fermeture. */
+function methode(nom) {
+    const debut = MOTEUR.indexOf('class DiviBullesGame {');
+    const i = MOTEUR.indexOf(`\n    ${nom} {`, debut);
+    assert.ok(i > 0, `la méthode ${nom} a disparu de Divi-Bulles`);
+    return MOTEUR.slice(i, MOTEUR.indexOf('\n    }\n', i));
+}
+
+test('LE RELÂCHÉ DE LA ROUE CHOISIT, IL NE TIRE PAS', () => {
+    const haut = methode('onPointerUp()');
+    const i = haut.indexOf('if (this.aimLock.active) {');
+    assert.ok(i > 0);
+    const roue = haut.slice(i, haut.indexOf('\n        return;\n      }', i));
+    assert.ok(!/fireHarpoon/.test(roue), 'la roue qui se referme tirerait encore : choisir coûterait un coup');
+    // ET L'APPUI COURT TIRE — seulement s'il est court et que le doigt n'a pas glissé.
+    assert.match(haut, /if \(appui && !appui\.bouge && !this\.gameOver && !isPaused\s*&& performance\.now\(\) - appui\.t < APPUI_LONG\) \{\s*this\.fireHarpoon\(\);/);
+});
+
+test('L\'APPUI NE TIRE PLUS EN SE POSANT, ET LA ROUE N\'OUVRE QU\'AU BOUT DU DÉLAI', () => {
+    const bas = methode('onPointerDown(x, y, e)');
+    assert.ok(!/fireHarpoon\(\)/.test(bas.slice(bas.indexOf('this.mouseFollowActive = true;'))),
+        'un appui qui tire en se posant ne laisse plus le temps de choisir');
+    assert.match(bas, /this\.appui = \{ t: performance\.now\(\), x, y, bouge: false \};/);
+    assert.match(methode('update(dt)'),
+        /if \(this\.appui && !this\.appui\.bouge && !this\.aimLock\.active\s*&& performance\.now\(\) - this\.appui\.t >= APPUI_LONG\) \{\s*this\.ouvrirLaRoue\(this\.appui\.x, this\.appui\.y\);/);
+    assert.match(MOTEUR, /const APPUI_LONG = 350;/);
+});
+
+test('LE DIVISEUR CHOISI SE VOIT TOUJOURS, ET LES BOUTONS DU BAS NE VERROUILLENT PLUS', () => {
+    const rendu = methode('render(c)');
+    const i = rendu.indexOf("const mot = this.aimLock.active ? `🎯 ÷${curDiv}` : `÷${curDiv}`;");
+    assert.ok(i > 0, 'le badge du diviseur choisi a disparu');
+    // Il n'est pas enfermé dans un « si l'on vise » : il se peint entre deux tirs.
+    const avant = rendu.slice(Math.max(0, i - 200), i);
+    assert.ok(!/if \(this\.aimLock\.active\) \{\s*$/.test(avant), 'le badge ne se verrait que pendant la visée');
+    assert.ok(!/this\.divisorLocked = true/.test(methode('toggleDivisorLock(idx)')),
+        'un verrou « chaque toucher tire » n\'a plus de sens : tout appui court tire');
+});

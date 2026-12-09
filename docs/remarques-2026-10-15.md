@@ -14136,3 +14136,26 @@ gemmes.
 
 Et le MODE de PRISMA (le pont du calcul, l'arc céleste…) en réglage aussi,
 avec un aperçu de chaque mode pour choisir sur ce qu'on voit.
+
+**Fait, 9 décembre (v1373 puis v1374).**
+
+- 140 · Le menu « Réglages » de Préparer est posé dans la page (il passait sous
+  la colonne des parcours) et s'ouvre vers la droite ; la bulle ne s'ouvre plus
+  sur un bouton dont le menu est ouvert, ni au focus d'un clic de souris. Les
+  réglages par défaut (décor, écran de l'élève, boutons de réponse) ont leur
+  fenêtre, première ligne de ce menu. Les bulles longues se lisent en
+  paragraphes — une tête en gras, des puces, à gauche, avec les espaces
+  insécables du français — dans les deux bulles du logiciel ; la bulle de la
+  capture est réécrite (727 signes et trois phrases en capitales → une tête et
+  quatre puces), et six autres avec elle. `tools/bullesDAide.mjs` : 0 texte à
+  revoir sur 722.
+- 141 · NON REPRODUIT : sept essais (cinq tailles de fenêtre, quatre modes, un
+  tir juste, par « Tester le parcours », au doigt sur tablette), aucune boîte du
+  jeu ne change de taille. Question posée à Rémy.
+- 142 · Bomber-Math : toute l'arène tient hors du téléphone, et sur un écran
+  large le bandeau passe à gauche — 55 px la case à 1430 × 732.
+- 143 · Divi-Bulles : appui court = tir, appui long = la roue, qui choisit sans
+  tirer ; le diviseur choisi est peint au-dessus du héros en permanence.
+- 144 · PRISMA : « Présentation des propositions » (avec un aperçu, photo du
+  jeu) et « Nombre de propositions (gemmes) » dans les réglages de l'étape ;
+  imposés, l'élève ne peut plus en changer.

@@ -1732,7 +1732,7 @@ export const calculExercises = [
         activityId: 'prisma',
         skills: ['num.arith.decomposition', 'num.parite', 'num.dec.puissances10', 'num.decimal.fraction',
             'num.probleme.fraction', 'num.dec.encadrer', 'num.decimal.parties', 'num.pourcentage.part'],
-        params: { depart: 'menu', chapitre: 'all', theme: 'all', difficulte: 1 },
+        params: { depart: 'menu', chapitre: 'all', theme: 'all', difficulte: 1, presentation: 'choix', propositions: 'choix' },
         paramSchema: [
             {
                 id: 'depart', type: 'select', label: 'Mode de jeu', default: 'menu',
@@ -1773,6 +1773,52 @@ export const calculExercises = [
                     { value: 1, label: 'Apprenti' },
                     { value: 2, label: 'Architecte' },
                     { value: 3, label: 'Archimède' }
+                ]
+            },
+            // LA PRÉSENTATION ET LE NOMBRE DE PROPOSITIONS — remarque 144. Rémy :
+            // « il faudrait pour prima que je puisse définir le nombre de
+            // possibilités le nombre de gems dans les paramètres », « et aussi
+            // le mode (pont calcul, arc celeste...) avec un apercu ».
+            //
+            // L'APERÇU EST UNE PHOTO DU JEU, le même calcul (2 + 2) dans les neuf
+            // présentations : tools/apercusPrisma.mjs les refait. Les clés sont
+            // celles de STYLES_PRISMA (js/games/prismaRegles.js) — recopiées
+            // parce qu'un fichier de données ne charge rien de js/games/ ;
+            // tests/prisma.test.mjs compare les deux listes.
+            {
+                id: 'presentation', type: 'select', label: 'Présentation des propositions', default: 'choix',
+                aide: 'Comment les résultats possibles s\'affichent autour du gardien. Imposée, l\'élève ne peut plus en changer.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'linked3d', label: '🔗 Rayons 3D' },
+                    { value: 'constellation', label: '⚡ Constellation' },
+                    { value: 'bridges', label: '🌉 Ponts Calcul' },
+                    { value: 'prism', label: '🔮 Prisme' },
+                    { value: 'arc', label: '🌈 Arc Céleste' },
+                    { value: 'scale', label: '📏 Droite 6ème' },
+                    { value: 'astrolabe', label: '🧭 Astrolabe' },
+                    { value: 'gems3d', label: '💎 Gemmes 3D' },
+                    { value: 'target', label: '🎯 Rosace Cible' }
+                ],
+                apercus: {
+                    linked3d: 'icones/prisma/linked3d.jpg', constellation: 'icones/prisma/constellation.jpg',
+                    bridges: 'icones/prisma/bridges.jpg', prism: 'icones/prisma/prism.jpg',
+                    arc: 'icones/prisma/arc.jpg', scale: 'icones/prisma/scale.jpg',
+                    astrolabe: 'icones/prisma/astrolabe.jpg', gems3d: 'icones/prisma/gems3d.jpg',
+                    target: 'icones/prisma/target.jpg'
+                }
+            },
+            {
+                id: 'propositions', type: 'select', label: 'Nombre de propositions (gemmes)', default: 'choix',
+                aide: 'Combien de résultats possibles avant chaque pas. Progressif : 2 au chapitre 1, puis un de plus à chaque chapitre, jusqu\'à 6.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'prog', label: 'Progressif (2 → 6)' },
+                    { value: '2', label: '2' },
+                    { value: '3', label: '3' },
+                    { value: '4', label: '4' },
+                    { value: '5', label: '5' },
+                    { value: '6', label: '6' }
                 ]
             }
         ],

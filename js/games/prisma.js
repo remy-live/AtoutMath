@@ -34,7 +34,7 @@
 import { BaseGame } from '../core/BaseGame.js';
 import { poserThree, STYLE_PRISMA, TAILWIND_PRISMA, GABARIT_PRISMA, PrismaGame } from './prismaMoteur.js';
 import {
-    CHAPITRES_PRISMA, THEMES_PRISMA, DIFFICULTES_PRISMA,
+    CHAPITRES_PRISMA, THEMES_PRISMA, DIFFICULTES_PRISMA, STYLES_PRISMA, NOMBRES_PRISMA,
     reglage, verrousPrisma, competencePrisma, competenceDuPortail, cadragePrisma
 } from './prismaRegles.js';
 
@@ -366,6 +366,19 @@ export class Prisma extends BaseGame {
     /** Le départ que le professeur a choisi, par les boutons du jeu lui-même. */
     appliquerLesReglages() {
         const q = (sel) => this.racine.querySelector(sel);
+        // LA PRÉSENTATION ET LE NOMBRE DE PROPOSITIONS D'ABORD (remarque 144),
+        // par les boutons du jeu : c'est ce que ferait l'élève sur l'accueil,
+        // et le jeu les applique à tous ses écrans (bandeau, calcul en cours).
+        const style = reglage(STYLES_PRISMA, this.params.presentation, 'choix');
+        if (style !== 'choix') {
+            const b = q(`.style-select-btn[data-style="${style}"]`);
+            if (b) b.click();
+        }
+        const combien = reglage(NOMBRES_PRISMA, this.params.propositions, 'choix');
+        if (combien !== 'choix') {
+            const b = q(`.count-select-btn[data-count="${combien}"]`);
+            if (b) b.click();
+        }
         const depart = reglage({ menu: 1, campagne: 1, infini: 1 }, this.params.depart, 'menu');
         if (depart === 'campagne') {
             const chap = reglage(CHAPITRES_PRISMA, this.params.chapitre, 'all');

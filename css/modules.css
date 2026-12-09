@@ -6349,6 +6349,20 @@ html:not(.volet-atelier) #student-config-modal .modal-panel-sm-left {
 .cfg-field--long { grid-template-columns: minmax(0, 1fr); }
 .cfg-field--long .cfg-input { width: 100%; }
 .cfg-field--long .cfg-label { justify-content: flex-start; }
+/* L'APERÇU SOUS UN MENU (remarque 144 : « avec un apercu ») — la photo du jeu
+   dans la présentation choisie (592 × 303, tools/apercusPrisma.mjs). Bornée en
+   largeur : dans un panneau large, une grande photo écraserait les réglages.
+
+   « cfg-vignette » ET NON « cfg-apercu » : ce nom-là est pris, plus bas, par
+   l'aperçu de l'exercice, avec « .cfg-apercu:empty { display: none } » — et
+   une image est TOUJOURS vide de contenu. Mesuré : l'image chargée, 0 px de
+   large, display none. */
+.cfg-vignette-bloc { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cfg-vignette {
+    display: block; width: 100%; max-width: 340px; height: auto; aspect-ratio: 592 / 303;
+    border-radius: 10px; border: 1px solid var(--border); background: #1e1b4b;
+}
+.cfg-vignette[hidden] { display: none; }
 .cfg-label {
     display: flex; align-items: center; gap: 6px; min-width: 0;
     font-weight: 600; color: var(--text-main); font-size: .95rem; line-height: 1.3;
@@ -14758,6 +14772,26 @@ body:not(.teacher-mode):not(.auj-catalogue-ouvert) #sidebar { display: none; }
     transition: opacity .13s ease, transform .13s ease;
 }
 .infobulle--vue { opacity: 1; transform: translateY(0); }
+/* LA BULLE LONGUE SE LIT EN PARAGRAPHES (remarque 140). Rémy : « Ca fait des
+   gros blocs illisibles. Il faudrait revoir le texte et la pagination. » Sur
+   sa capture : quatorze lignes centrées, en gras. Une bulle longue est à
+   gauche, en graisse normale, une tête en gras, des puces — voir
+   js/ui/miseEnPageBulle.js. Les deux bulles du logiciel (celle des boutons,
+   celle du « ? ») partagent ces règles. */
+.infobulle--longue, .cfg-tip--longue {
+    text-align: left; font-weight: 500; line-height: 1.45;
+    padding: 10px 13px;
+}
+:is(.infobulle--longue, .cfg-tip--longue) .bulle-tete {
+    display: block; font-weight: 750; margin-bottom: 5px;
+}
+:is(.infobulle--longue, .cfg-tip--longue) .bulle-para { margin: 0 0 5px; }
+:is(.infobulle--longue, .cfg-tip--longue) .bulle-para:last-child { margin-bottom: 0; }
+:is(.infobulle--longue, .cfg-tip--longue) .bulle-puces {
+    margin: 0 0 5px; padding-left: 1.05em; display: flex; flex-direction: column; gap: 4px;
+}
+:is(.infobulle--longue, .cfg-tip--longue) .bulle-puces:last-child { margin-bottom: 0; }
+:is(.infobulle--longue, .cfg-tip--longue) .bulle-puces li::marker { color: currentColor; opacity: .7; }
 /* LA POINTE DÉSIGNE LE BOUTON, PAS LE MILIEU DE LA BULLE : quand la bulle a été
    ramenée dans l'écran, les deux ne coïncident plus (voir `--pointe`). */
 .infobulle::after {

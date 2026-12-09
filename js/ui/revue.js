@@ -724,9 +724,9 @@ function majCompteur(el) {
         + `${b.remarques} remarques, ${b.classer} à reclasser`;
     // La phrase entière ne tient pas sur un téléphone, et elle ne sert qu'une
     // fois : elle passe en infobulle plutôt qu'en trois lignes permanentes.
-    c.title = 'Les décisions restent sur cet appareil : le catalogue est du code, '
-        + 'une case cochée ici ne le réécrit pas. Le bouton « Consigne » sort la ligne à coller '
-        + 'dans la conversation pour que les statuts passent dans les descripteurs.';
+    c.title = 'Les décisions restent sur cet appareil.\n\n'
+        + 'Le catalogue est du code : une case cochée ici ne le réécrit pas. « Consigne » donne '
+        + 'la ligne à coller dans la conversation pour reporter les statuts.';
 }
 
 // --- La table ---------------------------------------------------------------

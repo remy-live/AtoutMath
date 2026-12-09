@@ -43,7 +43,9 @@ test('« SON ÉCRAN » DIT CE QU\'IL FAIT VRAIMENT : OUVRIR SON POSTE', () => {
     assert.match(EC, />Ouvrir son poste<\/button>/);
     assert.ok(!/>son écran</.test(EC));
     // « ici vous êtes lui » : c'est la différence, et elle mérite d'être dite.
-    assert.match(EC, /connecté sous son nom\. C'est plus fort que « Son exercice, chez moi »/);
+    // (Remarque 140 : la bulle est passée en tête + paragraphe ; la phrase
+    // reste, et c'est elle qu'on garde.)
+    assert.match(EC, /connecté sous son nom\.\\n\\nPlus fort que « Son exercice, chez moi » du Direct : ici, vous êtes lui/);
 });
 
 test('L\'ONGLET QUI CONTIENT DES ÉLÈVES S\'APPELLE LES ÉLÈVES', () => {

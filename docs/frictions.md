@@ -9474,3 +9474,19 @@ deux** — 19 novembre
 - *Ce qui manque* — un `s.dernierToast()` dans `tools/sonde.mjs`, qui rende
   le texte du dernier message affiché (et `null` s'il n'y en a pas), comme
   `s.fenetresNatives` rend les fenêtres.
+
+## Une classe neuve dans une famille existante (« cfg-… ») ne passe pas par prefixeLibre — 9 décembre
+
+- *Ce que je voulais faire* — poser un aperçu (une image) sous un menu du
+  panneau de réglages, pour PRISMA (remarque 144).
+- *Ce qui a coûté* — une sonde rouge et deux sondes de diagnostic (un quart
+  d'heure) : l'image chargeait, et faisait 0 px de large. `.cfg-apercu`
+  existait déjà, plus bas, avec `.cfg-apercu:empty { display: none }` — et une
+  image est toujours `:empty`. `prefixeLibre` aurait répondu en 200 ms ; je ne
+  l'ai pas lancé parce que la règle du CLAUDE.md parle d'un « écran neuf », et
+  que j'ajoutais une classe à une famille connue.
+- *Combien de fois* — I
+- *Ce qui manque* — que le hook d'écriture (`tools/hooks/`) signale toute
+  classe CSS NOUVELLE dans un fichier de css/ si une règle du même nom existe
+  ailleurs ; ou, à défaut, une phrase au § 4 ter : « une classe neuve, même
+  dans une famille connue ».

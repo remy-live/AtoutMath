@@ -17,6 +17,28 @@ export const DIFFICULTES_PRISMA = { 1: 'Apprenti', 2: 'Architecte', 3: 'Archimè
 export const reglage = (table, v, defaut) => (Object.prototype.hasOwnProperty.call(table, String(v)) ? String(v) : defaut);
 
 /**
+ * LA PRÉSENTATION DES PROPOSITIONS ET LEUR NOMBRE — remarque 144. Rémy : « il
+ * faudrait pour prima que je puisse définir le nombre de possibilités le
+ * nombre de gems dans les paramètres », « et aussi le mode (pont calcul, arc
+ * celeste...) avec un apercu ».
+ *
+ * Les clés sont celles du jeu (`data-style`, `data-count` de ses boutons) :
+ * on règle PAR SES BOUTONS, comme le départ. « choix » laisse l'élève décider,
+ * et c'est la valeur d'une séance d'avant cette remarque. Les libellés et les
+ * aperçus sont recopiés dans `js/data/calcul.js` (un fichier de données ne
+ * charge rien de `js/games/`) ; `tests/prisma.test.mjs` compare les deux.
+ */
+export const STYLES_PRISMA = {
+    choix: 'L\'élève choisit',
+    linked3d: 'Rayons 3D', constellation: 'Constellation', bridges: 'Ponts Calcul',
+    prism: 'Prisme', arc: 'Arc Céleste', scale: 'Droite 6ème',
+    astrolabe: 'Astrolabe', gems3d: 'Gemmes 3D', target: 'Rosace Cible'
+};
+export const NOMBRES_PRISMA = {
+    choix: 'L\'élève choisit', prog: 'Progressif', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6'
+};
+
+/**
  * LES VERROUS DU PROFESSEUR. Dans une séance réglée sur « Ch.3 Fractions »,
  * l'élève ne voit que les niveaux du chapitre 3 : un élève qui part en
  * divisibilité ne fait pas le travail donné. Même règle que les tables de
@@ -35,6 +57,20 @@ export function verrousPrisma(params = {}) {
         const diff = reglage(DIFFICULTES_PRISMA, params.difficulte, '1');
         regles.push(`.endless-theme-btn:not([data-theme="${theme}"]) { display: none !important; }`);
         regles.push(`.endless-diff-btn:not([data-diff="${diff}"]) { display: none !important; }`);
+    }
+    // UNE PRÉSENTATION OU UN NOMBRE IMPOSÉ NE SE CHANGE PLUS EN JEU : on
+    // retire ses sélecteurs (l'accueil, le petit sélecteur du calcul), et les
+    // boutons du bandeau, qui disent ce qui est réglé, ne répondent plus.
+    const inerte = '{ pointer-events: none !important; cursor: default !important; text-decoration: none !important; }';
+    if (reglage(STYLES_PRISMA, params.presentation, 'choix') !== 'choix') {
+        regles.push('#menu-style-selector, #live-style-switcher { display: none !important; }');
+        regles.push('div:has(> #menu-style-selector) { display: none !important; }');
+        regles.push(`#hud-style-cycle-btn, #hud-endless-style-btn ${inerte}`);
+    }
+    if (reglage(NOMBRES_PRISMA, params.propositions, 'choix') !== 'choix') {
+        regles.push('#menu-count-selector, #live-count-switcher { display: none !important; }');
+        regles.push('div:has(> #menu-count-selector) { display: none !important; }');
+        regles.push(`#hud-count-cycle-btn, #hud-endless-count-btn ${inerte}`);
     }
     return regles.join('\n');
 }

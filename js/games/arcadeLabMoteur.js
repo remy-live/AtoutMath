@@ -1122,8 +1122,8 @@ export function monterArcadeLab(racine, options = {}) {
       htmlBody: isDivi
         ? `<div class="help-grid">
             • <b>But</b> : divise chaque bulle par 2, 3, 5 ou 7 jusqu'à ce qu'il ne reste que 1 — ou, en Fractions, simplifie-la jusqu'à ce qu'elle soit irréductible.<br>
-            • <b>Souris ou doigt</b> : touche l'écran pour placer le héros ; garde le doigt posé, glisse vers <b>÷2</b> (haut), <b>÷3</b> (droite), <b>÷5</b> (bas) ou <b>÷7</b> (gauche) et relâche pour tirer.<br>
-            • <b>Verrouiller un diviseur</b> : touche <b>÷2</b>, <b>÷3</b>, <b>÷5</b> ou <b>÷7</b> en bas : chaque toucher de l'écran tire alors avec lui (touche-le encore pour déverrouiller).<br>
+            • <b>Tirer</b> : un appui COURT (souris ou doigt) place le héros et tire avec le diviseur affiché au-dessus de lui.<br>
+            • <b>Choisir le diviseur</b> : un appui LONG ouvre la roue ; glisse vers <b>÷2</b> (haut), <b>÷3</b> (droite), <b>÷5</b> (bas) ou <b>÷7</b> (gauche) et relâche — rien ne part. Ou touche <b>÷2</b>, <b>÷3</b>, <b>÷5</b>, <b>÷7</b> en bas.<br>
             • <b>Clavier</b> : <b>◀</b> <b>▶</b> (ou <b>Q</b>/<b>D</b>) pour bouger, <b>▲</b>/<b>▼</b> aux échelles, <b>2</b>, <b>3</b>, <b>5</b>, <b>7</b> pour tirer.<br>
             • <b>Un diviseur qui ne divise pas</b> rebondit (« CLANG ! ») et accélère la bulle.
           </div>`
@@ -1257,6 +1257,24 @@ export function monterArcadeLab(racine, options = {}) {
   const gcd = pgcd;
   const smallestPrimeFactor = plusPetitFacteurPremier;
 
+  // DEUX GESTES, DEUX SENS — remarque 143. Rémy : « l'appui long avec la
+  // souris propose les choix, on choisit et l'appui court, fait le tir et on
+  // voit évidemment ce que l'on a sélectionné comme diviseur ».
+  //
+  // AVANT, chaque appui ouvrait la roue des diviseurs et TIRAIT au relâché :
+  // choisir et tirer étaient le même geste. Pour changer de diviseur sans
+  // tirer, il n'y avait aucun moyen ; pour tirer vite, il fallait passer par
+  // la roue à chaque coup. Désormais :
+  //   · appui COURT (moins de APPUI_LONG) : on tire, avec le diviseur choisi ;
+  //   · appui LONG : la roue s'ouvre, on glisse vers ÷2, ÷3, ÷5 ou ÷7, on
+  //     relâche — le diviseur est choisi, rien ne part ;
+  //   · au doigt, glisser de plus de GLISSE avant le délai déplace le héros,
+  //     et ne tire pas : un doigt qui bouge ne vise pas encore.
+  // 350 ms : l'appui long des systèmes de téléphone est à 400-500 ms ; un clic
+  // de souris dure moins de 150 ms. Entre les deux, aucun geste ne se trompe.
+  const APPUI_LONG = 350;
+  const GLISSE = 24;
+
   class DiviBullesGame {
     constructor() {
       this.divisors = DIVISEURS.slice();
@@ -1379,9 +1397,9 @@ export function monterArcadeLab(racine, options = {}) {
             boss: `🔒 ÷${curDiv} verrouillé : touche l'écran pour attaquer le Boss · retouche ÷${curDiv} pour déverrouiller`
           }
         : {
-            arith: 'Divise chaque bulle jusqu\'à 1 · maintenir + glisser pour choisir ÷2..÷7 · Clavier : ← → et 2 3 5 7',
-            frac: 'Simplifie chaque fraction jusqu\'à l\'irréductible · maintenir + glisser · Clavier : ← → et 2 3 5 7',
-            boss: 'Décompose le Boss jusqu\'à 1 · maintenir + glisser, ou verrouiller un diviseur en bas'
+            arith: 'Divise chaque bulle jusqu\'à 1 · appui court : tirer · appui long : choisir ÷2..÷7',
+            frac: 'Simplifie chaque fraction jusqu\'à l\'irréductible · appui court : tirer · appui long : choisir',
+            boss: 'Décompose le Boss jusqu\'à 1 · appui court : tirer · appui long : choisir le diviseur'
           };
       updateBottomInfo(this.combo, ruleMap[this.mathMode]);
 
@@ -1408,9 +1426,7 @@ export function monterArcadeLab(racine, options = {}) {
         const isLocked = this.divisorLocked && isSel;
         btn.className = 'action-btn' + (isLocked ? ' locked' : (isSel ? ' selected' : ''));
         btn.style.borderColor = isSel ? this.colors[d] : 'rgba(255,255,255,0.22)';
-        btn.title = isLocked
-          ? `÷${d} verrouillé (toucher pour déverrouiller)`
-          : `Verrouiller le diviseur ÷${d}`;
+        btn.title = isSel ? `÷${d} : le diviseur choisi` : `Choisir le diviseur ÷${d}`;
         btn.dataset.diviseur = String(d);
         const lockPrefix = isLocked ? '<span style="font-size:12px;">🔒</span>' : '';
         btn.innerHTML = `${lockPrefix}<span style="color:${this.colors[d]};font-size:17px;text-shadow:0 0 8px ${this.colors[d]};">÷${d}</span> <span class="key-tag">${d}</span>`;
@@ -1490,18 +1506,15 @@ export function monterArcadeLab(racine, options = {}) {
       const div = this.divisors[idx];
       const col = this.colors[div];
 
-      if (this.divisorLocked && this.selectedIdx === idx) {
-        this.divisorLocked = false;
-        sfx.glassClack();
-        fx.popup(this.player.x, this.player.y - 38, '🔓 ROUE RADIALE LIBRE', '#94a3b8', 15);
-      } else {
-        this.selectedIdx = idx;
-        this.divisorLocked = true;
-        this.cancelAimLock();
-        sfx.aimLock();
-        fx.ring(this.player.x, this.player.y - 16, col, 42);
-        fx.popup(this.player.x, this.player.y - 38, `🔒 ÷${div} VERROUILLÉ !`, col, 16);
-      }
+      // LES BOUTONS DU BAS CHOISISSENT, ILS NE VERROUILLENT PLUS (remarque
+      // 143). Le verrou servait à « tirer à chaque toucher avec ce diviseur » :
+      // c'est maintenant ce que fait TOUT appui court. Il ne reste qu'à choisir.
+      this.selectedIdx = idx;
+      this.divisorLocked = false;
+      this.cancelAimLock();
+      sfx.aimLock();
+      fx.ring(this.player.x, this.player.y - 16, col, 42);
+      fx.popup(this.player.x, this.player.y - 38, `÷${div} CHOISI`, col, 16);
       this.setupBottomControls();
     }
 
@@ -1551,13 +1564,13 @@ export function monterArcadeLab(racine, options = {}) {
       this.mouseTargetY = y;
       this.player.x = this.mouseTargetX;
 
-      // Si un diviseur est verrouillé via les boutons du bas (ex: 🔒 ÷2), tir immédiat au toucher !
-      if (this.divisorLocked) {
-        this.fireHarpoon();
-        return;
-      }
+      // L'APPUI COMMENCE : sa durée décidera s'il tire (court) ou s'il ouvre
+      // la roue (long). `update` regarde l'horloge à chaque image.
+      this.appui = { t: performance.now(), x, y, bouge: false };
+    }
 
-      // Sinon : verrouillage de la position de tir + ouverture de la roue radiale des diviseurs
+    /** L'appui est devenu LONG : la roue des diviseurs s'ouvre là où l'on appuie. */
+    ouvrirLaRoue(x, y) {
       const wheelMargin = 86;
       const clampedCX = Math.max(wheelMargin, Math.min(W - wheelMargin, x));
       const clampedCY = Math.max(wheelMargin, Math.min(H - wheelMargin - 10, y));
@@ -1579,6 +1592,12 @@ export function monterArcadeLab(racine, options = {}) {
       if (this.gameOver || this.controlMode === 'keyboard') return;
       this.mouseTargetX = Math.max(28, Math.min(W - 28, x));
       this.mouseTargetY = y;
+      // UN DOIGT QUI GLISSE AVANT LE DÉLAI DÉPLACE LE HÉROS : ce n'est ni un
+      // tir ni un choix.
+      if (this.appui && !this.aimLock.active && isDown
+          && Math.hypot(x - this.appui.x, y - this.appui.y) > GLISSE) {
+        this.appui.bouge = true;
+      }
 
       if (this.aimLock.active && isDown) {
         this.aimLock.curX = x;
@@ -1611,22 +1630,31 @@ export function monterArcadeLab(racine, options = {}) {
 
     onPointerUp() {
       this.touchMoveDir = 0;
+      const appui = this.appui;
+      this.appui = null;
       if (this.aimLock.active) {
-        const fireX = this.aimLock.lockedX;
+        // LA ROUE SE REFERME SUR LE DIVISEUR CHOISI — ET RIEN NE PART.
+        // C'était le défaut : le relâché tirait, choisir coûtait un coup.
         const chosenDiv = this.divisors[this.selectedIdx];
         const col = this.colors[chosenDiv];
         const cx = this.aimLock.centerX;
         const cy = this.aimLock.centerY;
+        this.player.x = this.aimLock.lockedX;
 
         this.aimLock.active = false;
         this.aimLock.openAnim = 0;
         this.aimLock.hoveredIdx = -1;
 
         if (!this.gameOver && !isPaused) {
-          this.player.x = fireX;
           fx.burst(cx, cy, col, 12, 160, 'star');
-          this.fireHarpoon();
+          fx.popup(this.player.x, this.player.y - 40, `÷${chosenDiv} CHOISI`, col, 16);
         }
+        return;
+      }
+      // L'APPUI COURT TIRE, avec le diviseur choisi, là où l'on a touché.
+      if (appui && !appui.bouge && !this.gameOver && !isPaused
+          && performance.now() - appui.t < APPUI_LONG) {
+        this.fireHarpoon();
       }
     }
 
@@ -1901,6 +1929,12 @@ export function monterArcadeLab(racine, options = {}) {
 
       if (this.gameOver) return;
       const floorY = H - 26;
+
+      // L'APPUI DEVIENT LONG : la roue s'ouvre, sans attendre que le doigt bouge.
+      if (this.appui && !this.appui.bouge && !this.aimLock.active
+          && performance.now() - this.appui.t >= APPUI_LONG) {
+        this.ouvrirLaRoue(this.appui.x, this.appui.y);
+      }
 
       // Timers bonus
       if (this.invuln > 0) this.invuln = Math.max(0, this.invuln - dt);
@@ -2415,22 +2449,28 @@ export function monterArcadeLab(racine, options = {}) {
         c.lineTo(aimX, 12);
         c.stroke();
 
-        if (this.aimLock.active) {
-          // Badge de visée verrouillée au-dessus du héros
+        // LE DIVISEUR CHOISI SE VOIT TOUJOURS, au-dessus du héros, à la
+        // couleur de son harpon (remarque 143 : « on voit évidemment ce que
+        // l'on a sélectionné comme diviseur »). Il ne s'affichait que pendant
+        // la visée : entre deux tirs, rien ne disait avec quoi on allait tirer.
+        {
+          const mot = this.aimLock.active ? `🎯 ÷${curDiv}` : `÷${curDiv}`;
           c.setLineDash([]);
+          c.font = '900 15px system-ui, sans-serif';
+          const large = Math.max(46, c.measureText(mot).width + 18);
           c.fillStyle = '#090d1a';
           c.strokeStyle = curCol;
-          c.lineWidth = 2.2;
+          c.lineWidth = 2.4;
+          c.globalAlpha = 1;
+          c.shadowBlur = 0;
           c.beginPath();
-          c.roundRect(aimX - 24, this.player.y - 68, 48, 22, 7);
+          c.roundRect(aimX - large / 2, this.player.y - 72, large, 26, 8);
           c.fill();
           c.stroke();
-
-          c.fillStyle = '#ffffff';
-          c.font = '900 12.5px system-ui, sans-serif';
+          c.fillStyle = curCol;
           c.textAlign = 'center';
           c.textBaseline = 'middle';
-          c.fillText(`🔒 ÷${curDiv}`, aimX, this.player.y - 57);
+          c.fillText(mot, aimX, this.player.y - 59);
         }
         c.restore();
       }

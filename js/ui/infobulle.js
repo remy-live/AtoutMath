@@ -29,6 +29,7 @@
 // qu'on vient de rendre visible pour l'œil.
 
 import { poserContre } from './poserContre.js';
+import { mettreEnPageBulle } from './miseEnPageBulle.js';
 
 const ID_COUCHE = 'infobulle-couche';
 const ECART = 10;      // entre le bouton et la bulle
@@ -139,8 +140,9 @@ function montrer(el) {
     bulle = document.createElement('div');
     bulle.className = 'infobulle';
     bulle.setAttribute('role', 'tooltip');
-    bulle.textContent = texte;
-    bulle.style.maxWidth = `${Math.min(320, window.innerWidth - 2 * MARGE)}px`;
+    // EN PARAGRAPHES, PLUS EN BLOC (remarque 140) : voir `miseEnPageBulle.js`.
+    mettreEnPageBulle(bulle, texte, 'infobulle--longue');
+    bulle.style.maxWidth = `${Math.min(340, window.innerWidth - 2 * MARGE)}px`;
     couche().appendChild(bulle);
     placer(el);
     // L'apparition se joue APRÈS le placement : une bulle qui grandit pendant

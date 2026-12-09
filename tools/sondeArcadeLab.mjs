@@ -70,8 +70,13 @@ const peintAPlat = () => s.page.evaluate(() => {
     return [...new Set(plat)].slice(0, 6);
 });
 
-/** Un tir au doigt par la roue : toucher, glisser vers le diviseur, relâcher. */
-async function tirerAuDoigt(x, y, sens) {
+/**
+ * Un tir au doigt, en DEUX GESTES (remarque 143) : un appui LONG ouvre la roue,
+ * on glisse vers le diviseur et l'on relâche — il est choisi, rien ne part ;
+ * puis un appui COURT au même endroit tire. Avant, le relâché de la roue
+ * tirait : choisir et tirer étaient le même geste.
+ */
+async function tirerAuDoigt(x, y, sens, { choisir = true, tirer = true } = {}) {
     const cdp = await s.page.context().newCDPSession(s.page);
     const t = await s.page.evaluate(() => {
         const c = document.querySelector('#game-layer .aml-hote').shadowRoot.getElementById('gameCanvas').getBoundingClientRect();
@@ -79,12 +84,26 @@ async function tirerAuDoigt(x, y, sens) {
     });
     const [dx, dy] = { 2: [0, -40], 3: [40, 0], 5: [0, 40], 7: [-40, 0] }[sens];
     const p = { x: t.x + x, y: t.y + y };
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
-    await dormir(60);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: p.x + dx / 2, y: p.y + dy / 2 }] });
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: p.x + dx, y: p.y + dy }] });
-    await dormir(60);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    // 1 · CHOISIR : appui long (au-delà des 350 ms du moteur), glisser, relâcher.
+    // LOIN DES BORDS : la roue s'ouvre centrée sur l'appui mais à 86 px au
+    // moins du bord ; appuyer à x = 60 la centrait à 86, et un glissé de 40 px
+    // n'en faisait plus que 14 depuis son centre — sous les 16 px du choix.
+    // L'élève glisse vers la roue dessinée ; la sonde, elle, doit s'en écarter.
+    if (choisir) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
+        await dormir(480);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: p.x + dx / 2, y: p.y + dy / 2 }] });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: p.x + dx, y: p.y + dy }] });
+        await dormir(60);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await dormir(40);
+    }
+    // 2 · TIRER : un appui court, sans bouger.
+    if (tirer) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] });
+        await dormir(60);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
     await cdp.detach();
 }
 
@@ -106,8 +125,20 @@ async function nettoyerUneVague(vagueAttendue) {
         if (v.disparu) return { tirs, disparu: true };
         if (v.fini) return { tirs, vague: v.vague };
         if (v.attendre || !v.d) { await dormir(150); continue; }
-        if (auDoigt) await tirerAuDoigt(v.x, v.y, v.d);
-        else await s.page.keyboard.press(String(v.d));
+        if (auDoigt) {
+            // EN DEUX TEMPS, COMME L'ÉLÈVE (remarque 143) : on ne rouvre la roue
+            // que si le diviseur doit changer, puis on relit où est une bulle
+            // qu'il divise — elle a bougé pendant l'appui long — et l'on tape.
+            const actuel = await dansLeJeu('return g.divisors[g.selectedIdx];');
+            if (actuel !== v.d) await tirerAuDoigt(150, 250, v.d, { tirer: false });
+            const p = await dansLeJeu(`
+                const pg = (x, y) => (y ? pg(y, x % y) : x);
+                const b = g.bubbles.find((x) => x.graceTimer <= 0
+                    && (g.mathMode === 'frac' ? pg(x.num, x.den) : x.val) % a === 0);
+                if (!b) return null;
+                return { x: Math.max(28, Math.min(lab.dimensions().W - 28, b.x + b.vx * 0.04)), y: Math.max(90, b.y + 60) };`, v.d);
+            if (p) await tirerAuDoigt(p.x, p.y, v.d, { choisir: false });
+        } else await s.page.keyboard.press(String(v.d));
         tirs++;
         await dormir(auDoigt ? 260 : 200);
     }
@@ -135,13 +166,17 @@ try {
     exiger(v1.vague === 2, `la vague 1 se nettoie ${auDoigt ? 'au doigt, par la roue' : 'au clavier'}`, JSON.stringify(v1));
     // UN MAUVAIS DIVISEUR : 2 sur 35 (vague 2 : 24 et 35).
     await dormir(400);
+    // AU DOIGT, ON CHOISIT ÷2 D'ABORD (appui long), PUIS on lit où est la bulle
+    // et l'on tire d'un appui court : le geste en deux temps dure 600 ms, et
+    // une bulle qui rebondit n'attend pas sous le héros (remarque 143).
+    if (auDoigt) await tirerAuDoigt(150, 250, 2, { tirer: false });
     const mauvais = await dansLeJeu(`
         const b = g.bubbles.find((x) => x.val % 2 !== 0);
         if (!b) return null;
         g.player.x = b.x; g.mouseFollowActive = false; g.invuln = 99;
         return { val: b.val, x: b.x, y: Math.max(90, b.y + 60) };`);
     if (mauvais) {
-        if (auDoigt) await tirerAuDoigt(mauvais.x, mauvais.y, 2);
+        if (auDoigt) await tirerAuDoigt(mauvais.x, mauvais.y, 2, { choisir: false });
         else await s.page.keyboard.press('2');
         let vu = [];
         for (let k = 0; k < 12 && !vu.some((t) => /ne divise pas/.test(t)); k++) { await dormir(80); vu = await dansLeJeu('return lab.textes();'); }
