@@ -18,6 +18,7 @@
 
 import { makeItem } from '../items.js';
 import { creerMotCode, qualiteCode, THEMES, FORMATS_CODE, PART_OFFERTE } from '../motCode.js';
+import { themeRelu, nomDesThemes, THEMES_A_COCHER } from '../motsCaches.js';
 import { makeRng } from '../ids.js';
 
 export const motCodeFicheGenerator = {
@@ -27,10 +28,12 @@ export const motCodeFicheGenerator = {
     answerKinds: ['grid'],
     params: [
         {
-            id: 'theme', type: 'select', label: 'Vocabulaire', default: 'angles',
+            // LES THÈMES SE COCHENT SUR LA FEUILLE COMME À L'ÉCRAN (remarque 145) :
+            // un menu à un seul thème y dirait autre chose que l'étape imprimée.
+            id: 'theme', type: 'multiselect', label: 'Vocabulaire', default: ['angles'],
             aide: 'Sur un seul chapitre, l\'élève décode par le sens autant que par les '
                 + 'croisements. Mélangé, il ne reste que la déduction.',
-            options: Object.entries(THEMES).map(([value, label]) => ({ value, label }))
+            options: THEMES_A_COCHER
         },
         {
             id: 'taille', type: 'select', label: 'Taille de la grille', default: 'moyenne',
@@ -57,7 +60,7 @@ export const motCodeFicheGenerator = {
     generate(params, ctx) {
         const rng = ctx.rng;
         const p = params || {};
-        const theme = THEMES[p.theme] ? p.theme : 'angles';
+        const theme = themeRelu(p.theme, 'angles');
         const taille = FORMATS_CODE[p.taille] ? p.taille : 'moyenne';
         const niveauMax = [1, 2, 3].includes(Number(p.niveauMax)) ? Number(p.niveauMax) : 3;
 
@@ -81,7 +84,7 @@ export const motCodeFicheGenerator = {
             answerKind: 'grid',
             prompt: {
                 text: `Mot codé de ${q.mots} mots, ${q.alphabet} lettres à retrouver.`,
-                papier: `Mot codé — ${THEMES[theme]}.`,
+                papier: `Mot codé — ${nomDesThemes(theme)}.`,
                 html: `<div class="game-question">Mot codé — ${m.largeur} × ${m.hauteur}</div>`
             },
             answer: m.lettres.map(l => `${m.code[l]}=${l}`).join(' '),

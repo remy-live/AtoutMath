@@ -216,6 +216,42 @@ export const THEMES = {
     mesures: 'Grandeurs et mesures'
 };
 
+// LES THÈMES SE COCHENT. Rémy, remarque 145 : « je peux avoir envie de faire la
+// marche 4 et 6 ». Les quatre jeux de vocabulaire n'offraient qu'un menu :
+// « tout le vocabulaire », ou UN chapitre — les angles ET la géométrie, qu'on
+// révise ensemble, ne se disaient pas. Le réglage devient une liste ; un mot
+// seul (« tout », « angles ») garde le sens qu'il avait, pour les parcours
+// enregistrés et pour les feuilles, qui gardent leur menu.
+
+/** Les cases à cocher : les thèmes, sans « tout » — tout cocher le dit. */
+export const THEMES_A_COCHER = Object.entries(THEMES).filter(([k]) => k !== 'tout')
+    .map(([value, label]) => ({ value, label }));
+export const TOUS_LES_THEMES = THEMES_A_COCHER.map(o => o.value);
+
+/** Les thèmes voulus, en liste. `[]` veut dire tout le lexique. */
+export function themesDe(theme) {
+    const brut = Array.isArray(theme) ? theme : String(theme ?? 'tout').split(',');
+    return [...new Set(brut.map(t => String(t).trim())
+        .filter(t => t && t !== 'tout' && THEMES[t]))];
+}
+
+/**
+ * LE RÉGLAGE TEL QU'UN JEU OU UNE FEUILLE LE RELIT. Une liste venue des cases
+ * reste une liste (vide : tout) ; un mot inconnu retombe sur le défaut de
+ * l'exercice, comme le faisait `THEMES[p.theme] ? p.theme : défaut`.
+ */
+export function themeRelu(theme, defaut = 'tout') {
+    if (Array.isArray(theme)) { const l = themesDe(theme); return l.length ? l : 'tout'; }
+    return THEMES[theme] ? theme : defaut;
+}
+
+/** Le nom à écrire : « Géométrie, Le vocabulaire des angles », ou « Tout le vocabulaire ». */
+export function nomDesThemes(theme) {
+    const l = themesDe(theme);
+    const tous = Object.keys(THEMES).filter(t => t !== 'tout').length;
+    return l.length && l.length < tous ? l.map(t => THEMES[t]).join(', ') : THEMES.tout;
+}
+
 /**
  * Les mots disponibles pour un thème et un niveau donnés.
  *
@@ -227,13 +263,15 @@ export const THEMES = {
  * croise avec lui-même. `aussi` porte donc les rubriques secondaires.
  */
 export function motsDisponibles({ theme = 'tout', niveauMax = 3, bouchons = false } = {}) {
+    // UN THÈME, OU PLUSIEURS — voir `themesDe`. Aucun : tout le lexique.
+    const voulus = themesDe(theme);
     return LEXIQUE.filter(m => m.niveau <= niveauMax
         // LES BOUCHONS NE SORTENT QUE SI ON LES DEMANDE. Les nombres écrits en
         // toutes lettres remplissent les bandes courtes d'un mot codé ; ils
         // n'ont rien à faire dans une grille de mots cachés, où « trouve
         // QUARANTE » n'apprend rien à personne.
         && (bouchons || !m.bouchon)
-        && (theme === 'tout' || m.theme === theme || (m.aussi || []).includes(theme)));
+        && (!voulus.length || voulus.includes(m.theme) || (m.aussi || []).some(a => voulus.includes(a))));
 }
 
 /**

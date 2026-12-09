@@ -19,7 +19,7 @@
 import { makeItem } from '../items.js';
 import { grilleOptimisee, definitions } from '../motsCroises.js';
 import { makeRng } from '../ids.js';
-import { THEMES } from '../motsCaches.js';
+import { themeRelu, THEMES_A_COCHER } from '../motsCaches.js';
 
 export const motsCroisesFicheGenerator = {
     id: 'voc.mots-croises-fiche',
@@ -28,8 +28,10 @@ export const motsCroisesFicheGenerator = {
     answerKinds: ['grid'],
     params: [
         {
-            id: 'theme', type: 'select', label: 'Vocabulaire', default: 'angles',
-            options: Object.entries(THEMES).map(([value, label]) => ({ value, label }))
+            // LES THÈMES SE COCHENT SUR LA FEUILLE COMME À L'ÉCRAN (remarque 145) :
+            // un menu à un seul thème y dirait autre chose que l'étape imprimée.
+            id: 'theme', type: 'multiselect', label: 'Vocabulaire', default: ['angles'],
+            options: THEMES_A_COCHER
         },
         { id: 'nbMots', type: 'number', label: 'Nombre de mots', default: 10, min: 5, max: 16 },
         {
@@ -75,7 +77,7 @@ export const motsCroisesFicheGenerator = {
     generate(params, ctx) {
         const rng = ctx.rng;
         const p = params || {};
-        const theme = THEMES[p.theme] ? p.theme : 'angles';
+        const theme = themeRelu(p.theme, 'angles');
         const nbMots = Math.max(5, Math.min(16, Number(p.nbMots) || 10));
         const niveauMax = [1, 2, 3].includes(Number(p.niveauMax)) ? Number(p.niveauMax) : 3;
         const donnees = Math.max(0, Math.min(6, Number(p.lettresDonnees) || 0));

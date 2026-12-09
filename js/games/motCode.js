@@ -28,9 +28,10 @@ import { BaseGame } from '../core/BaseGame.js';
 import { makeRng } from '../core/ids.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
+import { themeRelu, nomDesThemes } from '../core/motsCaches.js';
 import {
     creerMotCode, saisieInitiale, numerosFaux, lettresEnDouble, PART_OFFERTE,
-    estResoluCode, qualiteCode, THEMES, FORMATS_CODE
+    estResoluCode, qualiteCode, FORMATS_CODE
 } from '../core/motCode.js';
 
 /**
@@ -68,7 +69,7 @@ class MotCode extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'mot-code');
         this.graine = this.params.seed || 'mcode';
-        this.theme = THEMES[this.params.theme] ? this.params.theme : 'angles';
+        this.theme = themeRelu(this.params.theme, 'angles');
         this.niveauMax = Number(this.params.niveauMax) || 3;
         this.taille = FORMATS_CODE[this.params.taille] ? this.params.taille : 'moyenne';
         // La part de l'alphabet codé qu'on offre d'avance — voir `PART_OFFERTE`.
@@ -499,7 +500,7 @@ class MotCode extends BaseGame {
         this.note(`✅ Alphabet retrouvé — ${q.mots} mots du vocabulaire : `
             + `${this.m.mots.map(w => w.mot).join(', ')}.`, 'ok');
         this.onCorrectAnswer(null, COMPETENCE, {
-            questionText: `Mot codé (${THEMES[this.theme]}) : ${q.alphabet} lettres`,
+            questionText: `Mot codé (${nomDesThemes(this.theme)}) : ${q.alphabet} lettres`,
             expected: 'alphabet complet', given: 'alphabet complet',
             points: Math.max(10, 45 - this.soufflees.size * 4 - this.verifs * 2)
         });

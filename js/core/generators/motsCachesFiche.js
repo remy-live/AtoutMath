@@ -14,7 +14,7 @@
 //     une classe où tout le monde n'en est pas au même point.
 
 import { makeItem } from '../items.js';
-import { tirerMots, creerGrille, grilleLaPlusPetite, THEMES } from '../motsCaches.js';
+import { tirerMots, creerGrille, grilleLaPlusPetite, themeRelu, THEMES_A_COCHER, TOUS_LES_THEMES } from '../motsCaches.js';
 
 export const motsCachesFicheGenerator = {
     id: 'voc.mots-caches-fiche',
@@ -23,8 +23,10 @@ export const motsCachesFicheGenerator = {
     answerKinds: ['grid'],
     params: [
         {
-            id: 'theme', type: 'select', label: 'Vocabulaire', default: 'tout',
-            options: Object.entries(THEMES).map(([value, label]) => ({ value, label }))
+            // LES THÈMES SE COCHENT SUR LA FEUILLE COMME À L'ÉCRAN (remarque 145) :
+            // un menu à un seul thème y dirait autre chose que l'étape imprimée.
+            id: 'theme', type: 'multiselect', label: 'Vocabulaire', default: TOUS_LES_THEMES,
+            options: THEMES_A_COCHER
         },
         {
             id: 'taille', type: 'select', label: 'Taille de la grille', default: 12,
@@ -58,7 +60,7 @@ export const motsCachesFicheGenerator = {
     generate(params, ctx) {
         const rng = ctx.rng;
         const p = params || {};
-        const theme = THEMES[p.theme] ? p.theme : 'tout';
+        const theme = themeRelu(p.theme, 'tout');
         const auto = String(p.taille) === 'auto';
         const taille = [10, 12, 14, 16].includes(Number(p.taille)) ? Number(p.taille) : 12;
         const nbMots = Math.max(4, Math.min(16, Number(p.nbMots) || 10));

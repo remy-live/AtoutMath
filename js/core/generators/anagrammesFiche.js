@@ -24,6 +24,7 @@
 
 import { makeItem } from '../items.js';
 import { motsJouables, melanger, THEMES } from '../anagrammes.js';
+import { themeRelu, THEMES_A_COCHER, TOUS_LES_THEMES } from '../motsCaches.js';
 
 export const anagrammesFicheGenerator = {
     id: 'voc.anagrammes-fiche',
@@ -32,8 +33,10 @@ export const anagrammesFicheGenerator = {
     answerKinds: ['grid'],
     params: [
         {
-            id: 'theme', type: 'select', label: 'Vocabulaire', default: 'tout',
-            options: Object.entries(THEMES).map(([value, label]) => ({ value, label }))
+            // LES THÈMES SE COCHENT SUR LA FEUILLE COMME À L'ÉCRAN (remarque 145) :
+            // un menu à un seul thème y dirait autre chose que l'étape imprimée.
+            id: 'theme', type: 'multiselect', label: 'Vocabulaire', default: TOUS_LES_THEMES,
+            options: THEMES_A_COCHER
         },
         { id: 'nbMots', type: 'number', label: 'Nombre d\'anagrammes', default: 8, min: 4, max: 16 },
         {
@@ -45,7 +48,7 @@ export const anagrammesFicheGenerator = {
     generate(params, ctx) {
         const rng = ctx.rng;
         const p = params || {};
-        const theme = THEMES[p.theme] ? p.theme : 'tout';
+        const theme = themeRelu(p.theme, 'tout');
         const nbMots = Math.max(4, Math.min(16, Number(p.nbMots) || 8));
         const avecDef = p.definition !== false;
 

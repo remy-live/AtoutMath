@@ -2222,25 +2222,31 @@ export const calculExercises = [
         // Sur le papier, on écrit le mot dans les cases : personne ne valide,
         // donc on s'engage. Rémy : « tu pourrais faire un pdf ».
         printable: 'anagrammes', printGeneratorId: 'voc.anagrammes-fiche',
-        printParams: { theme: 'tout', nbMots: 8 }, title: 'Anagrammes du Vocabulaire',
+        printParams: { nbMots: 8 }, title: 'Anagrammes du Vocabulaire',
         cree: '2026-08-19',
         activityId: 'anagrammes', skills: ['voc.mathematique'],
         // Un mot cherché puis trouvé n'a rien à réviser : ce qui compte est de
         // l'avoir rencontré. Les essais restent au compteur de la séance.
         sansRevision: true,
-        params: { theme: 'tout', niveauMax: 3, longueurMin: 4, definition: 'toujours', nbQuestions: 8 },
+        params: { theme: ['geometrie', 'angles', 'nombres', 'calcul', 'mesures', 'litteral'], niveauMax: 3, longueurMin: 4, definition: 'toujours', nbQuestions: 8 },
         paramSchema: [
             {
-                id: 'theme', type: 'select', label: 'Vocabulaire',
+                // LES THÈMES SE COCHENT — remarque 145 : « je peux avoir envie
+                // de faire la marche 4 et 6 ». Le menu disait « tout » ou UN
+                // chapitre ; les angles et la géométrie ensemble ne se disaient
+                // pas. Rien de coché : tout le vocabulaire.
+                id: 'theme', type: 'multiselect', label: 'Vocabulaire',
                 options: [
-                    { value: 'tout', label: 'Tout le vocabulaire' },
                     { value: 'geometrie', label: 'Géométrie' },
                     { value: 'angles', label: 'Le vocabulaire des angles' },
                     { value: 'nombres', label: 'Les nombres' },
                     { value: 'calcul', label: 'Les opérations' },
-                    { value: 'mesures', label: 'Grandeurs et mesures' }
+                    { value: 'mesures', label: 'Grandeurs et mesures' },
+                    // « Tout le vocabulaire » l'incluait : tout coché doit dire
+                    // la même chose.
+                    { value: 'litteral', label: 'Le calcul littéral' }
                 ],
-                default: 'tout'
+                default: ['geometrie', 'angles', 'nombres', 'calcul', 'mesures', 'litteral']
             },
             {
                 id: 'definition', type: 'select', label: 'La définition',
@@ -2467,14 +2473,18 @@ export const calculExercises = [
         // Une grille de mots croisés EST un objet de papier ; l'écran n'en est
         // qu'une transcription. Rémy : « on pourrait avoir un pdf ».
         printable: 'motscroises', printGeneratorId: 'voc.mots-croises-fiche',
-        printParams: { theme: 'angles', nbMots: 10, niveauMax: 3, lettresDonnees: 0 }, title: 'Mots Croisés Mathématiques',
+        printParams: { nbMots: 10, niveauMax: 3, lettresDonnees: 0 }, title: 'Mots Croisés Mathématiques',
         cree: '2026-08-19',
         activityId: 'mots-croises', skills: ['voc.mathematique'],
         sansRevision: true,
-        params: { theme: 'angles', niveauMax: 3, nbMots: 10 },
+        params: { theme: ['angles'], niveauMax: 3, nbMots: 10 },
         paramSchema: [
             {
-                id: 'theme', type: 'select', label: 'Vocabulaire',
+                // LES THÈMES SE COCHENT — remarque 145 : « je peux avoir envie
+                // de faire la marche 4 et 6 ». Le menu disait « tout » ou UN
+                // chapitre ; les angles et la géométrie ensemble ne se disaient
+                // pas. Rien de coché : tout le vocabulaire.
+                id: 'theme', type: 'multiselect', label: 'Vocabulaire',
                 aide: 'Une grille sur UN chapitre vaut mieux qu\'une grille sur tout : les mots se ressemblent, se croisent mieux, et la révision porte sur une leçon précise.',
                 options: [
                     { value: 'angles', label: 'Le vocabulaire des angles' },
@@ -2482,9 +2492,9 @@ export const calculExercises = [
                     { value: 'geometrie', label: 'Géométrie' },
                     { value: 'nombres', label: 'Les nombres' },
                     { value: 'mesures', label: 'Grandeurs et mesures' },
-                    { value: 'tout', label: 'Tout le vocabulaire' }
+                    { value: 'litteral', label: 'Le calcul littéral' }
                 ],
-                default: 'angles'
+                default: ['angles']
             },
             {
                 id: 'nbMots', type: 'select', label: 'Nombre de mots',
@@ -2729,11 +2739,15 @@ export const calculExercises = [
         activityId: 'mot-code', skills: ['voc.mathematique'],
         sansRevision: true,
         printable: 'motcode', printGeneratorId: 'voc.mot-code-fiche',
-        printParams: { theme: 'litteral', taille: 'moyenne', niveauMax: 3 },
-        params: { theme: 'litteral', niveauMax: 3, taille: 'moyenne', aide: 'normale' },
+        printParams: { taille: 'moyenne', niveauMax: 3 },
+        params: { theme: ['litteral'], niveauMax: 3, taille: 'moyenne', aide: 'normale' },
         paramSchema: [
             {
-                id: 'theme', type: 'select', label: 'Vocabulaire',
+                // LES THÈMES SE COCHENT — remarque 145 : « je peux avoir envie
+                // de faire la marche 4 et 6 ». Le menu disait « tout » ou UN
+                // chapitre ; les angles et la géométrie ensemble ne se disaient
+                // pas. Rien de coché : tout le vocabulaire.
+                id: 'theme', type: 'multiselect', label: 'Vocabulaire',
                 aide: 'Sur un seul chapitre, l\'élève reconnaît le mot par le sens autant que par la '
                     + 'déduction. Mélangé, il ne reste que la déduction — c\'est plus dur.',
                 options: [
@@ -2742,10 +2756,9 @@ export const calculExercises = [
                     { value: 'calcul', label: 'Les opérations' },
                     { value: 'geometrie', label: 'Géométrie' },
                     { value: 'nombres', label: 'Les nombres' },
-                    { value: 'mesures', label: 'Grandeurs et mesures' },
-                    { value: 'tout', label: 'Mélange de tout le vocabulaire' }
+                    { value: 'mesures', label: 'Grandeurs et mesures' }
                 ],
-                default: 'litteral'
+                default: ['litteral']
             },
             {
                 // PAS UNE ÉCHELLE : C'EST UNE TAILLE. Une grille est petite,
@@ -2973,23 +2986,29 @@ export const calculExercises = [
         // DÉFINITIONS, et laisser retrouver le mot du cours avant de le
         // chercher dans la grille.
         printable: 'motscaches', printGeneratorId: 'voc.mots-caches-fiche',
-        printParams: { theme: 'tout', taille: 12, nbMots: 10, indices: 'mots', diagonales: true },
+        printParams: { taille: 12, nbMots: 10, indices: 'mots', diagonales: true },
         // Les erreurs n'ont rien à réviser ici : un tracé raté est un essai, pas
         // une faute, et le jeu n'en enregistre aucun.
         sansRevision: true,
-        params: { theme: 'tout', taille: 12, nbMots: 10, diagonales: true, envers: false },
+        params: { theme: ['geometrie', 'angles', 'nombres', 'calcul', 'mesures', 'litteral'], taille: 12, nbMots: 10, diagonales: true, envers: false },
         paramSchema: [
             {
-                id: 'theme', type: 'select', label: 'Vocabulaire',
+                // LES THÈMES SE COCHENT — remarque 145 : « je peux avoir envie
+                // de faire la marche 4 et 6 ». Le menu disait « tout » ou UN
+                // chapitre ; les angles et la géométrie ensemble ne se disaient
+                // pas. Rien de coché : tout le vocabulaire.
+                id: 'theme', type: 'multiselect', label: 'Vocabulaire',
                 options: [
-                    { value: 'tout', label: 'Tout le vocabulaire' },
                     { value: 'geometrie', label: 'Géométrie' },
                     { value: 'angles', label: 'Le vocabulaire des angles' },
                     { value: 'nombres', label: 'Les nombres' },
                     { value: 'calcul', label: 'Les opérations' },
-                    { value: 'mesures', label: 'Grandeurs et mesures' }
+                    { value: 'mesures', label: 'Grandeurs et mesures' },
+                    // « Tout le vocabulaire » l'incluait : tout coché doit dire
+                    // la même chose.
+                    { value: 'litteral', label: 'Le calcul littéral' }
                 ],
-                default: 'tout'
+                default: ['geometrie', 'angles', 'nombres', 'calcul', 'mesures', 'litteral']
             },
             {
                 id: 'taille', type: 'select', label: 'Taille de la grille',
@@ -4282,27 +4301,31 @@ export const calculExercises = [
         // LES RÉGLAGES SONT CEUX DE LA BARRE DE PILOTAGE, dans le même ordre et
         // avec les mêmes mots : le professeur qui a réglé sa partie en classe
         // doit retrouver ses repères ici, et inversement.
+        //
+        // `id`, PAS `key` : déclarés `key:`, que le panneau ne lit pas, les six
+        // réglages s'écrivaient sous le nom « undefined » (mesuré le 9
+        // décembre) et le jeu n'en recevait aucun — « table de 7 » donnait
+        // toutes les tables.
+        //
+        // ET LES TABLES SE COCHENT. Rémy, remarque 145 : « je peux avoir envie
+        // de faire la marche 4 et 6 ». Le menu offrait une table, toutes, ou
+        // deux paquets tout faits (« les dures », « les petites ») ; la 7 et
+        // la 8 sans la 6 ne se disaient pas. Les grands nombres, qui ne sont
+        // pas une table, deviennent une case à part.
         paramSchema: [
             {
-                key: 'quoi', label: 'Sur quoi on joue',
-                type: 'select', default: 'tout',
-                options: [
-                    { value: 'tout', label: 'toutes les tables' },
-                    { value: 't2', label: 'table de 2' },
-                    { value: 't3', label: 'table de 3' },
-                    { value: 't4', label: 'table de 4' },
-                    { value: 't5', label: 'table de 5' },
-                    { value: 't6', label: 'table de 6' },
-                    { value: 't7', label: 'table de 7' },
-                    { value: 't8', label: 'table de 8' },
-                    { value: 't9', label: 'table de 9' },
-                    { value: 'dures', label: 'les tables dures (6, 7, 8)' },
-                    { value: 'petites', label: 'les petites (2 à 5)' },
-                    { value: 'gros', label: 'les grands nombres' }
-                ]
+                id: 'tables', label: 'Les tables', type: 'multiselect',
+                default: [2, 3, 4, 5, 6, 7, 8, 9], options: [2, 3, 4, 5, 6, 7, 8, 9],
+                aide: 'Un nombre se pose sur le plateau s’il appartient à une table cochée : '
+                    + '56 sort pour la 7 comme pour la 8. Rien de coché : toutes.'
             },
             {
-                key: 'operation', label: 'L\u2019opération',
+                id: 'grands', label: 'Seulement au-delà de 50', type: 'checkbox', default: false,
+                aide: 'Ne garde que les résultats plus grands que 50 — la plage où les tables '
+                    + 'cessent d’être des réflexes.'
+            },
+            {
+                id: 'operation', label: 'L\u2019opération',
                 type: 'select', default: '\u00d7',
                 options: [
                     { value: '\u00d7', label: '\u00d7 multiplication' },
@@ -4310,7 +4333,7 @@ export const calculExercises = [
                 ]
             },
             {
-                key: 'style', label: 'Comment on change de nombre',
+                id: 'style', label: 'Comment on change de nombre',
                 type: 'select', default: 'question',
                 options: [
                     { value: 'question', label: 'en répondant' },
@@ -4319,7 +4342,7 @@ export const calculExercises = [
                 ]
             },
             {
-                key: 'penalite', label: 'Ce que coûte une erreur',
+                id: 'penalite', label: 'Ce que coûte une erreur',
                 type: 'select', default: 'fige',
                 options: [
                     { value: 'fige', label: 'figé 4 s' },
@@ -4329,7 +4352,7 @@ export const calculExercises = [
                 ]
             },
             {
-                key: 'joueurs', label: 'Combien de joueurs',
+                id: 'joueurs', label: 'Combien de joueurs',
                 type: 'select', default: 12,
                 options: [
                     { value: 6, label: '6 joueurs' },
@@ -4339,7 +4362,7 @@ export const calculExercises = [
                 ]
             },
             {
-                key: 'secondes', label: 'Combien de temps',
+                id: 'secondes', label: 'Combien de temps',
                 type: 'select', default: 180,
                 options: [
                     { value: 120, label: '2 minutes' },
@@ -4348,8 +4371,8 @@ export const calculExercises = [
                 ]
             }
         ],
-        params: { quoi: 'tout', operation: '\u00d7', style: 'question',
-                  penalite: 'fige', joueurs: 12, secondes: 180 },
+        params: { tables: [2, 3, 4, 5, 6, 7, 8, 9], grands: false, operation: '\u00d7',
+                  style: 'question', penalite: 'fige', joueurs: 12, secondes: 180 },
         motsClefs: ['plateau', 'tables', 'multiplication', 'équipes', 'à plusieurs',
             'jeu de classe', 'rencontre', 'facteur manquant', 'décomposition'],
         tags: {

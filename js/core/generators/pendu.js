@@ -41,7 +41,7 @@
 // nombre classique, et c'est assez pour qu'un mot long reste gagnable.
 
 import { makeItem } from '../items.js';
-import { motsDisponibles, THEMES } from '../motsCaches.js';
+import { motsDisponibles, THEMES, themeRelu } from '../motsCaches.js';
 
 const SKILL = 'num.logique.pendu';
 
@@ -121,7 +121,7 @@ export const penduGenerator = {
     generate(params, ctx) {
         const rng = ctx.rng;
         const p = params || {};
-        const theme = THEMES[p.theme] ? p.theme : 'tout';
+        const theme = themeRelu(p.theme, 'tout');
         const niveauMax = Number(p.niveau) >= 1 && Number(p.niveau) <= 3 ? Number(p.niveau) : 1;
         const decor = DECORS[p.decor] ? p.decor : 'bonhomme';
         const indice = ['toujours', 'apres', 'jamais'].includes(p.indice) ? p.indice : 'toujours';

@@ -1,6 +1,7 @@
 import { TAGS } from './tags.js';
 import { paramMarches } from '../core/progression.js';
 import { MARCHES_SERPENT, ANCIEN_SERPENT } from '../core/serpent.js';
+import { FAMILLES as FAMILLES_CONSIGNES } from '../core/consignes.js';
 
 // Chapitre « Nombres entiers et décimaux » (6ᵉ), d'après la fiche de cours.
 //
@@ -22,19 +23,27 @@ const NUM = TAGS.SOUS_DOMAINE.NUMERATION;
 // LE PREMIER RÉGLAGE EST CELUI QUI ACCORDE LE JEU À LA SÉANCE : « les
 // multiples » en sixième, « premiers et carrés » en quatrième. Sans lui, un
 // jeu vif enverrait une classe de sixième courir après des carrés parfaits.
+//
+// `id`, PAS `key`. Les quatre réglages étaient déclarés `key:`, que le panneau
+// ne lit pas : mesuré le 9 décembre, chacun s'écrivait sous le nom
+// « undefined » — le dernier menu touché écrasait les autres, et le jeu n'en
+// recevait aucun. On réglait « premiers et carrés », on jouait les consignes
+// faciles.
+//
+// ET LES CONSIGNES SE COCHENT. Rémy, remarque 145 : « je peux avoir envie de
+// faire la marche 4 et 6 ». Le menu ne donnait que quatre paquets tout faits
+// (« faciles », « toutes », « multiples », « premiers et carrés ») ; les six
+// familles du noyau se cochent maintenant une à une — les multiples et les
+// carrés, sans le reste. Les anciens paquets se relisent (`famillesDuJeu`).
 const JEU_VIF_REGLAGES = [
     {
-        key: 'familles', label: 'Quelles consignes',
-        type: 'select', default: 'faciles',
-        options: [
-            { value: 'faciles', label: 'consignes faciles' },
-            { value: 'toutes', label: 'toutes les consignes' },
-            { value: 'multiples', label: 'les multiples seulement' },
-            { value: 'premiers', label: 'premiers et carrés' }
-        ]
+        id: 'familles', label: 'Les consignes',
+        type: 'multiselect', default: ['parite', 'comparaison', 'multiples'],
+        aide: 'Coche les familles de consignes que le jeu crie. Rien de coché : toutes.',
+        options: Object.entries(FAMILLES_CONSIGNES).map(([value, f]) => ({ value, label: f.nom }))
     },
     {
-        key: 'joueurs', label: 'Combien de joueurs',
+        id: 'joueurs', label: 'Combien de joueurs',
         type: 'select', default: 12,
         options: [
             { value: 6, label: '6 joueurs' },
@@ -44,7 +53,7 @@ const JEU_VIF_REGLAGES = [
         ]
     },
     {
-        key: 'secondes', label: 'Combien de temps',
+        id: 'secondes', label: 'Combien de temps',
         type: 'select', default: 150,
         options: [
             { value: 90, label: '1 min 30' },
@@ -53,7 +62,7 @@ const JEU_VIF_REGLAGES = [
         ]
     },
     {
-        key: 'maxi', label: 'Jusqu\u2019à quel nombre',
+        id: 'maxi', label: 'Jusqu\u2019à quel nombre',
         type: 'select', default: 99,
         options: [
             { value: 50, label: 'jusqu\u2019à 50' },
@@ -2363,7 +2372,7 @@ export const numerationExercises = [
         skills: [], horsProgression: true,
         sansRevision: true,
         paramSchema: JEU_VIF_REGLAGES,
-        params: { familles: 'faciles', joueurs: 12, secondes: 150, maxi: 99 },
+        params: { familles: ['parite', 'comparaison', 'multiples'], joueurs: 12, secondes: 150, maxi: 99 },
         motsClefs: ['chat perché', 'consigne', 'multiples', 'premiers', 'pairs',
             'carrés', 'à plusieurs', 'jeu de classe', 'poursuite', 'perchoir'],
         tags: { chemin: [D, NUM],
@@ -2377,7 +2386,7 @@ export const numerationExercises = [
         skills: [], horsProgression: true,
         sansRevision: true,
         paramSchema: JEU_VIF_REGLAGES,
-        params: { familles: 'faciles', joueurs: 12, secondes: 150, maxi: 99 },
+        params: { familles: ['parite', 'comparaison', 'multiples'], joueurs: 12, secondes: 150, maxi: 99 },
         motsClefs: ['ruée', 'ramasser', 'consigne', 'multiples', 'premiers', 'pairs',
             'carrés', 'à plusieurs', 'jeu de classe', 'course'],
         tags: { chemin: [D, NUM],
@@ -2391,7 +2400,7 @@ export const numerationExercises = [
         skills: [], horsProgression: true,
         sansRevision: true,
         paramSchema: JEU_VIF_REGLAGES,
-        params: { familles: 'faciles', joueurs: 12, secondes: 150, maxi: 99 },
+        params: { familles: ['parite', 'comparaison', 'multiples'], joueurs: 12, secondes: 150, maxi: 99 },
         motsClefs: ['pluie', 'attraper', 'panier', 'consigne', 'multiples', 'premiers',
             'pairs', 'carrés', 'à plusieurs', 'jeu de classe'],
         tags: { chemin: [D, NUM],

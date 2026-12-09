@@ -12,7 +12,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { exercices, getExerciseById } from '../js/data/catalog.js';
+import { exercices, getExerciseById, paramSchemaOf } from '../js/data/catalog.js';
 import { CODES_EXERCICES } from '../js/data/codesExercices.js';
 
 const QUATRE = [
@@ -109,6 +109,19 @@ test('ET SON TERRAIN SE MESURE SUR LA CARTE, PAS SUR LA FENÊTRE', () => {
     assert.match(CSS, /\.jv-voile--cadre \.jv-terrain \{\s*\n\s*height: min\(calc\(100cqh/);
 });
 
+test('AUCUN RÉGLAGE DU CATALOGUE SANS `id` — le panneau l\'écrirait sous « undefined »', () => {
+    // Les quatre jeux de classe déclaraient leurs réglages `key:`. Le panneau
+    // lit `id` : « table de 7 » s'enregistrait `{ undefined: "t7" }`, le
+    // dernier menu touché écrasait les autres, et le jeu n'en voyait aucun.
+    const sans = [];
+    for (const exo of exercices) {
+        for (const r of paramSchemaOf(exo) || []) {
+            if (r && !r.id) sans.push(`${exo.id} → « ${r.label} »`);
+        }
+    }
+    assert.deepEqual(sans, []);
+});
+
 test('LES QUATRE PORTENT LEURS RÉGLAGES, ET LE PREMIER EST CELUI QUI COMPTE', () => {
     // RÉMY, quand je lui ai demandé par quoi commencer : « Choisir ce qu'on
     // travaille ». C'est le réglage qui accorde le jeu à la séance ; sans lui,
@@ -118,14 +131,23 @@ test('LES QUATRE PORTENT LEURS RÉGLAGES, ET LE PREMIER EST CELUI QUI COMPTE', (
         const exo = exercices.find(e => e.id === id);
         assert.ok(Array.isArray(exo.paramSchema) && exo.paramSchema.length >= 4,
             `${id} doit porter ses réglages`);
-        const premier = exo.paramSchema[0].key;
-        assert.ok(['quoi', 'familles'].includes(premier),
+        // `id`, PAS `key` : cette épreuve lisait `.key` — le nom même que le
+        // panneau ne lit pas —, et gardait donc le défaut au lieu de
+        // l'empêcher. Mesuré le 9 décembre : chaque réglage s'écrivait sous
+        // « undefined », et le jeu n'en recevait aucun.
+        const premier = exo.paramSchema[0].id;
+        assert.ok(['tables', 'familles'].includes(premier),
             `${id} : le premier réglage doit être celui qui accorde le jeu à la séance, pas « ${premier} »`);
         // ET CHAQUE RÉGLAGE A UN DÉFAUT QUI EST DANS SES CHOIX : un défaut
-        // absent de la liste rend un déroulant vide au premier affichage.
+        // absent de la liste rend un déroulant vide au premier affichage. Une
+        // liste à cocher : chacune de ses valeurs par défaut.
+        const valeur = (o) => (o && typeof o === 'object' ? o.value : o);
         for (const r of exo.paramSchema) {
-            assert.ok(r.options.some(o => o.value === r.default),
-                `${id} : le défaut de « ${r.key} » n'est pas dans ses choix`);
+            assert.ok(r.id, `${id} : un réglage sans \`id\` (« ${r.label} ») ne parvient pas au jeu`);
+            if (r.type === 'checkbox') continue;
+            const defauts = Array.isArray(r.default) ? r.default : [r.default];
+            assert.ok(defauts.every(d => r.options.some(o => valeur(o) === d)),
+                `${id} : le défaut de « ${r.id} » n'est pas dans ses choix`);
         }
     }
 });

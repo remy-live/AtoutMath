@@ -14,7 +14,7 @@ import { makeRng } from '../core/ids.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
 import {
-    THEMES, tirerMots, creerGrille, segment, motTrouve, toutTrouve
+    nomDesThemes, themeRelu, tirerMots, creerGrille, segment, motTrouve, toutTrouve
 } from '../core/motsCaches.js';
 
 const SKILL = 'voc.mathematique';
@@ -22,7 +22,7 @@ const SKILL = 'voc.mathematique';
 class MotsCaches extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'motscaches');
-        this.theme = this.params.theme || 'tout';
+        this.theme = themeRelu(this.params.theme, 'tout');
         this.taille = Math.max(8, Math.min(16, parseInt(this.params.taille) || 12));
         this.nbMots = Math.max(4, Math.min(16, parseInt(this.params.nbMots) || 10));
         this.diagonales = this.params.diagonales !== false;
@@ -127,7 +127,7 @@ class MotsCaches extends BaseGame {
             <div class="mc-wrap">
                 <div class="mc-haut">
                     <span class="mc-score" data-score></span>
-                    <span data-theme>${THEMES[this.theme] || ''}</span>
+                    <span data-theme>${nomDesThemes(this.theme)}</span>
                     <button type="button" class="mc-btn" data-indice>💡 Indice</button>
                     <button type="button" class="mc-btn" data-neuf>🎲 Nouvelle grille</button>
                 </div>
@@ -301,7 +301,7 @@ class MotsCaches extends BaseGame {
             // La tentative reste ENREGISTRÉE — statistiques, carnet d'erreurs,
             // points : elle ne fait plus avancer le compteur de questions.
             this.onCorrectAnswer(null, SKILL, {
-                points: 30, questionText: `Grille de vocabulaire (${THEMES[this.theme]}) terminée`,
+                points: 30, questionText: `Grille de vocabulaire (${nomDesThemes(this.theme)}) terminée`,
                 given: 'terminée', expected: 'terminée', partiel: true
             });
         }

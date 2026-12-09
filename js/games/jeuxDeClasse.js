@@ -44,6 +44,7 @@
 import { BaseGame } from '../core/BaseGame.js';
 import { ouvrirLePlateau } from '../ui/plateauUI.js';
 import { ouvrirUnJeuVif } from '../ui/jeuxVifsUI.js';
+import { FAMILLES as FAMILLES_CONSIGNES } from '../core/consignes.js';
 
 /**
  * CE QUE LE DÉROULANT « sur quoi on joue » VEUT DIRE, EN CLAIR.
@@ -67,13 +68,44 @@ export function filtreDuJeu(choix) {
     return {};
 }
 
-/** Les familles de consignes des trois jeux vifs, par réglage. */
+/**
+ * CE QUE LE PLATEAU JOUE, d'après les réglages de l'étape.
+ *
+ * LES CASES D'ABORD — remarque 145 : « je peux avoir envie de faire la marche
+ * 4 et 6 ». `tables` est la liste cochée ; toutes cochées (ou aucune), c'est
+ * tout le plateau. `grands` garde les résultats au-delà de 50. Sans elles, on
+ * relit l'ancien menu `quoi` par la même traduction qu'avant.
+ */
+export function quoiDuPlateau(p = {}) {
+    if (Array.isArray(p.tables) || p.grands !== undefined) {
+        const tables = [...new Set((Array.isArray(p.tables) ? p.tables : [])
+            .map(Number).filter(n => n >= 2 && n <= 9))].sort((a, b) => a - b);
+        const out = {};
+        if (tables.length && tables.length < 8) out.tables = tables;
+        if (p.grands === true || p.grands === 'true') out.mini = 50;
+        return out;
+    }
+    return filtreDuJeu(p.quoi);
+}
+
+/** Les familles de consignes des trois jeux vifs, par ANCIEN réglage — voir `famillesDuJeu`. */
 export const FAMILLES = {
     faciles: ['parite', 'comparaison', 'multiples'],
     toutes: [],
     multiples: ['multiples'],
     premiers: ['premiers', 'carres']
 };
+
+/**
+ * LES FAMILLES COCHÉES — remarque 145. Une liste vient des cases : on n'en
+ * garde que les familles connues du noyau, et une liste VIDE veut dire toutes
+ * (c'est ce que fait le jeu d'une liste vide). Un mot seul vient de l'ancien
+ * menu à paquets : on le traduit comme avant.
+ */
+export function famillesDuJeu(choix) {
+    if (Array.isArray(choix)) return choix.map(String).filter(f => FAMILLES_CONSIGNES[f]);
+    return FAMILLES[choix] || FAMILLES.faciles;
+}
 
 /**
  * CE QUI EST COMMUN AUX QUATRE.
@@ -154,7 +186,7 @@ class LePlateauDesNombres extends JeuDeClasse {
         return {
             operation: p.operation === '+' ? '+' : '×',
             style: p.style || 'question',
-            quoi: filtreDuJeu(p.quoi),
+            quoi: quoiDuPlateau(p),
             // COMBIEN DE PIONS TENUS PAR L'ORDINATEUR. Onze par défaut, comme
             // la démonstration de la barre de pilotage : c'est le nombre où
             // l'on voit le jeu vivre sans que le terrain devienne illisible.
@@ -173,7 +205,7 @@ class UnJeuVif extends JeuDeClasse {
     reglagesDeLaPartie() {
         const p = this.params || {};
         return {
-            familles: FAMILLES[p.familles] || FAMILLES.faciles,
+            familles: famillesDuJeu(p.familles),
             robots: Math.max(1, Math.min(29, Math.round(Number(p.joueurs) || 12) - 1)),
             secondes: Math.max(60, Math.min(300, Math.round(Number(p.secondes) || 150))),
             maxi: Math.max(20, Math.min(999, Math.round(Number(p.maxi) || 99))),

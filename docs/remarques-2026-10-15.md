@@ -14234,3 +14234,27 @@ clic), et « expert » ne se dit qu'au bout des neuf leçons. Un parcours enregi
 `node tools/marchesEscaliers.mjs`, avant / après : 14 points rouges, puis les
 mêmes 14 verts — avant, aucune case, et le Serpent coché 4 et 6 partait du
 terrain 1 pour aller au 2 ; le Tableur montrait ses neuf onglets.
+
+**Fait, deuxième groupe (v1378) — les jeux de classe et le vocabulaire.**
+
+- UN DÉFAUT TROUVÉ EN CHEMIN, plus grave que la demande : les quatre jeux de
+  classe (Plateau des nombres, Chat perché, La ruée, Pluie de nombres)
+  déclaraient leurs réglages `key:`, que le panneau ne lit pas. Mesuré :
+  « table de 7 » s'enregistrait `{ undefined: "t7" }`, le dernier menu touché
+  écrasait les autres, et le jeu n'en recevait aucun — les dix réglages de ces
+  quatre jeux étaient sans effet depuis le catalogue. Une épreuve gardait le
+  défaut : elle lisait `.key`. Elle lit `id`, et une épreuve nouvelle refuse tout
+  réglage du catalogue sans `id`.
+- Le Plateau : les huit tables se cochent (la 7 et la 8, sans la 6) ; « les
+  grands nombres » devient une case à part. Les jeux vifs : les six familles de
+  consignes du noyau se cochent une à une, au lieu de quatre paquets.
+- Les quatre jeux de vocabulaire : les thèmes se cochent (les angles ET la
+  géométrie). « Tout coché » vaut exactement l'ancien « Tout le vocabulaire » —
+  il a fallu ajouter « Le calcul littéral » aux listes qui ne l'offraient pas à
+  part, sans quoi tout cocher aurait perdu ces mots sans le dire.
+
+`node tools/casesJeuxDeClasse.mjs`, avant / après : avant, six réglages écrits
+sous « undefined », un plateau coché 7 et 8 qui posait 4, 36 et 45, un chat
+perché réglé sur les premiers qui criait « les carrés parfaits », et une grille
+de mots cachés « angles + géométrie » qui ne posait AUCUN mot ; après, 10 points
+verts.

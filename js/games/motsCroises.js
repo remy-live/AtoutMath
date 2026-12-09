@@ -20,6 +20,7 @@ import { BaseGame } from '../core/BaseGame.js';
 import { makeRng } from '../core/ids.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
+import { themeRelu, nomDesThemes } from '../core/motsCaches.js';
 import {
     grilleOptimisee, definitions, estResolue, casesFausses, qualite
 } from '../core/motsCroises.js';
@@ -34,7 +35,7 @@ class MotsCroises extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'mots-croises');
         this.graine = this.params.seed || 'mc';
-        this.theme = this.params.theme || 'angles';
+        this.theme = themeRelu(this.params.theme, 'angles');
         this.niveauMax = Number(this.params.niveauMax) || 3;
         this.nbMots = Number(this.params.nbMots) || 10;
         // Les définitions peuvent être TOUTES affichées (comme sur papier) ou
@@ -566,7 +567,7 @@ class MotsCroises extends BaseGame {
         const q = qualite(this.grille);
         this.note(`✅ Grille complète — ${q.mots} mots du vocabulaire.`, 'ok');
         this.onCorrectAnswer(null, COMPETENCE, {
-            questionText: `Mots croisés (${this.theme}) : ${q.mots} mots`,
+            questionText: `Mots croisés (${nomDesThemes(this.theme)}) : ${q.mots} mots`,
             expected: 'grille complète', given: 'grille complète',
             points: Math.max(10, 40 - this.soufflees.size * 3 - this.verifs * 2)
         });

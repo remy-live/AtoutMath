@@ -22,6 +22,7 @@ import { makeRng } from '../core/ids.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointer.js';
 import { tirerAnagramme, analyser, debutDevoile, normaliser } from '../core/anagrammes.js';
 import { meneurDemo } from '../core/meneurDemo.js';
+import { themeRelu } from '../core/motsCaches.js';
 
 const COMPETENCE = 'voc.mathematique';
 /** Au-delà, l'énigme n'en est plus une : on garde la trace des mots vus. */
@@ -31,7 +32,7 @@ class Anagrammes extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'anagrammes');
         this.rng = makeRng(this.params.seed);
-        this.theme = this.params.theme || 'tout';
+        this.theme = themeRelu(this.params.theme, 'tout');
         this.niveauMax = Number(this.params.niveauMax) || 3;
         this.longueurMin = Number(this.params.longueurMin) || 4;
         // Quand la définition paraît : tout de suite, ou seulement après un
