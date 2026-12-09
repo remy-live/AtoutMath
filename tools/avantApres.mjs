@@ -108,6 +108,15 @@ async function principal() {
         console.error('Il faut une commande ET au moins un fichier, séparés par « -- ».');
         process.exit(2);
     }
+    // UNE SONDE NOMMÉE SANS `node` N'EST PAS UNE COMMANDE. Le 9 décembre,
+    // `avantApres.mjs tools/marchesPythagore.mjs -- …` a rendu « code 126 »
+    // des deux côtés — le fichier n'est pas exécutable — puis conclu « LA
+    // MESURE NE DISTINGUE PAS LES DEUX CODES », ce qui envoie chercher le
+    // défaut dans la retouche. On la lance donc par node, et on le dit.
+    if (/\.(mjs|cjs|js)$/.test(commande[0])) {
+        console.log(`  (« ${commande[0]} » n'est pas une commande : on la lance par node.)`);
+        commande.unshift('node');
+    }
     const racine = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
 
     // PAS PENDANT UN HARNAIS : il note l'empreinte des fichiers, et ceux-ci
@@ -194,7 +203,14 @@ async function principal() {
     console.log(`SEULEMENT APRÈS (${seulApres.length}) :`);
     seulApres.slice(0, 30).forEach(l => console.log(`  + ${l.slice(0, 200)}`));
     console.log(`(Relevés entiers : ${abri}/avant.txt et apres.txt.)`);
-    if (!seulAvant.length && !seulApres.length && a.code === b.code) {
+    // 126 : pas exécutable ; 127 : introuvable. Le shell n'a rien lancé, donc
+    // rien n'a été mesuré — et deux relevés vides se ressemblent toujours.
+    const muets = [a, b].filter(r => r.code === 126 || r.code === 127);
+    if (muets.length) {
+        console.log(`\nLA COMMANDE NE S'EST PAS LANCÉE (code ${muets[0].code}) : rien n'a été mesuré.`);
+        console.log(`  « ${commande.join(' ')} » — le fichier existe-t-il, et faut-il « node » devant ?`);
+        process.exitCode = 2;
+    } else if (!seulAvant.length && !seulApres.length && a.code === b.code) {
         console.log('\nLA MESURE NE DISTINGUE PAS LES DEUX CODES : même relevé, même code de sortie.');
         console.log('Elle ne mesure pas ce que la retouche change — ou la retouche ne change rien de ce qu\'elle regarde.');
         process.exitCode = 1;

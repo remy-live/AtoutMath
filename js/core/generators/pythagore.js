@@ -8,8 +8,9 @@
 import { makeItem } from '../items.js';
 import {
     tirerTriangle, cotesDe, direTriangle, etapesCalcul, niveauDe, correctionPapier,
-    ligneEnTexte, NIVEAUX
+    ligneEnTexte, marchesPythagore, PAR_MARCHE_PYTHAGORE
 } from '../pythagore.js';
+import { marcheAuRang, conseilProgression, totalDe } from '../progression.js';
 
 export const pythagoreGenerator = {
     id: 'geo.pythagore',
@@ -17,11 +18,16 @@ export const pythagoreGenerator = {
     skills: ['geo.pythagore'],
     answerKinds: ['numeric'],
     ecrit: true,
-    // Les six marches de l'exercice A L'ECRAN demandent douze questions —
-    // deux chacune. Le conseil vit ici parce que l'activite « pythagore-
-    // theoreme » est autonome et n'a pas de generateur a elle ; c'est bien
-    // du reglage `niveau` de l'exercice qu'il parle, pas de `chercher`.
-    conseil: (p) => (p && p.niveau === 'progressif') ? NIVEAUX.length * 2 : 10,
+    // Les marches de l'exercice A L'ÉCRAN demandent deux questions chacune —
+    // douze pour les six. Le conseil vit ici parce que l'activité « pythagore-
+    // theoreme » est autonome et n'a pas de générateur à elle ; c'est bien
+    // des marches cochées qu'il parle, pas de `chercher`.
+    //
+    // JAMAIS MOINS DE DIX. Une marche seule en proposait dix avant les cases,
+    // et deux questions pour travailler la rédaction ne seraient pas un
+    // exercice. Le conseil ne sert qu'à l'ouverture du panneau.
+    conseil: (p) => Math.max(10, conseilProgression(marchesPythagore(p).length,
+        PAR_MARCHE_PYTHAGORE)),
     // Le paramètre s'appelle « chercher », PAS « niveau » : l'exercice à
     // l'écran a le sien (les six marches), et deux réglages homonymes qui ne
     // parlent pas de la même chose finissent toujours par se marcher dessus.
@@ -60,12 +66,16 @@ export const pythagoreGenerator = {
 
     generate(params, ctx) {
         const rng = ctx.rng;
+        // L'exercice à l'écran passe ses MARCHES quand on imprime depuis sa
+        // fenêtre de réglages, et la feuille suit le même escalier que
+        // l'écran : la question tombe sur une marche, la 4 cherche
+        // l'hypoténuse, la 5 un côté, et toutes les autres mélangent — la
+        // feuille ne porte que des calculs. Cocher la 4 seule imprime donc
+        // des hypoténuses, comme le faisait « niveau 4 » avant les cases.
+        const marche = marcheAuRang((ctx && ctx.index) || 0, marchesPythagore(params),
+            totalDe(ctx, params), params, PAR_MARCHE_PYTHAGORE);
         const demande = (params && params.chercher)
-            // L'exercice à l'écran passe son « niveau » quand on imprime
-            // depuis sa fenêtre de réglages : 4 cherche l'hypoténuse, 5 un
-            // côté, tout le reste mélange.
-            || (Number(params && params.niveau) === 4 ? 'hypotenuse'
-                : Number(params && params.niveau) === 5 ? 'cote' : 'melange');
+            || (marche === '4' ? 'hypotenuse' : marche === '5' ? 'cote' : 'melange');
         const versHypo = demande === 'hypotenuse' || (demande === 'melange' && rng.bool(0.5));
         const t = tirerTriangle(rng);
         const { hypo, cathetes } = cotesDe(t);

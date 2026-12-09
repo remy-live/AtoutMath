@@ -4,12 +4,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './helpers.mjs';
 import {
-    THEOREME, TRIPLETS, NIVEAUX, niveauDe, niveauProgressif, niveauPour,
+    THEOREME, TRIPLETS, NIVEAUX, niveauDe, niveauPour, MARCHES_PYTHAGORE,
     tirerTriangle, cotesDe, direTriangle,
     egaliteDe, verifierEgalite, etapesCalcul, groupesMelanges, verifierPhrase,
     redactionComplete, ligneEnTexte, memeEcriture
 } from '../js/core/pythagore.js';
 import { makeRng } from '../js/core/ids.js';
+import { getExerciseById, paramSchemaOf, exercices } from '../js/data/catalog.js';
+
+/** Les niveaux posés, question par question, sur un exercice de `n` questions. */
+const escalier = (params, n) => Array.from({ length: n }, (_, k) => niveauPour(params, k + 1, n).id);
 
 test('tous les triplets sont pythagoriciens', () => {
     // C'est la promesse du module : la racine tombe TOUJOURS juste. Un seul
@@ -160,34 +164,102 @@ test('le générateur écrit des énoncés complets pour la feuille', () => {
 
 // --- Les six marches à la suite ---------------------------------------------
 
-test('en progressif, l\'escalier monte du doigt à la rédaction', () => {
+test('toutes cochées, l\'escalier monte du doigt à la rédaction', () => {
     // Douze questions, six marches : deux questions chacune.
-    const vus = [];
-    for (let r = 1; r <= 12; r++) vus.push(niveauProgressif(r, 12).id);
-    assert.deepEqual(vus, [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6]);
+    assert.deepEqual(escalier({}, 12), [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6]);
+    // Les parcours enregistrés avant les cases disent « progressif » : même escalier.
+    assert.deepEqual(escalier({ niveau: 'progressif' }, 12), escalier({}, 12));
 
     // On commence toujours par montrer l'hypoténuse et on finit par rédiger,
     // quelle que soit la longueur.
     for (const n of [6, 10, 12, 20, 30]) {
-        assert.equal(niveauProgressif(1, n).id, 1, `${n} questions : ne commence pas au niveau 1`);
-        assert.equal(niveauProgressif(n, n).id, NIVEAUX.length, `${n} questions : ne finit pas à la rédaction`);
+        const e = escalier({}, n);
+        assert.equal(e[0], 1, `${n} questions : ne commence pas au niveau 1`);
+        assert.equal(e[n - 1], NIVEAUX.length, `${n} questions : ne finit pas à la rédaction`);
+        assert.deepEqual(e, [...e].sort((a, b) => a - b), `${n} questions : l'escalier redescend`);
     }
 });
 
 test('un exercice trop court pour six marches ne les saute pas dans le désordre', () => {
-    // Trois questions : une marche par question, et l'escalier reste croissant.
-    const ids = [1, 2, 3].map(r => niveauProgressif(r, 3).id);
+    const ids = escalier({}, 3);
     assert.deepEqual(ids, [...ids].sort((a, b) => a - b), 'l\'escalier redescend');
     assert.equal(ids[0], 1);
 });
 
-test('un niveau fixé reste fixé, et un réglage absent ne plante pas', () => {
+test('un niveau fixé avant les cases reste fixé, et un réglage absent ne plante pas', () => {
     for (const r of [1, 5, 20]) {
         assert.equal(niveauPour({ niveau: 4 }, r, 20).id, 4, `question ${r}`);
         assert.equal(niveauPour({ niveau: '4' }, r, 20).id, 4, `question ${r} (chaîne)`);
     }
     assert.equal(niveauPour({}, 1, 10).id, 1);
     assert.equal(niveauPour(null, 1, 10).id, 1);
+});
+
+// --- REMARQUE 145 : les marches se cochent -----------------------------------
+//
+// Rémy : « je peux avoir envie de faire la marche 4 et 6 ». Le menu n'offrait
+// que toutes les marches, ou une seule.
+
+test('la 4 et la 6 cochées : l\'exercice ne pose QUE la 4 puis la 6', () => {
+    for (const n of [2, 4, 10, 12]) {
+        const e = escalier({ marches: ['4', '6'] }, n);
+        assert.deepEqual([...new Set(e)], [4, 6], `${n} questions : ${e.join(', ')}`);
+    }
+    assert.deepEqual(escalier({ marches: ['6', '4'] }, 4), [4, 4, 6, 6],
+        'l\'ordre est celui de l\'escalier, pas celui des clics');
+    // Le professeur tire la borne : une question sur la 4, trois sur la 6.
+    assert.deepEqual(escalier({ marches: ['4', '6'], repartitionMarches: '1,3' }, 4), [4, 6, 6, 6]);
+});
+
+test('le panneau de Pythagore offre des CASES, plus un menu de niveau', () => {
+    const schema = paramSchemaOf(getExerciseById('geo-pythagore'));
+    const cases = schema.find(p => p && p.type === 'marches');
+    assert.ok(cases, 'pas de liste à cocher des marches');
+    assert.deepEqual(cases.marches.map(m => m.id), NIVEAUX.map(n => String(n.id)),
+        'la liste du panneau ne dit plus les niveaux du jeu');
+    assert.deepEqual(MARCHES_PYTHAGORE.map(m => m.id), NIVEAUX.map(n => String(n.id)));
+    assert.ok(!schema.some(p => p && p.id === 'niveau'), 'le menu « Niveau » est encore là');
+});
+
+test('la bulle de la barre dit ce que l\'élève FAIT sur les marches sans calcul', () => {
+    // Le générateur est celui de la feuille et n'écrit que des calculs : pour
+    // la marche 1, la bulle montrait « Calcule NP. » (mesuré dans le panneau,
+    // tools/marchesPythagore.mjs). La marche porte donc la consigne du jeu.
+    const cases = paramSchemaOf(getExerciseById('geo-pythagore')).find(p => p && p.type === 'marches');
+    const apercu = Object.fromEntries(cases.marches.map(m => [m.id, m.apercu]));
+    for (const id of ['1', '2', '3', '6']) {
+        assert.equal(apercu[id], niveauDe(id).consigne, `marche ${id}`);
+    }
+    // La 4 et la 5 gardent la vraie question tirée, avec ses nombres.
+    assert.equal(apercu['4'], undefined);
+    assert.equal(apercu['5'], undefined);
+});
+
+test('AUCUN menu du catalogue n\'offre « toutes les marches » ou une seule', () => {
+    // La forme exacte du menu qu'on a retiré : une option « progressif » qui
+    // parle de marches. Une liste de marches se coche ; un menu ne dit que
+    // toutes, ou une.
+    const menus = [];
+    for (const exo of exercices) {
+        for (const p of paramSchemaOf(exo) || []) {
+            if (!p || p.type !== 'select') continue;
+            const prog = (p.options || []).find(o => o && o.value === 'progressif');
+            if (prog && /marche/i.test(String(prog.label))) menus.push(`${exo.id} → ${p.id}`);
+        }
+    }
+    assert.deepEqual(menus, []);
+});
+
+test('la feuille suit les marches cochées : la 4 seule imprime des hypoténuses', () => {
+    const chercher = (params) => Array.from({ length: 12 }, (_, i) =>
+        pythagoreGenerator.generate(params, { rng: makeRng(`f${i}`), index: i, total: 12 }).meta.chercher);
+    assert.ok(chercher({ marches: ['4'] }).every(c => c === null), 'une cathète sur la marche 4');
+    assert.ok(chercher({ marches: ['5'] }).every(c => c !== null), 'une hypoténuse sur la marche 5');
+    // Le réglage d'avant les cases dit la même chose.
+    assert.ok(chercher({ niveau: 4 }).every(c => c === null));
+    // Le conseil : douze pour les six, jamais moins de dix.
+    assert.equal(pythagoreGenerator.conseil({}), 12);
+    assert.equal(pythagoreGenerator.conseil({ marches: ['4', '6'] }), 10);
 });
 
 // --- L'ÉCRITURE, PAS SEULEMENT LE RÉSULTAT -----------------------------------

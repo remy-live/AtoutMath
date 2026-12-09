@@ -2737,6 +2737,10 @@ export function readParams(root, schema) {
  */
 function vraieQuestionMarche(exoId, z, params, total, pourLaFiche = false) {
     if (!exoId || !z || !z.n) return null;
+    // LA MARCHE DIT ELLE-MÊME CE QU'ON Y FAIT quand le générateur ne le sait
+    // pas — voir `normaliserMarches`. Pas sur la feuille : là, c'est bien le
+    // générateur du papier qui écrit, et sa question est la vraie.
+    if (!pourLaFiche && z.apercu) return { texte: z.apercu, choix: [] };
     try {
         const exo = getExerciseById(exoId);
         // SUR UNE FEUILLE, C'EST LE GÉNÉRATEUR DE LA FEUILLE QUI RÉPOND. Huit

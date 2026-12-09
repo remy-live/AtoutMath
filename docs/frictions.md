@@ -9490,3 +9490,11 @@ deux** — 19 novembre
   classe CSS NOUVELLE dans un fichier de css/ si une règle du même nom existe
   ailleurs ; ou, à défaut, une phrase au § 4 ter : « une classe neuve, même
   dans une famille connue ».
+
+## ~~Une sonde passée à avantApres sans `node` : « code 126 », puis « la mesure ne distingue pas »~~ — 9 décembre
+
+- **Ce que je voulais faire** : mesurer avant et après la liste à cocher de Pythagore (remarque 145).
+- **Ce qui a coûté** : une course entière pour rien. La sonde nommée seule n'est pas exécutable, le shell a rendu 126 des deux côtés, et l'outil a conclu que la mesure ne distinguait pas les deux codes — ce qui envoie chercher le défaut dans la retouche.
+- **Combien de fois** : I
+- **Ce qui manque** : que l'outil distingue « rien n'a été lancé » de « rien n'a changé ».
+- *Fermée le 9 décembre 2026* — `tools/avantApres.mjs` lance par node un premier mot en `.mjs`, `.cjs` ou `.js` (et le dit), et un code 126 ou 127 se dit « LA COMMANDE NE S'EST PAS LANCÉE : rien n'a été mesuré » (mesuré sur une sonde nue et sur un fichier absent).

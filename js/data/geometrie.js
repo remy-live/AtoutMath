@@ -8,6 +8,7 @@ import { PALIERS as MORPH_PALIERS } from '../core/quadriMorph.js';
 // fichier de js/data/ qui importe js/games/ fait tomber TOUS les tests sur
 // « document is not defined ».
 import { MARCHES_TRIGO, ANCIEN_TRIGO } from '../core/trigonometrie.js';
+import { MARCHES_PYTHAGORE, ANCIEN_PYTHAGORE } from '../core/pythagore.js';
 import { paramMarches } from '../core/progression.js';
 
 // Les anciens exercices « grille » (cases à cliquer dans un quadrillage) sont
@@ -626,24 +627,15 @@ export const geometrieExercises = [
         printParams: { presentation: 'les-deux' },
         sansRevision: true,
         skills: ['geo.pythagore'],
-        params: { niveau: 'progressif' },
+        // LES MARCHES SE COCHENT, elles ne se choisissent plus une à une dans
+        // un menu. Rémy, remarque 145 : « je peux avoir envie de faire la
+        // marche 4 et 6 ». Le menu « Progressif / 1 / … / 6 » n'offrait que
+        // toutes ou une seule. La liste vient du noyau, où le jeu la lit ; un
+        // parcours enregistré avec `niveau: 4` se relit « la 4 seule ».
+        params: {},
         paramSchema: [
-            {
-                id: 'niveau', type: 'select', label: 'Niveau',
-                aide: 'En progressif, les six marches s\'enchaînent au fil de l\'exercice — '
-                    + 'c\'est l\'escalier qui enseigne. Choisir une marche précise sert à '
-                    + 'reprendre un point qui coince.',
-                options: [
-                    { value: 'progressif', label: 'Progressif — les 6 marches à la suite' },
-                    { value: 1, label: '1 — Montrer l\'hypoténuse' },
-                    { value: 2, label: '2 — La phrase du théorème' },
-                    { value: 3, label: '3 — Écrire l\'égalité' },
-                    { value: 4, label: '4 — Calculer l\'hypoténuse' },
-                    { value: 5, label: '5 — Calculer un côté de l\'angle droit' },
-                    { value: 6, label: '6 — Rédiger en entier' }
-                ],
-                default: 'progressif'
-            }
+            paramMarches({ marches: MARCHES_PYTHAGORE, mot: 'marche',
+                ancien: ANCIEN_PYTHAGORE })
         ],
         tags: { chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.REPERAGE], niveaux: [TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME] },
         instruction: "Tout part de l'angle droit : le côté d'en face est l'hypoténuse. Son carré vaut la somme des carrés des deux autres côtés. Chaque niveau ajoute UNE seule chose : d'abord montrer l'hypoténuse du doigt, puis la phrase du cours, puis l'égalité, puis les calculs — additionner pour l'hypoténuse, soustraire pour un côté — et enfin la rédaction complète. La racine carrée est la dernière marche : le calcul donne un carré, pas une longueur."

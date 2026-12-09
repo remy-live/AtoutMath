@@ -20,6 +20,8 @@
 // Ce module ne connaît ni le DOM ni le SVG : la phrase, les triangles, les
 // égalités, les étapes de calcul, les vérifications.
 
+import { marchesCochees, marcheAuRang } from './progression.js';
+
 export const THEOREME = {
     id: 'pythagore',
     titre: 'Le théorème de Pythagore',
@@ -61,35 +63,70 @@ export const NIVEAUX = [
 export const niveauDe = (n) => NIVEAUX.find(x => x.id === Number(n)) || NIVEAUX[0];
 
 /**
- * LES SIX MARCHES À LA SUITE.
+ * LES SIX MARCHES, TELLES QUE LE PANNEAU LES COCHE.
  *
- * Les six niveaux existaient, mais seulement à choisir un par un : on montrait
- * l'hypoténuse pendant dix questions, ou l'on rédigeait pendant dix questions.
- * Or c'est l'ESCALIER qui enseigne — on ne demande jamais deux choses nouvelles
- * à la fois, et chaque marche s'appuie sur celle d'en dessous.
+ * Rémy, remarque 145 : « dans les exercices avec les marches, on ne peut
+ * sélectionner les marches, alors que pour d'autres, on peut sélectionner (par
+ * exemple je peux avoir envie de faire la marche 4 et 6) ».
  *
- * Les marches se partagent l'exercice à parts égales, et la dernière ramasse
- * le reste : sur dix questions, ce sont deux marches de deux questions puis
- * quatre de une, et non cinq marches suivies d'un saut. Les premières sont
- * courtes à dessein — montrer l'hypoténuse du doigt s'acquiert vite, rédiger
- * en entier demande d'y revenir.
+ * Pythagore était le DERNIER à les offrir en menu — « Progressif — les 6
+ * marches à la suite », puis 1 à 6 : toutes, ou une seule. Mesuré sur le
+ * catalogue (`tools/tmp/r145inventaire.mjs`) : cinquante menus de niveau, et
+ * celui-ci le seul dont les options étaient des marches d'un même escalier.
+ * Les autres disent une difficulté, un point de départ ou l'ordinateur
+ * adverse — des choix uniques par nature.
+ *
+ * Il passe donc au mécanisme commun (`core/progression.js`) : une liste à
+ * cocher, la barre qui montre le partage, et la borne qu'on tire. La liste vit
+ * ICI et le catalogue l'importe : une seconde liste écrite là-bas finirait par
+ * ne plus dire la même chose que le jeu.
+ */
+//
+// LA BULLE DE LA BARRE MONTRE LA CONSIGNE DU JEU sur les marches que le
+// générateur ne sait pas écrire. Il est celui de la FEUILLE et ne pose que des
+// calculs : la 4 et la 5 en donnent un vrai, avec ses nombres ; la 1, la 2,
+// la 3 et la 6 répondaient « Calcule NP. », ce que l'élève n'y fait pas.
+const consigneDe = (id) => niveauDe(id).consigne;
+export const MARCHES_PYTHAGORE = [
+    { id: '1', nom: '1. Montrer l’hypoténuse', apercu: consigneDe(1) },
+    { id: '2', nom: '2. La phrase du théorème', apercu: consigneDe(2) },
+    { id: '3', nom: '3. Écrire l’égalité', apercu: consigneDe(3) },
+    { id: '4', nom: '4. Calculer l’hypoténuse' },
+    { id: '5', nom: '5. Calculer un côté de l’angle droit' },
+    { id: '6', nom: '6. Rédiger en entier', apercu: consigneDe(6) }
+];
+
+/**
+ * LE RÉGLAGE D'AVANT LES CASES. Un parcours enregistré porte `niveau:
+ * 'progressif'` — toutes les marches — ou `niveau: 4` — la quatrième seule.
+ * `marchesCochees` les relit l'un et l'autre : rien de ce que le professeur a
+ * préparé ne change de sens.
+ */
+export const ANCIEN_PYTHAGORE = { cle: 'niveau' };
+
+/** Deux questions par marche quand on ne sait pas encore la longueur. */
+export const PAR_MARCHE_PYTHAGORE = 2;
+
+/** Les marches cochées, dans l'ordre de l'escalier — jamais vide. */
+export const marchesPythagore = (params) =>
+    marchesCochees(params, MARCHES_PYTHAGORE, ANCIEN_PYTHAGORE);
+
+/**
+ * LE NIVEAU À POSER pour la question numéro `rang` (1 pour la première).
+ *
+ * C'est toujours l'ESCALIER qui enseigne — on ne demande jamais deux choses
+ * nouvelles à la fois —, mais l'escalier ne passe plus que par les marches
+ * cochées : la 4 puis la 6, sans la 5, si c'est ce qu'on travaille
+ * aujourd'hui. Elles se partagent l'exercice comme partout ailleurs
+ * (`decoupeMarches`), et la barre du panneau le montre.
  *
  * @param {number} rang   1 pour la première question
  * @param {number} total  nombre de questions de l'exercice
  */
-export function niveauProgressif(rang, total) {
-    const n = Math.max(1, Number(total) || 10);
-    const r = Math.max(1, Math.min(n, Number(rang) || 1));
-    const parMarche = Math.max(1, Math.floor(n / NIVEAUX.length));
-    const i = Math.min(NIVEAUX.length - 1, Math.floor((r - 1) / parMarche));
-    return NIVEAUX[i];
-}
-
-/** Le niveau à poser : une marche fixe, ou celle où l'escalier est arrivé. */
 export function niveauPour(params, rang, total) {
-    return (params && params.niveau === 'progressif')
-        ? niveauProgressif(rang, total)
-        : niveauDe(params && params.niveau);
+    const r = Math.max(1, Math.round(Number(rang)) || 1);
+    return niveauDe(marcheAuRang(r - 1, marchesPythagore(params), total, params,
+        PAR_MARCHE_PYTHAGORE));
 }
 
 /**

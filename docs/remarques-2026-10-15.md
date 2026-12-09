@@ -14170,3 +14170,35 @@ une fonction, en capitales), les phrases sous les onglets d'une classe
 (« TROIS FOIS PAR AN… »), la note « Signaler un problème » (392 signes) et celle
 de « Dispenser toute la classe » (332 signes). Réécrites : les deux
 inventaires disent maintenant 0.
+
+### 145. Choisir ses marches partout, pas seulement dans certains exercices — 9 décembre
+
+> « dans les exercices avec les marches, on ne peut sélectionner les marches,
+> alors que pour d'autres, on peut sélectionner (par exemple je peux avoir
+> envie de faire la marche 4 et 6) »
+
+Capture : « Le Théorème de Pythagore », réglage « Niveau » en MENU
+(« Progressif — les 6 marches à la suite », puis 1 à 6) — on en prend une, ou
+toutes. D'autres exercices ont déjà la liste à cocher des marches. Il faut la
+liste à cocher partout où il y a des marches : la 4 et la 6, sans les autres.
+
+**Fait (v1376).** Mesuré d'abord sur tout le catalogue (`tools/tmp/r145inventaire.mjs`) :
+cinquante menus de niveau, et UN SEUL dont les options sont les marches d'un même
+escalier — Pythagore. Tous les autres exercices à marches avaient déjà les cases ;
+les menus restants disent une difficulté, un point de départ (« Commencer au
+niveau »), ou la force de l'ordinateur. Pythagore passe au mécanisme commun : six
+cases, la barre qui partage les questions, la borne qu'on tire. Un parcours
+enregistré avec « Progressif » garde les six marches, un parcours « niveau 4 » garde
+la 4 seule. La feuille imprimée suit : la 4 seule imprime des hypoténuses, la 5
+seule des côtés de l'angle droit.
+
+En le mesurant, un défaut que la conversion faisait naître : la bulle de la barre
+montre une vraie question par marche, tirée au générateur — celui de la FEUILLE, qui
+n'écrit que des calculs. Pour la marche 1, elle disait « Calcule NP. » alors que
+l'élève y montre l'hypoténuse du doigt. Les marches 1, 2, 3 et 6 montrent donc la
+consigne du jeu ; la 4 et la 5 gardent leur calcul, avec ses nombres.
+
+`node tools/marchesPythagore.mjs` : avant, le panneau n'a aucune case (la sonde
+attend dix secondes et s'arrête) ; après, 11 points verts — six cases, la 4 et la 6
+seules cochées, la bulle juste sur chaque marche, et dans le jeu la première question
+de la marche 4.

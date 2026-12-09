@@ -106,7 +106,7 @@ test('les cinq réglages qui manquaient sont sur la fiche', () => {
     const attendus = {
         'logi-logigramme': 'theme',        // l'histoire : boulangerie ou cirque
         'logi-futoshiki': 'difficulte',
-        'geo-pythagore': 'niveau',
+        'geo-pythagore': 'marches',
         'geo-mat-echecs': 'depart',
         'calc-mathodu': 'operations'
     };

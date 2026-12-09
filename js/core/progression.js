@@ -92,7 +92,16 @@ export function normaliserMarches(brutes) {
         return {
             id: String(m.id !== undefined ? m.id : i),
             nom: String(m.nom || m.titre || m.label || m.id || i),
-            groupe: m.groupe !== undefined ? m.groupe : (m.temps || null)
+            groupe: m.groupe !== undefined ? m.groupe : (m.temps || null),
+            // CE QUE L'ÉLÈVE FAIT SUR CETTE MARCHE, quand le générateur ne sait
+            // pas le montrer. La bulle de la barre tire d'ordinaire une vraie
+            // question au générateur de l'exercice ; mais celui de Pythagore
+            // est celui de la FEUILLE, qui n'écrit que des calculs, et il
+            // répondait « Calcule NP. » pour la marche où l'élève montre
+            // l'hypoténuse du doigt (mesuré, remarque 145). Une marche qui
+            // porte `apercu` le dit elle-même. Absent, la clé n'existe pas :
+            // rien ne change pour les autres listes.
+            ...(m.apercu ? { apercu: String(m.apercu) } : {})
         };
     });
 }
