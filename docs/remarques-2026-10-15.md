@@ -14029,3 +14029,21 @@ proposition de dessin est posée DANS l'application (une feuille de style
 injectée par la sonde), photographiée sur de vrais exercices — nombres,
 fractions en colonnes, phrases —, au poste et au téléphone, au repos, juste
 et faux. Une page où Rémy choisit, et qui exporte son choix en JSON.
+
+
+### 138. Une seule couleur, et D2 décliné — 9 décembre
+
+> « j'aime bien ce que l'on a déjà, les pastilles et l'encre, propose moi
+> d'autre choses encore »
+
+> « tu as raison sur les couleurs, il ne faut pas mettre différente couleur,
+> par contre reste sur D2 et teste des variations comme moins d'arrondis par
+> exemple »
+
+Deuxième tour de la remarque 137 : six maquettes de plus, dont D2 (l'encre
+retouchée : fond à peine violet, ombre de touche) que j'avais conseillée. Une
+couleur par proposition est écartée : les teintes finissent par vouloir dire
+quelque chose (un vert d'eau se lit « juste » avant qu'on ait répondu) et se
+disputent avec les couleurs des figures. Troisième tour : D2 seule, déclinée
+— moins d'arrondi (trois degrés), un trait plus fin, un fond et une encre
+plus marqués.
