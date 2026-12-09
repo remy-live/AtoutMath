@@ -31,6 +31,9 @@ const CSS = sansCommentairesCss(lire('css/games.css'));
 const PHP = lire('api/index.php');
 const APP = sansCommentaires(lire('js/app.js'));
 const EC = sansCommentaires(lire('js/ui/espaceClasses.js'));
+const RPD = sansCommentaires(lire('js/ui/reglagesParDefaut.js'));
+const BUILDER = sansCommentaires(lire('js/ui/builder.js'));
+const INDEX = lire('index.html');
 
 /** Toutes les règles du fichier, @media compris : { selecteur, corps }. */
 function regles(css) {
@@ -131,14 +134,32 @@ test('chaque règle de COULEUR des dessins laisse la cible du robot tranquille',
 // ── 5 · DU MENU DU PROFESSEUR JUSQU'À L'ÉCRAN ───────────────────────────────
 
 test('le choix du professeur va au serveur, puis au cache, puis à la page', () => {
-    const i = EC.indexOf('reglagesDuSite({ boutonsReponse:');
-    assert.ok(i > 0, 'le menu n\'écrit plus le réglage au serveur');
-    // JUSQU'AU MENU SUIVANT, celui du décor : le premier `return;` est celui
-    // de la branche d'erreur, et la lecture s'y arrêterait trop tôt.
-    const suite = EC.slice(i, EC.indexOf("closest('[data-decor-moment]')", i));
-    assert.match(suite, /noterReglagesSite\(vue\.reglagesSite\)/,
+    // DANS LA FENÊTRE « Réglages par défaut » (remarque 140), par le seul
+    // chemin d'écriture des trois menus.
+    assert.match(RPD, /enregistrer\(\{ boutonsReponse: boutons\.value \}\)/,
+        'le menu n\'écrit plus le réglage au serveur');
+    const i = RPD.indexOf('const enregistrer = async (changement) => {');
+    assert.ok(i > 0, 'le chemin d\'écriture commun a disparu');
+    const fonction = RPD.slice(i, RPD.indexOf('\n    };', i));
+    assert.match(fonction, /reglagesDuSite\(changement\)/);
+    assert.match(fonction, /noterReglagesSite\(reglages\)/,
         'sans le cache, `reglageSite` relit l\'ancienne valeur sur ce poste');
-    assert.match(EC, /<select class="cfg-input" data-boutons-reponse/);
+    assert.match(RPD, /<select class="cfg-input" data-boutons-reponse/);
+});
+
+test('les réglages par défaut s\'ouvrent depuis Préparer → Réglages, et depuis « Mes classes »', () => {
+    // Rémy, remarque 140 : « J'aurais mis aussi les réglages par défaut dans
+    // réglage sur la fenetre professeur ».
+    assert.match(BUILDER, /const OUTILS = \['btn-reglages-defaut',/,
+        'la ligne « Réglages par défaut » manque au menu Réglages (ou n\'est plus en tête)');
+    assert.match(INDEX, /<button id="btn-reglages-defaut"[^>]*title="Réglages par défaut : /);
+    assert.match(BUILDER, /import\('\.\/reglagesParDefaut\.js'\)\s*\n?\s*\.then\(m => m\.ouvrirReglagesParDefaut\(\)\)/);
+    // ET LE RENVOI DE « Mes classes » OUVRE LA MÊME : un crochet absent de la
+    // liste du répartiteur désigne un bouton qui se clique et ne fait rien.
+    assert.match(EC, /\[data-reglages-defaut\]/);
+    assert.match(EC, /if \(d\.reglagesDefaut !== undefined\) \{\s*\n\s*import\('\.\/reglagesParDefaut\.js'\)/);
+    assert.ok(!/data-boutons-reponse|data-decor-moment|data-ecran-eleve/.test(EC),
+        'un second menu dans « Mes classes » ferait deux façons d\'écrire le même réglage');
 });
 
 test('l\'écran applique le dessin au démarrage ET quand les réglages du site changent', () => {

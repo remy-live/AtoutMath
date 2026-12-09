@@ -152,11 +152,17 @@ test('LE PROFESSEUR VOIT LES SEIZE, PAS LES CINQ D’AVANT', () => {
     // monde demandait d'éditer deux listes, et celle qu'on oublie est toujours
     // celle qu'on ne regarde pas : il aurait eu quatre décors là où l'élève en
     // voyait seize, sans un mot.
-    assert.ok(!/\['noel', '🎄 Noël'\]/.test(EC),
-        'la liste du professeur ne doit plus être une copie');
-    assert.match(EC, /decorsDeLaFamille/,
+    //
+    // REMARQUE 140 : le menu a quitté « Mes classes » pour la fenêtre
+    // « Réglages par défaut ». On lit les deux : aucune copie nulle part.
+    const RPD = lire('js/ui/reglagesParDefaut.js');
+    for (const [nom, src] of [['Mes classes', EC], ['Réglages par défaut', RPD]]) {
+        assert.ok(!/\['noel', '🎄 Noël'\]/.test(src),
+            `la liste du professeur ne doit plus être une copie (${nom})`);
+    }
+    assert.match(RPD, /decorsDeLaFamille/,
         'elle doit venir de là où les décors sont déclarés');
-    assert.match(EC, /<optgroup label="\$\{titre\}"/,
+    assert.match(RPD, /<optgroup label="\$\{esc\(titre\)\}"/,
         'et les deux familles doivent y être séparées, comme les deux rangées de l’élève');
 });
 

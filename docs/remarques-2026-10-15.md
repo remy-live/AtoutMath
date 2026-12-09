@@ -14073,3 +14073,66 @@ dégradé de la bulle. Mesuré d'un vrai clic avant (`tools/boutonsReponse.mjs`
 par `avantApres`) : la vérification « la bulle fausse devient rouge » échouait ; après, la
 faute se voit sur la bulle — rouge dans l'ancien dessin, en pointillés rouges
 dans le conseil, et elle reste à l'écran pendant que l'élève cherche la bonne.
+
+### 140. Les bulles d'aide : un recouvrement, des blocs illisibles, et les réglages par défaut à leur place — 9 décembre
+
+> « pb de recouvrement. Et de manière générale, au niveau des aides. Ca fait
+> des gros blocs illisibles. Il faudrait revoir le texte et la pagination.
+> J'aurais mis aussi les réglages par défaut dans réglage sur la fenetre
+> professeur »
+
+Deux captures de « Préparer » :
+
+1. Le menu du bouton « Réglages : chapitres, accès aux jeux, données » s'ouvre
+   coupé à gauche (« rganiser mes chapitres », « ccès aux jeux ») et la bulle
+   du bouton reste posée PAR-DESSUS le menu ouvert.
+2. La bulle du badge « Donné à 6B et 6E · on peut ajouter à la fin » : un bloc
+   de quatorze lignes, centré, avec des phrases entières EN CAPITALES —
+   illisible d'un regard, qui est pourtant le seul regard qu'on donne à une
+   bulle.
+
+Trois demandes : réparer le recouvrement ; revoir le TEXTE et la MISE EN PAGE
+des bulles d'aide partout ; et ranger les réglages par défaut du site (décor
+du moment, écran de l'élève, boutons de réponse…) dans les réglages de la
+fenêtre du professeur.
+
+### 141. Bubble Math change de taille au premier tir — 9 décembre
+
+> « au premier tir de bubble math, la dimension du jeu change »
+
+Le plateau doit garder ses dimensions du premier dessin à la fin de la partie :
+un jeu de visée qui se redimensionne au moment où l'on tire déplace la cible
+sous le doigt.
+
+### 142. Bomber-Math sans défiler, à l'écran comme à la tablette — 9 décembre
+
+> « je ne veux pas scroller pour bomber math, sur écran ou tablette »
+> « regarde la place dispo dans la fenetre »
+
+L'arène doit se régler sur la place que la fenêtre laisse réellement — hauteur
+comprise — et non sur une largeur seule : sur un poste ou une tablette, toute
+la partie se joue sans faire défiler la page.
+
+### 143. Divi-Bulles : l'appui long choisit le diviseur, l'appui court tire — 9 décembre
+
+> « pour le divi bulle, l'appui long avec la souris propose les choix, on
+> choisit et l'appui court, fait le tir et on voit évidemment ce que l'on a
+> sélectionné comme diviseur »
+
+Deux gestes, deux sens : un appui LONG (à la souris aussi) ouvre le choix des
+diviseurs ; un appui COURT tire. Le diviseur choisi reste affiché en
+permanence, là où l'on vise.
+
+### 144. PRISMA : le nombre de possibilités et de gemmes dans les réglages — 9 décembre
+
+> « il faudrait pour prima que je puisse définir le nombre de possibilités le
+> nombre de gems dans les paramètres »
+
+Deux réglages de l'étape, posés par le professeur dans les paramètres de
+l'exercice PRISMA : combien de possibilités (de propositions) et combien de
+gemmes.
+
+> « et aussi le mode (pont calcul, arc celeste...) avec un apercu »
+
+Et le MODE de PRISMA (le pont du calcul, l'arc céleste…) en réglage aussi,
+avec un aperçu de chaque mode pour choisir sur ce qu'on voit.

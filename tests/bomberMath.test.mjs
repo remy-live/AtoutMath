@@ -22,7 +22,7 @@ import {
 import { valeurDExpression as valeur, sansCommentaires } from './helpers.mjs';
 import { SKILLS } from '../js/data/skills.js';
 import { calculExercises as CALCUL } from '../js/data/calcul.js';
-import { CASE_MIN, zoneDeTexte } from '../js/games/bomberMathMoteur.js';
+import { CASE_MIN, zoneDeTexte, LARGEUR_TELEPHONE, dispositionLarge } from '../js/games/bomberMathMoteur.js';
 
 const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -320,4 +320,44 @@ test('LE HÉROS N\'EST PLUS CELUI D\'UN JEU EXISTANT', () => {
     for (const couleur of ['#fde68a', '#e11d48', '#f43f5e', '#fecdd3']) {
         assert.ok(!corps.includes(couleur), `le héros porte encore ${couleur}`);
     }
+});
+
+// ── REMARQUE 142 : TOUTE L'ARÈNE, SANS DÉFILER, SUR UN POSTE OU UNE TABLETTE ──
+//
+// Rémy : « je ne veux pas scroller pour bomber math, sur écran ou tablette »,
+// puis « regarde la place dispo dans la fenetre ». MESURÉ avant, à 1430 × 732
+// (`tools/tmp/r142jeu.mjs`) : 494 px de haut pour onze rangées, le moteur
+// passait en mode « téléphone » et l'arène défilait ; après, bandeau à gauche,
+// cases de 55 px et arène entière.
+
+test('LA DISPOSITION LARGE SE DÉCIDE SUR LA BOÎTE DU JEU', () => {
+    // Sa fenêtre, le poste 1280 × 720, une tablette couchée (4/3) : large.
+    assert.ok(dispositionLarge(1390, 622));
+    assert.ok(dispositionLarge(1240, 610));
+    assert.ok(dispositionLarge(984, 658));
+    // Une tablette debout, un téléphone, une boîte presque carrée : non.
+    assert.ok(!dispositionLarge(780, 1070));
+    assert.ok(!dispositionLarge(350, 700));
+    assert.ok(!dispositionLarge(1000, 900));
+    // Et la classe est posée d'après la taille de #app, par un observateur.
+    assert.match(MOTEUR, /this\.app\.classList\.toggle\('bm-large', dispositionLarge\(r\.width, r\.height\)\)/);
+    assert.match(MOTEUR, /this\.observateurDisposition\.observe\(this\.app\)/);
+});
+
+test('HORS DU TÉLÉPHONE, L\'ARÈNE TIENT TOUJOURS : ELLE NE DÉFILE PAS', () => {
+    const i = MOTEUR.indexOf('resizeCanvas() {');
+    const corps = MOTEUR.slice(i, MOTEUR.indexOf('\n    }', i));
+    // La case « tient tout » dès qu'on n'est pas au téléphone — même sous CASE_MIN.
+    assert.match(corps, /const auTelephone = this\.app && this\.app\.getBoundingClientRect\(\)\.width < LARGEUR_TELEPHONE;/);
+    assert.match(corps, /if \(rawTile >= CASE_MIN \|\| !auTelephone\) \{\s*this\.tileSize = Math\.max\(16, rawTile\);/,
+        'sur un poste, l\'arène repasserait en mode « téléphone » et défilerait');
+    // Une tablette debout (780 px de jeu) n'est PAS un téléphone.
+    assert.ok(LARGEUR_TELEPHONE <= 760);
+});
+
+test('EN DISPOSITION LARGE, LE BANDEAU EST À GAUCHE ET L\'ARÈNE PREND TOUTE LA HAUTEUR', () => {
+    const STYLE = lire('js/games/bomberMathMoteur.js');
+    assert.match(STYLE, /#app\.bm-large \{\s*\n\s*display: grid;\s*\n\s*grid-template-columns: clamp\(220px, 22%, 290px\) minmax\(0, 1fr\);/);
+    assert.match(STYLE, /#app\.bm-large #hud \{\s*\n\s*grid-column: 1; grid-row: 1;/);
+    assert.match(STYLE, /#app\.bm-large #arena-wrapper \{ grid-column: 2; grid-row: 1; \}/);
 });

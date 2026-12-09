@@ -12594,6 +12594,22 @@ body.teacher-mode #view-accordion summary:active { cursor: grabbing; }
     .outils-menu { min-width: min(268px, 82vw); max-width: calc(100vw - 16px); }
 }
 
+/* --- La fenêtre des réglages par défaut (remarque 140) ----------------------
+   Trois réglages, trois blocs pareils : le nom, le menu, une phrase courte
+   dessous. Rémy, dans la même remarque : « Ca fait des gros blocs
+   illisibles » — on n'en refait pas un ici. */
+.rpd { display: flex; flex-direction: column; gap: 14px; }
+.rpd-chapeau { margin: 0; font-size: .92rem; line-height: 1.45; color: var(--text-muted); }
+.rpd-etat { margin: 0; font-size: .88rem; font-style: italic; color: var(--text-muted); }
+.rpd-etat--erreur { font-style: normal; font-weight: 600; color: var(--danger-texte); }
+.rpd-bloc {
+    display: flex; flex-direction: column; gap: 6px;
+    padding-top: 12px; border-top: 1px solid var(--border);
+}
+.rpd-ligne { display: flex; flex-direction: column; gap: 6px; }
+.rpd-nom { font-size: .95rem; font-weight: 700; color: var(--text-main); }
+.rpd-note { margin: 0; max-width: 60ch; font-size: .84rem; line-height: 1.45; color: var(--text-muted); }
+
 /* --- Le parcours se lit d'un coup d'œil -------------------------------------
    Trois manques, trois réponses : on ne savait pas si c'était enregistré, une
    étape ne disait que son titre, et rien ne disait si la séance tenait dans

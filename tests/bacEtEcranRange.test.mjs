@@ -151,18 +151,20 @@ test('ET LA ZONE DU PROFESSEUR MET LE CACHE À JOUR', () => {
     // `reglageSite` lit le CACHE local, pas la réponse du serveur — un réglage
     // enregistré sans `noterReglagesSite` ne vaut rien sur le poste où on
     // vient de le poser.
-    const i = EC.indexOf("reglagesDuSite({ ecranDeLEleve:");
-    assert.notEqual(i, -1, 'le réglage a disparu de la zone du professeur');
-    // ON S'ARRÊTE AU GESTIONNAIRE SUIVANT. Une fenêtre de 900 caractères
-    // attrapait le `noterReglagesSite` du DÉCOR, écrit juste en dessous : cette
-    // épreuve est passée au vert avec le défaut remis, et `epreuveTombe` l'a
-    // dit. Une épreuve qui lit par-dessus la cloison ne garde rien.
-    const fin = EC.indexOf("data-decor-moment", i);
-    const bloc = EC.slice(i, fin > i ? fin : i + 900);
-    // ON VISE L'APPEL, PAS LE NOM. Le commentaire juste au-dessus explique
-    // pourquoi `noterReglagesSite` est là — et il contient donc le mot. Retirer
-    // l'appel laissait le commentaire, et l'épreuve restait verte : deuxième
-    // fois en cinq minutes que ce fichier donne une assurance qui n'existe pas.
-    assert.match(bloc, /noterReglagesSite\(vue\.reglagesSite\)/,
+    //
+    // REMARQUE 140 : le réglage vit dans la fenêtre « Réglages par défaut »,
+    // où les trois menus passent par UN chemin d'écriture, `enregistrer`. On
+    // vérifie donc les deux moitiés : l'écran de l'élève passe par lui, et lui
+    // met le cache à jour.
+    const RPD = lire('js/ui/reglagesParDefaut.js');
+    assert.match(RPD, /enregistrer\(\{ ecranDeLEleve: ecran\.value \}\)/,
+        'le réglage a disparu de la fenêtre du professeur');
+    const i = RPD.indexOf('const enregistrer = async (changement) => {');
+    assert.notEqual(i, -1, 'le chemin d\'écriture commun a disparu');
+    // ON LIT LA FONCTION, PAS UNE FENÊTRE DE CARACTÈRES : jusqu'à sa fin.
+    const bloc = RPD.slice(i, RPD.indexOf('\n    };', i));
+    // ON VISE L'APPEL, PAS LE NOM : le commentaire de tête du fichier
+    // explique pourquoi `noterReglagesSite` est là, et contient donc le mot.
+    assert.match(bloc, /noterReglagesSite\(reglages\)/,
         'sans cela, le professeur pose le réglage et ne le voit pas prendre');
 });

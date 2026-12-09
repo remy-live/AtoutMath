@@ -90,8 +90,6 @@ import {
 import { noterReglagesSite } from '../core/reglagesSite.js';
 // LES DÉCORS VIENNENT DE LÀ OÙ ILS SONT DÉCLARÉS, pas d'une copie : la liste
 // du professeur et les boutons de l'élève doivent montrer les mêmes.
-import { decorsDeLaFamille } from './pathView.js';
-import { DESSINS_BOUTONS } from './boutonsReponse.js';
 import { adresseAdmin } from './classesServeur.js';
 import { adresseDuPoste } from './posteEleve.js';
 import { versionLisible } from '../core/versionDuSite.js';
@@ -468,63 +466,9 @@ export async function ouvrirEspaceClasses() {
             });
             return;
         }
-        // LE DÉCOR DU MOMENT — un menu, pas un interrupteur : il a cinq états.
-        // On croit le SERVEUR et non le menu, comme pour les trois
-        // interrupteurs au-dessus : la route rend ce qu'elle a écrit.
-        const ecran = e.target.closest('[data-ecran-eleve]');
-        if (ecran) {
-            reglagesDuSite({ ecranDeLEleve: ecran.value }).then((r) => {
-                if (r.erreur) { showToast(r.erreur, 'error'); return; }
-                vue.reglagesSite = r.reglages || vue.reglagesSite;
-                // `noterReglagesSite` MET LE CACHE À JOUR, et sans lui le
-                // réglage ne vaut rien sur CE poste : `reglageSite` lit le
-                // cache local, pas la réponse du serveur. Mesuré — le serveur
-                // répondait « kiosque » et le navigateur relisait « ».
-                noterReglagesSite(vue.reglagesSite);
-                // ON L'APPLIQUE TOUT DE SUITE SUR CE POSTE AUSSI : le
-                // professeur doit voir que son geste a pris, et `modeKiosque`
-                // ne s'applique jamais à lui — donc rien ne bouge chez lui.
-                import('./ecranDeLEleve.js')
-                    .then(m => m.appliquerEcranDeLEleve()).catch(() => {});
-                showToast(ecran.value === 'kiosque'
-                    ? 'Les élèves travailleront en plein écran, sans le profil.'
-                    : 'Les élèves retrouvent leur écran habituel.');
-            });
-            return;
-        }
-        // LE DESSIN DES BOUTONS DE RÉPONSE (remarque 139). Même chemin que le
-        // décor : on croit la réponse du serveur, on la range, et
-        // `noterReglagesSite` prévient la page — qui redessine l'aperçu,
-        // puisqu'il porte les vraies classes.
-        const boutons = e.target.closest('[data-boutons-reponse]');
-        if (boutons) {
-            reglagesDuSite({ boutonsReponse: boutons.value }).then((r) => {
-                if (r.erreur) { showToast(r.erreur, 'error'); return; }
-                vue.reglagesSite = r.reglages || vue.reglagesSite;
-                noterReglagesSite(vue.reglagesSite);
-                const pris = (vue.reglagesSite && vue.reglagesSite.boutonsReponse) || '';
-                const d = DESSINS_BOUTONS.find(x => x.valeur === pris) || DESSINS_BOUTONS[0];
-                const dit = racine.querySelector('[data-boutons-dit]');
-                if (dit) dit.textContent = d.dit;
-                showToast(`Boutons de réponse : ${d.mot.toLowerCase()}. Vos élèves les verront à leur prochain exercice.`,
-                    'success');
-            });
-            return;
-        }
-        const decor = e.target.closest('[data-decor-moment]');
-        if (decor) {
-            const choisi = decor.value;
-            reglagesDuSite({ decorDuMoment: choisi }).then((r) => {
-                if (r.erreur) { showToast(r.erreur, 'error'); return; }
-                vue.reglagesSite = r.reglages || vue.reglagesSite;
-                noterReglagesSite(vue.reglagesSite);
-                showToast(choisi
-                    ? 'Décor du moment posé. Vos élèves le verront à leur prochaine ouverture.'
-                    : 'Décor retiré : les parcours reprennent les couleurs du logiciel.',
-                    'success');
-            });
-            return;
-        }
+        // LES RÉGLAGES PAR DÉFAUT (décor, écran de l'élève, boutons de réponse)
+        // ne s'écrivent plus d'ici : ils ont leur fenêtre (remarque 140), et le
+        // bouton `[data-reglages-defaut]` de « Mes classes » l'ouvre.
         // ── LE PAS SUIT L'EXERCICE DU DÉFI ───────────────────────────────
         //
         // RÉMY : « pour le défi, quand ce sont des exercices à pas, je ne peux
@@ -1011,7 +955,7 @@ function inscriptionHtml() {
         </button>
     </section>
     ${signalementReglageHtml()}
-    ${decorDuMomentHtml()}`;
+    ${reglagesParDefautRenvoiHtml()}`;
 }
 
 /**
@@ -1055,124 +999,25 @@ function signalementReglageHtml() {
 }
 
 /**
- * L'ÉCRAN RANGÉ DE L'ÉLÈVE — plein écran, et pas de profil.
+ * LES RÉGLAGES PAR DÉFAUT ONT LEUR FENÊTRE — remarque 140.
  *
- * RÉMY : « on peut aussi envisager que ce soit plein écran (en option là où on
- * choisit le thème) où l'élève n'a pas accès à son profil ».
+ * Rémy : « J'aurais mis aussi les réglages par défaut dans réglage sur la
+ * fenetre professeur ». Le décor du moment, l'écran de l'élève et les boutons
+ * de réponse vivaient ici, sous les cartes des classes ; ils sont dans
+ * Préparer → Réglages → « Réglages par défaut » (`reglagesParDefaut.js`).
  *
- * POURQUOI JUSTE SOUS LE DÉCOR, et non dans un bloc à lui : c'est l'endroit
- * qu'il a nommé, et c'est le bon — les deux réglages répondent à la même
- * question, « de quoi l'écran de mes élèves a-t-il l'air cette semaine ? », et
- * se changent au même moment, en début de période.
- *
- * ON NE PROMET PAS UN VERROU, ET LA PHRASE LE DIT. Un navigateur se quitte,
- * un onglet se change : aucune page web ne peut l'empêcher. Écrire « l'élève
- * ne peut plus sortir » serait un mensonge qui se découvrirait en classe, le
- * jour où quelqu'un sortirait.
+ * UN BOUTON RESTE ICI, et il ouvre LA MÊME fenêtre : qui a pris l'habitude de
+ * les chercher dans « Mes classes » doit les y trouver encore — mais une seule
+ * fenêtre les écrit, donc une seule façon de les écrire.
  */
-function ecranDeLEleveHtml(su) {
-    const actuel = (vue.reglagesSite && vue.reglagesSite.ecranDeLEleve) || '';
-    const choix = [['', 'Écran normal'], ['kiosque', 'Plein écran, sans le profil']];
-    return `
-        <label class="ec-champ-ligne">
-            <span class="ec-champ-mot">L'écran de l'élève</span>
-            <select class="cfg-input" data-ecran-eleve ${su ? '' : 'disabled'}>
-                ${choix.map(([v, mot]) => `<option value="${v}"${
-        v === actuel ? ' selected' : ''}>${mot}</option>`).join('')}
-            </select>
-        </label>
-        <p class="ec-note ec-note--bloc">« Plein écran, sans le profil » range l'écran de vos
-           élèves : la page prend tout l'écran au premier geste, et l'onglet « Profil » n'est
-           plus proposé. Ce n'est pas un verrou — un navigateur se quitte, et aucune page web
-           ne peut l'empêcher. Cela ne change rien à VOTRE écran.</p>`;
-}
-
-/**
- * LE DÉCOR DU MOMENT — « Les deux : un réglage global, et l'élève peut encore
- * jouer. »
- *
- * RÉMY : « j'aimerai bien que ce soit moi qui choissisent le thème ». La
- * question lui a été posée en trois réponses ; c'est celle-ci qu'il a prise.
- *
- * POURQUOI ICI ET NON DANS CHAQUE SÉANCE. Le décor de la séance existe aussi
- * (fenêtre « Mode et barème »), et il reste le dernier mot. Mais changer de
- * saison demanderait alors de rouvrir chaque parcours un par un — « sans
- * avoir à ouvrir chacune », disait la réponse qu'il a choisie. Un réglage de
- * site s'applique d'un coup, y compris aux séances DÉJÀ DONNÉES.
- *
- * ET L'ÉLÈVE GARDE SES BOUTONS. C'est la seconde moitié de son choix : le
- * décor du moment est ce qu'il voit s'il ne touche à rien. S'il préfère
- * Halloween en avril, c'est son écran.
- */
-function decorDuMomentHtml() {
-    const su = vue.reglagesSite !== null;
-    const actuel = (vue.reglagesSite && vue.reglagesSite.decorDuMoment) || '';
-    // LA LISTE VIENT DE `DECORS`, ET C'EST UNE CORRECTION. Elle était recopiée
-    // à la main ici : ajouter un monde demandait d'éditer DEUX listes, et celle
-    // qu'on oublie est toujours celle qu'on ne regarde pas — le professeur
-    // aurait eu quatre décors là où l'élève en voyait seize, sans un mot.
-    //
-    // Les deux familles sont séparées par un `<optgroup>`, comme les deux
-    // rangées de l'élève : une fête a une DATE, un monde n'en a pas.
-    const groupes = [
-        ['Les fêtes', decorsDeLaFamille('fete')],
-        ['Les mondes', decorsDeLaFamille('monde')]
-    ];
-    const option = (v, mot) => `<option value="${v}"${
-        v === actuel ? ' selected' : ''}>${mot}</option>`;
+function reglagesParDefautRenvoiHtml() {
     return `
     <section class="ec-bloc ec-bloc--site">
-        <h3 class="ec-h3">Le décor du moment</h3>
-        <p class="ec-note ec-note--bloc">Il habille le parcours de TOUS vos élèves, y compris
-           les séances déjà données — vous n'avez aucun parcours à rouvrir. L'élève peut
-           encore en changer sur son écran ; une séance qui impose son propre décor
-           (fenêtre « Mode et barème ») l'emporte sur les deux.</p>
-        <label class="ec-champ-ligne">
-            <span class="ec-champ-mot">Décor</span>
-            <select class="cfg-input" data-decor-moment ${su ? '' : 'disabled'}>
-                ${option('', '— Aucun décor —')}
-                ${groupes.map(([titre, liste]) => `<optgroup label="${titre}">${
-        liste.map(d => option(d.id, `${d.icon} ${d.label}`)).join('')}</optgroup>`).join('')}
-            </select>
-        </label>
-        ${ecranDeLEleveHtml(su)}
-        ${boutonsReponseHtml(su)}
+        <h3 class="ec-h3">Les réglages par défaut</h3>
+        <p class="ec-note ec-note--bloc">Le décor du moment, l'écran de l'élève et le dessin
+           des boutons de réponse ont leur fenêtre, aussi dans Préparer → Réglages.</p>
+        <button type="button" class="ec-bouton" data-reglages-defaut>Ouvrir les réglages par défaut</button>
     </section>`;
-}
-
-/**
- * LE DESSIN DES BOUTONS DE RÉPONSE — remarque 139.
- *
- * RÉMY : « par défaut je suis ton conseil mais on pourrait mettre le réglage
- * dans le mode prof au final ».
- *
- * ICI, SOUS LE DÉCOR ET L'ÉCRAN, pour la même raison que l'écran rangé : les
- * trois répondent à « de quoi l'écran de mes élèves a-t-il l'air ? ».
- *
- * UN APERÇU, ET C'EST LE VRAI DESSIN : les mêmes classes que dans un exercice,
- * donc la même feuille de style. Le choix s'applique aussitôt à la page du
- * professeur (`reglages_site` → `appliquerBoutonsReponse`), et l'aperçu change
- * sous ses yeux — on ne choisit pas un dessin sur son nom. Il montre les trois
- * états qui comptent : au repos, la bonne réponse, l'erreur.
- */
-function boutonsReponseHtml(su) {
-    const actuel = (vue.reglagesSite && vue.reglagesSite.boutonsReponse) || '';
-    const choisi = DESSINS_BOUTONS.find(d => d.valeur === actuel) || DESSINS_BOUTONS[0];
-    return `
-        <label class="ec-champ-ligne">
-            <span class="ec-champ-mot">Les boutons de réponse</span>
-            <select class="cfg-input" data-boutons-reponse ${su ? '' : 'disabled'}>
-                ${DESSINS_BOUTONS.map(d => `<option value="${d.valeur}"${
-        d.valeur === actuel ? ' selected' : ''}>${esc(d.mot)}</option>`).join('')}
-            </select>
-        </label>
-        <div class="ec-boutons-apercu" aria-hidden="true">
-            <span class="bubble">42</span>
-            <span class="bubble choice--ok">36</span>
-            <span class="bubble choice--ko">24</span>
-            <span class="prio-btn">un cube</span>
-        </div>
-        <p class="ec-note ec-note--bloc" data-boutons-dit>${esc(choisi.dit)}</p>`;
 }
 
 /** Le pied de page : les deux chemins qu'on ne veut pas cacher. */
@@ -5121,7 +4966,7 @@ async function brancher(e, redessiner) {
         + '[data-mot-eleve], [data-indice-eleve], [data-pause], [data-pause-classe], [data-tout-ouvrir], [data-renommer], [data-vider], [data-supprimer],'
         + '[data-nouveau-prof], [data-retirer-prof], [data-saut], [data-retire],'
         + '[data-profs], [data-reessayer], [data-poste], [data-mur-postes],'
-        + '[data-mode-libre], [data-inscription-libre],'
+        + '[data-mode-libre], [data-inscription-libre], [data-reglages-defaut],'
         + '[data-imposer-rien], [data-mettre-en-cours], [data-ecran-seance],'
         + '[data-session-express], [data-express-apercu], [data-epreuve-auto], [data-echeance],'
         + '[data-profils-classe], [data-profil-eleve],'
@@ -5924,6 +5769,12 @@ async function brancher(e, redessiner) {
                 : 'Le bouton de signalement est retiré des écrans des élèves.',
                 'success');
         });
+        return;
+    }
+
+    // LA MÊME FENÊTRE QUE Préparer → Réglages → « Réglages par défaut ».
+    if (d.reglagesDefaut !== undefined) {
+        import('./reglagesParDefaut.js').then(m => m.ouvrirReglagesParDefaut()).catch(() => {});
         return;
     }
 

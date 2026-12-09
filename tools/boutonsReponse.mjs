@@ -97,13 +97,17 @@ try {
     dire(conseil.faute.texte !== conseil.repos.texte, 'et son texte change de couleur');
     await e.fermer();
 
-    // ── 3 · LE PROFESSEUR CHOISIT, DANS SA ZONE ────────────────────────────
-    console.log('\n── 3 · LE PROFESSEUR CHOISIT « classique » AU MENU ──');
-    await s.page.evaluate(async () => {
-        const { ouvrirEspaceClasses } = await import('./js/ui/espaceClasses.js');
-        await ouvrirEspaceClasses();
-    });
-    await s.page.waitForSelector('[data-boutons-reponse]:not([disabled])', { timeout: 15000 });
+    // ── 3 · LE PROFESSEUR CHOISIT, DANS SES RÉGLAGES ───────────────────────
+    //
+    // PAR LE CHEMIN QUE RÉMY A NOMMÉ (remarque 140) : « J'aurais mis aussi les
+    // réglages par défaut dans réglage sur la fenetre professeur ». Préparer →
+    // le bouton « Réglages » → la ligne « Réglages par défaut », au vrai clic.
+    console.log('\n── 3 · LE PROFESSEUR CHOISIT « classique », DANS PRÉPARER → RÉGLAGES ──');
+    await s.poserParcours(['calc-add']);
+    await dormir(500);
+    await s.cliquer('#btn-outils-prof', 'le bouton Réglages de Préparer');
+    await s.page.locator('#outils-menu .outils-item', { hasText: 'Réglages par défaut' }).click();
+    await s.page.waitForSelector('.rpd [data-boutons-reponse]:not([disabled])', { timeout: 15000 });
     await s.doitEtreUnique('[data-boutons-reponse]', 'le menu du dessin des boutons');
     const apercuAvant = await habitDe(s, '.ec-boutons-apercu .bubble');
     await s.page.selectOption('[data-boutons-reponse]', 'classique');
@@ -121,7 +125,19 @@ try {
     dire(chezLeProf.attribut === 'classique', 'sa propre page prend le dessin aussitôt');
     dire(!apercuAvant.degrade && apercuApres.degrade, 'et l\'aperçu change sous ses yeux');
     dire(/Boutons de réponse/.test(chezLeProf.toast), 'un mot lui dit que c\'est pris');
-    await s.photo('.ec-bloc--site:has([data-boutons-reponse])', 'tools/tmp/boutons-zone-prof.png', 8).catch(() => {});
+    await s.photo('.rpd', 'tools/tmp/boutons-zone-prof.png', 8).catch(() => {});
+    // ON REFERME LA FENÊTRE, puis on vérifie que « Mes classes » mène à la
+    // MÊME : qui les cherchait là doit les y trouver encore.
+    await s.page.locator('.modal-overlay:has(.rpd) .modal-close-btn').click();
+    await dormir(400);
+    await s.page.evaluate(async () => {
+        const { ouvrirEspaceClasses } = await import('./js/ui/espaceClasses.js');
+        await ouvrirEspaceClasses();
+    });
+    await s.cliquer('[data-reglages-defaut]', 'le renvoi de « Mes classes »');
+    await s.page.waitForSelector('.rpd [data-boutons-reponse]:not([disabled])', { timeout: 15000 });
+    const relu = await s.page.$eval('.rpd [data-boutons-reponse]', el => el.value);
+    dire(relu === 'classique', '« Mes classes » ouvre la même fenêtre, et elle relit le choix au serveur');
 
     // ── 4 · L'ÉLÈVE, À SA PROCHAINE OUVERTURE ──────────────────────────────
     console.log('\n── 4 · L\'ÉLÈVE, À SA PROCHAINE OUVERTURE ──');

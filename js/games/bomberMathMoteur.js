@@ -61,6 +61,28 @@ import {
 export const CASE_MIN = 54;
 
 /**
+ * EN DESSOUS DE CETTE LARGEUR DE JEU, ON EST AU TÉLÉPHONE — et là seulement
+ * l'arène défile. Remarque 142, Rémy : « je ne veux pas scroller pour bomber
+ * math, sur écran ou tablette ». MESURÉ avant (`tools/tmp/r142jeu.mjs`) : à
+ * 1430 × 732, sa fenêtre, l'arène avait 494 px de haut pour onze rangées —
+ * 45 px la case, moins que CASE_MIN —, le moteur passait donc en mode
+ * « téléphone » : cases de 54 px et une arène coupée en bas, qui défilait.
+ * Une tablette en mode portrait fait 780 px de jeu : elle reste au-dessus.
+ */
+export const LARGEUR_TELEPHONE = 700;
+
+/**
+ * LA DISPOSITION LARGE : le bandeau passe en colonne À GAUCHE de l'arène, qui
+ * prend alors TOUTE la hauteur. C'est « la place dispo dans la fenêtre » :
+ * l'écran d'un poste est large, et la moitié de sa largeur était vide pendant
+ * que l'arène manquait de hauteur. Il faut au moins 900 px de jeu et un
+ * format nettement couché (1,45 : un 4/3 de tablette y entre, pas un carré).
+ */
+export function dispositionLarge(largeur, hauteur) {
+    return largeur >= 900 && largeur >= 1.45 * hauteur;
+}
+
+/**
  * La place du calcul dans une caisse de `ts` px : le panneau sombre, moins
  * 2 px de chaque côté. Le dessin ET l'épreuve s'en servent.
  */
@@ -712,6 +734,34 @@ export const STYLE_BOMBER = `
     #hud-combo:not(.combo-active) { display: none; }
     #btn-toggle-touch .mot { display: none; }
   }
+
+  /* LA DISPOSITION LARGE (remarque 142) — le bandeau passe À GAUCHE, l'arène
+     prend toute la hauteur. Rémy : « regarde la place dispo dans la
+     fenetre ». MESURÉ à 1430 × 732 : le bandeau du haut prenait 115 px sur
+     622, l'arène 494 — 45 px la case ; à sa gauche et à sa droite, 688 px
+     vides. En colonne, l'arène a 610 px : 55 px la case, toute l'arène. La
+     classe est posée par le moteur d'après la taille du JEU (voir
+     dispositionLarge). Les fenêtres par-dessus (début, pause, fin) sont en
+     position absolue : la grille ne les range nulle part. */
+  #app.bm-large {
+    display: grid;
+    grid-template-columns: clamp(220px, 22%, 290px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  #app.bm-large #hud {
+    grid-column: 1; grid-row: 1;
+    min-height: 0; overflow-y: auto;
+    justify-content: flex-start; gap: 12px;
+    padding: 12px 10px;
+    border-bottom: none; border-right: 2px solid #263559;
+  }
+  #app.bm-large .hud-top-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  #app.bm-large .hud-stats { gap: 6px; }
+  #app.bm-large .hud-actions { justify-content: flex-start; }
+  #app.bm-large .rule-banner { flex-direction: column; align-items: stretch; gap: 10px; padding: 10px; }
+  #app.bm-large .crates-counter { align-self: flex-start; }
+  #app.bm-large #arena-wrapper { grid-column: 2; grid-row: 1; }
+  #app.bm-large #touch-controls { grid-column: 1 / -1; grid-row: 2; }
 `;
 
 /** Le gabarit de sa page (le corps de son <body>), avec « Devant toi » en plus. */
@@ -1123,6 +1173,7 @@ export function monterBomberMath(racine, options = {}) {
       this.canvas = $('game-canvas');
       this.ctx = this.canvas.getContext('2d');
       this.arenaWrapper = $('arena-wrapper');
+      this.app = $('app');
 
       this.state = 'MENU'; // MENU, PLAYING, PAUSED, GAME_OVER
       this.grade = niveauImpose || '6e';
@@ -1236,9 +1287,14 @@ export function monterBomberMath(racine, options = {}) {
       const availH = Math.max(180, rect.height - 12);
 
       const rawTile = Math.floor(Math.min(availW / COLS, availH / ROWS));
-      if (rawTile >= CASE_MIN) {
-        // Toute l'arène tient, en cases assez grandes : comme sa page.
-        this.tileSize = rawTile;
+      // SUR UN POSTE OU UNE TABLETTE, TOUTE L'ARÈNE TIENT, TOUJOURS. Rémy,
+      // remarque 142 : « je ne veux pas scroller ». Les cases y descendent sous
+      // CASE_MIN plutôt que l'arène ne défile ; la disposition large (bandeau à
+      // gauche) est là pour que cela n'arrive presque jamais.
+      const auTelephone = this.app && this.app.getBoundingClientRect().width < LARGEUR_TELEPHONE;
+      if (rawTile >= CASE_MIN || !auTelephone) {
+        // Toute l'arène tient : comme sa page.
+        this.tileSize = Math.max(16, rawTile);
       } else {
         // AU TÉLÉPHONE : des cases d'au moins CASE_MIN, et l'arène défile.
         // On prend la hauteur quand elle le permet (toute l'arène en hauteur,
@@ -1264,6 +1320,17 @@ export function monterBomberMath(racine, options = {}) {
       // (plein écran du logiciel, barre latérale repliée).
       this.observateur = new ResizeObserver(() => this.resizeCanvas());
       this.observateur.observe(this.arenaWrapper);
+      // LA DISPOSITION SE DÉCIDE SUR LA BOÎTE DU JEU, PAS SUR LA FENÊTRE : dans
+      // l'aperçu « tablette » de Préparer, la fenêtre est large et le jeu ne
+      // l'est pas. Changer de disposition change la place de l'arène, que
+      // l'observateur du dessus voit, et la taille des cases suit.
+      if (this.app) {
+        this.observateurDisposition = new ResizeObserver(() => {
+          const r = this.app.getBoundingClientRect();
+          this.app.classList.toggle('bm-large', dispositionLarge(r.width, r.height));
+        });
+        this.observateurDisposition.observe(this.app);
+      }
 
       // Clavier
       ecouter(window, 'keydown', (e) => {
@@ -3234,6 +3301,7 @@ export function monterBomberMath(racine, options = {}) {
       for (const [cible, type, f, o] of ecouteurs) cible.removeEventListener(type, f, o);
       ecouteurs.length = 0;
       if (game && game.observateur) game.observateur.disconnect();
+      if (game && game.observateurDisposition) game.observateurDisposition.disconnect();
       if (sound.ctx && sound.ctx.state !== 'closed') sound.ctx.close().catch(() => {});
     },
     /** Pour les sondes : le jeu lui-même (état, grille, héros, caisses). */

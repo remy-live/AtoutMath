@@ -755,12 +755,23 @@ function majBoutonsHistorique() {
 // « Mes classes » N'EST PLUS ICI : elle a sa porte, en haut, avec son nom.
 // L'engrenage ne garde que ce qui est vraiment un réglage — ranger ses
 // chapitres, décider de l'accès aux jeux, entrer ou sortir ses données.
-const OUTILS = ['btn-chapitres', 'btn-game-access', 'btn-open-import-export-teacher'];
+//
+// « Réglages par défaut » EN TÊTE (remarque 140) : c'est le seul de la liste
+// qui soit un réglage au sens où Rémy l'entend — ce que voient ses élèves.
+const OUTILS = ['btn-reglages-defaut', 'btn-chapitres', 'btn-game-access', 'btn-open-import-export-teacher'];
 
 function initOutilsMenu() {
     const btn = document.getElementById('btn-outils-prof');
     const menu = document.getElementById('outils-menu');
     if (!btn || !menu) return;
+
+    // LE BOUTON CACHÉ DES RÉGLAGES PAR DÉFAUT ouvre sa fenêtre : la ligne du
+    // menu le clique, comme les trois autres.
+    const defaut = document.getElementById('btn-reglages-defaut');
+    if (defaut) {
+        defaut.onclick = () => import('./reglagesParDefaut.js')
+            .then(m => m.ouvrirReglagesParDefaut()).catch(() => {});
+    }
 
     menu.innerHTML = '';
     OUTILS.forEach(id => {
@@ -793,12 +804,26 @@ function initOutilsMenu() {
     // premier ancêtre qui masque son débordement — ici la colonne du milieu,
     // et sur téléphone il ne restait qu'une bande. En fixe, il ne dépend que
     // de la fenêtre, et on le recale pour qu'il n'en sorte pas.
+    //
+    // ET DANS LE CORPS DE LA PAGE, PAS DANS LA BARRE. Remarque 140, Rémy :
+    // « pb de recouvrement » — capture à l'appui, « rganiser mes chapitres ».
+    // Le fixe ne suffisait pas : un ancêtre de la barre forme sa propre pile,
+    // plus basse que la colonne de gauche, et un enfant ne sort jamais de la
+    // pile de ses parents, quel que soit son `z-index`. MESURÉ à 1430 × 732
+    // (`tools/tmp/r140menu.mjs`) : au bord gauche des trois lignes du menu,
+    // `elementFromPoint` répondait `drill-content` — la colonne passait
+    // devant. Posé dans `<body>`, le menu n'a plus d'autre pile que la sienne.
+    if (menu.parentElement !== document.body) document.body.appendChild(menu);
+    // IL S'OUVRE VERS LA DROITE, depuis le bord gauche du bouton : c'est là
+    // que l'œil l'attend, et c'est là qu'il y a de la place — calé sur le bord
+    // DROIT, il débordait sur la colonne des parcours. On ne le cale à droite
+    // que s'il sortirait de l'écran.
     const placer = () => {
         const r = btn.getBoundingClientRect();
         menu.style.top = `${Math.round(r.bottom + 8)}px`;
         const large = menu.offsetWidth;
-        const gauche = Math.min(r.right - large, window.innerWidth - large - 8);
-        menu.style.left = `${Math.round(Math.max(8, gauche))}px`;
+        const gauche = r.left + large <= window.innerWidth - 8 ? r.left : r.right - large;
+        menu.style.left = `${Math.round(Math.max(8, Math.min(gauche, window.innerWidth - large - 8)))}px`;
     };
 
     btn.onclick = (e) => {

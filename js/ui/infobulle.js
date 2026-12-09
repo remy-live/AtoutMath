@@ -125,6 +125,13 @@ function placer(el) {
 }
 
 function montrer(el) {
+    // UN BOUTON DONT LE MENU EST OUVERT N'A PLUS RIEN À DIRE. Remarque 140,
+    // Rémy : « pb de recouvrement ». MESURÉ (`tools/tmp/r140menu.mjs`) : la
+    // souris qui bouge d'un pixel après le clic passe du bouton à son icône,
+    // `pointerover` repart, et la bulle « Réglages : chapitres, accès aux
+    // jeux, données » revenait se poser par-dessus le menu qu'elle annonçait.
+    // Le menu ouvert EST la réponse à la question que pose la bulle.
+    if (el.getAttribute('aria-expanded') === 'true') return;
     const texte = texteDe(el);
     if (!texte) return;
     fermerInfobulle();
@@ -176,9 +183,18 @@ export function brancherInfobulles(doc = document) {
 
     // AU CLAVIER, SANS DÉLAI : celui qui tabule cherche le nom du bouton, il ne
     // le survole pas par hasard.
+    //
+    // ET SEULEMENT AU CLAVIER. Un clic de souris donne AUSSI le focus au
+    // bouton : sans ce filtre, la bulle s'ouvrait sans délai juste après le
+    // clic — c'est-à-dire par-dessus ce que le clic venait d'ouvrir.
+    // `:focus-visible` est la réponse du navigateur à « ce focus vient-il du
+    // clavier ? » ; on ne la réinvente pas.
     doc.addEventListener('focusin', (e) => {
         const el = porteur(e.target);
-        if (el) montrer(el);
+        if (!el) return;
+        let clavier = true;
+        try { clavier = e.target.matches(':focus-visible'); } catch (err) { /* vieux navigateur : on garde la bulle */ }
+        if (clavier) montrer(el);
     });
     doc.addEventListener('focusout', fermerInfobulle);
 

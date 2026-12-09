@@ -339,15 +339,20 @@ test('ET L\'ORDRE EST : LA SÉANCE, PUIS L\'ÉLÈVE, PUIS LE PROFESSEUR', () => 
     assert.match(moment, /return DECORS\.some\(d => d\.id === v\) \? v : null;/);
 });
 
-test('LE PROFESSEUR LE CHOISIT DANS SA ZONE, ET IL EST DIT CE QU\'IL FAIT', () => {
-    const EC = lire('js/ui/espaceClasses.js');
-    assert.match(EC, /function decorDuMomentHtml\(\) \{/);
-    assert.match(EC, /\$\{decorDuMomentHtml\(\)\}/, 'la section n\'est posée nulle part');
-    assert.match(EC, /data-decor-moment/);
+test('LE PROFESSEUR LE CHOISIT DANS SES RÉGLAGES, ET IL EST DIT CE QU\'IL FAIT', () => {
+    // REMARQUE 140 : le décor du moment a quitté le bas de « Mes classes »
+    // pour la fenêtre « Réglages par défaut » (Préparer → Réglages). Rémy :
+    // « J'aurais mis aussi les réglages par défaut dans réglage sur la
+    // fenetre professeur ».
+    const RPD = lire('js/ui/reglagesParDefaut.js');
+    assert.match(RPD, /function decorHtml\(r, su\) \{/);
+    assert.match(RPD, /\$\{decorHtml\(r, su\)\}/, 'la section n\'est posée nulle part');
+    assert.match(RPD, /data-decor-moment/);
     // ET IL DIT CE QU'IL FAIT. Un menu sans conséquence écrite est un menu
     // qu'on bascule pour voir — celui-ci change l'écran de toute une classe.
-    assert.match(EC, /y compris\s*\n?\s*les séances déjà données/);
-    // On croit le SERVEUR et non le menu : la route rend ce qu'elle a écrit.
-    assert.match(EC, /reglagesDuSite\(\{ decorDuMoment: choisi \}\)/);
-    assert.match(EC, /noterReglagesSite\(vue\.reglagesSite\);/);
+    assert.match(RPD, /y compris\s*\n?\s*les séances déjà données/);
+    // On croit le SERVEUR et non le menu : la route rend ce qu'elle a écrit,
+    // et le cache est mis à jour par le seul chemin d'écriture.
+    assert.match(RPD, /enregistrer\(\{ decorDuMoment: choisi \}\)/);
+    assert.match(RPD, /noterReglagesSite\(reglages\);/);
 });
