@@ -14011,3 +14011,21 @@ par version, le dessin seul, les règles intactes ; chacun photographié avant
 et après au poste (1280 px) et au téléphone (390 px), et les trois harnais
 verts avant chaque livraison. Retouches légères, dites comme telles : les
 Dominos, Nova, le Chasseur de Diviseurs.
+
+
+### 137. Les boutons de réponse des exercices, à maquetter — 9 décembre
+
+> « et quant aux boutons pour les QCM dans presque tous les exercices (pas
+> dans le QCM spécifiquement), on pourrait maquetter aussi »
+
+Ce sont les propositions cliquables de l'activité « choix multiples »
+(`js/core/activities/choice.js`) : les BULLES rondes violettes par défaut
+(`.bubble`), les cartes quand la réponse est une phrase (`.choice-carte`),
+les tuiles des signes et des coordonnées. Le QCM du professeur a son propre
+dessin et n'est pas concerné.
+
+Méthode, celle de la remarque 135 : des maquettes, pas du code livré. Chaque
+proposition de dessin est posée DANS l'application (une feuille de style
+injectée par la sonde), photographiée sur de vrais exercices — nombres,
+fractions en colonnes, phrases —, au poste et au téléphone, au repos, juste
+et faux. Une page où Rémy choisit, et qui exporte son choix en JSON.
