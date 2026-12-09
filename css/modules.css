@@ -7302,11 +7302,15 @@ html:not(.volet-atelier) #student-config-modal .modal-panel-sm-left {
    son libellé : chaque réglage tient sur une ligne. L'empilement précédent
    doublait la hauteur de chaque champ et faisait de la page de réglages un
    long défilement sur iPhone. Seules les puces (multiselect) passent en
-   pleine largeur. */
+   pleine largeur.
+   SAUF LE MENU AUX LONGS LIBELLÉS (cfg-field--long) : il a déjà sa ligne
+   entière, et la borne de 46vw le coupait en plein mot — « Progressive : 2,
+   pui », mesuré à 390 px sur le réglage de l'aide de Pythagore (remarque 148).
+   Le panneau de l'élève levait déjà la borne pour lui. */
 @media (max-width: 520px) {
     .cfg-field { gap: 6px 10px; }
     .cfg-input--num { width: 72px; }
-    .cfg-field:not(.cfg-field--wide) select.cfg-input,
+    .cfg-field:not(.cfg-field--wide):not(.cfg-field--long) select.cfg-input,
     .cfg-field:not(.cfg-field--wide) input[type="text"].cfg-input { width: auto; max-width: 46vw; }
     #student-config-content, #builder-config-content, #builder-policy-content { text-align: left; }
 }

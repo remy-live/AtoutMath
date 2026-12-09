@@ -9,18 +9,18 @@
 //     toujours la dernière version — le cache ne sert que hors ligne.
 //
 // À incrémenter à chaque déploiement pour purger l'ancien cache.
-const CACHE = 'atoutmath-v1319';
+const CACHE = 'atoutmath-v1320';
 
 const NOYAU = [
     './',
     './index.html',
     './manifest.webmanifest',
-    './css/base.css?v=1380',
-    './css/layout.css?v=1380',
-    './css/ui.css?v=1380',
-    './css/games.css?v=1380',
-    './css/components.css?v=1380',
-    './css/modules.css?v=1380',
+    './css/base.css?v=1381',
+    './css/layout.css?v=1381',
+    './css/ui.css?v=1381',
+    './css/games.css?v=1381',
+    './css/components.css?v=1381',
+    './css/modules.css?v=1381',
     './icones/icon-192.png',
     './icones/icon-512.png',
     // LES BIBLIOTHÈQUES, désormais servies avec l'application. Elles sont dans
@@ -62,6 +62,16 @@ const NOYAU = [
     './vendor/prisma/jetbrains-mono-latin-700-normal.woff2',
     './vendor/prisma/jetbrains-mono-latin-800-normal.woff2'
 ];
+
+// LE NUMÉRO DE CETTE VERSION, LU DANS LE NOYAU ET NON RECOPIÉ. Le rituel le
+// monte dans les six feuilles ci-dessus ; une septième occurrence écrite à la
+// main serait fausse au premier oubli, et `tools/version.mjs` refuserait
+// d'ailleurs de monter quoi que ce soit (il en veut six, pas sept).
+const VERSION = (/[?&]v=(\d+)/.exec(NOYAU.join(' ')) || [])[1] || '';
+
+// CE WORKER SAIT-IL QU'IL EST PÉRIMÉ ? Il l'apprend en servant la page : voir
+// `lirePage` et le gestionnaire `fetch`, plus bas.
+let perime = false;
 
 self.addEventListener('install', (e) => {
     e.waitUntil(
@@ -189,8 +199,35 @@ async function garnir(liste) {
     }
 }
 
+/**
+ * LIRE LA PAGE AVANT DE LA RENDRE, POUR Y TROUVER SON NUMÉRO.
+ *
+ * La page vient du réseau ; si elle porte un autre numéro que ce worker, c'est
+ * qu'une version neuve est déployée et que ce worker est l'ANCIEN. Il le note
+ * (`perime`) AVANT que la page demande le moindre module : c'est pourquoi on
+ * lit le corps en entier ici, au lieu d'en lire une copie à côté. La page ne
+ * pèse que 160 Ko, et elle ne s'exécute de toute façon qu'une fois arrivée.
+ *
+ * Une page redirigée, ou qui n'est pas du HTML, est rendue telle quelle : une
+ * réponse refaite perdrait l'adresse de la redirection. Une page sans numéro
+ * (une page à part qui n'en porte pas) ne change rien.
+ */
+async function lirePage(reponse) {
+    const type = reponse.headers.get('content-type') || '';
+    if (reponse.redirected || !/text\/html/i.test(type)) return reponse;
+    const texte = await reponse.text();
+    const v = (/\.css\?v=(\d+)/.exec(texte) || [])[1];
+    if (v && VERSION) perime = (v !== VERSION);
+    return new Response(texte, {
+        status: reponse.status, statusText: reponse.statusText, headers: reponse.headers
+    });
+}
+
 self.addEventListener('message', (e) => {
     const d = e.data;
+    // UN WORKER PÉRIMÉ NE GARNIT PLUS : il rangerait des fichiers NEUFS sous le
+    // nom de l'ANCIENNE version, et son successeur les efface de toute façon.
+    if (perime) return;
     if (d && d.type === 'garnir' && Array.isArray(d.liste)) {
         e.waitUntil(garnir(d.liste));
     }
@@ -293,14 +330,19 @@ self.addEventListener('fetch', (e) => {
 
     const duReseau = () =>
         fetch(demande)
-            .then(reponse => {
+            .then(async reponse => {
+                if (page && reponse && reponse.ok) reponse = await lirePage(reponse);
                 // Copie en cache au passage. LE `catch` N'EST PAS DÉCORATIF :
                 // une écriture de cache peut échouer (quota plein, réponse
                 // partielle), et sans lui l'échec remontait en promesse non
                 // traitée — « Cache.put() encountered a network error », vu
                 // lui aussi dans la console de Rémy. Rater la COPIE n'est pas
                 // rater la réponse : elle est déjà rendue.
-                if (reponse && reponse.ok) {
+                //
+                // PAS DE COPIE DANS UN CACHE PÉRIMÉ : la page neuve rangée
+                // sous l'ancien nom, c'est la page neuve servie hors ligne
+                // avec les modules d'avant — le défaut même qu'on corrige.
+                if (reponse && reponse.ok && !perime) {
                     const copie = reponse.clone();
                     caches.open(CACHE)
                         .then(cache => cache.put(req, copie))
@@ -357,7 +399,31 @@ self.addEventListener('fetch', (e) => {
     const entier = (hit) => hit.arrayBuffer().then(corps => new Response(corps, {
         status: hit.status, statusText: hit.statusText, headers: hit.headers
     }));
-    e.respondWith(page ? duReseau() : caches.open(CACHE)
+    //
+    // ── ET UN WORKER PÉRIMÉ VA AU RÉSEAU ───────────────────────────────────
+    //
+    // « Un cache ne contient que des fichiers d'UNE version », écrit plus
+    // haut, est vrai — mais la PAGE, elle, vient du réseau. Au premier
+    // chargement après un dépôt, elle est donc NEUVE pendant que l'ancien
+    // worker sert les modules de SON cache : page d'une version, code de
+    // l'autre. Et le badge lit son numéro dans la page : il dit « neuf ».
+    //
+    // RÉMY, le 9 décembre, au téléphone : badge « v1380 », et les réglages de
+    // Pythagore montrent encore le menu « Niveau » que la v1376 avait remplacé
+    // par des cases. « Je ne vois pas les marches à sélectionner. »
+    // MESURÉ (tools/sondeVersionMelee.mjs, un vrai dépôt par le rituel) :
+    //     1re ouverture après le dépôt : badge neuf, catalogue D'AVANT
+    //     2e ouverture                 : badge neuf, catalogue neuf
+    // Le nouveau worker prend bien la main quelques secondes plus tard — mais
+    // la page tourne déjà sur l'ancien code, et elle y reste jusqu'au
+    // rechargement suivant. Rien ne le dit à personne.
+    //
+    // Le worker apprend son âge en servant la page (`lirePage`), avant le
+    // premier module. Périmé, il va au réseau pour tout, en revalidant — le
+    // comportement d'avant le cache par version, qui était juste et lent —, et
+    // seulement le temps que son successeur s'installe. Hors ligne, le
+    // `catch` de `duReseau` reprend son cache, qui reste celui d'UNE version.
+    e.respondWith(page || perime ? duReseau() : caches.open(CACHE)
         .then(cache => cache.match(req))
         .then(hit => (hit ? entier(hit) : duReseau()))
         .catch(() => duReseau()));

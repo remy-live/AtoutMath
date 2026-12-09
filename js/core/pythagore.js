@@ -20,7 +20,10 @@
 // Ce module ne connaît ni le DOM ni le SVG : la phrase, les triangles, les
 // égalités, les étapes de calcul, les vérifications.
 
-import { marchesCochees, marcheAuRang } from './progression.js';
+import { marchesCochees, marcheAuRang, zoneDeMarche } from './progression.js';
+import {
+    etatDepart, etatDeMarche, apresReponse, aideSelonEtat, escalierParMarche
+} from './aide.js';
 
 export const THEOREME = {
     id: 'pythagore',
@@ -265,16 +268,60 @@ export function memeEcriture(donne, attendus) {
  * qu'on n'avait jamais eu à produire. Elles n'ont plus qu'UNE case, et c'est
  * la LIGNE ENTIÈRE qui s'y écrit — carrés compris.
  */
-const EXPR = (attendus, aide) => ({ champ: attendus[0], attendus, aide, expression: true });
+const EXPR = (attendus, aide, leurres = []) =>
+    ({ champ: attendus[0], attendus, aide, expression: true, leurres });
+
+/**
+ * LES LEURRES D'UNE LIGNE, rangés du plus instructif au moins — remarque 148.
+ *
+ * Rémy : « comment mettre sur le début du qcm puis clavier ? » Dans les
+ * marches 3, 4 et 5, chaque ligne se CHOISIT d'abord parmi deux, puis parmi
+ * quatre, avant de se taper. À deux propositions, il ne reste que le premier
+ * leurre : il doit donc être L'erreur de la ligne, celle qu'on voit au tableau
+ * — le petit deux perdu, le carré pris pour un double, la racine oubliée.
+ * Chaque leurre porte ce qu'on dit à l'élève qui le choisit : une phrase sur
+ * SON erreur, pas « faux ».
+ *
+ * Ils vivent ICI, à côté de la bonne réponse qu'ils imitent : une liste écrite
+ * dans le jeu finirait par ne plus suivre le calcul.
+ */
+const L = (texte, message) => ({ texte: String(texte), message });
+
+/** Un nombre écrit à la française : « 144,5 », jamais « 144.5 ». */
+const enFrancais = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
+
+/**
+ * L'ADDITION SANS RETENUE : 36 + 64 donne 90 au lieu de 100. C'est l'erreur
+ * de calcul d'une somme de carrés ; `null` quand il n'y a pas de retenue —
+ * le leurre serait alors la bonne réponse.
+ */
+export function sansRetenue(x, y) {
+    let a = Math.abs(Math.round(x)), b = Math.abs(Math.round(y)), r = 0, rang = 1;
+    while (a > 0 || b > 0) {
+        r += ((a % 10 + b % 10) % 10) * rang;
+        a = Math.floor(a / 10); b = Math.floor(b / 10); rang *= 10;
+    }
+    return r === x + y ? null : r;
+}
+
+/** Les leurres de la dernière ligne : « BC = √289 = ? ». */
+const leurresRacine = (carre, longueur) => [
+    L(enFrancais(carre / 2), `La racine carrée n'est pas la moitié : cherche le nombre qui, `
+        + `multiplié par LUI-MÊME, donne ${carre}.`),
+    L(carre, `${carre}, c'est le CARRÉ de la longueur. Il reste la dernière marche : la racine carrée.`),
+    L(longueur + 1, `${longueur + 1} × ${longueur + 1} = ${(longueur + 1) ** 2}, pas ${carre}.`)
+];
 
 export function etapesCalcul(t, chercher) {
     const { hypo, cathetes } = cotesDe(t);
     const [c1, c2] = cathetes;
     const T = (texte) => ({ texte });
-    const C = (champ, aide) => ({ champ, aide });
+    const C = (champ, aide, leurres = []) => ({ champ, aide, leurres });
 
     if (!chercher || chercher === hypo.nom) {
         const carre = c1.longueur ** 2 + c2.longueur ** 2;
+        const [a, b] = [c1.longueur, c2.longueur];
+        const garderCarres = 'Garde les petits deux : ce sont les CARRÉS des longueurs qui s\'ajoutent.';
         return {
             cherche: hypo.nom, resultat: hypo.longueur, carre,
             egalite: `${hypo.nom}² = ${c1.nom}² + ${c2.nom}²`,
@@ -282,24 +329,39 @@ export function etapesCalcul(t, chercher) {
                 { morceaux: [T(`${hypo.nom}² = ${c1.nom}² + ${c2.nom}²`)] },
                 { morceaux: [
                     T(`${hypo.nom}² = `),
-                    EXPR([`${c1.longueur}² + ${c2.longueur}²`, `${c2.longueur}² + ${c1.longueur}²`],
+                    EXPR([`${a}² + ${b}²`, `${b}² + ${a}²`],
                         `Remplace les lettres par les mesures, et garde les carrés : `
-                        + `${c1.nom} mesure ${c1.longueur} cm, ${c2.nom} mesure ${c2.longueur} cm. `
-                        + `Cela s'écrit ${c1.longueur}² + ${c2.longueur}².`)
+                        + `${c1.nom} mesure ${a} cm, ${c2.nom} mesure ${b} cm. `
+                        + `Cela s'écrit ${a}² + ${b}².`,
+                        [
+                            L(`${a} + ${b}`, garderCarres),
+                            L(`(${a} + ${b})²`, 'Ce n\'est pas le carré de la somme : c\'est la somme des deux carrés.'),
+                            L(`${Math.max(a, b)}² − ${Math.min(a, b)}²`, `On cherche l'hypoténuse : on ADDITIONNE les deux carrés.`)
+                        ])
                 ] },
                 { morceaux: [
                     T(`${hypo.nom}² = `),
-                    EXPR([`${c1.longueur ** 2} + ${c2.longueur ** 2}`, `${c2.longueur ** 2} + ${c1.longueur ** 2}`],
-                        `Calcule chaque carré : ${c1.longueur}² c'est ${c1.longueur} × ${c1.longueur}, `
-                        + `pas ${c1.longueur} × 2. Il n'y a plus de petit deux sur cette ligne.`)
+                    EXPR([`${a ** 2} + ${b ** 2}`, `${b ** 2} + ${a ** 2}`],
+                        `Calcule chaque carré : ${a}² c'est ${a} × ${a}, `
+                        + `pas ${a} × 2. Il n'y a plus de petit deux sur cette ligne.`,
+                        [
+                            L(`${2 * a} + ${2 * b}`, `${a}², c'est ${a} × ${a}, pas ${a} × 2.`),
+                            L(`${a} + ${b}`, `Les carrés ont disparu : ${a}² vaut ${a} × ${a}.`),
+                            L(`${2 * a} + ${b ** 2}`, `${a}², c'est ${a} × ${a}, pas ${a} × 2.`)
+                        ])
                 ] },
                 { morceaux: [
                     T(`${hypo.nom}² = `),
-                    C(carre, `${c1.longueur ** 2} + ${c2.longueur ** 2}, c'est la somme des deux carrés.`)
+                    C(carre, `${a ** 2} + ${b ** 2}, c'est la somme des deux carrés.`, [
+                        L(Math.abs(b ** 2 - a ** 2), 'C\'est une addition : ici les deux carrés s\'AJOUTENT.'),
+                        L(sansRetenue(a ** 2, b ** 2) ?? carre - 10, `Refais l'addition ${a ** 2} + ${b ** 2} en posant les retenues.`),
+                        L(carre + 10, `Refais l'addition ${a ** 2} + ${b ** 2} en posant les retenues.`)
+                    ])
                 ] },
                 { morceaux: [
                     T(`${hypo.nom} = `), { racine: carre }, T(' = '),
-                    C(hypo.longueur, `Cherche le nombre qui, multiplié par lui-même, donne ${carre}.`),
+                    C(hypo.longueur, `Cherche le nombre qui, multiplié par lui-même, donne ${carre}.`,
+                        leurresRacine(carre, hypo.longueur)),
                     T(' cm')
                 ] }
             ]
@@ -308,6 +370,7 @@ export function etapesCalcul(t, chercher) {
     const garde = cathetes.find(x => x.nom !== chercher);
     const perdu = cathetes.find(x => x.nom === chercher);
     const carre = hypo.longueur ** 2 - garde.longueur ** 2;
+    const [h, g] = [hypo.longueur, garde.longueur];
     return {
         cherche: perdu.nom, resultat: perdu.longueur, carre,
         egalite: `${hypo.nom}² = ${perdu.nom}² + ${garde.nom}²`,
@@ -318,26 +381,42 @@ export function etapesCalcul(t, chercher) {
             { morceaux: [T(`${perdu.nom}² = ${hypo.nom}² − ${garde.nom}²`)] },
             { morceaux: [
                 T(`${perdu.nom}² = `),
-                EXPR([`${hypo.longueur}² − ${garde.longueur}²`],
+                EXPR([`${h}² − ${g}²`],
                     `Remplace les lettres par les mesures, et garde les carrés : `
-                    + `${hypo.nom} est l'hypoténuse et mesure ${hypo.longueur} cm, ${garde.nom} mesure `
-                    + `${garde.longueur} cm. Cela s'écrit ${hypo.longueur}² − ${garde.longueur}². `
-                    + `L'ordre compte : on SOUSTRAIT.`)
+                    + `${hypo.nom} est l'hypoténuse et mesure ${h} cm, ${garde.nom} mesure `
+                    + `${g} cm. Cela s'écrit ${h}² − ${g}². `
+                    + `L'ordre compte : on SOUSTRAIT.`,
+                    [
+                        L(`${h}² + ${g}²`, `On cherche un côté de l'angle droit : on SOUSTRAIT le carré `
+                            + `connu de celui de l'hypoténuse.`),
+                        L(`${g}² − ${h}²`, `L'hypoténuse d'abord : c'est son carré, le plus grand, dont on retire l'autre.`),
+                        L(`${h} − ${g}`, 'Garde les petits deux : ce sont les CARRÉS des longueurs.')
+                    ])
             ] },
             { morceaux: [
                 T(`${perdu.nom}² = `),
-                EXPR([`${hypo.longueur ** 2} − ${garde.longueur ** 2}`],
-                    `Calcule chaque carré : ${hypo.longueur}² c'est ${hypo.longueur} × ${hypo.longueur}, `
-                    + `et ${garde.longueur}² c'est ${garde.longueur} × ${garde.longueur}. `
-                    + `Il n'y a plus de petit deux sur cette ligne.`)
+                EXPR([`${h ** 2} − ${g ** 2}`],
+                    `Calcule chaque carré : ${h}² c'est ${h} × ${h}, `
+                    + `et ${g}² c'est ${g} × ${g}. `
+                    + `Il n'y a plus de petit deux sur cette ligne.`,
+                    [
+                        L(`${2 * h} − ${2 * g}`, `${h}², c'est ${h} × ${h}, pas ${h} × 2.`),
+                        L(`${h} − ${g}`, `Les carrés ont disparu : ${h}² vaut ${h} × ${h}.`),
+                        L(`${2 * h} − ${g ** 2}`, `${h}², c'est ${h} × ${h}, pas ${h} × 2.`)
+                    ])
             ] },
             { morceaux: [
                 T(`${perdu.nom}² = `),
-                C(carre, `${hypo.longueur ** 2} − ${garde.longueur ** 2} : ici on SOUSTRAIT, le côté cherché est plus court que l'hypoténuse.`)
+                C(carre, `${h ** 2} − ${g ** 2} : ici on SOUSTRAIT, le côté cherché est plus court que l'hypoténuse.`, [
+                    L(h ** 2 + g ** 2, 'C\'est une soustraction : on RETIRE le carré connu de celui de l\'hypoténuse.'),
+                    L(carre + 10, `Refais la soustraction ${h ** 2} − ${g ** 2} en posant les retenues.`),
+                    L(carre - 10, `Refais la soustraction ${h ** 2} − ${g ** 2} en posant les retenues.`)
+                ])
             ] },
             { morceaux: [
                 T(`${perdu.nom} = `), { racine: carre }, T(' = '),
-                C(perdu.longueur, `Cherche le nombre qui, multiplié par lui-même, donne ${carre}.`),
+                C(perdu.longueur, `Cherche le nombre qui, multiplié par lui-même, donne ${carre}.`,
+                    leurresRacine(carre, perdu.longueur)),
                 T(' cm')
             ] }
         ]
@@ -435,4 +514,164 @@ export function redactionComplete(t, chercher) {
  */
 export function correctionPapier(t, chercher) {
     return etapesCalcul(t, chercher).lignes.map(ligneEnTexte);
+}
+
+// ── QCM À 2, PUIS À 4, PUIS LE PAVÉ — marches 3, 4 et 5 (remarque 148) ──────
+//
+// Rémy : « comment mettre sur le début du qcm puis clavier ? » Pythagore
+// n'avait pas de QCM : chaque marche avait son geste, et le réglage « L'aide »
+// des autres exercices n'y paraissait pas. À la question « où ? », il a choisi
+// les marches 3, 4 et 5 — l'égalité et chaque ligne du calcul —, d'abord parmi
+// deux, puis parmi quatre, puis au pavé, l'escalier repartant à chaque marche.
+// Les marches 1 et 2 sont déjà des choix ; la 6 est la rédaction : elle se tape.
+
+/** Les marches où l'on choisit avant de taper. */
+export const MARCHES_A_QCM = new Set([3, 4, 5]);
+
+/** Les crans du réglage, ceux des autres exercices (`core/aide.js`). */
+export const CRANS_QCM = ['deux', 'propositions', 'progressive', 'clavier'];
+
+/**
+ * LES PROPOSITIONS D'UNE CASE DE LA RÉDACTION : la bonne en tête, puis ses
+ * leurres dans l'ordre où l'auteur les a rangés. On écarte ce qui ne peut pas
+ * en être : un leurre qui s'écrit comme la bonne réponse (36 + 64 n'a pas de
+ * retenue à oublier dans 90 + 10…), un doublon, une longueur nulle ou négative
+ * (9 − 10 dans le triangle 3, 4, 5). Il en faut trois : un nombre manquant se
+ * comble par ses voisins, qui disent au moins « refais le calcul ».
+ */
+export function propositionsDuChamp(m) {
+    const bonne = m.expression ? m.attendus[0] : String(m.champ);
+    const vus = new Set((m.attendus || [bonne]).map(normaliserEcriture));
+    const liste = [{ texte: bonne, juste: true }];
+    const garder = (l) => {
+        const cle = normaliserEcriture(l.texte);
+        if (vus.has(cle)) return;
+        if (!m.expression && !(Number(cle.replace(',', '.')) > 0)) return;
+        vus.add(cle);
+        liste.push({ texte: l.texte, message: l.message || m.aide, juste: false });
+    };
+    (m.leurres || []).forEach(garder);
+    for (let k = 1; liste.length < 4 && !m.expression && k < 20; k++) {
+        garder({ texte: String(m.champ + k) });
+        if (liste.length < 4) garder({ texte: String(m.champ - k) });
+    }
+    return liste;
+}
+
+/**
+ * LES PROPOSITIONS DE L'ÉGALITÉ, marche 3. À deux, le leurre est l'erreur du
+ * chapitre : le carré seul n'est pas celui de l'hypoténuse.
+ */
+export function propositionsEgalite(t) {
+    const e = egaliteDe(t);
+    const { sommetDroit } = cotesDe(t);
+    const [a, b] = e.droits;
+    const h = e.gauche;
+    return [
+        { texte: e.texte, juste: true },
+        { texte: `${a}² = ${h}² + ${b}²`, juste: false,
+            message: `Le carré tout seul est celui de l'HYPOTÉNUSE — le côté en face de l'angle `
+                + `droit ${sommetDroit} : c'est [${h}].` },
+        { texte: `${h} = ${a} + ${b}`, juste: false,
+            message: 'Ce sont les CARRÉS des longueurs qui s\'ajoutent : chaque côté porte son petit deux.' },
+        { texte: `${h}² = ${a}² − ${b}²`, juste: false,
+            message: 'Les carrés des deux côtés de l\'angle droit s\'ADDITIONNENT.' }
+    ];
+}
+
+/**
+ * GARDER `n` PROPOSITIONS : la bonne et les `n − 1` premiers leurres, puis
+ * mélanger — sans quoi la bonne serait toujours la première.
+ */
+export function choixParmi(liste, n, rng) {
+    const gardes = liste.slice(0, Math.max(2, n));
+    return rng && typeof rng.shuffle === 'function' ? rng.shuffle(gardes) : gardes;
+}
+
+/**
+ * L'ÉGALITÉ TAPÉE AU PAVÉ, marche 3, dernier palier. Le pavé porte les trois
+ * lettres du triangle, « ² », « = » et « + ».
+ *
+ * Ce qui se vaut est accepté : les espaces, « AB » ou « BA » (c'est le même
+ * segment), les deux carrés de droite dans un ordre ou dans l'autre, et les
+ * deux membres de part et d'autre du « = » (« AB² + AC² = BC² » est la même
+ * égalité). Ce qui est refusé dit POURQUOI, dans l'ordre où l'on se trompe :
+ * la forme, les carrés, les noms, puis la place de l'hypoténuse.
+ */
+export function lireEgaliteTapee(t, texte) {
+    const n = normaliserEcriture(String(texte ?? '').toUpperCase());
+    const forme = 'Un carré seul d\'un côté du « = », la somme des deux autres carrés de l\'autre.';
+    const membres = n.split('=');
+    if (membres.length !== 2 || !membres[0] || !membres[1]) {
+        return { juste: false, message: 'Une égalité a deux membres, de part et d\'autre d\'un seul « = ». ' + forme };
+    }
+    if (n.includes('−')) {
+        return { juste: false, message: 'Les carrés des deux côtés de l\'angle droit s\'ADDITIONNENT.' };
+    }
+    const [g, d] = membres;
+    const seul = g.includes('+') ? d : g;
+    const somme = g.includes('+') ? g : d;
+    const termes = somme.split('+');
+    if (seul.includes('+') || termes.length !== 2) return { juste: false, message: forme };
+    const tous = [seul, ...termes];
+    if (tous.some(x => !x.endsWith('²'))) {
+        return { juste: false, message: 'Ce sont les CARRÉS des longueurs : chaque nom de côté porte son petit deux.' };
+    }
+    // LE NOM OFFICIEL DU CÔTÉ, quel que soit l'ordre des lettres tapées.
+    const { hypo, cathetes } = cotesDe(t);
+    const officiels = [hypo.nom, cathetes[0].nom, cathetes[1].nom];
+    const trie = (s) => s.split('').sort().join('');
+    const noms = tous.map(x => officiels.find(o => trie(o) === trie(x.slice(0, -1))));
+    if (noms.some(x => !x)) {
+        return { juste: false, message: `Un côté se nomme par deux sommets du triangle ${t.nom} : `
+            + `${officiels.join(', ')}.` };
+    }
+    return verifierEgalite(t, noms[0], noms[1], noms[2]);
+}
+
+/** Les marches du panneau, pour savoir dans laquelle tombe une question. */
+const PARAM_MARCHES = { type: 'marches', marches: MARCHES_PYTHAGORE, ancien: ANCIEN_PYTHAGORE };
+
+/**
+ * L'ESCALIER DE PYTHAGORE : quelle forme pour la question `rang` ?
+ *
+ * C'est celui de tous les exercices (`core/aide.js`), avec ses règles : en
+ * « progressive », il monte avec les réussites du PREMIER COUP (une réussite
+ * après une erreur n'est ni une preuve ni un échec) ; il repart de deux
+ * propositions au début de chaque marche de trois questions ou plus, et se
+ * règle sur sa longueur ; en évaluation, il ne s'adapte pas — le calendrier
+ * est le même pour tous. Une marche plus courte garde l'escalier où il en
+ * était : six marches de deux questions ne resteraient sinon qu'en QCM.
+ *
+ * Il ne voit QUE les marches 3, 4 et 5 : les autres n'y montent ni n'y
+ * descendent.
+ *
+ * @param {Object} params  les réglages de l'étape (`qcm`, `marches`…)
+ * @param {number} total   le nombre de questions
+ * @param {{evaluation?: boolean}} [o]
+ */
+export function escalierPythagore(params = {}, total = 10, o = {}) {
+    const reglage = { aide: CRANS_QCM.includes(params.qcm) ? params.qcm : 'progressive' };
+    let etat = etatDepart();
+    let enCours = false;
+    return {
+        /** `{ propositions: 2|4|null, clavier }`, ou `null` hors des marches 3 à 5. */
+        forme(rang) {
+            enCours = false;
+            if (!MARCHES_A_QCM.has(niveauPour(params, rang, total).id)) return null;
+            const marche = zoneDeMarche(PARAM_MARCHES, params, rang, total);
+            if (escalierParMarche(reglage, marche) && marche.de === rang) etat = etatDeMarche(marche.n);
+            const f = aideSelonEtat(reglage, o.evaluation ? null : etat, rang, total, marche);
+            enCours = true;
+            return f.clavier ? { propositions: null, clavier: true }
+                : { propositions: f.propositions === 2 ? 2 : 4, clavier: false };
+        },
+        /** La question est close : juste du premier coup, ou après une erreur. */
+        apres(duPremierCoup) {
+            if (!enCours) return;
+            enCours = false;
+            etat = apresReponse(etat, { reussi: true, duPremierCoup: !!duPremierCoup });
+        },
+        get etat() { return etat; }
+    };
 }

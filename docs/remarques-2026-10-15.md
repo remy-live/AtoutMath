@@ -14316,3 +14316,55 @@ résultat » en deux marches de six questions, tout juste : avant, 2 2 2 3 3 ⌨
 ⌨ ⌨ ⌨ ⌨ ⌨ ⌨ — la seconde marche au clavier d'entrée ; après, 2 2 3 3 ⌨ ⌨ puis de
 nouveau 2 2 3 3 ⌨ ⌨ (le palier « 4 » montre 3 : l'exercice n'en donne pas plus).
 Case décochée : l'ancien escalier, mesuré aussi.
+
+### 147. « Je ne vois pas les marches à sélectionner » — 9 décembre
+
+> Capture au téléphone : badge « v1380 », et les réglages de Pythagore montrent
+> encore le menu « Niveau » (« Progressif — les 6 marches à la suite », « 1 —
+> Montrer l'hypoténuse »…), que la v1376 avait remplacé par des cases.
+
+Ces libellés n'existent plus dans le code. La page venait du réseau (neuve, donc
+le badge aussi), les modules du cache de l'ANCIEN service worker : page d'une
+version, code de l'autre, au premier chargement après chaque dépôt. Rechargée,
+la page montre les cases (seconde capture de Rémy, 13 h 03).
+
+**Fait (v1381).** Le service worker lit le numéro de la page qu'il sert ; s'il
+n'est pas le sien, il se sait PÉRIMÉ et va au réseau pour tout (en revalidant)
+le temps que son successeur s'installe, sans rien ranger dans son ancien cache.
+Hors ligne, il reprend son cache, qui reste celui d'une seule version.
+`node tools/sondeVersionMelee.mjs` — un vrai dépôt par le rituel, puis la page
+rouverte : avant, 1re ouverture → badge neuf, catalogue D'AVANT ; après, catalogue
+neuf. La tablette préparée (`sondeMiseAJour.mjs`) garde ses 915 fichiers et joue
+hors ligne après la mise à jour. La correction vaut à partir du dépôt SUIVANT :
+c'est l'ancien worker qui doit savoir se reconnaître.
+
+### 148. Pythagore : QCM à 2, puis à 4, puis le clavier, dans les marches 3, 4 et 5 — 9 décembre
+
+> « Comment mettre sur le début du qcm puis clavier ? »
+
+Pythagore n'avait pas de QCM : chaque marche a son geste (montrer le côté,
+ordonner la phrase, poser les noms dans l'égalité, taper le calcul au pavé x²,
+tout rédiger), et le réglage « L'aide » n'y paraissait donc pas. Rémy, à la
+question « où ? » : marches 3, 4 et 5 — l'égalité et chaque ligne du calcul,
+d'abord parmi deux, puis parmi quatre, puis au pavé ; l'escalier repart à chaque
+marche ; les marches 1, 2 et 6 ne changent pas.
+
+**Fait (v1381).** Réglage « L'aide (marches 3, 4 et 5) » dans l'étape, réservé au
+professeur : 2, puis 4, puis le pavé (par défaut) ; toujours 2 ; toujours 4 ;
+directement au pavé. C'est l'escalier des autres exercices (`core/aide.js`) : il
+monte avec les réussites du premier coup, repart à chaque marche de trois
+questions ou plus, ne s'adapte pas en évaluation. Chaque ligne du calcul a ses
+leurres rangés du plus instructif au moins — à deux propositions, c'est L'erreur
+de la ligne : le petit deux perdu, le carré pris pour un double, l'addition à la
+place de la soustraction, la racine oubliée —, et chacun dit à l'élève ce qu'il a
+fait. L'égalité au dernier palier se tape sur un pavé aux trois lettres du
+triangle, « ² », « = » et « + » ; les étiquettes à glisser ont disparu (le QCM à
+deux demandait déjà la même chose).
+
+`node tools/pythagoreQcm.mjs`, au téléphone, l'élève par sa porte, douze
+questions : marche 3 → 2 4 4 ⌨, marche 4 → 2 4 4 ⌨, marche 5 → 2 2 4 4 (une
+erreur à sa première question : pas de montée). Trouvé en mesurant, et corrigé :
+une ligne juste rallumait les propositions de la suivante puis les éteignait (la
+marche 4 restait bloquée) ; et un second « OK » pendant les félicitations
+comptait la question deux fois — mesuré sur le code d'avant : 2 réussites pour
+une question, après : 1.

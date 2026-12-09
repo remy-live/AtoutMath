@@ -1485,9 +1485,25 @@ async function habiller(page, { ctx, nav, port, info, doigt, serveur, eleve, the
                             // sonde restait planté devant, `fin: 'immobile'`
                             // (remarque 146, 9 décembre). On retire d'abord tout
                             // ce qui n'est pas une lettre.
-                            const b = [...document.querySelectorAll('#game-layer button')].filter(devant)
-                                .find(x => /^(jouer|commencer|c'est parti|démarrer|à moi)/i
-                                    .test((x.textContent || '').trim().replace(/^[^\p{L}]+/u, '')));
+                            // ET LE BOUTON SOUS LE PLI, L'ÉLÈVE DÉFILE JUSQU'À LUI. Au
+                            // téléphone, l'écran « Un exemple » de Pythagore pousse
+                            // « C'est parti » sous le bas de l'écran : `devant` le
+                            // refusait, et la sonde restait immobile devant un
+                            // exemple (remarque 148, à 390 px). On l'amène au centre,
+                            // puis on redemande qui est devant — un bouton COUVERT
+                            // reste refusé.
+                            const depart = (x) => /^(jouer|commencer|c'est parti|démarrer|à moi)/i
+                                .test((x.textContent || '').trim().replace(/^[^\p{L}]+/u, ''));
+                            let b = [...document.querySelectorAll('#game-layer button')].filter(devant).find(depart);
+                            if (!b) {
+                                // PARMI CEUX QUI ONT UNE TAILLE : « À moi de jouer ! »
+                                // (#btn-start-real-game, la fin de la démonstration)
+                                // attend caché, zéro sur zéro, et passait devant.
+                                const loin = [...document.querySelectorAll('#game-layer button')]
+                                    .filter(x => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0; })
+                                    .find(depart);
+                                if (loin) { loin.scrollIntoView({ block: 'center' }); if (devant(loin)) b = loin; }
+                            }
                             if (b) { b.click(); return 'départ du jeu'; }
                             return 'rien';
                         })();

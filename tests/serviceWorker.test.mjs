@@ -50,7 +50,8 @@ class Rep {
         this.statusText = init.statusText || '';
         this.corps = corps;
         this.type = init.type || 'basic';
-        this.headers = init.headers || {};
+        this.headers = entetes(init.headers || {});
+        this.redirected = !!init.redirected;
         // `illisible` : une réponse du cache dont la lecture casse en route.
         this.illisible = !!init.illisible;
         this.lectures = 0;
@@ -61,6 +62,24 @@ class Rep {
         if (this.illisible) throw new TypeError('lecture coupée');
         return this.corps;
     }
+    async text() { return String(await this.arrayBuffer()); }
+}
+
+/**
+ * DES EN-TÊTES QUI RÉPONDENT À `get`, comme les vrais. Le worker lit le type
+ * de la page (`headers.get('content-type')`) ; un objet nu levait une
+ * exception que le `catch` rattrapait en servant… la vieille page du cache.
+ * L'épreuve tombait pour une raison qui n'existe pas dans un navigateur — la
+ * sonde, elle, passait. On garde l'accès direct (`headers['content-type']`)
+ * dont les épreuves d'à côté se servent.
+ */
+function entetes(h) {
+    if (typeof h.get === 'function') return h;
+    const copie = { ...h };
+    Object.defineProperty(copie, 'get', {
+        value: (k) => copie[String(k).toLowerCase()] ?? null, enumerable: false
+    });
+    return copie;
 }
 
 /**
@@ -261,4 +280,77 @@ test('UN CACHE QUI REFUSE D\'ÉCRIRE NE CASSE PAS LA RÉPONSE', async () => {
     await new Promise(r => setTimeout(r, 30));
     process.off('unhandledRejection', surRejet);
     assert.deepEqual(rejets, [], 'une écriture de cache ratée remonte en promesse non traitée');
+});
+
+// ── UN WORKER PÉRIMÉ NE SERT PLUS SON CACHE À UNE PAGE NEUVE ─────────────────
+//
+// RÉMY, le 9 décembre, au téléphone : badge « v1380 », et les réglages de
+// Pythagore montraient encore le menu « Niveau » que la v1376 avait remplacé
+// par des cases. La page venait du réseau (neuve, donc le badge aussi), les
+// modules du cache de l'ANCIEN worker. Mesuré au navigateur, avec un vrai
+// dépôt par le rituel (tools/sondeVersionMelee.mjs) :
+//     avant : 1re ouverture après le dépôt → catalogue D'AVANT
+//     après : 1re ouverture après le dépôt → catalogue neuf
+// La sonde prend vingt secondes et touche aux fichiers du dépôt ; ces épreuves
+// gardent le geste à chaque commit.
+
+/** Le numéro de ce `sw.js`, lu où le rituel l'écrit. */
+const VERSION_DU_WORKER = /\?v=(\d+)/.exec(SOURCE)[1];
+const pageDeVersion = (v) => new Rep(
+    `<!doctype html><link rel="stylesheet" href="css/base.css?v=${v}"><p>la page</p>`,
+    { headers: { 'content-type': 'text/html; charset=UTF-8' } });
+const MODULE = `${ORIGINE}/js/data/geometrie.js`;
+
+test('UNE PAGE D\'UNE AUTRE VERSION : LES MODULES VIENNENT DU RÉSEAU', async () => {
+    const autre = String(Number(VERSION_DU_WORKER) + 1);
+    const bac = new Map([[MODULE, new Rep('le catalogue d\'avant')]]);
+    const { demander, journal } = monter({
+        bac,
+        reseau: (req) => (/index\.html/.test(req.url) ? pageDeVersion(autre) : new Rep('le catalogue neuf'))
+    });
+
+    const page = await demander(`${ORIGINE}/index.html`, { mode: 'navigate' });
+    assert.match(await page.text(), /la page/, 'la page lue pour son numéro n\'arrive plus entière');
+    assert.equal(page.headers.get('content-type'), 'text/html; charset=UTF-8',
+        'la page refaite a perdu son type : le navigateur l\'afficherait en texte');
+
+    const mod = await demander(MODULE);
+    assert.equal(mod.corps, 'le catalogue neuf',
+        'page v' + autre + ', worker v' + VERSION_DU_WORKER + ' : le module d\'avant est servi '
+        + 'depuis le cache — c\'est le menu « Niveau » sous un badge neuf');
+    assert.equal(journal.fetches.at(-1).cache, 'no-cache', 'le module neuf n\'est pas revalidé');
+
+    // RIEN DE NEUF RANGÉ SOUS L'ANCIEN NOM : ni la page, ni le module.
+    assert.deepEqual(journal.puts, [],
+        'le worker périmé range des fichiers neufs dans le cache de l\'ancienne version');
+    assert.equal(bac.get(MODULE).corps, 'le catalogue d\'avant');
+});
+
+test('UNE PAGE DE LA MÊME VERSION : LE CACHE SERT, COMME AVANT', async () => {
+    const bac = new Map([[MODULE, new Rep('le catalogue rangé')]]);
+    const { demander, journal } = monter({
+        bac,
+        reseau: (req) => (/index\.html/.test(req.url) ? pageDeVersion(VERSION_DU_WORKER) : new Rep('du réseau'))
+    });
+    await demander(`${ORIGINE}/index.html`, { mode: 'navigate' });
+    const mod = await demander(MODULE);
+    assert.equal(mod.corps, 'le catalogue rangé',
+        'le worker se croit périmé devant une page de SA version : 382 requêtes à chaque ouverture');
+    assert.equal(journal.fetches.length, 1, 'seule la page devait aller au réseau');
+});
+
+test('PÉRIMÉ ET HORS LIGNE : LE WORKER REPREND SON CACHE', async () => {
+    const autre = String(Number(VERSION_DU_WORKER) + 1);
+    let coupe = false;
+    const bac = new Map([[MODULE, new Rep('le catalogue d\'avant')]]);
+    const { demander } = monter({
+        bac,
+        reseau: (req) => (coupe ? new Error('réseau coupé')
+            : /index\.html/.test(req.url) ? pageDeVersion(autre) : new Rep('neuf'))
+    });
+    await demander(`${ORIGINE}/index.html`, { mode: 'navigate' });
+    coupe = true;
+    const mod = await demander(MODULE);
+    assert.equal(mod.corps, 'le catalogue d\'avant',
+        'périmé et sans réseau, le worker ne rend plus rien de ce qu\'il a');
 });

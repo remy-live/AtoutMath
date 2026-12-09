@@ -9513,3 +9513,25 @@ deux** — 19 novembre
 - **Combien de fois** : I
 - **Ce qui manque** : que la sonde lise le mot, pas l'émoji.
 - *Fermée le 9 décembre 2026* — `tools/sonde.mjs` retire ce qui n'est pas une lettre en tête du bouton avant de le reconnaître (mesuré : douze questions jouées au lieu de zéro).
+
+## ~~`faireLaSeance` au téléphone : « C'est parti » sous le pli, et un « À moi de jouer » caché devant~~ — 9 décembre
+
+- **Ce que je voulais faire** : jouer Pythagore comme un élève, à 390 px (remarque 148).
+- **Ce qui a coûté** : trois courses à zéro question, `fin: 'immobile'`. L'écran « Un exemple » pousse « 🚀 C'est parti ! » sous le bas de l'écran ; la sonde ne touche que ce qui est DEVANT, et ne défilait pas — un élève, lui, défile. Puis, une fois le défilement ajouté, un « À moi de jouer ! » (#btn-start-real-game, zéro sur zéro, fin de la démonstration) passait premier dans la liste et l'on défilait jusqu'à lui.
+- **Combien de fois** : II (avec l'émoji du même bouton, plus haut)
+- **Ce qui manque** : que la sonde défile jusqu'au bouton de départ, parmi ceux qui ont une taille.
+- *Fermée le 9 décembre 2026* — `tools/sonde.mjs` : un bouton de départ hors de l'écran est amené au centre, puis redemandé à `elementFromPoint` (un bouton COUVERT reste refusé), et seuls comptent ceux qui ont une taille (mesuré : douze questions jouées au lieu de zéro).
+
+## `entrerCommeEleve` ouvre un poste de 1100 px même quand la sonde est au téléphone — 9 décembre
+
+- **Ce que je voulais faire** : regarder l'élève de Pythagore au téléphone, comme Rémy.
+- **Ce qui a coûté** : une course complète et quatre photos « au téléphone » qui étaient en fait au poste : `ouvrirSonde({ largeur: 390 })` règle le PROFESSEUR, l'élève garde son défaut de 1100. Rien ne le dit ; on ne s'en aperçoit qu'en ouvrant les images.
+- **Combien de fois** : I
+- **Ce qui manque** : que `entrerCommeEleve` prenne par défaut la taille de la sonde qui l'ouvre — ou qu'il DISE sa taille quand elle diffère de celle du professeur.
+
+## `performance.getEntriesByType('resource')` s'arrête à 250 — 9 décembre
+
+- **Ce que je voulais faire** : savoir si la page avait chargé le catalogue au démarrage (sonde `sondeVersionMelee.mjs`, remarque 147).
+- **Ce qui a coûté** : une conclusion fausse, écrite par la sonde elle-même : « catalogue PAS chargé au démarrage ». Le tampon du navigateur garde 250 ressources par défaut, l'application en charge davantage ; les suivantes n'y sont pas. Les requêtes vues par Playwright (`page.on('request')`), elles, sont toutes là.
+- **Combien de fois** : I
+- **Ce qui manque** : une phrase au § 3 de CLAUDE.md : « ce qu'une page a chargé se lit dans `page.on('request')`, pas dans `performance` ». (À vérifier aussi : `garnir`, dans `index.html`, envoie la même liste tronquée au service worker.)

@@ -16,10 +16,11 @@ import { makeRng } from '../core/ids.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointer.js';
 import {
     THEOREME, NIVEAUX, niveauDe, niveauPour, tirerTriangle, cotesDe, direTriangle,
-    egaliteDe, verifierEgalite, etapesCalcul, groupesMelanges, verifierPhrase,
-    AMORCES, ceQueJeSais, ligneEnTexte, memeEcriture
+    egaliteDe, etapesCalcul, groupesMelanges, verifierPhrase,
+    AMORCES, ceQueJeSais, ligneEnTexte, memeEcriture,
+    escalierPythagore, propositionsDuChamp, propositionsEgalite, choixParmi, lireEgaliteTapee
 } from '../core/pythagore.js';
-import { poserPaveTactile, sansClavierSysteme } from '../ui/paveTactile.js';
+import { poserPaveTactile, sansClavierSysteme, enMajuscules } from '../ui/paveTactile.js';
 import { rendreGlissable, CSS_GLISSER } from '../core/glisserDeposer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
 
@@ -37,6 +38,17 @@ class Pythagore extends BaseGame {
         this.total = Math.max(1, Number(this.params.nbQuestions) || 10);
         this.niveau = niveauPour(this.params, 1, this.total);
         this.reussis = 0;
+        // DEUX PROPOSITIONS, PUIS QUATRE, PUIS LE PAVÉ — marches 3, 4 et 5
+        // (remarque 148, voir `escalierPythagore`). `fautes` compte les erreurs
+        // de la question en cours : c'est ce qui dit « du premier coup ».
+        this.escalier = escalierPythagore(this.params, this.total, { evaluation: this.enEvaluation });
+        this.forme = null;
+        this.fautes = 0;
+    }
+
+    /** Combien de propositions à cette question ; 0 quand elle se tape. */
+    get qcm() {
+        return this.forme && !this.forme.clavier ? this.forme.propositions : 0;
     }
 
     render() {
@@ -91,6 +103,24 @@ class Pythagore extends BaseGame {
                 .py-mot--pose { background: color-mix(in srgb, var(--primary) 12%, var(--bg-panel)); }
                 .py-mot--faux { animation: py-secoue .4s ease 2; border-color: var(--danger, #dc2626); }
                 @keyframes py-secoue { 50% { transform: translateX(-4px); } }
+
+                /* LES PROPOSITIONS, remarque 148 : assez grandes pour le doigt,
+                   et en chiffres tabulaires — 64 + 225 et 16 + 30 se comparent
+                   colonne contre colonne. Celle qu'on a écartée reste lisible,
+                   barrée : on voit ce qu'on a éliminé. */
+                .py-choix { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+                    padding-top: 4px; }
+                .py-choix-btn { font-size: clamp(15px, 3.4cqw, 19px); font-weight: 800;
+                    padding: 8px 14px; min-width: 76px; min-height: 44px;
+                    font-variant-numeric: tabular-nums; }
+                .py-choix-btn--ecarte { text-decoration: line-through; opacity: .45; }
+                .py-choix-btn--juste { border-color: var(--success, #16a34a);
+                    background: color-mix(in srgb, var(--success, #16a34a) 14%, var(--bg-panel)); }
+                .py-trou-ligne { display: inline-flex; align-items: center; justify-content: center;
+                    min-width: 3.2em; padding: 2px 8px; margin: 0 3px; border-radius: 9px;
+                    border: 2px dashed var(--border); }
+                .py-trou-ligne--ici { border-color: var(--primary); border-style: solid; }
+                .py-trou-ligne--su { border-color: var(--success, #16a34a); border-style: solid; }
 
                 .py-egalite { display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
                     justify-content: center; font-size: clamp(17px, 4cqw, 24px); font-weight: 800; }
@@ -175,6 +205,9 @@ class Pythagore extends BaseGame {
     poser() {
         this.rang++;
         this.niveau = niveauPour(this.params, this.rang, this.total);
+        this.forme = this.escalier.forme(this.rang);
+        this.fautes = 0;
+        this.repondu = false;
         this.t = tirerTriangle(this.rng);
         this.infos = cotesDe(this.t);
         // Chercher l'hypoténuse au niveau 4, une cathète au niveau 5 ; au
@@ -319,7 +352,7 @@ class Pythagore extends BaseGame {
             <b>L'hypoténuse</b> est le côté en face de l'angle droit.</p>`;
         this.figureEl.querySelectorAll('[data-cote]').forEach(el => {
             el.onclick = () => {
-                if (this.isDemo) return;
+                if (this.isDemo || this.repondu) return;
                 const nom = el.dataset.cote;
                 const trait = this.figureEl.querySelector(`.py-cote[data-cote="${nom}"]`);
                 if (nom === this.infos.hypo.nom) {
@@ -415,6 +448,7 @@ class Pythagore extends BaseGame {
     }
 
     validerPhrase() {
+        if (this.repondu) return;
         if (this.phrase.includes(null)) { this.note('Pose tous les morceaux d\'abord.'); return; }
         const bilan = verifierPhrase(this.phrase);
         if (bilan.juste) {
@@ -431,101 +465,116 @@ class Pythagore extends BaseGame {
     }
 
     // Niveau 3 : l'égalité pour CE triangle.
+    //
+    // DEUX PROPOSITIONS, PUIS QUATRE, PUIS LE PAVÉ — remarque 148. Rémy :
+    // « comment mettre sur le début du qcm puis clavier ? », puis, à la
+    // question « où ? » : l'égalité et chaque ligne du calcul. Les étiquettes
+    // qu'on glissait dans « ?² = ?² + ?² » ont laissé la place : elles
+    // donnaient la FORME de l'égalité, et il ne restait qu'à placer
+    // l'hypoténuse — ce que le QCM à deux demande déjà. Au dernier palier,
+    // l'élève écrit l'égalité entière, carrés compris, comme au cahier.
     monterEgalite() {
-        this.trous = [null, null, null];
-        this.choisi = null;
-        this.zoneEl.innerHTML = `
-            <p style="text-align:center">${direTriangle(this.t)}.</p>
-            <div class="py-egalite" data-eg>
-                <button type="button" class="py-trou" data-trou="0">?</button><span>² =</span>
-                <button type="button" class="py-trou" data-trou="1">?</button><span>² +</span>
-                <button type="button" class="py-trou" data-trou="2">?</button><span>²</span>
-            </div>
-            <div class="py-banque" data-banque>
-                ${this.rng.shuffle([this.infos.hypo.nom, this.infos.cathetes[0].nom, this.infos.cathetes[1].nom])
-                    .map(n => `<button type="button" class="py-mot" data-nom="${n}">${n}</button>`).join('')}
-            </div>`;
-        this.barreEl.innerHTML = `<button type="button" class="py-btn py-btn--valider" data-verif>Vérifier</button>`;
-        this.barreEl.querySelector('[data-verif]').onclick = () => this.validerEgalite();
-
-        this.peindreEgalite();
-    }
-
-    /** Repose l'égalité : chaque case porte son nom, chaque nom son état. */
-    peindreEgalite() {
-        const trous = [...this.zoneEl.querySelectorAll('[data-trou]')];
-        const banque = this.zoneEl.querySelector('[data-banque]');
-        trous.forEach((tr, i) => {
-            tr.textContent = this.trous[i] === null ? '?' : this.trous[i];
-            tr.classList.toggle('py-trou--plein', this.trous[i] !== null);
-        });
-        banque.querySelectorAll('[data-nom]').forEach(b => {
-            const pris = this.trous.includes(b.dataset.nom);
-            b.disabled = pris;
-            b.style.opacity = pris ? '.3' : '';
-        });
-
-        // Poser un nom : au clic (premier trou libre) ou au glissé (où l'on vise).
-        const poser = (nom, i) => {
-            if (this.isDemo) return;
-            const libre = i !== undefined ? i : this.trous.indexOf(null);
-            if (libre === -1) return;
-            // Un nom ne sert qu'une fois : s'il était ailleurs, il déménage.
-            const ancien = this.trous.indexOf(nom);
-            if (ancien !== -1) this.trous[ancien] = null;
-            this.trous[libre] = nom;
-            this.peindreEgalite();
-        };
-        banque.querySelectorAll('[data-nom]').forEach(b => {
-            b.onclick = () => { if (!this.vientDeGlisser && !b.disabled) poser(b.dataset.nom); };
-            rendreGlissable(b, {
-                cibles: '[data-trou]',
-                deposer: (c) => { if (!b.disabled) poser(b.dataset.nom, Number(c.dataset.trou)); },
-                actif: () => !this.isDemo,
-                marquerGlissement: (v) => { this.vientDeGlisser = v; }
+        const choix = `<p style="text-align:center">${direTriangle(this.t)}.</p>`;
+        if (this.qcm) {
+            this.zoneEl.innerHTML = `${choix}<div class="py-choix" data-choix></div>`;
+            this.peindreChoix(choixParmi(propositionsEgalite(this.t), this.qcm, this.rng), (c) => {
+                if (c.juste) this.egaliteJuste(c.texte);
+                else this.egaliteFausse(c.texte, c.message);
+                return c.juste;
             });
-        });
-        // UNE CASE REMPLIE SE VIDE : au clic, ou en la glissant hors des cases.
-        trous.forEach((tr, i) => {
-            tr.onclick = () => {
-                if (this.isDemo || this.vientDeGlisser || this.trous[i] === null) return;
-                this.trous[i] = null;
-                this.peindreEgalite();
-            };
-            rendreGlissable(tr, {
-                cibles: '[data-trou]',
-                deposer: (c) => {
-                    const vers = Number(c.dataset.trou);
-                    if (this.trous[i] === null || vers === i) return;
-                    const nom = this.trous[i];
-                    this.trous[i] = this.trous[vers];    // échange : deux cases pleines permutent
-                    this.trous[vers] = nom;
-                    this.peindreEgalite();
-                },
-                retirer: () => {
-                    if (this.trous[i] === null) return;
-                    this.trous[i] = null;
-                    this.peindreEgalite();
-                },
-                zoneRetour: banque,
-                actif: () => !this.isDemo && this.trous[i] !== null,
-                marquerGlissement: (v) => { this.vientDeGlisser = v; }
-            });
-        });
-    }
-
-    validerEgalite() {
-        if (this.trous.includes(null)) { this.note('Complète les trois cases d\'abord.'); return; }
-        const bilan = verifierEgalite(this.t, this.trous[0], this.trous[1], this.trous[2]);
-        if (bilan.juste) {
-            this.note(`✅ ${bilan.message} — le carré seul est celui de l'hypoténuse.`, 'ok');
-            this.gagner(`Égalité de Pythagore dans ${this.t.nom}`, bilan.message, 12);
-            setTimeout(() => { if (this.isRunning) this.poser(); }, 1700);
             return;
         }
-        this.note('❌ ' + bilan.message, 'ko');
-        this.perdre(`Égalité de Pythagore dans ${this.t.nom}`,
-            `${this.trous[0]}² = ${this.trous[1]}² + ${this.trous[2]}²`, egaliteDe(this.t).texte, bilan.message);
+        this.zoneEl.innerHTML = `${choix}
+            <div class="py-egalite">
+                <input class="py-saisie py-saisie--expr" data-egalite type="text" autocomplete="off"
+                    autocapitalize="characters" spellcheck="false" placeholder="…"
+                    aria-label="écris l'égalité de Pythagore, carrés compris">
+            </div>`;
+        this.barreEl.innerHTML = `<button type="button" class="py-btn py-btn--valider" data-verif>Vérifier</button>`;
+        this.barreEl.querySelector('[data-verif]').onclick = () => this.validerEgaliteTapee();
+        const champ = this.zoneEl.querySelector('[data-egalite]');
+        enMajuscules(champ);
+        sansClavierSysteme(champ);
+        champ.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') this.validerEgaliteTapee(); });
+        // LE PAVÉ PORTE LES LETTRES DU TRIANGLE, et pas de chiffres : on écrit
+        // une égalité entre des CÔTÉS. Le « ² » y est, pour la raison qui l'a
+        // mis sur le pavé du calcul : au clavier d'ordinateur, on ne le trouve
+        // pas, et c'est le réflexe de l'écrire qu'on veut installer.
+        if (!this.isDemo) {
+            this.pave = poserPaveTactile(this.barreEl.parentElement, {
+                champ: () => champ,
+                chiffres: false,
+                maxLong: 16,
+                avant: this.barreEl,
+                touches: [
+                    ...this.t.sommets.map(l => ({ k: l, cls: 'pav-touche--signe' })),
+                    { k: '²', cls: 'pav-touche--signe pav-touche--carre', html: 'x²', aria: 'au carré' },
+                    { k: '=', cls: 'pav-touche--signe' },
+                    { k: '+', cls: 'pav-touche--signe' }
+                ],
+                valider: () => this.validerEgaliteTapee()
+            });
+            champ.focus();
+        }
+    }
+
+    validerEgaliteTapee() {
+        const champ = this.zoneEl.querySelector('[data-egalite]');
+        if (!champ || champ.disabled || this.repondu) return;
+        if (!champ.value.trim()) { this.note('Écris l\'égalité d\'abord.'); return; }
+        const bilan = lireEgaliteTapee(this.t, champ.value);
+        if (bilan.juste) {
+            champ.classList.add('py-saisie--ok');
+            champ.disabled = true;
+            this.egaliteJuste(bilan.message);
+            return;
+        }
+        champ.classList.add('py-saisie--ko');
+        setTimeout(() => champ.classList.remove('py-saisie--ko'), 900);
+        this.egaliteFausse(champ.value, bilan.message);
+    }
+
+    egaliteJuste(texte) {
+        this.note(`✅ ${texte} — le carré seul est celui de l'hypoténuse.`, 'ok');
+        this.gagner(`Égalité de Pythagore dans ${this.t.nom}`, texte, 12);
+        setTimeout(() => { if (this.isRunning) this.poser(); }, 1700);
+    }
+
+    egaliteFausse(donne, message) {
+        this.note('❌ ' + message, 'ko');
+        this.perdre(`Égalité de Pythagore dans ${this.t.nom}`, donne, egaliteDe(this.t).texte, message);
+    }
+
+    /**
+     * DES PROPOSITIONS À TOUCHER. `surChoix` rend vrai quand c'était la bonne :
+     * on ferme alors la rangée. Une mauvaise s'éteint et reste visible, barrée —
+     * l'élève voit ce qu'il a écarté, et à deux propositions il ne reste plus
+     * que la bonne : il la touche, et c'est elle qu'il lit en dernier.
+     */
+    peindreChoix(choix, surChoix) {
+        const rangee = this.zoneEl.querySelector('[data-choix]');
+        if (!rangee) return;
+        rangee.innerHTML = choix.map((c, i) =>
+            `<button type="button" class="py-mot py-choix-btn" data-c="${i}">${echapper(c.texte)}</button>`).join('');
+        // LES BOUTONS DE CETTE RANGÉE-CI, pris avant le premier toucher. Une
+        // ligne juste repeint la rangée avec les propositions de la SUIVANTE,
+        // pendant `surChoix` : éteindre « tout ce que la rangée contient »
+        // éteignait celles-là. Mesuré (tools/pythagoreQcm.mjs) : l'élève restait
+        // devant la deuxième ligne de la marche 4, quatre boutons gris.
+        const miens = [...rangee.querySelectorAll('[data-c]')];
+        miens.forEach(b => {
+            b.onclick = () => {
+                if (this.isDemo || b.disabled || this.repondu) return;
+                const c = choix[Number(b.dataset.c)];
+                if (surChoix(c, b)) {
+                    b.classList.add('py-choix-btn--juste');
+                    miens.forEach(x => { x.disabled = true; });
+                    return;
+                }
+                b.disabled = true;
+                b.classList.add('py-mot--faux', 'py-choix-btn--ecarte');
+            };
+        });
     }
 
     // Niveaux 4, 5, 6 : le calcul, ligne à ligne.
@@ -546,11 +595,48 @@ class Pythagore extends BaseGame {
                    ${echapper(minuscule(THEOREME.enonce))}</p>
                 <p><b>${AMORCES.donc}</b></p>
             </div>
-            <div class="py-calc">${corps}</div>`;
+            <div class="py-calc">${corps}</div>
+            ${this.qcm ? '<div class="py-choix" data-choix></div>' : ''}`;
+        // AU QCM, LA LIGNE SE CHOISIT : ni pavé ni « Vérifier », toucher la
+        // proposition EST la réponse. La descente reste la même — une ligne ne
+        // s'ouvre que lorsque celle du dessus est juste.
+        if (this.qcm) {
+            this.majLignes();
+            this.poserChoixDeLigne();
+            return;
+        }
         this.barreEl.innerHTML = `<button type="button" class="py-btn py-btn--valider" data-verif>Vérifier</button>`;
         this.barreEl.querySelector('[data-verif]').onclick = () => this.validerCalcul();
         this.poserPave();
         this.majLignes();
+    }
+
+    /** Les propositions de la ligne ouverte — remarque 148. */
+    poserChoixDeLigne() {
+        // UNE LIGNE SANS CASE EST DONNÉE — l'égalité retournée de la marche 5,
+        // « AB² = BC² − AC² » : il n'y a rien à y choisir. On l'allume et l'on
+        // passe à la suivante, sans « Bien » : l'élève n'y a rien fait.
+        while (this.ligneCourante < this.calc.lignes.length - 1
+            && !this.calc.lignes[this.ligneCourante].morceaux.some(x => x.champ !== undefined)) {
+            this.ligneCourante++;
+        }
+        this.majLignes();
+        const ligne = this.calc.lignes[this.ligneCourante];
+        const m = ligne.morceaux.find(x => x.champ !== undefined);
+        this.peindreChoix(choixParmi(propositionsDuChamp(m), this.qcm, this.rng), (c) => {
+            if (!c.juste) {
+                this.note('❌ ' + c.message, 'ko');
+                this.perdre(`Pythagore : ${ligneEnTexte(ligne)}`, c.texte, String(m.champ), c.message);
+                return false;
+            }
+            const trou = this.zoneEl.querySelector(`[data-trou-ligne="${this.ligneCourante}"]`);
+            if (trou) {
+                trou.textContent = c.texte;
+                trou.classList.add('py-trou-ligne--su');
+            }
+            this.ligneJuste(ligne);
+            return true;
+        });
     }
 
     /**
@@ -598,6 +684,8 @@ class Pythagore extends BaseGame {
             if (m.racine !== undefined) {
                 return `<span class="py-racine">√<span class="py-radicande" data-radicande>?</span></span>`;
             }
+            // AU QCM, LA CASE EST UN TROU QUI ATTEND SA PROPOSITION.
+            if (this.qcm) return `<span class="py-trou-ligne" data-trou-ligne="${i}">?</span>`;
             // UNE LIGNE ENTIÈRE S'ÉCRIT DANS UNE SEULE CASE quand c'est
             // l'ÉCRITURE qu'on travaille : « 8² + 15² » se tape en entier,
             // petit deux compris. Un champ `number` n'accepterait ni le « ² »
@@ -620,6 +708,7 @@ class Pythagore extends BaseGame {
             const ouverte = i === this.ligneCourante;
             el.style.opacity = i <= this.ligneCourante ? '1' : '.3';
             el.querySelectorAll('.py-saisie').forEach(inp => { inp.disabled = !ouverte; });
+            el.querySelectorAll('[data-trou-ligne]').forEach(tr => tr.classList.toggle('py-trou-ligne--ici', ouverte));
         });
         const rad = this.zoneEl.querySelector('[data-radicande]');
         // Le carré est connu dès que la ligne qui le donne est validée : c'est
@@ -646,6 +735,7 @@ class Pythagore extends BaseGame {
     }
 
     validerCalcul() {
+        if (this.repondu) return;
         const ligne = this.calc.lignes[this.ligneCourante];
         const cases = [...this.zoneEl.querySelectorAll(`[data-l="${this.ligneCourante}"] .py-saisie`)];
         if (cases.some(c => c.value === '')) { this.note('Remplis toute la ligne d\'abord.'); return; }
@@ -668,13 +758,20 @@ class Pythagore extends BaseGame {
         }
 
         cases.forEach(c => c.classList.add('py-saisie--ok'));
+        this.ligneJuste(ligne);
+    }
+
+    /** Une ligne est juste : on ouvre la suivante, ou la question est faite. */
+    ligneJuste(ligne) {
         const derniere = this.ligneCourante === this.calc.lignes.length - 1;
         if (!derniere) {
             this.ligneCourante++;
             this.majLignes();
+            if (this.qcm) this.poserChoixDeLigne();
             this.note(`Bien : ${ligneEnTexte(ligne)}. On continue.`, 'ok');
             return;
         }
+        this.zoneEl.querySelectorAll('.py-saisie').forEach(c => { c.disabled = true; });
         this.note(`✅ ${this.calc.cherche} = ${this.calc.resultat} cm. Le carré, puis la racine : `
             + 'c\'est toute la méthode.', 'ok');
         this.gagner(`Pythagore : calculer ${this.calc.cherche}`, `${this.calc.resultat} cm`,
@@ -685,13 +782,25 @@ class Pythagore extends BaseGame {
     // --- Apprentissage --------------------------------------------------------
 
     gagner(question, reponse, points) {
+        // UNE QUESTION SE GAGNE UNE FOIS. Entre la réussite et la question
+        // suivante, il y a 1,7 s de félicitations ; le côté restait cliquable,
+        // « Vérifier » et la touche OK aussi. Mesuré (tools/pythagoreQcm.mjs) :
+        // un second OK sur la dernière ligne du calcul comptait une réussite de
+        // plus — ou une ERREUR, la ligne ayant reçu deux fois le nombre — sur
+        // une question déjà faite. Toutes les validations demandent `repondu`.
+        if (this.repondu) return;
+        this.repondu = true;
         this.reussis++;
+        // L'escalier ne bouge qu'à la question CLOSE, comme partout : une
+        // erreur puis la bonne réponse font un seul verdict (ni preuve ni échec).
+        this.escalier.apres(this.fautes === 0);
         this.onCorrectAnswer(null, SKILL, {
             questionText: question, expected: reponse, given: reponse, points
         });
     }
 
     perdre(question, donne, attendu, message) {
+        this.fautes++;
         this.onWrongAnswer(null, {
             concept: SKILL, questionText: question, input: donne, expected: attendu,
             customMessage: message

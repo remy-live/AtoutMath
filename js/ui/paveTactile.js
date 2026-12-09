@@ -52,6 +52,10 @@ const ICONE_EFF = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none"
  *        touche ², pour que l'élève ait le réflexe de le mettre ». Une touche
  *        d'appoint qui écrit son propre caractère n'a rien de spécifique à un
  *        exercice — autant que tous les jeux puissent en demander.
+ * @param {boolean} [opts.chiffres] - `false` retire les dix chiffres : le pavé
+ *        ne porte que les touches du jeu. L'égalité de Pythagore s'écrit entre
+ *        des CÔTÉS (« BC² = AB² + AC² ») ; dix chiffres inutiles y doubleraient
+ *        la largeur du pavé et inviteraient à taper des mesures.
  * @param {number} [opts.maxLong]  - nombre maximal de caractères saisis
  * @param {Element} [opts.avant]   - insérer AVANT ce nœud plutôt qu'à la fin :
  *        le pavé doit suivre la saisie, pas la barre d'indices.
@@ -61,12 +65,14 @@ export function poserPaveTactile(hote, opts = {}) {
     const champ = opts.champ || (() => null);
     const maxLong = opts.maxLong || 6;
 
+    const chiffres = opts.chiffres !== false;
+
     const pave = document.createElement('div');
     pave.className = 'pav-tactile';
     // `aria-hidden` : le champ lui-même reste la cible des lecteurs d'écran,
     // et un clavier logiciel doublonnerait toutes ses touches à la lecture.
     pave.setAttribute('role', 'group');
-    pave.setAttribute('aria-label', 'Pavé de chiffres');
+    pave.setAttribute('aria-label', chiffres ? 'Pavé de chiffres' : 'Pavé de saisie');
 
     // DEUX RANGÉES DE MÊME LONGUEUR. Rémy, sur iPhone : « je trouve le clavier
     // inégal, 5 au-dessus et 7 boutons en dessous ». Les touches se partagent
@@ -85,7 +91,7 @@ export function poserPaveTactile(hote, opts = {}) {
     const basExtras = [{ k: '⌫', cls: 'pav-touche--eff', html: ICONE_EFF }];
     if (opts.valider) basExtras.push({ k: '✓', cls: 'pav-touche--ok', html: 'OK' });
 
-    const longueur = (extras) => 5 + extras.length;
+    const longueur = (extras) => (chiffres ? 5 : 0) + extras.length;
     // Le « ⌫ » monte avant l'« OK » : la validation reste en bas à droite, là
     // où le pouce la trouve, et l'effacement finit la rangée du haut.
     while (longueur(basExtras) - longueur(hautExtras) >= 2) hautExtras.push(basExtras.shift());
@@ -95,7 +101,7 @@ export function poserPaveTactile(hote, opts = {}) {
     [hautExtras, basExtras].forEach((extras, i) => {
         const ligne = document.createElement('div');
         ligne.className = 'pav-rangee';
-        RANGEES[i].forEach(k => touches.push({ ligne, k }));
+        if (chiffres) RANGEES[i].forEach(k => touches.push({ ligne, k }));
         extras.forEach(t => touches.push({ ligne, ...t }));
         pave.appendChild(ligne);
     });
