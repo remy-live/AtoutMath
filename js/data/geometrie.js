@@ -1669,7 +1669,7 @@ export const geometrieExercises = [
         // un tableau : c'est l'exercice que l'écran ne sait pas donner, où le
         // compte s'efface avec la marque.
         generatorId: 'geo.solides', printable: 'solides',
-        params: { niveau: 'tous', aspect: 'tous', numeros: 'progressif', marques: 'progressif', facesColorees: true },
+        params: { niveau: 'tous', aspect: ['sommets', 'aretes', 'faces'], numeros: 'progressif', marques: 'progressif', facesColorees: true },
         paramSchema: [
             // LA CARTE RÉÉCRIT SON PANNEAU, ELLE NE RÉÉCRIT PAS LA PROGRESSION
             // — voir le logigramme, même cas. L'aide reste ici : c'est elle
@@ -1682,21 +1682,25 @@ export const geometrieExercises = [
                     + 'regarder le dessin.'
             },
             {
-                id: 'aspect', type: 'select', label: 'Ce qu\'on demande de compter',
+                id: 'aspect', type: 'multiselect', label: 'Ce qu\'on demande de compter',
+                // CE QU'ON COMPTE SE COCHE — remarque 145 : « je peux avoir
+                // envie de faire la marche 4 et 6 ». Les arêtes et les sommets,
+                // sans les faces, ne se disaient pas. Toutes cochées : les trois
+                // en alternance, comme avant.
+                //
                 // LA FEUILLE DEMANDE TOUJOURS LES TROIS, dans un tableau : c'est
                 // justement l'exercice que l'écran ne sait pas donner, celui où
                 // le compte s'efface avec la marque. Le choix reste à l'écran.
                 papier: false,
                 aide: 'On ne demande jamais les trois d\'un coup : la correction ne pourrait plus '
-                    + 'rien montrer. Fixer une seule catégorie travaille un point précis — les '
-                    + 'arêtes sont les plus difficiles.',
+                    + 'rien montrer. Les catégories cochées alternent d\'une question à l\'autre — '
+                    + 'les arêtes sont les plus difficiles.',
                 options: [
-                    { value: 'tous', label: 'Les trois, en alternance' },
-                    { value: 'sommets', label: 'Les sommets seulement' },
-                    { value: 'aretes', label: 'Les arêtes seulement' },
-                    { value: 'faces', label: 'Les faces seulement' }
+                    { value: 'sommets', label: 'Les sommets' },
+                    { value: 'aretes', label: 'Les arêtes' },
+                    { value: 'faces', label: 'Les faces' }
                 ],
-                default: 'tous'
+                default: ['sommets', 'aretes', 'faces']
             },
             {
                 id: 'numeros', type: 'select', label: 'Le numéro sur chaque marque',

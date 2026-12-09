@@ -35,7 +35,8 @@ import { BaseGame } from '../core/BaseGame.js';
 import { poserThree, STYLE_PRISMA, TAILWIND_PRISMA, GABARIT_PRISMA, PrismaGame } from './prismaMoteur.js';
 import {
     CHAPITRES_PRISMA, THEMES_PRISMA, DIFFICULTES_PRISMA, STYLES_PRISMA, NOMBRES_PRISMA,
-    reglage, verrousPrisma, competencePrisma, competenceDuPortail, cadragePrisma
+    reglage, verrousPrisma, competencePrisma, competenceDuPortail, cadragePrisma,
+    chapitresCoches, themesCoches
 } from './prismaRegles.js';
 
 /* ────────────────────────── LES DÉPENDANCES ─────────────────────────────── */
@@ -381,12 +382,23 @@ export class Prisma extends BaseGame {
         }
         const depart = reglage({ menu: 1, campagne: 1, infini: 1 }, this.params.depart, 'menu');
         if (depart === 'campagne') {
-            const chap = reglage(CHAPITRES_PRISMA, this.params.chapitre, 'all');
-            const filtre = q(`.chap-filter-btn[data-chap="${chap}"]`);
-            if (filtre) filtre.click();
+            // UN CHAPITRE : son bouton, comme le ferait l'élève. PLUSIEURS : le
+            // filtre du jeu prend la liste (remarque 145), aucun bouton ne la dit.
+            const chaps = chapitresCoches(this.params.chapitre);
+            if (chaps && chaps.length === 1) {
+                const filtre = q(`.chap-filter-btn[data-chap="${chaps[0]}"]`);
+                if (filtre) filtre.click();
+            } else if (chaps && this.app) {
+                this.app.selectedChapterFilter = chaps;
+            }
             q('#btn-open-campaign').click();
         } else if (depart === 'infini') {
-            const theme = q(`.endless-theme-btn[data-theme="${reglage(THEMES_PRISMA, this.params.theme, 'all')}"]`);
+            const themes = themesCoches(this.params.theme);
+            // Plusieurs thèmes : le défi les alterne (voir le moteur) ; un seul,
+            // ou tous : le bouton du jeu, comme avant.
+            if (themes && themes.length > 1 && this.app) this.app.endlessTheme = themes;
+            const theme = themes && themes.length > 1 ? null
+                : q(`.endless-theme-btn[data-theme="${themes ? themes[0] : 'all'}"]`);
             const diff = q(`.endless-diff-btn[data-diff="${reglage(DIFFICULTES_PRISMA, this.params.difficulte, '1')}"]`);
             if (theme) theme.click();
             if (diff) diff.click();

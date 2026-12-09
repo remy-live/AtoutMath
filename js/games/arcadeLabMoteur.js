@@ -600,7 +600,10 @@ export function monterArcadeLab(racine, options = {}) {
   const IMPOSE = {
     mode: valide(JEU === 'divi' ? MODES_DIVI : MODES_BUBBLE, options.mode),
     rythme: JEU === 'divi' ? valide(RYTHMES_DIVI, options.rythme) : null,
-    filtre: JEU === 'bubble' ? valide(FILTRES_TABLES, options.filtre) : null
+    // Une liste de tables (les cases, remarque 145) ou l'un des trois paquets.
+    filtre: JEU === 'bubble'
+        ? (Array.isArray(options.filtre) && options.filtre.length ? options.filtre : valide(FILTRES_TABLES, options.filtre))
+        : null
   };
   let arrete = false;
   let idBoucle = null;

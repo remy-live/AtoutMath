@@ -374,7 +374,14 @@ export function tirerQuestion(rng, { niveau = 'tous', aspect = 'tous', eviter = 
     const choix = famillesDe(niveau).filter(id => id !== eviter);
     const id = rng.pick(choix.length ? choix : famillesDe(niveau));
     const solide = construire(id);
-    const quoi = aspect === 'tous' ? rng.pick(ASPECTS.map(a => a.id)) : aspect;
+    // CE QU'ON COMPTE : une liste cochée (remarque 145) ou un mot. Plusieurs
+    // cochés alternent comme « tous » le faisait ; un seul ne tire rien au
+    // sort, si bien qu'un ancien réglage pose les mêmes questions qu'avant.
+    const voulus = Array.isArray(aspect)
+        ? aspect.filter(x => ASPECTS.some(a => a.id === x))
+        : (aspect === 'tous' ? [] : [aspect]);
+    const quoi = !voulus.length ? rng.pick(ASPECTS.map(a => a.id))
+        : (voulus.length === 1 ? voulus[0] : rng.pick(voulus));
     return {
         solide, aspect: quoi,
         reponse: compter(solide, quoi),

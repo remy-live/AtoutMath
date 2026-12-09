@@ -507,7 +507,10 @@ export const IDS_FAMILLES = Object.keys(FAMILLES);
 
 /** Les familles disponibles pour un niveau donné. */
 export function famillesDe(niveau) {
-    return IDS_FAMILLES.filter(id => !niveau || FAMILLES[id].niveaux.includes(niveau));
+    // UN NIVEAU OU PLUSIEURS — remarque 145 : le CM2 et la 5ᵉ, sans la 6ᵉ.
+    // Aucun : toutes les familles.
+    const voulus = Array.isArray(niveau) ? niveau.map(String) : (niveau ? [String(niveau)] : []);
+    return IDS_FAMILLES.filter(id => !voulus.length || FAMILLES[id].niveaux.some(n => voulus.includes(n)));
 }
 
 /**

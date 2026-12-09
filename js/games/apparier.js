@@ -97,7 +97,9 @@ class Apparier extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'apparier');
         this.rng = makeRng(this.params.seed || 'apparier');
-        this.famille = FAMILLES_PAIRES[this.params.famille] ? this.params.famille : 'puissances';
+        // Une liste (les cases, remarque 145) ou un mot (l'ancien menu) : `tirerDesPaires` relit les deux.
+        this.famille = Array.isArray(this.params.famille) ? this.params.famille
+            : (FAMILLES_PAIRES[this.params.famille] ? this.params.famille : 'puissances');
         this.combien = Math.max(4, Math.min(8, Math.round(Number(this.params.paires) || 6)));
         this.choisi = null;
         this.relies = new Set();

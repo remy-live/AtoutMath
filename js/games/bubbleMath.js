@@ -24,6 +24,20 @@ import { MODES_BUBBLE, FILTRES_TABLES, competenceBubble } from './arcadeLabBanqu
 /** Un réglage de la séance, ou rien (« choix » : l'élève décide). */
 const reglage = (valeurs, v) => (v && Object.prototype.hasOwnProperty.call(valeurs, v) ? v : null);
 
+/**
+ * LES TABLES IMPOSÉES — remarque 145 : « je peux avoir envie de faire la marche
+ * 4 et 6 ». Une liste vient des cases (la 7 et la 8) ; rien de coché, c'est
+ * l'élève qui choisit sur l'accueil, comme le disait « L'élève choisit ». Un
+ * mot (« all », « hard », « easy ») vient de l'ancien menu.
+ */
+export function tablesImposees(v) {
+    if (Array.isArray(v)) {
+        const t = [...new Set(v.map(Number).filter(n => n >= 2 && n <= 9))].sort((a, b) => a - b);
+        return t.length ? t : null;
+    }
+    return reglage(FILTRES_TABLES, v);
+}
+
 export class BubbleMath extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'bubble-math');
@@ -48,7 +62,7 @@ export class BubbleMath extends BaseGame {
         this.jeu = monterArcadeLab(racine, {
             jeu: 'bubble',
             mode: reglage(MODES_BUBBLE, this.params.mode),
-            filtre: reglage(FILTRES_TABLES, this.params.tables),
+            filtre: tablesImposees(this.params.tables),
             surReussite: (r) => this.associationJuste(r)
         });
     }

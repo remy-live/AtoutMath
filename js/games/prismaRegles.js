@@ -14,6 +14,20 @@ export const CHAPITRES_PRISMA = {
 export const THEMES_PRISMA = { all: 'Tout mélangé', div: 'Divisibilité', dec: 'Décimaux', frac: 'Fractions & %' };
 export const DIFFICULTES_PRISMA = { 1: 'Apprenti', 2: 'Architecte', 3: 'Archimède' };
 
+/**
+ * CE QUI EST COCHÉ, parmi les clés d'une table — remarque 145. Une liste vient
+ * des cases ; un mot, de l'ancien menu. Rend `null` quand tout l'est (ou rien) :
+ * c'est « Tous les chapitres », « Tout mélangé ».
+ */
+export function coches(table, v) {
+    const tous = Object.keys(table).filter(k => k !== 'all');
+    const voulus = (Array.isArray(v) ? v : [v]).map(String);
+    const garde = tous.filter(k => voulus.includes(k));
+    return garde.length && garde.length < tous.length ? garde : null;
+}
+export const chapitresCoches = (v) => coches(CHAPITRES_PRISMA, v);
+export const themesCoches = (v) => coches(THEMES_PRISMA, v);
+
 export const reglage = (table, v, defaut) => (Object.prototype.hasOwnProperty.call(table, String(v)) ? String(v) : defaut);
 
 /**
@@ -49,13 +63,17 @@ export function verrousPrisma(params = {}) {
     const regles = [];
     if (depart === 'campagne') {
         regles.push('#btn-open-endless { display: none !important; }');
-        const chap = reglage(CHAPITRES_PRISMA, params.chapitre, 'all');
-        if (chap !== 'all') regles.push(`.chap-filter-btn:not([data-chap="${chap}"]) { display: none !important; }`);
+        // On ne montre que les filtres des chapitres cochés : le chapitre 3 et le
+        // 5, sans le reste. Tous cochés : rien de caché.
+        const chaps = chapitresCoches(params.chapitre);
+        if (chaps) regles.push(`.chap-filter-btn${chaps.map(c => `:not([data-chap="${c}"])`).join('')} { display: none !important; }`);
     } else if (depart === 'infini') {
         regles.push('#btn-open-campaign { display: none !important; }');
-        const theme = reglage(THEMES_PRISMA, params.theme, 'all');
+        // Les thèmes cochés seuls restent visibles ; tous cochés, c'est le
+        // bouton « Tout le programme », comme avant.
+        const themes = themesCoches(params.theme) || ['all'];
         const diff = reglage(DIFFICULTES_PRISMA, params.difficulte, '1');
-        regles.push(`.endless-theme-btn:not([data-theme="${theme}"]) { display: none !important; }`);
+        regles.push(`.endless-theme-btn${themes.map(t => `:not([data-theme="${t}"])`).join('')} { display: none !important; }`);
         regles.push(`.endless-diff-btn:not([data-diff="${diff}"]) { display: none !important; }`);
     }
     // UNE PRÉSENTATION OU UN NOMBRE IMPOSÉ NE SE CHANGE PLUS EN JEU : on

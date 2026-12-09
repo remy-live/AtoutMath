@@ -9498,3 +9498,10 @@ deux** — 19 novembre
 - **Combien de fois** : I
 - **Ce qui manque** : que l'outil distingue « rien n'a été lancé » de « rien n'a changé ».
 - *Fermée le 9 décembre 2026* — `tools/avantApres.mjs` lance par node un premier mot en `.mjs`, `.cjs` ou `.js` (et le dit), et un code 126 ou 127 se dit « LA COMMANDE NE S'EST PAS LANCÉE : rien n'a été mesuré » (mesuré sur une sonde nue et sur un fichier absent).
+
+## « Un ancien réglage donne les mêmes questions » ne se prouve pas en comparant le code à lui-même — 9 décembre
+
+- **Ce que je voulais faire** : garder qu'un parcours enregistré avant les cases (remarque 145) pose exactement les mêmes questions après — `famille: 'mots'` comme `famille: ['mots']`.
+- **Ce qui a coûté** : trois épreuves écrites « mot seul = liste d'un seul » sont restées vertes quand j'ai remis une pioche au sort de trop (mesuré par `epreuveTombe`) : elles comparaient le nouveau code à lui-même. Il a fallu poser les noyaux de HEAD à côté des vrais (`git show HEAD:js/core/x.js > js/core/__avant_x.mjs`, pour que leurs imports se résolvent), écrire un script d'empreintes, les recopier dans l'épreuve, retirer les fichiers. Une demi-heure, et la Solides demandait CINQ tirages de suite — la pioche de trop venait en dernier.
+- **Combien de fois** : I
+- **Ce qui manque** : `node tools/empreinteAvant.mjs <module> "<appel>"` — l'empreinte d'un appel sur la version HEAD du module (posée à côté, retirée quoi qu'il arrive), à recopier dans une épreuve.

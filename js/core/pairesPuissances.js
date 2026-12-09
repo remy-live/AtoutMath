@@ -163,28 +163,46 @@ function paireMot(p) {
  * @param {object} rng          le générateur du dépôt (pick, int, shuffle)
  * @returns {Array<{cle:string, gauche:string, droite:string, aide:string}>}
  */
+/** Les quatre familles qu'on coche ; « melange » n'est que l'ancien nom de les prendre toutes. */
+export const FAMILLES_SIMPLES = ['puissances', 'scientifique', 'prefixes', 'mots'];
+
+/**
+ * LES FAMILLES VOULUES, en ensemble. Une liste (les cases) ou un mot (l'ancien
+ * menu). Rien de valable : les puissances, le défaut de l'exercice.
+ */
+export function famillesDesPaires(famille) {
+    const liste = (Array.isArray(famille) ? famille : [famille]).map(String);
+    if (liste.includes('melange')) return new Set(FAMILLES_SIMPLES);
+    const garde = FAMILLES_SIMPLES.filter(f => liste.includes(f));
+    return new Set(garde.length ? garde : ['puissances']);
+}
+
 export function tirerDesPaires({ famille = 'puissances', combien = 6 } = {}, rng) {
     const n = Math.max(3, Math.min(8, Math.round(combien) || 6));
-    const quoi = FAMILLES_PAIRES[famille] ? famille : 'puissances';
-    // DANS LE MÉLANGE, « mots » ET « prefixes » NE COHABITENT PAS : les deux
-    // mettent une puissance à droite, donc « un million » et « méga » se
-    // répondraient l'un l'autre.
-    const parMots = quoi === 'mots' || (quoi === 'melange' && rng.bool());
+    // LES FAMILLES COCHÉES — remarque 145 : une liste vient des cases, un mot
+    // de l'ancien menu (« melange » les prend toutes). Voir `famillesDesPaires`.
+    const voulues = famillesDesPaires(famille);
+    // « mots » ET « prefixes » NE COHABITENT PAS : les deux mettent une
+    // puissance à droite, donc « un million » et « méga » se répondraient l'un
+    // l'autre. Cochés ensemble — c'était le mélange —, on en tire un au sort
+    // par jeu de cartes. Le tirage n'a lieu QUE dans ce cas : un réglage d'une
+    // seule famille donne exactement les mêmes cartes qu'avant les cases.
+    const parMots = voulues.has('mots') && (!voulues.has('prefixes') || rng.bool());
     const sources = [];
-    if (quoi === 'puissances' || quoi === 'melange') {
+    if (voulues.has('puissances')) {
         for (const e of EXPOSANTS) sources.push(() => pairePuissance(e));
     }
-    if (quoi === 'scientifique' || quoi === 'melange') {
+    if (voulues.has('scientifique')) {
         for (const e of EXPOSANTS) {
             for (const c of [2, 3, 4, 5, 6, 7, 8, 9]) {
                 sources.push(() => paireScientifique(c, e));
             }
         }
     }
-    if (quoi === 'prefixes' || (quoi === 'melange' && !parMots)) {
+    if (voulues.has('prefixes') && !parMots) {
         for (const p of PREFIXES_PAIRES) sources.push(() => pairePrefixe(p));
     }
-    if (quoi === 'mots' || (quoi === 'melange' && parMots)) {
+    if (voulues.has('mots') && parMots) {
         for (const p of PREFIXES_PAIRES) sources.push(() => paireMot(p));
     }
     const out = [];

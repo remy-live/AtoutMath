@@ -124,7 +124,10 @@ test('l\'exercice du catalogue : une activité comptée en portails, des réglag
         const valides = regles[champ.id];
         assert.ok(valides, `réglage inattendu : ${champ.id}`);
         for (const o of champ.options) assert.ok(valides.includes(String(o.value)), `${champ.id} = ${o.value}`);
-        assert.ok(valides.includes(String(champ.default)));
+        // Un défaut peut être une LISTE (les chapitres et les thèmes se cochent,
+        // remarque 145) : chacune de ses valeurs doit être comprise du jeu.
+        const defauts = Array.isArray(champ.default) ? champ.default : [champ.default];
+        for (const d of defauts) assert.ok(valides.includes(String(d)), `${champ.id} : défaut ${d}`);
     }
 });
 

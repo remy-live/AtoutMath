@@ -2048,18 +2048,23 @@ export const numerationExercises = [
         // relier deux colonnes sur une feuille, Rémy le fait déjà à la main en
         // trente secondes, et mieux que nous — il choisit ses nombres.
         sansRevision: true,
-        params: { famille: 'puissances', paires: 6 },
+        params: { famille: ['puissances'], paires: 6 },
         paramSchema: [
             {
-                id: 'famille', type: 'select', label: 'Quelles cartes',
+                id: 'famille', type: 'multiselect', label: 'Quelles cartes',
+                // LES FAMILLES SE COCHENT — remarque 145 : « je peux avoir envie
+                // de faire la marche 4 et 6 ». Le menu donnait une famille, ou
+                // « de tout » ; les puissances et l'écriture scientifique sans
+                // les préfixes ne se disaient pas. Préfixes et mots ne
+                // cohabitent jamais dans un même jeu de cartes (voir
+                // `tirerDesPaires`) : cochés ensemble, ils alternent.
                 options: [
                     { value: 'puissances', label: '10² ↔ 100' },
                     { value: 'scientifique', label: '5 × 10² ↔ 500' },
                     { value: 'prefixes', label: 'milli ↔ 10⁻³' },
-                    { value: 'mots', label: 'un million ↔ 10⁶' },
-                    { value: 'melange', label: 'de tout' }
+                    { value: 'mots', label: 'un million ↔ 10⁶' }
                 ],
-                default: 'puissances'
+                default: ['puissances']
             },
             {
                 id: 'paires', type: 'select', label: 'Combien de paires',

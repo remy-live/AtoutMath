@@ -126,7 +126,9 @@ export function competenceBubble(mode, item) {
 /** Les faits des tables, selon le filtre de sa page. */
 export function faitsDesTables(filtre = 'all') {
     let facteurs = [2, 3, 4, 5, 6, 7, 8, 9];
-    if (filtre === 'hard') facteurs = [6, 7, 8, 9];
+    // UNE LISTE DE TABLES COCHÉES (remarque 145) : la 7 et la 8, en entier.
+    if (Array.isArray(filtre) && filtre.length) facteurs = filtre.map(Number);
+    else if (filtre === 'hard') facteurs = [6, 7, 8, 9];
     else if (filtre === 'easy') facteurs = [2, 3, 4, 5];
     const faits = [];
     for (const a of facteurs) {

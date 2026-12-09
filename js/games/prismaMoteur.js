@@ -2017,7 +2017,9 @@ function solveLevelBFS(level, customStartState = null, maxAllowedMoves = Infinit
 
 export function generateValidatedEndlessLevel(theme = 'all', difficulty = 1, stageNum = 1) {
     const themes = ['div', 'dec', 'frac'];
-    const chosenTheme = theme === 'all' ? themes[(stageNum - 1) % themes.length] : theme;
+    // Une LISTE de thèmes cochés (remarque 145) s'alterne comme « all ».
+    const tour = Array.isArray(theme) && theme.length ? theme : (theme === 'all' ? themes : [theme]);
+    const chosenTheme = tour[(stageNum - 1) % tour.length];
 
     for (let attempt = 0; attempt < 30; attempt++) {
         let startVal = 4;
@@ -4009,9 +4011,12 @@ export class PrismaGame {
         });
         this.racine.getElementById('total-stars-count').textContent = totalStars;
 
-        const filtered = this.selectedChapterFilter === 'all'
+        // Un chapitre, ou une LISTE de chapitres cochés par le professeur
+        // (remarque 145, voir js/games/prisma.js).
+        const choix = this.selectedChapterFilter;
+        const filtered = choix === 'all'
             ? CAMPAIGN_LEVELS
-            : CAMPAIGN_LEVELS.filter(l => String(l.chapter) === this.selectedChapterFilter);
+            : CAMPAIGN_LEVELS.filter(l => (Array.isArray(choix) ? choix : [choix]).includes(String(l.chapter)));
 
         filtered.forEach(lvl => {
             const idx = CAMPAIGN_LEVELS.findIndex(item => item.id === lvl.id);

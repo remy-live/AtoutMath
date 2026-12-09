@@ -14258,3 +14258,24 @@ sous « undefined », un plateau coché 7 et 8 qui posait 4, 36 et 45, un chat
 perché réglé sur les premiers qui criait « les carrés parfaits », et une grille
 de mots cachés « angles + géométrie » qui ne posait AUCUN mot ; après, 10 points
 verts.
+
+**Fait, troisième groupe (v1379) — les derniers menus « tout, ou un seul ».**
+Bubble Math (les tables : la 7 et la 8 ; rien de coché, l'élève choisit comme
+avant), Point à point (les calculs : additions ET soustractions, chaque point
+tire sa famille), PRISMA (les chapitres de la campagne et les thèmes du défi
+infini, qui s'alternent), Puissances à relier (les cartes ; préfixes et mots ne
+cohabitent toujours pas dans un jeu, cochés ensemble ils alternent), Solides à
+dénombrer (ce qu'on compte), Problèmes (les niveaux).
+
+UN ANCIEN RÉGLAGE POSE LES MÊMES QUESTIONS : un mot seul, ou une liste d'un seul,
+ne tire rien au sort de plus — gardé par des empreintes relevées sur le code
+d'avant, et non en comparant le code à lui-même (qui restait vert, mesuré).
+
+`node tools/casesDernierGroupe.mjs`, avant / après : 11 rouges, puis les mêmes
+11 verts — avant, aucune case ; Point à point « additions + soustractions »
+écrivait 2 × 2 ; la campagne PRISMA « chapitres 3 et 5 » montrait les sept ;
+Bubble Math « la 7 et la 8 » restait sur toutes les tables.
+
+Il reste, volontairement, en menu : les plafonds de difficulté, la force de
+l'ordinateur, les grilles de casse-tête, les circuits, histoires et dessins au
+hasard, et les modes que l'élève choisit lui-même.

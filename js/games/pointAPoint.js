@@ -166,7 +166,10 @@ class PointAPoint extends BaseGame {
     poser() {
         const p = this.params;
         const dessin = p.dessin && DESSINS[p.dessin] ? p.dessin : this.rng.pick(NOMS_DESSINS);
-        const famille = p.famille && FAMILLES[p.famille] ? p.famille : this.rng.pick(NOMS_FAMILLES);
+        // Les familles cochées (remarque 145) — ou l'ancien mot seul ; aucune de
+        // valable : une au hasard, comme avant.
+        const voulues = (Array.isArray(p.famille) ? p.famille : [p.famille]).filter(f => f && FAMILLES[f]);
+        const famille = voulues.length ? voulues : this.rng.pick(NOMS_FAMILLES);
         this.exercice = tirerPointAPoint({
             rng: this.rng, dessin, famille,
             verification: p.verification === 'fin' ? 'fin' : 'immediate'

@@ -1733,7 +1733,7 @@ export const calculExercises = [
         activityId: 'prisma',
         skills: ['num.arith.decomposition', 'num.parite', 'num.dec.puissances10', 'num.decimal.fraction',
             'num.probleme.fraction', 'num.dec.encadrer', 'num.decimal.parties', 'num.pourcentage.part'],
-        params: { depart: 'menu', chapitre: 'all', theme: 'all', difficulte: 1, presentation: 'choix', propositions: 'choix' },
+        params: { depart: 'menu', chapitre: ['1', '2', '3', '4', '5', '6', '7'], theme: ['div', 'dec', 'frac'], difficulte: 1, presentation: 'choix', propositions: 'choix' },
         paramSchema: [
             {
                 id: 'depart', type: 'select', label: 'Mode de jeu', default: 'menu',
@@ -1745,10 +1745,14 @@ export const calculExercises = [
                 ]
             },
             {
-                id: 'chapitre', type: 'select', label: 'Chapitre (campagne)', default: 'all',
-                aide: 'Dans la campagne, l\'élève ne voit que les niveaux de ce chapitre.',
+                id: 'chapitre', type: 'multiselect', label: 'Chapitres (campagne)',
+                // LES CHAPITRES ET LES THÈMES SE COCHENT — remarque 145 : « je
+                // peux avoir envie de faire la marche 4 et 6 ». Le chapitre 3 et
+                // le 5, les décimaux et les fractions : le menu n'en prenait
+                // qu'un. Tout coché : tous les chapitres, tout mélangé.
+                default: ['1', '2', '3', '4', '5', '6', '7'],
+                aide: 'Dans la campagne, l\'élève ne voit que les niveaux des chapitres cochés.',
                 options: [
-                    { value: 'all', label: 'Tous les chapitres' },
                     { value: '1', label: 'Ch.1 Divisibilité' },
                     { value: '2', label: 'Ch.2 ×10 / ×100' },
                     { value: '3', label: 'Ch.3 Fractions' },
@@ -1759,9 +1763,10 @@ export const calculExercises = [
                 ]
             },
             {
-                id: 'theme', type: 'select', label: 'Thème (défi infini)', default: 'all',
+                id: 'theme', type: 'multiselect', label: 'Thèmes (défi infini)',
+                default: ['div', 'dec', 'frac'],
+                aide: 'Le défi infini alterne les thèmes cochés, un niveau chacun.',
                 options: [
-                    { value: 'all', label: 'Tout mélangé' },
                     { value: 'div', label: 'Divisibilité' },
                     { value: 'dec', label: 'Décimaux' },
                     { value: 'frac', label: 'Fractions & %' }
@@ -2019,7 +2024,7 @@ export const calculExercises = [
         cree: '2026-12-08',
         activityId: 'bubble-math',
         skills: ['num.mult.table.*', 'num.complement', 'geo.angles.relations', 'num.decimal.fraction'],
-        params: { mode: 'choix', tables: 'choix' },
+        params: { mode: 'choix', tables: [] },
         paramSchema: [
             {
                 id: 'mode', type: 'select', label: 'Mode', default: 'choix',
@@ -2033,14 +2038,13 @@ export const calculExercises = [
                 ]
             },
             {
-                id: 'tables', type: 'select', label: 'Tables', default: 'choix',
-                aide: 'Pour le mode Tables seulement.',
-                options: [
-                    { value: 'choix', label: 'L\'élève choisit' },
-                    { value: 'all', label: 'Toutes, de 2 à 9' },
-                    { value: 'hard', label: 'De 6 à 9' },
-                    { value: 'easy', label: 'De 2 à 5' }
-                ]
+                id: 'tables', type: 'multiselect', label: 'Tables', default: [],
+                // LES TABLES SE COCHENT — remarque 145 : « je peux avoir envie de
+                // faire la marche 4 et 6 ». Trois paquets (2–9, 6–9, 2–5) ne
+                // disaient pas « la 7 et la 8 ». Rien de coché : l'élève choisit
+                // sur l'accueil du jeu, comme avant.
+                aide: 'Pour le mode Tables seulement. Rien de coché : l\'élève choisit sur l\'accueil du jeu.',
+                options: [2, 3, 4, 5, 6, 7, 8, 9]
             }
         ],
         motsClefs: ['bulles', 'billes', 'canon', 'associer', 'tables', 'multiplication', 'compléments',
@@ -3923,18 +3927,19 @@ export const calculExercises = [
         printGeneratorId: 'num.problemes-fiche',
         consignePapier: "Lis chaque énoncé, écris ton calcul, puis la réponse avec son unité.",
         colonnesPapier: 1,
-        params: { niveau: 'tout', familles: [] },
+        params: { niveau: ['CM2', '6ème', '5ème'], familles: [] },
         paramSchema: [
             {
-                id: 'niveau', type: 'select', label: 'Familles proposées',
-                aide: "Filtre les types de situations selon le niveau. « Toutes » brasse les onze familles : c'est ce qui empêche l'élève de reconnaître l'opération à la place de l'énoncé.",
+                id: 'niveau', type: 'multiselect', label: 'Familles proposées',
+                // LES NIVEAUX SE COCHENT — remarque 145. Le CM2 et la 5ᵉ, sans la
+                // 6ᵉ, ne se disaient pas. Tous cochés : les onze familles.
+                aide: "Filtre les types de situations selon le niveau. Tout coché brasse les onze familles : c'est ce qui empêche l'élève de reconnaître l'opération à la place de l'énoncé.",
                 options: [
-                    { value: 'tout', label: 'Toutes les familles' },
                     { value: 'CM2', label: 'CM2 — réunir, changer, comparer, grouper' },
                     { value: '6ème', label: '6ème' },
                     { value: '5ème', label: '5ème — proportionnalité, durées, deux étapes' }
                 ],
-                default: 'tout'
+                default: ['CM2', '6ème', '5ème']
             },
             {
                 id: 'familles', type: 'multiselect', deroulant: true, tout: 'familles',
@@ -4105,10 +4110,13 @@ export const calculExercises = [
         consignePapier: 'Relie les points dans l’ordre des résultats.',
         sansRevision: true,
         skills: ['num.calc.recherche'],
-        params: { dessin: '', famille: 'melange', verification: 'immediate' },
+        params: { dessin: '', famille: ['melange'], verification: 'immediate' },
         paramSchema: [
             {
-                id: 'famille', type: 'select', label: 'Calculs sur les points',
+                id: 'famille', type: 'multiselect', label: 'Calculs sur les points',
+                // LES CALCULS SE COCHENT — remarque 145. Additions ET
+                // soustractions, sans les tables, ne se disaient pas : chaque
+                // point tire sa famille parmi celles qui sont cochées.
                 options: [
                     { value: 'melange', label: 'Mélange — les quatre opérations' },
                     { value: 'addition', label: 'Additions' },
@@ -4116,7 +4124,7 @@ export const calculExercises = [
                     { value: 'tables', label: 'Tables de multiplication' },
                     { value: 'doubles', label: 'Doubles et moitiés' }
                 ],
-                default: 'melange'
+                default: ['melange']
             },
             {
                 id: 'dessin', type: 'select', label: 'Image à faire apparaître',

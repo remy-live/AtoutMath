@@ -144,7 +144,12 @@ export const NOMS_FAMILLES = Object.keys(FAMILLES);
  */
 export function tirerPointAPoint({ rng, dessin = 'maison', famille = 'melange', verification = 'immediate' } = {}) {
     const d = DESSINS[dessin] || DESSINS.maison;
-    const f = FAMILLES[famille] || FAMILLES.melange;
+    // UNE FAMILLE OU PLUSIEURS — remarque 145 : additions ET soustractions.
+    // Plusieurs : chaque point tire la sienne. Une seule ne tire rien au sort,
+    // si bien qu'un ancien réglage écrit exactement les mêmes calculs.
+    const fs = (Array.isArray(famille) ? famille : [famille]).map(x => FAMILLES[x]).filter(Boolean);
+    if (!fs.length) fs.push(FAMILLES.melange);
+    const f = fs[0];
 
     const points = d.points.map(([x, y], i) => {
         const ordre = i + 1;
@@ -152,13 +157,13 @@ export function tirerPointAPoint({ rng, dessin = 'maison', famille = 'melange', 
             ordre, x, y,
             // Le rang EST le résultat : « 3 × 4 » est le douzième point.
             valeur: ordre,
-            texte: f.ecrire(ordre, rng)
+            texte: (fs.length === 1 ? f : rng.pick(fs)).ecrire(ordre, rng)
         };
     });
 
     return {
         dessin: d.id, nom: d.nom, ferme: d.ferme,
-        famille: f.id, verification,
+        famille: fs.length === 1 ? f.id : fs.map(x => x.id), verification,
         points, segments: segmentsDe(d.id),
         total: points.length
     };
