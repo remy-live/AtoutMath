@@ -235,7 +235,11 @@ export class BaseGame {
             partiel: !!snapshot.partiel,
             itemSeed: snapshot.itemSeed || null,
             // UNE ERREUR DE MÉMOIRE, PAS DE CALCUL — voir math_memory.js.
-            ...(snapshot.memoire ? { memoire: true } : {})
+            ...(snapshot.memoire ? { memoire: true } : {}),
+            // UNE QUESTION QUI NE SE REJOUE PAS : le pari de l'eau de Pythagore
+            // (remarque 156) se prend une fois, et l'eau a répondu. Sans ce
+            // drapeau, le meneur attend un second essai qui ne viendra pas.
+            ...(snapshot.definitif ? { definitif: true } : {})
         });
         if (!snapshot.silencieux && (snapshot.customMessage || questionText)) {
             document.dispatchEvent(new CustomEvent('game_feedback', {

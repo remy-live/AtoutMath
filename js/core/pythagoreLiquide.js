@@ -37,91 +37,140 @@
 // avant l'autre, et l'eau du goulot reste au-dessus du plein. Il faut alors
 // pencher vers celui qui manque — c'est ce que dit l'indice (`indiceEau`).
 //
-// La géométrie est fixée au triangle 3-4-5, à l'échelle 10 : 30, 40, 50.
+// LA GÉOMÉTRIE, POUR TOUT ANGLE EN A (remarque 156). Les deux côtés de l'angle
+// en A restent 3 et 4, à l'échelle 10 : 30 et 40. L'angle droit donne le
+// triangle 3-4-5 de la page ; un autre angle donne le triangle du PARI, où le
+// grand carré contient plus, ou moins, que les deux petits.
 
 const CA = 30, CB = 40;
 /** La demi-largeur des goulots — voir l'en-tête. */
 export const GOULOT = 4.5;
-const g = GOULOT;
-
-const A = [0, 0], B = [CB, 0], C = [0, CA];
-const uBC = [-0.8, 0.6], nBC = [0.6, 0.8];    // direction B→C, normale extérieure
-const bg = [CB + uBC[0] * g, uBC[1] * g], bn = [CB + nBC[0] * g, nBC[1] * g];
-const cu = [-uBC[0] * g, CA - uBC[1] * g], cn = [nBC[0] * g, CA + nBC[1] * g];
-const Bh = [CB + nBC[0] * 50, nBC[1] * 50];          // (70, 40)
-const Ch = [nBC[0] * 50, CA + nBC[1] * 50];          // (30, 70)
-
-/** Les sommets du triangle, dans le repère de la simulation (y vers le haut). */
-export const SOMMETS = { A, B, C };
 
 /**
- * LES TROIS CARRÉS, pour le dessin : quatre coins, et le nombre de carreaux par
- * côté — la grille qu'on trace dedans fait voir 9, 16 et 25.
+ * LES ANGLES DU PARI : ceux où le carré du troisième côté tombe sur un nombre
+ * ENTIER de carreaux, pour que l'élève compte ce qui manque ou ce qui reste.
+ * BC² = 3² + 4² − 2 × 3 × 4 × cos Â = 25 − 24 cos Â, et cos Â vaut ½, ⅓, 0,
+ * −⅓ ou −½ : 13, 17, 25, 33 et 37 carreaux. Les angles en degrés — 60, 70,5,
+ * 90, 109,5 et 120 — sont ce qu'on écrit sous la figure, au dixième.
  */
-export const CARRES = {
-    a: { cote: 3, coins: [A, C, [-CA, CA], [-CA, 0]] },
-    b: { cote: 4, coins: [A, [0, -CB], [CB, -CB], B] },
-    c: { cote: 5, coins: [B, Bh, Ch, C] }
-};
+export const ANGLES_PARI = [0.5, 1 / 3, -1 / 3, -0.5].map(c => Math.acos(c) * 180 / Math.PI);
+
+const cacheGeo = new Map();
 
 /**
- * LES CINQ ZONES CONVEXES, orientées dans le sens antihoraire. `e` dit, arête
- * par arête, si c'est une paroi (« p ») ou la bouche vers quelle zone.
+ * LA FIGURE D'UN ANGLE EN A, en degrés : les sommets, les trois carrés, les
+ * cinq zones convexes, les parois, le contour du triangle, le centre de la
+ * rotation, et les deux poses (plein, retourné).
  */
-const BRUTES = [
-    { nom: 'a', v: [[0, 0], [0, CA - g], [-g, CA], [-CA, CA], [-CA, 0]], e: ['p', 4, 'p', 'p', 'p'] },
-    { nom: 'b', v: [[0, 0], [0, -CB], [CB, -CB], [CB, -g], [CB - g, 0]], e: ['p', 'p', 'p', 3, 'p'] },
-    { nom: 'c', v: [bn, Bh, Ch, cn, cu, bg], e: ['p', 'p', 'p', 4, 'p', 3] },
-    { nom: 'goulot B', v: [[CB, -g], bn, bg, [CB - g, 0]], e: ['p', 2, 'p', 1] },
-    { nom: 'goulot C', v: [[0, CA - g], cu, cn, [-g, CA]], e: ['p', 2, 'p', 0] }
-];
+export function geometrieLiquide(angle = 90) {
+    const cle = Math.round(Number(angle) * 1e6) / 1e6;
+    if (cacheGeo.has(cle)) return cacheGeo.get(cle);
+    const g = GOULOT;
+    const al = cle * Math.PI / 180;
+    const add = (p, v, k = 1) => [p[0] + v[0] * k, p[1] + v[1] * k];
+    const A = [0, 0], B = [CB, 0];
+    const uAC = [Math.cos(al), Math.sin(al)];
+    const C = [CA * uAC[0], CA * uAC[1]];
+    const uAB = [1, 0];
+    // Les normales EXTÉRIEURES, chacune du côté opposé au troisième sommet.
+    const dehors = (u, P, R) => {
+        let n = [-u[1], u[0]];
+        if ((R[0] - P[0]) * n[0] + (R[1] - P[1]) * n[1] > 0) n = [-n[0], -n[1]];
+        return n;
+    };
+    const nAB = dehors(uAB, A, C), nAC = dehors(uAC, A, B);
+    const Lc = Math.hypot(C[0] - B[0], C[1] - B[1]);
+    const uBC = [(C[0] - B[0]) / Lc, (C[1] - B[1]) / Lc];
+    const nBC = dehors(uBC, B, A);
+    const Bh = add(B, nBC, Lc), Ch = add(C, nBC, Lc);
 
-export const ZONES = BRUTES.map(z => {
-    const n = z.v.length;
+    const CARRES = {
+        a: { cote: 3, coins: [A, C, add(C, nAC, CA), add(A, nAC, CA)] },
+        b: { cote: 4, coins: [A, add(A, nAB, CB), add(B, nAB, CB), B] },
+        c: { cote: Lc / 10, coins: [B, Bh, Ch, C] }
+    };
+    // Les points des goulots : aux deux bouts de l'hypoténuse, sur les côtés
+    // et sur les normales, à la demi-largeur `GOULOT`.
+    const bAB = add(B, uAB, -g), bN = add(B, nAB, g), bn = add(B, nBC, g), bg = add(B, uBC, g);
+    const cAC = add(C, uAC, -g), cN = add(C, nAC, g), cn = add(C, nBC, g), cu = add(C, uBC, -g);
+    // `e` : arête par arête, une paroi (« p ») ou la bouche vers quelle zone.
+    const BRUTES = [
+        { nom: 'a', v: [A, cAC, cN, add(C, nAC, CA), add(A, nAC, CA)], e: ['p', 4, 'p', 'p', 'p'] },
+        { nom: 'b', v: [A, add(A, nAB, CB), add(B, nAB, CB), bN, bAB], e: ['p', 'p', 'p', 3, 'p'] },
+        { nom: 'c', v: [bn, Bh, Ch, cn, cu, bg], e: ['p', 'p', 'p', 4, 'p', 3] },
+        { nom: 'goulot B', v: [bN, bn, bg, bAB], e: ['p', 2, 'p', 1] },
+        { nom: 'goulot C', v: [cAC, cu, cn, cN], e: ['p', 2, 'p', 0] }
+    ];
+    const ZONES = BRUTES.map(z0 => zoneConvexe(z0));
+    const TOUS = [...CARRES.a.coins, ...CARRES.b.coins, ...CARRES.c.coins];
+    const CENTRE = TOUS.reduce((s, p) => [s[0] + p[0], s[1] + p[1]], [0, 0]).map(v => v / TOUS.length);
+    const RAYON = Math.max(...TOUS.map(p => Math.hypot(p[0] - CENTRE[0], p[1] - CENTRE[1])));
+    const THETA_PLEIN = Math.PI + Math.atan2(nBC[0], nBC[1]);
+    const bc2 = Math.round(Lc * Lc / 100 * 1e6) / 1e6;
+    const geo = {
+        angle: cle,
+        // « aigu », « droit » ou « obtus » : ce que l'eau va montrer.
+        cas: Math.abs(bc2 - 25) < 1e-6 ? 'droit' : bc2 < 25 ? 'aigu' : 'obtus',
+        SOMMETS: { A, B, C }, CARRES, ZONES,
+        PAROIS: ZONES.flatMap(z => z.parois),
+        TRIANGLE: [A, bAB, bg, cu, cAC],
+        CENTRE, RAYON, THETA_PLEIN,
+        THETA_VIDE: THETA_PLEIN + Math.PI + INCLIN,
+        AIRE: { a: CA * CA, b: CB * CB, c: Lc * Lc },
+        // La base du grand carré, d'où l'on empile ses gouttes.
+        BASE: { B, uBC, nBC, Lc },
+        // Les carreaux de chaque carré : 9, 16, et BC² (13, 17, 25, 33 ou 37).
+        CARREAUX: { a: 9, b: 16, c: Math.round(bc2) }
+    };
+    cacheGeo.set(cle, geo);
+    return geo;
+}
+
+/**
+ * UNE ZONE, ORIENTÉE dans le sens antihoraire, et CONVEXE — sans quoi une
+ * goutte pourrait sortir par un angle rentrant. Le triangle obtus pince les
+ * goulots ; on jette plutôt que de laisser fuir.
+ */
+function zoneConvexe(z0) {
+    let v = z0.v, e = z0.e;
+    const n = v.length;
     let aire2 = 0;
     for (let i = 0; i < n; i++) {
-        const p = z.v[i], q = z.v[(i + 1) % n];
+        const p = v[i], q = v[(i + 1) % n];
         aire2 += p[0] * q[1] - q[0] * p[1];
     }
-    if (aire2 <= 0) throw new Error(`${z.nom} doit être orientée dans le sens antihoraire`);
+    if (aire2 < 0) {
+        // À rebours : l'arête j du polygone retourné est l'arête n − 2 − j.
+        v = [...v].reverse();
+        e = v.map((_, j) => z0.e[(2 * n - 2 - j) % n]);
+    }
+    for (let i = 0; i < n; i++) {
+        const p = v[i], q = v[(i + 1) % n], r = v[(i + 2) % n];
+        const croix = (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]);
+        if (croix < -1e-9) throw new Error(`${z0.nom} n'est pas convexe`);
+    }
     const ax = new Float64Array(n), ay = new Float64Array(n);
     const nx = new Float64Array(n), ny = new Float64Array(n);
     const mur = new Uint8Array(n);
     const bouche = new Int8Array(n).fill(-1);   // la zone de l'autre côté, ou -1
     const parois = [];
     for (let i = 0; i < n; i++) {
-        const p = z.v[i], q = z.v[(i + 1) % n];
+        const p = v[i], q = v[(i + 1) % n];
         const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy);
         ax[i] = p[0]; ay[i] = p[1];
         nx[i] = -dy / L; ny[i] = dx / L;      // antihoraire : la normale gauche rentre
-        mur[i] = z.e[i] === 'p' ? 1 : 0;
-        if (!mur[i]) bouche[i] = z.e[i];
+        mur[i] = e[i] === 'p' ? 1 : 0;
+        if (!mur[i]) bouche[i] = e[i];
         if (mur[i]) parois.push([p, q]);
     }
     return {
-        nom: z.nom, v: z.v, ax, ay, nx, ny, mur, bouche, parois,
-        vois: z.e.filter(x => x !== 'p'),
-        cx: z.v.reduce((s, p) => s + p[0], 0) / n,
-        cy: z.v.reduce((s, p) => s + p[1], 0) / n
+        nom: z0.nom, v, ax, ay, nx, ny, mur, bouche, parois,
+        vois: e.filter(x => x !== 'p'),
+        cx: v.reduce((s, p) => s + p[0], 0) / n,
+        cy: v.reduce((s, p) => s + p[1], 0) / n
     };
-});
+}
 
-/** Les murs de toutes les zones, pour le dessin. */
-export const PAROIS = ZONES.flatMap(z => z.parois);
-
-/** Le contour du triangle, goulots compris. */
-export const TRIANGLE = [A, [CB - g, 0], bg, cu, [0, CA - g]];
-
-const TOUS = [A, B, C, [-CA, CA], [-CA, 0], [CB, -CB], [0, -CB], Bh, Ch];
-/** Le centre de la figure, autour duquel on la tourne, et son rayon. */
-export const CENTRE = TOUS.reduce((s, p) => [s[0] + p[0], s[1] + p[1]], [0, 0]).map(v => v / TOUS.length);
-export const RAYON = Math.max(...TOUS.map(p => Math.hypot(p[0] - CENTRE[0], p[1] - CENTRE[1])));
-
-/**
- * L'ANGLE OÙ LE GRAND CARRÉ EST EN BAS, plein : la pesanteur suit la normale
- * de l'hypoténuse. À un demi-tour près, ce sont les petits qui sont en bas.
- */
-export const THETA_PLEIN = Math.PI + Math.atan2(nBC[0], nBC[1]);
 /**
  * LE DEMI-TOUR PENCHÉ DE 9°. Retourné bien à plat, le fond du grand carré est
  * horizontal et le dernier film d'eau n'a aucune pente vers les goulots, qui
@@ -134,10 +183,31 @@ export const THETA_PLEIN = Math.PI + Math.atan2(nBC[0], nBC[1]);
  * l'envers se pose d'elle-même sur cette pente, une fois (vue).
  */
 export const INCLIN = -9 * Math.PI / 180;
-export const THETA_VIDE = THETA_PLEIN + Math.PI + INCLIN;
 
-/** L'aire de chaque carré, en unités de la simulation. */
-const AIRE = { a: CA * CA, b: CB * CB, c: 50 * 50 };
+// LE TRIANGLE RECTANGLE, celui de la marche 0 : ses noms d'avant restent.
+const DROIT = geometrieLiquide(90);
+/** Les sommets du triangle, dans le repère de la simulation (y vers le haut). */
+export const SOMMETS = DROIT.SOMMETS;
+/**
+ * LES TROIS CARRÉS, pour le dessin : quatre coins, et le nombre de carreaux par
+ * côté — la grille qu'on trace dedans fait voir 9, 16 et 25.
+ */
+export const CARRES = DROIT.CARRES;
+/** Les cinq zones convexes, orientées dans le sens antihoraire. */
+export const ZONES = DROIT.ZONES;
+/** Les murs de toutes les zones, pour le dessin. */
+export const PAROIS = DROIT.PAROIS;
+/** Le contour du triangle, goulots compris. */
+export const TRIANGLE = DROIT.TRIANGLE;
+/** Le centre de la figure, autour duquel on la tourne, et son rayon. */
+export const CENTRE = DROIT.CENTRE;
+export const RAYON = DROIT.RAYON;
+/**
+ * L'ANGLE OÙ LE GRAND CARRÉ EST EN BAS, plein : la pesanteur suit la normale
+ * de l'hypoténuse. À un demi-tour près, ce sont les petits qui sont en bas.
+ */
+export const THETA_PLEIN = DROIT.THETA_PLEIN;
+export const THETA_VIDE = DROIT.THETA_VIDE;
 
 /**
  * CE QU'ON DEMANDE : les deux petits pleins à 96 %, le grand vide à 1 % près.
@@ -203,13 +273,19 @@ function hasard(graine) {
  * pour les faire couler.
  *
  * @param {Object} [o]
- * @param {number} [o.gouttes=2500]  une goutte par unité d'aire du grand carré
+ * @param {number} [o.angle=90]      l'angle en A, en degrés (`geometrieLiquide`)
+ * @param {number} [o.gouttes=2500]  TOUJOURS 2 500, quel que soit le grand carré :
+ *   la dépense ne change pas d'un triangle à l'autre ; ce sont les gouttes
+ *   qui grossissent ou rapetissent (une goutte vaut BC² / 2 500 carreaux)
  * @param {number} [o.graine=7]
  */
-export function creerBassin({ gouttes = 2500, graine = 7, raideur = RAIDEUR, taille = TAILLE, plafond = PLAFOND } = {}) {
+export function creerBassin({ angle = 90, gouttes = 2500, graine = 7, raideur = RAIDEUR, taille = TAILLE, plafond = PLAFOND } = {}) {
+    const geo = geometrieLiquide(angle);
+    const { ZONES, AIRE } = geo;
+    const { B, uBC, nBC, Lc } = geo.BASE;
     const N = Math.max(50, Math.round(gouttes));
     // Le rayon qui remplit exactement le grand carré en empilement hexagonal.
-    const R = 0.537 * taille * Math.sqrt(2500 / N);
+    const R = 0.537 * taille * Math.sqrt(AIRE.c / N);
     const D = 2 * R, D2 = D * D, G = 250, VMAX = 90;
     const px = new Float32Array(N), py = new Float32Array(N);
     const vx = new Float32Array(N), vy = new Float32Array(N);
@@ -219,9 +295,9 @@ export function creerBassin({ gouttes = 2500, graine = 7, raideur = RAIDEUR, tai
     const rnd = hasard(graine);
     const D0 = D * 0.97, pasRang = D0 * Math.sqrt(3) / 2;
     let k = 0, rang = 0;
-    for (let t = D0 * 0.55; t < 50 && k < N; t += pasRang, rang++) {
+    for (let t = D0 * 0.55; t < Lc && k < N; t += pasRang, rang++) {
         const dec = (rang % 2) ? D0 / 2 : 0;
-        for (let s = D0 * 0.55 + dec; s < 50 && k < N; s += D0) {
+        for (let s = D0 * 0.55 + dec; s < Lc && k < N; s += D0) {
             const ss = s + rnd() * 0.03, tt = t + rnd() * 0.03;
             px[k] = B[0] + uBC[0] * ss + nBC[0] * tt;
             py[k] = B[1] + uBC[1] * ss + nBC[1] * tt;
@@ -229,12 +305,16 @@ export function creerBassin({ gouttes = 2500, graine = 7, raideur = RAIDEUR, tai
         }
     }
     // Ce qui n'a pas trouvé de place dans l'empilement (jamais avec 2 500).
-    for (; k < N; k++) { px[k] = 35 + rnd(); py[k] = 35 + rnd(); zone[k] = 2; }
+    const milieu = [B[0] + (uBC[0] + nBC[0]) * Lc / 2, B[1] + (uBC[1] + nBC[1]) * Lc / 2];
+    for (; k < N; k++) { px[k] = milieu[0] + rnd(); py[k] = milieu[1] + rnd(); zone[k] = 2; }
 
     // La grille des voisins : chaque goutte ne regarde que les neuf cases
     // autour de la sienne.
-    const CELL = D + 0.05, XMIN = -CA - 6, YMIN = -CB - 6;
-    const LARG = Math.ceil((CB + 30 + 6 - XMIN) / CELL), HAUT = Math.ceil((CA + 40 + 6 - YMIN) / CELL);
+    const coins = ZONES.flatMap(z => z.v);
+    const CELL = D + 0.05;
+    const XMIN = Math.min(...coins.map(p => p[0])) - 6, YMIN = Math.min(...coins.map(p => p[1])) - 6;
+    const LARG = Math.ceil((Math.max(...coins.map(p => p[0])) + 6 - XMIN) / CELL);
+    const HAUT = Math.ceil((Math.max(...coins.map(p => p[1])) + 6 - YMIN) / CELL);
     const NC = LARG * HAUT;
     const compte = new Int32Array(NC + 1), debut = new Int32Array(NC + 1);
     const ordre = new Int32Array(N), cellDe = new Int32Array(N);
@@ -263,7 +343,7 @@ export function creerBassin({ gouttes = 2500, graine = 7, raideur = RAIDEUR, tai
 
     // L'EAU NE SE TASSE PAS : un petit carré plein FERME SA BOUCHE. Voir
     // `PLAFOND`. `dedans` tient le compte de chaque zone, goutte à goutte.
-    const place = [Math.round(N * 900 / 2500), Math.round(N * 1600 / 2500), N, N, N];
+    const place = [Math.round(N * AIRE.a / AIRE.c), Math.round(N * AIRE.b / AIRE.c), N, N, N];
     const dedans = new Int32Array(ZONES.length);
     for (let i = 0; i < N; i++) dedans[zone[i]]++;
     const ferme = (v) => plafond && v >= 0 && dedans[v] >= place[v];
@@ -355,11 +435,11 @@ export function creerBassin({ gouttes = 2500, graine = 7, raideur = RAIDEUR, tai
 
     /** La part de chaque carré qui est pleine, de 0 à 1 (un peu plus : l'eau se tasse). */
     function remplissage(theta) {
-        const n = compter(theta), parGoutte = 2500 / N;
+        const n = compter(theta), parGoutte = AIRE.c / N;
         return { a: n.a * parGoutte / AIRE.a, b: n.b * parGoutte / AIRE.b, c: n.c * parGoutte / AIRE.c };
     }
 
-    return { N, R, px, py, zone, pas, compter, remplissage };
+    return { N, R, geo, px, py, zone, pas, compter, remplissage };
 }
 
 /** Les deux petits sont pleins et le grand est vide : la question est faite. */
@@ -373,20 +453,52 @@ export const estRempli = (r) => !!r && r.a >= SEUIL_PLEIN && r.b >= SEUIL_PLEIN 
  * grand vide au sens de `RESTE_VIDE` se dit « 0 sur 25 ». L'écran et le
  * verdict parlent du même seuil.
  */
-export function carreaux(r) {
-    const cote = { a: 3, b: 4, c: 5 };
+export function carreaux(r, geo = DROIT) {
     const out = {};
-    for (const k of ['a', 'b', 'c']) {
-        const max = cote[k] * cote[k], f = r ? r[k] : 0;
-        if (k !== 'c' && f >= SEUIL_PLEIN) { out[k] = max; continue; }
-        if (k === 'c' && f <= RESTE_VIDE) { out[k] = 0; continue; }
-        // Hors des seuils, jamais le compte rond : « 9 sur 9 » n'appartient
+    for (const k of ['a', 'b']) {
+        const max = geo.CARREAUX[k], f = r ? r[k] : 0;
+        if (f >= SEUIL_PLEIN) { out[k] = max; continue; }
+        // Hors du seuil, jamais le compte rond : « 9 sur 9 » n'appartient
         // qu'au carré plein.
-        const n = Math.round(f * max);
-        out[k] = Math.max(k === 'c' ? 1 : 0, Math.min(k === 'c' ? max : max - 1, n));
+        out[k] = Math.max(0, Math.min(max - 1, Math.round(f * max)));
     }
+    // LE GRAND AFFICHE CE QUE LES PETITS N'ONT PAS PRIS : les trois comptes
+    // font toujours le total — l'eau ne se perd pas, et l'écran le montre.
+    // Remarque 156 : compté à part, le grand carré du pari disait « 7 sur 33 »
+    // sous une note « il reste 8 carreaux » — l'eau d'un goulot comptait pour
+    // le petit carré au-dessus duquel elle attend. Vide, il dit 0 ; pas vide,
+    // jamais 0.
+    const total = geo.CARREAUX.c, fc = r ? r.c : total;
+    out.c = fc <= RESTE_VIDE ? 0 : Math.max(1, Math.min(total, total - out.a - out.b));
     return out;
 }
+
+/**
+ * L'EAU A FINI DE DIRE CE QU'ELLE AVAIT À DIRE — remarque 156, le pari.
+ *   · triangle rectangle : les deux petits pleins, le grand vide (`estRempli`) ;
+ *   · angle obtus : les deux petits pleins — il RESTE de l'eau dans le grand ;
+ *   · angle aigu : le grand vide — il en MANQUE dans les petits.
+ */
+export function finDeVerse(r, geo = DROIT) {
+    if (!r) return false;
+    if (geo.cas === 'obtus') return r.a >= SEUIL_PLEIN && r.b >= SEUIL_PLEIN;
+    if (geo.cas === 'aigu') return r.c <= RESTE_VIDE;
+    return estRempli(r);
+}
+
+/**
+ * DEUX QUESTIONS DU PARI : un angle droit et un autre, dans un ordre au hasard.
+ * Rémy : « une question sur deux avec un triangle non rectangle » — tirées une
+ * à une, trois questions droites de suite arrivent ; par paires, jamais plus
+ * de deux. `rng` : un tirage à graine (`makeRng`).
+ */
+export function paireDePari(rng) {
+    const autre = rng.pick(ANGLES_PARI);
+    return rng.bool(0.5) ? [90, autre] : [autre, 90];
+}
+
+/** Ce que l'eau va montrer : « pile », « manque » ou « reste ». La réponse du pari. */
+export const issueDuPari = (geo) => (geo.cas === 'droit' ? 'pile' : geo.cas === 'aigu' ? 'manque' : 'reste');
 
 /**
  * LES NOMS DES CÔTÉS POUR UN TRIANGLE DE L'EXERCICE : le sommet de l'angle
@@ -417,9 +529,9 @@ export function nomsLiquide(sommets, angleDroit) {
  * le début (six gestes sur six). Il n'y a pas de « trop d'eau d'un côté » à
  * dire : un carré ne prend jamais plus que sa part (`PLAFOND`).
  */
-export function indiceEau(c, noms) {
+export function indiceEau(c, noms, geo = DROIT) {
     const pleinA = c.a >= 9, pleinB = c.b >= 16;
-    if (c.c >= 20) return 'Retourne la figure : le grand carré doit passer au-dessus des deux petits.';
+    if (c.c >= 0.8 * geo.CARREAUX.c) return 'Retourne la figure : le grand carré doit passer au-dessus des deux petits.';
     if (pleinA !== pleinB) {
         const plein = pleinA ? noms.a : noms.b, vers = pleinA ? noms.b : noms.a;
         return `Le carré de [${plein}] est plein : penche la figure du côté du carré de [${vers}], `

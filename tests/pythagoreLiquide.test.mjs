@@ -15,8 +15,10 @@ import { readFileSync } from 'node:fs';
 import '../js/core/activities/index.js';
 import {
     creerBassin, THETA_PLEIN, THETA_VIDE, estRempli, carreaux, indiceEau, nomsLiquide,
-    CARRES, ZONES, SEUIL_PLEIN, RESTE_VIDE, corpsDEau, niveauAffiche
+    CARRES, ZONES, SEUIL_PLEIN, RESTE_VIDE, corpsDEau, niveauAffiche,
+    geometrieLiquide, ANGLES_PARI, finDeVerse, issueDuPari, paireDePari
 } from '../js/core/pythagoreLiquide.js';
+import { makeRng } from '../js/core/ids.js';
 import {
     MARCHES_PYTHAGORE, NIVEAUX, marchesPythagore, niveauPour, niveauDe, escalierPythagore
 } from '../js/core/pythagore.js';
@@ -54,7 +56,8 @@ function couler(bassin, secondes, angle, { arreter = true } = {}) {
 function corps(source, entete) {
     const i = source.indexOf(entete);
     assert.ok(i >= 0, `« ${entete} » introuvable`);
-    let j = source.indexOf('{', i), prof = 0;
+    // L'accolade qui FINIT l'en-tête : « snapshot = {} » en porte une avant.
+    let j = entete.endsWith('{') ? i + entete.length - 1 : source.indexOf('{', i), prof = 0;
     for (let k = j; k < source.length; k++) {
         if (source[k] === '{') prof++;
         else if (source[k] === '}' && --prof === 0) return source.slice(j, k + 1);
@@ -246,4 +249,75 @@ test('l\'eau s\'arrête quand la question s\'en va', () => {
     assert.match(detruire, /cancelAnimationFrame\(raf\)/);
     assert.match(detruire, /vivant = false/);
     assert.match(corps(vue, 'function boucle(t) {'), /if \(!vivant\) return;/);
+});
+
+// --- LE PARI, remarque 156 ----------------------------------------------------
+// Rémy : « là c'est cool mais un peu con con », puis, devant la maquette :
+// « oui pour tous. 4 une marche à part ».
+
+test('le pari : cinq triangles, cinq comptes entiers, des zones toujours convexes', () => {
+    const vus = [90, ...ANGLES_PARI].map(a => {
+        const g = geometrieLiquide(a);       // jette si une zone n'est pas convexe
+        assert.equal(g.ZONES.length, 5);
+        return `${g.cas}:${g.CARREAUX.c}`;
+    });
+    assert.deepEqual(vus, ['droit:25', 'aigu:13', 'aigu:17', 'obtus:33', 'obtus:37']);
+    assert.deepEqual([90, ...ANGLES_PARI].map(a => issueDuPari(geometrieLiquide(a))),
+        ['pile', 'manque', 'manque', 'reste', 'reste']);
+});
+
+test('le pari : retournée, l\'eau dit pile, il manque ou il reste — sans perdre une goutte', () => {
+    for (const angle of [60, 120]) {
+        const geo = geometrieLiquide(angle);
+        const b = creerBassin({ angle });
+        const r = couler(b, 12, (t) => (t < 1 ? geo.THETA_PLEIN + (geo.THETA_VIDE - geo.THETA_PLEIN) * t : geo.THETA_VIDE),
+            { arreter: false });
+        assert.equal(r.perdu, 0, `${angle}° : des gouttes sont sorties`);
+        const fin = b.remplissage(r.theta);
+        assert.ok(finDeVerse(fin, geo), `${angle}° : l'eau n'a pas fini — ${JSON.stringify(r.n)}`);
+        const c = carreaux(fin, geo);
+        // Les trois comptes font le total : ce qui reste dans le grand est
+        // exactement ce que la note annonce (33 − 25, 37 − 25…).
+        assert.equal(c.a + c.b + c.c, geo.CARREAUX.c, `${angle}° : ${JSON.stringify(c)}`);
+        if (geo.cas === 'obtus') assert.deepEqual(c, { a: 9, b: 16, c: geo.CARREAUX.c - 25 });
+        else assert.equal(c.c, 0);
+    }
+});
+
+test('le pari : un angle droit sur deux, jamais trois questions droites de suite', () => {
+    const rng = makeRng('paires');
+    const suite = [];
+    for (let i = 0; i < 40; i++) suite.push(...paireDePari(rng));
+    for (let i = 0; i < suite.length; i += 2) {
+        assert.equal(suite.slice(i, i + 2).filter(a => a === 90).length, 1, `paire ${i / 2}`);
+    }
+    assert.ok(!suite.join(',').includes('90,90,90'));
+    assert.ok(new Set(suite.filter(a => a !== 90)).size >= 3, 'les autres angles varient');
+});
+
+test('le pari : une marche à part, facultative, juste après l\'eau', () => {
+    assert.deepEqual(MARCHES_PYTHAGORE.slice(0, 2).map(m => [m.id, !!m.facultative]), [['0', true], ['10', true]]);
+    assert.deepEqual(marchesPythagore({}).map(m => m.id), ['1', '2', '3', '4', '5', '6']);
+    assert.equal(niveauPour({ marches: ['10'] }, 1, 2).cle, 'pari');
+    assert.equal(escalierPythagore({ marches: ['10'] }, 2).forme(1), null, 'le pari a ses trois boutons, pas l\'escalier');
+    const schema = paramSchemaOf(getExerciseById('geo-pythagore'));
+    const angle = schema.find(p => p && p.id === 'angleEcrit'), houle = schema.find(p => p && p.id === 'houle');
+    assert.equal(angle.default, true);
+    assert.equal(houle.default, 'aucune', 'l\'équilibriste est un défi : éteint d\'office');
+    assert.equal(angle.visibleSi({ marches: ['4'] }), false);
+    assert.equal(angle.visibleSi({ marches: ['10'] }), true);
+    assert.equal(houle.visibleSi({ marches: ['0'] }), true);
+    assert.equal(houle.visibleSi({}), false);
+});
+
+test('le pari perdu clôt la question : l\'eau a répondu, il n\'y a pas de second essai', () => {
+    const base = sansCommentaires(readFileSync(new URL('../js/core/BaseGame.js', import.meta.url), 'utf8'));
+    assert.match(corps(base, 'onWrongAnswer(el, snapshot = {}) {'), /snapshot\.definitif \? \{ definitif: true \}/);
+    const jeu = sansCommentaires(readFileSync(new URL('../js/games/pythagore_theoreme.js', import.meta.url), 'utf8'));
+    const verdict = corps(jeu, 'verdictPari(geo, noms, rangIci) {');
+    assert.match(verdict, /definitif: true/);
+    assert.match(verdict, /silencieux: true/);
+    assert.match(verdict, /data-suite/, 'le bouton « Question suivante »');
+    // Le pari ne se prend qu'une fois, et pas avant que la figure soit rendue.
+    assert.match(corps(jeu, 'parier(choix, suivi) {'), /if \(this\.isDemo \|\| this\.pari \|\| this\.repondu\) return;/);
 });

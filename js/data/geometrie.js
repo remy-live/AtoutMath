@@ -8,7 +8,7 @@ import { PALIERS as MORPH_PALIERS } from '../core/quadriMorph.js';
 // fichier de js/data/ qui importe js/games/ fait tomber TOUS les tests sur
 // « document is not defined ».
 import { MARCHES_TRIGO, ANCIEN_TRIGO } from '../core/trigonometrie.js';
-import { MARCHES_PYTHAGORE, ANCIEN_PYTHAGORE, MARCHES_A_QCM } from '../core/pythagore.js';
+import { MARCHES_PYTHAGORE, ANCIEN_PYTHAGORE, MARCHES_A_QCM, marchesPythagore } from '../core/pythagore.js';
 import { PARAMS_AIDE } from '../core/aide.js';
 import { MARCHES_PROGRAMME, TEMPS_PROGRAMME, ANCIEN_PROGRAMME } from '../core/programmeConstruction.js';
 import { paramMarches } from '../core/progression.js';
@@ -632,6 +632,32 @@ export const geometrieExercises = [
         paramSchema: [
             paramMarches({ marches: MARCHES_PYTHAGORE, mot: 'marche',
                 ancien: ANCIEN_PYTHAGORE }),
+            // LES DEUX RÉGLAGES DE L'EAU — remarque 156. Ils ne paraissent que si
+            // leur marche est cochée : ailleurs, ce seraient des boutons qui ne
+            // changent rien.
+            {
+                id: 'angleEcrit', type: 'checkbox', label: 'Pari : écrire la mesure de l’angle',
+                default: true,
+                aide: 'L’angle se voit toujours : un petit carré s’il est droit, un arc sinon. '
+                    + 'Décoché, l’élève doit le reconnaître à l’œil avant de parier.',
+                visibleSi: (r) => marchesPythagore(r).some(m => m.id === '10')
+            },
+            {
+                id: 'houle', type: 'select', label: 'L’équilibriste : la figure tangue toute seule',
+                default: 'aucune',
+                options: [
+                    { value: 'aucune', label: 'Non' },
+                    { value: 'calme', label: 'Calme' },
+                    { value: 'houle', label: 'Houle' },
+                    { value: 'tempete', label: 'Tempête' }
+                ],
+                // Rémy : « un numéro d'équilibrisme où il faut essayer de
+                // compenser une rotation continue ». Un défi d'adresse : il ne
+                // change rien aux maths, il est donc éteint d'office.
+                aide: 'Un défi d’adresse : la figure tourne d’elle-même, et l’élève la retient '
+                    + 'dans la bande verte pendant que l’eau coule.',
+                visibleSi: (r) => marchesPythagore(r).some(m => m.id === '0' || m.id === '10')
+            },
             // DEUX PROPOSITIONS, PUIS QUATRE, PUIS LE PAVÉ — remarques 148 et 149.
             // Rémy : « comment mettre sur le début du qcm puis clavier ? », pour
             // l'égalité et chaque ligne du calcul (marches 3, 4 et 5). La v1381

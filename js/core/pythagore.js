@@ -65,6 +65,14 @@ export const NIVEAUX = [
     // identifiant est 0 pour que les six autres gardent leur numéro — Rémy
     // parle de « la marche 4 et 6 ».
     { id: 0, cle: 'liquide', label: 'Remplir les deux petits carrés', consigne: 'Tourne la figure pour que l’eau du grand carré remplisse les deux petits.' },
+    // LE PARI, remarque 156. Rémy, devant la marche de l'eau : « là c'est cool
+    // mais un peu con con ». L'élève retournait la figure et regardait. Ici le
+    // triangle n'est droit qu'une fois sur deux, et l'élève PARIE avant de
+    // verser : pile, il en manquera, il en restera. Seul l'angle droit tombe
+    // juste — la réciproque, vue avant d'être dite. Identifiant 10, hors de la
+    // suite 1 à 6, que le jeu compare (« niveau.id >= 4 » : les marches à
+    // calcul) ; il ne passe jamais par ces comparaisons (pythagore_theoreme.js).
+    { id: 10, cle: 'pari', label: 'Parier, puis verser', consigne: 'Avant de verser : que va faire l’eau du grand carré ?' },
     { id: 1, cle: 'hypotenuse', label: 'Montrer l\'hypoténuse', consigne: 'Clique le côté qui est l\'hypoténuse.' },
     { id: 2, cle: 'phrase', label: 'La phrase du théorème', consigne: 'Remets le théorème dans l\'ordre.' },
     { id: 3, cle: 'egalite', label: 'Écrire l\'égalité', consigne: 'Écris l\'égalité de Pythagore pour ce triangle.' },
@@ -110,6 +118,7 @@ export const MARCHES_PYTHAGORE = [
     // FACULTATIVE : décochée tant qu'on ne la coche pas — les séances déjà
     // prêtes ne changent pas (core/progression.js, `marchesParDefaut`).
     { id: '0', nom: '0. Remplir les deux petits carrés', apercu: consigneDe(0), facultative: true },
+    { id: '10', nom: '0 bis. Parier, puis verser', apercu: consigneDe(10), facultative: true },
     { id: '1', nom: '1. Montrer l’hypoténuse', apercu: consigneDe(1) },
     { id: '2', nom: '2. La phrase du théorème', apercu: consigneDe(2) },
     { id: '3', nom: '3. Écrire l’égalité', apercu: consigneDe(3) },

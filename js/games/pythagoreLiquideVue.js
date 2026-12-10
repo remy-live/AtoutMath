@@ -26,8 +26,7 @@
 //     2 500 gouttes qui tourne derrière l'exercice suivant vide une batterie.
 
 import {
-    creerBassin, ZONES, PAROIS, CARRES, SOMMETS, TRIANGLE, CENTRE, RAYON,
-    THETA_PLEIN, THETA_VIDE, estRempli, carreaux, corpsDEau, niveauAffiche
+    creerBassin, finDeVerse, carreaux, corpsDEau, niveauAffiche
 } from '../core/pythagoreLiquide.js';
 
 /** Ce que la feuille de style du jeu doit porter pour la toile. */
@@ -38,6 +37,16 @@ export const CSS_LIQUIDE = `
     .pyl-toile:active { cursor: grabbing; }
     .pyl-toile:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
     .pyl-dit { margin: 0; text-align: center; line-height: 1.4; }
+    /* LE PARI (remarque 156) : trois gros boutons, pour le doigt. */
+    .pyl-pari { display: flex; flex-direction: column; gap: 8px; }
+    .pyl-pari-btn { font: inherit; font-weight: 800; font-size: clamp(14px, 3.4cqw, 16px);
+        text-align: left; padding: 11px 14px; border-radius: 12px; cursor: pointer;
+        border: 2px solid var(--border); background: var(--bg-panel); color: var(--text-main);
+        display: flex; gap: 10px; align-items: center; min-height: 46px; }
+    .pyl-pari-btn i { font-style: normal; font-size: 1.25em; width: 1.4em; text-align: center; }
+    .pyl-pari-btn:disabled { cursor: default; opacity: .55; }
+    .pyl-pari-btn--pris, .pyl-pari-btn--pris:disabled { opacity: 1; border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 12%, var(--bg-panel)); }
     /* LES CARREAUX EN MOTS, pour qui n'a pas la toile sous les yeux : la
        toile les écrit déjà dans chaque carré, on ne les répète pas à l'écran. */
     .pyl-compte { position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -51,6 +60,26 @@ const TENUE = 0.6;
 const POSE = 30 * DEG;
 
 /**
+ * LA HOULE — remarque 156. Rémy : « je pensais aussi un peu à un numéro
+ * d'équilibrisme où il faut essayer de compenser une rotation continue ».
+ * La figure tourne d'elle-même, sans s'arrêter : une dérive lente qui change
+ * de sens toutes les six secondes environ, et des à-coups plus brefs par-
+ * dessus. L'élève compense au doigt. Vitesse au plus, en degrés par seconde,
+ * pour « calme », « houle » et « tempête » ; 0 : pas de défi (le défaut).
+ */
+export const HOULE = { aucune: 0, calme: 10, houle: 20, tempete: 34 };
+/** La bande verte de la jauge : à tant de la bonne pente, l'eau coule bien. */
+const BANDE = 10 * DEG;
+const derive = (t, max) => max * DEG * (0.62 * Math.sin(2 * Math.PI * t / 12 + 0.7)
+    + 0.38 * Math.sin(2 * Math.PI * t / 3.7));
+
+/** L'angle en A comme on l'écrit : « 120° », « 70,5° ». */
+export const angleEcrit = (a) => {
+    const d = Math.round(a * 10) / 10;
+    return `${Number.isInteger(d) ? d : String(d).replace('.', ',')}°`;
+};
+
+/**
  * MONTE LE BASSIN dans `hote` et le fait vivre.
  *
  * @param {HTMLElement} hote
@@ -59,10 +88,15 @@ const POSE = 30 * DEG;
  * @param {{a:string,b:string,c:string}} o.cotes    « AC », « AB », « BC »
  * @param {boolean} [o.miroir]      la figure retournée comme dans un miroir
  * @param {number}  [o.graine]
- * @param {boolean} [o.interactif=true]  faux pendant la démonstration
+ * @param {number}  [o.angle=90]    l'angle en A (le pari, remarque 156)
+ * @param {boolean} [o.angleEcrit]  écrire sa mesure à côté de l'arc
+ * @param {string}  [o.houle='aucune']  le défi de l'équilibriste (`HOULE`)
+ * @param {boolean} [o.interactif=true]  faux pendant la démonstration, et
+ *   avant le pari ; `activer()` rend la main
  * @param {(c:{a:number,b:number,c:number})=>void} [o.surCompte]  les carreaux, quand ils changent
  * @param {()=>void} [o.surGeste]   le premier geste de l'élève
- * @param {()=>void} [o.surRempli]  une fois, quand les deux petits sont pleins
+ * @param {()=>void} [o.surRempli]  une fois, quand l'eau a fini (`finDeVerse`) :
+ *   les deux petits pleins ; pour le pari, aussi « il reste » ou « il manque »
  */
 export function monterBassin(hote, o = {}) {
     const lettres = o.lettres || { A: 'A', B: 'B', C: 'C' };
@@ -83,7 +117,12 @@ export function monterBassin(hote, o = {}) {
     hote.appendChild(toile);
     const ctx = toile.getContext('2d');
 
-    const bassin = creerBassin({ graine: o.graine });
+    const bassin = creerBassin({ graine: o.graine, angle: o.angle || 90 });
+    const geo = bassin.geo;
+    const { CARRES, SOMMETS, TRIANGLE, PAROIS, CENTRE, RAYON, THETA_PLEIN, THETA_VIDE } = geo;
+    const houle = HOULE[o.houle] || 0;
+    // Ce que l'élève lit sous la figure et que la sonde ne lit pas : l'angle en A.
+    toile.dataset.angle = String(geo.angle);
     let theta = THETA_PLEIN;
 
     // --- Les couleurs du thème -------------------------------------------------
@@ -134,7 +173,7 @@ export function monterBassin(hote, o = {}) {
 
     // --- Le dessin ---------------------------------------------------------------
     let rempl = bassin.remplissage(theta);
-    let compte = carreaux(rempl);
+    let compte = carreaux(rempl, geo);
     let aTouche = false;
     let rempli = false;
 
@@ -204,13 +243,46 @@ export function monterBassin(hote, o = {}) {
         for (const [p, q] of PAROIS) { ctx.moveTo(X(p[0], p[1]), Y(p[0], p[1])); ctx.lineTo(X(q[0], q[1]), Y(q[0], q[1])); }
         ctx.stroke();
 
+        // L'ANGLE EN A : le petit carré s'il est droit, un arc sinon — c'est ce
+        // que l'élève doit regarder avant de parier (remarque 156). Et sa
+        // mesure, si le professeur la veut écrite.
+        {
+            const al = geo.angle * DEG, A = SOMMETS.A, r = 4;
+            ctx.strokeStyle = 'rgb(180, 83, 9)'; ctx.lineWidth = Math.max(2, ech * 0.5);
+            ctx.beginPath();
+            if (geo.cas === 'droit') {
+                const p1 = [A[0] + r, A[1]], p2 = [A[0] + r + r * Math.cos(al), A[1] + r * Math.sin(al)], p3 = [A[0] + r * Math.cos(al), A[1] + r * Math.sin(al)];
+                ctx.moveTo(X(p1[0], p1[1]), Y(p1[0], p1[1]));
+                ctx.lineTo(X(p2[0], p2[1]), Y(p2[0], p2[1]));
+                ctx.lineTo(X(p3[0], p3[1]), Y(p3[0], p3[1]));
+            } else {
+                for (let i = 0; i <= 24; i++) {
+                    const f = al * i / 24, x = A[0] + r * Math.cos(f), y = A[1] + r * Math.sin(f);
+                    if (i) ctx.lineTo(X(x, y), Y(x, y)); else ctx.moveTo(X(x, y), Y(x, y));
+                }
+            }
+            ctx.stroke();
+            // La mesure s'écrit DEHORS, dans le coin libre entre les deux petits
+            // carrés : dedans, elle tombait sur la lettre du sommet (photo de
+            // la sonde, 390 px).
+            if (o.angleEcrit) {
+                // Plus l'angle est grand, plus le coin libre est étroit : on
+                // s'éloigne (« 109,5° » touchait l'arc, photo de la sonde).
+                const d = geo.angle > 100 ? 13 : 10, x = A[0] - d * Math.cos(al / 2), y = A[1] - d * Math.sin(al / 2);
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.font = `700 ${Math.max(11, ech * 3)}px system-ui, sans-serif`;
+                ctx.fillStyle = 'rgb(180, 83, 9)';
+                ctx.fillText(angleEcrit(geo.angle), X(x, y), Y(x, y));
+            }
+        }
+
         // Les lettres, DANS le triangle (dehors, c'est l'eau), toujours droites.
         const g = [(SOMMETS.A[0] + SOMMETS.B[0] + SOMMETS.C[0]) / 3, (SOMMETS.A[1] + SOMMETS.B[1] + SOMMETS.C[1]) / 3];
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.font = `800 ${Math.max(13, ech * 4.2)}px system-ui, sans-serif`;
         ctx.fillStyle = rgba(C.trait);
         for (const s of ['A', 'B', 'C']) {
-            const p = SOMMETS[s], r = s === 'A' ? 0.36 : 0.3;
+            const p = SOMMETS[s], r = s === 'A' ? 0.46 : 0.3;
             const x = p[0] + (g[0] - p[0]) * r, y = p[1] + (g[1] - p[1]) * r;
             ctx.fillText(lettres[s], X(x, y), Y(x, y));
         }
@@ -219,7 +291,7 @@ export function monterBassin(hote, o = {}) {
         for (const k of ['a', 'b', 'c']) {
             const c = CARRES[k], m = c.coins.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]);
             const x = X(m[0], m[1]), y = Y(m[0], m[1]);
-            const max = c.cote ** 2, u = Math.max(11, ech * 3.2);
+            const max = geo.CARREAUX[k], u = Math.max(11, ech * 3.2);
             const plein = k !== 'c' && compte[k] === max;
             const titre = `[${cotes[k]}]`, valeur = `${compte[k]} sur ${max}${plein ? ' ✓' : ''}`;
             ctx.font = `800 ${u * 1.15}px system-ui, sans-serif`;
@@ -242,6 +314,28 @@ export function monterBassin(hote, o = {}) {
             ctx.font = `700 ${Math.max(13, ech * 3.4)}px system-ui, sans-serif`;
             ctx.fillStyle = rgba(C.accent);
             ctx.fillText('↻ Tourne la figure', L / 2, H - Math.max(12, ech * 3));
+        }
+
+        // LA JAUGE DE L'ÉQUILIBRISTE, figure retournée : la bande verte est la
+        // bonne pente, le curseur est la figure. Dans le miroir, l'écran
+        // tourne à rebours de la simulation : la jauge suit l'écran.
+        if (houle && aTouche && !rempli) {
+            const k = Math.round((theta - THETA_VIDE) / (2 * Math.PI));
+            const ecart = sens * (theta - THETA_VIDE - 2 * Math.PI * k);
+            if (Math.abs(ecart) < 70 * DEG) {
+                const w = L * 0.72, h = 14, x0 = (L - w) / 2, y0 = H - h - 8, plage = 60 * DEG;
+                const xDe = (e) => x0 + w / 2 - Math.max(-1, Math.min(1, e / plage)) * w / 2;
+                ctx.fillStyle = rgba(C.fond, 0.92); ctx.fillRect(x0, y0, w, h);
+                ctx.fillStyle = rgba(C.juste, 0.25); ctx.fillRect(xDe(BANDE), y0, xDe(-BANDE) - xDe(BANDE), h);
+                ctx.strokeStyle = rgba(C.trait, 0.35); ctx.lineWidth = 1; ctx.strokeRect(x0, y0, w, h);
+                ctx.fillStyle = rgba(C.sourdine); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                ctx.font = `700 ${Math.max(10, ech * 2.6)}px system-ui, sans-serif`;
+                ctx.fillText('pente', x0 - 6, y0 + h / 2);
+                ctx.textAlign = 'center';
+                const dedans = Math.abs(ecart) <= BANDE;
+                ctx.fillStyle = dedans ? rgba(C.juste) : 'rgb(180, 83, 9)';
+                ctx.fillRect(xDe(ecart) - 3, y0 - 3, 6, h + 6);
+            }
         }
     }
 
@@ -292,7 +386,8 @@ export function monterBassin(hote, o = {}) {
     // UNE FOIS, AU PREMIER RETOURNEMENT. Ensuite, c'est l'élève qui penche —
     // l'indice le lui dit (« penche la figure du côté de [PR] ») —, et une
     // figure qui revient d'elle-même défaire son geste lui donnerait tort.
-    let dejaPosee = false;
+    // La houle est un défi : la figure ne s'y pose pas d'elle-même.
+    let dejaPosee = !!houle;
     const enHaut = () => {
         if (!prise) return;
         prise = null;
@@ -333,7 +428,7 @@ export function monterBassin(hote, o = {}) {
     // --- La boucle -----------------------------------------------------------------
     // Six sous-pas par image (page de Rémy), jamais moins de quatre quand la
     // machine peine ; trois images de retard au plus, puis on lâche.
-    let SUB = 6, cout = 6, reste = 0, prec = 0, raf = 0, vivant = true, tenu = 0, vu = '', images30 = 0;
+    let SUB = 6, cout = 6, reste = 0, prec = 0, raf = 0, vivant = true, tenu = 0, vu = '', images30 = 0, enHoule = 0;
     const DTF = 1 / 60;
     function boucle(t) {
         if (!vivant) return;
@@ -341,7 +436,10 @@ export function monterBassin(hote, o = {}) {
         prec = t;
         if (dt > 0.1) dt = 0.1;
         if (auto) pousserAuto(dt);
-        else if (pose !== null) {
+        else if (houle && interactif && aTouche && !rempli) {
+            enHoule += dt;
+            tourner(derive(enHoule, houle) * dt);
+        } else if (pose !== null) {
             const d = pose - theta;
             if (Math.abs(d) < 0.002) { tourner(d); pose = null; }
             else tourner(d * Math.min(1, dt * 6));
@@ -364,12 +462,14 @@ export function monterBassin(hote, o = {}) {
         if (++images30 >= 30) { images30 = 0; toile.dataset.rythme = `${SUB} ${cout.toFixed(1)}`; }
         const r = bassin.remplissage(theta);
         rempl = r;
-        compte = carreaux(r);
+        compte = carreaux(r, geo);
         const dit = `${compte.a} ${compte.b} ${compte.c}`;
         if (dit !== vu) { vu = dit; if (o.surCompte) o.surCompte({ ...compte }); }
         // FAIT QUAND C'EST TENU : un carré plein au passage, pendant qu'on
-        // tourne encore, n'est pas un carré rempli.
-        if (!rempli && estRempli(r)) {
+        // tourne encore, n'est pas un carré rempli. Pour le pari, « fini »
+        // dit aussi « il reste » ou « il manque » (`finDeVerse`) — et seulement
+        // après le pari, quand la figure est rendue à l'élève.
+        if (!rempli && (interactif || auto) && finDeVerse(r, geo)) {
             tenu += dt;
             if (tenu >= TENUE) {
                 rempli = true; prise = null;
@@ -386,6 +486,9 @@ export function monterBassin(hote, o = {}) {
         toile,
         /** La démonstration tourne la figure toute seule. */
         auto() { auto = { t: 0, de: theta }; },
+        /** Le pari est pris : la figure est rendue à l'élève. */
+        activer() { interactif = true; },
+        geo,
         /** Ce que la sonde lit : l'angle, les carreaux, le rythme. */
         etat() { return { theta, compte: { ...compte }, rempli, sub: SUB, cout }; },
         detruire() {
@@ -402,5 +505,3 @@ export function monterBassin(hote, o = {}) {
     };
 }
 
-// Les zones sont exportées pour qui voudrait les dessiner autrement.
-export { ZONES };

@@ -14596,3 +14596,50 @@ l'on compte les carreaux d'eau comme ceux qui restent.
 Mesuré au téléphone, la question réussie, dans chaque petit carré rentré de
 4 px : avant, 1,5 à 4,7 % de la surface vide ; après, 0,0 % (trois essais de
 chaque côté, `tools/avantApres.mjs`).
+
+### 156. Le pari de l'eau, et l'équilibriste — 10 décembre
+
+> « qu'est ce qu'on pourrait faire d'un peu fun avec cet exercice, là c'est cool
+> mais un peu con con », puis, devant la maquette : « ok pour 1 et 5 et je
+> pensais aussi un peu à un numéro d'équilibrisme où il faut essayer de
+> compenser une rotation continue », et « oui pour tous. 4 une marche à part »
+
+L'élève retournait la figure et regardait : rien à prévoir, rien à décider, la
+réponse toujours la même.
+
+**Fait (v1389).**
+- Une marche à part, « 0 bis. Parier, puis verser », décochée d'office comme la
+  marche 0. Le triangle n'est droit qu'une fois sur deux (tiré par paires :
+  jamais trois questions droites de suite) ; sinon l'angle en A vaut 60°,
+  70,5°, 109,5° ou 120°, choisis pour que le grand carré compte 13, 17, 33 ou
+  37 carreaux. L'élève parie AVANT de verser — « pile », « il en manquera »,
+  « il en restera » — puis retourne la figure pour vérifier. Le pari est la
+  réponse notée ; perdu, il est définitif (l'eau a répondu), et la note dit
+  pourquoi : « il reste 8 carreaux dans le grand : il en contenait 33, et les
+  deux petits n'en prennent que 16 + 9 = 25. L'angle en J est obtus. Il n'y a
+  qu'avec l'angle droit que ça tombe juste. »
+- L'angle en A se voit toujours : le petit carré s'il est droit, un arc sinon.
+  Sa mesure s'écrit dans le coin libre entre les deux petits carrés —
+  réglage « Pari : écrire la mesure de l'angle », coché d'office.
+- L'équilibriste : réglage « la figure tangue toute seule » — calme, houle,
+  tempête, éteint d'office (c'est de l'adresse, pas des maths). La figure dérive
+  dès le premier geste ; une jauge montre la bonne pente en vert.
+- Les trois compteurs font toujours le total : le grand affiche ce que les
+  petits n'ont pas pris. Compté à part, il disait « 7 sur 33 » sous une note
+  « il reste 8 ».
+- Le noyau calcule la figure pour tout angle en A (zones convexes vérifiées),
+  toujours avec 2 500 gouttes : la dépense ne change pas d'un triangle à
+  l'autre.
+
+Sans écran : les quatre triangles du pari finissent seuls en 5 à 8 s, quel que
+soit le geste (cinq gestes chacun), et l'eau qui reste ou qui manque est celle
+du compte (8 pour 33 − 25, 12 pour 37 − 25 ; 4 + 9 = 13). Le triangle droit :
+toujours 10 gestes sur 16 seuls, 6 avec l'indice (`tools/bancLiquide.mjs`).
+Au téléphone (`tools/pythagoreLiquide.mjs`) : huit cases, l'eau et le pari
+décochés ; les réglages ne paraissent qu'avec leur marche ; par sa porte, un
+pari gagné (60°, « il en manquera ») puis un perdu (90°, « il en restera »),
+jusqu'au bilan, et le carnet garde « juste · faux (définitif) » ; en tempête,
+la figure lâchée à 171° part à 219°, 230°, 249° sans qu'on la touche.
+
+Reste à maquetter : la balance (l'eau du grand d'un côté, celle des petits de
+l'autre ; droite seulement si le triangle est rectangle).

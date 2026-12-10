@@ -139,16 +139,27 @@ try {
     }), CASE);
     const avant = await lireCases();
     console.log('   cases :', avant.cases.map(c => `${c.coche ? '☑' : '☐'} ${c.mot}`).join(' · '));
-    dire(avant.cases.length === 7, 'sept cases : la marche de l\'eau s\'ajoute aux six', String(avant.cases.length));
-    dire(avant.cases[0] && avant.cases[0].v === '0' && !avant.cases[0].coche,
-        'elle vient en premier, DÉCOCHÉE — les séances prêtes ne changent pas');
-    dire(avant.cases.slice(1).every(c => c.coche), 'les six autres cochées, comme avant');
+    dire(avant.cases.length === 8, 'huit cases : l\'eau et le pari s\'ajoutent aux six', String(avant.cases.length));
+    dire(avant.cases.slice(0, 2).map(c => `${c.v}${c.coche ? '+' : '-'}`).join(' ') === '0- 10-',
+        'elles viennent en premier, DÉCOCHÉES — les séances prêtes ne changent pas');
+    dire(avant.cases.slice(2).every(c => c.coche), 'les six autres cochées, comme avant');
+    // LES RÉGLAGES DE L'EAU NE PARAISSENT QU'AVEC LEUR MARCHE (remarque 156).
+    // `atteignable` : visible, ou visible en défilant — le panneau est long au
+    // téléphone, et « il faut défiler » n'est pas « caché ».
+    const voit = async (sel) => (await s.page.$(sel)) ? (await s.vu(sel)).atteignable : false;
+    dire(!(await voit('[data-param="houle"]')) && !(await voit('[data-param="angleEcrit"]')),
+        'sans l\'eau ni le pari, ni « l\'équilibriste » ni « écrire la mesure »');
     await s.page.locator(`${CASE}[value="0"]`).check();
     await dormir(500);
     const apres = await lireCases();
     dire(apres.cases[0].coche, 'cochée d\'un geste');
+    dire(await voit('[data-param="houle"]') && !(await voit('[data-param="angleEcrit"]')),
+        'l\'eau cochée : « l\'équilibriste » paraît, « écrire la mesure » non');
     console.log(`   barre : ${avant.bandes} → ${apres.bandes} bandes ; grille : ${apres.colonnes} colonnes ; « pas de QCM » : ${apres.sansQcm.length}`);
     dire(avant.bandes === 6 && apres.bandes === 7, 'la grille de l\'aide lui donne sa bande', `${avant.bandes} → ${apres.bandes}`);
+    await s.page.locator(`${CASE}[value="10"]`).check();
+    await dormir(500);
+    dire(await voit('[data-param="angleEcrit"]'), 'le pari coché : « écrire la mesure » paraît');
     await s.page.locator('[data-apercu]').scrollIntoViewIfNeeded().catch(() => {});
     await s.photo('[data-apercu]', 'tools/tmp/r154-1-panneau.png', 6).catch(e => console.log('   (photo :', e.message.slice(0, 80), ')'));
     await s.page.keyboard.press('Escape');
@@ -169,10 +180,20 @@ try {
     const attendu = e2.miroir ? 189 : 171;
     dire(Math.abs(e2.angle - attendu) <= 1, 'lâchée à 190°, elle se pose sur sa pente', `${e2.angle}° (miroir : ${e2.miroir})`);
     await s.photo('.py-wrap', 'tools/tmp/r154-3-coule.png');
-    const duree = await attendreRempli(s.page);
+    // COMME L'ÉLÈVE : il regarde couler, et si l'eau s'arrête avant, il lit
+    // l'indice et le suit. Sur seize gestes (tools/bancLiquide.mjs), dix
+    // remplissent seuls, six avec l'indice ; la graine de la question change
+    // à chaque passage, et l'on tombe tantôt sur l'un, tantôt sur l'autre.
+    const vu2 = await attendreIndice(s.page, 30000);
+    let duree = vu2.rempli ? 0 : null;
+    if (!vu2.rempli && vu2.indice) {
+        console.log(`   indice : ${vu2.indice}`);
+        duree = await suivreIndice(s.page, vu2.indice, e2.miroir);
+    }
     const e3 = await lireEau(s.page);
     console.log(`   compte : ${e3.compte} · rythme (sous-pas, ms par image) : ${e3.rythme}`);
-    dire(duree !== null, 'les deux petits carrés se remplissent', duree !== null ? `${((Date.now() - t0) / 1000).toFixed(1)} s après le geste` : 'plafond');
+    dire(duree !== null, `les deux petits carrés se remplissent${vu2.rempli ? ', seuls' : ', en suivant l\'indice'}`,
+        duree !== null ? `${((Date.now() - t0) / 1000).toFixed(1)} s après le geste` : 'plafond');
     dire(/25 = 16 \+ 9/.test(e3.note) && /HYPOTÉNUSE/.test(e3.note), 'la note dit 25 = 16 + 9, et nomme l\'hypoténuse', e3.note.slice(0, 120));
     dire(/9 sur 9.*16 sur 16.*0 sur 25/.test(e3.compte), 'les carreaux disent 9, 16 et 0', e3.compte);
     await s.photo('.py-wrap', 'tools/tmp/r154-4-rempli.png');
@@ -229,6 +250,64 @@ try {
         JSON.stringify(journal.slice(-2)));
     dire(el.erreurs.length === 0, 'aucune erreur de page chez l\'élève', el.erreurs.join(' | '));
     await el.fermer();
+
+    console.log('\n── 4 bis · LE PARI, PAR SA PORTE : UN GAGNÉ, UN PERDU, PUIS LE BILAN ──');
+    // UN SEUIL D'UNE BONNE RÉPONSE : sans lui, l'étape de deux questions dont
+    // l'une est perdue se termine — à juste titre — sur « Presque… Réessayer »,
+    // et la sonde lit « immobile » (vu, remarque 156).
+    await s.donnerUneSeance([['geo-pythagore', { marches: ['10'], nbItems: 2, threshold: 1 }]],
+        { imposer: true, politique: { mode: 'apprentissage' } });
+    const ep = await s.entrerCommeEleve({ largeur: 390, hauteur: 844 });
+    let devant = null;
+    for (let k = 0; k < 4 && !devant; k++) {
+        await ep.faireLaSeance({ immobileMs: 3000, plafondMs: 60000 });
+        for (const fin = Date.now() + 4000; !devant && Date.now() < fin; await dormir(300)) devant = await ep.page.$('[data-pari="pile"]');
+    }
+    dire(!!devant, 'l\'élève est devant le pari');
+    const verdicts = [];
+    for (let q = 0; q < 2 && devant; q++) {
+        for (let i = 0; i < 30 && !(await ep.page.$('[data-pari="pile"]:not([disabled])')); i++) await dormir(300);
+        // L'élève LIT l'angle sous la figure : 90° pile, moins il en manque, plus il en reste.
+        const angle = Number(await ep.page.getAttribute('.pyl-toile', 'data-angle'));
+        const bon = Math.abs(angle - 90) < 0.01 ? 'pile' : angle < 90 ? 'manque' : 'reste';
+        const pari = q === 0 ? bon : (bon === 'pile' ? 'reste' : 'pile');
+        await ep.page.locator(`[data-pari="${pari}"]`).click();
+        await tourner(ep.page, -90, 95, 30);
+        let note = '';
+        for (const fin = Date.now() + 30000; Date.now() < fin && !/Pari/.test(note); await dormir(300)) note = await ep.page.textContent('.py-note');
+        verdicts.push(`${angle.toFixed(1)}° · parié « ${pari} » · ${note.slice(0, 18)}`);
+        if (q === 0) await ep.photo('.py-wrap', 'tools/tmp/r156-1-pari-gagne.png').catch(() => {});
+        if (q === 1) await ep.photo('.py-wrap', 'tools/tmp/r156-2-pari-perdu.png').catch(() => {});
+        const suite = await ep.page.$('[data-suite]');
+        if (suite) await suite.click().catch(() => {}); else await dormir(4800);
+    }
+    console.log('   ' + verdicts.join('\n   '));
+    dire(verdicts.length === 2 && /gagné/.test(verdicts[0]) && /perdu/.test(verdicts[1]), 'le premier pari gagné, le second perdu');
+    const finP = await ep.faireLaSeance({ immobileMs: 6000, plafondMs: 60000 });
+    dire(finP.fin === 'bilan', 'jusqu\'au bilan — le pari perdu ne se rejoue pas', finP.fin);
+    const jp = await ep.page.evaluate(async () => {
+        const { journal, EventTypes } = await import('./js/core/journal.js');
+        return journal.byType(EventTypes.ATTEMPT).map(ev => ev.payload || ev)
+            .filter(p => /Parier sur l'eau/.test(p.questionText || ''))
+            .map(p => `${p.correct ? 'juste' : 'faux'}${p.definitif ? ' (définitif)' : ''}`);
+    });
+    dire(jp.slice(-2).join(' · ') === 'juste · faux (définitif)', 'le carnet garde un pari juste et un pari faux, définitif', jp.slice(-2).join(' · '));
+    dire(ep.erreurs.length === 0, 'aucune erreur de page chez l\'élève', ep.erreurs.join(' | '));
+    await ep.fermer();
+
+    console.log('\n── 4 ter · L\'ÉQUILIBRISTE : LA FIGURE TANGUE TOUTE SEULE ──');
+    await s.ouvrirExercice('geo-pythagore', { marches: ['0'], houle: 'tempete' }, { questions: 2 });
+    await s.doitExister('.pyl-toile');
+    await dormir(500);
+    const lu = () => s.page.getAttribute('.pyl-toile', 'aria-valuenow').then(Number);
+    const repos = [await lu(), (await dormir(1500), await lu())];
+    dire(repos[0] === repos[1], 'avant le premier geste, rien ne bouge', repos.join(' → '));
+    await tourner(s.page, -90, 81, 30);
+    const derive = [];
+    for (let i = 0; i < 5; i++) { await dormir(700); derive.push(await lu()); }
+    console.log(`   lâchée à 171°, sans toucher : ${derive.join(' · ')}`);
+    dire(Math.max(...derive) - Math.min(...derive) >= 10, 'en tempête, elle dérive d\'elle-même');
+    await s.photo('.pyl-toile', 'tools/tmp/r156-3-tempete.png');
 
     console.log('\n── 5 · LE RYTHME, PROCESSEUR QUATRE FOIS PLUS LENT ──');
     const cdp = await s.page.context().newCDPSession(s.page);

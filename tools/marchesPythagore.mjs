@@ -55,9 +55,12 @@ try {
     console.log('   cases :', avant.cases.map(c => `${c.coche ? '☑' : '☐'} ${c.mot}`).join(' · '));
     // SEPT CASES depuis la remarque 154 : la marche 0 de l'eau, FACULTATIVE —
     // décochée au départ, pour que « progressif » dise toujours les six.
-    dire(avant.cases.length === 7, 'sept cases, une par marche', `${avant.cases.length}`);
-    dire(avant.cases.filter(c => c.v !== '0').every(c => c.coche) && !avant.cases.find(c => c.v === '0').coche,
-        'les six cochées au départ — l\'ancien « progressif » —, la marche de l\'eau non');
+    // HUIT depuis la remarque 156 : et la marche 10 du pari, facultative aussi.
+    const facultatives = ['0', '10'];
+    dire(avant.cases.length === 8, 'huit cases, une par marche', `${avant.cases.length}`);
+    dire(avant.cases.filter(c => !facultatives.includes(c.v)).every(c => c.coche)
+        && avant.cases.filter(c => facultatives.includes(c.v)).every(c => !c.coche),
+        'les six cochées au départ — l\'ancien « progressif » —, l\'eau et le pari non');
     dire(!avant.menuNiveau, 'plus de menu « Niveau »');
 
     // LA BULLE DE CHAQUE MARCHE DIT CE QUE L'ÉLÈVE FERA À L'ÉCRAN. Le

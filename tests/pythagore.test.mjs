@@ -142,7 +142,9 @@ test('la rédaction complète a ses trois lignes, et aucun trou', () => {
 test('sept niveaux : l\'eau, puis du doigt vers la rédaction', () => {
     // La marche 0, remarque 154 : remplir les deux petits carrés avec l'eau
     // du grand. Facultative — voir tests/pythagoreLiquide.test.mjs.
-    assert.equal(NIVEAUX.length, 7);
+    // Et la marche 10 du pari, remarque 156.
+    assert.equal(NIVEAUX.length, 8);
+    assert.equal(niveauDe(10).cle, 'pari');
     assert.equal(niveauDe(0).cle, 'liquide');
     assert.equal(niveauDe(1).cle, 'hypotenuse');
     assert.equal(niveauDe(6).cle, 'redaction');

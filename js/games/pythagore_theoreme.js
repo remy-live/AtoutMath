@@ -23,8 +23,11 @@ import {
 import { poserPaveTactile, sansClavierSysteme, enMajuscules } from '../ui/paveTactile.js';
 import { rendreGlissable, CSS_GLISSER } from '../core/glisserDeposer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
-import { nomsLiquide, indiceEau } from '../core/pythagoreLiquide.js';
-import { monterBassin, CSS_LIQUIDE } from './pythagoreLiquideVue.js';
+import { nomsLiquide, indiceEau, issueDuPari, paireDePari } from '../core/pythagoreLiquide.js';
+import { monterBassin, CSS_LIQUIDE, angleEcrit } from './pythagoreLiquideVue.js';
+
+/** Les trois paris, tels qu'ils partent au carnet. */
+const PARIS = { pile: 'pile', manque: 'il en manquera', reste: 'il en restera' };
 
 const SKILL = 'geo.pythagore';
 
@@ -225,7 +228,7 @@ class Pythagore extends BaseGame {
             ? this.rng.pick(this.infos.cathetes).nom : null;
         this.consigneEl.textContent = this.niveau.consigne;
         // La marche de l'eau dessine sa propre figure : une toile qui tourne.
-        if (this.niveau.cle !== 'liquide') this.dessinerFigure();
+        if (this.niveau.cle !== 'liquide' && this.niveau.cle !== 'pari') this.dessinerFigure();
         this.monterNiveau();
         this.note('');
         return true;
@@ -350,6 +353,7 @@ class Pythagore extends BaseGame {
         this.champVise = null;
         switch (this.niveau.cle) {
             case 'liquide': return this.monterLiquide();
+            case 'pari': return this.monterPari();
             case 'hypotenuse': return this.monterHypotenuse();
             case 'phrase': return this.monterPhrase();
             case 'egalite': return this.monterEgalite();
@@ -366,41 +370,71 @@ class Pythagore extends BaseGame {
     // l'envers, elle se pose sur sa pente ; si un petit carré s'est rempli
     // avant l'autre, l'eau attend au-dessus de lui, et l'indice dit de quel
     // côté pencher (core/pythagoreLiquide.js, `PLAFOND` et `indiceEau`).
-    monterLiquide() {
+    monterLiquide() { return this.monterEau({ angle: 90, pari: false }); }
+
+    // Niveau « pari » (remarque 156) : le triangle n'est droit qu'une fois sur
+    // deux, et l'élève parie AVANT de verser — pile, il en manquera, il en
+    // restera. Le pari est la réponse ; l'eau est la vérification.
+    monterPari() { return this.monterEau({ angle: this.anglePari(), pari: true }); }
+
+    /**
+     * UNE QUESTION SUR DEUX, UN TRIANGLE QUI N'EST PAS RECTANGLE. Rémy : « oui
+     * pour tous » — dont « une question sur deux avec un triangle non
+     * rectangle ». Tirées au hasard, trois questions droites de suite
+     * arrivent ; on tire donc par paires : un angle droit et un autre, dans un
+     * ordre au hasard.
+     */
+    anglePari() {
+        if (!this.sacPari || !this.sacPari.length) this.sacPari = paireDePari(this.rng);
+        return this.sacPari.shift();
+    }
+
+    /** La toile de l'eau, pour la marche 0 et pour le pari. */
+    monterEau({ angle, pari }) {
         const noms = nomsLiquide(this.t.sommets, this.t.angleDroit);
         this.noms = noms;
+        this.pari = null;
         this.figureEl.innerHTML = '';
         this.figureEl.classList.add('py-figure--eau');
         this.zoneEl.innerHTML = `
-            <p class="pyl-dit">Au doigt, à la souris, ou avec les flèches du clavier.</p>
+            ${pari ? `<div class="pyl-pari" data-pari-choix>
+                <button type="button" class="pyl-pari-btn" data-pari="pile"><i>=</i> Pile : les deux petits pleins, le grand vide</button>
+                <button type="button" class="pyl-pari-btn" data-pari="manque"><i>−</i> Il en manquera</button>
+                <button type="button" class="pyl-pari-btn" data-pari="reste"><i>+</i> Il en restera dans le grand</button>
+            </div>` : ''}
+            <p class="pyl-dit" data-eau-dit>${pari ? `Regarde bien l'angle en ${noms.lettres.A}, puis parie.`
+                : 'Au doigt, à la souris, ou avec les flèches du clavier.'}</p>
             <p class="pyl-compte" data-eau-compte aria-live="polite"></p>`;
         const compteEl = this.zoneEl.querySelector('[data-eau-compte]');
         const rangIci = this.rang;
         const encore = () => this.isRunning && this.rang === rangIci && !this.repondu;
-        let compte = { a: 0, b: 0, c: 25 };
-        const debut = performance.now();
-        let bouge = debut, ditA = 0;
+        // Ce que l'eau fait, pour l'indice : ses carreaux, le moment où ils ont
+        // changé, et depuis quand l'élève a la main.
+        const suivi = { compte: null, bouge: performance.now(), debut: performance.now(), dit: 0, actif: !pari };
         this.bassin = monterBassin(this.figureEl, {
             lettres: noms.lettres,
             cotes: { a: noms.a, b: noms.b, c: noms.c },
             miroir: this.rng.bool(0.5),
             graine: this.rng.int(1, 1e6),
-            interactif: !this.isDemo,
+            angle,
+            // La mesure ne s'écrit que pour le pari : c'est son réglage.
+            angleEcrit: pari && this.params.angleEcrit !== false,
+            houle: this.params.houle || 'aucune',
+            interactif: !this.isDemo && !pari,
             surCompte: (c) => {
-                compte = c;
-                bouge = performance.now();
+                suivi.compte = c;
+                suivi.bouge = performance.now();
                 compteEl.textContent = `[${noms.a}] : ${c.a} sur 9 · [${noms.b}] : ${c.b} sur 16 · `
-                    + `[${noms.c}] : ${c.c} sur 25`;
+                    + `[${noms.c}] : ${c.c} sur ${geo.CARREAUX.c}`;
             },
-            surRempli: () => {
-                this.note(`✅ L'eau du carré de [${noms.c}] remplit exactement les carrés de [${noms.b}] `
-                    + `et de [${noms.a}] : 25 = 16 + 9, donc ${noms.c}² = ${noms.b}² + ${noms.a}². `
-                    + `[${noms.c}], le côté en face de l'angle droit, est l'HYPOTÉNUSE.`, 'ok');
-                if (this.isDemo) return;
-                this.gagner(`Remplir les deux petits carrés de ${this.t.nom}`, 'rempli', 6);
-                setTimeout(() => { if (this.isRunning && this.rang === rangIci) this.poser(); }, 3200);
-            }
+            surRempli: () => (pari ? this.verdictPari(geo, noms, rangIci) : this.reussirEau(noms, rangIci))
         });
+        const geo = this.bassin.geo;
+        if (pari) {
+            this.zoneEl.querySelectorAll('[data-pari]').forEach(b => {
+                b.onclick = () => this.parier(b.dataset.pari, suivi);
+            });
+        }
         // UN INDICE QUAND L'EAU NE BOUGE PLUS, tiré de ce qu'elle fait — jamais
         // la réponse. Le premier écrit disait, au bout de 25 s, « retournée
         // bien à plat, la figure garde un film d'eau » : mesuré au doigt
@@ -411,16 +445,82 @@ class Pythagore extends BaseGame {
         // carreau en haut) et ne bouge plus au bout de 6 s : attendre vingt
         // secondes, c'était en laisser quatorze à regarder une figure figée.
         // L'indice vient donc quand les carreaux n'ont pas changé depuis 4 s,
-        // et revient au plus toutes les 12 s.
+        // et revient au plus toutes les 12 s. Pour le pari, seulement une fois
+        // le pari pris : avant, c'est la réponse qu'on soufflerait.
         this.indicesEau = [setInterval(() => {
-            if (!encore()) return;
+            if (!encore() || !suivi.actif || !suivi.compte) return;
             const t = performance.now();
-            const fige = t - bouge > 4000 && t - debut > 8000;
-            if ((fige || t - debut > 20000) && t - ditA > 12000) {
-                this.note(indiceEau(compte, noms));
-                ditA = t;
+            const fige = t - suivi.bouge > 4000 && t - suivi.debut > 8000;
+            if ((fige || t - suivi.debut > 20000) && t - suivi.dit > 12000) {
+                this.note(indiceEau(suivi.compte, noms, geo));
+                suivi.dit = t;
             }
         }, 1000)];
+    }
+
+    /** Le pari est pris : on le garde, et on rend la figure à l'élève. */
+    parier(choix, suivi) {
+        if (this.isDemo || this.pari || this.repondu) return;
+        this.pari = choix;
+        this.zoneEl.querySelectorAll('[data-pari]').forEach(b => {
+            b.disabled = true;
+            b.classList.toggle('pyl-pari-btn--pris', b.dataset.pari === choix);
+        });
+        const dit = this.zoneEl.querySelector('[data-eau-dit]');
+        if (dit) dit.textContent = 'Retourne la figure pour vérifier.';
+        suivi.actif = true;
+        suivi.debut = performance.now();
+        if (this.bassin) this.bassin.activer();
+    }
+
+    /** La marche 0 : les deux petits carrés sont pleins. */
+    reussirEau(noms, rangIci) {
+        this.note(`✅ L'eau du carré de [${noms.c}] remplit exactement les carrés de [${noms.b}] `
+            + `et de [${noms.a}] : 25 = 16 + 9, donc ${noms.c}² = ${noms.b}² + ${noms.a}². `
+            + `[${noms.c}], le côté en face de l'angle droit, est l'HYPOTÉNUSE.`, 'ok');
+        if (this.isDemo) return;
+        this.gagner(`Remplir les deux petits carrés de ${this.t.nom}`, 'rempli', 6);
+        setTimeout(() => { if (this.isRunning && this.rang === rangIci) this.poser(); }, 3200);
+    }
+
+    /**
+     * L'EAU A RÉPONDU AU PARI. Ce qu'on dit compte les carreaux — ceux du grand
+     * carré, et les 16 + 9 des petits —, jamais une formule qu'on n'a pas vue :
+     * BC² = 25 − 24 cos Â n'est pas au programme du collège.
+     */
+    verdictPari(geo, noms, rangIci) {
+        const issue = issueDuPari(geo);
+        const A = noms.lettres.A, n = geo.CARREAUX.c, ecart = Math.abs(n - 25);
+        const quoi = issue === 'pile'
+            ? `Les deux petits sont pleins et le grand est vide : 25 = 16 + 9. L'angle en ${A} est droit.`
+            : issue === 'reste'
+                ? `Il reste ${ecart} carreaux dans le grand : il en contenait ${n}, et les deux petits n'en prennent que 16 + 9 = 25. L'angle en ${A} est obtus.`
+                : `Il manque ${ecart} carreaux : le grand n'en contenait que ${n}, et il en faut 16 + 9 = 25. L'angle en ${A} est aigu.`;
+        const toujours = issue === 'pile' ? '' : ' Il n\'y a qu\'avec l\'angle droit que ça tombe juste.';
+        const juste = this.isDemo || this.pari === issue;
+        const dit = this.zoneEl.querySelector('[data-eau-dit]');
+        if (dit) dit.textContent = '';
+        this.note(`${juste ? '✅ Pari gagné !' : '❌ Pari perdu.'} ${quoi}${toujours}`, juste ? 'ok' : 'ko');
+        if (this.isDemo) return;
+        const question = `Parier sur l'eau de ${this.t.nom} (angle en ${A} : ${angleEcrit(geo.angle)})`;
+        if (juste) {
+            this.gagner(question, PARIS[issue], 6);
+            setTimeout(() => { if (this.isRunning && this.rang === rangIci) this.poser(); }, 4200);
+            return;
+        }
+        // PERDU, ET C'EST DÉFINITIF : le pari ne se reprend pas, l'eau a
+        // répondu. La note dit pourquoi ; l'élève passe quand il a lu.
+        if (this.repondu) return;
+        this.repondu = true;
+        this.fautes++;
+        this.onWrongAnswer(null, {
+            concept: SKILL, questionText: question, input: PARIS[this.pari], expected: PARIS[issue],
+            customMessage: `${quoi}${toujours}`, silencieux: true, definitif: true
+        });
+        this.barreEl.innerHTML = '<button type="button" class="py-btn py-btn--valider" data-suite>Question suivante →</button>';
+        this.barreEl.querySelector('[data-suite]').onclick = () => {
+            if (this.isRunning && this.rang === rangIci) this.poser();
+        };
     }
 
     /** Arrête l'eau : la boucle, les indices, la place réservée à la toile. */
@@ -925,6 +1025,27 @@ class Pythagore extends BaseGame {
 
         if (!this.t) this.poser();
         if (!await robot.pause(500)) return fin();
+
+        // LE PARI SE MONTRE AUSSI EN LE FAISANT : le robot regarde l'angle,
+        // parie, puis verse.
+        if (this.niveau.cle === 'pari' && this.bassin) {
+            const geo = this.bassin.geo, issue = issueDuPari(geo), A = this.noms.lettres.A;
+            const nature = { pile: 'droit', manque: 'aigu', reste: 'obtus' }[issue];
+            cur.say(`D'abord l'angle en ${A} : il est ${nature}. Je parie donc : « ${PARIS[issue]} ».`,
+                this.zoneEl.querySelector(`[data-pari="${issue}"]`) || this.zoneEl);
+            this.pari = issue;
+            this.zoneEl.querySelectorAll('[data-pari]').forEach(b => {
+                b.disabled = true;
+                b.classList.toggle('pyl-pari-btn--pris', b.dataset.pari === issue);
+            });
+            if (!await robot.pause(DEMO_SPEED.between)) return fin();
+            cur.say('Je retourne la figure pour vérifier…', this.figureEl);
+            this.bassin.auto();
+            if (!await robot.pause(10000)) return fin();
+            cur.say('Il n\'y a qu\'avec l\'angle droit que le grand carré remplit les deux petits, pile.', this.figureEl);
+            if (!await robot.pause(DEMO_SPEED.between)) return fin();
+            return fin();
+        }
 
         // LA MARCHE DE L'EAU SE MONTRE EN LA FAISANT : le robot retourne la
         // figure, la berce, et l'on regarde couler.
