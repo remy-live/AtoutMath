@@ -139,7 +139,7 @@ export function marchesDuJeu(exo, total, p) {
     const param = exo ? (paramSchemaOf(exo).find(q => q && q.type === 'marches') || null) : null;
     if (!param) return null;
     const coupe = decoupeMarches(marchesCochees(p, param.marches, param.ancien || {}), total, p)
-        .map((z, k) => ({ ...z, couleur: k % 6 }));
+        .map((z, k) => ({ ...z, couleur: k % 6, k }));
     return { param, p, coupe };
 }
 
@@ -1831,12 +1831,33 @@ function grilleHtml(g) {
     // LES MARCHES EN TÊTE, dans leurs colonnes. En « Je définis » dans chaque
     // marche, seule celle qu'on règle est franche : les autres REPRENNENT sa
     // frise, et le disent en pâlissant.
+    // LE COMPTE DE CHAQUE MARCHE, au bout de sa bande — remarque 151 : c'est ce
+    // que la poignée change, il doit se lire pendant qu'on la tire.
     const bandes = marches.map(m => {
         const terne = !adaptatif && parMarche && m.de !== editable.de;
         return `<span class="cfg-g-marche cfg-zone--m${m.couleur}${terne ? ' cfg-g-marche--terne' : ''}"
-            style="grid-column:${m.de} / span ${m.n}" title="${escapeAttr(m.nom)}"><b>${
-    escapeAttr(m.nom)}</b></span>`;
+            style="grid-column:${m.de} / span ${m.n}" title="${escapeAttr(m.nom)}"><b><span>${
+    escapeAttr(m.nom)}</span><em>${m.n} q.</em></b></span>`;
     }).join('');
+
+    // LES POIGNÉES DES MARCHES — remarque 151. Rémy, devant la maquette : « oui
+    // super, elles ne sont pas très belles et grosses mais c'est le principe ».
+    // Une poignée entre deux marches VOISINES de la liste cochée — `k` est le
+    // rang de la première, celui que la barre du dessus emploie pour la même
+    // borne (`poserBorneDeMarche`). Entre deux marches que sépare une marche
+    // vide, pas de poignée : la marche vide n'a pas de colonne ici, et c'est la
+    // barre, qui la montre en creux, qui sait la remplir.
+    const poignees = g.poigneesMarches ? marches.slice(0, -1).map((m, j) => {
+        const suivante = marches[j + 1];
+        if (suivante.k !== m.k + 1) return '';
+        return `<button type="button" class="cfg-g-poignee" data-borne-grille="${m.k}"
+            style="left:${pc(m.a)}"
+            aria-label="${escapeAttr(`Limite entre « ${m.nom} » et « ${suivante.nom} », après la question ${m.a}`)}"></button>`;
+    }).join('') : '';
+    // LE FIL qui descend dans la grille, sous la poignée qu'on tire : il dit où
+    // la marche s'arrête. Il ne paraît que pendant le geste.
+    const fils = g.poigneesMarches ? marches.slice(0, -1).map(m =>
+        `<span class="cfg-g-fil" data-fil="${m.k}" style="left:${pc(m.a)}"></span>`).join('') : '';
 
     const etiquettes = rangees.map(cle => {
         const m = modeZone(cle);
@@ -1892,9 +1913,9 @@ function grilleHtml(g) {
             pc(editable.n)}">${bornes}</div>` : '';
 
     return `<div class="cfg-grille" style="--cfg-n:${n}">
-        ${bandes ? `<span></span><div class="cfg-g-marches">${bandes}</div>` : ''}
+        ${bandes ? `<span></span><div class="cfg-g-marches">${bandes}${poignees}</div>` : ''}
         <div class="cfg-g-etiqs">${etiquettes}</div>
-        <div class="cfg-g-cols">${cols}${bande}</div>
+        <div class="cfg-g-cols">${cols}${bande}${fils}</div>
         <span></span><div class="cfg-g-nums">${nums}</div>
     </div>`;
 }
@@ -1980,7 +2001,12 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
 
     const grille = grilleHtml({
         colonnes, marches, rangees, echelle, editable, zones, zoneIci: i, qIci,
-        adaptatif, reglable, parMarche
+        adaptatif, reglable, parMarche,
+        // LES POIGNÉES DES MARCHES suivent la règle de la barre du dessus : le
+        // professeur seulement (l'élève n'a pas les cases), et huit marches
+        // cochées au plus — au-delà, onze poignées sur trois cent soixante
+        // pixels ne se visent plus au doigt.
+        poigneesMarches: avecLeJeu && !!portee.lues && portee.lues.coupe.length <= 8
     });
 
     // DEUX FRISES, DEUX TITRES. Rémy : « Comment gères-tu les étapes et les
@@ -2852,6 +2878,113 @@ document.addEventListener('pointerover', (e) => {
 document.addEventListener('pointerout', (e) => {
     const col = e.target.closest && e.target.closest('.cfg-g-col[data-q]');
     if (col && !(e.relatedTarget && col.contains(e.relatedTarget))) hideTip();
+});
+
+// --- LA POIGNÉE D'UNE MARCHE, SUR LA GRILLE — remarque 151 ------------------
+//
+// Rémy : « et on peut régler la longueur de la marche par des poignées ? »,
+// puis, devant la maquette : « c'est le principe ». La barre « Ce que l'élève
+// travaillera » le faisait déjà ; la grille le fait maintenant sur le dessin où
+// l'on voit l'aide changer. LE MÊME CHAMP, LE MÊME CALCUL (`poserBorne` du
+// noyau) : les deux poignées ne peuvent pas se contredire, chacune écrit le
+// partage que l'autre relit.
+
+/**
+ * LE PARTAGE APRÈS UNE POIGNÉE DE LA GRILLE : `poserBorne`, sauf qu'aucune des
+ * deux marches ne descend sous une question. La barre du dessus laisse une
+ * marche se vider et la montre en creux ; la grille, elle, n'a pas de colonne
+ * pour une marche vide — elle disparaîtrait sous le doigt, avec sa poignée.
+ */
+export function partageApresPoignee(parts, k, coupe) {
+    const p = [...(parts || [])];
+    if (k < 0 || k + 1 >= p.length) return p;
+    let avant = 0;
+    for (let j = 0; j < k; j++) avant += p[j];
+    const bloc = p[k] + p[k + 1];
+    if (bloc < 2) return p;
+    const borne = Math.max(avant + 1, Math.min(avant + bloc - 1, Math.round(coupe)));
+    return poserBorneMarches(p, k, borne);
+}
+
+let poigneeTiree = null;
+
+function poserPoigneeDeMarche(hote, k, coupe) {
+    const champ = hote.querySelector('[data-repartition-marches]');
+    const portee = porteeDe(hote);
+    if (!champ || !portee.lues) return;
+    const avant = portee.lues.coupe.map(z => z.n);
+    const apres = partageApresPoignee(avant, k, coupe);
+    if (apres.every((n, j) => n === avant[j])) return;
+    sansSauter(hote, () => {
+        champ.value = ecrireLongueurs(apres.map(n => ({ n })));
+        // `change` : le panneau enregistre, la barre du dessus et la grille se
+        // redessinent — chacune par son propre écouteur.
+        champ.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    marquerPoignee(hote, k);
+}
+
+/** La poignée qu'on tire, et son fil, restent marqués d'un redessin à l'autre. */
+function marquerPoignee(hote, k) {
+    const bloc = hote.querySelector('[data-apercu]');
+    if (!bloc) return;
+    bloc.querySelectorAll('.cfg-g-poignee--tiree, .cfg-g-fil--on').forEach(el =>
+        el.classList.remove('cfg-g-poignee--tiree', 'cfg-g-fil--on'));
+    if (k === null) return;
+    const p = bloc.querySelector(`[data-borne-grille="${k}"]`);
+    const f = bloc.querySelector(`[data-fil="${k}"]`);
+    if (p) p.classList.add('cfg-g-poignee--tiree');
+    if (f) f.classList.add('cfg-g-fil--on');
+}
+
+document.addEventListener('pointerdown', (e) => {
+    const poignee = e.target.closest && e.target.closest('[data-borne-grille]');
+    if (!poignee) return;
+    const hote = poignee.closest('.cfg-apercu-hote');
+    if (!hote) return;
+    // PAS DE `setPointerCapture` : la grille se redessine pendant le geste —
+    // voir la borne de la frise, juste en dessous.
+    poigneeTiree = { hote, k: Number(poignee.dataset.borneGrille) };
+    marquerPoignee(hote, poigneeTiree.k);
+    e.preventDefault();
+});
+document.addEventListener('pointermove', (e) => {
+    if (!poigneeTiree) return;
+    // LES COLONNES SE RELISENT À CHAQUE PAS : elles sont remplacées à chaque
+    // redessin, et un nœud détaché mesure zéro.
+    const cols = poigneeTiree.hote.querySelector('[data-apercu] .cfg-g-cols');
+    if (!cols) return;
+    const r = cols.getBoundingClientRect();
+    if (!r.width) return;
+    const t = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    poserPoigneeDeMarche(poigneeTiree.hote, poigneeTiree.k, t * porteeDe(poigneeTiree.hote).total);
+});
+const lacherPoignee = () => {
+    if (!poigneeTiree) return;
+    marquerPoignee(poigneeTiree.hote, null);
+    poigneeTiree = null;
+};
+document.addEventListener('pointerup', lacherPoignee);
+document.addEventListener('pointercancel', lacherPoignee);
+
+// Les flèches du clavier : une question de plus ou de moins, sans souris.
+document.addEventListener('keydown', (e) => {
+    const poignee = e.target.closest && e.target.closest('[data-borne-grille]');
+    if (!poignee || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    const hote = poignee.closest('.cfg-apercu-hote');
+    if (!hote) return;
+    e.preventDefault();
+    const k = Number(poignee.dataset.borneGrille);
+    const portee = porteeDe(hote);
+    if (!portee.lues) return;
+    const parts = portee.lues.coupe.map(z => z.n);
+    let fin = 0;
+    for (let j = 0; j <= k && j < parts.length; j++) fin += parts[j];
+    poserPoigneeDeMarche(hote, k, fin + (e.key === 'ArrowRight' ? 1 : -1));
+    // LE FOCUS SUIT LA POIGNÉE à travers le redessin, sans quoi la deuxième
+    // flèche ne trouverait plus rien.
+    const ici = hote.querySelector(`[data-apercu] [data-borne-grille="${k}"]`);
+    if (ici) ici.focus();
 });
 
 // --- LA BORNE QUI SE TIRE ---------------------------------------------------

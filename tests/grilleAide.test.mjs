@@ -19,7 +19,7 @@ import {
 } from '../js/core/aide.js';
 import { zoneDeMarche } from '../js/core/progression.js';
 import { getExerciseById, paramSchemaOf } from '../js/data/catalog.js';
-import { apercuAideHtml, porteeDuJeu, marchesDuJeu } from '../js/games/configUI.js';
+import { apercuAideHtml, porteeDuJeu, marchesDuJeu, partageApresPoignee } from '../js/games/configUI.js';
 
 const forme = (a) => (a.clavier ? 'k' : String(a.propositions));
 const ligne = (liste) => liste.map(forme).join(' ');
@@ -158,4 +158,47 @@ test('LA LISTE À COCHER PORTE UNE PASTILLE, COLORÉE COMME LA BANDE', () => {
     const i = src.indexOf('export function rafraichirBarreMarches');
     const corps = src.slice(i, src.indexOf('\n}\n', i));
     assert.match(corps, /cfg-zone--m\$\{k\}/);
+});
+
+// ── LES POIGNÉES DES MARCHES, SUR LA GRILLE (remarque 151) ───────────────────
+
+test('LA POIGNÉE D\'UNE MARCHE DÉPLACE DES QUESTIONS SANS TOUCHER AU TOTAL, ET NE VIDE JAMAIS UNE MARCHE', () => {
+    assert.deepEqual(partageApresPoignee([6, 6], 0, 8), [8, 4]);
+    assert.deepEqual(partageApresPoignee([5, 4, 3], 1, 7), [5, 2, 5]);
+    // Tirée au bout : la voisine garde une question. La barre du dessus, elle,
+    // peut vider une marche — elle la montre en creux ; la grille n'a pas de
+    // colonne pour une marche vide.
+    assert.deepEqual(partageApresPoignee([6, 6], 0, 12), [11, 1]);
+    assert.deepEqual(partageApresPoignee([6, 6], 0, 0), [1, 11]);
+    for (const c of [0, 3, 7, 12, 40]) {
+        const p = partageApresPoignee([5, 4, 3], 1, c);
+        assert.equal(p.reduce((s, n) => s + n, 0), 12, 'le total a bougé');
+        assert.ok(p.every(n => n >= 1), `une marche vidée : ${p}`);
+    }
+});
+
+/** Le panneau du professeur sur Prio-Bot, marches et partage au choix. */
+function panneauMarches(marches, repartitionMarches) {
+    const lues = marchesDuJeu(PRIO, 12, { marches, repartitionMarches });
+    const portee = porteeDuJeu(PRIO, 12, lues, undefined, 'auto');
+    return apercuAideHtml({ repartition: 'auto' }, portee.editable.n, PRIO.id, 0, true, { portee });
+}
+
+test('UNE POIGNÉE ENTRE DEUX MARCHES VOISINES, ET LE COMPTE SUR CHAQUE BANDE', () => {
+    const html = panneauMarches(['1', '2'], '');
+    assert.equal((html.match(/data-borne-grille="/g) || []).length, 1);
+    assert.match(html, /data-borne-grille="0"\s+style="left:50\.000%"/);
+    assert.equal((html.match(/<em>6 q\.<\/em>/g) || []).length, 2);
+    const trois = panneauMarches(['1', '2', '3'], '5,4,3');
+    assert.equal((trois.match(/data-borne-grille="/g) || []).length, 2);
+});
+
+test('PAS DE POIGNÉE PAR-DESSUS UNE MARCHE VIDE, NI CÔTÉ ÉLÈVE', () => {
+    // La marche 2 est vide : elle n'a pas de colonne, et c'est la barre du
+    // dessus, qui la montre en creux, qui sait la remplir.
+    const html = panneauMarches(['1', '2', '3'], '6,0,6');
+    assert.equal((html.match(/class="cfg-g-marche /g) || []).length, 2);
+    assert.doesNotMatch(html, /data-borne-grille=/);
+    const eleve = apercuAideHtml({ repartition: '2:2,3:4,1:k', frise: 'marche' }, 6, PRIO.id, 0, false);
+    assert.doesNotMatch(eleve, /data-borne-grille=/);
 });

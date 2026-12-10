@@ -82,6 +82,13 @@ const lireGrille = (page) => page.evaluate(() => {
         titre: (bloc.querySelector('.cfg-apercu-titre span') || {}).textContent || '',
         repartition: (document.querySelector('[data-param="repartition"]') || {}).value,
         frise: (document.querySelector('[data-param="frise"]') || {}).value,
+        comptes: [...bloc.querySelectorAll('.cfg-g-marche em')].map(x => x.textContent.trim()).join(' · '),
+        poignees: bloc.querySelectorAll('[data-borne-grille]').length,
+        tiree: !!bloc.querySelector('.cfg-g-poignee--tiree'),
+        filVu: !!bloc.querySelector('.cfg-g-fil--on'),
+        repMarches: (document.querySelector('[data-repartition-marches]') || {}).value,
+        barre: [...document.querySelectorAll('[data-barre-marches] [data-bande-marches] .cfg-zone')]
+            .map(z => z.textContent.trim()).join(' '),
         largeurPage: document.documentElement.scrollWidth
     };
 });
@@ -224,6 +231,75 @@ try {
     dire(ligne === '2 2 2 3 3 ⌨ 2 2 2 3 3 ⌨', 'il voit la frise de la marche, répétée dans la seconde', ligne);
     dire(e.erreurs.length === 0, 'aucune erreur de page chez l\'élève', e.erreurs.join(' | '));
     await e.fermer();
+
+    // LES POIGNÉES DES MARCHES, SUR LA GRILLE — remarque 151. Rémy : « et on
+    // peut régler la longueur de la marche par des poignées ? »
+    console.log('\n── 6 · LES POIGNÉES DES MARCHES, SUR LA GRILLE ──');
+    await s.page.locator('[data-apercu] .cfg-prog[data-prog="auto"]').click();
+    await dormir(300);
+    g = await lireGrille(s.page);
+    console.log(`     au départ : ${g.ligne} · ${g.comptes} · barre ${g.barre}`);
+    dire(g.poignees === 1, 'une poignée entre les deux marches', `${g.poignees}`);
+    dire(g.comptes === '6 q. · 6 q.', 'chaque bande dit son compte', g.comptes);
+    const col = (await s.page.locator('[data-apercu] .cfg-g-col[data-q="1"]').boundingBox()).width;
+    const tirer = async (sel, dx) => {
+        const b = await s.page.locator(sel).boundingBox();
+        const x = b.x + b.width / 2, y = b.y + b.height / 2;
+        await s.page.mouse.move(x, y);
+        await s.page.mouse.down();
+        await s.page.mouse.move(x + dx * 0.5, y, { steps: 3 });
+        const pendant = await lireGrille(s.page);
+        await s.page.mouse.move(x + dx, y, { steps: 3 });
+        await s.page.mouse.up();
+        await dormir(250);
+        return pendant;
+    };
+    const pendant = await tirer('[data-apercu] [data-borne-grille="0"]', 2 * col);
+    dire(pendant.tiree && pendant.filVu, 'pendant le geste, la poignée se colore et le fil descend dans la grille');
+    g = await lireGrille(s.page);
+    console.log(`     tirée de deux colonnes : ${g.ligne} · ${g.comptes} · barre ${g.barre} · ${g.repMarches}`);
+    dire(g.repMarches === '8,4', 'le partage passe à 8 et 4, le total ne bouge pas', g.repMarches);
+    dire(g.comptes === '8 q. · 4 q.', 'les comptes suivent', g.comptes);
+    dire(g.ligne === '2 2 3 3 ⌨ ⌨ ⌨ ⌨ 2 3 3 ⌨', 'l\'escalier se redessine : la marche courte monte plus vite', g.ligne);
+    dire(g.barre === '8 4', 'la barre du dessus suit', g.barre);
+    dire(!g.tiree && !g.filVu, 'lâchée, la poignée redevient discrète');
+    await s.photo('.cfg-sous-groupe:has([data-apercu])', 'tools/tmp/r151-1-poignee.png');
+
+    await tirer('[data-apercu] [data-borne-grille="0"]', 10 * col);
+    g = await lireGrille(s.page);
+    dire(g.repMarches === '11,1', 'tirée au bout, la marche voisine garde une question', g.repMarches);
+
+    // AU CLAVIER : trois flèches vers la gauche.
+    await s.page.locator('[data-apercu] [data-borne-grille="0"]').focus();
+    for (let k = 0; k < 3; k++) { await s.page.keyboard.press('ArrowLeft'); await dormir(120); }
+    g = await lireGrille(s.page);
+    dire(g.repMarches === '8,4', 'trois flèches vers la gauche : trois questions rendues', g.repMarches);
+
+    // ET L'INVERSE : la poignée de la BARRE du dessus fait suivre la grille.
+    // La barre est AU-DESSUS, hors de l'écran au téléphone : on défile jusqu'à
+    // elle comme une main, sans quoi le doigt se pose à des coordonnées
+    // négatives — sur le voile de la fenêtre, qui se ferme.
+    await s.page.locator('[data-barre-marches] [data-bande-marches]').scrollIntoViewIfNeeded();
+    await dormir(300);
+    const barre = await s.page.locator('[data-barre-marches] [data-bande-marches]').boundingBox();
+    const borneBarre = await s.page.locator('[data-barre-marches] [data-borne-marche="0"]').boundingBox();
+    const bx = borneBarre.x + borneBarre.width / 2, by = borneBarre.y + borneBarre.height / 2;
+    await s.page.mouse.move(bx, by);
+    await s.page.mouse.down();
+    await s.page.mouse.move(barre.x + barre.width * 6 / 12, by, { steps: 5 });
+    await s.page.mouse.up();
+    await dormir(300);
+    g = await lireGrille(s.page);
+    if (!g) throw new Error('la grille a disparu après le geste sur la barre — la fenêtre s\'est-elle fermée ?');
+    console.log(`     par la barre : ${g.ligne} · ${g.comptes} · ${g.repMarches}`);
+    dire(g.repMarches === '6,6' && g.ligne === '2 2 3 3 ⌨ ⌨ 2 2 3 3 ⌨ ⌨',
+        'la poignée de la barre ramène 6 et 6, et la grille suit', `${g.repMarches} · ${g.ligne}`);
+    const etape2 = await s.page.evaluate(async () => {
+        const { state } = await import('./js/core/state.js');
+        const st = state.currentPath && state.currentPath.steps[0];
+        return st && st.overrides ? st.overrides.repartitionMarches : null;
+    });
+    dire(etape2 === '6,6', 'l\'étape enregistre le partage', String(etape2));
 
     dire(s.erreurs.length === 0, 'aucune erreur de page', s.erreurs.join(' | '));
     dire(s.fenetresNatives.length === 0, 'aucune fenêtre native');

@@ -14440,3 +14440,28 @@ borne tirée d'une colonne, puis « sur tout l'exercice » et retour ; l'élève
 séance réglée ainsi et voit « 2 2 2 3 3 ⌨ » dans chacune des deux marches, jusqu'au
 bilan ; Pythagore grisé hors des marches 3 à 5 ; l'intitulé au survol, sous la
 colonne. Zéro erreur de page, zéro fenêtre native.
+
+### 151. Les poignées des marches, sur la grille — 10 décembre
+
+> « et on peut régler la longueur de la marche par des poignées ? », puis « oui
+> mais ce sont les poignées des marches, on est bien d'accord, maquette-moi pour
+> voir », et devant la maquette : « oui super, elles ne sont pas très belles et
+> grosses mais c'est le principe »
+
+La barre « Ce que l'élève travaillera » le faisait déjà, au-dessus ; la grille de
+l'aide le fait maintenant sur le dessin où l'on voit l'aide changer. Même champ,
+même calcul (`poserBorne` du noyau) : les deux poignées ne peuvent pas se
+contredire.
+
+**Fait (v1384).** Une poignée fine (six pixels, foncée, pour ne pas se confondre
+avec les bornes BLANCHES de la frise) entre deux marches voisines ; une prise de
+vingt-deux pixels pour le doigt ; le compte « 8 q. » au bout de chaque bande ; un
+fil pointillé dans la grille pendant le geste ; les flèches du clavier. Sur la
+grille, une marche garde au moins une question (la barre du dessus peut toujours
+la vider et la montre en creux) ; huit marches cochées au plus, comme la barre.
+
+`node tools/grilleAide.mjs`, partie 6, au téléphone : la poignée tirée de deux
+colonnes donne 8 et 4, les comptes et la barre du dessus suivent, l'escalier se
+redessine (la marche courte monte plus vite : 2 3 3 ⌨) ; tirée au bout, 11 et 1 ;
+trois flèches vers la gauche, 8 et 4 ; la poignée de la BARRE ramène 6 et 6 et la
+grille suit ; l'étape enregistre le partage.

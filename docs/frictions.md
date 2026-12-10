@@ -9550,9 +9550,9 @@ deux** — 19 novembre
 - **Combien de fois** : II (avec l'entrée du registre vide)
 - **Ce qui manque** : que `tests/helpers.mjs` importe le registre des activités une fois pour toutes ; ou que `paramSchemaOf` jette quand le registre est vide.
 
-## Survoler un élément hors de l'écran le fait défiler, et le défilement ferme l'infobulle — 10 décembre
+## Un geste de souris sur un élément hors de l'écran mesure autre chose que le geste — 10 décembre
 
 - **Ce que je voulais faire** : mesurer, au poste, l'intitulé qui paraît au survol d'une colonne de la grille de l'aide (remarque 150).
 - **Ce qui a coûté** : un point rouge qui n'était pas un défaut, et une course : `locator.hover()` fait défiler jusqu'à la colonne, l'écouteur `scroll` (`hideTip`) referme la bulle juste après qu'elle s'est ouverte, et la sonde lit « aucune infobulle ». Une main défile d'abord, puis survole.
-- **Combien de fois** : I
-- **Ce qui manque** : un `s.survoler(sel)` dans `tools/sonde.mjs` qui fasse `scrollIntoViewIfNeeded`, attende que le défilement soit retombé, puis survole.
+- **Combien de fois** : II — le même jour, remarque 151 : `page.mouse.down()` aux coordonnées de `boundingBox()` d'une poignée restée AU-DESSUS de l'écran (la barre des marches, au téléphone) ; le doigt s'est posé à une ordonnée négative, sur le voile de la fenêtre, qui s'est fermée — et la sonde a lu « la grille a disparu ».
+- **Ce qui manque** : un `s.survoler(sel)` et un `s.tirer(sel, dx)` dans `tools/sonde.mjs` qui fassent `scrollIntoViewIfNeeded`, attendent que le défilement soit retombé, puis survolent ou tirent — et qui JETTENT si le centre de l'élément n'est pas dans la fenêtre.

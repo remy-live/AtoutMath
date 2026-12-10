@@ -6676,10 +6676,44 @@ html:not(.volet-atelier) #student-config-modal .modal-panel-sm-left {
 .cfg-g-marche b {
     /* .66rem ET NON .62 : 9,9 px ne se lisent pas d'un coup d'œil au
        téléphone — la règle des compteurs (tests/navProf.test.mjs). */
-    display: block; padding: 0 6px; line-height: 17px;
-    font-size: .66rem; font-weight: 800; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    padding: 0 8px 0 6px; line-height: 17px;
+    font-size: .66rem; font-weight: 800; white-space: nowrap; overflow: hidden;
 }
+.cfg-g-marche b span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* LE COMPTE DE LA MARCHE : c'est ce que la poignée change (remarque 151). Le
+   nom s'efface d'abord quand la bande est étroite ; le compte, jamais. */
+.cfg-g-marche b em { flex: none; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cfg-g-marches { position: relative; }
+/* LA POIGNÉE D'UNE MARCHE — remarque 151. Rémy, devant la maquette : « elles ne
+   sont pas très belles et grosses, mais c'est le principe ». Six pixels de
+   dessin au lieu de quatorze, foncée pour ne pas se confondre avec les bornes
+   BLANCHES de la frise, qui vivent dans les rangées de l'aide ; mais une prise
+   de vingt-deux pixels, parce que c'est le doigt qui la cherche. */
+.cfg-g-poignee {
+    position: absolute; top: -3px; bottom: -3px; width: 22px; margin-left: -11px;
+    padding: 0; border: 0; background: none; cursor: ew-resize; touch-action: none; z-index: 3;
+}
+.cfg-g-poignee::before {
+    content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px;
+    border-radius: 3px; background: #334155;
+    box-shadow: 0 0 0 1.5px var(--bg-panel), 0 1px 3px rgba(15, 23, 42, .3);
+}
+.cfg-g-poignee::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 1.5px; height: 9px;
+    margin: -4.5px 0 0 -.75px; border-radius: 1px; background: #fff; opacity: .85;
+}
+@media (hover: hover) {
+    .cfg-g-poignee:hover::before { background: var(--primary); }
+}
+.cfg-g-poignee--tiree::before, .cfg-g-poignee:focus-visible::before { background: var(--primary); }
+.cfg-g-poignee:focus-visible { outline: none; }
+/* LE FIL : où la marche s'arrête dans la grille, le temps du geste. */
+.cfg-g-fil {
+    position: absolute; top: -2px; bottom: -2px; width: 0; margin-left: -1px;
+    border-left: 2px dashed var(--primary); opacity: 0; pointer-events: none;
+}
+.cfg-g-fil--on { opacity: .8; }
 .cfg-g-marche--terne { opacity: .42; }
 .cfg-g-etiqs { display: flex; flex-direction: column; gap: 2px; padding-right: 5px; }
 .cfg-g-etiq {
