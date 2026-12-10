@@ -11,6 +11,7 @@
 // rectangle. On la refuse : l'exercice porte sur ce que la FAMILLE impose.
 
 import { makeItem } from '../items.js';
+import { casesCochees } from '../casesCochees.js';
 import {
     TYPES_CODAGE, NOM_TYPE, PROPRIETES, construireFigure, classesDeLongueur,
     codageAttendu, segmentsDe, pointsAngleDe
@@ -114,18 +115,18 @@ export const codageGenerator = {
     answerKinds: ['grid'],
     params: [
         {
-            id: 'familles', type: 'select', label: 'Les figures', default: 'toutes',
+            // EN CASES — remarque 160 : on coche les figures qu'on veut, au lieu
+            // de choisir entre sept combinaisons écrites d'avance. Les anciennes
+            // (« toutes », « droites »…) se relisent par `FAMILLES`.
+            id: 'familles', type: 'multiselect', label: 'Les figures', default: [...TYPES_CODAGE],
             aide: 'Les quatre familles ne demandent pas le même travail : le carré et le '
                 + 'rectangle vivent d\'angles droits, le losange et le parallélogramme '
                 + 'd\'égalités de longueurs.',
             options: [
-                { value: 'toutes', label: 'Les quatre familles' },
-                { value: 'droites', label: 'Carré et rectangle' },
-                { value: 'obliques', label: 'Losange et parallélogramme' },
-                { value: 'carre', label: 'Carré seulement' },
-                { value: 'rectangle', label: 'Rectangle seulement' },
-                { value: 'losange', label: 'Losange seulement' },
-                { value: 'parallelogramme', label: 'Parallélogramme seulement' }
+                { value: 'carre', label: 'Carré' },
+                { value: 'rectangle', label: 'Rectangle' },
+                { value: 'losange', label: 'Losange' },
+                { value: 'parallelogramme', label: 'Parallélogramme' }
             ]
         },
         {
@@ -149,7 +150,7 @@ export const codageGenerator = {
     generate(params, ctx) {
         const rng = ctx.rng;
         const p = params || {};
-        const familles = FAMILLES[p.familles] || FAMILLES.toutes;
+        const familles = casesCochees(p.familles, TYPES_CODAGE, { ancien: FAMILLES });
         const type = rng.pick(familles);
         const avecDiagonales = p.diagonales !== false;
         const penchee = p.penchee === 'toujours' ? true

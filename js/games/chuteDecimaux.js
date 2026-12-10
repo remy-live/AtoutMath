@@ -25,6 +25,7 @@
 
 import { BaseGame } from '../core/BaseGame.js';
 import { makeRng } from '../core/ids.js';
+import { casesCochees } from '../core/casesCochees.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
 import {
@@ -51,7 +52,10 @@ class ChuteDecimaux extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'chute-decimaux');
         this.rng = makeRng(this.params.seed);
-        this.niveau = Number(this.params.niveau) || 1;
+        // LES SEGMENTS COCHÉS — remarque 160 : chaque brique se tire parmi eux.
+        // Un ancien niveau seul se relit comme une seule case.
+        this.niveaux = casesCochees(this.params.niveau, ['1', '2', '3', '4'], { defaut: ['1'] }).map(Number);
+        this.niveau = this.niveaux[0];
         this.reussis = 0;
         this.suite = 0;
         this.aidesUtilisees = 0;
@@ -206,6 +210,9 @@ class ChuteDecimaux extends BaseGame {
 
     poser() {
         this.arreterLaChute();
+        // LE SEGMENT DE CETTE BRIQUE ; sa vitesse et ses points le suivent. Pas
+        // de tirage sans choix : la suite des briques resterait la même.
+        if (this.niveaux.length > 1) this.niveau = this.rng.pick(this.niveaux);
         this.tour = genererChute({ niveau: this.niveau, rng: this.rng });
         this.vise = Math.floor(this.tour.combien / 2);
         this.fige = false;

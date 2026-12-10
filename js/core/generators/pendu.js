@@ -41,7 +41,7 @@
 // nombre classique, et c'est assez pour qu'un mot long reste gagnable.
 
 import { makeItem } from '../items.js';
-import { motsDisponibles, THEMES, themeRelu } from '../motsCaches.js';
+import { motsDisponibles, THEMES, themeRelu, THEMES_A_COCHER, TOUS_LES_THEMES } from '../motsCaches.js';
 
 const SKILL = 'num.logique.pendu';
 
@@ -95,8 +95,11 @@ export const penduGenerator = {
     answerKinds: ['grid'],
     params: [
         {
-            id: 'theme', type: 'select', label: 'Le vocabulaire', default: 'tout',
-            options: Object.entries(THEMES).map(([value, label]) => ({ value, label }))
+            // EN CASES — remarque 160 : on coche les thèmes du jour, comme dans les
+            // autres jeux de mots. `themeRelu` lit aussi l'ancien thème unique,
+            // et « tout ».
+            id: 'theme', type: 'multiselect', label: 'Le vocabulaire', default: TOUS_LES_THEMES,
+            options: THEMES_A_COCHER
         },
         {
             id: 'niveau', type: 'select', label: 'Les mots en jeu', default: '1',

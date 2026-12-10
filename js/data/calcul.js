@@ -1335,7 +1335,7 @@ export const calculExercises = [
         generatorId: 'logique.pendu', activityId: 'pendu',
         printable: 'pendu',
         sansRevision: true,
-        params: { nbQuestions: 4, theme: 'tout', niveau: '1', indice: 'toujours', decor: 'bonhomme' },
+        params: { nbQuestions: 4, niveau: '1', indice: 'toujours', decor: 'bonhomme' },
         motsClefs: ['pendu', 'vocabulaire', 'mots', 'lettres', 'définition', 'lexique', 'jeu'],
         tags: { chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LOGIQUE], niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME] },
         instruction: "Un mot du vocabulaire mathématique est caché : on ne voit que le nombre de ses lettres. Propose une lettre ; si elle y est, elle se place PARTOUT où elle apparaît. Six erreurs, et c'est perdu. CE N'EST PAS UN JEU D'ORTHOGRAPHE : c'est la DÉFINITION qui donne le mot, et les lettres ne font que le confirmer. Un élève qui sait ce qu'est une médiatrice la trouve en trois lettres ; un élève qui a seulement croisé le mot la cherche jusqu'au bout. COMMENCE PAR LES VOYELLES — elles sont nombreuses dans les mots longs, elles coûtent peu, et elles découpent le mot en morceaux qu'on reconnaît. Les mots viennent du même vocabulaire que les Mots Cachés et les Anagrammes."
@@ -2825,10 +2825,12 @@ export const calculExercises = [
         jeu: false, title: 'Le Chasseur de Diviseurs',
         cree: '2026-08-19',
         activityId: 'diviseurs', skills: ['num.arith.decomposition'],
-        params: { niveau: 'facile', boucliers: 3 },
+        params: { niveau: ['facile'], boucliers: 3 },
         paramSchema: [
             {
-                id: 'niveau', type: 'select', label: 'Les facteurs en jeu',
+                // EN CASES — remarque 160 : chaque cible se tire parmi les
+                // facteurs cochés.
+                id: 'niveau', type: 'multiselect', label: 'Les facteurs en jeu',
                 aide: 'Au premier niveau, les critères de divisibilité par 2, 3 et 5 suffisent. Au '
                     + 'dernier, il faut chercher un facteur 7, 11 ou 13 en essayant.',
                 options: Object.entries({
@@ -2836,7 +2838,7 @@ export const calculExercises = [
                     moyen: 'Jusqu\'à 7 — les critères ne suffisent plus',
                     difficile: 'Jusqu\'à 13 — il faut chercher'
                 }).map(([value, label]) => ({ value, label })),
-                default: 'facile'
+                default: ['facile']
             },
             {
                 id: 'boucliers', type: 'select', label: 'Boucliers',
@@ -3546,20 +3548,22 @@ export const calculExercises = [
         activityId: 'chute-decimaux',
         sansRevision: true,
         skills: ['num.dec.encadrer'],
-        params: { niveau: 1 },
+        params: { niveau: ['1'] },
         paramSchema: [
             {
-                id: 'niveau', type: 'select', label: 'Le segment',
+                // EN CASES — remarque 160 : chaque brique se tire parmi les
+                // segments cochés.
+                id: 'niveau', type: 'multiselect', label: 'Les segments',
                 aide: 'Chaque niveau ne change QU\'UNE chose : d\'abord la partie entière, '
                     + 'puis la finesse des graduations, puis le signe. Un niveau qui change '
                     + 'deux choses à la fois ne dit pas laquelle n\'est pas comprise.',
                 options: [
-                    { value: 1, label: '1 — Des dixièmes, entre 0 et 1' },
-                    { value: 2, label: '2 — Des dixièmes, plus loin sur la droite' },
-                    { value: 3, label: '3 — Des centièmes' },
-                    { value: 4, label: '4 — Avec des nombres négatifs' }
+                    { value: '1', label: '1 — Des dixièmes, entre 0 et 1' },
+                    { value: '2', label: '2 — Des dixièmes, plus loin sur la droite' },
+                    { value: '3', label: '3 — Des centièmes' },
+                    { value: '4', label: '4 — Avec des nombres négatifs' }
                 ],
-                default: 1
+                default: ['1']
             }
         ],
         tags: { chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.DECIMAUX], niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME] },

@@ -23,6 +23,7 @@
 
 import { BaseGame } from '../core/BaseGame.js';
 import { makeRng } from '../core/ids.js';
+import { casesCochees } from '../core/casesCochees.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED, dureeDemo } from '../core/demoPointer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
 import {
@@ -39,9 +40,12 @@ class Diviseurs extends BaseGame {
         // La correction y reste donc éphémère (voir `tempsReel` dans BaseGame).
         this.tempsReel = true;
         this.rng = makeRng(this.params.seed);
-        this.niveau = NIVEAUX[this.params.niveau] ? this.params.niveau : 'facile';
+        // LES FACTEURS COCHÉS — remarque 160. Un ancien niveau seul se relit
+        // comme une seule case ; le premier coché reste « le » niveau.
+        this.niveaux = casesCochees(this.params.niveau, Object.keys(NIVEAUX), { defaut: ['facile'] });
+        this.niveau = this.niveaux[0];
         this.partie = creerPartie({
-            niveau: this.niveau,
+            niveau: this.niveau, niveaux: this.niveaux,
             boucliers: Number(this.params.boucliers) || 3
         });
         // La saisie du canon : le diviseur qu'on est en train de composer.
@@ -308,7 +312,8 @@ class Diviseurs extends BaseGame {
             this.prochaine = t;
             p.vague++;
             const c = ajouterCible(p, this.rng, p.vague);
-            const chute = (NIVEAUX[this.niveau].chute) * Math.max(0.55, 1 - p.vague * 0.02);
+            // LA VITESSE DE SA CIBLE : un facteur 13 tombe moins vite qu'un 2.
+            const chute = (NIVEAUX[c.niveau || this.niveau].chute) * Math.max(0.55, 1 - p.vague * 0.02);
             this.vols.set(c.id, { t0: t, duree: chute, x: 12 + this.rng.next() * 76 });
             if (!this.vise) this.vise = c.id;
             // Le compteur de vagues bouge à CHAQUE arrivée : il ne se mettait à
@@ -566,7 +571,8 @@ class Diviseurs extends BaseGame {
     }
 
     rejouer() {
-        this.partie = creerPartie({ niveau: this.niveau, boucliers: Number(this.params.boucliers) || 3 });
+        this.partie = creerPartie({ niveau: this.niveau, niveaux: this.niveaux,
+            boucliers: Number(this.params.boucliers) || 3 });
         if (this.tir) { this.tir.el.remove(); this.tir = null; }
         this.vols.clear();
         this.saisie = '';

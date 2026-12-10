@@ -177,6 +177,9 @@ export function pointsDeCapture(depart, coups, fautes) {
 export function creerPartie(options = {}) {
     return {
         niveau: NIVEAUX[options.niveau] ? options.niveau : 'facile',
+        // LES FACTEURS COCHÉS — remarque 160 : chaque cible se tire parmi eux.
+        // Sans liste, le seul `niveau`, comme avant.
+        niveaux: (Array.isArray(options.niveaux) ? options.niveaux : []).filter(n => NIVEAUX[n]),
         boucliers: options.boucliers || 3,
         score: 0,
         vague: 0,
@@ -190,9 +193,13 @@ export function creerPartie(options = {}) {
 
 /** Ajouter une cible à la partie. */
 export function ajouterCible(p, rng, rang) {
-    const { valeur } = tirerCible(rng, p.niveau, rang === undefined ? p.vague : rang);
+    // ON NE TIRE QUE S'IL Y A UN CHOIX : un tirage entre une seule case
+    // consommerait un nombre du hasard, et changerait toutes les parties.
+    const niveau = p.niveaux && p.niveaux.length > 1 ? rng.pick(p.niveaux)
+        : (p.niveaux && p.niveaux[0]) || p.niveau;
+    const { valeur } = tirerCible(rng, niveau, rang === undefined ? p.vague : rang);
     p.cibles.push({
-        id: p.prochainId++, valeur, depart: valeur,
+        id: p.prochainId++, valeur, depart: valeur, niveau,
         chemin: [], fautes: 0
     });
     return p.cibles[p.cibles.length - 1];

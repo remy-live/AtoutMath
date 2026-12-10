@@ -1376,7 +1376,7 @@ export const geometrieExercises = [
         // La même figure à l'écran et sur la feuille : le codage se fait au
         // crayon depuis toujours, et c'est l'exercice qu'on photocopie.
         generatorId: 'geo.codage', printable: 'codage',
-        params: { familles: 'toutes', diagonales: true, penchee: 'parfois' },
+        params: { familles: ['carre', 'rectangle', 'losange', 'parallelogramme'], diagonales: true, penchee: 'parfois' },
         skills: ['geo.figures.coder'],
         tags: {
             chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.REPERAGE],
@@ -1801,10 +1801,12 @@ export const geometrieExercises = [
         motsClefs: ['algorithmique', 'programmation', 'programme', 'exécuter',
             'boucle', 'répéter', 'scratch', 'blocs', 'robot', 'déplacement'],
         activityId: 'automate',
-        params: { niveau: 'moyen', mode: 'progressif' },
+        params: { niveau: ['moyen'], mode: 'progressif' },
         paramSchema: [
             {
-                id: 'niveau', type: 'select', label: 'Le programme',
+                // EN CASES — remarque 160 : chaque programme se tire parmi les
+                // formes cochées.
+                id: 'niveau', type: 'multiselect', label: 'Les programmes',
                 aide: 'Ce qu\'il y a dans le programme. La boucle apparaît au niveau moyen : c\'est '
                     + 'elle qui fait tout l\'intérêt. Ignoré en mode progressif, où chaque étape '
                     + 'apporte sa forme de programme.',
@@ -1818,7 +1820,7 @@ export const geometrieExercises = [
                     { value: 'difficile', label: 'Une boucle de 3 blocs, grande grille' },
                     { value: 'deuxBoucles', label: 'DEUX boucles dans le même programme' }
                 ],
-                default: 'moyen'
+                default: ['moyen']
             },
             {
                 id: 'mode', type: 'select', label: 'Comment on exécute',

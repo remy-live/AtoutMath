@@ -29,7 +29,7 @@ import { getGenerator } from '../js/core/registry.js';
 import { makeRng } from '../js/core/ids.js';
 import { evaluate } from '../js/core/items.js';
 import { LEXIQUE, motsDisponibles } from '../js/core/motsCaches.js';
-import { DECORS, ERREURS_MAX, lettresDe, motVu } from '../js/core/generators/pendu.js';
+import { DECORS, ERREURS_MAX, lettresDe, motVu, penduGenerator } from '../js/core/generators/pendu.js';
 import { decorSvg, ETAPES, VIF, VUE } from '../js/core/penduDecors.js';
 
 const ID = 'logi-pendu';
@@ -181,7 +181,12 @@ test('ET LE RÉGLAGE LE PLUS FACILE EST BIEN CELUI PAR DÉFAUT', () => {
     assert.equal(exo.params.niveau, '1', 'le pendu n\'ouvre pas sur les mots de sixième');
     assert.equal(exo.params.indice, 'toujours',
         'le pendu ouvre sans la définition — ce n\'est plus un exercice de mathématiques');
-    assert.equal(exo.params.theme, 'tout');
+    // TOUT LE VOCABULAIRE, PAR LES CASES — remarque 160 : le thème est devenu
+    // une liste à cocher, toutes cochées d'office.
+    const reglage = (penduGenerator.params || []).find(p => p.id === 'theme');
+    assert.equal(reglage.type, 'multiselect');
+    assert.equal(exo.params.theme, undefined, 'le catalogue laisse le défaut : toutes les cases');
+    assert.deepEqual(reglage.default, reglage.options.map(o => o.value));
 });
 
 test('ET LE PENDU SE FABRIQUE SANS SE FAIRE ATTENDRE', () => {

@@ -16,6 +16,7 @@
 
 import { BaseGame } from '../core/BaseGame.js';
 import { makeRng } from '../core/ids.js';
+import { casesCochees } from '../core/casesCochees.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointer.js';
 import {
     tirerProgramme, derouler, jugerGeste, jugerArrivee, direBloc,
@@ -36,7 +37,10 @@ const MODES = {
 class Automate extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'automate');
-        this.niveau = TAILLES_NIVEAU[this.params.niveau] ? this.params.niveau : 'moyen';
+        // LES PROGRAMMES COCHÉS — remarque 160 : le menu est devenu des cases, et
+        // chaque programme se tire parmi elles. Un ancien niveau seul se relit
+        // comme une seule case.
+        this.niveaux = casesCochees(this.params.niveau, Object.keys(TAILLES_NIVEAU), { defaut: ['moyen'] });
         // « progressif » : le jeu conduit lui-même l'élève de palier en palier
         // et ANNONCE chaque changement. Les trois modes figés restent, pour le
         // professeur qui veut poser toute une classe sur la même marche.
@@ -58,7 +62,9 @@ class Automate extends BaseGame {
 
     /** Le niveau de programme à tirer : celui du palier, ou celui des réglages. */
     get niveauCourant() {
-        return this.mode === 'progressif' ? palierPour(this.reussis).palier.niveau : this.niveau;
+        return this.mode === 'progressif' ? palierPour(this.reussis).palier.niveau
+            // Même précaution : pas de tirage sans choix.
+            : (this.niveaux.length > 1 ? this.rng.pick(this.niveaux) : this.niveaux[0]);
     }
 
     // --- Mise en place ---------------------------------------------------------

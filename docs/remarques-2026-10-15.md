@@ -14788,3 +14788,28 @@ Restent en menu déroulant 62 réglages de difficulté ou de taille (jeux,
 cases si Rémy le veut : les figures de « Coder une figure », le programme de
 l'automate, le vocabulaire du pendu, les facteurs des diviseurs, le segment
 de la chute.
+
+### 161. Cinq menus devenus des cases — 10 décembre
+
+> « donc à priori à présent il n'y a plus de liste déroulante pour les
+> exercices à marche », puis, aux cinq menus proposés : « Tous »
+
+**Fait (v1393).** Cinq réglages passent du menu déroulant aux cases à cocher :
+les figures de « Coder une figure » (carré, rectangle, losange,
+parallélogramme), les programmes de l'automate, le vocabulaire du pendu, les
+facteurs en jeu des diviseurs, les segments de la chute des décimaux.
+- Une seule lecture pour les cinq (`js/core/casesCochees.js`) : elle accepte
+  une liste comme l'ancienne valeur unique, traduit les anciens mots
+  (« toutes », « droites »), et sans aucune case cochée revient au réglage par
+  défaut. Une étape enregistrée avant reste donc la même.
+- Plusieurs cases : on tire au sort parmi elles, question après question. Une
+  seule case : aucun tirage — un tirage de plus changerait les parties déjà
+  semées, et l'élève qui reprend verrait d'autres questions.
+
+Mesuré dans le navigateur : les cinq réglages montrent des cases et plus aucun
+menu (codage 4 cochées, automate 8 dont « moyen », pendu 6 thèmes tous cochés,
+diviseurs 3 dont « facile », chute 4 dont « 1 ») ; chaque jeu lancé avec deux
+cases cochées dessine sa partie, sans erreur de page ni fenêtre native.
+Épreuves `tests/casesCochees.test.mjs`, vues tomber en remettant l'ancienne
+lecture du codage (deux familles cochées n'en donnaient plus qu'une) et en
+coupant le tirage des diviseurs.
