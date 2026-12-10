@@ -261,13 +261,36 @@ test('le pari : cinq triangles, cinq comptes entiers, des zones toujours convexe
         assert.equal(g.ZONES.length, 5);
         return `${g.cas}:${g.CARREAUX.c}`;
     });
-    assert.deepEqual(vus, ['droit:25', 'aigu:13', 'aigu:17', 'obtus:33', 'obtus:37']);
+    // 17 ET 19, PLUS 13 — remarque 159 : voir le test suivant.
+    assert.deepEqual(vus, ['droit:25', 'aigu:17', 'aigu:19', 'obtus:33', 'obtus:37']);
     assert.deepEqual([90, ...ANGLES_PARI].map(a => issueDuPari(geometrieLiquide(a))),
         ['pile', 'manque', 'manque', 'reste', 'reste']);
 });
 
+test('LE CARRÉ PLEIN AU DÉPART EST TOUJOURS LE PLUS GRAND — remarque 159', () => {
+    // Rémy : « un truc important c'est toujours le plus grand carré qui doit
+    // être plein en premier ! ». À 60°, le carré de BC comptait 13 carreaux,
+    // moins que celui de AC (16) : l'eau partait d'un carré moyen.
+    for (const a of [90, ...ANGLES_PARI]) {
+        const { CARREAUX: k } = geometrieLiquide(a);
+        assert.ok(k.c > k.b && k.c > k.a, `${a.toFixed(1)}° : ${JSON.stringify(k)}`);
+    }
+});
+
+test('LE GRAND EST VIDE : les deux petits comptes font le sien — remarque 159', () => {
+    // Au banc du pari, à 75,5° : « 6 » et « 12 » sous un grand carré de 19 —
+    // arrondis chacun de son côté, ils perdaient un carreau.
+    const geo = geometrieLiquide(ANGLES_PARI[1]);
+    assert.equal(geo.CARREAUX.c, 19);
+    const c = carreaux({ a: 0.70, b: 0.78, c: 0 }, geo);      // 6,3 et 12,48
+    assert.equal(c.c, 0);
+    assert.equal(c.a + c.b, 19, JSON.stringify(c));
+    assert.ok(c.a <= 8 && c.b <= 15, 'jamais le compte rond d\'un carré qui n\'est pas plein');
+});
+
 test('le pari : retournée, l\'eau dit pile, il manque ou il reste — sans perdre une goutte', () => {
-    for (const angle of [60, 120]) {
+    // UN ANGLE AIGU QUI SE TIRE VRAIMENT (75,5°, remarque 159), et le plus obtus.
+    for (const angle of [ANGLES_PARI[1], 120]) {
         const geo = geometrieLiquide(angle);
         const b = creerBassin({ angle });
         const r = couler(b, 12, (t) => (t < 1 ? geo.THETA_PLEIN + (geo.THETA_VIDE - geo.THETA_PLEIN) * t : geo.THETA_VIDE),

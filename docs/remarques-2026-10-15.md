@@ -14687,3 +14687,69 @@ reprend sans rien changer. Par la porte de l'élève, la 4 retouchée en QCM 4 :
 À dire : un modèle pour TOUTES les marches d'un coup n'existe plus ; il faut
 l'appliquer à chacune (deux ou trois touches). Si c'est trop, un bouton
 « à toutes les marches » dans le menu des modèles est simple à ajouter.
+
+### 158. L'aperçu des réglages : on voit où on en est — 10 décembre
+
+> « en fait je trouverais cela bien que dans l'aperçu, on voie où on en est et
+> que ça montre le bon aperçu avec la bonne question et où on en est,
+> maquettes », puis, devant trois maquettes : « Maquette A sans hésitation »,
+> et : « c'est entre autres ce qui sera à côté de réglages »
+
+Mesuré avant (`tools/apercuEtape.mjs`, son cas : Pythagore, marches 1 à 4,
+seize questions, « Je définis », la 4 au clavier) : aucune indication de place
+sauf une ligne sous le bouton ; « Question suivante » sautait d'une marche
+entière (1, 5, 9, 13) ; la forme montrée était celle d'un escalier neuf — deux
+propositions à la question 9, et jamais le quatre ni le pavé de la marche 3 ;
+au téléphone, les deux propositions de l'égalité ne se voyaient pas (0 sur 2),
+coupées par la boîte qui défile du jeu.
+
+**Fait (v1391), la maquette A.**
+- En tête de l'onglet Aperçu, la grille de l'onglet Réglages en petit : les
+  marches, une case par question de la couleur de sa forme (vert 2, bleu 4,
+  violet clavier, hachuré : pas de QCM ; unie pour un exercice sans aide à
+  régler), une flèche sur la question regardée. Toucher une case y va ;
+  toucher une marche va à sa première question. Le même calcul que la grille
+  des réglages (`grilleDeLApercu`) : les deux onglets ne peuvent pas se
+  contredire.
+- Dessous : « Question 10 sur 16 · 3. Écrire l'égalité », et la forme
+  (« QCM 4 », « Clavier »).
+- « ‹ » et « Question suivante › » avancent d'UNE question, et l'aperçu pose
+  la forme que la grille annonce à ce rang-là — en « Je définis » celle de la
+  frise, en « s'adapte » celle de l'élève qui réussit tout du premier coup.
+  (L'ancien saut d'une marche par clic, demandé pour un exercice de 45
+  questions, passe au doigt : une marche se touche.)
+- L'élève est vu en entier, au téléphone comme au poste : « Ce que voit
+  l'élève », propositions comprises ; le cadre du téléphone passe de 260 à
+  340 px.
+
+Mesuré après, au téléphone et au poste : seize questions une à une, la flèche
+suit (1/1 … 16/16), le jeu pose la marche annoncée (1 1 1 1 2 2 2 2 3 3 3 3
+4 4 4 4), la forme est celle de la frise (`--------244kkkkk`), toutes les
+propositions se voient (2/2, 4/4, 4/4) ; toucher la colonne 13 montre la
+marche 4 au pavé, « ‹ » revient à la 12, toucher la bande de la 3 va à la 9.
+Ailleurs : Prio-Bot (marches et QCM), Des Lettres aux Chiffres (cases unies,
+pas de forme), Bomber-Math (pas de grille, « Relancer »).
+
+### 159. Le plus grand carré plein au départ, et des ouvertures plus fines — 10 décembre
+
+> « un truc important c'est toujours le plus grand carré qui doit être plein
+> en premier ! et aussi fais des ouvertures un tout petit peu plus petites »
+
+Au pari à 60°, le carré de BC ne comptait que 13 carreaux, moins que celui de
+AC (16) : l'eau partait d'un carré moyen.
+
+**Fait (v1391).**
+- Les angles aigus du pari sont 70,5° et 75,5° (17 et 19 carreaux, il en
+  manquera 8 ou 6) ; les obtus restent 109,5° et 120° (33 et 37). Le carré
+  plein au départ est le plus grand dans les cinq triangles — une épreuve y
+  veille.
+- Les goulots passent d'une demi-largeur de 4,5 à 4.
+- Le grand carré vide, les deux petits comptes font le sien : arrondis chacun
+  de son côté, ils perdaient un carreau (« 6 » et « 12 » sous 19, au banc).
+
+Mesuré sans écran : triangle droit, toujours 10 gestes seuls et 6 avec
+l'indice sur 16, les mêmes ; seul, rempli en 9,8 à 10,4 s (8,6 à 9,7 s avant),
+avec l'indice en 13,9 à 15,6 s (12,7 à 15,3 s). Pari (`tools/bancPari.mjs`) :
+les quatre triangles finissent seuls, cinq gestes sur cinq, en 6,9 à 9,1 s
+(5 à 8 s avant) ; 17 et 19 se retrouvent dans les petits, 8 et 12 restent dans
+le grand. Au téléphone (`tools/pythagoreLiquide.mjs`) : tout vert, pari compris.

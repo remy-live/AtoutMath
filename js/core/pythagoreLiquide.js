@@ -43,17 +43,29 @@
 // grand carré contient plus, ou moins, que les deux petits.
 
 const CA = 30, CB = 40;
-/** La demi-largeur des goulots — voir l'en-tête. */
-export const GOULOT = 4.5;
+/**
+ * La demi-largeur des goulots — voir l'en-tête. 4,5 POUR LA VITESSE (remarque
+ * 154), puis 4 pour l'œil — remarque 159, Rémy : « fais des ouvertures un tout
+ * petit peu plus petites ». Remesuré sur les deux bancs (`tools/bancLiquide.mjs`,
+ * `tools/bancPari.mjs`) : voir la remarque 159.
+ */
+export const GOULOT = 4;
 
 /**
  * LES ANGLES DU PARI : ceux où le carré du troisième côté tombe sur un nombre
  * ENTIER de carreaux, pour que l'élève compte ce qui manque ou ce qui reste.
- * BC² = 3² + 4² − 2 × 3 × 4 × cos Â = 25 − 24 cos Â, et cos Â vaut ½, ⅓, 0,
- * −⅓ ou −½ : 13, 17, 25, 33 et 37 carreaux. Les angles en degrés — 60, 70,5,
- * 90, 109,5 et 120 — sont ce qu'on écrit sous la figure, au dixième.
+ * BC² = 3² + 4² − 2 × 3 × 4 × cos Â = 25 − 24 cos Â.
+ *
+ * LE CARRÉ PLEIN AU DÉPART EST TOUJOURS LE PLUS GRAND — remarque 159. Rémy :
+ * « un truc important c'est toujours le plus grand carré qui doit être plein
+ * en premier ! ». À 60°, le carré de BC ne comptait que 13 carreaux, moins
+ * que celui de AC (16) : l'eau partait d'un carré moyen. Il faut BC² > 16,
+ * donc cos Â < 3/8 : l'angle aigu le plus fermé est 70,5° (17 carreaux).
+ * cos Â vaut donc ⅓, ¼, 0, −⅓ ou −½ : 17, 19, 25, 33 et 37 carreaux — il en
+ * manquera 8 ou 6, il en restera 8 ou 12. Les angles en degrés — 70,5,
+ * 75,5, 90, 109,5 et 120 — sont ce qu'on écrit sous la figure, au dixième.
  */
-export const ANGLES_PARI = [0.5, 1 / 3, -1 / 3, -0.5].map(c => Math.acos(c) * 180 / Math.PI);
+export const ANGLES_PARI = [1 / 3, 1 / 4, -1 / 3, -0.5].map(c => Math.acos(c) * 180 / Math.PI);
 
 const cacheGeo = new Map();
 
@@ -470,6 +482,24 @@ export function carreaux(r, geo = DROIT) {
     // jamais 0.
     const total = geo.CARREAUX.c, fc = r ? r.c : total;
     out.c = fc <= RESTE_VIDE ? 0 : Math.max(1, Math.min(total, total - out.a - out.b));
+    // LE GRAND EST VIDE : TOUTE SON EAU EST DANS LES PETITS, et leurs deux
+    // comptes font le sien — remarque 159. Arrondis chacun de son côté, ils
+    // perdaient un carreau : « 6 » et « 12 » sous un grand carré de 19, au
+    // banc du pari à 75,5° ; l'élève lisait qu'il en manque 7, la note disait
+    // 6. L'écart va au compte le plus arrondi vers le bas — jamais jusqu'au
+    // compte rond d'un carré qui n'est pas plein.
+    if (out.c === 0 && r) {
+        let ecart = total - out.a - out.b;
+        const reste = (k) => r[k] * geo.CARREAUX[k] - out[k];
+        const ordre = ['a', 'b'].sort((x, y) => (ecart > 0 ? reste(y) - reste(x) : reste(x) - reste(y)));
+        for (const k of ordre) {
+            if (!ecart) break;
+            const plafond = r[k] >= SEUIL_PLEIN ? geo.CARREAUX[k] : geo.CARREAUX[k] - 1;
+            const pas = Math.max(-out[k], Math.min(plafond - out[k], ecart));
+            out[k] += pas;
+            ecart -= pas;
+        }
+    }
     return out;
 }
 

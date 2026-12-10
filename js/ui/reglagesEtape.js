@@ -32,14 +32,81 @@
 
 import { showModal } from './modal.js';
 import { adapterAuContenu, ajusterDesQueDessine, motDeRelance } from './apercuTiroir.js';
-import { paramSchemaOf } from '../data/catalog.js';
-import { marchesCochees, decoupeMarches } from '../core/progression.js';
+import { grilleDeLApercu } from '../games/configUI.js';
+import { modeZone } from '../core/aide.js';
 
 /** La boîte de l'aperçu, en pixels. Large : c'est tout l'intérêt de la fenêtre. */
 const APERCU = { l: 620, h: 420 };
 
 /** La fenêtre ouverte, s'il y en a une. Une seule à la fois. */
 let ouverte = null;
+
+/** Ce qui va dans un attribut ou un texte de gabarit. */
+const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** « QCM 4 », « Clavier » : la forme d'une question, en deux mots. */
+const nomDeForme = (cle) => (cle === 'k' ? 'Clavier' : (cle === 't' ? 'Toutes' : `QCM ${cle}`));
+
+/**
+ * LA GRILLE DE L'APERÇU — remarque 158, maquette A. Trois rangées : les
+ * marches (s'il y en a au moins deux), une case par question de la couleur de
+ * sa forme — les couleurs des réglages, `cfg-zone--*` —, et les numéros. La
+ * case de la question qu'on regarde porte `aria-current` : c'est elle que la
+ * flèche désigne, et c'est par là qu'un lecteur d'écran la trouve.
+ */
+function grilleHtml(g, r) {
+    const n = g.colonnes.length;
+    const avecMarches = g.marches.length >= 2;
+    const bandes = avecMarches ? g.marches.map(m => {
+        const ici = r >= m.de && r <= m.a;
+        return `<button type="button" class="re-ou-marche cfg-zone--m${m.couleur}${ici ? '' : ' re-ou-marche--terne'}"
+            style="grid-column:${m.de} / span ${m.n}" data-ou-marche="${esc(m.id)}" data-de="${m.de}"
+            title="${esc(m.nom)}" aria-label="${esc(`Aller à la marche « ${m.nom} »`)}"><span>${esc(m.nom)}</span></button>`;
+    }).join('') : '';
+    // SANS AIDE QUI SE RÈGLE, la case est unie : hachurée, elle dirait « pas de
+    // QCM » comme dans la grille des réglages, ce qui n'a pas de sens là où il
+    // n'y en a jamais.
+    const vide = g.aide ? 're-ou-q--sans' : 're-ou-q--unie';
+    const cases = g.colonnes.map(c => `<button type="button" class="re-ou-q ${
+        c.cle ? `cfg-zone--${esc(c.cle)}` : vide}" style="grid-column:${c.r}"
+            data-ou-q="${c.r}" data-cle="${esc(c.cle || '')}" aria-current="${c.r === r}"
+            aria-label="${esc(`Question ${c.r}${c.cle ? ` : ${modeZone(c.cle).nom}` : ''}`)}"></button>`).join('');
+    // LES NUMÉROS : tous jusqu'à seize questions ; au-delà, 1, 5, 10…, le début
+    // de chaque marche et la question regardée, sans quoi ils se chevauchent.
+    const debuts = new Set(g.marches.map(m => m.de));
+    const nums = g.colonnes.map(c => {
+        const ecrit = n <= 16 || c.r === 1 || c.r % 5 === 0 || debuts.has(c.r) || c.r === r;
+        return `<span class="re-ou-num${c.r === r ? ' re-ou-num--ici' : ''}" style="grid-column:${c.r}">${
+            ecrit ? c.r : ''}</span>`;
+    }).join('');
+    return `<div class="re-ou-grille${avecMarches ? '' : ' re-ou-grille--seule'}" style="--re-ou-n:${n}">${
+        bandes}${cases}${nums}</div>`;
+}
+
+/**
+ * L'ÉLÈVE EN ENTIER, AU TÉLÉPHONE AUSSI — remarque 158. MESURÉ avant : à
+ * 390 px, les deux propositions de l'égalité de Pythagore ne se voyaient pas
+ * (0 sur 2). Le jeu pose sa page dans une boîte qui défile (`height: 100%`,
+ * `overflow-y: auto`) : dans un cadre bas, ce qui dépasse descend sous le bord
+ * de CETTE boîte, et la mise à l'échelle ne rattrape rien — elle réduit une
+ * page déjà coupée. On déroule donc, dans l'aperçu seulement, toute boîte qui
+ * a plus à montrer que sa hauteur : la page prend sa vraie hauteur, et c'est
+ * elle qu'on réduit. Seules ces boîtes-là bougent ; un plateau qui tient dans
+ * la sienne n'est pas touché.
+ */
+function deroulerLesDefilants(toile) {
+    if (!toile) return toile;
+    toile.querySelectorAll('*').forEach(e => {
+        if (e.scrollHeight <= e.clientHeight + 2) return;
+        const s = getComputedStyle(e);
+        if (s.overflowY !== 'auto' && s.overflowY !== 'scroll') return;
+        e.style.height = 'auto';
+        e.style.maxHeight = 'none';
+        e.style.overflowY = 'visible';
+    });
+    return toile;
+}
 
 /**
  * UN IDENTIFIANT PAR FENÊTRE, ET C'EST UN DÉFAUT MESURÉ QUI L'IMPOSE.
@@ -109,20 +176,25 @@ export function ouvrirReglagesEtape({ etape, exo, rendre, onClose } = {}) {
             <div id="${idConfig}"></div>
         </div>
         <div class="re-vue re-vue--apercu" data-pan="apercu" hidden>
-            <p class="re-apercu-note">Une vraie question de l'exercice, avec les
+            <p class="re-apercu-note" data-note-apercu>Une vraie question de l'exercice, avec les
                réglages que tu viens de choisir.</p>
-            <div class="re-apercu-cadre">
-                <div class="re-apercu-toile"></div>
+            <div class="re-ou" data-ou hidden></div>
+            <p class="re-ou-ligne" data-ligne-apercu hidden>
+                <span class="re-apercu-rang" data-rang-apercu role="status"></span>
+                <span class="re-ou-forme" data-forme-apercu hidden></span>
+            </p>
+            <div class="re-apercu-boite">
+                <span class="re-apercu-qui" data-qui-apercu hidden>Ce que voit l'élève</span>
+                <div class="re-apercu-cadre">
+                    <div class="re-apercu-toile"></div>
+                </div>
             </div>
             <div class="re-apercu-pied">
-                <!-- OÙ L'ON EN EST DANS LA SÉRIE. Sans ce compte, « Question
-                     suivante » ne dit pas qu'on AVANCE : on voit changer des
-                     nombres et l'on croit tourner en rond — c'est exactement ce
-                     qu'il s'est passé. Avec lui, on lit « Question 3 sur 14 »
-                     et l'on sait qu'on parcourt l'exercice. -->
-                <span class="re-apercu-rang" data-rang-apercu role="status"></span>
+                <button type="button" class="re-rejouer re-precedente" data-precedente
+                        aria-label="Question précédente" hidden>‹</button>
                 <button type="button" class="re-rejouer" data-rejouer>Question suivante</button>
             </div>
+            <p class="re-ou-astuce" data-ou-astuce hidden>Touche une colonne pour y aller.</p>
         </div>`, { width: '820px', onClose: () => { ouverte = null; if (onClose) onClose(); } });
 
     ouverte = m;
@@ -130,7 +202,14 @@ export function ouvrirReglagesEtape({ etape, exo, rendre, onClose } = {}) {
     const cadre = el.querySelector('.re-apercu-cadre');
     const toile = el.querySelector('.re-apercu-toile');
     const relance = el.querySelector('[data-rejouer]');
+    const precedente = el.querySelector('[data-precedente]');
     const rangEl = el.querySelector('[data-rang-apercu]');
+    const ligneEl = el.querySelector('[data-ligne-apercu]');
+    const formeEl = el.querySelector('[data-forme-apercu]');
+    const ouEl = el.querySelector('[data-ou]');
+    const astuce = el.querySelector('[data-ou-astuce]');
+    const note = el.querySelector('[data-note-apercu]');
+    const qui = el.querySelector('[data-qui-apercu]');
 
     // ── ON AVANCE DANS LA SÉRIE, ON NE LA RECOMMENCE PAS ──────────────────
     //
@@ -145,85 +224,106 @@ export function ouvrirReglagesEtape({ etape, exo, rendre, onClose } = {}) {
     // éternellement sa première marche. On tient le rang ICI, et on le lui
     // passe (`depuis`).
     //
-    // ON BOUCLE À LA FIN. L'exercice fait quatorze questions ; à la quinzième
-    // on revient à la première, parce qu'un aperçu qui s'arrête n'aurait plus
-    // rien à montrer — et parce que le professeur qui veut revoir le début
-    // n'aurait que la fermeture de la fenêtre pour y arriver.
+    // ON BOUCLE À LA FIN. À la dernière question, on revient à la première :
+    // un aperçu qui s'arrête n'aurait plus rien à montrer.
     let rang = 0;
     const combien = () => {
         const e = etape() || {};
         return Math.max(1, Math.round(Number(e.nbItems)) || 10);
     };
-
-    // ── UN CLIC, UNE MARCHE — ET NON UNE QUESTION ─────────────────────────
-    //
-    // RÉMY, DEVANT UN EXERCICE RÉGLÉ SUR 45 QUESTIONS : « dans l'aperçu normal
-    // ça fonctionne mais dans l'aperçu avec onglet ça ne fonctionne pas ».
-    //
-    // MESURÉ : quarante-cinq questions sur onze barreaux font QUATRE questions
-    // par barreau. L'onglet avançait d'une question par clic — donc quatre
-    // clics pour quitter le premier barreau, et quarante pour atteindre le
-    // dernier. On cliquait trois fois, on lisait 6(x + 3), 8(x + 7), 7(x + 2),
-    // et l'on concluait que rien ne bouge. Techniquement l'aperçu avançait ;
-    // utilement, non.
-    //
-    // « L'APERÇU NORMAL », LUI, MARCHE — et il dit pourquoi : la bulle de la
-    // barre montre la PREMIÈRE question de la zone qu'on clique, et chaque
-    // zone est une marche. Un clic, une marche. L'onglet fait donc pareil :
-    // il saute au début de la marche suivante.
-    //
-    // ON NE PERD PAS LES AUTRES QUESTIONS D'UNE MARCHE : chaque montage tire
-    // une graine neuve, donc refaire un tour de l'escalier en donne d'autres.
-    const zonesDeMarches = () => {
-        if (!exo || !exo.generatorId) return null;
-        const p = (paramSchemaOf(exo) || []).find(x => x && x.type === 'marches');
-        if (!p) return null;
+    /** Les réglages courants de l'étape, par-dessus ceux du catalogue : ce que l'élève recevra. */
+    const reglages = () => {
         const courante = etape() || {};
-        const params = { ...((exo && exo.params) || {}), ...(courante.overrides || {}) };
-        const cochees = marchesCochees(params, p.marches || [], p.ancien || {});
-        const zones = decoupeMarches(cochees, combien(), params).filter(z => z.n > 0);
-        return zones.length > 1 ? { zones, mot: p.mot || 'marche' } : null;
+        return { ...((exo && exo.params) || {}), ...(courante.overrides || {}) };
+    };
+    // EN ÉVALUATION, L'ESCALIER NE S'ADAPTE PAS (remarque 153) : le panneau le
+    // note sur son conteneur, la grille d'ici le lit au même endroit.
+    const enEvaluation = () => {
+        const c = document.getElementById(idConfig);
+        return !!c && c.dataset.evaluation === '1';
     };
 
-    /** La marche qui contient la question de rang `r` (à partir de 0). */
-    const zoneDe = (etat, r) => (etat ? etat.zones.find(z => r + 1 >= z.de && r + 1 <= z.a) : null);
-
-    const avancer = () => {
-        const etat = zonesDeMarches();
-        // Sans progression, « suivante » veut dire « la question suivante » :
-        // c'est un nouveau tirage, et c'est tout ce qu'on peut offrir.
-        if (!etat) { rang += 1; return; }
-        const ici = zoneDe(etat, rang % combien());
-        const i = ici ? etat.zones.indexOf(ici) : -1;
-        rang = etat.zones[(i + 1) % etat.zones.length].de - 1;
+    // ── OÙ L'ON EN EST : LA GRILLE DE L'ÉTAPE — remarque 158 ──────────────
+    //
+    // Rémy : « je trouverais cela bien que dans l'aperçu, on voie où on en est
+    // et que ça montre le bon aperçu avec la bonne question », puis, devant
+    // trois maquettes : « Maquette A sans hésitation ». Le dessin de l'onglet
+    // Réglages, en petit : les marches en tête, une colonne par question, de
+    // la couleur de sa forme, et une flèche sur celle qu'on regarde
+    // (`grilleDeLApercu`, configUI.js — le MÊME calcul que la grille d'à côté).
+    //
+    // UNE QUESTION PAR CLIC, DE NOUVEAU — et c'est un retour assumé. Devant un
+    // exercice de 45 questions, Rémy avait dit « dans l'aperçu avec onglet ça
+    // ne fonctionne pas » : quatre clics pour quitter une marche, quarante pour
+    // atteindre la dernière. On avait donc fait sauter « Question suivante »
+    // d'une marche à l'autre. Mais on ne voyait plus la marche passer de deux
+    // propositions à quatre, puis au pavé — ce que la frise règle. La grille
+    // rend le saut au doigt : on touche une colonne, ou la bande d'une marche,
+    // et l'on y est. « Question suivante » peut redevenir la suivante.
+    const grilleIci = () => {
+        if (!exo || !exo.generatorId) return null;
+        try {
+            return grilleDeLApercu(exo, reglages(), combien(), { evaluation: enEvaluation() });
+        } catch (e) {
+            return null;
+        }
     };
 
-    const direLeRang = () => {
-        if (!rangEl) return;
-        // Un jeu du catalogue ne pose pas de questions : le compte n'aurait
-        // aucun sens — voir `motDeRelance`.
-        if (!exo || !exo.generatorId) { rangEl.textContent = ''; return; }
-        const total = combien();
-        const r = rang % total;
-        const etat = zonesDeMarches();
-        const z = zoneDe(etat, r);
-        // ET LA MARCHE EST NOMMÉE. « Question 21 sur 45 » ne dit pas ce qu'on
-        // regarde ; « Question 21 sur 45 · 6. (x + 2)(x + 3) » le dit, et
-        // c'est exactement ce que la bulle de la barre écrit au-dessus d'une
-        // zone qu'on clique.
-        const texte = `Question ${r + 1} sur ${total}` + (z ? ` · ${z.nom}` : '');
-        rangEl.textContent = texte;
-        // La ligne est coupée si elle dépasse : le titre rend la fin.
-        rangEl.title = texte;
+    const aller = (r) => {
+        rang = Math.round(r);
+        monterApercu();
     };
-    // UN AUTRE TIRAGE. Les réglages se jugent sur plusieurs questions — c'est
-    // même tout l'objet de l'onglet : « une vraie question de l'exercice, avec
-    // les réglages que tu viens de choisir ». Une seule ne dit pas si le
-    // réglage tient.
+    // UN AUTRE TIRAGE, OU LA QUESTION SUIVANTE. Un jeu du catalogue sans
+    // questions n'a pas de rang : « Relancer » y refait une partie. La flèche
+    // « › » ne va qu'à « Question suivante » : la feuille la pose sur
+    // `data-suite`.
     if (relance) {
         relance.textContent = motDeRelance(exo);
-        relance.onclick = () => { avancer(); monterApercu(); };
+        if (exo && exo.generatorId) relance.dataset.suite = '1';
+        relance.onclick = () => { rang += 1; monterApercu(); };
     }
+    if (precedente) precedente.onclick = () => { rang -= 1; monterApercu(); };
+    if (ouEl) {
+        ouEl.addEventListener('click', (e) => {
+            const q = e.target.closest('[data-ou-q]');
+            if (q) { aller(Number(q.dataset.ouQ) - 1); return; }
+            const marche = e.target.closest('[data-ou-marche]');
+            if (marche) aller(Number(marche.dataset.de) - 1);
+        });
+    }
+
+    /**
+     * La ligne au-dessus de l'élève : « Question 11 sur 16 · 3. Écrire
+     * l'égalité », et la forme. `r` est le rang tenu ici, à partir de 0.
+     */
+    const direOuLOnEst = (g, r) => {
+        const avecGrille = !!g;
+        [ouEl, ligneEl, astuce, qui].forEach(x => { if (x) x.hidden = !avecGrille; });
+        if (note) note.hidden = avecGrille;
+        if (precedente) precedente.hidden = !avecGrille;
+        if (!avecGrille) {
+            if (ouEl) ouEl.innerHTML = '';
+            if (rangEl) rangEl.textContent = '';
+            return;
+        }
+        const total = g.colonnes.length;
+        const col = g.colonnes[r] || null;
+        const z = col && col.m;
+        ouEl.innerHTML = grilleHtml(g, r + 1);
+        // UNE SEULE LIGNE, TOUJOURS : une phrase qui passe à deux lignes
+        // descendrait l'élève d'un cran entre deux clics. Le titre rend la fin.
+        // ET LA MARCHE EST NOMMÉE, comme la bulle de l'onglet Réglages la nomme.
+        const b = document.createElement('b');
+        b.textContent = `Question ${r + 1} sur ${total}`;
+        rangEl.replaceChildren(b, document.createTextNode(z ? ` · ${z.nom}` : ''));
+        rangEl.title = rangEl.textContent;
+        if (formeEl) {
+            formeEl.hidden = !(col && col.cle);
+            formeEl.className = `re-ou-forme${col && col.cle ? ` cfg-zone--${col.cle}` : ''}`;
+            formeEl.textContent = col && col.cle ? nomDeForme(col.cle) : '';
+        }
+    };
+
     cadre.style.height = `${APERCU.h}px`;
 
     // L'aperçu est-il à refaire ? Il l'est d'entrée : il n'a jamais été fait.
@@ -244,18 +344,27 @@ export function ouvrirReglagesEtape({ etape, exo, rendre, onClose } = {}) {
         // CACHÉ LE TEMPS DE MESURER — même raison qu'ailleurs : le jeu se
         // dessine à sa taille logique, qui n'a rien à voir avec le cadre.
         if (cadre) cadre.style.visibility = 'hidden';
-        // Les réglages courants de l'étape passent par-dessus ceux du
-        // catalogue : c'est exactement ce que l'élève recevra.
-        const courante = etape() || {};
-        const params = { ...((exo && exo.params) || {}), ...(courante.overrides || {}) };
+        const params = reglages();
         const total = combien();
-        rang = rang % total;
-        direLeRang();
+        // ON BOUCLE DANS LES DEUX SENS : « ‹ » sur la première mène à la dernière.
+        rang = ((rang % total) + total) % total;
+        const g = grilleIci();
+        direOuLOnEst(g, rang);
+        // LA FORME DU RANG, IMPOSÉE — remarque 158. Une session d'aperçu entre
+        // au rang `depuis` avec un escalier NEUF : en « s'adapte », elle
+        // reposerait deux propositions à une question où la grille, qui rejoue
+        // l'élève depuis la première, en annonce quatre. On lui écrit donc la
+        // forme que la grille a dite, pour cette seule question : une frise
+        // d'une zone, sur tout l'exercice. L'élève, lui, ne reçoit rien de tel.
+        const col = g && g.aide ? g.colonnes[rang] : null;
+        const pourLApercu = col && col.cle
+            ? { ...params, repartition: `${total}:${col.cle}`, frise: 'exercice', frisesMarches: '' }
+            : params;
         import('../games/engine.js').then(({ launchPreview }) => {
             // `depuis` ET `nbItems` : le premier dit où l'on en est, le second
             // combien il y en aura — c'est lui qui permet aux marches cochées
             // de se partager l'exercice. Voir core/progression.js.
-            const p = launchPreview(exo, toile, params,
+            const p = launchPreview(exo, toile, pourLApercu,
                 { muet: true, depuis: rang, nbItems: total });
             // DEUX MESURES, ET LA PREMIÈRE DÉCIDE. Elle arrive dès que le jeu a
             // dessiné quelque chose — moins de 50 ms — et c'est elle qui donne
@@ -264,7 +373,7 @@ export function ouvrirReglagesEtape({ etape, exo, rendre, onClose } = {}) {
             // l'échelle que si elle a vraiment trouvé autre chose.
             ajusterDesQueDessine({
                 vivant: () => monTour === tour,
-                ajuster: (proche) => adapterAuContenu(toile, {
+                ajuster: (proche) => adapterAuContenu(deroulerLesDefilants(toile), {
                     maxL: APERCU.l, maxH: cadre.clientHeight || APERCU.h,
                     centrerDans: { l: cadre.clientWidth || APERCU.l, h: cadre.clientHeight || APERCU.h },
                     proche

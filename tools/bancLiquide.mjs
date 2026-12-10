@@ -13,7 +13,9 @@
 //
 //   node tools/bancLiquide.mjs           # ≈ 3 min
 //
-// Dernière mesure (v1387) : 10 seuls + 6 avec l'indice sur 16.
+// Mesure de la v1387 : 10 seuls + 6 avec l'indice sur 16 ; seul, rempli en
+// 8,6 à 9,7 s. Dernière (v1391, goulots de 4,5 à 4, remarque 159) : toujours
+// 10 + 6, les mêmes gestes ; seul en 9,8 à 10,4 s, avec l'indice en 13,9 à 15,6.
 
 import {
     creerBassin, THETA_PLEIN, THETA_VIDE, estRempli, carreaux

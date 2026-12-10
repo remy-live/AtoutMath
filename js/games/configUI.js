@@ -2759,6 +2759,42 @@ document.addEventListener('click', (e) => {
 // (« où commence le clavier ? ») n'avait pas de geste.
 
 /**
+ * LA GRILLE DE L'ONGLET « APERÇU » — remarque 158.
+ *
+ * Rémy : « je trouverais cela bien que dans l'aperçu, on voie où on en est et
+ * que ça montre le bon aperçu avec la bonne question », puis, devant trois
+ * maquettes : « Maquette A sans hésitation » — le dessin de l'onglet Réglages,
+ * en petit, au-dessus de l'élève.
+ *
+ * LE MÊME CALCUL QUE LA GRILLE DES RÉGLAGES, pas un second : les marches de
+ * `porteeDuJeu`, et la forme de chaque question telle que `colonnesDuPanneau`
+ * la tire du jeu rejoué (`deroule`, ou `deroulePremierCoup`) — la frise en
+ * « Je définis », l'élève qui réussit tout du premier coup en « s'adapte ».
+ * Deux calculs finiraient par dire deux choses, et l'aperçu montrerait une
+ * forme que la grille d'à côté ne promet pas.
+ *
+ * @param {Object} exo     l'exercice du catalogue
+ * @param {Object} params  les réglages de l'étape (catalogue + écarts)
+ * @param {number} total   le nombre de questions
+ * @param {{evaluation?: boolean}} [o]
+ * @returns {{marches: Array, colonnes: Array<{r:number, cle:string|null, m:Object|null}>, aide: boolean}}
+ */
+export function grilleDeLApercu(exo, params = {}, total = 10, o = {}) {
+    const n = Math.max(1, Math.round(Number(total)) || 10);
+    const lues = marchesDuJeu(exo, n, params);
+    const portee = porteeDuJeu(exo, n, lues, params.frise, params.repartition);
+    const marcheDu = (r) => portee.marches.find(z => r >= z.de && r <= z.a) || null;
+    // SANS AIDE QUI SE RÈGLE, PAS DE FORME À DIRE : la grille ne montre que les
+    // questions et leurs marches.
+    const aide = !!exo && aApercuAide(paramSchemaOf(exo));
+    const colonnes = aide
+        ? colonnesDuPanneau(portee, params, exo, modesPossibles(exo.id, params, n), null, true, !!o.evaluation)
+            .map(c => ({ r: c.r, cle: c.cle, m: c.m }))
+        : Array.from({ length: n }, (_, k) => ({ r: k + 1, cle: null, m: marcheDu(k + 1) }));
+    return { marches: portee.marches, colonnes, aide };
+}
+
+/**
  * La longueur de la frise de ce panneau : le nombre de questions — ou, pour
  * un exercice dont la frise se règle dans une marche, celle d'une marche.
  */

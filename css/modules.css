@@ -1831,27 +1831,85 @@ html[data-theme="dark"] .sprint-tuile--ok { background: rgba(16,185,129,.22); co
 .re-apercu-note {
     margin: 0 0 12px; font-size: .85rem; color: var(--text-muted); line-height: 1.4;
 }
+/* LE PIED : « ‹ » ET « Question suivante › », côte à côte, et ils ne bougent
+   plus. Le rang est monté AU-DESSUS de l'élève (remarque 158) : posé à côté du
+   bouton, il le poussait de quarante pixels à chaque changement de compte —
+   et l'on clique deux fois de suite au même endroit. */
 .re-apercu-pied {
-    /* LE RANG AU-DESSUS, LE BOUTON DESSOUS, ET C'EST UNE LEÇON DE MESURE.
-       Posé à GAUCHE du bouton, le rang poussait « Question suivante » de
-       quarante pixels à chaque changement de compte — et l'on clique deux fois
-       de suite au même endroit. Posé en absolu à sa gauche, il ne poussait
-       plus rien mais chevauchait le bouton dès qu'il nomme la marche
-       (« Question 13 sur 45 · 4. −2(x + 5), le facteur négatif »). Empilé, il
-       ne fait ni l'un ni l'autre : le bouton ne bouge pas, et la phrase a
-       toute la largeur. */
-    display: flex; flex-direction: column; align-items: center;
+    display: flex; justify-content: center; align-items: center;
     gap: 8px; padding-top: 12px;
 }
+.re-precedente { min-width: 52px; font-size: 1.15rem; }
+/* « QUESTION SUIVANTE › » : la flèche dit qu'on avance d'UNE question.
+   « Relancer », sur un jeu sans questions, n'en a pas. */
+.re-rejouer[data-suite]::after { content: '\00a0›'; }
+
+/* OÙ L'ON EN EST — remarque 158, maquette A : le dessin de l'onglet Réglages,
+   en petit. Mêmes couleurs (`cfg-zone--*`), une case par question, la flèche
+   sur celle qu'on regarde. Une case se touche : on y va. */
+.re-ou { margin: 2px 0 8px; }
+.re-ou-grille {
+    display: grid; grid-template-columns: repeat(var(--re-ou-n), minmax(0, 1fr));
+    grid-template-rows: auto 22px auto; column-gap: 3px; row-gap: 5px;
+}
+.re-ou-grille--seule { grid-template-rows: 22px auto; }
+.re-ou-marche {
+    grid-row: 1; min-width: 0; height: 19px; padding: 0 6px; border: 0; border-radius: 6px;
+    color: #fff; font: inherit; font-size: .66rem; font-weight: 800; line-height: 19px;
+    text-align: left; cursor: pointer; overflow: hidden;
+}
+.re-ou-marche span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.re-ou-marche--terne { opacity: .5; }
+@media (hover: hover) { .re-ou-marche--terne:hover { opacity: .8; } }
+.re-ou-q {
+    grid-row: 2; position: relative; min-width: 0; height: 22px; padding: 0;
+    border: 0; border-radius: 5px; cursor: pointer;
+}
+.re-ou-grille--seule .re-ou-q { grid-row: 1; }
+.re-ou-q--sans {
+    background: repeating-linear-gradient(135deg, var(--border) 0 3px, var(--bg-panel) 3px 6px);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+.re-ou-q--unie { background: var(--bg-hover); box-shadow: inset 0 0 0 1px var(--border); }
+@media (hover: hover) { .re-ou-q:hover { filter: brightness(1.08); } }
+/* LA QUESTION REGARDÉE : cerclée, et une flèche au-dessus d'elle. */
+.re-ou-q[aria-current="true"] { box-shadow: 0 0 0 2px var(--bg-panel), 0 0 0 4px var(--primary); }
+.re-ou-q[aria-current="true"]::before {
+    content: ''; position: absolute; left: 50%; top: -10px; margin-left: -5px;
+    border: 5px solid transparent; border-top-color: var(--primary);
+}
+.re-ou-q:focus-visible, .re-ou-marche:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.re-ou-num {
+    grid-row: 3; font-size: .68rem; text-align: center; color: var(--text-muted);
+    font-variant-numeric: tabular-nums; line-height: 1;
+}
+.re-ou-grille--seule .re-ou-num { grid-row: 2; }
+.re-ou-num--ici { color: var(--primary-texte, var(--primary)); font-weight: 800; }
+.re-ou-ligne {
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+    margin: 0 0 12px; font-size: .9rem; color: var(--text-main);
+}
 .re-apercu-rang {
-    max-width: 100%;
+    min-width: 0;
     /* UNE SEULE LIGNE, TOUJOURS : une phrase qui passe à deux lignes
-       descendrait le bouton d'un cran entre deux clics. Le titre complet reste
-       lisible au survol, et le nom de la marche est de toute façon écrit en
-       toutes lettres dans la liste à cocher. */
+       descendrait l'élève d'un cran entre deux clics. Le titre complet reste
+       lisible au survol. */
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font-size: .78rem; color: var(--text-muted);
     font-variant-numeric: tabular-nums;
+}
+.re-apercu-rang b { font-weight: 700; }
+.re-ou-forme {
+    flex: none; padding: 2px 9px; border-radius: 999px;
+    color: #fff; font-size: .72rem; font-weight: 800;
+}
+.re-ou-astuce { margin: 6px 0 0; text-align: center; font-size: .78rem; color: var(--text-muted); }
+/* « CE QUE VOIT L'ÉLÈVE », sur le bord du cadre : la grille est la vue du
+   professeur, le cadre celle de l'élève, et les deux se touchent. */
+.re-apercu-boite { position: relative; }
+.re-apercu-qui {
+    position: absolute; top: -8px; left: 14px; z-index: 1; padding: 0 6px;
+    background: var(--bg-panel); color: var(--text-muted);
+    font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
 }
 /* Le cadre a une hauteur FIXE, posée par le script : sans elle, la fenêtre
    sauterait de taille à chaque changement de réglage — un jeu à six questions
@@ -1889,7 +1947,9 @@ html[data-theme="dark"] .sprint-tuile--ok { background: rgba(16,185,129,.22); co
    haut ; sur un écran de 844, la fenêtre entière n'en a pas tant une fois les
    onglets et le titre posés. */
 @media (max-width: 620px) {
-    .re-apercu-cadre { height: 260px !important; }
+    /* 340 ET NON PLUS 260 — remarque 158 : l'élève y est montré EN ENTIER, ses
+       propositions comprises, et à 260 il fallait le réduire de moitié. */
+    .re-apercu-cadre { height: 340px !important; }
     .re-onglet { padding: 9px 12px; font-size: .9rem; }
 }
 
