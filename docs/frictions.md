@@ -4929,7 +4929,13 @@ le résultat n'existe pas** — 15 octobre 2026
   case n'est plus dans la page tant qu'on n'a pas ouvert son onglet. `doitExister`
   a jeté avec le bon message — sans lui, la sonde aurait annoncé un réglage
   cassé, et j'aurais cherché le défaut dans le serveur.
-- *Combien de fois* : |
+  Récidive le 10 décembre (remarque 157) : `tools/pythagoreQcm.mjs` attendait
+  la frise `1:2,2:4,1:k` ; depuis la remarque 152, elle porte son filet
+  (`1:2,2:4/2,1:k/42`). Un point rouge qui n'avait rien à voir avec la retouche
+  mesurée, lu, compris et réécrit en dix minutes — la sonde n'avait pas tourné
+  depuis deux versions. Ici l'assertion n'a pas JETÉ : elle était rouge, de
+  bonne foi.
+- *Combien de fois* : ||
 - *Ce qui manque* : les sondes gardées ne tournent jamais ensemble. Trois des
   harnais tournent avant chaque commit ; les trente sondes de `tools/`, non.
   Un `node tools/toutesLesSondes.mjs` qui les lance à la suite et ne rapporte

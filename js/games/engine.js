@@ -270,7 +270,22 @@ export function launchPreview(exo, container, params = null, opts = {}) {
         if (activity.supports.autonomous) {
             const fn = mod[activity.legacyExport] || Object.values(mod).find(v => typeof v === 'function');
             if (!fn) return null;
-            const handle = fn(container, true, effective);
+            // L'APERÇU DES RÉGLAGES D'UNE ÉTAPE DIT OÙ IL EN EST — remarque 157.
+            // Rémy : « dans l'aperçu de l'exercice (quand on est dans les
+            // paramètres), l'aperçu ne correspond pas aux marches ni aux
+            // étapes ». MESURÉ sur Pythagore, marches 1 à 4 sur seize
+            // questions : le pied de l'onglet annonçait « Question 9 sur 16 ·
+            // 3. Écrire l'égalité », et le jeu posait toujours « Clique le côté
+            // qui est l'hypoténuse ». Une question générée reçoit `depuis` et
+            // `nbItems` par sa session (plus bas) ; un jeu autonome ne recevait
+            // ni l'un ni l'autre, et repartait donc de sa première question,
+            // sur dix. On les lui donne comme la séance les lui donne : le
+            // nombre de questions sous `nbQuestions` (runner.js), le rang
+            // d'entrée sous `depuis` — que seuls les jeux à marches lisent.
+            const pourLeJeu = opts.nbItems
+                ? { ...effective, nbQuestions: opts.nbItems, depuis: Math.max(0, Number(opts.depuis) || 0) }
+                : effective;
+            const handle = fn(container, true, pourLeJeu);
             // Les jeux historiques n'ont pas de notion d'aperçu figé : ils sont
             // entièrement pilotés par des minuteurs, et leur toute première
             // image ne montre RIEN — canevas noir du jeu de tir, grille de

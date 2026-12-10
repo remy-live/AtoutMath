@@ -63,7 +63,7 @@ import {
     lireZones, ecrireZones, normaliserZones, zonesDuMode,
     modeZone, MODES_ZONE, ZONES_MAX, MODELES_FRISE, zonesDuModele,
     zonesEcrites, zonesALaLongueur, zoneDuRang, deroulePremierCoup, modeDe, affine, ECHELONS,
-    filetPropre
+    filetPropre, avecLaFriseDe, lireFrisesMarches, ecrireFrisesMarches
 } from '../core/aide.js';
 import { apercuAidePythagore, escalierPythagore } from '../core/pythagore.js';
 import { zoneDeMarche } from '../core/progression.js';
@@ -163,11 +163,12 @@ function porteeDe(hote) {
     const champFrise = hote && hote.querySelector && hote.querySelector('[data-param="frise"]');
     const champ = hote && hote.querySelector && hote.querySelector('[data-param="repartition"]');
     return porteeDuJeu(exo, total, marchesLues(hote, exo, total),
-        champFrise ? champFrise.value : undefined, champ ? champ.value : 'auto');
+        champFrise ? champFrise.value : undefined, champ ? champ.value : 'auto',
+        hote && hote.dataset ? hote.dataset.marcheIci : undefined);
 }
 
 /** `porteeDe`, sans le panneau : l'exercice, le total, les marches lues, la portée et la frise écrites. */
-export function porteeDuJeu(exo, total, lues, frise, repartition = 'auto') {
+export function porteeDuJeu(exo, total, lues, frise, repartition = 'auto', ici = undefined) {
     const pleines = lues && lues.param.partage !== false ? lues.coupe.filter(z => z.n > 0) : [];
     // UNE SEULE MARCHE N'EN EST PAS UNE : `zoneDeMarche` rend `null`, la séance
     // joue l'exercice comme une seule marche, et le dessin fait de même.
@@ -175,10 +176,18 @@ export function porteeDuJeu(exo, total, lues, frise, repartition = 'auto') {
     const garde = marchesDeFrise(exo);
     const parMarche = !!garde || frise === 'marche';
     let editable = { de: 1, n: total };
+    // LES MARCHES QU'ON PEUT RÉGLER, une à une — remarque 157.
+    let reglables = [];
     if (parMarche) {
         const aQcm = marches.filter(z => !garde || garde.includes(String(z.id)));
+        reglables = aQcm;
         if (aQcm.length) {
-            const la = aQcm.reduce((a, b) => (b.n > a.n ? b : a));
+            // LA MARCHE QU'ON A TOUCHÉE — remarque 157. Rémy : « après je ne
+            // peux plus cliquer sur les autres marches ». Sans choix, ou si on
+            // l'a décochée depuis, la plus longue, comme avant.
+            const choisie = ici === undefined || ici === null || ici === '' ? null
+                : aQcm.find(z => String(z.id) === String(ici));
+            const la = choisie || aQcm.reduce((a, b) => (b.n > a.n ? b : a));
             editable = { de: la.de, n: la.n, id: la.id };
         } else if (!lues) {
             // SANS LES CASES, la frise dit elle-même sur combien de questions
@@ -187,7 +196,7 @@ export function porteeDuJeu(exo, total, lues, frise, repartition = 'auto') {
             if (ecrites) editable = { de: 1, n: ecrites.reduce((s, z) => s + z.n, 0) };
         }
     }
-    return { exo, total, lues, marches, garde, parMarche, editable };
+    return { exo, total, lues, marches, garde, parMarche, editable, reglables };
 }
 
 /** Les cases de marche cochées, pour la bulle de Pythagore. */
@@ -202,9 +211,11 @@ function marchesDuPanneau(hote) {
  * à ses PROPORTIONS (`zonesALaLongueur`), comme le jeu la posera sur chaque
  * marche ; celle d'un exercice se coupe sur le total, comme avant.
  */
-function lireFrise(params, total, exo, parMarche = !!marchesDeFrise(exo) || params.frise === 'marche') {
+function lireFrise(params, total, exo, parMarche = !!marchesDeFrise(exo) || params.frise === 'marche',
+    idMarche = null) {
+    // DANS UNE MARCHE, LA SIENNE si on l'a retouchée — remarque 157.
     return parMarche
-        ? zonesALaLongueur(zonesEcrites(params), total)
+        ? zonesALaLongueur(zonesEcrites(avecLaFriseDe(params, idMarche)), total)
         : lireZones(params, total);
 }
 
@@ -1829,7 +1840,21 @@ function paramsDeQuestion(params, exo, portee, marche) {
  */
 function colonnesDuPanneau(portee, params, exo, possibles, zones, adaptatif, evaluation = false) {
     const { total, marches, lues, parMarche, editable } = portee;
+    const reglables = portee.reglables || [];
     const pJeu = { ...params, ...(lues ? lues.p : {}) };
+    // CHAQUE MARCHE MONTRE SA FRISE — remarque 157 : celle qu'on règle, et pour
+    // les autres la leur, qui est la commune tant qu'on ne les a pas retouchées.
+    const parLaMarche = new Map();
+    const zonesDeLaMarche = (la) => {
+        if (la.de === editable.de || la.id === undefined) return zonesALaLongueur(zones, la.n);
+        if (!parLaMarche.has(la.id)) {
+            const propres = lireFrise(params, la.n, exo, true, la.id);
+            parLaMarche.set(la.id, propres
+                ? propres.map(x => ({ ...x, mode: modeTenable(x.mode, possibles) }))
+                : zonesALaLongueur(zones, la.n));
+        }
+        return parLaMarche.get(la.id);
+    };
     const propre = exo && APERCUS_AIDE[exo.apercuAide];
     const param = lues ? lues.param : null;
     const deroule = propre && propre.deroule
@@ -1844,10 +1869,12 @@ function colonnesDuPanneau(portee, params, exo, possibles, zones, adaptatif, eva
         if (!adaptatif && zones) {
             if (parMarche) {
                 const la = m || { de: 1, n: total };
-                const z = zoneDuRang(zonesALaLongueur(zones, la.n), r - la.de + 1);
+                const z = zoneDuRang(zonesDeLaMarche(la), r - la.de + 1);
                 col.zone = z.i;
                 col.filet = z.zone.filet;
                 col.echo = la.de !== editable.de;
+                // ET ON LA CHOISIT EN LA TOUCHANT — remarque 157.
+                if (col.echo && reglables.some(x => x.id === la.id)) col.marche = la.id;
             } else {
                 const z = zoneDuRang(zones, r);
                 col.zone = z.i;
@@ -1862,6 +1889,7 @@ function colonnesDuPanneau(portee, params, exo, possibles, zones, adaptatif, eva
 function grilleHtml(g) {
     const { colonnes, marches, rangees, echelle, editable, zones, zoneIci, qIci, adaptatif,
         reglable, parMarche, evaluation } = g;
+    const reglables = g.reglables || [];
     const n = Math.max(1, colonnes.length);
     const pc = (x) => `${(x / n * 100).toFixed(3)}%`;
     const rang = (cle) => echelle.indexOf(cle);
@@ -1873,8 +1901,14 @@ function grilleHtml(g) {
     // que la poignée change, il doit se lire pendant qu'on la tire.
     const bandes = marches.map(m => {
         const terne = !adaptatif && parMarche && m.de !== editable.de;
-        return `<span class="cfg-g-marche cfg-zone--m${m.couleur}${terne ? ' cfg-g-marche--terne' : ''}"
-            style="grid-column:${m.de} / span ${m.n}" title="${escapeAttr(m.nom)}"><b><span>${
+        // UNE MARCHE TERNE QU'ON PEUT RÉGLER SE TOUCHE — remarque 157 : elle
+        // devient celle qu'on règle, avec SA frise.
+        const choisir = terne && reglable && reglables.some(x => x.id === m.id);
+        const geste = choisir ? ` data-choisir-marche="${escapeAttr(String(m.id))}" role="button" tabindex="0"
+            aria-label="${escapeAttr(`Régler la marche « ${m.nom} »`)}"` : '';
+        return `<span class="cfg-g-marche cfg-zone--m${m.couleur}${terne ? ' cfg-g-marche--terne' : ''}${
+    choisir ? ' cfg-g-marche--choisir' : ''}"${geste}
+            style="grid-column:${m.de} / span ${m.n}" title="${escapeAttr(choisir ? `Régler « ${m.nom} »` : m.nom)}"><b><span>${
     escapeAttr(m.nom)}</span><em>${m.n} q.</em></b></span>`;
     }).join('');
 
@@ -1921,7 +1955,8 @@ function grilleHtml(g) {
         const zone = !adaptatif && c.cle && Number.isInteger(c.zone) ? ` data-zone="${c.zone}"` : '';
         return `<button type="button" class="cfg-g-col${ici ? ' cfg-g-col--ici' : ''}${
             c.echo ? ' cfg-g-col--echo' : ''}${c.cle ? '' : ' cfg-g-col--sans'}"
-            data-q="${c.r}" data-cle="${c.cle || ''}" data-tip-bas${zone}
+            data-q="${c.r}" data-cle="${c.cle || ''}" data-tip-bas${zone}${
+    zone && c.marche !== undefined ? ` data-marche="${escapeAttr(String(c.marche))}"` : ''}
             aria-label="${escapeAttr(`Question ${c.r} : ${dit}`)}">${cases}</button>`;
     }).join('');
 
@@ -1994,7 +2029,7 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
     const portee = opts.portee || null;
     const garde = marchesDeFrise(exo);
     const parMarche = portee ? portee.parMarche : (!!garde || params.frise === 'marche');
-    const ecrites = lireFrise(params, total, exo, parMarche);
+    const ecrites = lireFrise(params, total, exo, parMarche, portee ? portee.editable.id : null);
     const adaptatif = !ecrites;
 
     // CÔTÉ ÉLÈVE, L'ADAPTATIF N'A RIEN À MONTRER : ce n'est pas à lui de régler,
@@ -2055,7 +2090,10 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
         const ici = avecLeJeu && parMarche && editable.de > 1
             ? (zones[i].n === 1 ? `· ici la ${deIci}` : `· ici ${deIci} à ${deIci + zones[i].n - 1}`) : '';
         bulle = bulleApercuHtml(zones, i, params, total, exoId, {
-            suffixe: parMarche ? ` de chaque marche${garde ? ' à QCM' : ''}` : '',
+            // « DE CETTE MARCHE » quand on en règle une — remarque 157 : la
+            // frise ne vaut plus pour toutes.
+            suffixe: !parMarche ? '' : (laMarche && editable.id !== undefined ? ' de cette marche'
+                : ` de chaque marche${garde ? ' à QCM' : ''}`),
             ici,
             de: editable.de,
             total: avecLeJeu ? portee.total : total,
@@ -2066,6 +2104,7 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
     const grille = grilleHtml({
         colonnes, marches, rangees, echelle, editable, zones, zoneIci: i, qIci,
         adaptatif, reglable, parMarche, evaluation,
+        reglables: avecLeJeu ? (portee.reglables || []) : [],
         // LES POIGNÉES DES MARCHES suivent la règle de la barre du dessus : le
         // professeur seulement (l'élève n'a pas les cases), et huit marches
         // cochées au plus — au-delà, onze poignées sur trois cent soixante
@@ -2081,8 +2120,16 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
     const nQ = (x) => `${x} question${x > 1 ? 's' : ''}`;
     // DANS UNE MARCHE, LE TITRE LE DIT : la frise ne couvre pas l'exercice, elle
     // couvre chacune des marches (remarques 149 et 150).
+    // ET QUAND ON EN RÈGLE UNE, LE TITRE LA NOMME — remarque 157 : chacune a
+    // maintenant sa frise.
+    const reglee = avecLeJeu && parMarche && editable.id !== undefined
+        ? marches.find(m => m.id === editable.id) : null;
     const surQuoi = adaptatif ? `sur ${nQ(colonnes.length)}`
-        : (parMarche ? `dans chaque marche${garde ? ' à QCM' : ''} (${nQ(total)})` : `sur ${nQ(total)}`);
+        : (reglee ? `dans la marche « ${escapeAttr(reglee.nom)} » (${nQ(total)})`
+            : (parMarche ? `dans chaque marche${garde ? ' à QCM' : ''} (${nQ(total)})` : `sur ${nQ(total)}`));
+    // CE QU'ON N'AURAIT PAS DEVINÉ : les autres marches se règlent aussi.
+    const autres = reglee && !evaluation && (portee.reglables || []).length >= 2
+        ? '<p class="cfg-g-autres">Chaque marche a sa frise : touche une autre marche pour la régler.</p>' : '';
 
     const legende = adaptatif && !evaluation ? `<div class="cfg-g-legende">
             <span><i class="cfg-g-leg cfg-g-leg--plein"></i>au plus tôt : un élève qui réussit tout</span>
@@ -2113,6 +2160,7 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
             </div>
             ${grille}
             ${legende}
+            ${autres}
             ${reglable && !adaptatif ? commandesZone(zones, i, possibles, { evaluation }) : ''}
         </div>`;
 }
@@ -2243,6 +2291,9 @@ function paramsAide(racine) {
         aide: lire('aide'), clavier: lire('clavier'),
         repartition: champRep ? champRep.value : 'auto'
     };
+    // LES FRISES RETOUCHÉES MARCHE PAR MARCHE — remarque 157.
+    const frises = lire('frisesMarches');
+    if (frises !== undefined) out.frisesMarches = frises;
     // LA PORTÉE DE LA FRISE ET « RECOMMENCER À CHAQUE MARCHE » — remarque 150 :
     // le dessin de l'adaptatif rejoue la séance, il lui faut les deux. Absents
     // du panneau, ils gardent leur défaut.
@@ -2291,7 +2342,7 @@ export function rafraichirApercu(racine, zone, q) {
     // plus exigeante de son propre exercice.
     const eleve = racine.dataset.role === 'eleve';
     const siAuto = racine.querySelector('[data-si-auto]');
-    if (siAuto) siAuto.hidden = eleve || !!lireFrise(params, total, exoIci, portee.parMarche);
+    if (siAuto) siAuto.hidden = eleve || !!lireFrise(params, total, exoIci, portee.parMarche, portee.editable.id);
     // UN TITRE SANS RIEN DESSOUS N'EST PAS UN TITRE. Côté élève, en adaptatif,
     // il n'y a ni frise (il n'y a pas de déroulé) ni réglage (ce n'est pas à
     // lui de régler) : « Comment tu réponds » surplombait alors le vide.
@@ -2642,8 +2693,15 @@ document.addEventListener('click', (e) => {
         const champ = hote && hote.querySelector('[data-param="repartition"]');
         if (!champ) return;
         const exo = exoDuPanneau(hote);
-        if (prog.dataset.prog === 'auto') champ.value = 'auto';
-        else {
+        // LES FRISES DES MARCHES PARTENT AVEC LA COMMUNE — remarque 157 :
+        // revenir à l'adaptatif rend la main à l'échelle partout, et repartir
+        // de « Je définis » repart d'une frise neuve dans toutes les marches.
+        const champFrises = hote.querySelector('[data-param="frisesMarches"]');
+        if (prog.dataset.prog === 'auto') {
+            champ.value = 'auto';
+            if (champFrises) champFrises.value = '';
+        } else if (!zonesEcrites({ repartition: champ.value })) {
+            if (champFrises) champFrises.value = '';
             // UN EXERCICE À MARCHES PART « DANS CHAQUE MARCHE » — remarque 150 :
             // c'est le défaut de l'interrupteur, et ce que montre la maquette
             // que Rémy a retenue. Seulement quand on ARRIVE de l'adaptatif : une
@@ -2678,7 +2736,9 @@ document.addEventListener('click', (e) => {
         const avant = zonesDe(hote, totalDe(hote));
         champFrise.value = portee.dataset.frise;
         const total = totalDe(hote);
-        ecrireZonesSansSauter(hote, zonesALaLongueur(avant, total) || zonesDe(hote, total), 0);
+        // UNE SEULE FRISE APRÈS LA BASCULE, pour toutes les marches : celle
+        // qu'on regardait (remarque 157).
+        ecrireZonesSansSauter(hote, zonesALaLongueur(avant, total) || zonesDe(hote, total), 0, { commune: true });
     }
 });
 
@@ -2708,8 +2768,9 @@ const totalDe = (hote) => porteeDe(hote).editable.n;
 function zonesDe(hote, total) {
     const exo = exoDuPanneau(hote);
     const params = paramsAide(hote);
-    const parMarche = porteeDe(hote).parMarche;
-    return lireFrise(params, total, exo, parMarche)
+    const portee = porteeDe(hote);
+    const parMarche = portee.parMarche;
+    return lireFrise(params, total, exo, parMarche, portee.editable.id)
         || zonesDeDepart(params, total, exo, parMarche);
 }
 
@@ -2752,15 +2813,32 @@ function sansSauter(hote, faire) {
     requestAnimationFrame(reposer);
 }
 
-function ecrireZonesSansSauter(hote, zones, i) {
+function ecrireZonesSansSauter(hote, zones, i, o = {}) {
     const champ = hote.querySelector('[data-param="repartition"]');
     if (!champ) return;
+    // DANS UNE MARCHE, ON N'ÉCRIT QUE LA SIENNE — remarque 157. Rémy : « quand
+    // je clique sur appliquer un modèle (au clavier), il met TOUTES les étapes
+    // au clavier ». Tout geste de la grille passe par ici (modèle, borne,
+    // mode, filet, zone ajoutée ou retirée) : c'est donc ici qu'il cesse de
+    // toucher les autres marches. `commune` réécrit la frise de toutes, et
+    // efface ce qu'on avait retouché marche par marche.
+    const champFrises = hote.querySelector('[data-param="frisesMarches"]');
+    const portee = porteeDe(hote);
+    const id = portee.parMarche ? portee.editable.id : undefined;
+    const dansLaMarche = !!champFrises && !o.commune && id !== undefined && id !== null;
     sansSauter(hote, () => {
-        champ.value = ecrireZones(zones);
+        if (dansLaMarche) {
+            const table = lireFrisesMarches(champFrises.value);
+            table[String(id)] = ecrireZones(zones);
+            champFrises.value = ecrireFrisesMarches(table);
+        } else {
+            champ.value = ecrireZones(zones);
+            if (champFrises && o.commune) champFrises.value = '';
+        }
         rafraichirApercu(hote, i);
         // Le panneau enregistre sur `change` : sans lui, tout ce qu'on règle
         // sur la frise resterait à l'écran sans jamais atteindre l'étape.
-        champ.dispatchEvent(new Event('change', { bubbles: true }));
+        (dansLaMarche ? champFrises : champ).dispatchEvent(new Event('change', { bubbles: true }));
     });
 }
 
@@ -2954,7 +3032,30 @@ document.addEventListener('click', (e) => {
     const hote = z.closest('.cfg-apercu-hote');
     if (!hote) return;
     e.preventDefault();
+    // LA COLONNE D'UNE AUTRE MARCHE LA CHOISIT D'ABORD — remarque 157 : la
+    // zone touchée est une zone de SA frise.
+    if (z.dataset.marche !== undefined) hote.dataset.marcheIci = z.dataset.marche;
     sansSauter(hote, () => rafraichirApercu(hote, Number(z.dataset.zone)));
+});
+
+// TOUCHER LA BANDE D'UNE AUTRE MARCHE LA CHOISIT — remarque 157. Rémy : « après
+// je ne peux plus cliquer sur les autres marches ». Au clavier aussi : la bande
+// est un bouton pour le lecteur d'écran, elle doit en avoir les touches.
+function choisirLaMarche(bande) {
+    const hote = bande.closest('.cfg-apercu-hote');
+    if (!hote) return false;
+    hote.dataset.marcheIci = bande.dataset.choisirMarche;
+    sansSauter(hote, () => rafraichirApercu(hote, 0));
+    return true;
+}
+document.addEventListener('click', (e) => {
+    const bande = e.target.closest && e.target.closest('[data-choisir-marche]');
+    if (bande && choisirLaMarche(bande)) e.preventDefault();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const bande = e.target.closest && e.target.closest('[data-choisir-marche]');
+    if (bande && choisirLaMarche(bande)) e.preventDefault();
 });
 
 // EN ADAPTATIF, ON CHOISIT UNE QUESTION — remarque 150. Il n'y a pas de zone :

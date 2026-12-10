@@ -14641,5 +14641,49 @@ pari gagné (60°, « il en manquera ») puis un perdu (90°, « il en restera �
 jusqu'au bilan, et le carnet garde « juste · faux (définitif) » ; en tempête,
 la figure lâchée à 171° part à 219°, 230°, 249° sans qu'on la touche.
 
-Reste à maquetter : la balance (l'eau du grand d'un côté, celle des petits de
-l'autre ; droite seulement si le triangle est rectangle).
+La balance (l'eau du grand d'un côté, celle des petits de l'autre) : Rémy,
+après la livraison, « non je n'en veux pas ». Elle n'est pas faite.
+
+### 157. Un modèle qui règle toutes les marches, et un aperçu qui ne suit pas — 10 décembre
+
+> « Quand je clique sur appliquer un modèle (au clavier), il met TOUTES les
+> étapes au clavier et après je ne peux plus cliquer sur les autres marches »,
+> puis : « ah oui et dans l'aperçu de l'exercice (quand on est dans les
+> paramètres), l'aperçu ne correspond pas aux marches ni aux étapes »
+
+Mesuré au téléphone, Pythagore, marches 1 à 4, seize questions, « Je
+définis » : la frise était UNE frise, réglée dans la marche la plus longue et
+reprise par chacune (remarque 149). « Clavier » mettait donc la 3 et la 4 au
+pavé ; toucher la 4 ne faisait que choisir une zone de la 3, et avec une seule
+zone rien ne bougeait. Dans l'onglet « Aperçu », le pied disait « Question 9
+sur 16 · 3. Écrire l'égalité » et le jeu posait « Clique le côté qui est
+l'hypoténuse » : Pythagore ne recevait ni le rang ni le nombre de questions, et
+repartait toujours de sa première question.
+
+**Fait (v1390).**
+- Chaque marche a sa frise. Toucher une autre marche (sa bande en tête de la
+  grille, ou l'une de ses colonnes) la choisit ; le titre la nomme (« dans la
+  marche « 4. Calculer l'hypoténuse » »), la bulle dit « de cette marche », et
+  une ligne sous la grille le dit : « Chaque marche a sa frise : touche une
+  autre marche pour la régler. » Le modèle, les bornes, la forme d'une zone,
+  le filet ne touchent que la marche choisie. Une marche qu'on n'a pas touchée
+  garde la frise de départ : une étape enregistrée avant joue comme avant.
+  Revenir à « s'adapte », ou basculer « sur tout l'exercice », efface les
+  frises de marche.
+- Ailleurs aussi : dans un exercice réglé « dans chaque marche », chacune peut
+  avoir la sienne.
+- L'aperçu des réglages entre dans la marche qu'il annonce, avec le bon
+  nombre de questions : « 3. Écrire l'égalité » montre l'égalité à choisir,
+  « 4. Calculer l'hypoténuse » le calcul. « Question suivante » saute d'une
+  marche à la suivante, comme avant.
+
+Mesuré (`tools/pythagoreQcm.mjs`, au téléphone) : « Clavier » dans la 3 la
+met au pavé et laisse la 4 et la 5 à « 2, 4, clavier » ; toucher la bande de
+la 5 la choisit ; « QCM 4 » ne touche qu'elle ; toucher une colonne de la 3 la
+reprend sans rien changer. Par la porte de l'élève, la 4 retouchée en QCM 4 :
+« 4 4 4 4 », la 3 et la 5 « 2 ⌨ ⌨ ⌨ ». Dans l'onglet Aperçu : marche 1, 2, 3,
+4 — la consigne de chacune, et deux propositions à l'égalité.
+
+À dire : un modèle pour TOUTES les marches d'un coup n'existe plus ; il faut
+l'appliquer à chacune (deux ou trois touches). Si c'est trop, un bouton
+« à toutes les marches » dans le menu des modèles est simple à ajouter.

@@ -94,7 +94,15 @@ try {
                 .map(c => [c.dataset.zone, `zone ${c.dataset.zone} : ${c.dataset.cle}`])).values()],
             bulle: txt('.cfg-bulle-q'), rang: txt('.cfg-bulle-rang'),
             choix: [...bloc.querySelectorAll('.cfg-bulle-choix b')].map(b => b.textContent.trim()),
-            pave: !!bloc.querySelector('.cfg-bulle .cfg-bulle-pave')
+            pave: !!bloc.querySelector('.cfg-bulle .cfg-bulle-pave'),
+            // CE QUE CHAQUE MARCHE MONTRE, colonne par colonne — remarque 157 :
+            // « 3:2444 » se lit « la marche 3, ses quatre colonnes ».
+            parMarche: Object.fromEntries([...bloc.querySelectorAll('.cfg-g-marche')].map(b => {
+                const [de, n] = (/(\d+)\s*\/\s*span\s*(\d+)/.exec(b.getAttribute('style')) || []).slice(1).map(Number);
+                const cols = [...bloc.querySelectorAll('.cfg-g-col')].slice(de - 1, de - 1 + n);
+                return [b.textContent.trim().split('.')[0], cols.map(c => c.dataset.cle || '-').join('')];
+            })),
+            frises: (document.querySelector('[data-param="frisesMarches"]') || {}).value
         };
     });
     const a0 = await lireBloc();
@@ -113,17 +121,22 @@ try {
     const nb = await s.page.$eval('#cfg-nbitems', el => Number(el.value)).catch(() => null);
     console.log(`   « ${a1.titre} » · frise ${a1.frise} · ${a1.legende.join(' | ')}`);
     console.log(`   bulle : ${a1.rang} — « ${a1.bulle} » — ${a1.choix.join(' / ')}`);
-    dire(/dans chaque marche/.test(a1.titre), 'le titre dit que la frise vaut dans CHAQUE marche', a1.titre);
+    // REMARQUE 157 : chaque marche a maintenant SA frise, et le titre nomme
+    // celle qu'on règle — la plus longue, la première à longueur égale.
+    dire(/dans la marche « 3\./.test(a1.titre), 'le titre nomme la marche qu\'on règle', a1.titre);
     const longueur = Number((/\((\d+) question/.exec(a1.titre) || [])[1]);
     dire(nb && longueur === Math.ceil(nb / 3), 'la frise couvre UNE marche', `${longueur} questions sur ${nb}`);
-    dire(a1.frise === '1:2,2:4,1:k', 'elle part de « QCM 2, 4, puis clavier », l\'escalier de la marche', a1.frise);
+    // LE FILET (remarque 152) voyage avec ses zones, après la barre oblique :
+    // « 2:4/2 », c'est « QCM 4, et il peut redescendre à 2 ».
+    dire(a1.frise.replace(/\/\w+/g, '') === '1:2,2:4,1:k',
+        'elle part de « QCM 2, 4, puis clavier », l\'escalier de la marche', a1.frise);
     dire(/égalité/i.test(a1.bulle) && a1.choix.length === 2 && a1.choix.every(c => /²/.test(c)),
         'la bulle montre l\'égalité de Pythagore à choisir parmi deux', a1.choix.join(' / '));
     // La zone du pavé : la bulle montre le pavé.
     await s.page.locator('[data-apercu] .cfg-g-col[data-zone]:not(.cfg-g-col--echo)').last().click();
     await dormir(300);
     const a2 = await lireBloc();
-    dire(a2.pave && /de chaque marche/.test(a2.rang), 'la dernière zone montre le pavé, « de chaque marche »', a2.rang);
+    dire(a2.pave && /de cette marche/.test(a2.rang), 'la dernière zone montre le pavé, « de cette marche »', a2.rang);
     await s.photo('.cfg-sous-groupe:has([data-apercu])', 'tools/tmp/r149-frise.png', 8)
         .catch(er => console.log('   (photo :', er.message, ')'));
     // ON RECOCHE LA 6 : quatre marches, trois questions chacune — la frise
@@ -134,6 +147,71 @@ try {
     console.log(`   avec la 6 : « ${a3.titre} » · ${a3.legende.join(' | ')}`);
     dire(/\(3 questions\)/.test(a3.titre) && a3.legende.length === 3,
         'la frise suit la longueur des marches, ses trois paliers gardés', a3.legende.join(' | '));
+
+    // ── 1 bis · UNE FRISE PAR MARCHE — remarque 157 ──────────────────────
+    // Rémy : « Quand je clique sur appliquer un modèle (au clavier), il met
+    // TOUTES les étapes au clavier et après je ne peux plus cliquer sur les
+    // autres marches ». Le geste, tel quel : le modèle « Clavier » dans la
+    // marche qu'on règle, puis toucher une autre marche, puis « QCM 4 » sur
+    // elle. Chacune doit garder ce qu'on lui a donné.
+    console.log('\n── 1 bis · LE MODÈLE NE RÈGLE QUE SA MARCHE ; LES AUTRES SE TOUCHENT ──');
+    const modele = async (cle) => {
+        await s.page.locator('[data-apercu] summary.cfg-modeles-btn').click();
+        await dormir(150);
+        await s.doitEtreUnique(`[data-apercu] [data-modele="${cle}"]`);
+        await s.page.locator(`[data-apercu] [data-modele="${cle}"]`).click();
+        await dormir(400);
+    };
+    const b0 = await lireBloc();
+    await modele('k');
+    const b1 = await lireBloc();
+    console.log(`   « Clavier » : ${JSON.stringify(b1.parMarche)} · ${b1.frises}`);
+    dire(b1.parMarche['3'] === 'kkk', 'la marche réglée passe au pavé', b1.parMarche['3']);
+    dire(['4', '5', '6'].every(m => b1.parMarche[m] === b0.parMarche[m]),
+        'les autres marches gardent leur frise', ['4', '5', '6'].map(m => `${m} : ${b0.parMarche[m]} → ${b1.parMarche[m]}`).join(' ; '));
+    await s.doitEtreUnique('[data-apercu] [data-choisir-marche="5"]');
+    await s.page.locator('[data-apercu] [data-choisir-marche="5"]').click();
+    await dormir(400);
+    const b2 = await lireBloc();
+    dire(/dans la marche « 5\./.test(b2.titre), 'toucher la marche 5 la choisit', b2.titre);
+    await modele('q4');
+    const b3 = await lireBloc();
+    console.log(`   « QCM 4 » sur la 5 : ${JSON.stringify(b3.parMarche)} · ${b3.frises}`);
+    dire(b3.parMarche['5'] === '444' && b3.parMarche['3'] === 'kkk' && b3.parMarche['4'] === b0.parMarche['4'],
+        'la 5 en QCM 4, la 3 toujours au pavé, la 4 inchangée', JSON.stringify(b3.parMarche));
+    await s.page.locator('[data-apercu] .cfg-g-col[data-marche="3"]').first().click();
+    await dormir(400);
+    const b4 = await lireBloc();
+    dire(/dans la marche « 3\./.test(b4.titre) && b4.parMarche['5'] === '444',
+        'toucher une colonne de la 3 la reprend, sans rien changer', b4.titre);
+    await s.photo('.cfg-sous-groupe:has([data-apercu])', 'tools/tmp/r157-frises.png', 8)
+        .catch(er => console.log('   (photo :', er.message, ')'));
+
+    // ── 1 ter · L'ONGLET « APERÇU » ENTRE DANS LA MARCHE QU'IL ANNONCE ────
+    // Rémy, remarque 157 : « l'aperçu ne correspond pas aux marches ni aux
+    // étapes ». Mesuré avant : le pied disait « 3. Écrire l'égalité », le jeu
+    // posait « Clique le côté qui est l'hypoténuse ».
+    console.log('\n── 1 ter · L\'ONGLET « APERÇU » : LA MARCHE ANNONCÉE EST CELLE QU\'ON VOIT ──');
+    await s.doitEtreUnique('.re-onglet[data-vue="apercu"]');
+    await s.page.locator('.re-onglet[data-vue="apercu"]').click();
+    const vusApercu = [];
+    for (let k = 0; k < 4; k++) {
+        await dormir(1500);
+        vusApercu.push(await s.page.evaluate(async () => {
+            const { NIVEAUX } = await import('./js/core/pythagore.js');
+            const pied = (document.querySelector('[data-rang-apercu]') || {}).textContent || '';
+            const id = Number((/· (\d+)\./.exec(pied) || [])[1]);
+            const n = NIVEAUX.find(x => x.id === id);
+            const consigne = ((document.querySelector('.re-apercu-toile [data-consigne]') || {}).textContent || '').trim();
+            return { pied, id, attendue: n ? n.consigne : '?', consigne };
+        }));
+        await s.page.locator('[data-rejouer]').click();
+    }
+    vusApercu.forEach(v => console.log(`   ${v.pied} → « ${v.consigne.slice(0, 60)} »`));
+    dire(vusApercu.length === 4 && vusApercu.every(v => v.consigne && v.consigne === v.attendue),
+        'chaque marche annoncée pose SA consigne', vusApercu.map(v => v.id).join(', '));
+    await s.page.locator('.re-onglet[data-vue="reglages"]').click();
+    await dormir(300);
 
     console.log('\n── 2 · L\'ÉLÈVE : MARCHES 3, 4 ET 5, DOUZE QUESTIONS ──');
     /** Une séance de Pythagore, jouée comme un élève, au téléphone. */
@@ -270,6 +348,18 @@ try {
     dire([3, 4, 5].every(m => deD(m) === '2 ⌨ ⌨ ⌨'), 'chaque marche suit la frise : 2, puis le pavé',
         [3, 4, 5].map(m => `${m} → ${deD(m)}`).join(' ; '));
     await defini.e.fermer();
+
+    // ── 3 ter · DEUX MARCHES, DEUX FRISES — remarque 157 ──────────────────
+    // La 4 retouchée en QCM 4 ; la 3 et la 5 gardent la frise commune.
+    console.log('\n── 3 ter · UNE FRISE PAR MARCHE, CHEZ L\'ÉLÈVE ──');
+    const deux = await jouerUneSeance({ nbItems: 12, marches: ['3', '4', '5'], repartition: '1:2,3:k',
+        frisesMarches: '4=4:4' }, { fauteEn5: false, photos: false });
+    const deT = (m) => deux.vus.filter(v => v.marche === m).map(v => v.dit).join(' ');
+    console.log('   ' + deux.vus.map(v => `${v.marche}:${v.dit}`).join(' · '));
+    dire(deux.vus.length === 12, 'douze questions jouées', String(deux.vus.length));
+    dire(deT(3) === '2 ⌨ ⌨ ⌨' && deT(5) === '2 ⌨ ⌨ ⌨' && deT(4) === '4 4 4 4',
+        'la 4 suit SA frise, la 3 et la 5 la frise commune', [3, 4, 5].map(m => `${m} → ${deT(m)}`).join(' ; '));
+    await deux.e.fermer();
 
     }
 

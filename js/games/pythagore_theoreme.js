@@ -39,8 +39,12 @@ class Pythagore extends BaseGame {
         // le réglage est « progressif ». Compté ici, et non déduit du nombre de
         // réussites — une marche se quitte quand on l'a PARCOURUE, pas quand on
         // l'a réussie, sinon l'élève qui bloque n'avance jamais.
-        this.rang = 0;
         this.total = Math.max(1, Number(this.params.nbQuestions) || 10);
+        // L'APERÇU ENTRE OÙ ON LUI DIT — remarque 157 : l'onglet « Aperçu »
+        // des réglages saute de marche en marche et passe le rang d'entrée
+        // (`depuis`, à partir de 0 ; voir `launchPreview`). Sans lui, il
+        // posait toujours la première question, donc la première marche.
+        this.rang = Math.max(0, Math.min(this.total - 1, Math.round(Number(this.params.depuis)) || 0));
         this.niveau = niveauPour(this.params, 1, this.total);
         this.reussis = 0;
         // DEUX PROPOSITIONS, PUIS QUATRE, PUIS LE PAVÉ — marches 3, 4 et 5

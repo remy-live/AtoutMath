@@ -65,7 +65,8 @@ test('PYTHAGORE : « ICI LA 7 » DANS LA BULLE, « PAS DE QCM » SUR LES COLONNE
     const portee = porteeDuJeu(py, 12, lues, undefined, '1:2,4:4,1:k');
     const html = apercuAideHtml({ repartition: '1:2,4:4,1:k', marches: ['1', '2', '3'] },
         portee.editable.n, py.id, 0, true, { portee });
-    assert.match(html, /Question 1 de chaque marche à QCM <i class="cfg-bulle-ici">· ici la 7<\/i>/);
+    // « DE CETTE MARCHE » depuis la remarque 157 : chacune a sa frise.
+    assert.match(html, /Question 1 de cette marche <i class="cfg-bulle-ici">· ici la 7<\/i>/);
     assert.equal((html.match(/<b>pas de QCM<\/b>/g) || []).length, 1, 'les marches 1 et 2, d\'un seul tenant');
     // DEUX COLONNES SUR DOUZE NE SUFFISENT PAS : au téléphone, on lisait
     // « ıs de QC » (remarque 154). La 6 seule, en deux questions, se tait.

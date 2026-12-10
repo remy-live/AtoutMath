@@ -361,6 +361,65 @@ export function zonesEcrites(params = {}) {
     return longueur > 0 ? lireZones(params, longueur) : null;
 }
 
+// ── UNE FRISE PAR MARCHE — remarque 157 ─────────────────────────────────────
+//
+// Rémy, devant la grille de Pythagore (marches 1 à 4, « Je définis ») : « Quand
+// je clique sur appliquer un modèle (au clavier), il met TOUTES les étapes au
+// clavier et après je ne peux plus cliquer sur les autres marches ».
+//
+// MESURÉ, et c'était le dessin même : UNE frise, réglée dans la marche la plus
+// longue, que chaque marche reprenait à ses proportions (remarque 149). Le
+// modèle « Clavier » écrivait donc la frise de la 3 ET de la 4 ; et toucher la
+// 4 ne faisait que choisir une zone de la 3 — avec une seule zone, rien ne
+// bougeait : la marche semblait morte.
+//
+// CHAQUE MARCHE A DONC LA SIENNE, À CÔTÉ DE LA FRISE COMMUNE. `repartition`
+// reste ce qu'elle était — la frise de départ, et le signe qu'on est en « Je
+// définis » ; `frisesMarches` porte celles qu'on a retouchées, marche par
+// marche : « 3=1:2,2:4,1:k;4=4:k ». Une marche qu'on n'a pas touchée garde la
+// frise commune, de sorte qu'une étape enregistrée avant cette remarque joue
+// exactement comme avant.
+//
+// LE POINT-VIRGULE ET LE SIGNE ÉGAL, parce que la frise prend déjà la virgule,
+// les deux-points et la barre oblique.
+
+/** « 3=1:2,2:4,1:k;4=4:k » → { '3': '1:2,2:4,1:k', '4': '4:k' } */
+export function lireFrisesMarches(brut) {
+    const out = {};
+    if (brut === undefined || brut === null || brut === '') return out;
+    String(brut).split(';').forEach(part => {
+        const i = part.indexOf('=');
+        if (i <= 0) return;
+        const id = part.slice(0, i).trim();
+        const frise = part.slice(i + 1).trim();
+        if (id && frise && zonesEcrites({ repartition: frise })) out[id] = frise;
+    });
+    return out;
+}
+
+/** La table telle qu'on l'écrit dans les réglages ; '' quand elle est vide. */
+export const ecrireFrisesMarches = (table) => Object.entries(table || {})
+    .filter(([id, f]) => id && f && zonesEcrites({ repartition: f }))
+    .map(([id, f]) => `${id}=${f}`).join(';');
+
+/**
+ * LA RÉPARTITION QUI VAUT DANS CETTE MARCHE : la sienne si on l'a retouchée,
+ * sinon la frise commune. En « s'adapte » (`repartition` vide ou « auto »), il
+ * n'y a pas de frise du tout, et les frises de marche, restées écrites, ne
+ * réveillent rien.
+ */
+export function friseDeLaMarche(params = {}, id = null) {
+    const commune = params.repartition;
+    if (commune === undefined || commune === null || commune === '' || commune === 'auto') return commune;
+    if (id === undefined || id === null || id === '') return commune;
+    const propre = lireFrisesMarches(params.frisesMarches)[String(id)];
+    return propre || commune;
+}
+
+/** Les réglages tels que cette marche les lit : sa frise à la place de la commune. */
+export const avecLaFriseDe = (params = {}, id = null) =>
+    ({ ...params, repartition: friseDeLaMarche(params, id) });
+
 /** Des parts `[[poids, mode], …]` posées sur `total` questions. */
 function partager(partsBrutes, total) {
     const n = Math.max(1, Math.round(Number(total) || 10));
@@ -527,7 +586,8 @@ export const friseParMarche = (params = {}, marche = null) =>
 /** Les zones de la frise posées sur cette marche, ou `null`. */
 function friseDeMarche(params, marche) {
     if (!friseParMarche(params, marche)) return null;
-    return zonesALaLongueur(zonesEcrites(params), marche.n);
+    // LA SIENNE, si on l'a retouchée — remarque 157.
+    return zonesALaLongueur(zonesEcrites(avecLaFriseDe(params, marche.id)), marche.n);
 }
 
 /**
@@ -1077,6 +1137,12 @@ export const PARAMS_AIDE = [{
     // qu'elle décrit — c'est le seul endroit où l'on voit ce qu'elle fait.
     // `'auto'` laisse le préréglage décider, et reste le défaut.
     id: 'repartition', type: 'text', label: 'Répartition', default: 'auto',
+    papier: false, cache: true, groupe: 'aide'
+}, {
+    // LES FRISES RETOUCHÉES MARCHE PAR MARCHE — remarque 157, voir
+    // `friseDeLaMarche`. Pas de champ à elles : c'est la grille qui les écrit,
+    // quand on règle une marche qu'on a choisie.
+    id: 'frisesMarches', type: 'text', label: 'Les frises des marches', default: '',
     papier: false, cache: true, groupe: 'aide'
 }, {
     // OÙ LA FRISE S'APPLIQUE — remarque 150 : « marche » (dessinée sur une

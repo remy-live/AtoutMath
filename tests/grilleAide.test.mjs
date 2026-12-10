@@ -106,7 +106,10 @@ test('« JE DÉFINIS » DANS CHAQUE MARCHE : l\'interrupteur, une marche franche
     assert.equal((html.match(/data-borne="/g) || []).length, 2, 'deux bornes, dans la marche qu\'on règle');
     // LA PLAGE DES BORNES COUVRE EXACTEMENT LA MARCHE : c'est elle que le geste mesure.
     assert.match(html, /data-bande style="left:0\.000%;width:50\.000%"/);
-    assert.match(html, /dans chaque marche \(6 questions\)/);
+    // LE TITRE NOMME LA MARCHE QU'ON RÈGLE — remarque 157 : chacune a sa frise,
+    // la seconde la reprend tant qu'on ne l'a pas touchée.
+    assert.match(html, /dans la marche « [^»]+ » \(6 questions\)/);
+    assert.match(html, /data-choisir-marche="2"/, 'la seconde se touche pour se régler');
 });
 
 test('« SUR TOUT L\'EXERCICE » : une seule frise traverse les marches', () => {

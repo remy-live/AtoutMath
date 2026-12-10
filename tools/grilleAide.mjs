@@ -81,6 +81,8 @@ const lireGrille = (page) => page.evaluate(() => {
             `${b.dataset.frise}${b.getAttribute('aria-pressed') === 'true' ? '*' : ''}`).join(' '),
         titre: (bloc.querySelector('.cfg-apercu-titre span') || {}).textContent || '',
         repartition: (document.querySelector('[data-param="repartition"]') || {}).value,
+        // LES FRISES RETOUCHÉES MARCHE PAR MARCHE — remarque 157.
+        frises: (document.querySelector('[data-param="frisesMarches"]') || {}).value,
         frise: (document.querySelector('[data-param="frise"]') || {}).value,
         comptes: [...bloc.querySelectorAll('.cfg-g-marche em')].map(x => x.textContent.trim()).join(' · '),
         poignees: bloc.querySelectorAll('[data-borne-grille]').length,
@@ -199,7 +201,8 @@ try {
     dire(g.ligne === '2 2 3 3 3 ⌨ 2 2 3 3 3 ⌨', 'la seconde marche reprend la frise de la première', g.ligne);
     dire(g.cols.slice(6).every(c => c.echo) && g.cols.slice(0, 6).every(c => !c.echo),
         'la marche reprise est pâlie, celle qu\'on règle est franche');
-    dire(/dans chaque marche \(6 questions\)/.test(g.titre), 'le titre dit « dans chaque marche »', g.titre);
+    // REMARQUE 157 : chaque marche a sa frise ; le titre nomme celle qu'on règle.
+    dire(/dans la marche « [^»]+ » \(6 questions\)/.test(g.titre), 'le titre nomme la marche qu\'on règle', g.titre);
     await s.photo('.cfg-sous-groupe:has([data-apercu])', 'tools/tmp/r150-3-defini-marche.png');
 
     // TIRER LA PREMIÈRE BORNE d'une colonne vers la droite.
@@ -212,7 +215,10 @@ try {
     await dormir(200);
     g = await lireGrille(s.page);
     console.log(`     colonnes : ${g.ligne}  · ${g.repartition}`);
-    dire(g.ligne === '2 2 2 3 3 ⌨ 2 2 2 3 3 ⌨', 'la borne tirée d\'une colonne déplace la frise des deux marches', g.ligne);
+    // LA BORNE NE DÉPLACE QUE LA FRISE DE SA MARCHE — remarque 157. Rémy :
+    // « il met TOUTES les étapes au clavier » ; la même chose valait pour une
+    // borne, qui déplaçait les deux marches à la fois.
+    dire(g.ligne === '2 2 2 3 3 ⌨ 2 2 3 3 3 ⌨', 'la borne tirée d\'une colonne ne déplace que la frise de sa marche', g.ligne);
 
     await s.page.locator('[data-apercu] [data-frise="exercice"]').click();
     await dormir(300);
@@ -362,14 +368,18 @@ try {
     await s.page.locator('[data-apercu] [data-zfilet="2"]').click();
     await dormir(250);
     g = await lireGrille(s.page);
-    console.log(`     « 2 » décoché : ${g.repartition} · couloirs ${g.couloirs}`);
-    dire(g.repartition === '2:2,3:3/2,1:k/3' && g.couloirs === '001111001111',
-        '« 2 » décoché sous le clavier : il ne retombe qu\'à 3', `${g.repartition} · ${g.couloirs}`);
+    console.log(`     « 2 » décoché : ${g.repartition} · ${g.frises} · couloirs ${g.couloirs}`);
+    // DANS LA MARCHE QU'ON RÈGLE SEULEMENT — remarque 157 : la marche 2 garde
+    // son filet, et sa dernière colonne ses deux couloirs.
+    dire(g.frises === '1=2:2,3:3/2,1:k/3' && g.couloirs === '001111001112',
+        '« 2 » décoché sous le clavier de la marche 1 : elle ne retombe qu\'à 3, la 2 garde son filet',
+        `${g.frises} · ${g.couloirs}`);
     await s.photo('.cfg-sous-groupe:has([data-apercu])', 'tools/tmp/r152-1-filet.png');
 
     // L'ÉLÈVE QUI GALÈRE : il rate les questions 3 et 4.
     const galere = (k) => k !== 2 && k !== 3;
-    const reglages = { nbItems: 12, marches: ['1', '2'], repartition: g.repartition, frise: 'marche' };
+    const reglages = { nbItems: 12, marches: ['1', '2'], repartition: g.repartition, frise: 'marche',
+        frisesMarches: g.frises };
     const entr = await vuParLEleve(s, reglages, { juste: galere });
     console.log(`     en entraînement : ${entr.ligne} (${entr.fin})`);
     dire(entr.fin === 'bilan' && entr.ligne === '2 2 3 3 2 3 2 2 3 3 3 ⌨',
@@ -447,7 +457,7 @@ try {
     await dormir(300);
     g = await lireGrille(s2.page);
     console.log(`     défini   : ${g.ligne}  · ${g.titre}`);
-    dire(/dans chaque marche à QCM/.test(g.titre), 'en « Je définis », la frise vaut dans chaque marche à QCM', g.titre);
+    dire(/dans la marche « /.test(g.titre), 'en « Je définis », le titre nomme la marche à QCM qu\'on règle', g.titre);
     await s2.photo('.cfg-sous-groupe:has([data-apercu])', 'tools/tmp/r150-6-pythagore-defini.png');
     dire(s2.erreurs.length === 0, 'aucune erreur de page', s2.erreurs.join(' | '));
 } finally {

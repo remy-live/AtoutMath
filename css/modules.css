@@ -6715,6 +6715,17 @@ html:not(.volet-atelier) #student-config-modal .modal-panel-sm-left {
 }
 .cfg-g-fil--on { opacity: .8; }
 .cfg-g-marche--terne { opacity: .42; }
+/* UNE AUTRE MARCHE SE TOUCHE POUR SE RÉGLER — remarque 157. Rémy : « après je
+   ne peux plus cliquer sur les autres marches ». Elle reste terne (ce n'est
+   pas elle qu'on règle), mais elle en a l'air d'un bouton. */
+.cfg-g-marche--choisir { cursor: pointer; }
+@media (hover: hover) {
+    .cfg-g-marche--choisir:hover { opacity: .75; }
+}
+.cfg-g-marche--choisir:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; opacity: .75; }
+.cfg-g-autres {
+    margin: 6px 0 0; font-size: .78rem; line-height: 1.35; color: var(--text-muted);
+}
 .cfg-g-etiqs { display: flex; flex-direction: column; gap: 2px; padding-right: 5px; }
 .cfg-g-etiq {
     display: flex; align-items: center; justify-content: center;

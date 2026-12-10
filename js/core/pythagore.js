@@ -23,7 +23,7 @@
 import { marchesCochees, marcheAuRang, zoneDeMarche } from './progression.js';
 import {
     etatDepart, etatDeMarche, apresReponse, aideSelonEtat, escalierParMarche,
-    zonesEcrites, zonesALaLongueur, zoneDuRang, modeZone, plafonnerClavier, filetPropre
+    zonesEcrites, zonesALaLongueur, zoneDuRang, modeZone, plafonnerClavier, filetPropre, avecLaFriseDe
 } from './aide.js';
 import { makeRng } from './ids.js';
 
@@ -689,9 +689,6 @@ const PARAM_MARCHES = { type: 'marches', marches: MARCHES_PYTHAGORE, ancien: ANC
  */
 export function escalierPythagore(params = {}, total = 10, o = {}) {
     const reglage = { aide: cranDe(params), clavier: params.clavier };
-    // LA FRISE DESSINÉE (« Je définis ») : celle d'UNE marche, que le panneau
-    // a écrite sur la longueur d'une marche à QCM (remarque 149).
-    const frise = zonesEcrites(params);
     let etat = etatDepart();
     let enCours = false;
     let crans = 0;
@@ -702,6 +699,11 @@ export function escalierPythagore(params = {}, total = 10, o = {}) {
             if (!MARCHES_A_QCM.has(niveauPour(params, rang, total).id)) return null;
             const marche = zoneDeMarche(PARAM_MARCHES, params, rang, total);
             enCours = true;
+            // LA FRISE DESSINÉE (« Je définis ») DE CETTE MARCHE-CI : la sienne
+            // si on l'a retouchée, sinon la frise commune (remarque 157, voir
+            // `friseDeLaMarche`). Elle a été écrite sur la longueur d'une
+            // marche à QCM (remarque 149), et se pose ici à ses proportions.
+            const frise = zonesEcrites(avecLaFriseDe(params, marche ? marche.id : null));
             let f;
             if (frise) {
                 // « JE DÉFINIS » : la frise d'UNE marche, posée sur celle-ci à
