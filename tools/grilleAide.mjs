@@ -93,6 +93,42 @@ const lireGrille = (page) => page.evaluate(() => {
     };
 });
 
+/**
+ * CE QUE L'ÉLÈVE A VU, question par question, sur une séance que le professeur
+ * vient de donner : « 2 », « 3 », « ⌨ ». Relevé dans la page toutes les 80 ms
+ * au rang que la séance donne — voir la partie 4.
+ */
+async function vuParLEleve(s, reglages, { politique = null, juste } = {}) {
+    await s.donnerUneSeance([['calc-prio-resultat', reglages]],
+        { imposer: true, ...(politique ? { politique } : {}) });
+    const e = await s.entrerCommeEleve({ largeur: 390, hauteur: 844 });
+    await e.page.evaluate(() => {
+        window.__vus = {};
+        const vu = (el) => { const b = el.getBoundingClientRect(); return b.width > 2 && b.height > 2; };
+        setInterval(async () => {
+            const { state } = await import('./js/core/state.js');
+            const m = state.activeSequenceRunner;
+            const it = m && m.session && m.session.item;
+            if (!it) return;
+            const rang = m.session.history.length;
+            const choix = [...document.querySelectorAll('#game-layer [data-val]')]
+                .filter(el => !el.closest('.pav-tactile')).filter(vu).length;
+            const pave = [...document.querySelectorAll('.numpad-panel, .pav-tactile')].some(vu);
+            const avant = window.__vus[rang] || { choix: 0, pave: false };
+            window.__vus[rang] = { choix: Math.max(avant.choix, choix), pave: avant.pave || pave };
+        }, 80);
+    });
+    const r = await e.faireLaSeance(juste ? { juste } : {});
+    const vus = await e.page.evaluate(() => window.__vus);
+    const erreurs = [...e.erreurs];
+    await e.fermer();
+    return {
+        fin: r.fin, erreurs,
+        ligne: Object.keys(vus).map(Number).sort((a, b) => a - b)
+            .map(k => (vus[k].pave ? '⌨' : String(vus[k].choix))).join(' ')
+    };
+}
+
 /** Les pastilles de la liste à cocher, et leur couleur. */
 const lirePuces = (page) => page.evaluate(() => [...document.querySelectorAll('[data-marches] .cfg-puce')]
     .map(p => ({ id: p.dataset.puce, fond: getComputedStyle(p).backgroundColor })));
@@ -300,6 +336,43 @@ try {
         return st && st.overrides ? st.overrides.repartitionMarches : null;
     });
     dire(etape2 === '6,6', 'l\'étape enregistre le partage', String(etape2));
+
+    // LE FILET DE « JE DÉFINIS » — remarque 152. Rémy : « et il n'y a pas le
+    // mode où je définis mais l'exercice s'adapte si l'élève galère ».
+    console.log('\n── 7 · LE FILET DE « JE DÉFINIS » ──');
+    await s.page.locator('[data-apercu] .cfg-prog[data-prog="defini"]').click();
+    await dormir(300);
+    g = await lireGrille(s.page);
+    console.log(`     frise neuve : ${g.repartition} · ${g.ligne} · couloirs ${g.couloirs}`);
+    dire(g.repartition === '2:2,3:3/2,1:k/32', 'une frise neuve part avec son filet : 2 sous le 3, 3 et 2 sous le clavier',
+        g.repartition);
+    dire(g.couloirs === '001112001112', 'la grille hachure ce qui est coché, sous chaque zone', g.couloirs);
+    await s.page.locator('[data-apercu] .cfg-g-col[data-q="6"]').click();
+    await dormir(200);
+    const cases = () => s.page.evaluate(() => [...document.querySelectorAll('[data-apercu] [data-zfilet]')]
+        .map(b => `${b.dataset.zfilet}${b.getAttribute('aria-pressed') === 'true' ? '✓' : ''}`).join(' '));
+    dire(await cases() === '3✓ 2✓', 'sous la zone du clavier, les cases « 3 » et « 2 », cochées', await cases());
+    await s.page.locator('[data-apercu] [data-zfilet="2"]').click();
+    await dormir(250);
+    g = await lireGrille(s.page);
+    console.log(`     « 2 » décoché : ${g.repartition} · couloirs ${g.couloirs}`);
+    dire(g.repartition === '2:2,3:3/2,1:k/3' && g.couloirs === '001111001111',
+        '« 2 » décoché sous le clavier : il ne retombe qu\'à 3', `${g.repartition} · ${g.couloirs}`);
+    await s.photo('.cfg-sous-groupe:has([data-apercu])', 'tools/tmp/r152-1-filet.png');
+
+    // L'ÉLÈVE QUI GALÈRE : il rate les questions 3 et 4.
+    const galere = (k) => k !== 2 && k !== 3;
+    const reglages = { nbItems: 12, marches: ['1', '2'], repartition: g.repartition, frise: 'marche' };
+    const entr = await vuParLEleve(s, reglages, { juste: galere });
+    console.log(`     en entraînement : ${entr.ligne} (${entr.fin})`);
+    dire(entr.fin === 'bilan' && entr.ligne === '2 2 3 3 2 3 2 2 3 3 3 ⌨',
+        'deux fautes : la 5 en 2 ; deux réussites : la 6 en 3 au lieu du clavier ; la marche 2 repart de la frise',
+        entr.ligne);
+    dire(entr.erreurs.length === 0, 'aucune erreur de page chez l\'élève', entr.erreurs.join(' | '));
+    const eval_ = await vuParLEleve(s, reglages, { juste: galere, politique: { mode: 'evaluation' } });
+    console.log(`     en évaluation   : ${eval_.ligne} (${eval_.fin})`);
+    dire(eval_.fin === 'bilan' && eval_.ligne === '2 2 3 3 3 ⌨ 2 2 3 3 3 ⌨',
+        'en évaluation, pas de filet : la frise pour tout le monde', eval_.ligne);
 
     dire(s.erreurs.length === 0, 'aucune erreur de page', s.erreurs.join(' | '));
     dire(s.fenetresNatives.length === 0, 'aucune fenêtre native');

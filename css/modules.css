@@ -7148,6 +7148,38 @@ html:not(.volet-atelier) #student-config-modal .modal-panel-sm-left {
     .cfg-zx:hover:not(:disabled) { background: var(--danger-fond); color: #fff; border-color: var(--danger); }
 }
 .cfg-zplusmini { color: var(--text-muted); }
+
+/* LE FILET DE LA ZONE — remarque 152. Rémy : « il faudrait pouvoir cocher les
+   cases ». De gros boutons à cocher, quarante pixels de haut : c'est le doigt
+   qui les cherche, et les cases de la grille, à douze pixels, ne se visent pas.
+   Chacun porte la pastille de sa rangée dans la grille, où ce qui est coché
+   paraît hachuré sous la frise. */
+.cfg-zfilet { border-top: 1px dashed var(--border); padding-top: 8px; }
+.cfg-zfilet-dit { margin: 0 0 6px; font-size: .78rem; font-weight: 700; color: var(--text-main); }
+.cfg-zfilet-dit small { display: block; margin-top: 2px; font-size: .74rem; font-weight: 500; color: var(--text-muted); }
+.cfg-zfilet-rien { margin: 0; font-size: .76rem; font-style: italic; color: var(--text-muted); }
+.cfg-zfilet-cases { display: flex; flex-wrap: wrap; gap: 6px; }
+.cfg-zfilet-case {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 10px;
+    border-radius: 9px; border: 1.5px solid var(--border); background: var(--bg-panel);
+    font: inherit; font-size: .82rem; font-weight: 700; color: var(--text-main); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.cfg-zfilet-case--ici { border-color: var(--primary); background: var(--primary-soft, #eceafd); }
+.cfg-zfilet-boite {
+    position: relative; flex: none; width: 18px; height: 18px; box-sizing: border-box;
+    border-radius: 5px; border: 2px solid var(--border); background: var(--bg-panel);
+}
+.cfg-zfilet-case--ici .cfg-zfilet-boite { background: var(--primary); border-color: var(--primary); }
+.cfg-zfilet-case--ici .cfg-zfilet-boite::after {
+    content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 9px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(42deg);
+}
+.cfg-zfilet-pastille { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+/* EN ÉVALUATION, GRISÉE ET NON EFFACÉE : elle dit pourquoi elle ne joue pas,
+   et ce qui est coché reviendra si la séance repasse en entraînement. */
+.cfg-zfilet--eval { opacity: .55; }
+.cfg-zfilet-case:disabled { cursor: default; }
 @media (hover: hover) {
     .cfg-zplusmini:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-texte); }
 }

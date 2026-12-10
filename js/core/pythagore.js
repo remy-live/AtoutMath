@@ -23,7 +23,7 @@
 import { marchesCochees, marcheAuRang, zoneDeMarche } from './progression.js';
 import {
     etatDepart, etatDeMarche, apresReponse, aideSelonEtat, escalierParMarche,
-    zonesEcrites, zonesALaLongueur, zoneDuRang, modeZone, plafonnerClavier
+    zonesEcrites, zonesALaLongueur, zoneDuRang, modeZone, plafonnerClavier, filetPropre
 } from './aide.js';
 import { makeRng } from './ids.js';
 
@@ -668,6 +668,7 @@ export function escalierPythagore(params = {}, total = 10, o = {}) {
     const frise = zonesEcrites(params);
     let etat = etatDepart();
     let enCours = false;
+    let crans = 0;
     return {
         /** `{ propositions: 2|3|4|null, clavier }`, ou `null` hors des marches 3 à 5. */
         forme(rang) {
@@ -679,10 +680,17 @@ export function escalierPythagore(params = {}, total = 10, o = {}) {
             if (frise) {
                 // « JE DÉFINIS » : la frise d'UNE marche, posée sur celle-ci à
                 // ses proportions. Une seule marche cochée : l'exercice est la
-                // marche. Le professeur a décidé, l'adaptation s'efface.
+                // marche. Le professeur a décidé ; seul le FILET coché sous la
+                // zone (remarque 152) peut faire descendre l'élève qui galère —
+                // jamais en évaluation, et il repart de la frise à chaque marche.
+                if (marche && marche.de === rang && etat.filet) etat = { ...etat, filet: null };
                 const n = marche ? marche.n : Math.max(1, Math.round(Number(total)) || 1);
                 const ici = marche ? rang - marche.de + 1 : rang;
-                const m = modeZone(zoneDuRang(zonesALaLongueur(frise, n), ici).zone.mode);
+                const zone = zoneDuRang(zonesALaLongueur(frise, n), ici).zone;
+                const echelle = [zone.mode, ...filetPropre(zone.filet, zone.mode)];
+                crans = echelle.length - 1;
+                const bas = o.evaluation || !etat.filet ? 0 : Math.min(crans, etat.filet.bas);
+                const m = modeZone(echelle[bas]);
                 f = plafonnerClavier(m.clavier ? { propositions: 4, clavier: true }
                     : { propositions: m.propositions, clavier: false }, reglage);
             } else {
@@ -698,7 +706,7 @@ export function escalierPythagore(params = {}, total = 10, o = {}) {
         apres(duPremierCoup) {
             if (!enCours) return;
             enCours = false;
-            etat = apresReponse(etat, { reussi: true, duPremierCoup: !!duPremierCoup });
+            etat = apresReponse(etat, { reussi: true, duPremierCoup: !!duPremierCoup, crans });
         },
         get etat() { return etat; }
     };

@@ -62,7 +62,8 @@ import { paliersAide, rangsEnMots, palierEnMots } from '../core/apercuAide.js';
 import {
     lireZones, ecrireZones, normaliserZones, zonesDuMode,
     modeZone, MODES_ZONE, ZONES_MAX, MODELES_FRISE, zonesDuModele,
-    zonesEcrites, zonesALaLongueur, zoneDuRang, deroulePremierCoup, modeDe, affine, ECHELONS
+    zonesEcrites, zonesALaLongueur, zoneDuRang, deroulePremierCoup, modeDe, affine, ECHELONS,
+    filetPropre
 } from '../core/aide.js';
 import { apercuAidePythagore, escalierPythagore } from '../core/pythagore.js';
 import { zoneDeMarche } from '../core/progression.js';
@@ -1572,6 +1573,26 @@ function palierDeZone(zone) {
     };
 }
 
+/**
+ * LE FILET D'UNE ZONE NEUVE — remarque 152 : les crans de l'escalier (2, puis
+ * 4) qui sont sous elle, rabattus sur ce que l'exercice sait faire. Au clavier
+ * dans Prio-Bot : « 3 » et « 2 ». Une zone qu'on vient de créer, de passer
+ * d'un mode à l'autre ou de poser par un modèle part avec son filet ; une
+ * frise d'avant n'en a pas, et reste stricte.
+ */
+export function filetParDefaut(mode, possibles) {
+    const crans = ECHELONS.filter(e => !e.clavier).map(e => modeTenable(modeZone(String(e.propositions)).cle, possibles));
+    // SOUS CE QUE L'ÉLÈVE VERRA, pas sous ce qui est écrit : dans Prio-Bot,
+    // une zone « 4 » se voit en trois propositions, et un filet « 3 » sous
+    // elle serait le même cran — un cran qui ne fait rien.
+    return filetPropre(crans, modeTenable(mode, possibles));
+}
+/** Une frise neuve : ses modes rabattus sur ce que l'exercice sait faire, et son filet. */
+const avecFilet = (zones, possibles) => (zones || []).map(z => {
+    const mode = modeTenable(z.mode, possibles);
+    return { ...z, mode, filet: filetParDefaut(mode, possibles) };
+});
+
 /** Le corps d'une bulle : la question et ses propositions, ou le pavé. */
 function corpsDeBulle(vraie, p) {
     const pave = '<div class="cfg-bulle-pave">' + '<i></i>'.repeat(9) + '</div>';
@@ -1701,7 +1722,7 @@ function choixPortee(parMarche) {
 }
 
 /** Le petit bouton réglage au-dessus de la frise, et ses modèles. */
-function menuModeles() {
+function menuModeles(clavierOk = true) {
     // UN `details`, ET NON UN MENU MAISON. Il s'ouvre au clavier, se ferme à
     // Échap, ne demande aucun état à garder quelque part — et la frise se
     // redessine entièrement quand on choisit, ce qui le referme tout seul.
@@ -1710,7 +1731,8 @@ function menuModeles() {
                  aria-label="Modèles de progression">${ICONE_REGLAGE}</summary>
         <div class="cfg-modeles-liste">
             <div class="cfg-modeles-titre">Appliquer un modèle</div>
-            ${MODELES_FRISE.map(m => `<button type="button" class="cfg-modele"
+            ${MODELES_FRISE.filter(m => clavierOk || !m.parts.some(([, c]) => c === 'k'))
+        .map(m => `<button type="button" class="cfg-modele"
                 data-modele="${m.cle}">${m.nom}</button>`).join('')}
         </div>
     </details>`;
@@ -1810,10 +1832,14 @@ function colonnesDuPanneau(portee, params, exo, possibles, zones, adaptatif) {
         if (!adaptatif && zones) {
             if (parMarche) {
                 const la = m || { de: 1, n: total };
-                col.zone = zoneDuRang(zonesALaLongueur(zones, la.n), r - la.de + 1).i;
+                const z = zoneDuRang(zonesALaLongueur(zones, la.n), r - la.de + 1);
+                col.zone = z.i;
+                col.filet = z.zone.filet;
                 col.echo = la.de !== editable.de;
             } else {
-                col.zone = zoneDuRang(zones, r).i;
+                const z = zoneDuRang(zones, r);
+                col.zone = z.i;
+                col.filet = z.zone.filet;
             }
         }
         return col;
@@ -1823,7 +1849,7 @@ function colonnesDuPanneau(portee, params, exo, possibles, zones, adaptatif) {
 /** Le dessin lui-même — voir le commentaire de tête. */
 function grilleHtml(g) {
     const { colonnes, marches, rangees, echelle, editable, zones, zoneIci, qIci, adaptatif,
-        reglable, parMarche } = g;
+        reglable, parMarche, evaluation } = g;
     const n = Math.max(1, colonnes.length);
     const pc = (x) => `${(x / n * 100).toFixed(3)}%`;
     const rang = (cle) => echelle.indexOf(cle);
@@ -1871,11 +1897,12 @@ function grilleHtml(g) {
             if (!c.cle) return '<i class="cfg-g-case cfg-g-case--sans"></i>';
             if (cle === c.cle) return `<i class="cfg-g-case cfg-zone--${cle}"></i>`;
             // LE COULOIR : les paliers SOUS celui du plus rapide, là où un
-            // élève qui se trompe peut rester. Seulement quand l'exercice
-            // s'adapte — ailleurs, tout le monde voit la même chose.
-            if (adaptatif && rang(cle) >= 0 && rang(c.cle) > rang(cle)) {
-                return `<i class="cfg-g-case cfg-g-couloir cfg-g-couloir--${cle}"></i>`;
-            }
+            // élève qui se trompe peut rester, quand l'exercice s'adapte ; en
+            // « Je définis », les crans COCHÉS sous la zone — le filet
+            // (remarque 152). En évaluation, ni l'un ni l'autre.
+            const sous = adaptatif ? rang(cle) >= 0 && rang(c.cle) > rang(cle)
+                : !evaluation && filetPropre(c.filet, c.cle).includes(cle);
+            if (sous) return `<i class="cfg-g-case cfg-g-couloir cfg-g-couloir--${cle}"></i>`;
             return '<i class="cfg-g-case"></i>';
         }).join('');
         const dit = c.cle ? modeZone(c.cle).nom : 'pas de propositions';
@@ -1962,7 +1989,7 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
         ? colonnesDuPanneau(portee, params, exo, possibles, zones, adaptatif)
         : Array.from({ length: total }, (_, k) => {
             const z = zoneDuRang(zones, k + 1);
-            return { r: k + 1, cle: z.zone.mode, zone: z.i, total };
+            return { r: k + 1, cle: z.zone.mode, zone: z.i, total, filet: z.zone.filet };
         });
 
     // L'ÉCHELLE DE L'ADAPTATIF : 2, puis 4, puis le clavier — rabattue sur ce
@@ -1971,7 +1998,9 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
         .filter(c => c !== 'k' || clavierOk);
     const base = adaptatif ? echelle
         : ['2', '4', ...(clavierOk ? ['k'] : [])].map(c => modeTenable(c, possibles));
-    const vus = new Set([...base, ...colonnes.map(c => c.cle).filter(Boolean)]);
+    const evaluation = !!opts.evaluation;
+    const filets = adaptatif || evaluation ? [] : colonnes.flatMap(c => (c.cle ? filetPropre(c.filet, c.cle) : []));
+    const vus = new Set([...base, ...colonnes.map(c => c.cle).filter(Boolean), ...filets]);
     const rangees = ORDRE_MODES.filter(c => vus.has(c)).reverse();
 
     // LA BULLE ET SA FLÈCHE. En « Je définis », au-dessus du centre de la zone
@@ -2001,7 +2030,7 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
 
     const grille = grilleHtml({
         colonnes, marches, rangees, echelle, editable, zones, zoneIci: i, qIci,
-        adaptatif, reglable, parMarche,
+        adaptatif, reglable, parMarche, evaluation,
         // LES POIGNÉES DES MARCHES suivent la règle de la barre du dessus : le
         // professeur seulement (l'élève n'a pas les cases), et huit marches
         // cochées au plus — au-delà, onze poignées sur trois cent soixante
@@ -2023,13 +2052,16 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
     const legende = adaptatif ? `<div class="cfg-g-legende">
             <span><i class="cfg-g-leg cfg-g-leg--plein"></i>au plus tôt : un élève qui réussit tout</span>
             <span><i class="cfg-g-leg cfg-g-leg--couloir"></i>où peut rester un élève qui se trompe</span>
-        </div>` : '';
+        </div>` : (filets.length ? `<div class="cfg-g-legende">
+            <span><i class="cfg-g-leg cfg-g-leg--plein"></i>ta frise</span>
+            <span><i class="cfg-g-leg cfg-g-leg--couloir"></i>où il peut redescendre — ce que tu as coché</span>
+        </div>` : '');
 
     return `${reglable ? choixProgression(adaptatif) : ''}
         ${reglable && !adaptatif && avecLeJeu && !garde && marches.length >= 2 ? choixPortee(parMarche) : ''}
         <div class="cfg-apercu-titre">
             <span>${qui}, ${surQuoi}</span>
-            ${reglable && !adaptatif ? menuModeles() : ''}
+            ${reglable && !adaptatif ? menuModeles(clavierOk) : ''}
         </div>
         <!-- data-zone-ici, ET SURTOUT PAS data-zone : les colonnes de la grille
                  portent deja data-zone, et un closest('[data-zone]') lance
@@ -2046,7 +2078,7 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
             </div>
             ${grille}
             ${legende}
-            ${reglable && !adaptatif ? commandesZone(zones, i, possibles) : ''}
+            ${reglable && !adaptatif ? commandesZone(zones, i, possibles, { evaluation }) : ''}
         </div>`;
 }
 
@@ -2067,7 +2099,7 @@ export function apercuAideHtml(params, total, exoId = '', choisie = 0, reglable 
  * UNE SEULE ZONE À LA FOIS. La frise dit l'ensemble, cette ligne dit le détail
  * de ce qu'on touche, et rien d'autre n'est à l'écran.
  */
-function commandesZone(zones, i, possibles = MODES_ZONE.map(x => x.cle)) {
+function commandesZone(zones, i, possibles = MODES_ZONE.map(x => x.cle), o = {}) {
     const zone = zones[i];
     const m = modeZone(zone.mode);
     let de = 1;
@@ -2111,6 +2143,40 @@ function commandesZone(zones, i, possibles = MODES_ZONE.map(x => x.cle)) {
             </span>
         </div>
         <div class="cfg-bascule" role="group" aria-label="Comment l'élève répond ici">${rang}</div>
+        ${ligneFilet(zone, possibles, o)}
+    </div>`;
+}
+
+/**
+ * LE FILET DE LA ZONE CHOISIE — remarque 152. Rémy : « il faudrait pouvoir
+ * cocher les cases ». Ici, et pas dans la grille : une case de la grille fait
+ * 28 × 12 pixels au téléphone, le doigt en couvre quarante.
+ *
+ * On ne propose que ce qui est SOUS la zone et que l'exercice sait faire. En
+ * évaluation, la ligne reste, grisée, et dit pourquoi : ce qui est coché ne se
+ * perd pas, et revient si la séance repasse en entraînement.
+ */
+function ligneFilet(zone, possibles, o = {}) {
+    const ordre = MODES_ZONE.map(m => m.cle);
+    const dessous = possibles
+        .filter(c => c !== 'k' && c !== 't' && ordre.indexOf(c) < ordre.indexOf(zone.mode))
+        .sort((a, b) => ordre.indexOf(b) - ordre.indexOf(a));
+    if (!dessous.length) {
+        return `<div class="cfg-zfilet"><p class="cfg-zfilet-rien">Rien en dessous : ${
+            escapeAttr(modeZone(zone.mode).nom.toLowerCase())}, c'est déjà le plus aidé.</p></div>`;
+    }
+    const coches = filetPropre(zone.filet, zone.mode);
+    const eval_ = !!o.evaluation;
+    return `<div class="cfg-zfilet${eval_ ? ' cfg-zfilet--eval' : ''}">
+        <p class="cfg-zfilet-dit">${eval_
+        ? 'S\'il se trompe deux fois de suite<small>Pas de filet en évaluation : le même déroulé pour toute la classe.</small>'
+        : 'S\'il se trompe deux fois de suite, il peut redescendre à :'}</p>
+        <div class="cfg-zfilet-cases" role="group" aria-label="Où il peut redescendre">${dessous.map(c => {
+        const ici = coches.includes(c);
+        return `<button type="button" class="cfg-zfilet-case${ici ? ' cfg-zfilet-case--ici' : ''}"
+            data-zfilet="${c}" aria-pressed="${ici}"${eval_ ? ' disabled' : ''}><i class="cfg-zfilet-boite"></i><i
+            class="cfg-zfilet-pastille cfg-zone--${c}"></i>${escapeAttr(modeZone(c).nom)}</button>`;
+    }).join('')}</div>
     </div>`;
 }
 
@@ -2178,7 +2244,8 @@ export function rafraichirApercu(racine, zone, q) {
     const hote = racine.closest && racine.closest('[data-exo]');
     boite.innerHTML = apercuAideHtml(params, total,
         (hote && hote.dataset.exo) || (racine.dataset && racine.dataset.exo) || '', i,
-        racine.dataset.role !== 'eleve', { portee, q: qIci });
+        racine.dataset.role !== 'eleve',
+        { portee, q: qIci, evaluation: racine.dataset && racine.dataset.evaluation === '1' });
     // « Autoriser le clavier » ne parle qu'à l'adaptatif : dès qu'il y a des
     // zones écrites, c'est la frise qui décide, et le bouton s'efface.
     //
@@ -2531,8 +2598,11 @@ document.addEventListener('click', (e) => {
             const portee = porteeDe(hote);
             const total = portee.editable.n;
             const params = paramsAide(hote);
+            // UNE FRISE NEUVE PART AVEC SON FILET (remarque 152) ; une frise
+            // déjà écrite garde le sien — ou son absence.
             const zones = lireFrise(params, total, exo, portee.parMarche)
-                || zonesDeDepart(params, total, exo, portee.parMarche);
+                || avecFilet(zonesDeDepart(params, total, exo, portee.parMarche),
+                    modesPossibles(hote.dataset.exo || '', params, total));
             champ.value = ecrireZones(zones);
         }
         return rafraichirApercu(hote);
@@ -3067,7 +3137,7 @@ document.addEventListener('keydown', (e) => {
 
 document.addEventListener('click', (e) => {
     const btn = e.target.closest
-        && e.target.closest('[data-zmode], [data-zsupp], [data-zplus]');
+        && e.target.closest('[data-zmode], [data-zsupp], [data-zplus], [data-zfilet]');
     if (!btn || btn.disabled) return;
     const hote = btn.closest('.cfg-apercu-hote');
     if (!hote) return;
@@ -3077,11 +3147,24 @@ document.addEventListener('click', (e) => {
     const i = zoneChoisie(hote, zones);
     const poss = modesPossibles(hote.dataset.exo || '', paramsAide(hote), total);
 
+    // LE FILET : cocher ou décocher un cran sous la zone (remarque 152).
+    if (btn.dataset.zfilet !== undefined) {
+        const c = btn.dataset.zfilet;
+        // Sous le mode que l'élève VERRA — voir `filetParDefaut`.
+        const haut = modeTenable(zones[i].mode, poss);
+        const avant = filetPropre(zones[i].filet, haut);
+        const apres = avant.includes(c) ? avant.filter(x => x !== c) : [...avant, c];
+        zones[i] = { ...zones[i], filet: filetPropre(apres, haut) };
+        return ecrireZonesSansSauter(hote, zones, i);
+    }
+
     // LE RANG 2 · 3 · 4 · CLAVIER : on désigne, on ne parcourt plus.
     if (btn.dataset.zmode !== undefined) {
         const vise = btn.dataset.zmode;
         if (vise === zones[i].mode || !poss.includes(vise)) return;
-        zones[i] = { ...zones[i], mode: vise };
+        // UN AUTRE MODE, UN AUTRE DESSOUS : le filet repart de son défaut —
+        // « 3 » coché sous un clavier n'a plus de sens sous un « 2 ».
+        zones[i] = { ...zones[i], mode: vise, filet: filetParDefaut(vise, poss) };
         // LA ZONE RESTE LA ZONE, même si sa voisine porte désormais le même
         // mode. Rémy : « ne fusionne pas les zones de la frise. » Elle fondait
         // dans sa voisine, et il fallait la recréer pour continuer à régler.
@@ -3116,7 +3199,7 @@ document.addEventListener('click', (e) => {
     if (source.n < 2) return;
     const prise = Math.floor(source.n / 2);
     zones[i] = { ...source, n: source.n - prise };
-    zones.splice(i + 1, 0, { n: prise, mode: source.mode });
+    zones.splice(i + 1, 0, { n: prise, mode: source.mode, ...(source.filet ? { filet: [...source.filet] } : {}) });
     // ON SE PLACE SUR LA NOUVELLE : c'est elle qu'on vient de créer, donc celle
     // qu'on va régler. La bulle et le rang de boutons parlent d'elle aussitôt.
     ecrireZonesSansSauter(hote, normaliserZones(zones, total), i + 1);
@@ -3136,7 +3219,7 @@ document.addEventListener('click', (e) => {
     // pour tout le catalogue ; « QCM 4 » sur un exercice qui n'a que deux
     // réponses possibles doit donner deux, pas une promesse.
     const poss = modesPossibles(hote.dataset.exo || '', paramsAide(hote), total);
-    const tenables = zones.map(z => ({ ...z, mode: modeTenable(z.mode, poss) }));
+    const tenables = avecFilet(zones.map(z => ({ ...z, mode: modeTenable(z.mode, poss) })), poss);
     ecrireZonesSansSauter(hote, normaliserZones(tenables, total), 0);
 });
 
@@ -3941,6 +4024,9 @@ export function renderGameConfigUI(step, onSave, containerId = 'builder-config-c
         </div>`;
 
     content.classList.toggle('cfg-apercu-hote', aApercuAide(schema));
+    // EN ÉVALUATION, LE FILET NE JOUE PAS (remarque 152) : la grille et les
+    // commandes de la zone le disent, et pour cela elles doivent le savoir.
+    content.dataset.evaluation = evaluation ? '1' : '';
     // DE QUEL EXERCICE ON PARLE. Rémy : « il faut le vrai aperçu ». Le ruban
     // dessinait des rectangles gris — il ne savait rien de l'exercice, donc il
     // ne pouvait rien montrer d'autre. On le lui dit ici, et il va chercher une

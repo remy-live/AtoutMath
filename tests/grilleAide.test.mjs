@@ -15,11 +15,13 @@ import { sansCommentaires } from './helpers.mjs';
 // que ses propres réglages — ni les marches, ni ceux de l'aide.
 import '../js/core/activities/index.js';
 import {
-    deroulePremierCoup, aideAuRang, friseParMarche, PARAMS_AIDE
+    deroulePremierCoup, aideAuRang, friseParMarche, PARAMS_AIDE,
+    etatDepart, etatDeMarche, escalierParMarche, aideSelonEtat, apresReponse, filetAuRang,
+    lireZones, ecrireZones, filetPropre, MODELES_FRISE, zonesDuModele
 } from '../js/core/aide.js';
 import { zoneDeMarche } from '../js/core/progression.js';
 import { getExerciseById, paramSchemaOf } from '../js/data/catalog.js';
-import { apercuAideHtml, porteeDuJeu, marchesDuJeu, partageApresPoignee } from '../js/games/configUI.js';
+import { apercuAideHtml, porteeDuJeu, marchesDuJeu, partageApresPoignee, filetParDefaut } from '../js/games/configUI.js';
 
 const forme = (a) => (a.clavier ? 'k' : String(a.propositions));
 const ligne = (liste) => liste.map(forme).join(' ');
@@ -201,4 +203,108 @@ test('PAS DE POIGNÉE PAR-DESSUS UNE MARCHE VIDE, NI CÔTÉ ÉLÈVE', () => {
     assert.doesNotMatch(html, /data-borne-grille=/);
     const eleve = apercuAideHtml({ repartition: '2:2,3:4,1:k', frise: 'marche' }, 6, PRIO.id, 0, false);
     assert.doesNotMatch(eleve, /data-borne-grille=/);
+});
+
+// ── LE FILET DE « JE DÉFINIS » (remarque 152) ────────────────────────────────
+
+/**
+ * UNE SÉANCE REJOUÉE comme `itemSession` la mène : l'escalier et le filet
+ * remis à zéro au début d'une marche, l'aide de `aideSelonEtat`, le verdict de
+ * `apresReponse` avec le nombre de crans cochés. `rep` : 1 juste du premier
+ * coup, 0 faux, 2 juste au deuxième essai. `etatNul` : une séance notée.
+ */
+function seance(params, total, marcheDe, rep, { etatNul = false } = {}) {
+    let etat = etatDepart();
+    const vus = [];
+    for (let r = 1; r <= total; r++) {
+        const m = marcheDe(r);
+        if (escalierParMarche(params, m) && m.de === r) etat = etatDeMarche(m.n);
+        if (m && m.de === r && etat.filet) etat = { ...etat, filet: null };
+        vus.push(forme(aideSelonEtat(params, etatNul ? null : etat, r, total, m)));
+        const crans = filetAuRang(params, r, total, m);
+        const v = rep[r - 1] ?? 1;
+        etat = apresReponse(etat, { reussi: v !== 0, duPremierCoup: v === 1, crans: crans ? crans.length - 1 : 0 });
+    }
+    return vus.join(' ');
+}
+const SIX = (r) => (r <= 6 ? { de: 1, n: 6 } : { de: 7, n: 6 });
+const GALERE = [1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1];
+
+test('LE FILET : DEUX FAUTES, UN CRAN PLUS BAS PARMI CE QUI EST COCHÉ ; DEUX RÉUSSITES, UN CRAN VERS LA FRISE', () => {
+    const p = { repartition: '2:2,3:4/2,1:k/42', frise: 'marche' };
+    // Questions 3 et 4 ratées : la 5 en deux propositions ; la 5 et la 6
+    // réussies : il remonte, la 6 (clavier sur la frise) se voit en quatre.
+    // La marche 2 repart de la frise.
+    assert.equal(seance(p, 12, SIX, GALERE), '2 2 4 4 2 4 2 2 4 4 4 k');
+    // Qui ne se trompe pas voit la frise, filet ou pas.
+    assert.equal(seance(p, 12, SIX, []), '2 2 4 4 4 k 2 2 4 4 4 k');
+    // Juste au deuxième essai, c'est une faute : « se trompe deux fois de suite ».
+    assert.equal(seance(p, 12, SIX, [1, 1, 2, 2, 1, 1]), '2 2 4 4 2 4 2 2 4 4 4 k');
+});
+
+test('SANS FILET, LA FRISE STRICTE — LES ÉTAPES D\'AVANT, ET LES SÉANCES NOTÉES', () => {
+    const avant = { repartition: '2:2,3:4,1:k', frise: 'marche' };
+    assert.equal(seance(avant, 12, SIX, GALERE), '2 2 4 4 4 k 2 2 4 4 4 k');
+    const p = { repartition: '2:2,3:4/2,1:k/42', frise: 'marche' };
+    assert.equal(seance(p, 12, SIX, GALERE, { etatNul: true }), '2 2 4 4 4 k 2 2 4 4 4 k',
+        'en évaluation, le filet joue — la note mesurerait l\'aide reçue');
+});
+
+test('LE FILET NE DESCEND PAS PLUS BAS QUE CE QUI EST COCHÉ', () => {
+    // Au clavier, « 4 » coché et pas « 2 » : six fautes de suite, et il reste à 4.
+    const p = { repartition: '2:k/4' };
+    assert.equal(seance(p, 6, () => null, [0, 0, 0, 0, 0, 0]), 'k k 4 4 4 4');
+    // Et il remonte après deux réussites, sans avoir à remonter des crans qui n'existent pas.
+    assert.equal(seance(p, 8, () => null, [0, 0, 0, 0, 0, 0, 1, 1]), 'k k 4 4 4 4 4 4');
+    assert.equal(seance({ repartition: '9:k/4' }, 9, () => null, [0, 0, 0, 0, 1, 1, 1]), 'k k 4 4 4 4 k k k');
+});
+
+test('LE FILET S\'ÉCRIT DANS LA ZONE, ET SE RELIT', () => {
+    const z = lireZones({ repartition: '2:2,3:4/2,1:k/42' }, 6);
+    assert.deepEqual(z, [{ n: 2, mode: '2' }, { n: 3, mode: '4', filet: ['2'] }, { n: 1, mode: 'k', filet: ['4', '2'] }]);
+    assert.equal(ecrireZones(z), '2:2,3:4/2,1:k/42');
+    // Une zone d'avant reste sans filet ; un filet vide se garde (strict, mais écrit).
+    assert.equal(ecrireZones(lireZones({ repartition: '2:2,4:4/' }, 6)), '2:2,4:4/');
+    // Rien au-dessus de la zone, ni le clavier, ni « toutes » : seulement des crans plus aidés.
+    assert.deepEqual(filetPropre(['k', 't', '4', '6', '2'], '4'), ['2']);
+    assert.deepEqual(filetPropre(['2', '4'], 'k'), ['4', '2']);
+});
+
+test('LES DEUX MODÈLES DEMANDÉS : « QCM 4, PUIS CLAVIER » ET « CLAVIER »', () => {
+    // Rémy : « dans le modèle ajoute un QCM 4, clavier et un clavier ».
+    assert.ok(MODELES_FRISE.some(m => m.nom === 'QCM 4, puis clavier'));
+    assert.ok(MODELES_FRISE.some(m => m.nom === 'Clavier'));
+    assert.equal(ecrireZones(zonesDuModele('q4k', 6)), '3:4,3:k');
+    assert.equal(ecrireZones(zonesDuModele('k', 6)), '6:k');
+});
+
+test('LE PANNEAU : LES CASES DU FILET SOUS LA ZONE, ET LES HACHURES DE CE QUI EST COCHÉ', () => {
+    const lues = marchesDuJeu(PRIO, 12, { marches: ['1', '2'], repartitionMarches: '' });
+    const portee = porteeDuJeu(PRIO, 12, lues, 'marche', '2:2,3:3/2,1:k/3');
+    const params = { repartition: '2:2,3:3/2,1:k/3', frise: 'marche' };
+    // La zone du clavier choisie : « 3 » coché, « 2 » non.
+    const html = apercuAideHtml(params, 6, PRIO.id, 2, true, { portee });
+    assert.match(html, /data-zfilet="3"\s+aria-pressed="true"/);
+    assert.match(html, /data-zfilet="2"\s+aria-pressed="false"/);
+    // Sous la zone du clavier, seule la rangée 3 est hachurée ; sous la zone à 3, la rangée 2.
+    assert.equal((html.match(/cfg-g-couloir--3/g) || []).length, 2, 'questions 6 et 12');
+    assert.equal((html.match(/cfg-g-couloir--2/g) || []).length, 6, 'questions 3 à 5 et 9 à 11');
+    assert.match(html, /où il peut redescendre/);
+    // En évaluation : les cases grisées, et plus de hachures.
+    const notee = apercuAideHtml(params, 6, PRIO.id, 2, true, { portee, evaluation: true });
+    assert.match(notee, /Pas de filet en évaluation/);
+    assert.match(notee, /data-zfilet="3"\s+aria-pressed="true" disabled/);
+    assert.doesNotMatch(notee, /cfg-g-couloir/);
+    // La zone à deux propositions n'a rien dessous.
+    assert.match(apercuAideHtml(params, 6, PRIO.id, 0, true, { portee }), /c'est déjà le plus aidé/);
+});
+
+test('UNE FRISE NEUVE PART AVEC LE FILET DE L\'ESCALIER, SOUS CE QUE L\'ÉLÈVE VERRA', () => {
+    // Prio-Bot ne fait que trois propositions : sous une zone « 4 » (vue en
+    // trois), le filet ne propose pas « 3 », qui serait le même cran.
+    assert.deepEqual(filetParDefaut('4', ['2', '3', 'k']), ['2']);
+    assert.deepEqual(filetParDefaut('k', ['2', '3', 'k']), ['3', '2']);
+    // Pythagore va jusqu'à quatre : au clavier, 4 puis 2 — les crans de l'escalier.
+    assert.deepEqual(filetParDefaut('k', ['2', '3', '4', 'k']), ['4', '2']);
+    assert.deepEqual(filetParDefaut('2', ['2', '3', '4', 'k']), []);
 });

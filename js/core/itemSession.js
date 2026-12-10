@@ -13,7 +13,7 @@ import { evaluate, hintAt, schemaAt, toChoices } from './items.js';
 import { state } from './state.js';
 import { getWeakTables } from './stats.js';
 import { defaultPolicy } from './policy.js';
-import { etatDepart, apresReponse, escalierParMarche, etatDeMarche } from './aide.js';
+import { etatDepart, apresReponse, escalierParMarche, etatDeMarche, filetAuRang } from './aide.js';
 import { zoneDeMarche } from './progression.js';
 import { laMemeBetiseQuAvant, noterUneQuestion } from './memoireCourte.js';
 import { reponseLisibleDe, valeurLisible } from './reponseLisible.js';
@@ -255,6 +255,13 @@ export class ItemSession {
         this.marche = this._marcheDuRang(rang + 1);
         if (!forcee && escalierParMarche(this.params, this.marche) && this.marche.de === rang + 1) {
             this.escalier = etatDeMarche(this.marche.n);
+        }
+        // LE FILET DE « JE DÉFINIS » REPART DE LA FRISE À CHAQUE MARCHE —
+        // remarque 152 : une notion nouvelle, et l'élève qui calait sur la
+        // précédente retrouve ce que le professeur a écrit. Toute marche, même
+        // courte : ici rien ne monte, on revient seulement à la frise.
+        if (!forcee && this.marche && this.marche.de === rang + 1 && this.escalier && this.escalier.filet) {
+            this.escalier = { ...this.escalier, filet: null };
         }
         let item = null;
         // SI TOUT A DÉJÀ ÉTÉ POSÉ, AU MOINS PAS LA MÊME DEUX FOIS DE SUITE. Un
@@ -802,10 +809,16 @@ export class ItemSession {
         // verdict, pas deux — sinon un élève à deux essais descendrait puis
         // remonterait dans la même question.
         if (result.done && !this.isDemo) {
+            // LE FILET NE DESCEND PAS PLUS BAS QUE CE QUI EST COCHÉ sous la zone
+            // de cette question (remarque 152) : on lui dit combien il y en a.
+            // Le rang et le total sont ceux que lit `activities/choice.js`.
+            const crans = filetAuRang(this.params, this.history.length,
+                Math.max(2, this.nbItems || 10), this.marche || null);
             this.escalier = apresReponse(this.escalier, {
                 reussi: verdict.correct,
                 duPremierCoup: isFirstTry,
-                avecIndice: this.hintIndex > 0
+                avecIndice: this.hintIndex > 0,
+                crans: crans ? crans.length - 1 : 0
             });
             // ET LA MÉMOIRE COURTE S'INSCRIT ICI, AU MÊME ENDROIT ET POUR LA
             // MÊME RAISON : une question conclue est un verdict, pas deux. Un

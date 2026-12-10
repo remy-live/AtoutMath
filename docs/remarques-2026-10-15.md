@@ -14465,3 +14465,35 @@ colonnes donne 8 et 4, les comptes et la barre du dessus suivent, l'escalier se
 redessine (la marche courte monte plus vite : 2 3 3 ⌨) ; tirée au bout, 11 et 1 ;
 trois flèches vers la gauche, 8 et 4 ; la poignée de la BARRE ramène 6 et 6 et la
 grille suit ; l'étape enregistre le partage.
+
+### 152. « Je définis », avec un filet ; deux modèles de plus — 10 décembre
+
+> « et il n'y a pas le mode où je définis mais l'exercice s'adapte si l'élève
+> galère », puis, devant la première maquette (une case unique) : « il faudrait
+> pouvoir cocher les cases non ? », « que conseilles-tu ? », et devant la
+> seconde : « ok et dans le modèle ajoute un QCM 4, clavier et un clavier »
+
+« Je définis » éteignait toute adaptation : un élève qui calait au clavier y
+restait jusqu'au bout de la zone. La frise devient un PLAFOND : deux fautes de
+suite (une bonne réponse au deuxième essai en est une), un cran plus bas parmi ce
+que le professeur a coché sous la zone ; deux réussites du premier coup, un cran
+vers la frise, jamais au-dessus ; à chaque marche, retour à la frise ; en
+évaluation, pas de filet. Conseillé à Rémy, et retenu : le filet se coche ZONE
+PAR ZONE, dans les commandes de la zone — une case de la grille fait 28 × 12
+pixels au téléphone, trop petite pour un doigt.
+
+**Fait (v1385).** Le filet s'écrit dans la zone (« 1:k/32 » : au clavier, peut
+redescendre à 3 puis à 2) ; une frise d'avant, sans barre oblique, reste
+stricte. Une frise neuve part avec les crans de l'escalier sous chaque zone,
+rabattus sur ce que l'élève verra (Prio-Bot : 3 et 2 sous le clavier, 2 sous le
+3). La grille hachure ce qui est coché ; en évaluation, la ligne est grisée et le
+dit. Pythagore suit la même règle (une ligne trouvée au deuxième essai compte
+comme une faute). Deux modèles : « QCM 4, puis clavier » et « Clavier » — cachés,
+comme les autres modèles qui finissent au clavier, quand l'exercice ne se tape
+pas.
+
+`node tools/grilleAide.mjs`, partie 7, au téléphone : « Je définis » donne
+« 2:2,3:3/2,1:k/32 », hachures 001112 dans chaque marche ; « 2 » décoché sous le
+clavier : « 1:k/3 ». Un élève qui rate les questions 3 et 4, par sa porte : en
+entraînement, il voit « 2 2 3 3 2 3 » puis la frise dans la marche 2 ; en
+évaluation, la frise pour tout le monde. Jusqu'au bilan les deux fois.

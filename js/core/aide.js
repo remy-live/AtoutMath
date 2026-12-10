@@ -167,8 +167,39 @@ export function modeVoisin(cle, sens) {
 /** Les zones telles qu'on les écrit dans les réglages : « 3:2,5:4,2:k ». */
 export const ecrireZones = (zones) => (zones || [])
     .filter(z => z && z.n > 0)
-    .map(z => `${Math.max(0, Math.round(z.n))}:${modeZone(z.mode).cle}`)
+    .map(z => `${Math.max(0, Math.round(z.n))}:${modeZone(z.mode).cle}`
+        // Rien ne peut être SOUS deux propositions : pas de barre oblique pour rien.
+        + (Array.isArray(z.filet) && modeZone(z.mode).cle !== '2'
+            ? `/${filetPropre(z.filet, z.mode).join('')}` : ''))
     .join(',');
+
+// ── LE FILET D'UNE ZONE — remarque 152 ──────────────────────────────────────
+//
+// Rémy : « et il n'y a pas le mode où je définis mais l'exercice s'adapte si
+// l'élève galère ». Il n'y en avait pas : « Je définis » éteignait toute
+// adaptation, et un élève qui calait au clavier y restait jusqu'au bout de la
+// zone. La frise devient un PLAFOND : deux fautes de suite, et l'élève descend
+// d'un cran parmi ce que le professeur a COCHÉ sous la zone ; deux réussites du
+// premier coup, et il remonte d'un cran vers la frise — jamais au-dessus.
+//
+// LE FILET SE COCHE ZONE PAR ZONE. Rémy, devant la case unique de la première
+// maquette : « il faudrait pouvoir cocher les cases non ? », puis, entre trois
+// lectures : « que conseilles-tu ? ». Dans les commandes de la zone, de gros
+// boutons — les cases de la grille, à 28 × 12 pixels au téléphone, sont trop
+// petites pour un doigt. Au clavier, on peut ainsi permettre « 4 propositions »
+// sans permettre « 2 ».
+//
+// IL S'ÉCRIT DANS LA ZONE : « 1:k/42 » — une question au clavier, qui peut
+// redescendre à 4 puis à 2. Sans barre oblique, une zone est STRICTE : c'est
+// ainsi que s'écrivaient toutes les frises d'avant, et elles le restent.
+
+/** Les crans qu'une zone de ce mode peut avoir sous elle, du plus haut au plus bas. */
+export function filetPropre(filet, mode) {
+    const ordre = MODES_ZONE.map(m => m.cle);
+    const haut = ordre.indexOf(modeZone(mode).cle);
+    const vus = new Set((filet || []).map(String));
+    return ordre.filter((c, i) => vus.has(c) && c !== 'k' && c !== 't' && i < haut).reverse();
+}
 
 /**
  * LES ZONES ÉCRITES, NORMALISÉES SUR LE TOTAL.
@@ -199,7 +230,13 @@ export function lireZones(params = {}, total = 10) {
     } else {
         zones = texte.split(',').map(part => {
             const [c, m] = part.split(':');
-            return { n: Math.max(0, Math.round(Number(c) || 0)), mode: modeZone(m).cle };
+            // « 3:4/2 » : le filet suit la barre oblique (remarque 152).
+            const [cle, fil] = String(m ?? '').split('/');
+            const mode = modeZone(cle).cle;
+            return {
+                n: Math.max(0, Math.round(Number(c) || 0)), mode,
+                ...(fil !== undefined ? { filet: filetPropre([...fil], mode) } : {})
+            };
         }).filter(z => Number.isFinite(z.n));
     }
     if (!zones.length) return null;
@@ -220,7 +257,8 @@ export function normaliserZones(zones, total) {
         if (pris >= n) break;
         const part = Math.max(0, Math.min(Math.round(z.n) || 0, n - pris));
         if (part === 0 && out.length) continue;
-        out.push({ n: part, mode: modeZone(z.mode).cle });
+        const mode = modeZone(z.mode).cle;
+        out.push({ n: part, mode, ...(Array.isArray(z.filet) ? { filet: filetPropre(z.filet, mode) } : {}) });
         pris += part;
     }
     if (!out.length) out.push({ n: 0, mode: '2' });
@@ -269,7 +307,12 @@ export const MODELES_FRISE = [
     { cle: 'q2', nom: 'QCM 2', parts: [[1, '2']] },
     { cle: 'q4', nom: 'QCM 4', parts: [[1, '4']] },
     { cle: 'q24', nom: 'QCM 2 puis 4', parts: [[1, '2'], [2, '4']] },
-    { cle: 'q24k', nom: 'QCM 2, 4, puis clavier', parts: [[1, '2'], [2, '4'], [1, 'k']] }
+    { cle: 'q24k', nom: 'QCM 2, 4, puis clavier', parts: [[1, '2'], [2, '4'], [1, 'k']] },
+    // Rémy, remarque 152 : « dans le modèle ajoute un QCM 4, clavier et un
+    // clavier ». La moitié en quatre propositions, puis le pavé ; et le pavé
+    // seul, pour une classe qui sait déjà.
+    { cle: 'q4k', nom: 'QCM 4, puis clavier', parts: [[1, '4'], [1, 'k']] },
+    { cle: 'k', nom: 'Clavier', parts: [[1, 'k']] }
 ];
 
 /**
@@ -298,7 +341,8 @@ export function zonesDuModele(cle, total) {
  * rendue telle quelle.
  */
 export function zonesALaLongueur(zones, total) {
-    const parts = (zones || []).filter(z => z && z.n > 0).map(z => [z.n, z.mode]);
+    // Le filet voyage avec sa zone (remarque 152).
+    const parts = (zones || []).filter(z => z && z.n > 0).map(z => [z.n, z.mode, z.filet]);
     return parts.length ? partager(parts, total) : null;
 }
 
@@ -325,13 +369,13 @@ function partager(partsBrutes, total) {
     const parts = partsBrutes.slice(0, n);
     const somme = parts.reduce((s, x) => s + x[0], 0);
     let reste = n;
-    const zones = parts.map(([part, mode], i) => {
+    const zones = parts.map(([part, mode, filet], i) => {
         const apres = parts.length - 1 - i;
         const pris = i === parts.length - 1
             ? reste
             : Math.max(1, Math.min(reste - apres, Math.round(part / somme * n)));
         reste -= pris;
-        return { n: pris, mode };
+        return { n: pris, mode, ...(Array.isArray(filet) ? { filet } : {}) };
     });
     return normaliserZones(zones, n);
 }
@@ -389,27 +433,11 @@ export function repartitionDuMode(params = {}, total = 10) {
  *   `clavier` : la réponse se tape au lieu de se choisir.
  */
 export function aideAuRang(params = {}, rang = 1, total = 10, marche = null) {
-    // LA FRISE D'UNE MARCHE, RÉPÉTÉE À CHACUNE — remarque 150. Le professeur
-    // l'a dessinée sur une marche ; elle se pose sur celle de cette question à
-    // ses proportions (`zonesALaLongueur`), et le rang se compte depuis le
-    // début de la marche. Sans marche — une seule cochée —, l'exercice EST la
-    // marche : la frise s'y pose à ses proportions, comme le panneau la montre.
-    const n0 = Math.max(1, Math.round(Number(total) || 10));
-    const laMarche = marche || { de: 1, n: n0 };
-    const dansLaMarche = friseDeMarche(params, laMarche);
-    if (dansLaMarche) {
-        const local = Math.max(1, Math.min(laMarche.n, Number(rang) - laMarche.de + 1));
-        return aideDeZone(zoneDuRang(dansLaMarche, local).zone.mode);
-    }
     // LA RÉPARTITION ÉCRITE À LA MAIN PASSE AVANT TOUT LE RESTE — voir
     // `repartitionDe`. C'est le professeur qui a décidé ; aucun préréglage
     // n'a d'avis à donner par-dessus.
-    const zones = lireZones(params, total);
-    if (zones) {
-        const n = Math.max(1, Math.round(Number(total) || 10));
-        const r0 = Math.max(1, Math.min(n, Number(rang) || 1));
-        return aideDeZone(zoneDuRang(zones, r0).zone.mode);
-    }
+    const ecrite = zoneEcriteAuRang(params, rang, total, marche);
+    if (ecrite) return aideDeZone(ecrite.mode);
     // SANS FRISE, LE CALENDRIER RECOMMENCE À CHAQUE MARCHE — remarque 146.
     // C'est celui des séances notées (l'adaptatif s'y efface : voir
     // `etatAdaptatif` dans activities/choice.js) : le même pour tous, et dans
@@ -425,6 +453,39 @@ export function aideAuRang(params = {}, rang = 1, total = 10, marche = null) {
         return aideAuRangAuto(params, local, marche.n);
     }
     return aideAuRangAuto(params, rang, total);
+}
+
+/**
+ * LA ZONE DE LA FRISE ÉCRITE OÙ TOMBE CETTE QUESTION, ou `null` sans frise.
+ *
+ * LA FRISE D'UNE MARCHE, RÉPÉTÉE À CHACUNE — remarque 150. Le professeur l'a
+ * dessinée sur une marche ; elle se pose sur celle de cette question à ses
+ * proportions (`zonesALaLongueur`), et le rang se compte depuis le début de la
+ * marche. Sans marche — une seule cochée —, l'exercice EST la marche : la frise
+ * s'y pose à ses proportions, comme le panneau la montre.
+ */
+function zoneEcriteAuRang(params = {}, rang = 1, total = 10, marche = null) {
+    const n0 = Math.max(1, Math.round(Number(total) || 10));
+    const laMarche = marche || { de: 1, n: n0 };
+    const dansLaMarche = friseDeMarche(params, laMarche);
+    if (dansLaMarche) {
+        const local = Math.max(1, Math.min(laMarche.n, Number(rang) - laMarche.de + 1));
+        return zoneDuRang(dansLaMarche, local).zone;
+    }
+    const zones = lireZones(params, total);
+    if (!zones) return null;
+    const r0 = Math.max(1, Math.min(n0, Number(rang) || 1));
+    return zoneDuRang(zones, r0).zone;
+}
+
+/**
+ * LES CRANS DU FILET À CETTE QUESTION : la zone d'abord, puis ce qui est coché
+ * sous elle, du plus haut au plus bas. `null` sans frise ; un seul cran pour une
+ * zone stricte. Voir « LE FILET D'UNE ZONE ».
+ */
+export function filetAuRang(params = {}, rang = 1, total = 10, marche = null) {
+    const z = zoneEcriteAuRang(params, rang, total, marche);
+    return z ? [z.mode, ...filetPropre(z.filet, z.mode)] : null;
 }
 
 /**
@@ -672,6 +733,43 @@ export function etatDeMarche(n) {
  * @param {{reussi:boolean, duPremierCoup?:boolean, avecIndice?:boolean}} reponse
  */
 export function apresReponse(etat, reponse = {}) {
+    const suite = apresReponseEscalier(etat, reponse);
+    return { ...suite, filet: apresReponseFilet(etat && etat.filet, reponse) };
+}
+
+/**
+ * LE FILET APRÈS UNE RÉPONSE — remarque 152. `bas` : de combien de crans
+ * l'élève est descendu sous la frise.
+ *
+ * UNE FAUTE, C'EST AUSSI UNE BONNE RÉPONSE TROUVÉE AU DEUXIÈME ESSAI. Rémy dit
+ * « se trompe deux fois de suite » : l'élève qui hésite, se trompe puis se
+ * reprend, s'est trompé. (L'escalier de l'adaptatif, lui, n'y voit ni preuve
+ * ni raté.) Pour remonter, il faut deux réussites du premier coup, sans
+ * indice — les mêmes que pour monter en adaptatif.
+ *
+ * `reponse.crans` : combien de crans la zone a sous elle. Le filet ne descend
+ * pas plus bas que ce qui est coché — sans quoi il faudrait remonter des crans
+ * qui n'existent pas.
+ */
+export function apresReponseFilet(filet, reponse = {}) {
+    const { reussi, duPremierCoup = true, avecIndice = false, crans } = reponse || {};
+    const f = filet && Number.isInteger(filet.bas) ? filet : { bas: 0, rates: 0, preuves: 0 };
+    const borne = (b) => Math.max(0, Math.min(Number.isInteger(crans) ? crans : 4, b));
+    if (reussi === false || duPremierCoup === false) {
+        const rates = (f.rates || 0) + 1;
+        if (rates >= RATES_POUR_DESCENDRE) return { bas: borne(f.bas + 1), rates: 0, preuves: 0 };
+        return { bas: borne(f.bas), rates, preuves: 0 };
+    }
+    if (avecIndice) return { bas: borne(f.bas), rates: 0, preuves: 0 };
+    const preuves = (f.preuves || 0) + 1;
+    if (preuves >= PREUVES_FILET && f.bas > 0) return { bas: borne(f.bas - 1), rates: 0, preuves: 0 };
+    return { bas: borne(f.bas), rates: 0, preuves };
+}
+
+/** Deux réussites du premier coup pour remonter d'un cran vers la frise. */
+export const PREUVES_FILET = 2;
+
+function apresReponseEscalier(etat, reponse = {}) {
     const e = etat && Number.isInteger(etat.echelon) ? etat : etatDepart();
     const echelon = Math.max(0, Math.min(ECHELONS.length - 1, e.echelon));
     const { reussi, duPremierCoup = true, avecIndice = false } = reponse;
@@ -714,6 +812,14 @@ export function echelonDe(etat) {
  */
 export function aideSelonEtat(params = {}, etat, rang = 1, total = 10, marche = null) {
     if (modeDe(params) !== 'progressive' || affine(params) || !etat) {
+        // LE FILET, SOUS UNE FRISE ÉCRITE — remarque 152. Sans état (une séance
+        // notée : voir `etatAdaptatif`, activities/choice.js), pas de filet :
+        // le même déroulé pour tous.
+        const crans = etat ? filetAuRang(params, rang, total, marche) : null;
+        const bas = etat && etat.filet ? etat.filet.bas : 0;
+        if (crans && crans.length > 1 && bas > 0) {
+            return aideDeZone(crans[Math.min(bas, crans.length - 1)]);
+        }
         return aideAuRang(params, rang, total, marche);
     }
     return plafonnerClavier({ ...echelonDe(etat) }, params);
