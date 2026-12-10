@@ -14402,3 +14402,41 @@ suivante.
 
 Question laissée à Rémy : la frise par marche doit-elle valoir aussi dans les
 autres exercices à marches ? (Aujourd'hui, non.)
+
+### 150. Les marches et l'aide sur un même dessin : la grille fine — 10 décembre
+
+> « je pense que le 3 c'est mieux. Attend avant de maquetter, comment pourrait-on
+> bien lire sur un graphique les marches et l'adaptabilité. ET on est d'accord que
+> pour le mode automatique, pour chaque marche, c'est progressif »
+
+Le « 3 » répond à la question laissée à la remarque 149 : la frise de « Je
+définis » se règle, dans tout exercice à marches, par un interrupteur « Dans chaque
+marche / Sur tout l'exercice ». Pour l'adaptatif : oui, chaque marche de trois
+questions ou plus repart de deux propositions (remarque 146). Deux maquettes en
+image ; à la première : « il faut que les graphiques soient les uns en dessous des
+autres, et les couleurs sont un peu trompeuses, on a un vert pour les étapes mais
+aussi un vert pour QCM 2 » ; à la seconde (trois hauteurs, l'aperçu, l'intitulé au
+survol, les pastilles dans la liste) : « je pense que 1, c'est bien ».
+
+**Fait (v1383).** Une colonne par question : les marches en tête (couleurs CHAUDES,
+plus aucune teinte de l'aide), trois rangées de douze pixels (2 · 4 · clavier).
+En adaptatif, le plein dit ce qu'un élève qui réussit tout voit « au plus tôt »
+(`deroulePremierCoup` : la séance rejouée) et le couloir hachuré, où peut rester un
+élève qui se trompe ; toucher une colonne fait venir la bulle avec la vraie
+question de ce rang. En « Je définis », les bornes se tirent dans la marche qu'on
+règle, les autres la reprennent à leur longueur, pâlies ; « Sur tout l'exercice »
+garde la forme de la frise. Les onglets remplacent les deux cartes ; la liste à
+cocher porte une pastille à la couleur de chaque bande ; au poste, l'intitulé de
+la question paraît au survol. Pythagore garde sa frise dans chaque marche à QCM,
+sans interrupteur, et ses marches sans propositions sont grisées. Une étape
+réglée avant garde sa frise sur tout l'exercice (le défaut du nouveau réglage
+`frise`).
+
+`node tools/grilleAide.mjs`, au téléphone puis au poste : Prio-Bot Calcul en douze
+questions, au plus tôt « 2 2 3 3 ⌨ ⌨ » dans chaque marche (Prio-Bot ne fabrique
+que trois propositions : la grille montre ce que l'élève verra) ; la flèche de la
+bulle sur la colonne 9 à trois pixels près ; la frise « dans chaque marche », une
+borne tirée d'une colonne, puis « sur tout l'exercice » et retour ; l'élève joue la
+séance réglée ainsi et voit « 2 2 2 3 3 ⌨ » dans chacune des deux marches, jusqu'au
+bilan ; Pythagore grisé hors des marches 3 à 5 ; l'intitulé au survol, sous la
+colonne. Zéro erreur de page, zéro fenêtre native.

@@ -87,7 +87,11 @@ try {
             adapte: !!bloc.querySelector('.cfg-prog[data-prog="auto"][aria-pressed="true"]'),
             titre: txt('.cfg-apercu-titre span'),
             frise: (document.querySelector('[data-param="repartition"]') || {}).value,
-            legende: [...bloc.querySelectorAll('.cfg-legendes .cfg-leg')].map(l => l.textContent.replace(/\s+/g, ' ').trim()),
+            // LES ZONES DE LA FRISE, lues aux colonnes de la grille (remarque
+            // 150) : celles de la marche qu'on règle, une fois chacune, avec
+            // leur façon de répondre.
+            legende: [...new Map([...bloc.querySelectorAll('.cfg-g-col[data-zone]:not(.cfg-g-col--echo)')]
+                .map(c => [c.dataset.zone, `zone ${c.dataset.zone} : ${c.dataset.cle}`])).values()],
             bulle: txt('.cfg-bulle-q'), rang: txt('.cfg-bulle-rang'),
             choix: [...bloc.querySelectorAll('.cfg-bulle-choix b')].map(b => b.textContent.trim()),
             pave: !!bloc.querySelector('.cfg-bulle .cfg-bulle-pave')
@@ -116,7 +120,7 @@ try {
     dire(/égalité/i.test(a1.bulle) && a1.choix.length === 2 && a1.choix.every(c => /²/.test(c)),
         'la bulle montre l\'égalité de Pythagore à choisir parmi deux', a1.choix.join(' / '));
     // La zone du pavé : la bulle montre le pavé.
-    await s.page.locator('[data-apercu] .cfg-bande .cfg-zone').last().click();
+    await s.page.locator('[data-apercu] .cfg-g-col[data-zone]:not(.cfg-g-col--echo)').last().click();
     await dormir(300);
     const a2 = await lireBloc();
     dire(a2.pave && /de chaque marche/.test(a2.rang), 'la dernière zone montre le pavé, « de chaque marche »', a2.rang);

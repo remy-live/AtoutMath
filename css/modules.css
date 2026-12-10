@@ -6516,26 +6516,42 @@ html:not(.volet-atelier) #student-config-modal .modal-panel-sm-left {
    revenir à l'adaptatif une fois qu'on a touché un compteur. Deux boutons
    larges, celui qui est actif encadré : on ne les confond pas avec les
    compteurs, qui sont ronds et petits. */
+/* DEUX ONGLETS, PLUS DEUX CARTES — remarque 150. La maquette retenue par Rémy
+   (« je pense que 1, c'est bien ») les range côte à côte, l'actif plein ; la
+   phrase du mode actif passe dessous, une seule fois. Les cartes répétaient
+   leurs deux phrases en permanence, au-dessus d'un dessin qui montre
+   maintenant les deux modes à lui seul. */
 .cfg-progression {
-    display: grid; gap: 8px; margin-bottom: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+    border-radius: 12px; background: var(--bg-app);
+    border: 1.5px solid var(--border, #d7dce5); margin-bottom: 6px;
 }
 .cfg-prog {
-    display: flex; flex-direction: column; gap: 3px; text-align: left;
-    padding: 9px 11px; cursor: pointer;
-    border: 2px solid var(--border, #d7dce5); border-radius: 12px;
-    background: #fff; color: inherit; font: inherit;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 7px 8px; cursor: pointer; min-width: 0;
+    border: none; border-radius: 9px; background: transparent; color: inherit; font: inherit;
 }
 @media (hover: hover) {
-    .cfg-prog:hover { border-color: var(--primary); }
+    .cfg-prog:not(.cfg-prog--ici):hover { background: var(--bg-hover); }
 }
-.cfg-prog--ici {
-    border-color: var(--primary);
-    background: var(--primary-soft, #eceafd);
+.cfg-prog--ici { background: var(--primary); }
+.cfg-prog-nom { font-weight: 800; font-size: .84rem; color: var(--text-main); }
+.cfg-prog--ici .cfg-prog-nom { color: #fff; }
+.cfg-prog-dit { margin: 0 0 10px; font-size: .74rem; line-height: 1.35; color: var(--text-muted); }
+
+/* « DANS CHAQUE MARCHE » / « SUR TOUT L'EXERCICE » — remarque 150, voir
+   `choixPortee`. Plus discret que les onglets : c'est une précision de « Je
+   définis », pas un troisième mode. */
+.cfg-portee { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 8px; }
+.cfg-portee-btn {
+    padding: 6px 8px; border-radius: 9px; cursor: pointer; min-width: 0;
+    border: 1.5px solid var(--border); background: var(--bg-panel);
+    font: inherit; font-size: .8rem; font-weight: 700; color: var(--text-main);
 }
-.cfg-prog-nom { font-weight: 800; font-size: .86rem; color: var(--text-main); }
-.cfg-prog--ici .cfg-prog-nom { color: var(--primary-texte); }
-.cfg-prog-dit { font-size: .71rem; line-height: 1.3; color: var(--text-muted); }
+.cfg-portee-btn--ici {
+    border-color: var(--primary); background: var(--primary-soft, #eceafd);
+    color: var(--primary-texte);
+}
 
 /* LA FRISE DE PROGRESSION — voir `apercuAideHtml` dans games/configUI.js.
    Rémy : « je mettrai plutôt une flèche sous la frise pour naviguer dessus, et
@@ -6602,18 +6618,141 @@ html:not(.volet-atelier) #student-config-modal .modal-panel-sm-left {
    frise telle quelle — bande, bornes, bulle, légende — et l'on n'ajoute ici que
    ce qui lui est propre : les couleurs des marches et le creux d'une marche
    sans question. */
-.cfg-zone--m0 { background: #0ea5e9; }
-.cfg-zone--m1 { background: #10b981; }
-.cfg-zone--m2 { background: #6366f1; }
-.cfg-zone--m3 { background: #f59e0b; }
-.cfg-zone--m4 { background: #ec4899; }
-.cfg-zone--m5 { background: #14b8a6; }
-.cfg-leg--m0 i { background: #0ea5e9; }
-.cfg-leg--m1 i { background: #10b981; }
-.cfg-leg--m2 i { background: #6366f1; }
-.cfg-leg--m3 i { background: #f59e0b; }
-.cfg-leg--m4 i { background: #ec4899; }
-.cfg-leg--m5 i { background: #14b8a6; }
+/* LES MARCHES SONT CHAUDES, L'AIDE EST FROIDE — remarque 150. Rémy, devant la
+   première maquette : « les couleurs sont un peu trompeuses, on a un vert pour
+   les étapes mais aussi un vert pour QCM 2 ». Elles l'étaient : la marche 2
+   était du vert même de « 2 propositions », la 3 l'indigo de « 6 ». Les deux
+   dessins se posent maintenant l'un sur l'autre ; ils ne peuvent plus
+   partager une teinte. Orange, rose, jaune, rouge, ocre, rouille pour les
+   marches ; vert, bleu, violet pour les façons de répondre. */
+.cfg-zone--m0 { background: #f97316; }
+.cfg-zone--m1 { background: #ec4899; }
+.cfg-zone--m2 { background: #eab308; color: #422006; }
+.cfg-zone--m3 { background: #dc2626; }
+.cfg-zone--m4 { background: #a16207; }
+.cfg-zone--m5 { background: #9a3412; }
+.cfg-leg--m0 i { background: #f97316; }
+.cfg-leg--m1 i { background: #ec4899; }
+.cfg-leg--m2 i { background: #eab308; }
+.cfg-leg--m3 i { background: #dc2626; }
+.cfg-leg--m4 i { background: #a16207; }
+.cfg-leg--m5 i { background: #9a3412; }
+
+/* LA PASTILLE DE LA LISTE À COCHER, à la couleur de sa bande. Rémy : « la liste
+   des étapes qui ont la même couleur que les couleurs utilisées ». En creux
+   tant que la marche n'est pas cochée : elle n'a pas de bande. */
+.cfg-puce {
+    flex: 0 0 auto; width: 12px; height: 12px; border-radius: 4px;
+    box-shadow: inset 0 0 0 1.5px var(--border);
+}
+.cfg-puce[class*="cfg-zone--m"] { box-shadow: none; }
+
+/* --- LA GRILLE FINE — remarque 150, voir `grilleHtml` -------------------------
+   Une colonne par question ; en tête les marches, dessous une rangée de douze
+   pixels par façon de répondre. Rémy, devant trois hauteurs : « je pense que
+   1, c'est bien » — quarante pixels pour trois rangées, au lieu de quatre-
+   vingt-seize.
+
+   PAS D'ÉCART DE GRILLE ENTRE LES COLONNES : l'espace est un rembourrage
+   INTÉRIEUR. La colonne k occupe exactement [k/n, (k+1)/n], si bien que les
+   bornes, posées au pourcentage, tombent pile entre deux colonnes. */
+.cfg-scene[data-scene] { --cfg-g-etiq: 30px; }
+/* La flèche de la bulle vise une fraction de la GRILLE, que la colonne des
+   étiquettes décale vers la droite. */
+.cfg-scene[data-scene] .cfg-bulle {
+    --cfg-bulle-x: calc(var(--cfg-g-etiq) + (100% - var(--cfg-g-etiq)) * var(--cfg-bulle-f, .5));
+}
+.cfg-grille {
+    display: grid; grid-template-columns: var(--cfg-g-etiq) minmax(0, 1fr);
+    row-gap: 4px;
+}
+.cfg-g-marches, .cfg-g-cols, .cfg-g-nums {
+    display: grid; grid-template-columns: repeat(var(--cfg-n), minmax(0, 1fr));
+}
+.cfg-g-marche {
+    display: block; min-width: 0; height: 17px; padding: 0 1.5px; box-sizing: border-box;
+    border-radius: 6px; background-clip: content-box; color: #fff;
+}
+.cfg-g-marche b {
+    /* .66rem ET NON .62 : 9,9 px ne se lisent pas d'un coup d'œil au
+       téléphone — la règle des compteurs (tests/navProf.test.mjs). */
+    display: block; padding: 0 6px; line-height: 17px;
+    font-size: .66rem; font-weight: 800; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+}
+.cfg-g-marche--terne { opacity: .42; }
+.cfg-g-etiqs { display: flex; flex-direction: column; gap: 2px; padding-right: 5px; }
+.cfg-g-etiq {
+    display: flex; align-items: center; justify-content: center;
+    height: 12px; border-radius: 4px; color: #fff;
+    font-size: .58rem; font-weight: 900; line-height: 1;
+}
+.cfg-g-etiq .cfg-pave { width: 14px; height: 9px; }
+.cfg-g-cols { position: relative; }
+.cfg-g-col {
+    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    margin: 0; padding: 0 1.5px; border: none; border-radius: 5px;
+    background: none; font: inherit; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+    .cfg-g-col:hover { background: var(--bg-hover); }
+}
+.cfg-g-col:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+/* LA COLONNE CHOISIE EST CERCLÉE : c'est elle que la bulle montre. */
+.cfg-g-col--ici { box-shadow: 0 0 0 2px var(--primary); background: var(--primary-soft, #eceafd); }
+/* Les marches qui REPRENNENT la frise de celle qu'on règle. */
+.cfg-g-col--echo { opacity: .45; }
+.cfg-g-col--sans { cursor: default; }
+/* LE FOND D'UNE CASE VIDE NE S'APPLIQUE QU'À ELLE. Posé sur toutes les cases,
+   il venait APRÈS `.cfg-zone--2` dans la feuille, à force égale, et l'effaçait :
+   le plein du « au plus tôt » sortait blanc — vu sur la première photo. */
+.cfg-g-case { display: block; height: 12px; border-radius: 3px; }
+.cfg-g-case:not([class*="cfg-zone--"]) {
+    background: var(--bg-app); box-shadow: inset 0 0 0 1px var(--border);
+}
+/* LE COULOIR : où peut rester un élève qui se trompe. Hachuré, de la couleur
+   du palier, pour se lire comme « possible » et non comme « prévu ». */
+.cfg-g-case.cfg-g-couloir {
+    box-shadow: none; opacity: .5;
+    background: repeating-linear-gradient(135deg, var(--cfg-c) 0 3px, transparent 3px 6px);
+}
+.cfg-g-couloir--2 { --cfg-c: #10b981; }
+.cfg-g-couloir--3 { --cfg-c: #14b8a6; }
+.cfg-g-couloir--4 { --cfg-c: #3b82f6; }
+.cfg-g-couloir--6 { --cfg-c: #6366f1; }
+.cfg-g-couloir--t { --cfg-c: #a855f7; }
+.cfg-g-couloir--k { --cfg-c: #7c3aed; }
+/* PAS DE PROPOSITIONS DANS CETTE MARCHE (Pythagore 1, 2 et 6). */
+.cfg-g-case.cfg-g-case--sans {
+    box-shadow: none; opacity: .55;
+    background: repeating-linear-gradient(135deg, var(--border) 0 2px, transparent 2px 6px);
+}
+.cfg-g-nums span {
+    text-align: center; font-size: .66rem; line-height: 1; color: var(--text-muted);
+    font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden;
+}
+.cfg-g-nums .cfg-g-num--ici { color: var(--primary-texte); font-weight: 900; }
+/* LA PLAGE QU'ON RÈGLE, et ses bornes. Transparente aux clics : seules les
+   bornes s'attrapent, la colonne dessous reste à portée. Leur prise est plus
+   étroite que sur la barre des marches — une colonne fait vingt-huit pixels au
+   téléphone, et une prise de trente en mangeait la moitié de chaque côté. */
+.cfg-g-bande { position: absolute; top: -3px; bottom: -3px; pointer-events: none; }
+.cfg-g-bande .cfg-borne { pointer-events: auto; width: 18px; margin-left: -9px; }
+.cfg-g-bande .cfg-borne::before { box-shadow: 0 0 0 1.5px var(--text-main); }
+.cfg-g-legende {
+    display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px;
+    font-size: .72rem; color: var(--text-muted);
+}
+.cfg-g-legende span { display: inline-flex; align-items: center; gap: 6px; }
+.cfg-g-leg { display: inline-block; width: 18px; height: 10px; border-radius: 3px; }
+/* LA LÉGENDE EST GRISE : elle dit « plein » et « hachuré », pas une couleur.
+   En bleu, elle se lisait « 4 propositions » — la couleur même d'une rangée. */
+.cfg-g-leg--plein { background: var(--text-muted); }
+.cfg-g-leg--couloir {
+    opacity: .6;
+    background: repeating-linear-gradient(135deg, var(--text-muted) 0 3px, transparent 3px 6px);
+}
 /* UNE MARCHE COCHÉE MAIS SANS QUESTION RESTE VISIBLE, en creux. C'est
    l'information qui manque le plus quand on prépare une séance : « j'ai coché
    douze marches et mis dix questions, donc deux ne passeront pas ». La faire

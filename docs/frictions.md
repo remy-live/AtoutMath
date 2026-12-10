@@ -9542,3 +9542,17 @@ deux** — 19 novembre
 - **Ce qui a coûté** : une course et quatre points rouges qui n'étaient pas des défauts : `.cfg-apercu-titre`, `.cfg-bulle-q`, `.cfg-legendes` existent DEUX fois dans le panneau — la barre des marches au-dessus les emprunte —, et `document.querySelector` répondait pour elle.
 - **Combien de fois** : I
 - **Ce qui manque** : une ligne au § 3 de CLAUDE.md, ou un `s.bloc('aide')` qui rende la racine `[data-apercu]` ; à défaut, toujours partir de `[data-apercu]` ou de `[data-barre-marches]`.
+
+## `paramSchemaOf` rend un schéma amputé, sans rien dire, hors du registre des activités — 10 décembre
+
+- **Ce que je voulais faire** : dans une épreuve, lire les marches de Prio-Bot Calcul (`paramSchemaOf(exo).find(p => p.type === 'marches')`), remarque 150.
+- **Ce qui a coûté** : six épreuves rouges et deux scripts de diagnostic : sans `import '../js/core/activities/index.js'`, le schéma ne contient ni les marches ni les réglages de l'aide — il est simplement plus court, et `find` rend `undefined`. Même famille que l'entrée fermée du registre vide (`getGenerator` → `null`), sous un autre visage : là on avait `null`, ici une liste juste incomplète.
+- **Combien de fois** : II (avec l'entrée du registre vide)
+- **Ce qui manque** : que `tests/helpers.mjs` importe le registre des activités une fois pour toutes ; ou que `paramSchemaOf` jette quand le registre est vide.
+
+## Survoler un élément hors de l'écran le fait défiler, et le défilement ferme l'infobulle — 10 décembre
+
+- **Ce que je voulais faire** : mesurer, au poste, l'intitulé qui paraît au survol d'une colonne de la grille de l'aide (remarque 150).
+- **Ce qui a coûté** : un point rouge qui n'était pas un défaut, et une course : `locator.hover()` fait défiler jusqu'à la colonne, l'écouteur `scroll` (`hideTip`) referme la bulle juste après qu'elle s'est ouverte, et la sonde lit « aucune infobulle ». Une main défile d'abord, puis survole.
+- **Combien de fois** : I
+- **Ce qui manque** : un `s.survoler(sel)` dans `tools/sonde.mjs` qui fasse `scrollIntoViewIfNeeded`, attende que le défilement soit retombé, puis survole.

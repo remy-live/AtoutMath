@@ -38,7 +38,8 @@ import { nomPropose, themesDExercice, domaineDExercice } from '../core/nomDeParc
 import {
     renderGameConfigUI, renderPolicyEditor, conseilEtape, aApercuAide, direLesReglages
 } from '../games/configUI.js';
-import { lireZones, normaliserZones, zonesDuMode, modeZone } from '../core/aide.js';
+import { lireZones, normaliserZones, zonesDuMode, modeZone, deroulePremierCoup } from '../core/aide.js';
+import { zoneDeMarche } from '../core/progression.js';
 import { showToast, showAlert, showConfirm, showModal } from './modal.js';
 import { laZoneDeDepot } from './zoneDeDepotParcours.js';
 
@@ -1363,12 +1364,34 @@ function dureeDeLEtape(exo, step) {
  * n'a pas d'aide réglable (une grille de sudoku n'a ni propositions ni
  * clavier, et une bande vide ne dirait rien).
  */
+/**
+ * LA FRISE « DANS CHAQUE MARCHE » EN MINIATURE — remarque 150. Lue sur
+ * l'exercice entier, la frise d'une marche de six questions posée sur douze
+ * aurait dit « 2, 3 puis sept au clavier » : on rejoue donc la séance
+ * (`deroulePremierCoup`, qui la pose sur chaque marche), et l'on regroupe les
+ * questions voisines qui demandent la même chose.
+ */
+function zonesDeLaSeance(exo, params, total) {
+    const reglage = paramSchemaOf(exo).find(p => p && p.type === 'marches');
+    const formes = deroulePremierCoup(params, total,
+        r => (reglage ? zoneDeMarche(reglage, params, r, total) : null));
+    const zones = [];
+    for (const f of formes) {
+        const cle = f.clavier ? 'k' : (f.propositions === null ? 't' : modeZone(String(f.propositions)).cle);
+        if (zones.length && zones[zones.length - 1].mode === cle) zones[zones.length - 1].n++;
+        else zones.push({ n: 1, mode: cle });
+    }
+    return zones;
+}
+
 function miniBande(exo, step) {
     if (!aApercuAide(paramSchemaOf(exo))) return null;
     const total = Math.max(1, step.nbItems || 10);
     const params = { ...(exo.params || {}), ...(step.overrides || {}) };
     const ecrites = lireZones(params, total);
-    const zones = ecrites || normaliserZones(zonesDuMode(params, total), total);
+    const zones = params.frise === 'marche' && ecrites
+        ? zonesDeLaSeance(exo, params, total)
+        : ecrites || normaliserZones(zonesDuMode(params, total), total);
     const el = document.createElement('span');
     el.className = 'pstep-bande' + (ecrites ? '' : ' pstep-bande--auto');
     el.title = ecrites

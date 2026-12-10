@@ -389,6 +389,18 @@ export function repartitionDuMode(params = {}, total = 10) {
  *   `clavier` : la réponse se tape au lieu de se choisir.
  */
 export function aideAuRang(params = {}, rang = 1, total = 10, marche = null) {
+    // LA FRISE D'UNE MARCHE, RÉPÉTÉE À CHACUNE — remarque 150. Le professeur
+    // l'a dessinée sur une marche ; elle se pose sur celle de cette question à
+    // ses proportions (`zonesALaLongueur`), et le rang se compte depuis le
+    // début de la marche. Sans marche — une seule cochée —, l'exercice EST la
+    // marche : la frise s'y pose à ses proportions, comme le panneau la montre.
+    const n0 = Math.max(1, Math.round(Number(total) || 10));
+    const laMarche = marche || { de: 1, n: n0 };
+    const dansLaMarche = friseDeMarche(params, laMarche);
+    if (dansLaMarche) {
+        const local = Math.max(1, Math.min(laMarche.n, Number(rang) - laMarche.de + 1));
+        return aideDeZone(zoneDuRang(dansLaMarche, local).zone.mode);
+    }
     // LA RÉPARTITION ÉCRITE À LA MAIN PASSE AVANT TOUT LE RESTE — voir
     // `repartitionDe`. C'est le professeur qui a décidé ; aucun préréglage
     // n'a d'avis à donner par-dessus.
@@ -396,13 +408,7 @@ export function aideAuRang(params = {}, rang = 1, total = 10, marche = null) {
     if (zones) {
         const n = Math.max(1, Math.round(Number(total) || 10));
         const r0 = Math.max(1, Math.min(n, Number(rang) || 1));
-        const m = modeZone(zoneDuRang(zones, r0).zone.mode);
-        // AU CLAVIER, ON GARDE QUATRE PROPOSITIONS SOUS LE PAVÉ. Un exercice
-        // qui ne sait pas se répondre au clavier a besoin de quelque chose à
-        // montrer, et c'est ce que faisait déjà l'ancienne troisième phase.
-        return m.clavier
-            ? { propositions: 4, clavier: true }
-            : { propositions: m.propositions, clavier: false };
+        return aideDeZone(zoneDuRang(zones, r0).zone.mode);
     }
     // SANS FRISE, LE CALENDRIER RECOMMENCE À CHAQUE MARCHE — remarque 146.
     // C'est celui des séances notées (l'adaptatif s'y efface : voir
@@ -419,6 +425,83 @@ export function aideAuRang(params = {}, rang = 1, total = 10, marche = null) {
         return aideAuRangAuto(params, local, marche.n);
     }
     return aideAuRangAuto(params, rang, total);
+}
+
+/**
+ * CE QU'UNE ZONE DE LA FRISE DEMANDE.
+ *
+ * AU CLAVIER, ON GARDE QUATRE PROPOSITIONS SOUS LE PAVÉ. Un exercice qui ne
+ * sait pas se répondre au clavier a besoin de quelque chose à montrer, et
+ * c'est ce que faisait déjà l'ancienne troisième phase.
+ */
+function aideDeZone(cle) {
+    const m = modeZone(cle);
+    return m.clavier
+        ? { propositions: 4, clavier: true }
+        : { propositions: m.propositions, clavier: false };
+}
+
+// ── LA FRISE « DANS CHAQUE MARCHE » OU « SUR TOUT L'EXERCICE » ──────────────
+//
+// Rémy, remarque 150, à qui l'on demandait si la frise de « Je définis » devait
+// se régler dans une marche ailleurs que dans Pythagore : « je pense que le 3
+// c'est mieux » — un interrupteur que le professeur choisit, dans les
+// exercices à marches. « Dans chaque marche » : il dessine la frise d'UNE
+// marche, et chacune la reprend à sa longueur. « Sur tout l'exercice » : une
+// seule frise traverse les marches, et l'on peut dire « la marche 1 en QCM, la
+// marche 2 au clavier ».
+//
+// L'ANCIEN SENS RESTE LE DÉFAUT. Une étape enregistrée avant cette remarque
+// n'a pas le réglage, et sa frise courait sur l'exercice entier : elle doit
+// continuer de le faire. Le panneau écrit « marche » quand on passe à « Je
+// définis » dans un exercice à marches — voir `zonesDeDepart`, configUI.js.
+
+/**
+ * La frise se lit-elle dans la marche de cette question ? `marche` : voir
+ * `zoneDeMarche` ; sans marche, on passe l'exercice entier comme une marche.
+ */
+export const friseParMarche = (params = {}, marche = null) =>
+    !!marche && marche.n > 0 && params.frise === 'marche';
+
+/** Les zones de la frise posées sur cette marche, ou `null`. */
+function friseDeMarche(params, marche) {
+    if (!friseParMarche(params, marche)) return null;
+    return zonesALaLongueur(zonesEcrites(params), marche.n);
+}
+
+/**
+ * LE DÉROULÉ D'UN ÉLÈVE QUI RÉUSSIT TOUT DU PREMIER COUP — remarque 150.
+ *
+ * Rémy : « comment pourrait-on bien lire sur un graphique les marches et
+ * l'adaptabilité ». L'adaptatif n'a pas UN déroulé, il en a autant que
+ * d'élèves ; mais il en a un PLUS RAPIDE que tous les autres, celui de l'élève
+ * qui ne se trompe jamais, et tous les autres restent en dessous. C'est ce
+ * déroulé que la grille du panneau dessine en plein, et le couloir hachuré
+ * sous lui dit où peut rester un élève qui se trompe.
+ *
+ * C'EST LA SÉANCE ELLE-MÊME, REJOUÉE. Même remise à zéro au début d'une
+ * marche (`itemSession.next`), même escalier (`aideSelonEtat`, appelé par
+ * `activities/choice.js` avec le même total), même verdict après chaque
+ * question (`apresReponse`). Une frise écrite y passe aussi : l'adaptation
+ * s'efface devant elle, et ce déroulé devient celui de toute la classe.
+ *
+ * @param {(rang:number) => ({de:number, n:number}|null)} marcheDe
+ *   la marche de la question `rang` (1 pour la première) — `zoneDeMarche`
+ * @returns {Array<{propositions:number|null, clavier:boolean}>} une case par question
+ */
+export function deroulePremierCoup(params = {}, total = 10, marcheDe = () => null) {
+    const n = Math.max(1, Math.round(Number(total) || 10));
+    // `totalPrevu` de activities/choice.js : jamais moins de deux.
+    const prevu = Math.max(2, n);
+    let etat = etatDepart();
+    const out = [];
+    for (let r = 1; r <= n; r++) {
+        const marche = marcheDe(r) || null;
+        if (escalierParMarche(params, marche) && marche.de === r) etat = etatDeMarche(marche.n);
+        out.push(aideSelonEtat(params, etat, r, prevu, marche));
+        etat = apresReponse(etat, { reussi: true, duPremierCoup: true });
+    }
+    return out;
 }
 
 function aideAuRangAuto(params = {}, rang = 1, total = 10) {
@@ -885,6 +968,20 @@ export const PARAMS_AIDE = [{
     // `'auto'` laisse le préréglage décider, et reste le défaut.
     id: 'repartition', type: 'text', label: 'Répartition', default: 'auto',
     papier: false, cache: true, groupe: 'aide'
+}, {
+    // OÙ LA FRISE S'APPLIQUE — remarque 150 : « marche » (dessinée sur une
+    // marche, reprise par chacune) ou « exercice » (une seule frise à travers
+    // les marches). Elle n'a pas de champ à elle : c'est l'interrupteur au
+    // pied de la grille qui l'écrit. Le défaut garde le sens des étapes
+    // enregistrées avant — voir `friseParMarche`.
+    id: 'frise', type: 'text', label: 'La frise', default: 'exercice',
+    papier: false, cache: true, groupe: 'aide',
+    // Les libellés ne servent qu'au résumé d'une étape (« La frise : dans
+    // chaque marche ») : aucun menu ne les montre.
+    options: [
+        { value: 'marche', label: 'dans chaque marche' },
+        { value: 'exercice', label: 'sur tout l\'exercice' }
+    ]
 }, {
     // AUTORISER LE CLAVIER, OU NON — la SEULE vis qui reste, et la seule qui
     // servait vraiment.

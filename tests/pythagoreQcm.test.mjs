@@ -197,7 +197,10 @@ test('LE TITRE DIT QUE LA FRISE VAUT DANS CHAQUE MARCHE, ET LA BULLE MONTRE LE J
 
 test('SUR UNE MARCHE PLUS COURTE, LE PANNEAU MONTRE LES PROPORTIONS, COMME LE JEU', () => {
     const html = apercuAideHtml({ aide: 'progressive', repartition: '1:2,2:4,1:k' }, 3, 'geo-pythagore');
-    const zones = (html.match(/class="cfg-zone cfg-zone--/g) || []).length;
+    // LES ZONES SE COMPTENT AUX COLONNES QUI LES PORTENT — remarque 150 : la
+    // frise est devenue une grille, une colonne par question, chacune marquée
+    // de la zone dont elle dépend.
+    const zones = new Set(html.match(/data-zone="\d+"/g) || []).size;
     assert.equal(zones, 3, 'la frise de quatre questions, montrée sur trois, a perdu un palier');
     assert.match(lu(html), /\(3 questions\)/);
 });
