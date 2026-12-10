@@ -14529,3 +14529,49 @@ de Prio-Bot dit « 2 2 3 3 3 ⌨ 2 2 3 3 3 ⌨ », aucun couloir, la phrase remp
 un élève en évaluation, par sa porte, voit exactement ce déroulé et va jusqu'au
 bilan. Partie 7 : les douze formes du journal sont celles que l'élève a vues.
 Partie 5, au bureau : douze pixels entre la bulle et la grille.
+
+### 154. Pythagore à liquide, en marche — 10 décembre
+
+> « tu peux l'améliorer et l'intégrer en marche pour Pythagore où on doit
+> remplir les deux petits carrés » (avec sa page « pythagore-liquide-v6_1 »)
+
+La démonstration qu'on fait en classe avec une maquette et de l'eau : le carré
+de l'hypoténuse, plein, retourné, remplit exactement les deux autres. La page de
+Rémy la simulait (2 500 gouttes, cinq zones convexes) ; l'élève, ici, la fait.
+
+**Fait (v1387).** Une marche « 0. Remplir les deux petits carrés », AVANT
+« Montrer l'hypoténuse » — on voit, puis on nomme. Elle est FACULTATIVE :
+décochée tant qu'on ne la coche pas, pour que les séances déjà prêtes (un
+parcours sans réglage, « progressif », « la 4 et la 6 ») ne changent ni de
+partage, ni de frise, ni de durée. Le mécanisme est commun (`facultative`,
+core/progression.js) : il servira à la prochaine marche ajoutée après coup.
+
+Ce qui change par rapport à la page :
+- la figure suit le doigt (dans la page, elle tournait à rebours : 45° du
+  doigt dans le sens inverse des aiguilles, son curseur lisait 315°) ; au
+  clavier, les flèches ; lâchée à l'envers, elle se pose sur sa pente
+  d'écoulement, une fois ;
+- chaque carré porte sa grille d'unités (3 × 3, 4 × 4, 5 × 5) et son compteur
+  « 6 sur 9 » ; les carrés s'appellent par leur côté, avec les lettres de la
+  question ; la réussite dit « 25 = 16 + 9, donc BC² = AB² + AC² » et nomme
+  l'hypoténuse ;
+- l'eau coule en 9 s au lieu de 28 (goulots plus larges, pesanteur plus forte),
+  et elle ne se TASSE plus : un petit carré plein ferme sa bouche, le surplus
+  attend dans le goulot. Sans cela, le carré servi le premier avalait jusqu'à
+  1 727 gouttes pour 1 600, et l'autre restait aux trois quarts, le grand vide ;
+- un indice quand l'eau ne bouge plus depuis 4 s, tiré de ce qu'elle fait :
+  « Le carré de [QR] est plein : penche la figure du côté du carré de [PQ] » ;
+- les couleurs du thème, clair ou sombre ; plus de ligne de contrôle
+  (« gouttes : … — fuite ! ») ; la boucle s'arrête quand la question s'en va.
+
+Au passage, un défaut de la v1386 vu sur la photo du panneau : « pas de QCM »
+écrit sur deux colonnes se lisait « ıs de QC » au téléphone. Il ne s'écrit plus
+que sur un quart de la grille au moins.
+
+`node tools/bancLiquide.mjs`, sans écran : seize gestes d'élève, dix remplissent
+seuls, six en suivant l'indice. `node tools/pythagoreLiquide.mjs`, au
+téléphone : la marche décochée puis cochée ; le geste suit le doigt ; lâchée à
+190°, posée à 171° ; remplie 10,8 s après le geste ; mal penchée, l'indice vient
+au bout de 10 s, et en le suivant elle se remplit en 5 s ; l'élève par sa porte,
+deux questions au doigt, jusqu'au bilan, deux réussites au journal ; processeur
+ralenti quatre fois : 21 images par seconde, remplie en suivant l'indice.

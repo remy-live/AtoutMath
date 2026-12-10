@@ -23,6 +23,8 @@ import {
 import { poserPaveTactile, sansClavierSysteme, enMajuscules } from '../ui/paveTactile.js';
 import { rendreGlissable, CSS_GLISSER } from '../core/glisserDeposer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
+import { nomsLiquide, indiceEau } from '../core/pythagoreLiquide.js';
+import { monterBassin, CSS_LIQUIDE } from './pythagoreLiquideVue.js';
 
 const SKILL = 'geo.pythagore';
 
@@ -55,6 +57,10 @@ class Pythagore extends BaseGame {
         this.container.innerHTML = `
             <style>
                 ${CSS_GLISSER}
+                ${CSS_LIQUIDE}
+                /* LA MARCHE DE L'EAU (remarque 154) : la toile prend la place
+                   de la figure, et toute la largeur qu'on lui laisse. */
+                .py-figure--eau { flex: 1 1 300px; max-width: 460px; width: 100%; }
                 .py-wrap {
                     display: flex; flex-direction: column; align-items: center; gap: 10px;
                     height: 100%; width: 100%; color: var(--text-main); overflow-y: auto;
@@ -203,6 +209,9 @@ class Pythagore extends BaseGame {
     startGameLoop() { this.poser(); }
 
     poser() {
+        // L'EAU DE LA QUESTION D'AVANT S'ARRÊTE ICI, avant qu'on redessine la
+        // figure : sa boucle tournerait sinon derrière la question suivante.
+        this.quitterLiquide();
         this.rang++;
         this.niveau = niveauPour(this.params, this.rang, this.total);
         this.forme = this.escalier.forme(this.rang);
@@ -215,7 +224,8 @@ class Pythagore extends BaseGame {
         this.chercher = this.niveau.id === 5 || (this.niveau.id === 6 && this.rng.bool(0.5))
             ? this.rng.pick(this.infos.cathetes).nom : null;
         this.consigneEl.textContent = this.niveau.consigne;
-        this.dessinerFigure();
+        // La marche de l'eau dessine sa propre figure : une toile qui tourne.
+        if (this.niveau.cle !== 'liquide') this.dessinerFigure();
         this.monterNiveau();
         this.note('');
         return true;
@@ -339,11 +349,86 @@ class Pythagore extends BaseGame {
         if (this.pave) { this.pave.detruire(); this.pave = null; }
         this.champVise = null;
         switch (this.niveau.cle) {
+            case 'liquide': return this.monterLiquide();
             case 'hypotenuse': return this.monterHypotenuse();
             case 'phrase': return this.monterPhrase();
             case 'egalite': return this.monterEgalite();
             default: return this.monterCalcul();
         }
+    }
+
+    // Niveau 0 : remplir les deux petits carrés avec l'eau du grand.
+    //
+    // Rémy : « tu peux l'améliorer et l'intégrer en marche pour Pythagore où
+    // on doit remplir les deux petits carrés » (remarque 154). Il n'y a pas de
+    // mauvaise réponse à cliquer : l'élève tourne la figure jusqu'à ce que les
+    // deux petits carrés soient pleins et que le grand soit vide. Lâchée à
+    // l'envers, elle se pose sur sa pente ; si un petit carré s'est rempli
+    // avant l'autre, l'eau attend au-dessus de lui, et l'indice dit de quel
+    // côté pencher (core/pythagoreLiquide.js, `PLAFOND` et `indiceEau`).
+    monterLiquide() {
+        const noms = nomsLiquide(this.t.sommets, this.t.angleDroit);
+        this.noms = noms;
+        this.figureEl.innerHTML = '';
+        this.figureEl.classList.add('py-figure--eau');
+        this.zoneEl.innerHTML = `
+            <p class="pyl-dit">Au doigt, à la souris, ou avec les flèches du clavier.</p>
+            <p class="pyl-compte" data-eau-compte aria-live="polite"></p>`;
+        const compteEl = this.zoneEl.querySelector('[data-eau-compte]');
+        const rangIci = this.rang;
+        const encore = () => this.isRunning && this.rang === rangIci && !this.repondu;
+        let compte = { a: 0, b: 0, c: 25 };
+        const debut = performance.now();
+        let bouge = debut, ditA = 0;
+        this.bassin = monterBassin(this.figureEl, {
+            lettres: noms.lettres,
+            cotes: { a: noms.a, b: noms.b, c: noms.c },
+            miroir: this.rng.bool(0.5),
+            graine: this.rng.int(1, 1e6),
+            interactif: !this.isDemo,
+            surCompte: (c) => {
+                compte = c;
+                bouge = performance.now();
+                compteEl.textContent = `[${noms.a}] : ${c.a} sur 9 · [${noms.b}] : ${c.b} sur 16 · `
+                    + `[${noms.c}] : ${c.c} sur 25`;
+            },
+            surRempli: () => {
+                this.note(`✅ L'eau du carré de [${noms.c}] remplit exactement les carrés de [${noms.b}] `
+                    + `et de [${noms.a}] : 25 = 16 + 9, donc ${noms.c}² = ${noms.b}² + ${noms.a}². `
+                    + `[${noms.c}], le côté en face de l'angle droit, est l'HYPOTÉNUSE.`, 'ok');
+                if (this.isDemo) return;
+                this.gagner(`Remplir les deux petits carrés de ${this.t.nom}`, 'rempli', 6);
+                setTimeout(() => { if (this.isRunning && this.rang === rangIci) this.poser(); }, 3200);
+            }
+        });
+        // UN INDICE QUAND L'EAU NE BOUGE PLUS, tiré de ce qu'elle fait — jamais
+        // la réponse. Le premier écrit disait, au bout de 25 s, « retournée
+        // bien à plat, la figure garde un film d'eau » : mesuré au doigt
+        // (sonde, 390 px), l'eau restait en réalité du côté du petit carré
+        // DÉJÀ plein. Il fallait dire de quel côté pencher. Et mesuré sous un
+        // processeur quatre fois plus lent, le retournement dure plus
+        // longtemps, l'eau se partage moins bien (8 sur 9, 16 sur 16, un
+        // carreau en haut) et ne bouge plus au bout de 6 s : attendre vingt
+        // secondes, c'était en laisser quatorze à regarder une figure figée.
+        // L'indice vient donc quand les carreaux n'ont pas changé depuis 4 s,
+        // et revient au plus toutes les 12 s.
+        this.indicesEau = [setInterval(() => {
+            if (!encore()) return;
+            const t = performance.now();
+            const fige = t - bouge > 4000 && t - debut > 8000;
+            if ((fige || t - debut > 20000) && t - ditA > 12000) {
+                this.note(indiceEau(compte, noms));
+                ditA = t;
+            }
+        }, 1000)];
+    }
+
+    /** Arrête l'eau : la boucle, les indices, la place réservée à la toile. */
+    quitterLiquide() {
+        if (this.bassin) { this.bassin.detruire(); this.bassin = null; }
+        (this.indicesEau || []).forEach(clearInterval);
+        this.indicesEau = [];
+        if (this.figureEl) this.figureEl.classList.remove('py-figure--eau');
     }
 
     // Niveau 1 : cliquer l'hypoténuse.
@@ -841,6 +926,18 @@ class Pythagore extends BaseGame {
         if (!this.t) this.poser();
         if (!await robot.pause(500)) return fin();
 
+        // LA MARCHE DE L'EAU SE MONTRE EN LA FAISANT : le robot retourne la
+        // figure, la berce, et l'on regarde couler.
+        if (this.niveau.cle === 'liquide' && this.bassin) {
+            cur.say('Le grand carré est plein d\'eau. Je retourne la figure, puis je la berce un peu…', this.figureEl);
+            this.bassin.auto();
+            if (!await robot.pause(11000)) return fin();
+            cur.say(`Les deux petits carrés sont pleins, le grand est vide : 25 = 16 + 9. `
+                + `Le carré de l'hypoténuse vaut la somme des carrés des deux autres côtés.`, this.figureEl);
+            if (!await robot.pause(DEMO_SPEED.between)) return fin();
+            return fin();
+        }
+
         // Quel que soit le niveau, le robot commence par LE geste fondateur :
         // trouver l'angle droit, puis le côté d'en face.
         const carre = this.figureEl.querySelector('.py-angle');
@@ -877,6 +974,7 @@ class Pythagore extends BaseGame {
     }
 
     destroy() {
+        this.quitterLiquide();
         if (this.demoGate) { this.demoGate.destroy(); this.demoGate = null; }
         if (this.pave) { this.pave.detruire(); this.pave = null; }
         super.destroy();

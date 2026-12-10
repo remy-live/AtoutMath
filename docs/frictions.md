@@ -9556,3 +9556,10 @@ deux** — 19 novembre
 - **Ce qui a coûté** : un point rouge qui n'était pas un défaut, et une course : `locator.hover()` fait défiler jusqu'à la colonne, l'écouteur `scroll` (`hideTip`) referme la bulle juste après qu'elle s'est ouverte, et la sonde lit « aucune infobulle ». Une main défile d'abord, puis survole.
 - **Combien de fois** : II — le même jour, remarque 151 : `page.mouse.down()` aux coordonnées de `boundingBox()` d'une poignée restée AU-DESSUS de l'écran (la barre des marches, au téléphone) ; le doigt s'est posé à une ordonnée négative, sur le voile de la fenêtre, qui s'est fermée — et la sonde a lu « la grille a disparu ».
 - **Ce qui manque** : un `s.survoler(sel)` et un `s.tirer(sel, dx)` dans `tools/sonde.mjs` qui fassent `scrollIntoViewIfNeeded`, attendent que le défilement soit retombé, puis survolent ou tirent — et qui JETTENT si le centre de l'élément n'est pas dans la fenêtre.
+
+## Le Python du conteneur ne sait plus ouvrir une image — 10 décembre
+
+- **Ce que je voulais faire** : poser côte à côte quatre photos de la sonde (la marche de l'eau au téléphone, remarque 154) pour les envoyer d'un seul envoi.
+- **Ce qui a coûté** : un essai perdu — `from PIL import Image` tombe sur `cannot import name '_imaging'` : le paquet Python est là, sa partie compilée non. On envoie alors les photos une à une.
+- **Combien de fois** : I
+- **Ce qui manque** : un `node tools/planche.mjs <image…> <sortie.png>` qui assemble des PNG par Playwright (une page, des `<img>`, une photo), puisque le navigateur, lui, est toujours là.

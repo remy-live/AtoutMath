@@ -22,7 +22,7 @@ import { texteDeChoix } from '../core/apercuChoix.js';
 // lequel on est passé. Voir `majDuo`.
 import { seuilPourPart, partDe } from '../core/reglagesGroupes.js';
 import {
-    groupesDeMarches, marchesCochees, decoupeMarches, lireLongueurs, ecrireLongueurs,
+    groupesDeMarches, marchesCochees, marchesParDefaut, decoupeMarches, lireLongueurs, ecrireLongueurs,
     PLIER_AU_DELA,
     poserBorne as poserBorneMarches, motsDeCoupe,
     cleParMarche, lireParMarche, ecrireParMarche, valeurParMarche
@@ -1187,7 +1187,11 @@ export function fieldHtml(param, value, options = {}) {
     // connaît le nombre de questions du moment.
     if (param.type === 'marches') {
         const liste = param.marches || [];
-        const coches = new Set((Array.isArray(value) ? value : liste.map(m => m.id)).map(String));
+        // Rien d'enregistré : tout est coché, SAUF les marches facultatives
+        // (`marchesParDefaut`, remarque 154) — sans quoi la case dirait une
+        // marche que l'exercice ne jouera pas.
+        const coches = new Set((Array.isArray(value) ? value
+            : marchesParDefaut(liste).map(m => m.id)).map(String));
         const groupes = groupesDeMarches(liste, param.groupes || {});
         // LE RANG DE CHAQUE MARCHE DANS LA PROGRESSION ENTIÈRE. Il sert à
         // l'en-tête d'un groupe replié, qui ne disait que son nom — Rémy :
@@ -1926,14 +1930,17 @@ function grilleHtml(g) {
     const debuts = new Set(marches.map(m => m.de));
     // « PAS DE QCM », ÉCRIT SUR LES COLONNES HACHURÉES — remarque 153. Les
     // hachures grises le suggéraient sans le dire (les marches 1, 2 et 6 de
-    // Pythagore). Écrit sur deux colonnes ou plus : sur une seule, il ne tient
-    // pas, et l'infobulle de la colonne le dit.
+    // Pythagore). Écrit sur un QUART de la grille au moins — trois colonnes sur
+    // douze : sur deux, au téléphone, il en faut 75 px et la grille en donne
+    // 66, et on lisait « ıs de QC » (photo de la sonde, remarque 154). Plus
+    // court, l'infobulle de la colonne le dit.
     const sansQcm = [];
+    const assez = Math.max(2, Math.ceil(colonnes.length / 4));
     for (let k = 0; k < colonnes.length;) {
         if (colonnes[k].cle) { k++; continue; }
         let f = k;
         while (f < colonnes.length && !colonnes[f].cle) f++;
-        if (f - k >= 2) sansQcm.push(`<span class="cfg-g-sans" style="left:${pc(k)};width:${pc(f - k)}"><b>pas de QCM</b></span>`);
+        if (f - k >= assez) sansQcm.push(`<span class="cfg-g-sans" style="left:${pc(k)};width:${pc(f - k)}"><b>pas de QCM</b></span>`);
         k = f;
     }
 

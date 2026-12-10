@@ -101,9 +101,25 @@ export function normaliserMarches(brutes) {
             // l'hypoténuse du doigt (mesuré, remarque 145). Une marche qui
             // porte `apercu` le dit elle-même. Absent, la clé n'existe pas :
             // rien ne change pour les autres listes.
-            ...(m.apercu ? { apercu: String(m.apercu) } : {})
+            ...(m.apercu ? { apercu: String(m.apercu) } : {}),
+            // UNE MARCHE AJOUTÉE APRÈS COUP NE SE COCHE PAS TOUTE SEULE. Rémy a
+            // des séances prêtes — « les marches 4 et 6 », ou toutes — et une
+            // marche neuve glissée dans la liste changerait leur partage, leur
+            // frise et leur durée sans qu'il l'ait demandé. `facultative` la
+            // laisse décochée par défaut, et dans tout ce qui se relit d'avant
+            // elle (un parcours sans `marches`, un `niveau` d'avant les cases).
+            // On la coche ; elle ne s'impose pas. Première : « Remplir les
+            // deux petits carrés » de Pythagore (remarque 154).
+            ...(m.facultative ? { facultative: true } : {})
         };
     });
+}
+
+/** Les marches cochées quand on n'a rien dit : toutes, sauf les facultatives. */
+export function marchesParDefaut(toutes) {
+    const liste = normaliserMarches(toutes);
+    const ordinaires = liste.filter(m => !m.facultative);
+    return ordinaires.length ? ordinaires : liste;
 }
 
 /**
@@ -116,7 +132,8 @@ export function normaliserMarches(brutes) {
  * ON NE REND JAMAIS UNE LISTE VIDE. Tout décocher est un geste qu'on fait en
  * passant — pour tout recocher ensuite —, et un exercice sans aucune marche
  * n'aurait rien à poser. On retombe alors sur la progression entière, ce qui
- * est aussi ce que dit le défaut.
+ * est aussi ce que dit le défaut — sans les marches FACULTATIVES, qu'on ne
+ * joue que cochées (`marchesParDefaut`).
  *
  * @param {Object} params    les réglages
  * @param {Array}  toutes    la liste du générateur (normalisée ou brute)
@@ -124,20 +141,24 @@ export function normaliserMarches(brutes) {
  *   cases : `{ cle: 'etape', groupes: true }` — voir l'en-tête.
  */
 export function marchesCochees(params, toutes, ancien = {}) {
-    const liste = normaliserMarches(toutes);
-    if (!liste.length) return [];
+    const tout = normaliserMarches(toutes);
+    if (!tout.length) return [];
     const p = params || {};
     const garder = (ids) => {
         const vus = new Set(ids.map(String));
-        const out = liste.filter(m => vus.has(m.id));
-        return out.length ? out : liste;
+        const out = tout.filter(m => vus.has(m.id));
+        return out.length ? out : marchesParDefaut(tout);
     };
 
     if (Array.isArray(p.marches)) {
         // Un tableau vide est un état de travail, pas une demande : voir
         // ci-dessus.
-        return p.marches.length ? garder(p.marches) : liste;
+        return p.marches.length ? garder(p.marches) : marchesParDefaut(tout);
     }
+
+    // Tout ce qui suit relit un réglage d'AVANT les cases : une marche
+    // facultative n'existait pas quand il a été écrit.
+    const liste = marchesParDefaut(tout);
 
     // --- LES RÉGLAGES D'AVANT LES CASES -------------------------------------
     const cle = ancien.cle;
@@ -501,7 +522,8 @@ export function paramMarches({ marches = [], groupes = {}, mot = 'marche', ancie
         // garde entier pour le professeur. Ce qui a été préparé continue de
         // s'appliquer : ce qu'on cache n'est pas ce qu'on oublie.
         prof: partage,
-        default: liste.map(m => m.id),
+        // Les marches facultatives restent décochées : voir `normaliserMarches`.
+        default: marchesParDefaut(liste).map(m => m.id),
         marches: liste,
         groupes,
         mot,

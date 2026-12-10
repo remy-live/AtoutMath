@@ -67,6 +67,13 @@ test('PYTHAGORE : « ICI LA 7 » DANS LA BULLE, « PAS DE QCM » SUR LES COLONNE
         portee.editable.n, py.id, 0, true, { portee });
     assert.match(html, /Question 1 de chaque marche à QCM <i class="cfg-bulle-ici">· ici la 7<\/i>/);
     assert.equal((html.match(/<b>pas de QCM<\/b>/g) || []).length, 1, 'les marches 1 et 2, d\'un seul tenant');
+    // DEUX COLONNES SUR DOUZE NE SUFFISENT PAS : au téléphone, on lisait
+    // « ıs de QC » (remarque 154). La 6 seule, en deux questions, se tait.
+    const lues2 = marchesDuJeu(py, 12, { marches: ['3', '6'], repartitionMarches: '10,2' });
+    const portee2 = porteeDuJeu(py, 12, lues2, undefined, '1:2,4:4,1:k');
+    const html2 = apercuAideHtml({ repartition: '1:2,4:4,1:k', marches: ['3', '6'] },
+        portee2.editable.n, py.id, 0, true, { portee: portee2 });
+    assert.equal((html2.match(/<b>pas de QCM<\/b>/g) || []).length, 0, 'écrit sur deux colonnes, il est coupé');
 });
 
 test('LA FORME VUE PART AVEC LA RÉPONSE, JUSQU\'AU JOURNAL', () => {

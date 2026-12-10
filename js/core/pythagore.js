@@ -57,6 +57,14 @@ export const TRIPLETS = [
 const LETTRES = ['ABC', 'DEF', 'MNP', 'RST', 'IJK', 'EFG', 'KLM', 'PQR'];
 
 export const NIVEAUX = [
+    // AVANT TOUT, LE VOIR. Rémy : « tu peux l'améliorer et l'intégrer en
+    // marche pour Pythagore où on doit remplir les deux petits carrés »
+    // (remarque 154, sa page « Pythagore à liquide »). L'eau du carré de
+    // l'hypoténuse remplit exactement les deux autres : c'est la découverte,
+    // et la phrase du cours (marche 2) n'en sera que la mise en mots. Son
+    // identifiant est 0 pour que les six autres gardent leur numéro — Rémy
+    // parle de « la marche 4 et 6 ».
+    { id: 0, cle: 'liquide', label: 'Remplir les deux petits carrés', consigne: 'Tourne la figure pour que l’eau du grand carré remplisse les deux petits.' },
     { id: 1, cle: 'hypotenuse', label: 'Montrer l\'hypoténuse', consigne: 'Clique le côté qui est l\'hypoténuse.' },
     { id: 2, cle: 'phrase', label: 'La phrase du théorème', consigne: 'Remets le théorème dans l\'ordre.' },
     { id: 3, cle: 'egalite', label: 'Écrire l\'égalité', consigne: 'Écris l\'égalité de Pythagore pour ce triangle.' },
@@ -65,7 +73,13 @@ export const NIVEAUX = [
     { id: 6, cle: 'redaction', label: 'Rédiger en entier', consigne: 'Rédige : Je sais que, Or, Donc — avec le calcul.' }
 ];
 
-export const niveauDe = (n) => NIVEAUX.find(x => x.id === Number(n)) || NIVEAUX[0];
+// UN NIVEAU INCONNU REPART DE LA MARCHE 1, pas de la 0 : `Number(null)` et
+// `Number('')` valent 0, et un réglage absent ne doit pas devenir la marche
+// facultative de l'eau.
+export const niveauDe = (n) => {
+    const k = n === null || n === undefined || String(n).trim() === '' ? NaN : Number(n);
+    return NIVEAUX.find(x => x.id === k) || NIVEAUX.find(x => x.id === 1);
+};
 
 /**
  * LES SIX MARCHES, TELLES QUE LE PANNEAU LES COCHE.
@@ -93,6 +107,9 @@ export const niveauDe = (n) => NIVEAUX.find(x => x.id === Number(n)) || NIVEAUX[
 // la 3 et la 6 répondaient « Calcule NP. », ce que l'élève n'y fait pas.
 const consigneDe = (id) => niveauDe(id).consigne;
 export const MARCHES_PYTHAGORE = [
+    // FACULTATIVE : décochée tant qu'on ne la coche pas — les séances déjà
+    // prêtes ne changent pas (core/progression.js, `marchesParDefaut`).
+    { id: '0', nom: '0. Remplir les deux petits carrés', apercu: consigneDe(0), facultative: true },
     { id: '1', nom: '1. Montrer l’hypoténuse', apercu: consigneDe(1) },
     { id: '2', nom: '2. La phrase du théorème', apercu: consigneDe(2) },
     { id: '3', nom: '3. Écrire l’égalité', apercu: consigneDe(3) },

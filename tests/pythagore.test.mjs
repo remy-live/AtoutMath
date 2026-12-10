@@ -139,8 +139,11 @@ test('la rédaction complète a ses trois lignes, et aucun trou', () => {
     }
 });
 
-test('six niveaux, du doigt vers la rédaction', () => {
-    assert.equal(NIVEAUX.length, 6);
+test('sept niveaux : l\'eau, puis du doigt vers la rédaction', () => {
+    // La marche 0, remarque 154 : remplir les deux petits carrés avec l'eau
+    // du grand. Facultative — voir tests/pythagoreLiquide.test.mjs.
+    assert.equal(NIVEAUX.length, 7);
+    assert.equal(niveauDe(0).cle, 'liquide');
     assert.equal(niveauDe(1).cle, 'hypotenuse');
     assert.equal(niveauDe(6).cle, 'redaction');
     assert.equal(niveauDe(99).cle, 'hypotenuse', 'niveau inconnu : on repart du début');
@@ -175,7 +178,9 @@ test('toutes cochées, l\'escalier monte du doigt à la rédaction', () => {
     for (const n of [6, 10, 12, 20, 30]) {
         const e = escalier({}, n);
         assert.equal(e[0], 1, `${n} questions : ne commence pas au niveau 1`);
-        assert.equal(e[n - 1], NIVEAUX.length, `${n} questions : ne finit pas à la rédaction`);
+        // Par son NOM : la marche 0 de l'eau (facultative) fait que le nombre
+        // de niveaux n'est plus l'identifiant du dernier.
+        assert.equal(niveauDe(e[n - 1]).cle, 'redaction', `${n} questions : ne finit pas à la rédaction`);
         assert.deepEqual(e, [...e].sort((a, b) => a - b), `${n} questions : l'escalier redescend`);
     }
 });

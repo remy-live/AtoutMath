@@ -53,8 +53,11 @@ try {
     }), CASE);
     const avant = await lire();
     console.log('   cases :', avant.cases.map(c => `${c.coche ? '☑' : '☐'} ${c.mot}`).join(' · '));
-    dire(avant.cases.length === 6, 'six cases, une par marche', `${avant.cases.length}`);
-    dire(avant.cases.every(c => c.coche), 'toutes cochées au départ — l\'ancien « progressif »');
+    // SEPT CASES depuis la remarque 154 : la marche 0 de l'eau, FACULTATIVE —
+    // décochée au départ, pour que « progressif » dise toujours les six.
+    dire(avant.cases.length === 7, 'sept cases, une par marche', `${avant.cases.length}`);
+    dire(avant.cases.filter(c => c.v !== '0').every(c => c.coche) && !avant.cases.find(c => c.v === '0').coche,
+        'les six cochées au départ — l\'ancien « progressif » —, la marche de l\'eau non');
     dire(!avant.menuNiveau, 'plus de menu « Niveau »');
 
     // LA BULLE DE CHAQUE MARCHE DIT CE QUE L'ÉLÈVE FERA À L'ÉCRAN. Le
