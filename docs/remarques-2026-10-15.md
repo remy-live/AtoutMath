@@ -14497,3 +14497,35 @@ pas.
 clavier : « 1:k/3 ». Un élève qui rate les questions 3 et 4, par sa porte : en
 entraînement, il voit « 2 2 3 3 2 3 » puis la frise dans la marche 2 ; en
 évaluation, la frise pour tout le monde. Jusqu'au bilan les deux fois.
+
+### 153. La grille en évaluation, trois retouches, la forme vue — 10 décembre
+
+> « Quel est ton avis ? », sur quatre idées maquettées, puis : « ok ça
+> n'alourdit pas l'ergonomie ? »
+
+Conseillé à Rémy, et retenu : faire tout de suite la première et la troisième
+idée, commencer d'enregistrer la forme vue (la moitié de la quatrième), garder la
+deuxième pour plus tard, avec une maquette des marches en creux. L'ergonomie ne
+s'alourdit pas : la phrase sous les onglets est REMPLACÉE plutôt qu'un bandeau
+ajouté, le vide sous la bulle disparaît, et l'enregistrement ne se voit pas.
+
+**Fait (v1386).**
+- En séance notée, « L'exercice s'adapte » ne s'adaptait déjà plus (le moteur
+  passe un état nul) — mais la grille montrait encore le chemin « au plus tôt »
+  et le couloir hachuré. Elle montre maintenant le calendrier fixe, sans
+  hachures ni légende, et la phrase dit : « En séance notée, il ne s’adapte pas :
+  le même déroulé pour toute la classe. » Pythagore aussi.
+- La bulle dit « · ici la 7 » quand la question de la frise se répète dans
+  chaque marche ; le vide sous la bulle est une réserve MESURÉE qui ne fait que
+  grandir (sans quoi la grille sautait d'une question à l'autre) ; « pas de
+  QCM » s'écrit sur les colonnes hachurées quand il y en a deux ou plus de
+  suite.
+- Chaque réponse enregistre la forme que l'élève avait sous les yeux (« 2 »,
+  « 3 », « 4 » propositions, ou « k » pour le clavier). Rien ne se voit : c'est
+  la donnée qu'il faudra pour montrer la grille dans le suivi.
+
+`node tools/grilleAide.mjs`, partie 8, au téléphone : en évaluation, la grille
+de Prio-Bot dit « 2 2 3 3 3 ⌨ 2 2 3 3 3 ⌨ », aucun couloir, la phrase remplacée ;
+un élève en évaluation, par sa porte, voit exactement ce déroulé et va jusqu'au
+bilan. Partie 7 : les douze formes du journal sont celles que l'élève a vues.
+Partie 5, au bureau : douze pixels entre la bulle et la grille.

@@ -6762,6 +6762,19 @@ html:not(.volet-atelier) #student-config-modal .modal-panel-sm-left {
     box-shadow: none; opacity: .55;
     background: repeating-linear-gradient(135deg, var(--border) 0 2px, transparent 2px 6px);
 }
+/* « PAS DE QCM », posé sur les colonnes hachurées (remarque 153). */
+.cfg-g-sans {
+    position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; overflow: hidden;
+}
+.cfg-g-sans b {
+    font-size: .66rem; font-weight: 800; color: var(--text-muted); white-space: nowrap;
+    background: var(--bg-panel); padding: 1px 6px; border-radius: 5px;
+}
+/* « · ici la 7 », dans la bulle : en clair, pas en capitales. */
+.cfg-bulle-ici { font-style: normal; text-transform: none; letter-spacing: 0; color: var(--text-muted); font-weight: 700; }
+/* EN SÉANCE NOTÉE, la phrase sous les onglets change de ton : elle prévient. */
+.cfg-prog-dit--eval { color: var(--warning-texte, #92400e); font-weight: 700; }
 .cfg-g-nums span {
     text-align: center; font-size: .66rem; line-height: 1; color: var(--text-muted);
     font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden;

@@ -378,6 +378,8 @@ export const state = {
             // TROUVÉE PAR ÉLIMINATION — voir itemSession.submit. Absent
             // ailleurs, comme le thème.
             ...(a.parElimination ? { parElimination: true } : {}),
+            // LA FORME VUE — voir itemSession.submit (remarque 153).
+            ...(a.forme ? { forme: String(a.forme) } : {}),
             // UNE ERREUR DE MÉMOIRE (une paire du Memory retournée à
             // l'aveugle) : au journal, mais ni au carnet, ni à la maîtrise, ni
             // à la note. Voir math_memory.js.

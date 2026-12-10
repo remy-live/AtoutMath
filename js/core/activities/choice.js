@@ -230,6 +230,8 @@ export function mount(container, session, opts = {}) {
 
     /** L'exercice change de forme : une autre activité prend la main. */
     async function passerALaMain(item, module, avis) {
+        // UNE RÉPONSE QUI SE TAPE : « k », la forme vue (remarque 153).
+        session.formeVue = 'k';
         const mod = await import(module);
         if (destroyed) return;
         if (cursor) { cursor.destroy(); cursor = null; }
@@ -260,7 +262,7 @@ export function mount(container, session, opts = {}) {
         // La question suivante veut la MÊME activité : rien à faire, elle
         // continue. C'est le cas ordinaire d'un exercice qui a atteint le haut
         // de l'escalier.
-        if (voulu === moduleEnCours) return false;
+        if (voulu === moduleEnCours) { session.formeVue = 'k'; return false; }
         aide = suite;
         if (releve && releve.destroy) releve.destroy();
         releve = null;
@@ -277,6 +279,9 @@ export function mount(container, session, opts = {}) {
 
     function render(item) {
         const choices = reduireChoix(item.choices || [], aide.propositions);
+        // LE NOMBRE DE PROPOSITIONS MONTRÉES, et non demandées : la forme vue
+        // part avec la réponse (remarque 153).
+        session.formeVue = String(choices.length);
         // BULLES OU CARTES ? Une bulle ronde est parfaite pour « 42 » et
         // ridicule pour « 17 billes rouges » : le texte se recroqueville ou
         // déborde. Dès qu'une seule proposition est longue, tout le groupe

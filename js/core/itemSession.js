@@ -253,6 +253,10 @@ export class ItemSession {
         // propositions, avec des seuils réglés sur la longueur de la marche.
         // Une question reposée (retour en arrière) ne remet rien à zéro.
         this.marche = this._marcheDuRang(rang + 1);
+        // LA FORME QUE L'ÉLÈVE VA VOIR — remarque 153. L'activité la dit en
+        // posant la question (`activities/choice.js`) ; on l'oublie ici, pour
+        // qu'une activité qui ne la dit pas n'hérite pas de celle d'avant.
+        this.formeVue = null;
         if (!forcee && escalierParMarche(this.params, this.marche) && this.marche.de === rang + 1) {
             this.escalier = etatDeMarche(this.marche.n);
         }
@@ -620,6 +624,11 @@ export class ItemSession {
                 points,
                 definitif: !!opts.copie,
                 ...(parElimination ? { parElimination: true } : {}),
+                // CE QUE L'ÉLÈVE AVAIT SOUS LES YEUX : « 2 », « 3 », « 4 »
+                // propositions, ou « k » au clavier — remarque 153. Rémy veut
+                // relire une séance sur la grille qui l'a réglée ; le serveur
+                // gardait juste ou faux, pas la forme. Absente ailleurs.
+                ...(this.formeVue ? { forme: String(this.formeVue) } : {}),
                 // LE THÈME D'UNE QUESTION D'AUTOMATISMES. Toutes portent le même
                 // exercice, « Épreuve d'Automatismes » : sans le thème, le bilan
                 // ne saurait pas dire que la classe tient les fractions et rate

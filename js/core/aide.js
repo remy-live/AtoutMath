@@ -548,9 +548,10 @@ function friseDeMarche(params, marche) {
  *
  * @param {(rang:number) => ({de:number, n:number}|null)} marcheDe
  *   la marche de la question `rang` (1 pour la première) — `zoneDeMarche`
+ * @param {{evaluation?: boolean}} [o]  une séance notée : le calendrier, sans adaptation
  * @returns {Array<{propositions:number|null, clavier:boolean}>} une case par question
  */
-export function deroulePremierCoup(params = {}, total = 10, marcheDe = () => null) {
+export function deroulePremierCoup(params = {}, total = 10, marcheDe = () => null, o = {}) {
     const n = Math.max(1, Math.round(Number(total) || 10));
     // `totalPrevu` de activities/choice.js : jamais moins de deux.
     const prevu = Math.max(2, n);
@@ -559,7 +560,10 @@ export function deroulePremierCoup(params = {}, total = 10, marcheDe = () => nul
     for (let r = 1; r <= n; r++) {
         const marche = marcheDe(r) || null;
         if (escalierParMarche(params, marche) && marche.de === r) etat = etatDeMarche(marche.n);
-        out.push(aideSelonEtat(params, etat, r, prevu, marche));
+        // EN SÉANCE NOTÉE, L'ESCALIER NE SUIT PERSONNE — remarque 153 : sans
+        // état, `aideSelonEtat` rend le calendrier, le même pour tous. C'est
+        // ce que fait `etatAdaptatif` (activities/choice.js) en évaluation.
+        out.push(aideSelonEtat(params, o.evaluation ? null : etat, r, prevu, marche));
         etat = apresReponse(etat, { reussi: true, duPremierCoup: true });
     }
     return out;

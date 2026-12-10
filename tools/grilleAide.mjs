@@ -120,10 +120,17 @@ async function vuParLEleve(s, reglages, { politique = null, juste } = {}) {
     });
     const r = await e.faireLaSeance(juste ? { juste } : {});
     const vus = await e.page.evaluate(() => window.__vus);
+    // LA FORME VUE, TELLE QUE LE JOURNAL L'A GARDÉE (remarque 153) : une par
+    // question, au premier essai.
+    const formes = await e.page.evaluate(async () => {
+        const { journal, EventTypes } = await import('./js/core/journal.js');
+        return journal.byType(EventTypes.ATTEMPT).map(ev => ev.payload || ev)
+            .filter(p => !p.attemptIndex).map(p => p.forme || '?').join(' ');
+    });
     const erreurs = [...e.erreurs];
     await e.fermer();
     return {
-        fin: r.fin, erreurs,
+        fin: r.fin, erreurs, formes,
         ligne: Object.keys(vus).map(Number).sort((a, b) => a - b)
             .map(k => (vus[k].pave ? '⌨' : String(vus[k].choix))).join(' ')
     };
@@ -373,6 +380,46 @@ try {
     console.log(`     en évaluation   : ${eval_.ligne} (${eval_.fin})`);
     dire(eval_.fin === 'bilan' && eval_.ligne === '2 2 3 3 3 ⌨ 2 2 3 3 3 ⌨',
         'en évaluation, pas de filet : la frise pour tout le monde', eval_.ligne);
+    // LA FORME VUE EST DANS LE JOURNAL, telle que l'élève l'a vue (remarque 153).
+    console.log(`     formes au journal : ${entr.formes}`);
+    // LES DOUZE DERNIÈRES : le journal de l'élève garde aussi ses séances
+    // d'avant (la partie 4 en est une).
+    const dernieres = entr.formes.split(' ').slice(-12).join(' ');
+    dire(dernieres === entr.ligne.replace(/⌨/g, 'k'), 'chaque réponse garde la forme que l\'élève avait sous les yeux',
+        dernieres);
+
+    // EN SÉANCE NOTÉE, LA GRILLE DE L'ADAPTATIF DIT VRAI — remarque 153.
+    console.log('\n── 8 · EN SÉANCE NOTÉE, LA GRILLE DIT CE QUE L\'ÉLÈVE VERRA ──');
+    await s.page.locator('.modal-overlay .modal-close-btn').last().click();
+    await s.page.waitForFunction(() => ![...document.querySelectorAll('.modal-overlay')]
+        .some(m => m.getBoundingClientRect().height > 0), null, { timeout: 5000 });
+    await s.page.evaluate(async () => {
+        const { state } = await import('./js/core/state.js');
+        state.currentPath.policy = { ...(state.currentPath.policy || {}), mode: 'evaluation' };
+    });
+    // LA RANGÉE EST PEUT-ÊTRE DÉJÀ DÉPLIÉE : un second toucher la replierait.
+    const reglagesEtape = s.page.locator('.path-step button', { hasText: 'Réglages' }).first();
+    for (let k = 0; k < 2 && !(await reglagesEtape.isVisible()); k++) {
+        await s.cliquer('.path-step', 'la rangée de l\'étape');
+        await dormir(300);
+    }
+    await reglagesEtape.click();
+    await s.doitExister('[data-apercu] .cfg-grille', 'la grille de l\'aide');
+    if (await s.page.$('[data-apercu] .cfg-prog[data-prog="auto"][aria-pressed="false"]')) {
+        await s.page.locator('[data-apercu] .cfg-prog[data-prog="auto"]').click();
+        await dormir(300);
+    }
+    g = await lireGrille(s.page);
+    const phrase = await s.page.$eval('[data-apercu] .cfg-prog-dit', el => el.textContent.trim());
+    console.log(`     grille : ${g.ligne} · couloirs ${g.couloirs} · « ${phrase} »`);
+    dire(g.ligne === '2 2 3 3 3 ⌨ 2 2 3 3 3 ⌨' && /^0+$/.test(g.couloirs),
+        'en évaluation, le calendrier, sans couloir', `${g.ligne} · ${g.couloirs}`);
+    dire(/En séance notée, il ne s’adapte pas/.test(phrase), 'la phrase sous les onglets le dit, à la place de l\'autre', phrase);
+    await s.photo('.cfg-sous-groupe:has([data-apercu])', 'tools/tmp/r153-1-evaluation.png');
+    const noteeAdapte = await vuParLEleve(s, { nbItems: 12, marches: ['1', '2'] }, { politique: { mode: 'evaluation' } });
+    console.log(`     l'élève, en évaluation, tout juste : ${noteeAdapte.ligne} (${noteeAdapte.fin})`);
+    dire(noteeAdapte.fin === 'bilan' && noteeAdapte.ligne === g.ligne,
+        'l\'élève voit ce que la grille annonçait', noteeAdapte.ligne);
 
     dire(s.erreurs.length === 0, 'aucune erreur de page', s.erreurs.join(' | '));
     dire(s.fenetresNatives.length === 0, 'aucune fenêtre native');
@@ -441,6 +488,13 @@ try {
     dire(!!tip && /^Question 4\s*:\s*\S/.test(tip.texte), 'au survol, l\'intitulé de la question 4');
     dire(!!tip && tip.dessous && !tip.couvreMarches, 'sous la colonne, sans couvrir les marches');
     await s3.photo('.cfg-sous-groupe:has([data-apercu])', 'tools/tmp/r150-7-poste-survol.png');
+    // LE TROU SOUS LA BULLE (remarque 153) : Rémy en voyait quarante pixels au poste.
+    const trou = await s3.page.evaluate(() => {
+        const b = document.querySelector('[data-apercu] [data-bulle]').getBoundingClientRect();
+        const g = document.querySelector('[data-apercu] .cfg-grille').getBoundingClientRect();
+        return Math.round(g.top - b.bottom);
+    });
+    dire(trou >= 4 && trou <= 22, 'au poste, la bulle se pose sur la grille, sans trou', `${trou} px`);
     dire(s3.erreurs.length === 0, 'aucune erreur de page', s3.erreurs.join(' | '));
 } finally {
     await s3.fermer();
