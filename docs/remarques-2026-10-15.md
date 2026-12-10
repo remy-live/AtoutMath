@@ -14575,3 +14575,24 @@ téléphone : la marche décochée puis cochée ; le geste suit le doigt ; lâch
 au bout de 10 s, et en le suivant elle se remplit en 5 s ; l'élève par sa porte,
 deux questions au doigt, jusqu'au bilan, deux réussites au journal ; processeur
 ralenti quatre fois : 21 images par seconde, remplie en suivant l'indice.
+
+### 155. « c'est bizarre non ? » — l'eau d'un carré plein — 10 décembre
+
+> « c'est bizarre non ? », sur une photo de la marche de l'eau réussie
+
+Oui : le carré de [DE] disait « 16 sur 16 ✓ » et son coin du haut restait vide ;
+au-dessus de [EF], des gouttes attendaient dans le goulot, comme posées sur du
+vide. Les gouttes sont des disques un peu plus petits que la place qu'ils
+représentent (réglage de la v1387, pour que le grand carré ne déborde pas au
+repos), et un petit carré ferme sa bouche à sa part de gouttes : 1 600 gouttes
+ne couvrent que 96 % du carré de 4.
+
+**Fait (v1388).** La toile dessine l'eau que le compte dit — son volume, mis à
+niveau par la pesanteur, une surface plate dans chaque carré —, et les gouttes
+par-dessus, qui montrent qu'elle coule. Le niveau atteint le bord au seuil même
+où le compteur dit « plein » ; la grille d'unités passe par-dessus l'eau, et
+l'on compte les carreaux d'eau comme ceux qui restent.
+
+Mesuré au téléphone, la question réussie, dans chaque petit carré rentré de
+4 px : avant, 1,5 à 4,7 % de la surface vide ; après, 0,0 % (trois essais de
+chaque côté, `tools/avantApres.mjs`).

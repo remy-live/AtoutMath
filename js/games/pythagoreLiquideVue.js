@@ -27,7 +27,7 @@
 
 import {
     creerBassin, ZONES, PAROIS, CARRES, SOMMETS, TRIANGLE, CENTRE, RAYON,
-    THETA_PLEIN, THETA_VIDE, estRempli, carreaux
+    THETA_PLEIN, THETA_VIDE, estRempli, carreaux, corpsDEau, niveauAffiche
 } from '../core/pythagoreLiquide.js';
 
 /** Ce que la feuille de style du jeu doit porter pour la toile. */
@@ -133,7 +133,8 @@ export function monterBassin(hote, o = {}) {
     const Y = (x, y) => cy - ((x - CENTRE[0]) * si + (y - CENTRE[1]) * co) * ech;
 
     // --- Le dessin ---------------------------------------------------------------
-    let compte = carreaux(bassin.remplissage(theta));
+    let rempl = bassin.remplissage(theta);
+    let compte = carreaux(rempl);
     let aTouche = false;
     let rempli = false;
 
@@ -162,23 +163,35 @@ export function monterBassin(hote, o = {}) {
         co = Math.cos(theta); si = Math.sin(theta);
         ctx.clearRect(0, 0, L, H);
 
-        // Les carrés, leur grille d'unités — en dessous de l'eau, pour qu'on
-        // compte les carreaux qui restent à remplir.
+        // Le fond des carrés.
         for (const k of ['a', 'b', 'c']) {
             chemin(CARRES[k].coins);
-            const plein = k !== 'c' && compte[k] === CARRES[k].cote ** 2;
-            ctx.fillStyle = plein ? rgba(C.juste, 0.14) : rgba(C.trait, 0.04);
+            ctx.fillStyle = rgba(C.trait, 0.04);
             ctx.fill();
-            ctx.strokeStyle = rgba(C.trait, 0.16);
-            ctx.lineWidth = 1;
-            grilleDe(CARRES[k]);
         }
 
-        // L'eau : un carré par goutte, de la taille de la goutte.
-        const t = Math.max(1.4, 2 * bassin.R * ech), demi = t / 2;
+        // L'EAU QUE LE COMPTE DIT, mise à niveau par la pesanteur — remarque
+        // 155 : dessinées seules, les gouttes laissaient vide le coin du haut
+        // d'un carré déclaré plein (`corpsDEau`). Puis les gouttes par-dessus,
+        // un carré chacune : ce sont elles qui coulent.
         ctx.fillStyle = rgba(C.eau);
+        for (const k of ['a', 'b', 'c']) {
+            const corps = corpsDEau(CARRES[k].coins.map(p => [X(p[0], p[1]), Y(p[0], p[1])]), niveauAffiche(k, rempl ? rempl[k] : 0));
+            if (!corps) continue;
+            ctx.beginPath();
+            corps.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+            ctx.closePath();
+            ctx.fill();
+        }
+        const t = Math.max(1.4, 2 * bassin.R * ech), demi = t / 2;
         const { px, py, N } = bassin;
         for (let i = 0; i < N; i++) ctx.fillRect(X(px[i], py[i]) - demi, Y(px[i], py[i]) - demi, t, t);
+
+        // La grille d'unités PAR-DESSUS l'eau : on compte les carreaux d'eau
+        // comme ceux qui restent à remplir.
+        ctx.strokeStyle = rgba(C.trait, 0.16);
+        ctx.lineWidth = 1;
+        for (const k of ['a', 'b', 'c']) grilleDe(CARRES[k]);
 
         // Le triangle, puis les parois par-dessus.
         chemin(TRIANGLE);
@@ -350,6 +363,7 @@ export function monterBassin(hote, o = {}) {
         // Le rythme, lisible par la sonde : sous-pas, et millisecondes par image.
         if (++images30 >= 30) { images30 = 0; toile.dataset.rythme = `${SUB} ${cout.toFixed(1)}`; }
         const r = bassin.remplissage(theta);
+        rempl = r;
         compte = carreaux(r);
         const dit = `${compte.a} ${compte.b} ${compte.c}`;
         if (dit !== vu) { vu = dit; if (o.surCompte) o.surCompte({ ...compte }); }

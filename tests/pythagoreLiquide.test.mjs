@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import '../js/core/activities/index.js';
 import {
     creerBassin, THETA_PLEIN, THETA_VIDE, estRempli, carreaux, indiceEau, nomsLiquide,
-    CARRES, ZONES, SEUIL_PLEIN, RESTE_VIDE
+    CARRES, ZONES, SEUIL_PLEIN, RESTE_VIDE, corpsDEau, niveauAffiche
 } from '../js/core/pythagoreLiquide.js';
 import {
     MARCHES_PYTHAGORE, NIVEAUX, marchesPythagore, niveauPour, niveauDe, escalierPythagore
@@ -197,6 +197,39 @@ test('une marche facultative, partout où l\'on coche des marches', () => {
     assert.deepEqual(paramMarches({ marches: liste }).default, ['x', 'z']);
     // Une liste faite de facultatives seules se joue entière plutôt que vide.
     assert.deepEqual(marchesParDefaut([{ id: 'y', facultative: true }]).map(m => m.id), ['y']);
+});
+
+test('l\'eau dessinée a l\'aire que le compte dit, sous une ligne horizontale', () => {
+    // Remarque 155 : « c'est bizarre non ? » — un carré « 16 sur 16 ✓ » au
+    // coin du haut vide. On dessine désormais le volume compté, mis à niveau.
+    const aire = (q) => Math.abs(q.reduce((s, p, i) => {
+        const r = q[(i + 1) % q.length];
+        return s + p[0] * r[1] - r[0] * p[1];
+    }, 0)) / 2;
+    // Un carré de 100 tourné de 30°, comme à l'écran.
+    const c = Math.cos(30 * DEG), si = Math.sin(30 * DEG);
+    const carre = [[0, 0], [10, 0], [10, 10], [0, 10]].map(([x, y]) => [x * c - y * si, x * si + y * c]);
+    for (const f of [0.1, 0.5, 0.9]) {
+        const corps = corpsDEau(carre, f);
+        assert.ok(Math.abs(aire(corps) - 100 * f) < 0.01, `${f} : ${aire(corps)}`);
+        // L'eau est EN BAS (grands y) : son point le plus haut est sous celui du carré.
+        assert.ok(Math.min(...corps.map(p => p[1])) > Math.min(...carre.map(p => p[1])));
+        // Et sa surface est plate : tous les points d'en haut à la même hauteur.
+        const haut = Math.min(...corps.map(p => p[1]));
+        assert.equal(corps.filter(p => Math.abs(p[1] - haut) < 1e-6).length >= 2, true);
+    }
+    assert.equal(corpsDEau(carre, 0), null);
+    assert.equal(aire(corpsDEau(carre, 1)), aire(carre));
+});
+
+test('le niveau dessiné atteint le bord quand le compte dit « plein »', () => {
+    assert.equal(niveauAffiche('a', SEUIL_PLEIN), 1);
+    assert.equal(niveauAffiche('b', 1.04), 1, 'l\'eau du goulot ne déborde pas du dessin');
+    assert.equal(niveauAffiche('c', RESTE_VIDE), 0);
+    assert.ok(Math.abs(niveauAffiche('b', SEUIL_PLEIN / 2) - 0.5) < 1e-9, 'sans saut, entre les deux');
+    const vue = sansCommentaires(readFileSync(new URL('../js/games/pythagoreLiquideVue.js', import.meta.url), 'utf8'));
+    assert.match(corps(vue, 'function dessiner() {'), /corpsDEau\([^;]*niveauAffiche\(k,/,
+        'la toile ne dessine plus le volume compté');
 });
 
 test('l\'eau s\'arrête quand la question s\'en va', () => {

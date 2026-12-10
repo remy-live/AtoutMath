@@ -433,3 +433,71 @@ export function indiceEau(c, noms) {
     return 'Berce la figure doucement, d\'un côté puis de l\'autre : le dernier filet d\'eau '
         + 'trouve son chemin vers les goulots.';
 }
+
+/**
+ * LE CORPS D'EAU D'UN CARRÉ, tel qu'on le dessine : la part du polygone qui
+ * est SOUS une ligne horizontale, à la hauteur où son aire vaut `f` fois
+ * celle du polygone. Les coordonnées sont celles de l'écran (y vers le bas :
+ * l'eau est du côté des grands y).
+ *
+ * Remarque 155. Rémy, devant la marche finie : « c'est bizarre non ? ». Le
+ * carré disait « 16 sur 16 ✓ » et son coin du haut restait vide : les gouttes
+ * sont des disques, un peu plus petits que la place qu'ils représentent
+ * (`TAILLE`), et 1 600 gouttes ne couvrent que 96 % du carré. Mesuré sur la
+ * toile, réussie, au téléphone : 2 245 à 2 661 pixels de coins vides dans les
+ * carrés déclarés pleins, pour 53 000 pixels d'eau. On dessine donc l'eau que
+ * le compte dit — son volume, mis à niveau par la pesanteur —, et les gouttes
+ * par-dessus, qui montrent qu'elle coule.
+ *
+ * @param {Array<[number, number]>} poly  les coins, dans l'ordre
+ * @param {number} f  de 0 (vide) à 1 (plein) ; au-delà, plein
+ * @returns {Array<[number, number]>|null}  null quand il n'y a rien à dessiner
+ */
+export function corpsDEau(poly, f) {
+    if (!(f > 0.002) || !poly || poly.length < 3) return null;
+    if (f >= 0.999) return poly.map(p => [p[0], p[1]]);
+    const aire = (q) => Math.abs(q.reduce((s, p, i) => {
+        const r = q[(i + 1) % q.length];
+        return s + p[0] * r[1] - r[0] * p[1];
+    }, 0)) / 2;
+    // Sutherland-Hodgman contre le demi-plan y ≥ L.
+    const sous = (L) => {
+        const out = [];
+        for (let i = 0; i < poly.length; i++) {
+            const p = poly[i], q = poly[(i + 1) % poly.length];
+            const pin = p[1] >= L, qin = q[1] >= L;
+            if (pin) out.push(p);
+            if (pin !== qin) {
+                const t = (L - p[1]) / (q[1] - p[1]);
+                out.push([p[0] + (q[0] - p[0]) * t, L]);
+            }
+        }
+        return out;
+    };
+    const total = aire(poly), voulu = f * total;
+    let haut = Math.min(...poly.map(p => p[1])), bas = Math.max(...poly.map(p => p[1]));
+    for (let i = 0; i < 40; i++) {
+        const L = (haut + bas) / 2;
+        if (aire(sous(L)) > voulu) haut = L; else bas = L;
+    }
+    const corps = sous((haut + bas) / 2);
+    return corps.length >= 3 ? corps : null;
+}
+
+/**
+ * LE NIVEAU QU'ON DESSINE, sur le même seuil que le compte et le verdict : un
+ * petit carré compté plein (`SEUIL_PLEIN`) se dessine plein jusqu'au bord, le
+ * grand compté vide (`RESTE_VIDE`) se dessine vide. Entre les deux, le niveau
+ * monte avec le compte, sans saut — une mise à l'échelle, pas un arrondi.
+ * Mesuré (remarque 155) : dessiné au compte brut, un carré réussi à 96 ou
+ * 97 % gardait un liseré vide en haut (0,6 à 0,8 % de sa surface) sous un
+ * compteur « 16 sur 16 ✓ ».
+ *
+ * @param {'a'|'b'|'c'} k
+ * @param {number} f  la part comptée (`remplissage`)
+ */
+export function niveauAffiche(k, f) {
+    const x = Number(f) || 0;
+    if (k === 'c') return Math.max(0, Math.min(1, (x - RESTE_VIDE) / (1 - RESTE_VIDE)));
+    return Math.max(0, Math.min(1, x / SEUIL_PLEIN));
+}
