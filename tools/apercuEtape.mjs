@@ -79,8 +79,25 @@ try {
             await dormir(150);
         }
     }
-    await s.page.locator('[data-apercu] .cfg-prog[data-prog="defini"]').first().click();
-    await dormir(300);
+    // SEIZE QUESTIONS, À LA MAIN : depuis la remarque 160, les six marches
+    // d'office en ouvrent 24 (quatre chacune), et le nombre ne redescend pas
+    // tout seul quand on en décoche.
+    await s.page.fill('#cfg-nbitems', '16');
+    await s.page.locator('#cfg-nbitems').dispatchEvent('change');
+    await dormir(800);
+    for (let k = 0; k < 3; k++) {
+        await s.page.locator('[data-apercu] .cfg-prog[data-prog="defini"]').first().click();
+        await dormir(500);
+        const rep = await s.page.$eval('[data-param="repartition"]', e => e.value);
+        console.log(`   essai ${k + 1} de « Je définis » : ${rep}`);
+        if (rep !== 'auto') break;
+    }
+    // LE PREMIER CLIC SUFFIT — remarque 160 : il se perdait après la saisie
+    // du nombre de questions.
+    console.log('   réglé :', JSON.stringify(await s.page.evaluate(() => ({ nb: document.querySelector('#cfg-nbitems').value,
+        rep: document.querySelector('[data-param="repartition"]').value, progs: document.querySelectorAll('[data-apercu] .cfg-prog').length,
+        ici: (document.querySelector('[data-apercu] .cfg-prog--ici') || {}).textContent,
+        bandes: [...document.querySelectorAll('[data-apercu] .cfg-g-marche')].map(b => b.textContent.replace(/\s+/g, ' ').trim() + (b.dataset.choisirMarche ? ' ↺' : '')) }))));
     // LA 4 AU CLAVIER, par le modèle, comme Rémy (remarque 157).
     await s.doitEtreUnique('[data-apercu] [data-choisir-marche="4"]');
     await s.page.locator('[data-apercu] [data-choisir-marche="4"]').click();

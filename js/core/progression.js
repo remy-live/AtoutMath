@@ -196,6 +196,15 @@ export function marchesCochees(params, toutes, ancien = {}) {
         const i = liste.findIndex(m => m.id === String(vieux));
         if (i >= 0) return liste.slice(i);
     }
+    // UN ANCIEN NOM QUI NE DÉSIGNE PLUS RIEN DE LUI-MÊME — `ancien.alias`. Un
+    // groupe coupé en plusieurs (remarque 160, les fractions : « revision »
+    // devenu trois opérations) garde ainsi le sens qu'il avait.
+    const alias = ancien.alias && ancien.alias[String(vieux)];
+    if (Array.isArray(alias)) {
+        const vus = new Set(alias.map(String));
+        const out = liste.filter(m => vus.has(m.id));
+        if (out.length) return out;
+    }
     // « A », « B », « C » désignaient un TEMPS entier : c'est exactement ce que
     // le groupe coché fait aujourd'hui.
     const parGroupe = liste.filter(m => m.groupe && String(m.groupe) === String(vieux));

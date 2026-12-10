@@ -738,30 +738,37 @@ function barreau8(rng) {
 // la question du devoir, celle qui vient après les douze ; en faire une case
 // la range où elle est, et l'on peut enfin la cocher AVEC les autres.
 const LISTE_MARCHES = [
-    { id: '1', nom: '1. Même dénominateur', groupe: 'revision' },
-    { id: '2', nom: '2. Un dénominateur multiple de l\'autre', groupe: 'revision' },
-    { id: '3', nom: '3. Dénominateurs quelconques', groupe: 'revision' },
-    { id: '4', nom: '4. Fraction × entier', groupe: 'revision' },
-    { id: '5', nom: '5. Fraction × fraction', groupe: 'revision' },
-    { id: '6', nom: '6. Plusieurs facteurs, simplifier avant', groupe: 'revision' },
-    { id: '7', nom: '7. Diviser par un entier', groupe: 'revision' },
-    { id: '8', nom: '8. Diviser par une fraction', groupe: 'revision' },
+    { id: '1', nom: '1. Même dénominateur', groupe: 'addition' },
+    { id: '2', nom: '2. Un dénominateur multiple de l\'autre', groupe: 'addition' },
+    { id: '3', nom: '3. Dénominateurs quelconques', groupe: 'addition' },
+    { id: '4', nom: '4. Fraction × entier', groupe: 'produit' },
+    { id: '5', nom: '5. Fraction × fraction', groupe: 'produit' },
+    { id: '6', nom: '6. Plusieurs facteurs, simplifier avant', groupe: 'produit' },
+    { id: '7', nom: '7. Diviser par un entier', groupe: 'quotient' },
+    { id: '8', nom: '8. Diviser par une fraction', groupe: 'quotient' },
     { id: '9', nom: '9. Un entier devant une parenthèse', groupe: 'expressions' },
     { id: '10', nom: '10. Les priorités', groupe: 'expressions' },
     { id: '11', nom: '11. Produit de deux parenthèses', groupe: 'expressions' },
     { id: '12', nom: '12. Une fraction de fractions', groupe: 'expressions' },
     { id: 'ensemble', nom: '13. Calculer, puis dire l\'ensemble', groupe: 'expressions' }
 ];
-// LA CLEF DU PREMIER GROUPE EST « revision », ET CE N'EST PAS UN HASARD :
-// c'était la valeur du menu d'alors (« Révision — les quatre opérations »,
-// les huit premiers). Un parcours enregistré se relit donc comme les huit
-// premières cases cochées.
+// UN GROUPE PAR OPÉRATION — remarque 160. Rémy, devant « Fractions pas à
+// pas » : « il faut séparer les opérations ». Les huit premiers barreaux
+// formaient un seul temps, « Les quatre opérations » : on ne pouvait cocher
+// d'un geste ni les additions, ni les divisions seules.
 const TEMPS = {
-    revision: 'Les quatre opérations',
+    addition: 'Additionner et soustraire',
+    produit: 'Multiplier',
+    quotient: 'Diviser',
     expressions: 'Les expressions du devoir'
 };
-/** Le réglage d'avant les cases, pour relire un parcours enregistré. */
-const ANCIEN = { cle: 'barreau' };
+/**
+ * Le réglage d'avant les cases, pour relire un parcours enregistré. « revision »
+ * était la valeur du menu d'alors (« Révision — les quatre opérations ») et le
+ * nom du premier groupe : depuis qu'il est coupé en trois, il se relit par son
+ * alias — les huit premiers barreaux, comme avant.
+ */
+const ANCIEN = { cle: 'barreau', alias: { revision: ['1', '2', '3', '4', '5', '6', '7', '8'] } };
 
 const BARREAUX = {
     1: { faire: barreauMeme, nom: 'Même dénominateur' },

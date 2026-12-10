@@ -14753,3 +14753,38 @@ avec l'indice en 13,9 à 15,6 s (12,7 à 15,3 s). Pari (`tools/bancPari.mjs`) :
 les quatre triangles finissent seuls, cinq gestes sur cinq, en 6,9 à 9,1 s
 (5 à 8 s avant) ; 17 et 19 se retrouvent dans les petits, 8 et 12 restent dans
 le grand. Au téléphone (`tools/pythagoreLiquide.mjs`) : tout vert, pari compris.
+
+### 160. Assez de questions pour toutes les marches, et les fractions par opération — 10 décembre
+
+> « tous les exercices n'ont pas les étapes. Par exemple, si je prends fraction
+> pas à pas, je n'ai pas les marches […] et aussi s'il y a des marches quand on
+> commence les réglages, il faut avoir suffisamment de questions pour avoir
+> toutes les marches », puis : « 1. C'est juste que là tu mets toutes les
+> opérations ! […] 3. Au moins 4 questions par marche », et : « pour le 1, il
+> faut séparer les opérations »
+
+Mesuré : huit barreaux sur trois questions en laissaient cinq sans aucune
+question — ils disparaissaient du dessin. Le point 2 (deux marches sur six) ne
+se reproduisait pas, et Rémy l'a confirmé : « ça fonctionne ».
+
+**Fait (v1392).**
+- Au moins 4 questions par marche cochée : à l'ouverture des réglages, et
+  chaque fois qu'on coche une marche, le nombre de questions monte s'il le
+  faut (8 barreaux → 32, les six marches de Pythagore → 24), sans dépasser le
+  plafond du réglage. Il ne descend jamais tout seul ; « Tout décocher » ne
+  relève rien ; un nombre baissé à la main reste baissé. Les exercices sans
+  marches ne bougent pas.
+- Fractions : les huit barreaux en trois groupes — additionner et soustraire
+  (1 à 3), multiplier (4 à 6), diviser (7 et 8) —, les expressions du devoir à
+  part. Une étape enregistrée avec l'ancien « revision » coche toujours les
+  huit (`ancien.alias`).
+- Trouvé en mesurant : le nombre de questions tapé, le premier clic sur « Je
+  définis » se perdait — le champ, en perdant le focus sous ce clic, faisait
+  redessiner le bloc à l'identique, et le bouton était remplacé sous le doigt.
+  Un redessin qui ne change rien ne remplace plus rien.
+
+Restent en menu déroulant 62 réglages de difficulté ou de taille (jeux,
+énigmes) : un seul choix, pas une progression. Cinq pourraient passer en
+cases si Rémy le veut : les figures de « Coder une figure », le programme de
+l'automate, le vocabulaire du pendu, les facteurs des diviseurs, le segment
+de la chute.

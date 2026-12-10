@@ -114,6 +114,11 @@ try {
         await dormir(150);
     };
     for (const v of ['1', '2', '6']) await basculer(v);
+    // DOUZE QUESTIONS, À LA MAIN : depuis la remarque 160, six marches en
+    // ouvrent 24, et le nombre ne redescend pas tout seul.
+    await s.page.fill('#cfg-nbitems', '12');
+    await s.page.locator('#cfg-nbitems').dispatchEvent('change');
+    await dormir(300);
     await dormir(300);
     await s.page.locator('[data-apercu] .cfg-prog[data-prog="defini"]').first().click();
     await dormir(400);
@@ -145,8 +150,10 @@ try {
     await dormir(400);
     const a3 = await lireBloc();
     console.log(`   avec la 6 : « ${a3.titre} » · ${a3.legende.join(' | ')}`);
-    dire(/\(3 questions\)/.test(a3.titre) && a3.legende.length === 3,
-        'la frise suit la longueur des marches, ses trois paliers gardés', a3.legende.join(' | '));
+    // QUATRE MARCHES, 16 QUESTIONS : en recochant la 6, le nombre monte de 12 à
+    // 16 — au moins quatre par marche (remarque 160).
+    dire(/\(4 questions\)/.test(a3.titre) && a3.legende.length === 3,
+        'la frise suit la longueur des marches, ses trois paliers gardés', `${a3.titre} · ${a3.legende.join(' | ')}`);
 
     // ── 1 bis · UNE FRISE PAR MARCHE — remarque 157 ──────────────────────
     // Rémy : « Quand je clique sur appliquer un modèle (au clavier), il met
@@ -166,7 +173,7 @@ try {
     await modele('k');
     const b1 = await lireBloc();
     console.log(`   « Clavier » : ${JSON.stringify(b1.parMarche)} · ${b1.frises}`);
-    dire(b1.parMarche['3'] === 'kkk', 'la marche réglée passe au pavé', b1.parMarche['3']);
+    dire(b1.parMarche['3'] === 'kkkk', 'la marche réglée passe au pavé', b1.parMarche['3']);
     dire(['4', '5', '6'].every(m => b1.parMarche[m] === b0.parMarche[m]),
         'les autres marches gardent leur frise', ['4', '5', '6'].map(m => `${m} : ${b0.parMarche[m]} → ${b1.parMarche[m]}`).join(' ; '));
     await s.doitEtreUnique('[data-apercu] [data-choisir-marche="5"]');
@@ -177,12 +184,12 @@ try {
     await modele('q4');
     const b3 = await lireBloc();
     console.log(`   « QCM 4 » sur la 5 : ${JSON.stringify(b3.parMarche)} · ${b3.frises}`);
-    dire(b3.parMarche['5'] === '444' && b3.parMarche['3'] === 'kkk' && b3.parMarche['4'] === b0.parMarche['4'],
+    dire(b3.parMarche['5'] === '4444' && b3.parMarche['3'] === 'kkkk' && b3.parMarche['4'] === b0.parMarche['4'],
         'la 5 en QCM 4, la 3 toujours au pavé, la 4 inchangée', JSON.stringify(b3.parMarche));
     await s.page.locator('[data-apercu] .cfg-g-col[data-marche="3"]').first().click();
     await dormir(400);
     const b4 = await lireBloc();
-    dire(/dans la marche « 3\./.test(b4.titre) && b4.parMarche['5'] === '444',
+    dire(/dans la marche « 3\./.test(b4.titre) && b4.parMarche['5'] === '4444',
         'toucher une colonne de la 3 la reprend, sans rien changer', b4.titre);
     await s.photo('.cfg-sous-groupe:has([data-apercu])', 'tools/tmp/r157-frises.png', 8)
         .catch(er => console.log('   (photo :', er.message, ')'));

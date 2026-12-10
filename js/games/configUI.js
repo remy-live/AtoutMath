@@ -2328,10 +2328,19 @@ export function rafraichirApercu(racine, zone, q) {
         : Math.max(0, Math.round(Number(scene && scene.dataset.zoneIci)) || 0);
     const qIci = q !== undefined ? q : Math.round(Number(scene && scene.dataset.qIci)) || 0;
     const hote = racine.closest && racine.closest('[data-exo]');
-    boite.innerHTML = apercuAideHtml(params, total,
+    const html = apercuAideHtml(params, total,
         (hote && hote.dataset.exo) || (racine.dataset && racine.dataset.exo) || '', i,
         racine.dataset.role !== 'eleve',
         { portee, q: qIci, evaluation: racine.dataset && racine.dataset.evaluation === '1' });
+    // UN REDESSIN QUI NE CHANGE RIEN NE REMPLACE RIEN — remarque 160. Mesuré :
+    // le nombre de questions tapé, le premier clic sur « Je définis » se
+    // perdait. Le champ, en perdant le focus SOUS ce clic, émet `change` ; le
+    // bloc se redessinait à l'identique, et le bouton touché était remplacé
+    // entre l'appui et le relâché — le clic tombait sur un nœud détaché.
+    if (boite._html !== html) {
+        boite.innerHTML = html;
+        boite._html = html;
+    }
     reserverLaBulle(boite);
     // « Autoriser le clavier » ne parle qu'à l'adaptatif : dès qu'il y a des
     // zones écrites, c'est la frise qui décide, et le bouton s'efface.
@@ -3882,6 +3891,8 @@ export function brancherMarches(racine, schema, current = {}, exoId = '', opts =
     // schéma à chaque rafraîchissement : le panneau est déjà dessiné, c'est lui
     // la vérité.
     champMarches._marches = (paramMarchesDe(schema) || {}).marches || [];
+    // UN JEU QUI MONTE TOUT SEUL NE PARTAGE PAS SES QUESTIONS : pas de minimum.
+    champMarches._partage = (paramMarchesDe(schema) || {}).partage !== false;
     // ET LE CHAMP CACHÉ QUI PORTE LE PARTAGE. Il n'a pas de contrôle à lui :
     // c'est en tirant une borne qu'on l'écrit, et `readParams` le relit comme
     // n'importe quel réglage.
@@ -3923,6 +3934,9 @@ export function brancherMarches(racine, schema, current = {}, exoId = '', opts =
         el.value = ecrireParMarche(table);
         champMarches.appendChild(el);
     });
+    // À L'OUVERTURE, APRÈS QUE LE PANNEAU A BRANCHÉ SES ÉCOUTES : relevé plus
+    // tôt, le nombre montait à l'écran (32) et l'étape restait à 3 — mesuré.
+    setTimeout(() => { if (racine.isConnected) assezDeQuestions(racine); }, 0);
     rafraichirBarreMarches(racine);
 
     // LA BARRE SUIT CHAQUE GESTE : cocher une marche, tirer la glissière du
@@ -3932,12 +3946,56 @@ export function brancherMarches(racine, schema, current = {}, exoId = '', opts =
     racine._marchesBranchees = true;
     racine.addEventListener('change', (e) => {
         if (!e.target.closest || !e.target.closest('[data-param], #cfg-nbitems')) return;
+        // UNE MARCHE COCHÉE DE PLUS PEUT MANQUER DE QUESTIONS — remarque 160.
+        if (e.target.closest('[data-marches]')) assezDeQuestions(racine);
         rafraichirBarreMarches(racine);
     });
     // La glissière du nombre de questions émet `input` avant `change`.
     racine.addEventListener('input', (e) => {
         if (e.target && e.target.id === 'cfg-nbitems') rafraichirBarreMarches(racine);
     });
+}
+
+/**
+ * QUATRE QUESTIONS PAR MARCHE COCHÉE, AU MOINS — remarque 160.
+ *
+ * Rémy : « s'il y a des marches quand on commence les réglages, il faut avoir
+ * suffisamment de questions pour avoir toutes les marches », puis : « au
+ * moins 4 questions par marche ». Huit barreaux sur trois questions en
+ * laissaient cinq sans aucune question : ils disparaissaient du dessin, et
+ * l'élève ne les voyait jamais. Quatre, c'est aussi ce qu'il faut pour que
+ * l'escalier d'une marche (deux propositions, quatre, puis le pavé) ait la
+ * place de monter.
+ *
+ * ON NE FAIT QUE MONTER : à l'ouverture, et quand on coche une marche. Un
+ * professeur qui baisse ensuite le nombre à la main le peut — c'est son choix,
+ * et la barre lui montre alors les marches qui n'ont plus rien.
+ */
+export const QUESTIONS_PAR_MARCHE = 4;
+
+/** Le nombre de questions qu'il faut pour `n` marches, sans dépasser `max`. */
+export const questionsPourLesMarches = (n, actuel, max = Infinity) =>
+    Math.max(actuel, Math.min(max, QUESTIONS_PAR_MARCHE * Math.max(0, n)));
+
+function assezDeQuestions(racine) {
+    const champ = racine && racine.querySelector('[data-marches]');
+    const nb = racine && racine.querySelector('#cfg-nbitems');
+    if (!champ || !nb || champ._partage === false) return;
+    const cases = [...champ.querySelectorAll('[data-kind="multiselect"]')];
+    // AUCUNE CASE COCHÉE EST UN ÉTAT DE TRAVAIL (« Tout décocher », puis on
+    // choisit) : on ne relève rien. Mesuré : sinon, le nombre montait à 50
+    // pour treize marches, et ne redescendait plus quand on en cochait trois.
+    const n = cases.filter(c => c.checked).length;
+    if (!n) return;
+    const actuel = parseInt(nb.value, 10) || 0;
+    const max = Number(nb.max) > 0 ? Number(nb.max) : Infinity;
+    const voulu = questionsPourLesMarches(n, actuel, max);
+    if (voulu <= actuel) return;
+    nb.value = String(voulu);
+    // Comme une saisie au clavier : la glissière, l'exigence et la durée suivent,
+    // et le panneau enregistre.
+    nb.dispatchEvent(new Event('input', { bubbles: true }));
+    nb.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 export function rafraichirBarreMarches(racine, choisie) {
