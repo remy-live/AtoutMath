@@ -220,6 +220,11 @@ export const reglerLeRetourDuProfil = (classId, uneHeure) =>
     auServeur('/teacher/class', { classId, action: 'profilHeure', uneHeure: !!uneHeure });
 
 export const leDirect = (classId) => auServeur('/teacher/live', { classId });
+/**
+ * LA DURÉE D'UNE QUESTION CHEZ SES ÉLÈVES, exercice par exercice — remarque
+ * 163. `{ mesures: { exoId: { medianeMs, nombre } } }`, voir `handleTeacherDurees`.
+ */
+export const dureesDesClasses = () => auServeur('/teacher/durees', {});
 
 /**
  * LES SÉANCES D'UNE CLASSE — celles qu'on lui a données, de la plus récente

@@ -1060,6 +1060,26 @@ json('/teacher/class', ['classId' => $classId, 'action' => 'imposer',
 verifier('ET IL TOMBE AVEC LA SÉANCE, COMME LE SAUT',
     (json('/session', [], $lea)['json']['session']['allerA'] ?? null) === null);
 
+// ── LA DURÉE D'UNE QUESTION, MESURÉE SUR SES CLASSES (remarque 163) ─────────
+//
+// RÉMY : « le temps passé par les élèves au prorata des questions. On pourrait
+// enregistrer cela ». Sept réponses de Léa à un même exercice, de 2 à 8 s,
+// plus une de dix minutes (elle est partie) : la médiane doit être de 5 s, sur
+// sept mesures — la réponse de dix minutes ne compte pas.
+$duree = [];
+foreach ([2000, 3000, 4000, 5000, 6000, 7000, 8000, 600000] as $i => $ms) {
+    $duree[] = ['id' => sprintf('%08x-2222-4333-8444-%012x', 900 + $i, $i), 'type' => 'attempt',
+        'ts' => (int) (microtime(true) * 1000),
+        'payload' => ['exerciseId' => 'calc-duree', 'correct' => true, 'msElapsed' => $ms, 'runId' => 'run-duree']];
+}
+json('/sync', ['deviceId' => 'essai', 'cursor' => 0, 'events' => $duree], $lea);
+$mesures = json('/teacher/durees', [], $jetonProf)['json']['mesures'] ?? [];
+verifier('« PRÉPARER » LIT LA DURÉE D\'UNE QUESTION CHEZ SES ÉLÈVES',
+    (int) ($mesures['calc-duree']['medianeMs'] ?? 0) === 5000 && (int) ($mesures['calc-duree']['nombre'] ?? 0) === 7,
+    json_encode($mesures['calc-duree'] ?? null));
+verifier('ET IL FAUT SIX MESURES : num-rang (cinq réponses) n\'en a pas',
+    !isset($mesures['num-rang']), json_encode(array_keys((array) $mesures)));
+
 // ── LA CALCULATRICE AUSSI S'ÉTEINT AVEC LA SÉANCE ───────────────────────────
 //
 // RÉMY, capture à l'appui : « pour une séance nouvelle, il faut réinitialiser

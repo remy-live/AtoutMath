@@ -141,6 +141,8 @@ switch ($route) {
     case '/teacher/override': handleTeacherOverride(); break;
     case '/teacher/signalements': handleTeacherSignalements(); break;
     case '/teacher/connexions':  handleTeacherConnexions(); break;
+    // LA DURÉE D'UNE QUESTION, MESURÉE SUR SES CLASSES (remarque 163).
+    case '/teacher/durees':  handleTeacherDurees(); break;
     // LE QCM DU PROFESSEUR (docs/qcm.md). Le professeur l'écrit et le range
     // par la première route ; l'élève reçoit le sujet SANS la clé et rend sa
     // copie par la seconde, qui corrige.
@@ -4125,3 +4127,60 @@ function rejugeurQcm(string $eleveId): callable
         return 0.0;
     };
 }
+
+/**
+ * LA DURÉE D'UNE QUESTION, MESURÉE SUR LES ÉLÈVES DU PROFESSEUR — remarque 163.
+ *
+ * Rémy : « ça pourrait être une bonne source d'information sur le temps d'un
+ * exercice le temps passé par les élèves au prorata des questions. On pourrait
+ * enregistrer cela ».
+ *
+ * C'ÉTAIT DÉJÀ ENREGISTRÉ : chaque réponse porte `msElapsed`. Ce qui manquait,
+ * c'est de le LIRE pour « Préparer » — qui estimait sur le journal de l'appareil
+ * du professeur, c'est-à-dire sur ses propres essais. On rend ici, exercice par
+ * exercice, la médiane du temps d'une réponse chez SES élèves : mêmes règles
+ * que `mesuresParExercice` (js/core/dureeParcours.js), dont ceci est le miroir —
+ * une réponse de plus de cinq minutes ne compte pas (l'élève est parti), et il
+ * faut six mesures au moins.
+ *
+ * LES PLUS RÉCENTES SEULEMENT : six mille réponses suffisent à une médiane, et
+ * chaque charge utile se déchiffre — sur un hébergement mutualisé, on ne
+ * relit pas l'année entière à chaque ouverture de « Préparer ».
+ */
+function handleTeacherDurees(): void
+{
+    $teacher = requireTeacher();
+    $s = db()->prepare(
+        "SELECT e.payload FROM events e
+           JOIN students st ON st.id = e.student_id
+           JOIN classes c ON c.id = st.class_id
+          WHERE c.teacher_id = ? AND e.type = 'attempt'
+          ORDER BY e.seq DESC LIMIT 6000"
+    );
+    $s->execute([$teacher['id']]);
+    $parExo = [];
+    foreach ($s->fetchAll() as $l) {
+        $p = json_decode((string) dechiffrer($l['payload']), true) ?: [];
+        if (!empty($p['partiel']) || !empty($p['memoire'])) continue;
+        $id = (string) ($p['exerciseId'] ?? '');
+        $ms = (float) ($p['msElapsed'] ?? 0);
+        if ($id === '' || $ms <= 0 || $ms > 5 * 60 * 1000) continue;
+        $parExo[$id][] = $ms;
+    }
+    respond(['mesures' => mesuresParExercicePhp($parExo)]);
+}
+
+/** Miroir de `mesuresParExercice` : la médiane, à partir de six mesures. */
+function mesuresParExercicePhp(array $parExo)
+{
+    $out = [];
+    foreach ($parExo as $id => $liste) {
+        if (count($liste) < 6) continue;
+        sort($liste);
+        $n = count($liste);
+        $m = $n % 2 ? $liste[intdiv($n - 1, 2)] : ($liste[$n / 2 - 1] + $liste[$n / 2]) / 2;
+        $out[$id] = ['medianeMs' => $m, 'nombre' => $n];
+    }
+    return $out ?: new stdClass();
+}
+

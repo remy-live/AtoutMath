@@ -14848,10 +14848,19 @@ un envoi en avant.
 > le temps passé par les élèves au prorata des questions. On pourrait
 > enregistrer cela »
 
-À faire : « Préparer » estime déjà une étape sur la médiane du temps par
+Constat : « Préparer » estime déjà une étape sur la médiane du temps par
 question, mais celle du journal de l'appareil du professeur. Le serveur a le
-temps de chaque réponse des élèves : il rendra la médiane, exercice par
+temps de chaque réponse des élèves : il ne le rendait pas, exercice par
 exercice.
+
+**Fait (v1396).** Une route `/teacher/durees` rend, exercice par exercice, la
+médiane du temps d'une réponse chez les élèves du professeur (les six mille
+réponses les plus récentes ; plus de cinq minutes ne compte pas ; six mesures au
+moins). « Préparer » la préfère au journal de l'appareil, et l'infobulle le dit :
+« Mesuré sur 8 réponses de vos élèves ». Éprouvé par l'API (médiane de 5 s sur
+sept réponses, la réponse de dix minutes écartée) et dans le navigateur : Tom
+répond à huit additions, « Additions Mystères » passe de « ≈ » estimé à « 1 min »
+mesuré ; un exercice sans réponses garde son estimation.
 
 ### 164. Le Chat Géomètre se figeait quand on sortait un bloc d'une boucle — 11 décembre
 

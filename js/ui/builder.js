@@ -1344,12 +1344,38 @@ function abregerNiveau(n) {
 // peut compter des dizaines de milliers d'événements.
 let mesuresDuJournal = {};
 
+// LA DURÉE MESURÉE SUR SES CLASSES — remarque 163.
+//
+// Rémy : « ça pourrait être une bonne source d'information sur le temps d'un
+// exercice le temps passé par les élèves au prorata des questions ».
+//
+// LE JOURNAL DE CET APPAREIL, c'est le professeur qui essaie ses exercices :
+// il va vite, il connaît les réponses. Le serveur, lui, a les réponses de SES
+// ÉLÈVES. Quand il a une mesure pour un exercice, c'est elle qui compte ; le
+// journal local ne sert plus qu'à défaut. Demandée une fois par ouverture de
+// l'application : une médiane ne bouge pas d'une minute à l'autre.
+let mesuresDesClasses = null;
+let mesuresDemandees = false;
+function demanderLesMesuresDesClasses() {
+    if (mesuresDemandees) return;
+    mesuresDemandees = true;
+    import('../core/espaceProf.js')
+        .then(m => m.dureesDesClasses())
+        .then(r => {
+            if (!r || r.erreur || !r.mesures || !Object.keys(r.mesures).length) return;
+            mesuresDesClasses = r.mesures;
+            renderTeacherPath();
+        })
+        .catch(() => { /* hors ligne, ou pas de professeur : l'estimation suffit */ });
+}
+
 function rafraichirLesMesures() {
     try {
-        mesuresDuJournal = mesuresParExercice(state.attemptHistory || []);
+        mesuresDuJournal = { ...mesuresParExercice(state.attemptHistory || []), ...(mesuresDesClasses || {}) };
     } catch (e) {
-        mesuresDuJournal = {};
+        mesuresDuJournal = { ...(mesuresDesClasses || {}) };
     }
+    demanderLesMesuresDesClasses();
 }
 
 function dureeDeLEtape(exo, step) {
@@ -1690,7 +1716,9 @@ function stepRow(step, index, policy) {
     if (!chapitres.length) morceaux.push('<span class="pstep-chap pstep-chap--vide">hors chapitre</span>');
     morceaux.push(`<span class="pstep-duree${duree.mesure ? ' pstep-duree--mesure' : ''}"`
         + ` title="${duree.mesure
-            ? 'Mesuré sur les réponses déjà enregistrées, et non estimé.'
+            ? (mesuresDesClasses && mesuresDesClasses[exo.id]
+                ? `Mesuré sur ${mesuresDesClasses[exo.id].nombre} réponses de vos élèves, et non estimé.`
+                : 'Mesuré sur les réponses déjà enregistrées, et non estimé.')
             : 'Estimation d\'après la nature de l\'exercice.'}">`
         + `${duree.mesure ? '' : '≈ '}${escapeHtml(direDuree(duree.min, duree.max))}</span>`);
     // CE QU'ON A RÉGLÉ SE LIT SUR LA LIGNE, et non seulement dans le panneau.
