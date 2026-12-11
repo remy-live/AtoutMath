@@ -7108,3 +7108,39 @@ body.classe-ouverte #bottom-nav { display: none !important; }
    dans les rangs, et dans une cellule il passait au-dessus du nom (vu sur la
    photo de la sonde). */
 .grd-nom .ec-choix { display: inline-flex; }
+
+/* ── LA PAUSE DE LECTURE — remarque 165 ─────────────────────────────────────
+   Rémy : « Pause de lecture et après on remet en normal ». Le voile est
+   TRANSPARENT : la question reste lisible, c'est elle qu'on veut faire lire.
+   Il ne fait que retenir le doigt.
+
+   AU-DESSUS DE LA CORRECTION, ET LA PHRASE EN HAUT. Vu sur la photo de la
+   sonde : la carte de correction (son voile est à 10 000) recouvrait la
+   carte de pause, toutes deux en bas, et son « J'ai compris » restait
+   cliquable — celui qui clique au hasard fermait la correction sans la lire,
+   c'est-à-dire exactement le geste que la pause existe pour retenir. Le voile
+   passe donc devant elle, et la phrase se pose en haut, où elle ne cache ni
+   la question ni la correction.
+   Préfixe `plct-`, vérifié libre par tools/prefixeLibre.mjs. */
+.plct-voile {
+    position: fixed; inset: 0; z-index: 10050; background: transparent; cursor: not-allowed;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: calc(80px + env(safe-area-inset-top, 0px)) 16px 0;
+}
+.plct-carte {
+    display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center;
+    max-width: 420px; padding: 14px 20px; border-radius: 16px;
+    background: var(--bg-panel); color: var(--text-main);
+    border: 2px solid var(--warning-texte);
+    box-shadow: 0 12px 32px rgb(15 23 42 / .22);
+    font-size: 16px;
+}
+.plct-carte span { color: var(--text-muted); }
+.plct-reste { font-weight: 700; color: var(--warning-texte) !important; font-variant-numeric: tabular-nums; }
+/* « CLIQUE AU HASARD », à côté du prénom (remarque 165) : la teinte de
+   l'avertissement, plus discrète que l'alarme rouge — on garde un œil. */
+.ec-hasard {
+    display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle;
+    color: var(--warning-texte); background: color-mix(in srgb, var(--warning-texte) 14%, transparent);
+}

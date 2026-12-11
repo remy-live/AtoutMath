@@ -90,6 +90,19 @@ import {
 } from '../core/espaceProf.js';
 import { colonnesDeLaGrille, seuilsDesEtapes, clignote, caseDe, finisDeLaColonne,
     cleDeCase, direSecondes } from '../core/grilleDuDirect.js';
+import { cliqueAuHasard, direLesHasards } from '../core/clicsAuHasard.js';
+
+/**
+ * « CLIQUE AU HASARD », À CÔTÉ DU PRÉNOM — remarque 165.
+ *
+ * Rémy : « 3. Très bien » à l'idée d'être prévenu. La marque reste dix minutes
+ * après la dernière pause de lecture ; l'infobulle dit combien il y en a eu.
+ */
+function marqueHasard(e, maintenant) {
+    const h = cliqueAuHasard(e, maintenant);
+    return h ? `<span class="ec-hasard" title="${h.pauses} pause${h.pauses > 1 ? 's' : ''} de lecture imposée${
+        h.pauses > 1 ? 's' : ''} : il répondait faux en moins de 2 s, trois fois de suite">clique au hasard</span>` : '';
+}
 import { noterReglagesSite } from '../core/reglagesSite.js';
 // LES DÉCORS VIENNENT DE LÀ OÙ ILS SONT DÉCLARÉS, pas d'une copie : la liste
 // du professeur et les boutons de l'élève doivent montrer les mêmes.
@@ -1427,6 +1440,7 @@ function rangHtml(e, maintenant) {
                  donc là où l oeil arrive. (Pas de guillemet oblique ici : ce
                  commentaire est DANS un gabarit.) -->
             ${aFini(e) ? '<span class="ec-fini">a fini</span>' : ''}
+            ${marqueHasard(e, maintenant)}
             <span class="ec-rang-quand">${esc(depuis(e.vu, maintenant))}</span>
         </div>
         <div class="ec-rang-quoi">
@@ -1733,11 +1747,16 @@ function prenomsCliquables(phrase, alarmes) {
 
 function alarmeHtml(eleves, maintenant) {
     const alarmes = lesAlarmes(eleves, maintenant, { enPause: classeEnPause() });
-    if (!alarmes.length) return '';
+    // CEUX QUI CLIQUENT AU HASARD (remarque 165) : une phrase à part, comme
+    // bloqués et lents — ce n'est pas le même geste à faire.
+    const hasard = direLesHasards(eleves, maintenant);
+    if (!alarmes.length && !hasard) return '';
     const dur = alarmes.some(a => a.etat === 'bloque');
+    const quiHasard = (eleves || []).filter(e => cliqueAuHasard(e, maintenant)).map(e => ({ eleve: e }));
     return `<div class="ec-alarme${dur ? ' ec-alarme--dur' : ''}" role="status">
         <span class="ec-alarme-oeil" aria-hidden="true">${dur ? '!' : '·'}</span>
-        <span class="ec-alarme-mot">${prenomsCliquables(esc(direLesAlarmes(alarmes)), alarmes)}</span>
+        <span class="ec-alarme-mot">${alarmes.length ? prenomsCliquables(esc(direLesAlarmes(alarmes)), alarmes) : ''}${
+            hasard ? `${alarmes.length ? ' ' : ''}${prenomsCliquables(esc(hasard), quiHasard)}` : ''}</span>
     </div>`;
 }
 
@@ -1844,6 +1863,7 @@ function grilleHtml(eleves, maintenant, imposePathId) {
                 <button type="button" class="grd-prenom" data-fiche="${esc(e.id)}"
                     aria-expanded="${vue.fiche === e.id ? 'true' : 'false'}"
                     title="Voir où en est ${esc(e.prenom)}">${esc(e.prenom)}</button>
+                ${marqueHasard(e, maintenant)}
             </th>${cases}</tr>`;
         return html + bulleDeCase(e, g, maintenant, n) + (vue.fiche === e.id
             ? `<tr class="grd-depli"><td colspan="${n + 1}">${ficheHtml(e, maintenant)}</td></tr>` : '');

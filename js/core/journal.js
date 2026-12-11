@@ -38,6 +38,10 @@ export const EventTypes = {
     // `exerciseId`. Charge utile : { runId, pathId, pathName, stepId,
     // exerciseId, bac }.
     STEP_STARTED: 'step_started',
+    // UNE PAUSE DE LECTURE IMPOSÉE — l'élève cliquait au hasard (remarque 165).
+    // Charge utile : { runId, pathId, stepId, exerciseId }. Le direct la lit pour
+    // le dire au professeur.
+    PAUSE_LECTURE: 'pause_lecture',
     STEP_COMPLETED: 'step_completed',
     TIME_SPENT: 'time_spent',
     BADGE_GRANTED: 'badge_granted',

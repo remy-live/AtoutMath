@@ -47,6 +47,7 @@ import {
     envoiDuProf
 } from './seanceDistante.js';
 import { majFilSeance, cacherFilSeance } from '../ui/filSeance.js';
+import { guetteur, noterReponse, PAUSE_S } from './clicsAuHasard.js';
 
 // --- LE RÉGIME DU ✓ ET DU ✗ : UNE CASE COCHÉE, PAS UN AUTOMATE ----------------
 //
@@ -1952,6 +1953,9 @@ export class Runner {
         if (this.etapeClose) return;
         // UNE ERREUR DE MÉMOIRE NE COMPTE PAS : voir math_memory.js.
         if (payload.memoire) return;
+        // IL CLIQUE AU HASARD ? Une pause de lecture, puis on continue —
+        // la réponse, elle, compte comme toutes les autres (remarque 165).
+        this.guetterLeHasard(payload);
 
         const key = payload.itemSeed || `auto_${this.autonomousCounter}`;
         const maxTries = this.policy.maxAttemptsPerItem;
@@ -2501,6 +2505,66 @@ export class Runner {
         // que l'élève a besoin de savoir.
         this.showPathMap();
         return true;
+    }
+
+    /**
+     * L'ÉLÈVE QUI CLIQUE AU HASARD — remarque 165.
+     *
+     * Rémy : « j'ai des élèves qui font n'importe quoi, ils cliquent au
+     * hasard », puis : « Pause de lecture et après on remet en normal et on
+     * refait si besoin ». La règle (trois réponses fausses d'affilée, chacune
+     * en moins de deux secondes) vit dans core/clicsAuHasard.js.
+     *
+     * SEULEMENT LÀ OÙ RÉPONDRE VITE N'EST PAS LA CONSIGNE : pas d'une étape
+     * chronométrée, et pas d'un jeu autonome (il n'a pas de session de
+     * questions : on y tire, on y saute, et une « réponse » y dure un instant).
+     */
+    guetterLeHasard(payload) {
+        if (!this.session || this.currentTimeLimit) return false;
+        if (!this.guetteur) this.guetteur = guetteur();
+        if (!noterReponse(this.guetteur, payload)) return false;
+        // LE PROFESSEUR LE SAURA : un événement du journal, que le direct lit.
+        if (!this.sansTrace && this.step) journal.emit(EventTypes.PAUSE_LECTURE, {
+            runId: this.runId, pathId: this.path && this.path.id,
+            stepId: this.step.stepId, exerciseId: this.step.exercise && this.step.exercise.id
+        });
+        this.pauseDeLecture();
+        return true;
+    }
+
+    /**
+     * LA PAUSE DE LECTURE : cinq secondes où l'on ne peut pas répondre.
+     *
+     * LA QUESTION RESTE À L'ÉCRAN — c'est elle qu'il faut lire. Le voile est
+     * TRANSPARENT et ne fait que retenir le doigt et le clavier ; la phrase et
+     * le compte à rebours sont en bas, hors de la question. Puis tout revient
+     * comme avant : pas de note retirée, pas de clavier imposé.
+     */
+    pauseDeLecture() {
+        if (document.querySelector('.plct-voile')) return;
+        let reste = PAUSE_S;
+        const voile = document.createElement('div');
+        voile.className = 'plct-voile';
+        voile.setAttribute('role', 'status');
+        voile.innerHTML = `<div class="plct-carte">
+            <b>Prends le temps de lire la question.</b>
+            <span>Tu pourras répondre dans <span class="plct-reste">${reste}</span> s.</span>
+        </div>`;
+        // LE CLAVIER AUSSI : sinon on contourne le voile avec la touche Entrée.
+        const retenir = (e) => { e.preventDefault(); e.stopPropagation(); };
+        const bloquer = ['keydown', 'keypress', 'keyup'];
+        bloquer.forEach(t => window.addEventListener(t, retenir, true));
+        ['pointerdown', 'click', 'touchstart'].forEach(t => voile.addEventListener(t, retenir));
+        document.body.appendChild(voile);
+        const tic = setInterval(() => {
+            reste--;
+            const n = voile.querySelector('.plct-reste');
+            if (n) n.textContent = String(Math.max(0, reste));
+            if (reste > 0) return;
+            clearInterval(tic);
+            bloquer.forEach(t => window.removeEventListener(t, retenir, true));
+            voile.remove();
+        }, 1000);
     }
 
     /**

@@ -56,7 +56,9 @@ function comparables(a) {
             justes: a.etapeEnCours.justes
         } : null,
         // LA GRILLE DU DIRECT (remarque 162) : une case par étape du plan.
-        cases: a.cases || []
+        cases: a.cases || [],
+        // LES PAUSES DE LECTURE (remarque 165).
+        pauses: a.pauses || 0, dernierePause: a.dernierePause || null
     };
 }
 
@@ -229,6 +231,14 @@ const HISTOIRES = {
           payload: { runId: 'r1', stepId: 'sc_2', itemSeed: 'sc_2:x', correct: true,
                      attemptIndex: 0, msElapsed: 3000 } },
         etape(2, 10, 8)
+    ],
+
+    // DEUX PAUSES DE LECTURE : l'élève cliquait au hasard (remarque 165).
+    'deux pauses de lecture': [
+        debut(2), question('sc_0', 1, false),
+        { id: 'pl1', type: 'pause_lecture', ts: T0 + 20_000, payload: { runId: 'r1', stepId: 'sc_0' } },
+        question('sc_0', 30, false),
+        { id: 'pl2', type: 'pause_lecture', ts: T0 + 45_000, payload: { runId: 'r1', stepId: 'sc_0' } }
     ],
 
     'rien du tout': []

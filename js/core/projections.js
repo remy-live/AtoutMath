@@ -187,7 +187,9 @@ export function computeRuns(events) {
                 // qui lit le journal repart de zéro alors que l'élève, lui,
                 // reprend bien à la bonne étape.
                 dejaFaites: [],
-                attempts: [], steps: [], aborted: false
+                attempts: [], steps: [], aborted: false,
+                // LES PAUSES DE LECTURE (remarque 165) : leurs instants.
+                pauses: []
             });
         }
         return runs.get(runId);
@@ -217,6 +219,8 @@ export function computeRuns(events) {
             ensure(p.runId).attempts.push({ ...p, ts: e.ts });
         } else if (e.type === A.STEP_COMPLETED && p.runId) {
             ensure(p.runId).steps.push({ ...p, ts: e.ts });
+        } else if (e.type === A.PAUSE_LECTURE && p.runId) {
+            ensure(p.runId).pauses.push(e.ts);
         }
         // L'INDICE N'EST PLUS ACCROCHÉ À LA DERNIÈRE TENTATIVE DU RUN.
         //

@@ -185,6 +185,12 @@ function runsOf(array $events): array
                 $p['ts'] = (int) $e['ts'];
                 $runs[$runId]['steps'][] = $p;
                 break;
+            case 'pause_lecture':
+                // UNE PAUSE DE LECTURE (remarque 165) : miroir de computeRuns.
+                if (!$runId) break;
+                $ensure($runId);
+                $runs[$runId]['pauses'][] = (int) $e['ts'];
+                break;
         }
     }
 
@@ -520,6 +526,9 @@ function avancementDeRun(?array $run, ?int $maintenant = null): ?array
             array_fill(0, count($avant), true),
             array_map(fn($s) => ($s['passed'] ?? true) !== false, $finies)),
         'etapeEnCours' => $etapeEnCours,
+        // Les pauses de lecture (remarque 165) : combien, et la dernière.
+        'pauses'    => count($run['pauses'] ?? []),
+        'dernierePause' => ($run['pauses'] ?? []) ? max($run['pauses']) : null,
         // Une case par étape du plan, pour la grille du direct (remarque 162).
         'cases'     => casesDeRunPhp($run, $plan, $enTrain, $enCours, $poseesIci, $justesIci, $maintenant),
         'questions' => $questions,

@@ -14872,3 +14872,34 @@ parcourait sans fin.
 mettrait une pile sous elle-même est refusée (la pile se pose libre). Mesuré
 avant / après (`tools/avantApres.mjs`) : « FIGÉE, NE RÉPOND PLUS » devient
 « geste ok, page répond, la boucle reste quand on jette son bloc ».
+
+### 165. L'élève qui clique au hasard — 11 décembre
+
+> « j'ai des élèves qui font n'importe quoi, ils cliquent au hasard, comment on
+> pourrait gérer cela ? », puis, aux trois pistes proposées : « 1. oui 2. Pause
+> de lecture et après on remet en normal et on refait si besoin 3. Très bien »
+
+Et pour les cartes de figures : « ok pour le nombre de cartes » — on reste à 18.
+
+**Fait (v1395).**
+- Repérer : trois réponses fausses d'affilée, chacune en moins de deux secondes
+  (`js/core/clicsAuHasard.js`). Une bonne réponse du premier coup remet le compte
+  à zéro ; une bonne réponse par élimination, non — MESURÉ dans le navigateur :
+  le QCM retire la proposition fausse, la seule restante se touche forcément, et
+  la première règle ne repérait jamais personne.
+- La pause de lecture : cinq secondes où ni le doigt ni le clavier ne répondent ;
+  la question reste lisible, la phrase « Prends le temps de lire la question » et
+  son compte à rebours sont en haut. Elle passe AUSSI devant la carte de
+  correction : sur la photo, son « J'ai compris » restait cliquable — fermer la
+  correction sans la lire, c'est le geste même. Puis tout redevient normal, et
+  trois nouvelles réponses éclair en redemandent une.
+- Pas dans une étape chronométrée ni dans un jeu autonome : répondre vite y est
+  la consigne.
+- Le professeur : « clique au hasard » à côté du prénom (en lignes et en grille,
+  dix minutes après la dernière pause, l'infobulle dit combien), et une phrase
+  dans la bande d'alertes. La pause passe par le journal (`pause_lecture`),
+  comptée par l'avancement des deux côtés, miroir éprouvé.
+
+Mesuré par la porte de l'élève (`tools/sondeClicsAuHasard.mjs`) : la pause
+paraît, le voile est devant la question et devant « J'ai compris », elle se lève
+à cinq secondes, et le direct du professeur dit « Bernard Tom clique au hasard ».
