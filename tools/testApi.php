@@ -1080,6 +1080,59 @@ verifier('« PRÉPARER » LIT LA DURÉE D\'UNE QUESTION CHEZ SES ÉLÈVES',
 verifier('ET IL FAUT SIX MESURES : num-rang (cinq réponses) n\'en a pas',
     !isset($mesures['num-rang']), json_encode(array_keys((array) $mesures)));
 
+// ── LES CARTES DE FIGURES (remarque 166) ────────────────────────────────────
+//
+// RÉMY : « chaque élève a une collection. Et on peut donner la carte à un ami
+// de la classe », et pour les gagner : « Finir une séance ». C'est le SERVEUR
+// qui tire : on éprouve ici qu'il ne donne qu'une carte par séance FINIE, rien
+// pour une séance abandonnée, et qu'un don obéit à ses trois règles.
+$unRun = function (string $runId, bool $abandon) use ($lea) {
+    $t = (int) (microtime(true) * 1000);
+    $h = substr(md5($runId), 0, 12);
+    json('/sync', ['deviceId' => 'essai', 'cursor' => 0, 'events' => [
+        ['id' => "a0000001-0000-4000-8000-$h", 'type' => 'run_started', 'ts' => $t,
+         'payload' => ['runId' => $runId, 'pathId' => 'p-cartes', 'plan' => []]],
+        ['id' => "a0000002-0000-4000-8000-$h", 'type' => 'run_finished', 'ts' => $t + 1000,
+         'payload' => ['runId' => $runId, 'pathId' => 'p-cartes', 'aborted' => $abandon]],
+    ]], $lea);
+};
+$unRun('run-carte-1', false);
+$g1 = json('/cartes', ['action' => 'gagner', 'runId' => 'run-carte-1'], $lea)['json'];
+verifier('UNE SÉANCE FINIE DONNE UNE CARTE, TIRÉE PAR LE SERVEUR',
+    !empty($g1['nouvelle']) && is_string($g1['carte'] ?? null) && ($g1['possede'][$g1['carte']] ?? 0) === 1,
+    json_encode($g1));
+$g1bis = json('/cartes', ['action' => 'gagner', 'runId' => 'run-carte-1'], $lea)['json'];
+verifier('LA MÊME SÉANCE NE LA DONNE PAS DEUX FOIS',
+    empty($g1bis['nouvelle']) && ($g1bis['carte'] ?? '') === ($g1['carte'] ?? '-')
+    && array_sum((array) $g1bis['possede']) === 1, json_encode($g1bis));
+$unRun('run-carte-abandon', true);
+$ga = json('/cartes', ['action' => 'gagner', 'runId' => 'run-carte-abandon'], $lea)['json'];
+verifier('UNE SÉANCE ABANDONNÉE NE DONNE RIEN', ($ga['carte'] ?? null) === null, json_encode($ga));
+$gx = json('/cartes', ['action' => 'gagner', 'runId' => 'run-inconnu'], $lea)['json'];
+verifier('NI UNE SÉANCE QUI N\'A JAMAIS EU LIEU', ($gx['carte'] ?? null) === null);
+
+// LE DON. Léa n'a qu'un exemplaire : elle ne peut pas le donner.
+$c = $g1['carte'];
+$sachaPour = fn () => json('/cartes', [], $sacha)['json']['possede'][$c] ?? 0;
+$refus = json('/cartes', ['action' => 'donner', 'carteId' => $c, 'aStudentId' => $sachaId], $lea);
+verifier('ON NE DONNE PAS SA SEULE CARTE', $refus['code'] === 400 && $sachaPour() === 0, $refus['brut']);
+// Un doublon, écrit directement : le tirage est au hasard, on ne l'attend pas.
+db()->prepare("INSERT INTO cartes (id, student_id, carte_id, origine) VALUES (?, ?, ?, 'seance')")
+    ->execute([uuidv4(), $leaId, $c]);
+$amis = json('/cartes', ['action' => 'amis', 'carteId' => $c], $lea)['json']['amis'] ?? [];
+verifier('SACHA EST DANS LA LISTE, À QUI ELLE MANQUE',
+    (bool) array_filter($amis, fn ($a) => $a['id'] === $sachaId && $a['manque']), json_encode($amis));
+$don = json('/cartes', ['action' => 'donner', 'carteId' => $c, 'aStudentId' => $sachaId], $lea)['json'];
+verifier('UN DOUBLON PART CHEZ SACHA', !empty($don['ok']) && $sachaPour() === 1
+    && ($don['possede'][$c] ?? 0) === 1 && ($don['donnees'] ?? 0) === 1, json_encode($don));
+$chezSacha = json('/cartes', [], $sacha)['json'];
+verifier('ET SACHA SAIT DE QUI ELLE VIENT', ($chezSacha['cadeaux'][0]['carte'] ?? '') === $c
+    && ($chezSacha['cadeaux'][0]['de'] ?? '') !== '', json_encode($chezSacha['cadeaux'] ?? null));
+db()->prepare("INSERT INTO cartes (id, student_id, carte_id, origine) VALUES (?, ?, ?, 'seance')")
+    ->execute([uuidv4(), $leaId, $c]);
+$deja = json('/cartes', ['action' => 'donner', 'carteId' => $c, 'aStudentId' => $sachaId], $lea);
+verifier('ON NE DONNE PAS À QUI L\'A DÉJÀ', $deja['code'] === 400, $deja['brut']);
+
 // ── LA CALCULATRICE AUSSI S'ÉTEINT AVEC LA SÉANCE ───────────────────────────
 //
 // RÉMY, capture à l'appui : « pour une séance nouvelle, il faut réinitialiser
@@ -2352,7 +2405,7 @@ $tables = array_column(db()->query(
 // déploiement ne se voit qu'au moment où une route l'interroge — c'est-à-dire
 // en classe. On la met à jour à la main à chaque table neuve, et c'est le prix
 // à payer pour que l'oubli crie ici plutôt que là-bas.
-$attendues = ['assignments', 'classes', 'connexions', 'defi_scores', 'events',
+$attendues = ['assignments', 'cartes', 'classes', 'connexions', 'defi_scores', 'events',
               'jeu_pions', 'jeu_prises',
               'message_reads', 'messages', 'overrides', 'paths', 'qcm_copies', 'qcms', 'reglages',
               'reinitialisations', 'signalements', 'student_tokens', 'students',

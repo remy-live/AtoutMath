@@ -3085,8 +3085,22 @@ export class Runner {
             }
         }));
 
+        // LA CARTE DE FIGURE D'UNE SÉANCE FINIE — remarque 166. Rémy, pour les
+        // gagner : « Finir une séance ». Demandée TOUT DE SUITE (le serveur la
+        // tire, voir api/lib/cartes.php), montrée quand l'élève ferme son bilan.
+        // On ne le fait JAMAIS attendre : il sort, et la carte s'ouvre par-dessus
+        // dès qu'elle est là — ou pas du tout, hors ligne.
+        const carte = (!aborted && this.isStudentPath && !this.essai && !this.sansTrace)
+            ? import('../ui/cartesUI.js')
+                .then(m => m.demanderLaCarte(this.runId).then(id => ({ m, id })))
+                .catch(() => null)
+            : null;
+
         import('../ui/reportUI.js').then(m => m.showRunReport(bilan, {
-            onClose: () => this.exit(),
+            onClose: () => {
+                this.exit();
+                if (carte) carte.then(r => (r && r.id ? r.m.montrerLaCarte(r.id) : null)).catch(() => {});
+            },
             enTete: bilanQuandMeme
         }));
     }

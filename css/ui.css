@@ -7144,3 +7144,173 @@ body.classe-ouverte #bottom-nav { display: none !important; }
     font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle;
     color: var(--warning-texte); background: color-mix(in srgb, var(--warning-texte) 14%, transparent);
 }
+
+/* ── LES CARTES DE FIGURES — remarque 166, direction « holographique » ───────
+   Rémy : « il faut que ce soit hyper beau », puis, sur trois maquettes :
+   « holographique ». Reprise de la maquette : un cadre métallisé à la couleur
+   de la famille, un reflet irisé qui suit le doigt, plus large à mesure que la
+   carte est rare. LA CARTE EST UN OBJET IMPRIMÉ : son intérieur reste clair
+   dans le thème sombre, comme une vraie carte posée sur une table sombre.
+   Préfixe `cfig-`, vérifié libre. */
+@property --cfig-mx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+@property --cfig-my { syntax: '<percentage>'; inherits: true; initial-value: 40%; }
+.cfig-carte {
+    --fam: #2457e6;
+    position: relative; isolation: isolate; display: flex;
+    width: 16rem; max-width: 100%; aspect-ratio: 16 / 26; padding: .5rem; border-radius: .95rem;
+    color: #16181d; text-align: left;
+    background: linear-gradient(150deg, color-mix(in srgb, var(--fam) 45%, #fff), var(--fam) 42%, color-mix(in srgb, var(--fam) 55%, #000));
+    box-shadow: 0 1px 2px rgb(0 0 0 / .25), 0 14px 28px -16px rgb(0 0 0 / .55);
+    transform: perspective(900px) rotateX(var(--cfig-ry, 0deg)) rotateY(var(--cfig-rx, 0deg));
+    transition: transform .25s ease; touch-action: pan-y;
+}
+.cfig-carte--triangles { --fam: #e5412f; }
+.cfig-carte--quadrilateres { --fam: #2457e6; }
+.cfig-carte--solides { --fam: #0c9566; }
+.cfig-irise, .cfig-eclat { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.cfig-irise {
+    z-index: 1; opacity: .75; mix-blend-mode: color-dodge;
+    background: repeating-linear-gradient(115deg, #ff7a7a 0%, #ffe27a 7%, #8affb0 14%, #7ad8ff 21%, #c29bff 28%, #ff7a7a 35%);
+    background-size: 320% 320%; background-position: var(--cfig-mx) var(--cfig-my);
+    animation: cfig-derive 9s ease-in-out infinite;
+}
+.cfig-eclat {
+    z-index: 5; mix-blend-mode: soft-light;
+    background: radial-gradient(circle at var(--cfig-mx) var(--cfig-my), rgb(255 255 255 / .55), rgb(255 255 255 / 0) 42%);
+}
+@keyframes cfig-derive { 0%, 100% { --cfig-mx: 15%; --cfig-my: 20%; } 50% { --cfig-mx: 85%; --cfig-my: 75%; } }
+.cfig-dedans {
+    position: relative; z-index: 2; flex: 1; min-width: 0; overflow: hidden;
+    display: flex; flex-direction: column; gap: .35rem;
+    background: #fbfbfc; border-radius: .55rem; padding: .65rem .75rem .6rem;
+}
+/* LA BRILLANTE : le reflet passe sur toute la carte, tramé. */
+.cfig-carte--brillante .cfig-dedans { background: linear-gradient(160deg, #fff, #f4f1ff 50%, #eefbf6); }
+.cfig-carte--brillante .cfig-dedans::after {
+    content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+    background: repeating-linear-gradient(115deg, #ffb3b3 0%, #fff0b0 7%, #b8ffd2 14%, #b3e8ff 21%, #ddc9ff 28%, #ffb3b3 35%);
+    background-size: 320% 320%; background-position: var(--cfig-mx) var(--cfig-my);
+}
+.cfig-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+.cfig-tete h3 { margin: 0; font-size: 1.18rem; line-height: 1.08; letter-spacing: -.01em; color: #16181d; }
+.cfig-num {
+    flex: none; display: grid; place-items: center; min-width: 1.9rem; height: 1.9rem; border-radius: 50%;
+    font-weight: 700; font-size: .8rem; color: #fff; background: var(--fam);
+}
+.cfig-famille { margin: -.2rem 0 0; font-size: .78rem; color: #4a505b; }
+.cfig-cadre-fig {
+    border-radius: .45rem; border: 1px solid color-mix(in srgb, var(--fam) 22%, #fff);
+    background: color-mix(in srgb, var(--fam) 7%, #fff);
+}
+.cfig-fig { display: block; width: 100%; height: auto; }
+.cfig-fig .p1, .cfig-fig .p2, .cfig-fig .p3 { stroke: #16181d; stroke-width: 2.4; stroke-linejoin: round; }
+.cfig-fig .p1 { fill: color-mix(in srgb, var(--fam) 16%, #fff); }
+.cfig-fig .p2 { fill: color-mix(in srgb, var(--fam) 32%, #fff); }
+.cfig-fig .p3 { fill: color-mix(in srgb, var(--fam) 50%, #fff); }
+.cfig-fig .t { fill: none; stroke: #16181d; stroke-width: 1.5; }
+.cfig-fig .h { fill: none; stroke: #16181d; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .85; }
+.cfig-fig .ax { fill: none; stroke: var(--fam); stroke-width: 1.7; stroke-dasharray: 8 5; }
+.cfig-fig .k { fill: none; stroke: #16181d; stroke-width: 2.2; stroke-linecap: round; }
+.cfig-fig .k.fin { stroke-width: 1.5; }
+.cfig-fig .d { fill: none; stroke: #16181d; stroke-width: 1.2; opacity: .55; }
+.cfig-fig .pt { fill: #16181d; }
+.cfig-props { margin: 0; display: grid; font-size: .78rem; line-height: 1.3; }
+.cfig-props div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem; padding: .25rem 0; border-top: 1px solid rgb(0 0 0 / .09); }
+.cfig-props dt { color: #4a505b; }
+.cfig-props dd { margin: 0; text-align: right; font-weight: 600; color: #16181d; }
+.cfig-pied { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: .78rem; color: #4a505b; }
+.cfig-rarete { font-weight: 700; }
+.cfig-rarete--commune { color: #4a505b; }
+.cfig-rarete--rare { color: #b0287a; }
+.cfig-rarete--brillante {
+    background: linear-gradient(90deg, #d9447a, #e0a21a, #1ba67a, #2a7be0);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+    .cfig-carte { transition: none; transform: none; }
+    .cfig-irise { animation: none; }
+}
+
+/* « NOUVELLE CARTE ! » : elle sort de sa pochette, sur un fond de nuit. */
+.cfig-nouvelle {
+    margin: -20px; padding: 22px 16px 24px; text-align: center; color: #fff; overflow: hidden;
+    background: radial-gradient(120% 70% at 50% 0%, #203a96, #0a0c14 70%);
+}
+.cfig-nouvelle-titre { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+.cfig-nouvelle-dit { margin: 6px 0 0; color: #c6cde0; font-size: 15px; }
+.cfig-scene { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 16px; }
+.cfig-scene .cfig-carte { width: min(16rem, 78vw); animation: cfig-monte 1.3s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes cfig-monte { from { transform: translateY(40%) scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+.cfig-rayons {
+    position: absolute; inset: -40px -60px auto; height: 360px; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg at 50% 60%, rgb(255 255 255 / .09) 0 6deg, transparent 6deg 18deg);
+    -webkit-mask: radial-gradient(circle at 50% 60%, #000, transparent 70%); mask: radial-gradient(circle at 50% 60%, #000, transparent 70%);
+}
+.cfig-pochette {
+    position: relative; z-index: 6; width: min(19rem, 92%); margin-top: -70px; height: 96px; display: grid; place-items: end center;
+    padding-bottom: 18px; color: #1c2230; font-weight: 700;
+    background: linear-gradient(90deg, #9aa6b6, #eef2f7 45%, #fff 55%, #8b97a8);
+    clip-path: polygon(0 14px, 4% 0, 8% 14px, 12% 0, 16% 14px, 20% 0, 24% 14px, 28% 0, 32% 14px, 36% 0, 40% 14px, 44% 0, 48% 14px, 52% 0, 56% 14px, 60% 0, 64% 14px, 68% 0, 72% 14px, 76% 0, 80% 14px, 84% 0, 88% 14px, 92% 0, 96% 14px, 100% 0, 100% 100%, 0 100%);
+}
+@media (prefers-reduced-motion: reduce) { .cfig-scene .cfig-carte { animation: none; } }
+.cfig-boutons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+.cfig-btn {
+    min-height: 46px; padding: 0 18px; border-radius: 12px; border: 0; cursor: pointer;
+    font-family: inherit; font-size: 16px; font-weight: 600; background: var(--bg-hover); color: var(--text-main);
+}
+.cfig-btn--plein { background: #fff; color: #0e1015; }
+.cfig-voir .cfig-btn--plein, .cfig-don .cfig-btn--plein { background: var(--primary); color: #fff; }
+.cfig-btn:focus-visible, .cfig-case:focus-visible, .cfig-ami:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* L'ALBUM, par famille. */
+.cfig-album-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; }
+.cfig-album-tete b { font-size: 18px; color: var(--text-main); }
+.cfig-jauge { flex: 1 1 160px; height: 10px; border-radius: 5px; background: var(--bg-hover); overflow: hidden; }
+.cfig-jauge i { display: block; height: 100%; background: linear-gradient(90deg, #e5412f, #2457e6, #0c9566); }
+.cfig-genereux {
+    padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    color: #c22d5f; border: 2px solid #c22d5f; transform: rotate(-4deg);
+}
+.cfig-cadeaux { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -4px 0 12px; font-size: 14px; color: var(--text-muted); }
+.cfig-fam { margin-bottom: 16px; }
+.cfig-fam header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.cfig-fam header b { font-size: 17px; color: var(--text-main); }
+.cfig-fam header span { color: var(--text-muted); white-space: nowrap; font-size: 14px; }
+.cfig-fam--triangles { --fam: #e5412f; }
+.cfig-fam--quadrilateres { --fam: #2457e6; }
+.cfig-fam--solides { --fam: #0c9566; }
+.cfig-cases { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.cfig-case {
+    position: relative; width: 100%; aspect-ratio: 63 / 80; border-radius: 10px; border: 0; padding: 5px 4px 4px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    background: #fff; color: #16181d; box-shadow: inset 0 0 0 2.5px var(--fam); font-family: inherit;
+}
+.cfig-case .cfig-fig { flex: 1; min-height: 0; }
+.cfig-case b { font-size: 12px; font-weight: 600; line-height: 1.1; text-align: center; overflow-wrap: break-word; }
+.cfig-case--brille { background: linear-gradient(160deg, #fff 30%, #fdeef4 50%, #e9fbf3 65%, #eef4ff); }
+.cfig-case--vide { cursor: default; background: var(--bg-hover); box-shadow: inset 0 2px 5px rgb(0 0 0 / .18), inset 0 0 0 1px var(--border); color: var(--text-muted); }
+.cfig-case--vide .cfig-fig { opacity: .35; }
+.cfig-case--vide .cfig-fig .p1, .cfig-case--vide .cfig-fig .p2, .cfig-case--vide .cfig-fig .p3 { fill: transparent; }
+.cfig-x2 { position: absolute; top: -6px; right: -6px; padding: 3px 6px; border-radius: 10px; font-size: 12px; font-weight: 700; background: var(--text-main); color: var(--bg-panel); }
+.cfig-case--doree { cursor: default; background: linear-gradient(150deg, #fff3c4, #e2b23a 45%, #a8770e 75%, #f3d47a); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .7); color: #2b1d00; }
+.cfig-case--doree svg { width: 60%; }
+.cfig-etoile { fill: #fff8de; stroke: #7a5400; stroke-width: 3; }
+.cfig-case--fermee { background: var(--bg-hover); box-shadow: inset 0 0 0 2px #c4931a; color: var(--text-muted); }
+.cfig-case--fermee .cfig-etoile { fill: none; stroke: #c4931a; stroke-dasharray: 5 4; }
+.cfig-vide { color: var(--text-muted); }
+.cfig-voir { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+/* DONNER À UN AMI. */
+.cfig-amis { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.cfig-ami {
+    width: 100%; min-height: 52px; display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+    padding: 7px 10px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg-panel);
+    color: var(--text-main); font-family: inherit; font-size: 15px; text-align: left; cursor: pointer;
+}
+.cfig-ami-initiale { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; background: #0c9566; }
+.cfig-ami-nom { font-weight: 600; overflow-wrap: anywhere; }
+.cfig-ami-etat { font-size: 13px; color: #0c7a54; font-weight: 600; white-space: nowrap; }
+.cfig-ami--deja { opacity: .5; cursor: not-allowed; border-style: dashed; }
+.cfig-ami--deja .cfig-ami-initiale { background: #6b7280; }
+.cfig-ami--deja .cfig-ami-etat { color: var(--text-muted); font-weight: 400; }
+@media (hover: hover) { .cfig-ami:not(:disabled):hover { border-color: #0c9566; } }

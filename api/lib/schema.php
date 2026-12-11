@@ -1092,6 +1092,20 @@ function lesTablesDuSchema(bool $sqlite): array
         created_at $date,
         FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";
 
+    // LES CARTES DE FIGURES — remarque 166. Une ligne par EXEMPLAIRE : deux
+    // cubes, deux lignes. `run_id` dit la séance qui l'a fait gagner (une seule
+    // carte par séance finie, voir l'index unique) ; `de_student_id`, l'ami qui
+    // l'a donnée. Les cartes partent avec l'élève quand on le retire.
+    $tables['cartes'] = "
+        id            $id,
+        student_id    $ref,
+        carte_id      $txt,
+        origine       $txt,
+        run_id        $txtNull,
+        de_student_id $refNull,
+        created_at    $date,
+        FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE";
+
     $tables['overrides'] = "
         id          $id,
         class_id    $refNull,
@@ -1152,6 +1166,16 @@ function migrerLaSuite(PDO $pdo, bool $sqlite, array $tables): void
         // Il existe déjà, et c'est très bien.
     }
 
+    // UNE SEULE CARTE PAR SÉANCE FINIE (remarque 166) : c'est l'index qui le
+    // garantit, pas la lecture d'avant — deux appels dans la même seconde ne
+    // font pas deux cartes.
+    try {
+        $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_cartes_run'
+            . ' ON cartes(student_id, run_id)');
+    } catch (Throwable $t) {
+        // Il existe déjà.
+    }
+
     foreach ([
         'idx_students_class'   => 'students(class_id)',
         'idx_students_prenom'  => 'students(class_id, first_name_key)',
@@ -1174,6 +1198,7 @@ function migrerLaSuite(PDO $pdo, bool $sqlite, array $tables): void
         'idx_signal_class'     => 'signalements(class_id, created_at)',
         'idx_over_class'       => 'overrides(class_id)',
         'idx_over_student'     => 'overrides(student_id)',
+        'idx_cartes_eleve'     => 'cartes(student_id)',
         // Le journal des connexions se lit PAR CLASSE et du plus récent au
         // plus ancien — c'est sa seule lecture, comme pour les signalements.
         'idx_cnx_class'        => 'connexions(class_id, le)',

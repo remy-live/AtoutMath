@@ -14912,3 +14912,40 @@ Et pour les cartes de figures : « ok pour le nombre de cartes » — on reste �
 Mesuré par la porte de l'élève (`tools/sondeClicsAuHasard.mjs`) : la pause
 paraît, le voile est devant la question et devant « J'ai compris », elle se lève
 à cinq secondes, et le direct du professeur dit « Bernard Tom clique au hasard ».
+
+### 166. Les cartes de figures — 11 décembre
+
+> « Pour les cartes à collection oui, il faut que ce soit hyper beau et du coup
+> chaque élève a une collection. Et on peut donner la carte à un ami de la classe
+> et ça fonctionne par famille, solide, quadrilatères, triangles. »
+
+Puis, aux maquettes : « holographique » ; « ok pour le nombre de cartes » (18) ;
+et pour la façon de les gagner, une seule réponse : « Finir une séance ».
+
+**Fait (v1397).**
+- Dix-huit cartes en trois familles : 5 triangles, 6 quadrilatères, 7 solides
+  (`js/core/cartesFigures.js`). Chaque carte porte son dessin codé (côtés égaux,
+  angles droits, axes) et ses propriétés ; les volumes passent par les fractions
+  en colonnes. Six sont rares (équilatéral, isocèle rectangle, losange,
+  cerf-volant, cône, boule).
+- Une carte à la fin de chaque séance finie — pas abandonnée, pas un essai du
+  professeur. C'est le SERVEUR qui la tire (`api/lib/cartes.php`) : une carte par
+  séance (index unique), celles qui manquent trois fois plus probables, les
+  rares trois fois moins. L'élève ne peut pas s'en fabriquer une.
+- « Nouvelle carte ! » : elle sort de sa pochette, holographique, le reflet suit
+  le doigt ou la souris (arrêté si l'élève a demandé moins d'animations). Elle
+  ATTEND SON TOUR : la sonde a vu la fenêtre des badges rester ouverte dessous,
+  et son voile empêchait ensuite d'atteindre le profil.
+- L'album : un onglet « Album » du profil, famille par famille, « 1 sur 18 »,
+  les cases à gagner en gris. Un doublon rend la carte BRILLANTE ; une famille
+  complète allume sa carte dorée.
+- Donner : seulement un doublon, seulement à un camarade de la classe à qui
+  elle manque. On garde sa carte, l'ami trouve « cadeau de … » dans son album,
+  et le donneur reçoit le tampon « Généreux ».
+
+Mesuré par la porte de l'élève (`tools/sondeCartesFigures.mjs`) : Tom finit une
+séance, referme ses badges, sa carte s'ouvre (jamais en même temps), l'album
+dit « 1 sur 18 » ; un doublon brille et propose le don ; Emma, au téléphone
+(390 px), trouve la carte « cadeau de » Tom dans son album, sans défilement de
+côté. Les photos ont montré deux défauts, corrigés : la pyramide s'appelait
+« carrée » sous sa case, et l'onglet Album portait un compteur vide.

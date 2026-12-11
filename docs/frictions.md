@@ -9576,3 +9576,9 @@ deux** — 19 novembre
 - **Ce qui a coûté** : une photo fausse et une course : le conteneur s'appelait `.ec-grille` — sous le préfixe `ec-`, déjà à moi, donc jamais vérifié —, et `.ec-grille` est la grille des cartes de classes. La légende se rangeait à droite du tableau, en colonnes. Rien d'« cassé », l'écran seulement faux : exactement le cas que l'outil existe pour empêcher.
 - **Combien de fois** : I
 - **Ce qui manque** : un `node tools/prefixeLibre.mjs --classes <fichier>` qui relise les classes NEUVES d'un fichier modifié (le diff) et dise celles qui existent déjà ailleurs, quel que soit leur préfixe.
+
+## Le profil au téléphone ne s'ouvre pas par le même bouton — 11 décembre
+- *Ce que je voulais faire* — ouvrir l'album d'une élève à 390 px dans une sonde.
+- *Ce qui a coûté* — un tour de sonde (≈ 4 min) : `#top-btn-profile` est caché sous 768 px, la porte est `#mob-btn-profile` ; `s.vu` l'a dit tout de suite (« div.nav-center.student-only : display none »).
+- *Combien de fois* — I
+- *Ce qui manque* — une méthode `s.ouvrirProfil(onglet)` qui prend la porte visible, quelle que soit la largeur.

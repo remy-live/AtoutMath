@@ -51,6 +51,7 @@ require_once __DIR__ . '/lib/coffre.php';
 require_once __DIR__ . '/lib/eleves.php';
 require_once __DIR__ . '/lib/schema.php';
 require_once __DIR__ . '/lib/qcm.php';
+require_once __DIR__ . '/lib/cartes.php';
 // `lireReglage` / `ecrireReglage` : le magasin clé/valeur du site.
 require_once __DIR__ . '/lib/guichet.php';
 
@@ -121,6 +122,9 @@ switch ($route) {
     case '/messages/read':   handleMessagesRead(); break;
     case '/signalement':     handleSignalement(); break;
     case '/defi/score':      handleDefiScore(); break;
+    // LES CARTES DE FIGURES (remarque 166) : l'album, la carte d'une séance
+    // finie, le don à un ami.
+    case '/cartes':          handleCartes(); break;
     // LE BATTEMENT DES JEUX DE CLASSE. Rémy : « Fais tout ». C'est la seule
     // route du logiciel appelée à la SECONDE, et elle est faite pour :
     // elle pose un pion, réclame une prise au plus, et rend le monde. Rien

@@ -123,6 +123,12 @@ function montrerOnglet(nom) {
     document.querySelectorAll('.prof-panneau').forEach(s => {
         s.hidden = s.dataset.panneau !== nom;
     });
+    // L'ALBUM SE DEMANDE AU SERVEUR QUAND ON L'OUVRE (remarque 166) : il
+    // change avec chaque séance finie et chaque don, et l'on ne le garde pas.
+    if (nom === 'album') {
+        import('./cartesUI.js').then(m => m.ouvrirAlbum(document.getElementById('cfig-album')))
+            .catch(() => { /* le panneau dira qu'il n'a pas pu s'ouvrir */ });
+    }
     try { localStorage.setItem(CLE_ONGLET, nom); } catch (e) { /* privé */ }
 }
 
