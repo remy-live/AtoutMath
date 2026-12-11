@@ -14096,14 +14096,6 @@ des bulles d'aide partout ; et ranger les réglages par défaut du site (décor
 du moment, écran de l'élève, boutons de réponse…) dans les réglages de la
 fenêtre du professeur.
 
-### 141. Bubble Math change de taille au premier tir — 9 décembre
-
-> « au premier tir de bubble math, la dimension du jeu change »
-
-Le plateau doit garder ses dimensions du premier dessin à la fin de la partie :
-un jeu de visée qui se redimensionne au moment où l'on tire déplace la cible
-sous le doigt.
-
 ### 142. Bomber-Math sans défiler, à l'écran comme à la tablette — 9 décembre
 
 > « je ne veux pas scroller pour bomber math, sur écran ou tablette »
@@ -14149,9 +14141,6 @@ avec un aperçu de chaque mode pour choisir sur ce qu'on voit.
   capture est réécrite (727 signes et trois phrases en capitales → une tête et
   quatre puces), et six autres avec elle. `tools/bullesDAide.mjs` : 0 texte à
   revoir sur 722.
-- 141 · NON REPRODUIT : sept essais (cinq tailles de fenêtre, quatre modes, un
-  tir juste, par « Tester le parcours », au doigt sur tablette), aucune boîte du
-  jeu ne change de taille. Question posée à Rémy.
 - 142 · Bomber-Math : toute l'arène tient hors du téléphone, et sur un écran
   large le bandeau passe à gauche — 55 px la case à 1430 × 732.
 - 143 · Divi-Bulles : appui court = tir, appui long = la roue, qui choisit sans
