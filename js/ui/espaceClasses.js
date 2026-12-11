@@ -85,8 +85,11 @@ import {
     imposerLaSeance, lancerLeChrono, arreterLeChrono, lancerLeDefi, lancerUnJeuDeClasse,
     ouvrirLeProfil, ouvrirLesProfils, reglerLeRetourDuProfil, tempsMajore,
     auServeur, reglagesDuSite,
-    lesSignalements, photoDuSignalement, classerSignalement, effacerSignalement
+    lesSignalements, photoDuSignalement, classerSignalement, effacerSignalement,
+    envoyerALEtape
 } from '../core/espaceProf.js';
+import { colonnesDeLaGrille, seuilsDesEtapes, clignote, caseDe, finisDeLaColonne,
+    cleDeCase, direSecondes } from '../core/grilleDuDirect.js';
 import { noterReglagesSite } from '../core/reglagesSite.js';
 // LES DÉCORS VIENNENT DE LÀ OÙ ILS SONT DÉCLARÉS, pas d'une copie : la liste
 // du professeur et les boutons de l'élève doivent montrer les mêmes.
@@ -197,7 +200,7 @@ const formeRetenue = () => {
     // navigation privée, `localStorage` peut jeter à la simple lecture.
     try {
         const v = localStorage.getItem(CLEF_FORME);
-        return (v === 'tuiles' || v === 'lignes') ? v : FORME_PAR_DEFAUT;
+        return (v === 'tuiles' || v === 'lignes' || v === 'grille') ? v : FORME_PAR_DEFAUT;
     } catch (e) { return FORME_PAR_DEFAUT; }
 };
 import { enMinutes } from './leMoment.js';
@@ -1137,6 +1140,7 @@ function directHtml() {
     // EN LIGNES OU EN TUILES — c'est l'ancien « Le mur », devenu une forme de
     // ce même écran. Voir l'interrupteur, plus bas.
     const enTuiles = vue.formeDuDirect === 'tuiles';
+    const enGrille = vue.formeDuDirect === 'grille';
     if (!eleves.length) {
         // LA CONSIGNE SUIT L'ÉTAT DE LA PORTE. « Dictez le code de classe »
         // sous un en-tête qui dit « porte fermée » — l'état PAR DÉFAUT — ne peut
@@ -1297,15 +1301,21 @@ function directHtml() {
              qu'on lit debout, de loin, et l'ordre y est l'information. -->
         <span class="ec-forme" role="group" aria-label="Comment les montrer">
             <span class="ec-note">Montrer</span>
-            <button type="button" class="ec-ordre-btn${enTuiles ? '' : ' ec-ordre-btn--actif'}"
-                data-forme-direct="lignes" aria-pressed="${enTuiles ? 'false' : 'true'}"
+            <button type="button" class="ec-ordre-btn${enTuiles || enGrille ? '' : ' ec-ordre-btn--actif'}"
+                data-forme-direct="lignes" aria-pressed="${enTuiles || enGrille ? 'false' : 'true'}"
                 title="Une ligne par élève : le détail, assis">≡ en lignes</button>
             <button type="button" class="ec-ordre-btn${enTuiles ? ' ec-ordre-btn--actif' : ''}"
                 data-forme-direct="tuiles" aria-pressed="${enTuiles ? 'true' : 'false'}"
                 title="Des tuiles de couleur, lisibles du fond de la salle">▦ en tuiles</button>
+            <!-- LA GRILLE (remarque 162). Rémy : « un tableau où je vois tous
+                 les élèves les uns en dessous des autres et leurs progressions
+                 d'exercices ». Une ligne par élève, une colonne par étape. -->
+            <button type="button" class="ec-ordre-btn${enGrille ? ' ec-ordre-btn--actif' : ''}"
+                data-forme-direct="grille" aria-pressed="${enGrille ? 'true' : 'false'}"
+                title="Une ligne par élève, une colonne par étape de la séance">⊞ en grille</button>
         </span>
     </div>
-    ${enTuiles ? murHtml() : `<div class="ec-rangs">
+    ${enGrille ? grilleHtml(eleves, maintenant, info.impose_path_id || null) : enTuiles ? murHtml() : `<div class="ec-rangs">
         ${trieurDuDirect(ordreDuDirect)(eleves, maintenant, { enPause: classeEnPause() })
             .map(v => rangHtml(v.eleve, maintenant)).join('')}
     </div>`}
@@ -1732,6 +1742,187 @@ function alarmeHtml(eleves, maintenant) {
 }
 
 // --- Onglet « Le mur » ------------------------------------------------------
+
+/**
+ * LA GRILLE DU DIRECT — remarque 162.
+ *
+ * RÉMY : « pour le direct avoir la possibilité d'un tableau où je vois tous les
+ * élèves les uns en dessous des autres et leurs progressions d'exercices et je
+ * débloque facilement ou j'envoie à un exercice ». Puis : « avoir l'élève qui
+ * clignote si ça fait trop longtemps qu'il est sur l'exercice ».
+ *
+ * UNE LIGNE PAR ÉLÈVE, UNE COLONNE PAR ÉTAPE. Les cases viennent du serveur
+ * (`avancement.cases`) ; le rangement et le jugement du temps vivent dans
+ * `core/grilleDuDirect.js`, qui s'éprouve sous Node.
+ *
+ * CE QU'ON OUVRE SE DÉPLIE SOUS LA LIGNE, comme la fiche — jamais une bulle
+ * flottante : dans un tableau qui défile de côté, une bulle se coupait au bord
+ * (vu sur la maquette), et au doigt elle cachait la ligne d'en dessous. Une
+ * seule chose dépliée à la fois, pour que trente lignes tiennent encore.
+ *
+ * LE BATTEMENT REDESSINE LA GRILLE ENTIÈRE toutes les dix secondes : ce qui est
+ * déplié est donc dans `vue` (`grilleOuverte`), pas dans le DOM.
+ */
+function grilleHtml(eleves, maintenant, imposePathId) {
+    const g = colonnesDeLaGrille(eleves, imposePathId);
+    if (!g.colonnes.length) {
+        return `<div class="grd-cadre"><p class="ec-vide">La grille montre une séance, étape par étape :
+            personne n'en a encore ouvert une. Imposez-en une dans <b>Les séances</b>, ou attendez
+            qu'ils commencent.</p></div>`;
+    }
+    const seuils = seuilsDesEtapes(g.sur, g.colonnes);
+    const enPause = classeEnPause();
+    const vus = vue.vusGrille || {};
+    const ouvert = vue.grilleOuverte || null;
+    const n = g.colonnes.length;
+    const choisis = vue.choisis ? [...vue.choisis] : [];
+
+    const tete = g.colonnes.map(c => {
+        const nom = c.titre || nomDExercice(c.exerciseId) || `Étape ${c.rang}`;
+        const actif = ouvert && ouvert.col === c.cle;
+        return `<th scope="col"><button type="button" class="grd-col${actif ? ' grd-col--ouverte' : ''}"
+            data-grd-col="${esc(c.cle)}" aria-expanded="${actif ? 'true' : 'false'}"
+            title="${esc(nom)} — agir sur toute la colonne"><b>${c.rang}</b><small>${esc(nom)}</small></button></th>`;
+    }).join('');
+
+    // LA COLONNE OUVERTE : ses gestes, pour les élèves cochés ou la classe.
+    let bulleCol = '';
+    if (ouvert && ouvert.col) {
+        const c = g.colonnes.find(x => x.cle === ouvert.col);
+        if (c) {
+            const nom = c.titre || nomDExercice(c.exerciseId) || `Étape ${c.rang}`;
+            const coches = choisis.length;
+            bulleCol = `<tr class="grd-depli"><td colspan="${n + 1}"><div class="grd-bulle">
+                <p class="grd-bulle-titre">Étape ${c.rang} · ${esc(nom)}</p>
+                <div class="grd-bulle-gestes">
+                ${c.stepId ? `<button type="button" class="ec-bouton" data-grd-envoyer="${esc(choisis.join(','))}"
+                    data-etape="${esc(c.stepId)}" data-rang="${c.rang}"${coches ? '' : ' disabled'}
+                    title="${coches ? '' : 'Cochez d\'abord des élèves, à gauche de leur prénom.'}"
+                    >Y envoyer ${coches ? (coches > 1 ? `les ${coches} élèves cochés` : 'l\'élève coché') : 'les élèves cochés'}</button>` : ''}
+                ${c.exerciseId ? `<button type="button" class="ec-bouton ec-bouton--doux"
+                    data-grd-debloquer-classe="${esc(c.exerciseId)}"
+                    title="Toute la classe pourra passer cette étape. Elle ne comptera ni pour ni contre eux."
+                    >La débloquer pour toute la classe</button>` : ''}
+                <button type="button" class="ec-bouton ec-bouton--doux" data-grd-fermer>Fermer</button>
+                </div></div></td></tr>`;
+        }
+    }
+
+    const ligne = (e) => {
+        const v = vigilanceDe(e, maintenant, { enPause });
+        const ici = estEnLigne(e.vu, maintenant);
+        let alerte = false;
+        const cases = g.colonnes.map(col => {
+            const c = caseDe(e, col);
+            const etat = c ? c.etat : 'a-venir';
+            const seuil = (seuils.get(col.cle) || {}).seuil;
+            const vite = c && clignote(c, seuil, v.etat, vus[e.id] || null);
+            if (vite) alerte = true;
+            const score = c && c.justes !== null && c.questions
+                ? `${c.justes}/${c.questions}` : (etat === 'reussie' ? '✓' : (etat === 'ratee' ? '✗' : '·'));
+            const temps = etat === 'en-cours' && Number.isFinite(c.secondes)
+                ? `<small>${esc(direSecondes(c.secondes))}</small>` : '';
+            const nom = col.titre || nomDExercice(col.exerciseId) || `Étape ${col.rang}`;
+            const dit = { 'reussie': 'finie', 'ratee': 'finie, à revoir', 'en-cours': 'en cours',
+                'a-venir': 'pas encore' }[etat] || etat;
+            const actif = ouvert && ouvert.eleve === e.id && ouvert.cle === col.cle;
+            return `<td><button type="button" class="grd-case grd-case--${etat}${vite ? ' grd-case--clignote' : ''}${
+                actif ? ' grd-case--ouverte' : ''}" data-grd-case="${esc(e.id)}" data-grd-cle="${esc(col.cle)}"
+                aria-expanded="${actif ? 'true' : 'false'}"
+                title="${esc(e.prenom)} · étape ${col.rang}, ${esc(nom)} : ${esc(dit)}${
+                    c && c.questions ? ` — ${c.justes} juste${c.justes > 1 ? 's' : ''} sur ${c.questions}` : ''}${
+                    c && Number.isFinite(c.secondes) ? `, ${direSecondes(c.secondes)}` : ''}${
+                    vite ? ' — nettement plus long que la classe' : ''}"
+                >${score}${temps}</button></td>`;
+        }).join('');
+        const coche = vue.choisis && vue.choisis.has(e.id);
+        const html = `<tr class="grd-ligne${ici ? '' : ' grd-ligne--absent'}">
+            <th scope="row" class="grd-nom${alerte ? ' grd-nom--clignote' : ''}">
+                <span class="ec-choix" data-choix="${esc(e.id)}" title="Choisir ${esc(e.prenom)}">
+                    <input type="checkbox" aria-label="Choisir ${esc(e.prenom)}" ${coche ? 'checked' : ''}></span>
+                <span class="ec-point${ici ? ' ec-point--vert' : ''}"></span>
+                <button type="button" class="grd-prenom" data-fiche="${esc(e.id)}"
+                    aria-expanded="${vue.fiche === e.id ? 'true' : 'false'}"
+                    title="Voir où en est ${esc(e.prenom)}">${esc(e.prenom)}</button>
+            </th>${cases}</tr>`;
+        return html + bulleDeCase(e, g, maintenant, n) + (vue.fiche === e.id
+            ? `<tr class="grd-depli"><td colspan="${n + 1}">${ficheHtml(e, maintenant)}</td></tr>` : '');
+    };
+
+    const rangs = trieurDuDirect(ordreDuDirect)(g.sur, maintenant, { enPause })
+        .map(x => ligne(x.eleve)).join('');
+    const ailleurs = g.ailleurs.map(e => `<tr class="grd-ligne grd-ligne--ailleurs">
+        <th scope="row" class="grd-nom"><span class="ec-point${estEnLigne(e.vu, maintenant) ? ' ec-point--vert' : ''}"></span>
+            <button type="button" class="grd-prenom" data-fiche="${esc(e.id)}">${esc(e.prenom)}</button></th>
+        <td colspan="${n}" class="grd-ailleurs">travaille sur « ${esc((e.avancement && e.avancement.pathName) || 'autre chose')} »</td></tr>`
+        + (vue.fiche === e.id ? `<tr class="grd-depli"><td colspan="${n + 1}">${ficheHtml(e, maintenant)}</td></tr>` : '')).join('');
+    const pied = g.colonnes.map(c => {
+        const f = finisDeLaColonne(g.sur, c);
+        return `<td>${f.finis}/${f.sur}</td>`;
+    }).join('');
+
+    return `<div class="grd-cadre">
+    <div class="grd-defile">
+    <table class="grd-table">
+        <thead><tr><th scope="col" class="grd-nom grd-nom--tete">${esc(g.pathName || 'La séance')}</th>${tete}</tr></thead>
+        <tbody>${bulleCol}${rangs}${ailleurs}</tbody>
+        <tfoot><tr><th scope="row" class="grd-nom">Ont fini l'étape</th>${pied}</tr></tfoot>
+    </table>
+    </div>
+    <p class="grd-legende">
+        <span><i class="grd-case grd-case--reussie">7/8</i>finie</span>
+        <span><i class="grd-case grd-case--ratee">4/8</i>finie, à revoir</span>
+        <span><i class="grd-case grd-case--en-cours">3/8</i>en cours</span>
+        <span><i class="grd-case grd-case--en-cours grd-case--clignote">3/8</i>bien plus long que la classe</span>
+        <span><i class="grd-case grd-case--a-venir">·</i>pas encore</span>
+    </p>
+    </div>`;
+}
+
+/**
+ * CE QU'ON PEUT FAIRE SUR UNE CASE — dépliée sous la ligne de l'élève.
+ *
+ * LES GESTES EXISTANTS, AUX MÊMES ATTRIBUTS : « Laisse tomber celui-là » est le
+ * `data-saut-eleve` de la fiche, le coup de pouce est son `data-indice-eleve`.
+ * Un seul chemin par geste, quel que soit l'endroit d'où on le lance.
+ */
+function bulleDeCase(e, g, maintenant, n) {
+    const o = vue.grilleOuverte;
+    if (!o || o.eleve !== e.id || !o.cle) return '';
+    const col = g.colonnes.find(c => c.cle === o.cle);
+    if (!col) return '';
+    const c = caseDe(e, col);
+    const etat = c ? c.etat : 'a-venir';
+    const nom = col.titre || nomDExercice(col.exerciseId) || `Étape ${col.rang}`;
+    const f = ficheDeLEleve(e, maintenant, { enPause: classeEnPause() });
+    const ici = etat === 'en-cours';
+    const dit = ici
+        ? `Dessus depuis ${direSecondes(c.secondes) || 'peu'}${c.questions ? `, ${c.justes} juste${c.justes > 1 ? 's' : ''} sur ${c.questions}` : ''}.`
+        : etat === 'reussie' || etat === 'ratee'
+            ? `Finie${c.questions ? ` : ${c.justes} juste${c.justes > 1 ? 's' : ''} sur ${c.questions}` : ''}${
+                Number.isFinite(c.secondes) ? `, en ${direSecondes(c.secondes)}` : ''}.`
+            : 'Pas encore commencée.';
+    return `<tr class="grd-depli"><td colspan="${n + 1}"><div class="grd-bulle">
+        <p class="grd-bulle-titre">${esc(e.prenom)} · étape ${col.rang}, ${esc(nom)}</p>
+        <p class="ec-note">${esc(dit)}</p>
+        <div class="grd-bulle-gestes">
+        ${ici ? `<button type="button" class="ec-bouton ec-bouton--doux" data-voir-exo="${esc(col.exerciseId || '')}"
+                data-prenom="${esc(e.prenom)}" data-graine="${esc(f.graine || '')}"
+                data-reglages="${esc(f.reglages ? JSON.stringify(f.reglages) : '')}"
+                >${f.graine ? 'Sa question, chez moi' : 'Son exercice, chez moi'}</button>
+            <button type="button" class="ec-bouton ec-bouton--doux" data-indice-eleve="${esc(e.id)}"
+                data-prenom="${esc(e.prenom)}" data-exo="${esc(col.exerciseId || '')}">Coup de pouce</button>` : ''}
+        ${col.exerciseId && etat !== 'reussie' ? `<button type="button" class="ec-bouton ec-bouton--doux"
+                data-saut-eleve="${esc(e.id)}" data-exo="${esc(col.exerciseId)}" data-prenom="${esc(e.prenom)}"
+                title="Il pourra passer cette étape. Elle ne comptera ni pour ni contre lui."
+                >Lui débloquer cette étape</button>` : ''}
+        ${col.stepId && !ici ? `<button type="button" class="ec-bouton" data-grd-envoyer="${esc(e.id)}"
+                data-etape="${esc(col.stepId)}" data-rang="${col.rang}" data-prenom="${esc(e.prenom)}"
+                title="Il y passe tout de suite. L'étape qu'il quitte reste à faire ; s'il refait une étape finie, on garde son meilleur score."
+                >L'envoyer ici</button>` : ''}
+        <button type="button" class="ec-bouton ec-bouton--doux" data-grd-fermer>Fermer</button>
+        </div></div></td></tr>`;
+}
 
 /**
  * LE MUR — toute la classe d'un seul regard.
@@ -4996,6 +5187,8 @@ async function brancher(e, redessiner) {
         + '[data-ordre-direct], [data-ordre-bilan], [data-sous-bilan], [data-bilan-pdf], [data-bilan-csv],'
         + '[data-feuilles-reprise], [data-feuilles-parents],'
         + '[data-outil], [data-forme-direct], [data-gerer],'
+        // LA GRILLE DU DIRECT (remarque 162).
+        + '[data-grd-case], [data-grd-col], [data-grd-fermer], [data-grd-envoyer], [data-grd-debloquer-classe],'
         + '[data-libre-ajout], [data-libre-retire],'
         + '[data-effacer-signal],'
         // LE LOT 3 DU QCM (remarque 101) : neutraliser, Pronote, la reprise.
@@ -5020,6 +5213,9 @@ async function brancher(e, redessiner) {
         catch (err) { /* on range quand même, on ne s'en souviendra pas */ }
         const zone = el.closest('.ec-corps');
         const rangs = zone && zone.querySelector('.ec-rangs');
+        // EN GRILLE, LES LIGNES SE RANGENT AUSSI : on la redessine comme le
+        // fait le battement, sans toucher à la barre de pilotage.
+        if (!rangs && zone && zone.querySelector('.grd-cadre')) rafraichirLeDirect(zone);
         if (rangs && vue.direct) {
             rangs.innerHTML = trieurDuDirect(ordreDuDirect)(
                 vue.direct.eleves, vue.direct.maintenant, { enPause: classeEnPause() })
@@ -5032,6 +5228,34 @@ async function brancher(e, redessiner) {
             b.classList.toggle('ec-ordre-btn--actif', actif);
             b.setAttribute('aria-pressed', actif ? 'true' : 'false');
         });
+        return;
+    }
+
+    // ── LA GRILLE : DÉPLIER UNE CASE OU UNE COLONNE, SANS ALLER AU SERVEUR ──
+    //
+    // Même raison que l'ordre des rangs : ce geste passe avant le verrou et ne
+    // redessine que la grille, pour ne pas effacer le mot qu'on écrit peut-être
+    // dans la barre de pilotage.
+    //
+    // CLIQUER UNE CASE, C'EST AUSSI DIRE « JE L'AI VU » : le clignotement de cet
+    // élève s'arrête, et ne reprend que s'il reste encore autant de temps (voir
+    // `clignote`, core/grilleDuDirect.js).
+    if (d.grdCase !== undefined || d.grdCol !== undefined || d.grdFermer !== undefined) {
+        const avant = vue.grilleOuverte;
+        if (d.grdFermer !== undefined) vue.grilleOuverte = null;
+        else if (d.grdCol !== undefined) {
+            vue.grilleOuverte = (avant && avant.col === d.grdCol) ? null : { col: d.grdCol };
+        } else {
+            const meme = avant && avant.eleve === d.grdCase && avant.cle === d.grdCle;
+            vue.grilleOuverte = meme ? null : { eleve: d.grdCase, cle: d.grdCle };
+            const e = vue.direct && vue.direct.eleves.find(x => x.id === d.grdCase);
+            const c = e && e.avancement && (e.avancement.cases || []).find(x => cleDeCase(x) === d.grdCle);
+            if (c && c.etat === 'en-cours' && Number.isFinite(c.secondes)) {
+                vue.vusGrille = { ...(vue.vusGrille || {}), [d.grdCase]: { cle: d.grdCle, secondes: c.secondes } };
+            }
+        }
+        const zone = el.closest('.ec-corps');
+        if (zone) rafraichirLeDirect(zone);
         return;
     }
 
@@ -6307,6 +6531,28 @@ async function brancher(e, redessiner) {
         await fait(reglerUnExercice(cid, d.exo, 'saut', d.sautEleve), (r) => {
             vue.reglages = r.reglages || vue.reglages;
         }, `${d.prenom || 'L\'élève'} pourra passer « ${nomDExercice(d.exo)} ».`);
+        return;
+    }
+
+    // ── ENVOYER À UNE ÉTAPE (remarque 162) ─────────────────────────────────
+    //
+    // Rémy : « j'envoie à un exercice », et il y va « Tout de suite ». Un élève
+    // depuis sa case, ou les élèves cochés depuis l'en-tête d'une colonne.
+    if (d.grdEnvoyer !== undefined) {
+        const ids = String(d.grdEnvoyer || '').split(',').filter(Boolean);
+        if (!ids.length) { showToast('Cochez d\'abord des élèves, à gauche de leur prénom.', 'info'); return; }
+        await fait(envoyerALEtape(cid, d.etape, ids), () => { vue.grilleOuverte = null; },
+            ids.length > 1 ? `${ids.length} élèves passent à l'étape ${d.rang}, tout de suite.`
+                : `${d.prenom || 'L\'élève'} passe à l'étape ${d.rang}, tout de suite.`);
+        return;
+    }
+    // DÉBLOQUER UNE ÉTAPE POUR TOUTE LA CLASSE : le saut d'un exercice, celui
+    // que « Laisse tomber celui-là » accorde déjà à un seul.
+    if (d.grdDebloquerClasse) {
+        await fait(reglerUnExercice(cid, d.grdDebloquerClasse, 'saut'), (r) => {
+            vue.reglages = r.reglages || vue.reglages;
+            vue.grilleOuverte = null;
+        }, `Toute la classe pourra passer « ${nomDExercice(d.grdDebloquerClasse)} ».`);
         return;
     }
 
@@ -7692,7 +7938,8 @@ function rafraichirLeDirect(zone) {
     // Et il fallait le fermer AVANT de rendre les tuiles persistantes : sans
     // cela, le réglage que Rémy vient de choisir rendait sa barre de pilotage
     // inutilisable.
-    const rangs = zone.querySelector('.ec-rangs') || zone.querySelector('.ec-mur');
+    const rangs = zone.querySelector('.ec-rangs') || zone.querySelector('.ec-mur')
+        || zone.querySelector('.grd-cadre');
     const pilote = zone.querySelector('.ec-pilote');
     // Pas encore la bonne structure — on vient d'arriver sur l'onglet : on
     // dessine tout, une fois.
@@ -7709,13 +7956,20 @@ function rafraichirLeDirect(zone) {
     const boite = document.createElement('div');
     boite.innerHTML = directHtml();
     const hautNeuf = boite.querySelector('.ec-direct-haut');
-    const rangsNeufs = boite.querySelector('.ec-rangs') || boite.querySelector('.ec-mur');
+    const rangsNeufs = boite.querySelector('.ec-rangs') || boite.querySelector('.ec-mur')
+        || boite.querySelector('.grd-cadre');
     if (hautNeuf) haut.innerHTML = hautNeuf.innerHTML;
     // ON NE RECOPIE QUE DU MÊME VERS LE MÊME. Si la forme a changé entre deux
     // battements — ce qui n'arrive pas, puisque basculer redessine tout —, on
     // verserait des tuiles dans un conteneur de rangs.
     if (rangsNeufs && rangsNeufs.className === rangs.className) {
+        // LA GRILLE DÉFILE DE CÔTÉ : sans cette ligne, chaque battement la
+        // ramenait à la première colonne sous les yeux du professeur.
+        const defile = rangs.querySelector('.grd-defile');
+        const gauche = defile ? defile.scrollLeft : 0;
         rangs.innerHTML = rangsNeufs.innerHTML;
+        const neuf = rangs.querySelector('.grd-defile');
+        if (neuf && gauche) neuf.scrollLeft = gauche;
     }
 }
 

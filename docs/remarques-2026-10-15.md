@@ -14802,3 +14802,73 @@ cases cochées dessine sa partie, sans erreur de page ni fenêtre native.
 Épreuves `tests/casesCochees.test.mjs`, vues tomber en remettant l'ancienne
 lecture du codage (deux familles cochées n'en donnaient plus qu'une) et en
 coupant le tirage des diviseurs.
+
+### 162. La grille du direct : tous les élèves, toutes les étapes — 11 décembre
+
+> « pour le direct avoir la possibilité d'un tableau où je vois tous les élèves
+> les uns en dessous des autres et leurs progressions d'exercices et je
+> débloque facilement ou j'envoie à un exercice »
+> « et du coup sur ce direct, avoir l'élève qui clignote si ça fait trop
+> longtemps qu'il est sur l'exercice »
+
+Aux quatre questions posées sur la maquette : on y va « tout de suite », on peut
+envoyer « en arrière » (on garde le meilleur score), une étape sautée ainsi ne
+compte pour rien, la grille reste chez le professeur. Pour le clignotement :
+« oui bonne idée pour le seuil relatif ».
+
+**Fait (v1394).**
+- Le direct a une troisième forme, « ⊞ en grille » : une ligne par élève, une
+  colonne par étape de la séance (imposée, ou celle que fait la majorité), et en
+  bas combien ont fini chaque étape. Chaque case dit justes sur essais, et le
+  temps passé sur l'étape en cours. Ceux qui travaillent autre chose sont à part.
+- Un clic sur une case déplie, sous la ligne : sa question chez moi, coup de
+  pouce, lui débloquer cette étape, l'envoyer ici. Un clic sur l'en-tête d'une
+  colonne : y envoyer les élèves cochés, ou la débloquer pour toute la classe.
+- Il clignote (sa case et son prénom) quand il est sur une étape depuis deux fois
+  la médiane de ceux qui l'ont finie — jamais avant 5 min, 8 min tant que
+  personne ne l'a finie ; seulement s'il est là et que la classe n'est pas en
+  pause. Un clic dit « je l'ai vu » et l'arrête.
+- « Envoyer à l'étape » : l'élève y passe tout de suite, prévenu (« Ton
+  professeur t'envoie à l'étape 3 »). L'étape quittée n'est pas refermée ; une
+  étape refaite garde sa meilleure case.
+- Le serveur rend maintenant une case par étape du plan (`cases`, miroir JS/PHP
+  éprouvé), rangée par identifiant d'étape.
+
+Mesuré dans le navigateur (`tools/sondeGrilleDuDirect.mjs`, professeur et élève
+par sa porte) : la grille, le clignotement, le clic qui l'arrête, l'envoi reçu
+par Tom avec sa question changée, la grille qui le montre ensuite sur l'étape 3,
+390 px sans défilement de page. Trouvé en route : le serveur refusait tout envoi
+(une garde lisait une variable pas encore calculée) — l'épreuve de l'API le garde
+désormais ; et le compte désignait comme « en cours » une étape déjà close après
+un envoi en avant.
+
+### 163. La durée d'une étape, mesurée sur la classe — 11 décembre
+
+> « ça pourrait être une bonne source d'information sur le temps d'un exercice
+> le temps passé par les élèves au prorata des questions. On pourrait
+> enregistrer cela »
+
+À faire : « Préparer » estime déjà une étape sur la médiane du temps par
+question, mais celle du journal de l'appareil du professeur. Le serveur a le
+temps de chaque réponse des élèves : il rendra la médiane, exercice par
+exercice.
+
+### 164. Le Chat Géomètre se figeait quand on sortait un bloc d'une boucle — 11 décembre
+
+> « le chat géomètre fait planter parfois. En cause, un élève met des blocs dans
+> une boucle, le jette ça plante. Ça a planté que lors des boucles »
+
+Reproduit avant de corriger (`tools/sondeChatBoucle.mjs`) : une boucle, deux
+« avancer » dedans, on sort le second pour le poser sous la boucle — la page ne
+répond plus. Et jeter le premier bloc de la boucle emportait tout le programme.
+
+Cause : un bloc rangé dans une boucle est dessiné DANS la boucle, et l'appui
+remontait jusqu'à elle : deux glissements partaient à la fois. Lâchés ailleurs
+que sur la palette, les deux prenaient la même accroche, et la boucle se
+retrouvait sous sa propre pièce — une pile qui se contient, que la mise en forme
+parcourait sans fin.
+
+**Fait (v1394).** L'appui ne prend plus que la pièce touchée, et une accroche qui
+mettrait une pile sous elle-même est refusée (la pile se pose libre). Mesuré
+avant / après (`tools/avantApres.mjs`) : « FIGÉE, NE RÉPOND PLUS » devient
+« geste ok, page répond, la boucle reste quand on jette son bloc ».

@@ -287,6 +287,97 @@ function etapeEnTrainPhp(array $plan, array $finies, array $attempts, int $faite
 }
 
 /**
+ * UNE CASE PAR ÉTAPE DU PLAN — miroir de `casesDuRun` (JS), remarque 162.
+ * Le raisonnement est là-bas : rangée par identifiant d'étape, la MEILLEURE
+ * clôture, une durée d'horloge qui part de la première réponse.
+ */
+function plusGrandPhp(array $a, array $b): int
+{
+    foreach ($a as $k => $x) if ($x !== $b[$k]) return $x > $b[$k] ? 1 : -1;
+    return 0;
+}
+
+function casesDeRunPhp(array $run, array $plan, ?array $enTrain, bool $enCours,
+                       int $poseesIci, int $justesIci, int $maintenant): array
+{
+    $tentatives = array_values(array_filter($run['attempts'] ?? []));
+    $clotures   = array_values(array_filter($run['steps'] ?? []));
+    $depart     = (int) ($run['startedAt'] ?? 0);
+    $debutApres = function ($stepId, int $apres, ?int $avant) use ($tentatives, $depart): ?int {
+        foreach ($tentatives as $x) {
+            $ts = (int) ($x['ts'] ?? 0);
+            if (($x['stepId'] ?? null) !== $stepId || $ts <= $apres) continue;
+            if ($avant !== null && $ts > $avant) continue;
+            $ms = max(0, (int) ($x['msElapsed'] ?? 0));
+            return max($depart, $ts - $ms);
+        }
+        return null;
+    };
+    $cases = [];
+    foreach (array_values($plan) as $i => $e) {
+        $cases[] = [
+            'rang' => $i + 1, 'stepId' => $e['stepId'] ?? null, 'titre' => (string) ($e['titre'] ?? ''),
+            'exerciseId' => $e['exerciseId'] ?? null, 'etat' => 'a-venir',
+            'justes' => null, 'questions' => null, 'secondes' => null, 'debut' => null,
+        ];
+    }
+    $rangDe = function ($stepId, int $repli) use ($plan): int {
+        if ($stepId) {
+            foreach (array_values($plan) as $i => $e) if (($e['stepId'] ?? null) === $stepId) return $i;
+        }
+        return $repli;
+    };
+    foreach ($run['dejaFaites'] ?? [] as $id) {
+        if (!$id) continue;
+        $i = $rangDe($id, -1);
+        if ($i >= 0) $cases[$i]['etat'] = 'reussie';
+    }
+    $meilleure = [];
+    $sansId = 0;
+    foreach ($clotures as $n => $s) {
+        $sid = $s['stepId'] ?? null;
+        $i = $rangDe($sid, $sid ? -1 : $sansId++);
+        if ($i < 0 || $i >= count($cases)) continue;
+        $avantMoi = 0;
+        for ($k = 0; $k < $n; $k++) {
+            if (($clotures[$k]['stepId'] ?? null) === $sid) $avantMoi = max($avantMoi, (int) ($clotures[$k]['ts'] ?? 0));
+        }
+        $ts = (int) ($s['ts'] ?? 0);
+        $debut = $sid ? $debutApres($sid, $avantMoi, $ts) : null;
+        $q = (int) ($s['questions'] ?? 0);
+        $j = (int) ($s['solved'] ?? 0);
+        $passe = ($s['passed'] ?? true) !== false;
+        $fiche = [
+            'etat' => $passe ? 'reussie' : 'ratee', 'justes' => $j, 'questions' => $q,
+            'secondes' => $debut === null ? null : max(0, (int) round(($ts - $debut) / 1000)),
+            'v' => [$passe ? 1 : 0, $q ? $j / $q : 0, $j],
+        ];
+        if (!isset($meilleure[$i]) || plusGrandPhp($fiche['v'], $meilleure[$i]['v']) >= 0) $meilleure[$i] = $fiche;
+    }
+    foreach ($meilleure as $i => $f) {
+        $cases[$i]['etat'] = $f['etat']; $cases[$i]['justes'] = $f['justes'];
+        $cases[$i]['questions'] = $f['questions']; $cases[$i]['secondes'] = $f['secondes'];
+    }
+    // Aucune réponse ne la nomme : la première étape encore à faire (voir le JS).
+    $r = -1;
+    if ($enTrain !== null) {
+        if (!empty($enTrain['nomme'])) $r = (int) $enTrain['rang'];
+        else foreach ($cases as $i => $c) if ($c['etat'] === 'a-venir') { $r = $i; break; }
+    }
+    if ($enCours && $r >= 0 && isset($cases[$r])) {
+        $sid = $cases[$r]['stepId'];
+        $premiere = $sid ? $debutApres($sid, (int) ($enTrain['depuis'] ?? 0), null) : null;
+        $derniere = 0;
+        foreach ($clotures as $x) $derniere = max($derniere, (int) ($x['ts'] ?? 0));
+        $debut = $premiere !== null ? $premiere : (max($depart, $derniere) ?: null);
+        $cases[$r]['etat'] = 'en-cours'; $cases[$r]['justes'] = $justesIci;
+        $cases[$r]['questions'] = $poseesIci; $cases[$r]['debut'] = $debut;
+        $cases[$r]['secondes'] = $debut === null ? null : max(0, $maintenant - (int) round($debut / 1000));
+    }
+    return $cases;
+}
+
+/**
  * OÙ EN EST CE RUN — miroir exact de js/core/avancement.js.
  *
  * Rémy : « surtout il faut que la séance soit facilement visible l'avancement ».
@@ -429,6 +520,8 @@ function avancementDeRun(?array $run, ?int $maintenant = null): ?array
             array_fill(0, count($avant), true),
             array_map(fn($s) => ($s['passed'] ?? true) !== false, $finies)),
         'etapeEnCours' => $etapeEnCours,
+        // Une case par étape du plan, pour la grille du direct (remarque 162).
+        'cases'     => casesDeRunPhp($run, $plan, $enTrain, $enCours, $poseesIci, $justesIci, $maintenant),
         'questions' => $questions,
         'prevues'   => $prevues,
         'justes'    => $justes,

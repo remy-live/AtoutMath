@@ -133,7 +133,8 @@ test('LE MUR EST UNE FORME DU DIRECT, ET NON UN ÉCRAN DE PLUS', () => {
         'l\'onglet « Le mur » est revenu : c\'est le même écran que le direct');
     assert.match(source, /data-forme-direct="tuiles"/,
         'l\'interrupteur « en tuiles » a disparu : le mur n\'est plus atteignable');
-    assert.match(source, /\$\{enTuiles \? murHtml\(\) :/,
+    // (Depuis la remarque 162, la GRILLE passe devant : `enGrille ? … : enTuiles ? murHtml() : …`.)
+    assert.match(source, /enTuiles \? murHtml\(\) :/,
         'le direct ne sait plus se montrer en tuiles');
     // ET LE BATTEMENT NE SUIT PLUS QU'UN ÉCRAN.
     assert.doesNotMatch(source, /vue\.onglet === 'mur'/,

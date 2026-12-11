@@ -406,6 +406,19 @@ export class Atelier {
             if (e.target.closest('.sc-piece-champ')) return;
             if (bloc.modele.chapeau) return;
             e.preventDefault();
+            // UN APPUI, UNE PIÈCE — remarque 164. Rémy : « le chat géomètre
+            // fait planter parfois. En cause, un élève met des blocs dans une
+            // boucle, le jette ça plante. Ça a planté que lors des boucles ».
+            //
+            // Une pièce rangée dans une boucle est dessinée DANS le groupe de
+            // la boucle : l'appui remontait jusqu'à elle, et DEUX glissements
+            // partaient — la pièce et sa boucle. Jetée sur la palette, la pièce
+            // emportait tout le programme ; posée ailleurs, les deux piles
+            // prenaient la même accroche et la boucle se retrouvait sous sa
+            // propre pièce. Une pile qui se contient elle-même : la mise en
+            // forme tournait sans fin et l'onglet se figeait. MESURÉ avant
+            // correction (tools/sondeChatBoucle.mjs) : « page : NE RÉPOND PLUS ».
+            e.stopPropagation();
             this.commencerGlisser(bloc, e);
         });
     }
@@ -758,6 +771,14 @@ export class Atelier {
     appliquerAimant(tenue) {
         const c = this.candidat;
         if (!c) return;
+        // JAMAIS SOUS SOI-MÊME. `chercherAimant` écarte déjà sa propre pile ;
+        // on le revérifie ICI, au moment d'écrire les liens, parce qu'une
+        // accroche fausse ne se rattrape pas : une pile qui se contient fige
+        // l'onglet (remarque 164). Dans le doute, la pile se pose libre.
+        if (tenue.contient(c.cible)) {
+            this.poserLibre(tenue);
+            return;
+        }
         let dernier = tenue;
         while (dernier.next) dernier = dernier.next;
 

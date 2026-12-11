@@ -54,7 +54,9 @@ function comparables(a) {
             rang: a.etapeEnCours.rang, titre: a.etapeEnCours.titre,
             posees: a.etapeEnCours.posees, prevues: a.etapeEnCours.prevues,
             justes: a.etapeEnCours.justes
-        } : null
+        } : null,
+        // LA GRILLE DU DIRECT (remarque 162) : une case par étape du plan.
+        cases: a.cases || []
     };
 }
 
@@ -200,6 +202,33 @@ const HISTOIRES = {
         { id: 'q4a', type: 'attempt', ts: T0 + 190_000,
           payload: { runId: 'r1', stepId: 'sc_4', itemSeed: 'sc_4:a', correct: true,
                      attemptIndex: 0, exerciseId: 'calc-add' } }
+    ],
+
+    // LA GRILLE : une étape refaite MOINS BIEN garde sa meilleure case, les
+    // durées partent de la première réponse (moins son temps), et l'étape en
+    // cours dit depuis quand il y est. Rémy : « on garde son meilleur score ».
+    'refaite moins bien, avec des temps de réponse': [
+        debut(3),
+        question('sc_0', 5, true, { msElapsed: 4000 }), etape(0, 10, 9),
+        { id: 'q0r', type: 'attempt', ts: T0 + 70_000,
+          payload: { runId: 'r1', stepId: 'sc_0', itemSeed: 'sc_0:r', correct: false,
+                     attemptIndex: 0, msElapsed: 2500 } },
+        { id: 'sc0r', type: 'step_completed', ts: T0 + 95_000,
+          payload: { runId: 'r1', pathId: 'p1', stepId: 'sc_0', title: 'Étape 1',
+                     questions: 10, solved: 6, required: 7, passed: false } },
+        { id: 'q1x', type: 'attempt', ts: T0 + 130_500,
+          payload: { runId: 'r1', stepId: 'sc_1', itemSeed: 'sc_1:x', correct: true,
+                     attemptIndex: 0, msElapsed: 7300 } }
+    ],
+
+    // ENVOYÉ À L'ÉTAPE 3 AVANT LA 2, et l'ayant finie : sa case en cours est
+    // la 2, pas la 3 que désignait le compte.
+    'une étape sautée puis la suivante finie': [
+        debut(3), question('sc_0', 1, true, { msElapsed: 800 }), etape(0, 10, 9),
+        { id: 'q2x', type: 'attempt', ts: T0 + 150_000,
+          payload: { runId: 'r1', stepId: 'sc_2', itemSeed: 'sc_2:x', correct: true,
+                     attemptIndex: 0, msElapsed: 3000 } },
+        etape(2, 10, 8)
     ],
 
     'rien du tout': []

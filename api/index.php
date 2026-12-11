@@ -3576,7 +3576,7 @@ function handleTeacherOverride(): void
     // pour cet exercice », et `*` est l'exercice « tous ».
     $exo = trim((string) ($body['exerciseId'] ?? ''));
     if ($exo === '') fail(400, 'bad_exercise', 'Il faut désigner un exercice.');
-    $mode = in_array($body['mode'] ?? 'saut', ['saut', 'retire', 'calculatrice'], true)
+    $mode = in_array($body['mode'] ?? 'saut', ['saut', 'retire', 'calculatrice', 'aller'], true)
         ? (string) $body['mode'] : 'saut';
     // ── « TOUT DÉBLOQUER », MAIS POUR QUELQU'UN ──────────────────────────────
     //
@@ -3595,6 +3595,20 @@ function handleTeacherOverride(): void
     // n'annule rien, on lui ouvre la route. La distinction est donc le
     // DESTINATAIRE, pas le mode.
     $pourDesEleves = !empty($body['studentIds']) || ($body['studentId'] ?? '') !== '';
+    // ── « ENVOYER À L'ÉTAPE » (remarque 162) ────────────────────────────────
+    //
+    // RÉMY : « je débloque facilement ou j'envoie à un exercice », puis, sur
+    // les questions posées : il y passe « Tout de suite », on peut l'envoyer
+    // « en arrière » (on garde son meilleur score), et une étape sautée ainsi
+    // « compte pour rien ».
+    //
+    // `exerciseId` porte ici l'IDENTIFIANT D'ÉTAPE, pas d'exercice : le même
+    // exercice peut figurer deux fois dans une séance, et c'est une étape qu'on
+    // désigne. Un envoi ne vaut que pour des élèves NOMMÉS — envoyer toute la
+    // classe ailleurs se fait en imposant une autre séance.
+    if ($mode === 'aller' && !$pourDesEleves) {
+        fail(400, 'bad_student', 'On envoie un élève, ou des élèves cochés : pas la classe entière.');
+    }
     if ($exo === '*' && $mode !== 'calculatrice' && !$pourDesEleves) {
         fail(400, 'bad_exercise',
             'Tout débloquer d\'un coup ne s\'accorde qu\'à un élève : pour la classe, '
@@ -3625,6 +3639,9 @@ function handleTeacherOverride(): void
         'DELETE FROM overrides WHERE mode = ? AND exercise_id = ?
            AND (' . ($ids ? 'student_id = ?' : 'class_id = ?') . ')'
     );
+    // UN SEUL ENVOI EN ATTENTE PAR ÉLÈVE : le dernier. Le renvoyer ailleurs
+    // remplace le premier, quelle que soit l'étape.
+    $videAller = db()->prepare('DELETE FROM overrides WHERE mode = \'aller\' AND student_id = ?');
 
     // ── LE SAUT EST UN GESTE DE L'HEURE, ET IL S'ÉTEINT AVEC ELLE ───────────
     //
@@ -3668,7 +3685,7 @@ function handleTeacherOverride(): void
     // a constaté que l'exercice PLANTE, et il ne veut pas que l'élève retombe
     // dessus demain matin. Il reste dans la liste, avec sa croix pour
     // l'annuler.
-    $deLHeure = $mode === 'saut' || $mode === 'calculatrice';
+    $deLHeure = $mode === 'saut' || $mode === 'calculatrice' || $mode === 'aller';
     $laSeance = $deLHeure ? imposeEncoreValide($classe) : null;
     $jusqua = $deLHeure ? finDeLaJourneeScolaire() : null;
     $insert = db()->prepare(
@@ -3677,6 +3694,7 @@ function handleTeacherOverride(): void
     $court = mb_substr($exo, 0, 80);
     if ($ids) {
         foreach ($ids as $id) {
+            if ($mode === 'aller') $videAller->execute([$id]);
             $vide->execute([$mode, $court, $id]);
             $insert->execute([uuidv4(), null, $id, $court, $mode, $laSeance, $jusqua]);
         }
@@ -3688,13 +3706,15 @@ function handleTeacherOverride(): void
     $aQui = $ids ? (count($ids) === 1 ? 'à cet élève' : 'à ' . count($ids) . ' élèves')
                  : 'à toute la classe';
     respond(['ok' => true, 'reglages' => overridesDeLaClasse($classe['id']),
-             'dit' => $mode === 'retire'
+             'dit' => $mode === 'aller'
+                ? ($ids && count($ids) > 1 ? count($ids) . ' élèves y vont tout de suite.' : 'Il y va tout de suite.')
+                : ($mode === 'retire'
                 ? "L'exercice « $exo » est retiré du parcours."
                 : ($mode === 'calculatrice'
                     ? ($exo === '*'
                         ? "La calculatrice est autorisée $aQui, pour toute la séance."
                         : "La calculatrice est autorisée $aQui, sur « $exo ».")
-                    : "Le saut de « $exo » est autorisé : un bouton « passer » apparaîtra.")]);
+                    : "Le saut de « $exo » est autorisé : un bouton « passer » apparaîtra."))]);
 }
 
 /**
@@ -3722,7 +3742,11 @@ function overridesDeLaClasse(string $classeId): array
     $q->execute([$classeId]);
     $classe = $q->fetch() ?: [];
     $imposeId = $classe ? imposeEncoreValide($classe) : null;
-    $vivants = array_filter($s->fetchAll(), fn ($o) => reglageEnVigueur($o, $imposeId));
+    // LES ENVOIS NE SONT PAS DES RÉGLAGES QU'ON RELIT : ils se lisent dans la
+    // grille du direct, à leur place. Les montrer dans la liste des réglages
+    // ferait une vignette par clic, qu'il faudrait annuler à la main.
+    $vivants = array_filter($s->fetchAll(),
+        fn ($o) => $o['mode'] !== 'aller' && reglageEnVigueur($o, $imposeId));
     return array_map(fn ($o) => [
         'id' => $o['id'],
         'exerciseId' => $o['exercise_id'],

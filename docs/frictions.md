@@ -9569,3 +9569,10 @@ deux** — 19 novembre
 - **Ce qui a coûté** : un essai perdu — `from PIL import Image` tombe sur `cannot import name '_imaging'` : le paquet Python est là, sa partie compilée non. On envoie alors les photos une à une.
 - **Combien de fois** : I
 - **Ce qui manque** : un `node tools/planche.mjs <image…> <sortie.png>` qui assemble des PNG par Playwright (une page, des `<img>`, une photo), puisque le navigateur, lui, est toujours là.
+
+## `prefixeLibre` vérifie le préfixe qu'on lui donne, pas la classe qu'on écrit — 11 décembre
+
+- **Ce que je voulais faire** : poser la forme « Grille » du direct (remarque 162), préfixe `grd-` vérifié libre.
+- **Ce qui a coûté** : une photo fausse et une course : le conteneur s'appelait `.ec-grille` — sous le préfixe `ec-`, déjà à moi, donc jamais vérifié —, et `.ec-grille` est la grille des cartes de classes. La légende se rangeait à droite du tableau, en colonnes. Rien d'« cassé », l'écran seulement faux : exactement le cas que l'outil existe pour empêcher.
+- **Combien de fois** : I
+- **Ce qui manque** : un `node tools/prefixeLibre.mjs --classes <fichier>` qui relise les classes NEUVES d'un fichier modifié (le diff) et dise celles qui existent déjà ailleurs, quel que soit leur préfixe.

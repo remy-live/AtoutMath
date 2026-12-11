@@ -53,7 +53,8 @@ test('UN EXERCICE RETIRÉ OUVRE LE BOUTON « PASSER », TOUT DE SUITE', () => {
 test('ET CELA PASSE PAR L\'ÉCOUTE DE LA SÉANCE, DONC SANS RECHARGER', () => {
     // Sans cet écouteur, le bouton n'arriverait qu'à l'étape suivante — celle
     // que l'élève ne peut pas atteindre, puisqu'il est bloqué sur celle-ci.
-    assert.match(SRC, /this\._surSeance = \(\) => this\.majBoutonPasser\(this\.step, true\);/);
+    // L'écouteur suit aussi l'envoi à une étape (remarque 162) avant d'ouvrir le bouton.
+    assert.match(SRC, /this\._surSeance = \(\) => \{[\s\S]{0,160}this\.majBoutonPasser\(this\.step, true\);/);
     assert.match(SRC, /document\.addEventListener\('seance_distante', this\._surSeance\);/);
 });
 

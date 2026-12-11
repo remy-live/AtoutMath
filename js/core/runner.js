@@ -43,7 +43,8 @@ import { reglerBrouillon, oublierLeBrouillon } from '../ui/brouillon.js';
 import { surveillerEnonces } from '../ui/enonce.js';
 import { oublierLaSeance } from './memoireCourte.js';
 import {
-    filtrerEtapes, peutSauter, estRetire, calculatriceAccordee, ordreLibreMaintenant, toutOuvert
+    filtrerEtapes, peutSauter, estRetire, calculatriceAccordee, ordreLibreMaintenant, toutOuvert,
+    envoiDuProf
 } from './seanceDistante.js';
 import { majFilSeance, cacherFilSeance } from '../ui/filSeance.js';
 
@@ -212,7 +213,12 @@ export class Runner {
         // suivante — celle qu'il ne pouvait pas atteindre, puisqu'il était
         // bloqué. La seule fonctionnalité faite pour débloquer quelqu'un ne
         // l'atteignait jamais.
-        this._surSeance = () => this.majBoutonPasser(this.step, true);
+        // ET L'ENVOI À UNE ÉTAPE ARRIVE PAR LE MÊME CANAL (remarque 162) :
+        // c'est pendant qu'il travaille que le professeur le déplace.
+        this._surSeance = () => {
+            if (this.suivreLEnvoi()) return;
+            this.majBoutonPasser(this.step, true);
+        };
         document.addEventListener('seance_distante', this._surSeance);
         this.session = null;
         this.timerInterval = null;
@@ -1075,6 +1081,9 @@ export class Runner {
     }
 
     async showPathMap() {
+        // UN ENVOI ARRIVÉ AVANT QU'IL OUVRE SA SÉANCE se suit dès la carte :
+        // l'événement `seance_distante` était passé quand personne n'écoutait.
+        if (this.suivreLEnvoi()) return;
         this.teardownStep();
         this.step = null;
         this.stopTimer();
@@ -2491,6 +2500,56 @@ export class Runner {
         // montre l'étape franchie et la suivante ouverte, ce qui est tout ce
         // que l'élève a besoin de savoir.
         this.showPathMap();
+        return true;
+    }
+
+    /**
+     * LE PROFESSEUR L'ENVOIE À UNE ÉTAPE — et il y va TOUT DE SUITE.
+     *
+     * Rémy : « je débloque facilement ou j'envoie à un exercice », puis, aux
+     * questions posées : « Tout de suite », on peut l'envoyer en arrière
+     * (« Oui » : on garde son meilleur score), et une étape sautée ainsi
+     * « compte pour rien ».
+     *
+     * TOUT DE SUITE, DONC SANS CLÔTURE : l'étape qu'il quitte n'est pas
+     * refermée — ni réussie, ni ratée. Elle reste à faire, et ses réponses déjà
+     * données restent au journal, parce qu'elles ont eu lieu. Les étapes
+     * franchies en avant ne sont pas closes non plus : elles comptent pour
+     * rien, comme Rémy l'a demandé, et la carte les montre encore à faire.
+     *
+     * UNE SEULE FOIS PAR ENVOI : l'identifiant suivi est retenu sur l'appareil.
+     * Sans cela, chaque battement le ramènerait à la même étape — y compris
+     * après qu'il l'a finie.
+     *
+     * @returns {boolean} vrai s'il a bougé
+     */
+    suivreLEnvoi() {
+        if (!this.isStudentPath || this.essai || this.sansTrace) return false;
+        const envoi = envoiDuProf();
+        if (!envoi) return false;
+        const i = this.steps.findIndex(s => s && s.stepId === envoi.stepId);
+        // PAS DANS CETTE SÉANCE : on ne le marque pas suivi. Il le sera quand
+        // l'élève ouvrira la bonne.
+        if (i < 0) return false;
+        const CLE = 'atoutmath.envois.suivis';
+        let suivis = [];
+        try { suivis = JSON.parse(localStorage.getItem(CLE) || '[]'); } catch (e) { suivis = []; }
+        if (!Array.isArray(suivis)) suivis = [];
+        if (suivis.includes(envoi.id)) return false;
+        suivis = [...suivis, envoi.id].slice(-50);
+        try { localStorage.setItem(CLE, JSON.stringify(suivis)); } catch (e) { /* tant pis */ }
+        if (this.step && this.step.stepId === envoi.stepId) return false;   // il y est déjà
+        const step = this.steps[i];
+        this.teardownStep();
+        this.step = null;
+        this.index = i;
+        this.runStep();
+        // ON LE LUI DIT : une question qui change sous ses yeux, sans un mot,
+        // ressemble à une panne.
+        const titre = (step && (step.title || (step.exercise && step.exercise.title))) || '';
+        import('../ui/modal.js').then(({ showToast }) => showToast(
+            `Ton professeur t'envoie à l'étape ${i + 1}${titre ? ` : ${titre}` : ''}.`,
+            'info', 7000)).catch(() => { /* l'étape est ouverte, c'est l'essentiel */ });
         return true;
     }
 

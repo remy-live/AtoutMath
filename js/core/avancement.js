@@ -159,6 +159,115 @@ function etapeEnTrain(plan, finies, attempts, faites) {
 }
 
 /**
+ * UNE CASE PAR ÉTAPE DU PLAN — la grille du direct (remarque 162).
+ *
+ * Rémy : « pour le direct avoir la possibilité d'un tableau où je vois tous les
+ * élèves les uns en dessous des autres et leurs progressions d'exercices ».
+ *
+ * `detailEtapes` ne suffit pas : il se lit dans l'ORDRE DES CLÔTURES, et une
+ * colonne de la grille est une étape du PLAN. L'élève qu'on a envoyé à
+ * l'étape 4 avant la 3 mettait sa case 4 dans la colonne 3. Chaque case est
+ * donc rangée par son identifiant d'étape, et par son rang seulement quand le
+ * plan est deviné (il n'a pas d'identifiants).
+ *
+ * LA MEILLEURE CLÔTURE, PAS LA DERNIÈRE. Rémy, interrogé sur l'étape refaite :
+ * « Oui » — on garde son meilleur score. Une étape refaite ne doit jamais
+ * faire baisser une case.
+ *
+ * LA DURÉE EST UNE DURÉE D'HORLOGE : de la première réponse de l'étape (moins
+ * le temps passé à la trouver) à sa clôture. C'est ce que voit le professeur
+ * — « ça fait trop longtemps qu'il est sur l'exercice » —, et c'est contre
+ * elle que se juge l'élève en cours (voir `seuilDeLEtape`). Elle part de la
+ * première réponse, et non de la clôture précédente : un élève qu'on envoie à
+ * une autre étape n'arrive pas là où la précédente s'est fermée.
+ *
+ * @returns {Array<{rang, stepId, titre, exerciseId, etat, justes, questions,
+ *   secondes, debut}>} `secondes` et `debut` valent `null` quand on ne sait pas.
+ */
+/** Comparaison terme à terme : réussie d'abord, puis le taux, puis les justes. */
+function plusGrand(a, b) {
+    for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k] > b[k] ? 1 : -1;
+    return 0;
+}
+
+function casesDuRun(run, plan, enTrain, enCours, poseesIci, justesIci, maintenantMs) {
+    const tentatives = (run.attempts || []).filter(Boolean);
+    const clotures = (run.steps || []).filter(Boolean);
+    const depart = Number(run.startedAt) || 0;
+    // Le début d'une étape : sa première réponse après `apres`, moins le temps
+    // mis à la trouver. Jamais avant le début du run.
+    const debutApres = (stepId, apres, avant) => {
+        const t = tentatives.find(x => x.stepId === stepId
+            && (x.ts || 0) > apres && (avant === null || (x.ts || 0) <= avant));
+        if (!t) return null;
+        const ms = Math.max(0, Number(t.msElapsed) || 0);
+        return Math.max(depart, (t.ts || 0) - ms);
+    };
+    const cases = plan.map((e, i) => ({
+        rang: i + 1, stepId: e.stepId || null, titre: e.titre || '',
+        exerciseId: e.exerciseId || null, etat: 'a-venir',
+        justes: null, questions: null, secondes: null, debut: null
+    }));
+    const rangDe = (stepId, repli) => {
+        if (stepId) {
+            const i = plan.findIndex(e => e && e.stepId === stepId);
+            if (i >= 0) return i;
+        }
+        return repli;
+    };
+    // Ce qui était fait avant ce run : validé, sans score connu.
+    for (const id of (run.dejaFaites || [])) {
+        const i = rangDe(id, -1);
+        if (i >= 0) cases[i].etat = 'reussie';
+    }
+    // Les clôtures de ce run, la meilleure par étape.
+    const valeur = (s) => [s.passed !== false ? 1 : 0,
+        (Number(s.questions) || 0) ? (Number(s.solved) || 0) / Number(s.questions) : 0,
+        Number(s.solved) || 0];
+    const meilleure = new Map();
+    let sansId = 0;
+    clotures.forEach((s, n) => {
+        const i = rangDe(s.stepId, s.stepId ? -1 : sansId++);
+        if (i < 0 || i >= cases.length) return;
+        const avantMoi = clotures.slice(0, n).filter(x => x.stepId === s.stepId)
+            .reduce((m, x) => Math.max(m, x.ts || 0), 0);
+        const debut = s.stepId ? debutApres(s.stepId, avantMoi, s.ts || 0) : null;
+        const fiche = {
+            etat: s.passed !== false ? 'reussie' : 'ratee',
+            justes: Number(s.solved) || 0, questions: Number(s.questions) || 0,
+            secondes: debut === null ? null : Math.max(0, Math.round(((s.ts || 0) - debut) / 1000)),
+            v: valeur(s)
+        };
+        const deja = meilleure.get(i);
+        // À égalité, la plus récente : c'est celle qu'il vient de vivre.
+        if (!deja || plusGrand(fiche.v, deja.v) >= 0) meilleure.set(i, fiche);
+    });
+    meilleure.forEach((f, i) => {
+        cases[i].etat = f.etat; cases[i].justes = f.justes;
+        cases[i].questions = f.questions; cases[i].secondes = f.secondes;
+    });
+    // L'étape en cours recouvre tout : c'est là qu'il est.
+    //
+    // QUAND AUCUNE RÉPONSE NE LA NOMME, c'est la première étape encore à faire,
+    // et non `plan[faites]` : envoyé à l'étape 3 avant la 2 et l'ayant finie,
+    // le compte désignait la 3 — close — comme « en cours ». Trouvé par
+    // tests/grilleDuDirect.test.mjs.
+    const rangEnCours = !enTrain ? -1
+        : (enTrain.nomme ? enTrain.rang : cases.findIndex(c => c.etat === 'a-venir'));
+    if (enCours && rangEnCours >= 0 && cases[rangEnCours]) {
+        const c = cases[rangEnCours];
+        const premiere = c.stepId ? debutApres(c.stepId, enTrain.depuis || 0, null) : null;
+        const derniere = clotures.reduce((m, x) => Math.max(m, x.ts || 0), 0);
+        const debut = premiere !== null ? premiere : (Math.max(depart, derniere) || null);
+        c.etat = 'en-cours'; c.justes = justesIci; c.questions = poseesIci;
+        c.debut = debut;
+        c.secondes = debut === null ? null
+            : Math.max(0, Math.floor(maintenantMs / 1000) - Math.round(debut / 1000));
+    }
+    return cases;
+}
+
+/**
  * OÙ EN EST CE RUN.
  *
  * @param {object} run  tel que `computeRuns` le rend
@@ -270,6 +379,8 @@ export function avancementDuRun(run, maintenant = Date.now()) {
         // à la suite sans y revenir.
         detailEtapes: [...avant.map(() => true), ...finies.map(s => s.passed !== false)],
         etapeEnCours,
+        // UNE CASE PAR ÉTAPE DU PLAN, pour la grille du direct (remarque 162).
+        cases: casesDuRun(run, plan, enTrain, enCoursVraiment, poseesIci, justesIci, maintenant),
         questions, prevues, justes,
         fraction: fractionDe({ fini, abandonne, faites, plan, prevues, questions, etapeEnCours }),
         secondes: run.startedAt ? Math.max(0, Math.round((maintenant - run.startedAt) / 1000)) : 0

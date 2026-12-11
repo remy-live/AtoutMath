@@ -1027,6 +1027,39 @@ json('/teacher/override', ['classId' => $classId, 'action' => 'cancel',
 verifier('ET L\'ANNULER LE REND À LA CLASSE',
     !$retire(json('/session', [], $lea)['json']['session'], 'num-egypte'));
 
+// ── ENVOYER UN ÉLÈVE À UNE ÉTAPE (remarque 162) ─────────────────────────────
+//
+// RÉMY : « je débloque facilement ou j'envoie à un exercice », et il y va
+// « Tout de suite ». C'est un réglage d'un genre nouveau, `aller`, qui porte
+// l'identifiant d'ÉTAPE ; et la première version le refusait toujours — la
+// garde lisait une variable avant qu'elle soit calculée (vu dans le navigateur
+// par tools/sondeGrilleDuDirect.mjs). On garde ici ce que le serveur promet.
+json('/teacher/class', ['classId' => $classId, 'action' => 'imposer',
+                        'pathId' => $premiereSeance], $jetonProf);
+$classe = json('/teacher/override', ['classId' => $classId, 'exerciseId' => 'z1',
+                                     'mode' => 'aller'], $jetonProf);
+verifier('ON N\'ENVOIE PAS LA CLASSE ENTIÈRE — c\'est imposer une séance',
+    $classe['code'] === 400, $classe['brut']);
+$premier = json('/teacher/override', ['classId' => $classId, 'exerciseId' => 'z1',
+                                      'mode' => 'aller', 'studentIds' => [$leaId]], $jetonProf);
+$sl = json('/session', [], $lea)['json']['session'];
+verifier('LÉA REÇOIT L\'ENVOI, AVEC L\'ÉTAPE ET UN IDENTIFIANT',
+    ($sl['allerA']['stepId'] ?? '') === 'z1' && ($sl['allerA']['id'] ?? '') !== '',
+    json_encode($sl['allerA'] ?? null) . ' · ' . $premier['brut']);
+verifier('SACHA, NON', (json('/session', [], $sacha)['json']['session']['allerA'] ?? null) === null);
+json('/teacher/override', ['classId' => $classId, 'exerciseId' => 'z1',
+                           'mode' => 'aller', 'studentIds' => [$leaId]], $jetonProf);
+$sl2 = json('/session', [], $lea)['json']['session'];
+verifier('UN SECOND ENVOI REMPLACE LE PREMIER — un nouvel identifiant, à suivre',
+    ($sl2['allerA']['id'] ?? '') !== '' && ($sl2['allerA']['id'] ?? '') !== ($sl['allerA']['id'] ?? ''));
+$envois = array_filter(json('/teacher/override', ['classId' => $classId, 'action' => 'list'],
+    $jetonProf)['json']['reglages'] ?? [], fn ($x) => ($x['mode'] ?? '') === 'aller');
+verifier('IL NE S\'AJOUTE PAS À LA LISTE DES RÉGLAGES', !$envois, json_encode(array_values($envois)));
+json('/teacher/class', ['classId' => $classId, 'action' => 'imposer',
+                        'pathId' => $deuxiemeParcours], $jetonProf);
+verifier('ET IL TOMBE AVEC LA SÉANCE, COMME LE SAUT',
+    (json('/session', [], $lea)['json']['session']['allerA'] ?? null) === null);
+
 // ── LA CALCULATRICE AUSSI S'ÉTEINT AVEC LA SÉANCE ───────────────────────────
 //
 // RÉMY, capture à l'appui : « pour une séance nouvelle, il faut réinitialiser

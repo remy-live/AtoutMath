@@ -144,7 +144,9 @@ test('LA PERMISSION DE SAUTER ARRIVE PENDANT QU\'IL EST DESSUS', () => {
     //             t'autorise à passer cet exercice »
     const r = lire('js/core/runner.js');
     assert.match(r, /document\.addEventListener\('seance_distante', this\._surSeance\)/);
-    assert.match(r, /this\._surSeance = \(\) => this\.majBoutonPasser\(this\.step, true\)/);
+    // L'ÉCOUTEUR FAIT DEUX CHOSES DEPUIS LA REMARQUE 162 — suivre l'envoi à une
+    // étape, puis montrer le bouton : on exige qu'il appelle toujours le second.
+    assert.match(r, /this\._surSeance = \(\) => \{[\s\S]{0,160}this\.majBoutonPasser\(this\.step, true\)/);
     // L'écoute meurt avec le parcours : dix parcours joués dans l'heure en
     // laisseraient dix.
     assert.match(r, /document\.removeEventListener\('seance_distante', this\._surSeance\)/);

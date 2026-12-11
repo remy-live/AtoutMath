@@ -514,6 +514,13 @@ export const lesReglages = (classId) =>
  */
 export const reglerUnExercice = (classId, exerciseId, mode, studentId = '') =>
     auServeur('/teacher/override', { classId, action: 'add', exerciseId, mode, studentId });
+/**
+ * ENVOYER UN OU DES ÉLÈVES À UNE ÉTAPE — remarque 162. Ils y passent tout de
+ * suite ; `stepId` désigne l'étape (un même exercice peut y figurer deux fois).
+ */
+export const envoyerALEtape = (classId, stepId, eleves = []) =>
+    auServeur('/teacher/override', { classId, action: 'add', exerciseId: stepId, mode: 'aller',
+        studentIds: eleves });
 export const annulerUnReglage = (classId, overrideId) =>
     auServeur('/teacher/override', { classId, action: 'cancel', overrideId });
 

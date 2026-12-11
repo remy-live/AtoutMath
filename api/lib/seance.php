@@ -345,7 +345,7 @@ function etatDeSeance(array $eleve): array
     // parce que retirer est le geste du professeur qui a constaté que
     // l'exercice plante — il ne veut pas que l'élève retombe dessus.
     $s = $pdo->prepare(
-        'SELECT exercise_id, mode, seance_id, expire_le FROM overrides
+        'SELECT id, exercise_id, mode, seance_id, expire_le, created_at FROM overrides
           WHERE class_id = ? OR student_id = ?'
     );
     $s->execute([$eleve['class_id'], $eleve['id']]);
@@ -355,9 +355,17 @@ function etatDeSeance(array $eleve): array
     // les options l'utilisation de la calculatrice ou le permettre en direct à
     // un groupe ou aux élèves ». L'exercice `*` veut dire « toute la séance ».
     $calculatrice = [];
+    // L'ENVOI À UNE ÉTAPE (remarque 162) : le dernier, avec son identifiant —
+    // c'est lui qui dit à la tablette « celui-là, tu ne l'as pas encore suivi ».
+    $allerA = null;
     foreach ($s->fetchAll() as $o) {
         if (!reglageEnVigueur($o, $imposeId)) continue;
-        if ($o['mode'] === 'calculatrice') {
+        if ($o['mode'] === 'aller') {
+            if ($allerA === null || (string) $o['created_at'] > $allerA['quand']) {
+                $allerA = ['id' => (string) $o['id'], 'stepId' => (string) $o['exercise_id'],
+                           'quand' => (string) $o['created_at']];
+            }
+        } elseif ($o['mode'] === 'calculatrice') {
             $calculatrice[$o['exercise_id']] = true;
         } elseif ($o['mode'] === 'retire') {
             $retire[$o['exercise_id']] = true;
@@ -548,6 +556,7 @@ function etatDeSeance(array $eleve): array
         'messages'  => $messages,
         'skippable' => array_keys($saut),
         'removed'   => array_keys($retire),
+        'allerA'    => $allerA ? ['id' => $allerA['id'], 'stepId' => $allerA['stepId']] : null,
         // Les exercices où le professeur vient d'autoriser la calculatrice —
         // `*` valant pour toute la séance.
         'calculatrice' => array_keys($calculatrice),

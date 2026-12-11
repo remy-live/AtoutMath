@@ -180,7 +180,8 @@ test('ET ILS VALENT POUR LA SÉANCE EN COURS — c\'est ce que Rémy a demandé'
     // réinitialiser les exercices que j'ai autorisé à passer ». « Retirer »
     // reste hors de la règle, et c'est voulu — c'est le geste de celui qui a
     // constaté que l'exercice plante.
-    assert.match(API, /\$deLHeure = \$mode === 'saut' \|\| \$mode === 'calculatrice';/,
+    // (L'envoi à une étape, remarque 162, est lui aussi un geste de l'heure.)
+    assert.match(API, /\$deLHeure = \$mode === 'saut' \|\| \$mode === 'calculatrice'(?: \|\| \$mode === 'aller')?;/,
         'la calculatrice n\'est plus rattachée à la séance');
     assert.match(API, /\$laSeance = \$deLHeure \? imposeEncoreValide\(\$classe\) : null;/,
         'le serveur n\'écrit plus la séance imposée sur la permission');

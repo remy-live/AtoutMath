@@ -46,6 +46,8 @@ const VIDE = {
     // Vide = rien ne passe, qui est le comportement d'avant et le défaut.
     horsSeanceExos: [],
     messages: [], skippable: [], removed: [],
+    // L'ENVOI À UNE ÉTAPE (remarque 162) : `{ id, stepId }`, ou rien.
+    allerA: null,
     // LES EXERCICES OÙ LE PROFESSEUR VIENT D'ACCORDER LA CALCULATRICE — et
     // l'exercice `*`, qui veut dire « toute la séance ». Voir
     // `calculatriceAccordee`.
@@ -686,6 +688,20 @@ export function cumulDuDefi() {
 export function tableauDuDefi() {
     const t = etat.defiTableau;
     return t && Array.isArray(t.podium) ? t : null;
+}
+
+/**
+ * LE PROFESSEUR M'ENVOIE À UNE ÉTAPE — remarque 162.
+ *
+ * Rémy : « je débloque facilement ou j'envoie à un exercice », et il y va
+ * « Tout de suite ». Le serveur n'en garde qu'un par élève, le dernier ; son
+ * `id` dit au meneur s'il l'a déjà suivi (voir `suivreLEnvoi` dans runner.js).
+ *
+ * @returns {{id: string, stepId: string}|null}
+ */
+export function envoiDuProf() {
+    const a = etat.allerA;
+    return (a && a.id && a.stepId) ? { id: String(a.id), stepId: String(a.stepId) } : null;
 }
 
 export function estRetire(exerciceId) {

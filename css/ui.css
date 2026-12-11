@@ -7009,3 +7009,102 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 /* Écrite ICI et non avec les autres règles du téléphone, plus haut : à
    égalité de poids, la règle écrite plus bas gagne. */
 @media (max-width: 560px) { .bonjour-prof { margin-left: 15px; margin-right: 15px; } }
+
+/* ── LA GRILLE DU DIRECT — remarque 162 ─────────────────────────────────────
+   RÉMY : « un tableau où je vois tous les élèves les uns en dessous des autres
+   et leurs progressions d'exercices », et « l'élève qui clignote si ça fait
+   trop longtemps qu'il est sur l'exercice ».
+
+   LE PRÉNOM RESTE COLLÉ À GAUCHE quand on défile de côté : une séance de douze
+   étapes dépasse l'écran, et une case sans le nom de son élève ne dit rien.
+   LES COULEURS SONT CELLES DU TEXTE, mêlées au fond (`color-mix`) : elles
+   suivent le thème sombre sans une règle de plus. Préfixe `grd-`, vérifié
+   libre par tools/prefixeLibre.mjs. */
+.grd-cadre { margin-top: 10px; }
+.grd-defile {
+    overflow-x: auto; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--bg-panel);
+}
+.grd-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
+.grd-table th, .grd-table td {
+    padding: 4px; text-align: center; border-bottom: 1px solid var(--border); vertical-align: middle;
+}
+.grd-table thead th { background: var(--bg-panel); vertical-align: bottom; }
+.grd-nom {
+    position: sticky; left: 0; z-index: 1; background: var(--bg-panel);
+    text-align: left !important; white-space: nowrap; padding-left: 6px !important;
+}
+.grd-nom--tete { font-weight: 700; color: var(--text-main); max-width: 180px; white-space: normal; }
+.grd-nom .ec-choix, .grd-nom .ec-point { vertical-align: middle; }
+.grd-prenom {
+    border: 0; background: none; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--text-main);
+    cursor: pointer; padding: 8px 4px; vertical-align: middle;
+}
+@media (hover: hover) { .grd-prenom:hover { text-decoration: underline; } }
+.grd-ligne--absent .grd-prenom { color: var(--text-muted); font-weight: 500; }
+.grd-col {
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    margin: 0 auto; min-width: 64px; max-width: 112px; padding: 4px 6px;
+    border: 0; border-radius: 8px; background: none; cursor: pointer;
+    font: inherit; color: var(--text-muted);
+}
+.grd-col b { color: var(--text-main); font-size: 15px; }
+.grd-col small {
+    font-size: 12px; line-height: 1.2; overflow-wrap: break-word; hyphens: auto;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.grd-col--ouverte { background: var(--bg-hover); }
+/* Au doigt, un survol reste collé après le toucher : on le réserve à la souris. */
+@media (hover: hover) { .grd-col:hover { background: var(--bg-hover); } }
+.grd-case {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 56px; min-height: 40px; padding: 2px 6px; border-radius: 8px;
+    border: 2px solid transparent; cursor: pointer; font-style: normal;
+    font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums;
+    background: var(--bg-hover); color: var(--text-muted);
+}
+.grd-case small { font-size: 11px; font-weight: 500; }
+.grd-case--reussie { background: color-mix(in srgb, var(--success-texte) 15%, transparent); color: var(--success-texte); }
+.grd-case--ratee { background: color-mix(in srgb, var(--warning-texte) 16%, transparent); color: var(--warning-texte); }
+.grd-case--en-cours {
+    background: color-mix(in srgb, var(--primary-texte) 10%, transparent);
+    color: var(--primary-texte); border-color: var(--primary-texte);
+}
+.grd-case--a-venir { font-weight: 400; }
+.grd-case--ouverte { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-texte) 45%, transparent); }
+/* LE CLIGNOTEMENT : doux, sur la case et le prénom seulement. Dix lignes
+   entières qui clignotent, et l'on ne voit plus rien. */
+.grd-case--clignote {
+    border-color: var(--danger-texte); color: var(--danger-texte);
+    animation: grd-clignote 1.4s ease-in-out infinite;
+}
+.grd-nom--clignote .grd-prenom { color: var(--danger-texte); animation: grd-clignote 1.4s ease-in-out infinite; }
+@keyframes grd-clignote {
+    0%, 100% { background: color-mix(in srgb, var(--danger-texte) 22%, transparent); }
+    50% { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+    /* Sans animation, un contour épais dit la même chose. */
+    .grd-case--clignote, .grd-nom--clignote .grd-prenom { animation: none; }
+    .grd-case--clignote { border-width: 3px; background: color-mix(in srgb, var(--danger-texte) 18%, transparent); }
+}
+.grd-ailleurs { text-align: left !important; color: var(--text-muted); font-style: italic; }
+.grd-depli > td { text-align: left !important; background: var(--bg-hover); padding: 6px 10px !important; }
+/* CE QUI SE DÉPLIE RESTE SOUS LES YEUX quand le tableau a défilé de côté. */
+.grd-depli > td > * { position: sticky; left: 10px; max-width: min(720px, calc(100vw - 64px)); }
+.grd-bulle-titre { font-weight: 700; margin: 0 0 2px; color: var(--text-main); }
+.grd-bulle-gestes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.grd-table tfoot th, .grd-table tfoot td {
+    color: var(--text-muted); font-size: 13px; font-weight: 500; border-bottom: 0;
+    font-variant-numeric: tabular-nums;
+}
+.grd-legende {
+    display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 2px 0;
+    font-size: 13px; color: var(--text-muted);
+}
+.grd-legende span { display: inline-flex; align-items: center; gap: 6px; }
+.grd-legende .grd-case { min-width: 36px; min-height: 22px; font-size: 11px; cursor: default; }
+/* LA CASE À COCHER, EN LIGNE AVEC LE PRÉNOM : `.ec-choix` est un bloc flexible
+   dans les rangs, et dans une cellule il passait au-dessus du nom (vu sur la
+   photo de la sonde). */
+.grd-nom .ec-choix { display: inline-flex; }
