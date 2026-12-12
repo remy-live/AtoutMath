@@ -126,6 +126,17 @@ function classementDuDuel(array $duel, ?array $bilan = null): array
     $b = $bilan ?? bilanDuDuel($duel);
     $ids = array_keys($b);
     $sel = (string) ($duel['id'] ?? '');
+    if (($duel['forme'] ?? 'suisse') === 'arbre') {
+        // LA PLACE D'UN TABLEAU DE CLASSEMENT : le parcours se lit de gauche
+        // à droite, et le premier tour pèse plus que tous les suivants — « G »
+        // avant « P », donc l'ordre alphabétique. Puis les points.
+        $ch = parcoursDuDuel($duel);
+        usort($ids, function ($x, $y) use ($b, $ch, $sel) {
+            return [$ch[$x] ?? '', $b[$y]['pts'], md5($sel . $x)]
+               <=> [$ch[$y] ?? '', $b[$x]['pts'], md5($sel . $y)];
+        });
+        return $ids;
+    }
     usort($ids, function ($x, $y) use ($b, $sel) {
         return [$b[$y]['v'], $b[$y]['buch'], $b[$y]['pts'], md5($sel . $x)]
            <=> [$b[$x]['v'], $b[$x]['buch'], $b[$x]['pts'], md5($sel . $y)];
@@ -149,6 +160,9 @@ function classementDuDuel(array $duel, ?array $bilan = null): array
  */
 function appariementsDuDuel(array $duel, int $tour): array
 {
+    if (($duel['forme'] ?? 'suisse') === 'arbre') {
+        return appariementsDeLArbre($duel, $tour);
+    }
     $b = bilanDuDuel($duel);
     $sel = (string) ($duel['id'] ?? '') . ':' . $tour;
     $ids = array_keys($b);
@@ -244,6 +258,12 @@ function jugerLeTour(array $duel, array $ronde, string $classeId): array
         } else {
             $ra = 0.5;
         }
+        // DANS L'ARBRE, PAS DE NUL : la branche doit se partager en deux. À
+        // égalité parfaite (ou deux absents), le tirage du tournoi tranche —
+        // le même sur tous les écrans, et à chaque relecture.
+        if ($ra === 0.5 && ($duel['forme'] ?? 'suisse') === 'arbre') {
+            $ra = strcmp(md5($duel['id'] . $a), md5($duel['id'] . $c)) < 0 ? 1 : 0;
+        }
         $res[$a] = ['contre' => $c, 'res' => $ra, 'pts' => $sa['pts'] ?? null, 'lui' => $sc['pts'] ?? null];
         $res[$c] = ['contre' => $a, 'res' => 1 - $ra, 'pts' => $sc['pts'] ?? null, 'lui' => $sa['pts'] ?? null];
     }
@@ -280,6 +300,171 @@ function poserLeTour(array $classe, array $duel, int $tour, ?int $attendu): bool
 }
 
 /**
+ * LE PARCOURS DE CHAQUE JOUEUR dans l'arbre : une lettre par tour jugé, « G »
+ * gagné (l'exemption compte comme gagnée), « P » perdu.
+ *
+ * @return array<string, string>
+ */
+function parcoursDuDuel(array $duel): array
+{
+    $ch = array_fill_keys($duel['joueurs'], '');
+    foreach ($duel['rondes'] as $r) {
+        if (empty($r['juge'])) {
+            continue;
+        }
+        foreach ($r['resultats'] as $id => $x) {
+            if (isset($ch[$id])) {
+                $ch[$id] .= ((float) $x['res'] >= 1) ? 'G' : 'P';
+            }
+        }
+    }
+    return $ch;
+}
+
+/**
+ * L'ARBRE QUI SE PARTAGE — les paires d'un tour.
+ *
+ * RÉMY, 12 décembre, devant la maquette : « J'aimerai que tout le monde joue
+ * tout le temps », puis « c'est brillant l'arbre, et de faire affronter par
+ * niveau selon le niveau d'avant ».
+ *
+ * AU TOUR 1, LES NIVEAUX PROCHES : rangés d'après les défis passés de la
+ * classe (`niveau`, posé au lancement), on apparie le 1er au 2e, le 3e au 4e…
+ * Personne ne commence par un duel perdu d'avance.
+ *
+ * ENSUITE, LES BRANCHES : on groupe par PARCOURS (« GG », « GP »…) et l'on
+ * apparie dans chaque branche. Deux élèves d'une même branche ne se sont
+ * jamais rencontrés : celui qui a gagné leur duel serait dans une autre.
+ *
+ * UNE BRANCHE IMPAIRE NE LAISSE PERSONNE SUR LE CÔTÉ : son dernier descend
+ * jouer dans la branche suivante. C'est ce qui tient « tout le monde joue tout
+ * le temps » — sauf, dans une classe impaire, UN exempt par tour, jamais deux
+ * fois le même tant que c'est possible.
+ *
+ * @return array<int, array{0:string, 1:?string}>
+ */
+function appariementsDeLArbre(array $duel, int $tour): array
+{
+    $b = bilanDuDuel($duel);
+    $ch = parcoursDuDuel($duel);
+    $niveau = $duel['niveau'] ?? [];
+    $sel = (string) ($duel['id'] ?? '') . ':' . $tour;
+    // Dans une branche : le plus fort d'abord (niveau d'avant, puis points du
+    // tournoi), pour que les voisins soient de force proche.
+    $rang = fn (string $id) => [-(float) ($niveau[$id] ?? 0.5), -$b[$id]['pts'], md5($sel . $id)];
+    $branches = [];
+    foreach ($ch as $id => $c) {
+        $branches[$c][] = $id;
+    }
+    ksort($branches, SORT_STRING);
+    $paires = [];
+    $reste = null;
+    foreach ($branches as $ids) {
+        usort($ids, fn ($x, $y) => $rang($x) <=> $rang($y));
+        if ($reste !== null) {
+            array_unshift($ids, $reste);
+            $reste = null;
+        }
+        if (count($ids) % 2 === 1) {
+            $reste = array_pop($ids);
+        }
+        for ($i = 0; $i + 1 < count($ids); $i += 2) {
+            $paires[] = [$ids[$i], $ids[$i + 1]];
+        }
+    }
+    if ($reste !== null) {
+        // L'EXEMPT : le dernier de la dernière branche — sauf s'il l'a déjà
+        // été ; on prend alors, en remontant, le premier qui ne l'a jamais été,
+        // et son adversaire prévu joue à sa place.
+        if ($b[$reste]['exempt'] > 0) {
+            for ($i = count($paires) - 1; $i >= 0; $i--) {
+                foreach ([1, 0] as $k) {
+                    $x = $paires[$i][$k];
+                    if ($b[$x]['exempt'] === 0) {
+                        $paires[$i][$k] = $reste;
+                        $reste = $x;
+                        break 2;
+                    }
+                }
+            }
+        }
+        $paires[] = [$reste, null];
+    }
+    return $paires;
+}
+
+/**
+ * LE NIVEAU D'AVANT, pour le premier tour de l'arbre : la place moyenne de
+ * chacun dans les trente derniers défis de la classe, ramenée entre 0 (dernier)
+ * et 1 (premier). Une place et non des points : un défi de tables et un défi de
+ * fractions ne se comptent pas pareil. Celui qui n'a jamais joué est au milieu.
+ *
+ * @return array<string, float>
+ */
+function niveauxDAvant(string $classeId, array $joueurs): array
+{
+    $s = db()->prepare('SELECT defi_debut, student_id, COALESCE(points, bonnes) AS p, ms
+                          FROM defi_scores WHERE class_id = ?
+                           AND defi_debut IN (SELECT DISTINCT defi_debut FROM defi_scores
+                                               WHERE class_id = ? ORDER BY defi_debut DESC LIMIT 30)');
+    $s->execute([$classeId, $classeId]);
+    $parDefi = [];
+    foreach ($s->fetchAll() as $l) {
+        $parDefi[$l['defi_debut']][] = $l;
+    }
+    $somme = [];
+    $nombre = [];
+    foreach ($parDefi as $lignes) {
+        $n = count($lignes);
+        if ($n < 2) {
+            continue;
+        }
+        usort($lignes, fn ($x, $y) => [(int) $y['p'], (int) $x['ms']] <=> [(int) $x['p'], (int) $y['ms']]);
+        foreach ($lignes as $i => $l) {
+            $id = (string) $l['student_id'];
+            $somme[$id] = ($somme[$id] ?? 0) + 1 - $i / ($n - 1);
+            $nombre[$id] = ($nombre[$id] ?? 0) + 1;
+        }
+    }
+    $niveau = [];
+    foreach ($joueurs as $id) {
+        $niveau[$id] = isset($nombre[$id]) ? round($somme[$id] / $nombre[$id], 4) : 0.5;
+    }
+    return $niveau;
+}
+
+/**
+ * LES BRANCHES DE L'ARBRE, tour par tour, pour le mur : à chaque tour, les
+ * parcours qui le jouent, combien d'élèves, et leurs victoires. Aucun prénom :
+ * le mur montre l'arbre, chacun voit son chemin sur son ardoise.
+ */
+function branchesDeLArbre(array $duel): array
+{
+    $tours = [];
+    $parcours = array_fill_keys($duel['joueurs'], '');
+    foreach ($duel['rondes'] as $r) {
+        $groupes = [];
+        foreach ($parcours as $c) {
+            $groupes[$c] = ($groupes[$c] ?? 0) + 1;
+        }
+        ksort($groupes, SORT_STRING);
+        $tours[] = [
+            'tour' => (int) $r['tour'], 'juge' => !empty($r['juge']),
+            'branches' => array_map(fn ($c, $n) => ['parcours' => $c, 'eleves' => $n,
+                'victoires' => substr_count($c, 'G')], array_keys($groupes), $groupes),
+        ];
+        if (!empty($r['juge'])) {
+            foreach ($r['resultats'] as $id => $x) {
+                if (isset($parcours[$id])) {
+                    $parcours[$id] .= ((float) $x['res'] >= 1) ? 'G' : 'P';
+                }
+            }
+        }
+    }
+    return $tours;
+}
+
+/**
  * LANCER UN DUEL : les présents, le premier tour, et c'est parti.
  *
  * LES JOUEURS SONT CEUX QUI SONT LÀ — vus dans les deux dernières minutes, et
@@ -288,7 +473,7 @@ function poserLeTour(array $classe, array $duel, int $tour, ?int $attendu): bool
  * présents de l'autre moitié.
  */
 function lancerUnDuel(array $classe, string $exo, int $secondes, int $tours, string $mode,
-                      int $malus, array $params): array
+                      int $malus, array $params, string $forme = 'suisse'): array
 {
     $joueurs = [];
     foreach (elevesDeLaClasse((string) $classe['id']) as $e) {
@@ -305,7 +490,11 @@ function lancerUnDuel(array $classe, string $exo, int $secondes, int $tours, str
         'secondes' => $secondes, 'malus' => $malus,
         'tours' => toursDuDuel($tours, count($joueurs)),
         'joueurs' => $joueurs, 'rondes' => [], 'fini' => null,
+        'forme' => $forme === 'arbre' ? 'arbre' : 'suisse',
     ];
+    if ($duel['forme'] === 'arbre') {
+        $duel['niveau'] = niveauxDAvant((string) $classe['id'], $joueurs);
+    }
     // ON EFFACE L'ANCIEN DUEL D'ABORD : `poserLeTour` n'écrit que si
     // `duel_tour` est vide, ce qui ferme la porte à un double clic.
     db()->prepare('UPDATE classes SET duel_json = NULL, duel_tour = NULL WHERE id = ?')
@@ -419,6 +608,19 @@ function duelPourLEleve(array $classe, string $eleveId): ?array
         'joues' => count(array_filter($duel['rondes'], fn ($r) => !empty($r['juge']))),
         'dernier' => $dernier,
         'fini' => (bool) $duel['fini'],
+        'forme' => (string) ($duel['forme'] ?? 'suisse'),
+        // SON CHEMIN, tour par tour : ce que l'ardoise dessine sous « Ton
+        // chemin ». Les scores de ses propres duels seulement.
+        'chemin' => array_values(array_filter(array_map(function ($r) use ($eleveId, $noms) {
+            $x = $r['resultats'][$eleveId] ?? null;
+            if (empty($r['juge']) || $x === null) {
+                return null;
+            }
+            return ['tour' => (int) $r['tour'], 'gagne' => (float) $x['res'] >= 1,
+                    'exempt' => $x['contre'] === null,
+                    'adversaire' => $x['contre'] === null ? null : ($noms[$x['contre']] ?? '?'),
+                    'moi' => $x['pts'], 'lui' => $x['lui']];
+        }, $duel['rondes']))),
     ];
     if ($duel['fini']) {
         $ordre = classementDuDuel($duel, $bilan);
@@ -457,6 +659,8 @@ function duelPourLeProf(array $classe): ?array
     $ordre = classementDuDuel($duel, $bilan);
     return [
         'exo' => $duel['exo'], 'tours' => (int) $duel['tours'], 'fini' => (bool) $duel['fini'],
+        'forme' => (string) ($duel['forme'] ?? 'suisse'),
+        'branches' => ($duel['forme'] ?? 'suisse') === 'arbre' ? branchesDeLArbre($duel) : null,
         'rondes' => $rondes,
         'classement' => array_map(fn ($id, $i) => [
             'rang' => $i + 1, 'prenom' => $noms[$id] ?? '?',

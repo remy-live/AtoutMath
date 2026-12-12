@@ -167,7 +167,7 @@ function ajusterLesApercus(racine) {
 }
 
 /**
- * LA VISITE GUIDÉE — six portes, une par étape.
+ * LA VISITE GUIDÉE — sept portes, une par étape.
  *
  * ON PEUT ENTRER PAR N'IMPORTE LAQUELLE, et ce n'est pas un détail : celui qui
  * vient voir « est-ce que ça s'imprime ? » n'a pas à traverser trois écrans

@@ -7314,3 +7314,103 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .cfig-ami--deja .cfig-ami-initiale { background: #6b7280; }
 .cfig-ami--deja .cfig-ami-etat { color: var(--text-muted); font-weight: 400; }
 @media (hover: hover) { .cfig-ami:not(:disabled):hover { border-color: #0c9566; } }
+
+/* ── R167 : CHAQUE FAÇON DE COMPTER, EXPLIQUÉE PAR UN DESSIN ───────────────
+   Rémy : « chaque mode doit être expliqué par image ». Une vignette sous la
+   barre du défi, qui suit le déroulant. Le dessin prend currentColor pour ses
+   traits : il se lit en thème clair comme en sombre. */
+.dmode {
+    display: flex; align-items: center; gap: 12px; margin: 2px 0 0;
+    padding: 8px 12px; border: 1px dashed var(--border); border-radius: 10px;
+    color: var(--text-main); background: var(--bg-app);
+}
+.dmode-dessin { flex: 0 0 96px; width: 96px; height: 52px; color: var(--text-muted); }
+.dmode figcaption { font-size: .88rem; line-height: 1.35; color: var(--text-muted); }
+.dmode figcaption b { color: var(--text-main); margin-right: 4px; }
+@media (max-width: 520px) { .dmode-dessin { flex-basis: 72px; width: 72px; height: 40px; } }
+
+/* ── R167 : L'ARBRE DES DUELS ───────────────────────────────────────────────
+   Une colonne par tour ; chaque branche dit ses étoiles et son nombre
+   d'élèves, jamais un prénom. Il vit sur deux fonds : le mur (sombre, couleur
+   héritée) et le direct (le thème) — d'où des couleurs en transparence sur
+   currentColor, et trois teintes d'état lisibles sur les deux. */
+.arbt {
+    display: grid; grid-template-columns: repeat(var(--arbt-cols, 5), minmax(0, 1fr));
+    gap: clamp(6px, 1.2vw, 18px); width: 100%; overflow-x: auto; padding: 4px 0;
+}
+.arbt-col { display: flex; flex-direction: column; gap: 6px; min-width: 88px; }
+.arbt-tete {
+    margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .06em;
+    text-transform: uppercase; text-align: center; opacity: .8;
+}
+.arbt-noeuds {
+    list-style: none; margin: 0; padding: 0; flex: 1;
+    display: flex; flex-direction: column; justify-content: space-around; gap: 4px;
+}
+.arbt-noeud {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    padding: 5px 9px; border-radius: 9px; font-size: .86rem; font-weight: 600;
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.arbt-col--joue .arbt-noeud { border-color: #2f9e6e; background: color-mix(in srgb, #2f9e6e 16%, transparent); }
+.arbt-col--encours .arbt-noeud { border: 2px solid #e08a1e; background: color-mix(in srgb, #e08a1e 16%, transparent); }
+.arbt-col--avenir .arbt-noeud { border-style: dashed; min-height: 1.6em; opacity: .7; }
+.arbt-etoiles { color: #e0a82e; letter-spacing: 1px; white-space: nowrap; }
+.arbt-nb { white-space: nowrap; opacity: .9; }
+.mdd-arbre { flex: 1; min-height: 0; width: min(100%, 1500px); margin: 0 auto; display: flex; color: #f8fafc; }
+.mdd-arbre .arbt { flex: 1; }
+.mdd-arbre .arbt-noeud { font-size: clamp(.9rem, 1.6vw, 1.3rem); padding: clamp(6px, 1vh, 12px) 12px; }
+.mdd-arbre .arbt-tete { font-size: clamp(.8rem, 1.2vw, 1.05rem); }
+
+/* « Ton chemin », sur l'ardoise : une pastille par tour. Gagné en vert,
+   perdu NEUTRE — jamais de rouge sur le chemin d'un élève. */
+.arbt-chemin { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; flex-wrap: wrap; }
+.arbt-chemin-mot { font-size: .85rem; font-weight: 700; opacity: .85; }
+.arbt-chemin ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.arbt-pas {
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    font-size: .8rem; font-weight: 800;
+    border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.arbt-pas--gagne { background: #2f9e6e; border-color: #2f9e6e; color: #fff; }
+.arbt-pas--joue { background: color-mix(in srgb, currentColor 18%, transparent); }
+.arbt-pas--maintenant { border-color: #e08a1e; box-shadow: 0 0 0 3px color-mix(in srgb, #e08a1e 30%, transparent); }
+/* `.mdd-mur` pose `display: flex` : sans cette règle, `hidden` perdait, et le
+   mur vide gardait la moitié de l'écran au-dessus de l'arbre — vu sur la photo
+   de la sonde, qui lisait `.hidden` et disait « caché ». */
+.mdd-mur[hidden], .mdd-arbre[hidden] { display: none; }
+
+/* ── R167 : LE TOURNOI DE LA VISITE GUIDÉE ─────────────────────────────────
+   Le tableau (fond sombre, comme le vrai mur) à gauche, la tablette d'une
+   élève à droite ; dessous, chaque façon de compter avec son dessin. Au
+   téléphone, tout passe en une colonne. */
+.tdm { max-width: 1280px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 28px); display: flex; flex-direction: column; gap: 14px; }
+.tdm-titre { margin: 0; font-size: clamp(1.3rem, 3vw, 1.9rem); }
+.tdm-dit { margin: 4px 0 0; color: var(--text-muted); max-width: 70ch; line-height: 1.45; }
+.tdm-h3 { margin: 0 0 8px; font-size: .95rem; }
+.tdm-scene { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 14px; align-items: stretch; }
+.tdm-mur { background: #0b1220; color: #f8fafc; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; min-height: 360px; }
+.tdm-mur .tdm-h3 { color: #cbd5e1; }
+.tdm-arbre { flex: 1; width: 100%; }
+.tdm-arbre .arbt-noeud { font-size: .9rem; padding: 6px 10px; }
+.tdm-phrase { margin: 10px 0 0; text-align: center; font-weight: 700; }
+.tdm-tablette { display: flex; flex-direction: column; gap: 10px; }
+.tdm-ardoise { width: 100%; box-shadow: var(--shadow-md); }
+.tdm-rejouer { align-self: center; }
+.tdm-modes { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+@media (max-width: 760px) {
+    .tdm-scene { grid-template-columns: minmax(0, 1fr); }
+    .tdm-modes { grid-template-columns: minmax(0, 1fr); }
+}
+/* L'ARBRE AU TÉLÉPHONE : quatre colonnes dans 330 px. Vu sur la photo de la
+   visite à 390 px : la dernière colonne était rognée, faute de pouvoir
+   rétrécir sous 88 px. Les colonnes rétrécissent, l'étiquette passe à la
+   ligne sous les étoiles. */
+@media (max-width: 560px) {
+    .arbt { gap: 4px; }
+    .arbt-col { min-width: 0; }
+    .arbt-tete { font-size: .62rem; letter-spacing: .02em; }
+    .arbt-noeud { flex-wrap: wrap; justify-content: center; gap: 0 4px; padding: 3px 4px; font-size: .7rem; }
+    .tdm-arbre .arbt-noeud { font-size: .7rem; padding: 3px 4px; }
+}

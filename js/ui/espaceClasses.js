@@ -114,6 +114,8 @@ import { getExerciseById, skillsOf } from '../data/catalog.js';
 // LA LISTE DES MARCHES D'UN EXERCICE SE LIT SUR SON GÉNÉRATEUR — voir
 // `marchesPourLeDefi`, qui dit pourquoi.
 import { getGenerator } from '../core/registry.js';
+import { explicationDuMode } from '../core/modesDuDefi.js';
+import { arbreHtml } from './arbreDuelUI.js';
 import { state } from '../core/state.js';
 import { getSkill } from '../data/skills.js';
 import { indicesProposes } from '../core/indice.js';
@@ -521,6 +523,7 @@ export async function ouvrirEspaceClasses() {
         if (compteDefi) {
             const or = (compteDefi.closest('.ec-pilote') || document).querySelector('[data-defi-or]');
             if (or) or.hidden = compteDefi.value !== 'paliers';
+            poserLExplication(compteDefi);
             return;
         }
         const exoDefi = e.target.closest('[data-defi-exo]');
@@ -4111,7 +4114,11 @@ function outilDefi(info, ch, enCours, defiCourt) {
                          départager » (cinq pour trente). Les présents seuls
                          jouent, et aucun point de classe : « un moment de jeu
                          à part ». -->
-                    <option value="duel">⚔️ Duels (tournoi)</option>
+                    <option value="duel">⚔️ Duels à la suisse</option>
+                    <!-- L'ARBRE QUI SE PARTAGE. Rémy, 12 décembre : « que tout le
+                         monde joue tout le temps », « faire affronter par niveau
+                         selon le niveau d'avant ». Voir api/lib/duel.php. -->
+                    <option value="arbre">🌳 Duels en arbre</option>
                 </select>
                 <!-- LE SEUIL DE L'OR, ET IL NE PARAÎT QU'AUX PALIERS : un
                      déroulant qui ne règle rien dans cinq cas sur six est un
@@ -4165,6 +4172,11 @@ function outilDefi(info, ch, enCours, defiCourt) {
                         title="Projeter les questions du dernier défi, pour corriger avec la classe"
                         >📺 Au tableau</button>` : ''}
             </span>
+            <!-- CHAQUE MODE EXPLIQUÉ PAR UN DESSIN. Rémy : « chaque mode doit
+                 être expliqué par image ». La vignette suit le déroulant « comment
+                 on compte » ; voir js/core/modesDuDefi.js. Sous le cadre et non
+                 dedans : le cadre ne passe pas à la ligne. -->
+            <figure class="dmode" data-defi-explique>${explicationHtml('')}</figure>
             ${classementDuDefiHtml(vue.direct)}`;
 }
 
@@ -6767,7 +6779,8 @@ async function brancher(e, redessiner) {
         // record. Voir `butDuDefi`.
         const ensemble = (zone.querySelector('[data-defi-ensemble]') || {}).value || '';
         const equipes = ensemble === 'equipes';
-        const duel = ensemble === 'duel';
+        const duel = ensemble === 'duel' || ensemble === 'arbre';
+        const forme = ensemble === 'arbre' ? 'arbre' : '';
         // AU PROGRÈS OU AUX PALIERS : c'est le même déroulant, parce que c'est
         // la même question — « comment on compte » — et qu'on n'y répond
         // qu'une fois.
@@ -6790,7 +6803,7 @@ async function brancher(e, redessiner) {
         const marche = (zone.querySelector('[data-defi-marche]') || {}).value || '';
         const params = marche ? { marches: [marche] } : {};
         await fait(lancerLeDefi(cid, exo, secondes, mode,
-            { manches, memeGraine: rejoue, but, equipes, malus, params, duel, classement, or }), () => {
+            { manches, memeGraine: rejoue, but, equipes, malus, params, duel, forme, classement, or }), () => {
             const info = (vue.liste && vue.liste.classe);
             if (info) info.defi_exo = exo;
         });
@@ -7635,6 +7648,23 @@ function reposerLeDefi(racine) {
     const compte = racine.querySelector('[data-defi-ensemble]');
     const or = racine.querySelector('[data-defi-or]');
     if (compte && or) or.hidden = compte.value !== 'paliers';
+    if (compte) poserLExplication(compte);
+}
+
+/** La vignette qui explique la façon de compter choisie. */
+function explicationHtml(valeur) {
+    const m = explicationDuMode(valeur);
+    return `${m.dessin}<figcaption><b>${esc(m.titre)}</b> ${esc(m.dit)}</figcaption>`;
+}
+
+/** Repeindre la vignette d'après le déroulant — seulement si elle a changé. */
+function poserLExplication(deroulant) {
+    const fig = (deroulant.closest('.ec-pilote') || document).querySelector('[data-defi-explique]');
+    if (!fig) return;
+    const v = deroulant.value || '';
+    if (fig.dataset.mode === v) return;
+    fig.dataset.mode = v;
+    fig.innerHTML = explicationHtml(v);
 }
 
 function marchesPourLeDefi(exoId, choisie = '') {
@@ -7862,8 +7892,15 @@ export function duelHtml(duel) {
             + ` <b>${fait ? `${m.pa ?? '–'} – ${m.pb ?? '–'}` : 'contre'}</b> `
             + `<span class="${gagne('b') ? 'ec-duel-gagnant' : ''}">${esc(m.b)}</span></li>`;
     };
+    // EN ARBRE, L'ARBRE D'ABORD : c'est lui qu'on projette, et il ne porte
+    // aucun prénom. Les matchs et le classement entier restent dessous, pour
+    // le professeur seul.
+    const arbre = duel.forme === 'arbre' && Array.isArray(duel.branches)
+        ? arbreHtml({ tours: duel.tours, joueurs: (duel.classement || []).length, fini: duel.fini, branches: duel.branches })
+        : '';
     return `<div class="ec-duel" data-duel-prof>
-        <div class="ec-duel-tete">⚔️ ${duel.fini ? 'Tournoi fini' : `Tour ${r.tour} sur ${duel.tours}`}</div>
+        <div class="ec-duel-tete">${duel.forme === 'arbre' ? '🌳' : '⚔️'} ${duel.fini ? 'Tournoi fini' : `Tour ${r.tour} sur ${duel.tours}`}</div>
+        ${arbre}
         ${duel.fini ? '' : `<ul class="ec-duel-matchs">${r.matchs.map(match).join('')}</ul>`}
         <ol class="ec-defi-classement ec-duel-classement">${(duel.classement || []).map(l =>
             `<li><span>${esc(l.prenom)}</span><b>${v(l.victoires)}</b><small>vict. · ${l.points} pts</small></li>`).join('')}</ol>

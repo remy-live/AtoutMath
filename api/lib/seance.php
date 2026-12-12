@@ -1441,7 +1441,29 @@ function murDuDefi(array $classe): array
         'classement' => classementChoisi($classe),
         'paliers' => $paliers,
         'medailles' => $medailles,
+        // L'ARBRE DU TOURNOI, quand c'en est un : les branches tour par tour,
+        // sans un prénom — le mur montre l'arbre, chacun voit son chemin sur
+        // son ardoise. Voir `branchesDeLArbre`.
+        'arbre' => arbreDuMur($classe),
+        // LE TOURNOI EST-IL FINI ? Entre deux tours, chaque tour est un défi
+        // terminé ; le mur ne doit dire « fini » qu'à la fin du dernier.
+        'duelFini' => ($classe['duel_tour'] ?? null) !== null && function_exists('duelDe')
+            && !empty((duelDe($classe) ?? [])['fini']),
     ];
+}
+
+/** Les branches de l'arbre en cours, et combien de tours en tout ; null sinon. */
+function arbreDuMur(array $classe): ?array
+{
+    if (($classe['duel_tour'] ?? null) === null || !function_exists('duelDe')) {
+        return null;
+    }
+    $duel = duelDe($classe);
+    if (!$duel || ($duel['forme'] ?? 'suisse') !== 'arbre') {
+        return null;
+    }
+    return ['tours' => (int) $duel['tours'], 'joueurs' => count($duel['joueurs']),
+            'fini' => (bool) $duel['fini'], 'branches' => branchesDeLArbre($duel)];
 }
 
 /**

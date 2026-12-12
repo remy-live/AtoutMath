@@ -1,4 +1,4 @@
-// LA VISITE GUIDÉE — six vrais écrans, et une bande qui explique.
+// LA VISITE GUIDÉE — sept vrais écrans, et une bande qui explique.
 //
 // ─────────────────────────────────────────────────────────────────────────────
 //
@@ -183,6 +183,16 @@ async function ouvrirLEcran(ou) {
         poserLeRole(true);
         const m = await import('./classesUI.js');
         await m.ouvrirClasses();
+        return;
+    }
+    if (ou === 'tournoi') {
+        poserLeRole(true);
+        const page = document.createElement('div');
+        page.id = 'vs-ecran';
+        page.className = 'vs-ecran';
+        document.body.appendChild(page);
+        const m = await import('./tournoiDemoUI.js');
+        m.ouvrirLeTournoiDeDemo(page);
         return;
     }
     if (ou === 'tablette') {

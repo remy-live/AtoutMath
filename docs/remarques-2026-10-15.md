@@ -14949,3 +14949,48 @@ dit « 1 sur 18 » ; un doublon brille et propose le don ; Emma, au téléphone
 (390 px), trouve la carte « cadeau de » Tom dans son album, sans défilement de
 côté. Les photos ont montré deux défauts, corrigés : la pyramide s'appelait
 « carrée » sous sa case, et l'onglet Album portait un compteur vide.
+
+### 167. L'arbre de duels, et le tournoi dans la visite — 12 décembre
+
+> « est ce que pour les duels, on peut faire un arbre de duels, j'aimerai une
+> maquette », puis « est ce humiliant ? », « J'aimerai que tout le monde joue
+> tout le temps », « C'est brillant l'arbre et de faire affronter par niveau
+> selon le niveau d'avant », « On peut choisir le mode et chaque mode doit être
+> expliqué par image ».
+
+> « Dans le mode démo on a pas mis les tournois […] c'est pour faire visiter
+> atout math » — et, entre photos et écrans : « Vrais écrans simulés ».
+
+**Fait (v1398).**
+- Un troisième mode dans « Comment on compte » : **🌳 Duels en arbre**, à côté
+  du classement, des paliers, des équipes et des « ⚔️ Duels à la suisse », qui
+  restent. Au tour 1, les niveaux proches (la place moyenne de chacun dans les
+  trente derniers défis de la classe) ; ensuite chaque branche se partage en
+  deux, et l'on affronte quelqu'un qui a eu le même parcours. Une branche
+  impaire envoie son dernier jouer dans la suivante : **tout le monde joue à
+  chaque tour**, sauf un exempt quand la classe est impaire (jamais deux fois
+  le même). Pas de nul dans l'arbre : à égalité parfaite, le tirage du tournoi.
+  Les places finales se lisent sur le parcours (`api/lib/duel.php`).
+- **Chaque mode expliqué par un dessin** : sous la barre du défi, une vignette
+  suit le déroulant (podium, record battu, trois médailles, cible, deux
+  équipes, pastilles rangées par victoires, arbre qui se partage).
+- **Pas humiliant** : au mur, l'arbre remplace les briques, avec des étoiles
+  et des nombres d'élèves, **aucun prénom**. Sur sa tablette, l'élève voit son
+  adversaire et « Ton chemin » — une pastille par tour, verte s'il a gagné,
+  neutre s'il a perdu, jamais de rouge.
+- **La visite a une étape de plus, « Un tournoi en classe »** : seize élèves
+  fictifs jouent tout seuls avec la règle du serveur, un tour toutes les quatre
+  secondes ; le tableau et la tablette d'Inès sont dessinés par le même code
+  que dans la classe, et les sept façons de compter s'affichent dessous.
+
+Mesuré par les portes : `tools/sondeArbreDuel.mjs` (le professeur choisit le
+mode dans la vraie barre, quatre élèves, deux tours : tout le monde joue, le
+chemin se remplit, le mur montre l'arbre sans prénom, quatre places) et
+`tools/sondeTournoiVisite.mjs` (au poste et à 390 px). Les photos ont montré
+trois défauts, corrigés : le mur vide restait affiché au-dessus de l'arbre
+(`[hidden]` battu par la classe) ; entre deux tours, le mur disait « Fini » et
+proposait « Relancer un défi », qui aurait écrasé le tournoi ; à 390 px la
+dernière colonne de l'arbre était rognée. Et la sonde de la visite a trouvé un
+défaut plus ancien : la carte « 2 récompenses débloquées ! » s'ouvrait
+par-dessus la bande de la visite et bloquait « Suite » — plus de récompenses
+pendant la visite.

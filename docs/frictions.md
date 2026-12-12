@@ -9582,3 +9582,9 @@ deux** — 19 novembre
 - *Ce qui a coûté* — un tour de sonde (≈ 4 min) : `#top-btn-profile` est caché sous 768 px, la porte est `#mob-btn-profile` ; `s.vu` l'a dit tout de suite (« div.nav-center.student-only : display none »).
 - *Combien de fois* — I
 - *Ce qui manque* — une méthode `s.ouvrirProfil(onglet)` qui prend la porte visible, quelle que soit la largeur.
+
+## Une sonde qui jette avant d'imprimer perd tout ce qu'elle a vu — 12 décembre
+- *Ce que je voulais faire* — savoir à quelle étape la visite guidée se bloquait.
+- *Ce qui a coûté* — trois passes (≈ 3 min chacune) : `visiteAuDoigt.mjs` range ses constats dans un tableau imprimé à la fin, et un `page.click` qui expire jette avant ; il a fallu une copie de la sonde avec un `console.error` par étape.
+- *Combien de fois* — I
+- *Ce qui manque* — que `ouvrirSonde` imprime au fil de l'eau ce qu'une sonde constate (un `s.dire()`), et qu'un clic intercepté nomme la fenêtre qui intercepte.

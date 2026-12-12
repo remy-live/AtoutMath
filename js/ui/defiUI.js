@@ -232,6 +232,8 @@ function plateau(contenu, classe = '') {
     return d;
 }
 
+// « Ton chemin » vit avec l'arbre : la visite guidée le dessine aussi.
+import { cheminHtml } from './arbreDuelUI.js';
 const echapper = (s) => String(s == null ? '' : s)
     .replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -480,10 +482,12 @@ async function jouerLeTour(defi, duel, exo) {
             : `Tu affrontes <b class="defi-adversaire" data-adversaire>${echapper(duel.adversaire || '')}</b>`);
     const voile = plateau(`
         <div class="defi-carte defi-carte--duel" data-duel-annonce>
-            <div class="defi-titre">⚔️ DUEL — TOUR ${duel.tour} SUR ${duel.tours}</div>
+            <div class="defi-titre">${duel.forme === 'arbre' ? '🌳' : '⚔️'} DUEL — TOUR ${duel.tour} SUR ${duel.tours}</div>
             <div class="defi-exo">${echapper(exo ? exo.title : defi.exo)}</div>
             ${duel.dernier ? `<div class="defi-regle" data-duel-dernier>${ligneDuMatch(duel.dernier)}</div>` : ''}
             <div class="defi-regle defi-regle--duel">${adversaire}</div>
+            ${duel.forme === 'arbre' && duel.adversaire ? '<div class="defi-sous">Dans l\'arbre, ton adversaire a eu un parcours proche du tien.</div>' : ''}
+            ${cheminHtml(duel)}
             ${duel.spectateur ? '' : `<div class="defi-sous">${victoires(duel.victoires || 0)} en ${pluriel(duel.joues || 0, 'match')}</div>`}
             <div class="defi-compte" data-compte>${Math.max(1, defi.avant)}</div>
             <div class="defi-sous">Les mêmes questions pour vous deux, en même temps.</div>
@@ -523,6 +527,7 @@ function corpsDuDuel(duel) {
                 <div class="defi-titre">🏆 FIN DU TOURNOI</div>
                 ${duel.dernier ? `<div class="defi-regle">${ligneDuMatch(duel.dernier)}</div>` : ''}
                 <div class="defi-podium">${podium}</div>
+                ${cheminHtml(duel)}
                 <div class="defi-moi" data-duel-rang>Toi : <b>${duel.rang}<sup>${duel.rang === 1 ? 'er' : 'e'}</sup></b> sur ${duel.joueurs} — ${victoires(duel.victoires || 0)}</div>
                 <button type="button" class="defi-valider" data-fermer>On continue !</button>
             </div>`;
@@ -532,6 +537,7 @@ function corpsDuDuel(duel) {
         <div class="defi-carte defi-carte--duel" data-duel-attente>
             <div class="defi-titre">⚔️ DUEL — TOUR ${duel.tour} SUR ${duel.tours}</div>
             <div class="defi-regle" data-duel-dernier>${juge ? ligneDuMatch(duel.dernier) : 'On compare vos scores…'}</div>
+            ${cheminHtml(duel)}
             <div class="defi-sous">${victoires(duel.victoires || 0)} en ${pluriel(duel.joues || 0, 'match')}</div>
             <div class="defi-sous">${duel.tour < duel.tours ? 'Le tour suivant arrive dans un instant.' : 'Le classement arrive dans un instant.'}</div>
         </div>`;

@@ -150,6 +150,12 @@ function dessiner() {
 }
 
 function poser({ badges, bilan, actions, apres }) {
+    // PAS DE RÉCOMPENSES PENDANT LA VISITE GUIDÉE. Le journal qu'elle sème
+    // (pour que le bilan de la classe ait quelque chose à montrer) débloque
+    // des badges, et leur carte s'ouvrait par-dessus la bande de la visite :
+    // « Suite » ne répondait plus. Mesuré par `tools/visiteAuDoigt.mjs`, à
+    // l'étape de l'élève, avant même l'étape du tournoi (remarque 167).
+    if (window.__visiteGuidee) return;
 
     // L'ORDRE DE LECTURE EST FIXE, ET C'EST TOUT L'OBJET DE CE FICHIER :
     // d'abord ce qu'on a GAGNÉ — c'est ce qui fait lever les yeux —, ensuite

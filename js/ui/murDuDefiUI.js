@@ -31,6 +31,7 @@
 // trente élèves. Le classement nominatif reste sur l'écran du professeur.
 
 import { auServeur } from '../core/espaceProf.js';
+import { arbreHtml } from './arbreDuelUI.js';
 import { getExerciseById } from '../data/catalog.js';
 import {
     briquesDuMur, ecrireLeTemps, phaseDuMur, phraseDuMur, planDuMur
@@ -76,6 +77,7 @@ export function ouvrirLeMurDuDefi(classId, o = {}) {
             <div class="mdd-temps" data-mdd-temps><b>…</b><small>on cherche le défi</small></div>
         </div>
         <div class="mdd-mur" data-mdd-mur aria-hidden="true"></div>
+        <div class="mdd-arbre" data-mdd-arbre hidden></div>
         <p class="mdd-phrase" data-mdd-phrase role="status"></p>
         <p class="mdd-legende" data-mdd-legende></p>`;
     document.body.appendChild(voile);
@@ -143,7 +145,13 @@ export function ouvrirLeMurDuDefi(classId, o = {}) {
         const defi = dernier && dernier.defi;
         const p = phaseDuMur(defi, ici());
         const temps = q('temps');
-        const html = {
+        // ENTRE DEUX TOURS D'UN TOURNOI, CE N'EST PAS « FINI » : chaque tour est
+        // un défi qui se termine, et le mur disait « le défi est terminé » en
+        // proposant « Relancer un défi » — qui aurait écrasé le tournoi. Vu sur
+        // la photo de la sonde de l'arbre, entre le tour 1 et le tour 2.
+        const entreDeuxTours = !!(defi && defi.duel && p.phase === 'fini'
+            && !(dernier && dernier.arbre && dernier.arbre.fini) && !(dernier && dernier.duelFini));
+        const html = entreDeuxTours ? '<b>…</b><small>le tour suivant arrive</small>' : {
             attente: '<b>—</b><small>pas de défi en cours</small>',
             annonce: `<b>${p.reste}</b><small>départ</small>`,
             jeu: `<b>${ecrireLeTemps(p.reste)}</b><small>${p.manches > 1 ? `manche ${p.manche}/${p.manches}` : 'secondes'}</small>`,
@@ -155,7 +163,8 @@ export function ouvrirLeMurDuDefi(classId, o = {}) {
         // « LANCER » NE PARAÎT QUE QUAND IL N'Y A RIEN À INTERROMPRE : pendant
         // un défi, ce bouton en lancerait un autre par-dessus.
         const lancer = q('lancer');
-        lancer.hidden = !(typeof o.lancer === 'function' && (p.phase === 'attente' || p.phase === 'fini'));
+        lancer.hidden = entreDeuxTours
+            || !(typeof o.lancer === 'function' && (p.phase === 'attente' || p.phase === 'fini'));
         lancer.textContent = p.phase === 'fini' ? '▶ Relancer un défi' : '▶ Lancer le défi';
         if (voile.dataset.phase !== p.phase) { voile.dataset.phase = p.phase; if (dernier) dessiner(dernier); }
     };
@@ -168,6 +177,22 @@ export function ouvrirLeMurDuDefi(classId, o = {}) {
         // UN TOURNOI DE DUELS NE SE COMPTE PAS EN MUR : ses points ne sont pas
         // ceux de la classe (Rémy le veut « un moment de jeu à part »), et un
         // mur qui monterait pendant un duel ferait croire le contraire.
+        // EN ARBRE, LE MUR LAISSE SA PLACE À L'ARBRE : c'est lui que la classe
+        // regarde, et il ne porte aucun prénom. Rebâti seulement s'il change.
+        const arbre = q('arbre');
+        const enArbre = !!(defi && defi.duel && m.arbre);
+        arbre.hidden = !enArbre;
+        q('mur').hidden = enArbre;
+        if (enArbre) {
+            const cle = JSON.stringify(m.arbre);
+            if (arbre.dataset.vu !== cle) { arbre.dataset.vu = cle; arbre.innerHTML = arbreHtml(m.arbre); }
+            q('total').textContent = '—';
+            q('cible').textContent = '';
+            q('phrase').textContent = 'Tournoi de duels en arbre : à chaque tour, chaque branche se partage '
+                + 'en deux, et tout le monde joue.';
+            q('legende').textContent = '★ = une victoire. Chacun voit son chemin sur sa tablette.';
+            return;
+        }
         if (defi && defi.duel) {
             q('total').textContent = '—';
             q('cible').textContent = '';

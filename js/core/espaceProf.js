@@ -474,6 +474,8 @@ export const lancerLeDefi = (classId, exo, secondes, mode = 'qcm', opts = {}) =>
         // LE DUEL : un tournoi à la suisse, joué en défis — voir api/lib/duel.php.
         // `manches` y devient le nombre de tours.
         ...(opts.duel ? { duel: true } : {}),
+        // SA FORME : 'arbre' (l'arbre qui se partage), sinon à la suisse.
+        ...(opts.duel && opts.forme === 'arbre' ? { forme: 'arbre' } : {}),
         // SUR QUOI ON CLASSE, quand ce n'est pas le score : 'progres' (chacun
         // contre son record) ou 'paliers' (bronze, argent, or — et aucun
         // classement). Rémy, 2 décembre : « mieux classer ». `or` est le seuil

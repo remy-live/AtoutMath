@@ -5185,6 +5185,65 @@ $exempt3 = array_values(array_filter($paires3, fn ($p) => $p[1] === null))[0][0]
 verifier('L\'EXEMPTION VA AU DERNIER QUI NE L\'A PAS ENCORE EUE', !in_array($exempt3, ['E', 'B'], true),
     'exempt au tour 3 : ' . $exempt3);
 
+// ── L'ARBRE QUI SE PARTAGE ─────────────────────────────────────────────────
+// Rémy, 12 décembre : « que tout le monde joue tout le temps », et « faire
+// affronter par niveau selon le niveau d'avant ». Un tournoi joué à la main,
+// sept joueurs (une classe impaire), trois tours ; la force décide du duel.
+$force = ['A' => 9, 'B' => 8, 'C' => 7, 'D' => 6, 'E' => 5, 'F' => 4, 'G' => 3];
+$arbre = ['id' => 'arbre', 'forme' => 'arbre', 'joueurs' => array_keys($force), 'rondes' => [],
+    'niveau' => ['A' => 1, 'B' => .85, 'C' => .7, 'D' => .55, 'E' => .4, 'F' => .25, 'G' => .1]];
+$toutLeMonde = true; $unExempt = true; $revanche = false; $exempts = []; $rencontres = [];
+for ($t = 1; $t <= 3; $t++) {
+    $ps = appariementsDuDuel($arbre, $t);
+    if ($t === 1) {
+        verifier('ARBRE : AU TOUR 1, LES NIVEAUX PROCHES SE RENCONTRENT',
+            array_slice($ps, 0, 3) === [['A', 'B'], ['C', 'D'], ['E', 'F']] && $ps[3] === ['G', null],
+            json_encode($ps));
+    }
+    $vus = array_merge(...array_map(fn ($p) => array_filter($p), $ps));
+    if (count($vus) !== 7 || count(array_unique($vus)) !== 7) $toutLeMonde = false;
+    $ex = array_values(array_filter($ps, fn ($p) => $p[1] === null));
+    if (count($ex) !== 1) $unExempt = false;
+    $exempts[] = $ex[0][0] ?? '?';
+    $res = [];
+    foreach ($ps as [$x, $y]) {
+        if ($y === null) { $res[$x] = ['contre' => null, 'res' => 1, 'pts' => 0, 'lui' => null]; continue; }
+        $k = $x < $y ? "$x$y" : "$y$x";
+        if (isset($rencontres[$k])) $revanche = true;
+        $rencontres[$k] = true;
+        $g = $force[$x] > $force[$y] ? 1 : 0;
+        $res[$x] = ['contre' => $y, 'res' => $g, 'pts' => $force[$x], 'lui' => $force[$y]];
+        $res[$y] = ['contre' => $x, 'res' => 1 - $g, 'pts' => $force[$y], 'lui' => $force[$x]];
+    }
+    $arbre['rondes'][] = ['tour' => $t, 'juge' => true, 'paires' => $ps, 'resultats' => $res];
+}
+verifier('ARBRE : À CHAQUE TOUR, TOUT LE MONDE JOUE (UN SEUL EXEMPT, LA CLASSE EST IMPAIRE)',
+    $toutLeMonde && $unExempt, json_encode($exempts));
+verifier('ARBRE : JAMAIS DEUX FOIS LE MÊME EXEMPT, JAMAIS DE REVANCHE',
+    count(array_unique($exempts)) === 3 && !$revanche, json_encode($exempts));
+// DEUX BRANCHES IMPAIRES À LA FOIS : six joueurs, trois gagnants et trois
+// perdants au tour 1. Avec sept, ce cas ne se présentait jamais, et l'épreuve
+// restait verte quand on retirait la descente vers la branche suivante — vu.
+$six = ['id' => 'six', 'forme' => 'arbre', 'joueurs' => ['A', 'B', 'C', 'D', 'E', 'F'], 'rondes' => [
+    ['tour' => 1, 'juge' => true, 'paires' => [], 'resultats' => [
+        'A' => $r('B', 1, 9), 'B' => $r('A', 0, 5), 'C' => $r('D', 1, 8),
+        'D' => $r('C', 0, 3), 'E' => $r('F', 1, 7), 'F' => $r('E', 0, 2)]]]];
+$ps6 = appariementsDuDuel($six, 2);
+$joue6 = array_merge(...array_map(fn ($p) => array_filter($p), $ps6));
+verifier('ARBRE : DEUX BRANCHES IMPAIRES, ET PERSONNE N\'EST EXEMPT DANS UNE CLASSE PAIRE',
+    count($ps6) === 3 && count(array_unique($joue6)) === 6
+    && !array_filter($ps6, fn ($p) => $p[1] === null), json_encode($ps6));
+$ch = parcoursDuDuel($arbre);
+verifier('ARBRE : LE PARCOURS DIT LE TOURNOI (A GAGNE TOUT, ET B NE PERD QUE CONTRE A)',
+    $ch['A'] === 'GGG' && $ch['B'] === 'PGG', json_encode($ch));
+$ordre = classementDuDuel($arbre);
+verifier('ARBRE : LE CLASSEMENT SUIT LES PARCOURS, ET A EST PREMIER',
+    $ordre[0] === 'A' && count(array_unique($ordre)) === 7 && $ch[$ordre[6]] <= 'PPP', implode(',', $ordre));
+$br = branchesDeLArbre($arbre);
+verifier('ARBRE : LE MUR VOIT LES BRANCHES SE PARTAGER (1, PUIS 2, PUIS 4)',
+    array_map(fn ($t) => count($t['branches']), $br) === [1, 2, 4]
+    && array_sum(array_column($br[2]['branches'], 'eleves')) === 7, json_encode($br[2]['branches']));
+
 // --- Conduire la classe ---
 verifier('renommer une classe',
     json('/teacher/class',

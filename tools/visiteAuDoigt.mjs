@@ -44,6 +44,9 @@ const ATTENDU = [
     // `.world-node-picto` — lu dans `ui/pathView.js`.
     { titre: 'l\'écran de l\'élève', quoi: '#view-path .world-node-picto, '
         + '#view-path .salle-jeu-picto' },
+    // `[data-tdm]` et `.arbt` : lus dans `ui/tournoiDemoUI.js` et
+    // `ui/arbreDuelUI.js` — l'arbre de la classe fictive.
+    { titre: 'le tournoi en classe', quoi: '#vs-ecran [data-tdm] .arbt' },
     // `#cl-racine` : lu dans `ui/classesUI.js`, c'est la racine de l'écran.
     { titre: 'le tableau de la classe', quoi: '#cl-racine .cl-grille, #cl-racine table, '
         + '#cl-racine .cl-ligne' },

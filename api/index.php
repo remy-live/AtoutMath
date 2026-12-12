@@ -2184,7 +2184,10 @@ function handleTeacherClass(): void
         // dire « assez pour départager » (cinq pour trente). Le but et les
         // équipes n'ont pas de sens ici. Voir lib/duel.php.
         if (!empty($body['duel'])) {
-            $r = lancerUnDuel($classe, $exo, $secondes, (int) ($body['manches'] ?? 0), $mode, $malus, $params);
+            // LA FORME DU TOURNOI : à la suisse, ou l'arbre qui se partage
+            // (Rémy, 12 décembre : « on peut choisir le mode »).
+            $forme = ($body['forme'] ?? '') === 'arbre' ? 'arbre' : 'suisse';
+            $r = lancerUnDuel($classe, $exo, $secondes, (int) ($body['manches'] ?? 0), $mode, $malus, $params, $forme);
             if (empty($r['ok'])) {
                 fail(400, 'duel', (string) $r['dit']);
             }

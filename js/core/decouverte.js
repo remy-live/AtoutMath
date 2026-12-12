@@ -133,6 +133,18 @@ export const VISITE = [
         ou: 'eleve', bouton: 'Voir son écran'
     },
     {
+        // LE TOURNOI. Rémy, 12 décembre : « Dans le mode démo on a pas mis les
+        // tournois », « c'est pour faire visiter AtoutMath », et : « Vrais
+        // écrans simulés ». Le vrai tournoi vit au serveur, avec une classe et
+        // des élèves connectés — un visiteur n'a ni l'un ni l'autre. Une classe
+        // fictive le joue donc ici, avec la règle du serveur et les dessins de
+        // la classe. Voir `js/ui/tournoiDemoUI.js`.
+        id: 'tournoi', titre: 'Un tournoi en classe',
+        quoi: 'Des duels deux par deux : à chaque tour l\'arbre se partage, tout le monde '
+            + 'joue, et aucun prénom n\'est affiché au tableau.',
+        ou: 'tournoi', bouton: 'Voir le tournoi'
+    },
+    {
         id: 'bilan', titre: 'Ce que chacun sait',
         quoi: 'Une ligne par élève, une colonne par compétence, et la phrase qui '
             + 'dit quoi reprendre — pas une moyenne.',
