@@ -14994,3 +14994,30 @@ dernière colonne de l'arbre était rognée. Et la sonde de la visite a trouvé 
 défaut plus ancien : la carte « 2 récompenses débloquées ! » s'ouvrait
 par-dessus la bande de la visite et bloquait « Suite » — plus de récompenses
 pendant la visite.
+
+### 168. Les jeux dans la visite — 12 décembre
+
+> « Et puis il y a des jeux hyper cools et visuels, il faut les intégrer aussi
+> dans la visite d'AtoutMath »
+
+**Fait (v1399).**
+- Une étape de plus dans la visite, **« Des jeux »**, entre l'écran de l'élève
+  et le tournoi : huit jeux, chacun avec sa photo prise EN TRAIN DE JOUER, son
+  niveau, une phrase, et « Jouer » — le vrai jeu, en essai, rien d'enregistré.
+  Star Multi 3D, MultiKart, PRISMA, Bomber-Math, Divi-Bulles, la Traversée
+  Piégée, le Chat Géomètre, le Pousseur : choisis pour ce que chacun montre de
+  différent (3D, course, arène, bulles, pont, blocs, entrepôt). La liste est
+  dans `js/core/decouverte.js` (`JEUX_DE_LA_VISITE`) : à retoucher librement.
+- Les photos sont prises par `tools/photosDesJeux.mjs`, sur le chemin du
+  visiteur (l'essai, le bouton de départ, quelques secondes de jeu). Quand un
+  jeu change : `node tools/photosDesJeux.mjs <identifiant>`. Une épreuve exige
+  que chaque jeu de la visite ait la sienne.
+- Pendant la partie, la page et la bande de la visite s'écartent (elles
+  passaient au-dessus du jeu) et reviennent quand on le ferme.
+
+Mesuré (`tools/sondeJeuxVisite.mjs`, au poste et à 390 px) : huit cartes,
+huit photos chargées ; « Jouer » montre bien le jeu au centre ; la visite
+revient à la fermeture ; rien ne déborde ; 0 erreur. `tools/visiteAuDoigt.mjs`
+traverse les huit étapes. Vu sur les premières photos, et repris : PRISMA
+restait sur son écran de titre puis sur sa carte des niveaux, et le Chat
+Géomètre derrière son aide — l'outil choisissait un « Compris » caché.

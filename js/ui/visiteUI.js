@@ -185,6 +185,16 @@ async function ouvrirLEcran(ou) {
         await m.ouvrirClasses();
         return;
     }
+    if (ou === 'jeux') {
+        poserLeRole(false);
+        const page = document.createElement('div');
+        page.id = 'vs-ecran';
+        page.className = 'vs-ecran';
+        document.body.appendChild(page);
+        const m = await import('./jeuxDeLaVisiteUI.js');
+        m.ouvrirLesJeux(page);
+        return;
+    }
     if (ou === 'tournoi') {
         poserLeRole(true);
         const page = document.createElement('div');

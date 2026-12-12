@@ -81,6 +81,33 @@ export const VITRINE = [
 ];
 
 /**
+ * LES JEUX DE LA VISITE — les plus visuels, montrés EN TRAIN DE JOUER.
+ *
+ * RÉMY, 12 décembre : « il y a des jeux hyper cools et visuels, il faut les
+ * intégrer aussi dans la visite d'AtoutMath ». La vitrine leur donnait une
+ * face muette (« Ça se joue ») : un jeu n'a pas d'énoncé à tirer. Ici, une
+ * PHOTO prise sur le vrai jeu par `tools/photosDesJeux.mjs` — on la reprend
+ * en une commande quand le jeu change —, et « Jouer » lance le vrai jeu, en
+ * essai, sans trace.
+ *
+ * CHOISIS POUR CE QU'ILS MONTRENT DE DIFFÉRENT : de la 3D, une course, une
+ * arène, des bulles, un pont, du code en blocs, un entrepôt. `avant` et
+ * `pendant` (ms) : le temps de laisser le jeu s'ouvrir, puis tourner, avant
+ * la photo.
+ */
+export const JEUX_DE_LA_VISITE = [
+    { id: 'calc-star-multi', pourquoi: 'Une galaxie en 3D : on vise la porte du bon produit.' },
+    { id: 'calc-multikart', pourquoi: 'Une course : le kart prend la voie du bon résultat.' },
+    { id: 'calc-prisma', depart: 'Campagne', puis: 'Éveil du Gardien', pendant: 5000,
+        pourquoi: 'Des sanctuaires flottants : calculer, encadrer, franchir.' },
+    { id: 'calc-bomber-math', pourquoi: 'Une arène : on fait sauter les caisses des bons multiples.' },
+    { id: 'calc-divi-bulles', pourquoi: 'Des bulles à éclater avec le bon diviseur.' },
+    { id: 'calc-traversee-piegee', pourquoi: 'Un pont semé de pièges : on avance sur les calculs justes.' },
+    { id: 'geo-chat-geometre', avant: 4500, pourquoi: 'Un chat qui dessine : on le programme avec des blocs.' },
+    { id: 'defi-pousseur', pourquoi: 'Un entrepôt : pousser les caisses sans se bloquer.' }
+].map(j => ({ ...j, image: `img/jeux/${j.id}.jpg` }));
+
+/**
  * LES ÉTAPES DE LA VISITE.
  *
  * Chacune OUVRE UN VRAI ÉCRAN — c'est le choix de Rémy, « on voit le logiciel,
@@ -131,6 +158,15 @@ export const VISITE = [
         quoi: 'Sa séance en étapes, ses indices, ses erreurs nommées — et rien '
             + 'd\'autre à l\'écran pendant qu\'il cherche.',
         ou: 'eleve', bouton: 'Voir son écran'
+    },
+    {
+        // LES JEUX. Rémy, 12 décembre : « il y a des jeux hyper cools et
+        // visuels, il faut les intégrer aussi dans la visite ». Voir
+        // `JEUX_DE_LA_VISITE` et `js/ui/jeuxDeLaVisiteUI.js`.
+        id: 'jeux', titre: 'Des jeux',
+        quoi: 'Une galaxie en 3D, une course de karts, une arène : on y calcule pour avancer. '
+            + 'Chaque jeu se joue pour de vrai, sans rien enregistrer.',
+        ou: 'jeux', bouton: 'Voir les jeux'
     },
     {
         // LE TOURNOI. Rémy, 12 décembre : « Dans le mode démo on a pas mis les

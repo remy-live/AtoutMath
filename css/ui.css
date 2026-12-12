@@ -7414,3 +7414,24 @@ body.classe-ouverte #bottom-nav { display: none !important; }
     .arbt-noeud { flex-wrap: wrap; justify-content: center; gap: 0 4px; padding: 3px 4px; font-size: .7rem; }
     .tdm-arbre .arbt-noeud { font-size: .7rem; padding: 3px 4px; }
 }
+
+/* ── R168 : LES JEUX DE LA VISITE ──────────────────────────────────────────
+   Une carte par jeu : la photo du jeu en train de tourner, son nom, une
+   phrase, « Jouer ». Pendant la partie, la page et la bande de la visite
+   s'écartent : elles passent au-dessus de tout, le jeu se serait ouvert
+   dessous. */
+.jdv { max-width: 1280px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 28px); display: flex; flex-direction: column; gap: 14px; }
+.jdv-titre { margin: 0; font-size: clamp(1.3rem, 3vw, 1.9rem); }
+.jdv-dit { margin: 4px 0 0; color: var(--text-muted); max-width: 70ch; line-height: 1.45; }
+.jdv-grille { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.jdv-carte {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
+}
+.jdv-photo { display: block; width: 100%; height: auto; aspect-ratio: 640 / 372; object-fit: cover; background: #0b1220; }
+.jdv-corps { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 12px; flex: 1; }
+.jdv-niveau { font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--primary-texte, var(--primary)); }
+.jdv-nom { margin: 0; font-size: 1rem; }
+.jdv-quoi { margin: 0 0 6px; font-size: .86rem; line-height: 1.4; color: var(--text-muted); }
+.jdv-jouer { margin-top: auto; align-self: flex-start; }
+body.visite-en-jeu #vs-ecran, body.visite-en-jeu .vs-bande { display: none; }
