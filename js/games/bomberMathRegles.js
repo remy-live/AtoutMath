@@ -493,3 +493,38 @@ export function disposerSurLaCaisse(texte, { largeur, hauteur, mesurer, tailleMa
     }
     return meilleur;
 }
+
+// ── LE HÉROS ET SA BOMBE ─────────────────────────────────────────────────────
+//
+// Rémy, 13 décembre : « quand on met une bombe et qu'on se déplace, ça
+// bloque ». La bombe posée sous le héros le laisse sortir ; elle devient
+// solide quand il l'a QUITTÉE. Le moteur la déclarait quittée dès que son
+// centre s'était éloigné de 0,72 case — mais un héros de rayon 0,34 touche
+// encore la case jusqu'à 0,84. Entre les deux, la bombe était solide ET sous
+// lui : chaque pas le faisait « entrer » dedans, tous étaient refusés, et il
+// restait figé jusqu'à l'explosion. On demande donc ce qu'on veut savoir : le
+// cercle du héros touche-t-il encore la case ?
+
+/** Le cercle (px, py, rayon) touche-t-il la case [c, c+1] × [r, r+1] ? */
+export function chevaucheLaCase(px, py, rayon, c, r) {
+    const x = Math.max(c, Math.min(px, c + 1));
+    const y = Math.max(r, Math.min(py, r + 1));
+    return (px - x) ** 2 + (py - y) ** 2 < rayon * rayon;
+}
+
+/**
+ * LE PAS VERS LE DOIGT. Rémy : « ce serait bien que ça suive aussi le doigt ».
+ *
+ * L'arène est un quadrillage de couloirs : on avance sur UN axe à la fois, le
+ * plus long d'abord ; le second sert de secours quand le premier est bouché
+ * (`moteur` le demande). Sous `mort`, le doigt est sur le héros : on ne bouge
+ * pas — sans quoi il tremblerait autour du point visé.
+ */
+export function pasVersLeDoigt(px, py, cx, cy, mort = 0.2) {
+    const dx = cx - px, dy = cy - py;
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    const surX = { vx: Math.sign(dx), vy: 0 }, surY = { vx: 0, vy: Math.sign(dy) };
+    if (ax < mort && ay < mort) return { premier: null, second: null };
+    if (ax >= ay) return { premier: surX, second: ay >= mort ? surY : null };
+    return { premier: surY, second: ax >= mort ? surX : null };
+}

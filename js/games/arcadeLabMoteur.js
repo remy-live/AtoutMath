@@ -1133,6 +1133,7 @@ export function monterArcadeLab(racine, options = {}) {
         : `<div class="help-grid">
             • <b>But</b> : accroche chaque bille à celle qui lui est ASSOCIÉE — un produit et son calcul, deux nombres qui font 100, deux angles complémentaires, deux écritures du même nombre.<br>
             • <b>Viser et tirer</b> : déplace la souris (ou <b>◀</b> / <b>▶</b>) puis clique (ou <b>▲</b> / <b>Entrée</b>) ; au doigt, touche là où tu veux tirer.<br>
+            • <b>À deux doigts</b> : un doigt conduit le héros ; de l'autre, touche <b>÷2</b>, <b>÷3</b>, <b>÷5</b> ou <b>÷7</b> : le harpon part aussitôt avec ce diviseur.<br>
             • <b>Choisir parmi 4 billes</b> : touches <b>1</b> à <b>4</b>, molette, <b>Espace</b>, ou un toucher sur une bille du barillet.<br>
             • <b>Boule Étoile 🌈</b> : tous les 6 combos, la bille 4 devient un joker !<br>
             • <b>Avalanche</b> : décroche les grappes suspendues pour les faire tomber dans les calices (+50 points par bille). Six tirs sans association, et le plafond descend.
@@ -1200,9 +1201,21 @@ export function monterArcadeLab(racine, options = {}) {
     return { x: clientX - rect.left, y: clientY - rect.top };
   }
 
+  // PLUSIEURS DOIGTS. Rémy, 13 décembre : « si le doigt est sur le personnage
+  // pour le déplacer et qu'on clique sur un nombre, ça tire tout de suite ».
+  // Le moteur n'écoutait qu'un pointeur : un second doigt déplaçait le héros
+  // à sa place, et le relâcher d'un doigt quelconque terminait l'appui du
+  // premier. Le PREMIER doigt posé sur le canevas conduit ; les autres
+  // n'agissent que par `onAutreDoigt` (un tir), et leur relâché ne compte pas.
+  let doigtQuiConduit = null;
   canvas.addEventListener('pointerdown', (e) => {
     sfx.init();
     if (isPaused) return;
+    if (doigtQuiConduit !== null && e.pointerId !== doigtQuiConduit) {
+      if (activeGame && activeGame.onAutreDoigt) activeGame.onAutreDoigt();
+      return;
+    }
+    doigtQuiConduit = e.pointerId;
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* déjà relâché */ }
     const pos = getCanvasPos(e.clientX, e.clientY);
     pointer.x = pos.x;
@@ -1215,6 +1228,7 @@ export function monterArcadeLab(racine, options = {}) {
 
   canvas.addEventListener('pointermove', (e) => {
     if (isPaused) return;
+    if (doigtQuiConduit !== null && e.pointerId !== doigtQuiConduit) return;
     const pos = getCanvasPos(e.clientX, e.clientY);
     pointer.x = pos.x;
     pointer.y = pos.y;
@@ -1223,12 +1237,18 @@ export function monterArcadeLab(racine, options = {}) {
     }
   });
 
-  ecouter(window, 'pointerup', () => {
+  const relacher = (e) => {
+    // LE RELÂCHÉ D'UN AUTRE DOIGT (un bouton ÷ touché pendant qu'on conduit)
+    // ne termine pas l'appui de celui qui conduit.
+    if (doigtQuiConduit !== null && e.pointerId !== doigtQuiConduit) return;
+    doigtQuiConduit = null;
     pointer.down = false;
     if (activeGame && activeGame.onPointerUp) {
       activeGame.onPointerUp();
     }
-  });
+  };
+  ecouter(window, 'pointerup', relacher);
+  ecouter(window, 'pointercancel', relacher);
 
   canvas.addEventListener('wheel', (e) => {
     if (isPaused) return;
@@ -1433,7 +1453,19 @@ export function monterArcadeLab(racine, options = {}) {
         btn.dataset.diviseur = String(d);
         const lockPrefix = isLocked ? '<span style="font-size:12px;">🔒</span>' : '';
         btn.innerHTML = `${lockPrefix}<span style="color:${this.colors[d]};font-size:17px;text-shadow:0 0 8px ${this.colors[d]};">÷${d}</span> <span class="key-tag">${d}</span>`;
-        btn.onclick = () => this.toggleDivisorLock(idx);
+        // UN DOIGT TIENT LE HÉROS ET UN AUTRE TOUCHE ÷N : ÇA TIRE, TOUT DE
+        // SUITE, avec ce diviseur. Sans doigt sur le jeu, le bouton choisit
+        // seulement (remarque 143), comme avant.
+        btn.onpointerdown = (e) => {
+          if (!pointer.down || e.pointerType === 'mouse') return;
+          e.stopPropagation();
+          btn.dataset.aTire = '1';
+          this.tirerPendantQuOnConduit(idx);
+        };
+        btn.onclick = () => {
+          if (btn.dataset.aTire) { delete btn.dataset.aTire; return; }
+          this.toggleDivisorLock(idx);
+        };
         bar.appendChild(btn);
       });
 
@@ -1525,6 +1557,24 @@ export function monterArcadeLab(racine, options = {}) {
       if (this.gameOver || isPaused) return;
       this.selectDivisor(idx);
       this.fireHarpoon();
+    }
+
+    /**
+     * UN SECOND DOIGT PENDANT QU'ON CONDUIT LE HÉROS. L'appui du premier ne
+     * deviendra ni un tir à son relâché, ni la roue des diviseurs s'il reste
+     * immobile : il ne sert plus qu'à déplacer.
+     */
+    tirerPendantQuOnConduit(idx) {
+      if (this.gameOver || isPaused) return;
+      this.appui = null;
+      this.cancelAimLock();
+      if (Number.isInteger(idx)) this.selectDivisor(idx);
+      this.fireHarpoon();
+    }
+
+    /** Un autre doigt TOUCHE LE JEU pendant qu'on conduit : il tire avec le diviseur choisi. */
+    onAutreDoigt() {
+      this.tirerPendantQuOnConduit(null);
     }
 
     onKeyDown(e) {

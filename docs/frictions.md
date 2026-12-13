@@ -9588,3 +9588,15 @@ deux** — 19 novembre
 - *Ce qui a coûté* — trois passes (≈ 3 min chacune) : `visiteAuDoigt.mjs` range ses constats dans un tableau imprimé à la fin, et un `page.click` qui expire jette avant ; il a fallu une copie de la sonde avec un `console.error` par étape.
 - *Combien de fois* — I
 - *Ce qui manque* — que `ouvrirSonde` imprime au fil de l'eau ce qu'une sonde constate (un `s.dire()`), et qu'un clic intercepté nomme la fenêtre qui intercepte.
+
+## Le navigateur sans écran fait de grands pas et saute par-dessus les défauts étroits — 13 décembre
+- *Ce que je voulais faire* — reproduire « quand on met une bombe et qu'on se déplace, ça bloque » (Bomber-Math).
+- *Ce qui a coûté* — une mesure avant/après qui disait « pareil des deux côtés » : le blocage tient dans une bande de 0,12 case, et Chromium sans écran peint si peu d'images que le héros la franchissait d'un seul pas. Il a fallu ralentir le héros (vitesse 1,1 au lieu de 4,3) pour retrouver les pas d'une tablette à 120 Hz — alors l'ancien code reste figé à 0,73 case.
+- *Combien de fois* — I
+- *Ce qui manque* — une option de sonde `ouvrirSonde({ images: 120 })` qui cadence `requestAnimationFrame` comme un écran rapide, pour les jeux qui avancent d'un pas par image.
+
+## Une téléportation dans une sonde laisse la caméra d'avant pour une image — 13 décembre
+- *Ce que je voulais faire* — poser un doigt trois cases à droite du héros, dans Bomber-Math au téléphone.
+- *Ce qui a coûté* — deux passes : la sonde téléportait le héros puis convertissait la case en pixels avec `camX` de l'image précédente ; le doigt tombait deux cases trop tôt et le constat accusait le jeu.
+- *Combien de fois* — I
+- *Ce qui manque* — attendre une image (`await s.uneImage()`) après chaque écriture dans l'état d'un jeu, avant de lire ses coordonnées d'écran.

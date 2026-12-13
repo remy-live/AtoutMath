@@ -1975,7 +1975,7 @@ export const calculExercises = [
             chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
             niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
         },
-        instruction: "Pose des bombes pour ne détruire QUE les caisses qui respectent la règle affichée en haut. Une caisse piège coûte 100 points et fait naître un monstre. Quand toutes les bonnes caisses ont sauté, le portail s'ouvre : file au stage suivant. « Devant toi » écrit en grand la caisse que tu regardes. Flèches ou ZQSD pour bouger, Espace pour la bombe ; au doigt, la croix et le bouton BOMBE."
+        instruction: "Pose des bombes pour ne détruire QUE les caisses qui respectent la règle affichée en haut. Une caisse piège coûte 100 points et fait naître un monstre. Quand toutes les bonnes caisses ont sauté, le portail s'ouvre : file au stage suivant. « Devant toi » écrit en grand la caisse que tu regardes. Flèches ou ZQSD pour bouger, Espace pour la bombe ; au doigt, la croix et le bouton BOMBE — ou pose le doigt sur l'arène : le héros va vers lui, et une tape sur le héros pose une bombe."
     },
     {
         // DIVI-BULLES — le premier jeu de « Arcade Math Lab » (remarque 130),

@@ -361,3 +361,51 @@ test('EN DISPOSITION LARGE, LE BANDEAU EST À GAUCHE ET L\'ARÈNE PREND TOUTE LA
     assert.match(STYLE, /#app\.bm-large #hud \{\s*\n\s*grid-column: 1; grid-row: 1;/);
     assert.match(STYLE, /#app\.bm-large #arena-wrapper \{ grid-column: 2; grid-row: 1; \}/);
 });
+
+// ── LA BOMBE SOUS LE HÉROS, ET LE DOIGT — 13 décembre ───────────────────────
+//
+// Rémy : « quand on met une bombe et qu'on se déplace, ça bloque ». Le héros
+// (rayon 0,34) touche encore la case de sa bombe tant que son centre en est à
+// moins de 0,84 ; le moteur la rendait solide dès 0,72. Entre les deux, chaque
+// pas était refusé.
+
+import { chevaucheLaCase, pasVersLeDoigt } from '../js/games/bomberMathRegles.js';
+import { sansCommentaires as sansCommentairesBM } from './helpers.mjs';
+import { readFileSync as lireBM } from 'node:fs';
+
+test('LE HÉROS TOUCHE SA BOMBE JUSQU\'À 0,84 CASE DE SON CENTRE, pas 0,72', () => {
+    // Bombe en (5, 3), héros qui part de son centre vers la droite.
+    for (const d of [0, 0.3, 0.6, 0.72, 0.8, 0.83]) {
+        assert.ok(chevaucheLaCase(5.5 + d, 3.5, 0.34, 5, 3), `à ${d} il la touche encore`);
+    }
+    for (const d of [0.85, 1, 1.5]) {
+        assert.ok(!chevaucheLaCase(5.5 + d, 3.5, 0.34, 5, 3), `à ${d} il l'a quittée`);
+    }
+});
+
+test('EN QUITTANT SA BOMBE PAS À PAS, LE HÉROS N\'EST JAMAIS FIGÉ', () => {
+    // La règle du moteur, rejouée : la bombe devient solide quand le héros ne
+    // la touche plus ; un pas qui ferait toucher une bombe solide est refusé.
+    let x = 5.5, solide = false;
+    for (let i = 0; i < 40; i++) {
+        if (!solide && !chevaucheLaCase(x, 3.5, 0.34, 5, 3)) solide = true;
+        const suivant = x + 0.05;
+        assert.ok(!(solide && chevaucheLaCase(suivant, 3.5, 0.34, 5, 3)), `figé à x = ${x.toFixed(2)}`);
+        x = suivant;
+    }
+});
+
+test('LE MOTEUR DEMANDE SI LE HÉROS TOUCHE ENCORE LA BOMBE, et n\'a plus de seuil en dur', () => {
+    const src = sansCommentairesBM(lireBM('js/games/bomberMathMoteur.js', 'utf8'));
+    const i = src.indexOf('b.ownerPassed = true');
+    assert.ok(i > 0);
+    const bloc = src.slice(src.lastIndexOf('if (', i), i);
+    assert.match(bloc, /chevaucheLaCase\(this\.player\.x, this\.player\.y, this\.player\.radius, b\.c, b\.r\)/);
+    assert.ok(!/0\.72/.test(bloc), 'le seuil de 0,72 est revenu');
+});
+
+test('LE HÉROS VA VERS LE DOIGT, UN AXE À LA FOIS, et s\'arrête dessous', () => {
+    assert.deepEqual(pasVersLeDoigt(1.5, 1.5, 6.5, 2.5), { premier: { vx: 1, vy: 0 }, second: { vx: 0, vy: 1 } });
+    assert.deepEqual(pasVersLeDoigt(1.5, 5.5, 1.6, 1.5), { premier: { vx: 0, vy: -1 }, second: null });
+    assert.deepEqual(pasVersLeDoigt(3.5, 3.5, 3.6, 3.4), { premier: null, second: null });
+});

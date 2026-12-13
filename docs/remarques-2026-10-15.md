@@ -15111,3 +15111,33 @@ repasse `tools/enqueteAuDoigt.mjs` (64 constats).
 
 Regardé sur la récréation et le jardin en grand ; `tools/enqueteAuDoigt.mjs`
 repasse (64 constats).
+
+### 172. Bomber-Math et Divi-Bulles au doigt — 13 décembre
+
+> « Pour Bomber-Math, quand on met une bombe et qu'on se déplace, ça bloque,
+> et aussi ce serait bien que ça suive aussi le doigt. Pour le Pang, si le
+> doigt est sur le personnage pour le déplacer et qu'on clique sur un nombre,
+> ça tire. »
+
+**Fait (v1403).**
+- **Bomber-Math, le blocage** : la bombe posée sous le héros devenait solide
+  quand il s'en était éloigné de 0,72 case — mais il la touchait encore
+  jusqu'à 0,84. Entre les deux, chaque pas était refusé et il restait figé
+  jusqu'à l'explosion (surtout sur un écran rapide, qui fait de petits pas).
+  Elle devient maintenant solide quand il ne la touche plus du tout.
+- **Bomber-Math suit le doigt** : un doigt posé sur l'arène tire le héros vers
+  lui, couloir par couloir (il contourne un mur par l'autre axe), et
+  s'arrête quand on lève le doigt. **Une tape sur le héros pose une bombe** :
+  on peut jouer d'une seule main. La croix et le bouton BOMBE restent.
+- **Divi-Bulles à deux doigts** : un doigt conduit le héros ; de l'autre, on
+  touche ÷2, ÷3, ÷5 ou ÷7 et le harpon part aussitôt avec ce diviseur. Un
+  second doigt posé sur le jeu tire aussi. Le moteur n'écoutait qu'un doigt :
+  le second déplaçait le héros, et lever n'importe quel doigt terminait
+  l'appui du premier. Sans doigt sur le jeu, ÷N choisit toujours sans tirer
+  (remarque 143).
+
+Mesuré par `tools/sondeDeuxDoigts.mjs`, avec de vrais touchers simultanés à
+390 px, avant et après : avant, le héros restait figé à 0,73 case de sa
+bombe, ne suivait pas le doigt, et ÷3 touché pendant qu'on conduisait ne
+tirait rien ; après, tout passe. Les sondes existantes (Bomber-Math, gestes de
+Divi-Bulles, Arcade) repassent.

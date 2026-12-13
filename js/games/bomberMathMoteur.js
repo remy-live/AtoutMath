@@ -43,7 +43,8 @@
 import { afficherEnColonnes, morceauxEnColonnes } from '../core/maths/fractionColonne.js';
 import {
     BANQUES_BM, NIVEAUX_BM, RESUMES_BM, PENALITE_PIEGE, COLS, ROWS, VIDE as TILE_EMPTY, MUR as TILE_WALL,
-    CAISSE as TILE_CRATE, tirerUneRegle, poserLesCaisses, disposerSurLaCaisse, ecrireMoins
+    CAISSE as TILE_CRATE, tirerUneRegle, poserLesCaisses, disposerSurLaCaisse, ecrireMoins,
+    chevaucheLaCase, pasVersLeDoigt
 } from './bomberMathRegles.js';
 
 /**
@@ -1492,6 +1493,47 @@ export function monterBomberMath(racine, options = {}) {
       btnTouchBomb.addEventListener('pointercancel', relacherBombe);
       btnTouchBomb.addEventListener('pointerleave', relacherBombe);
 
+      // LE HÉROS SUIT LE DOIGT. Rémy : « ce serait bien que ça suive aussi le
+      // doigt ». Un doigt posé sur l'arène tire le héros vers lui, couloir par
+      // couloir ; on le lâche, il s'arrête. Une TAPE sur le héros lui-même
+      // pose une bombe : on joue alors d'une seule main. La croix et le
+      // bouton BOMBE restent, pour qui les préfère.
+      this.doigt = null;
+      const canvas = this.canvas;
+      canvas.style.touchAction = 'none';
+      // LA CASE VISÉE EST PRISE SUR L'ARÈNE, AU MOMENT DU GESTE. Calculée à
+      // chaque image depuis l'écran, elle glissait avec la caméra — qui suit
+      // le héros au téléphone — et le héros courait au-delà du doigt (mesuré :
+      // doigt sur la case 4, héros parti jusqu'à la case 7).
+      const poser = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        return { x, y, cx: (x + this.camX) / this.tileSize, cy: (y + this.camY) / this.tileSize };
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        if (this.state !== 'PLAYING' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        e.preventDefault();
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* déjà relâché */ }
+        const p = poser(e);
+        const ts = this.tileSize;
+        const surLeHeros = Math.floor((p.x + this.camX) / ts) === Math.floor(this.player.x)
+          && Math.floor((p.y + this.camY) / ts) === Math.floor(this.player.y);
+        this.doigt = { ...p, id: e.pointerId, t: performance.now(), x0: p.x, y0: p.y, surLeHeros };
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!this.doigt || e.pointerId !== this.doigt.id) return;
+        Object.assign(this.doigt, poser(e));
+      });
+      const lacherDoigt = (e) => {
+        const d = this.doigt;
+        if (!d || e.pointerId !== d.id) return;
+        this.doigt = null;
+        const tape = performance.now() - d.t < 280 && Math.hypot(d.x - d.x0, d.y - d.y0) < 12;
+        if (tape && d.surLeHeros && this.state === 'PLAYING') this.placeBomb();
+      };
+      canvas.addEventListener('pointerup', lacherDoigt);
+      canvas.addEventListener('pointercancel', lacherDoigt);
+
       const btnTouchDetonate = $('btn-touch-detonate');
       btnTouchDetonate.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -1930,6 +1972,21 @@ export function monterBomberMath(racine, options = {}) {
       if (this.keys.up || this.touchInput.up) vy -= 1;
       if (this.keys.down || this.touchInput.down) vy += 1;
 
+      // LE DOIGT SUR L'ARÈNE, quand ni le clavier ni la croix ne parlent.
+      if (vx === 0 && vy === 0 && this.doigt) {
+        const pas = pasVersLeDoigt(this.player.x, this.player.y, this.doigt.cx, this.doigt.cy);
+        let choix = pas.premier;
+        // LE PREMIER AXE BOUCHÉ, ON ESSAIE L'AUTRE : sans quoi le héros
+        // resterait collé au mur qui le sépare du doigt.
+        if (choix && pas.second) {
+          const d = this.player.speed * dt;
+          if (this.collidesWithGrid(this.player.x + choix.vx * d, this.player.y + choix.vy * d, this.player.radius)) {
+            choix = pas.second;
+          }
+        }
+        if (choix) { vx = choix.vx; vy = choix.vy; }
+      }
+
       if (vx === 0 && vy === 0) {
         this.player.isMoving = false;
         return;
@@ -2187,11 +2244,12 @@ export function monterBomberMath(racine, options = {}) {
         b.pulse += dt * 10;
 
         // Vérifier si le joueur a quitté la case de la bombe
-        if (!b.ownerPassed) {
-          const dist = Math.hypot(this.player.x - (b.c + 0.5), this.player.y - (b.r + 0.5));
-          if (dist > 0.72) {
-            b.ownerPassed = true;
-          }
+        // LA BOMBE DEVIENT SOLIDE QUAND LE HÉROS NE LA TOUCHE PLUS — et pas
+        // avant : voir `chevaucheLaCase`. Avec l'ancien seuil (0,72 case du
+        // centre), elle se refermait sur lui et il restait figé.
+        if (!b.ownerPassed
+            && !chevaucheLaCase(this.player.x, this.player.y, this.player.radius, b.c, b.r)) {
+          b.ownerPassed = true;
         }
 
         if (b.timer <= 0) {
