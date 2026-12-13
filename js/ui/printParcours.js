@@ -23,6 +23,7 @@
 // Les étapes qui n'existent pas sur papier — un jeu d'arcade, un rapporteur à
 // manœuvrer — sont ANNONCÉES comme telles plutôt que silencieusement omises.
 
+import { preparerLesPlans, attendreLesPlans } from './fiches/planEnImage.js';
 import { hydratePath } from '../core/path.js';
 import { replierApercuSiEtroit, showToast } from './modal.js';
 import { ficheSvg, refaireSvg, telechargerSvg } from './icones.js';
@@ -1960,6 +1961,12 @@ function telecharger(modal, chemin, lire) {
     const { exos, toutes, note, total, options, mesurer, sections, aGrilles } = lire();
     if (!exos.length) { btn.disabled = false; return; }
     chargerJsPDF()
+        // LES PLANS DE L'ENQUÊTE SONT PEINTS AVANT LE PDF — voir planEnImage.js.
+        .then(async jsPDF => {
+            preparerLesPlans(exos, modePolycopie());
+            await attendreLesPlans();
+            return jsPDF;
+        })
         .then(jsPDF => {
             // Le titre choisi par le professeur, et le nom du parcours à défaut.
             const nom = (options.entete && options.entete.titre) || chemin.name || 'Parcours';

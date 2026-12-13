@@ -336,6 +336,7 @@ export function caseDeLEtiquette(scene, L) {
  * @param {object} [opts]
  * @param {string} [opts.surligner]  la lettre d'une pièce à entourer (celle de l'objet)
  * @param {{r:number,c:number}} [opts.objet]  où dessiner l'objet retrouvé
+ * @param {boolean} [opts.papier]  pour la feuille : quadrillage plus marqué
  */
 export function planSvg(scene, opts = {}) {
     const n = scene.taille, W = n * U + 2 * MARGE;
@@ -467,11 +468,21 @@ export function planSvg(scene, opts = {}) {
             + `<path d="M${cx} ${cy - 15} l2 5 5 .5 -4 3.5 1.2 5 -4.2 -2.6 -4.2 2.6 1.2 -5 -4 -3.5 5 -.5z" fill="#f59e0b"/></g>`;
     }
 
-    return `<svg class="eq-plan" viewBox="0 0 ${W} ${W}" role="img" aria-label="Le plan : ${scene.titre}"`
+    // UN QUADRILLAGE LÉGER, à l'écran comme sur la feuille. Les sols à motif
+    // effaçaient les cases, et sur le papier l'élève doit savoir où écrire un
+    // prénom ; les règles parlent de rangées et de colonnes, il faut les voir.
+    let quadrillage = '';
+    for (let i = 1; i < n; i++) {
+        quadrillage += `<path d="M${X(i)} ${X(0)} V${X(n)} M${X(0)} ${X(i)} H${X(n)}"`
+            + ` stroke="#3a2717" stroke-opacity="${opts.papier ? 0.34 : 0.16}" stroke-width="${opts.papier ? 1.6 : 1.2}"`
+            + ' stroke-dasharray="5 4"/>';
+    }
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="eq-plan" viewBox="0 0 ${W} ${W}" role="img" aria-label="Le plan : ${scene.titre}"`
         + ' preserveAspectRatio="xMidYMid meet">'
         + defs
         + `<rect x="0" y="0" width="${W}" height="${W}" rx="10" fill="#e9dfcf"/>`
-        + sols + voile + dessinLignes + surligne + dessinPortes + meubles
+        + sols + voile + quadrillage + dessinLignes + surligne + dessinPortes + meubles
         + dessinHaies + dessinMurs + dessinFenetres + etiquettes + objet + '</svg>';
 }
 

@@ -11,7 +11,10 @@ import { courbesDuCoeur, courbesDuPedoncule } from '../../core/champDeTrefles.js
 import { etapesBrahma, teinteBoule } from '../../core/tourBrahma.js';
 import { etapesGrenouilles } from '../../core/grenouilles.js';
 import { etapesParking } from '../../core/parking.js';
-import { polycopieEnCouleur, polycopieEnVraieCouleur, pourPdf } from '../ficheRendu.js';
+import { polycopieEnCouleur, polycopieEnVraieCouleur, pourPdf, modePolycopie } from '../ficheRendu.js';
+import { planSvg, MARGE as MARGE_PLAN, U as U_PLAN } from '../../core/enqueteDessin.js';
+import { SCENES as SCENES_ENQUETE } from '../../core/enquete.js';
+import { imageDuPlan, cleDuPlan, preparerLesPlans } from './planEnImage.js';
 
 // --- LES JEUX À DÉCOUPER : LA TOUR DE BRAHMA ET LES GRENOUILLES ----------------
 //
@@ -1783,21 +1786,29 @@ function geoEnquete(item, slot) {
 
     const planW = b.w * PART_PLAN_MAX - marge;
     const planH = b.h - hautQ - marge;
-    const cote = Math.min(planW, planH) / m.taille;
-    const largeurPlan = cote * m.taille;
-    const x0 = b.x;
-    const y0 = b.y + hautQ;
+    // LE DESSIN DU JEU A UNE MARGE (le mur extérieur et sa face) : la grille
+    // des cases commence à l'intérieur. On la compte ici, une fois, pour que
+    // l'image et les prénoms écrits par-dessus tombent sur les mêmes cases.
+    const bord = MARGE_PLAN / U_PLAN;
+    const cote = Math.min(planW, planH) / (m.taille + 2 * bord);
+    const largeurPlan = cote * (m.taille + 2 * bord);
+    const x0 = b.x + cote * bord;
+    const y0 = b.y + hautQ + cote * bord;
 
     // LES INDICES COMMENCENT OÙ LE PLAN FINIT, et non à une colonne décidée
     // d'avance : le plan est carré et sa taille vient de la plus serrée des
     // deux dimensions, donc sa largeur n'est connue qu'ici.
-    const indicesX = x0 + largeurPlan + marge * 2;
+    const indicesX = b.x + largeurPlan + marge * 2;
     const indicesW = b.x + b.w - indicesX;
     const tailleI = Math.max(2, Math.min(b.w * 0.020, 2.9));
 
     return {
         b, m, marge, cote, x0, y0, tailleQ, lignesQ, hautQ,
         indicesX, indicesW, tailleI,
+        /** Le carré du dessin entier, marge comprise. */
+        cadre: { x: b.x, y: b.y + hautQ, w: largeurPlan },
+        /** La scène, quand la fiche sait la dessiner comme le jeu. */
+        scene: m.sceneId ? SCENES_ENQUETE.find(x => x.id === m.sceneId) : null,
         P: (x, y) => ({ x: x0 + x * cote, y: y0 + y * cote }),
         centre: (i) => ({
             x: x0 + ((i % m.taille) + 0.5) * cote,
@@ -1868,14 +1879,23 @@ function enquetePreviewHtml(item, slot, k, solution) {
         y += lignes.length * g.tailleI * 1.3 + g.tailleI * 0.5;
     });
 
-    // Le plan, à gauche.
+    // LE PLAN, À GAUCHE — LE DESSIN DU JEU. Rémy : « fais des vrais dessins
+    // pour le pdf comme pour le visuel du jeu ». L'aperçu pose le SVG tel
+    // quel ; le filtre de teinte de l'aperçu le passe en gris au besoin. On
+    // commande au passage l'image que le PDF posera.
+    if (g.scene) {
+        imageDuPlan(g.scene.id, modePolycopie());
+        html += `<div class="fx-abs" style="position:absolute; left:${T(g.cadre.x)}px; top:${T(g.cadre.y)}px;
+            width:${T(g.cadre.w)}px; height:${T(g.cadre.w)}px">${planSvg(g.scene, { papier: true })
+            .replace('<svg ', '<svg style="width:100%;height:100%;display:block" ')}</div>`;
+    }
     let d = '';
-    for (let r = 0; r < g.m.taille; r++) for (let c = 0; c < g.m.taille; c++) {
+    if (!g.scene) for (let r = 0; r < g.m.taille; r++) for (let c = 0; c < g.m.taille; c++) {
         const p = g.P(c, r);
         d += `<rect x="${T(p.x)}" y="${T(p.y)}" width="${T(g.cote)}" height="${T(g.cote)}"
             fill="none" stroke="rgb(${ENCRE.grille.join(',')})" stroke-width="${T(0.25)}"/>`;
     }
-    g.m.zones.forEach(z => z.contour.forEach(seg => {
+    if (!g.scene) g.m.zones.forEach(z => z.contour.forEach(seg => {
         const a = g.P(seg.x1, seg.y1), b2 = g.P(seg.x2, seg.y2);
         d += `<line x1="${T(a.x)}" y1="${T(a.y)}" x2="${T(b2.x)}" y2="${T(b2.y)}"
             stroke="${encreT}" stroke-width="${T(0.6)}" stroke-linecap="square"/>`;
@@ -1884,7 +1904,7 @@ function enquetePreviewHtml(item, slot, k, solution) {
     // Les trois peuvent tomber dans la MÊME case : mesuré sur une scène de
     // 5 × 5, « le gymnase » et « Léa » se chevauchaient, et « la cuisine » et
     // « Anaïs » aussi. Chacun a maintenant son tiers.
-    g.m.zones.forEach(z => {
+    if (!g.scene) g.m.zones.forEach(z => {
         const p = g.centre(z.ancre);
         g.nomDeZone(z).forEach((ligne, i) => {
             d += `<text x="${T(p.x)}" y="${T(p.y - g.cote * 0.5 + g.tailleI * (0.95 + i * 0.95))}"
@@ -1897,7 +1917,7 @@ function enquetePreviewHtml(item, slot, k, solution) {
     // LES MEUBLES : des indices les citent (« sur un banc », « à côté d'une
     // plante »), et une feuille qui les oublierait rendrait ces indices-là
     // illisibles. Les fenêtres aussi, en double trait sur le mur.
-    (g.m.reperes || []).forEach(rep => {
+    if (!g.scene) (g.m.reperes || []).forEach(rep => {
         const q = g.meuble(rep);
         d += `<rect x="${T(q.x)}" y="${T(q.y)}" width="${T(q.w)}" height="${T(q.h)}" rx="${T(1)}"
             fill="${rep.bloque ? 'rgb(222,222,222)' : 'none'}" stroke="${encreT}" stroke-width="${T(0.3)}"/>`;
@@ -1905,7 +1925,7 @@ function enquetePreviewHtml(item, slot, k, solution) {
             font-size="${T(q.taille)}" fill="${encreT}"
             font-family="Helvetica, Arial, sans-serif">${echapperSheet(rep.nom)}</text>`;
     });
-    (g.m.fenetres || []).forEach(f => {
+    if (!g.scene) (g.m.fenetres || []).forEach(f => {
         const q = g.fenetre(f);
         const ox = q.horiz ? 0 : 0.7, oy = q.horiz ? 0.7 : 0;
         d += `<line x1="${T(q.x1)}" y1="${T(q.y1)}" x2="${T(q.x2)}" y2="${T(q.y2)}" stroke="#fff" stroke-width="${T(1.6)}"/>`;
@@ -1923,7 +1943,7 @@ function enquetePreviewHtml(item, slot, k, solution) {
             const a = -Math.PI / 2 + i * Math.PI / 5, l = i % 2 ? rr * 0.45 : rr;
             return `${T(p.x + l * Math.cos(a))},${T(p.y + l * Math.sin(a))}`;
         }).join(' ');
-        d += `<polygon points="${pts}" fill="none" stroke="${encreT}" stroke-width="${T(0.35)}"/>`;
+        d += `<polygon points="${pts}" fill="${g.scene ? '#f59e0b' : 'none'}" stroke="${encreT}" stroke-width="${T(0.35)}"/>`;
     }
     if (solution) {
         g.m.solution.forEach(s => {
@@ -1954,11 +1974,19 @@ function dessinerEnquetePdf(doc, item, slot, solution, champ) {
         y += lignes.length * g.tailleI * 1.3 + g.tailleI * 0.5;
     });
 
+    // LE DESSIN DU JEU, EN IMAGE — peint par le navigateur (planEnImage.js),
+    // dans la teinte choisie. S'il n'est pas prêt, la feuille se dessine au
+    // trait comme avant : une feuille sans dessin vaut mieux que pas de feuille.
+    const image = g.scene ? imageDuPlan(g.scene.id, modePolycopie()) : null;
+    if (image) {
+        doc.addImage(image, 'JPEG', g.cadre.x, g.cadre.y, g.cadre.w, g.cadre.w,
+            cleDuPlan(g.scene.id, modePolycopie()), 'FAST');
+    }
     doc.setDrawColor(...ENCRE.grille);
     doc.setLineWidth(0.25);
     for (let r = 0; r < g.m.taille; r++) for (let c = 0; c < g.m.taille; c++) {
         const p = g.P(c, r);
-        doc.rect(p.x, p.y, g.cote, g.cote);
+        if (!image) doc.rect(p.x, p.y, g.cote, g.cote);
         // CHAQUE CASE DU PLAN REÇOIT UN PRÉNOM — c'est tout l'exercice, et le
         // corrigé en écrit un dans trois d'entre elles. Toutes sont donc des
         // champs : l'élève écrit, rature, recommence (« Écris au crayon — on
@@ -1967,6 +1995,42 @@ function dessinerEnquetePdf(doc, item, slot, solution, champ) {
             champ(p.x, p.y, g.cote, g.cote);
         }
     }
+    if (!image) dessinerEnquetePdfAuTrait(doc, g);
+
+    if (solution) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(g.tailleI * 1.15 * 2.83);
+        g.m.solution.forEach(s => {
+            const p = g.centre(s.r * g.m.taille + s.c);
+            // UN CARTOUCHE BLANC SOUS LE PRÉNOM : posé sur un sol à motif ou
+            // sur un banc, un prénom nu ne se lit pas.
+            if (image) {
+                const l = doc.getTextWidth(s.nom) + 1.6;
+                doc.setFillColor(255, 255, 255);
+                doc.roundedRect(p.x - l / 2, p.y - g.tailleI * 0.75, l, g.tailleI * 1.55, 0.8, 0.8, 'F');
+            }
+            doc.setTextColor(...ENCRE.texte);
+            doc.text(s.nom, p.x, p.y + g.tailleI * 0.45, { align: 'center' });
+        });
+        // L'ÉTOILE DANS LA CASE DE L'OBJET : la seule case qui reste.
+        if (g.m.caseObjet) {
+            const p = g.centre(g.m.caseObjet.r * g.m.taille + g.m.caseObjet.c);
+            const rr = g.cote * 0.22;
+            const pts = [...Array(10).keys()].map(i => {
+                const a = -Math.PI / 2 + i * Math.PI / 5, l = i % 2 ? rr * 0.45 : rr;
+                return [p.x + l * Math.cos(a), p.y + l * Math.sin(a)];
+            });
+            doc.setDrawColor(...ENCRE.trait);
+            doc.setLineWidth(0.3);
+            if (image) doc.setFillColor(245, 158, 11);
+            doc.lines(pts.slice(1).map((q, i) => [q[0] - pts[i][0], q[1] - pts[i][1]]),
+                pts[0][0], pts[0][1], [1, 1], image ? 'FD' : 'S', true);
+        }
+    }
+}
+
+/** LA FEUILLE AU TRAIT — le repli quand l'image du plan n'est pas prête. */
+function dessinerEnquetePdfAuTrait(doc, g) {
     doc.setDrawColor(...ENCRE.trait);
     doc.setLineWidth(0.6);
     g.m.zones.forEach(z => z.contour.forEach(seg => {
@@ -2004,20 +2068,6 @@ function dessinerEnquetePdf(doc, item, slot, solution, champ) {
         [-1, 1].forEach(sg => doc.line(q.x1 + sg * ox, q.y1 + sg * oy, q.x2 + sg * ox, q.y2 + sg * oy));
     });
 
-    if (solution) {
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(g.tailleI * 1.15 * 2.83);
-        g.m.solution.forEach(s => {
-            const p = g.centre(s.r * g.m.taille + s.c);
-            doc.text(s.nom, p.x, p.y + g.tailleI * 0.45, { align: 'center' });
-        });
-        // L'ÉTOILE DANS LA CASE DE L'OBJET : la seule case qui reste.
-        if (g.m.caseObjet) {
-            const p = g.centre(g.m.caseObjet.r * g.m.taille + g.m.caseObjet.c);
-            doc.setFont('helvetica', 'normal');
-            doc.text('*', p.x, p.y + g.tailleI * 0.6, { align: 'center' });
-        }
-    }
 }
 
 // ── LE CHAMP DE TRÈFLES ─────────────────────────────────────────────────────
@@ -2472,9 +2522,12 @@ export const RENDUS_CASSETETE = {
     enquete: {
         titre: "L'Enquête",
         consigne: () => 'Écris chaque prénom dans une case du plan. Une seule personne par '
-            + 'rangée et par colonne ; l\u2019objet est dans la case qui reste. On ne se tient pas '
-            + 'sur un meuble grisé ; on peut être sur un siège ou un tapis. Ensemble, les indices '
-            + 'ne laissent qu\u2019un placement possible. Écris au crayon — on rature beaucoup.',
+            + 'rangée et par colonne ; l\u2019objet est dans la case qui reste. On peut se tenir '
+            + 'sur un siège (banc, chaise, pouf, tabouret, canapé, lit, escabeau), un tapis, '
+            + 'l\u2019estrade ou la marelle, pas sur les autres meubles. Ensemble, les indices ne '
+            + 'laissent qu\u2019un placement possible. Écris au crayon — on rature beaucoup.',
+        // LES DESSINS SONT PEINTS AVANT LE PDF — voir planEnImage.js.
+        preparerPdf: (items) => preparerLesPlans(items, modePolycopie()),
         previewGrille: enquetePreviewHtml,
         pdfGrille: dessinerEnquetePdf,
         nomBloc: 'Enquête', nomBlocs: 'enquêtes',

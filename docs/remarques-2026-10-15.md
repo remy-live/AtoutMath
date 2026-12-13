@@ -15063,3 +15063,30 @@ résout l'enquête en lisant l'écran comme l'élève : 64 constats, 0 erreur.
 Vu sur les premières photos, et repris : « La tirelire a disparu ! **Il**
 est… » et « qui l'avait emport**é** » — les phrases ne s'accordent plus avec
 l'objet ; et « la salle d'arts plastiques » écrasée dans une case.
+
+### 170. L'Enquête imprimée en couleur, avec les vrais dessins — 13 décembre
+
+> « Il faut aussi pouvoir imprimer couleur. Et fais des vrais dessins pour le
+> pdf comme pour le visuel du jeu. »
+
+**Fait (v1401).**
+- **La feuille porte le dessin du jeu** : le même plan, sols, murs en volume,
+  meubles, fenêtres, noms des pièces. Le navigateur le peint en image juste
+  avant le téléchargement (`js/ui/fiches/planEnImage.js`) et le PDF la pose ;
+  il n'y a pas un second dessin à tenir à jour.
+- **La teinte suit le réglage déjà présent** dans « Papier et impression » :
+  Couleur, Affiche, Niveaux de gris, ou Noir et blanc (éclairci pour la
+  photocopieuse). L'aperçu montre la même chose.
+- **Au corrigé**, chaque prénom sur un cartouche blanc (lisible sur un sol à
+  motif), et une étoile sur la case de l'objet.
+- **Un quadrillage léger** sur le plan, à l'écran comme sur la feuille : les
+  sols à motif effaçaient les cases, et l'élève doit savoir où écrire.
+- La consigne nomme ce sur quoi l'on peut se tenir (sièges, tapis, estrade,
+  marelle), puisque la feuille ne grise plus rien.
+- Les scènes tournent d'une enquête à l'autre sur une même feuille : regardé
+  sur le premier PDF, trois des quatre enquêtes étaient la salle de sciences.
+
+Mesuré : PDF en couleur et en noir et blanc regardés page par page (élève et
+corrigé) ; `tools/ficheCasseTete.mjs` compte un dessin par enquête dans
+l'aperçu et 8 images posées dans le PDF de quatre enquêtes ; l'écran du jeu
+repasse `tools/enqueteAuDoigt.mjs` (64 constats).

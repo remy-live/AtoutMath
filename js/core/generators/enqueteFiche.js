@@ -31,7 +31,7 @@
 
 import { makeItem } from '../items.js';
 import {
-    genererEnquete, phrasesDesIndices, lHistoire, lieuDe, MEUBLES
+    genererEnquete, phrasesDesIndices, lHistoire, lieuDe, MEUBLES, scenesDuNiveau
 } from '../enquete.js';
 import { caseDeLEtiquette } from '../enqueteDessin.js';
 import { contourDuSerpent } from './serpentsFiche.js';
@@ -84,7 +84,15 @@ export const enqueteFicheGenerator = {
     generate(params, ctx) {
         const rng = ctx.rng;
         const niveau = Math.min(3, Math.max(1, Number((params || {}).niveau) || 1));
-        const e = genererEnquete({ rng, niveau });
+        // LES SCÈNES TOURNENT D'UNE ENQUÊTE À L'AUTRE. Tirées au sort, trois
+        // des quatre enquêtes d'une feuille étaient la salle de sciences
+        // (regardé sur le PDF du 13 décembre) : la même pièce trois fois, c'est
+        // une feuille qui a l'air de se répéter. Le point de départ vient de
+        // la graine, pour que deux feuilles ne commencent pas pareil.
+        const liste = scenesDuNiveau(niveau);
+        const depart = [...String(rng.seed || '')].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+        const scene = liste[(depart + (Number(ctx.index) || 0)) % liste.length];
+        const e = genererEnquete({ rng, niveau, scene });
         const n = e.scene.taille;
         const question = lHistoire(e) + ' Qui est-ce ?';
 
@@ -111,6 +119,8 @@ export const enqueteFicheGenerator = {
             meta: {
                 taille: n,
                 titre: e.scene.titre,
+                // LA SCÈNE, pour que la feuille pose le dessin du jeu.
+                sceneId: e.scene.id,
                 question,
                 indices: phrasesDesIndices(e),
                 zones: zonesDuPlan(e.scene),

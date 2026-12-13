@@ -109,10 +109,17 @@ for (const [id, quoi] of EXOS) {
         // UN PLAN DE ZONES, et les indices écrits à côté. Sans le texte, la
         // feuille porte une grille vide et personne ne peut rien déduire :
         // c'est le défaut des figures de géométrie, à l'identique.
-        dire(vu.cases >= vu.blocs * 9, 'LE PLAN EST DESSINÉ',
-            `${vu.cases} case(s) pour ${vu.blocs} enquête(s)`);
-        dire(vu.bandes >= vu.blocs * 8, 'et les zones sont séparées par un trait',
-            `${vu.bandes} segment(s) de contour`);
+        // DEPUIS LE 13 DÉCEMBRE, LE PLAN EST LE DESSIN DU JEU (Rémy : « fais des
+        // vrais dessins pour le pdf comme pour le visuel du jeu ») : un SVG
+        // par enquête, avec ses meubles.
+        const plans = await s.page.evaluate(() => ({
+            svg: document.querySelectorAll('#fp-apercu svg.eq-plan').length,
+            meubles: document.querySelectorAll('#fp-apercu svg.eq-plan [data-meuble]').length
+        }));
+        dire(plans.svg === vu.blocs, 'LE PLAN EST LE DESSIN DU JEU',
+            `${plans.svg} plan(s) dessiné(s) pour ${vu.blocs} enquête(s)`);
+        dire(plans.meubles >= vu.blocs * 6, 'et ses meubles y sont',
+            `${plans.meubles} meuble(s)`);
         const indices = await s.page.evaluate(() =>
             (document.querySelector('#fp-apercu').innerText.match(/^\s*\d+\. /gm) || []).length);
         dire(indices >= vu.blocs * 3, 'ET LES INDICES SONT ÉCRITS',
@@ -267,7 +274,15 @@ for (const [id, quoi] of EXOS) {
             // Un trèfle est fait de courbes de Bézier : « c » dans le flux.
             dire(courbes >= 300, 'le PDF porte le champ entier',
                 `${courbes} courbe(s) · ${Math.round(buf.length / 1024)} Ko`);
-        } else if (id === 'logi-serpents' || id === 'logi-enquete') {
+        } else if (id === 'logi-enquete') {
+            // LE PLAN EST UNE IMAGE (le dessin du jeu, peint par le
+            // navigateur) : on compte les images posées, « Do » dans le flux —
+            // une par enquête sur la feuille, une par enquête au corrigé.
+            const posees = (brut.match(/\/I\d+ Do\b/g) || []).length;
+            const images = (brut.match(/\/Subtype \/Image/g) || []).length;
+            dire(posees >= vu.blocs * 2 && images >= 1, 'le PDF porte le dessin de chaque plan',
+                `${posees} image(s) posée(s), ${images} distincte(s) · ${Math.round(buf.length / 1024)} Ko`);
+        } else if (id === 'logi-serpents') {
             dire(rectangles >= vu.blocs * 9, 'le PDF porte les cases de chaque grille',
                 `${rectangles} case(s), ${courbes} courbe(s) · ${Math.round(buf.length / 1024)} Ko`);
         } else {

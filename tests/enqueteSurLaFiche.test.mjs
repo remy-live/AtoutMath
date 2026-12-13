@@ -156,3 +156,16 @@ test('LE COUPABLE EST BIEN LE SEUL DANS LE LIEU DE L\'OBJET', () => {
         assert.equal(laBas[0].nom, m.coupable);
     }
 });
+
+test('UNE FEUILLE FAIT TOURNER SES SCÈNES, et chaque fiche dit la sienne', () => {
+    // Regardé sur le PDF du 13 décembre : trois des quatre enquêtes d'une
+    // feuille étaient la salle de sciences. Et la scène doit voyager avec la
+    // fiche : c'est elle qui permet de poser le DESSIN du jeu sur le papier.
+    for (let niveau = 1; niveau <= 3; niveau++) {
+        const rng = makeRng('tour' + niveau);
+        const ids = [0, 1, 2].map(i => enqueteFicheGenerator.generate({ niveau },
+            { rng, index: i, total: 3, papier: true }).meta.sceneId);
+        assert.equal(new Set(ids).size, 3, `niveau ${niveau} : ${ids.join(', ')}`);
+        ids.forEach(id => assert.ok(SCENES.some(s => s.id === id && s.niveau === niveau), id));
+    }
+});

@@ -18,6 +18,7 @@
 import { getGenerator, generateurDeFiche } from '../core/registry.js';
 import { replierApercuSiEtroit } from './modal.js';
 import { ficheSvg, refaireSvg, telechargerSvg } from './icones.js';
+import { attendreLesPlans } from './fiches/planEnImage.js';
 import { makeRng } from '../core/ids.js';
 import { dessinerChemin } from '../core/cheminSvg.js';
 import {
@@ -998,6 +999,13 @@ export function ouvrirFicheModal(exo, params, atelier = null, opts = {}) {
         const n = atelier ? Math.max(1, items.length) : lireCombien();
         const { cols, rows } = disposerPour(n);
         chargerJsPDF()
+            // LES DESSINS PEINTS PAR LE NAVIGATEUR D'ABORD (le plan de
+            // l'Enquête) : jsPDF construit la feuille d'un trait, sans attendre.
+            .then(async jsPDF => {
+                if (rendu.preparerPdf) rendu.preparerPdf(items);
+                await attendreLesPlans();
+                return jsPDF;
+            })
             .then(jsPDF => {
                 // Un plateau de jeu vide n'a pas
                 // de correction — la page de solutions serait le même plateau,
