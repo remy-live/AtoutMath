@@ -96,3 +96,20 @@ test('UNE FOIS TROUVÉ, L\'OBJET SE DESSINE ET SA PIÈCE S\'ENTOURE', () => {
     assert.ok(svg.includes('data-objet'));
     assert.ok(/stroke="#ea580c"/.test(svg));
 });
+
+test('AUCUN MEUBLE NE DÉPASSE LE HAUT DE SA CASE, où le mur le couvrirait', () => {
+    // Rémy, sur une capture : « l'arbre est caché sous le buisson en haut ».
+    // Sa couronne montait jusqu'au bord de la case ; dans un coin du plan, la
+    // haie, dessinée par-dessus les meubles, la mangeait. Un mur intérieur
+    // déborde de 7 unités dans la case, une haie de 9 : on garde 8.
+    for (const m of MEUBLES_DESSINES) {
+        const svg = meubleSvg(m, 100);
+        const hauts = [
+            ...[...svg.matchAll(/<circle cx="[^"]+" cy="([-\d.]+)" r="([\d.]+)"/g)].map(x => +x[1] - +x[2]),
+            ...[...svg.matchAll(/<ellipse cx="[^"]+" cy="([-\d.]+)" rx="[\d.]+" ry="([\d.]+)"/g)].map(x => +x[1] - +x[2]),
+            ...[...svg.matchAll(/<rect x="[^"]+" y="([-\d.]+)"/g)].map(x => +x[1]).filter(y => y > -6)
+        ];
+        const plusHaut = Math.min(...hauts);
+        assert.ok(plusHaut >= 8, `${m} monte jusqu'à ${plusHaut} (le bord de la case est à 0)`);
+    }
+});

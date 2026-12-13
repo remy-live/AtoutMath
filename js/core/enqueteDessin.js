@@ -42,10 +42,32 @@ function sombre(hex, t) {
 // en herbe partout où elle apparaît. Un motif en `<pattern>`, posé une fois.
 
 const MOTIFS = {
-    herbe: (id) => `<pattern id="${id}" width="34" height="34" patternUnits="userSpaceOnUse">`
-        + '<rect width="34" height="34" fill="#bfe09a"/>'
-        + '<path d="M6 12 l2 -6 l2 6 M22 28 l2 -6 l2 6 M24 9 l1.5 -4 l1.5 4" stroke="#8fbe62"'
-        + ' stroke-width="1.6" fill="none" stroke-linecap="round"/></pattern>',
+    // L'HERBE, REFAITE LE 13 DÉCEMBRE. Rémy, sur la capture : « améliore un peu
+    // les graphismes, en particulier l'herbe ». C'était un semis régulier de
+    // « ^ » qui se lisait comme un tapis de flèches. Maintenant : un fond
+    // nuancé de taches plus claires et plus sombres, des touffes de trois
+    // brins courbes de tailles et de verts différents, et deux pâquerettes,
+    // sur un carreau de 120 — assez grand pour que la répétition ne saute
+    // plus aux yeux.
+    herbe: (id) => `<pattern id="${id}" width="120" height="120" patternUnits="userSpaceOnUse">`
+        + '<rect width="120" height="120" fill="#b9dd8e"/>'
+        + '<ellipse cx="30" cy="34" rx="30" ry="18" fill="#c6e6a0" opacity=".7"/>'
+        + '<ellipse cx="92" cy="88" rx="32" ry="20" fill="#acd47f" opacity=".6"/>'
+        + '<ellipse cx="96" cy="16" rx="20" ry="12" fill="#c3e39b" opacity=".6"/>'
+        + '<ellipse cx="18" cy="104" rx="22" ry="12" fill="#b1d885" opacity=".6"/>'
+        + '<path d="M14 22 q-2.4 -4.0 -4.8 -6.4 M14 22 q0 -4.8 0.6 -8.0 M14 22 q2.4 -4.0 4.8 -5.6" stroke="#8cc05e" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+        + '<path d="M52 12 q-3.0 -5.0 -6.0 -8.0 M52 12 q0 -6.0 0.8 -10.0 M52 12 q3.0 -5.0 6.0 -7.0" stroke="#7fb653" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+        + '<path d="M94 30 q-3.6 -6.0 -7.2 -9.6 M94 30 q0 -7.2 1.0 -12.0 M94 30 q3.6 -6.0 7.2 -8.4" stroke="#97c96a" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+        + '<path d="M30 58 q-2.4 -4.0 -4.8 -6.4 M30 58 q0 -4.8 0.6 -8.0 M30 58 q2.4 -4.0 4.8 -5.6" stroke="#8cc05e" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+        + '<path d="M72 50 q-3.0 -5.0 -6.0 -8.0 M72 50 q0 -6.0 0.8 -10.0 M72 50 q3.0 -5.0 6.0 -7.0" stroke="#7fb653" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+        + '<path d="M108 74 q-3.6 -6.0 -7.2 -9.6 M108 74 q0 -7.2 1.0 -12.0 M108 74 q3.6 -6.0 7.2 -8.4" stroke="#97c96a" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+        + '<path d="M12 96 q-2.4 -4.0 -4.8 -6.4 M12 96 q0 -4.8 0.6 -8.0 M12 96 q2.4 -4.0 4.8 -5.6" stroke="#8cc05e" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+        + '<path d="M58 92 q-3.0 -5.0 -6.0 -8.0 M58 92 q0 -6.0 0.8 -10.0 M58 92 q3.0 -5.0 6.0 -7.0" stroke="#7fb653" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+        + '<path d="M90 108 q-3.6 -6.0 -7.2 -9.6 M90 108 q0 -7.2 1.0 -12.0 M90 108 q3.6 -6.0 7.2 -8.4" stroke="#97c96a" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+        + '<path d="M40 32 q-2.4 -4.0 -4.8 -6.4 M40 32 q0 -4.8 0.6 -8.0 M40 32 q2.4 -4.0 4.8 -5.6" stroke="#8cc05e" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
+        + '<g><circle cx="80" cy="26" r="2.6" fill="#fff"/><circle cx="80" cy="26" r="1.1" fill="#f6c343"/></g>'
+        + '<g><circle cx="24" cy="76" r="2.4" fill="#fff"/><circle cx="24" cy="76" r="1" fill="#f6c343"/></g>'
+        + '<circle cx="66" cy="70" r="1.6" fill="#f3a6c8"/></pattern>',
     beton: (id) => `<pattern id="${id}" width="25" height="25" patternUnits="userSpaceOnUse">`
         + '<rect width="25" height="25" fill="#dadee3"/>'
         + '<circle cx="6" cy="7" r="1.4" fill="#bcc3cb"/><circle cx="18" cy="17" r="1.2" fill="#c3c9d0"/>'
@@ -130,11 +152,36 @@ function relief(formes, z, details = '') {
  * de la boîte la place de la face avant.
  */
 const DESSINS = {
-    arbre: (w, h) => relief([C(w / 2 - 17, h / 2 - 6, 22, '#5e9f45'), C(w / 2 + 17, h / 2 - 6, 22, '#5e9f45'),
-        C(w / 2, h / 2 - 20, 25, '#73b657')], 10,
-        `<circle cx="${w / 2 - 6}" cy="${h / 2 - 28}" r="7" fill="#8fcb6f" opacity=".8"/>`),
-    buisson: (w, h) => relief([C(w / 2 - 14, h / 2, 18, '#4f9440'), C(w / 2 + 14, h / 2, 18, '#4f9440'),
-        C(w / 2, h / 2 - 12, 20, '#62a84f')], 7),
+    // L'ARBRE, REFAIT LE 13 DÉCEMBRE. Rémy : « l'arbre est caché sous le
+    // buisson ». Les deux étaient trois ronds verts ; on ne distinguait pas
+    // l'un de l'autre. L'arbre a maintenant un TRONC visible, une couronne
+    // haute, ombrée du coin clair au coin sombre, et une grande ombre portée
+    // loin sur le sol — c'est elle qui dit qu'il est haut. Le buisson reste
+    // bas, plus large que haut, plus sombre, et fleuri.
+    arbre: (w, h) => {
+        const x = w / 2, y = h / 2;
+        return `<ellipse cx="${x + 14}" cy="${y + 26}" rx="34" ry="15" fill="#2b1d10" opacity=".28" filter="url(#eqFlou)"/>`
+            + `<ellipse cx="${x}" cy="${y + 33}" rx="9" ry="3.5" fill="#4b3420" opacity=".5"/>`
+            + `<path d="M${x - 6} ${y + 34} L${x - 4} ${y + 10} H${x + 4} L${x + 6} ${y + 34} Z" fill="#8a5c34" stroke="#5a3a1e" stroke-width="1.6"/>`
+            + `<path d="M${x + 1} ${y + 32} L${x + 2} ${y + 12} H${x + 4} L${x + 6} ${y + 34} Z" fill="#6b4425"/>`
+            // LA COURONNE RESTE DANS SA CASE : elle montait jusqu'au bord
+            // supérieur, et dans un coin du plan la haie, dessinée par-dessus,
+            // la mangeait — c'est l'arbre « caché sous le buisson » de la
+            // capture de Rémy. Le haut de la couronne est à 38 du centre ; le
+            // mur ou la haie commence à 42.
+            + `<g stroke="#3d7a2c" stroke-width="1.8">`
+            + `<circle cx="${x - 15}" cy="${y - 6}" r="15" fill="url(#eqFeuillage)"/>`
+            + `<circle cx="${x + 15}" cy="${y - 6}" r="15" fill="url(#eqFeuillage)"/>`
+            + `<circle cx="${x}" cy="${y + 1}" r="15" fill="url(#eqFeuillage)"/>`
+            + `<circle cx="${x}" cy="${y - 19}" r="18" fill="url(#eqFeuillage)"/></g>`
+            + `<circle cx="${x - 6}" cy="${y - 26}" r="6" fill="#a6db7f" opacity=".85"/>`
+            + `<circle cx="${x - 20}" cy="${y - 11}" r="4" fill="#a6db7f" opacity=".7"/>`
+            + `<circle cx="${x + 9}" cy="${y - 8}" r="2.6" fill="#a6db7f" opacity=".6"/>`;
+    },
+    buisson: (w, h) => relief([E(w / 2 - 18, h / 2 + 4, 17, 14, '#3f8435'), E(w / 2 + 18, h / 2 + 4, 17, 14, '#3f8435'),
+        E(w / 2, h / 2 - 2, 20, 16, '#4c943f')], 6,
+        [[-24, 2], [-6, -8], [10, 0], [26, 6], [-14, 10], [4, 10]].map(([dx, dy], i) =>
+            `<circle cx="${w / 2 + dx}" cy="${h / 2 + dy}" r="2.6" fill="${i % 2 ? '#fff4f8' : '#f39ac0'}"/>`).join('')),
     fontaine: (w, h) => relief([C(w / 2, h / 2 - 4, 32, '#cfd6dc')], 12,
         `<circle cx="${w / 2}" cy="${h / 2 - 4}" r="23" fill="#7cc7ea"/>`
         + `<circle cx="${w / 2}" cy="${h / 2 - 4}" r="6" fill="#e9eef2" stroke="#9aa7b2" stroke-width="1.5"/>`
@@ -250,7 +297,12 @@ export function fenetreSvg(taille = 40) {
 }
 
 const FILTRE = '<defs><filter id="eqFlou" x="-30%" y="-30%" width="160%" height="160%">'
-    + '<feGaussianBlur stdDeviation="2.4"/></filter></defs>';
+    + '<feGaussianBlur stdDeviation="2.4"/></filter>'
+    // LE FEUILLAGE : clair en haut à gauche, sombre en bas à droite — la même
+    // lumière que celle qui pose les ombres.
+    + '<radialGradient id="eqFeuillage" cx="35%" cy="30%" r="75%">'
+    + '<stop offset="0" stop-color="#8fd06a"/><stop offset=".55" stop-color="#5fa646"/>'
+    + '<stop offset="1" stop-color="#3f7f31"/></radialGradient></defs>';
 
 // ────────────────────────────────────────────────────────────── LE PLAN ─────
 
@@ -400,7 +452,10 @@ export function planSvg(scene, opts = {}) {
     const dessinHaies = `<g opacity=".25" filter="url(#eqFlou)" transform="translate(5 9)">`
         + haies.map(s => `<path d="${trait(s)}" stroke="#203b14" stroke-width="15" stroke-linecap="round"/>`).join('') + '</g>'
         + couche(haies, 6, '#4f8a39', '#2f5a22') + couche(haies, 0, '#73b04f', '#3d6f2b')
-        + haies.map(s => `<path d="${trait(s)}" stroke="#93cc6b" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 13"/>`).join('');
+        // DES FEUILLES ET NON DES POINTILLÉS : deux rangs de petites bosses
+        // claires et sombres, décalés, donnent une haie touffue.
+        + haies.map(s => `<path d="${trait(s, -2)}" stroke="#94cf6c" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 9"/>`
+            + `<path d="${trait(s, 3)}" stroke="#4a8a36" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 11" stroke-dashoffset="5"/>`).join('');
     const dessinLignes = lignes.map(s => `<path d="${trait(s)}" stroke="#ffffff" stroke-width="4"`
         + ' stroke-dasharray="12 9" opacity=".9"/>').join('');
 

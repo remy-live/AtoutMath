@@ -15090,3 +15090,24 @@ Mesuré : PDF en couleur et en noir et blanc regardés page par page (élève et
 corrigé) ; `tools/ficheCasseTete.mjs` compte un dessin par enquête dans
 l'aperçu et 8 images posées dans le PDF de quatre enquêtes ; l'écran du jeu
 repasse `tools/enqueteAuDoigt.mjs` (64 constats).
+
+### 171. L'arbre caché sous la haie, et l'herbe — 13 décembre
+
+> « L'arbre est caché sous le buisson en haut. Améliore un peu les graphismes,
+> en particulier l'herbe. »
+
+**Fait (v1402).**
+- **L'arbre** : sa couronne montait jusqu'au bord de la case, et dans un coin
+  du plan la haie, dessinée par-dessus, la recouvrait. Il est redessiné :
+  tronc visible, couronne arrondie et ombrée, grande ombre portée sur le sol,
+  le tout dans sa case. Une épreuve garde maintenant qu'aucun meuble ne
+  dépasse le haut de sa case (vue tomber avec l'ancienne couronne).
+- **Le buisson** ne lui ressemble plus : bas, large, plus sombre, fleuri.
+- **L'herbe** : au lieu d'un semis régulier de petits « ^ », un fond nuancé
+  de taches claires et sombres, des touffes de brins courbes de plusieurs
+  verts, quelques pâquerettes ; un motif assez grand pour ne pas se répéter à
+  l'œil. **Les haies** ont un feuillage en deux rangs au lieu de pointillés.
+- Les dessins de la feuille imprimée suivent d'eux-mêmes : c'est le même plan.
+
+Regardé sur la récréation et le jardin en grand ; `tools/enqueteAuDoigt.mjs`
+repasse (64 constats).
