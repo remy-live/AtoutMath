@@ -1812,31 +1812,32 @@ function geoEnquete(item, slot) {
         nomDeZone: (z) =>
             couperEnLignes(z.nom, Math.max(6, Math.floor(cote / (tailleI * 0.46))), 2),
         /**
-         * LE POINT D'UN REPÈRE, ET SON NOM — qui ne doit pas sortir du plan.
+         * UN MEUBLE SUR LE PAPIER : son rectangle (rentré d'un huitième de
+         * case), et son nom écrit dedans, rétréci jusqu'à tenir.
          *
-         * Mesuré sur la scène de 5 × 5 : « le distributeur d'eau », posé sous
-         * une case de la PREMIÈRE colonne, dépassait à gauche du plan et
-         * sortait même de la feuille. Un nom centré sous sa case déborde dès
-         * qu'il est plus large qu'elle, et les noms de repères le sont
-         * souvent — ce sont des phrases, pas des étiquettes.
-         *
-         * On le recentre donc dans le plan, et on le rétrécit s'il reste trop
-         * large. Un repère illisible vaudrait mieux qu'un repère absent, mais
-         * un repère hors de la page ne vaut rien.
+         * NOIR ET BLANC, DONC DEUX LOOKS SEULEMENT : grisé pour un meuble où
+         * l'on ne se tient pas, simplement cerné pour un siège ou un tapis.
+         * C'est la seule chose que la règle demande de distinguer.
          */
-        repere: (rep) => {
-            const i = rep.case[0] * m.taille + rep.case[1];
-            const cx = x0 + ((i % m.taille) + 0.5) * cote;
-            const cy = y0 + (Math.floor(i / m.taille) + 0.5) * cote;
-            const largeurPlan = cote * m.taille;
-            // Une taille qui fait tenir le nom dans deux cases au plus.
-            const taille = Math.min(tailleI * 0.75,
-                (cote * 2) / Math.max(1, rep.nom.length * 0.5));
-            const demi = rep.nom.length * taille * 0.25;
-            const xTexte = Math.max(x0 + demi,
-                Math.min(x0 + largeurPlan - demi, cx));
-            return { x: cx, yPoint: cy + cote * 0.28,
-                xTexte, yTexte: cy + cote * 0.45, taille };
+        meuble: (rep) => {
+            const rs = rep.cases.map(q => q[0]), cs = rep.cases.map(q => q[1]);
+            const r0 = Math.min(...rs), c0 = Math.min(...cs);
+            const w = (Math.max(...cs) - c0 + 1) * cote, h = (Math.max(...rs) - r0 + 1) * cote;
+            const rentre = cote * 0.12;
+            const x = x0 + c0 * cote + rentre, y = y0 + r0 * cote + rentre;
+            const lw = w - 2 * rentre, lh = h - 2 * rentre;
+            const taille = Math.min(tailleI * 0.72, lw / Math.max(1, rep.nom.length * 0.5));
+            // LE NOM EN BAS DU CADRE : le milieu reste au prénom que l'élève écrit
+            // (ou que le corrigé écrit) — mesuré, « Chloé » recouvrait « tapis ».
+            return { x, y, w: lw, h: lh, taille, xTexte: x + lw / 2, yTexte: y + lh - taille * 0.45 };
+        },
+        /** Une fenêtre : le segment du mur extérieur, au milieu de sa case. */
+        fenetre: (f) => {
+            const [r, c] = f.case, n = m.taille, pad = cote * 0.22;
+            const horiz = f.cote === 'n' || f.cote === 's';
+            const yy = y0 + (f.cote === 'n' ? 0 : n) * cote, xx = x0 + (f.cote === 'o' ? 0 : n) * cote;
+            return horiz ? { x1: x0 + c * cote + pad, y1: yy, x2: x0 + (c + 1) * cote - pad, y2: yy, horiz }
+                : { x1: xx, y1: y0 + r * cote + pad, x2: xx, y2: y0 + (r + 1) * cote - pad, horiz };
         }
     };
 }
@@ -1893,26 +1894,43 @@ function enquetePreviewHtml(item, slot, k, solution) {
                 >${echapperSheet(ligne)}</text>`;
         });
     });
-    // Les repères de la scène — « le marronnier », « la photocopieuse ».
-    // Ils ne sont pas décoratifs : des indices les citent, et une feuille qui
-    // les oublierait rendrait ces indices-là illisibles.
+    // LES MEUBLES : des indices les citent (« sur un banc », « à côté d'une
+    // plante »), et une feuille qui les oublierait rendrait ces indices-là
+    // illisibles. Les fenêtres aussi, en double trait sur le mur.
     (g.m.reperes || []).forEach(rep => {
-        const p = g.repere(rep);
-        d += `<circle cx="${T(p.x)}" cy="${T(p.yPoint)}" r="${T(g.cote * 0.06)}"
-            fill="${encreT}"/>`;
-        // UN HALO BLANC SOUS LE NOM DU REPÈRE. Il tombe souvent sur un trait
-        // de la grille — c'est inévitable, un repère est posé SUR une
-        // frontière —, et un nom barré par un trait ne se lit pas.
-        d += `<text x="${T(p.xTexte)}" y="${T(p.yTexte)}" text-anchor="middle"
-            font-size="${T(p.taille)}" fill="${encreT}"
-            stroke="#ffffff" stroke-width="${T(p.taille * 0.3)}" paint-order="stroke"
+        const q = g.meuble(rep);
+        d += `<rect x="${T(q.x)}" y="${T(q.y)}" width="${T(q.w)}" height="${T(q.h)}" rx="${T(1)}"
+            fill="${rep.bloque ? 'rgb(222,222,222)' : 'none'}" stroke="${encreT}" stroke-width="${T(0.3)}"/>`;
+        d += `<text x="${T(q.xTexte)}" y="${T(q.yTexte)}" text-anchor="middle"
+            font-size="${T(q.taille)}" fill="${encreT}"
             font-family="Helvetica, Arial, sans-serif">${echapperSheet(rep.nom)}</text>`;
     });
+    (g.m.fenetres || []).forEach(f => {
+        const q = g.fenetre(f);
+        const ox = q.horiz ? 0 : 0.7, oy = q.horiz ? 0.7 : 0;
+        d += `<line x1="${T(q.x1)}" y1="${T(q.y1)}" x2="${T(q.x2)}" y2="${T(q.y2)}" stroke="#fff" stroke-width="${T(1.6)}"/>`;
+        [-1, 1].forEach(sg => {
+            d += `<line x1="${T(q.x1 + sg * ox)}" y1="${T(q.y1 + sg * oy)}" x2="${T(q.x2 + sg * ox)}" y2="${T(q.y2 + sg * oy)}"
+                stroke="${encreT}" stroke-width="${T(0.3)}"/>`;
+        });
+    });
+    if (solution && g.m.caseObjet) {
+        const p = g.centre(g.m.caseObjet.r * g.m.taille + g.m.caseObjet.c);
+        // UNE ÉTOILE DESSINÉE, PAS ÉCRITE : la sonde du corrigé compte les
+        // textes ajoutés pour vérifier qu'il y a un prénom par suspect.
+        const rr = g.cote * 0.22;
+        const pts = [...Array(10).keys()].map(i => {
+            const a = -Math.PI / 2 + i * Math.PI / 5, l = i % 2 ? rr * 0.45 : rr;
+            return `${T(p.x + l * Math.cos(a))},${T(p.y + l * Math.sin(a))}`;
+        }).join(' ');
+        d += `<polygon points="${pts}" fill="none" stroke="${encreT}" stroke-width="${T(0.35)}"/>`;
+    }
     if (solution) {
         g.m.solution.forEach(s => {
             const p = g.centre(s.r * g.m.taille + s.c);
             d += `<text x="${T(p.x)}" y="${T(p.y + g.tailleI * 0.45)}" text-anchor="middle"
                 font-size="${T(g.tailleI * 1.15)}" font-weight="700" fill="${encreT}"
+                stroke="#ffffff" stroke-width="${T(g.tailleI * 0.3)}" paint-order="stroke"
                 font-family="Helvetica, Arial, sans-serif">${echapperSheet(s.nom)}</text>`;
         });
     }
@@ -1966,20 +1984,24 @@ function dessinerEnquetePdf(doc, item, slot, solution, champ) {
         });
     });
 
-    doc.setTextColor(...ENCRE.trait);
-    doc.setFillColor(...ENCRE.trait);
+    // LES MEUBLES ET LES FENÊTRES, comme dans l'aperçu.
+    doc.setLineWidth(0.3);
     (g.m.reperes || []).forEach(rep => {
-        const p = g.repere(rep);
-        doc.setFillColor(...ENCRE.trait);
-        doc.circle(p.x, p.yPoint, g.cote * 0.06, 'F');
-        doc.setFontSize(p.taille * 2.83);
-        // La pastille blanche, comme le halo de l'aperçu : le nom d'un repère
-        // tombe sur un trait de la grille, et un nom barré ne se lit pas.
-        const demi = rep.nom.length * p.taille * 0.26;
-        doc.setFillColor(255, 255, 255);
-        doc.rect(p.xTexte - demi, p.yTexte - p.taille * 0.85, demi * 2, p.taille * 1.1, 'F');
+        const q = g.meuble(rep);
+        doc.setDrawColor(...ENCRE.trait);
+        if (rep.bloque) { doc.setFillColor(222, 222, 222); doc.roundedRect(q.x, q.y, q.w, q.h, 1, 1, 'FD'); }
+        else doc.roundedRect(q.x, q.y, q.w, q.h, 1, 1, 'S');
         doc.setTextColor(...ENCRE.trait);
-        doc.text(rep.nom, p.xTexte, p.yTexte, { align: 'center' });
+        doc.setFontSize(q.taille * 2.83);
+        doc.text(rep.nom, q.xTexte, q.yTexte, { align: 'center' });
+    });
+    (g.m.fenetres || []).forEach(f => {
+        const q = g.fenetre(f);
+        const ox = q.horiz ? 0 : 0.7, oy = q.horiz ? 0.7 : 0;
+        doc.setDrawColor(255, 255, 255); doc.setLineWidth(1.6);
+        doc.line(q.x1, q.y1, q.x2, q.y2);
+        doc.setDrawColor(...ENCRE.trait); doc.setLineWidth(0.3);
+        [-1, 1].forEach(sg => doc.line(q.x1 + sg * ox, q.y1 + sg * oy, q.x2 + sg * ox, q.y2 + sg * oy));
     });
 
     if (solution) {
@@ -1989,6 +2011,12 @@ function dessinerEnquetePdf(doc, item, slot, solution, champ) {
             const p = g.centre(s.r * g.m.taille + s.c);
             doc.text(s.nom, p.x, p.y + g.tailleI * 0.45, { align: 'center' });
         });
+        // L'ÉTOILE DANS LA CASE DE L'OBJET : la seule case qui reste.
+        if (g.m.caseObjet) {
+            const p = g.centre(g.m.caseObjet.r * g.m.taille + g.m.caseObjet.c);
+            doc.setFont('helvetica', 'normal');
+            doc.text('*', p.x, p.y + g.tailleI * 0.6, { align: 'center' });
+        }
     }
 }
 
@@ -2443,10 +2471,10 @@ export const RENDUS_CASSETETE = {
     },
     enquete: {
         titre: "L'Enquête",
-        consigne: () => 'Place chaque prénom dans une case du plan. Deux personnes ne sont '
-            + 'jamais sur la même rangée ni sur la même colonne. Les indices se croisent : '
-            + 'aucun ne suffit seul, mais ensemble ils ne laissent qu\u2019un placement '
-            + 'possible. Écris au crayon — on rature beaucoup.',
+        consigne: () => 'Écris chaque prénom dans une case du plan. Une seule personne par '
+            + 'rangée et par colonne ; l\u2019objet est dans la case qui reste. On ne se tient pas '
+            + 'sur un meuble grisé ; on peut être sur un siège ou un tapis. Ensemble, les indices '
+            + 'ne laissent qu\u2019un placement possible. Écris au crayon — on rature beaucoup.',
         previewGrille: enquetePreviewHtml,
         pdfGrille: dessinerEnquetePdf,
         nomBloc: 'Enquête', nomBlocs: 'enquêtes',

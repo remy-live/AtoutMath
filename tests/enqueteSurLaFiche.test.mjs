@@ -43,14 +43,16 @@ test('CHAQUE SCÈNE SE DÉCOUPE EN ZONES QUI COUVRENT TOUT LE PLAN', () => {
 });
 
 test('LE NOM D\'UN LIEU EST POSÉ DANS UNE CASE QUI LUI APPARTIENT', () => {
-    // L'ancre est la case la plus haute puis la plus à gauche. Prendre le
+    // L'ancre est la première case SANS MEUBLE de la pièce. Prendre le
     // CENTRE d'une zone serait le réflexe — et il tombe hors de la zone dès
     // qu'elle a la forme d'un L, ce qu'elles ont presque toutes.
     for (const scene of SCENES) {
         zonesDuPlan(scene).forEach(z => {
             assert.ok(z.cases.includes(z.ancre),
                 `${scene.id} : « ${z.nom} » est écrit dans une case qui n'est pas à lui`);
-            assert.equal(z.ancre, Math.min(...z.cases));
+            const r = Math.floor(z.ancre / scene.taille), c = z.ancre % scene.taille;
+            assert.ok(!scene.meubles.some(x => x.cases.some(q => q[0] === r && q[1] === c)),
+                `${scene.id} : « ${z.nom} » est écrit sur un meuble`);
         });
     }
 });
@@ -77,7 +79,7 @@ test('LA FICHE PORTE LES INDICES, LA QUESTION ET LE PLAN', () => {
     // Une figure sans son énoncé n'est pas incomplète, elle est INSOLUBLE —
     // et elle occupe quand même sa place. C'est le défaut que Rémy avait
     // relevé sur les quatre fiches de géométrie.
-    for (let niveau = 1; niveau <= SCENES.length; niveau++) {
+    for (let niveau = 1; niveau <= 3; niveau++) {
         const q = enqueteFicheGenerator.generate({ niveau },
             { rng: makeRng(), index: 0, total: 1, papier: true });
         const m = q.meta;
@@ -86,6 +88,10 @@ test('LA FICHE PORTE LES INDICES, LA QUESTION ET LE PLAN', () => {
         assert.match(m.question, /\?$/, 'la question doit se terminer par un point d\'interrogation');
         assert.equal(m.zones.flatMap(z => z.cases).length, m.taille * m.taille);
         assert.equal(m.solution.length, m.noms.length);
+        // LES MEUBLES ET LES FENÊTRES SONT SUR LA FEUILLE : les indices les citent.
+        assert.ok(m.reperes.length >= 6, `niveau ${niveau} : ${m.reperes.length} meuble(s)`);
+        m.reperes.forEach(r => assert.ok(r.nom && !/^(un|une|l')\b/.test(r.nom), `nom « ${r.nom} »`));
+        assert.ok(m.caseObjet, 'la case de l\'objet manque au corrigé');
     }
 });
 
@@ -115,12 +121,12 @@ test('LE LIEU ÉCRIT EST BIEN CELUI DE LA CASE', () => {
     // Vu par `epreuveTombe` : avec r et c échangés, les six autres épreuves
     // restaient vertes. Une garde qui ne relie pas deux champs ne garde que
     // chacun pris à part.
-    for (let niveau = 1; niveau <= SCENES.length; niveau++) {
+    for (let niveau = 1; niveau <= 3; niveau++) {
         for (let i = 0; i < 6; i++) {
             const q = enqueteFicheGenerator.generate({ niveau },
                 { rng: makeRng(), index: i, total: 6, papier: true });
             const m = q.meta;
-            const scene = SCENES[niveau - 1];
+            const scene = SCENES.find(x => x.titre === m.titre);
             m.solution.forEach(s => {
                 const attendu = scene.lieux[scene.plan[s.r][s.c]];
                 assert.equal(s.lieu, attendu,

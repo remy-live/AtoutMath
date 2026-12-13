@@ -21,16 +21,19 @@
 // d'une zone, jamais ses bords intérieurs —, et c'est pour cela qu'il est
 // partagé plutôt que réécrit.
 //
-// ── ET LE NOMBRE D'INDICES COMMANDE LA PLACE ──────────────────────────────
+// ── LES MEUBLES SONT ÉCRITS, PAS DESSINÉS ─────────────────────────────────
 //
-// Le noyau retire tous les indices dont on peut se passer : il en reste trois
-// à sept selon le tirage. La fiche ne peut donc pas réserver une hauteur fixe —
-// elle la demande au tirage, et c'est `meta.indices.length` qui la porte.
+// Depuis le 13 décembre, chaque suspect a UN indice qui parle du décor (« sur
+// un banc », « à côté d'une plante »). Sur une feuille en noir et blanc, le
+// meuble est un cadre avec son nom ; grisé quand on ne peut pas s'y tenir. Les
+// fenêtres sont un double trait sur le mur. Le corrigé marque d'une étoile la
+// case de l'objet.
 
 import { makeItem } from '../items.js';
 import {
-    SCENES, genererEnquete, phrasesDesIndices, laQuestion, lieuDe
+    genererEnquete, phrasesDesIndices, lHistoire, lieuDe, MEUBLES
 } from '../enquete.js';
+import { caseDeLEtiquette } from '../enqueteDessin.js';
 import { contourDuSerpent } from './serpentsFiche.js';
 
 const SKILL = 'num.logique.enquete';
@@ -63,10 +66,11 @@ export function zonesDuPlan(scene) {
         nom: scene.lieux[lettre],
         cases,
         contour: contourDuSerpent(cases, n, n),
-        // L'ÉTIQUETTE VA DANS LA CASE LA PLUS HAUTE PUIS LA PLUS À GAUCHE.
-        // Un nom posé au centre d'une zone en L tombe hors d'elle ; posé sur
-        // sa première case, il est toujours dedans, et c'est ce qui compte.
-        ancre: Math.min(...cases)
+        // L'ÉTIQUETTE VA DANS LA PREMIÈRE CASE SANS MEUBLE de la pièce — la
+        // même que sur l'écran. Un nom posé au centre d'une pièce en L tombe
+        // hors d'elle ; posé sur une de ses cases libres, il est dedans et ne
+        // recouvre pas le meuble qu'un indice cite.
+        ancre: (() => { const p = caseDeLEtiquette(scene, lettre); return p.r * n + p.c; })()
     }));
 }
 
@@ -79,9 +83,10 @@ export const enqueteFicheGenerator = {
 
     generate(params, ctx) {
         const rng = ctx.rng;
-        const niveau = Math.min(SCENES.length, Math.max(1, Number((params || {}).niveau) || 1));
+        const niveau = Math.min(3, Math.max(1, Number((params || {}).niveau) || 1));
         const e = genererEnquete({ rng, niveau });
         const n = e.scene.taille;
+        const question = lHistoire(e) + ' Qui est-ce ?';
 
         return makeItem({
             seed: rng.seed,
@@ -89,26 +94,35 @@ export const enqueteFicheGenerator = {
             skillId: SKILL,
             answerKind: 'grid',
             prompt: {
-                text: laQuestion(e),
-                papier: laQuestion(e)
+                text: question,
+                papier: question
             },
             answer: e.noms[e.coupable],
             hints: [
-                'Commence par l\'indice qui parle d\'UNE SEULE personne : il la place '
-                    + 'tout de suite, ou il ne lui laisse que deux cases.',
+                'Commence par l\'indice qui laisse le moins de cases : une seule fenêtre, '
+                    + 'un seul tapis… il place quelqu\'un tout de suite.',
                 'Deux personnes ne sont jamais sur la même rangée ni sur la même '
                     + 'colonne : chaque prénom placé en barre une entière.'
             ],
-            explanation: `${e.noms[e.coupable]} était seul dans `
+            // « SEUL » S'ACCORDERAIT : la phrase sert des prénoms des deux genres.
+            explanation: `Personne d'autre que ${e.noms[e.coupable]} n'était dans `
                 + `${e.scene.lieux[e.lieuDeLObjet]}.`,
             difficulty: Math.min(5, 1 + niveau),
             meta: {
                 taille: n,
                 titre: e.scene.titre,
-                question: laQuestion(e),
+                question,
                 indices: phrasesDesIndices(e),
                 zones: zonesDuPlan(e.scene),
-                reperes: e.scene.reperes || [],
+                // LES MEUBLES, avec leur nom court (« banc », « fontaine à
+                // eau ») : la feuille est en noir et blanc, elle les ÉCRIT.
+                reperes: e.scene.meubles.map(x => ({
+                    cases: x.cases, case: x.cases[0], bloque: MEUBLES[x.m].bloque,
+                    nom: MEUBLES[x.m].un.replace(/^(une?|l')\s*/, '')
+                })),
+                fenetres: e.scene.fenetres || [],
+                objet: e.objet,
+                caseObjet: e.caseObjet,
                 noms: e.noms,
                 // La solution, UNE CASE PAR PRÉNOM, dans l'ordre des prénoms.
                 solution: e.solution.map((cell, k) => ({

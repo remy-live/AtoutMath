@@ -15021,3 +15021,45 @@ revient à la fermeture ; rien ne déborde ; 0 erreur. `tools/visiteAuDoigt.mjs`
 traverse les huit étapes. Vu sur les premières photos, et repris : PRISMA
 restait sur son écran de titre puis sur sa carte des niveaux, et le Chat
 Géomètre derrière son aide — l'outil choisissait un « Compris » caché.
+
+### 169. L'Enquête refaite sur le livre de grilles — 13 décembre
+
+> « Tu pourrais améliorer notre murdoku » (photos d'un livre de grilles), puis
+> « Je ne veux rien de glauque », « commence plus petit avec moins de suspects
+> et améliore les graphismes », et « fais-en d'autres aussi. Les zones ne sont
+> pas forcément carrées ou rectangulaires, donne un peu un effet de volume ».
+
+**Fait (v1400).**
+- **Un indice par suspect, et il parle du décor** : « sur un banc », « devant
+  une fenêtre », « à côté d'une plante », « dans la cuisine ». Plus de « au
+  nord de » ni de « trois pas ». Chaque suspect a sa carte : visage, prénom,
+  indice, et le dessin du meuble qu'il cite.
+- **Les règles du livre** : une personne par rangée et par colonne ; l'objet
+  occupe la seule case qui reste ; on ne se tient pas sur un meuble (arbre,
+  table, étagère…) sauf un siège ou un tapis ; la personne seule dans la pièce
+  de l'objet est coupable. Rien de glauque : un ballon, une gourde, un trophée.
+- **Trois niveaux, trois scènes chacun** : 4 × 4 et trois suspects (la
+  récréation, la salle de sciences, le CDI), 5 × 5 et quatre (la cantine, le
+  club musique, le jardin), 6 × 6 et cinq (le pôle des arts, le gymnase, la
+  kermesse). Les places sont tirées au sort : chaque scène donne des dizaines
+  d'enquêtes différentes. Onze pièces ne sont pas des rectangles (L, T, C).
+- **Le volume** : un seul dessin pour tout le plan — sols en matière (herbe,
+  parquet, carrelage…), murs épais avec leur dessus clair, leur face et leur
+  ombre, haies dehors, portes, fenêtres ; chaque meuble a sa face et son ombre,
+  plus haute pour une armoire que pour un tapis. Les pions ont leur épaisseur.
+- **Quand tout le monde est placé**, l'objet apparaît dans la case restante et
+  sa pièce s'entoure d'orange ; reste à dire qui s'y trouvait.
+- Outils inchangés (Notes, Croix, Placer, Effacer, Aide). L'aide donne la
+  déduction suivante sans jamais donner de case.
+- **La feuille** suit : meubles écrits dans leur cadre (grisé = on ne s'y
+  tient pas), fenêtres en double trait, étoile sur la case de l'objet au
+  corrigé.
+
+Garanti : chaque enquête a une seule solution (vérifiée dans l'épreuve par une
+énumération qui n'emploie pas le solveur) et se résout **sans deviner** ; aux
+niveaux 2 et 3, il faut au moins une élimination par l'absurde. Mesuré au
+doigt (390 px) et au poste, niveaux 1 et 3, par `tools/enqueteAuDoigt.mjs`, qui
+résout l'enquête en lisant l'écran comme l'élève : 64 constats, 0 erreur.
+Vu sur les premières photos, et repris : « La tirelire a disparu ! **Il**
+est… » et « qui l'avait emport**é** » — les phrases ne s'accordent plus avec
+l'objet ; et « la salle d'arts plastiques » écrasée dans une case.

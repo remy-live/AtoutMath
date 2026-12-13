@@ -1,282 +1,251 @@
 // L'ENQUÊTE — ce qu'on ne peut pas se permettre de rater.
 //
-// Rémy : « Connais tu aussi le jeu murdoku », puis « ne l'appelle pas comme
-// cela ». Le mécanisme est repris, le nom et les grilles ne le sont pas.
+// Refaite le 13 décembre sur les photos d'un livre de grilles que Rémy a
+// envoyées : un indice CONCRET par suspect (« sur un banc », « devant une
+// fenêtre »), des pièces qui ne sont pas toutes rectangulaires, et la difficulté
+// qui monte avec la taille — Rémy : « commence plus petit avec moins de
+// suspects ».
 //
-// UNE GRILLE À DEUX SOLUTIONS EST PIRE QU'INUTILE. L'élève trouve une réponse
-// juste, le logiciel la refuse, et il apprend que son raisonnement ne vaut
-// rien — exactement le contraire de ce qu'on veut lui enseigner. C'est donc la
-// première chose qu'on vérifie, et on la vérifie par ÉNUMÉRATION COMPLÈTE, pas
-// par sondage : tous les placements possibles, sur toutes les scènes, sur des
-// dizaines de tirages.
-//
-// LA SECONDE CHOSE EST LE FRANÇAIS. « au ouest de Ismaël », « plus près de le
-// tableau » : des fautes qu'aucun test de logique ne verrait, et que l'élève
-// lirait. Un logiciel d'école n'a pas le droit d'en écrire.
+// UNE GRILLE À DEUX SOLUTIONS EST PIRE QU'INUTILE : l'élève trouve une réponse
+// juste, le logiciel la refuse. On le vérifie ici par une énumération qui ne
+// partage RIEN avec le solveur du noyau (toutes les permutations, à la main) —
+// une épreuve qui appellerait `compterSolutions` pour vérifier
+// `compterSolutions` ne garderait rien.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    SCENES, genererEnquete, compterSolutions, permutations, tousLesPlacements,
-    phrasesDesIndices, laQuestion, verifierSaisie, prochaineDeduction,
-    lieuDe, distance, sontVoisins, estAuBord, estDansLaDirection,
-    deL, dePrenom, NORD, SUD, EST, OUEST
+    SCENES, MEUBLES, PRENOMS, genererEnquete, scenesDuNiveau, verifierSaisie,
+    prochaineDeduction, phrasesDesIndices, laQuestion, lHistoire, lieuDe,
+    estBloquee, caseRestante, dUn, dePrenom, deL
 } from '../js/core/enquete.js';
 
-const GRAINES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-
-/** Toutes les énigmes de toutes les scènes, fabriquées une fois. */
+const GRAINES = ['a', 'b', 'c', 'd', 'e', 'f'];
 const TOUTES = [];
 for (const scene of SCENES) {
-    for (const seed of GRAINES) {
-        TOUTES.push({ scene, seed, e: genererEnquete({ scene, seed }) });
-    }
+    for (const seed of GRAINES) TOUTES.push({ scene, seed, e: genererEnquete({ scene, seed }) });
 }
 
-// ───────────────────────────────────────────────── LA GARANTIE CENTRALE ─────
-
-test('CHAQUE ÉNIGME N\'A QU\'UNE SEULE SOLUTION', () => {
-    // Vérifié par énumération complète : 36 placements à trois personnages,
-    // 576 à quatre, 14 400 à cinq. Aucun sondage, aucune confiance.
-    for (const { scene, seed, e } of TOUTES) {
-        const combien = compterSolutions(scene, e.indices, scene.taille, 5);
-        assert.equal(combien, 1,
-            `${scene.id}/${seed} : ${combien} solutions au lieu d'une`);
-    }
-});
-
-test('la solution annoncée satisfait tous ses indices', () => {
-    for (const { scene, seed, e } of TOUTES) {
-        e.indices.forEach((ind, k) => {
-            assert.ok(ind.teste(e.solution),
-                `${scene.id}/${seed} : l'indice n° ${k + 1} est faux pour la solution`);
-        });
-    }
-});
-
-test('un personnage par rangée, un par colonne — sans exception', () => {
-    for (const { scene, seed, e } of TOUTES) {
-        const rangees = e.solution.map(c => c.r);
-        const colonnes = e.solution.map(c => c.c);
-        assert.equal(new Set(rangees).size, scene.taille, `${scene.id}/${seed} rangées`);
-        assert.equal(new Set(colonnes).size, scene.taille, `${scene.id}/${seed} colonnes`);
-    }
-});
-
-test('AUCUN INDICE N\'EST DE TROP', () => {
-    // Un indice inutile n'est pas neutre : il allonge la lecture, dilue
-    // l'attention, et fait croire à l'élève qu'il a raté quelque chose. Après
-    // minimisation, retirer n'importe lequel doit rouvrir la grille.
-    for (const { scene, seed, e } of TOUTES) {
-        for (let k = 0; k < e.indices.length; k++) {
-            const sans = e.indices.filter((_, j) => j !== k);
-            assert.ok(compterSolutions(scene, sans, scene.taille, 2) >= 2,
-                `${scene.id}/${seed} : l'indice n° ${k + 1} ne sert à rien`);
-        }
-    }
-});
-
-// ──────────────────────────────────────────────── LA QUESTION POSÉE ─────────
-
-test('UN SEUL PERSONNAGE PARTAGE LE LIEU DE L\'OBJET', () => {
-    // Sans cela, « qui était seul là-bas ? » aurait deux réponses justes — et
-    // l'on retomberait dans le défaut qu'on vient précisément de fermer.
-    for (const { scene, seed, e } of TOUTES) {
-        const dedans = e.solution
-            .map((cell, k) => (lieuDe(scene, cell) === e.lieuDeLObjet ? k : -1))
-            .filter(k => k >= 0);
-        assert.deepEqual(dedans, [e.coupable],
-            `${scene.id}/${seed} : ${dedans.length} personne(s) dans le lieu de l'objet`);
-    }
-});
-
-test('AUCUN INDICE NE VEND LA MÈCHE', () => {
-    // « Léa est dans les vestiaires » alors que l'objet est dans les vestiaires :
-    // un indice vrai, minimal, et qui clôt l'enquête en une ligne. Mesuré : il
-    // est sorti dès la première grille tirée sur la scène à cinq.
-    for (const { scene, seed, e } of TOUTES) {
-        for (const ind of e.indices) {
-            // NI DANS UN SENS NI DANS L'AUTRE. « X est dans le préau » donne le
-            // coupable en une ligne ; « X n'est pas dans le préau », répété
-            // pour tous sauf un, le donne aussi — par élimination, et sans
-            // qu'on ait placé personne. Mesuré sur la scène à trois.
-            const parleDuLieu = (ind.type === 'dansLieu' || ind.type === 'pasDansLieu')
-                && ind.lieu === e.lieuDeLObjet;
-            assert.ok(!parleDuLieu,
-                `${scene.id}/${seed} : « ${ind.dit(e.noms)} » parle du lieu de l'objet`);
-        }
-    }
-});
-
-// ─────────────────────────────────────────────────────── LE FRANÇAIS ────────
-
-test('« DE LE TABLEAU » ET « AU OUEST » NE SE DISENT PAS', () => {
-    const fautes = [
-        / de le /i, / de les /i, /\bau ouest\b/i, /\bau est\b/i,
-        / de I[a-zé]/, / de A[a-zé]/, / de É/, /\bde de\b/i
-    ];
-    for (const { scene, seed, e } of TOUTES) {
-        for (const phrase of phrasesDesIndices(e).concat([laQuestion(e)])) {
-            for (const f of fautes) {
-                assert.ok(!f.test(phrase),
-                    `${scene.id}/${seed} : « ${phrase} » (motif ${f})`);
+/** Toutes les dispositions qui respectent tout — sans le solveur du noyau. */
+function toutesLesSolutions(e) {
+    const n = e.scene.taille, nb = n - 1, out = [];
+    const perm = (a) => (a.length <= 1 ? [a]
+        : a.flatMap((x, i) => perm([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p])));
+    // UNE PERMUTATION DES COLONNES PAR RANGÉE donne n cases, une par rangée et
+    // par colonne ; on choisit laquelle porte l'objet, et l'ordre des suspects
+    // sur les n − 1 autres.
+    for (const cols of perm([...Array(n).keys()])) {
+        const cases = cols.map((c, r) => ({ r, c }));
+        if (cases.some(x => estBloquee(e.scene, x.r, x.c))) continue;
+        for (let o = 0; o < n; o++) {
+            const reste = cases.filter((_, i) => i !== o);
+            for (const ordre of perm([...Array(nb).keys()])) {
+                const pose = ordre.map(i => reste[i]);
+                if (pose.every((cell, k) => e.indices[k].teste(cell))) out.push(pose);
             }
-            assert.ok(/[.?]$/.test(phrase.trim()), `« ${phrase} » ne finit pas par un point`);
         }
     }
-});
+    return out;
+}
 
-test('les contractions, une par une', () => {
-    assert.equal(deL('le tableau'), 'du tableau');
-    assert.equal(deL('les vestiaires'), 'des vestiaires');
-    assert.equal(deL('la photocopieuse'), 'de la photocopieuse');
-    assert.equal(deL("l'horloge"), "de l'horloge");
-    assert.equal(dePrenom('Malik'), 'de Malik');
-    assert.equal(dePrenom('Ismaël'), "d'Ismaël");
-    assert.equal(dePrenom('Anaïs'), "d'Anaïs");
-    assert.equal(dePrenom('Élodie'), "d'Élodie");
-});
-
-// ──────────────────────────────────────────────────── LA GÉOMÉTRIE ──────────
-
-test('le nord est en haut, l\'ouest à gauche', () => {
-    const haut = { r: 0, c: 2 }, bas = { r: 3, c: 2 };
-    const gauche = { r: 1, c: 0 }, droite = { r: 1, c: 3 };
-    assert.ok(estDansLaDirection(haut, bas, NORD));
-    assert.ok(estDansLaDirection(bas, haut, SUD));
-    assert.ok(estDansLaDirection(gauche, droite, OUEST));
-    assert.ok(estDansLaDirection(droite, gauche, EST));
-    assert.ok(!estDansLaDirection(haut, bas, SUD));
-});
-
-test('on ne marche pas en diagonale', () => {
-    // Deux cases à droite et une en bas font TROIS pas, pas un. C'est
-    // exactement la confusion que l'exercice doit lever.
-    assert.equal(distance({ r: 0, c: 0 }, { r: 1, c: 2 }), 3);
-    assert.ok(!sontVoisins({ r: 0, c: 0 }, { r: 1, c: 1 }), 'la diagonale n\'est pas un côté');
-    assert.ok(sontVoisins({ r: 0, c: 0 }, { r: 0, c: 1 }));
-});
-
-test('le bord est bien le bord', () => {
-    assert.ok(estAuBord({ r: 0, c: 2 }, 4));
-    assert.ok(estAuBord({ r: 3, c: 2 }, 4));
-    assert.ok(!estAuBord({ r: 1, c: 1 }, 4));
-});
-
-test('l\'énumération compte ce qu\'elle doit compter', () => {
-    assert.equal(permutations(3).length, 6);
-    assert.equal(tousLesPlacements(3).length, 36);
-    assert.equal(tousLesPlacements(4).length, 576);
-    // Et chaque placement respecte bien la règle.
-    for (const p of tousLesPlacements(4)) {
-        assert.equal(new Set(p.map(c => c.r)).size, 4);
-        assert.equal(new Set(p.map(c => c.c)).size, 4);
+test('CHAQUE ÉNIGME N\'A QU\'UNE SEULE SOLUTION — comptée sans le solveur', () => {
+    for (const { scene, seed, e } of TOUTES) {
+        const sols = toutesLesSolutions(e);
+        assert.equal(sols.length, 1, `${scene.id}/${seed} : ${sols.length} solutions`);
+        assert.deepEqual(sols[0], e.solution, `${scene.id}/${seed} : ce n'est pas la solution annoncée`);
     }
 });
 
-// ────────────────────────────────────────────────────── LA CORRECTION ───────
+test('UN SEUL SUSPECT PARTAGE LA PIÈCE DE L\'OBJET, et c\'est le coupable', () => {
+    for (const { scene, seed, e } of TOUTES) {
+        const avec = e.solution.map((c, k) => k)
+            .filter(k => lieuDe(scene, e.solution[k]) === e.lieuDeLObjet);
+        assert.deepEqual(avec, [e.coupable], `${scene.id}/${seed}`);
+        assert.equal(lieuDe(scene, e.caseObjet), e.lieuDeLObjet);
+        assert.ok(!estBloquee(scene, e.caseObjet.r, e.caseObjet.c), 'objet sur un meuble qui bloque');
+    }
+});
 
-test('la solution est reconnue juste, une faute est reconnue fausse', () => {
-    const e = TOUTES[8].e;
-    const bon = verifierSaisie(e, e.solution);
-    assert.ok(bon.juste && bon.complet && !bon.fautes.length);
+test('L\'OBJET EST DANS LA SEULE CASE QUI RESTE', () => {
+    for (const { scene, e } of TOUTES) {
+        const n = scene.taille;
+        assert.deepEqual(caseRestante(n, e.solution.map(s => s.r * n + s.c)), e.caseObjet);
+    }
+});
 
-    const faux = e.solution.map(c => ({ ...c }));
-    [faux[0], faux[1]] = [faux[1], faux[0]];
-    const v = verifierSaisie(e, faux);
-    assert.ok(!v.juste);
-    assert.deepEqual(v.fautes.sort(), [0, 1]);
+test('UN INDICE PAR SUSPECT, ET AUCUN NE VEND LA MÈCHE', () => {
+    for (const { scene, seed, e } of TOUTES) {
+        assert.equal(e.indices.length, scene.taille - 1);
+        e.indices.forEach((ind, k) => {
+            assert.equal(ind.a, k);
+            assert.ok(ind.teste(e.solution[k]), `${scene.id}/${seed} : indice faux`);
+            assert.ok(!(ind.type === 'dans' && ind.lieu === e.lieuDeLObjet),
+                `${scene.id}/${seed} : « ${ind.dit(e.noms)} » désigne le coupable`);
+        });
+        assert.ok(e.indices.filter(i => i.type === 'dans').length <= 1,
+            `${scene.id}/${seed} : plus d'un indice « dans »`);
+    }
+});
+
+test('ON RÉSOUT SANS DEVINER : l\'aide mène au bout, pas à pas', () => {
+    for (const { scene, seed, e } of TOUTES) {
+        const saisie = e.noms.map(() => null);
+        for (let tour = 0; tour < e.noms.length; tour++) {
+            const d = prochaineDeduction(e, saisie);
+            assert.ok(['force', 'elimine'].includes(d.degre), `${scene.id}/${seed} : ${d.degre}`);
+            assert.ok(!/rangée \d|colonne \d/.test(d.texte), `l'aide donne une case : ${d.texte}`);
+            const k = e.deroule[tour].k;
+            saisie[k] = { ...e.solution[k] };
+        }
+        assert.equal(prochaineDeduction(e, saisie).degre, 'fini');
+    }
+});
+
+test('AUX NIVEAUX 2 ET 3, IL FAUT AU MOINS UNE ÉLIMINATION PAR L\'ABSURDE', () => {
+    for (const { scene, seed, e } of TOUTES) {
+        if (scene.niveau >= 2) assert.ok(e.eliminations > 0, `${scene.id}/${seed}`);
+    }
+});
+
+test('la solution est reconnue juste ; une faute, nommée par l\'indice', () => {
+    const { e } = TOUTES.find(x => x.scene.niveau === 2);
+    assert.equal(verifierSaisie(e, e.solution).juste, true);
+    const saisie = e.solution.map(s => ({ ...s }));
+    [saisie[0], saisie[1]] = [{ r: saisie[0].r, c: saisie[1].c }, { r: saisie[1].r, c: saisie[0].c }];
+    const v = verifierSaisie(e, saisie);
+    assert.equal(v.juste, false);
 });
 
 test('LES DEUX RÈGLES DE BASE SE DISENT AVANT TOUT LE RESTE', () => {
-    // « Tu as mis deux personnes dans la même rangée » se voit sans rien
-    // déduire, et c'est l'erreur qu'on fait en plaçant vite. On la nomme
-    // toujours en premier, y compris quand le reste est faux aussi.
-    const e = TOUTES[8].e;
+    const { e } = TOUTES[0];
     const saisie = e.noms.map(() => null);
-    saisie[0] = { r: 0, c: 0 };
-    saisie[1] = { r: 0, c: 1 };
-    const v = verifierSaisie(e, saisie);
-    assert.ok(v.reglesCassees.some(t => /rangée/.test(t)));
+    saisie[0] = { ...e.solution[0] };
+    saisie[1] = { r: e.solution[0].r, c: (e.solution[0].c + 1) % e.scene.taille };
+    assert.ok(verifierSaisie(e, saisie).reglesCassees.some(t => /rangée/.test(t)));
     assert.equal(prochaineDeduction(e, saisie).degre, 'regle');
-
-    saisie[1] = { r: 1, c: 0 };
-    assert.ok(verifierSaisie(e, saisie).reglesCassees.some(t => /colonne/.test(t)));
 });
 
-test('l\'aide ne donne jamais de case, et se tait quand tout est posé', () => {
-    for (const { e } of TOUTES.slice(0, 9)) {
-        const fini = prochaineDeduction(e, e.solution);
-        assert.equal(fini.degre, 'fini');
+test('on ne se tient pas sur un meuble qui bloque', () => {
+    const sc = SCENES.find(s => s.id === 'recre');
+    const e = genererEnquete({ scene: sc, seed: 'x' });
+    const saisie = e.noms.map(() => null);
+    saisie[0] = { r: 0, c: 0 };     // l'arbre
+    assert.ok(verifierSaisie(e, saisie).reglesCassees.some(t => /meuble/.test(t)));
+});
 
-        const vide = prochaineDeduction(e, e.noms.map(() => null));
-        assert.ok(['force', 'restreint', 'continuer'].includes(vide.degre), vide.degre);
-        // ON NE DIT NI RANGÉE NI COLONNE. L'aide nomme les indices à relire ;
-        // si elle lâchait des coordonnées, elle donnerait la réponse.
-        assert.ok(!/rangée \d|colonne \d|case \(/.test(vide.texte), vide.texte);
+test('une aide sur un placement juste mais isolé n\'accuse personne à tort', () => {
+    for (const { e } of TOUTES.slice(0, 12)) {
+        const saisie = e.noms.map(() => null);
+        saisie[e.coupable] = { ...e.solution[e.coupable] };
+        assert.ok(['force', 'elimine'].includes(prochaineDeduction(e, saisie).degre));
     }
 });
 
-test('L\'AIDE CHERCHE LE PAS LE PLUS COURT, PAS N\'IMPORTE LEQUEL', () => {
-    // Avec TOUS les indices, chaque personnage est forcé — c'est la définition
-    // d'une solution unique. Une aide qui répondrait « la place de Malik est
-    // décidée » ne dirait donc rien de plus que « cette grille se résout » :
-    // vrai, et parfaitement inutile. Elle doit nommer le PLUS PETIT paquet
-    // d'indices qui suffise, et ce paquet doit réellement suffire.
-    const { e } = TOUTES[9];
-    const d = prochaineDeduction(e, e.noms.map(() => null));
-    if (d.degre !== 'force') return;   // scène où rien ne se place en ≤ 4 indices
-    assert.ok(d.indices.length >= 1 && d.indices.length <= 4);
-    const paquet = d.indices.map(k => e.indices[k]);
-    const possibles = tousLesPlacements(e.scene.taille)
-        .filter(p => paquet.every(i => i.teste(p)));
-    const cible = e.solution[d.personnage];
-    assert.ok(possibles.every(p => p[d.personnage].r === cible.r
-        && p[d.personnage].c === cible.c),
-        'le paquet annoncé doit vraiment forcer la case de ce personnage');
-});
-
-test('une aide sur un placement impossible le dit, au lieu de s\'obstiner', () => {
-    const e = TOUTES[8].e;
-    const saisie = e.noms.map((_, k) => ({ r: k, c: k }));
-    // Ce placement respecte les deux règles mais ne peut satisfaire les
-    // indices : l'aide doit renvoyer à la case fautive, pas chercher un pas
-    // suivant qui n'existe pas.
-    const d = prochaineDeduction(e, saisie);
-    assert.ok(['contredit', 'impossible', 'force', 'restreint', 'fini'].includes(d.degre),
-        d.degre);
-    assert.ok(d.texte.length > 20);
-});
-
-// ───────────────────────────────────────────────────── REPRODUCTIBLE ────────
-
 test('même graine, même enquête — c\'est ce qui rend une fiche rejouable', () => {
-    const a = genererEnquete({ scene: SCENES[1], seed: 'pareil' });
-    const b = genererEnquete({ scene: SCENES[1], seed: 'pareil' });
+    const a = genererEnquete({ niveau: 3, seed: 'z1' });
+    const b = genererEnquete({ niveau: 3, seed: 'z1' });
+    assert.equal(a.scene.id, b.scene.id);
     assert.deepEqual(a.solution, b.solution);
-    assert.deepEqual(a.noms, b.noms);
     assert.deepEqual(phrasesDesIndices(a), phrasesDesIndices(b));
-    assert.equal(a.coupable, b.coupable);
 });
 
-test('les scènes sont bien formées', () => {
+test('LA TAILLE MONTE AVEC LE NIVEAU, et chaque niveau a plusieurs scènes', () => {
+    for (const [niv, t] of [[1, 4], [2, 5], [3, 6]]) {
+        const l = scenesDuNiveau(niv);
+        assert.ok(l.length >= 3, `niveau ${niv} : ${l.length} scènes`);
+        assert.ok(l.every(s => s.taille === t));
+    }
+});
+
+test('LES SCÈNES SONT BIEN FORMÉES : pièces d\'un seul tenant, meubles connus, fenêtres au bord', () => {
+    let irregulieres = 0;
     for (const sc of SCENES) {
-        assert.equal(sc.plan.length, sc.taille, sc.id + ' : hauteur du plan');
-        for (const ligne of sc.plan) {
-            assert.equal(ligne.length, sc.taille, sc.id + ' : largeur du plan');
-            for (const lettre of ligne) {
-                assert.ok(sc.lieux[lettre], `${sc.id} : la lettre « ${lettre} » n'a pas de nom`);
+        const n = sc.taille;
+        assert.equal(sc.plan.length, n);
+        assert.ok(sc.plan.every(l => l.length === n), sc.id);
+        const lettres = new Set(sc.plan.join(''));
+        for (const L of lettres) {
+            assert.ok(sc.lieux[L], `${sc.id} : lettre ${L} sans nom`);
+            const cases = [];
+            for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (sc.plan[r][c] === L) cases.push([r, c]);
+            // D'UN SEUL TENANT : un remplissage depuis la première case les atteint toutes.
+            const vu = new Set([cases[0].join()]), pile = [cases[0]];
+            while (pile.length) {
+                const [r, c] = pile.pop();
+                for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                    const k = [r + dr, c + dc].join();
+                    if (!vu.has(k) && cases.some(x => x.join() === k)) { vu.add(k); pile.push([r + dr, c + dc]); }
+                }
             }
+            assert.equal(vu.size, cases.length, `${sc.id} : ${sc.lieux[L]} est en morceaux`);
+            const rs = cases.map(x => x[0]), cs = cases.map(x => x[1]);
+            const boite = (Math.max(...rs) - Math.min(...rs) + 1) * (Math.max(...cs) - Math.min(...cs) + 1);
+            if (boite !== cases.length) irregulieres++;
         }
-        // Chaque lieu nommé doit exister sur le plan : un nom jamais employé
-        // apparaîtrait dans un indice désignant un lieu introuvable.
-        for (const lettre of Object.keys(sc.lieux)) {
-            assert.ok(sc.plan.join('').includes(lettre),
-                `${sc.id} : « ${sc.lieux[lettre]} » n'est nulle part sur le plan`);
+        const occupe = new Set();
+        for (const x of sc.meubles) {
+            assert.ok(MEUBLES[x.m], `${sc.id} : meuble inconnu ${x.m}`);
+            for (const [r, c] of x.cases) {
+                assert.ok(!occupe.has(r + ',' + c), `${sc.id} : deux meubles en ${r},${c}`);
+                occupe.add(r + ',' + c);
+            }
+            const rs = x.cases.map(q => q[0]), cs = x.cases.map(q => q[1]);
+            assert.equal((Math.max(...rs) - Math.min(...rs) + 1) * (Math.max(...cs) - Math.min(...cs) + 1),
+                x.cases.length, `${sc.id} : ${x.m} n'est pas un rectangle`);
+            assert.ok(new Set(x.cases.map(([r, c]) => sc.plan[r][c])).size === 1,
+                `${sc.id} : ${x.m} à cheval sur deux pièces`);
         }
-        for (const rep of sc.reperes) {
-            assert.ok(rep.case[0] < sc.taille && rep.case[1] < sc.taille,
-                `${sc.id} : le repère « ${rep.nom} » est hors du plan`);
+        for (const f of sc.fenetres) {
+            const [r, c] = f.case;
+            const auBord = { n: r === 0, s: r === n - 1, o: c === 0, e: c === n - 1 }[f.cote];
+            assert.ok(auBord, `${sc.id} : fenêtre ${r},${c} ${f.cote} pas sur un mur extérieur`);
+            assert.ok(!(sc.dehors || []).includes(sc.plan[r][c]), `${sc.id} : fenêtre dehors`);
         }
+        assert.ok(sc.objets.length >= 2, sc.id);
+    }
+    // RÉMY : « les zones ne sont pas forcément carrées ou rectangulaires ».
+    assert.ok(irregulieres >= 9, `${irregulieres} pièces seulement ne sont pas des rectangles`);
+});
+
+test('« D\'UN BANC », « DE L\'ESTRADE », « D\'ISMAËL », « DU BALLON »', () => {
+    assert.equal(dUn('un banc'), "d'un banc");
+    assert.equal(dUn('une plante'), "d'une plante");
+    assert.equal(dUn("l'estrade"), "de l'estrade");
+    assert.equal(dePrenom('Ismaël'), "d'Ismaël");
+    assert.equal(dePrenom('Léa'), 'de Léa');
+    assert.equal(deL('le ballon'), 'du ballon');
+    assert.equal(deL('la gourde'), 'de la gourde');
+});
+
+test('les phrases se lisent : un point, aucune contraction fautive', () => {
+    for (const { e } of TOUTES) {
+        for (const p of [...phrasesDesIndices(e), laQuestion(e), lHistoire(e)]) {
+            assert.ok(/[.?!]$/.test(p.trim()), `« ${p} »`);
+            assert.ok(!/\bde (le|les)\b|\bà côté de un|\bde une?\b|\bde [AEIOU]/.test(p), `« ${p} »`);
+        }
+    }
+});
+
+test('AUCUNE PHRASE NE S\'ACCORDE AVEC L\'OBJET, qui est des deux genres', () => {
+    // « La tirelire a disparu ! Il est dans… » : première planche, 13 décembre.
+    for (const { e } of TOUTES) {
+        for (const p of [lHistoire(e), laQuestion(e)]) {
+            assert.ok(!/\b(Il|Elle) est\b|l'a emporté|l'avait emporté|retrouvée?\b(?! dans)/.test(p), `« ${p} »`);
+        }
+    }
+});
+
+test('l\'histoire ne dit pas où est l\'objet — c\'est à trouver', () => {
+    for (const { e } of TOUTES) {
+        const lieu = e.scene.lieux[e.lieuDeLObjet];
+        assert.ok(!lHistoire(e).includes(lieu), lHistoire(e));
+        assert.ok(laQuestion(e).includes(lieu));
+    }
+});
+
+test('les prénoms tirés sont tous dans la liste, sans doublon', () => {
+    for (const { e } of TOUTES) {
+        assert.equal(new Set(e.noms).size, e.noms.length);
+        assert.ok(e.noms.every(n => PRENOMS.includes(n)));
     }
 });

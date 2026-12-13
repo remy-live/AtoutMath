@@ -3582,15 +3582,15 @@ export const calculExercises = [
         // décor de collège et un objet égaré : trente élèves de quatrième, ce
         // n'est pas le public d'un roman noir.
         //
-        // CE QU'IL APPORTE, ET QUE LE LOGIGRAMME N'A PAS : un PLAN. Le
-        // logigramme croise des listes ; ici on croise des POSITIONS — rangée,
-        // colonne, les quatre points cardinaux, la distance en nombre de pas.
-        // C'est du repérage autant que de la logique, et les deux se tiennent.
+        // REFAITE LE 13 DÉCEMBRE sur les photos d'un livre de grilles que Rémy
+        // a envoyées : un plan meublé et en volume, des pièces en L ou en T,
+        // un indice CONCRET par suspect (« sur un banc », « devant une
+        // fenêtre »), l'objet dans la seule case qui reste. Trois scènes par
+        // niveau, la difficulté par la taille (4, 5 puis 6 cases de côté).
         //
-        // UNE SEULE SOLUTION, GARANTIE PAR ÉNUMÉRATION. Le noyau compte TOUS les
-        // placements possibles — 36, 576 ou 14 400 selon la taille — et ne rend
-        // la grille que si un seul survit aux indices. Puis il retire un à un
-        // les indices dont on peut se passer. Voir core/enquete.js.
+        // UNE SEULE SOLUTION, ET UN CHEMIN SANS DEVINER : le noyau compte les
+        // dispositions par retour arrière et exige que la grille se résolve
+        // par déduction. Voir core/enquete.js.
         id: 'logi-enquete', title: "L'Enquête",
         // DEUX PAR LIGNE. Rémy : « pour l'enquête mets deux colonnes par
         // défaut ». Une enquête, c'est une liste d'indices qu'on relit dix
@@ -3611,20 +3611,23 @@ export const calculExercises = [
         paramSchema: [
             {
                 id: 'niveau', type: 'select', label: 'La scène',
-                aide: 'La taille de la grille EST la difficulté : trois personnages se placent '
+                aide: 'La taille du plan EST la difficulté : trois suspects se placent '
                     + 'presque de tête, cinq demandent d\'éliminer méthodiquement case par case.',
+                // TROIS SCÈNES PAR NIVEAU, tirées au sort (refonte du 13 décembre,
+                // photos du livre de Rémy : « commence plus petit avec moins de
+                // suspects », « fais-en d'autres aussi »).
                 options: [
-                    { value: 1, label: '1 — La récréation · 3 × 3, trois personnages' },
-                    { value: 2, label: '2 — Le bâtiment B · 4 × 4, quatre personnages' },
-                    { value: 3, label: "3 — L'heure du déjeuner · 5 × 5, cinq personnages" }
+                    { value: 1, label: '1 — Plan 4 × 4, trois suspects (récréation, sciences, CDI)' },
+                    { value: 2, label: '2 — Plan 5 × 5, quatre suspects (cantine, musique, jardin)' },
+                    { value: 3, label: '3 — Plan 6 × 6, cinq suspects (arts, gymnase, kermesse)' }
                 ],
                 default: 1
             }
         ],
         tags: { chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LOGIQUE], niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME] },
         motsClefs: ['enquête', 'enquete', 'déduction', 'deduction', 'logique', 'plan',
-            'repérage', 'reperage', 'nord', 'sud', 'est', 'ouest', 'indices', 'coupable'],
-        instruction: "Un objet a disparu. Chaque personnage occupe une case, et il n'y en a qu'UN par rangée et qu'UN par colonne : poser quelqu'un interdit donc toute sa rangée et toute sa colonne aux autres. Touche un prénom, puis la case où tu le places ; touche-le sur le plan pour le reprendre. Le nord est en haut, l'ouest à gauche ; « à côté » veut dire par un côté, jamais en diagonale. Tous les indices sont vrais, et ensemble ils ne laissent qu'une seule disposition possible : on ne devine jamais, on élimine. Quand tout le monde est placé, il reste à lire le plan — qui était seul dans le lieu où l'on a retrouvé l'objet ?"
+            'repérage', 'reperage', 'indices', 'coupable', 'suspects', 'murdoku'],
+        instruction: "Un objet a disparu au collège. Chaque suspect a une carte qui dit où il était : sur un banc, devant une fenêtre, à côté d'une plante, dans une pièce. Il n'y a qu'une personne par rangée et qu'une par colonne, et l'objet occupe la seule case qui reste. On ne se tient pas sur un meuble, sauf un siège ou un tapis ; « à côté » veut dire par un côté, jamais en diagonale. Touche une carte, puis la case où tu places le suspect ; touche son pion pour le reprendre. Croix et Notes servent de brouillon. Quand tout le monde est placé, l'objet apparaît : qui se trouvait dans sa pièce ?"
     },
     {
         // LE CARRÉ MAGIQUE. Trente soustractions à trous qui se donnent la

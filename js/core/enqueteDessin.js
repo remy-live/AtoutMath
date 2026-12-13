@@ -1,134 +1,497 @@
-// LES DESSINS DE L'ENQUÊTE — des sols, des meubles, des visages, des symboles.
+// LES DESSINS DE L'ENQUÊTE — le plan en volume, les meubles, les visages.
 //
 // ─────────────────────────────────────────────────────────────────────────────
 //
-// RÉMY, 28 octobre, capture d'un jeu du commerce à l'appui : « Ce jeu ressemble
-// à l'enquête mais l'enquête fait vraiment vieux […] il faudrait qqch de plus
-// visuel ». Les deux écrans faisaient la même chose ; côte à côte, quatre
-// différences se nomment, et aucune n'est une question de goût.
+// REFAIT LE 13 DÉCEMBRE. Rémy, devant la maquette tirée des photos du livre :
+// « améliore les graphismes », puis « donne un peu un effet de volume ».
 //
-//   1. RIEN N'ÉTAIT DESSINÉ. Des rectangles pastel unis, le nom du lieu écrit
-//      en petit dans un coin. Un rectangle de couleur avec du texte dans le
-//      coin, c'est un tableur ; un sol qui change de matière, c'est une maison.
-//   2. LES PERSONNAGES N'AVAIENT PAS DE VISAGE. Cinq pastilles de texte. Or
-//      l'élève doit dire « Jade est au nord de Noé » : il faut qu'il les VOIE.
-//   3. LES REPÈRES ÉTAIENT DU TEXTE DANS UN COIN — « 📌 le distributeur d'eau »
-//      sur trois lignes, en gris de 9 px. L'indice dit « à côté du banc » :
-//      l'objet est un ACTEUR de l'énigme, pas une légende.
-//   4. LES INDICES ÉTAIENT UNE LISTE NUMÉROTÉE. Sept phrases de la même
-//      couleur. Rémy a choisi la maquette B : on les garde toutes sous les
-//      yeux, mais chacune porte les VISAGES dont elle parle.
+// LE VOLUME, SANS TROIS DIMENSIONS. On regarde le plan d'en haut, un peu de
+// face : chaque meuble et chaque mur a un DESSUS clair et, juste en dessous,
+// sa FACE avant, plus sombre, de la hauteur de l'objet ; il pose son OMBRE
+// floue sur le sol, en bas à droite. Une armoire a une face haute, un tapis
+// n'en a pas. C'est l'artifice des plans d'architecte et des jeux de société :
+// l'œil lit une hauteur, et l'on garde une vue de dessus, la seule où une
+// rangée et une colonne se voient d'un coup d'œil.
 //
-// ── POURQUOI CE FICHIER NE CONNAÎT NI LE DOM NI LE JEU ──────────────────────
+// UNE SEULE IMAGE POUR TOUT LE PLAN, et non une image par case : un mur passe
+// d'une case à l'autre, une ombre aussi, et l'on ne peut pas les couper aux
+// bords d'une case sans que cela se voie. L'écran pose par-dessus une grille de
+// boutons transparents pour les clics.
 //
-// Il ne rend que des chaînes : du SVG et du CSS. L'écran les pose, l'épreuve
-// les compte. C'est ce qui permet de garder, SANS navigateur, que chaque lieu
-// de chaque scène a un sol, que chaque repère a un meuble, que chaque prénom a
-// un visage, et que deux pièces voisines ne se ressemblent jamais — la seule
-// faute de ce fichier qui ne se verrait pas en le lisant.
+// POURQUOI CE FICHIER NE CONNAÎT NI LE DOM NI LE JEU : il ne rend que des
+// chaînes. L'épreuve compte, sans navigateur, qu'un sol existe pour chaque
+// pièce, un dessin pour chaque meuble, un visage pour chaque prénom, et que
+// deux pièces voisines n'ont jamais le même sol.
 
-import { SCENES } from './enquete.js';
+import { MEUBLES, estBloquee } from './enquete.js';
 
-/* ── LES SOLS ───────────────────────────────────────────────────────────────
+/** Une case vaut 100 unités ; la marge porte le mur extérieur et sa face. */
+export const U = 100;
+export const MARGE = 18;
 
-   Sept matières, et le vocabulaire est celui de la capture de Rémy : des lames
-   de parquet, un carrelage à quatre points, du béton à deux points. C'est
-   éprouvé, et cela se lit à 70 px de côté sur un téléphone.
+/** Un hexadécimal assombri (t entre 0 et 1). */
+function sombre(hex, t) {
+    const v = parseInt(hex.slice(1), 16);
+    const f = (x) => Math.round(x * (1 - t)).toString(16).padStart(2, '0');
+    return '#' + f(v >> 16) + f((v >> 8) & 255) + f(v & 255);
+}
 
-   LE SENS DES LAMES COMPTE. Le hall et le gymnase sont tous deux en bois et se
-   touchent : lames verticales d'un côté, horizontales de l'autre, et l'on voit
-   la frontière sans lire l'étiquette. */
-export const MATIERES = {
-    carrelage: (f, t) => `radial-gradient(circle at 28% 28%, ${t} 1.6px, transparent 1.7px),`
-        + `radial-gradient(circle at 72% 28%, ${t} 1.6px, transparent 1.7px),`
-        + `radial-gradient(circle at 28% 72%, ${t} 1.6px, transparent 1.7px),`
-        + `radial-gradient(circle at 72% 72%, ${t} 1.6px, transparent 1.7px), ${f}`,
-    beton: (f, t) => `radial-gradient(circle at 36% 36%, ${t} 1.7px, transparent 1.8px),`
-        + `radial-gradient(circle at 64% 64%, ${t} 1.7px, transparent 1.8px), ${f}`,
-    lamesV: (f, t) => `repeating-linear-gradient(90deg, ${f} 0 9px, ${t} 9px 10px), ${f}`,
-    lamesH: (f, t) => `repeating-linear-gradient(0deg, ${f} 0 11px, ${t} 11px 12px), ${f}`,
-    joints: (f, t) => `linear-gradient(${t} 0 1.5px, transparent 1.5px) 0 0 / 100% 17px,`
-        + `linear-gradient(90deg, ${t} 0 1.5px, transparent 1.5px) 0 0 / 17px 100%, ${f}`,
-    herbe: (f, t) => `radial-gradient(ellipse 3px 5px at 25% 40%, ${t} 60%, transparent 62%),`
-        + `radial-gradient(ellipse 3px 5px at 70% 75%, ${t} 60%, transparent 62%), ${f}`,
-    tapis: (f, t) => `repeating-linear-gradient(45deg, ${t} 0 2px, transparent 2px 7px),`
-        + `repeating-linear-gradient(-45deg, ${t} 0 2px, transparent 2px 7px), ${f}`
+// ────────────────────────────────────────────────────────────── LES SOLS ────
+//
+// Une matière par pièce, nommée par le LIEU et non par la scène : la cour est
+// en herbe partout où elle apparaît. Un motif en `<pattern>`, posé une fois.
+
+const MOTIFS = {
+    herbe: (id) => `<pattern id="${id}" width="34" height="34" patternUnits="userSpaceOnUse">`
+        + '<rect width="34" height="34" fill="#bfe09a"/>'
+        + '<path d="M6 12 l2 -6 l2 6 M22 28 l2 -6 l2 6 M24 9 l1.5 -4 l1.5 4" stroke="#8fbe62"'
+        + ' stroke-width="1.6" fill="none" stroke-linecap="round"/></pattern>',
+    beton: (id) => `<pattern id="${id}" width="25" height="25" patternUnits="userSpaceOnUse">`
+        + '<rect width="25" height="25" fill="#dadee3"/>'
+        + '<circle cx="6" cy="7" r="1.4" fill="#bcc3cb"/><circle cx="18" cy="17" r="1.2" fill="#c3c9d0"/>'
+        + '</pattern>',
+    parquet: (id) => `<pattern id="${id}" width="20" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="20" height="100" fill="#e6ab6e"/>'
+        + '<path d="M0 0 V100 M0 38 H20 M10 0 V0" stroke="#cf9157" stroke-width="1.4"/></pattern>',
+    lames: (id) => `<pattern id="${id}" width="100" height="20" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="20" fill="#f1c890"/>'
+        + '<path d="M0 0 H100 M62 0 V20" stroke="#dcab6c" stroke-width="1.4"/></pattern>',
+    carrelage: (id) => `<pattern id="${id}" width="50" height="50" patternUnits="userSpaceOnUse">`
+        + '<rect width="50" height="50" fill="#f7e9b8"/>'
+        + '<rect width="25" height="25" fill="#eed895"/><rect x="25" y="25" width="25" height="25"'
+        + ' fill="#eed895"/></pattern>',
+    carreauxBleus: (id) => `<pattern id="${id}" width="34" height="34" patternUnits="userSpaceOnUse">`
+        + '<rect width="34" height="34" fill="#d6eaf2"/>'
+        + '<path d="M0 0 H34 M0 0 V34" stroke="#b3d2df" stroke-width="2"/></pattern>',
+    moquette: (id) => `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse">`
+        + '<rect width="12" height="12" fill="#cdd6f0"/>'
+        + '<path d="M0 12 L12 0" stroke="#bac5e6" stroke-width="1.5"/></pattern>',
+    lino: (id) => `<pattern id="${id}" width="30" height="30" patternUnits="userSpaceOnUse">`
+        + '<rect width="30" height="30" fill="#ead9f1"/>'
+        + '<circle cx="7" cy="9" r="1.3" fill="#d6bfe2"/><circle cx="21" cy="22" r="1.1" fill="#d6bfe2"/>'
+        + '<circle cx="24" cy="6" r=".9" fill="#cdb2dc"/></pattern>',
+    terre: (id) => `<pattern id="${id}" width="100" height="25" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="25" fill="#d7b48a"/>'
+        + '<path d="M0 12 H100" stroke="#c39a6c" stroke-width="3" stroke-dasharray="9 6"/></pattern>',
+    dalles: (id) => `<pattern id="${id}" width="50" height="50" patternUnits="userSpaceOnUse">`
+        + '<rect width="50" height="50" fill="#e4e0d6"/>'
+        + '<path d="M0 0 H50 M0 0 V50" stroke="#cbc4b4" stroke-width="2.5"/></pattern>'
 };
 
-/** Le sol de chaque lieu du catalogue : la matière, le fond, le motif. */
+/** Le sol de chaque lieu du catalogue. */
 export const SOLS = {
-    'la cour': ['herbe', '#cfe8ad', '#aed283'],
-    'le préau': ['beton', '#d6dce4', '#b9c1cc'],
-    'le hall': ['lamesV', '#e7a567', '#dd9452'],
-    'la salle de maths': ['carrelage', '#fbe6a2', '#e7c766'],
-    'le CDI': ['tapis', '#cdd6ef', '#b3bfe0'],
-    'le couloir': ['joints', '#e6e2d8', '#d3cdbe'],
-    'le bureau': ['lamesH', '#f7d7ab', '#eec28a'],
-    'le réfectoire': ['carrelage', '#fbe6a2', '#e7c766'],
-    'la cuisine': ['joints', '#c9dfe8', '#e6f2f6'],
-    'le gymnase': ['lamesH', '#f7d7ab', '#eec28a'],
-    'les vestiaires': ['beton', '#d6dce4', '#b9c1cc']
+    'la cour': 'herbe', 'le jardin': 'herbe', 'le préau': 'beton', 'le potager': 'terre',
+    'le hall': 'dalles', 'le couloir': 'dalles', 'la salle de sciences': 'carreauxBleus',
+    'la réserve': 'beton', 'le bureau': 'lames', 'le CDI': 'moquette',
+    'le réfectoire': 'carrelage', 'la cuisine': 'carreauxBleus', 'le gymnase': 'parquet',
+    'les vestiaires': 'beton', 'la salle de musique': 'parquet', 'le foyer': 'lino',
+    'la salle de spectacle': 'lames', 'la serre': 'carreauxBleus',
+    "la salle d'arts plastiques": 'carrelage', "l'infirmerie": 'carreauxBleus',
+    'la salle polyvalente': 'lames'
 };
 
-/** Le `background` CSS d'un lieu, prêt à poser sur une case. */
-export function fondDuLieu(nom) {
-    const s = SOLS[nom];
-    if (!s) return '#e9eef5';
-    return MATIERES[s[0]](s[1], s[2]);
+/** Une couleur pleine qui rappelle le sol — pour la pastille d'une carte. */
+export const TEINTES = {
+    herbe: '#bfe09a', beton: '#dadee3', parquet: '#e6ab6e', lames: '#f1c890',
+    carrelage: '#f2df9f', carreauxBleus: '#d6eaf2', moquette: '#cdd6f0', lino: '#ead9f1',
+    terre: '#d7b48a', dalles: '#e4e0d6'
+};
+
+export function teinteDuLieu(nom) {
+    return TEINTES[SOLS[nom]] || '#e9eef5';
 }
 
-/* ── LES MEUBLES ────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────── LE RELIEF ──
+//
+// Un meuble est une liste de formes vues de DESSUS ; `relief` leur donne une
+// ombre portée, une face avant de hauteur `z`, puis le dessus. Les DÉTAILS
+// (le grain du bois, les touches du piano) se posent sur le dessus, à plat.
 
-   Un repère n'est pas une légende : les indices disent « à côté du banc », et
-   l'élève doit pouvoir le MONTRER du doigt. */
-const DESSINS_OBJETS = {
-    'le marronnier':
-        '<path d="M18 36 h4 v-9 h-4 z" fill="#7a5230"/>'
-        + '<circle cx="13" cy="18" r="8" fill="#5f9e4a"/>'
-        + '<circle cx="27" cy="18" r="8" fill="#5f9e4a"/>'
-        + '<circle cx="20" cy="12" r="9" fill="#73b55b"/>',
-    'le tableau':
-        '<rect x="4" y="7" width="32" height="23" rx="2" fill="#2f5d4a" stroke="#1f3b2f"'
-        + ' stroke-width="2"/>'
-        + '<rect x="8" y="26" width="24" height="3" rx="1.5" fill="#c9a66b"/>'
-        + '<path d="M11 13 h9 M11 18 h14" stroke="#eaf3ee" stroke-width="2"'
-        + ' stroke-linecap="round"/>',
-    'la photocopieuse':
-        '<rect x="7" y="14" width="26" height="19" rx="3" fill="#dfe5ec" stroke="#6b7785"'
-        + ' stroke-width="2"/>'
-        + '<rect x="11" y="7" width="18" height="7" rx="2" fill="#aeb8c4"/>'
-        + '<rect x="12" y="24" width="16" height="7" rx="1.5" fill="#fff" stroke="#6b7785"'
-        + ' stroke-width="1.6"/>',
-    "le distributeur d'eau":
-        '<rect x="13" y="4" width="14" height="15" rx="3" fill="#60c6f0" stroke="#1d6b93"'
-        + ' stroke-width="2"/>'
-        + '<rect x="11" y="18" width="18" height="17" rx="3" fill="#eef4f8" stroke="#57707f"'
-        + ' stroke-width="2"/>'
-        + '<rect x="16" y="23" width="8" height="4" rx="1.5" fill="#57707f"/>',
-    "l'horloge":
-        '<circle cx="20" cy="20" r="15" fill="#fff" stroke="#3b2e22" stroke-width="2.6"/>'
-        + '<path d="M20 11 V20 L26 24" stroke="#3b2e22" stroke-width="2.6" fill="none"'
-        + ' stroke-linecap="round"/>',
-    'le banc':
-        '<rect x="4" y="14" width="32" height="5" rx="2" fill="#c08445"/>'
-        + '<rect x="4" y="21" width="32" height="5" rx="2" fill="#a86d33"/>'
-        + '<rect x="8" y="26" width="4" height="9" rx="1.5" fill="#5b4126"/>'
-        + '<rect x="28" y="26" width="4" height="9" rx="1.5" fill="#5b4126"/>'
+const R = (x, y, w, h, fill, rx = 4) => ({ t: 'rect', a: `x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"`, fill });
+const C = (cx, cy, r, fill) => ({ t: 'circle', a: `cx="${cx}" cy="${cy}" r="${r}"`, fill });
+const E = (cx, cy, rx, ry, fill) => ({ t: 'ellipse', a: `cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"`, fill });
+const P = (d, fill) => ({ t: 'path', a: `d="${d}"`, fill });
+
+function relief(formes, z, details = '') {
+    const tracer = (f, fill, trait) => `<${f.t} ${f.a} fill="${fill}"`
+        + (trait ? ` stroke="${trait}" stroke-width="1.6" stroke-linejoin="round"` : '') + '/>';
+    const ombre = `<g transform="translate(${(z * 0.55 + 2).toFixed(1)} ${(z * 0.8 + 2).toFixed(1)})"`
+        + ' opacity=".3" filter="url(#eqFlou)">'
+        + formes.map(f => tracer(f, '#3a2717')).join('') + '</g>';
+    const face = z > 0 ? `<g transform="translate(0 ${z})">`
+        + formes.map(f => tracer(f, sombre(f.fill, 0.3), sombre(f.fill, 0.55))).join('') + '</g>' : '';
+    const dessus = formes.map(f => tracer(f, f.fill, sombre(f.fill, 0.45))).join('');
+    return ombre + face + dessus + details;
+}
+
+/**
+ * LES MEUBLES. Chacun reçoit la largeur et la hauteur de sa boîte (100 pour
+ * une case, 200 pour deux) et dessine en coordonnées locales. On laisse en bas
+ * de la boîte la place de la face avant.
+ */
+const DESSINS = {
+    arbre: (w, h) => relief([C(w / 2 - 17, h / 2 - 6, 22, '#5e9f45'), C(w / 2 + 17, h / 2 - 6, 22, '#5e9f45'),
+        C(w / 2, h / 2 - 20, 25, '#73b657')], 10,
+        `<circle cx="${w / 2 - 6}" cy="${h / 2 - 28}" r="7" fill="#8fcb6f" opacity=".8"/>`),
+    buisson: (w, h) => relief([C(w / 2 - 14, h / 2, 18, '#4f9440'), C(w / 2 + 14, h / 2, 18, '#4f9440'),
+        C(w / 2, h / 2 - 12, 20, '#62a84f')], 7),
+    fontaine: (w, h) => relief([C(w / 2, h / 2 - 4, 32, '#cfd6dc')], 12,
+        `<circle cx="${w / 2}" cy="${h / 2 - 4}" r="23" fill="#7cc7ea"/>`
+        + `<circle cx="${w / 2}" cy="${h / 2 - 4}" r="6" fill="#e9eef2" stroke="#9aa7b2" stroke-width="1.5"/>`
+        + `<path d="M${w / 2 - 12} ${h / 2 - 12} q4 -3 8 0" stroke="#fff" stroke-width="2" fill="none"/>`),
+    poteau: (w, h) => relief([R(w / 2 - 13, h / 2 - 22, 26, 26, '#cdd1d6', 3)], 20),
+    plante: (w, h) => relief([P(`M${w / 2 - 16} ${h / 2 - 2} h32 l-5 26 h-22 z`, '#d1784c')], 8)
+        + relief([C(w / 2 - 12, h / 2 - 12, 13, '#4fa25a'), C(w / 2 + 12, h / 2 - 12, 13, '#4fa25a'),
+            C(w / 2, h / 2 - 24, 15, '#62b86b')], 5),
+    table: (w, h) => relief([R(12, 14, w - 24, h - 42, '#c78d55', 6)], 12,
+        `<path d="M24 ${h / 2 - 10} H${w - 24} M30 ${h / 2 + 4} H${w - 40}" stroke="#b07740" stroke-width="2" opacity=".7"/>`),
+    paillasse: (w, h) => relief([R(8, 12, w - 16, h - 40, '#eef2f5', 5)], 16,
+        `<rect x="${w / 2 - 16}" y="22" width="32" height="22" rx="4" fill="#a9bfcf" stroke="#7d97aa" stroke-width="1.5"/>`
+        + `<path d="M${w / 2} 22 v-6" stroke="#7d97aa" stroke-width="3"/>`
+        + `<circle cx="28" cy="${h / 2 - 2}" r="6" fill="#f2b84b"/><circle cx="${w - 28}" cy="${h / 2 - 2}" r="6" fill="#7ac36a"/>`),
+    armoire: (w, h) => relief([R(12, 8, w - 24, 46, '#a9774b', 4)], 30,
+        `<path d="M${w / 2} 12 v38" stroke="#7d5432" stroke-width="2"/>`
+        + `<circle cx="${w / 2 - 6}" cy="31" r="2.5" fill="#f3d59b"/><circle cx="${w / 2 + 6}" cy="31" r="2.5" fill="#f3d59b"/>`),
+    carton: (w, h) => relief([R(w / 2 - 30, h / 2 - 32, 60, 46, '#d8ad72', 2)], 18,
+        `<path d="M${w / 2} ${h / 2 - 32} v46" stroke="#f3e0b8" stroke-width="7"/>`),
+    casier: (w, h) => relief([R(10, 10, w - 20, 40, '#7aa7cc', 3)], 30,
+        `<path d="M${w / 2 - 13} 12 v36 M${w / 2 + 13} 12 v36" stroke="#55809f" stroke-width="2"/>`
+        + `<path d="M${w / 2 - 33} 20 h10 M${w / 2 - 6} 20 h12 M${w / 2 + 22} 20 h10" stroke="#55809f" stroke-width="2"/>`),
+    bureau: (w, h) => relief([R(10, 14, w - 20, h - 46, '#b98653', 5)], 13,
+        `<rect x="${w / 2 - 22}" y="22" width="26" height="18" rx="2" fill="#fafafa" stroke="#c5ccd3" stroke-width="1.5"/>`
+        + `<rect x="${w / 2 + 10}" y="20" width="14" height="22" rx="2" fill="#3c4a5a"/>`),
+    etagere: (w, h) => relief([R(8, 10, w - 16, 34, '#b17b49', 3)], 32,
+        [0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${14 + i * ((w - 28) / 7)}" y="14" width="${(w - 28) / 7 - 2}" height="26"`
+            + ` rx="1.5" fill="${['#e05252', '#4f8fd6', '#f2b84b', '#5fb36f', '#a46bd6', '#ef8a3c', '#3fb3b0'][i]}"/>`).join('')),
+    four: (w, h) => relief([R(14, 10, w - 28, h - 40, '#d9dee3', 5)], 20,
+        [[0.35, 0.33], [0.65, 0.33], [0.35, 0.62], [0.65, 0.62]].map(([a, b]) =>
+            `<circle cx="${w * a}" cy="${10 + (h - 40) * b}" r="9" fill="#3a3f46"/>`
+            + `<circle cx="${w * a}" cy="${10 + (h - 40) * b}" r="4" fill="#ef6b3a"/>`).join('')),
+    frigo: (w, h) => relief([R(w / 2 - 30, 8, 60, 50, '#f1f5f8', 6)], 34,
+        `<path d="M${w / 2 + 20} 18 v26" stroke="#9aa7b2" stroke-width="3" stroke-linecap="round"/>`),
+    distributeur: (w, h) => relief([R(w / 2 - 22, h / 2 - 16, 44, 34, '#e9eef2', 5)], 18,
+        `<circle cx="${w / 2}" cy="${h / 2 - 1}" r="13" fill="#8fd3f4" stroke="#4aa3cf" stroke-width="2"/>`),
+    cage: (w, h) => relief([R(10, 16, w - 20, 30, '#e6e9ec', 3)], 12,
+        `<path d="M14 20 H${w - 14} M14 30 H${w - 14} M14 40 H${w - 14}` + [...Array(8).keys()].map(i =>
+            ` M${14 + i * (w - 28) / 7} 18 V44`).join('') + '" stroke="#b9c1c9" stroke-width="1.2"/>'
+        + `<path d="M12 46 V16 H${w - 12} V46" stroke="#e05252" stroke-width="5" fill="none" stroke-linejoin="round"/>`),
+    piano: (w, h) => relief([R(10, 8, w - 20, h - 36, '#2e2a35', 6)], 20,
+        `<rect x="18" y="${h - 46}" width="${w - 36}" height="14" fill="#fbfbf8" stroke="#555" stroke-width="1"/>`
+        + [...Array(Math.floor((w - 40) / 12)).keys()].filter(i => i % 7 !== 2 && i % 7 !== 6).map(i =>
+            `<rect x="${24 + i * 12}" y="${h - 46}" width="6" height="8" fill="#222"/>`).join('')),
+    batterie: (w, h) => relief([C(w / 2, h / 2 - 2, 22, '#d64f4f'), C(w / 2 - 28, h / 2 - 16, 12, '#ece4d6'),
+        C(w / 2 + 28, h / 2 - 16, 12, '#ece4d6')], 10,
+        `<circle cx="${w / 2}" cy="${h / 2 - 2}" r="14" fill="#f4ede1"/>`
+        + `<ellipse cx="${w / 2 + 30}" cy="${h / 2 + 18}" rx="13" ry="6" fill="#e8c35a" stroke="#b8902e" stroke-width="1.5"/>`),
+    babyfoot: (w, h) => relief([R(12, 12, w - 24, h - 42, '#6b4a2b', 4)], 16,
+        `<rect x="18" y="18" width="${w - 36}" height="${h - 54}" fill="#3b9a5d"/>`
+        + [0.3, 0.5, 0.7].map(a => `<path d="M8 ${12 + (h - 42) * a} H${w - 8}" stroke="#c9ced3" stroke-width="2.5"/>`).join('')),
+    chevalet: (w, h) => `<path d="M${w / 2 - 22} ${h - 18} L${w / 2} 14 L${w / 2 + 22} ${h - 18}" stroke="#8a5b34"`
+        + ' stroke-width="4" fill="none" stroke-linecap="round"/>'
+        + relief([R(w / 2 - 26, 18, 52, 40, '#fdfcf8', 2)], 5,
+            `<circle cx="${w / 2 - 8}" cy="34" r="8" fill="#f2b84b"/><path d="M${w / 2 - 20} 52 q14 -16 40 -6" stroke="#4f8fd6" stroke-width="4" fill="none"/>`),
+    bac: (w, h) => relief([R(12, 10, w - 24, h - 38, '#8b5b36', 4)], 13,
+        `<rect x="19" y="17" width="${w - 38}" height="${h - 52}" rx="2" fill="#6c4a2e"/>`
+        + [0.3, 0.5, 0.7].map(a => `<circle cx="${w * a}" cy="${h / 2 - 8}" r="5" fill="#6fbf5a"/>`).join('')),
+    banc: (w, h) => relief([R(8, h / 2 - 20, w - 16, 14, '#c58a49', 3), R(8, h / 2 - 3, w - 16, 14, '#b47a3b', 3)], 7),
+    marelle: (w, h) => `<g stroke="#fff" stroke-width="3" fill="rgba(255,255,255,.18)" opacity=".95">`
+        + `<rect x="${w / 2 - 15}" y="${h - 34}" width="30" height="24"/>`
+        + `<rect x="${w / 2 - 30}" y="${h - 58}" width="30" height="24"/><rect x="${w / 2}" y="${h - 58}" width="30" height="24"/>`
+        + `<rect x="${w / 2 - 15}" y="${h - 82}" width="30" height="24"/></g>`
+        + `<text x="${w / 2}" y="${h - 16}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui">1</text>`
+        + `<text x="${w / 2}" y="${h - 64}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui">4</text>`,
+    pouf: (w, h) => relief([C(w / 2, h / 2 - 4, 25, '#e8708b')], 10,
+        `<ellipse cx="${w / 2 - 8}" cy="${h / 2 - 13}" rx="9" ry="5" fill="#f6a8ba"/>`),
+    chaise: (w, h) => relief([R(w / 2 - 20, h / 2 - 14, 40, 34, '#4f8fc1', 5)], 8)
+        + relief([R(w / 2 - 20, h / 2 - 30, 40, 9, '#3f78a6', 3)], 18),
+    tabouret: (w, h) => relief([C(w / 2, h / 2 - 4, 17, '#e3a24b')], 12),
+    escabeau: (w, h) => relief([R(w / 2 - 18, 12, 36, h - 42, '#c9d1d8', 3)], 10,
+        `<path d="M${w / 2 - 14} 30 h28 M${w / 2 - 14} 46 h28" stroke="#8d99a5" stroke-width="3"/>`),
+    canape: (w, h) => (w >= h
+        ? relief([R(10, 22, w - 20, h - 52, '#6f90d8', 8)], 10)
+        + relief([R(10, 8, w - 20, 16, '#5a7cc4', 6), R(6, 14, 16, h - 44, '#5a7cc4', 6),
+            R(w - 22, 14, 16, h - 44, '#5a7cc4', 6)], 18)
+        : relief([R(22, 10, w - 52, h - 30, '#6f90d8', 8)], 10)
+        + relief([R(8, 10, 16, h - 30, '#5a7cc4', 6)], 18)),
+    tapis: (w, h) => relief([R(10, 10, w - 20, h - 22, '#d96d4b', 6)], 2,
+        `<rect x="18" y="18" width="${w - 36}" height="${h - 38}" rx="4" fill="none" stroke="#f3c26b" stroke-width="3" stroke-dasharray="7 5"/>`),
+    tapisGym: (w, h) => relief([R(8, 12, w - 16, h - 28, '#3f80d9', 5)], 5,
+        (w >= h ? `<path d="M${w / 2} 14 V${h - 18}" stroke="#2f62ad" stroke-width="2"/>`
+            : `<path d="M10 ${h / 2} H${w - 10}" stroke="#2f62ad" stroke-width="2"/>`)),
+    estrade: (w, h) => relief([R(6, 8, w - 12, h - 24, '#a86d3f', 3)], 11,
+        [...Array(Math.floor((w - 12) / 22)).keys()].map(i =>
+            `<path d="M${6 + (i + 1) * 22} 10 V${h - 18}" stroke="#8d5a32" stroke-width="1.4"/>`).join('')),
+    lit: (w, h) => relief([R(12, 8, w - 24, h - 26, '#f3f5f8', 6)], 11,
+        `<rect x="20" y="14" width="${w - 40}" height="22" rx="7" fill="#ffffff" stroke="#c9d1da" stroke-width="1.5"/>`
+        + `<rect x="14" y="${h * 0.38}" width="${w - 28}" height="${h * 0.62 - 20}" rx="5" fill="#8fc3e9"/>`)
 };
 
-/** Le meuble d'un repère, dans un carré de la taille demandée. */
-export function meubleSvg(nom, taille = 40) {
-    const d = DESSINS_OBJETS[nom];
+export const MEUBLES_DESSINES = Object.keys(DESSINS);
+
+/** Un meuble seul, dans un carré — pour la carte d'un indice. */
+export function meubleSvg(type, taille = 40) {
+    const d = DESSINS[type];
     if (!d) return '';
-    return `<svg viewBox="0 0 40 40" width="${taille}" height="${taille}"`
-        + ` role="img" aria-label="${nom}">${d}</svg>`;
+    return `<svg viewBox="-6 -6 112 116" width="${taille}" height="${taille}" role="img"`
+        + ` aria-label="${(MEUBLES[type] || {}).un || type}">${FILTRE}`
+        // LA MARELLE EST PEINTE EN BLANC SUR LE SOL : sans son herbe, la carte
+        // montrait un carré vide.
+        + (type === 'marelle' ? '<rect x="-6" y="-6" width="112" height="116" rx="14" fill="#9fcf78"/>' : '')
+        + `${d(100, 100)}</svg>`;
 }
 
-/* ── LES VISAGES ────────────────────────────────────────────────────────────
+/** Une fenêtre, pour la carte « devant une fenêtre ». */
+export function fenetreSvg(taille = 40) {
+    return `<svg viewBox="0 0 40 40" width="${taille}" height="${taille}" role="img" aria-label="une fenêtre">`
+        + '<rect x="4" y="5" width="32" height="30" rx="3" fill="#f5efe4" stroke="#6d5c48" stroke-width="2"/>'
+        + '<rect x="8" y="9" width="24" height="22" fill="#bfe6f7"/>'
+        + '<path d="M20 9 V31 M8 20 H32" stroke="#fff" stroke-width="2.5"/>'
+        + '<path d="M11 13 l6 -2" stroke="#fff" stroke-width="2" opacity=".8"/></svg>';
+}
 
-   Huit prénoms, huit visages, et la table est FIXE : le même prénom porte
-   toujours le même visage, dans la case comme sur la carte d'indice. Deux
-   dessins différents pour la même personne, et l'indice ne dirait plus rien. */
+const FILTRE = '<defs><filter id="eqFlou" x="-30%" y="-30%" width="160%" height="160%">'
+    + '<feGaussianBlur stdDeviation="2.4"/></filter></defs>';
+
+// ────────────────────────────────────────────────────────────── LE PLAN ─────
+
+/** Les arêtes du plan : entre deux pièces différentes, ou au bord. */
+function aretes(scene) {
+    const n = scene.taille, out = [];
+    const dehors = new Set(scene.dehors || []);
+    const genre = (a, b) => (b === null ? (dehors.has(a) ? 'haie' : 'mur')
+        : (dehors.has(a) && dehors.has(b) ? 'ligne' : 'mur'));
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const L = scene.plan[r][c];
+        if (r === 0) out.push({ x1: c, y1: 0, x2: c + 1, y2: 0, genre: genre(L, null), bord: 'n', r, c });
+        if (c === 0) out.push({ x1: 0, y1: r, x2: 0, y2: r + 1, genre: genre(L, null), bord: 'o', r, c });
+        if (r === n - 1) out.push({ x1: c, y1: n, x2: c + 1, y2: n, genre: genre(L, null), bord: 's', r, c });
+        if (c === n - 1) out.push({ x1: n, y1: r, x2: n, y2: r + 1, genre: genre(L, null), bord: 'e', r, c });
+        if (c + 1 < n && scene.plan[r][c + 1] !== L) {
+            out.push({ x1: c + 1, y1: r, x2: c + 1, y2: r + 1, genre: genre(L, scene.plan[r][c + 1]),
+                paire: [L, scene.plan[r][c + 1]].sort().join('') });
+        }
+        if (r + 1 < n && scene.plan[r + 1][c] !== L) {
+            out.push({ x1: c, y1: r + 1, x2: c + 1, y2: r + 1, genre: genre(L, scene.plan[r + 1][c]),
+                paire: [L, scene.plan[r + 1][c]].sort().join('') });
+        }
+    }
+    return out;
+}
+
+/**
+ * LES PORTES : une par paire de pièces voisines, au milieu de leur mur commun.
+ *
+ * Elles ne jouent aucun rôle dans l'énigme — et c'est voulu : un plan sans
+ * porte est une boîte de cases, un plan avec portes est un bâtiment.
+ */
+export function portesDuPlan(scene) {
+    const parPaire = new Map();
+    for (const a of aretes(scene)) {
+        if (!a.paire || a.genre !== 'mur') continue;
+        if (!parPaire.has(a.paire)) parPaire.set(a.paire, []);
+        parPaire.get(a.paire).push(a);
+    }
+    return [...parPaire.values()].map(l => l[Math.floor((l.length - 1) / 2)]);
+}
+
+/** Recolle les segments qui se suivent sur la même droite, pour un mur sans couture. */
+function recoller(segs) {
+    const cle = (s) => (s.y1 === s.y2 ? `h${s.y1}` : `v${s.x1}`);
+    const groupes = new Map();
+    for (const s of segs) {
+        const k = cle(s) + s.genre;
+        if (!groupes.has(k)) groupes.set(k, []);
+        groupes.get(k).push(s);
+    }
+    const out = [];
+    for (const l of groupes.values()) {
+        const horiz = l[0].y1 === l[0].y2;
+        l.sort((a, b) => (horiz ? a.x1 - b.x1 : a.y1 - b.y1));
+        let cur = { ...l[0] };
+        for (const s of l.slice(1)) {
+            if (horiz ? s.x1 === cur.x2 : s.y1 === cur.y2) { cur.x2 = s.x2; cur.y2 = s.y2; } else { out.push(cur); cur = { ...s }; }
+        }
+        out.push(cur);
+    }
+    return out;
+}
+
+/** L'étiquette d'une pièce : la première case sans meuble, en lisant de haut en bas. */
+export function caseDeLEtiquette(scene, L) {
+    const n = scene.taille;
+    let secours = null;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        if (scene.plan[r][c] !== L) continue;
+        if (!secours) secours = { r, c };
+        const libre = !scene.meubles.some(x => x.cases.some(([a, b]) => a === r && b === c));
+        if (libre) return { r, c };
+    }
+    return secours;
+}
+
+/**
+ * LE PLAN ENTIER, en SVG.
+ *
+ * @param {object} scene
+ * @param {object} [opts]
+ * @param {string} [opts.surligner]  la lettre d'une pièce à entourer (celle de l'objet)
+ * @param {{r:number,c:number}} [opts.objet]  où dessiner l'objet retrouvé
+ */
+export function planSvg(scene, opts = {}) {
+    const n = scene.taille, W = n * U + 2 * MARGE;
+    const X = (v) => MARGE + v * U;
+    const lettres = [...new Set(scene.plan.join(''))];
+    const id = (L) => `eqSol-${scene.id}-${L}`;
+    let defs = FILTRE.replace('</defs>', '');
+    for (const L of lettres) defs += MOTIFS[SOLS[scene.lieux[L]] || 'dalles'](id(L));
+    defs += '</defs>';
+
+    // LES SOLS, case par case.
+    let sols = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        sols += `<rect x="${X(c)}" y="${X(r)}" width="${U}" height="${U}" fill="url(#${id(scene.plan[r][c])})"/>`;
+    }
+    // UN VOILE DOUX DANS LES PIÈCES : le sol est plus sombre près des murs,
+    // comme sous un plafond. C'est ce qui « creuse » les pièces.
+    let voile = '';
+    for (const L of lettres) {
+        if ((scene.dehors || []).includes(L)) continue;
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+            if (scene.plan[r][c] !== L) continue;
+            const haut = r === 0 || scene.plan[r - 1][c] !== L;
+            const gauche = c === 0 || scene.plan[r][c - 1] !== L;
+            if (haut) voile += `<rect x="${X(c)}" y="${X(r)}" width="${U}" height="16" fill="url(#eqVoileH)"/>`;
+            if (gauche) voile += `<rect x="${X(c)}" y="${X(r)}" width="16" height="${U}" fill="url(#eqVoileG)"/>`;
+        }
+    }
+    defs = defs.replace('</defs>', '<linearGradient id="eqVoileH" x1="0" y1="0" x2="0" y2="1">'
+        + '<stop offset="0" stop-color="#3a2717" stop-opacity=".22"/><stop offset="1" stop-color="#3a2717" stop-opacity="0"/>'
+        + '</linearGradient><linearGradient id="eqVoileG" x1="0" y1="0" x2="1" y2="0">'
+        + '<stop offset="0" stop-color="#3a2717" stop-opacity=".16"/><stop offset="1" stop-color="#3a2717" stop-opacity="0"/>'
+        + '</linearGradient></defs>');
+
+    // LES MEUBLES, du haut vers le bas : la face d'un meuble passe devant celui de derrière.
+    const meubles = scene.meubles.slice().sort((a, b) => Math.max(...a.cases.map(q => q[0]))
+        - Math.max(...b.cases.map(q => q[0])))
+        .map(x => {
+            const rs = x.cases.map(q => q[0]), cs = x.cases.map(q => q[1]);
+            const r0 = Math.min(...rs), c0 = Math.min(...cs);
+            const w = (Math.max(...cs) - c0 + 1) * U, h = (Math.max(...rs) - r0 + 1) * U;
+            return `<g transform="translate(${X(c0)} ${X(r0)})" data-meuble="${x.m}">${DESSINS[x.m](w, h)}</g>`;
+        }).join('');
+
+    // LES MURS : la face (décalée vers le bas), puis le dessus, chacun cerné.
+    const portes = portesDuPlan(scene);
+    const estPorte = (a) => portes.some(p => p.x1 === a.x1 && p.y1 === a.y1 && p.x2 === a.x2 && p.y2 === a.y2);
+    const toutes = aretes(scene);
+    const murs = recoller(toutes.filter(a => a.genre === 'mur' && !estPorte(a)));
+    const haies = recoller(toutes.filter(a => a.genre === 'haie'));
+    const lignes = recoller(toutes.filter(a => a.genre === 'ligne'));
+    const trait = (s, dy = 0) => `M${X(s.x1)} ${X(s.y1) + dy} L${X(s.x2)} ${X(s.y2) + dy}`;
+    const ep = (s) => (s.paire ? 11 : 15);
+    const couche = (segs, dy, couleur, bord, plus = 0) => segs.map(s =>
+        `<path d="${trait(s, dy)}" stroke="${bord}" stroke-width="${ep(s) + 3 + plus}" stroke-linecap="square"/>`).join('')
+        + segs.map(s => `<path d="${trait(s, dy)}" stroke="${couleur}" stroke-width="${ep(s) + plus}" stroke-linecap="square"/>`).join('');
+    const H = 10;
+    const ombreMurs = `<g opacity=".28" filter="url(#eqFlou)" transform="translate(6 ${H + 4})">`
+        + murs.map(s => `<path d="${trait(s)}" stroke="#2b1d10" stroke-width="${ep(s)}" stroke-linecap="square"/>`).join('') + '</g>';
+    const dessinMurs = ombreMurs + couche(murs, H, '#c3b39d', '#6d5c48') + couche(murs, 0, '#f6f0e5', '#6d5c48');
+    const dessinHaies = `<g opacity=".25" filter="url(#eqFlou)" transform="translate(5 9)">`
+        + haies.map(s => `<path d="${trait(s)}" stroke="#203b14" stroke-width="15" stroke-linecap="round"/>`).join('') + '</g>'
+        + couche(haies, 6, '#4f8a39', '#2f5a22') + couche(haies, 0, '#73b04f', '#3d6f2b')
+        + haies.map(s => `<path d="${trait(s)}" stroke="#93cc6b" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 13"/>`).join('');
+    const dessinLignes = lignes.map(s => `<path d="${trait(s)}" stroke="#ffffff" stroke-width="4"`
+        + ' stroke-dasharray="12 9" opacity=".9"/>').join('');
+
+    // LES PORTES : un seuil de bois et le quart de cercle du battant.
+    const dessinPortes = portes.map(p => {
+        const horiz = p.y1 === p.y2;
+        const x = X(p.x1), y = X(p.y1);
+        return horiz
+            ? `<rect x="${x + 18}" y="${y - 5}" width="${U - 36}" height="10" fill="#c89a62" stroke="#8a643a" stroke-width="1.5"/>`
+
+            : `<rect x="${x - 5}" y="${y + 18}" width="10" height="${U - 36}" fill="#c89a62" stroke="#8a643a" stroke-width="1.5"/>`;
+    }).join('');
+
+    // LES FENÊTRES : un vitrage bleu posé dans le mur extérieur.
+    const dessinFenetres = (scene.fenetres || []).map(f => {
+        const [r, c] = f.case;
+        const horiz = f.cote === 'n' || f.cote === 's';
+        const x = horiz ? X(c) + 22 : X(f.cote === 'o' ? 0 : n) - 5;
+        const y = horiz ? X(f.cote === 'n' ? 0 : n) - 5 : X(r) + 22;
+        const w = horiz ? U - 44 : 10, h = horiz ? 10 : U - 44;
+        return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#bfe6f7" stroke="#4d7f99" stroke-width="2"/>`
+            + (horiz ? `<path d="M${x + w / 2} ${y} v${h}" stroke="#fff" stroke-width="2"/>`
+                : `<path d="M${x} ${y + h / 2} h${w}" stroke="#fff" stroke-width="2"/>`)
+            + `<g data-fenetre="${r}.${c}"></g>`;
+    }).join('');
+
+    // LES NOMS DES PIÈCES, en haut d'une case libre de chacune.
+    const etiquettes = lettres.map(L => {
+        const p = caseDeLEtiquette(scene, L);
+        const nom = scene.lieux[L];
+        // UN NOM LONG DÉBORDE SUR LA CASE VOISINE quand elle est de la même
+        // pièce : « la salle d'arts plastiques » écrasée dans une seule case
+        // ne se lisait plus (planche du 13 décembre).
+        const voisine = p.c + 1 < n && scene.plan[p.r][p.c + 1] === L;
+        const largeur = Math.min(voisine ? 2 * U - 16 : U - 10, nom.length * 7 + 16);
+        const x = X(p.c) + 6, y = X(p.r) + 10;
+        return `<g data-etiquette="${L}"><rect x="${x}" y="${y}" width="${largeur}" height="19" rx="9.5"`
+            + ' fill="#fffdf8" fill-opacity=".92" stroke="#6d5c48" stroke-width="1.2"/>'
+            + `<text x="${x + largeur / 2}" y="${y + 13.5}" text-anchor="middle" font-family="system-ui, sans-serif"`
+            + ` font-size="12" font-weight="700" fill="#3d2f22"`
+            + (nom.length * 7 + 16 > largeur ? ` textLength="${largeur - 10}" lengthAdjust="spacingAndGlyphs"` : '')
+            + `>${nom}</text></g>`;
+    }).join('');
+
+    // LA PIÈCE DE L'OBJET, entourée d'orange quand on l'a trouvée.
+    let surligne = '';
+    if (opts.surligner) {
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+            if (scene.plan[r][c] === opts.surligner) {
+                surligne += `<rect x="${X(c)}" y="${X(r)}" width="${U}" height="${U}" fill="#f97316" fill-opacity=".16"/>`;
+            }
+        }
+        surligne += toutes.filter(a => {
+            if (a.paire) return a.paire.includes(opts.surligner);
+            return scene.plan[a.r][a.c] === opts.surligner;
+        }).map(a => `<path d="${trait(a)}" stroke="#ea580c" stroke-width="5" stroke-dasharray="10 6" stroke-linecap="round"/>`).join('');
+    }
+    let objet = '';
+    if (opts.objet) {
+        const cx = X(opts.objet.c) + U / 2, cy = X(opts.objet.r) + U / 2;
+        objet = `<g data-objet>${'<ellipse cx="' + (cx + 4) + '" cy="' + (cy + 30) + '" rx="18" ry="6" fill="#3a2717" opacity=".25"/>'}`
+            + `<path d="M${cx} ${cy + 28} C ${cx - 26} ${cy} ${cx - 24} ${cy - 30} ${cx} ${cy - 30}`
+            + ` C ${cx + 24} ${cy - 30} ${cx + 26} ${cy} ${cx} ${cy + 28} Z" fill="#f97316" stroke="#9a3412" stroke-width="2.5"/>`
+            + `<circle cx="${cx}" cy="${cy - 8}" r="10" fill="#fff7ed"/>`
+            + `<path d="M${cx} ${cy - 15} l2 5 5 .5 -4 3.5 1.2 5 -4.2 -2.6 -4.2 2.6 1.2 -5 -4 -3.5 5 -.5z" fill="#f59e0b"/></g>`;
+    }
+
+    return `<svg class="eq-plan" viewBox="0 0 ${W} ${W}" role="img" aria-label="Le plan : ${scene.titre}"`
+        + ' preserveAspectRatio="xMidYMid meet">'
+        + defs
+        + `<rect x="0" y="0" width="${W}" height="${W}" rx="10" fill="#e9dfcf"/>`
+        + sols + voile + dessinLignes + surligne + dessinPortes + meubles
+        + dessinHaies + dessinMurs + dessinFenetres + etiquettes + objet + '</svg>';
+}
+
+/** La part du plan occupée par la marge, en pour cent — pour poser la grille de clics. */
+export function margeEnPourcent(scene) {
+    return (MARGE / (scene.taille * U + 2 * MARGE)) * 100;
+}
+
+/** Les cases d'où l'on ne peut pas se tenir — l'écran les rend non cliquables. */
+export function casesBloquees(scene) {
+    const n = scene.taille, out = [];
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (estBloquee(scene, r, c)) out.push({ r, c });
+    return out;
+}
+
+// ─────────────────────────────────────────────────────────── LES VISAGES ────
+//
+// Huit prénoms, huit visages, et la table est FIXE : le même prénom porte
+// toujours le même visage, dans la case comme sur la carte.
+
 export const VISAGES = {
     'Léa':    { peau: '#e0a97b', cheveux: '#1f1a16', coupe: 'boucles', haut: '#a855f7' },
     'Malik':  { peau: '#8d5524', cheveux: '#18120d', coupe: 'court',   haut: '#0ea5e9' },
@@ -140,7 +503,6 @@ export const VISAGES = {
     'Noé':    { peau: '#f3c89d', cheveux: '#5c3a1e', coupe: 'court',   haut: '#f59e0b' }
 };
 
-/** Le fond pâle d'un portrait — il reprend la couleur du haut, en très clair. */
 const PALE = {
     '#a855f7': '#f3e8ff', '#0ea5e9': '#e0f2fe', '#ef4444': '#fee2e2',
     '#3b82f6': '#dbeafe', '#10b981': '#d1fae5', '#64748b': '#e9eef3',
@@ -177,173 +539,27 @@ export function portraitSvg(nom, taille = 48) {
         + '<circle cx="20.5" cy="24.5" r="1.5" fill="#20160f"/>'
         + '<circle cx="27.5" cy="24.5" r="1.5" fill="#20160f"/>'
         + '<path d="M21 29.5 Q24 31.8 27 29.5" stroke="#20160f" stroke-width="1.5"'
-        + ' fill="none" stroke-linecap="round"/>'
-        + '</svg>';
-}
-
-/* ── LES SYMBOLES DES INDICES ───────────────────────────────────────────────
-
-   Onze types d'indices, onze symboles. La liste est close et une épreuve le
-   garde : un type d'indice sans dessin donnerait une carte muette, et l'élève
-   croirait l'indice moins important que les autres. */
-const CADRE = 'width="34" height="26" viewBox="0 0 34 26"';
-const ENCRE = '#475569';
-
-const SYMBOLES = {
-    // LA LETTRE EST À CÔTÉ DE LA FLÈCHE, PAS SOUS ELLE. Écrite sous la pointe,
-    // sa ligne de base tombait au ras du cadre et le N se voyait coupé en deux
-    // — vu sur la capture, pas dans un compteur.
-    nord: `<svg ${CADRE}><path d="M12 21 V6 M7 11 L12 6 L17 11" stroke="${ENCRE}"`
-        + ' stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-        + `<text x="25" y="18" text-anchor="middle" font-family="system-ui" font-size="11"`
-        + ` font-weight="800" fill="${ENCRE}">N</text></svg>`,
-    sud: `<svg ${CADRE}><path d="M12 5 V20 M7 15 L12 20 L17 15" stroke="${ENCRE}"`
-        + ' stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-        + `<text x="25" y="18" text-anchor="middle" font-family="system-ui" font-size="11"`
-        + ` font-weight="800" fill="${ENCRE}">S</text></svg>`,
-    est: `<svg ${CADRE}><path d="M4 10 H18 M14 5 L19 10 L14 15" stroke="${ENCRE}"`
-        + ' stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-        + `<text x="27" y="15" text-anchor="middle" font-family="system-ui" font-size="11"`
-        + ` font-weight="800" fill="${ENCRE}">E</text></svg>`,
-    ouest: `<svg ${CADRE}><path d="M19 10 H5 M9 5 L4 10 L9 15" stroke="${ENCRE}"`
-        + ' stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-        + `<text x="27" y="15" text-anchor="middle" font-family="system-ui" font-size="11"`
-        + ` font-weight="800" fill="${ENCRE}">O</text></svg>`,
-    // LES PAS COMPTÉS : le nombre posé sur une piste en pointillé. C'est le
-    // symbole le plus employé du jeu, et celui qu'on lit le plus vite.
-    pas: (n) => `<svg ${CADRE}><text x="17" y="15" text-anchor="middle"`
-        + ' font-family="system-ui" font-size="14" font-weight="800" fill="#334155">'
-        + `${n}</text><path d="M4 21 h26" stroke="#94a3b8" stroke-width="2"`
-        + ' stroke-linecap="round" stroke-dasharray="2 4"/></svg>',
-    cote: `<svg ${CADRE}><rect x="4" y="8" width="11" height="11" rx="2" fill="none"`
-        + ` stroke="${ENCRE}" stroke-width="2"/><rect x="19" y="8" width="11" height="11"`
-        + ` rx="2" fill="none" stroke="${ENCRE}" stroke-width="2"/></svg>`,
-    pasCote: `<svg ${CADRE}><rect x="4" y="8" width="11" height="11" rx="2" fill="none"`
-        + ' stroke="#94a3b8" stroke-width="2"/><rect x="19" y="8" width="11" height="11"'
-        + ' rx="2" fill="none" stroke="#94a3b8" stroke-width="2"/>'
-        + '<path d="M9 22 L25 5" stroke="#be123c" stroke-width="2.4"'
-        + ' stroke-linecap="round"/></svg>',
-    memeLieu: `<svg ${CADRE}><path d="M5 13 L17 4 L29 13 V22 H5 Z" fill="none"`
-        + ` stroke="${ENCRE}" stroke-width="2" stroke-linejoin="round"/>`
-        + `<path d="M11 17 h12" stroke="${ENCRE}" stroke-width="2" stroke-linecap="round"/>`
-        + `<path d="M11 21 h12" stroke="${ENCRE}" stroke-width="2"`
-        + ' stroke-linecap="round"/></svg>',
-    pasMemeLieu: `<svg ${CADRE}><path d="M5 13 L17 4 L29 13 V22 H5 Z" fill="none"`
-        + ' stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/>'
-        + '<path d="M8 22 L26 5" stroke="#be123c" stroke-width="2.4"'
-        + ' stroke-linecap="round"/></svg>',
-    bord: `<svg ${CADRE}><rect x="5" y="4" width="24" height="18" rx="2" fill="none"`
-        + ' stroke="#cbd5e1" stroke-width="2"/>'
-        + `<path d="M5 4 H29 M5 22 H29 M5 4 V22 M29 4 V22" stroke="${ENCRE}"`
-        + ' stroke-width="3" stroke-linecap="round" stroke-dasharray="5 7"/></svg>',
-    pasBord: `<svg ${CADRE}><rect x="5" y="4" width="24" height="18" rx="2" fill="none"`
-        + ' stroke="#cbd5e1" stroke-width="2"/>'
-        + `<rect x="12" y="9" width="10" height="8" rx="1.5" fill="${ENCRE}"/></svg>`,
-    plusPres: `<svg ${CADRE}><text x="17" y="18" text-anchor="middle"`
-        + ` font-family="system-ui" font-size="16" font-weight="800" fill="${ENCRE}">`
-        + '&lt;</text></svg>',
-    versLieu: `<svg ${CADRE}><path d="M5 13 H25 M21 8 L26 13 L21 18" stroke="${ENCRE}"`
-        + ' stroke-width="2.2" fill="none" stroke-linecap="round"'
-        + ' stroke-linejoin="round"/></svg>',
-    pasLieu: `<svg ${CADRE}><path d="M5 13 H25" stroke="#94a3b8" stroke-width="2.2"`
-        + ' stroke-linecap="round"/><path d="M9 21 L25 5" stroke="#be123c"'
-        + ' stroke-width="2.4" stroke-linecap="round"/></svg>'
-};
-
-
-
-/** L'étiquette d'un lieu, telle qu'elle se pose sur le plan et sur une carte. */
-export function etiquetteLieu(nom) {
-    return `<span class="eq-tag">${nom}</span>`;
+        + ' fill="none" stroke-linecap="round"/></svg>';
 }
 
 /**
- * LA VIGNETTE D'UN INDICE : les visages, l'objet, le symbole — dans l'ordre
- * où la phrase les nomme.
- *
- * Elle rend une suite de morceaux `{ quoi, valeur }` et non du HTML tout fait :
- * l'écran décide des tailles, l'épreuve lit les morceaux, et la fiche imprimée
- * pourra s'en servir un jour sans que rien ne change ici.
- *
- * `quoi` vaut 'personne', 'meuble', 'lieu' ou 'symbole'.
- *
- * LA SCÈNE EST NÉCESSAIRE, et ce n'est pas un oubli de signature : un indice
- * porte la LETTRE du lieu (`lieu: 'H'`), jamais son nom — c'est la scène qui
- * tient la table. Écrite sans elle, la carte affichait « H » à l'élève.
+ * LE PION D'UN SUSPECT SUR LE PLAN : le visage dans un médaillon qui a, lui
+ * aussi, son épaisseur et son ombre — il se pose SUR le plan, il ne s'y peint pas.
  */
-export function morceauxDeLIndice(indice, noms, scene) {
-    const P = (k) => ({ quoi: 'personne', valeur: noms[k] });
-    const S = (cle) => ({ quoi: 'symbole', valeur: cle });
-    const t = indice.type;
-    // ON LIT LA VIGNETTE COMME LA PHRASE : « Noé est au sud de Léa » met Léa à
-    // gauche, la flèche vers le sud, puis Noé. L'ordre inverse se lirait
-    // « Léa est au sud de Noé », c'est-à-dire le contraire.
-    if (t === 'direction') return [P(indice.b), S(indice.dir), P(indice.a)];
-    if (t === 'voisin') return [P(indice.a), S('cote'), P(indice.b)];
-    if (t === 'pasVoisin') return [P(indice.a), S('pasCote'), P(indice.b)];
-    if (t === 'ecart') return [P(indice.a), { quoi: 'symbole', valeur: 'pas', n: indice.d },
-        P(indice.b)];
-    if (t === 'memeLieu') return [P(indice.a), S('memeLieu'), P(indice.b)];
-    if (t === 'pasMemeLieu') return [P(indice.a), S('pasMemeLieu'), P(indice.b)];
-    const nomDuLieu = (l) => (scene && scene.lieux && scene.lieux[l]) || '';
-    if (t === 'dansLieu') {
-        return [P(indice.a), S('versLieu'), { quoi: 'lieu', valeur: nomDuLieu(indice.lieu) }];
-    }
-    if (t === 'pasDansLieu') {
-        return [P(indice.a), S('pasLieu'), { quoi: 'lieu', valeur: nomDuLieu(indice.lieu) }];
-    }
-    if (t === 'bord') return [P(indice.a), S(indice.oui ? 'bord' : 'pasBord')];
-    if (t === 'pres') return [P(indice.a), S('cote'), { quoi: 'meuble', valeur: indice.nom }];
-    if (t === 'plusPres') {
-        return [P(indice.a), S('plusPres'), P(indice.b), S('versLieu'),
-            { quoi: 'meuble', valeur: indice.nom }];
-    }
-    return [];
-}
-
-/** Le symbole d'un morceau, en SVG. */
-export function symboleSvg(morceau) {
-    const s = SYMBOLES[morceau.valeur];
-    if (typeof s === 'function') return s(morceau.n);
-    return s || '';
-}
-
-/** Les types d'indices qui savent se dessiner — l'épreuve compare à l'autre liste. */
-export const TYPES_DESSINES = ['direction', 'voisin', 'pasVoisin', 'ecart', 'memeLieu',
-    'pasMemeLieu', 'dansLieu', 'pasDansLieu', 'bord', 'pres', 'plusPres'];
-
-/**
- * LES VOISINAGES DE PIÈCES D'UNE SCÈNE, pour l'épreuve qui garde que deux
- * pièces mitoyennes ne portent jamais le même sol.
- *
- * Deux carrelages jaunes qui se touchent, c'est une seule pièce à l'œil — et
- * l'élève compte alors les cases d'une pièce qui n'existe pas.
- */
-export function piecesMitoyennes(scene) {
-    const paires = new Set();
-    const n = scene.taille;
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-        const ici = scene.plan[r][c];
-        for (const [dr, dc] of [[0, 1], [1, 0]]) {
-            const r2 = r + dr, c2 = c + dc;
-            if (r2 >= n || c2 >= n) continue;
-            const la = scene.plan[r2][c2];
-            if (la !== ici) paires.add([ici, la].sort().join('|'));
-        }
-    }
-    return [...paires].map(x => x.split('|'));
-}
-
-/** Tous les lieux nommés par le catalogue des scènes. */
-export function tousLesLieux() {
-    const out = new Set();
-    for (const s of SCENES) for (const nom of Object.values(s.lieux)) out.add(nom);
-    return [...out];
-}
-
-/** Tous les repères nommés par le catalogue des scènes. */
-export function tousLesReperes() {
-    const out = new Set();
-    for (const s of SCENES) for (const r of s.reperes) out.add(r.nom);
-    return [...out];
+export function pionSvg(nom) {
+    const v = VISAGES[nom];
+    if (!v) return '';
+    const clip = 'eqPion' + Object.keys(VISAGES).indexOf(nom);
+    return '<svg viewBox="0 0 60 64" role="img" aria-label="' + nom + '">'
+        + '<ellipse cx="32" cy="57" rx="22" ry="6" fill="#2b1d10" opacity=".28"/>'
+        + `<circle cx="30" cy="33" r="26" fill="${sombre(v.haut, 0.35)}"/>`
+        + `<circle cx="30" cy="29" r="26" fill="${v.haut}"/>`
+        + `<circle cx="30" cy="29" r="22" fill="${PALE[v.haut] || '#eef2f7'}"/>`
+        + `<clipPath id="${clip}"><circle cx="30" cy="29" r="22"/></clipPath>`
+        + `<g clip-path="url(#${clip})"><g transform="translate(6 5)">`
+        + `<path d="M9 47 Q9 35 24 35 Q39 35 39 47 Z" fill="${v.haut}"/>`
+        + `<circle cx="24" cy="24" r="10.5" fill="${v.peau}"/>` + chevelure(v)
+        + '<circle cx="20.5" cy="24.5" r="1.5" fill="#20160f"/><circle cx="27.5" cy="24.5" r="1.5" fill="#20160f"/>'
+        + '<path d="M21 29.5 Q24 31.8 27 29.5" stroke="#20160f" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
+        + '</g></g></svg>';
 }

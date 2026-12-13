@@ -1,200 +1,165 @@
-// L'ENQUÊTE, PAR LE CHEMIN DE L'ÉLÈVE — le plan dessiné, les outils, les cartes.
+// L'ENQUÊTE, PAR LE CHEMIN DE L'ÉLÈVE — le plan en volume, les cartes, les outils.
 //
 // ─────────────────────────────────────────────────────────────────────────────
 //
 //   node tools/enqueteAuDoigt.mjs
 //
-// RÉMY, 28 octobre, capture d'un jeu du commerce à l'appui : « Ce jeu ressemble
-// à l'enquête mais l'enquête fait vraiment vieux […] il faudrait qqch de plus
-// visuel ». Il a choisi la maquette B — tous les indices en cartes — et a
-// demandé en plus les outils Croix et Notes.
+// Refaite le 13 décembre avec l'Enquête (photos du livre de grilles envoyées
+// par Rémy, « donne un peu un effet de volume », « fais-en d'autres aussi »).
 //
-// CE QUE CETTE SONDE MESURE, et pourquoi chaque ligne est là :
+// LA SONDE RÉSOUT L'ENQUÊTE EN LISANT L'ÉCRAN, comme l'élève : le titre de la
+// scène et le texte de chaque carte. Elle retrouve l'indice dans le noyau par
+// sa phrase, puis demande au solveur la disposition. La page n'a donc pas à
+// laisser traîner la solution dans un attribut — qu'un élève curieux lirait.
 //
-//   · CHAQUE PIÈCE A SON SOL, ET DEUX PIÈCES VOISINES NE SE RESSEMBLENT PAS.
-//     Une épreuve le garde sur les données ; ici on le lit sur les PIXELS, car
-//     c'est la feuille de style qui pose le `background` — un sol déclaré et
-//     jamais appliqué rendrait un plan uni sans qu'aucun compteur ne bouge.
-//   · CHAQUE REPÈRE EST DESSINÉ, et l'étiquette du lieu ne lui tombe pas
-//     dessus : le premier jet posait « le hall » sur l'horloge.
-//   · LES TROIS OUTILS NEUFS ÉCRIVENT QUELQUE CHOSE. Croix pose une croix,
-//     Notes pose un visage pâle, Effacer enlève les deux. Un outil qui change
-//     de couleur sans rien écrire est le défaut le plus silencieux possible.
-//   · ET LE PLAN NE DÉBORDE PAS au doigt — c'est un carré de cinq cases sur un
-//     téléphone de 390 px.
+// CE QU'ELLE MESURE :
+//   · le plan est UNE image et la grille de clics tombe dessus, case pour case ;
+//   · chaque meuble de la scène est dessiné, chaque suspect a sa carte ;
+//   · Croix, Notes, Effacer écrivent quelque chose ; un meuble qui bloque
+//     refuse le pion ;
+//   · une rangée doublée se dit ;
+//   · la disposition juste fait apparaître l'objet, la question, et le bon
+//     suspect boucle l'enquête ;
+//   · et le plan ne déborde pas au doigt.
 
 import { ouvrirSonde } from './sonde.mjs';
+import {
+    SCENES, MEUBLES, armer, domainesDeDepart, resoudreParDeduction
+} from '../js/core/enquete.js';
 
 const TAILLES = [
     { nom: 'doigt', largeur: 390, hauteur: 844 },
     { nom: 'ordi', largeur: 1280, hauteur: 900 }
 ];
 
-/** Touche une case du plan par sa rangée et sa colonne. */
-const toucherCase = (s, r, c) => s.page.evaluate(([a, b]) => {
-    const el = document.querySelector(`.eq-case[data-r="${a}"][data-c="${b}"]`);
-    if (el) el.click();
-}, [r, c]);
+/** Retrouve l'énigme affichée : la scène par son titre, l'indice par sa phrase. */
+function relire(titre, phrases) {
+    const scene = SCENES.find(s => titre.startsWith(s.titre));
+    if (!scene) throw new Error(`scène introuvable pour « ${titre} »`);
+    const candidats = (a) => [
+        { type: 'fenetre', a },
+        ...Object.keys(MEUBLES).flatMap(m => [{ type: 'sur', a, m }, { type: 'cote', a, m }]),
+        ...Object.keys(scene.lieux).map(lieu => ({ type: 'dans', a, lieu }))
+    ].map(b => armer(b, scene));
+    const indices = phrases.map((p, a) => {
+        const fin = p.replace(/^était /, '').replace(/\.$/, '');
+        const ind = candidats(a).find(x => x.fin === fin);
+        if (!ind) throw new Error(`indice illisible : « ${p} »`);
+        return ind;
+    });
+    const s = resoudreParDeduction(scene, domainesDeDepart(scene, indices));
+    if (!s.ok) throw new Error('la sonde ne sait pas résoudre ce qu\'elle lit');
+    const n = scene.taille;
+    return { scene, cases: s.cases.map(v => ({ r: Math.floor(v / n), c: v % n })) };
+}
 
-/**
- * CHOISIT LE PERSONNAGE DE RANG `k`, et s'assure qu'il l'est VRAIMENT.
- *
- * Un toucher sur un portrait BASCULE la sélection. Touché deux fois au cours
- * d'une même passe, il se retrouve désélectionné — et la mesure d'après
- * annonçait que « Placer » ne posait rien, alors que c'est la sonde qui
- * n'avait personne en main.
- */
-const choisir = (s, k) => s.page.evaluate((i) => {
-    const b = document.querySelectorAll('.eq-chip')[i];
-    if (!b) return;
-    if (b.getAttribute('aria-pressed') !== 'true') b.click();
-}, k);
+const clic = (s, sel) => s.page.evaluate((q) => { const el = document.querySelector(q); if (el) el.click(); return !!el; }, sel);
+const caseSel = (r, c) => `.eq-case[data-r="${r}"][data-c="${c}"]`;
+const note = (s) => s.page.evaluate(() => document.querySelector('.eq-note')?.textContent || '');
 
-/** Touche un bouton de la barre d'outils par son nom. */
-const outil = (s, nom) => s.page.evaluate((n) => {
-    const b = [...document.querySelectorAll('.eq-outil')]
-        // LE NOM SEUL NE SUFFIT PAS : le bouton porte son icône devant, donc son
-        // `textContent` vaut « ✕Croix ». Cherché à l'égalité, aucun outil n'était
-        // sélectionné et les trois mesures suivantes annonçaient que Croix,
-        // Notes et Effacer n'écrivaient rien. La sonde mentait, pas le logiciel.
-        .find(x => (x.textContent || '').trim().endsWith(n));
-    if (b) b.click();
-}, nom);
+const constats = [];
+const dire = (ok, texte) => { constats.push({ ok, texte }); console.log(`${ok ? '  ok ' : '  ✗  '} ${texte}`); };
 
-const etat = (s) => s.page.evaluate(() => ({
-    cases: document.querySelectorAll('.eq-case').length,
-    sols: new Set([...document.querySelectorAll('.eq-case')]
-        .map(e => getComputedStyle(e).backgroundImage)).size,
-    unis: [...document.querySelectorAll('.eq-case')]
-        .filter(e => getComputedStyle(e).backgroundImage === 'none').length,
-    meubles: document.querySelectorAll('.eq-meuble svg').length,
-    etiquettes: document.querySelectorAll('.eq-tag').length,
-    cadres: document.querySelectorAll('.eq-cadre').length,
-    visages: document.querySelectorAll('.eq-chip svg').length,
-    cartes: document.querySelectorAll('.eq-indice').length,
-    vignettes: [...document.querySelectorAll('.eq-indice')]
-        .filter(e => e.querySelectorAll('.eq-vignette > *').length >= 2).length,
-    croix: document.querySelectorAll('.eq-croix').length,
-    notes: document.querySelectorAll('.eq-notes svg').length,
-    pions: document.querySelectorAll('.eq-pion').length,
-    rayes: document.querySelectorAll('.eq-indice--use').length,
-    dehors: document.documentElement.scrollWidth - window.innerWidth
-}));
+for (const t of TAILLES) {
+    for (const niveau of [1, 3]) {
+        const s = await ouvrirSonde({ largeur: t.largeur, hauteur: t.hauteur });
+        console.log(`\n── ${t.nom} (${t.largeur} px), niveau ${niveau}`);
+        try {
+            await s.identifier();
+            await s.ouvrirExercice('logi-enquete', { niveau }, { questions: 2 });
+            await s.doitExister('.eq-planBoite svg.eq-plan');
+            await s.doitExister('.eq-suspect');
 
-/** Une étiquette de lieu tombe-t-elle sur un meuble ? */
-const collisions = (s) => s.page.evaluate(() => {
-    const chevauche = (a, b) => !(a.right <= b.left || b.right <= a.left
-        || a.bottom <= b.top || b.bottom <= a.top);
-    const tags = [...document.querySelectorAll('.eq-tag')].map(e => e.getBoundingClientRect());
-    const meubles = [...document.querySelectorAll('.eq-meuble')].map(e => e.getBoundingClientRect());
-    let n = 0;
-    for (const t of tags) for (const m of meubles) if (chevauche(t, m)) n++;
-    return n;
-});
+            const lu = await s.page.evaluate(() => ({
+                titre: document.querySelector('.eq-histoire b')?.textContent || '',
+                phrases: [...document.querySelectorAll('.eq-suspect__dit')].map(e => e.textContent.trim()),
+                cases: document.querySelectorAll('.eq-case').length,
+                meubles: document.querySelectorAll('svg.eq-plan [data-meuble]').length,
+                outils: document.querySelectorAll('.eq-outil').length,
+                boite: (() => { const b = document.querySelector('.eq-planBoite').getBoundingClientRect(); return { g: b.left, d: b.right, l: b.width, h: b.height }; })(),
+                largeurPage: document.documentElement.clientWidth,
+                // LA GRILLE TOMBE-T-ELLE SUR LE PLAN ? La première case et la
+                // dernière, comparées aux bords intérieurs de l'image.
+                premiere: (() => { const b = document.querySelector('.eq-case').getBoundingClientRect(); return { x: b.left, y: b.top, l: b.width }; })()
+            }));
+            const { scene, cases } = relire(lu.titre, lu.phrases);
+            const n = scene.taille;
+            dire(lu.cases === n * n, `${lu.cases} cases pour un plan ${n} × ${n} (« ${scene.titre} »)`);
+            dire(lu.phrases.length === n - 1, `${lu.phrases.length} cartes de suspects`);
+            dire(lu.meubles === scene.meubles.length, `${lu.meubles} meubles dessinés sur ${scene.meubles.length}`);
+            dire(lu.outils === 5, `${lu.outils} outils`);
+            dire(lu.boite.d <= lu.largeurPage + 0.5 && lu.boite.g >= -0.5, `le plan tient dans la largeur (${Math.round(lu.boite.g)} → ${Math.round(lu.boite.d)} sur ${lu.largeurPage})`);
+            dire(Math.abs(lu.boite.l - lu.boite.h) < 1, `le plan est carré (${Math.round(lu.boite.l)} × ${Math.round(lu.boite.h)})`);
+            const attendue = lu.boite.l * 100 / (n * 100 + 36);
+            dire(Math.abs(lu.premiere.l - attendue) < 1.5, `une case mesure ${lu.premiere.l.toFixed(1)} px, l'image en dessine ${attendue.toFixed(1)}`);
+            await s.photo('.eq-wrap', `tools/tmp/enquete-${t.nom}-${niveau}-depart.png`);
 
-async function unePasse(taille) {
-    const s = await ouvrirSonde({ largeur: taille.largeur, hauteur: taille.hauteur });
-    const dits = [], ratés = [];
-    try {
-        await s.identifier();
-        const raté = await s.ouvrirExercice('logi-enquete', { niveau: 3 }, { questions: 2 });
-        if (raté) throw new Error(`ouverture : ${raté}`);
-        await s.doitExister('.eq-carte', 'la carte du plan');
-        await s.doitExister('.eq-indice', 'les cartes d\'indice');
-        await s.page.waitForTimeout(350);
+            // UN MEUBLE QUI BLOQUE REFUSE LE PION.
+            const bloque = scene.meubles.find(x => MEUBLES[x.m].bloque);
+            await clic(s, '.eq-suspect[data-suspect="0"]');
+            await clic(s, caseSel(...bloque.cases[0]));
+            dire(/meuble/.test(await note(s)) && await s.page.evaluate(() => document.querySelectorAll('.eq-pion').length) === 0,
+                `un pion sur ${MEUBLES[bloque.m].un} est refusé : « ${await note(s)} »`);
 
-        const a = etat ? await etat(s) : null;
-        dits.push(`${a.cases} cases, ${a.sols} sols différents, ${a.meubles} meuble(s), `
-            + `${a.etiquettes} étiquette(s), ${a.cadres} cadre(s) orange`);
-        if (a.cases !== 25) { ratés.push('cases'); dits.push('LE PLAN N\'A PAS 25 CASES'); }
-        // Cinq pièces, cinq sols — et jamais un sol vide.
-        if (a.sols < 4) { ratés.push('sols'); dits.push(`SEULEMENT ${a.sols} SOL(S) DIFFÉRENT(S)`); }
-        if (a.unis) { ratés.push('sol uni'); dits.push(`${a.unis} case(s) sans sol dessiné`); }
-        if (a.meubles !== 3) { ratés.push('meubles'); dits.push(`${a.meubles} meuble(s) au lieu de 3`); }
-        if (a.etiquettes !== 5) { ratés.push('étiquettes'); dits.push(`${a.etiquettes} étiquette(s) au lieu de 5`); }
-        if (a.cadres !== 1) { ratés.push('cadre'); dits.push(`${a.cadres} cadre(s) au lieu de 1`); }
+            // CROIX, NOTES, EFFACER — sur une case libre que la solution n'emploie pas.
+            const libre = (() => {
+                for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+                    const bl = scene.meubles.some(x => MEUBLES[x.m].bloque && x.cases.some(q => q[0] === r && q[1] === c));
+                    if (!bl && !cases.some(q => q.r === r && q.c === c)) return [r, c];
+                }
+            })();
+            await clic(s, '.eq-outil[data-outil="croix"]');
+            await clic(s, caseSel(...libre));
+            dire(await s.page.evaluate(() => document.querySelectorAll('.eq-croix').length) === 1, 'Croix pose une croix');
+            await clic(s, '.eq-outil[data-outil="notes"]');
+            await s.page.evaluate(() => { const b = document.querySelector('.eq-suspect[data-suspect="1"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); });
+            await clic(s, caseSel(...libre));
+            dire(await s.page.evaluate(() => document.querySelectorAll('.eq-notes svg').length) === 1
+                && await s.page.evaluate(() => document.querySelectorAll('.eq-croix').length) === 0, 'Notes pose un visage et remplace la croix');
+            await clic(s, '.eq-outil[data-outil="effacer"]');
+            await clic(s, caseSel(...libre));
+            dire(await s.page.evaluate(() => document.querySelectorAll('.eq-notes svg, .eq-croix').length) === 0, 'Effacer nettoie la case');
 
-        const choc = await collisions(s);
-        dits.push(choc === 0 ? 'aucune étiquette ne tombe sur un meuble'
-            : `${choc} ÉTIQUETTE(S) POSÉE(S) SUR UN MEUBLE`);
-        if (choc) ratés.push('collision');
+            // UNE RANGÉE DOUBLÉE SE DIT.
+            await clic(s, '.eq-outil[data-outil="placer"]');
+            await clic(s, '.eq-suspect[data-suspect="0"]');
+            await clic(s, caseSel(cases[0].r, cases[0].c));
+            const meme = (() => { for (let c = 0; c < n; c++) { if (c !== cases[0].c && !scene.meubles.some(x => MEUBLES[x.m].bloque && x.cases.some(q => q[0] === cases[0].r && q[1] === c))) return c; } })();
+            await clic(s, '.eq-suspect[data-suspect="1"]');
+            await clic(s, caseSel(cases[0].r, meme));
+            await clic(s, '[data-verifier]');
+            dire(/même rangée/.test(await note(s)), `deux suspects sur une rangée : « ${await note(s)} »`);
 
-        dits.push(`${a.visages} visage(s) dans la palette, ${a.cartes} carte(s) d'indice `
-            + `dont ${a.vignettes} illustrée(s)`);
-        if (a.visages !== 5) ratés.push('visages');
-        if (!a.cartes || a.vignettes !== a.cartes) {
-            ratés.push('vignettes');
-            dits.push('UNE CARTE AU MOINS N\'A PAS DE VIGNETTE');
+            // LA DISPOSITION JUSTE.
+            for (let k = 0; k < n - 1; k++) {
+                await s.page.evaluate((i) => { const b = document.querySelector(`.eq-suspect[data-suspect="${i}"]`); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }, k);
+                await clic(s, caseSel(cases[k].r, cases[k].c));
+            }
+            dire(await s.page.evaluate(() => document.querySelectorAll('.eq-pion').length) === n - 1, `${n - 1} pions posés`);
+            await clic(s, '[data-verifier]');
+            const fin = await s.page.evaluate(() => ({
+                objet: !!document.querySelector('svg.eq-plan [data-objet]'),
+                question: document.querySelector('.eq-question p')?.textContent || '',
+                reponses: document.querySelectorAll('.eq-reponse').length
+            }));
+            dire(fin.objet && fin.reponses === n - 1, `l'objet apparaît, et la question : « ${fin.question} »`);
+            await s.photo('.eq-wrap', `tools/tmp/enquete-${t.nom}-${niveau}-trouve.png`);
+            // LE COUPABLE : celui qui partage la pièce de la case restante.
+            const rs = new Set(cases.map(q => q.r)), cs = new Set(cases.map(q => q.c));
+            const o = { r: [...Array(n).keys()].find(x => !rs.has(x)), c: [...Array(n).keys()].find(x => !cs.has(x)) };
+            const coupable = cases.findIndex(q => scene.plan[q.r][q.c] === scene.plan[o.r][o.c]);
+            await s.page.evaluate((i) => document.querySelectorAll('.eq-reponse')[i].click(), coupable);
+            dire(/Enquête bouclée/.test(await note(s)), `le bon suspect boucle l'enquête : « ${await note(s)} »`);
+            dire(s.erreurs.length === 0 && s.fenetresNatives.length === 0,
+                `erreurs de page : ${s.erreurs.length}, fenêtres natives : ${s.fenetresNatives.length}`);
+        } catch (err) {
+            dire(false, 'la sonde a jeté : ' + err.message);
+        } finally {
+            await s.fermer();
         }
-
-        const img = await s.photo('.eq-carte', `tools/tmp/enq-plan-${taille.nom}.png`, 0);
-        dits.push(img && !img.unie ? `le plan est dessiné (${img.teintes} teintes)`
-            : 'LE PLAN EST UNE IMAGE UNIE');
-        if (!img || img.unie) ratés.push('plan uni');
-
-        // ── LES TROIS OUTILS NEUFS ──────────────────────────────────────────
-        await outil(s, 'Croix');
-        await toucherCase(s, 0, 4);
-        await toucherCase(s, 4, 0);
-        const apresCroix = await etat(s);
-        dits.push(apresCroix.croix === 2 ? 'la croix barre les cases touchées'
-            : `LA CROIX N'ÉCRIT RIEN (${apresCroix.croix})`);
-        if (apresCroix.croix !== 2) ratés.push('croix');
-
-        await choisir(s, 0);
-        await outil(s, 'Notes');
-        await toucherCase(s, 1, 1);
-        const apresNotes = await etat(s);
-        dits.push(apresNotes.notes === 1 ? 'la note pose un visage pâle sur la case'
-            : `LA NOTE N'ÉCRIT RIEN (${apresNotes.notes})`);
-        if (apresNotes.notes !== 1) ratés.push('notes');
-
-        await outil(s, 'Effacer');
-        await toucherCase(s, 1, 1);
-        await toucherCase(s, 0, 4);
-        const apresGomme = await etat(s);
-        dits.push((apresGomme.notes === 0 && apresGomme.croix === 1)
-            ? 'la gomme enlève la note et la croix de la case touchée'
-            : `LA GOMME N'ENLÈVE PAS (${apresGomme.croix} croix, ${apresGomme.notes} note)`);
-        if (apresGomme.notes !== 0 || apresGomme.croix !== 1) ratés.push('gomme');
-
-        // ── ET « PLACER » POSE TOUJOURS UN VISAGE ───────────────────────────
-        await outil(s, 'Placer');
-        await choisir(s, 0);
-        await toucherCase(s, 2, 2);
-        const apresPose = await etat(s);
-        dits.push(apresPose.pions === 1 ? 'et « Placer » pose toujours un visage sur le plan'
-            : `« PLACER » NE POSE RIEN (${apresPose.pions})`);
-        if (apresPose.pions !== 1) ratés.push('placer');
-
-        // ── UNE CARTE D'INDICE SE RAYE D'UN TOUCHER ─────────────────────────
-        await s.page.evaluate(() => document.querySelector('.eq-indice').click());
-        const apresRaye = await etat(s);
-        dits.push(apresRaye.rayes === 1 ? 'et une carte d\'indice se raye d\'un toucher'
-            : `LA CARTE NE SE RAYE PAS (${apresRaye.rayes})`);
-        if (apresRaye.rayes !== 1) ratés.push('rayer');
-
-        dits.push(`rien ne déborde en largeur : ${apresRaye.dehors} px`);
-        if (apresRaye.dehors > 0) ratés.push('débordement');
-        await s.page.screenshot({ path: `tools/tmp/enq-ecran-${taille.nom}.png`, fullPage: true });
-
-        return { dits, ratés, erreurs: s.erreurs.slice(), fenetres: s.fenetresNatives.slice() };
-    } finally {
-        await s.fermer();
     }
 }
 
-const sorties = [];
-for (const t of TAILLES) sorties.push({ t, r: await unePasse(t) });
-
-console.log('');
-let fautes = 0;
-for (const { t, r } of sorties) {
-    console.log(`── ${t.nom} (${t.largeur} × ${t.hauteur}) ──`);
-    r.dits.forEach(x => console.log(`   ${x}`));
-    console.log(`   erreurs de page : ${r.erreurs.length}, fenêtres natives : ${r.fenetres.length}`);
-    r.erreurs.forEach(e => console.log(`     ! ${e}`));
-    fautes += r.erreurs.length + r.fenetres.length + r.ratés.length;
-}
-console.log(fautes ? `\n${fautes} chose(s) à regarder.` : '\nTOUT PASSE.');
-process.exit(fautes ? 1 : 0);
+const ko = constats.filter(c => !c.ok).length;
+console.log(`\n${ko ? `✗ ${ko} constat(s) en défaut sur ${constats.length}` : `TOUT PASSE (${constats.length} constats)`}`);
+process.exit(ko ? 1 : 0);
