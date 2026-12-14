@@ -34,7 +34,7 @@ import './helpers.mjs';
 import { makeRng } from '../js/core/ids.js';
 import { planAire, planVolume } from '../js/core/planPapier.js';
 import { tirerAire, MARCHES_AIRE, dimensionsEcrites as dimAire } from '../js/core/aires.js';
-import { tirerVolume, MARCHES_VOLUME,
+import { tirerVolume, MARCHES_VOLUME, figureVolumeSvg,
     dimensionsEcrites as dimVolume } from '../js/core/volumes.js';
 import { airesGenerator } from '../js/core/generators/aires.js';
 import { volumesGenerator } from '../js/core/generators/volumes.js';
@@ -334,4 +334,63 @@ test('L\'ÉNONCÉ PAPIER NE RÉCITE PLUS LES DIMENSIONS, ET PORTE LE PLAN', () =
                 `${m.id} : l'énoncé papier récite encore des nombres — « ${it.prompt.papier} »`);
         }
     }
+});
+
+test('LA MOITIÉ ARRIÈRE D\'UNE BASE RONDE EST EN POINTILLÉS, À L\'ÉCRAN COMME SUR LA FEUILLE', () => {
+    // RÉMY : « je pense que tu as inversé les pointillés pour le cylindre ».
+    // Il avait raison, et pour le cône aussi : dans un SVG, l'arc qui va de
+    // gauche à droite avec « sweep = 1 » passe par le HAUT de l'ellipse, donc
+    // DERRIÈRE. Le pointillé doit porter ce drapeau-là, le trait plein l'autre.
+    const drapeau = (chemin) => {
+        const m = chemin.match(/A\s+[\d.]+\s+[\d.]+\s+0\s+([01])\s+([01])/);
+        return m ? Number(m[2]) : null;
+    };
+    for (const marche of ['cylindre', 'cone']) {
+        for (let k = 0; k < 12; k++) {
+            const svg = figureVolumeSvg(tirerVolume(makeRng(`pa-${marche}-${k}`), marche));
+            const caches = [...svg.matchAll(/class="vol-cache" d="([^"]+)"/g)].map(m => drapeau(m[1]));
+            assert.ok(caches.length >= 1, `${marche} : pas d'arc caché`);
+            assert.ok(caches.every(f => f === 1), `${marche} : un arc caché passe par DEVANT`);
+        }
+    }
+    // SUR LA FEUILLE, l'arc caché est au-dessus du centre (y plus petit) :
+    // la moitié de derrière, vue d'un peu plus haut.
+    for (const marche of ['cylindre', 'cone']) {
+        const p = planVolume(tirerVolume(makeRng(`pp-${marche}`), marche));
+        const arc = p.caches.find(l => l.length > 4);
+        const pleins = p.traits.filter(l => l.length > 4);
+        const yMoyen = (l) => l.reduce((s, q) => s + q[1], 0) / l.length;
+        const basPlein = Math.max(...pleins.map(yMoyen));
+        assert.ok(yMoyen(arc) < basPlein, `${marche} : le pointillé du papier est devant`);
+    }
+});
+
+test('SUR LA FEUILLE, CHAQUE FIGURE PORTE SES COTES FLÉCHÉES', () => {
+    // RÉMY : « fais pareil pour tous d'ailleurs ». L'écran a des flèches et
+    // des traits de rappel depuis la version 1410 ; la feuille posait encore
+    // les nombres seuls — « 8 cm » flottait sous la pyramide.
+    const attendu = { pave: 3, cube: 1, prisme: 2, cylindre: 2, pyramide: 1, cone: 1, boule: 1 };
+    for (const m of MARCHES_VOLUME) {
+        const p = planVolume(tirerVolume(makeRng(`cf-${m.id}`), m.id));
+        assert.equal((p.cotes || []).length, attendu[m.id] ?? 1, `${m.id} : ${(p.cotes || []).length} cote(s)`);
+    }
+    for (const m of MARCHES_AIRE) {
+        const p = planAire(tirerAire(makeRng(`cfa-${m.id}`), m.id));
+        assert.ok((p.cotes || []).length >= 1, `${m.id} : aucune cote`);
+    }
+});
+
+test('LE PDF TRACE UNE LIGNE BRISÉE D\'UN SEUL CHEMIN, POUR QUE SES TIRETS SE VOIENT', async () => {
+    // VU SUR LA FEUILLE IMPRIMÉE : la moitié arrière d'un cylindre étroit
+    // sortait en trait plein. Vingt `pdf.line` d'un millimètre, et le motif de
+    // tirets (1,4 mm de trait) recommençait à chacun : aucun blanc ne passait.
+    const { readFileSync } = await import('node:fs');
+    const { sansCommentaires } = await import('./helpers.mjs');
+    const src = sansCommentaires(readFileSync(new URL('../js/ui/ficheRendu.js', import.meta.url), 'utf8'));
+    const debut = src.indexOf('function figurePdf(');
+    const fin = src.indexOf('\nfunction ', debut + 10);
+    const corps = src.slice(debut, fin);
+    const ligne = corps.slice(corps.indexOf('const ligne'), corps.indexOf('};', corps.indexOf('const ligne')));
+    assert.ok(ligne.includes('pdf.lines('), 'la ligne brisée n\'est plus un seul chemin');
+    assert.ok(!ligne.includes('pdf.line('), 'la ligne brisée est retracée segment par segment');
 });

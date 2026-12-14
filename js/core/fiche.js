@@ -566,6 +566,16 @@ export function mesurerFigure(plan, dispo, o, mes) {
             y0 = Math.min(y0, y - texteH * 0.85);
             y1 = Math.max(y1, y + texteH * 0.25);
         }
+        // LES COTES COMPTENT AUSSI : décalées en millimètres hors de la figure,
+        // elles dépassent le cadre des traits — et une flèche coupée au bord
+        // de la case est pire que pas de flèche.
+        for (const c of plan.cotes || []) {
+            for (const [px, py] of [c.a, c.b]) {
+                const x = px * k + c.n[0] * c.e * texteH, y = py * k + c.n[1] * c.e * texteH;
+                x0 = Math.min(x0, x - 0.8); x1 = Math.max(x1, x + 0.8);
+                y0 = Math.min(y0, y - 0.8); y1 = Math.max(y1, y + 0.8);
+            }
+        }
         return { x0, y0, w: Math.max(x1 - x0, 0.1), h: Math.max(y1 - y0, 0.1) };
     };
 
@@ -596,12 +606,48 @@ export function mesurerFigure(plan, dispo, o, mes) {
             const c2 = Math.max(1.6, Math.min(o.taille * 0.62, 2.6));
             return { x: X(d.x), y: Y(d.y), dx: d.dx, dy: d.dy, c: c2 };
         }),
+        cotes: (plan.cotes || []).map(c => coteMm(c, X, Y, texteH)),
         textes: (plan.textes || []).map(t => ({
             x: X(t.x) + (t.dx || 0) * texteH,
             y: Y(t.y) + (t.dy || 0) * texteH,
             t: t.t, ancre: t.ancre
         }))
     };
+}
+
+/**
+ * UNE COTE DU PLAN, EN MILLIMÈTRES : son trait, ses pointes, ses rappels.
+ *
+ * TOUT EST DÉCIDÉ ICI, comme le reste du schéma, et les deux traceurs ne font
+ * que recopier — l'aperçu et le PDF ne peuvent donc pas diverger.
+ *
+ * LES POINTES GARDENT LEUR TAILLE EN MILLIMÈTRES, comme l'angle droit : c'est
+ * un signe. 1,6 mm de long sur 1,1 de large, la flèche d'un manuel ; plus
+ * courte, elle se lit comme un point à l'impression.
+ */
+function coteMm(c, X, Y, T) {
+    const dx = c.n[0] * c.e * T, dy = c.n[1] * c.e * T;
+    const a0 = [X(c.a[0]), Y(c.a[1])], b0 = [X(c.b[0]), Y(c.b[1])];
+    const a = [a0[0] + dx, a0[1] + dy], b = [b0[0] + dx, b0[1] + dy];
+    const lg = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const ux = (b[0] - a[0]) / lg, uy = (b[1] - a[1]) / lg;
+    const L = Math.min(1.6, lg * 0.3), l = L * 0.35;
+    // La pointe au bout `p`, tournée vers le dehors (s = +1 : vers a).
+    const pointe = (p, s) => {
+        const bx = p[0] + s * ux * L, by = p[1] + s * uy * L;
+        return [p, [bx - uy * l, by + ux * l], [bx + uy * l, by - ux * l]];
+    };
+    const pointes = c.fleches === 'fin' ? [pointe(b, -1)] : [pointe(a, 1), pointe(b, -1)];
+    // LE RAPPEL PART À 0,6 MM DU SOMMET ET DÉPASSE LA COTE DE 1 MM : c'est
+    // ainsi qu'on le trace à la main, et il ne se confond pas avec une arête.
+    const rappels = [];
+    if (c.rappel && c.e > 0) {
+        const nl = Math.hypot(dx, dy) || 1, vx = dx / nl, vy = dy / nl;
+        for (const [o, q] of [[a0, a], [b0, b]]) {
+            rappels.push([[o[0] + vx * 0.6, o[1] + vy * 0.6], [q[0] + vx * 1, q[1] + vy * 1]]);
+        }
+    }
+    return { a, b, pointes, rappels };
 }
 
 /** Le cadre des seuls traits — la première passe de `mesurerFigure`. */

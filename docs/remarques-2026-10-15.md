@@ -15455,3 +15455,45 @@ il n'y a pas de trait à y ajouter.
 Regardé sur une planche des quatre figures planes et des sept solides, deux
 tirages chacun. Les épreuves des aires, des volumes, du nom des solides et de
 la figure sur papier passent (26 sur 26).
+
+### 180. Le cône, les pointillés du cylindre, et la feuille imprimée des volumes — 14 décembre
+
+> « vérifie la feuille imprimée des volumes », « ton cone est pas terribles sur
+> la planche », « et je pense que tu as inversé les pointillés pour le
+> cylindre »
+
+**L'écran avait les pointillés à l'envers, Rémy avait raison.** Dans un SVG,
+l'arc qui va de gauche à droite avec `sweep = 1` passe par le HAUT de
+l'ellipse, c'est-à-dire derrière. Le cylindre et le cône traçaient la moitié
+arrière en trait plein et la moitié avant en pointillés. La boule était juste.
+La feuille imprimée, elle, était juste aussi.
+
+**Fait (v1411), à l'écran.**
+- Cylindre et cône : moitié arrière en pointillés, moitié avant en trait plein.
+- Cône : les génératrices touchent l'ellipse en ses points de tangence, et non
+  aux deux bouts du grand axe. Le rayon part du centre de la base, avec son
+  point, comme sur le cylindre ; l'angle droit passe à gauche de la hauteur
+  pour ne pas se poser sur le rayon.
+- Un cône ou un cylindre bas ne s'écrase plus : l'ellipse ne dépasse pas
+  0,4 (cône) ou 0,5 (cylindre) fois la hauteur dessinée, et le sommet d'un
+  cône monte au moins à 0,6 rayon. Le dessin ment un peu, les cotes disent vrai.
+- Prisme plat : le côté gauche du triangle est plus raide que la fuite.
+  Avant, sur b = 8, h = 2, il collait à l'arête cachée qui part de A.
+
+**Fait, sur la feuille imprimée (aires et volumes).**
+- Chaque cote a son trait fin, ses flèches et ses traits de rappel, comme à
+  l'écran depuis la 1410. « 8 cm » ne flotte plus sous la pyramide. Une seule
+  primitive (`cote` dans `planPapier.js`), mise en millimètres une fois par
+  `mesurerFigure` ; l'aperçu et le PDF ne font que recopier.
+- Le cône du papier a les mêmes génératrices tangentes, le prisme plat le même
+  sommet déplacé.
+- **Les pointillés s'impriment enfin sur les petits arcs.** Le PDF traçait
+  chaque ligne brisée segment par segment ; le motif de tirets (1,4 mm)
+  recommençait à chaque segment d'un millimètre, et la moitié arrière d'un
+  cylindre étroit sortait en trait plein. Elle est maintenant tracée d'un seul
+  chemin.
+
+Regardé : la planche des sept solides, et les trois pages des feuilles
+« Volume » et « Aire » rendues en image. Trois épreuves neuves, vues tomber
+sur l'ancien code : les pointillés de derrière (écran et papier), les cotes
+fléchées de chaque figure papier, et le tracé d'un seul chemin dans le PDF.

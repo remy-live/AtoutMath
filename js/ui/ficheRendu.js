@@ -706,6 +706,7 @@ export const ENCRE = {
     texte: [30, 41, 59],
     gris: [110, 118, 132],
     trait: [26, 32, 44],
+    cote: [91, 100, 114],   // le trait de cote d'un schéma : plus clair que l'arête
     pointille: [168, 176, 191],
     bandeau: [238, 241, 245],
     bandeauTrait: [203, 210, 220],
@@ -1586,6 +1587,13 @@ function figureApercu(f, k, o) {
         `<path d="M ${d(a.x + a.dx * a.c)} ${d(a.y)} L ${d(a.x + a.dx * a.c)} ${
             d(a.y + a.dy * a.c)} L ${d(a.x)} ${d(a.y + a.dy * a.c)}"
             fill="none" stroke="#1a202c" stroke-width=".25"/>`).join('');
+    // LES COTES SONT PLUS FINES QUE LES ARÊTES ET GRISES : elles disent une
+    // mesure, elles ne font pas partie du solide.
+    const cotes = (f.cotes || []).map(c =>
+        c.rappels.map(r => `<path d="${chemin(r)}" fill="none" stroke="#5b6472" stroke-width=".15"/>`).join('')
+        + `<path d="${chemin([c.a, c.b])}" fill="none" stroke="#5b6472" stroke-width=".2"/>`
+        + c.pointes.map(t => `<polygon points="${t.map(p => d(p[0]) + ',' + d(p[1])).join(' ')}"
+            fill="#5b6472"/>`).join('')).join('');
     const ANCRES = { milieu: 'middle', debut: 'start', fin: 'end' };
     const textes = f.textes.map(t =>
         `<text x="${d(t.x)}" y="${d(t.y)}" text-anchor="${ANCRES[t.ancre] || 'middle'}"
@@ -1593,7 +1601,7 @@ function figureApercu(f, k, o) {
     return `<svg class="fq-figure" viewBox="0 0 ${d(f.w)} ${d(f.h)}"
         style="position:absolute; left:${f.x * k}px; top:${f.y * k}px;
         width:${f.w * k}px; height:${f.h * k}px" aria-hidden="true">
-        ${traits}${caches}${droits}${textes}</svg>`;
+        ${traits}${caches}${droits}${cotes}${textes}</svg>`;
 }
 
 function bondsApercu(b, k, o) {
@@ -2530,10 +2538,19 @@ function tableauPdf(pdf, t, o) {
  */
 /** Le même schéma, dans le PDF — les mêmes nombres, l'autre encre. */
 function figurePdf(pdf, f, o) {
+    // UNE LIGNE BRISÉE EST UN SEUL CHEMIN, et non une suite de segments.
+    //
+    // VU SUR LA FEUILLE IMPRIMÉE : la moitié arrière d'un cylindre ÉTROIT
+    // sortait en trait plein. Elle est faite de vingt segments d'un
+    // millimètre, et le motif de tirets (1,4 mm de trait) RECOMMENÇAIT à
+    // chaque `pdf.line` : chaque segment tenait entier dans le premier tiret,
+    // et le pointillé ne montrait jamais un seul blanc. Un seul chemin garde
+    // la phase du motif d'un bout à l'autre.
     const ligne = (l) => {
-        for (let i = 0; i < l.length - 1; i++) {
-            pdf.line(f.x + l[i][0], f.y + l[i][1], f.x + l[i + 1][0], f.y + l[i + 1][1]);
-        }
+        if (l.length < 2) return;
+        const rel = [];
+        for (let i = 1; i < l.length; i++) rel.push([l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]]);
+        pdf.lines(rel, f.x + l[0][0], f.y + l[0][1], [1, 1], 'S', false);
     };
     pdf.setDrawColor(...ENCRE.trait);
     pdf.setLineWidth(0.3);
@@ -2554,6 +2571,21 @@ function figurePdf(pdf, f, o) {
         [a.x + a.dx * a.c, a.y + a.dy * a.c],
         [a.x, a.y + a.dy * a.c]
     ]));
+    // LES COTES, plus fines et grises que les arêtes.
+    if ((f.cotes || []).length) {
+        const gris = ENCRE.cote;
+        pdf.setDrawColor(...gris);
+        pdf.setFillColor(...gris);
+        pdf.setLineWidth(0.15);
+        f.cotes.forEach(c => c.rappels.forEach(ligne));
+        pdf.setLineWidth(0.2);
+        f.cotes.forEach(c => {
+            ligne([c.a, c.b]);
+            c.pointes.forEach(([p, q, r]) => pdf.triangle(f.x + p[0], f.y + p[1],
+                f.x + q[0], f.y + q[1], f.x + r[0], f.y + r[1], 'F'));
+        });
+        pdf.setDrawColor(...ENCRE.trait);
+    }
     const ALIGN = { milieu: 'center', debut: 'left', fin: 'right' };
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(o.taille * 2.83);

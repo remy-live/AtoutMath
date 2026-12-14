@@ -479,8 +479,12 @@ function paveSvg(L, l, h, u, cube = false) {
 /** Le prisme droit à base triangulaire : le triangle de face, la longueur qui fuit. */
 function prismeSvg(b, hb, H, u) {
     const e = echelleDe([b, hb, H * 0.6], 130);
-    const w = b * e, ht = hb * e, p = H * e * FUITE;
-    const A = [0, 0], B = [w, 0], S = [w * 0.42, -ht];
+    const w = b * e, ht = Math.max(hb * e, w * 0.3), p = H * e * FUITE;
+    // LE CÔTÉ GAUCHE DU TRIANGLE EST PLUS RAIDE QUE LA FUITE, comme sur la
+    // feuille : sur un prisme plat (b = 8, h = 2), [AS] montait presque à 45°,
+    // collé à l'arête cachée qui fuit depuis A — un trait plein et un
+    // pointillé côte à côte, illisibles tous les deux.
+    const A = [0, 0], B = [w, 0], S = [Math.min(w * 0.42, ht * 0.6), -ht];
     const A2 = [A[0] + p, A[1] - p], B2 = [B[0] + p, B[1] - p], S2 = [S[0] + p, S[1] - p];
     const P = [A, B, S, A2, B2, S2];
     const m = [];
@@ -515,7 +519,9 @@ function prismeSvg(b, hb, H, u) {
 /** Le cylindre : deux ellipses et deux génératrices. */
 function cylindreSvg(r, h, u, nu = false) {
     const e = echelleDe([2 * r, h], 140);
-    const R = r * e, ht = h * e, ry = Math.max(8, R * 0.32);
+    // UN CYLINDRE BAS NE S'ÉCRASE PAS EN DEUX ELLIPSES QUI SE CHEVAUCHENT :
+    // l'ellipse ne dépasse pas la moitié de la hauteur dessinée.
+    const R = r * e, ht = h * e, ry = Math.min(Math.max(8, R * 0.32), Math.max(6, ht * 0.5));
     const cx = 0, bas = 0, haut = -ht;
     const P = [[cx - R, bas + ry], [cx + R, bas + ry], [cx - R, haut - ry], [cx + R, haut - ry]];
     const m = [];
@@ -524,10 +530,15 @@ function cylindreSvg(r, h, u, nu = false) {
     // dessus se dessine par-dessus.
     m.push(`<path class="vol-face vol-face--avant" d="M ${pt(cx - R, haut)} L ${pt(cx - R, bas)}
         A ${R.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${pt(cx + R, bas)} L ${pt(cx + R, haut)} Z"/>`);
+    // LA MOITIÉ ARRIÈRE DU DISQUE DU BAS EST EN POINTILLÉS, LA MOITIÉ AVANT EN
+    // TRAIT PLEIN. Dans un SVG, l'arc qui va de gauche à droite avec
+    // « sweep = 1 » passe par le HAUT de l'ellipse, c'est-à-dire derrière.
+    // C'était l'inverse jusqu'à la version 1410 ; Rémy : « je pense que tu as
+    // inversé les pointillés pour le cylindre ».
     m.push(`<path class="vol-cache" d="M ${pt(cx - R, bas)} A ${R.toFixed(1)} ${ry.toFixed(1)}
-        0 0 0 ${pt(cx + R, bas)}"/>`);
-    m.push(`<path class="vol-arete" d="M ${pt(cx - R, bas)} A ${R.toFixed(1)} ${ry.toFixed(1)}
         0 0 1 ${pt(cx + R, bas)}"/>`);
+    m.push(`<path class="vol-arete" d="M ${pt(cx - R, bas)} A ${R.toFixed(1)} ${ry.toFixed(1)}
+        0 0 0 ${pt(cx + R, bas)}"/>`);
     m.push(`<line class="vol-arete" x1="${(cx - R).toFixed(1)}" y1="${bas}"
         x2="${(cx - R).toFixed(1)}" y2="${haut.toFixed(1)}"/>`);
     m.push(`<line class="vol-arete" x1="${(cx + R).toFixed(1)}" y1="${bas}"
@@ -584,29 +595,41 @@ function pyramideSvg(c, h, u) {
 /** Le cône : une ellipse, deux génératrices, la hauteur en pointillés. */
 function coneSvg(r, h, u, nu = false) {
     const e = echelleDe([2 * r, h], 130);
-    const R = r * e, ht = h * e, ry = Math.max(8, R * 0.32);
+    // UN CÔNE BAS N'EST PLUS UNE CRÊPE : l'ellipse de base ne dépasse pas les
+    // 4/10 de la hauteur dessinée, sans quoi le sommet tombe presque dans le
+    // disque (r = 7, h = 3 donnait un sommet à 28 px pour une ellipse de 21).
+    // ET LE SOMMET MONTE AU MOINS À 0,6 RAYON : le dessin ment un peu, comme
+    // sur la feuille (`hauteurDessinee`), et ce sont les COTES qui disent la
+    // vérité — on les lit pour calculer.
+    const R = r * e, ht = Math.max(h * e, R * 0.6), ry = Math.min(Math.max(8, R * 0.32), Math.max(6, ht * 0.4));
     const cx = 0, bas = 0;
     const S = [cx, bas - ht];
+    // LES GÉNÉRATRICES TOUCHENT L'ELLIPSE EN SES POINTS DE TANGENCE, et non à
+    // ses deux bouts : tracées vers les bouts, elles faisaient un angle avec
+    // l'arc, et le cône avait l'air d'un triangle posé sur une assiette.
+    // Tangente depuis le sommet (0, −ht) à x²/R² + y²/ry² = 1 : y₀ = −ry²/ht.
+    const y0 = -(ry * ry) / ht, x0 = R * Math.sqrt(1 - (ry * ry) / (ht * ht));
+    const T1 = [cx - x0, bas + y0], T2 = [cx + x0, bas + y0];
     const P = [[cx - R, bas + ry], [cx + R, bas + ry], S];
     const m = [];
-    // DEUX MORCEAUX DE LA MÊME TEINTE : le triangle des génératrices, et le
-    // croissant du disque de base qu'on voit par en dessous. Les écrire en un
-    // seul chemin demanderait de retourner l'arc, ce qui se trompe de sens une
-    // fois sur deux et ne se voit qu'à l'image.
-    m.push(`<path class="vol-face vol-face--avant" d="M ${pt(cx - R, bas)} L ${pt(...S)}
-        L ${pt(cx + R, bas)} Z"/>`);
-    m.push(`<path class="vol-face vol-face--avant" d="M ${pt(cx - R, bas)}
-        A ${R.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${pt(cx + R, bas)} Z"/>`);
-    m.push(`<path class="vol-cache" d="M ${pt(cx - R, bas)} A ${R.toFixed(1)} ${ry.toFixed(1)}
-        0 0 0 ${pt(cx + R, bas)}"/>`);
-    m.push(`<path class="vol-arete" d="M ${pt(cx - R, bas)} A ${R.toFixed(1)} ${ry.toFixed(1)}
-        0 0 1 ${pt(cx + R, bas)}"/>`);
-    m.push(`<path class="vol-arete" d="M ${pt(cx - R, bas)} L ${pt(...S)} L ${pt(cx + R, bas)}"/>`);
+    const A = `${R.toFixed(1)} ${ry.toFixed(1)}`;
+    // LA SILHOUETTE EN UN SEUL CHEMIN : sommet, tangence gauche, le grand arc
+    // de DEVANT (par le bas : « sweep = 0 », plus d'un demi-tour), tangence
+    // droite. Le petit arc de DERRIÈRE, par le haut (« sweep = 1 »), est en
+    // pointillés. Avant la version 1411, les deux étaient inversés.
+    m.push(`<path class="vol-face vol-face--avant" d="M ${pt(...S)} L ${pt(...T1)}
+        A ${A} 0 1 0 ${pt(...T2)} Z"/>`);
+    m.push(`<path class="vol-cache" d="M ${pt(...T1)} A ${A} 0 0 1 ${pt(...T2)}"/>`);
+    m.push(`<path class="vol-arete" d="M ${pt(...S)} L ${pt(...T1)} A ${A} 0 1 0 ${pt(...T2)} Z"/>`);
     if (!nu) m.push(`<line class="vol-hauteur" x1="${S[0]}" y1="${S[1].toFixed(1)}"
         x2="${cx}" y2="${bas}"/>`);
     if (!nu) m.push(`<path class="vol-droit" d="M ${pt(cx - 9, bas)} L ${pt(cx - 9, bas - 9)}
         L ${pt(cx, bas - 9)}"/>`);
-    if (!nu) m.push(cote(P, cx, bas + ry, cx + R, bas + ry, `r = ${r} ${u}`, { dy: 22, fleches: 'fin' }));
+    // LE RAYON PART DU CENTRE DE LA BASE, comme sur le cylindre : posé sous le
+    // cône, « r » se lisait aussi bien comme le diamètre. Le nombre passe sous
+    // toute l'ellipse, pour ne pas chevaucher l'arc de devant.
+    if (!nu) m.push(cote(P, cx, bas, cx + R, bas, `r = ${r} ${u}`, { dy: ry + 14, fleches: 'fin' }));
+    if (!nu) m.push(`<circle class="vol-centre" cx="${cx}" cy="${bas}" r="2.6"/>`);
     if (!nu) m.push(etiquette(P, S[0] - 10, S[1] - 8, `h = ${h} ${u}`, 'end'));
     return cadreSvg(m.join('\n        '), P, { classe: 'vol-svg',
         aria: nu ? 'Un solide, à reconnaître' : 'Un solide coté, dont il faut calculer le volume' });

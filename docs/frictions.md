@@ -9606,3 +9606,10 @@ deux** — 19 novembre
 - *Ce qui a coûté* — deux livraisons où je les ai déclarées « défaut d'avant » sans regarder ; puis vingt minutes pour voir que le logiciel était juste : la liste du défi est filtrée par le niveau de la classe (l'exercice cherché n'y est plus), et la démo du plateau pose autant de pions que d'élèves connectés (deux dans la classe d'essai). Un `selectOption` attend trente secondes une option absente sans dire laquelle manque.
 - *Combien de fois* — I
 - *Ce qui manque* — un `s.choisir(sel, valeur)` qui, si l'option n'existe pas, jette tout de suite en listant les options présentes (comme `doitExister` pour un crochet).
+
+## Agrandir un coin d'une page de PDF rendue — 14 décembre
+
+- *Ce que je voulais faire* — voir de près si la moitié arrière d'un petit cylindre imprimé est bien en pointillés.
+- *Ce qui a coûté* — trois essais ratés, une dizaine de minutes : Pillow n'est pas utilisable ici, une page Playwright qui ouvre le PNG le rend noir (transparence) puis blanc (mauvais décalage).
+- *Combien de fois* — I
+- *Ce qui manque* — une option `--zone x,y,l,h` (en fractions de page) à `tools/pdfEnImage.mjs`, qui découpe et agrandit sur fond blanc.

@@ -41,7 +41,7 @@
 /* ── LES PRIMITIVES ───────────────────────────────────────────────────── */
 
 /** Un plan vide, prêt à recevoir. */
-export const plan = () => ({ traits: [], caches: [], droits: [], textes: [] });
+export const plan = () => ({ traits: [], caches: [], droits: [], textes: [], cotes: [] });
 
 /** Une ligne brisée fermée — un polygone. */
 export const ferme = (pts) => pts.concat([pts[0]]);
@@ -90,6 +90,27 @@ export const texte = (x, y, t, ancre = 'milieu', dx = 0, dy = 0) =>
     ({ x, y, t: String(t), ancre, dx, dy });
 
 /**
+ * UNE COTE : un trait fin, ses flèches, et ses deux traits de rappel.
+ *
+ * RÉMY, devant le pavé de l'écran : « c'est bizarre comment sont mises les
+ * mesures ? », puis « fais pareil pour tous ». L'écran a reçu des flèches et
+ * des traits de rappel (version 1410) ; la feuille imprimée, elle, posait
+ * encore les nombres seuls à côté des arêtes — « 8 cm » flottait sous la
+ * pyramide sans dire de quel segment il était la longueur.
+ *
+ * `n` est la normale unitaire vers le DEHORS de la figure, et `e` l'écart en
+ * HAUTEURS DE TEXTE, ajouté APRÈS la mise à l'échelle comme celui des
+ * étiquettes (voir `texte`) : sur une figure haute, un écart mis à l'échelle
+ * avec le dessin collerait la cote à l'arête. Avec `e = 0`, la cote est posée
+ * SUR le segment — c'est le rayon, tracé depuis le centre, flèche au bout.
+ */
+export const cote = (a, b, n = [0, 1], e = 0.7, { rappel = e > 0, fleches = 'deux' } = {}) =>
+    ({ a, b, n, e, rappel, fleches });
+
+/** L'écart en hauteurs de texte entre une arête et sa cote. */
+export const ECART_COTE = 0.7;
+
+/**
  * LE CADRE DU PLAN, étiquettes comprises.
  *
  * ON COMPTE LES ÉTIQUETTES, et c'est la correction la plus bête à oublier : un
@@ -106,6 +127,8 @@ export function cadreDuPlan(p, hTexte = 9) {
     };
     [...p.traits, ...p.caches].forEach(ligne => ligne.forEach(([x, y]) => voir(x, y)));
     p.droits.forEach(d => { voir(d.x, d.y); voir(d.x + d.dx * (d.c || 7), d.y + d.dy * (d.c || 7)); });
+    (p.cotes || []).forEach(c => [c.a, c.b].forEach(([x, y]) =>
+        voir(x + c.n[0] * c.e * hTexte, y + c.n[1] * c.e * hTexte)));
     p.textes.forEach(t => {
         const w = t.t.length * hTexte * 0.52;
         const gauche = t.ancre === 'fin' ? t.x - w : (t.ancre === 'debut' ? t.x : t.x - w / 2);
@@ -170,8 +193,9 @@ function planRectangle(L, l, u) {
     const w = L * e, h = Math.max(l * e, 16);
     const p = plan();
     p.traits.push(ferme([[0, 0], [w, 0], [w, h], [0, h]]));
-    p.textes.push(texte(w / 2, h, `${L} ${u}`, 'milieu', 0, 1.15));
-    p.textes.push(texte(0, h / 2, `${l} ${u}`, 'fin', -0.35, 0.35));
+    p.cotes.push(cote([0, h], [w, h], [0, 1]), cote([0, 0], [0, h], [-1, 0]));
+    p.textes.push(texte(w / 2, h, `${L} ${u}`, 'milieu', 0, ECART_COTE + 1.1));
+    p.textes.push(texte(0, h / 2, `${l} ${u}`, 'fin', -(ECART_COTE + 0.35), 0.35));
     return p;
 }
 
@@ -186,7 +210,8 @@ function planTriangle(b, h, oblique, u) {
     p.traits.push(ferme([[0, ht], [w, ht], [sx, 0]]));
     p.caches.push([[sx, 0], [sx, ht]]);
     p.droits.push(droit(sx, ht, -1, -1));
-    p.textes.push(texte(w / 2, ht, `${b} ${u}`, 'milieu', 0, 1.15));
+    p.cotes.push(cote([0, ht], [w, ht], [0, 1]));
+    p.textes.push(texte(w / 2, ht, `${b} ${u}`, 'milieu', 0, ECART_COTE + 1.1));
     // LA HAUTEUR S'ÉCRIT AU-DESSUS DU SOMMET. À mi-hauteur elle tombe SUR le
     // côté gauche de la figure — vu sur la planche de l'écran, et le papier
     // n'a aucune raison de refaire la même faute.
@@ -204,7 +229,8 @@ function planParallelogramme(b, h, oblique, u) {
     p.traits.push(ferme([[0, ht], [w, ht], [w + d, 0], [d, 0]]));
     p.caches.push([[d, 0], [d, ht]]);
     p.droits.push(droit(d, ht, 1, -1));
-    p.textes.push(texte(w / 2, ht, `${b} ${u}`, 'milieu', 0, 1.15));
+    p.cotes.push(cote([0, ht], [w, ht], [0, 1]));
+    p.textes.push(texte(w / 2, ht, `${b} ${u}`, 'milieu', 0, ECART_COTE + 1.1));
     p.textes.push(texte(d, 0, `h = ${h} ${u}`, 'fin', -0.3, -0.4));
     p.textes.push(aCote([w, ht], [w + d, 0], [0, ht], `${oblique} ${u}`, 1.2));
     return p;
@@ -244,9 +270,11 @@ function planPave(L, l, h, u, cube = false) {
     if (cube) {
         // UN CUBE N'A QU'UNE COTE, et c'est la leçon : trois nombres égaux
         // écrits trois fois feraient croire à trois mesures à prendre.
-        p.textes.push(texte(w / 2, ht + f, `a = ${L} ${u}`, 'milieu', 0, 1.15));
+        p.cotes.push(cote(A, B, [0, 1]));
+        p.textes.push(texte(w / 2, ht + f, `a = ${L} ${u}`, 'milieu', 0, ECART_COTE + 1.1));
     } else {
-        p.textes.push(texte(w / 2, ht + f, `L = ${L} ${u}`, 'milieu', 0, 1.15));
+        p.cotes.push(cote(A, B, [0, 1]), cote(D, A, [-1, 0]), cote(B, B2, [COS45, COS45]));
+        p.textes.push(texte(w / 2, ht + f, `L = ${L} ${u}`, 'milieu', 0, ECART_COTE + 1.1));
         // LA HAUTEUR À GAUCHE, LA PROFONDEUR À DROITE, et ce n'est pas une
         // question de goût. VU SUR LA FEUILLE : sur un pavé PLAT — 6 × 7 × 2 —,
         // « h = 2 cm » et « l = 7 cm » tombaient au même endroit et s'écrivaient
@@ -255,18 +283,25 @@ function planPave(L, l, h, u, cube = false) {
         // justement de là : les deux milieux se rejoignent. Les séparer de part
         // et d'autre du solide, c'est rendre la rencontre impossible quelles que
         // soient les dimensions tirées.
-        p.textes.push(texte(0, (ht + f + f) / 2, `h = ${h} ${u}`, 'fin', -0.35, 0.35));
-        p.textes.push(texte((w + w + f) / 2, ht + f / 2, `l = ${l} ${u}`, 'debut', 0.5, 0.75));
+        p.textes.push(texte(0, (ht + f + f) / 2, `h = ${h} ${u}`, 'fin', -(ECART_COTE + 0.35), 0.35));
+        p.textes.push(texte((w + w + f) / 2, ht + f / 2, `l = ${l} ${u}`, 'debut',
+            ECART_COTE * COS45 + 0.45, ECART_COTE * COS45 + 0.75));
     }
     return p;
 }
 
 function planPrisme(b, hb, H2, u) {
     const e = echelle([b, hb, H2 * FUITE], 110);
-    const w = b * e, ht = hauteurDessinee(hb * e, w), f = H2 * e * FUITE * COS45;
+    const w = b * e, ht = Math.max(hauteurDessinee(hb * e, w), w * 0.3), f = H2 * e * FUITE * COS45;
     // Un prisme droit à base TRIANGULAIRE, couché : la base est le triangle de
     // gauche, et la longueur part en fuite.
-    const A = [0, ht + f], B = [w, ht + f], S = [w * 0.38, f];
+    //
+    // LE CÔTÉ GAUCHE DU TRIANGLE EST PLUS RAIDE QUE LA FUITE. VU SUR LA
+    // FEUILLE : sur un prisme plat (b = 6, h = 2), le côté [AS] montait à
+    // 41°, presque parallèle à l'arête cachée qui fuit à 45° depuis A — un
+    // trait plein et un pointillé côte à côte, et l'on ne lisait plus rien.
+    // Le sommet se rapproche donc de la gauche quand la base est basse.
+    const A = [0, ht + f], B = [w, ht + f], S = [Math.min(w * 0.38, ht * 0.6), f];
     const dec = (P) => [P[0] + f, P[1] - f];
     const p = plan();
     p.traits.push(ferme([A, B, S]));
@@ -286,7 +321,8 @@ function planPrisme(b, hb, H2, u) {
     p.caches.push([A, dec(A)], [dec(A), dec(B)], [dec(A), dec(S)]);
     p.caches.push([S, [S[0], ht + f]]);
     p.droits.push(droit(S[0], ht + f, -1, -1));
-    p.textes.push(texte(w / 2, ht + f, `b = ${b} ${u}`, 'milieu', 0, 1.15));
+    p.cotes.push(cote(A, B, [0, 1]), cote(B, dec(B), [COS45, COS45]));
+    p.textes.push(texte(w / 2, ht + f, `b = ${b} ${u}`, 'milieu', 0, ECART_COTE + 1.1));
     // À GAUCHE DE TOUT LE DESSIN, À LA HAUTEUR DU SOMMET.
     //
     // Trois essais mesurés (`tools/tmp/compte.mjs`, 480 tirages à chaque fois) :
@@ -300,7 +336,8 @@ function planPrisme(b, hb, H2, u) {
     // entièrement à gauche de zéro. Le cadre s'élargit d'autant, et c'est son
     // travail.
     p.textes.push(texte(0, f, `h = ${hb} ${u}`, 'fin', -0.3, 0.35));
-    p.textes.push(texte(w + f / 2, ht + f / 2, `${H2} ${u}`, 'debut', 0.5, 0.75));
+    p.textes.push(texte(w + f / 2, ht + f / 2, `${H2} ${u}`, 'debut',
+        ECART_COTE * COS45 + 0.45, ECART_COTE * COS45 + 0.75));
     return p;
 }
 
@@ -318,7 +355,8 @@ function planCylindre(r, h, u) {
     p.traits.push([[0, ry], [0, ht + ry]], [[2 * R, ry], [2 * R, ht + ry]]);
     // LE RAYON SE TRACE DANS LE DISQUE DU HAUT : un nombre écrit à côté du
     // cylindre ne dit pas de quoi il est le rayon.
-    p.traits.push([[cx, ry], [cx + R, ry]]);
+    p.cotes.push(cote([cx, ry], [cx + R, ry], [0, -1], 0, { fleches: 'fin' }));
+    p.cotes.push(cote([2 * R, ry], [2 * R, ht + ry], [1, 0]));
     // LE RAYON S'ÉCRIT AU-DESSUS DU DISQUE, ET NON DEDANS.
     //
     // Deux essais mesurés sur la feuille : au-dessus du trait, « r = 7 cm »
@@ -327,7 +365,7 @@ function planCylindre(r, h, u) {
     // l'étiquette le double. Hors du solide, centrée sur l'axe, elle ne peut
     // rencontrer aucun trait : il n'y a rien au-dessus.
     p.textes.push(texte(cx, 0, `r = ${r} ${u}`, 'milieu', 0, -0.55));
-    p.textes.push(texte(2 * R, ht / 2 + ry, `h = ${h} ${u}`, 'debut', 0.4, 0.35));
+    p.textes.push(texte(2 * R, ht / 2 + ry, `h = ${h} ${u}`, 'debut', ECART_COTE + 0.4, 0.35));
     return p;
 }
 
@@ -347,7 +385,8 @@ function planPyramide(c, h, u) {
     const O = [(w + f) / 2, ht + f / 2];
     p.caches.push([S, O]);
     p.droits.push(droit(O[0], O[1], 1, -1));
-    p.textes.push(texte(w / 2, ht + f, `${c} ${u}`, 'milieu', 0, 1.15));
+    p.cotes.push(cote(A, B, [0, 1]));
+    p.textes.push(texte(w / 2, ht + f, `${c} ${u}`, 'milieu', 0, ECART_COTE + 1.1));
     // LA HAUTEUR S'ÉCRIT AU-DESSUS DU SOMMET, la règle que le triangle et le
     // prisme ont déjà payée : à mi-hauteur, l'étiquette traverse l'arête de
     // droite dès que la base est étroite — vu sur une pyramide de 3 cm de
@@ -361,12 +400,22 @@ function planCone(r, h, u) {
     const R = Math.max(r * e, 14), ht = Math.max(h * e, 26), ry = R * 0.3;
     const cx = R, cy = ht;
     const p = plan();
-    p.traits.push(ellipse(cx, cy, R, ry, 0, 180));
-    p.caches.push(ellipse(cx, cy, R, ry, 180, 360));
-    p.traits.push([[0, cy], [cx, 0]], [[2 * R, cy], [cx, 0]]);
+    // LES GÉNÉRATRICES TOUCHENT L'ELLIPSE EN SES POINTS DE TANGENCE, comme à
+    // l'écran depuis la version 1411 : tracées vers les deux bouts du grand
+    // axe, elles faisaient un angle avec l'arc. Rémy : « ton cone est pas
+    // terribles ». Depuis le sommet, à la distance `ht` au-dessus du centre,
+    // la tangence tombe à ry²/ht au-dessus du grand axe, soit l'angle t₀ dont
+    // le sinus vaut −ry/ht (y descend).
+    const t0 = Math.asin(Math.min(ry / ht, 0.95)) * 180 / Math.PI;
+    p.traits.push(ellipse(cx, cy, R, ry, -t0, 180 + t0));
+    p.caches.push(ellipse(cx, cy, R, ry, 180 + t0, 360 - t0));
+    const tg = (deg) => [cx + R * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+    p.traits.push([tg(180 + t0), [cx, 0]], [tg(-t0), [cx, 0]]);
     p.caches.push([[cx, 0], [cx, cy]]);
-    p.droits.push(droit(cx, cy, 1, -1));
-    p.traits.push([[cx, cy], [cx + R, cy]]);
+    // L'ANGLE DROIT À GAUCHE DE LA HAUTEUR : à droite, son côté bas se posait
+    // sur le rayon et l'on ne voyait plus ni l'un ni l'autre.
+    p.droits.push(droit(cx, cy, -1, -1));
+    p.cotes.push(cote([cx, cy], [cx + R, cy], [0, 1], 0, { fleches: 'fin' }));
     // SOUS LE POINT LE PLUS BAS DE LA BASE, et au-dessus du sommet : les deux
     // seuls endroits où un cône ne met aucun trait. À mi-hauteur, « h = 6 cm »
     // traversait la génératrice de droite ; au milieu de la base, « r = 7 cm »
@@ -387,7 +436,7 @@ function planBoule(r, u) {
     p.caches.push(ellipse(R, R, R, R * 0.3, 180, 360));
     // LE RAYON PART VERS LE HAUT-DROIT : à l'horizontale il se confond avec
     // l'équateur, et l'étiquette se pose sur lui.
-    p.traits.push([[R, R], [R + R * 0.72, R - R * 0.69]]);
+    p.cotes.push(cote([R, R], [R + R * 0.72, R - R * 0.69], [0.69, 0.72], 0, { fleches: 'fin' }));
     p.textes.push(texte(R + R * 0.72, R - R * 0.69, `r = ${r} ${u}`, 'debut', 0.3, 0));
     return p;
 }
