@@ -594,6 +594,15 @@
 .vp-trou { color: var(--primary, #2563eb); }
 .vp-coef { display: inline-flex; align-items: center; margin-right: .1em; }
 .vp-figure { display: block; margin: 6px auto 2px; max-width: 340px; }
+/* Même borne de téléphone, même défaut au poste : 300 × 136 px sur 1280
+   (balayage du 14 décembre). Le pavage se lit mieux grand — on compte des
+   cases. */
+@container plateau (min-width: 700px) {
+    /* `width: 100%` aussi : centrée dans la zone, la boîte se réglait sur le
+       SVG et retombait sur ses 300 px par défaut. */
+    .vp-figure { width: 100%; max-width: 560px; }
+    .vp-figure svg { max-height: 300px; }
+}
 .vp-figure svg { width: 100%; height: auto; display: block; max-height: var(--vp-haut, 200px); margin: 0 auto; }
 /* SUR UN TÉLÉPHONE, LE PAVAGE CÈDE AUX QUATRE BOUTONS — même raison que le
    repère des fonctions au-dessus. */
@@ -1190,6 +1199,13 @@
 .figure-wrap {
     width: min(360px, 92%); margin: 4px auto 22px;
     display: flex; justify-content: center;
+}
+/* SUR UNE TABLETTE DEBOUT, 360 px NE SUFFISENT PLUS (14 décembre). La droite
+   graduée d'une question à choisir tombait à 360 × 91 px sur un écran de 768,
+   avec 600 px vides en dessous (balayage du catalogue). Le pavé a sa propre
+   règle, plus loin ; celle-ci vaut pour les figures au-dessus de réponses. */
+@container plateau (min-width: 600px) and (max-aspect-ratio: 6/5) {
+    .figure-wrap { width: min(600px, 94%); }
 }
 .figure-wrap--interactive { margin-bottom: 14px; }
 /* UN NOMBRE ÉGYPTIEN EST LARGE ET BAS depuis qu'il s'écrit à la suite : la
@@ -11861,6 +11877,11 @@ html[data-theme="dark"] .ad-col--moins .ad-col-titre { color: #93c5fd; }
     container-type: inline-size;
 }
 .ls-contexte { text-align: center; max-width: 560px; flex: 0 0 auto; }
+/* LE RECTANGLE DE « DÉVELOPPER » A BESOIN D'UNE LARGEUR À LUI. La colonne se
+   réglait sur son contenu et le dessin sur elle : 284 px sur une tablette
+   (balayage du catalogue, 14 décembre). Avec une figure, la colonne prend la
+   largeur qu'elle a le droit d'avoir. */
+.ls-contexte:has(.dv-figure) { width: min(100%, 460px); }
 /* LE CHEVRON QUI DIT QUE L'ÉNONCÉ CONTINUE. La classe est posée par
    `annoncerLeReste` dans core/activities/litteralSaisie.js, et SEULEMENT quand
    il reste quelque chose sous la ligne de flottaison — voir le commentaire de
@@ -21434,3 +21455,22 @@ body.visite-en-cours .modal-overlay > * {
 .drp-nord { fill: #3b352d; }
 .drp-nord-n { fill: #3b352d; font-weight: 700; font-family: Helvetica, Arial, sans-serif; }
 .drp-cadre { fill: none; stroke: #c4b8a8; stroke-width: 1.5; }
+
+/* ── LE CONTENU AU MILIEU DE SA ZONE, ET NON COLLÉ EN HAUT ──────────────────
+
+   Rémy, 14 décembre : « il y a parfois beaucoup de vide ». Le balayage de tout
+   le catalogue (`node tools/placeDuPave.mjs --tous`, trois écrans) a trouvé
+   vingt-trois exercices dont tout le contenu tenait dans le haut de l'écran,
+   avec 300 à 780 px vides dessous : Prio-Bot, les opérations posées, le
+   Futoshiki, le logigramme, les problèmes… Le même schéma chaque fois : une
+   enveloppe en colonne qui prend toute la hauteur et ne dit pas où ranger son
+   contenu — le navigateur le met en haut.
+
+   `safe center` et non `center` : quand le contenu est plus haut que la zone
+   (un logigramme sur un téléphone), `center` en couperait le haut, hors
+   d'atteinte du défilement ; `safe` retombe alors sur le haut. */
+.canvas-area > :is(.dx-wrap, .nj-wrap, .bl-wrap, .vg-wrap, .cv-wrap, .pr-wrap, .cb-wrap,
+                   .po-wrap, .pl-wrap, .lg-wrap, .cx-wrap, .cm-wrap, .fu-wrap, .dm2-wrap,
+                   .pb-wrap, .pc-wrap, .rd-wrap, .py-wrap) {
+    justify-content: safe center;
+}

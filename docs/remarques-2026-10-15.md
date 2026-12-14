@@ -15321,3 +15321,59 @@ Les deux passent en entier. La friction est notée au journal.
 Mesuré : sur une feuille de neuf enquêtes, cinq scènes différentes, puis
 seulement des reprises. Le jeu au doigt (`enqueteAuDoigt`, 64 constats) et la
 feuille (`ficheCasseTete`) passent.
+
+### 177. Tout le catalogue mesuré : le vide, la figure et le pavé — 14 décembre
+
+> « oui mesure TOUS les exercices, corrige et fais moi un bilan en artefacts »
+
+**La mesure.** `node tools/placeDuPave.mjs --tous --ecran LxH` passe les 322
+exercices du catalogue sur trois écrans : téléphone 390×844, tablette debout
+768×1024, portable 1280×800. Pour chaque écran et chaque exercice, il relève :
+- la part de l'écran prise par le pavé ;
+- la taille rendue de la figure, et la part de son cadre que le dessin occupe ;
+- la plus grande bande vide sur toute la largeur ;
+- la marge vide en haut et en bas.
+
+Deux premières versions de la mesure mentaient, et toutes deux ont été
+corrigées :
+- **Une colonne de pixels au milieu de l'écran** tombait dans l'allée entre
+  l'énoncé et le pavé. On lisait « 738 px vides » sur des dizaines d'écrans
+  pleins.
+- **Un plateau peint en CSS** (le Pousseur) ou **un jeu en racine d'ombre**
+  passait pour vide.
+
+**Avant : 49 exercices signalés sur 322**, en deux familles.
+- **Contenu collé en haut, 300 à 780 px vides dessous (23 exercices).**
+  Prio-Bot (les trois), les opérations posées (les trois), le Futoshiki, le
+  logigramme, les serpents, les nombres croisés, le 2048, le compte est bon,
+  les problèmes, les tableaux de proportionnalité, les préfixes, la virgule,
+  les amis de dix, Pythagore, la rédaction… Chaque fois, une enveloppe en
+  colonne prend toute la hauteur sans dire où ranger son contenu.
+  → Une règle les centre (`justify-content: safe center`). Avec `safe`, un
+  contenu trop haut défile au lieu d'être coupé.
+- **Une figure bornée à une largeur de téléphone.**
+  - « Développer » : 300 × 109 px sur un écran de 1280.
+  - Les vecteurs : 300 × 136.
+  - Pythagore : 300 px partout. Sa boîte n'avait pas de largeur, et le
+    navigateur retombait sur la largeur par défaut d'un SVG.
+  - La rédaction : 380 px au plus.
+  - Une droite graduée au-dessus de réponses à choisir : 360 px sur tablette.
+
+  → Ces figures grandissent avec l'écran : 544 × 197 pour « Développer »,
+  560 × 200 pour les vecteurs, 427 à 560 px pour Pythagore, 437 à 560 px pour
+  la rédaction, 600 px pour la droite graduée. Elles gardent leur plafond de
+  hauteur, pour que le pavé reste sous elles.
+
+**Après : 32 exercices signalés.** Les 19 exercices qui étaient collés en haut
+sont tous centrés. Les autres restent pour une raison écrite dans le bilan :
+- un jeu dont le dessin n'est qu'un élément (pendu, allumettes, canon,
+  transvasements, ninja, balance) ;
+- une figure large et plate qui remplit déjà la largeur, où le vide tient à
+  ses proportions ;
+- un dessin qui n'occupe qu'une petite part de son propre cadre (solides,
+  cubes, aires et volumes). Celui-là se règle dans chaque générateur, pas dans
+  la mise en page : à décider avec Rémy.
+
+Mesuré : `leClavierTient.mjs` passe en entier sur les six écrans et
+`paveSurTelephone.mjs` aussi (les 7 pavés tiennent). Photos avant/après prises
+par `avantApres`, sur le même tirage. Le bilan est publié en page.

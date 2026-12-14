@@ -87,6 +87,17 @@ class Pythagore extends BaseGame {
                     display: block; width: min(100%, 420px); height: auto;
                     max-height: 46vh; margin: 0 auto;
                 }
+                /* UNE LARGEUR À LA BOÎTE, sinon « 100 % » ne veut rien dire
+                   (14 décembre). La boîte se réglait sur son contenu, le
+                   contenu sur la boîte, et le navigateur tranchait par la
+                   largeur par défaut d'un SVG : 300 px, sur tablette comme sur
+                   ordinateur, avec 700 px vides en dessous (balayage du
+                   catalogue). Sur un grand cadre, elle prend 60 % de la
+                   largeur, jusqu'à 560 px. Sa hauteur garde le plafond de
+                   46 vh ci-dessus : aux marches où le pavé s'affiche, il doit
+                   rester sous elle. */
+                .py-figure:not(.py-figure--eau) { width: min(100%, max(300px, 60cqw)); max-width: 560px; }
+                .py-figure:not(.py-figure--eau) svg { width: 100%; }
                 .py-cote { stroke: var(--text-main); stroke-width: 2.6; fill: none; cursor: pointer; }
                 .py-cote--zone { stroke: transparent; stroke-width: 22; cursor: pointer; }
                 .py-cote--hypo { stroke: #2563eb; }

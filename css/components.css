@@ -1611,6 +1611,17 @@ body.mobile-view #toast-container {
     .dv-expression { font-size: 1.3rem; }
     .dv-svg { max-width: 100%; }
 }
+/* SUR UNE TABLETTE OU UN ORDINATEUR, LE RECTANGLE GRANDIT (14 décembre).
+   Balayage du catalogue (`placeDuPave.mjs --tous`) : 300 × 109 px au milieu
+   d'un écran de 1280, parce que 21rem est une largeur de téléphone. Rémy :
+   « il y a parfois beaucoup de vide alors que la figure est petite ». */
+@container plateau (min-width: 700px) {
+    /* La boîte prend la largeur de la zone : sans elle, elle se réglait sur
+       le SVG, le SVG sur elle, et l'on retombait sur 300 px. */
+    .dv-figure { width: 100%; }
+    .dv-svg { max-width: min(100%, 34rem); }
+    .dv-svg--fleches { max-width: min(100%, 36rem); }
+}
 
 /* --- LE SCANNER DE QR CODE -------------------------------------------------
    Voir `js/ui/scannerQr.js`. Rémy, pour les tablettes hors ligne de sa sœur :

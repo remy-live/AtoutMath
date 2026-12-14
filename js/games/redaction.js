@@ -63,7 +63,9 @@ class Redaction extends BaseGame {
                 .rd-corps { display: flex; gap: 16px; align-items: flex-start;
                     justify-content: center; width: 100%; flex-wrap: wrap; }
                 .rd-figure { flex: none; }
-                .rd-figure svg { display: block; width: clamp(210px, 42cqw, 380px); height: auto; }
+                /* 380 px au plus était une borne de téléphone : 306 px sur une
+                   tablette, avec 570 px vides dessous (balayage du 14 décembre). */
+                .rd-figure svg { display: block; width: clamp(210px, 60cqw, 560px); height: auto; max-height: 60vh; }
                 /* La convention de lecture : les parallèles sont en POINTILLÉS.
                    Sans elle, rien sur un dessin ne dit que deux droites le sont —
                    et l'élève « voit » un parallélisme qu'il devrait déduire. */
