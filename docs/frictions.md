@@ -9600,3 +9600,9 @@ deux** — 19 novembre
 - *Ce qui a coûté* — deux passes : la sonde téléportait le héros puis convertissait la case en pixels avec `camX` de l'image précédente ; le doigt tombait deux cases trop tôt et le constat accusait le jeu.
 - *Combien de fois* — I
 - *Ce qui manque* — attendre une image (`await s.uneImage()`) après chaque écriture dans l'état d'un jeu, avant de lire ses coordonnées d'écran.
+
+## Une sonde du direct se périme sans bruit quand le pilote change — 14 décembre
+- *Ce que je voulais faire* — savoir si `plateauQuiJoue` et `sondeDefiDansLaColonne`, rouges depuis la galerie (R173), accusaient un vrai défaut.
+- *Ce qui a coûté* — deux livraisons où je les ai déclarées « défaut d'avant » sans regarder ; puis vingt minutes pour voir que le logiciel était juste : la liste du défi est filtrée par le niveau de la classe (l'exercice cherché n'y est plus), et la démo du plateau pose autant de pions que d'élèves connectés (deux dans la classe d'essai). Un `selectOption` attend trente secondes une option absente sans dire laquelle manque.
+- *Combien de fois* — I
+- *Ce qui manque* — un `s.choisir(sel, valeur)` qui, si l'option n'existe pas, jette tout de suite en listant les options présentes (comme `doitExister` pour un crochet).

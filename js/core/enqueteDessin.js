@@ -42,62 +42,47 @@ function sombre(hex, t) {
 // en herbe partout où elle apparaît. Un motif en `<pattern>`, posé une fois.
 
 const MOTIFS = {
-    // L'HERBE, REFAITE LE 13 DÉCEMBRE. Rémy, sur la capture : « améliore un peu
-    // les graphismes, en particulier l'herbe ». C'était un semis régulier de
-    // « ^ » qui se lisait comme un tapis de flèches. Maintenant : un fond
-    // nuancé de taches plus claires et plus sombres, des touffes de trois
-    // brins courbes de tailles et de verts différents, et deux pâquerettes,
-    // sur un carreau de 120 — assez grand pour que la répétition ne saute
-    // plus aux yeux.
-    herbe: (id) => `<pattern id="${id}" width="120" height="120" patternUnits="userSpaceOnUse">`
-        + '<rect width="120" height="120" fill="#b9dd8e"/>'
-        + '<ellipse cx="30" cy="34" rx="30" ry="18" fill="#c6e6a0" opacity=".7"/>'
-        + '<ellipse cx="92" cy="88" rx="32" ry="20" fill="#acd47f" opacity=".6"/>'
-        + '<ellipse cx="96" cy="16" rx="20" ry="12" fill="#c3e39b" opacity=".6"/>'
-        + '<ellipse cx="18" cy="104" rx="22" ry="12" fill="#b1d885" opacity=".6"/>'
-        + '<path d="M14 22 q-2.4 -4.0 -4.8 -6.4 M14 22 q0 -4.8 0.6 -8.0 M14 22 q2.4 -4.0 4.8 -5.6" stroke="#8cc05e" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
-        + '<path d="M52 12 q-3.0 -5.0 -6.0 -8.0 M52 12 q0 -6.0 0.8 -10.0 M52 12 q3.0 -5.0 6.0 -7.0" stroke="#7fb653" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
-        + '<path d="M94 30 q-3.6 -6.0 -7.2 -9.6 M94 30 q0 -7.2 1.0 -12.0 M94 30 q3.6 -6.0 7.2 -8.4" stroke="#97c96a" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
-        + '<path d="M30 58 q-2.4 -4.0 -4.8 -6.4 M30 58 q0 -4.8 0.6 -8.0 M30 58 q2.4 -4.0 4.8 -5.6" stroke="#8cc05e" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
-        + '<path d="M72 50 q-3.0 -5.0 -6.0 -8.0 M72 50 q0 -6.0 0.8 -10.0 M72 50 q3.0 -5.0 6.0 -7.0" stroke="#7fb653" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
-        + '<path d="M108 74 q-3.6 -6.0 -7.2 -9.6 M108 74 q0 -7.2 1.0 -12.0 M108 74 q3.6 -6.0 7.2 -8.4" stroke="#97c96a" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
-        + '<path d="M12 96 q-2.4 -4.0 -4.8 -6.4 M12 96 q0 -4.8 0.6 -8.0 M12 96 q2.4 -4.0 4.8 -5.6" stroke="#8cc05e" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
-        + '<path d="M58 92 q-3.0 -5.0 -6.0 -8.0 M58 92 q0 -6.0 0.8 -10.0 M58 92 q3.0 -5.0 6.0 -7.0" stroke="#7fb653" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
-        + '<path d="M90 108 q-3.6 -6.0 -7.2 -9.6 M90 108 q0 -7.2 1.0 -12.0 M90 108 q3.6 -6.0 7.2 -8.4" stroke="#97c96a" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
-        + '<path d="M40 32 q-2.4 -4.0 -4.8 -6.4 M40 32 q0 -4.8 0.6 -8.0 M40 32 q2.4 -4.0 4.8 -5.6" stroke="#8cc05e" stroke-width="1.7" fill="none" stroke-linecap="round"/>'
-        + '<g><circle cx="80" cy="26" r="2.6" fill="#fff"/><circle cx="80" cy="26" r="1.1" fill="#f6c343"/></g>'
-        + '<g><circle cx="24" cy="76" r="2.4" fill="#fff"/><circle cx="24" cy="76" r="1" fill="#f6c343"/></g>'
-        + '<circle cx="66" cy="70" r="1.6" fill="#f3a6c8"/></pattern>',
-    beton: (id) => `<pattern id="${id}" width="25" height="25" patternUnits="userSpaceOnUse">`
-        + '<rect width="25" height="25" fill="#dadee3"/>'
-        + '<circle cx="6" cy="7" r="1.4" fill="#bcc3cb"/><circle cx="18" cy="17" r="1.2" fill="#c3c9d0"/>'
+    // DES SOLS PRESQUE UNIS, 14 DÉCEMBRE. Rémy : « les dessins ne sont pas très
+    // clairs et un peu brouillons ». Damier, hachures, lames, carreaux et
+    // semis de points couraient sous chaque case : ils se battaient avec la
+    // GRILLE, qui porte pourtant tout le jeu (une personne par rangée, une par
+    // colonne). Une pièce se reconnaît maintenant à sa COULEUR, franche, et
+    // l'herbe garde quelques touffes, assez rares pour ne rien brouiller.
+    herbe: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#bcdf93"/>'
+        + '<path d="M22 30 q-2 -4 -4 -6 M22 30 q0 -5 .6 -8 M22 30 q2 -4 4 -5" stroke="#9ccb70" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
+        + '<path d="M70 64 q-2 -4 -4 -6 M70 64 q0 -5 .6 -8 M70 64 q2 -4 4 -5" stroke="#9ccb70" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
+        + '<path d="M40 86 q-2 -4 -4 -6 M40 86 q0 -5 .6 -8 M40 86 q2 -4 4 -5" stroke="#9ccb70" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
         + '</pattern>',
-    parquet: (id) => `<pattern id="${id}" width="20" height="100" patternUnits="userSpaceOnUse">`
-        + '<rect width="20" height="100" fill="#e6ab6e"/>'
-        + '<path d="M0 0 V100 M0 38 H20 M10 0 V0" stroke="#cf9157" stroke-width="1.4"/></pattern>',
-    lames: (id) => `<pattern id="${id}" width="100" height="20" patternUnits="userSpaceOnUse">`
-        + '<rect width="100" height="20" fill="#f1c890"/>'
-        + '<path d="M0 0 H100 M62 0 V20" stroke="#dcab6c" stroke-width="1.4"/></pattern>',
-    carrelage: (id) => `<pattern id="${id}" width="50" height="50" patternUnits="userSpaceOnUse">`
-        + '<rect width="50" height="50" fill="#f7e9b8"/>'
-        + '<rect width="25" height="25" fill="#eed895"/><rect x="25" y="25" width="25" height="25"'
-        + ' fill="#eed895"/></pattern>',
-    carreauxBleus: (id) => `<pattern id="${id}" width="34" height="34" patternUnits="userSpaceOnUse">`
-        + '<rect width="34" height="34" fill="#d6eaf2"/>'
-        + '<path d="M0 0 H34 M0 0 V34" stroke="#b3d2df" stroke-width="2"/></pattern>',
-    moquette: (id) => `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse">`
-        + '<rect width="12" height="12" fill="#cdd6f0"/>'
-        + '<path d="M0 12 L12 0" stroke="#bac5e6" stroke-width="1.5"/></pattern>',
-    lino: (id) => `<pattern id="${id}" width="30" height="30" patternUnits="userSpaceOnUse">`
-        + '<rect width="30" height="30" fill="#ead9f1"/>'
-        + '<circle cx="7" cy="9" r="1.3" fill="#d6bfe2"/><circle cx="21" cy="22" r="1.1" fill="#d6bfe2"/>'
-        + '<circle cx="24" cy="6" r=".9" fill="#cdb2dc"/></pattern>',
-    terre: (id) => `<pattern id="${id}" width="100" height="25" patternUnits="userSpaceOnUse">`
-        + '<rect width="100" height="25" fill="#d7b48a"/>'
-        + '<path d="M0 12 H100" stroke="#c39a6c" stroke-width="3" stroke-dasharray="9 6"/></pattern>',
-    dalles: (id) => `<pattern id="${id}" width="50" height="50" patternUnits="userSpaceOnUse">`
-        + '<rect width="50" height="50" fill="#e4e0d6"/>'
-        + '<path d="M0 0 H50 M0 0 V50" stroke="#cbc4b4" stroke-width="2.5"/></pattern>'
+    beton: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#dde1e6"/>'
+        + '</pattern>',
+    parquet: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#e9b57e"/>'
+        + '</pattern>',
+    // LES LAMES PASSENT AU ROSE : en ocre clair, la salle de spectacle et la
+    // salle de musique, voisines, étaient deux oranges qu'on confondait.
+    lames: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#f4d0c6"/>'
+        + '</pattern>',
+    carrelage: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#f5e3a6"/>'
+        + '</pattern>',
+    carreauxBleus: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#d3e9f3"/>'
+        + '</pattern>',
+    moquette: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#ccd5f1"/>'
+        + '</pattern>',
+    lino: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#ead8f2"/>'
+        + '</pattern>',
+    terre: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#d9b68c"/>'
+        + '</pattern>',
+    dalles: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#ebe6dc"/>'
+        + '</pattern>',
 };
 
 /** Le sol de chaque lieu du catalogue. */
@@ -114,9 +99,9 @@ export const SOLS = {
 
 /** Une couleur pleine qui rappelle le sol — pour la pastille d'une carte. */
 export const TEINTES = {
-    herbe: '#bfe09a', beton: '#dadee3', parquet: '#e6ab6e', lames: '#f1c890',
-    carrelage: '#f2df9f', carreauxBleus: '#d6eaf2', moquette: '#cdd6f0', lino: '#ead9f1',
-    terre: '#d7b48a', dalles: '#e4e0d6'
+    herbe: '#bcdf93', beton: '#dde1e6', parquet: '#e9b57e', lames: '#f4d0c6',
+    carrelage: '#f5e3a6', carreauxBleus: '#d3e9f3', moquette: '#ccd5f1', lino: '#ead8f2',
+    terre: '#d9b68c', dalles: '#ebe6dc'
 };
 
 export function teinteDuLieu(nom) {
@@ -137,8 +122,10 @@ const P = (d, fill) => ({ t: 'path', a: `d="${d}"`, fill });
 function relief(formes, z, details = '') {
     const tracer = (f, fill, trait) => `<${f.t} ${f.a} fill="${fill}"`
         + (trait ? ` stroke="${trait}" stroke-width="1.6" stroke-linejoin="round"` : '') + '/>';
-    const ombre = `<g transform="translate(${(z * 0.55 + 2).toFixed(1)} ${(z * 0.8 + 2).toFixed(1)})"`
-        + ' opacity=".3" filter="url(#eqFlou)">'
+    // UNE OMBRE COURTE ET PÂLE : longue et décalée vers la droite, elle
+    // débordait sur la case voisine et salissait le plan.
+    const ombre = `<g transform="translate(${(z * 0.2 + 1.5).toFixed(1)} ${(z * 0.45 + 2).toFixed(1)})"`
+        + ' opacity=".18" filter="url(#eqFlou)">'
         + formes.map(f => tracer(f, '#3a2717')).join('') + '</g>';
     const face = z > 0 ? `<g transform="translate(0 ${z})">`
         + formes.map(f => tracer(f, sombre(f.fill, 0.3), sombre(f.fill, 0.55))).join('') + '</g>' : '';
@@ -297,7 +284,7 @@ export function fenetreSvg(taille = 40) {
 }
 
 const FILTRE = '<defs><filter id="eqFlou" x="-30%" y="-30%" width="160%" height="160%">'
-    + '<feGaussianBlur stdDeviation="2.4"/></filter>'
+    + '<feGaussianBlur stdDeviation="1.6"/></filter>'
     // LE FEUILLAGE : clair en haut à gauche, sombre en bas à droite — la même
     // lumière que celle qui pose les ombres.
     + '<radialGradient id="eqFeuillage" cx="35%" cy="30%" r="75%">'
@@ -371,12 +358,20 @@ function recoller(segs) {
 /** L'étiquette d'une pièce : la première case sans meuble, en lisant de haut en bas. */
 export function caseDeLEtiquette(scene, L) {
     const n = scene.taille;
+    const libre = (r, c) => r >= 0 && c >= 0 && r < n && c < n && scene.plan[r][c] === L
+        && !scene.meubles.some(x => x.cases.some(([a, b]) => a === r && b === c));
+    // UN NOM LONG CHERCHE D'ABORD DEUX CASES LIBRES CÔTE À CÔTE (14 décembre) :
+    // posé dans une case seule au bord du plan, « la salle de musique » était
+    // écrasé à la moitié de sa largeur ; posé à côté d'un meuble, il le
+    // recouvrait.
+    if ((scene.lieux[L] || '').length > 12) {
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (libre(r, c) && libre(r, c + 1)) return { r, c };
+    }
     let secours = null;
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
         if (scene.plan[r][c] !== L) continue;
         if (!secours) secours = { r, c };
-        const libre = !scene.meubles.some(x => x.cases.some(([a, b]) => a === r && b === c));
-        if (libre) return { r, c };
+        if (libre(r, c)) return { r, c };
     }
     return secours;
 }
@@ -404,24 +399,9 @@ export function planSvg(scene, opts = {}) {
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
         sols += `<rect x="${X(c)}" y="${X(r)}" width="${U}" height="${U}" fill="url(#${id(scene.plan[r][c])})"/>`;
     }
-    // UN VOILE DOUX DANS LES PIÈCES : le sol est plus sombre près des murs,
-    // comme sous un plafond. C'est ce qui « creuse » les pièces.
-    let voile = '';
-    for (const L of lettres) {
-        if ((scene.dehors || []).includes(L)) continue;
-        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-            if (scene.plan[r][c] !== L) continue;
-            const haut = r === 0 || scene.plan[r - 1][c] !== L;
-            const gauche = c === 0 || scene.plan[r][c - 1] !== L;
-            if (haut) voile += `<rect x="${X(c)}" y="${X(r)}" width="${U}" height="16" fill="url(#eqVoileH)"/>`;
-            if (gauche) voile += `<rect x="${X(c)}" y="${X(r)}" width="16" height="${U}" fill="url(#eqVoileG)"/>`;
-        }
-    }
-    defs = defs.replace('</defs>', '<linearGradient id="eqVoileH" x1="0" y1="0" x2="0" y2="1">'
-        + '<stop offset="0" stop-color="#3a2717" stop-opacity=".22"/><stop offset="1" stop-color="#3a2717" stop-opacity="0"/>'
-        + '</linearGradient><linearGradient id="eqVoileG" x1="0" y1="0" x2="1" y2="0">'
-        + '<stop offset="0" stop-color="#3a2717" stop-opacity=".16"/><stop offset="1" stop-color="#3a2717" stop-opacity="0"/>'
-        + '</linearGradient></defs>');
+    // (LE VOILE SOMBRE LE LONG DES MURS EST RETIRÉ, 14 décembre : il
+    // salissait les cases du bord, et c'est le mur, net, qui dit où finit une
+    // pièce.)
 
     // LES MEUBLES, du haut vers le bas : la face d'un meuble passe devant celui de derrière.
     const meubles = scene.meubles.slice().sort((a, b) => Math.max(...a.cases.map(q => q[0]))
@@ -430,44 +410,49 @@ export function planSvg(scene, opts = {}) {
             const rs = x.cases.map(q => q[0]), cs = x.cases.map(q => q[1]);
             const r0 = Math.min(...rs), c0 = Math.min(...cs);
             const w = (Math.max(...cs) - c0 + 1) * U, h = (Math.max(...rs) - r0 + 1) * U;
-            return `<g transform="translate(${X(c0)} ${X(r0)})" data-meuble="${x.m}">${DESSINS[x.m](w, h)}</g>`;
+            // CHAQUE MEUBLE SE RESSERRE DANS SA CASE (14 décembre) : un banc ou
+            // une table allaient d'un bord à l'autre, touchaient le mur et la
+            // case voisine, et l'on ne voyait plus où s'arrêtait la case. À 86 %
+            // de sa boîte, centré, il laisse un liseré de sol tout autour.
+            const k = 0.86, dx = X(c0) + w * (1 - k) / 2, dy = X(r0) + h * (1 - k) / 2;
+            return `<g transform="translate(${dx} ${dy}) scale(${k})" data-meuble="${x.m}">${DESSINS[x.m](w, h)}</g>`;
         }).join('');
 
     // LES MURS : la face (décalée vers le bas), puis le dessus, chacun cerné.
     const portes = portesDuPlan(scene);
     const estPorte = (a) => portes.some(p => p.x1 === a.x1 && p.y1 === a.y1 && p.x2 === a.x2 && p.y2 === a.y2);
     const toutes = aretes(scene);
-    const murs = recoller(toutes.filter(a => a.genre === 'mur' && !estPorte(a)));
+    // LA PORTE EST UNE OUVERTURE AU MILIEU DE SON ARÊTE : le mur garde un
+    // bout de chaque côté, recollé à ses voisins.
+    const morceaux = portes.flatMap(p => (p.y1 === p.y2
+        ? [{ ...p, x2: p.x1 + 0.22 }, { ...p, x1: p.x1 + 0.78 }]
+        : [{ ...p, y2: p.y1 + 0.22 }, { ...p, y1: p.y1 + 0.78 }]));
+    const murs = recoller([...toutes.filter(a => a.genre === 'mur' && !estPorte(a)), ...morceaux]);
     const haies = recoller(toutes.filter(a => a.genre === 'haie'));
     const lignes = recoller(toutes.filter(a => a.genre === 'ligne'));
     const trait = (s, dy = 0) => `M${X(s.x1)} ${X(s.y1) + dy} L${X(s.x2)} ${X(s.y2) + dy}`;
-    const ep = (s) => (s.paire ? 11 : 15);
-    const couche = (segs, dy, couleur, bord, plus = 0) => segs.map(s =>
-        `<path d="${trait(s, dy)}" stroke="${bord}" stroke-width="${ep(s) + 3 + plus}" stroke-linecap="square"/>`).join('')
-        + segs.map(s => `<path d="${trait(s, dy)}" stroke="${couleur}" stroke-width="${ep(s) + plus}" stroke-linecap="square"/>`).join('');
-    const H = 10;
-    const ombreMurs = `<g opacity=".28" filter="url(#eqFlou)" transform="translate(6 ${H + 4})">`
-        + murs.map(s => `<path d="${trait(s)}" stroke="#2b1d10" stroke-width="${ep(s)}" stroke-linecap="square"/>`).join('') + '</g>';
-    const dessinMurs = ombreMurs + couche(murs, H, '#c3b39d', '#6d5c48') + couche(murs, 0, '#f6f0e5', '#6d5c48');
-    const dessinHaies = `<g opacity=".25" filter="url(#eqFlou)" transform="translate(5 9)">`
-        + haies.map(s => `<path d="${trait(s)}" stroke="#203b14" stroke-width="15" stroke-linecap="round"/>`).join('') + '</g>'
-        + couche(haies, 6, '#4f8a39', '#2f5a22') + couche(haies, 0, '#73b04f', '#3d6f2b')
-        // DES FEUILLES ET NON DES POINTILLÉS : deux rangs de petites bosses
-        // claires et sombres, décalés, donnent une haie touffue.
-        + haies.map(s => `<path d="${trait(s, -2)}" stroke="#94cf6c" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 9"/>`
-            + `<path d="${trait(s, 3)}" stroke="#4a8a36" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 11" stroke-dashoffset="5"/>`).join('');
+    // DES MURS NETS, 14 DÉCEMBRE. Ils avaient une face décalée vers le bas et
+    // une ombre floue : trois traits à peu près parallèles par mur, que l'œil
+    // ne savait pas où arrêter. Maintenant, le trait double des plans
+    // d'architecte — un contour sombre, un cœur clair —, posé exactement sur
+    // la limite des cases. Le volume reste aux meubles, qui en ont besoin.
+    const ep = (s) => (s.paire ? 10 : 14);
+    const couche = (segs, couleur, bord, plus = 0) => segs.map(s =>
+        `<path d="${trait(s)}" stroke="${bord}" stroke-width="${ep(s) + plus}" stroke-linecap="square"/>`).join('')
+        + segs.map(s => `<path d="${trait(s)}" stroke="${couleur}" stroke-width="${ep(s) + plus - 5}" stroke-linecap="square"/>`).join('');
+    const dessinMurs = couche(murs, '#f6f0e5', '#5a4a3c');
+    const dessinHaies = couche(haies, '#73b04f', '#3d6f2b', 4)
+        // QUELQUES FEUILLES, d'un seul rang : deux rangs décalés faisaient
+        // un pointillé qui vibrait.
+        + haies.map(s => `<path d="${trait(s)}" stroke="#9fd477" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 12"/>`).join('');
     const dessinLignes = lignes.map(s => `<path d="${trait(s)}" stroke="#ffffff" stroke-width="4"`
         + ' stroke-dasharray="12 9" opacity=".9"/>').join('');
 
-    // LES PORTES : un seuil de bois et le quart de cercle du battant.
-    const dessinPortes = portes.map(p => {
-        const horiz = p.y1 === p.y2;
-        const x = X(p.x1), y = X(p.y1);
-        return horiz
-            ? `<rect x="${x + 18}" y="${y - 5}" width="${U - 36}" height="10" fill="#c89a62" stroke="#8a643a" stroke-width="1.5"/>`
-
-            : `<rect x="${x - 5}" y="${y + 18}" width="10" height="${U - 36}" fill="#c89a62" stroke="#8a643a" stroke-width="1.5"/>`;
-    }).join('');
+    // LES PORTES : UNE OUVERTURE DANS LE MUR, et rien d'autre. Le seuil de
+    // bois brun se lisait comme un banc posé contre le mur (planche du
+    // 14 décembre). Le mur s'interrompt au milieu de l'arête (voir
+    // `morceaux`, plus haut) ; ses deux bouts suffisent à dire « passage ».
+    const dessinPortes = '';
 
     // LES FENÊTRES : un vitrage bleu posé dans le mur extérieur.
     const dessinFenetres = (scene.fenetres || []).map(f => {
@@ -489,15 +474,32 @@ export function planSvg(scene, opts = {}) {
         // UN NOM LONG DÉBORDE SUR LA CASE VOISINE quand elle est de la même
         // pièce : « la salle d'arts plastiques » écrasée dans une seule case
         // ne se lisait plus (planche du 13 décembre).
-        const voisine = p.c + 1 < n && scene.plan[p.r][p.c + 1] === L;
+        const voisine = p.c + 1 < n && scene.plan[p.r][p.c + 1] === L
+            && !scene.meubles.some(x => x.cases.some(([a, b]) => a === p.r && b === p.c + 1));
         const largeur = Math.min(voisine ? 2 * U - 16 : U - 10, nom.length * 7 + 16);
         const x = X(p.c) + 6, y = X(p.r) + 10;
+        const texte = (t, ty, w, fs = 12) => `<text x="${x + w / 2}" y="${ty}" text-anchor="middle" font-family="system-ui, sans-serif"`
+            + ` font-size="${fs}" font-weight="700" fill="#3d2f22"`
+            + (t.length * 7 * fs / 12 + 6 > w ? ` textLength="${w - 10}" lengthAdjust="spacingAndGlyphs"` : '') + `>${t}</text>`;
+        // TROP LONG POUR SA CASE, ET PAS DE VOISINE LIBRE : SUR DEUX LIGNES
+        // (14 décembre). Tassé sur une ligne, « la salle de musique » tombait
+        // à la moitié de sa largeur et ne se lisait plus.
+        if (nom.length * 7 + 16 > largeur * 1.18 && nom.includes(' ')) {
+            const milieu = nom.length / 2;
+            const coupe = [...nom].map((ch, k) => (ch === ' ' ? k : -1)).filter(k => k > 0)
+                .sort((a, b) => Math.abs(a - milieu) - Math.abs(b - milieu))[0];
+            const l1 = nom.slice(0, coupe), l2 = nom.slice(coupe + 1);
+            // En corps 11, dans toute la case : sur deux lignes, chacune
+            // tient alors sans être tassée (« la salle d'arts » l'était à 72 %).
+            const w2 = U - 8, x2 = X(p.c) + 4;
+            return `<g data-etiquette="${L}"><rect x="${x2}" y="${y}" width="${w2}" height="31" rx="9.5"`
+                + ' fill="#fffdf8" fill-opacity=".94" stroke="#6d5c48" stroke-width="1.2"/>'
+                + texte(l1, y + 13.5, w2, 11).replace(`x="${x + w2 / 2}"`, `x="${x2 + w2 / 2}"`)
+                + texte(l2, y + 26, w2, 11).replace(`x="${x + w2 / 2}"`, `x="${x2 + w2 / 2}"`) + '</g>';
+        }
         return `<g data-etiquette="${L}"><rect x="${x}" y="${y}" width="${largeur}" height="19" rx="9.5"`
-            + ' fill="#fffdf8" fill-opacity=".92" stroke="#6d5c48" stroke-width="1.2"/>'
-            + `<text x="${x + largeur / 2}" y="${y + 13.5}" text-anchor="middle" font-family="system-ui, sans-serif"`
-            + ` font-size="12" font-weight="700" fill="#3d2f22"`
-            + (nom.length * 7 + 16 > largeur ? ` textLength="${largeur - 10}" lengthAdjust="spacingAndGlyphs"` : '')
-            + `>${nom}</text></g>`;
+            + ' fill="#fffdf8" fill-opacity=".94" stroke="#6d5c48" stroke-width="1.2"/>'
+            + texte(nom, y + 13.5, largeur) + '</g>';
     }).join('');
 
     // LA PIÈCE DE L'OBJET, entourée d'orange quand on l'a trouvée.
@@ -529,15 +531,16 @@ export function planSvg(scene, opts = {}) {
     let quadrillage = '';
     for (let i = 1; i < n; i++) {
         quadrillage += `<path d="M${X(i)} ${X(0)} V${X(n)} M${X(0)} ${X(i)} H${X(n)}"`
-            + ` stroke="#3a2717" stroke-opacity="${opts.papier ? 0.34 : 0.16}" stroke-width="${opts.papier ? 1.6 : 1.2}"`
-            + ' stroke-dasharray="5 4"/>';
+            // EN TRAIT PLEIN, 14 décembre : le pointillé léger disparaissait
+            // sous les sols et les meubles — « pas très clair », dit Rémy.
+            + ` stroke="#3a2717" stroke-opacity="${opts.papier ? 0.4 : 0.22}" stroke-width="${opts.papier ? 1.8 : 1.5}"/>`;
     }
 
     return `<svg xmlns="http://www.w3.org/2000/svg" class="eq-plan" viewBox="0 0 ${W} ${W}" role="img" aria-label="Le plan : ${scene.titre}"`
         + ' preserveAspectRatio="xMidYMid meet">'
         + defs
         + `<rect x="0" y="0" width="${W}" height="${W}" rx="10" fill="#e9dfcf"/>`
-        + sols + voile + quadrillage + dessinLignes + surligne + dessinPortes
+        + sols + quadrillage + dessinLignes + surligne + dessinPortes
         // LES MURS D'ABORD, LES MEUBLES ENSUITE. Rémy, 14 décembre : « la
         // bordure cache le décor, par exemple le sapin : il faut que le sapin
         // soit au-dessus, le mur est derrière ». Dessinés après les meubles, la

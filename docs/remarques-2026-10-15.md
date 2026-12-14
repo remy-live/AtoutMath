@@ -15228,3 +15228,58 @@ et deux traits de l'axe au centième restent écartés de 10,2 px au poste.
 les haies. Un sapin, un arbre ou une armoire posés contre un mur passent donc
 devant lui. Une épreuve y veille, vue tomber sur l'ancien ordre. La maquette
 des six nouveaux décors est redessinée de la même façon.
+
+### 175. Les plans de l'Enquête, au propre ; et les deux sondes du direct — 14 décembre
+
+> « Les dessins ne sont pas très clairs et un peu brouillons. » — les plans de
+> l'Enquête et les six nouveaux décors. Puis, sur les deux sondes rouges du
+> direct : « mais fais le 2 par contre ».
+
+**Ce qui brouillait**, vu sur une planche des neuf scènes :
+- **La grille.** Elle porte tout le jeu (une personne par rangée, une par
+  colonne), mais en pointillé léger elle disparaissait sous les sols.
+- **Les sols.** Damier, hachures, lames, carreaux et semis de points se
+  battaient avec la grille.
+- **Les murs.** Chaque mur avait trois traits presque parallèles : le dessus,
+  la face décalée et l'ombre floue.
+- **Les portes.** Leur seuil de bois brun se lisait comme un banc posé contre
+  le mur.
+- **Les meubles.** Un banc ou une table allaient d'un bord de case à l'autre,
+  et leur longue ombre débordait sur la case voisine.
+- **Les noms.** Un nom long était tassé à 58 % de sa largeur (« la salle de
+  musique »), ou recouvrait un meuble (« la salle de spectacle » sur une
+  plante).
+
+**Fait (v1406).**
+- **La grille** est en traits pleins, un peu plus marqués sur la feuille.
+- **Les murs** ont un trait double net, comme sur un plan d'architecte, sans
+  face ni ombre. Les haies sont simplifiées de la même façon.
+- **Une porte** est une ouverture au milieu du mur.
+- **Les sols** sont presque unis : une couleur franche par pièce. L'herbe garde
+  trois touffes discrètes. La salle de spectacle passe au rose, pour ne plus
+  avoir le même orange que la salle de musique, sa voisine.
+- **Le voile sombre** le long des murs est retiré.
+- **Les meubles** sont ramenés à 86 % de leur case, avec une ombre courte et
+  pâle. Le volume reste.
+- **Les noms longs** cherchent deux cases libres côte à côte. Sinon, ils
+  passent sur deux lignes. Une épreuve le vérifie : aucun nom n'est tassé à
+  moins de 80 % de sa largeur. Elle tombe sur l'ancien dessin (« la salle de
+  musique » à 58 %).
+- **La maquette des six décors** est redessinée avec le même moteur et
+  republiée. Les six restent solubles (40 enquêtes sur 40, 37 pour le marché
+  de Noël).
+
+Mesuré : la feuille imprimée (`ficheCasseTete.mjs`) et le jeu au doigt
+(`enqueteAuDoigt.mjs`, 64 constats) passent.
+
+**Les deux sondes du direct** qui échouaient depuis la galerie (remarque 173)
+accusaient un logiciel juste. Elles étaient périmées :
+- `sondeDefiDansLaColonne` cherchait un exercice de 4e. Or la liste du défi est
+  maintenant filtrée par le niveau de la classe, une 6e dans la classe d'essai.
+  La sonde choisit d'abord « tous les niveaux ».
+- `plateauQuiJoue` exigeait « plus de deux pions » dans la démo. Or la démo pose
+  autant de pions que d'élèves connectés, deux dans la classe d'essai. La sonde
+  règle maintenant 8 joueurs et exige 8 pions : elle vérifie que le champ est
+  écouté.
+
+Les deux passent en entier. La friction est notée au journal.

@@ -58,6 +58,13 @@ try {
 
     // ── IL RÈGLE SON DÉFI ────────────────────────────────────────────────────
     console.log('\nLES RÉGLAGES DU DÉFI');
+    // LA LISTE EST FILTRÉE PAR LE NIVEAU DE LA CLASSE depuis qu'on l'a rangée
+    // (séance en cours, derniers défis, puis thème et niveau) : une classe
+    // d'essai de 6e n'y voit pas les puissances de 4e, et `selectOption`
+    // attendait trente secondes une option absente. On ouvre donc d'abord
+    // « tous les niveaux », comme le ferait le professeur.
+    await s.page.selectOption('[data-defi-niveau]', 'tous');
+    await dormir(300);
     await s.page.selectOption('[data-defi-exo]', 'num-puissances-produit');
     await dormir(400);
     await s.page.selectOption('[data-defi-marche]', 'quotient');

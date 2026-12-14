@@ -234,6 +234,13 @@ await s.doitExister('[data-plateau-quoi]', 'le réglage « sur quoi on joue »')
 // même apparence qu'un déroulant qui marche — et c'est le professeur qui s'en
 // apercevrait, devant sa classe, en voyant passer des 25 sur la table de 7.
 await s.page.selectOption('[data-plateau-quoi]', 't7');
+// LE NOMBRE DE JOUEURS EST RÉGLÉ, ET LA DÉMO DOIT L'OBÉIR (14 décembre). Le
+// champ prend par défaut le nombre d'élèves connectés — DEUX dans la classe
+// d'essai —, et la démo posait donc deux pions : la sonde, qui en attendait
+// « plus de deux », tombait sur un logiciel juste. On règle huit joueurs, et
+// l'on exige huit pions : la mesure dit maintenant si le champ est écouté.
+await s.doitExister('[data-plateau-combien]', 'le champ « combien de joueurs »');
+await s.page.fill('[data-plateau-combien]', '8');
 await s.doitExister('[data-plateau-demo]', 'le bouton « Essayer en démo »');
 await s.page.click('[data-plateau-demo]');
 await dormir(1500);
@@ -249,8 +256,8 @@ const parLeBouton = await s.page.evaluate(() => {
              pions: document.querySelectorAll('.pdn-pion').length };
 });
 dire('LE BOUTON DU PILOTE OUVRE VRAIMENT LE PLATEAU',
-    parLeBouton.grille && parLeBouton.haut > 150 && parLeBouton.pions > 2,
-    `grille de ${parLeBouton.haut} px, ${parLeBouton.pions} pions`);
+    parLeBouton.grille && parLeBouton.haut > 150 && parLeBouton.pions === 8,
+    `grille de ${parLeBouton.haut} px, ${parLeBouton.pions} pions pour 8 joueurs réglés`);
 // ET LA CROIX LE REFERME, en rendant son écran au professeur.
 await s.page.click('.pdn-sortir');
 await dormir(500);

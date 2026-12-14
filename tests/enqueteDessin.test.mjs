@@ -126,3 +126,17 @@ test('LES MEUBLES SE DESSINENT APRÈS LES MURS : un meuble contre un mur est dev
         assert.ok(svg.indexOf('data-meuble=') > dernierMur, `${sc.id} : un meuble est peint sous un mur`);
     }
 });
+
+test('UN NOM DE PIÈCE N\'EST JAMAIS ÉCRASÉ À MOINS DE 80 % DE SA LARGEUR', () => {
+    // Rémy, 14 décembre : « les dessins ne sont pas très clairs et un peu
+    // brouillons ». « la salle de musique », tassée dans une seule case au bord
+    // du plan, tombait à la moitié de sa largeur. Un nom long cherche
+    // maintenant deux cases libres côte à côte, et sinon passe sur deux lignes.
+    for (const sc of SCENES) {
+        const svg = planSvg(sc);
+        for (const [, fs, long, mot] of svg.matchAll(/<text [^>]*font-size="([\d.]+)"[^>]*textLength="([\d.]+)"[^>]*>([^<]+)<\/text>/g)) {
+            const naturel = mot.length * 7 * fs / 12 + 6;
+            assert.ok(+long >= 0.8 * naturel, `${sc.id} : « ${mot} » écrasé à ${Math.round(100 * long / naturel)} %`);
+        }
+    }
+});
