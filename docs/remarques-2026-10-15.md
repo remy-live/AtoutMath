@@ -15429,3 +15429,29 @@ solides :
   du trait, il le chevauchait.
 
 Regardé sur une planche des sept solides, deux tirages chacun.
+
+### 179. Les cotes de toutes les figures, à la manière du cahier — 14 décembre
+
+> « fais pareil pour les cotes des aires et des prismes. Fais pareil pour tous
+> d'ailleurs »
+
+**L'inventaire d'abord.** Toutes les vraies lignes de cote passent par `cote()`
+(`js/core/cotes.js`) : les aires (rectangle, triangle, parallélogramme) et les
+volumes (pavé, prisme, cylindre, pyramide, cône, boule). Deux autres dessins
+cotaient déjà à la manière du cahier, avec double flèche et lignes de rappel :
+le rectangle de « Carreaux et Surfaces » (`figures.js`) et Thalès
+(`thales.js`). Les autres « cotes » du code (périmètre du triangle, Pythagore,
+disque…) sont des longueurs écrites le long d'un côté, comme dans un énoncé :
+il n'y a pas de trait à y ajouter.
+
+**Fait (v1410).**
+- Chaque cote de longueur a ses lignes de rappel vers les sommets qu'elle
+  mesure : la base et la hauteur du rectangle, la base du triangle, du
+  parallélogramme, du prisme et de la pyramide, la hauteur du cylindre.
+- La profondeur du prisme est écartée de son arête, comme celle du pavé, par
+  une seule fonction `coteProfondeur`, partagée pour que les deux ne divergent
+  pas.
+
+Regardé sur une planche des quatre figures planes et des sept solides, deux
+tirages chacun. Les épreuves des aires, des volumes, du nom des solides et de
+la figure sur papier passent (26 sur 26).

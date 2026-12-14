@@ -280,8 +280,10 @@ function rectangleCoteSvg(L, l, u) {
     const w = L * e, h = l * e;
     const P = [[0, 0], [w, 0], [w, -h], [0, -h]];
     const m = [`<path class="fig-trait" d="M 0,0 L ${pt(w, 0)} L ${pt(w, -h)} L ${pt(0, -h)} Z"/>`];
-    m.push(cote(P, 0, 14, w, 14, `${L} ${u}`, { dy: 18 }));
-    m.push(cote(P, -14, 0, -14, -h, `${l} ${u}`, { dx: -8, ancre: 'end' }));
+    // LES LIGNES DE RAPPEL relient chaque cote aux sommets qu'elle mesure
+    // (14 décembre) — Rémy : « fais pareil pour les cotes des aires ».
+    m.push(cote(P, 0, 16, w, 16, `${L} ${u}`, { dy: 18, rappel: [[0, 0], [w, 0]] }));
+    m.push(cote(P, -16, 0, -16, -h, `${l} ${u}`, { dx: -8, ancre: 'end', rappel: [[0, 0], [0, -h]] }));
     return cadreSvg(m.join('\n        '), P, { classe: 'air-svg',
         aria: `Un rectangle de ${L} ${u} sur ${l} ${u}` });
 }
@@ -299,7 +301,7 @@ function triangleAireSvg(b, h, oblique, u) {
     m.push(`<line class="fig-hauteur" x1="${sx.toFixed(1)}" y1="${(-ht).toFixed(1)}"
         x2="${sx.toFixed(1)}" y2="0"/>`);
     m.push(ANGLE_DROIT(P, sx, 0, -1, -1));
-    m.push(cote(P, 0, 14, w, 14, `${b} ${u}`, { dy: 18 }));
+    m.push(cote(P, 0, 16, w, 16, `${b} ${u}`, { dy: 18, rappel: [A, B] }));
     // LA HAUTEUR S'ÉCRIT AU-DESSUS DU SOMMET, et non à mi-hauteur du trait.
     //
     // VU SUR LA PLANCHE (`tools/tmp/solides-couleur.png`) : à mi-hauteur,
@@ -331,7 +333,7 @@ function parallelogrammeSvg(b, h, oblique, u) {
     m.push(`<line class="fig-hauteur" x1="${d.toFixed(1)}" y1="${(-ht).toFixed(1)}"
         x2="${d.toFixed(1)}" y2="0"/>`);
     m.push(ANGLE_DROIT(P, d, 0, 1, -1));
-    m.push(cote(P, 0, 14, w, 14, `${b} ${u}`, { dy: 18 }));
+    m.push(cote(P, 0, 16, w, 16, `${b} ${u}`, { dy: 18, rappel: [A, B] }));
     // AU-DESSUS DU SOMMET GAUCHE, comme pour le triangle et le prisme : à
     // mi-hauteur, l'étiquette tombait sur le côté oblique de gauche.
     m.push(etiquette(P, d - 10, -ht - 8, `h = ${h} ${u}`, 'end'));

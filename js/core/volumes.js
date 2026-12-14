@@ -45,6 +45,22 @@ import { pt, cote, etiquette, cadreSvg } from './cotes.js';
 
 /* ── LES MARCHES ──────────────────────────────────────────────────────── */
 
+/**
+ * LA COTE DE PROFONDEUR, le long de l'arête fuyante B → B2.
+ *
+ * ÉCARTÉE DE 14 PERPENDICULAIREMENT À L'ARÊTE, vers le dehors (en bas à
+ * droite), avec ses lignes de rappel. Posée à 7 en biais, elle se confondait
+ * avec l'arête — Rémy : « c'est bizarre comment sont mises les mesures ».
+ * Le pavé et le prisme la partagent : deux copies auraient fini par diverger.
+ */
+function coteProfondeur(P, B, B2, texte) {
+    const [ex, ey] = [B2[0] - B[0], B2[1] - B[1]], le = Math.hypot(ex, ey) || 1;
+    const [nx, ny] = [-ey / le * 14, ex / le * 14];
+    const [ox, oy] = ny > 0 ? [nx, ny] : [-nx, -ny];
+    return cote(P, B[0] + ox, B[1] + oy, B2[0] + ox, B2[1] + oy, texte,
+        { dx: 12, dy: 10, ancre: 'start', rappel: [B, B2] });
+}
+
 export const MARCHES_VOLUME = [
     { id: 'pave', nom: '1. Le pavé droit (6ème)' },
     { id: 'cube', nom: '2. Le cube (6ème)' },
@@ -454,13 +470,7 @@ function paveSvg(L, l, h, u, cube = false) {
         // droite : c'est la seule des trois qu'on ne voit pas en vraie
         // grandeur, et une étiquette posée loin d'elle se rapporte alors à
         // n'importe quoi.
-        // ÉCARTÉE DE 14 PERPENDICULAIREMENT À L'ARÊTE, vers le dehors (en bas à
-        // droite) : à 7 en biais, le trait se confondait avec l'arête.
-        const [ex, ey] = [B2[0] - B[0], B2[1] - B[1]], le = Math.hypot(ex, ey) || 1;
-        const [nx, ny] = [-ey / le * 14, ex / le * 14];
-        const [ox, oy] = ny > 0 ? [nx, ny] : [-nx, -ny];
-        m.push(cote(P, B[0] + ox, B[1] + oy, B2[0] + ox, B2[1] + oy, `${l} ${u}`,
-            { dx: 12, dy: 10, ancre: 'start', rappel: [B, B2] }));
+        m.push(coteProfondeur(P, B, B2, `${l} ${u}`));
     }
     return cadreSvg(m.join('\n        '), P, { classe: 'vol-svg',
         aria: 'Un solide coté, dont il faut calculer le volume' });
@@ -489,7 +499,7 @@ function prismeSvg(b, hb, H, u) {
         x2="${S[0].toFixed(1)}" y2="0"/>`);
     m.push(`<path class="vol-droit" d="M ${pt(S[0] - 9, 0)} L ${pt(S[0] - 9, -9)}
         L ${pt(S[0], -9)}"/>`);
-    m.push(cote(P, A[0], 14, B[0], 14, `b = ${b} ${u}`, { dy: 18 }));
+    m.push(cote(P, A[0], 16, B[0], 16, `b = ${b} ${u}`, { dy: 18, rappel: [A, B] }));
     // LA HAUTEUR S'ÉCRIT AU-DESSUS DU SOMMET, décalée à gauche.
     //
     // Elle a d'abord été posée à mi-hauteur, à gauche du trait. Regardé : à
@@ -497,8 +507,7 @@ function prismeSvg(b, hb, H, u) {
     // passait dessus. Au-dessus du sommet, il n'y a rien — c'est le seul
     // endroit du dessin dont on soit sûr, quelles que soient les dimensions.
     m.push(etiquette(P, S[0] - 10, S[1] - 8, `h = ${hb} ${u}`, 'end'));
-    m.push(cote(P, B[0] + 7, B[1] - 4, B2[0] + 7, B2[1] - 4, `${H} ${u}`,
-        { dx: 10, dy: 12, ancre: 'start' }));
+    m.push(coteProfondeur(P, B, B2, `${H} ${u}`));
     return cadreSvg(m.join('\n        '), P, { classe: 'vol-svg',
         aria: 'Un solide coté, dont il faut calculer le volume' });
 }
@@ -532,7 +541,7 @@ function cylindreSvg(r, h, u, nu = false) {
     if (!nu) m.push(cote(P, cx, haut, cx + R, haut, `r = ${r} ${u}`, { dy: -(ry + 12), fleches: 'fin' }));
     if (!nu) m.push(`<circle class="vol-centre" cx="${cx}" cy="${haut.toFixed(1)}" r="2.6"/>`);
     if (!nu) m.push(cote(P, cx + R + 20, haut, cx + R + 20, bas, `h = ${h} ${u}`,
-        { dx: 8, ancre: 'start' }));
+        { dx: 8, ancre: 'start', rappel: [[cx + R, haut], [cx + R, bas]] }));
     return cadreSvg(m.join('\n        '), P, { classe: 'vol-svg',
         aria: nu ? 'Un solide, à reconnaître' : 'Un solide coté, dont il faut calculer le volume' });
 }
@@ -562,7 +571,7 @@ function pyramideSvg(c, h, u) {
         x2="${O[0].toFixed(1)}" y2="${O[1].toFixed(1)}"/>`);
     m.push(`<path class="vol-droit" d="M ${pt(O[0] - 9, O[1])} L ${pt(O[0] - 9, O[1] - 9)}
         L ${pt(O[0], O[1] - 9)}"/>`);
-    m.push(cote(P, A[0], 14, B[0], 14, `${c} ${u}`, { dy: 18 }));
+    m.push(cote(P, A[0], 16, B[0], 16, `${c} ${u}`, { dy: 18, rappel: [A, B] }));
     // AU-DESSUS DU SOMMET, comme sur le prisme et pour la même raison : à
     // mi-hauteur, de quelque côté qu'on la pose, l'étiquette tombe sur une
     // arête — et l'on croit alors qu'elle mesure CETTE arête, qui est plus
