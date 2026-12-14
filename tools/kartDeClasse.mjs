@@ -150,6 +150,7 @@ try {
     await s.doitExister('#ec-racine [data-onglet="direct"]', 'l\'onglet « Le direct »');
     await s.page.click('#ec-racine [data-onglet="direct"]');
     await dormir(1800);
+    await s.cliquer('[data-outil="jeux"]', 'l\'onglet « Jeux de classe »');
     await s.cliquer('[data-outil="kart"]', 'l\'outil « MultiKart »');
     await dormir(600);
     await s.doitExister('[data-kart-go]', 'le bouton « Lancer la course »');

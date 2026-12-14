@@ -585,6 +585,39 @@
    la couleur que ce dépôt réserve à « regarde ici ». */
 .ec-pilote-outil-vif { color: var(--warning-texte); font-weight: 800; }
 
+/* ─────────────── LA GALERIE DES JEUX DE CLASSE (préfixe gjc-) ───────────────
+   Rémy, 14 décembre : « on pourrait même regrouper un peu ? », puis « B ».
+   Une carte par jeu, sa photo prise en train de jouer, une ligne et son genre.
+   Deux par rangée dans la colonne du direct (≈ 400 px), davantage quand la
+   place le permet : la grille se règle sur la largeur, pas sur l'écran. */
+.gjc-dit { margin: 0 0 10px; font-size: .86rem; color: var(--text-muted); }
+.gjc-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.gjc-carte {
+    font: inherit; text-align: left; cursor: pointer; padding: 0; overflow: hidden;
+    display: flex; flex-direction: column; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main);
+}
+.gjc-carte img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
+    background: var(--bg-hover); }
+.gjc-nom { font-weight: 800; font-size: .9rem; padding: 7px 9px 0; }
+.gjc-ligne { font-size: .78rem; line-height: 1.3; color: var(--text-muted); padding: 2px 9px 0; }
+.gjc-genre { font-size: .74rem; font-weight: 700; color: var(--primary-texte); padding: 4px 9px 8px; margin-top: auto; }
+/* CELLE QUI TOURNE porte l'ambre du dépôt, comme l'état écrit sur l'onglet. */
+/* SEPT CARTES EN DEUX COLONNES laissaient la dernière seule sur sa ligne
+   (regardé à 390 et à 1280 px). Le défi, le plus employé, prend la largeur :
+   1 + 6, et la grille tombe juste. */
+.gjc-carte:first-child { grid-column: 1 / -1; }
+.gjc-carte:first-child img { aspect-ratio: 32 / 9; object-position: top; }
+.gjc-carte--tourne { border-color: var(--warning-texte); box-shadow: 0 0 0 1px var(--warning-texte); }
+.gjc-carte--tourne .gjc-genre { color: var(--warning-texte); }
+@media (hover: hover) { .gjc-carte:hover { border-color: var(--primary); } }
+.gjc-carte:focus-visible, .gjc-retour:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.gjc-retour {
+    font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; min-height: 36px;
+    margin: 0 0 10px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg-panel); color: var(--primary-texte);
+}
+
 /* ────────────── SUR UN TÉLÉPHONE, CE NE SONT PLUS DES ONGLETS ──────────────
 
    RÉMY, capture de son iPhone à l'appui : « Sur portable la zone direct est

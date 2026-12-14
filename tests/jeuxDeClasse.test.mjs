@@ -1,0 +1,36 @@
+// LA GALERIE « JEUX DE CLASSE » DU DIRECT — remarque 173.
+//
+// Rémy, 14 décembre : « on pourrait même regrouper un peu ? », puis « B » —
+// les jeux du direct sous un seul onglet, en cartes avec image. Une carte dont
+// la photo manque montrerait un cadre gris au milieu de six photos, et
+// personne ne le verrait avant de l'ouvrir en classe.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { sansCommentaires } from './helpers.mjs';
+
+const SRC = sansCommentaires(readFileSync('js/ui/espaceClasses.js', 'utf8'));
+const bloc = SRC.slice(SRC.indexOf('const JEUX_DE_CLASSE = ['), SRC.indexOf('];', SRC.indexOf('const JEUX_DE_CLASSE = [')));
+const cartes = [...bloc.matchAll(/outil: '(\w+)'(?:, vif: '(\w+)')?, nom: '([^']+)'[^}]*photo: '([\w-]+)'/g)]
+    .map(m => ({ outil: m[1], vif: m[2], nom: m[3], photo: m[4] }));
+
+test('SEPT JEUX DANS LA GALERIE, chacun avec sa photo sur le disque', () => {
+    assert.equal(cartes.length, 7, cartes.map(c => c.nom).join(', '));
+    for (const c of cartes) assert.ok(existsSync(`img/jeux/${c.photo}.jpg`), `${c.nom} : img/jeux/${c.photo}.jpg manque`);
+});
+
+test('LES TROIS JEUX VIFS ONT CHACUN SA CARTE, et chaque panneau a son ouvreur', () => {
+    assert.deepEqual(cartes.filter(c => c.outil === 'vifs').map(c => c.vif).sort(), ['chat', 'pluie', 'ruee']);
+    for (const o of ['defi', 'plateau', 'kart', 'star', 'vifs']) {
+        assert.ok(cartes.some(c => c.outil === o), `aucune carte n'ouvre « ${o} »`);
+    }
+});
+
+test('LES CINQ ANCIENS ONGLETS DE JEU NE SONT PLUS DANS LA BARRE', () => {
+    const barre = SRC.slice(SRC.indexOf('const OUTILS_DE_LHEURE = ['), SRC.indexOf('];', SRC.indexOf('const OUTILS_DE_LHEURE = [')));
+    const cles = [...barre.matchAll(/\{ cle: '(\w+)'/g)].map(m => m[1]);
+    assert.ok(cles.includes('jeux'));
+    for (const o of ['defi', 'plateau', 'kart', 'star', 'vifs']) assert.ok(!cles.includes(o), `l'onglet « ${o} » est revenu`);
+    assert.equal(cles.length, 7, cles.join(', '));
+});

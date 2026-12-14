@@ -61,7 +61,9 @@ test('LE CATALOGUE ET « TOUT OUVRIR » SONT DES INTERRUPTEURS, qui disent leur 
 test('LES OUTILS SE NOMMENT, SANS IMAGE', () => {
     const table = JS.slice(JS.indexOf('const OUTILS_DE_LHEURE = ['), JS.indexOf('function barrePiloteHtml'));
     const titres = [...table.matchAll(/titre: \([^)]*\) => [`']([^`'$<]*)/g)].map(m => m[1]);
-    assert.ok(titres.length >= 9, `${titres.length} titres lus seulement`);
+    // SEPT DEPUIS LE 14 DÉCEMBRE : les cinq jeux sont rangés sous « Jeux de
+    // classe » (remarque 173).
+    assert.ok(titres.length >= 7, `${titres.length} titres lus seulement`);
     for (const t of titres) {
         assert.match(t, /^[A-ZÀ-Ý]/, `le titre « ${t} » ne commence pas par une lettre`);
     }

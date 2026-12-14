@@ -119,7 +119,9 @@ test('LA MISSION BAT COMME LA COURSE : une seconde avant le départ, quatre ensu
 
 test('LE PUPITRE DU PROFESSEUR : l\'onglet, ses réglages, et ses deux boutons écoutés', () => {
     const src = sansCommentaires(lire('js/ui/espaceClasses.js'));
-    assert.match(src, /\{ cle: 'star',/);
+    // SA CARTE DANS LA GALERIE « JEUX DE CLASSE » (remarque 173) : depuis le
+    // 14 décembre, Star Multi n'a plus d'onglet à lui.
+    assert.match(src, /\{ outil: 'star', nom: 'Star Multi'/);
     assert.match(src, /\+ '\[data-star-go\], \[data-star-stop\],'/, 'un bouton dessiné que personne n\'écoute ne fait rien');
     assert.match(src, /lancerUnJeuDeClasse\(cid, 'star', Number\(lu\('\[data-star-duree\]', '180'\)\) \|\| 180,/);
 });

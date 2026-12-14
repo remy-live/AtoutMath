@@ -446,7 +446,8 @@ test('LE JEU DE CLASSE CONNAÎT LE KART, ET DIT LA RÈGLE PENDANT L\'ATTENTE', (
 
 test('L\'OUTIL DU DIRECT : SES BOUTONS SONT DANS LE RÉPARTITEUR, SES RÉGLAGES SONT RETENUS', () => {
     const src = sansCommentaires(lire('js/ui/espaceClasses.js'));
-    assert.match(src, /\{ cle: 'kart',/);
+    // SA CARTE DANS LA GALERIE « JEUX DE CLASSE » (remarque 173).
+    assert.match(src, /\{ outil: 'kart', nom: 'MultiKart'/);
     // Un crochet absent du répartiteur désigne un bouton qui se dessine et ne
     // fait rien — la leçon de `data-defi-tableau`.
     for (const crochet of ['data-kart-go', 'data-kart-stop', 'data-kart-projeter']) {

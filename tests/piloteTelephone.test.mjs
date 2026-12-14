@@ -57,7 +57,9 @@ test('ON VA VOIR LA COMMANDE QU\'ON VIENT D\'OUVRIR', () => {
     const i = CLASSES.indexOf('if (d.outil !== undefined) {');
     assert.ok(i > 0, 'le gestionnaire existe');
     const bloc = CLASSES.slice(i, i + 1400);
-    assert.match(bloc, /const ouvre = vue\.outil !== d\.outil;/);
+    // UNE CARTE DE LA GALERIE OUVRE TOUJOURS (remarque 173) ; un onglet
+    // retouché se referme, comme avant.
+    assert.match(bloc, /const ouvre = carte \|\| vue\.outil !== d\.outil;/);
     assert.match(bloc, /scrollIntoView\(\{ block: 'nearest', behavior: 'smooth' \}\)/);
     // `nearest` ET PAS `start` : sur un ordinateur, où le panneau suit la
     // rangée, la page ne doit pas bouger d'un pixel. Une seule mécanique pour

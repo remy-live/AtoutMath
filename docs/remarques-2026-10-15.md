@@ -15141,3 +15141,37 @@ Mesuré par `tools/sondeDeuxDoigts.mjs`, avec de vrais touchers simultanés à
 bombe, ne suivait pas le doigt, et ÷3 touché pendant qu'on conduisait ne
 tirait rien ; après, tout passe. Les sondes existantes (Bomber-Math, gestes de
 Divi-Bulles, Arcade) repassent.
+
+### 173. Les jeux du direct, rangés en galerie — 14 décembre
+
+> « La partie direct prof a maintenant plein de jeux collaboratifs, vifs, etc.
+> On pourrait même regrouper un peu ? » — puis, devant deux maquettes : « B ».
+
+**Fait (v1404).**
+- **Un seul onglet « Jeux de classe »** à la place de cinq (Défi, Plateau,
+  MultiKart, Star Multi, Jeux vifs) : la barre passe de onze à sept onglets.
+- Il ouvre une **galerie de sept cartes**, chacune avec sa photo prise en
+  train de jouer, une ligne et son genre (Classement, Équipes, Course, Jeu
+  vif). Le chat perché, la ruée et la pluie ont chacun leur carte. Le défi,
+  le plus employé, prend toute la largeur ; les six autres vont par deux.
+- Une carte ouvre le **panneau habituel** du jeu, inchangé, avec « ← Tous les
+  jeux » au-dessus. La carte d'un jeu vif ouvre le panneau avec ce jeu déjà
+  choisi.
+- **Ce qui tourne se lit sur l'onglet** (« · MultiKart en course », « · défi
+  en cours ») et sur sa carte, en ambre. Un défi lancé ouvre toujours son
+  panneau tout seul.
+- Les photos se refont par `node tools/photosJeuxDeClasse.mjs` (par le
+  direct et les démos ; le défi par l'étape « tournoi » de la visite).
+
+Mesuré au poste et à 390 px : sept cartes, photos chargées, la carte ouvre son
+panneau, le retour ramène la galerie, l'onglet se referme au second toucher,
+0 erreur. Les sondes des jeux (karts, Star Multi, jeux vifs, plateau, défi)
+passent désormais par l'onglet ; deux défauts qui existaient déjà avant ce
+changement, mesurés des deux côtés, restent à regarder :
+`plateauQuiJoue.mjs` (« le bouton du pilote ouvre vraiment le plateau ») et
+`sondeDefiDansLaColonne.mjs` (un réglage introuvable dans un déroulant).
+
+**Et une maquette** de six nouveaux décors pour l'Enquête (classe de mer,
+musée, classe de neige, ferme pédagogique, marché de Noël, salle
+informatique), dessinés par le vrai moteur et vérifiés solubles — en attente
+du choix de Rémy, rien n'est encore dans le jeu.

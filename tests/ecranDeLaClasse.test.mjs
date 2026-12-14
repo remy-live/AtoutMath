@@ -75,7 +75,10 @@ test('LES OUTILS DE L\'HEURE SONT DE VRAIS ONGLETS', () => {
         // « on pourrait jouer au multi kart à 15 ? ».
         // « star » : Star Multi, la mission de la classe (4 décembre). Rémy :
         // « intègre moi cela et permet le multi joueur, toujours sur du calcul ».
-        ['maison', 'defi', 'plateau', 'kart', 'star', 'vifs', 'chrono', 'calc', 'bac', 'liste', 'tableau'],
+        // « jeux » : depuis le 14 décembre, le défi, le plateau, MultiKart,
+        // Star Multi et les jeux vifs sont des cartes d'une galerie, derrière
+        // un seul onglet. Rémy : « on pourrait même regrouper un peu ? », puis « B ».
+        ['maison', 'jeux', 'chrono', 'calc', 'bac', 'liste', 'tableau'],
         'la barre de pilotage a changé d\'onglets');
     assert.equal(corps.length, cles.length, 'un onglet n\'a pas de corps');
     // ET UN SECOND CLIC REFERME : c'est ce qui rend la barre à deux lignes
@@ -86,7 +89,9 @@ test('LES OUTILS DE L\'HEURE SONT DE VRAIS ONGLETS', () => {
     // sont en colonne, et le panneau peut être six lignes plus bas). Le sens
     // n'a pas changé d'un cheveu — `ouvre` est faux quand on reclique la
     // commande déjà ouverte, et `vue.outil` retombe alors à `null`.
-    assert.match(source, /const ouvre = vue\.outil !== d\.outil;\s*\n\s*vue\.outil = ouvre \? d\.outil : null;/,
+    // (Depuis la galerie des jeux, remarque 173, une CARTE ouvre toujours :
+    // elle n'est pas un onglet, on ne la « reclique » pas pour refermer.)
+    assert.match(source, /const ouvre = carte \|\| vue\.outil !== d\.outil;\s*\n\s*vue\.outil = ouvre \? d\.outil : null;/,
         'l\'onglet ouvert ne se referme plus : la barre reste dépliée');
 });
 

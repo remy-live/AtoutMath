@@ -33,6 +33,7 @@ try {
     await dormir(2500);
     await s.cliquer('[data-onglet="direct"]', 'l\'onglet « Le direct »');
     await dormir(2500);
+    await s.cliquer('[data-outil="jeux"]', 'l\'onglet « Jeux de classe »');
     await s.cliquer('[data-outil="defi"]', 'l\'outil « Défi de la classe »');
     await dormir(900);
     for (const c of ['exo', 'marche', 'duree', 'mode']) await s.doitExister(`[data-defi-${c}]`, `le réglage « ${c} » du défi`);
@@ -50,7 +51,9 @@ try {
             defile: Math.round(col.scrollTop), defileMax: col.scrollHeight - col.clientHeight,
             colonne: Math.round(r(col).height), vue: bloc ? bloc.clientHeight : innerHeight, bas: Math.round(r(col).bottom), ecran: innerHeight,
             dernier: dernier ? [(dernier.textContent || '').trim().slice(0, 18) || dernier.tagName, Math.round(r(dernier).bottom)] : null,
-            dedans, onglet: ((document.querySelector('[data-outil="defi"]') || {}).textContent || '').replace(/\s+/g, ' ').trim() };
+            // L'ÉTAT DU DÉFI SE LIT SUR L'ONGLET « JEUX DE CLASSE » depuis que
+            // les jeux du direct y sont rangés (remarque 173).
+            dedans, onglet: ((document.querySelector('.ec-pilote-onglet[data-outil="jeux"]') || {}).textContent || '').replace(/\s+/g, ' ').trim() };
     });
 
     // ── IL RÈGLE SON DÉFI ────────────────────────────────────────────────────

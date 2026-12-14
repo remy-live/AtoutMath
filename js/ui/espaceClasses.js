@@ -3705,42 +3705,18 @@ const OUTILS_DE_LHEURE = [
                 ? ' <b class="ec-pilote-outil-vif">· fermée</b>'
                 : ' <b class="ec-pilote-outil-vif">· ouverte</b>'}`,
       corps: outilMaison },
-    { cle: 'defi',
-      titre: (info, ch, enCours, defiCourt) => `Défi de la classe${defiCourt
-                ? ' <b class="ec-pilote-outil-vif">· en cours</b>' : ''}`,
-      corps: outilDefi },
-    // LE PLATEAU DES NOMBRES. Rémy : « on est sur un plateau avec des nombres
-    // aux extrémités et on fonctionne par équipe, et sur le plateau chaque
-    // joueur porte un chiffre […] il y a un 56 sur le plateau et il faut qu'il
-    // se retrouve pour prendre le 56 ». Puis : « j'aimerai bien un mode démo ».
-    //
-    // IL EST RANGÉ JUSTE APRÈS LE DÉFI, et pas au bout de la barre : ce sont
-    // les deux choses qui prennent l'écran de toute la classe, et on les
-    // cherche au même endroit.
-    { cle: 'plateau',
-      titre: () => `Le plateau${jeuDeLaClasse('plateau')
-                ? ' <b class="ec-pilote-outil-vif">· en jeu</b>' : ''}`,
-      corps: outilPlateau },
-    // LA COURSE DE KARTS DE LA CLASSE. Rémy, 1er décembre : « on pourrait
-    // jouer au multi kart à 15 ? ». Rangée avec le défi et le plateau : ce
-    // sont les choses qui prennent l'écran de toute la classe.
-    { cle: 'kart',
-      titre: () => `MultiKart${jeuDeLaClasse('kart')
-                ? ' <b class="ec-pilote-outil-vif">· en course</b>' : ''}`,
-      corps: outilKart },
-    // STAR MULTI, LA MISSION DE LA CLASSE. Rémy, 4 décembre : « intègre moi
-    // cela et permet le multi joueur, toujours sur du calcul ». Rangée avec la
-    // course : c'est l'autre jeu qui prend l'écran de toute la classe.
-    { cle: 'star',
-      titre: () => `Star Multi${jeuDeLaClasse('star')
-                ? ' <b class="ec-pilote-outil-vif">· en mission</b>' : ''}`,
-      corps: outilStar },
-    // LES TROIS JEUX VIFS. Rémy : « Je préfère un jeu assez rapide fun »,
-    // puis « Les 3 sont top tu peux y aller ». Ils sont rangés avec le défi
-    // et le plateau : ce sont les choses qui prennent l'écran de la classe.
-    { cle: 'vifs',
-      titre: () => 'Jeux vifs',
-      corps: outilJeuxVifs },
+    // LES JEUX DE CLASSE, DERRIÈRE UN SEUL ONGLET. Rémy, 14 décembre : « la
+    // partie direct prof a maintenant plein de jeux collaboratifs, vifs, etc.,
+    // on pourrait même regrouper un peu ? », puis, entre deux maquettes : « B ».
+    // Cinq onglets (défi, plateau, karts, Star Multi, jeux vifs) et trois jeux
+    // cachés derrière le dernier deviennent UNE galerie de cartes, chacune
+    // avec sa photo ; une carte ouvre le panneau du jeu, inchangé, avec
+    // « ← Tous les jeux ». CE QUI TOURNE SE LIT SUR L'ONGLET : on ne cherche
+    // pas dans sept cartes laquelle est en cours. Voir `JEUX_DE_CLASSE`.
+    { cle: 'jeux',
+      titre: (info, ch, enCours, defiCourt) => `Jeux de classe${jeuQuiTourne(defiCourt)
+                ? ` <b class="ec-pilote-outil-vif">· ${jeuQuiTourne(defiCourt)}</b>` : ''}`,
+      corps: outilJeuxDeClasse },
     { cle: 'chrono',
       titre: (info, ch, enCours, defiCourt) => `Compte à rebours${enCours
                 ? ` <b class="ec-pilote-outil-vif ec-chrono-reste">${enMinutes(resteDuChrono(ch))}</b>`
@@ -3764,6 +3740,66 @@ const OUTILS_DE_LHEURE = [
       corps: outilTableau }
 ];
 
+/**
+ * LES SEPT JEUX DE LA GALERIE, dans l'ordre où l'on y pense : celui qui se
+ * classe, ceux qui se jouent en équipes, puis les trois jeux vifs.
+ *
+ * `outil` est la clé du panneau qu'ouvre la carte — l'ANCIEN nom de l'onglet,
+ * gardé tel quel : `vue.outil`, les sondes et le battement le connaissent
+ * déjà, et un panneau qu'on ouvre ne change pas de nom parce qu'on l'a rangé.
+ * Les trois jeux vifs partagent un panneau ; `vif` y présélectionne le jeu.
+ */
+const JEUX_DE_CLASSE = [
+    { outil: 'defi', nom: 'Défi de la classe', dit: 'Points, duels à la suisse ou en arbre, ou tous ensemble', genre: 'Classement', photo: 'classe-defi' },
+    { outil: 'plateau', nom: 'Le plateau', dit: 'Par équipes, on se retrouve sur le bon nombre', genre: 'Équipes', photo: 'classe-plateau' },
+    { outil: 'kart', nom: 'MultiKart', dit: 'La course : chaque bonne réponse accélère', genre: 'Course', photo: 'calc-multikart' },
+    { outil: 'star', nom: 'Star Multi', dit: 'Deux escadrons, une mission en calcul', genre: 'Équipes', photo: 'calc-star-multi' },
+    { outil: 'vifs', vif: 'chat', nom: 'Le chat perché', dit: 'On n\'est sauvé que sur un bon nombre', genre: 'Jeu vif', photo: 'classe-chat' },
+    { outil: 'vifs', vif: 'ruee', nom: 'La ruée', dit: 'On ramasse les bons, on évite les autres', genre: 'Jeu vif', photo: 'classe-ruee' },
+    { outil: 'vifs', vif: 'pluie', nom: 'La pluie', dit: 'On attrape les bons qui tombent', genre: 'Jeu vif', photo: 'classe-pluie' }
+];
+
+/** Le jeu qui tourne en ce moment, dit en trois mots, ou ''. */
+function jeuQuiTourne(defiCourt) {
+    if (defiCourt) return 'défi en cours';
+    if (jeuDeLaClasse('plateau')) return 'plateau en jeu';
+    if (jeuDeLaClasse('kart')) return 'MultiKart en course';
+    if (jeuDeLaClasse('star')) return 'Star Multi en mission';
+    return '';
+}
+
+/** Ce que la carte d'un jeu porte comme état, quand c'est lui qui tourne. */
+function etatDeLaCarte(j, defiCourt) {
+    if (j.outil === 'defi' && defiCourt) return 'en cours';
+    if (j.outil === 'plateau' && jeuDeLaClasse('plateau')) return 'en jeu';
+    if (j.outil === 'kart' && jeuDeLaClasse('kart')) return 'en course';
+    if (j.outil === 'star' && jeuDeLaClasse('star')) return 'en mission';
+    return '';
+}
+
+/** LA GALERIE : une carte par jeu, sa photo, une ligne, son genre. */
+function outilJeuxDeClasse(info, ch, enCours, defiCourt) {
+    return `<p class="gjc-dit">Tout le monde joue en même temps, chacun sur son appareil ;
+            l'écran du tableau montre la partie.</p>
+        <div class="gjc-galerie">${JEUX_DE_CLASSE.map(j => {
+            const etat = etatDeLaCarte(j, defiCourt);
+            return `<button type="button" class="gjc-carte${etat ? ' gjc-carte--tourne' : ''}"
+                    data-outil="${j.outil}"${j.vif ? ` data-vif-choix="${j.vif}"` : ''}>
+                <img src="img/jeux/${j.photo}.jpg" alt="" loading="lazy" width="320" height="180">
+                <span class="gjc-nom">${esc(j.nom)}</span>
+                <span class="gjc-ligne">${esc(j.dit)}</span>
+                <span class="gjc-genre">${etat ? `· ${etat}` : esc(j.genre)}</span>
+            </button>`;
+        }).join('')}</div>`;
+}
+
+/** UN JEU OUVERT DEPUIS LA GALERIE : son panneau habituel, et le chemin du retour. */
+function panneauDUnJeu(outil, info, ch, enCours, defiCourt) {
+    const corps = { defi: outilDefi, plateau: outilPlateau, kart: outilKart, star: outilStar, vifs: outilJeuxVifs }[outil];
+    return `<button type="button" class="gjc-retour" data-outil="jeux">← Tous les jeux</button>`
+        + (corps ? corps(info, ch, enCours, defiCourt) : '');
+}
+
 function barrePiloteHtml() {
     const info = (vue.liste && vue.liste.classe) || {};
     const ch = vue.direct && vue.direct.chrono;
@@ -3774,7 +3810,10 @@ function barrePiloteHtml() {
     const ouvert = vue.outil !== undefined && vue.outil !== null
         ? vue.outil
         : (defiCourt ? 'defi' : (enCours ? 'chrono' : null));
-    const lOutil = OUTILS_DE_LHEURE.find(o => o.cle === ouvert) || null;
+    // UN JEU OUVERT DEPUIS LA GALERIE garde l'onglet « Jeux de classe »
+    // allumé : c'est sous lui qu'on l'a trouvé, et c'est là qu'on y revient.
+    const onglet = JEUX_DE_CLASSE.some(j => j.outil === ouvert) ? 'jeux' : ouvert;
+    const lOutil = OUTILS_DE_LHEURE.find(o => o.cle === onglet) || null;
     return `
     <!-- L'attribut data-forme dit ce qui, dans cette barre, changerait sa
          STRUCTURE. Le battement s'en sert pour savoir s'il doit la refaire —
@@ -3787,12 +3826,13 @@ function barrePiloteHtml() {
         ${rangeeDuHaut(info)}
         <div class="ec-pilote-onglets" role="tablist" aria-label="Les commandes de l'heure">
             ${OUTILS_DE_LHEURE.map(o => `<button type="button" role="tab"
-                class="ec-pilote-onglet${o.cle === ouvert ? ' ec-pilote-onglet--actif' : ''}"
-                aria-selected="${o.cle === ouvert ? 'true' : 'false'}"
+                class="ec-pilote-onglet${o.cle === onglet ? ' ec-pilote-onglet--actif' : ''}"
+                aria-selected="${o.cle === onglet ? 'true' : 'false'}"
                 data-outil="${o.cle}">${o.titre(info, ch, enCours, defiCourt)}</button>`).join('')}
         </div>
-        ${lOutil ? `<div class="ec-pilote-panneau" role="tabpanel">${
-            lOutil.corps(info, ch, enCours, defiCourt)}</div>` : ''}
+        ${lOutil ? `<div class="ec-pilote-panneau" role="tabpanel">${onglet === 'jeux' && ouvert !== 'jeux'
+            ? panneauDUnJeu(ouvert, info, ch, enCours, defiCourt)
+            : lOutil.corps(info, ch, enCours, defiCourt)}</div>` : ''}
     </div>`;
 }
 
@@ -4195,9 +4235,11 @@ function outilJeuxVifs() {
             <span class="ec-pilote-cadre" role="group" aria-label="Essayer un jeu vif">
                 <select class="ec-champ ec-champ--defi" data-vif-jeu
                         aria-label="Quel jeu">
-                    <option value="chat">🐈 Le chat perché — on n'est sauvé que sur un bon nombre</option>
-                    <option value="ruee">🏃 La ruée — on ramasse les bons, on évite les autres</option>
-                    <option value="pluie">🌧 La pluie — on attrape les bons qui tombent</option>
+                    ${[['chat', '🐈 Le chat perché — on n\'est sauvé que sur un bon nombre'],
+                       ['ruee', '🏃 La ruée — on ramasse les bons, on évite les autres'],
+                       ['pluie', '🌧 La pluie — on attrape les bons qui tombent']]
+                        // LA CARTE TOUCHÉE DANS LA GALERIE est le jeu choisi.
+                        .map(([v, t]) => `<option value="${v}"${vue.vifChoix === v ? ' selected' : ''}>${t}</option>`).join('')}
                 </select>
                 <!-- LES FAMILLES DE CONSIGNES, et c'est le réglage qui accorde
                      le jeu à la séance : « les multiples » en sixième, « les
@@ -5359,7 +5401,11 @@ async function brancher(e, redessiner) {
     // ouvert le referme — c'est ce qui rend la barre à deux lignes quand on
     // n'a plus rien à régler, et la liste des élèves est juste dessous.
     if (d.outil !== undefined) {
-        const ouvre = vue.outil !== d.outil;
+        // UNE CARTE DE LA GALERIE OUVRE TOUJOURS (elle ne referme pas le
+        // panneau qu'on vient de quitter) et dit quel jeu vif on a touché.
+        const carte = !!(e.target.closest && e.target.closest('.gjc-carte'));
+        if (d.vifChoix) vue.vifChoix = d.vifChoix;
+        const ouvre = carte || vue.outil !== d.outil;
         vue.outil = ouvre ? d.outil : null;
         redessiner();
         // ET SUR UN TÉLÉPHONE, ON VA VOIR CE QU'ON VIENT D'OUVRIR.

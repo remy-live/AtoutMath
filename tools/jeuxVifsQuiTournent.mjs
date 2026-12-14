@@ -185,6 +185,7 @@ await s.page.click('#ec-racine [data-ouvrir] .ec-carte-nom');
 await dormir(1800);
 await s.page.click('#ec-racine [data-onglet="direct"]');
 await dormir(1800);
+await s.page.click('[data-outil="jeux"]');
 await s.doitExister('[data-outil="vifs"]', 'l\'onglet des jeux vifs');
 await s.page.click('[data-outil="vifs"]');
 await dormir(1200);
