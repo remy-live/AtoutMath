@@ -537,8 +537,15 @@ export function planSvg(scene, opts = {}) {
         + ' preserveAspectRatio="xMidYMid meet">'
         + defs
         + `<rect x="0" y="0" width="${W}" height="${W}" rx="10" fill="#e9dfcf"/>`
-        + sols + voile + quadrillage + dessinLignes + surligne + dessinPortes + meubles
-        + dessinHaies + dessinMurs + dessinFenetres + etiquettes + objet + '</svg>';
+        + sols + voile + quadrillage + dessinLignes + surligne + dessinPortes
+        // LES MURS D'ABORD, LES MEUBLES ENSUITE. Rémy, 14 décembre : « la
+        // bordure cache le décor, par exemple le sapin : il faut que le sapin
+        // soit au-dessus, le mur est derrière ». Dessinés après les meubles, la
+        // haie et le mur passaient DEVANT tout ce qui touchait le bord de sa
+        // case : la pointe du sapin, la couronne de l'arbre, le haut d'une
+        // armoire. Vu de dessus et un peu de face, un meuble posé contre un
+        // mur est devant lui ; il le recouvre, et non l'inverse.
+        + dessinHaies + dessinMurs + dessinFenetres + meubles + etiquettes + objet + '</svg>';
 }
 
 /** La part du plan occupée par la marge, en pour cent — pour poser la grille de clics. */

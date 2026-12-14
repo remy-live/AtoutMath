@@ -15175,3 +15175,56 @@ changement, mesurés des deux côtés, restent à regarder :
 musée, classe de neige, ferme pédagogique, marché de Noël, salle
 informatique), dessinés par le vrai moteur et vérifiés solubles — en attente
 du choix de Rémy, rien n'est encore dans le jeu.
+
+### 174. Le pavé laisse sa place à la figure ; le sapin passe devant le mur — 14 décembre
+
+> « J'ai parfois l'impression que le pavé prend beaucoup de place et laisse peu
+> de place à l'énoncé et au dessin selon le device. Il y a parfois beaucoup de
+> vide alors que la figure est petite. »
+>
+> « Il y a toujours le problème où la bordure cache le décor, par exemple le
+> sapin : il faut que le sapin soit au-dessus, le mur est derrière. »
+
+**Mesuré d'abord** (`node tools/placeDuPave.mjs`, nouveau : six écrans, six
+exercices — part du pavé, taille rendue de la figure, plus grand vide). Rémy
+avait raison partout :
+- sur tout téléphone, **une règle bornait chaque figure à 9 % de l'écran**.
+  Elle avait été écrite pour une seule droite graduée. Résultat : un rectangle
+  d'aire dessiné en 235 × 76 px sur 390 × 844, au-dessus d'un pavé qui prenait
+  56 % de l'écran ;
+- la tablette debout gardait la figure à 360 px de large, avec un pavé à
+  touches de 86 px. Le pavé débordait même de 18 px sous l'écran sur la droite
+  graduée ;
+- au poste, la colonne de la figure s'arrêtait à 560 px, avec 300 px vides de
+  chaque côté.
+
+**Fait (v1405).**
+- **En portrait, la figure prend toute la place qui reste** au-dessus du pavé,
+  à toute hauteur d'écran, et plus seulement sous 700 px. La règle des 9 % est
+  retirée : le pavé tient par construction.
+- **Les touches, en portrait :** 7,5 % de la hauteur au lieu de 9, avec un
+  plafond de 76 px. Elles font 57 px sur un téléphone (le doigt en demande 44)
+  et 72 px sur une tablette.
+- **Tablette debout :** la figure prend la largeur, jusqu'à 640 px.
+- **Poste ≥ 1200 px :** la colonne de la figure passe de 560 à 760 px.
+- **L'axe au centième au poste :** ses touches cèdent 1 % de hauteur. Son pavé
+  passait de 4 à 10 px sous le bord à 1280 × 800 et à 1440 × 900, et ce défaut
+  existait **déjà avant** cette retouche (mesuré sur l'ancien code).
+
+| Écran | Exercice | Avant | Après |
+| --- | --- | --- | --- |
+| 360 × 640 | aire | figure introuvable (< 60 px) | 309 × 137 |
+| 390 × 844 | aire | pavé 56 %, figure 235 × 76 | pavé 45 %, figure 348 × 157 |
+| 768 × 1024 | aire | pavé 57 %, figure 360 × 163 | pavé 45 %, figure 640 × 290 |
+| 768 × 1024 | droite graduée | 360 × 91, pavé 18 px dehors | 640 × 162, pavé entier |
+| 1280 × 800 | aire | 538 × 243 | 730 × 330 |
+
+`leClavierTient.mjs` passe en entier (54 / 54, contre 2 points à revoir
+avant) : le pavé est entier sur les six écrans, la touche fait au moins 44 px,
+et deux traits de l'axe au centième restent écartés de 10,2 px au poste.
+`paveSurTelephone.mjs` passe aussi : les 7 pavés tiennent.
+
+**Et l'Enquête :** les meubles se dessinent maintenant **après** les murs et
+les haies. Un sapin, un arbre ou une armoire posés contre un mur passent donc
+devant lui. Une épreuve y veille, vue tomber sur l'ancien ordre. La maquette
+des six nouveaux décors est redessinée de la même façon.

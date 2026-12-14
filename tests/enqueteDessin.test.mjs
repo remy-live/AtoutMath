@@ -113,3 +113,16 @@ test('AUCUN MEUBLE NE DÉPASSE LE HAUT DE SA CASE, où le mur le couvrirait', ()
         assert.ok(plusHaut >= 8, `${m} monte jusqu'à ${plusHaut} (le bord de la case est à 0)`);
     }
 });
+
+test('LES MEUBLES SE DESSINENT APRÈS LES MURS : un meuble contre un mur est devant lui', () => {
+    // Rémy : « la bordure cache le décor, par exemple le sapin : il faut que le
+    // sapin soit au-dessus, le mur est derrière ». Le dessus d'un mur est peint
+    // en #f6f0e5, celui d'une haie en #73b04f ; aucun meuble ne doit venir
+    // AVANT le dernier de ces traits dans le SVG.
+    for (const sc of SCENES) {
+        const svg = planSvg(sc);
+        const dernierMur = Math.max(svg.lastIndexOf('stroke="#f6f0e5"'), svg.lastIndexOf('stroke="#73b04f"'));
+        assert.ok(dernierMur > 0, sc.id);
+        assert.ok(svg.indexOf('data-meuble=') > dernierMur, `${sc.id} : un meuble est peint sous un mur`);
+    }
+});

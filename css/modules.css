@@ -516,8 +516,11 @@
        vaut pour toutes : une droite graduée est large et basse, elle ne perd
        rien à 9 % de la hauteur de l'écran, et une figure plus haute se
        resserre au lieu de pousser le pavé dehors. */
-    .numpad-context .figure-wrap { max-height: 9vh; }
-    .numpad-context .figure-wrap svg { max-height: 9vh; }
+    /* (Le plafond de 9 vh qui suivait est retiré, 14 décembre : il valait pour
+       TOUTES les figures de téléphone, pas seulement pour la droite graduée
+       qu'il protégeait — un rectangle d'aire tombait à 76 px de haut sur un
+       écran de 844. La règle « la figure prend ce qui reste », plus bas, fait
+       tenir le pavé par construction ; elle vaut maintenant à toute hauteur.) */
 }
 
 /* LA TABLE DE SOIXANTE — « en indice une table de 60 pour trouver le nombre
@@ -1015,7 +1018,15 @@
    déborder le reste — c'est-à-dire en cachant le bouton qui valide. Entre une
    figure un peu plus petite et un exercice qu'on ne peut pas terminer, il n'y
    a pas à hésiter. */
-@container plateau ((max-height: 700px) and (max-aspect-ratio: 6/5)) {
+/* À TOUTE HAUTEUR, ET PLUS SEULEMENT SOUS 700 px. Rémy, 14 décembre : « le
+   pavé prend bcp de place et laisse peu de place à l'énoncé et le dessin […]
+   il y a parfois beaucoup de vide alors que la figure est petite ». Mesuré
+   (`tools/placeDuPave.mjs`) sur 390 × 844 : le pavé prenait 56 % de l'écran,
+   des touches de 68 px, et le rectangle d'aire était dessiné en 235 × 76 —
+   au-dessus d'un pavé qui laissait 66 px de vide. Au-dessus de 700 px de
+   plateau, rien ne donnait à la figure la place restante : ni ici, ni dans
+   les paliers, qui la bornaient à des valeurs écrites pour un écran bas. */
+@container plateau (max-aspect-ratio: 6/5) {
     .canvas-area:has(.numpad) { display: flex; flex-direction: column; }
     .numpad-layout {
         flex: 1 1 auto; min-height: 0;
@@ -1056,6 +1067,31 @@
     .canvas-area:has(.numpad) .hint-bar .btn-hint { padding-top: 6px; padding-bottom: 6px; }
     .canvas-area:has(.numpad) .game-question { margin-bottom: 6px; }
     .numpad-layout { padding: 4px 12px; }
+}
+
+/* LES TOUCHES DEBOUT : 7,5 % DU PLATEAU AU LIEU DE 9. C'est la seconde moitié
+   du « le pavé prend bcp de place » : sur 390 × 844, quatre rangées de 68 px
+   et un pavé de 473 px — plus de la moitié de l'écran pour dix chiffres. À
+   7,5 %, la touche fait 57 px : treize de plus que les 44 qu'un doigt
+   demande, et c'est la seule borne qui compte (voir plus bas, « HUIT POUR
+   CENT AU LIEU DE NEUF »). Sur une tablette debout, 86 px devenaient 72 ; le
+   plafond de 76 empêche un pavé de calculatrice géante sur un grand écran.
+   Couché, rien ne change : le pavé y est à côté de la figure, il ne lui
+   dispute pas la hauteur. */
+@container plateau (max-aspect-ratio: 6/5) {
+    .numpad-key { height: clamp(44px, min(7.5cqh, 22cqw), 76px); }
+}
+
+/* ET SUR UNE TABLETTE DEBOUT, LA FIGURE PREND LA LARGEUR. Mesuré à
+   768 × 1024 : le cadre de la figure avait 347 px de haut à donner, et le
+   rectangle restait à 360 × 163, bridé par les 360 px de `.figure-wrap` et
+   les 430 de `.numpad-context` — deux bornes taillées pour un téléphone. La
+   largeur est fixée sur le plateau (`cqw`) et non en pourcentage : le
+   contexte est dimensionné par son contenu, et un pourcentage s'y
+   résoudrait en rond. */
+@container plateau (max-aspect-ratio: 6/5) and (min-width: 600px) {
+    .numpad-context { width: min(640px, 90cqw); max-width: none; }
+    .numpad-context .figure-wrap { width: 100%; }
 }
 
 /* LA MÊME RÈGLE POUR UNE FIGURE SUIVIE DE RÉPONSES À CHOISIR.
@@ -1241,6 +1277,23 @@
 @container plateau (min-width: 900px) and (max-height: 619px) {
     .numpad-context { max-width: 560px; }
     .figure-wrap { width: min(460px, 96%); }
+}
+
+/* ET SUR UN VRAI POSTE, LA COLONNE DE GAUCHE S'ÉLARGIT ENCORE. Rémy, 14
+   décembre : « il y a parfois beaucoup de vide alors que la figure est
+   petite ». Mesuré à 1280 × 800 : le rectangle d'aire dessiné en 538 × 243,
+   et une bande vide de 270 px au-dessus comme au-dessous — la figure plafonnait
+   sur les 560 px de la colonne, pas sur la hauteur. À partir de 1200 px de
+   plateau, il y a 300 px de marge de chaque côté qui ne servent à rien : la
+   colonne monte à 760. (L'axe au centième garde sa propre grille, plus bas,
+   plus spécifique.) */
+@container plateau (min-width: 1200px) and (min-height: 620px) {
+    /* SAUF L'AXE AU CENTIÈME, qui a sa grille et ses bornes à lui : élargi
+       ici, il grandissait aussi en hauteur, et `leClavierTient` a vu le pavé
+       passer de 0 à 4 px sous le bord à 1440 × 900. */
+    .numpad-layout:not(:has(.figure-wrap--cent)) { grid-template-columns: minmax(0, 760px) minmax(0, 318px); }
+    .numpad-context:not(:has(.figure-wrap--cent)) { max-width: 780px; --fig-plafond: clamp(250px, 56cqh, 520px); }
+    .numpad-context .figure-wrap:not(.figure-wrap--cent) { width: min(760px, 96%); }
 }
 
 
@@ -20600,6 +20653,18 @@ body.visite-en-cours .modal-overlay > * {
        après le reste. C'est le dernier endroit où l'on peut prendre sans rien
        rapetisser : ils sont voisins, ils n'ont pas besoin d'être écartés. */
     .numpad-layout { row-gap: 2px; }
+}
+
+/* ── ET L'AXE AU CENTIÈME, SUR UN POSTE, PREND SES DERNIERS PIXELS AUX TOUCHES ──
+
+   `leClavierTient`, 14 décembre : à 1280 × 800 et à 1440 × 900, le pavé sous
+   l'axe au centième passait de 4 à 10 px sous le bord — DÉJÀ avant la retouche
+   des touches debout, mesuré par `avantApres` sur l'ancien code. L'axe ne cède
+   rien (sa largeur porte ses traits) ; la touche descend de 8 à 7 % du
+   plateau, soit 50 px à 714 de plateau : au-dessus des 44 du doigt, et sur un
+   poste on clique à la souris. */
+@container plateau (min-width: 900px) and (max-height: 900px) {
+    .numpad-layout:has(.figure-wrap--cent) .numpad-key { height: clamp(44px, min(7cqh, 22cqw), 76px); }
 }
 
 /* ── ET SOUS 740 px DE HAUT, SUR UN PLATEAU LARGE : LES DEUX COLONNES ──────
