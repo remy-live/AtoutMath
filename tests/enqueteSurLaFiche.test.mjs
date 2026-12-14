@@ -161,11 +161,24 @@ test('UNE FEUILLE FAIT TOURNER SES SCÈNES, et chaque fiche dit la sienne', () =
     // Regardé sur le PDF du 13 décembre : trois des quatre enquêtes d'une
     // feuille étaient la salle de sciences. Et la scène doit voyager avec la
     // fiche : c'est elle qui permet de poser le DESSIN du jeu sur le papier.
+    //
+    // PAR LE CHEMIN DE LA VRAIE FEUILLE (14 décembre) : `printSheet` donne à
+    // chaque bloc une graine NEUVE et la liste des thèmes déjà tirés. Écrite
+    // avec une seule graine pour tous les blocs, cette épreuve restait verte
+    // pendant que la feuille montrait le musée trois fois de suite.
     for (let niveau = 1; niveau <= 3; niveau++) {
-        const rng = makeRng('tour' + niveau);
-        const ids = [0, 1, 2].map(i => enqueteFicheGenerator.generate({ niveau },
-            { rng, index: i, total: 3, papier: true }).meta.sceneId);
-        assert.equal(new Set(ids).size, 3, `niveau ${niveau} : ${ids.join(', ')}`);
+        const items = [];
+        for (let i = 0; i < 5; i++) {
+            items.push(enqueteFicheGenerator.generate({ niveau }, {
+                // DES GRAINES IRRÉGULIÈRES, comme celles d'une vraie feuille :
+                // « tour1-0 » à « tour1-4 » se suivaient, et l'ancienne rotation
+                // tombait juste par hasard.
+                rng: makeRng(['k3', 'zz9', 'b', 'mq', 'x71'][i] + niveau), index: i, total: 5, papier: true,
+                themesExclus: items.map(it => it.meta && it.meta.theme).filter(Boolean)
+            }));
+        }
+        const ids = items.map(it => it.meta.sceneId);
+        assert.equal(new Set(ids).size, 5, `niveau ${niveau} : ${ids.join(', ')}`);
         ids.forEach(id => assert.ok(SCENES.some(s => s.id === id && s.niveau === niveau), id));
     }
 });

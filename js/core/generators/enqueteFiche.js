@@ -89,9 +89,19 @@ export const enqueteFicheGenerator = {
         // (regardé sur le PDF du 13 décembre) : la même pièce trois fois, c'est
         // une feuille qui a l'air de se répéter. Le point de départ vient de
         // la graine, pour que deux feuilles ne commencent pas pareil.
+        //
+        // ET LA ROTATION NE TOURNAIT PAS (14 décembre). La feuille donne à
+        // chaque enquête une graine NEUVE : le « point de départ » changeait
+        // donc à chaque bloc, et l'index n'y ajoutait plus rien — mesuré sur
+        // une feuille de six : le musée trois fois de suite. On lit plutôt ce
+        // que la feuille a DÉJÀ tiré (`themesExclus`, la scène de chaque bloc
+        // précédent, voir `meta.theme`) et l'on prend une scène qui n'a pas
+        // encore servi ; une fois toutes servies, la moins servie.
         const liste = scenesDuNiveau(niveau);
-        const depart = [...String(rng.seed || '')].reduce((a, ch) => a + ch.charCodeAt(0), 0);
-        const scene = liste[(depart + (Number(ctx.index) || 0)) % liste.length];
+        const deja = (ctx && ctx.themesExclus) || [];
+        const fois = (sc) => deja.filter(t => t === sc.id).length;
+        const moins = Math.min(...liste.map(fois));
+        const scene = rng.pick(liste.filter(sc => fois(sc) === moins));
         const e = genererEnquete({ rng, niveau, scene });
         const n = e.scene.taille;
         const question = lHistoire(e) + ' Qui est-ce ?';
@@ -121,6 +131,7 @@ export const enqueteFicheGenerator = {
                 titre: e.scene.titre,
                 // LA SCÈNE, pour que la feuille pose le dessin du jeu.
                 sceneId: e.scene.id,
+                theme: e.scene.id,
                 question,
                 indices: phrasesDesIndices(e),
                 zones: zonesDuPlan(e.scene),

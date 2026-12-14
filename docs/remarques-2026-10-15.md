@@ -15283,3 +15283,41 @@ accusaient un logiciel juste. Elles étaient périmées :
   écouté.
 
 Les deux passent en entier. La friction est notée au journal.
+
+### 176. Les six nouveaux décors entrent dans l'Enquête — 14 décembre
+
+> « tu peux y aller » — devant la maquette des six décors.
+
+**Fait (v1407).**
+- **Six scènes de plus, deux par niveau :**
+  - niveau 1 : la classe de mer et la sortie au musée ;
+  - niveau 2 : la classe de neige et la ferme pédagogique ;
+  - niveau 3 : le marché de Noël et la salle informatique.
+
+  Chaque niveau tire maintenant au sort parmi cinq scènes. Le réglage « La
+  scène » du catalogue les nomme.
+- **24 meubles neufs** avec leurs dessins, dont le sapin, le bonhomme de
+  neige, le tracteur, l'ordinateur et le manège. Quatre sols neufs : sable,
+  neige, paille, pavés. On peut se tenir sur une serviette, un transat, une
+  luge ou une botte de foin.
+- **Le marché de Noël échouait 3 fois sur 100**, et un échec laisse l'écran
+  vide : le moteur abandonnait après 400 essais. Aucune retouche du mobilier ne
+  faisait mieux (mesuré : 279 à 295 réussites sur 300). Le moteur a maintenant
+  1200 essais : 300 sur 300, 63 ms en moyenne, 298 ms au pire. Une épreuve
+  vérifie que chaque scène se fabrique, et elle tombe à 400 essais.
+- **Les scènes d'une feuille tournent vraiment.** Défaut trouvé en regardant
+  une feuille de neuf enquêtes, et qui existait déjà avant ce changement : la
+  feuille donne à chaque enquête une graine neuve, donc la rotation de la
+  remarque 170 ne tournait pas. On y voyait le musée trois fois de suite. Le
+  générateur lit maintenant les scènes déjà tirées et prend une scène qui n'a
+  pas encore servi. L'épreuve qui gardait cette rotation passait une seule
+  graine à toutes les enquêtes : elle restait verte sur le défaut. Elle suit
+  désormais le vrai chemin de la feuille et tombe sur l'ancien code
+  (« cdi, sciences, musée, musée, cdi »).
+- **La consigne de la feuille** lit dans le catalogue les meubles où l'on peut
+  se tenir. La liste était recopiée à la main et ignorait les meubles neufs.
+- Le ponton passe en teinte bois ; il était sorti rose avec les lames.
+
+Mesuré : sur une feuille de neuf enquêtes, cinq scènes différentes, puis
+seulement des reprises. Le jeu au doigt (`enqueteAuDoigt`, 64 constats) et la
+feuille (`ficheCasseTete`) passent.

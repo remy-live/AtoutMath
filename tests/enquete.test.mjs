@@ -249,3 +249,16 @@ test('les prénoms tirés sont tous dans la liste, sans doublon', () => {
         assert.ok(e.noms.every(n => PRENOMS.includes(n)));
     }
 });
+
+test('CHAQUE SCÈNE SE FABRIQUE À TOUS LES COUPS — un échec laisserait l\'écran vide', () => {
+    // Le marché de Noël (14 décembre) échouait 3 fois sur 100 à 400 essais
+    // (tirages t20, t23 et t41), et `genererEnquete` JETTE quand il échoue.
+    // Huit tirages par scène, et cinquante pour le marché de Noël, la plus
+    // difficile à fabriquer : trente tirages partout coûtaient vingt secondes.
+    for (const sc of SCENES) {
+        const n = sc.id === 'noel' ? 50 : 8;
+        for (let i = 0; i < n; i++) {
+            assert.doesNotThrow(() => genererEnquete({ scene: sc, seed: 't' + i }), `${sc.id}, tirage t${i}`);
+        }
+    }
+});

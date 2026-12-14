@@ -13,7 +13,13 @@ import { etapesGrenouilles } from '../../core/grenouilles.js';
 import { etapesParking } from '../../core/parking.js';
 import { polycopieEnCouleur, polycopieEnVraieCouleur, pourPdf, modePolycopie } from '../ficheRendu.js';
 import { planSvg, MARGE as MARGE_PLAN, U as U_PLAN } from '../../core/enqueteDessin.js';
-import { SCENES as SCENES_ENQUETE } from '../../core/enquete.js';
+import { SCENES as SCENES_ENQUETE, MEUBLES as MEUBLES_ENQUETE } from '../../core/enquete.js';
+
+/** « un banc, une chaise, … ou une botte de foin » : tout meuble qui ne bloque pas. */
+function ouSeTenir() {
+    const l = Object.values(MEUBLES_ENQUETE).filter(m => !m.bloque).map(m => m.un);
+    return l.length > 1 ? `${l.slice(0, -1).join(', ')} ou ${l[l.length - 1]}` : (l[0] || '');
+}
 import { imageDuPlan, cleDuPlan, preparerLesPlans } from './planEnImage.js';
 
 // --- LES JEUX À DÉCOUPER : LA TOUR DE BRAHMA ET LES GRENOUILLES ----------------
@@ -2521,10 +2527,13 @@ export const RENDUS_CASSETETE = {
     },
     enquete: {
         titre: "L'Enquête",
+        // LES MEUBLES OÙ L'ON PEUT SE TENIR SONT LUS DANS LE CATALOGUE (14 décembre) :
+        // la liste était recopiée à la main, et les six décors neufs (serviette,
+        // transat, luge, botte de foin) n'y figuraient pas — un élève lisait
+        // qu'on ne peut pas s'asseoir sur un transat.
         consigne: () => 'Écris chaque prénom dans une case du plan. Une seule personne par '
             + 'rangée et par colonne ; l\u2019objet est dans la case qui reste. On peut se tenir '
-            + 'sur un siège (banc, chaise, pouf, tabouret, canapé, lit, escabeau), un tapis, '
-            + 'l\u2019estrade ou la marelle, pas sur les autres meubles. Ensemble, les indices ne '
+            + `sur ${ouSeTenir()}, pas sur les autres meubles. Ensemble, les indices ne `
             + 'laissent qu\u2019un placement possible. Écris au crayon — on rature beaucoup.',
         // LES DESSINS SONT PEINTS AVANT LE PDF — voir planEnImage.js.
         preparerPdf: (items) => preparerLesPlans(items, modePolycopie()),

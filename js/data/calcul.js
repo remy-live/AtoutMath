@@ -3613,13 +3613,14 @@ export const calculExercises = [
                 id: 'niveau', type: 'select', label: 'La scène',
                 aide: 'La taille du plan EST la difficulté : trois suspects se placent '
                     + 'presque de tête, cinq demandent d\'éliminer méthodiquement case par case.',
-                // TROIS SCÈNES PAR NIVEAU, tirées au sort (refonte du 13 décembre,
+                // CINQ SCÈNES PAR NIVEAU, tirées au sort (refonte du 13 décembre,
                 // photos du livre de Rémy : « commence plus petit avec moins de
-                // suspects », « fais-en d'autres aussi »).
+                // suspects », « fais-en d'autres aussi » ; six décors de plus le
+                // 14 décembre, deux par niveau : « tu peux y aller »).
                 options: [
-                    { value: 1, label: '1 — Plan 4 × 4, trois suspects (récréation, sciences, CDI)' },
-                    { value: 2, label: '2 — Plan 5 × 5, quatre suspects (cantine, musique, jardin)' },
-                    { value: 3, label: '3 — Plan 6 × 6, cinq suspects (arts, gymnase, kermesse)' }
+                    { value: 1, label: '1 — Plan 4 × 4, trois suspects (récréation, sciences, CDI, classe de mer, musée)' },
+                    { value: 2, label: '2 — Plan 5 × 5, quatre suspects (cantine, musique, jardin, classe de neige, ferme)' },
+                    { value: 3, label: '3 — Plan 6 × 6, cinq suspects (arts, gymnase, kermesse, marché de Noël, salle informatique)' }
                 ],
                 default: 1
             }

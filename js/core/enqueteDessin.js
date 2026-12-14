@@ -83,10 +83,32 @@ const MOTIFS = {
     dalles: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
         + '<rect width="100" height="100" fill="#ebe6dc"/>'
         + '</pattern>',
+    sable: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#f4e0ab"/></pattern>',
+    neige: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#f2f6fb"/></pattern>',
+    paille: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#ecd48c"/></pattern>',
+    paves: (id) => `<pattern id="${id}" width="100" height="100" patternUnits="userSpaceOnUse">`
+        + '<rect width="100" height="100" fill="#c9c3ba"/></pattern>',
 };
 
 /** Le sol de chaque lieu du catalogue. */
 export const SOLS = {
+    'la cour': 'herbe', 'le jardin': 'herbe', 'le préau': 'beton', 'le potager': 'terre',
+    'le hall': 'dalles', 'le couloir': 'dalles', 'la salle de sciences': 'carreauxBleus',
+    'la réserve': 'beton', 'le bureau': 'lames', 'le CDI': 'moquette',
+    'le réfectoire': 'carrelage', 'la cuisine': 'carreauxBleus', 'le gymnase': 'parquet',
+    'les vestiaires': 'beton', 'la salle de musique': 'parquet', 'le foyer': 'lino',
+    'la salle de spectacle': 'lames', 'la serre': 'carreauxBleus',
+    "la salle d'arts plastiques": 'carrelage', "l'infirmerie": 'carreauxBleus',
+    'la salle polyvalente': 'lames',
+    'la plage': 'sable', 'le ponton': 'terre', 'la cabane': 'parquet',
+    'la grande salle': 'dalles', 'la galerie': 'parquet', 'la boutique': 'moquette',
+    'la piste': 'neige', 'le chalet': 'parquet', 'le local à skis': 'beton',
+    'la cour de la ferme': 'terre', "l'étable": 'paille', 'le pré': 'herbe',
+    'la place': 'paves', 'la salle chauffée': 'lames', 'le coin des lutins': 'moquette',
+    'la salle informatique': 'carreauxBleus', "l'atelier": 'beton', 'le bureau du prof': 'lames',
     'la cour': 'herbe', 'le jardin': 'herbe', 'le préau': 'beton', 'le potager': 'terre',
     'le hall': 'dalles', 'le couloir': 'dalles', 'la salle de sciences': 'carreauxBleus',
     'la réserve': 'beton', 'le bureau': 'lames', 'le CDI': 'moquette',
@@ -101,7 +123,7 @@ export const SOLS = {
 export const TEINTES = {
     herbe: '#bcdf93', beton: '#dde1e6', parquet: '#e9b57e', lames: '#f4d0c6',
     carrelage: '#f5e3a6', carreauxBleus: '#d3e9f3', moquette: '#ccd5f1', lino: '#ead8f2',
-    terre: '#d9b68c', dalles: '#ebe6dc'
+    terre: '#d9b68c', dalles: '#ebe6dc', sable: '#f4e0ab', neige: '#f2f6fb', paille: '#ecd48c', paves: '#c9c3ba'
 };
 
 export function teinteDuLieu(nom) {
@@ -257,7 +279,69 @@ const DESSINS = {
             `<path d="M${6 + (i + 1) * 22} 10 V${h - 18}" stroke="#8d5a32" stroke-width="1.4"/>`).join('')),
     lit: (w, h) => relief([R(12, 8, w - 24, h - 26, '#f3f5f8', 6)], 11,
         `<rect x="20" y="14" width="${w - 40}" height="22" rx="7" fill="#ffffff" stroke="#c9d1da" stroke-width="1.5"/>`
-        + `<rect x="14" y="${h * 0.38}" width="${w - 28}" height="${h * 0.62 - 20}" rx="5" fill="#8fc3e9"/>`)
+        + `<rect x="14" y="${h * 0.38}" width="${w - 28}" height="${h * 0.62 - 20}" rx="5" fill="#8fc3e9"/>`),
+    parasol: (w, h) => `<ellipse cx="${w / 2 + 12}" cy="${h / 2 + 22}" rx="30" ry="12" fill="#2b1d10" opacity=".25" filter="url(#eqFlou)"/>`
+        + `<path d="M${w / 2} ${h / 2} V${h / 2 + 30}" stroke="#8a6a44" stroke-width="3"/>`
+        + [0, 1, 2, 3, 4, 5, 6, 7].map(k => { const a1 = k * Math.PI / 4, a2 = (k + 1) * Math.PI / 4, R = 32;
+            return `<path d="M${w / 2} ${h / 2 - 6} L${w / 2 + R * Math.cos(a1)} ${h / 2 - 6 + R * Math.sin(a1)} A${R} ${R} 0 0 1 ${w / 2 + R * Math.cos(a2)} ${h / 2 - 6 + R * Math.sin(a2)} Z" fill="${k % 2 ? '#fff' : '#ef4444'}" stroke="#b91c1c" stroke-width="1"/>`; }).join('')
+        + `<circle cx="${w / 2}" cy="${h / 2 - 6}" r="3" fill="#7c2d12"/>`,
+    serviette: (w, h) => relief([R(22, 14, w - 44, h - 30, '#38bdf8', 3)], 1,
+        `<path d="M24 26 H${w - 24} M24 40 H${w - 24} M24 54 H${w - 24}" stroke="#fef08a" stroke-width="5"/>`),
+    chateau: (w, h) => relief([R(w / 2 - 26, h / 2 - 8, 52, 26, '#e3c27a', 2), R(w / 2 - 26, h / 2 - 24, 14, 18, '#e3c27a', 1),
+        R(w / 2 + 12, h / 2 - 24, 14, 18, '#e3c27a', 1), R(w / 2 - 8, h / 2 - 30, 16, 24, '#ebcd8a', 1)], 8,
+        `<path d="M${w / 2} ${h / 2 - 30} v-10 l8 4 -8 4" fill="#ef4444" stroke="#7c2d12" stroke-width="1"/>`),
+    transat: (w, h) => relief([R(w / 2 - 20, 18, 40, 22, '#f97316', 4)], 14)
+        + relief([R(w / 2 - 20, 42, 40, 30, '#fdba74', 4)], 6, `<path d="M${w / 2 - 20} 52 H${w / 2 + 20} M${w / 2 - 20} 62 H${w / 2 + 20}" stroke="#ea580c" stroke-width="2"/>`),
+    glaciere: (w, h) => relief([R(w / 2 - 22, h / 2 - 16, 44, 30, '#2563eb', 5)], 16,
+        `<rect x="${w / 2 - 22}" y="${h / 2 - 16}" width="44" height="10" rx="4" fill="#f8fafc"/>`),
+    statue: (w, h) => relief([R(w / 2 - 20, h / 2 + 4, 40, 22, '#d6d3d1', 2)], 8)
+        + relief([C(w / 2, h / 2 - 10, 14, '#e7e5e4'), E(w / 2, h / 2 - 30, 8, 9, '#f5f5f4')], 16),
+    vitrine: (w, h) => relief([R(12, 14, w - 24, h - 44, '#a78b6d', 3)], 22,
+        `<rect x="18" y="20" width="${w - 36}" height="${h - 56}" fill="#cfeaf7" opacity=".85"/>`
+        + `<circle cx="${w / 2 - 12}" cy="${h / 2 - 10}" r="7" fill="#f59e0b"/><rect x="${w / 2 + 2}" y="${h / 2 - 16}" width="12" height="12" fill="#a855f7"/>`
+        + `<path d="M22 24 l14 -2" stroke="#fff" stroke-width="2"/>`),
+    maquette: (w, h) => relief([R(14, 18, w - 28, h - 44, '#e7e5e4', 3)], 10,
+        `<path d="M${w / 2 - 22} ${h / 2 + 4} l10 -18 l10 18 z M${w / 2 + 2} ${h / 2 + 4} h20 v-14 h-20 z" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>`),
+    sapin: (w, h) => `<ellipse cx="${w / 2 + 12}" cy="${h / 2 + 26}" rx="26" ry="11" fill="#2b1d10" opacity=".28" filter="url(#eqFlou)"/>`
+        + `<rect x="${w / 2 - 4}" y="${h / 2 + 18}" width="8" height="14" fill="#7a5230"/>`
+        + `<path d="M${w / 2} ${h / 2 - 38} L${w / 2 + 24} ${h / 2 - 4} H${w / 2 - 24} Z M${w / 2} ${h / 2 - 24} L${w / 2 + 30} ${h / 2 + 20} H${w / 2 - 30} Z" fill="#166534" stroke="#14532d" stroke-width="1.5"/>`
+        + `<path d="M${w / 2 - 6} ${h / 2 - 28} L${w / 2} ${h / 2 - 38} L${w / 2 + 6} ${h / 2 - 28}" fill="#fff" opacity=".85"/>`,
+    bonhomme: (w, h) => relief([C(w / 2, h / 2 + 8, 20, '#f8fafc'), C(w / 2, h / 2 - 18, 13, '#ffffff')], 6,
+        `<circle cx="${w / 2 - 4}" cy="${h / 2 - 20}" r="1.8" fill="#1f2937"/><circle cx="${w / 2 + 4}" cy="${h / 2 - 20}" r="1.8" fill="#1f2937"/>`
+        + `<path d="M${w / 2} ${h / 2 - 16} l9 2 -9 2z" fill="#f97316"/><path d="M${w / 2 - 13} ${h / 2 - 8} h26" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>`),
+    luge: (w, h) => relief([R(w / 2 - 16, 16, 32, h - 40, '#b45309', 6)], 6,
+        `<path d="M${w / 2 - 20} 14 V${h - 20} M${w / 2 + 20} 14 V${h - 20}" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>`
+        + `<path d="M${w / 2 - 16} 30 H${w / 2 + 16} M${w / 2 - 16} 46 H${w / 2 + 16}" stroke="#92400e" stroke-width="2"/>`),
+    cheminee: (w, h) => relief([R(12, 8, w - 24, 46, '#9f4b36', 3)], 26,
+        `<rect x="${w / 2 - 18}" y="22" width="36" height="28" fill="#1f1210"/><path d="M${w / 2 - 10} 48 q10 -26 20 0 z" fill="#f97316"/><path d="M${w / 2 - 5} 48 q5 -14 10 0z" fill="#fde047"/>`),
+    skis: (w, h) => relief([R(12, 14, w - 24, 14, '#78716c', 2)], 22,
+        [0, 1, 2, 3].map(k => `<rect x="${20 + k * 16}" y="10" width="7" height="32" rx="3" fill="${['#ef4444', '#2563eb', '#16a34a', '#f59e0b'][k]}"/>`).join('')),
+    foin: (w, h) => relief([R(14, 16, w - 28, h - 40, '#e2b34a', 8)], 12,
+        `<path d="M24 28 H${w - 24} M24 40 H${w - 24} M24 52 H${w - 24}" stroke="#b4882c" stroke-width="2"/><path d="M${w / 2} 16 V${h - 24}" stroke="#7c2d12" stroke-width="2"/>`),
+    tracteur: (w, h) => relief([R(w * 0.18, h / 2 - 22, w * 0.5, 40, '#dc2626', 6), R(w * 0.62, h / 2 - 14, w * 0.2, 26, '#b91c1c', 4)], 14,
+        `<rect x="${w * 0.26}" y="${h / 2 - 16}" width="${w * 0.22}" height="20" rx="3" fill="#bae6fd"/>`)
+        + relief([C(w * 0.26, h / 2 + 22, 14, '#1f2937'), C(w * 0.7, h / 2 + 24, 10, '#1f2937')], 4),
+    abreuvoir: (w, h) => relief([R(14, h / 2 - 16, w - 28, 30, '#78716c', 6)], 12,
+        `<rect x="20" y="${h / 2 - 11}" width="${w - 40}" height="20" rx="4" fill="#60a5fa"/>`),
+    poulailler: (w, h) => relief([R(16, 22, w - 32, h - 46, '#a16207', 2)], 22,
+        `<path d="M10 24 L${w / 2} 6 L${w - 10} 24 Z" fill="#7c2d12"/><circle cx="${w / 2}" cy="${h / 2 + 2}" r="7" fill="#1c1917"/>`),
+    brouette: (w, h) => relief([P(`M${w / 2 - 24} ${h / 2 - 14} H${w / 2 + 18} L${w / 2 + 10} ${h / 2 + 10} H${w / 2 - 18} Z`, '#16a34a')], 10,
+        `<path d="M${w / 2 - 24} ${h / 2 - 14} l-10 -8 M${w / 2 - 18} ${h / 2 + 10} l-14 4" stroke="#7a5230" stroke-width="3"/><circle cx="${w / 2 + 16}" cy="${h / 2 + 18}" r="6" fill="#1f2937"/>`),
+    stand: (w, h) => relief([R(10, 20, w - 20, h - 46, '#b45309', 2)], 20,
+        `<path d="M6 24 L${w / 2} 4 L${w - 6} 24 Z" fill="#fff" stroke="#dc2626" stroke-width="2"/>`
+        + `<path d="M14 26 H${w - 14}" stroke="#dc2626" stroke-width="5" stroke-dasharray="8 6"/><circle cx="${w / 2 - 12}" cy="${h / 2 + 4}" r="5" fill="#fde047"/><circle cx="${w / 2 + 10}" cy="${h / 2 + 6}" r="5" fill="#f87171"/>`),
+    manege: (w, h) => relief([C(w / 2, h / 2, 34, '#fde68a')], 10,
+        [0, 1, 2, 3, 4, 5].map(k => `<circle cx="${w / 2 + 24 * Math.cos(k * Math.PI / 3)}" cy="${h / 2 + 24 * Math.sin(k * Math.PI / 3)}" r="5" fill="${['#ef4444', '#3b82f6', '#22c55e'][k % 3]}"/>`).join('')
+        + `<circle cx="${w / 2}" cy="${h / 2}" r="9" fill="#dc2626"/>`),
+    brasero: (w, h) => relief([C(w / 2, h / 2 + 2, 18, '#44403c')], 14,
+        `<circle cx="${w / 2}" cy="${h / 2 + 2}" r="12" fill="#f97316"/><circle cx="${w / 2 - 3}" cy="${h / 2}" r="6" fill="#fde047"/>`),
+    ordinateur: (w, h) => relief([R(12, 22, w - 24, h - 48, '#cbd5e1', 4)], 12,
+        `<rect x="${w / 2 - 18}" y="16" width="36" height="24" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="2"/><rect x="${w / 2 - 14}" y="20" width="28" height="16" fill="#38bdf8"/>`
+        + `<rect x="${w / 2 - 16}" y="${h - 46}" width="32" height="8" rx="2" fill="#475569"/>`),
+    imprimante: (w, h) => relief([R(w / 2 - 26, 14, 52, 50, '#334155', 3)], 20,
+        `<rect x="${w / 2 - 20}" y="20" width="40" height="38" fill="#0f172a"/><path d="M${w / 2 - 8} 50 h16 l-4 -10 h-8z" fill="#f472b6"/><path d="M${w / 2 - 20} 30 H${w / 2 + 20}" stroke="#94a3b8" stroke-width="2"/>`),
+    etabli: (w, h) => relief([R(8, 16, w - 16, h - 42, '#c08a52', 3)], 14,
+        `<rect x="22" y="26" width="28" height="8" rx="2" fill="#64748b"/><circle cx="${w - 40}" cy="${h / 2 - 4}" r="8" fill="#f59e0b"/><path d="M${w / 2} 24 l18 14" stroke="#475569" stroke-width="4" stroke-linecap="round"/>`),
 };
 
 export const MEUBLES_DESSINES = Object.keys(DESSINS);

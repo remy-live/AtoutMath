@@ -85,7 +85,22 @@ export const MEUBLES = {
     tapis: { un: 'un tapis', bloque: false },
     tapisGym: { un: 'un tapis de gym', bloque: false },
     estrade: { un: "l'estrade", bloque: false },
-    lit: { un: 'un lit', bloque: false }
+    lit: { un: 'un lit', bloque: false },
+    // LES MEUBLES DES SIX DÉCORS DU 14 DÉCEMBRE (classe de mer, musée, classe
+    // de neige, ferme, marché de Noël, salle informatique). Rémy, devant la
+    // maquette : « tu peux y aller ».
+    parasol: { un: 'un parasol', bloque: true }, serviette: { un: 'une serviette', bloque: false },
+    chateau: { un: 'un château de sable', bloque: true }, transat: { un: 'un transat', bloque: false },
+    glaciere: { un: 'une glacière', bloque: true }, statue: { un: 'une statue', bloque: true },
+    vitrine: { un: 'une vitrine', bloque: true }, maquette: { un: 'une maquette', bloque: true },
+    sapin: { un: 'un sapin', bloque: true }, bonhomme: { un: 'un bonhomme de neige', bloque: true },
+    luge: { un: 'une luge', bloque: false }, cheminee: { un: 'une cheminée', bloque: true },
+    skis: { un: 'un râtelier à skis', bloque: true }, foin: { un: 'une botte de foin', bloque: false },
+    tracteur: { un: 'un tracteur', bloque: true }, abreuvoir: { un: 'un abreuvoir', bloque: true },
+    poulailler: { un: 'un poulailler', bloque: true }, brouette: { un: 'une brouette', bloque: true },
+    stand: { un: 'un stand', bloque: true }, manege: { un: 'un manège', bloque: true },
+    brasero: { un: 'un brasero', bloque: true }, ordinateur: { un: 'un ordinateur', bloque: true },
+    imprimante: { un: 'une imprimante 3D', bloque: true }, etabli: { un: 'un établi', bloque: true }
 };
 
 /** « d'un banc », « d'une plante », « de l'estrade ». */
@@ -228,7 +243,44 @@ export const SCENES = [
         fenetres: [{ case: [5, 1], cote: 's' }, { case: [5, 2], cote: 's' },
             { case: [4, 0], cote: 'o' }],
         objets: ['la tirelire', 'le gros lot', 'la coupe']
-    }
+    },
+    // ── LES SIX DÉCORS DU 14 DÉCEMBRE : des sorties et des lieux de l'année,
+    // deux par niveau, plutôt que les salles du collège.
+
+  { id: 'plage', niveau: 1, titre: 'La classe de mer', taille: 4,
+    plan: ['PPPC', 'PPCC', 'PPPC', 'OOOO'], lieux: { P: 'la plage', C: 'la cabane', O: 'le ponton' }, dehors: ['P', 'O'],
+    meubles: [m('parasol', [0, 0]), m('serviette', [0, 2]), m('transat', [1, 1]), m('chateau', [2, 1]),
+      m('glaciere', [1, 3]), m('banc', [2, 3]), m('serviette', [3, 1]), m('poteau', [3, 3])],
+    fenetres: [{ case: [0, 3], cote: 'e' }], objets: ['la pelle', 'le masque de plongée', 'les jumelles'] },
+  { id: 'musee', niveau: 1, titre: 'La sortie au musée', taille: 4,
+    plan: ['GGGB', 'GGBB', 'SSSB', 'SSSS'], lieux: { G: 'la grande salle', B: 'la boutique', S: 'la galerie' },
+    meubles: [m('statue', [0, 0]), m('banc', [1, 1]), m('vitrine', [0, 2]), m('plante', [1, 3]), m('pouf', [2, 3]),
+      m('maquette', [2, 1]), m('banc', [3, 0]), m('tapis', [3, 2])],
+    fenetres: [{ case: [0, 1], cote: 'n' }, { case: [3, 3], cote: 's' }], objets: ['le carnet de croquis', "l'audioguide", 'la carte postale'] },
+  { id: 'chalet', niveau: 2, titre: 'La classe de neige', taille: 5,
+    plan: ['PPPPP', 'PCCCP', 'PCCCP', 'PCCSS', 'PPPSS'], lieux: { P: 'la piste', C: 'le chalet', S: 'le local à skis' }, dehors: ['P'],
+    meubles: [m('sapin', [0, 0]), m('luge', [0, 3]), m('bonhomme', [2, 0]), m('banc', [2, 4]), m('luge', [4, 1]), m('sapin', [4, 0]),
+      m('cheminee', [1, 2]), m('canape', [2, 1], [2, 2]), m('tapis', [1, 3]), m('chaise', [3, 1]),
+      m('skis', [3, 4]), m('banc', [4, 3])],
+    fenetres: [{ case: [4, 4], cote: 's' }, { case: [3, 4], cote: 'e' }], objets: ['le bonnet', 'la gourde chaude', 'le forfait'] },
+  { id: 'ferme', niveau: 2, titre: 'La ferme pédagogique', taille: 5,
+    plan: ['CCCEE', 'CCCEE', 'CCEEE', 'PPPPE', 'PPPPP'], lieux: { C: 'la cour de la ferme', E: "l'étable", P: 'le pré' }, dehors: ['C', 'P'],
+    meubles: [m('tracteur', [0, 0], [0, 1]), m('abreuvoir', [1, 2]), m('brouette', [2, 1]), m('foin', [0, 4]), m('poulailler', [1, 3]),
+      m('foin', [2, 3]), m('banc', [3, 2]), m('arbre', [4, 0]), m('bac', [4, 3])],
+    fenetres: [{ case: [1, 4], cote: 'e' }, { case: [3, 4], cote: 'e' }], objets: ['le panier d\'œufs', 'le seau', 'la casquette'] },
+  { id: 'noel', niveau: 3, titre: 'Le marché de Noël', taille: 6,
+    plan: ['PPPPPP', 'PPSSSP', 'PPSSSP', 'PPPPLL', 'PPPPLL', 'PPPPPP'], lieux: { P: 'la place', S: 'la salle chauffée', L: 'le coin des lutins' }, dehors: ['P'],
+    meubles: [m('stand', [0, 1]), m('stand', [0, 4]), m('banc', [1, 1]), m('sapin', [2, 0]), m('stand', [3, 0]), m('foin', [4, 0]),
+      m('brasero', [4, 2]), m('banc', [5, 0]), m('stand', [5, 2]), m('manege', [5, 5]),
+      m('table', [1, 2]), m('cheminee', [1, 4]), m('chaise', [2, 4]), m('tapis', [3, 4]), m('plante', [4, 4]), m('pouf', [4, 5])],
+    fenetres: [{ case: [3, 5], cote: 'e' }, { case: [4, 5], cote: 'e' }], objets: ['la boule de Noël', 'le bonnet de lutin', 'la tirelire'] },
+  { id: 'info', niveau: 3, titre: 'La salle informatique', taille: 6,
+    plan: ['IIIIBB', 'IIIIBB', 'IIIABB', 'IAAAAB', 'IAAAAA', 'IAAAAA'], lieux: { I: 'la salle informatique', A: "l'atelier", B: 'le bureau du prof' },
+    meubles: [m('ordinateur', [0, 0]), m('chaise', [1, 0]), m('ordinateur', [0, 2]), m('chaise', [1, 2]), m('ordinateur', [2, 1]),
+      m('imprimante', [4, 0]), m('tabouret', [5, 0]), m('etabli', [3, 2], [3, 3]), m('tabouret', [4, 3]), m('carton', [4, 1]),
+      m('armoire', [5, 5]), m('tapis', [5, 3]), m('bureau', [0, 5]), m('chaise', [1, 5]), m('plante', [2, 4])],
+    fenetres: [{ case: [0, 1], cote: 'n' }, { case: [5, 2], cote: 's' }, { case: [2, 5], cote: 'e' }, { case: [3, 5], cote: 'e' }],
+    objets: ['la clé USB', 'la souris sans fil', 'le casque audio'] }
 ];
 
 /** Les scènes d'un niveau. */
@@ -527,7 +579,13 @@ export function genererEnquete(options = {}) {
     const libres = casesLibres(scene);
     const exigeAbsurde = scene.niveau >= 2;
 
-    for (let essai = 0; essai < 400; essai++) {
+    // 1200 ESSAIS ET NON 400 (14 décembre). Le marché de Noël — une grande
+    // place dehors, deux petites pièces — échouait 5 fois sur 300 tirages à
+    // 400 essais, et un échec JETTE : l'écran de l'élève restait vide. Aucune
+    // retouche du mobilier ne faisait mieux (mesuré : 279 à 295 sur 300). À
+    // 1200, 300 sur 300, 63 ms en moyenne, 298 au pire ; les autres scènes
+    // réussissent bien avant et ne paient rien.
+    for (let essai = 0; essai < 1200; essai++) {
         // UNE PLACE PAR RANGÉE ET PAR COLONNE, sur des cases libres.
         const lr = new Set(), lc = new Set(), cible = [];
         for (const v of rng.shuffle(libres)) {
