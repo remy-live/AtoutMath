@@ -33,8 +33,17 @@
  * plutôt que d'en manquer — une étiquette un peu au large ne se voit pas, une
  * étiquette coupée se voit tout de suite.
  */
-export const CADRE_L = 460;
-export const CADRE_H = 162;
+// LE PLANCHER DIVISÉ PAR 1,6 (14 décembre). Rémy, devant les photos d'écran
+// « aujourd'hui / recadré » : « super le recadrage ». À 460 × 162, un rectangle
+// de 4 cm sur 13 flottait au milieu d'un cadre vide — 17 % du cadre sur un
+// portable. Diviser le plancher par 1,6, c'est permettre à un petit dessin de
+// grandir de ×1,6 au plus, et pas davantage : la leçon du plancher (un cube de
+// 3 cm ne doit pas paraître plus gros qu'un pavé de 12) tient toujours, sur une
+// plage plus courte. L'épreuve « les solides gardent des tailles comparables »
+// (le plus grand cadre sous deux fois le plus petit) passe à 1,6.
+export const AGRANDISSEMENT_MAX = 1.6;
+export const CADRE_L = Math.round(460 / AGRANDISSEMENT_MAX);
+export const CADRE_H = Math.round(162 / AGRANDISSEMENT_MAX);
 
 export function boite(P, marge = 14, minL = CADRE_L, minH = CADRE_H) {
     const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
@@ -88,11 +97,45 @@ export const pt = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
  * Une cote : un trait fin entre deux points, et le nombre posé à côté.
  * Pousse dans `P` ce qu'elle occupe, pour que le cadre en tienne compte.
  */
-export function cote(P, x1, y1, x2, y2, texte, { dx = 0, dy = 0, ancre = 'middle' } = {}) {
+//
+// UNE COTE A DEUX FLÈCHES ET SES LIGNES DE RAPPEL (14 décembre). Rémy, devant
+// un pavé droit : « c'est bizarre comment sont mises les mesures ». C'étaient
+// trois traits gris nus, et celui de la profondeur collait presque à l'arête :
+// on ne voyait ni où la mesure commençait ni ce qu'elle mesurait. Les aires,
+// elles, avaient déjà la convention du cahier — une double flèche, et deux
+// traits fins qui la relient aux sommets mesurés. Les volumes la prennent.
+//
+// `rappel` : les deux points du solide que la cote mesure ; un trait fin les
+// relie aux deux bouts de la cote. Sans eux (un rayon tracé dans le disque), la
+// double flèche suffit.
+// `fleches: 'fin'` pour un RAYON : il part du centre, marqué d'un point, et
+// n'a de flèche que côté bord — deux flèches le liraient comme un diamètre.
+export function cote(P, x1, y1, x2, y2, texte, { dx = 0, dy = 0, ancre = 'middle', rappel = null, fleches = 'deux' } = {}) {
     const tx = (x1 + x2) / 2 + dx, ty = (y1 + y2) / 2 + dy;
     P.push([x1, y1], [x2, y2], ...coinsTexte(tx, ty, texte, ancre));
-    return `<line class="fig-cote" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}"
+    const lg = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const ux = (x2 - x1) / lg, uy = (y2 - y1) / lg;
+    // Une pointe de 8 de long et 3,5 de demi-largeur, tournée vers le dehors.
+    const pointe = (x, y, s) => {
+        const bx = x + s * ux * 8, by = y + s * uy * 8;
+        return `<polygon class="fig-cote-pointe" points="${pt(x, y)} ${pt(bx - uy * 3.5, by + ux * 3.5)} ${pt(bx + uy * 3.5, by - ux * 3.5)}"/>`;
+    };
+    let traits = '';
+    if (rappel) {
+        const [[ax, ay], [bx, by]] = rappel;
+        // Le rappel part d'un peu à côté du sommet et dépasse un peu la cote :
+        // c'est ainsi qu'on le trace à la main, et il ne se confond pas avec une
+        // arête.
+        const bout = (sx, sy, cx, cy) => {
+            const l = Math.hypot(cx - sx, cy - sy) || 1, vx = (cx - sx) / l, vy = (cy - sy) / l;
+            return `<line class="fig-rappel" x1="${(sx + vx * 3).toFixed(1)}" y1="${(sy + vy * 3).toFixed(1)}"
+            x2="${(cx + vx * 5).toFixed(1)}" y2="${(cy + vy * 5).toFixed(1)}"/>`;
+        };
+        traits = bout(ax, ay, x1, y1) + bout(bx, by, x2, y2);
+    }
+    return `${traits}<line class="fig-cote" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}"
             x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>
+        ${fleches === 'fin' ? '' : pointe(x1, y1, 1)}${pointe(x2, y2, -1)}
         <text class="fig-nb" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}"
             text-anchor="${ancre}">${texte}</text>`;
 }

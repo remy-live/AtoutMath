@@ -15377,3 +15377,55 @@ sont tous centrés. Les autres restent pour une raison écrite dans le bilan :
 Mesuré : `leClavierTient.mjs` passe en entier sur les six écrans et
 `paveSurTelephone.mjs` aussi (les 7 pavés tiennent). Photos avant/après prises
 par `avantApres`, sur le même tirage. Le bilan est publié en page.
+
+### 178. Les figures recadrées : aires, volumes, solides — 14 décembre
+
+> « en fait, il faudrait des photos d'écran » — puis, devant elles :
+> « super le recadrage ».
+
+**Les photos d'abord.** Six exercices étaient « à décider ». Pour chacun, la
+même question a été photographiée telle quelle, puis recadrée sur son dessin
+par une simulation dans le navigateur, sans toucher au code. Résultat :
+- les aires et les solides y gagnaient franchement ;
+- les cubes, la trigonométrie et l'épreuve d'automatismes n'y gagnaient rien,
+  car leur dessin remplissait déjà son cadre ;
+- les volumes restaient minuscules sur portable.
+
+**Fait (v1409).**
+- **Le plancher du cadre (`js/core/cotes.js`) est divisé par 1,6**, de
+  460 × 162 à 288 × 101. Un petit dessin peut donc grandir de ×1,6 au plus. La
+  raison d'être du plancher tient toujours : un cube de 3 cm ne paraît pas
+  plus gros qu'un pavé de 12. L'épreuve « les solides gardent des tailles
+  comparables » (le plus grand cadre sous deux fois le plus petit) passe.
+- **Le plafond de hauteur des aires et des volumes** (21 vh, soit 168 px sur
+  un écran de 800) valait sur tous les écrans. Le pavé droit d'un volume y
+  faisait 40 px de large sur portable. Ce plafond ne vaut plus que sur
+  téléphone, où il avait été réglé pour que « Valider » reste à l'écran.
+  - Sur ordinateur, la figure prend la hauteur de sa colonne.
+  - Sur tablette debout, elle prend la place qui reste au-dessus du pavé.
+
+| Écran | Aire, avant → après | Volume, avant → après |
+| --- | --- | --- |
+| Portable 1280 × 800 | 730 × 168 → 730 × 409 | 730 × 168 → 730 × 386 |
+| Tablette 768 × 1024 | 640 × 215 → 640 × 354 | 640 × 215 → 640 × 390 |
+
+Sur téléphone, le plafond est le même : le dessin grandit seulement dans son
+cadre.
+
+`leClavierTient` passe sur les six formats et `paveSurTelephone` sur les 7
+pavés. Photos avant/après prises par `avantApres`, sur la même question.
+
+**Et les cotes des volumes.** Rémy, devant le pavé droit agrandi : « c'est
+bizarre comment sont mises les mesures ? ». C'étaient trois traits gris nus.
+Celui de la profondeur collait à l'arête, et on ne voyait ni où la mesure
+commençait ni ce qu'elle mesurait. Les aires suivaient déjà la convention du
+cahier ; `cote()` (dans `js/core/cotes.js`) la suit maintenant pour tous les
+solides :
+- une double flèche, et des lignes de rappel fines vers les sommets mesurés ;
+- la cote de profondeur est écartée de 14 perpendiculairement à son arête ;
+- un rayon n'a qu'une flèche, côté bord : il part d'un point au centre, et deux
+  flèches le feraient lire comme un diamètre ;
+- le nombre du rayon de la boule est posé au-delà du bout du rayon : au milieu
+  du trait, il le chevauchait.
+
+Regardé sur une planche des sept solides, deux tirages chacun.

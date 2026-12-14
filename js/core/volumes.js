@@ -447,15 +447,20 @@ function paveSvg(L, l, h, u, cube = false) {
     m.push(`<path class="vol-arete" d="M ${pt(...A)} L ${pt(...B)} L ${pt(...C)} L ${pt(...D)} Z"/>`);
     m.push(`<path class="vol-arete" d="M ${pt(...D)} L ${pt(...D2)} L ${pt(...C2)} L ${pt(...C)}"/>`);
     m.push(`<path class="vol-arete" d="M ${pt(...B)} L ${pt(...B2)} L ${pt(...C2)}"/>`);
-    m.push(cote(P, A[0], A[1] + 14, B[0], B[1] + 14, `${L} ${u}`, { dy: 18 }));
+    m.push(cote(P, A[0], A[1] + 16, B[0], B[1] + 16, `${L} ${u}`, { dy: 18, rappel: [A, B] }));
     if (!cube) {
-        m.push(cote(P, A[0] - 14, A[1], D[0] - 14, D[1], `${h} ${u}`, { dx: -8, ancre: 'end' }));
+        m.push(cote(P, A[0] - 16, A[1], D[0] - 16, D[1], `${h} ${u}`, { dx: -8, ancre: 'end', rappel: [A, D] }));
         // LA PROFONDEUR SE COTE LE LONG DE SON ARÊTE, et non quelque part à
         // droite : c'est la seule des trois qu'on ne voit pas en vraie
         // grandeur, et une étiquette posée loin d'elle se rapporte alors à
         // n'importe quoi.
-        m.push(cote(P, B[0] + 7, B[1] - 4, B2[0] + 7, B2[1] - 4, `${l} ${u}`,
-            { dx: 10, dy: 12, ancre: 'start' }));
+        // ÉCARTÉE DE 14 PERPENDICULAIREMENT À L'ARÊTE, vers le dehors (en bas à
+        // droite) : à 7 en biais, le trait se confondait avec l'arête.
+        const [ex, ey] = [B2[0] - B[0], B2[1] - B[1]], le = Math.hypot(ex, ey) || 1;
+        const [nx, ny] = [-ey / le * 14, ex / le * 14];
+        const [ox, oy] = ny > 0 ? [nx, ny] : [-nx, -ny];
+        m.push(cote(P, B[0] + ox, B[1] + oy, B2[0] + ox, B2[1] + oy, `${l} ${u}`,
+            { dx: 12, dy: 10, ancre: 'start', rappel: [B, B2] }));
     }
     return cadreSvg(m.join('\n        '), P, { classe: 'vol-svg',
         aria: 'Un solide coté, dont il faut calculer le volume' });
@@ -524,7 +529,7 @@ function cylindreSvg(r, h, u, nu = false) {
     // posé à côté du solide désignerait aussi bien le diamètre.
     // LE NOMBRE PASSE AU-DESSUS DE TOUTE L'ELLIPSE, et non juste au-dessus du
     // trait : posé là, il chevauchait l'arc du disque sur les grands rayons.
-    if (!nu) m.push(cote(P, cx, haut, cx + R, haut, `r = ${r} ${u}`, { dy: -(ry + 12) }));
+    if (!nu) m.push(cote(P, cx, haut, cx + R, haut, `r = ${r} ${u}`, { dy: -(ry + 12), fleches: 'fin' }));
     if (!nu) m.push(`<circle class="vol-centre" cx="${cx}" cy="${haut.toFixed(1)}" r="2.6"/>`);
     if (!nu) m.push(cote(P, cx + R + 20, haut, cx + R + 20, bas, `h = ${h} ${u}`,
         { dx: 8, ancre: 'start' }));
@@ -592,7 +597,7 @@ function coneSvg(r, h, u, nu = false) {
         x2="${cx}" y2="${bas}"/>`);
     if (!nu) m.push(`<path class="vol-droit" d="M ${pt(cx - 9, bas)} L ${pt(cx - 9, bas - 9)}
         L ${pt(cx, bas - 9)}"/>`);
-    if (!nu) m.push(cote(P, cx, bas + ry, cx + R, bas + ry, `r = ${r} ${u}`, { dy: 22 }));
+    if (!nu) m.push(cote(P, cx, bas + ry, cx + R, bas + ry, `r = ${r} ${u}`, { dy: 22, fleches: 'fin' }));
     if (!nu) m.push(etiquette(P, S[0] - 10, S[1] - 8, `h = ${h} ${u}`, 'end'));
     return cadreSvg(m.join('\n        '), P, { classe: 'vol-svg',
         aria: nu ? 'Un solide, à reconnaître' : 'Un solide coté, dont il faut calculer le volume' });
@@ -616,7 +621,10 @@ function bouleSvg(r, u, nu = false) {
     // l'horizontale il se confond avec l'équateur, et l'étiquette se pose sur
     // lui. Mesuré : « r = 3 cm » était illisible, écrit sur le trait.
     const bx = cx + R * 0.72, by = cy - R * 0.69;
-    if (!nu) m.push(cote(P, cx, cy, bx, by, `r = ${r} ${u}`, { dx: 12, dy: -6, ancre: 'start' }));
+    if (!nu) m.push(cote(P, cx, cy, bx, by, `r = ${r} ${u}`,
+        // LE NOMBRE AU-DELÀ DU BOUT DU RAYON, hors de la sphère : posé au milieu
+        // du trait, il le chevauchait (planche des solides, 14 décembre).
+        { dx: (bx - cx) / 2 + 8, dy: (by - cy) / 2 + 2, ancre: 'start', fleches: 'fin' }));
     if (!nu) m.push(`<circle class="vol-centre" cx="${cx}" cy="${cy}" r="2.6"/>`);
     return cadreSvg(m.join('\n        '), P, { classe: 'vol-svg',
         aria: nu ? 'Un solide, à reconnaître' : 'Un solide coté, dont il faut calculer le volume' });

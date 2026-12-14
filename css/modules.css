@@ -20992,6 +20992,8 @@ body.visite-en-cours .modal-overlay > * {
    `fig-` et non `vol-` : `core/cotes.js` les écrit pour les deux, et un nom
    qui désigne un seul des deux usages finit par mentir. */
 .fig-cote { stroke: var(--text-soft); stroke-width: 1.4; }
+.fig-cote-pointe { fill: var(--text-soft); }
+.fig-rappel { stroke: var(--text-soft); stroke-width: 1; opacity: .7; }
 /* L'ÉQUATEUR DE LA BOULE, et il a failli rester NOIR. Une `<ellipse>` sans
    `fill` se remplit en noir : la boule est alors barrée d'un ovale opaque qui
    mange son rayon. Même piège que `var(--bg-main)` sur la loupe, et même
@@ -21073,6 +21075,26 @@ body.visite-en-cours .modal-overlay > * {
    le palier du même nom, plus haut, qui dit ce que Rémy a montré. PLACÉ ICI,
    après les deux règles qu'il relève : mesuré, écrit plus haut il perdait, et
    la figure restait à 140 px. */
+/* ET SUR UN ORDINATEUR, MÊME CHOSE (14 décembre) : le pavé y est à droite, la
+   figure a toute la colonne de gauche, et le plafond de téléphone (21 vh, soit
+   168 px sur un écran de 800) la tenait à 730 × 168 — le pavé droit d'un
+   volume y faisait 40 px de large (photos « Recadrer les figures »). Sur un
+   téléphone, le plafond reste : il est réglé pour que « Valider » tienne. */
+/* Sur une tablette debout, la figure prend déjà la place qui reste au-dessus du
+   pavé (« la figure prend ce qui reste ») : le plafond de 225 px n'y protège
+   plus rien, il bridait le dessin à 640 × 215. */
+@container plateau (max-aspect-ratio: 6/5) and (min-width: 600px) {
+    .numpad-context .figure-wrap.fig-aire,
+    .numpad-context .figure-wrap.fig-volume { max-height: none; }
+    .numpad-context .figure-wrap.fig-aire .fig-svg,
+    .numpad-context .figure-wrap.fig-volume .fig-svg { max-height: 100%; }
+}
+@container plateau (min-width: 900px) and (min-height: 620px) {
+    .numpad-context .figure-wrap.fig-aire,
+    .numpad-context .figure-wrap.fig-aire .fig-svg,
+    .numpad-context .figure-wrap.fig-volume,
+    .numpad-context .figure-wrap.fig-volume .fig-svg { max-height: var(--fig-plafond); }
+}
 @container plateau (min-width: 900px) and (min-height: 430px) and (max-height: 619.98px) {
     .numpad-context .figure-wrap.fig-aire,
     .numpad-context .figure-wrap.fig-aire .fig-svg,
