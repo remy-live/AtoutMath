@@ -43,6 +43,7 @@
 
 import { BaseGame } from '../core/BaseGame.js';
 import { ouvrirLePlateau } from '../ui/plateauUI.js';
+import { ouvrirLEntrainement, ouvrirLeChoix } from '../ui/plateauEntrainement.js';
 import { ouvrirUnJeuVif } from '../ui/jeuxVifsUI.js';
 import { FAMILLES as FAMILLES_CONSIGNES } from '../core/consignes.js';
 
@@ -180,6 +181,51 @@ class JeuDeClasse extends BaseGame {
 /** LE PLATEAU DES NOMBRES — deux pions qui se retrouvent prennent un nombre. */
 class LePlateauDesNombres extends JeuDeClasse {
     ouvrir(o) { return ouvrirLePlateau(o); }
+
+    // L'ENTRAÎNEMENT PAS À PAS. Rémy : « il faut un mode entrainement où
+    // l'élève s'entraine tout seul et ou on explique, étape par étape car ils
+    // n'ont pas compris ». Le réglage `mode` décide de ce qui s'ouvre :
+    // « choix » (par défaut) montre deux cartes, S'entraîner ou Jouer ;
+    // « entrainement » ouvre la leçon ; « partie » ouvre la partie, comme avant.
+    // La démonstration du catalogue montre toujours la partie : c'est elle
+    // qu'on veut voir vivre avant de choisir ce jeu.
+    render() {
+        const mode = this.isDemo ? 'partie' : (this.params?.mode || 'choix');
+        if (mode === 'entrainement') this.ouvrirLEntrainement();
+        else if (mode === 'partie') this.ouvrirLaPartie();
+        else this.ouvrirLeChoix();
+    }
+
+    vider() {
+        if (this.partie) { this.partie.fermer(); this.partie = null; }
+        this.container.innerHTML = '';
+    }
+
+    ouvrirLeChoix() {
+        this.vider();
+        const r = this.reglagesDeLaPartie();
+        this.partie = ouvrirLeChoix({
+            hote: this.container, operation: r.operation,
+            puis: (choix) => (choix === 'entrainement' ? this.ouvrirLEntrainement() : this.ouvrirLaPartie())
+        });
+    }
+
+    ouvrirLEntrainement() {
+        this.vider();
+        const r = this.reglagesDeLaPartie();
+        this.enEntrainement = true;
+        this.partie = ouvrirLEntrainement({
+            hote: this.container, operation: r.operation, quoi: r.quoi,
+            surPartie: () => { this.enEntrainement = false; this.ouvrirLaPartie(); }
+        });
+    }
+
+    // « ↺ AUTRE PARTIE » pendant l'entraînement le recommence, au lieu de
+    // jeter l'élève dans une partie qu'il n'a pas demandée.
+    showNext() {
+        if (this.enEntrainement) { this.ouvrirLEntrainement(); return true; }
+        return super.showNext();
+    }
 
     reglagesDeLaPartie() {
         const p = this.params || {};

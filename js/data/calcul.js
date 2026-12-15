@@ -4413,6 +4413,20 @@ export const calculExercises = [
                 aide: 'Un nombre se pose sur le plateau s’il appartient à une table cochée : '
                     + '56 sort pour la 7 comme pour la 8. Rien de coché : toutes.'
             },
+            // L'ENTRAÎNEMENT PAS À PAS. Rémy : « il faut un mode entrainement où
+            // l'élève s'entraine tout seul et ou on explique, étape par étape
+            // car ils n'ont pas compris ». Par défaut, l'élève choisit. En
+            // DEUXIÈME : le premier reste « ce qu'on travaille » (les tables).
+            {
+                id: 'mode', label: 'À l’ouverture', type: 'select', default: 'choix',
+                options: [
+                    { value: 'choix', label: 'l’élève choisit' },
+                    { value: 'entrainement', label: 'entraînement pas à pas' },
+                    { value: 'partie', label: 'la partie directement' }
+                ],
+                aide: 'L’entraînement explique étape par étape comment trouver le nombre qui manque '
+                    + '(7 × ? = 56), puis fait jouer huit manches seul, sans chrono.'
+            },
             {
                 id: 'grands', label: 'Seulement au-delà de 50', type: 'checkbox', default: false,
                 aide: 'Ne garde que les résultats plus grands que 50 — la plage où les tables '
@@ -4465,7 +4479,7 @@ export const calculExercises = [
                 ]
             }
         ],
-        params: { tables: [2, 3, 4, 5, 6, 7, 8, 9], grands: false, operation: '\u00d7',
+        params: { mode: 'choix', tables: [2, 3, 4, 5, 6, 7, 8, 9], grands: false, operation: '\u00d7',
                   style: 'question', penalite: 'fige', joueurs: 12, secondes: 180 },
         motsClefs: ['plateau', 'tables', 'multiplication', 'équipes', 'à plusieurs',
             'jeu de classe', 'rencontre', 'facteur manquant', 'décomposition'],
@@ -4473,6 +4487,6 @@ export const calculExercises = [
             chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
             niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME]
         },
-        instruction: "TU PORTES UN NOMBRE, écrit dans ton rond. Des nombres sont posés sur le terrain. Pour en prendre un, il faut être DEUX dessus, et que vos deux nombres le donnent : 7 et 8 prennent le 56. À TROIS, ça vaut le double — 2, 4 et 7 prennent le 56 aussi. Si un Bleu et un Orange se retrouvent, les points sont PARTAGÉS entre les deux équipes : on n'est donc jamais bloqué faute de coéquipier. Pour te déplacer : POSE LE DOIGT sur le terrain et ton rond vient vers lui, ou tiens les flèches du clavier, ou la manette du bas. L'écran te dit ce qu'il manque sous tes pieds : « 56 — il manque un 8 ». Les autres ronds sont tenus par l'ordinateur : ils lisent le plateau avec les mêmes règles que toi, et ils se trompent aussi."
+        instruction: "TU PORTES UN NOMBRE, écrit dans ton rond. Des nombres sont posés sur le terrain. Pour en prendre un, il faut être DEUX dessus, et que vos deux nombres le donnent : 7 et 8 prennent le 56. À TROIS, ça vaut le double — 2, 4 et 7 prennent le 56 aussi. Si un Bleu et un Orange se retrouvent, les points sont PARTAGÉS entre les deux équipes : on n'est donc jamais bloqué faute de coéquipier. Pour te déplacer : POSE LE DOIGT sur le terrain et ton rond vient vers lui, ou tiens les flèches du clavier, ou la manette du bas. L'écran te dit ce qu'il manque sous tes pieds : « 56 — il manque un 8 ». Les autres ronds sont tenus par l'ordinateur : ils lisent le plateau avec les mêmes règles que toi, et ils se trompent aussi. PAS COMPRIS ? Choisis « S'entraîner, pas à pas » : une leçon de sept étapes, puis huit manches seul, sans chrono, où chaque essai à côté est expliqué."
     }
 ];

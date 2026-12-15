@@ -15872,3 +15872,21 @@ Reste le lot 3 : décors, sons, carte, dalles, clé joker, « Sans erreur ».
    - aucune erreur, aucune fenêtre native.
 
    Les sondes des lots 1 et 2 ont été repassées sur le nouveau générateur.
+
+## 194. Le Plateau des Nombres : un entraînement pas à pas — 15 décembre
+
+> « pour le jeu de plateau où le 7 et 8 doivent se retrouver sur le 56, il faut un mode entrainement où l'élève s'entraine tout seul et ou on explique, étape par étape car ils n'ont pas compris »
+
+1. **Ce qu'ils n'ont pas compris, c'est le renversement.** D'habitude on leur donne 7 et 8 et ils rendent 56. Ici on leur donne 56 et leur 7, et c'est le 8 qu'ils doivent trouver : « 7 × ? = 56 ». En classe, à trente et en trois minutes, un élève qui ne voit pas ce renversement court au hasard.
+2. **À l'ouverture, l'élève choisit** entre « S'entraîner, pas à pas » et « Jouer la partie ». Un nouveau réglage, « À l'ouverture », permet d'imposer l'un ou l'autre. La démonstration du catalogue montre toujours la partie.
+3. **La leçon : sept étapes, et l'élève fait un geste à chacune.**
+   - Il porte le 7, et trois partenaires portent 8, 5 et 6.
+   - La règle : être deux sur la case, avec un produit égal au nombre de la case.
+   - La question renversée « 7 × ? = 56 ». Une mauvaise réponse montre la table de 7 jusqu'à 56, avec le 56 en vert.
+   - Il va sur le 56, et Léo vient le rejoindre.
+   - Le 45 : son 7 ne peut pas le prendre. L'explication vient en trois étapes, avec 42 et 49 surlignés.
+   - Il change de nombre : 5 × ? = 45.
+   - Il va prendre le 45.
+4. **Huit manches seul, sans chrono.** Une seule case se prend, avec un seul des ronds. Un essai à côté n'est pas puni : il déroule l'explication une phrase à la fois, puis l'on choisit une autre case. Un bouton « Aide » rappelle la question à se poser et la table. À la fin, un bilan en mots, puis « Jouer la vraie partie », « Recommencer » ou « Revoir la leçon ».
+5. **Le même décor que la partie** (cases, ronds bleus et orange), pour que l'élève reconnaisse le jeu en sortant. L'addition a sa leçon aussi (7 + ? = 15).
+6. Mesuré à 1366 et à 390 px avec la sonde `pde-sonde` : la leçon traversée en entier, une erreur volontaire corrigée, les deux prises, puis une manche. Aucune erreur, aucune fenêtre native. Deux ronds réunis cachaient le 8 et le 56 ; ils sont maintenant plus petits et côte à côte.
