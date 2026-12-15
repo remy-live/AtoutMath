@@ -9627,3 +9627,17 @@ deux** — 19 novembre
 - *Ce qui a coûté* — tous les serveurs d'essai arrêtés d'un coup, y compris ceux des deux mesures en cours : quelques mesures faussées, impossibles à repérer après coup.
 - *Combien de fois* — I
 - *Ce qui manque* — que `harnais.mjs` n'arrête que les serveurs qu'il a lui-même lancés (comme `s.fermer()` de la sonde), et que le rituel n'ait plus besoin du pkill global.
+
+## Une fenêtre d'aide ouverte par un exercice reste sur les suivants dans un balayage — 15 décembre
+
+- *Ce que je voulais faire* — photographier les 328 exercices à la suite, pour l'audit visuel.
+- *Ce qui a coûté* — 16 exercices photographiés sous « Les blocs, mode d'emploi » : la sonde ferme l'exercice par la croix en JavaScript, sous le voile de la fenêtre. Il a fallu repérer le défaut sur les planches, puis remesurer avec une option `--fermerModales` écrite pour l'occasion.
+- *Combien de fois* — I
+- *Ce qui manque* — que `ouvrirExercice` de `tools/sonde.mjs` ferme toute fenêtre ouverte avant d'ouvrir l'exercice suivant, et le dise.
+
+## Un audit qui juge sur l'image prend des décisions écrites pour des défauts — 15 décembre
+
+- *Ce que je voulais faire* — corriger les « cassés » de l'audit visuel.
+- *Ce qui a coûté* — deux des cinq « cassés » étaient voulus et documentés à côté de la règle CSS : l'axe au centième qui glisse au téléphone (« il faut évidemment qu'il y ait de la place en largeur ») et le fondu de l'organigramme des quadrilatères. Vingt minutes pour remonter jusqu'aux commentaires avant de toucher quoi que ce soit.
+- *Combien de fois* — I
+- *Ce qui manque* — que le relevé d'un balayage signale, pour chaque défaut mesuré, le commentaire voisin de la règle CSS en cause quand il en existe un (« MESURÉ », une citation de Rémy) : c'est souvent la décision qui l'a produit.

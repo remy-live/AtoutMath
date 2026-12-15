@@ -15600,3 +15600,21 @@ défaut planté (le sens de l'inéquation, la distance sans Pythagore).
 - Le cadrage suit l'encombrement exact d'un tour, plus la sphère qui contient le solide. Avant, au téléphone, le cylindre n'occupait que le tiers de son cadre.
 
 **Ce qui reste.** À l'étape « forme » au téléphone, le dessin garde le plafond des figures (21 % de la hauteur de l'écran), fait pour que « Valider » tienne avec le pavé numérique. Les quatre boutons laissent un vide en dessous. Ce point sera traité avec le lot « mise en page » de l'audit visuel.
+
+### 184. Audit visuel, premier lot : ce qui était cassé — 15 décembre
+
+> « Tous les exercices doivent être beaux »
+
+L'audit des 328 exercices (artefact « Les exercices au miroir ») classait cinq exercices parmi les cassés. Il y en avait trois vrais.
+
+- **La pyramide des nombres** était écrasée en un petit rectangle, sur les trois formats. Les pentaminos déclarent `.pn-case { position: absolute }`, et cette règle s'appliquait aussi aux cases de la pyramide. Son préfixe devient `pyr-`, que `prefixeLibre.mjs` donne pour libre. La sonde `tools/pyramideQuandCestJuste.mjs` va jusqu'au bout, sans erreur.
+- **Le pont et la lampe** : au téléphone, « Traverser » sortait de l'écran (de 298 à 415 px). Le geste du jeu passe maintenant en premier, sur toute la largeur, et les deux autres boutons se placent dessous.
+- **Les statistiques de 3e** : « COEFFICIENT » chevauchait la première valeur. L'en-tête était plafonné à 5,2 em, plus étroit que le mot. Il se serre maintenant au plus long mot (`min-content`).
+
+**Deux « cassés » étaient voulus**, et sont laissés tels quels. Leur décision est écrite à côté de la règle :
+- l'axe au centième glisse dans sa boîte au téléphone, pour garder des graduations qu'on peut compter ;
+- l'organigramme des quadrilatères se fond au bord quand on cadre serré.
+
+**L'atelier de géométrie ne se charge plus.** Ses 264 gestionnaires d'événement écrits dans le HTML sont refusés par la politique de sécurité du site. C'est une exception datée à la ligne rouge (`docs/architecture.md` § 0) : la décision de le réparer ou de le retirer revient à Rémy.
+
+Mesuré au téléphone, avant et après, par le balayage de l'audit.

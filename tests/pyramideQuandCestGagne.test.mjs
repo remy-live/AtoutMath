@@ -44,7 +44,7 @@ function methode(src, nom) {
 }
 
 const JEUX = [
-    { nom: 'la pyramide des nombres', fichier: 'js/games/pyramideNombres.js', p: 'pn' },
+    { nom: 'la pyramide des nombres', fichier: 'js/games/pyramideNombres.js', p: 'pyr' },
     { nom: 'la pyramide des mots', fichier: 'js/games/pyramide.js', p: 'py' }
 ];
 

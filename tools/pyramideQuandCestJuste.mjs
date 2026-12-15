@@ -43,12 +43,12 @@ const s = await ouvrirSonde({ largeur: 1280, hauteur: 860 });
 await s.identifier();
 await s.ouvrirExercice('calc-pyramide-nombres');
 await dormir(1200);
-await s.doitExister('.pn-case', 'les cases de la pyramide');
+await s.doitExister('.pyr-case', 'les cases de la pyramide');
 
 /** La grille telle qu'elle est AFFICHÉE : un nombre, ou null. */
 const lireLaGrille = () => s.page.evaluate(() => {
-    const rangs = [...document.querySelectorAll('.pn-rang')];
-    return rangs.map((r) => [...r.querySelectorAll('.pn-case')].map((c) => {
+    const rangs = [...document.querySelectorAll('.pyr-rang')];
+    return rangs.map((r) => [...r.querySelectorAll('.pyr-case')].map((c) => {
         const t = (c.textContent || '').trim();
         return t === '' ? null : Number(t);
     }));
@@ -70,9 +70,9 @@ for (let k = 0; k < plein.length; k++) {
     for (let i = 0; i < plein[k].length; i++) {
         if (connu[k][i] !== null) continue;
         aEcrire++;
-        await s.page.click(`.pn-case[data-k="${k}"][data-i="${i}"]`);
+        await s.page.click(`.pyr-case[data-k="${k}"][data-i="${i}"]`);
         for (const chiffre of String(plein[k][i])) {
-            await s.page.click(`.pn-touche[data-chiffre="${chiffre}"]`);
+            await s.page.click(`.pyr-touche[data-chiffre="${chiffre}"]`);
         }
     }
 }
@@ -96,18 +96,18 @@ const vu = await s.page.evaluate(() => {
         return { fond: c.backgroundColor, encre: c.color, poids: c.fontWeight,
                  opacite: Number(c.opacity).toFixed(2) };
     };
-    const note = document.getElementById('pn-note');
+    const note = document.getElementById('pyr-note');
     return {
         note: (note.textContent || '').trim(),
         tonNote: note.className,
         diraitBravo: /bravo|juste|gagn|réussi|bien jou/i.test(note.textContent || ''),
         montreLaSuite: /nouvelle pyramide/i.test(note.textContent || ''),
-        verifVivant: vivant(b('pn-verif')),
-        aideVivant: vivant(b('pn-aide')),
-        neufVivant: vivant(b('pn-neuf')),
-        focusSurNeuf: document.activeElement === b('pn-neuf'),
-        neuf: style(b('pn-neuf')),
-        verif: style(b('pn-verif'))
+        verifVivant: vivant(b('pyr-verif')),
+        aideVivant: vivant(b('pyr-aide')),
+        neufVivant: vivant(b('pyr-neuf')),
+        focusSurNeuf: document.activeElement === b('pyr-neuf'),
+        neuf: style(b('pyr-neuf')),
+        verif: style(b('pyr-verif'))
     };
 });
 
@@ -131,7 +131,7 @@ dire('les boutons qui ne font plus rien sont éteints',
 dire('le foyer est sur « Nouvelle pyramide »', vu.focusSurNeuf,
     'elle vient de taper des chiffres : Entrée doit la mener plus loin');
 
-await s.photo('.pn-wrap', 'tools/tmp/pyramide-gagnee.png');
+await s.photo('.pyr-wrap', 'tools/tmp/pyramide-gagnee.png');
 
 // ── ET ENTRÉE EN PROPOSE UNE AUTRE ──────────────────────────────────────────
 const avant = (await lireLaGrille()).flat().join(',');

@@ -17238,11 +17238,15 @@ body.en-boite > #app-container { background: none; }
    558 px de large, coupé des deux côtés (−20 à 538). L'en-tête passe donc à la
    ligne, et sous 480 px les cases se resserrent — les chiffres restent
    tabulaires, donc les colonnes restent alignées. */
-.st-coefs th { white-space: normal; max-width: 6.5em; }
+/* ET UN MOT SEUL NE SE COUPE PAS : `max-width: 6.5em` (5,2 au téléphone)
+   était plus étroit que « COEFFICIENT » en capitales, et le mot débordait sur
+   la première valeur (audit visuel du 15 décembre). `min-content` serre la
+   colonne au plus long MOT : « Frères et sœurs » passe à la ligne, et
+   « COEFFICIENT » garde la place qu'il lui faut. */
+.st-coefs th { white-space: normal; width: min-content; }
 @media (max-width: 480px) {
     .st-coefs th, .st-coefs td { padding: .15em .28em; }
     .st-coefs td { min-width: 1.4em; font-size: .82em; }
-    .st-coefs th { max-width: 5.2em; }
 }
 
 /* LES QUATRE VUES DE L'OUTIL « Tourner » — Rémy, devant « Dénombrer des cubes
@@ -19322,8 +19326,13 @@ body.visite-en-cours .modal-overlay > * {
 @media (max-width: 767px) {
     .pl-compteur b { font-size: 1.5rem; }
     .pl-min, .pl-nom { font-size: 19px; }
-    .pl-actions { width: 100%; }
-    .pl-btn { flex: 1; }
+    /* TROIS BOUTONS NE TIENNENT PAS SUR UNE LIGNE DE 366 PX (audit visuel du
+       15 décembre) : « Traverser » sortait de l'écran, de 298 à 415 px, et
+       « Voir un exemple » se cassait en trois lignes. Le geste du jeu passe
+       donc en premier, sur toute la largeur ; les deux autres dessous. */
+    .pl-actions { width: 100%; flex-wrap: wrap; }
+    .pl-btn { flex: 1 1 0; min-width: 0; padding-inline: 10px; }
+    .pl-btn--fort { order: -1; flex-basis: 100%; }
 }
 
 /* L'ANIMATION DES MARCHEURS — voir js/core/activities/pontLampe.js.

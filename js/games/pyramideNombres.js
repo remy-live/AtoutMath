@@ -35,58 +35,64 @@ class PyramideNombres extends BaseGame {
         this.verifs = 0;
     }
 
+    // LE PRÉFIXE EST « pyr- », PLUS « pn- » (audit visuel du 15 décembre) :
+    // les pentaminos déclarent `.pn-case { position: absolute; width:
+    // var(--pn-u) }` dans `css/modules.css`, et cette règle s'appliquait AUSSI
+    // aux cases de la pyramide. Les dix cases s'empilaient en un petit
+    // rectangle, sur les trois formats. C'est le piège que `prefixeLibre.mjs`
+    // existe pour éviter ; « pyr- » y est libre.
     render() {
         this.container.innerHTML = `
             <style>
-                .pn-wrap {
+                .pyr-wrap {
                     display: flex; flex-direction: column; align-items: center;
                     gap: clamp(4px, 1.2cqh, 10px);
                     width: 100%; height: 100%; padding: 6px; box-sizing: border-box;
                     color: var(--text-main); container-type: size;
                     user-select: none; -webkit-user-select: none; overflow: hidden;
                 }
-                .pn-corps {
+                .pyr-corps {
                     flex: 1 1 0; min-height: 0; width: 100%;
                     display: flex; align-items: center; justify-content: center;
                     container-type: size; overflow: hidden;
                 }
                 /* La case est LARGE, pas carrée : un sommet à trois chiffres doit
                    y tenir sans que le nombre se serre. */
-                .pn-table {
-                    --pn-h: clamp(16px, min(calc(78cqw / var(--pn-n, 5) / 1.5),
-                                  calc(80cqh / var(--pn-n, 5))), 46px);
-                    --pn-w: calc(var(--pn-h) * 1.5);
+                .pyr-table {
+                    --pyr-h: clamp(16px, min(calc(78cqw / var(--pyr-n, 5) / 1.5),
+                                  calc(80cqh / var(--pyr-n, 5))), 46px);
+                    --pyr-w: calc(var(--pyr-h) * 1.5);
                     display: flex; flex-direction: column-reverse; gap: 3px; flex: 0 0 auto;
                 }
-                .pn-rang { display: flex; gap: 3px; justify-content: center; }
-                .pn-case {
-                    width: var(--pn-w); height: var(--pn-h);
+                .pyr-rang { display: flex; gap: 3px; justify-content: center; }
+                .pyr-case {
+                    width: var(--pyr-w); height: var(--pyr-h);
                     background: #fff; border: 0; padding: 0; margin: 0; font: inherit;
                     box-shadow: inset 0 0 0 1px #94a3b8; border-radius: 4px;
                     font-weight: 800; color: #111827;
-                    font-size: calc(var(--pn-h) * .52); line-height: 1;
+                    font-size: calc(var(--pyr-h) * .52); line-height: 1;
                     display: flex; align-items: center; justify-content: center;
                     cursor: pointer; -webkit-tap-highlight-color: transparent;
                 }
                 /* Une case donnée est de l'énoncé : on n'y écrit pas. */
-                .pn-case--donne { background: #eef2f7; color: #475569; cursor: default; }
-                .pn-case--vise { box-shadow: inset 0 0 0 3px #6d5cf6; background: #f5f3ff; }
-                .pn-case--faux { box-shadow: inset 0 0 0 3px #c53030; color: #c53030; }
+                .pyr-case--donne { background: #eef2f7; color: #475569; cursor: default; }
+                .pyr-case--vise { box-shadow: inset 0 0 0 3px #6d5cf6; background: #f5f3ff; }
+                .pyr-case--faux { box-shadow: inset 0 0 0 3px #c53030; color: #c53030; }
                 /* Le triangle que l'aide désigne : les deux cases connues et
                    celle qu'on en tire. */
-                .pn-case--montre { background: #fef3c7; box-shadow: inset 0 0 0 2px #b7791f; }
+                .pyr-case--montre { background: #fef3c7; box-shadow: inset 0 0 0 2px #b7791f; }
 
-                .pn-pave { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
-                .pn-touche {
+                .pyr-pave { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+                .pyr-touche {
                     width: clamp(26px, 6.5cqw, 44px); height: clamp(24px, 5cqh, 40px);
                     border: 1px solid var(--border); border-radius: 8px;
                     background: var(--bg-panel, #fff); color: var(--text-main);
                     font-weight: 800; font-size: clamp(13px, 2.8cqh, 19px);
                     cursor: pointer; -webkit-tap-highlight-color: transparent;
                 }
-                .pn-touche--large { width: auto; padding: 0 12px; }
-                .pn-barre { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-                .pn-btn {
+                .pyr-touche--large { width: auto; padding: 0 12px; }
+                .pyr-barre { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+                .pyr-btn {
                     padding: 5px 12px; border-radius: 999px; font-weight: 700;
                     border: 1px solid var(--border);
                     background: var(--bg-panel, #fff); color: var(--text-main);
@@ -99,7 +105,7 @@ class PyramideNombres extends BaseGame {
                    même fond blanc, même graisse, et deux d'entre eux ne répondaient
                    plus. Mesuré (tools/pyramideQuandCestJuste.mjs) : rgb(255,255,255)
                    pour « Vérifier » comme pour « Nouvelle pyramide ». */
-                .pn-btn--suite {
+                .pyr-btn--suite {
                     background: var(--primary, #6d5cf6); color: #fff;
                     border-color: var(--primary, #6d5cf6);
                     transform: scale(1.06);
@@ -107,32 +113,32 @@ class PyramideNombres extends BaseGame {
                 /* UN BOUTON VIVANT QUI NE RÉPOND PAS EST PIRE QUE PAS DE BOUTON :
                    l'élève touche « Vérifier » une deuxième fois, il ne se passe
                    rien, et elle en conclut que le logiciel est bloqué. */
-                .pn-btn:disabled { opacity: .4; cursor: default; }
-                .pn-note { min-height: 1.5em; text-align: center; font-weight: 600;
+                .pyr-btn:disabled { opacity: .4; cursor: default; }
+                .pyr-note { min-height: 1.5em; text-align: center; font-weight: 600;
                     font-size: clamp(11px, 2.4cqh, 15px); line-height: 1.35; }
-                .pn-note--ok { color: #2f855a; }
-                .pn-note--ko { color: #c53030; }
+                .pyr-note--ok { color: #2f855a; }
+                .pyr-note--ko { color: #c53030; }
             </style>
-            <div class="pn-wrap">
-                <div class="pn-corps"><div class="pn-table" id="pn-table"></div></div>
-                <div class="pn-pave" id="pn-pave"></div>
-                <div class="pn-note" id="pn-note"></div>
-                <div class="pn-barre">
-                    <button type="button" class="pn-btn" id="pn-aide">💡 Un indice</button>
-                    <button type="button" class="pn-btn" id="pn-verif">Vérifier</button>
-                    <button type="button" class="pn-btn" id="pn-neuf">Nouvelle pyramide</button>
+            <div class="pyr-wrap">
+                <div class="pyr-corps"><div class="pyr-table" id="pyr-table"></div></div>
+                <div class="pyr-pave" id="pyr-pave"></div>
+                <div class="pyr-note" id="pyr-note"></div>
+                <div class="pyr-barre">
+                    <button type="button" class="pyr-btn" id="pyr-aide">💡 Un indice</button>
+                    <button type="button" class="pyr-btn" id="pyr-verif">Vérifier</button>
+                    <button type="button" class="pyr-btn" id="pyr-neuf">Nouvelle pyramide</button>
                 </div>
             </div>`;
-        this.tableEl = this.container.querySelector('#pn-table');
-        this.paveEl = this.container.querySelector('#pn-pave');
-        this.noteEl = this.container.querySelector('#pn-note');
-        this.container.querySelector('#pn-aide').onclick = () => this.aider();
-        this.container.querySelector('#pn-verif').onclick = () => this.verifier();
-        this.container.querySelector('#pn-neuf').onclick = () => this.poser(true);
+        this.tableEl = this.container.querySelector('#pyr-table');
+        this.paveEl = this.container.querySelector('#pyr-pave');
+        this.noteEl = this.container.querySelector('#pyr-note');
+        this.container.querySelector('#pyr-aide').onclick = () => this.aider();
+        this.container.querySelector('#pyr-verif').onclick = () => this.verifier();
+        this.container.querySelector('#pyr-neuf').onclick = () => this.poser(true);
 
         this.paveEl.innerHTML = '0123456789'.split('').map(c =>
-            `<button type="button" class="pn-touche" data-chiffre="${c}">${c}</button>`).join('')
-            + '<button type="button" class="pn-touche pn-touche--large" data-chiffre="eff">⌫</button>';
+            `<button type="button" class="pyr-touche" data-chiffre="${c}">${c}</button>`).join('')
+            + '<button type="button" class="pyr-touche pyr-touche--large" data-chiffre="eff">⌫</button>';
         this.paveEl.querySelectorAll('[data-chiffre]').forEach(b => {
             b.onclick = () => this.taper(b.dataset.chiffre);
         });
@@ -188,13 +194,13 @@ class PyramideNombres extends BaseGame {
      * l'on y met le foyer pour qu'Entrée suffise.
      */
     boutons(gagne) {
-        const neuf = this.container.querySelector('#pn-neuf');
-        const verif = this.container.querySelector('#pn-verif');
-        const aide = this.container.querySelector('#pn-aide');
+        const neuf = this.container.querySelector('#pyr-neuf');
+        const verif = this.container.querySelector('#pyr-verif');
+        const aide = this.container.querySelector('#pyr-aide');
         if (verif) verif.disabled = gagne;
         if (aide) aide.disabled = gagne;
         if (!neuf) return;
-        neuf.classList.toggle('pn-btn--suite', gagne);
+        neuf.classList.toggle('pyr-btn--suite', gagne);
         // PAS DE FOYER PENDANT LA DÉMONSTRATION : le robot joue tout seul, et
         // déplacer le foyer sous le curseur de démonstration le fait sauter.
         if (gagne && !this.isDemo) neuf.focus();
@@ -211,27 +217,27 @@ class PyramideNombres extends BaseGame {
 
     dessiner() {
         const p = this.p;
-        this.tableEl.style.setProperty('--pn-n', p.n);
+        this.tableEl.style.setProperty('--pyr-n', p.n);
         const faux = new Set((this.fautes || []).map(([k, i]) => `${k},${i}`));
         const montre = new Set((this.montre || []).map(([k, i]) => `${k},${i}`));
         // `column-reverse` empile la base en bas : on écrit donc les rangs dans
         // l'ordre naturel, du sol au sommet.
         this.tableEl.innerHTML = p.lignes.map((l, k) => {
             const cases = l.map((_, i) => {
-                const classes = ['pn-case'];
-                if (p.donnes[k][i]) classes.push('pn-case--donne');
+                const classes = ['pyr-case'];
+                if (p.donnes[k][i]) classes.push('pyr-case--donne');
                 else if (this.vise && this.vise[0] === k && this.vise[1] === i) {
-                    classes.push('pn-case--vise');
+                    classes.push('pyr-case--vise');
                 }
-                if (faux.has(`${k},${i}`)) classes.push('pn-case--faux');
-                if (montre.has(`${k},${i}`)) classes.push('pn-case--montre');
+                if (faux.has(`${k},${i}`)) classes.push('pyr-case--faux');
+                if (montre.has(`${k},${i}`)) classes.push('pyr-case--montre');
                 const ecrit = this.vise && this.vise[0] === k && this.vise[1] === i && this.brouillon
                     ? this.brouillon
                     : (this.saisie[k][i] === null ? '' : this.saisie[k][i]);
                 return `<button type="button" class="${classes.join(' ')}"
                     data-k="${k}" data-i="${i}">${ecrit}</button>`;
             }).join('');
-            return `<div class="pn-rang">${cases}</div>`;
+            return `<div class="pyr-rang">${cases}</div>`;
         }).join('');
         this.tableEl.querySelectorAll('[data-k]').forEach(el => {
             el.onclick = () => this.viser(Number(el.dataset.k), Number(el.dataset.i));
@@ -381,7 +387,7 @@ class PyramideNombres extends BaseGame {
 
     note(html, ton) {
         this.noteEl.innerHTML = html || '';
-        this.noteEl.className = 'pn-note' + (ton ? ` pn-note--${ton}` : '');
+        this.noteEl.className = 'pyr-note' + (ton ? ` pyr-note--${ton}` : '');
     }
 
     /**
