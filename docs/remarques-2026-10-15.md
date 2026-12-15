@@ -15694,3 +15694,20 @@ Mesuré au téléphone, avant et après, par le balayage de l'audit.
 - les petits pavés d'un autre style ;
 - les menus des jeux d'arcade au téléphone ;
 - le choix d'un seul dessin de bouton-réponse, qui revient à Rémy.
+
+### 188. Un seul dessin pour les QCM — 15 décembre
+
+> « Ok pour A et B »
+
+Rémy a choisi, devant les cinq dessins de boutons-réponses posés côte à côte :
+- **A, les bulles**, pour le calcul mental (25 exercices) ;
+- **B, la barre bordée de la couleur du thème**, pour tous les autres QCM.
+
+**Ce qui change (v1419).** Trois dessins rejoignent la famille commune de `css/games.css` (forme, couleur, enfoncement au doigt, état juste plein, état faux en pointillés) :
+- les cartes blanches à bord gris du pavé qui propose (`.np-choix-btn`, 58 exercices au pavé) ;
+- la liste numérotée du sprint (`.sprint-tuile`, 4 exercices). Elle garde son petit numéro, qui est la touche du clavier ;
+- les boutons violets pleins des problèmes (`.pb-carte-rep`).
+
+Les jeux à plateau gardent leurs propres pièces : un jeu de dames ne se joue pas avec des boutons de QCM.
+
+**Regardé** au téléphone : Additions, Identités remarquables, PGCD, Réflexe des signes, Histoires en pagaille.

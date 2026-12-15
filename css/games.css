@@ -648,12 +648,20 @@
     background: linear-gradient(135deg, #f87171, #dc2626) !important;
 }
 
+/* UN SEUL DESSIN POUR TOUS LES QCM. Rémy, 15 décembre, devant les cinq
+   dessins de boutons-réponses côte à côte : « Ok pour A et B » — les bulles
+   pour le calcul mental, et la barre bordée de la couleur du thème pour tout
+   le reste. Les cartes blanches à bord gris du pavé qui propose
+   (`.np-choix-btn`), la liste numérotée du sprint (`.sprint-tuile`) et les
+   boutons violets pleins des problèmes (`.pb-carte-rep`) rejoignent donc la
+   famille commune ci-dessous, avec ses états juste et faux. Le sprint garde
+   son petit numéro : c'est la touche du clavier. */
 /* LA FAMILLE « conseil » / « encre » : la FORME commune. */
-:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte) {
+:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte, .np-choix-btn, .sprint-tuile, .pb-carte-rep) {
     border-width: 3px !important; border-style: solid !important;
 }
 /* … et la COULEUR commune, au repos. */
-:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte):not(.demo-target) {
+:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte, .np-choix-btn, .sprint-tuile, .pb-carte-rep):not(.demo-target) {
     background: color-mix(in srgb, var(--primary) 8%, var(--bg-panel)) !important;
     border-color: var(--primary) !important;
     color: var(--text-main) !important;
@@ -663,7 +671,7 @@
     transition: transform .1s ease, box-shadow .1s ease !important;
 }
 @media (hover: hover) and (pointer: fine) {
-    :root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte):not(.demo-target):hover {
+    :root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte, .np-choix-btn, .sprint-tuile, .pb-carte-rep):not(.demo-target):hover {
         transform: translateY(-2px);
         box-shadow: 0 6px 0 color-mix(in srgb, var(--primary) 45%, transparent),
             0 12px 22px color-mix(in srgb, var(--primary) 18%, transparent) !important;
@@ -671,7 +679,7 @@
 }
 /* ON ENFONCE LA TOUCHE : l'ombre du dessous disparaît, la case descend. Au
    doigt, c'est le seul retour qu'on a avant la correction. */
-:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte):not(.demo-target):active {
+:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte, .np-choix-btn, .sprint-tuile, .pb-carte-rep):not(.demo-target):active {
     transform: translateY(3px) scale(.98) !important;
     box-shadow: 0 1px 0 color-mix(in srgb, var(--primary) 45%, transparent) !important;
 }
@@ -679,7 +687,7 @@
    jeton fait pour porter du BLANC (5,48 dans tous les thèmes, voir
    `css/base.css`) — `--success` n'en donne que 2,54. Le cercle des éléments
    marque ses boutons à sa façon (`cv-juste`, `cv-faux`) : ils suivent. */
-:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte):is(.choice--ok, .cv-juste):not(.demo-target) {
+:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte, .np-choix-btn, .sprint-tuile, .pb-carte-rep):is(.choice--ok, .cv-juste, .np-choix-btn--ok, .sprint-tuile--ok, .sprint-tuile--vraie, .pb-carte-rep--ok):not(.demo-target) {
     background: var(--success-fond) !important;
     border-color: var(--success-fond) !important;
     color: #fff !important;
@@ -690,7 +698,7 @@
    rouge, c'est une punition ; un contour, c'est une information.
    `--danger-texte` est le rouge fait pour se lire sur le fond de la page, dans
    les deux sens : foncé sur clair, pâle sur sombre. */
-:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte):is(.choice--ko, .cv-faux):not(.demo-target) {
+:root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte, .np-choix-btn, .sprint-tuile, .pb-carte-rep):is(.choice--ko, .cv-faux, .np-choix-btn--ko, .sprint-tuile--ko, .pb-carte-rep--ko):not(.demo-target) {
     background: var(--bg-panel) !important;
     border-color: var(--danger-texte) !important;
     border-style: dashed !important;
@@ -705,7 +713,7 @@
     border-radius: 12px !important;
     height: calc(var(--bulle) * .8) !important;
 }
-:root:not([data-boutons="classique"]):not([data-boutons="encre"]) :is(.prio-btn, .choice-carte) {
+:root:not([data-boutons="classique"]):not([data-boutons="encre"]) :is(.prio-btn, .choice-carte, .np-choix-btn, .sprint-tuile, .pb-carte-rep) {
     border-radius: 10px !important;
 }
 
@@ -713,10 +721,10 @@
    du thème. Les boutons qui portent un DESSIN (`.choix-dessins`) gardent des
    coins : une pilule couperait les angles du repère qu'on y lit. */
 :root[data-boutons="encre"] .bubble { border-width: 4px !important; }
-:root[data-boutons="encre"] :is(.prio-btn, .choice-carte):not(.choix-dessins > *) {
+:root[data-boutons="encre"] :is(.prio-btn, .choice-carte, .np-choix-btn, .sprint-tuile, .pb-carte-rep):not(.choix-dessins > *) {
     border-radius: 999px !important;
 }
-:root[data-boutons="encre"] :is(.bubble, .prio-btn, .choice-carte):not(.demo-target, .choice--ok, .choice--ko, .cv-juste, .cv-faux) {
+:root[data-boutons="encre"] :is(.bubble, .prio-btn, .choice-carte, .np-choix-btn, .sprint-tuile, .pb-carte-rep):not(.demo-target, .choice--ok, .choice--ko, .cv-juste, .cv-faux, .np-choix-btn--ok, .np-choix-btn--ko, .sprint-tuile--ok, .sprint-tuile--ko, .sprint-tuile--vraie, .pb-carte-rep--ok, .pb-carte-rep--ko) {
     color: var(--primary-texte, var(--primary)) !important;
 }
 
