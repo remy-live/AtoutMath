@@ -15928,3 +15928,24 @@ Trois des quatre jeux des maquettes entrent au catalogue, chacun dans sa racine 
 5. **La Balance des Runes reste de côté** : elle double « La Balance des Équations » (`alg-balance`), déjà au catalogue. À toi de dire si tu la veux en variante.
 
 Mesuré : les trois s'ouvrent au poste (1366 × 768) et au téléphone (390 × 844) sans erreur de page ni fenêtre native. Pour chaque jeu, une partie entière a été jouée au navigateur, erreurs comprises, et ce qui remonte à la séance a été vérifié.
+
+## 198. Le Plateau de classe : le professeur intervient (bonus et question éclair) — 15 décembre
+
+> « on pourrait faire cela un jeu où je vois les joueurs et où je peux intervenir, déposer des bonus, poser des questions, on en discute »
+> « oui pour le plateau »
+
+Dans « 👁 Voir la partie », sous le terrain, un bureau du professeur avec deux gestes :
+
+1. **Toucher une case y pose un bonus ★ (+20).** Le premier élève qui passe dessus le ramasse pour son équipe. C'est le serveur qui dit qui l'a eu, comme pour un nombre, et c'est lui qui fixe sa valeur : l'ardoise ne peut pas s'en donner davantage. Trois bonus au plus à la fois.
+2. **« ⚡ Question éclair »** ouvre une fenêtre avec une question déjà écrite, tirée dans les tables (« 🎲 Une autre » en tire une autre). On peut aussi écrire la sienne, avec sa réponse. Toute la classe la voit 25 secondes, au-dessus de la manette.
+   - **Un essai par élève**, et chaque bonne réponse rapporte 10 points à son équipe. « 56,0 » vaut « 56 », et le vrai signe moins vaut le trait d'union.
+   - **La réponse ne descend jamais vers les ardoises** avant qu'on ait répondu : c'est le serveur qui corrige. Après coup, l'élève qui s'est trompé lit la bonne réponse.
+   - **Le professeur voit** combien ont répondu, combien juste, et les prénoms de ceux qui ont trouvé.
+
+Mesuré dans un vrai navigateur, le professeur d'un côté et Tom (élève) de l'autre, au poste puis au téléphone :
+- le bonus posé sur la case de Tom est ramassé, et son équipe passe de 0 à 20 ;
+- la question « 7 × 8 » apparaît chez lui ; il répond 56, et son équipe passe à 30 ;
+- le bureau du professeur affiche « 1 réponse, 1 juste — Tom » ;
+- aucune erreur de page, aucune fenêtre native.
+
+Épreuves au serveur : 15 vérifications neuves. L'une a été vue tomber : sans la garde, une ardoise pouvait s'écrire une bonne réponse en la réclamant comme une prise.

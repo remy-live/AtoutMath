@@ -20364,6 +20364,66 @@ body.visite-en-cours .modal-overlay > * {
 /* LE PROFESSEUR REGARDE : pas de nombre à porter, pas de manette. */
 .pdn-voile--spectateur .pdn-bas { display: none; }
 
+/* ── LE PROFESSEUR INTERVIENT : BONUS ET QUESTION ÉCLAIR ─────────────────
+   Rémy : « un jeu où je vois les joueurs et où je peux intervenir, déposer des
+   bonus, poser des questions ». `[hidden]` est redit ici : ces blocs posent
+   leur propre `display`, qui l'emporterait sur l'attribut. */
+.pdn-eclair[hidden], .pdn-prof[hidden] { display: none; }
+/* L'ÉTOILE SE VOIT DU FOND DE LA CLASSE, et laisse lire le nombre de la case :
+   elle se pose dans un coin, en or. */
+.pdn-bonus {
+    position: absolute; left: 2px; top: 0;
+    font-size: min(2.6vmin, 1.1rem); line-height: 1; font-weight: 900;
+    color: #d97706; text-shadow: 0 0 3px var(--bg-panel), 0 0 6px var(--bg-panel);
+    animation: pdn-bonus-luit 1.6s ease-in-out infinite;
+}
+.pdn-bonus small { font-size: .6em; margin-left: 1px; }
+.pdn-bonus--legende { position: static; animation: none; }
+.pdn-case--bonus { box-shadow: inset 0 0 0 2px var(--warning); }
+@keyframes pdn-bonus-luit { 50% { transform: scale(1.18); } }
+.pdn-annonce--bonus { background: var(--warning); color: #1b1b1b; top: 34%; }
+/* LA QUESTION ÉCLAIR, entre le terrain et la manette : on la lit sans quitter
+   le jeu des yeux, et le pavé de la tablette s'ouvre sous elle. */
+.pdn-eclair {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+    padding: 8px 12px; border-radius: 12px;
+    background: color-mix(in srgb, var(--warning) 18%, var(--bg-panel));
+    border: 2px solid var(--warning); color: var(--text-main); font-weight: 700;
+}
+.pdn-eclair-titre { color: #b45309; font-weight: 900; }
+.pdn-eclair-q { font-size: 1.25em; font-weight: 900; }
+.pdn-eclair-champ { width: 6em; }
+.pdn-eclair-reste { font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.pdn-eclair--juste { border-color: var(--success); background: color-mix(in srgb, var(--success) 16%, var(--bg-panel)); }
+.pdn-eclair--faux { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--bg-panel)); }
+/* LE BUREAU DU PROFESSEUR, sous le terrain : la consigne du geste, le bouton
+   de la question, et où en est la dernière posée. */
+.pdn-prof {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    padding: 6px 4px; color: var(--text-muted); font-size: .95rem;
+}
+.pdn-prof-btn {
+    border: 0; border-radius: 10px; padding: 8px 14px; min-height: 44px;
+    background: var(--warning); color: #1b1b1b; font: inherit; font-weight: 800; cursor: pointer;
+}
+.pdn-prof-eclair { color: var(--text-main); }
+.pdn-prof-eclair small { display: block; color: var(--text-muted); }
+.pdn-voile--spectateur .pdn-terrain { cursor: crosshair; }
+@media (prefers-reduced-motion: reduce) { .pdn-bonus { animation: none; } }
+/* LA FENÊTRE DE LA QUESTION ÉCLAIR : deux champs l'un sous l'autre, et les
+   deux gestes en bas — en tirer une autre, la poser. */
+.pdn-fenetre-aide { margin: 0 0 12px; color: var(--text-muted); }
+.pdn-fenetre-champ { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-weight: 700; color: var(--text-main); }
+.pdn-fenetre-champ input {
+    font: inherit; font-size: 1.2rem; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg-app); color: var(--text-main);
+}
+.pdn-fenetre-boutons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.pdn-fenetre-autre {
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; min-height: 44px;
+    background: var(--bg-hover); color: var(--text-main); font: inherit; font-weight: 700; cursor: pointer;
+}
+
 /* ── DANS LE CADRE, LE TERRAIN SE MESURE SUR LA CARTE, PAS SUR LA FENÊTRE ──
    MESURÉ, ET C'EST POUR ÇA QUE CETTE RÈGLE EXISTE : la hauteur du terrain est
    écrite `min(100vh - 240px, …)`, ce qui est juste quand le voile prend TOUT

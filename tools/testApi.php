@@ -2406,7 +2406,7 @@ $tables = array_column(db()->query(
 // en classe. On la met à jour à la main à chaque table neuve, et c'est le prix
 // à payer pour que l'oubli crie ici plutôt que là-bas.
 $attendues = ['assignments', 'cartes', 'classes', 'connexions', 'defi_scores', 'events',
-              'jeu_pions', 'jeu_prises',
+              'jeu_coups', 'jeu_pions', 'jeu_prises',
               'message_reads', 'messages', 'overrides', 'paths', 'qcm_copies', 'qcms', 'reglages',
               'reinitialisations', 'signalements', 'student_tokens', 'students',
               'teachers'];
@@ -4414,6 +4414,101 @@ verifier('UNE PRISE PARTAGÉE DONNE LA MOITIÉ À CHACUNE',
     ($pp['json']['scores'][0] ?? 0) - ($p2['json']['scores'][0] ?? 0) === 20
     && ($pp['json']['scores'][1] ?? 0) - ($p2['json']['scores'][1] ?? 0) === 20,
     json_encode($pp['json']['scores'] ?? null));
+
+// ── LE PROFESSEUR INTERVIENT : BONUS ET QUESTION ÉCLAIR ─────────────────
+//
+// RÉMY : « un jeu où je vois les joueurs et où je peux intervenir, déposer des
+// bonus, poser des questions », puis « oui pour le plateau ». Ce qui suit garde
+// les trois choses que seul le serveur peut tenir : un bonus ne se ramasse
+// qu'une fois et vaut ce que LUI dit ; une question n'a qu'un essai par élève ;
+// sa réponse ne descend jamais vers les ardoises avant qu'on ait répondu.
+$intervenir = fn (array $corps) => json('/teacher/class',
+    array_merge(['classId' => $idDefi, 'action' => 'jeuIntervenir'], $corps), $jetonNotre);
+$voirProf = fn () => json('/teacher/class', ['classId' => $idDefi, 'action' => 'jeuVoir'], $jetonNotre)['json'];
+$equipeZoe = (int) ($a['json']['moi']['equipe'] ?? 0);
+$equipeYanis = (int) ($b['json']['moi']['equipe'] ?? 0);
+
+$posé = $intervenir(['genre' => 'bonus', 'x' => 4, 'y' => 3]);
+verifier('LE PROFESSEUR POSE UN BONUS SUR UNE CASE', ($posé['json']['ok'] ?? false) === true,
+    json_encode($posé['json']));
+$vuZoe = $battre($jetonZoe, ['x' => 3.5, 'y' => 2.25, 'nombre' => 7]);
+$bonusVu = $vuZoe['json']['coups']['bonus'][0] ?? null;
+verifier('L\'ARDOISE VOIT LE BONUS, À SA CASE',
+    $bonusVu && $bonusVu['x'] === 4 && $bonusVu['y'] === 3 && $bonusVu['valeur'] === 20,
+    json_encode($vuZoe['json']['coups'] ?? null));
+$avantBonus = $vuZoe['json']['scores'] ?? [0, 0];
+// L'ARDOISE ANNONCE 9999 : le serveur ne la croit pas, le bonus vaut ce qu'il vaut.
+$ramasse = $battre($jetonZoe, ['x' => 4.5, 'y' => 3.5, 'nombre' => 7,
+    'prise' => ['quoi' => 'b:' . ($bonusVu['id'] ?? ''), 'equipe' => 1 - $equipeZoe, 'points' => 9999]]);
+verifier('LE PREMIER QUI PASSE SUR LE BONUS LE RAMASSE, POUR SON ÉQUIPE ET À SA VALEUR',
+    ($ramasse['json']['prise']['ok'] ?? false) === true
+    && ($ramasse['json']['scores'][$equipeZoe] ?? 0) - ($avantBonus[$equipeZoe] ?? 0) === 20
+    && ($ramasse['json']['scores'][1 - $equipeZoe] ?? 0) === ($avantBonus[1 - $equipeZoe] ?? 0),
+    json_encode([$avantBonus, $ramasse['json']['scores'] ?? null, $ramasse['json']['prise'] ?? null]));
+$second = $battre($jetonYanis, ['x' => 4.5, 'y' => 3.5, 'nombre' => 8,
+    'prise' => ['quoi' => 'b:' . ($bonusVu['id'] ?? ''), 'equipe' => $equipeYanis, 'points' => 20]]);
+verifier('ET PERSONNE NE LE RAMASSE UNE SECONDE FOIS',
+    ($second['json']['prise']['ok'] ?? true) === false
+    && count($second['json']['coups']['bonus'] ?? [1]) === 0,
+    json_encode([$second['json']['prise'] ?? null, $second['json']['coups'] ?? null]));
+// TROIS AU PLUS À LA FOIS : un plateau couvert d'étoiles n'est plus un jeu de calcul.
+$intervenir(['genre' => 'bonus', 'x' => 1, 'y' => 1]);
+$intervenir(['genre' => 'bonus', 'x' => 2, 'y' => 1]);
+$intervenir(['genre' => 'bonus', 'x' => 3, 'y' => 1]);
+$quatrieme = $intervenir(['genre' => 'bonus', 'x' => 5, 'y' => 1]);
+verifier('UN QUATRIÈME BONUS EN MÊME TEMPS EST REFUSÉ, ET LE REFUS DIT POURQUOI',
+    ($quatrieme['code'] ?? 0) === 400 && str_contains(json_encode($quatrieme['json'], JSON_UNESCAPED_UNICODE), 'attendez'),
+    json_encode($quatrieme['json'], JSON_UNESCAPED_UNICODE));
+
+// ── LA QUESTION ÉCLAIR ──────────────────────────────────────────────────
+$q = $intervenir(['genre' => 'eclair', 'texte' => '7 × 8', 'reponse' => '56']);
+verifier('LE PROFESSEUR POSE UNE QUESTION ÉCLAIR', ($q['json']['ok'] ?? false) === true, json_encode($q['json']));
+verifier('UNE SECONDE QUESTION PENDANT LA PREMIÈRE EST REFUSÉE',
+    ($intervenir(['genre' => 'eclair', 'texte' => '6 × 9', 'reponse' => '54'])['code'] ?? 0) === 400);
+$vuQ = $battre($jetonYanis, ['x' => 1, 'y' => 1, 'nombre' => 8]);
+$eclairVu = $vuQ['json']['coups']['eclair'] ?? null;
+verifier('LES ARDOISES VOIENT LA QUESTION ET SON COMPTE À REBOURS',
+    $eclairVu && $eclairVu['texte'] === '7 × 8' && $eclairVu['reste'] > 20,
+    json_encode($eclairVu, JSON_UNESCAPED_UNICODE));
+// LA RÉPONSE NE DESCEND PAS : quelqu'un qui ouvre l'onglet « réseau » de son
+// navigateur ne doit pas la lire.
+verifier('MAIS PAS SA RÉPONSE',
+    !str_contains(json_encode($vuQ['json']), '"reponse"') && !str_contains(json_encode($vuQ['json']), '"attendue"')
+    && !in_array('56', array_map('strval', array_values($eclairVu ?? [])), true),
+    json_encode($vuQ['json']['coups'] ?? null, JSON_UNESCAPED_UNICODE));
+$avantQ = $vuQ['json']['scores'] ?? [0, 0];
+$rZ = $battre($jetonZoe, ['x' => 1, 'y' => 1, 'nombre' => 7,
+    'eclair' => ['id' => $eclairVu['id'] ?? '', 'reponse' => '56,0']]);
+verifier('« 56,0 » EST UNE BONNE RÉPONSE À « 7 × 8 », ET RAPPORTE À SON ÉQUIPE',
+    ($rZ['json']['eclair']['juste'] ?? false) === true
+    && ($rZ['json']['scores'][$equipeZoe] ?? 0) - ($avantQ[$equipeZoe] ?? 0) === 10,
+    json_encode([$avantQ, $rZ['json']['scores'] ?? null, $rZ['json']['eclair'] ?? null]));
+$rZ2 = $battre($jetonZoe, ['x' => 1, 'y' => 1, 'nombre' => 7,
+    'eclair' => ['id' => $eclairVu['id'] ?? '', 'reponse' => '56']]);
+verifier('UN SEUL ESSAI PAR ÉLÈVE : LA SECONDE RÉPONSE NE COMPTE PAS',
+    ($rZ2['json']['eclair']['ok'] ?? true) === false
+    && ($rZ2['json']['scores'] ?? null) === ($rZ['json']['scores'] ?? []),
+    json_encode([$rZ2['json']['eclair'] ?? null, $rZ2['json']['scores'] ?? null]));
+$rY = $battre($jetonYanis, ['x' => 1, 'y' => 1, 'nombre' => 8,
+    'eclair' => ['id' => $eclairVu['id'] ?? '', 'reponse' => '54']]);
+verifier('UNE MAUVAISE RÉPONSE NE RAPPORTE RIEN, ET DIT LA BONNE APRÈS COUP',
+    ($rY['json']['eclair']['juste'] ?? true) === false
+    && ($rY['json']['eclair']['attendue'] ?? '') === '56'
+    && ($rY['json']['scores'] ?? null) === ($rZ['json']['scores'] ?? []),
+    json_encode($rY['json']['eclair'] ?? null));
+// ON NE S'ÉCRIT PAS UNE BONNE RÉPONSE EN LA RÉCLAMANT COMME UNE PRISE.
+$triche = $battre($jetonYanis, ['x' => 1, 'y' => 1, 'nombre' => 8,
+    'prise' => ['quoi' => 'e:' . ($eclairVu['id'] ?? '') . ':x', 'equipe' => $equipeYanis, 'points' => 10]]);
+verifier('UNE RÉPONSE ÉCLAIR NE SE RÉCLAME PAS COMME UNE PRISE',
+    ($triche['json']['prise']['ok'] ?? true) === false
+    && ($triche['json']['scores'] ?? null) === ($rZ['json']['scores'] ?? []),
+    json_encode($triche['json']['prise'] ?? null));
+$vuProf = $voirProf();
+verifier('LE PROFESSEUR VOIT QUI A RÉPONDU, ET QUI A TROUVÉ',
+    ($vuProf['eclairVu']['repondu'] ?? 0) === 2 && count($vuProf['eclairVu']['justes'] ?? []) === 1
+    && ($vuProf['eclairVu']['reponse'] ?? '') === '56',
+    json_encode($vuProf['eclairVu'] ?? null, JSON_UNESCAPED_UNICODE));
+verifier('UN GESTE INCONNU EST REFUSÉ', ($intervenir(['genre' => 'tornade'])['code'] ?? 0) === 400);
 
 // ── CE QUE LE SERVEUR REFUSE DE CROIRE ──────────────────────────────────
 //

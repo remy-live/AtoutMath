@@ -47,6 +47,7 @@ import {
     nombresUtiles, coutDeLErreur, scoreApresPenalite, cleDesTirages, positionGlissee
 } from '../core/plateau.js';
 import { makeRng, shortId } from '../core/ids.js';
+import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 
 /**
  * LES DEUX ÉQUIPES, ET CE SONT CELLES DU DÉFI.
@@ -228,6 +229,23 @@ export function ouvrirLePlateau(o = {}) {
     const scores = [0, 0];
     let fini = false;
     let question = null;
+    // ── CE QUE LE PROFESSEUR POSE DANS LA PARTIE ─────────────────────────
+    //
+    // Rémy : « un jeu où je vois les joueurs et où je peux intervenir,
+    // déposer des bonus, poser des questions ». Tout descend du serveur
+    // (`intervenirDansLeJeu`) : un bonus vit tant que personne ne l'a
+    // ramassé, une question éclair tant que son compte à rebours court.
+    let bonus = [];
+    let signatureDesBonus = '';
+    const bonusReclames = new Set();
+    let eclair = null;
+    // CE QU'ON A RÉPONDU À CHAQUE QUESTION : « envoyée », puis le verdict du
+    // serveur. Et celles qu'on a refermées, pour qu'un battement en retard ne
+    // les rouvre pas pendant les secondes où le serveur les montre encore.
+    const reponsesEclair = new Map();
+    const eclairsFermes = new Set();
+    // LA DERNIÈRE QUESTION VUE PAR LE PROFESSEUR : qui a répondu, qui a trouvé.
+    let eclairVu = null;
 
     // ── L'ÉCRAN ──────────────────────────────────────────────────────────
     const voile = document.createElement('div');
@@ -268,6 +286,17 @@ export function ouvrirLePlateau(o = {}) {
                  moment d'enseignement du jeu : « 56 — il manque un 8 » est une
                  décomposition lue à voix haute par l'écran. -->
             <div class="pdn-dit" data-dit></div>
+            <!-- LA QUESTION ÉCLAIR DU PROFESSEUR, au-dessus de la manette :
+                 on la lit sans quitter le terrain des yeux. -->
+            <div class="pdn-eclair" data-eclair hidden></div>
+            <!-- ET, CHEZ LE PROFESSEUR, CE QU'IL PEUT Y FAIRE. -->
+            <div class="pdn-prof" data-prof hidden>
+                <span class="pdn-prof-aide">Touchez une case pour y poser un bonus
+                    <span class="pdn-bonus pdn-bonus--legende">★</span></span>
+                <button type="button" class="pdn-prof-btn" data-eclair-poser
+                    >⚡ Question éclair</button>
+                <div class="pdn-prof-eclair" data-prof-eclair></div>
+            </div>
             <div class="pdn-bas">
                 <div class="pdn-moi">tu portes <b data-monnombre>?</b></div>
                 <div class="pdn-devenir" data-devenir></div>
@@ -326,6 +355,15 @@ export function ouvrirLePlateau(o = {}) {
             c.classList.add('pdn-case--jeton');
             c.innerHTML += `<span class="pdn-jeton">${j.nombre}</span>`;
         }
+        // LES BONUS DU PROFESSEUR, par-dessus le reste de la case : une étoile
+        // posée sur un 56 se voit, et le 56 reste lisible à côté.
+        for (const b of bonus) {
+            if (b.x < 0 || b.y < 0 || b.x >= plateau.largeur || b.y >= plateau.hauteur) continue;
+            const c = caseEn(b.x, b.y);
+            c.classList.add('pdn-case--bonus');
+            c.insertAdjacentHTML('beforeend',
+                `<span class="pdn-bonus" title="Bonus du professeur">★<small>+${b.valeur}</small></span>`);
+        }
     };
 
     // UN ROND PAR PION, CRÉÉ UNE FOIS : ensuite on ne bouge que sa position.
@@ -350,6 +388,11 @@ export function ouvrirLePlateau(o = {}) {
     if (spectateur) {
         moi.el.style.display = 'none';
         voile.classList.add('pdn-voile--spectateur');
+        // LES GESTES DU PROFESSEUR n'apparaissent que si quelqu'un les écoute.
+        if (o.surLaCase || o.surLEclair) {
+            el('[data-prof]').hidden = false;
+            el('[data-eclair-poser]').onclick = () => { if (o.surLEclair) o.surLEclair(); };
+        }
     }
 
     /* ────────────────────────── LA BOUCLE ───────────────────────────── */
@@ -447,6 +490,16 @@ export function ouvrirLePlateau(o = {}) {
      */
     const verifierLesPrises = () => {
         if (fini) return;
+        // UN BONUS SE RAMASSE EN PASSANT DESSUS, seul — c'est le serveur qui dit
+        // si l'on est arrivé le premier, et combien il vaut.
+        if (lien && !spectateur && bonus.length) {
+            const c = caseSous(moi.x, moi.y);
+            for (const b of bonus) {
+                if (b.x !== c.x || b.y !== c.y || bonusReclames.has(b.id)) continue;
+                bonusReclames.add(b.id);
+                lien.reclamer(`b:${b.id}`, moi.equipe, 0);
+            }
+        }
         // LES JETONS SE RAMASSENT EN PASSANT DESSUS.
         if (style === 'jetons') {
             for (const p of pions) {
@@ -607,6 +660,133 @@ export function ouvrirLePlateau(o = {}) {
         }
     };
 
+    /* ─────────────── LES GESTES DU PROFESSEUR, VUS D'ICI ─────────────── */
+
+    /** Les bonus et la question en cours, tels que le serveur les rend. */
+    const recevoirLesCoups = (coups) => {
+        const liste = Array.isArray(coups.bonus) ? coups.bonus : [];
+        const signature = JSON.stringify(liste);
+        if (signature !== signatureDesBonus) {
+            signatureDesBonus = signature;
+            bonus = liste.map(b => ({
+                id: String(b.id), x: Math.round(Number(b.x)), y: Math.round(Number(b.y)),
+                valeur: Math.max(0, Math.round(Number(b.valeur) || 0))
+            }));
+            peindreLeDecor();
+        }
+        const e = coups.eclair;
+        if (e && e.id && !eclairsFermes.has(String(e.id))) {
+            if (!eclair || eclair.id !== String(e.id)) {
+                eclair = { id: String(e.id), texte: String(e.texte || ''),
+                           valeur: Math.round(Number(e.valeur) || 0) };
+                eclair.finAt = Date.now() + (Number(e.reste) || 0) * 1000;
+                peindreLEclair();
+            }
+            // L'HORLOGE SE RECALE SUR CELLE DU SERVEUR, comme celle de la partie.
+            eclair.finAt = Date.now() + (Number(e.reste) || 0) * 1000;
+        } else if (!e && eclair && !reponsesEclair.has(eclair.id)) {
+            // LE TEMPS EST PASSÉ SANS QU'ON AIT RÉPONDU : la carte s'en va.
+            fermerLEclair();
+        }
+    };
+
+    const fermerLEclair = () => {
+        if (eclair) eclairsFermes.add(eclair.id);
+        eclair = null;
+        peindreLEclair();
+    };
+
+    /** Le verdict du serveur sur MA réponse — il corrige, l'ardoise affiche. */
+    const recevoirMaReponse = (r) => {
+        const id = String(r.id);
+        reponsesEclair.set(id, r);
+        if (eclair && eclair.id === id) peindreLEclair();
+        setTimeout(() => { if (eclair && eclair.id === id) fermerLEclair(); }, 3500);
+    };
+
+    const peindreLEclair = () => {
+        const zone = el('[data-eclair]');
+        if (!eclair || spectateur || fini) { zone.hidden = true; zone.innerHTML = ''; return; }
+        zone.hidden = false;
+        const r = reponsesEclair.get(eclair.id);
+        const q = `<span class="pdn-eclair-titre">⚡ Question éclair</span>`
+            + `<span class="pdn-eclair-q">${afficherEnColonnes(eclair.texte)}</span>`;
+        if (r === 'envoyee') {
+            zone.className = 'pdn-eclair';
+            zone.innerHTML = `${q}<span class="pdn-eclair-dit">Réponse envoyée…</span>`;
+            return;
+        }
+        if (r && r.juste === true) {
+            zone.className = 'pdn-eclair pdn-eclair--juste';
+            zone.innerHTML = `${q}<span class="pdn-eclair-dit">✓ Juste&nbsp;! +${Number(r.points) || 0} pour ton équipe</span>`;
+            return;
+        }
+        if (r && r.juste === false) {
+            zone.className = 'pdn-eclair pdn-eclair--faux';
+            zone.innerHTML = `${q}<span class="pdn-eclair-dit">✗ La réponse était `
+                + `<b>${afficherEnColonnes(String(r.attendue || ''))}</b></span>`;
+            return;
+        }
+        if (r) {
+            zone.className = 'pdn-eclair';
+            zone.innerHTML = `${q}<span class="pdn-eclair-dit">${echapper(r.dit || 'Trop tard.')}</span>`;
+            return;
+        }
+        zone.className = 'pdn-eclair';
+        zone.innerHTML = `${q}
+            <input class="pdn-reponse pdn-eclair-champ" type="text" inputmode="decimal"
+                autocomplete="off" data-eclair-champ aria-label="Ta réponse à la question éclair">
+            <button type="button" class="pdn-ok" data-eclair-ok>OK</button>
+            <span class="pdn-eclair-reste" data-eclair-reste></span>`;
+        const champ = zone.querySelector('[data-eclair-champ]');
+        const envoyer = () => {
+            const lu = (champ.value || '').trim();
+            if (!lu || !eclair) return;
+            reponsesEclair.set(eclair.id, 'envoyee');
+            if (lien && lien.repondreEclair) lien.repondreEclair(eclair.id, lu);
+            peindreLEclair();
+        };
+        zone.querySelector('[data-eclair-ok]').onclick = envoyer;
+        champ.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); envoyer(); } };
+        compterLEclair();
+    };
+
+    /** Le compte à rebours de la question, chaque quart de seconde. */
+    const compterLEclair = () => {
+        if (!eclair) return;
+        const reste = Math.max(0, Math.ceil((eclair.finAt - Date.now()) / 1000));
+        const z = voile.querySelector('[data-eclair-reste]');
+        if (z) z.textContent = `${reste} s`;
+        if (reste <= 0 && !reponsesEclair.has(eclair.id)) {
+            reponsesEclair.set(eclair.id, { dit: 'Temps écoulé.' });
+            peindreLEclair();
+            setTimeout(fermerLEclair, 2000);
+        }
+    };
+
+    /** Chez le professeur : où en est sa dernière question. */
+    const peindreLeBureau = () => {
+        const z = el('[data-prof-eclair]');
+        if (!z) return;
+        if (!eclairVu) { z.innerHTML = ''; return; }
+        const justes = Array.isArray(eclairVu.justes) ? eclairVu.justes : [];
+        const n = Number(eclairVu.repondu) || 0;
+        z.innerHTML = `<b>${afficherEnColonnes(String(eclairVu.texte || ''))}</b> = `
+            + `<b>${afficherEnColonnes(String(eclairVu.reponse || ''))}</b> — `
+            + `${n} réponse${n > 1 ? 's' : ''}, ${justes.length} juste${justes.length > 1 ? 's' : ''}`
+            + (Number(eclairVu.reste) > 0 ? ` <span class="pdn-eclair-reste">${Number(eclairVu.reste)} s</span>` : '')
+            + (justes.length ? `<small>${justes.map(echapper).join(', ')}</small>` : '');
+    };
+
+    /** Un bonus ramassé : on le dit à celui qui l'a eu. */
+    const annoncerUnBonus = (points) => {
+        const b = document.createElement('div');
+        b.className = 'pdn-annonce pdn-annonce--bonus';
+        b.innerHTML = `★ Bonus&nbsp;! <span>+${points} pour ton équipe</span>`;
+        voile.querySelector('.pdn-carte').appendChild(b);
+        setTimeout(() => b.remove(), 1600);
+    };
+
     /** Un bandeau sobre : le nombre est parti, et l'on dit si c'était nous. */
     const annoncerDeLoin = (cible, cEtaitMoi) => {
         const b = document.createElement('div');
@@ -635,6 +815,15 @@ export function ouvrirLePlateau(o = {}) {
         // CE QUE LE SERVEUR A RÉPONDU À MA RÉCLAMATION, s'il y en avait une.
         if (monde.prise && monde.prise.quoi && monde.prise.ok === false) {
             perdues.add(String(monde.prise.quoi));
+        }
+        if (monde.prise && monde.prise.ok && String(monde.prise.quoi || '').startsWith('b:')) {
+            annoncerUnBonus(Number(monde.prise.points) || 0);
+        }
+        if (monde.coups) recevoirLesCoups(monde.coups);
+        if (monde.eclair && monde.eclair.id) recevoirMaReponse(monde.eclair);
+        if (spectateur && 'eclairVu' in monde) {
+            eclairVu = monde.eclairVu || null;
+            peindreLeBureau();
         }
         if (typeof monde.jeu.reste === 'number') {
             // L'HORLOGE SE RECALE À CHAQUE BATTEMENT SUR CELLE DU SERVEUR. Un
@@ -818,6 +1007,18 @@ export function ouvrirLePlateau(o = {}) {
     };
     terrain.addEventListener('pointerdown', (e) => {
         if (fini) return;
+        // CHEZ LE PROFESSEUR, TOUCHER UNE CASE Y POSE UN BONUS : son rond
+        // n'existe pas, le doigt n'a rien d'autre à faire ici.
+        if (spectateur) {
+            if (o.surLaCase) {
+                const u = enUnites(e);
+                const c = caseSous(u.x, u.y);
+                if (c.x >= 0 && c.y >= 0 && c.x < plateau.largeur && c.y < plateau.hauteur) {
+                    o.surLaCase(c.x, c.y);
+                }
+            }
+            return;
+        }
         terrain.setPointerCapture && terrain.setPointerCapture(e.pointerId);
         versLeDoigt = enUnites(e);
     });
@@ -980,6 +1181,7 @@ export function ouvrirLePlateau(o = {}) {
     const horloge = setInterval(() => {
         const reste = Math.max(0, Math.round((finAt - Date.now()) / 1000));
         el('[data-reste]').textContent = String(reste);
+        compterLEclair();
         if (reste <= 0) terminer();
     }, 250);
 
@@ -998,6 +1200,7 @@ export function ouvrirLePlateau(o = {}) {
             + `<small>${prises.length} nombre(s) pris`
             + (prises.some(p => p.qui.length >= 3) ? ', dont à trois' : '') + '</small>';
         el('[data-devenir]').innerHTML = '';
+        peindreLEclair();
         if (o.surLaFin) o.surLaFin({ scores, prises });
     }
 

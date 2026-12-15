@@ -6980,7 +6980,7 @@ async function brancher(e, redessiner) {
     // pour le projeter ; il lit le monde chaque seconde, et se termine avec
     // la partie (ou quand on le ferme).
     if (d.plateauVoir !== undefined) {
-        const { voirLeJeuDeClasse } = await import('../core/espaceProf.js');
+        const { voirLeJeuDeClasse, intervenirDansLeJeu } = await import('../core/espaceProf.js');
         const premier = await voirLeJeuDeClasse(cid).catch(() => null);
         if (!premier || !premier.jeu) {
             showToast('Aucune partie en cours.', 'info');
@@ -7003,15 +7003,30 @@ async function brancher(e, redessiner) {
             lien: { reclamer() {}, figer() {}, fermer() {} },
             spectateur: true,
             nom: 'Professeur',
+            // ET IL INTERVIENT. Rémy : « un jeu où je vois les joueurs et où je
+            // peux intervenir, déposer des bonus, poser des questions ».
+            surLaCase: async (x, y) => {
+                const r = await intervenirDansLeJeu(cid, { genre: 'bonus', x, y }).catch(() => null);
+                showToast(r && !r.erreur ? r.dit : ((r && r.erreur) || 'Le serveur ne répond pas.'),
+                    r && !r.erreur ? 'success' : 'error');
+                rafraichir();
+            },
+            surLEclair: () => poserUneQuestionEclair(cid, r.operation === '+' ? '+' : '×',
+                intervenirDansLeJeu, rafraichir),
             surLaFin: () => { if (minuteur) clearInterval(minuteur); minuteur = null; }
         });
         const arreter = () => { ouvert = false; if (minuteur) clearInterval(minuteur); minuteur = null; };
         brancherLaSortie(partie, arreter);
         partie.recevoirLeMonde(premier);
-        minuteur = setInterval(async () => {
-            if (!ouvert || !partie.element.isConnected) { arreter(); return; }
+        // LE BONUS POSÉ SE VOIT TOUT DE SUITE, et non au battement suivant :
+        // un professeur qui touche une case et ne voit rien y touche deux fois.
+        async function rafraichir() {
             const m = await voirLeJeuDeClasse(cid).catch(() => null);
             if (m && ouvert) partie.recevoirLeMonde(m);
+        }
+        minuteur = setInterval(() => {
+            if (!ouvert || !partie.element.isConnected) { arreter(); return; }
+            rafraichir();
         }, 1000);
         return;
     }
@@ -8615,4 +8630,58 @@ async function nouveauProfesseur(redessiner) {
     const l = await lesProfesseurs();
     if (!l.erreur) { vue.profs = l.professeurs; vue.fondateur = !!l.vousEtesLeFondateur; }
     if (redessiner) redessiner();
+}
+
+/**
+ * LA FENÊTRE DE LA QUESTION ÉCLAIR — Rémy : « poser des questions ».
+ *
+ * ELLE S'OUVRE AVEC UNE QUESTION DÉJÀ ÉCRITE, tirée dans les tables du
+ * plateau : au milieu d'une partie, le professeur n'a pas le temps de taper.
+ * Il peut la garder, en tirer une autre, ou écrire la sienne — l'énoncé et la
+ * réponse sont deux champs, parce que c'est le serveur qui corrige.
+ */
+function poserUneQuestionEclair(cid, operation, intervenir, apres) {
+    const tirer = () => {
+        const a = 2 + Math.floor(Math.random() * 8);
+        const b = 2 + Math.floor(Math.random() * 8);
+        return operation === '+'
+            ? { texte: `${a + 5} + ${b + 3}`, reponse: String(a + 5 + b + 3) }
+            : { texte: `${a} × ${b}`, reponse: String(a * b) };
+    };
+    const q = tirer();
+    const f = showModal('⚡ Question éclair', `
+        <p class="pdn-fenetre-aide">Toute la classe la voit
+            pendant 25 secondes. Une bonne réponse rapporte 10 points à son équipe ; un seul essai par élève.</p>
+        <label class="pdn-fenetre-champ">La question
+            <input type="text" id="pdn-eclair-texte" maxlength="120" autocomplete="off"></label>
+        <label class="pdn-fenetre-champ">Sa réponse
+            <input type="text" id="pdn-eclair-reponse" maxlength="30" autocomplete="off"></label>
+        <div class="pdn-fenetre-boutons">
+            <button type="button" class="pdn-fenetre-autre" data-eclair-autre>🎲 Une autre</button>
+            <button type="button" class="pdn-prof-btn" data-eclair-envoyer>⚡ Poser à la classe</button>
+        </div>`, { width: '440px' });
+    const texte = f.element.querySelector('#pdn-eclair-texte');
+    const reponse = f.element.querySelector('#pdn-eclair-reponse');
+    texte.value = q.texte;
+    reponse.value = q.reponse;
+    f.element.querySelector('[data-eclair-autre]').onclick = () => {
+        const n = tirer();
+        texte.value = n.texte;
+        reponse.value = n.reponse;
+    };
+    f.element.querySelector('[data-eclair-envoyer]').onclick = async () => {
+        if (!texte.value.trim() || !reponse.value.trim()) {
+            showToast('Il faut une question et sa réponse.', 'error');
+            return;
+        }
+        const r = await intervenir(cid, { genre: 'eclair', texte: texte.value, reponse: reponse.value })
+            .catch(() => null);
+        if (!r || r.erreur) {
+            showToast((r && r.erreur) || 'Le serveur ne répond pas.', 'error');
+            return;
+        }
+        f.close();
+        showToast(r.dit, 'success');
+        apres();
+    };
 }

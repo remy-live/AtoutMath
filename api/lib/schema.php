@@ -1092,6 +1092,37 @@ function lesTablesDuSchema(bool $sqlite): array
         created_at $date,
         FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";
 
+    // ── CE QUE LE PROFESSEUR POSE DANS LA PARTIE ─────────────────────────
+    //
+    // RÉMY : « on pourrait faire cela un jeu où je vois les joueurs et où je
+    // peux intervenir, déposer des bonus, poser des questions », puis « oui
+    // pour le plateau ». Une ligne par geste du professeur : un BONUS posé sur
+    // une case, ou une QUESTION ÉCLAIR posée à toute la classe.
+    //
+    // ON NE RANGE PAS LE RAMASSAGE ICI. Qui a eu le bonus, qui a bien répondu :
+    // c'est `jeu_prises`, et son index d'unicité, qui le tranchent — la même
+    // mécanique que pour un nombre, et non une seconde.
+    $tables['jeu_coups'] = "
+        id         $id,
+        class_id   $ref,
+        jeu_debut  " . ($sqlite ? 'INTEGER NOT NULL' : 'BIGINT NOT NULL') . ",
+        -- « bonus » ou « eclair ».
+        genre      $txt,
+        -- LA CASE DU BONUS, en cases entières (rien pour une question).
+        x          " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'INT NOT NULL DEFAULT 0') . ",
+        y          " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'INT NOT NULL DEFAULT 0') . ",
+        -- L'ÉNONCÉ ET LA RÉPONSE DE LA QUESTION. La réponse NE DESCEND JAMAIS
+        -- vers les ardoises : c'est le serveur qui corrige.
+        texte      $txtNull,
+        reponse    $txtNull,
+        -- CE QUE ÇA RAPPORTE à l'équipe de celui qui le gagne.
+        valeur     " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'INT NOT NULL DEFAULT 0') . ",
+        -- JUSQU'À QUAND ON PEUT RÉPONDRE, en instant serveur (zéro : un bonus
+        -- reste jusqu'à ce qu'on le ramasse).
+        fin        " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'BIGINT NOT NULL DEFAULT 0') . ",
+        created_at $date,
+        FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";
+
     // LES CARTES DE FIGURES — remarque 166. Une ligne par EXEMPLAIRE : deux
     // cubes, deux lignes. `run_id` dit la séance qui l'a fait gagner (une seule
     // carte par séance finie, voir l'index unique) ; `de_student_id`, l'ami qui
@@ -1207,6 +1238,7 @@ function migrerLaSuite(PDO $pdo, bool $sqlite, array $tables): void
         // seule lecture des deux tables, trente fois par seconde.
         'idx_jeu_pions'        => 'jeu_pions(class_id, jeu_debut)',
         'idx_jeu_prises'       => 'jeu_prises(class_id, jeu_debut)',
+        'idx_jeu_coups'        => 'jeu_coups(class_id, jeu_debut)',
     ] as $nom => $cible) {
         try {
             $pdo->exec("CREATE INDEX IF NOT EXISTS $nom ON $cible");

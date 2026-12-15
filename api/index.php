@@ -2038,7 +2038,19 @@ function handleTeacherClass(): void
         }
         $monde = mondeDuJeu($classe, '');
         respond(['jeu' => $jeu, 'pions' => $monde['pions'], 'prises' => $monde['prises'],
-                 'scores' => $monde['scores'], 'maintenant' => time()]);
+                 'scores' => $monde['scores'], 'coups' => $monde['coups'] ?? null,
+                 'eclairVu' => eclairVuDuProf($classe), 'maintenant' => time()]);
+    }
+
+    // ET IL INTERVIENT. Rémy : « un jeu où je vois les joueurs et où je peux
+    // intervenir, déposer des bonus, poser des questions » — voir
+    // `intervenirDansLeJeu`. Un refus n'est pas une panne : il dit pourquoi.
+    if ($action === 'jeuIntervenir') {
+        $r = intervenirDansLeJeu($classe, $body);
+        if (empty($r['ok'])) {
+            fail(400, 'intervention', (string) $r['dit']);
+        }
+        respond($r);
     }
 
     if ($action === 'jeu') {
@@ -2959,10 +2971,17 @@ function handleJeu(): void
     if (is_array($corps['prise'] ?? null)) {
         $prise = reclamerUnePrise($eleve, $classe, $corps['prise']);
     }
+    // LA RÉPONSE À LA QUESTION ÉCLAIR DU PROFESSEUR, s'il y en a une.
+    $eclair = null;
+    if (is_array($corps['eclair'] ?? null)) {
+        $eclair = repondreALEclair($eleve, $classe, $corps['eclair']);
+    }
     $monde = mondeDuJeu($classe, (string) $eleve['id']);
     respond([
         'jeu' => $jeu,
         'prise' => $prise,
+        'eclair' => $eclair,
+        'coups' => $monde['coups'] ?? null,
         'pions' => $monde['pions'],
         'prises' => $monde['prises'],
         'scores' => $monde['scores'],

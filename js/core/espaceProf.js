@@ -510,6 +510,14 @@ export const lancerUnJeuDeClasse = (classId, jeu, secondes, reglages = {}) =>
  */
 export const voirLeJeuDeClasse = (classId) =>
     auServeur('/teacher/class', { classId, action: 'jeuVoir' });
+/**
+ * LE PROFESSEUR INTERVIENT DANS LA PARTIE : un bonus sur une case
+ * (`{ genre: 'bonus', x, y }`) ou une question éclair à toute la classe
+ * (`{ genre: 'eclair', texte, reponse }`). Rémy : « un jeu où je vois les
+ * joueurs et où je peux intervenir, déposer des bonus, poser des questions ».
+ */
+export const intervenirDansLeJeu = (classId, coup) =>
+    auServeur('/teacher/class', { classId, action: 'jeuIntervenir', ...coup });
 
 /** Les réglages d'exercice d'une classe : saut autorisé, exercice retiré. */
 export const lesReglages = (classId) =>

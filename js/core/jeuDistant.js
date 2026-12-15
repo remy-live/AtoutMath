@@ -76,6 +76,8 @@ export function ouvrirLeLien(o) {
     let figePour = 0;
     // L'ÉCART D'HORLOGE AVEC LE SERVEUR, affiné à chaque battement.
     let horloge = null;
+    // LA RÉPONSE À LA QUESTION ÉCLAIR DU PROFESSEUR, qui attend son envoi.
+    let reponseEclair = null;
 
     const envoyer = async () => {
         if (!vivant || enVol) return;
@@ -107,6 +109,12 @@ export function ouvrirLeLien(o) {
             // a ramassé un nombre et ne marque rien, sans savoir pourquoi.
             const prise = aReclamer.shift() || null;
             if (prise) corps.prise = prise;
+            // ET LA RÉPONSE ÉCLAIR, sortie et remise de la même façon : un
+            // élève qui a répondu juste ne doit pas perdre son point dans un
+            // battement tombé.
+            const eclair = reponseEclair;
+            reponseEclair = null;
+            if (eclair) corps.eclair = eclair;
             try {
                 const parti = Date.now();
                 const r = await apiEleve('/jeu', corps);
@@ -119,6 +127,7 @@ export function ouvrirLeLien(o) {
                 if (o.surLeMonde) o.surLeMonde(r || {});
             } catch (e) {
                 if (prise) aReclamer.unshift(prise);
+                if (eclair && !reponseEclair) reponseEclair = eclair;
             }
         } finally {
             enVol = false;
@@ -161,6 +170,17 @@ export function ouvrirLeLien(o) {
          */
         pousser() {
             if (!vivant) return;
+            dernier = enVol ? 0 : Date.now();
+            envoyer();
+        },
+        /**
+         * RÉPOND À LA QUESTION ÉCLAIR DU PROFESSEUR, tout de suite. C'est le
+         * serveur qui corrige : la bonne réponse ne descend jamais jusqu'ici
+         * avant qu'on ait répondu.
+         */
+        repondreEclair(id, reponse) {
+            if (!vivant) return;
+            reponseEclair = { id: String(id), reponse: String(reponse) };
             dernier = enVol ? 0 : Date.now();
             envoyer();
         },
