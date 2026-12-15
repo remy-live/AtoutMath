@@ -112,7 +112,7 @@ test('SEULS LES JEUX QUI AVANCENT TOUT SEULS GARDENT LA CARTE FUGACE', () => {
     // arrivent pendant qu'on vise ; rien au carnet.
     const attendus = ['astroSimplif', 'bomberMath', 'boulderDash', 'bubbleMath', 'bumpy', 'canon', 'course', 'demineur',
         'diviBulles', 'diviseurs', 'duel', 'escadrille', 'galactic', 'jeuxDeClasse', 'jezzball',
-        'microDefis', 'multiKart', 'ninja', 'nova', 'orbeCanon', 'pousseur', 'serpent', 'skweek', 'starMulti', 'tetris',
+        'labyrintheRunique', 'microDefis', 'multiKart', 'ninja', 'nova', 'orbeCanon', 'pousseur', 'serpent', 'skweek', 'starMulti', 'tetris',
         'traverseePiegee'];
     assert.deepEqual(declarent, attendus,
         'la liste des jeux en temps réel a changé — mesure-la avant de la corriger '

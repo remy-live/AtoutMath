@@ -2056,6 +2056,45 @@ export const calculExercises = [
         instruction: "Un canon tire des billes vers la grille. Accroche chaque bille à celle qui lui est ASSOCIÉE : un produit et son calcul (56 et 7×8), deux nombres qui font 100, deux angles complémentaires, deux écritures du même nombre (1/2, 0,5 et 50 %). Les couleurs ne disent rien : c'est le calcul qui associe. Tu as quatre billes au choix (touches 1 à 4, ou touche-les). Six tirs sans association, et le plafond descend. Vise avec la souris ou le doigt, tire d'un clic ou d'un toucher."
     },
     {
+        // LE LABYRINTHE DES CLÉS RUNIQUES — la page de Rémy (15 décembre :
+        // « Dans atout math tu mets ce jeu (peut être en cachant l'éditeur)
+        // et en ajoutant ces améliorations »), portée
+        // (js/games/labyrintheRuniqueMoteur.js), l'atelier caché.
+        id: 'calc-labyrinthe-runique', title: 'Le Labyrinthe des Clés Runiques',
+        cree: '2026-12-15',
+        activityId: 'labyrinthe-runique',
+        skills: ['num.add.entiers', 'num.prio'],
+        params: { rang: 'choix', format: 'choix' },
+        paramSchema: [
+            {
+                id: 'rang', type: 'select', label: 'Rang', default: 'choix',
+                aide: 'Ce qu\'il faut calculer sur les clés : des calculs directs, les priorités, puis les parenthèses et la division.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'apprentice', label: 'Apprenti (+, −, ×)' },
+                    { value: 'adventurer', label: 'Aventurier (priorités)' },
+                    { value: 'master', label: 'Maître (parenthèses et ÷)' }
+                ]
+            },
+            {
+                id: 'format', type: 'select', label: 'Format', default: 'choix',
+                aide: 'Initiation : six salles qui apprennent chaque règle, puis des donjons. Compact et Grand Donjon : des donjons tout de suite.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'tutorial', label: 'Initiation (6 salles)' },
+                    { value: 'compact', label: 'Compact (4 salles)' },
+                    { value: 'large', label: 'Grand Donjon (5 salles)' }
+                ]
+            }
+        ],
+        motsClefs: ['labyrinthe', 'clés', 'portes', 'chaudron', 'priorités', 'parenthèses', 'calcul mental', 'aventure'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME]
+        },
+        instruction: "Chaque porte runique porte un nombre : trouve la clé dont le calcul vaut ce nombre et marche jusqu'à la porte. Certaines clés se forgent dans un chaudron — verse deux clés (ou trois, dans une recette comme (a + b) × c) et prends la clé obtenue. Pousse les caisses dans l'eau pour bâtir des ponts, et défends-toi à l'épée. Une clé forgée sans demander l'indice rend un cœur. Au clavier : flèches ou ZQSD, Espace pour agir ; au doigt : la croix et le bouton Action."
+    },
+    {
         // ORBE-CANON — la page de Rémy (15 décembre : « tu peux me l'inclure
         // en tant que jeu »), portée (js/games/orbeCanonMoteur.js). Sa page
         // n'avait pas de mathématiques ; Rémy : « le A et le C, ce serait un

@@ -15824,3 +15824,28 @@ Rémy répondait à mes trois conseils sur ce qui restait.
    - Les en-têtes passent à 11 px (8 auparavant). L'étiquette « unités » passe de 9 à 11 px.
    - Mesuré à 390 px : rien ne déborde, et le plus petit texte de l'écran est maintenant de 10,9 px.
 3. **Les grilles** (mots croisés, échecs, dames) : rien ne change, comme demandé.
+
+## 192. Le Labyrinthe des Clés Runiques, lots 1 et 2 — 15 décembre
+
+> « Dans atout math tu mets ce jeu (peut être en cachant l'éditeur) et en ajoutant ces améliorations »
+
+1. **Le jeu entre au catalogue** (Calcul, code KL), compté en portes ouvertes, sans note. Le professeur peut imposer le rang (apprenti, aventurier, maître) et le format (initiation, compact, grand donjon) ; la ligne correspondante disparaît alors du menu de l'élève.
+2. **L'éditeur est caché** : ni panneau, ni bouton, ni Tab/M, ni lien de partage. Le code reste là si on veut le rendre un jour.
+3. **Au doigt** : une croix de direction et un gros bouton Action (appui long = maintenir Espace). Au poste, rien ne change.
+4. **Les améliorations mathématiques** :
+   - un chaudron à recette dans chaque donjon : trois clés, deux opérations, calcul de gauche à droite, parenthèses écrites quand elles sont nécessaires (« (4 + 3) × 2 ») ;
+   - une clé forgée utilisée sans indice rend un cœur (« Sans indice : +1 ❤️ ») ;
+   - la porte qui correspond à la clé tenue pulse ;
+   - les records (étage atteint, reliques) sont gardés dans l'appareil ;
+   - vrai signe moins, « 3 s ».
+5. Mesuré à 1366 × 768 et 390 × 844 : une porte ouverte avec une clé forgée, la barre dit « 1 / 8 portes », 2 → 3 cœurs, aucune erreur, aucune fenêtre native.
+
+6. **Lot 2, le combat** :
+   - **Gardien runique** : il tourne autour de la clé de sa salle. Quand on approche, il s'arrête et rougit (0,55 s pour s'écarter), puis charge tout droit. Il reste ensuite étourdi 1,1 s : c'est le moment de frapper.
+   - **Sapeur de caisse** : il fend la caisse la plus proche toutes les 3,5 s. À la troisième fêlure, elle se brise et se reforme à sa place de départ. Il ne la pousse jamais : une caisse coincée dans un coin pourrait rendre l'étage impossible.
+   - **Trois reliques de plus** : Bouclier miroir, Aimant à clés, Pas de plume. On en propose trois au hasard, jamais une qu'on a déjà ; quand tout est pris, il reste le Cœur, qui soigne.
+   - **La glace glisse aussi sous le chevalier**, sinon le Pas de plume ne servirait à rien. Une salle sur trois des donjons a une flaque. Mesuré : 0,30 case d'élan sans plume, 0,14 avec.
+   - **Les coups se sentent** : recul plus fort, flash blanc plus long avec un anneau, arrêt de 60 ms à l'impact, « Combo ×2 ». Un projectile à portée d'épée s'entoure d'un anneau bleu (« c'est le moment de parer »).
+7. Mesuré au poste avec la sonde `lr-sonde2` : le Gardien prépare puis souffle, le Sapeur fend la caisse, le miroir renvoie le projectile sans perte de cœur, trois reliques proposées. Aucune erreur, aucune fenêtre native.
+
+Reste le lot 3 : décors, sons, carte, dalles, clé joker, « Sans erreur ».

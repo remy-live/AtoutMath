@@ -1290,6 +1290,10 @@ const legacy = [
     // douze, c'est un monde bien entamé, en trois minutes environ. Rien au
     // carnet (remarque 115), et seuls les éclats remontent.
     ['orbe-canon', 'Orbe-Canon', 'orbeCanon', 'engineOrbeCanon', 'éclat', 12],
+    // LE LABYRINTHE DES CLÉS RUNIQUES SE COMPTE EN PORTES. Une porte, c'est
+    // une clé calculée (ou forgée au chaudron) qui vaut son nombre ; six,
+    // c'est l'initiation entière, en dix minutes environ. Rien au carnet.
+    ['labyrinthe-runique', 'Le Labyrinthe des Clés Runiques', 'labyrintheRunique', 'engineLabyrintheRunique', 'porte', 6],
     ['tetris', 'La Chute des Nombres', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],
@@ -1596,6 +1600,10 @@ const SANS_NOTE = [
     // ORBE-CANON NON PLUS : seuls les éclats remontent, rien au carnet ; en
     // « ratio », tout élève qui joue aurait 20.
     'orbe-canon',
+    // LE LABYRINTHE DES CLÉS RUNIQUES NON PLUS : une mauvaise clé est
+    // refusée par la porte, on en essaie une autre ; seules les portes
+    // ouvertes remontent.
+    'labyrinthe-runique',
     // ── LES QUATRE JEUX DE CLASSE NE SE NOTENT PAS ────────────────────────
     //
     // Une partie n'est pas une série de questions. On y marque des points en

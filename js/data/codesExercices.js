@@ -177,6 +177,7 @@ export const CODES_EXERCICES = {
     'calc-divi-bulles':           'DX',   // DiviX (Divi-Bulles) — DB, DV et DL étaient pris
     'calc-bubble-math':           'BU',   // BUbble Math — BL était pris
     'calc-orbe-canon':            'ZB',   // Zone des Billes (Orbe-Canon) — tous les O sont interdits
+    'calc-labyrinthe-runique':    'KL',   // Clés du Labyrinthe (runique) — LR et RU étaient pris
     'calc-tetris':                'MH',   // La Chute des Nombres (ex-Math Tetris)
     'calc-vault':                 'CF',   // Le Coffre-Fort
     'calc-duel':                  'DT',   // Duel des Tables (à deux)
