@@ -213,8 +213,12 @@ class SansCroiser extends BaseGame {
             html += `<rect class="sx-carre" x="${k.x}" y="${k.y}" width="${k.l}" height="${k.h}" rx=".6"
                 fill="${this.couleurDe(k.lettre)}" opacity="${fait ? 0.95 : 0.5}"
                 data-borne="${k.lettre}"></rect>`;
+            // LA LETTRE PREND 80 % DU CARRÉ, ET NON 62. Depuis que le cadre se
+            // règle sur la hauteur (1366 × 625 hors plein écran), elle était
+            // tombée de 13 à 9,8 px (balayage du 15 décembre). Une capitale
+            // grasse tient encore dans son carré à 80 %.
             html += `<text class="sx-lettre" x="${k.x + k.l / 2}" y="${k.y + k.h / 2}"
-                font-size="${k.l * 0.62}">${k.lettre}</text>`;
+                font-size="${k.l * 0.8}">${k.lettre}</text>`;
         }
         this.svg.innerHTML = html;
         this.brancherTraits();

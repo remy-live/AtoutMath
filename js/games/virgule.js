@@ -48,6 +48,17 @@ const SKILL = 'num.dec.puissances10';
 const COLONNES = RANGS.filter(r => r.e <= 4 && r.e >= -3);
 const INDEX = new Map(COLONNES.map((r, i) => [r.e, i]));
 
+/**
+ * LES NOMS LONGS SE COUPENT EN DEUX, ET SEULEMENT S'IL LE FAUT. Au téléphone,
+ * huit colonnes de 42 px : « centièmes » n'y tenait qu'en 8 px (audit du
+ * 15 décembre). Rémy a préféré deux lignes à des lettres seules (c, d, u),
+ * qui perdraient le vocabulaire — c'est lui qu'on apprend. Une coupure
+ * conditionnelle (U+00AD) ne s'affiche que si le mot ne tient pas : au poste,
+ * rien ne change.
+ */
+const COUPURES = { 'dixièmes': 'dix\u00ADièmes', 'centièmes': 'cen\u00ADtièmes', 'millièmes': 'mil\u00ADlièmes' };
+const couperRang = (nom) => COUPURES[nom] || nom;
+
 class Virgule extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'virgule');
@@ -129,10 +140,15 @@ class Virgule extends BaseGame {
                 .vg-col--dec { background: color-mix(in srgb, var(--primary) 7%, transparent); }
                 .vg-tete {
                     font-size: clamp(8px, 1.9cqw, 11px); font-weight: 700; color: var(--text-muted);
+                    hyphens: manual; overflow-wrap: normal;
                     text-align: center; padding: 5px 2px; line-height: 1.1; min-height: 2.6em;
                     border-bottom: 1px solid var(--border);
                 }
                 .vg-case { height: var(--vg-h); }
+                /* AU TÉLÉPHONE, L'EN-TÊTE PASSE À 11 PX SUR DEUX LIGNES (voir
+                   « couperRang ») : la hauteur de deux lignes est déjà
+                   réservée par « min-height: 2.6em ». */
+                @container (max-width: 520px) { .vg-tete { font-size: 11px; padding-inline: 1px; } }
 
                 /* La virgule est DESSINÉE SUR LE TABLEAU, pas dans un chiffre :
                    c'est un objet à part entière, qu'on déplace d'une frontière
@@ -151,9 +167,11 @@ class Virgule extends BaseGame {
                    juste à gauche du trait rouge. Sans ce repère, le tableau
                    dirait deux choses à la fois. */
                 .vg-unites {
-                    position: absolute; bottom: 2px; height: 17px;
+                    /* 11 PX ET NON 9 (audit du 15 décembre) : c'est le repère de
+                       tout l'exercice, la colonne où la virgule s'appuie. */
+                    position: absolute; bottom: 2px; height: 19px;
                     display: flex; align-items: center; justify-content: center;
-                    font-size: 9px; font-weight: 800; letter-spacing: .02em;
+                    font-size: 11px; font-weight: 800; letter-spacing: .01em;
                     /* DU BLANC SUR « --danger » NE FAIT QUE 3,99 — il en faut 4,5.
                        Mesuré en thème sombre sur les PIXELS peints
                        (tools/quiEstIllisible.mjs) : 3,76 pour « unités ».
@@ -335,7 +353,7 @@ class Virgule extends BaseGame {
         const iUnites = INDEX.get(0);
         this.tabEl.innerHTML = COLONNES.map(r => `
             <div class="vg-col ${r.e < 0 ? 'vg-col--dec' : ''}">
-                <div class="vg-tete">${r.court}</div>
+                <div class="vg-tete">${couperRang(r.court)}</div>
                 <div class="vg-case"></div>
             </div>`).join('')
             + `<div class="vg-virgule" data-virgule></div>

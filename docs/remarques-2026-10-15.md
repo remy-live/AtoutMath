@@ -15811,3 +15811,16 @@ Chaque éclat remonte comme une réussite, dans la compétence de sa table. Rien
 « Donne-moi la réponse » du Chat Géomètre imprimait le programme rangé en données : `[{"type":"repeter","valeur":3,…}]`. Il dit maintenant « répéter 3 fois [ avancer de 20 pas, lever le stylo, avancer de 10 pas, poser le stylo ] ».
 
 Une garde générale empêche tout autre exercice d'imprimer une réponse JSON. Les épreuves neuves ont été vues tomber : `tests/indiceLisible.test.mjs` et `tests/orbeCanon.test.mjs`.
+
+### 191. Deux petites lectures — 15 décembre
+
+> « 1. Ok, 2 ok 3. ne change rien »
+
+Rémy répondait à mes trois conseils sur ce qui restait.
+
+1. **Relier sans croiser** : la lettre prend 80 % de son carré au lieu de 62 %. À 1366 × 625, hors plein écran, elle passe de 9,8 à 12,6 px.
+2. **La Virgule qui se décale, au téléphone** :
+   - Les noms longs se coupent en deux, et seulement s'il le faut (« cen‑tièmes »), grâce à une coupure conditionnelle. Au poste, rien ne change.
+   - Les en-têtes passent à 11 px (8 auparavant). L'étiquette « unités » passe de 9 à 11 px.
+   - Mesuré à 390 px : rien ne déborde, et le plus petit texte de l'écran est maintenant de 10,9 px.
+3. **Les grilles** (mots croisés, échecs, dames) : rien ne change, comme demandé.
