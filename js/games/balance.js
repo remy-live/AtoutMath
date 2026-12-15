@@ -334,6 +334,19 @@ export class Balance extends BaseGame {
                 .bl-note--ok { color: var(--success, #2e7d32); }
                 .bl-note--attente { color: #b8860b; font-weight: 600; }
                 @container (max-width: 420px) { .bl-consigne { display: none; } }
+                /* AU TÉLÉPHONE, LES BOUTONS SE TOUCHENT ET LE JOURNAL SE LIT.
+                   Audit visuel du 15 décembre, 390 px : « − x » et « + 1 » en
+                   12 px dans des boutons de 30 px, le journal en 10 px, les
+                   poids du dessin en 7. Les tailles en cqw y tombaient toutes
+                   à leur plancher, réglé pour un poste. On prend ici les 44 px
+                   du doigt, et des corps qu'on lit sans plisser les yeux. */
+                @container (max-width: 520px) {
+                    .bl-ops { gap: 8px; }
+                    .bl-op { min-height: 44px; min-width: 60px; font-size: 18px; }
+                    .bl-btn { min-height: 40px; font-size: 14px; }
+                    .bl-test, .bl-note { font-size: 14px; }
+                    .bl-journal { font-size: 14px; }
+                }
                 /* SUR UN GRAND PLATEAU, LE JOURNAL PASSE À DROITE.
                    Empilé sous la balance, il était relégué au bas de l'écran en
                    corps 11 — alors qu'il est la TRACE ÉCRITE, c'est-à-dire ce
@@ -388,7 +401,9 @@ export class Balance extends BaseGame {
         let out = '';
         const clic = (quoi) => (this.isDemo ? '' : ` data-cote="${cote}" data-quoi="${quoi}"`);
 
-        // LES BOÎTES, puis les poids, chacun sur ses rangées.
+        // LES BOÎTES, puis les poids, chacun sur ses rangées. Leurs lettres en
+        // 16 et 13 (et non 13 et 10) : au téléphone, le dessin est réduit de
+        // près de moitié, et le « 1 » d'un poids y tombait à 7 px.
         const nx = Math.abs(p.x);
         for (let i = 0; i < nx; i++) {
             const rangee = Math.floor(i / PAS), place = i % PAS;
@@ -398,7 +413,7 @@ export class Balance extends BaseGame {
             out += `<g class="bl-jeton"${clic('x')}>
                 <rect class="bl-boite${p.x < 0 ? ' bl-manque' : ''}"
                     x="${x - L / 2}" y="${y - H}" width="${L}" height="${H}" rx="3"/>
-                <text class="bl-lettre" x="${x}" y="${y - H / 2}" font-size="13"
+                <text class="bl-lettre" x="${x}" y="${y - H / 2}" font-size="16"
                     >${p.x < 0 ? '−x' : 'x'}</text></g>`;
         }
         const hautX = Math.ceil(nx / PAS) * (H + 3);
@@ -410,7 +425,7 @@ export class Balance extends BaseGame {
             const y = base - hautX - rangee * 21;
             out += `<g class="bl-jeton"${clic('u')}>
                 <circle class="bl-poids${p.u < 0 ? ' bl-manque' : ''}" cx="${x}" cy="${y - 9}" r="9"/>
-                <text class="bl-lettre" x="${x}" y="${y - 9}" font-size="${p.u < 0 ? 9 : 10}"
+                <text class="bl-lettre" x="${x}" y="${y - 9}" font-size="${p.u < 0 ? 12 : 13}"
                     fill="${p.u < 0 ? '#fff' : '#4a3208'}">${p.u < 0 ? '−1' : '1'}</text></g>`;
         }
         return out;

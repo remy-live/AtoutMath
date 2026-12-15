@@ -87,10 +87,12 @@ export function courbeSvg(cle, { horizontale = null } = {}) {
     const courbe = morceaux.map(c => `<path d="M ${c.join(' L ')}" fill="none" stroke="var(--primary, #4f46e5)" stroke-width="3" stroke-linejoin="round"/>`).join('');
     const h = horizontale === null ? ''
         : `<line x1="${M}" y1="${Y(horizontale).toFixed(1)}" x2="${L - M}" y2="${Y(horizontale).toFixed(1)}" stroke="var(--danger, #dc2626)" stroke-width="2" stroke-dasharray="6 4"/>`
-            + `<text x="${L - M - 4}" y="${(Y(horizontale) - 6).toFixed(1)}" text-anchor="end" font-size="13" font-weight="700" fill="var(--danger, #dc2626)" font-family="system-ui, sans-serif">y = ${horizontale}</text>`;
+            + `<text x="${L - M - 4}" y="${(Y(horizontale) - 6).toFixed(1)}" text-anchor="end" font-size="17" font-weight="700" fill="var(--danger, #dc2626)" font-family="system-ui, sans-serif">y = ${horizontale}</text>`;
     // Les graduations 1 sur chaque axe : on lit en carreaux, il faut l'unité.
-    const unites = `<text x="${(X(1) - 3).toFixed(1)}" y="${(Y(0) + 14).toFixed(1)}" font-size="12" fill="currentColor" font-family="system-ui, sans-serif">1</text>`
-        + `<text x="${(X(0) - 10).toFixed(1)}" y="${(Y(1) + 4).toFixed(1)}" font-size="12" fill="currentColor" font-family="system-ui, sans-serif">1</text>`;
+    // LES « 1 » DES UNITÉS EN 17 et non 12 : au téléphone, la courbe est
+    // réduite d'un tiers, et ils tombaient à 9 px (audit du 15 décembre).
+    const unites = `<text x="${X(1).toFixed(1)}" y="${(Y(0) + 19).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" font-family="system-ui, sans-serif">1</text>`
+        + `<text x="${(X(0) - 6).toFixed(1)}" y="${(Y(1) + 6).toFixed(1)}" text-anchor="end" font-size="17" font-weight="700" fill="currentColor" font-family="system-ui, sans-serif">1</text>`;
     return `<svg class="fig-svg fr-courbe" viewBox="0 0 ${L} ${H}" role="img" aria-label="La courbe d'une fonction dans un repère">
         <g stroke="var(--text-soft, #94a3b8)" stroke-width="1" opacity=".35">${grille}</g>
         <g stroke="currentColor" stroke-width="1.6">

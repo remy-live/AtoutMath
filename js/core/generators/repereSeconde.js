@@ -97,14 +97,16 @@ export function repereSvg({ points = [], droites = [], fleches = [] } = {}) {
             + `<path d="M ${x2} ${y2} L ${(x2 - ux * 10 - uy * 5).toFixed(1)} ${(y2 - uy * 10 + ux * 5).toFixed(1)} L ${(x2 - ux * 10 + uy * 5).toFixed(1)} ${(y2 - uy * 10 - ux * 5).toFixed(1)} Z" fill="var(--primary, #4f46e5)"/>`;
     }).join('');
     // DES POINTS ET DES LETTRES QUI SE LISENT AU TÉLÉPHONE : le repère y est
-    // réduit de moitié, et des lettres de 14 y faisaient sept pixels.
+    // réduit de moitié, et des lettres de 14 y faisaient sept pixels. Les deux
+    // « 1 » des unités aussi : en 11, ils tombaient à 7 px (audit du 15
+    // décembre) ; en 17, ils passent à 11.
     const pts = points.map(({ x, y, nom }) => `<circle cx="${X(x)}" cy="${Y(y)}" r="5" fill="var(--danger, #dc2626)"/>`
         + `<text x="${X(x) + 6}" y="${Y(y) - 7}" font-size="20" font-weight="800" fill="currentColor" font-family="system-ui, sans-serif">${nom}</text>`).join('');
     return `<svg class="fig-svg rp-repere" viewBox="0 0 ${L} ${L}" role="img" aria-label="Un repère orthonormé">
         <g stroke="var(--text-soft, #94a3b8)" stroke-width="1" opacity=".3">${g}</g>
         <g stroke="currentColor" stroke-width="1.6"><line x1="${X(-N)}" y1="${Y(0)}" x2="${X(N)}" y2="${Y(0)}"/><line x1="${X(0)}" y1="${Y(-N)}" x2="${X(0)}" y2="${Y(N)}"/></g>
-        <text x="${X(1) - 3}" y="${Y(0) + 14}" font-size="11" fill="currentColor" font-family="system-ui, sans-serif">1</text>
-        <text x="${X(0) - 11}" y="${Y(1) + 4}" font-size="11" fill="currentColor" font-family="system-ui, sans-serif">1</text>
+        <text x="${X(1)}" y="${Y(0) + 19}" font-size="17" font-weight="700" text-anchor="middle" fill="currentColor" font-family="system-ui, sans-serif">1</text>
+        <text x="${X(0) - 6}" y="${Y(1) + 6}" font-size="17" font-weight="700" text-anchor="end" fill="currentColor" font-family="system-ui, sans-serif">1</text>
         ${dr}${fl}${pts}</svg>`;
 }
 

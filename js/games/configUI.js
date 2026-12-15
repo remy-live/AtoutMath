@@ -2952,13 +2952,14 @@ document.addEventListener('click', (e) => {
         : !cases.every(c => c.checked);
     cases.forEach(c => { c.checked = tout; });
     majCasesDeTemps(hote);
-    // ET LE PARTAGE REPART AU DÉFAUT quand on le demande — voir le bouton
-    // express plus haut. Le champ caché porte les longueurs sur mesure ; le
-    // vider, c'est rendre la main à `partageEnBas` : à parts égales sur un
-    // escalier court, et trois questions par marche sur un escalier long.
+    // ET LE PARTAGE DEVIENT ÉGAL, PUISQUE LE BOUTON LE DIT. Il vidait le
+    // champ, ce qui rendait la main à `partageEnBas` — trois questions par
+    // marche sur un escalier long, et zéro aux suivantes. Rémy, sur le Chat
+    // Géomètre à douze questions pour treize figures : quatre figures
+    // jouées, neuf jamais. « egal » est lu par `lireLongueurs`.
     if (btn.dataset.equitable === '1') {
         const rep = hote.querySelector('[data-repartition-marches]');
-        if (rep) rep.value = '';
+        if (rep) rep.value = 'egal';
     }
     // « TOUT DÉCOCHER » DÉCOCHE VRAIMENT. Rémy : « tout décocher ne fonctionne
     // pas ».

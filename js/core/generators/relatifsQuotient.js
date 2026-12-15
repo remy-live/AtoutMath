@@ -117,7 +117,13 @@ export function htmlQuotient(t) {
             + `${expr(`−${t.a}/${t.b}`)}</div>`;
     }
     const e = t.marche === 'fraction' ? `${par(t.a)}/${par(t.b)}` : `${par(t.a)} ÷ ${par(t.b)}`;
-    return `<div class="game-question"><span class="lit-consigne">Calcule.</span>${expr(e)}</div>`;
+    // « CALCULE. » TIENT SUR LA LIGNE DU CALCUL. Rémy, capture à l'ordinateur :
+    // « ça va à la ligne, je n'aime pas ça » — un seul mot posé seul au-dessus
+    // d'un calcul de dix signes, c'est une ligne vide de plus entre l'élève et
+    // ce qu'il doit lire. `--enligne` les met côte à côte ; le calcul reste
+    // insécable (voir css/games.css), et c'est le seul endroit où la ligne
+    // pourrait se couper si la place manquait : entre le mot et le calcul.
+    return `<div class="game-question game-question--enligne"><span class="lit-consigne">Calcule.</span>${expr(e)}</div>`;
 }
 
 /** L'explication : le signe d'abord, le nombre ensuite — les deux gestes. */

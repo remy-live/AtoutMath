@@ -465,7 +465,10 @@ test('LE PANNEAU NUMÉROTE LES TEMPS ET OFFRE LE RÉGLAGE EXPRESS', () => {
     const suite = src.slice(i, i + 400);
     assert.match(suite, /data-repartition-marches/,
         'le bouton express ne vide plus le partage sur mesure');
-    assert.match(suite, /\.value = ''/,
+    // « egal » ET NON '' : vider rendait la main à `partageEnBas`, qui
+    // n'est PAS égal sur un escalier long (Chat Géomètre, 12 questions pour
+    // 13 figures : 3, 3, 3, 3 puis rien). Voir tests/partageEgal.test.mjs.
+    assert.match(suite, /\.value = 'egal'/,
         'le partage sur mesure n\'est pas remis à égalité');
     // 4. Le repli suit le nombre de marches, pas une constante écrite ici.
     assert.match(src, /liste\.length > PLIER_AU_DELA/,

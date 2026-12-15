@@ -378,6 +378,14 @@ export function lireLongueurs(brut, nbMarches, total) {
     if (brut === undefined || brut === null || brut === '' || brut === 'auto') return null;
     const m = Math.max(1, Math.round(Number(nbMarches)) || 1);
     const n = Math.max(1, Math.round(Number(total)) || 1);
+    // « egal » : LE PARTAGE ÉGAL, QUI SUIT LE TOTAL. C'est ce qu'écrit le
+    // bouton « Tout, à parts égales ». Rémy, Chat Géomètre : « regarde si je
+    // mets 13 ou 12 questions » — le bouton vidait le partage, `partageEnBas`
+    // reprenait la main et donnait 3, 3, 3, 3 sur quatre figures et rien aux
+    // neuf autres. Un mot et non des longueurs : changer le nombre de
+    // questions refait le partage égal au lieu de tout reverser sur la
+    // dernière marche.
+    if (brut === 'egal') return partageEgal(m, n);
     const lus = String(brut).split(',')
         .map(v => Math.max(0, Math.round(Number(v)) || 0));
     if (!lus.length) return null;

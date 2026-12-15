@@ -146,11 +146,29 @@ export function mount(container, session) {
         if (typeof window === 'undefined') return 0;
         const layout = plan.parentElement;
         let sous = 0, apres = false;
+        const cadre = plan.getBoundingClientRect();
         for (const el of layout ? layout.children : []) {
             if (el === plan) { apres = true; continue; }
-            if (apres) sous += el.getBoundingClientRect().height + 10;
+            // ON NE COMPTE QUE CE QUI EST SOUS LE PLAN, pas à côté : sur un
+            // poste bas, les boutons passent dans la colonne de droite (voir
+            // `.dg-layout` dans modules.css), et les compter rapetissait le
+            // plan pour une place qu'ils ne prennent pas.
+            const r = el.getBoundingClientRect();
+            if (apres && r.left < cadre.right - 1) sous += r.height + 10;
         }
-        return window.innerHeight - plan.getBoundingClientRect().top - sous - 12;
+        // 48 ET NON 12 EN BAS (audit du 15 décembre) : à 1366 × 625, hors
+        // plein écran, « Valider » passait encore sous le bord. La mise en page
+        // est centrée : le plan mesuré ici remonte un peu quand il rapetisse,
+        // et le bord du plateau garde sa marge intérieure. Douze pixels ne
+        // couvraient ni l'un ni l'autre.
+        //
+        // ET JAMAIS ZÉRO NI MOINS : `geometrie` lit « 0 » comme « hors
+        // navigateur, rien ne contraint », et une place NÉGATIVE (le plan
+        // commence déjà sous le bord) tombait dans le même cas — les droites
+        // reprenaient alors leur plus grand écart, 96 px, au moment précis où
+        // la place manquait le plus. MESURÉ à 1366 × 625 : quatre droites
+        // visibles sur six. Un pixel suffit à dire « resserre au plancher ».
+        return Math.max(1, window.innerHeight - plan.getBoundingClientRect().top - sous - 48);
     }
 
     /** Les points posés, regroupés par case : « A » seul, ou « B C » ensemble. */

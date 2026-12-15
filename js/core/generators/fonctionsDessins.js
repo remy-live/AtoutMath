@@ -191,18 +191,23 @@ export function repereSvg(o) {
         + `<path d="M ${X(xmax) + 11} ${Y(0)} l -8 -4 l 0 8 z" fill="currentColor"/>`
         + `<path d="M ${X(0)} ${Y(ymin) + 4} L ${X(0)} ${Y(ymax) - 6}" stroke="currentColor" stroke-width="1.8"/>`
         + `<path d="M ${X(0)} ${Y(ymax) - 11} l -4 8 l 8 0 z" fill="currentColor"/>`;
-    const pasX = (xmax - xmin) > 9 ? 2 : 1, pasY = (ymax - ymin) > 9 ? 2 : 1;
+    // EN 13 ET NON 9,5, ET UNE SUR DEUX DÈS HUIT CARREAUX (audit visuel du
+    // 15 décembre) : dans les quatre cartes de « Quel graphique pour quelle
+    // fonction ? », au téléphone, le repère est réduit d'un cinquième et ses
+    // nombres tombaient à 7,7 px. En 13, ils ne tiennent plus côte à côte à
+    // chaque carreau — on en numérote un sur deux, le quadrillage compte le reste.
+    const pasX = (xmax - xmin) > 7 ? 2 : 1, pasY = (ymax - ymin) > 7 ? 2 : 1;
     for (let x = xmin; x <= xmax; x++) {
         if (x === 0) continue;
         g += `<path d="M ${X(x)} ${Y(0) - 3} L ${X(x)} ${Y(0) + 3}" stroke="currentColor" stroke-width="1.4"/>`;
-        if (x % pasX === 0) g += `<text x="${X(x)}" y="${Y(0) + 13}" text-anchor="middle" font-size="9.5" fill="currentColor">${nb(x)}</text>`;
+        if (x % pasX === 0) g += `<text x="${X(x)}" y="${Y(0) + 15}" text-anchor="middle" font-size="13" fill="currentColor">${nb(x)}</text>`;
     }
     for (let y = ymin; y <= ymax; y++) {
         if (y === 0) continue;
         g += `<path d="M ${X(0) - 3} ${Y(y)} L ${X(0) + 3} ${Y(y)}" stroke="currentColor" stroke-width="1.4"/>`;
-        if (y % pasY === 0) g += `<text x="${X(0) - 6}" y="${Y(y) + 3.4}" text-anchor="end" font-size="9.5" fill="currentColor">${nb(y)}</text>`;
+        if (y % pasY === 0) g += `<text x="${X(0) - 6}" y="${Y(y) + 4.5}" text-anchor="end" font-size="13" fill="currentColor">${nb(y)}</text>`;
     }
-    g += `<text x="${X(0) - 6}" y="${Y(0) + 13}" text-anchor="end" font-size="9.5" fill="currentColor">0</text>`;
+    g += `<text x="${X(0) - 6}" y="${Y(0) + 15}" text-anchor="end" font-size="13" fill="currentColor">0</text>`;
     // LES COURBES (remarque 124 — Rémy : « on peut aussi avoir autre chose que
     // des fonctions linéaires et affines »). Échantillonnées tous les vingtièmes
     // de carreau, et COUPÉES AU CADRE comme les droites : le tracé s'interrompt

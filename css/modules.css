@@ -655,7 +655,12 @@
    décembre, 26 exercices). La ligne se resserre donc de 12 px de chaque côté,
    et passe à la ligne plus tôt. */
 @container plateau (max-width: 480px) {
-    .numpad-context .game-question { max-width: calc(100% - 24px); }
+    /* EN `cqw` ET NON EN `%` : le parent est dimensionné par son contenu
+       (`fit-content`), et un pourcentage s'y résolvait en boucle — le
+       parent se réglait sur l'énoncé, l'énoncé sur le parent moins 24 px.
+       MESURÉ : « Calcule. (−42) ÷ 6 » tenait dans 173 px et passait à la
+       ligne sur un plateau de 366. Le plateau, lui, ne dépend de personne. */
+    .numpad-context .game-question { max-width: calc(100cqw - 48px); }
 }
 /* LE CALCUL POSÉ À PART DOMINE SA PHRASE. Rémy, capture de « Diviser des
    relatifs » à l'ordinateur : le calcul était coupé au milieu d'une phrase.
@@ -663,6 +668,40 @@
    la taille d'une phrase, alors que c'est un calcul qu'on lit d'un coup
    d'œil. Il prend donc un tiers de plus que l'énoncé qui le porte. */
 .numpad-context .game-question .lit-expr { font-size: 1.35em; }
+/* UNE CONSIGNE D'UN MOT RESTE SUR LA LIGNE DU CALCUL : `text-wrap: balance`
+   coupait « Calcule. (−7) ÷ (−4) » en deux lignes égales alors que tout
+   tenait sur une (MESURÉ à 390 px : 173 px de large sur 76 de haut). On ne
+   passe à la ligne que si la place manque vraiment. */
+.numpad-context .game-question--enligne { text-wrap: wrap; }
+
+/* LE PAVÉ NE DOIT PAS ÉCRASER UNE QUESTION COURTE. Rémy, capture de
+   « Diviser des relatifs » à l'ordinateur : « comment peut-on faire pour que
+   le clavier ne soit pas disproportionné par rapport à la question ».
+   MESURÉ avant : à 1366 × 768, un calcul de 42 px de haut à côté d'un pavé
+   de 318 × 459 aux touches de 93 × 56 ; à 1920 × 1080, 57 px contre 661,
+   des touches de 91 px de haut. Le pavé faisait onze fois la hauteur de ce
+   qu'il sert à résoudre.
+   Côte à côte (plateau couché) et sans figure, on rééquilibre des deux
+   côtés : le calcul grandit avec la hauteur du plateau, le pavé se resserre
+   (touches plafonnées à 60 px, 44 au moins — la seule borne du doigt). Avec
+   une figure, rien ne change : c'est elle qui dispute la place au pavé. */
+@container plateau (min-aspect-ratio: 6/5) {
+    .numpad-layout:not(:has(.figure-wrap)) .game-question .lit-expr {
+        font-size: clamp(2.3rem, 8cqh, 4rem);
+    }
+    /* LE BOÎTIER SE RESSERRE, PAS LE PANNEAU : « Un indice » et « Montre-moi »
+       restent côte à côte dessous (à 276 px de panneau, ils s'empilaient). */
+    .numpad-layout:not(:has(.figure-wrap)) .numpad-device { width: min(276px, 100%); }
+    /* Et le mot de consigne suit le calcul qui a grandi : à .92rem à côté
+       d'un calcul de 56 px, « Calcule. » devenait une note de bas de page. */
+    .numpad-layout:not(:has(.figure-wrap)) .game-question--enligne .lit-consigne {
+        font-size: clamp(1.05rem, 3.2cqh, 1.6rem);
+    }
+    .numpad-layout:not(:has(.figure-wrap)) .numpad-key {
+        height: clamp(44px, 6.5cqh, 60px);
+        font-size: clamp(1.15rem, 3cqh, 1.6rem);
+    }
+}
 .numpad-context .figure-wrap { margin: 0 auto 6px; }
 /* Le mot qui annonce le changement de forme, quand le QCM passe au pavé. Il
    ne paraît qu'une fois : la question suivante n'est plus une surprise. */
@@ -3113,7 +3152,10 @@ html[data-point="plus"] .pt-croix { display: none; }
    `pointer-events: none` (sans quoi elles ne seraient pas cliquables). */
 /* PLUS GRANDE QUE LA FIGURE QUI SE LIT : celle-ci s'écrit. C'est elle qu'on
    regarde pendant qu'on tape, et les cases doivent se viser du pouce. */
-.frac-fleches--saisie { font-size: clamp(2rem, 11.5vw, 4rem); }
+/* ET BORNÉE PAR LA HAUTEUR DU PLATEAU : en `vw` seul, elle montait à 4 rem sur
+   tout poste, et à 1366 × 625 (fenêtre non plein écran) « Valider » touchait
+   le bas de l'écran, les aides passaient dessous (audit du 15 décembre). */
+.frac-fleches--saisie { font-size: clamp(2rem, min(11.5vw, 8cqh), 4rem); }
 
 .fe-arc-mot { display: inline-flex; align-items: center; gap: .12em; }
 .fe-signe { font-weight: 800; }
@@ -17511,7 +17553,11 @@ body.en-boite > #app-container { background: none; }
        de la fenêtre. La largeur suit maintenant la hauteur du plateau
        (`100cqh`, le conteneur `plateau`), moins ce qu'il faut à la consigne,
        aux jetons et aux boutons, et au rapport colonnes / rangées. */
-    width: min(100%, 460px, max(200px, calc((100cqh - 250px) * var(--gn-cols) / var(--gn-rows))));
+    /* 330 ET NON 250 (audit du 15 décembre) : à 250, le Kakuro et le
+       Gratte-ciel gardaient encore leur aide sous le bas à 1366 × 768 —
+       consigne de trois lignes, jetons, deux boutons, ligne d'état et aide
+       font 330 px, pas 250. */
+    width: min(100%, 460px, max(200px, calc((100cqh - 330px) * var(--gn-cols) / var(--gn-rows))));
     border-collapse: collapse;
 }
 .gn-cell, .gn-marge {
@@ -18347,6 +18393,14 @@ body.en-boite > #app-container { background: none; }
    ───────────────────────────────────────────────────────────────────────── */
 .pd-layout { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
 .pd-context { text-align: center; max-width: 46ch; }
+/* SUR UN PLATEAU BAS, LE PENDU SE RESSERRE (audit du 15 décembre) : à
+   1366 × 625 hors plein écran, l'aide passait sous le bord. La consigne se lit
+   une fois par mot, pas à chaque lettre : elle reprend une taille de consigne,
+   et les écarts tombent de 14 à 8 px. Le clavier et le mot ne changent pas. */
+@container plateau (max-height: 600px) {
+    .pd-layout { gap: 8px; }
+    .pd-context .game-question { font-size: clamp(1.05rem, 3.4cqh, 1.4rem); margin-bottom: 0; }
+}
 
 .pd-haut {
     display: flex; align-items: center; gap: clamp(8px, 3vw, 24px);
@@ -18701,6 +18755,23 @@ body.en-boite > #app-container { background: none; }
 
 .dg-layout { display: flex; flex-direction: column; align-items: center;
     gap: 12px; width: 100%; }
+/* SUR UN POSTE BAS, LES COMMANDES PASSENT À DROITE DU PLAN. Rémy : « parfois
+   c'est coulé en bas quand c'est pas en plein écran ». MESURÉ à 1366 × 625 :
+   six droites au plancher de 48 px (« tous les axes doivent apparaître à
+   l'écran »), et « Valider » sous le bord. La largeur, elle, ne manquait pas.
+   Le plan garde la colonne de gauche ; l'ordre de marche, les pastilles, la
+   ligne d'état, les boutons et l'aide se rangent à droite. */
+@container plateau (min-width: 900px) and (max-height: 700px) and (min-aspect-ratio: 3/2) {
+    .dg-layout {
+        display: grid; grid-template-columns: minmax(0, 640px) minmax(240px, 320px);
+        column-gap: clamp(20px, 3vw, 40px); row-gap: 10px;
+        justify-content: center; align-content: center; align-items: center;
+    }
+    .dg-layout > * { grid-column: 2; }
+    .dg-layout > .dg-context { grid-column: 1 / -1; justify-self: center; }
+    .dg-layout > .dg-plan { grid-column: 1; grid-row: 2 / span 5; align-self: start; }
+    .dg-layout > .dg-chips { max-width: 320px; }
+}
 .dg-context { text-align: center; max-width: 48ch; }
 
 /* L'ORDRE DE MARCHE GARDE SA PLACE MÊME VIDE : sans `min-height`, tout le
@@ -18916,6 +18987,26 @@ body.en-boite > #app-container { background: none; }
     border-color: var(--primary); color: #fff;
 }
 .ac-pave--large .ac-touche--ok { grid-column: 1 / -1; }
+
+/* SUR UN POSTE BAS, LE PAVÉ PASSE À CÔTÉ DE L'ARBRE. Rémy : « parfois c'est
+   coulé en bas quand c'est pas en plein écran ». MESURÉ à 1366 × 625 : la
+   consigne, l'arbre, la ligne d'état et le pavé empilés poussaient la touche
+   de validation contre le bord et les aides dessous. L'arbre garde sa colonne
+   (sa géométrie se recalcule sur sa largeur, voir arbreCalcul.js), le pavé
+   prend la seconde, les aides restent sous lui. */
+@container plateau (min-width: 900px) and (max-height: 700px) and (min-aspect-ratio: 3/2) {
+    .ac-layout {
+        display: grid; grid-template-columns: minmax(0, 560px) minmax(280px, 380px);
+        column-gap: clamp(24px, 3vw, 48px); justify-content: center; align-items: center;
+        align-content: center; height: 100%;
+    }
+    .ac-layout > * { grid-column: 1; }
+    /* LE PAVÉ ET SES AIDES FONT UN SEUL BLOC : le pavé se pose en bas de
+       la colonne de l'arbre, les aides juste dessous — séparés, « Un indice »
+       flottait à cent pixels de tout. */
+    .ac-layout > .ac-pave { grid-column: 2; grid-row: 1 / 4; align-self: end; }
+    .ac-layout > .hint-bar { grid-column: 2; grid-row: 4 / 6; align-self: start; }
+}
 .ac-touche:disabled { opacity: .5; cursor: default; }
 @media (hover: hover) {
     .ac-touche:not(:disabled):not(.ac-touche--ok):hover { background: var(--bg-hover); }
@@ -19340,6 +19431,40 @@ body.visite-en-cours .modal-overlay > * {
     box-shadow: 0 10px 30px -18px rgb(2 6 23 / .8);
 }
 .pl-decor { display: block; width: 100%; height: auto; }
+/* LA BANDE DES MARCHEURS ne se montre que là où le dessin est trop petit
+   pour ses étiquettes : au téléphone, et sur un poste bas (voir plus bas et
+   pontLampe.js). Ailleurs, les pastilles du dessin se lisent en 13 px. */
+/* LA BANDE SOUS LE DESSIN, dans le même ciel de nuit : quatre boutons
+   de 44 px, le temps en gros — c'est lui qu'on additionne. Celui qui est
+   loin de la lampe pâlit, comme dans le dessin ; celui qui est sur le
+   pont prend le liseré jaune de la lampe. */
+.pl-legende {
+    display: none; gap: 6px; padding: 8px; background: #0b1020;
+}
+.pl-legende-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    flex: 1 1 0; min-height: 44px; min-width: 0; padding: 5px 2px; border-radius: 10px;
+    border: 2px solid rgb(238 242 255 / .18); background: rgb(238 242 255 / .06);
+    color: #eef2ff; font-family: inherit; cursor: pointer;
+}
+.pl-legende-btn i { width: 12px; height: 12px; border-radius: 50%; }
+.pl-legende-btn b { font-size: .8rem; font-weight: 800; line-height: 1.1; }
+.pl-legende-btn span {
+    font-size: .95rem; font-weight: 900; font-variant-numeric: tabular-nums;
+}
+.pl-legende-btn--loin { opacity: .5; }
+.pl-legende-btn--sur { border-color: #fde047; background: rgb(253 224 71 / .16); }
+/* ET SUR UN POSTE BAS AUSSI (balayage du 15 décembre) : la scène s'y règle sur
+   la hauteur (voir .pl-scene), et à 1366 × 625 hors plein écran « 10 min » y
+   retombait à 6 px. Mêmes remèdes qu'au téléphone : la bande se montre, les
+   étiquettes du dessin se taisent. */
+@container plateau (max-height: 700px) {
+    .pl-legende { display: flex; }
+    .pl-min, .pl-nom { display: none; }
+    /* La bande prend 60 px sous le dessin : on les retire de la hauteur que
+       la scène se donne, sinon « Traverser » repasse sous le bord. */
+    .pl-scene { width: min(100%, max(300px, calc((100cqh - 320px) * 1100 / 560))); }
+}
 
 /* LE MARCHEUR EST UNE CIBLE DE DOIGT, et c'est pour cela qu'on ne touche pas
    à sa taille de dessin : à l'échelle de l'écran, sa silhouette fait déjà plus
@@ -19401,7 +19526,11 @@ body.visite-en-cours .modal-overlay > * {
 
 @media (max-width: 767px) {
     .pl-compteur b { font-size: 1.5rem; }
-    .pl-min, .pl-nom { font-size: 19px; }
+    /* LES ÉTIQUETTES DU DESSIN SE TAISENT AU TÉLÉPHONE : même à 19 unités,
+       elles tombaient à 6 px (390 px de large). La bande `.pl-legende`, sous
+       la scène, les redit en 13 à 15 px ; la pastille de couleur reste sous
+       chaque marcheur, et c'est elle qui fait le lien avec la bande. */
+    .pl-min, .pl-nom { display: none; }
     /* TROIS BOUTONS NE TIENNENT PAS SUR UNE LIGNE DE 366 PX (audit visuel du
        15 décembre) : « Traverser » sortait de l'écran, de 298 à 415 px, et
        « Voir un exemple » se cassait en trois lignes. Le geste du jeu passe
@@ -19409,6 +19538,7 @@ body.visite-en-cours .modal-overlay > * {
     .pl-actions { width: 100%; flex-wrap: wrap; }
     .pl-btn { flex: 1 1 0; min-width: 0; padding-inline: 10px; }
     .pl-btn--fort { order: -1; flex-basis: 100%; }
+    .pl-legende { display: flex; }
 }
 
 /* L'ANIMATION DES MARCHEURS — voir js/core/activities/pontLampe.js.

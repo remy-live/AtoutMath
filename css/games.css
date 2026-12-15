@@ -209,6 +209,11 @@
 /* Pour les relatifs, l'ordre est inverse : le produit d'abord, la question
    dessous — c'est le calcul qu'on regarde, la question ne change jamais. */
 .game-question .rel-q { margin: .3em 0 0; }
+/* UNE CONSIGNE D'UN MOT SE POSE À CÔTÉ DU CALCUL, pas dessus. Rémy :
+   « ça va à la ligne, je n'aime pas ça ». Le mot garde sa petite taille et
+   sa couleur effacée ; il s'aligne sur la ligne de base du calcul. */
+.game-question--enligne .lit-consigne { display: inline; margin: 0 .4em 0 0; }
+.game-question--enligne .lit-expr { display: inline-block; }
 
 /* LE SYMBOLE D'UN PRÉFIXE EST UNE ÉTIQUETTE, pas un mot.
    « Le symbole n se lit comment ? » : le n se perd dans la phrase, et l'on ne

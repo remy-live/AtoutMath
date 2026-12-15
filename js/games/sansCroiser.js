@@ -74,7 +74,14 @@ class SansCroiser extends BaseGame {
                     flex: 1 0 auto; width: 100%; min-height: min(72cqw, 380px, 56cqh);
                     display: flex; align-items: center; justify-content: center;
                 }
-                .sx-svg { width: 100%; height: 100%; max-width: 620px; touch-action: none; cursor: crosshair; }
+                /* ET LA FIGURE NE DÉPASSE PAS CE QUI RESTE DE HAUTEUR. Audit
+                   du 15 décembre, 1366 × 625 hors plein écran : le cadre carré
+                   prenait ses 620 px de large, donc de haut, et passait sous
+                   le bas de la fenêtre avec les boutons. « 100cqh » est la
+                   hauteur de .sx-wrap (conteneur « size ») ; 210 px vont au
+                   titre, à la consigne, aux boutons et au message. */
+                .sx-svg { width: 100%; height: 100%; max-width: 620px; max-height: max(240px, calc(100cqh - 210px));
+                    touch-action: none; cursor: crosshair; }
 
                 .sx-cadre { fill: var(--bg-panel); stroke: var(--text-main); stroke-width: .7; }
                 .sx-carre { stroke: var(--text-main); stroke-width: .5; }

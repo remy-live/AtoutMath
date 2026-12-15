@@ -123,6 +123,13 @@ export function mount(container, session) {
                         <g data-gens></g>
                         <g data-lampe></g>
                     </svg>
+                    <!-- AU TÉLÉPHONE, LES NOMS ET LES TEMPS SONT REDITS EN BAS DE
+                         LA SCÈNE, en vrais boutons. MESURÉ à 390 px : la scène,
+                         large de 1100 unités, tombe à un tiers, et « 10 min »
+                         s'y lisait en 6 px — le chiffre même dont dépend tout
+                         le raisonnement. Les pastilles du dessin restent ; la
+                         feuille de style montre cette bande sous 768 px. -->
+                    <div class="pl-legende" data-legende></div>
                 </div>
                 <div class="pl-compteur">
                     <b data-minutes>0 min</b>
@@ -234,6 +241,21 @@ export function mount(container, session) {
                     <circle cx="30" cy="-74" r="13" fill="#0b1020" opacity=".82"/>
                     <text x="30" y="-69" text-anchor="middle" class="pl-fleche">↩</text></g>` : ''}`;
         });
+        // LA BANDE DU TÉLÉPHONE : un bouton par marcheur, rangé dans l'ordre
+        // du dessin. Un attribut À ELLE (`data-pion-l`), et non `data-pion` :
+        // la sonde `tools/pontAuDoigt.mjs` clique `[data-pion="0"]`, et un
+        // crochet qui désigne deux éléments prend le premier sans rien dire.
+        const legende = container.querySelector('[data-legende]');
+        if (legende) {
+            legende.innerHTML = item.meta.marcheurs.map((m, i) => {
+                const habit = habitDe(i, { lent: i === lent, sac: i === 1 });
+                const etat = ou[i] === 'pont' ? 'sur' : (ou[i] === lampe ? 'eclaire' : 'loin');
+                const ouEst = ou[i] === 'pont' ? 'sur le pont' : (ou[i] === 'g' ? 'à gauche' : 'à droite');
+                return `<button type="button" class="pl-legende-btn pl-legende-btn--${etat}" data-pion-l="${i}"
+                    aria-label="${m.nom}, ${m.minutes} min, ${ouEst}" aria-pressed="${ou[i] === 'pont'}">
+                    <i style="background:${habit.corps}"></i><b>${m.nom}</b><span>${m.minutes} min</span></button>`;
+            }).join('');
+        }
         // LA LAMPE SUIT CE QUI EST SUR LE PONT, sinon elle attend sur sa rive.
         const dessus = surLePont();
         const pos = dessus.length
@@ -265,9 +287,9 @@ export function mount(container, session) {
         if (!scene) return;
         const prendre = (e) => {
             if (fini || destroyed || enRoute || session.locked) return;
-            const el = e.target.closest ? e.target.closest('[data-pion]') : null;
+            const el = e.target.closest ? e.target.closest('[data-pion], [data-pion-l]') : null;
             if (!el) return;
-            const i = Number(el.dataset.pion);
+            const i = Number(el.dataset.pion ?? el.dataset.pionL);
             if (ou[i] === 'pont') {
                 ou[i] = lampe;
                 peindre();

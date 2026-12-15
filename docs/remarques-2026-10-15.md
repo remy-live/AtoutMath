@@ -15711,3 +15711,71 @@ Rémy a choisi, devant les cinq dessins de boutons-réponses posés côte à cô
 Les jeux à plateau gardent leurs propres pièces : un jeu de dames ne se joue pas avec des boutons de QCM.
 
 **Regardé** au téléphone : Additions, Identités remarquables, PGCD, Réflexe des signes, Histoires en pagaille.
+
+### 189. « Qu'on soit tranquille », et un pavé à la mesure de sa question — 15 décembre
+
+> « corrige tout ce qui doit être corrigé qu'on soit tranquille »
+
+Puis, sur une capture de « Diviser des relatifs » à l'ordinateur :
+
+> « ca va à la ligne, je n'aime pas ca. Comment peut on faire pour que le clavier soit pas disproportionné par rapport à la question »
+
+**Le pavé et sa question (v1420).**
+- « Calcule. » se pose sur la ligne du calcul, et non plus seul au-dessus (`game-question--enligne`). La consigne ne passe à la ligne que si la place manque vraiment.
+- **Un défaut trouvé en chemin.** La marge de l'énoncé au téléphone était un pourcentage d'un parent dimensionné par son contenu ; le calcul se réglait sur lui-même. Mesuré : « Calcule. (−42) ÷ 6 » tenait dans 173 px sur un plateau de 366. Elle est maintenant en `cqw`.
+- **Au poste, sans figure, les deux côtés se rééquilibrent.** Le calcul grandit avec la hauteur du plateau ; le boîtier du pavé passe de 318 à 276 px de large, et ses touches sont plafonnées à 60 px de haut, 44 au moins.
+
+  | Format | Calcul avant | Calcul après | Touche avant | Touche après |
+  | --- | --- | --- | --- | --- |
+  | 1366 × 625 | 27 px | 44 px | 80 × 44 | 80 × 44 |
+  | 1366 × 768 | 34 px | 56 px | 93 × 56 | 79 × 45 |
+  | 1920 × 1080 | 45 px | 64 px | 85 × 91 | 71 × 60 |
+
+  « Un indice » et « Montre-moi » restent côte à côte.
+
+**Lu au téléphone, enfin lisible.**
+
+| Exercice | Avant | Après | Comment |
+| --- | --- | --- | --- |
+| Le Pont et la lampe | 6 px | 12 px | Une bande de quatre boutons sous la scène redit noms et temps ; on y touche aussi les marcheurs |
+| La Balance des équations | 7,2 px | ≈ 10 px | Opérations en 18 px dans des boutons de 44 ; journal en 14 px ; poids du dessin agrandis |
+| Repère et droites de Seconde | 7,3 px | 11,3 px | Les « 1 » des unités en 17 |
+| Fonctions de référence | 8,9 px | 12 px | Idem |
+| Quel graphique pour quelle fonction | 7,7 px | — | Graduations en 13, une sur deux dès huit carreaux |
+| Milli, Kilo, Méga (tableau) | 7,4 px | 11,5 px | En-tête large de 14 px au téléphone |
+
+**Plus rien de coulé à 1366 × 625.**
+- **Par combien ?** : la fraction à flèches est bornée par la hauteur du plateau.
+- **L'Arbre de calculs** et **le Dessin gradué** : sur un poste bas, le pavé, ou les commandes, passent à côté du dessin.
+- **Dessin gradué, un vrai défaut.** Une place négative (le plan commence déjà sous le bord) se lisait « hors navigateur, rien ne contraint ». Les droites reprenaient alors leur plus grand écart, 96 px, au moment où la place manquait le plus : quatre droites visibles sur six. Elles se resserrent maintenant au plancher de 48 px, et les six se voient.
+- **Kakuro, Gratte-ciel, Relier sans croiser** : la grille ou le cadre réservent la place de leurs boutons.
+- **Le Pendu** se resserre sous 600 px de plateau.
+
+**Laissé.** Ces défauts tiennent au jeu lui-même :
+- les petites cases des grilles (mots croisés, échecs, dames, quadrillages) ;
+- les en-têtes de « La virgule qui se décale » au téléphone : huit colonnes de 42 px, et « centièmes » n'y tient pas en plus grand ;
+- la liste des indices du Jardin au téléphone, qui défile sous la grille.
+
+**Et le partage du Chat Géomètre.**
+
+> « regarde si je met 13 ou 12 questions »
+
+À 13 questions, chacune des 13 figures avait la sienne. À 12, quatre figures en avaient trois et les neuf autres aucune.
+
+Le bouton « Tout, à parts égales » vidait le partage, ce qui rendait la main à la règle « rester en bas plus longtemps » (remarque antérieure, juste pour un escalier de notions). Il écrit maintenant `egal` : un partage égal, qui se refait quand on change le nombre de questions.
+
+Douze questions donnent 1, 1, … 1, 0. Une épreuve neuve (`tests/partageEgal.test.mjs`) a été vue tomber avant la correction. Sans geste du professeur, le partage par défaut ne change pas.
+
+**Balayage complet d'après, aux quatre formats (335 exercices)** :
+
+| Mesure | Avant | Après |
+| --- | --- | --- |
+| Coulés à 1366 × 625 | 23 | 8 |
+| Coulés à 1366 × 768 | 11 | 3 |
+| Décentrés à 1366 × 625 | 55 | 25 |
+| Décentrés à 1366 × 768 | 55 | 23 |
+| Textes sous 11,5 px au téléphone | 84 | 76 |
+
+Le reste des coulés tient surtout à « L'épreuve » (longue par nature), aux jeux d'arcade et au Jardin au téléphone.
+
+**Ce que le balayage a fait reculer, et sa correction.** La bande lisible du Pont et la lampe se montre aussi sur un poste bas : la scène s'y règle sur la hauteur, et « 10 min » y retombait à 6 px.

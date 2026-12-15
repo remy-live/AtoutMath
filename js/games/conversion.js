@@ -134,6 +134,17 @@ class Conversion extends BaseGame {
                 .cv-nom, .cv-vaut { font-weight: 500; white-space: nowrap;
                                     font-size: .82em; line-height: 1.25; }
                 .cv-vaut { color: var(--primary-texte); }
+                /* AU TÉLÉPHONE, L'EN-TÊTE D'UNE UNITÉ COUVRE TROIS COLONNES
+                   (78 px) : il a la place d'un corps qu'on lit. Audit visuel
+                   du 15 décembre : « mégawatt » y tombait à 7,4 px, parce que
+                   le plancher de 9 px de l'en-tête large, réduit à .82, était
+                   pensé pour quatorze colonnes d'aire. Le symbole passe à
+                   14 px, le nom et la valeur à 11,5 ; « 1 000 000 W » y tient
+                   encore sur une ligne. */
+                @container (max-width: 520px) {
+                    .cv-large .cv-table th { font-size: 14px; }
+                    .cv-large .cv-nom, .cv-large .cv-vaut { font-size: 11.5px; }
+                }
 
                 /* Le chiffre posé, et le fantôme pendant le glissement. */
                 .cv-chiffre { color: var(--text-main); }
