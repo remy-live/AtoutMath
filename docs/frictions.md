@@ -9648,3 +9648,24 @@ deux** — 19 novembre
 - **Ce qui a coûté** : dix minutes de harnais réussi (npm, API, bout en bout), puis un plantage `EISDIR` au calcul de l'empreinte — aucun verdict, et tout à relancer. Et `livrer.sh`, qui prend `git status`, aurait ajouté les trois dépôts au commit.
 - **Combien de fois** : |
 - **Ce qui manque** : fermé tout de suite — `.claude/worktrees/` dans `.gitignore`, et l'empreinte saute les dossiers.
+
+## Les mesures de visibilité de la sonde ne traversent pas une racine d'ombre — 15 décembre
+
+- *Ce que je voulais faire* — vérifier qu'après un trajet raté, le bouton « Revenir » de L'Ascenseur des relatifs se voit sans faire défiler son panneau.
+- *Ce qui a coûté* — `s.vu`, `s.doitSeVoir` et `s.doitExister` passent par `document.querySelector` : un crochet dans la racine d'ombre du jeu (Orbe-Canon, Labyrinthe, Ascenseur) ne désigne « RIEN ». Il a fallu réécrire à la main l'`elementFromPoint` dans `shadowRoot` — et c'est cette mesure-là qui a trouvé le bouton caché sous le pli à 1366 × 768 comme à 390 × 844.
+- *Combien de fois* — I
+- *Ce qui manque* — que les crochets de la sonde acceptent un hôte d'ombre (`'.asc-hote >> #ascReessayer'`, comme Playwright), et que `vu` interroge `elementFromPoint` de la bonne racine.
+
+## Le scratchpad est partagé entre agents parallèles : un fichier de paires d'un autre a été appliqué — 15 décembre
+
+- *Ce que je voulais faire* — inscrire La Forge des proportions (codes, index, épreuve) avec `tools/remplacer.mjs --depuis p3.json`.
+- *Ce qui a coûté* — le `cat > p3.json` avait sauté (commande précédente en échec, chaîne `&&`) ; un `p3.json` laissé dans le même scratchpad par un AUTRE agent a été appliqué à ma copie, et a inséré 29 lignes étrangères dans `js/data/numeration.js`. Vu par hasard dans la sortie, réparé à la main.
+- *Combien de fois* — I
+- *Ce qui manque* — que `remplacer.mjs --depuis` refuse (ou au moins signale) un fichier de paires plus vieux que la session, ou qui vise un fichier qu'aucune paire de la commande n'annonçait ; en attendant, écrire ses paires dans `tools/tmp/<tâche>/` de SA copie, jamais dans le scratchpad commun.
+
+## Le code dicté « imposé » peut être hors alphabet — 15 décembre
+
+- *Ce que je voulais faire* — donner à La Forge des proportions le code « FO » demandé.
+- *Ce qui a coûté* — un aller-retour avec `nouvelExercice.mjs` : le O n'est pas dans l'alphabet des codes, et FH était le seul « F » encore libre.
+- *Combien de fois* — I
+- *Ce qui manque* — que `node tools/nouvelExercice.mjs --codes F` liste les codes libres qui commencent par une lettre, pour proposer un code valable AVANT de l'imposer.

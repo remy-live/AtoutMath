@@ -1294,6 +1294,21 @@ const legacy = [
     // une clé calculée (ou forgée au chaudron) qui vaut son nombre ; six,
     // c'est l'initiation entière, en dix minutes environ. Rien au carnet.
     ['labyrinthe-runique', 'Le Labyrinthe des Clés Runiques', 'labyrintheRunique', 'engineLabyrintheRunique', 'porte', 6],
+    // L'ALCHIMISTE DES FRACTIONS SE COMPTE EN POTIONS. Une potion, c'est un
+    // trait doré atteint exactement, en deux ou trois versements additionnés
+    // au dénominateur commun ; six, c'est un quart d'heure environ. Une
+    // potion qui déborde se reprend (annuler, vider) : elle ne remonte qu'une
+    // fois, réussie, et rien ne va au carnet.
+    ['alchimiste-fractions', 'L\'Alchimiste des fractions', 'alchimisteFractions', 'engineAlchimisteFractions', 'potion', 6],
+    // L'ASCENSEUR DES RELATIFS SE COMPTE EN CLÉS. Une clé, c'est un trajet
+    // choisi (ou une arrivée prévue) qui tombe juste ; huit, c'est une dizaine
+    // de minutes avec les trajets ratés qu'on recommence.
+    ['ascenseur-relatifs', 'L\'Ascenseur des relatifs', 'ascenseurRelatifs', 'engineAscenseurRelatifs', 'clé', 8],
+    // LA FORGE DES PROPORTIONS SE COMPTE EN COMMANDES. Une commande, c'est
+    // un tableau entier — quatre à six cases, et la colonne de la commande
+    // juste ; cinq, c'est un quart d'heure de proportionnalité. Ses cases
+    // fausses vont au carnet, marquées partielles (voir games/forgeProportions.js).
+    ['forge-proportions', 'La Forge des proportions', 'forgeProportions', 'engineForgeProportions', 'commande', 5],
     ['tetris', 'La Chute des Nombres', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],
@@ -1604,6 +1619,18 @@ const SANS_NOTE = [
     // refusée par la porte, on en essaie une autre ; seules les portes
     // ouvertes remontent.
     'labyrinthe-runique',
+    // L'ALCHIMISTE DES FRACTIONS NON PLUS : une potion qui déborde se
+    // reprend jusqu'au trait ; seules les potions réussies remontent, donc en
+    // « ratio » tout élève qui joue aurait 20.
+    'alchimiste-fractions',
+    // L'ASCENSEUR DES RELATIFS NON PLUS : un trajet raté se recommence
+    // jusqu'à la clé. Il va au carnet comme un PAS de la question (`partiel`),
+    // et chaque question finit réussie — en « ratio », tout élève aurait 20.
+    'ascenseur-relatifs',
+    // LA FORGE DES PROPORTIONS NON PLUS : une case fausse s'explique et se
+    // reprend, la commande finit toujours forgée ; seules les commandes
+    // forgées font avancer l'étape. En « ratio », tout élève aurait 20.
+    'forge-proportions',
     // ── LES QUATRE JEUX DE CLASSE NE SE NOTENT PAS ────────────────────────
     //
     // Une partie n'est pas une série de questions. On y marque des points en

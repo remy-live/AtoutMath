@@ -15914,3 +15914,17 @@ Reste le lot 3 : décors, sons, carte, dalles, clé joker, « Sans erreur ».
    - **une seule consigne, en gros** : « Place A sur la droite 2, à l'abscisse 2 », et dessous, en petit, « Touche la droite, ou glisse la pastille ». La consigne générale, qui disait la même chose, ne s'affiche plus ; elle reste pour la voix et le papier ;
    - **la droite à viser ressort** : plus épaisse, en couleur, son numéro dans un rond. Il fallait sinon compter les petits numéros gris de cinq droites identiques ;
    - **chaque pastille porte son nombre** (A 5, B 2…) : on voit d'un coup d'œil ce qui reste à faire. Une écriture longue (en mots, en calcul) reste dans la consigne.
+
+## 197. Trois jeux neufs : l'Alchimiste, l'Ascenseur, la Forge — 15 décembre
+
+> « et pour les jeux fais tout »
+
+Trois des quatre jeux des maquettes entrent au catalogue, chacun dans sa racine d'ombre, avec ses règles dans un module pur et ses épreuves vues tomber.
+
+1. **L'Alchimiste des fractions** (`frac-alchimiste`, code XC) : verser des fioles (1/2, 3/8…) jusqu'au trait doré, en additionnant au dénominateur commun. Une potion qui déborde se reprend. Compte en potions (6 par défaut).
+2. **L'Ascenseur des relatifs** (`num-ascenseur-relatifs`, code XD) : un ascenseur de −10 à +5, des boutons « +2 », « −5 »… Il faut choisir le trajet qui mène à la clé, ou prévoir l'étage d'arrivée. Un trajet raté va au carnet comme un pas de la question. Compte en clés (8).
+3. **La Forge des proportions** (`calc-forge-proportions`, code **FH**) : un tableau de proportionnalité à remplir colonne par colonne. Quatre chemins sont possibles : par un multiple, par l'unité, par une colonne intermédiaire ou avec le coefficient. L'erreur « ajouter l'écart » est reconnue et nommée. Compte en commandes (5). « FO » était prévu, mais le O est hors de l'alphabet des codes dictés.
+4. Aucun des trois n'est noté sur 20 (`SANS_NOTE`) : seules les réussites remontent, donc en « ratio » tout élève qui joue aurait 20.
+5. **La Balance des Runes reste de côté** : elle double « La Balance des Équations » (`alg-balance`), déjà au catalogue. À toi de dire si tu la veux en variante.
+
+Mesuré : les trois s'ouvrent au poste (1366 × 768) et au téléphone (390 × 844) sans erreur de page ni fenêtre native. Pour chaque jeu, une partie entière a été jouée au navigateur, erreurs comprises, et ce qui remonte à la séance a été vérifié.

@@ -202,8 +202,11 @@ test('COMBIEN, EXACTEMENT', () => {
     // Le quarante-cinquième est Orbe-Canon (15 décembre) : seuls ses éclats
     // remontent, rien au carnet — en « ratio », tout élève qui joue aurait 20.
     // Le quarante-sixième est le Labyrinthe des Clés Runiques (même jour) :
-    // seules les portes ouvertes remontent.
-    assert.equal(sans.length, 46, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
+    // seules les portes ouvertes remontent. Les quarante-septième à
+    // quarante-neuvième sont l'Alchimiste des fractions, l'Ascenseur des
+    // relatifs et la Forge des proportions : seules les potions, les clés et
+    // les commandes réussies remontent.
+    assert.equal(sans.length, 49, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
     assert.ok(sans.some(e => e.id === 'calc-micro-defis'), 'Micro-Défis doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-bomber-math'), 'Bomber-Math doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-divi-bulles'), 'Divi-Bulles doit être sans note');

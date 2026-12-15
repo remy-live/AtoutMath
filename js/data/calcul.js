@@ -4090,6 +4090,40 @@ export const calculExercises = [
         instruction: "Touche une case bleue, tape le nombre au pavé, puis ✓. La colonne surlignée en jaune est complète : c'est elle qui donne le lien entre les deux lignes. Le piège à éviter : compléter en ajoutant l'écart d'une colonne à l'autre. Dans un tableau de proportionnalité, on passe d'une ligne à l'autre en MULTIPLIANT, toujours par le même nombre. Appuie sur « Montrer le lien » pour faire apparaître ce coefficient — et la valeur pour 1, qui est l'autre chemin."
     },
     {
+        // LA FORGE DES PROPORTIONS — maquette validée par Rémy
+        // (tools/tmp/maquette-4-forge.png). Le même tableau que l'exercice
+        // ci-dessus, mais on le remplit EN SUIVANT UN CHEMIN : les flèches
+        // « ÷ 2 », « × 3 » au-dessus des colonnes disent ce qu'on fait, et la
+        // même opération vaut pour toute la colonne. Une question = une
+        // commande forgée. Règles : js/core/forgeProportions.js ; écran :
+        // js/games/forgeProportionsMoteur.js.
+        id: 'calc-forge-proportions', title: 'La Forge des proportions',
+        cree: '2026-12-15',
+        activityId: 'forge-proportions',
+        skills: ['num.proportion.tableau', 'num.probleme.proportion'],
+        params: { niveau: 'intermediaire' },
+        paramSchema: [
+            {
+                id: 'niveau', type: 'select', label: 'Le chemin', default: 'intermediaire',
+                aide: 'Par quelle colonne on passe : un multiple (× 3), l\'unité (÷ 4 puis × 6), une colonne '
+                    + 'intermédiaire (4 → 2 → 6), ou le coefficient décimal de chaque ligne (× 1,5).',
+                options: [
+                    { value: 'multiple', label: 'Par un multiple (× 2, × 3…)' },
+                    { value: 'unite', label: 'Par l\'unité (÷ 4 puis × 6)' },
+                    { value: 'intermediaire', label: 'Par une colonne intermédiaire (4 → 2 → 6)' },
+                    { value: 'coefficient', label: 'Avec le coefficient (× 1,5)' }
+                ]
+            }
+        ],
+        motsClefs: ['proportionnalité', 'tableau', 'forge', 'recette', 'coefficient', 'unité',
+            'multiple', 'colonne', 'boucliers'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.PROBLEMES],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME]
+        },
+        instruction: "Le parchemin donne la recette ; la commande dit combien de boucliers forger. Complète le tableau colonne par colonne avec le pavé : touche une case, tape le nombre, puis ✓. Touche une flèche pour écrire ce que tu fais (÷ 2, × 3) : c'est la même opération sur toute la colonne. Une case juste devient verte ; une case fausse s'explique, et tu la reprends. Quand toute la colonne de la commande est juste, le bouclier est forgé."
+    },
+    {
         // LES POURCENTAGES, DANS L'ORDRE QUE RÉMY A DICTÉ.
         //
         // « Calculer une réduction, calculer une augmentation, se rendre compte

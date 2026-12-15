@@ -178,6 +178,8 @@ export const CODES_EXERCICES = {
     'calc-bubble-math':           'BU',   // BUbble Math — BL était pris
     'calc-orbe-canon':            'ZB',   // Zone des Billes (Orbe-Canon) — tous les O sont interdits
     'calc-labyrinthe-runique':    'KL',   // Clés du Labyrinthe (runique) — LR et RU étaient pris
+    'num-ascenseur-relatifs':     'XD',   // L'Ascenseur des relatifs — code imposé
+    'calc-forge-proportions':     'FH',   // Forge, Haut-fourneau — FO était voulu, mais le O est hors de l'alphabet ; FH est le seul F libre
     'calc-tetris':                'MH',   // La Chute des Nombres (ex-Math Tetris)
     'calc-vault':                 'CF',   // Le Coffre-Fort
     'calc-duel':                  'DT',   // Duel des Tables (à deux)
@@ -242,6 +244,7 @@ export const CODES_EXERCICES = {
     'frac-samurai':               'SF',   // Le Samouraï des Fractions
     'frac-astro-simplif':         'FS',   // Fractions Simplifiées — « AS » est déjà pris
     'frac-pizza':                 'PZ',   // La Pizzeria des Fractions
+    'frac-alchimiste':            'XC',   // l'alchimiste : « AF » et « AC » pris, code imposé
     'frac-lire':                  'LF',   // Lis la Fraction
     'dec-compare':                'DD',   // Décimaux en Duel
     'geo-inegalite-triangulaire': 'TX',   // le Triangle eXiste-t-il ? (15 décembre)

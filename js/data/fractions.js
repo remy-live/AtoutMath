@@ -673,5 +673,45 @@ export const fractionsExercises = [
             niveaux: [TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
         },
         instruction: "Sept marches, et les trois premières ne divisent pas une seule fois. Diviser par une fraction demande DEUX gestes — retourner le diviseur, puis multiplier — et l'élève qui se trompe rate presque toujours le premier : il retourne la mauvaise fraction, ou les deux. Le temps A ne fait donc que retourner. « L'inverse d'un entier » y a sa marche à lui, parce que c'est le piège du chapitre : on sait retourner 3/5 et on bloque devant 4, faute de voir la fraction — il faut d'abord lire 4 comme 4/1. Le temps B divise, dans l'ordre : par un entier, par une fraction, puis un entier par une fraction — et là le résultat est plus GRAND que le nombre de départ, ce qui surprend et doit surprendre. Aucun résultat ne se simplifie : 8/12 et 2/3 sont tous les deux justes, et un logiciel qui en choisit un compte faux la moitié des élèves qui ont raison."
+    },
+    {
+        // L'ALCHIMISTE DES FRACTIONS — la maquette validée par Rémy
+        // (tools/tmp/maquette-2-alchimiste.png). On verse des petites fioles
+        // dans une grande fiole graduée jusqu'à un trait doré : l'addition de
+        // fractions dont les dénominateurs sont MULTIPLES l'un de l'autre,
+        // faite au geste et écrite en colonnes à chaque versement. Les règles
+        // (potion toujours solvable, somme exacte en entiers) :
+        // js/core/alchimisteFractions.js ; l'écran : js/games/alchimisteFractionsMoteur.js.
+        id: 'frac-alchimiste', title: 'L\'Alchimiste des fractions',
+        cree: '2026-12-15',
+        activityId: 'alchimiste-fractions',
+        skills: ['num.frac.denominateur-commun', 'num.frac.add-meme-denom'],
+        params: { niveau: 'moities', reutiliser: 'non' },
+        paramSchema: [
+            {
+                id: 'niveau', type: 'select', label: 'Les fioles', default: 'moities',
+                aide: 'Les dénominateurs d\'une potion sont toujours multiples l\'un de l\'autre. Mélangés : quarts, sixièmes, huitièmes, dixièmes ou douzièmes, une seule famille par potion.',
+                options: [
+                    { value: 'moities', label: 'Moitiés et quarts (2, 4, 8)' },
+                    { value: 'tiers', label: 'Tiers et sixièmes (3, 6, 12)' },
+                    { value: 'melanges', label: 'Mélangés (2 à 12)' }
+                ]
+            },
+            {
+                id: 'reutiliser', type: 'select', label: 'Une fiole peut servir plusieurs fois', default: 'non',
+                aide: 'Non : une fiole versée reste vide. Oui : elle se reverse, et 1/4 + 1/4 devient possible.',
+                options: [
+                    { value: 'non', label: 'Non' },
+                    { value: 'oui', label: 'Oui' }
+                ]
+            }
+        ],
+        motsClefs: ['alchimiste', 'potion', 'fioles', 'addition', 'additionner', 'dénominateur commun',
+            'dénominateur multiple', 'même dénominateur', 'fraction', 'graduation', 'jeu'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.FRACTIONS],
+            niveaux: [TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME]
+        },
+        instruction: "Une grande fiole graduée porte un trait doré : verse les petites fioles de l'étagère pour l'atteindre EXACTEMENT. Touche une fiole (ou tape son numéro) : elle se verse, le niveau monte, et le panneau « Ton mélange » écrit la somme, mise au même dénominateur — 1/2 + 1/4 = 2/4 + 1/4 = 3/4. Si tu dépasses le trait, la potion déborde et l'on t'explique pourquoi : annule le dernier versement, ou vide la fiole et recommence. Chaque potion a au moins une solution avec les fioles offertes."
     }
 ];

@@ -923,6 +923,35 @@ export const numerationExercises = [
         instruction: "Un nombre relatif, c'est une POSITION. L'addition, c'est un DÉPLACEMENT : compte les crans, n'additionne pas les distances. Le réglage « Niveau » choisit le modèle — l'ascenseur, le thermomètre, les pastilles qui s'annulent, ou l'écriture (+3) + (−5) — ou les enchaîne tous."
     },
     {
+        // L'ASCENSEUR DES RELATIFS — la maquette validée par Rémy
+        // (tools/tmp/maquette-3-ascenseur.png). L'ascenseur de « Nombres
+        // Relatifs » DEMANDE un résultat ; celui-ci fait CHOISIR un
+        // déplacement pour atteindre un étage, puis le montre : la cage part,
+        // et l'on voit si elle tombe juste. Les règles :
+        // js/core/ascenseurRelatifs.js ; l'écran : js/games/ascenseurRelatifsMoteur.js.
+        id: 'num-ascenseur-relatifs', title: 'L\'Ascenseur des relatifs',
+        cree: '2026-12-15',
+        activityId: 'ascenseur-relatifs',
+        skills: ['num.relatifs.somme', 'num.relatifs.sens'],
+        params: { niveau: 'un' },
+        paramSchema: [
+            {
+                id: 'niveau', type: 'select', label: 'Le trajet', default: 'un',
+                aide: 'Un ou deux boutons pour atteindre la clé, prévoir l\'étage d\'arrivée, ou des boutons qui soustraient, comme − (−3).',
+                options: [
+                    { value: 'un', label: 'Un bouton (le bon parmi quatre)' },
+                    { value: 'deux', label: 'Deux boutons à enchaîner' },
+                    { value: 'prevoir', label: 'Prévoir l\'arrivée' },
+                    { value: 'soustraction', label: 'Avec soustraction, − (−3)' }
+                ]
+            }
+        ],
+        motsClefs: ['ascenseur', 'étages', 'donjon', 'clé', 'déplacement', 'relatifs',
+            'somme', 'soustraction', 'opposé', 'négatifs'],
+        tags: { chemin: [D, REL], niveaux: [CINQUIEME, QUATRIEME] },
+        instruction: "La cage est à un étage, la clé à un autre. Choisis le bouton qui l'y emmène AVANT de partir : le calcul s'écrit, −2 + (−3) = −5, et la cage descend étage par étage. Un bouton est un DÉPLACEMENT, pas un étage. Si elle ne tombe pas juste, la coupe montre où elle est allée, et tu recommences."
+    },
+    {
         id: 'num-dictee',
         jeu: false, title: 'Dictée de Grands Nombres',
         cree: '2026-08-10',
