@@ -244,8 +244,12 @@ export function ouvrirLePlateau(o = {}) {
     // les rouvre pas pendant les secondes où le serveur les montre encore.
     const reponsesEclair = new Map();
     const eclairsFermes = new Set();
-    // LA DERNIÈRE QUESTION VUE PAR LE PROFESSEUR : qui a répondu, qui a trouvé.
-    let eclairVu = null;
+    // LES QUESTIONS VUES PAR LE PROFESSEUR : qui a répondu, qui a trouvé.
+    let eclairsVus = [];
+    // LE GEL EN COURS, s'il y en a un : quelle équipe, jusqu'à quand.
+    let gel = null;
+    // CE QUE LE PROFESSEUR POSE EN TOUCHANT UNE CASE : une étoile ou un gel.
+    let sorteDuBonus = 'points';
 
     // ── L'ÉCRAN ──────────────────────────────────────────────────────────
     const voile = document.createElement('div');
@@ -289,10 +293,19 @@ export function ouvrirLePlateau(o = {}) {
             <!-- LA QUESTION ÉCLAIR DU PROFESSEUR, au-dessus de la manette :
                  on la lit sans quitter le terrain des yeux. -->
             <div class="pdn-eclair" data-eclair hidden></div>
+            <!-- LE GEL EN COURS, dit en mots : un élève figé sans explication
+                 croit l'application cassée. -->
+            <div class="pdn-gel" data-gel hidden></div>
             <!-- ET, CHEZ LE PROFESSEUR, CE QU'IL PEUT Y FAIRE. -->
             <div class="pdn-prof" data-prof hidden>
-                <span class="pdn-prof-aide">Touchez une case pour y poser un bonus
-                    <span class="pdn-bonus pdn-bonus--legende">★</span></span>
+                <span class="pdn-prof-aide">Touchez une case pour y poser&nbsp;:</span>
+                <span class="pdn-prof-sortes" role="group" aria-label="Ce qu'on pose">
+                    <button type="button" class="pdn-prof-sorte pdn-prof-sorte--actif"
+                        data-sorte="points" aria-pressed="true">★ +20</button>
+                    <button type="button" class="pdn-prof-sorte" data-sorte="gel"
+                        aria-pressed="false" title="Celui qui le ramasse fige l'équipe d'en face"
+                        >❄ Gel</button>
+                </span>
                 <button type="button" class="pdn-prof-btn" data-eclair-poser
                     >⚡ Question éclair</button>
                 <div class="pdn-prof-eclair" data-prof-eclair></div>
@@ -360,9 +373,10 @@ export function ouvrirLePlateau(o = {}) {
         for (const b of bonus) {
             if (b.x < 0 || b.y < 0 || b.x >= plateau.largeur || b.y >= plateau.hauteur) continue;
             const c = caseEn(b.x, b.y);
-            c.classList.add('pdn-case--bonus');
-            c.insertAdjacentHTML('beforeend',
-                `<span class="pdn-bonus" title="Bonus du professeur">★<small>+${b.valeur}</small></span>`);
+            c.classList.add(b.sorte === 'gel' ? 'pdn-case--gel' : 'pdn-case--bonus');
+            c.insertAdjacentHTML('beforeend', b.sorte === 'gel'
+                ? `<span class="pdn-bonus pdn-bonus--gel" title="Gel : l'équipe d'en face est figée">❄<small>${b.valeur}&nbsp;s</small></span>`
+                : `<span class="pdn-bonus" title="Bonus du professeur">★<small>+${b.valeur}</small></span>`);
         }
     };
 
@@ -392,6 +406,16 @@ export function ouvrirLePlateau(o = {}) {
         if (o.surLaCase || o.surLEclair) {
             el('[data-prof]').hidden = false;
             el('[data-eclair-poser]').onclick = () => { if (o.surLEclair) o.surLEclair(); };
+            voile.querySelectorAll('[data-sorte]').forEach((b) => {
+                b.onclick = () => {
+                    sorteDuBonus = b.dataset.sorte === 'gel' ? 'gel' : 'points';
+                    voile.querySelectorAll('[data-sorte]').forEach((x) => {
+                        const actif = x === b;
+                        x.classList.toggle('pdn-prof-sorte--actif', actif);
+                        x.setAttribute('aria-pressed', actif ? 'true' : 'false');
+                    });
+                };
+            });
         }
     }
 
@@ -670,15 +694,21 @@ export function ouvrirLePlateau(o = {}) {
             signatureDesBonus = signature;
             bonus = liste.map(b => ({
                 id: String(b.id), x: Math.round(Number(b.x)), y: Math.round(Number(b.y)),
-                valeur: Math.max(0, Math.round(Number(b.valeur) || 0))
+                valeur: Math.max(0, Math.round(Number(b.valeur) || 0)),
+                sorte: b.sorte === 'gel' ? 'gel' : 'points'
             }));
             peindreLeDecor();
         }
+        gel = coups.gel && Number(coups.gel.reste) > 0
+            ? { equipe: Number(coups.gel.equipe) === 1 ? 1 : 0,
+                finAt: Date.now() + Number(coups.gel.reste) * 1000 }
+            : null;
+        peindreLeGel();
         const e = coups.eclair;
         if (e && e.id && !eclairsFermes.has(String(e.id))) {
             if (!eclair || eclair.id !== String(e.id)) {
                 eclair = { id: String(e.id), texte: String(e.texte || ''),
-                           valeur: Math.round(Number(e.valeur) || 0) };
+                           valeur: Math.round(Number(e.valeur) || 0), pourToi: e.pourToi === true };
                 eclair.finAt = Date.now() + (Number(e.reste) || 0) * 1000;
                 peindreLEclair();
             }
@@ -709,7 +739,7 @@ export function ouvrirLePlateau(o = {}) {
         if (!eclair || spectateur || fini) { zone.hidden = true; zone.innerHTML = ''; return; }
         zone.hidden = false;
         const r = reponsesEclair.get(eclair.id);
-        const q = `<span class="pdn-eclair-titre">⚡ Question éclair</span>`
+        const q = `<span class="pdn-eclair-titre">${eclair.pourToi ? '⚡ Question pour toi' : '⚡ Question éclair'}</span>`
             + `<span class="pdn-eclair-q">${afficherEnColonnes(eclair.texte)}</span>`;
         if (r === 'envoyee') {
             zone.className = 'pdn-eclair';
@@ -764,27 +794,52 @@ export function ouvrirLePlateau(o = {}) {
         }
     };
 
-    /** Chez le professeur : où en est sa dernière question. */
+    /**
+     * Chez le professeur : où en sont ses questions — celle de la classe, puis
+     * celles posées à un seul élève, une ligne chacune.
+     */
     const peindreLeBureau = () => {
         const z = el('[data-prof-eclair]');
         if (!z) return;
-        if (!eclairVu) { z.innerHTML = ''; return; }
-        const justes = Array.isArray(eclairVu.justes) ? eclairVu.justes : [];
-        const n = Number(eclairVu.repondu) || 0;
-        z.innerHTML = `<b>${afficherEnColonnes(String(eclairVu.texte || ''))}</b> = `
-            + `<b>${afficherEnColonnes(String(eclairVu.reponse || ''))}</b> — `
-            + `${n} réponse${n > 1 ? 's' : ''}, ${justes.length} juste${justes.length > 1 ? 's' : ''}`
-            + (Number(eclairVu.reste) > 0 ? ` <span class="pdn-eclair-reste">${Number(eclairVu.reste)} s</span>` : '')
-            + (justes.length ? `<small>${justes.map(echapper).join(', ')}</small>` : '');
+        z.innerHTML = eclairsVus.map((v) => {
+            const justes = Array.isArray(v.justes) ? v.justes : [];
+            const n = Number(v.repondu) || 0;
+            // À UN SEUL ÉLÈVE, ON DIT JUSTE S'IL A TROUVÉ : « 1 réponse, 1
+            // juste » se lit mal quand il n'y avait qu'un destinataire.
+            const bilan = v.pour
+                ? `pour <b>${echapper(v.pour)}</b> — ${n === 0 ? 'pas encore répondu'
+                    : (justes.length ? 'juste ✓' : 'faux ✗')}`
+                : `${n} réponse${n > 1 ? 's' : ''}, ${justes.length} juste${justes.length > 1 ? 's' : ''}`;
+            return `<div class="pdn-prof-ligne"><b>${afficherEnColonnes(String(v.texte || ''))}</b> = `
+                + `<b>${afficherEnColonnes(String(v.reponse || ''))}</b> — ${bilan}`
+                + (Number(v.reste) > 0 ? ` <span class="pdn-eclair-reste">${Number(v.reste)} s</span>` : '')
+                + (!v.pour && justes.length ? `<small>${justes.map(echapper).join(', ')}</small>` : '')
+                + '</div>';
+        }).join('');
     };
 
     /** Un bonus ramassé : on le dit à celui qui l'a eu. */
-    const annoncerUnBonus = (points) => {
+    const annoncerUnBonus = (prise) => {
         const b = document.createElement('div');
         b.className = 'pdn-annonce pdn-annonce--bonus';
-        b.innerHTML = `★ Bonus&nbsp;! <span>+${points} pour ton équipe</span>`;
+        b.innerHTML = prise.sorte === 'gel'
+            ? `❄ Gel&nbsp;! <span>${echapper(COULEURS[1 - moi.equipe])} sont figés ${Number(prise.secondes) || 0}&nbsp;s</span>`
+            : `★ Bonus&nbsp;! <span>+${Number(prise.points) || 0} pour ton équipe</span>`;
         voile.querySelector('.pdn-carte').appendChild(b);
         setTimeout(() => b.remove(), 1600);
+    };
+
+    /** Le gel en cours, en mots, avec son compte à rebours. */
+    const peindreLeGel = () => {
+        const z = el('[data-gel]');
+        const reste = gel ? Math.ceil((gel.finAt - Date.now()) / 1000) : 0;
+        if (!gel || reste <= 0 || fini) { z.hidden = true; gel = null; return; }
+        z.hidden = false;
+        const moiGele = !spectateur && gel.equipe === moi.equipe;
+        z.className = `pdn-gel${moiGele ? ' pdn-gel--moi' : ''}`;
+        z.textContent = moiGele
+            ? `❄ Ton équipe est gelée — ${reste} s`
+            : `❄ ${COULEURS[gel.equipe]} sont gelés — ${reste} s`;
     };
 
     /** Un bandeau sobre : le nombre est parti, et l'on dit si c'était nous. */
@@ -817,12 +872,12 @@ export function ouvrirLePlateau(o = {}) {
             perdues.add(String(monde.prise.quoi));
         }
         if (monde.prise && monde.prise.ok && String(monde.prise.quoi || '').startsWith('b:')) {
-            annoncerUnBonus(Number(monde.prise.points) || 0);
+            annoncerUnBonus(monde.prise);
         }
         if (monde.coups) recevoirLesCoups(monde.coups);
         if (monde.eclair && monde.eclair.id) recevoirMaReponse(monde.eclair);
-        if (spectateur && 'eclairVu' in monde) {
-            eclairVu = monde.eclairVu || null;
+        if (spectateur && Array.isArray(monde.eclairsVus)) {
+            eclairsVus = monde.eclairsVus;
             peindreLeBureau();
         }
         if (typeof monde.jeu.reste === 'number') {
@@ -1014,7 +1069,7 @@ export function ouvrirLePlateau(o = {}) {
                 const u = enUnites(e);
                 const c = caseSous(u.x, u.y);
                 if (c.x >= 0 && c.y >= 0 && c.x < plateau.largeur && c.y < plateau.hauteur) {
-                    o.surLaCase(c.x, c.y);
+                    o.surLaCase(c.x, c.y, sorteDuBonus);
                 }
             }
             return;
@@ -1182,6 +1237,7 @@ export function ouvrirLePlateau(o = {}) {
         const reste = Math.max(0, Math.round((finAt - Date.now()) / 1000));
         el('[data-reste]').textContent = String(reste);
         compterLEclair();
+        if (gel) peindreLeGel();
         if (reste <= 0) terminer();
     }, 250);
 

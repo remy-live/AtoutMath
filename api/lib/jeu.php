@@ -267,7 +267,7 @@ function mondeDuJeu(array $classe, string $eleveId): array
     // LES BONUS ET LA QUESTION DU PROFESSEUR, au plateau seulement : les jeux
     // vifs n'en ont pas, et leur route est appelée trente fois par seconde.
     if (($classe['jeu_type'] ?? '') === 'plateau') {
-        $monde['coups'] = coupsVisibles($classe, $prises);
+        $monde['coups'] = coupsVisibles($classe, $prises, $eleveId);
     }
     return $monde;
 }
@@ -542,6 +542,12 @@ const ECLAIR_SECONDES = 25;
 const BONUS_VIVANTS_MAX = 3;
 /** Quelques secondes de grâce : la réponse tapée à la dernière seconde voyage encore. */
 const ECLAIR_GRACE = 3;
+/**
+ * COMBIEN DE TEMPS UN GEL FIGE L'ÉQUIPE D'EN FACE. Rémy : « fais le bonus gel ».
+ * Cinq secondes : assez pour qu'un nombre change de mains, pas assez pour
+ * qu'un élève figé décroche de la partie.
+ */
+const GEL_SECONDES = 5;
 
 /** Les coups du professeur dans la partie en cours, du plus ancien au plus récent. */
 function coupsDeLaPartie(array $classe): array
@@ -560,23 +566,49 @@ function coupsDeLaPartie(array $classe): array
  * CE QUE LES ARDOISES VOIENT DES COUPS : les bonus qui restent, et la question
  * en cours — SANS sa réponse.
  */
-function coupsVisibles(array $classe, array $prises): array
+function coupsVisibles(array $classe, array $prises, string $eleveId = ''): array
 {
     $pris = array_flip($prises);
     $maintenant = time();
     $bonus = [];
     $eclair = null;
+    $eclairPourMoi = null;
+    $gel = null;
     foreach (coupsDeLaPartie($classe) as $c) {
         if ($c['genre'] === 'bonus' && !isset($pris['b:' . $c['id']])) {
             $bonus[] = ['id' => $c['id'], 'x' => (int) $c['x'], 'y' => (int) $c['y'],
-                        'valeur' => (int) $c['valeur']];
+                        'valeur' => (int) $c['valeur'], 'sorte' => sorteDuBonus($c)];
+        }
+        // LE GEL EN COURS : l'équipe figée et le temps qui reste. Les ardoises
+        // le disent en mots — un élève figé sans explication croit l'appli cassée.
+        if ($c['genre'] === 'bonus' && ($c['gele'] ?? null) !== null && (int) $c['fin'] > $maintenant) {
+            $gel = ['equipe' => (int) $c['gele'], 'reste' => (int) $c['fin'] - $maintenant];
         }
         if ($c['genre'] === 'eclair' && (int) $c['fin'] > $maintenant) {
-            $eclair = ['id' => $c['id'], 'texte' => (string) $c['texte'],
-                       'reste' => (int) $c['fin'] - $maintenant, 'valeur' => (int) $c['valeur']];
+            $pour = (string) ($c['pour'] ?? '');
+            // UNE QUESTION POUR UN SEUL ÉLÈVE NE DESCEND QUE CHEZ LUI. Le
+            // professeur (`$eleveId` vide) les voit toutes.
+            if ($pour !== '' && $eleveId !== '' && $pour !== $eleveId) {
+                continue;
+            }
+            $q = ['id' => $c['id'], 'texte' => (string) $c['texte'],
+                  'reste' => (int) $c['fin'] - $maintenant, 'valeur' => (int) $c['valeur'],
+                  'pourToi' => $pour !== '' && $pour === $eleveId];
+            // LA SIENNE PASSE DEVANT celle de la classe : c'est à lui qu'on parle.
+            if ($q['pourToi']) {
+                $eclairPourMoi = $q;
+            } else {
+                $eclair = $q;
+            }
         }
     }
-    return ['bonus' => $bonus, 'eclair' => $eclair];
+    return ['bonus' => $bonus, 'eclair' => $eclairPourMoi ?? $eclair, 'gel' => $gel];
+}
+
+/** « points » ou « gel » — une ligne d'avant la colonne `sorte` vaut « points ». */
+function sorteDuBonus(array $coup): string
+{
+    return ($coup['sorte'] ?? '') === 'gel' ? 'gel' : 'points';
 }
 
 /**
@@ -612,10 +644,14 @@ function intervenirDansLeJeu(array $classe, array $corps): array
                 return ['ok' => false, 'dit' => 'Il y a déjà un bonus sur cette case.'];
             }
         }
-        ecrireMalgreLaRuee('INSERT INTO jeu_coups (id, class_id, jeu_debut, genre, x, y, valeur, fin)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, 0)',
-            [uuidv4(), $classe['id'], $debut, 'bonus', $x, $y, BONUS_VALEUR]);
-        return ['ok' => true, 'dit' => 'Bonus posé : +' . BONUS_VALEUR . ' au premier qui passe dessus.'];
+        $sorte = ($corps['sorte'] ?? '') === 'gel' ? 'gel' : 'points';
+        ecrireMalgreLaRuee('INSERT INTO jeu_coups (id, class_id, jeu_debut, genre, sorte, x, y, valeur, fin)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)',
+            [uuidv4(), $classe['id'], $debut, 'bonus', $sorte, $x, $y,
+             $sorte === 'gel' ? GEL_SECONDES : BONUS_VALEUR]);
+        return ['ok' => true, 'dit' => $sorte === 'gel'
+            ? 'Gel posé : le premier qui passe dessus fige l\'équipe d\'en face ' . GEL_SECONDES . ' secondes.'
+            : 'Bonus posé : +' . BONUS_VALEUR . ' au premier qui passe dessus.'];
     }
 
     if ($genre === 'eclair') {
@@ -624,18 +660,32 @@ function intervenirDansLeJeu(array $classe, array $corps): array
         if ($texte === '' || $reponse === '') {
             return ['ok' => false, 'dit' => 'Il faut une question et sa réponse.'];
         }
-        // UNE QUESTION À LA FOIS. Deux questions superposées, c'est un élève qui
-        // répond à l'une en lisant l'autre.
+        // À TOUTE LA CLASSE, OU À UN SEUL ÉLÈVE. L'identifiant vient du
+        // navigateur : on vérifie qu'il est bien de cette classe.
+        $pour = trim((string) ($corps['pour'] ?? ''));
+        $prenom = '';
+        if ($pour !== '') {
+            $e = lireUne('SELECT first_name FROM students WHERE id = ? AND class_id = ?', [$pour, $classe['id']]);
+            if (!$e) {
+                return ['ok' => false, 'dit' => 'Cet élève n\'est pas dans la classe.'];
+            }
+            $prenom = dechiffrer($e['first_name']);
+        }
+        // UNE QUESTION À LA FOIS PAR DESTINATAIRE. Deux questions superposées,
+        // c'est un élève qui répond à l'une en lisant l'autre. Mais une question
+        // à Léo n'empêche pas d'en poser une à Inès.
         foreach ($coups as $c) {
-            if ($c['genre'] === 'eclair' && (int) $c['fin'] > time()) {
-                return ['ok' => false, 'dit' => 'Une question est déjà posée : attendez la fin du compte à rebours.'];
+            if ($c['genre'] === 'eclair' && (int) $c['fin'] > time() && (string) ($c['pour'] ?? '') === $pour) {
+                return ['ok' => false, 'dit' => ($pour === '' ? 'Une question est déjà posée'
+                    : 'Une question est déjà posée à ' . $prenom) . ' : attendez la fin du compte à rebours.'];
             }
         }
-        ecrireMalgreLaRuee('INSERT INTO jeu_coups (id, class_id, jeu_debut, genre, texte, reponse, valeur, fin)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        ecrireMalgreLaRuee('INSERT INTO jeu_coups (id, class_id, jeu_debut, genre, texte, reponse, valeur, fin, pour)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [uuidv4(), $classe['id'], $debut, 'eclair', mb_substr($texte, 0, 120),
-             mb_substr($reponse, 0, 30), ECLAIR_VALEUR, time() + ECLAIR_SECONDES]);
-        return ['ok' => true, 'dit' => 'Question posée à la classe : ' . ECLAIR_SECONDES . ' secondes pour répondre.'];
+             mb_substr($reponse, 0, 30), ECLAIR_VALEUR, time() + ECLAIR_SECONDES, $pour === '' ? null : $pour]);
+        return ['ok' => true, 'dit' => ($pour === '' ? 'Question posée à la classe' : 'Question posée à ' . $prenom)
+            . ' : ' . ECLAIR_SECONDES . ' secondes pour répondre.'];
     }
     return ['ok' => false, 'dit' => 'Geste inconnu.'];
 }
@@ -674,17 +724,48 @@ function ramasserUnBonus(array $eleve, array $classe, string $coupId): array
         return ['ok' => false, 'quoi' => $quoi];
     }
     $equipe = equipeDeLEleve((string) $classe['id'], (string) $eleve['id']);
+    $sorte = sorteDuBonus($coup);
     try {
         ecrireMalgreLaRuee(
             'INSERT INTO jeu_prises (id, class_id, student_id, jeu_debut, quoi, equipe, points)
              VALUES (?, ?, ?, ?, ?, ?, ?)',
             [uuidv4(), $classe['id'], $eleve['id'], (int) $classe['jeu_debut'], $quoi, $equipe,
-             (int) $coup['valeur']]
+             $sorte === 'gel' ? 0 : (int) $coup['valeur']]
         );
-        return ['ok' => true, 'quoi' => $quoi, 'points' => (int) $coup['valeur']];
     } catch (Throwable $t) {
         return ['ok' => false, 'quoi' => $quoi, 'dit' => 'Déjà pris.'];
     }
+    if ($sorte === 'gel') {
+        return ['ok' => true, 'quoi' => $quoi, 'sorte' => 'gel', 'points' => 0,
+                'secondes' => gelerLEquipe($classe, 1 - $equipe, (int) $coup['valeur'], (string) $coup['id'])];
+    }
+    return ['ok' => true, 'quoi' => $quoi, 'sorte' => 'points', 'points' => (int) $coup['valeur']];
+}
+
+/**
+ * LE GEL : TOUTE L'ÉQUIPE D'EN FACE EST FIGÉE. On écrit le même `fige` que la
+ * pénalité d'une erreur — il ne fait que monter, et il survit au rechargement
+ * de la page —, donc l'ardoise figée n'a rien de neuf à apprendre : elle sait
+ * déjà ne plus bouger. Le coup garde l'équipe et l'heure, pour que tout le
+ * monde LISE pourquoi.
+ */
+function gelerLEquipe(array $classe, int $equipe, int $secondes, string $coupId): int
+{
+    $secondes = max(1, min(15, $secondes));
+    $jusqua = time() + $secondes;
+    $debut = (int) $classe['jeu_debut'];
+    $s = db()->prepare('SELECT id, student_id, fige FROM jeu_pions WHERE class_id = ? AND jeu_debut = ?');
+    $s->execute([$classe['id'], $debut]);
+    foreach ($s->fetchAll() as $p) {
+        if (equipeDeLEleve((string) $classe['id'], (string) $p['student_id']) !== $equipe) {
+            continue;
+        }
+        ecrireMalgreLaRuee('UPDATE jeu_pions SET fige = ? WHERE id = ?',
+            [max((int) $p['fige'], $jusqua), $p['id']]);
+    }
+    ecrireMalgreLaRuee('UPDATE jeu_coups SET fin = ?, gele = ? WHERE id = ?',
+        [$jusqua, (string) $equipe, $coupId]);
+    return $secondes;
 }
 
 /**
@@ -702,6 +783,10 @@ function repondreALEclair(array $eleve, array $classe, array $r): array
         [$coupId, $classe['id'], (int) $classe['jeu_debut'], 'eclair']);
     if (!$coup || (int) $coup['fin'] + ECLAIR_GRACE < time()) {
         return ['ok' => false, 'id' => $coupId, 'dit' => 'Trop tard.'];
+    }
+    // UNE QUESTION POSÉE À UN AUTRE NE SE RÉPOND PAS À SA PLACE.
+    if ((string) ($coup['pour'] ?? '') !== '' && (string) $coup['pour'] !== (string) $eleve['id']) {
+        return ['ok' => false, 'id' => $coupId, 'dit' => 'Cette question était pour quelqu\'un d\'autre.'];
     }
     $juste = memeReponse((string) ($r['reponse'] ?? ''), (string) $coup['reponse']);
     $equipe = equipeDeLEleve((string) $classe['id'], (string) $eleve['id']);
@@ -722,36 +807,49 @@ function repondreALEclair(array $eleve, array $classe, array $r): array
 }
 
 /**
- * CE QUE LE PROFESSEUR VOIT DE SA DERNIÈRE QUESTION : combien ont répondu,
- * combien juste, et les prénoms de ceux qui ont trouvé — c'est ce qu'il dira à
- * voix haute.
+ * CE QUE LE PROFESSEUR VOIT DE SES QUESTIONS : chacune de celles qui courent
+ * encore ou viennent de finir (une minute), avec combien ont répondu, combien
+ * juste, et les prénoms de ceux qui ont trouvé — c'est ce qu'il dira à voix
+ * haute.
+ *
+ * UNE LISTE ET NON « LA DERNIÈRE », et l'épreuve l'a dit : depuis qu'on pose
+ * une question à un seul élève PENDANT celle de la classe, deux questions
+ * naissent dans la même seconde, et « la dernière » se tirait alors au sort
+ * entre elles — le professeur voyait l'une ou l'autre selon l'identifiant.
  */
-function eclairVuDuProf(array $classe): ?array
+function eclairsVusDuProf(array $classe): array
 {
-    $dernier = null;
+    $vus = [];
+    $maintenant = time();
     foreach (coupsDeLaPartie($classe) as $c) {
-        if ($c['genre'] === 'eclair') {
-            $dernier = $c;
+        if ($c['genre'] !== 'eclair' || (int) $c['fin'] + 60 < $maintenant) {
+            continue;
         }
-    }
-    if (!$dernier) {
-        return null;
-    }
-    $s = db()->prepare('SELECT p.points, e.first_name FROM jeu_prises p
-                          JOIN students e ON e.id = p.student_id
-                         WHERE p.class_id = ? AND p.jeu_debut = ? AND p.quoi LIKE ?');
-    $s->execute([$classe['id'], (int) $classe['jeu_debut'], 'e:' . $dernier['id'] . ':%']);
-    $justes = [];
-    $repondu = 0;
-    foreach ($s->fetchAll() as $l) {
-        $repondu++;
-        if ((int) $l['points'] > 0) {
-            $justes[] = dechiffrer($l['first_name']);
+        $s = db()->prepare('SELECT p.points, e.first_name FROM jeu_prises p
+                              JOIN students e ON e.id = p.student_id
+                             WHERE p.class_id = ? AND p.jeu_debut = ? AND p.quoi LIKE ?');
+        $s->execute([$classe['id'], (int) $classe['jeu_debut'], 'e:' . $c['id'] . ':%']);
+        $justes = [];
+        $repondu = 0;
+        foreach ($s->fetchAll() as $l) {
+            $repondu++;
+            if ((int) $l['points'] > 0) {
+                $justes[] = dechiffrer($l['first_name']);
+            }
         }
+        sort($justes);
+        $pour = null;
+        if ((string) ($c['pour'] ?? '') !== '') {
+            $e = lireUne('SELECT first_name FROM students WHERE id = ?', [$c['pour']]);
+            $pour = $e ? dechiffrer($e['first_name']) : '?';
+        }
+        $vus[] = ['id' => $c['id'], 'texte' => (string) $c['texte'], 'pour' => $pour,
+                  'reponse' => (string) $c['reponse'], 'reste' => max(0, (int) $c['fin'] - $maintenant),
+                  'repondu' => $repondu, 'justes' => $justes];
     }
-    sort($justes);
-    return ['id' => $dernier['id'], 'texte' => (string) $dernier['texte'],
-            'reponse' => (string) $dernier['reponse'],
-            'reste' => max(0, (int) $dernier['fin'] - time()),
-            'repondu' => $repondu, 'justes' => $justes];
+    // LA CLASSE D'ABORD, puis les questions personnelles par prénom : un ordre
+    // qui ne dépend pas de l'heure, donc qui ne saute pas d'une seconde à l'autre.
+    usort($vus, fn ($a, $b) => [$a['pour'] !== null, (string) $a['pour'], -$a['reste']]
+        <=> [$b['pour'] !== null, (string) $b['pour'], -$b['reste']]);
+    return $vus;
 }

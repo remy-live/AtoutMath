@@ -2039,7 +2039,7 @@ function handleTeacherClass(): void
         $monde = mondeDuJeu($classe, '');
         respond(['jeu' => $jeu, 'pions' => $monde['pions'], 'prises' => $monde['prises'],
                  'scores' => $monde['scores'], 'coups' => $monde['coups'] ?? null,
-                 'eclairVu' => eclairVuDuProf($classe), 'maintenant' => time()]);
+                 'eclairsVus' => eclairsVusDuProf($classe), 'maintenant' => time()]);
     }
 
     // ET IL INTERVIENT. Rémy : « un jeu où je vois les joueurs et où je peux

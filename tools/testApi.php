@@ -4503,12 +4503,77 @@ verifier('UNE RÉPONSE ÉCLAIR NE SE RÉCLAME PAS COMME UNE PRISE',
     ($triche['json']['prise']['ok'] ?? true) === false
     && ($triche['json']['scores'] ?? null) === ($rZ['json']['scores'] ?? []),
     json_encode($triche['json']['prise'] ?? null));
-$vuProf = $voirProf();
+$vuProf = $voirProf()['eclairsVus'][0] ?? [];
 verifier('LE PROFESSEUR VOIT QUI A RÉPONDU, ET QUI A TROUVÉ',
-    ($vuProf['eclairVu']['repondu'] ?? 0) === 2 && count($vuProf['eclairVu']['justes'] ?? []) === 1
-    && ($vuProf['eclairVu']['reponse'] ?? '') === '56',
-    json_encode($vuProf['eclairVu'] ?? null, JSON_UNESCAPED_UNICODE));
+    ($vuProf['repondu'] ?? 0) === 2 && count($vuProf['justes'] ?? []) === 1
+    && ($vuProf['reponse'] ?? '') === '56',
+    json_encode($vuProf, JSON_UNESCAPED_UNICODE));
 verifier('UN GESTE INCONNU EST REFUSÉ', ($intervenir(['genre' => 'tornade'])['code'] ?? 0) === 400);
+
+// ── LE GEL, ET LA QUESTION À UN SEUL ÉLÈVE ──────────────────────────────
+//
+// RÉMY : « fais le bonus gel et la question à un seul élève ».
+$idZoe = (string) ($zoeVuParYanis['id'] ?? '');
+$idYanis = '';
+foreach (($b['json']['pions'] ?? []) as $p) {
+    if (($p['id'] ?? '') !== $idZoe) { $idYanis = (string) $p['id']; }
+}
+// ON LIBÈRE UNE PLACE : trois bonus attendent encore sur le terrain.
+$restants = $battre($jetonZoe, ['x' => 1, 'y' => 1, 'nombre' => 7])['json']['coups']['bonus'] ?? [];
+$battre($jetonZoe, ['x' => 1.5, 'y' => 1.5, 'nombre' => 7,
+    'prise' => ['quoi' => 'b:' . ($restants[0]['id'] ?? ''), 'equipe' => $equipeZoe, 'points' => 0]]);
+$gelPose = $intervenir(['genre' => 'bonus', 'sorte' => 'gel', 'x' => 6, 'y' => 6]);
+verifier('LE PROFESSEUR POSE UN GEL', ($gelPose['json']['ok'] ?? false) === true, json_encode($gelPose['json'], JSON_UNESCAPED_UNICODE));
+$vuGel = $battre($jetonZoe, ['x' => 1, 'y' => 1, 'nombre' => 7]);
+$gel = null;
+foreach (($vuGel['json']['coups']['bonus'] ?? []) as $c) { if (($c['sorte'] ?? '') === 'gel') { $gel = $c; } }
+verifier('L\'ARDOISE LE VOIT, ET SAIT QUE C\'EST UN GEL', $gel && $gel['x'] === 6 && $gel['y'] === 6,
+    json_encode($vuGel['json']['coups']['bonus'] ?? null));
+$avantGel = $vuGel['json']['scores'] ?? [0, 0];
+$prisGel = $battre($jetonZoe, ['x' => 6.5, 'y' => 6.5, 'nombre' => 7,
+    'prise' => ['quoi' => 'b:' . ($gel['id'] ?? ''), 'equipe' => $equipeZoe, 'points' => 50]]);
+verifier('LE GEL RAMASSÉ NE RAPPORTE PAS DE POINTS, IL FIGE L\'ÉQUIPE D\'EN FACE',
+    ($prisGel['json']['prise']['ok'] ?? false) === true && ($prisGel['json']['prise']['sorte'] ?? '') === 'gel'
+    && ($prisGel['json']['scores'] ?? null) === $avantGel
+    && ($prisGel['json']['coups']['gel']['equipe'] ?? -1) === 1 - $equipeZoe
+    && ($prisGel['json']['coups']['gel']['reste'] ?? 0) >= 4,
+    json_encode([$prisGel['json']['prise'] ?? null, $prisGel['json']['coups']['gel'] ?? null]));
+// CELUI QUI L'A RAMASSÉ N'EST PAS FIGÉ ; un élève de l'autre équipe l'est —
+// et il le reste après un battement, comme une pénalité.
+$figeYanis = $battre($jetonYanis, ['x' => 1, 'y' => 1, 'nombre' => 8])['json']['moi']['fige'] ?? 0;
+verifier('LE GEL FIGE LES AUTRES, PAS CELUI QUI L\'A PRIS',
+    ($prisGel['json']['moi']['fige'] ?? 9) === 0
+    && ($equipeYanis === $equipeZoe ? $figeYanis === 0 : $figeYanis >= 4),
+    'Zoé ' . ($prisGel['json']['moi']['fige'] ?? '?') . ' s, Yanis ' . $figeYanis . ' s (équipes '
+    . $equipeZoe . '/' . $equipeYanis . ')');
+
+$perso = $intervenir(['genre' => 'eclair', 'texte' => '9 × 6', 'reponse' => '54', 'pour' => $idYanis]);
+verifier('UNE QUESTION POSÉE À UN SEUL ÉLÈVE, PENDANT CELLE DE LA CLASSE',
+    ($perso['json']['ok'] ?? false) === true, json_encode($perso['json'], JSON_UNESCAPED_UNICODE));
+verifier('MAIS PAS DEUX AU MÊME ÉLÈVE EN MÊME TEMPS',
+    ($intervenir(['genre' => 'eclair', 'texte' => '3 × 3', 'reponse' => '9', 'pour' => $idYanis])['code'] ?? 0) === 400);
+verifier('ET PAS À UN ÉLÈVE D\'UNE AUTRE CLASSE',
+    ($intervenir(['genre' => 'eclair', 'texte' => '3 × 3', 'reponse' => '9', 'pour' => 'inconnu'])['code'] ?? 0) === 400);
+$chezYanis = $battre($jetonYanis, ['x' => 1, 'y' => 1, 'nombre' => 8])['json']['coups']['eclair'] ?? null;
+$chezZoe = $battre($jetonZoe, ['x' => 1, 'y' => 1, 'nombre' => 7])['json']['coups']['eclair'] ?? null;
+verifier('ELLE N\'ARRIVE QUE CHEZ LUI, ET PASSE DEVANT CELLE DE LA CLASSE',
+    ($chezYanis['texte'] ?? '') === '9 × 6' && ($chezYanis['pourToi'] ?? false) === true
+    && ($chezZoe['texte'] ?? '') === '7 × 8',
+    json_encode([$chezYanis, $chezZoe], JSON_UNESCAPED_UNICODE));
+$volee = $battre($jetonZoe, ['x' => 1, 'y' => 1, 'nombre' => 7,
+    'eclair' => ['id' => $chezYanis['id'] ?? '', 'reponse' => '54']]);
+verifier('PERSONNE NE RÉPOND À SA PLACE', ($volee['json']['eclair']['ok'] ?? true) === false,
+    json_encode($volee['json']['eclair'] ?? null, JSON_UNESCAPED_UNICODE));
+$luiRepond = $battre($jetonYanis, ['x' => 1, 'y' => 1, 'nombre' => 8,
+    'eclair' => ['id' => $chezYanis['id'] ?? '', 'reponse' => '54']]);
+verifier('LUI, IL Y RÉPOND', ($luiRepond['json']['eclair']['juste'] ?? false) === true,
+    json_encode($luiRepond['json']['eclair'] ?? null));
+$tous = $voirProf()['eclairsVus'] ?? [];
+$vuPerso = $tous[1] ?? [];
+verifier('LE PROFESSEUR VOIT SES DEUX QUESTIONS, LA CLASSE D\'ABORD, PUIS À QUI IL A POSÉ L\'AUTRE',
+    count($tous) === 2 && array_key_exists('pour', $tous[0] ?? []) && $tous[0]['pour'] === null
+    && is_string($vuPerso['pour'] ?? null) && ($vuPerso['repondu'] ?? 0) === 1,
+    json_encode($tous, JSON_UNESCAPED_UNICODE));
 
 // ── CE QUE LE SERVEUR REFUSE DE CROIRE ──────────────────────────────────
 //

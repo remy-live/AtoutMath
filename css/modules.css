@@ -20370,9 +20370,11 @@ body.visite-en-cours .modal-overlay > * {
    leur propre `display`, qui l'emporterait sur l'attribut. */
 .pdn-eclair[hidden], .pdn-prof[hidden] { display: none; }
 /* L'ÉTOILE SE VOIT DU FOND DE LA CLASSE, et laisse lire le nombre de la case :
-   elle se pose dans un coin, en or. */
+   elle se pose dans le coin BAS-gauche, en or. En haut, elle mordait sur le
+   nombre (mesuré : un « 21 » à moitié caché sous le flocon d'un gel) ; en
+   bas à droite, c'est la place du jeton. */
 .pdn-bonus {
-    position: absolute; left: 2px; top: 0;
+    position: absolute; left: 2px; bottom: 1px;
     font-size: min(2.6vmin, 1.1rem); line-height: 1; font-weight: 900;
     color: #d97706; text-shadow: 0 0 3px var(--bg-panel), 0 0 6px var(--bg-panel);
     animation: pdn-bonus-luit 1.6s ease-in-out infinite;
@@ -20409,6 +20411,31 @@ body.visite-en-cours .modal-overlay > * {
 .pdn-prof-eclair { color: var(--text-main); }
 .pdn-prof-eclair small { display: block; color: var(--text-muted); }
 .pdn-voile--spectateur .pdn-terrain { cursor: crosshair; }
+/* LE GEL : un flocon bleu glacé sur sa case, et un bandeau qui dit qui est figé
+   et pour combien de temps. Rémy : « fais le bonus gel ». */
+.pdn-bonus--gel { color: #0284c7; }
+.pdn-case--gel { box-shadow: inset 0 0 0 2px #38bdf8; }
+.pdn-gel[hidden] { display: none; }
+.pdn-gel {
+    position: absolute; left: 50%; top: 44%; transform: translateX(-50%); z-index: 5;
+    padding: 8px 16px; border-radius: 999px; font-weight: 800; white-space: nowrap;
+    background: #e0f2fe; color: #075985; border: 2px solid #38bdf8; box-shadow: var(--shadow-lg);
+    font-size: clamp(.85rem, 2.4vmin, 1.15rem); pointer-events: none;
+}
+.pdn-gel--moi { background: #0369a1; color: #fff; }
+/* LE CHOIX DE CE QU'ON POSE : deux boutons, l'un enfoncé. */
+.pdn-prof-sortes { display: inline-flex; gap: 4px; }
+.pdn-prof-sorte {
+    border: 2px solid var(--border); border-radius: 10px; padding: 6px 12px; min-height: 44px;
+    background: var(--bg-panel); color: var(--text-main); font: inherit; font-weight: 800; cursor: pointer;
+}
+.pdn-prof-sorte--actif { border-color: var(--warning); background: color-mix(in srgb, var(--warning) 22%, var(--bg-panel)); }
+.pdn-prof-sorte[data-sorte="gel"].pdn-prof-sorte--actif { border-color: #38bdf8; background: #e0f2fe; color: #075985; }
+.pdn-prof-ligne small { display: block; color: var(--text-muted); }
+.pdn-fenetre-champ select {
+    font: inherit; font-size: 1.05rem; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg-app); color: var(--text-main);
+}
 @media (prefers-reduced-motion: reduce) { .pdn-bonus { animation: none; } }
 /* LA FENÊTRE DE LA QUESTION ÉCLAIR : deux champs l'un sous l'autre, et les
    deux gestes en bas — en tirer une autre, la poser. */

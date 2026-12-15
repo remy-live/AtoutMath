@@ -15949,3 +15949,24 @@ Mesuré dans un vrai navigateur, le professeur d'un côté et Tom (élève) de l
 - aucune erreur de page, aucune fenêtre native.
 
 Épreuves au serveur : 15 vérifications neuves. L'une a été vue tomber : sans la garde, une ardoise pouvait s'écrire une bonne réponse en la réclamant comme une prise.
+
+## 199. Le Plateau de classe : le bonus gel, et la question à un seul élève — 15 décembre
+
+> « fais le bonus gel et la question à un seul élève »
+
+1. **Le gel ❄.** Dans le bureau du professeur, deux boutons disent ce que pose un toucher de case : « ★ +20 » ou « ❄ Gel ».
+   - Celui qui ramasse un gel ne marque rien, mais **toute l'équipe d'en face est figée 5 secondes**. C'est le même gel que la pénalité d'une erreur : il ne fait que monter, et il survit au rechargement de la page.
+   - Chaque ardoise dit pourquoi en mots : « ❄ Ton équipe est gelée — 4 s » chez les figés, « ❄ Les Orange sont gelés » chez les autres. Un élève figé sans explication croit l'application cassée.
+2. **La question à un seul élève.** La fenêtre « ⚡ Question éclair » a un champ « Pour » : toute la classe, ou un élève du terrain.
+   - La question n'arrive que chez lui, sous le titre « ⚡ Question pour toi ». Elle passe devant celle de la classe, et personne ne peut y répondre à sa place.
+   - On peut en poser une à Léo pendant celle de la classe, et une autre à Inès en même temps. Mais pas deux à Léo à la fois.
+3. **Le bureau du professeur liste ses questions** : celle de la classe d'abord, puis une ligne par élève (« pour Emma — faux ✗ »). C'était « la dernière question » ; l'épreuve a montré que deux questions posées dans la même seconde se départageaient au hasard.
+4. Retouche vue sur la photo : l'étoile et le flocon se posent dans le coin bas-gauche de la case. En haut, ils mordaient sur le nombre (un « 21 » à moitié caché).
+
+Mesuré avec quatre élèves entrés par leur porte, et le professeur :
+- Tom ramasse le gel, et Emma, de l'autre équipe, est figée : rond gris, « Ton équipe est gelée — 4 s » ;
+- la question « 6 × 7 » posée à Emma n'apparaît que chez elle ;
+- elle répond 41 et lit « La réponse était 42 » ; le professeur lit « pour DUPONT Emma — faux ✗ » ;
+- aucune erreur de page, aucune fenêtre native.
+
+Épreuves au serveur : 11 de plus, 811 en tout. Celle de « personne ne répond à sa place » a été vue tomber sans sa garde.

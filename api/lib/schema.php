@@ -1121,6 +1121,15 @@ function lesTablesDuSchema(bool $sqlite): array
         -- reste jusqu'à ce qu'on le ramasse).
         fin        " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'BIGINT NOT NULL DEFAULT 0') . ",
         created_at $date,
+        -- LA SORTE DU BONUS : « points » (+20 à son équipe) ou « gel » (l'équipe
+        -- d'en face figée quelques secondes). Rémy : « fais le bonus gel ».
+        sorte      $txtNull,
+        -- L'ÉLÈVE À QUI LA QUESTION EST POSÉE, ou rien pour toute la classe.
+        -- Rémy : « et la question à un seul élève ».
+        pour       $txtNull,
+        -- L'ÉQUIPE QU'UN GEL RAMASSÉ A FIGÉE (« 0 » ou « 1 ») ; `fin` dit
+        -- alors jusqu'à quand, pour que les ardoises l'affichent.
+        gele       $txtNull,
         FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";
 
     // LES CARTES DE FIGURES — remarque 166. Une ligne par EXEMPLAIRE : deux

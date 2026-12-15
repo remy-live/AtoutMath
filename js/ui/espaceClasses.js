@@ -7005,24 +7005,30 @@ async function brancher(e, redessiner) {
             nom: 'Professeur',
             // ET IL INTERVIENT. Rémy : « un jeu où je vois les joueurs et où je
             // peux intervenir, déposer des bonus, poser des questions ».
-            surLaCase: async (x, y) => {
-                const r = await intervenirDansLeJeu(cid, { genre: 'bonus', x, y }).catch(() => null);
+            surLaCase: async (x, y, sorte) => {
+                const r = await intervenirDansLeJeu(cid, { genre: 'bonus', x, y, sorte }).catch(() => null);
                 showToast(r && !r.erreur ? r.dit : ((r && r.erreur) || 'Le serveur ne répond pas.'),
                     r && !r.erreur ? 'success' : 'error');
                 rafraichir();
             },
             surLEclair: () => poserUneQuestionEclair(cid, r.operation === '+' ? '+' : '×',
-                intervenirDansLeJeu, rafraichir),
+                intervenirDansLeJeu, rafraichir, elevesSurLeTerrain()),
             surLaFin: () => { if (minuteur) clearInterval(minuteur); minuteur = null; }
         });
         const arreter = () => { ouvert = false; if (minuteur) clearInterval(minuteur); minuteur = null; };
         brancherLaSortie(partie, arreter);
         partie.recevoirLeMonde(premier);
+        // LES ÉLÈVES SUR LE TERRAIN, pour poser une question à l'un d'eux : on
+        // les lit dans le dernier monde reçu, triés par prénom.
+        let dernierMonde = premier;
+        const elevesSurLeTerrain = () => (dernierMonde.pions || [])
+            .map(p => ({ id: String(p.id), prenom: String(p.prenom || 'Élève') }))
+            .sort((a, b) => a.prenom.localeCompare(b.prenom, 'fr'));
         // LE BONUS POSÉ SE VOIT TOUT DE SUITE, et non au battement suivant :
         // un professeur qui touche une case et ne voit rien y touche deux fois.
         async function rafraichir() {
             const m = await voirLeJeuDeClasse(cid).catch(() => null);
-            if (m && ouvert) partie.recevoirLeMonde(m);
+            if (m && ouvert) { dernierMonde = m; partie.recevoirLeMonde(m); }
         }
         minuteur = setInterval(() => {
             if (!ouvert || !partie.element.isConnected) { arreter(); return; }
@@ -8640,7 +8646,7 @@ async function nouveauProfesseur(redessiner) {
  * Il peut la garder, en tirer une autre, ou écrire la sienne — l'énoncé et la
  * réponse sont deux champs, parce que c'est le serveur qui corrige.
  */
-function poserUneQuestionEclair(cid, operation, intervenir, apres) {
+function poserUneQuestionEclair(cid, operation, intervenir, apres, eleves = []) {
     const tirer = () => {
         const a = 2 + Math.floor(Math.random() * 8);
         const b = 2 + Math.floor(Math.random() * 8);
@@ -8656,6 +8662,13 @@ function poserUneQuestionEclair(cid, operation, intervenir, apres) {
             <input type="text" id="pdn-eclair-texte" maxlength="120" autocomplete="off"></label>
         <label class="pdn-fenetre-champ">Sa réponse
             <input type="text" id="pdn-eclair-reponse" maxlength="30" autocomplete="off"></label>
+        <!-- À TOUTE LA CLASSE, OU À UN SEUL ÉLÈVE. Rémy : « et la question à un
+             seul élève ». La liste est celle des élèves sur le terrain. -->
+        <label class="pdn-fenetre-champ">Pour
+            <select id="pdn-eclair-pour">
+                <option value="">Toute la classe</option>
+                ${eleves.map(e => `<option value="${esc(e.id)}">${esc(e.prenom)}</option>`).join('')}
+            </select></label>
         <div class="pdn-fenetre-boutons">
             <button type="button" class="pdn-fenetre-autre" data-eclair-autre>🎲 Une autre</button>
             <button type="button" class="pdn-prof-btn" data-eclair-envoyer>⚡ Poser à la classe</button>
@@ -8674,7 +8687,8 @@ function poserUneQuestionEclair(cid, operation, intervenir, apres) {
             showToast('Il faut une question et sa réponse.', 'error');
             return;
         }
-        const r = await intervenir(cid, { genre: 'eclair', texte: texte.value, reponse: reponse.value })
+        const pour = f.element.querySelector('#pdn-eclair-pour').value;
+        const r = await intervenir(cid, { genre: 'eclair', texte: texte.value, reponse: reponse.value, pour })
             .catch(() => null);
         if (!r || r.erreur) {
             showToast((r && r.erreur) || 'Le serveur ne répond pas.', 'error');
