@@ -78,6 +78,32 @@ test en algorithmique (couverts par « Python Pas à Pas », pas par les blocs).
 Le nouveau programme de 5e (BO de mars 2026) n'a toujours pas été relu ligne à
 ligne : il demande le texte officiel.
 
+## 1 ter. La Seconde, au 15 décembre 2026
+
+> Rémy : « on ferait pas entièrement le programme de seconde ? »
+
+Le programme de Seconde (BO spécial n° 1 du 22 janvier 2019), chapitre par
+chapitre, et l'exercice qui le porte :
+
+| Chapitre du programme | Exercice | Version |
+| --- | --- | --- |
+| Nombres : ensembles, intervalles, valeur absolue | les huit exercices « sec- » d'avant décembre | — |
+| Calcul littéral, racines, puissances | exercices de 3e marqués Seconde, et « Racines carrées » | — |
+| Équations, inéquations, signes | « Équations, Inéquations, Signes » | v1413 |
+| Fonctions de référence | « Les Fonctions de Référence » | v1413 |
+| Géométrie repérée : milieu, distance, vecteurs | « Milieu, Distance, Vecteurs » | v1413 |
+| Droites et systèmes | « Droites et Systèmes » | v1413 |
+| Vecteurs (Chasles, colinéarité) | les exercices de vecteurs de décembre | — |
+| Proportions et évolutions | « Évolutions et Pourcentages » | v1416 |
+| Statistiques | « Statistiques de Seconde » | v1416 |
+| Probabilités et échantillonnage | « Probabilités et Échantillonnage » | v1416 |
+| Algorithmique et programmation | « Python Pas à Pas » et « Écrire en Python », marqués Seconde | v1416 |
+
+Ce qui reste MINCE : la fonction carré et la fonction inverse ne sont
+étudiées que par leurs variations et leur courbe (pas d'optimisation), et
+l'échantillonnage n'a pas de simulation — elle se ferait en Python, que
+l'exercice d'écriture ne demande pas encore.
+
 ## 2. Les trous francs, par ordre d'importance
 
 ### 2.1 Les volumes — rien, à aucun niveau

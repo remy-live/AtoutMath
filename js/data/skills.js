@@ -580,6 +580,38 @@ const BASE = {
             + 'même coefficient directeur. Un système de deux équations se résout par substitution ou par combinaison.'
     },
 
+    'num.evolutions': {
+        label: 'Évolutions et pourcentages',
+        chemin: [D.NUMERIQUE, SD.PROBLEMES],
+        niveaux: [N.SECONDE],
+        prereqs: [],
+        descriptor: 'Coefficient multiplicateur, taux d\'évolution, évolutions successives et réciproques, proportion de proportion.',
+        lesson: 'Augmenter de t %, c\'est multiplier par 1 + t/100 ; diminuer de t %, par 1 − t/100. Le taux d\'évolution vaut '
+            + '(valeur finale − valeur initiale) ÷ valeur initiale. Deux évolutions successives MULTIPLIENT leurs coefficients : '
+            + '+20 % puis −20 % donne 1,2 × 0,8 = 0,96, soit −4 %. Pour revenir au départ, on DIVISE par le coefficient. '
+            + 'Une proportion d\'une proportion se calcule par un produit.'
+    },
+    'don.stats.seconde': {
+        label: 'Statistiques de Seconde',
+        chemin: [D.DONNEES, SD.STATISTIQUES],
+        niveaux: [N.SECONDE],
+        prereqs: [],
+        descriptor: 'Moyenne pondérée, médiane, quartiles, écart interquartile, effet d\'une transformation sur la moyenne.',
+        lesson: 'La moyenne pondérée compte chaque valeur autant de fois que son effectif, et divise par l\'effectif total. '
+            + 'Médiane et quartiles se lisent sur la série RANGÉE : Q1 est la valeur de rang n ÷ 4 (arrondi au-dessus), '
+            + 'Q3 celle de rang 3n ÷ 4. L\'écart interquartile vaut Q3 − Q1. Ajouter k à chaque valeur ajoute k à la '
+            + 'moyenne ; multiplier chaque valeur par k multiplie la moyenne par k.'
+    },
+    'don.probas.seconde': {
+        label: 'Probabilités et échantillonnage',
+        chemin: [D.DONNEES, SD.PROBABILITES],
+        niveaux: [N.SECONDE],
+        prereqs: [],
+        descriptor: 'Probabilité d\'un événement, du contraire, de A ∪ B, tableau croisé, échantillonnage.',
+        lesson: 'Quand les issues sont équiprobables, p = issues favorables ÷ issues possibles. p(contraire) = 1 − p. '
+            + 'p(A ∪ B) = p(A) + p(B) − p(A ∩ B) : l\'intersection serait comptée deux fois. Dans un échantillon de '
+            + 'taille n, la fréquence tombe dans [p − 1/√n ; p + 1/√n] environ 95 fois sur 100.'
+    },
     // --- Chapitre « Ensembles et intervalles » (2de) ---
     //
     // TROIS COMPÉTENCES ET NON UNE, parce que ce sont trois gestes distincts et

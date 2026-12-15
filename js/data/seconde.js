@@ -26,6 +26,10 @@ const SECONDE = TAGS.NIVEAU.SECONDE;
 // lycée ») : la géométrie repérée et les fonctions.
 const GEO = TAGS.DOMAINE.GEOMETRIQUE;
 const REP = TAGS.SOUS_DOMAINE.REPERAGE;
+const DON = TAGS.DOMAINE.DONNEES;
+const STAT = TAGS.SOUS_DOMAINE.STATISTIQUES;
+const PROB = TAGS.SOUS_DOMAINE.PROBABILITES;
+const PB = TAGS.SOUS_DOMAINE.PROBLEMES;
 
 // ── FACTORISER : SEPT BARREAUX, ET LA PROGRESSION EST LE PARCOURS ──────────
 //
@@ -579,5 +583,55 @@ export const secondeExercises = [
         instruction: "Le coefficient directeur (Δy/Δx), l'équation réduite lue sur un graphique ou "
             + "trouvée par deux points, un point sur la droite ou non, les droites parallèles (même "
             + "coefficient directeur), et le système de deux équations à deux inconnues."
+    },
+    // LES DONNÉES DE SECONDE (15 décembre) — « Proportions et pourcentages » et
+    // « Statistiques et probabilités » du programme. Le générateur commun est
+    // dans `core/generators/donneesSeconde.js` ; ses leurres sont les fautes
+    // du chapitre (+20 % puis −20 % « revient au même », la médiane d'une
+    // série non rangée, p(A ∪ B) = p(A) + p(B)).
+    {
+        id: 'sec-evolutions',
+        cree: '2026-12-15',
+        title: 'Évolutions et Pourcentages',
+        consignePapier: 'Réponds aux questions. Écris le calcul.',
+        generatorId: 'num.evolutions', activityId: 'numpad',
+        skills: ['num.evolutions'],
+        motsClefs: ['pourcentage', 'évolution', 'coefficient multiplicateur', 'taux', 'hausse', 'baisse',
+            'évolutions successives', 'réciproque', 'proportion', 'seconde', 'lycée'],
+        tags: { chemin: [D, PB], niveaux: [SECONDE] },
+        instruction: "Six étapes : le coefficient multiplicateur (une hausse de t % multiplie par 1 + t/100), "
+            + "appliquer une évolution, calculer un taux, enchaîner deux évolutions (les coefficients se "
+            + "MULTIPLIENT : +20 % puis −20 %, c'est −4 %), l'évolution réciproque (celle de +25 % est −20 %), "
+            + "et la proportion d'une proportion."
+    },
+    {
+        id: 'sec-statistiques',
+        cree: '2026-12-15',
+        title: 'Statistiques de Seconde',
+        consignePapier: 'Réponds aux questions. Écris le calcul.',
+        generatorId: 'don.stats-seconde', activityId: 'numpad',
+        skills: ['don.stats.seconde'],
+        motsClefs: ['statistiques', 'moyenne pondérée', 'médiane', 'quartile', 'écart interquartile',
+            'effectif', 'série', 'seconde', 'lycée'],
+        tags: { chemin: [DON, STAT], niveaux: [SECONDE] },
+        instruction: "Cinq étapes : la moyenne pondérée par les effectifs, la médiane (on RANGE d'abord), "
+            + "les quartiles au sens du programme (Q1 : la valeur de rang n ÷ 4 arrondi au-dessus), "
+            + "l'écart interquartile Q3 − Q1, et ce que devient la moyenne quand on ajoute ou multiplie "
+            + "chaque valeur."
+    },
+    {
+        id: 'sec-probabilites',
+        cree: '2026-12-15',
+        title: 'Probabilités et Échantillonnage',
+        consignePapier: 'Réponds aux questions. Écris le calcul.',
+        generatorId: 'don.probas-seconde', activityId: 'numpad',
+        skills: ['don.probas.seconde'],
+        motsClefs: ['probabilité', 'événement contraire', 'réunion', 'intersection', 'tableau croisé',
+            'échantillonnage', 'fréquence', 'fluctuation', 'seconde', 'lycée'],
+        tags: { chemin: [DON, PROB], niveaux: [SECONDE] },
+        instruction: "Cinq étapes : la probabilité d'un événement (issues favorables sur issues possibles), "
+            + "celle du contraire (1 − p), de A ∪ B (on retire l'intersection, comptée deux fois), la lecture "
+            + "d'un tableau croisé d'effectifs, et l'échantillonnage : la fréquence observée tombe-t-elle "
+            + "dans [p − 1/√n ; p + 1/√n] ?"
     }
 ];

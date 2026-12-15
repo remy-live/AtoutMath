@@ -208,6 +208,7 @@ import { reperageSphereGenerator } from '../generators/reperageSphere.js';
 import { equationsSecondeGenerator } from '../generators/equationsSeconde.js';
 import { fonctionsReferenceGenerator } from '../generators/fonctionsReference.js';
 import { repereSecondeGenerator, droitesSecondeGenerator } from '../generators/repereSeconde.js';
+import { evolutionsGenerator, statistiquesSecondeGenerator, probasSecondeGenerator } from '../generators/donneesSeconde.js';
 import { volumeContenanceGenerator } from '../generators/volumeContenance.js';
 import { airesGenerator } from '../generators/aires.js';
 import { lireUnDiagrammeGenerator } from '../generators/lireUnDiagramme.js';
@@ -316,6 +317,7 @@ import {
     inegaliteTriangulaireGenerator, echellesPlansGenerator, relatifsQuotientGenerator,
     homothetieGenerator, sectionsSolidesGenerator, reperageSphereGenerator,
     equationsSecondeGenerator, fonctionsReferenceGenerator, repereSecondeGenerator, droitesSecondeGenerator,
+    evolutionsGenerator, statistiquesSecondeGenerator, probasSecondeGenerator,
     pythonPasAPasGenerator, pythonEcrireGenerator,
     intervallesGenerator,
     valeurAbsolueGenerator,

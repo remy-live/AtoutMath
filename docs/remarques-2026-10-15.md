@@ -15618,3 +15618,23 @@ L'audit des 328 exercices (artefact « Les exercices au miroir ») classait cinq
 **L'atelier de géométrie ne se charge plus.** Ses 264 gestionnaires d'événement écrits dans le HTML sont refusés par la politique de sécurité du site. C'est une exception datée à la ligne rouge (`docs/architecture.md` § 0) : la décision de le réparer ou de le retirer revient à Rémy.
 
 Mesuré au téléphone, avant et après, par le balayage de l'audit.
+
+### 185. Les trous du lycée, second lot : les données de Seconde — 15 décembre
+
+> « commence par les trous du collège puis tous les trous du lycée »
+
+**Trois exercices (v1416), un seul générateur** (`js/core/generators/donneesSeconde.js`) :
+
+- **Évolutions et Pourcentages** (EW) : coefficient multiplicateur, appliquer une évolution, taux, évolutions successives (+20 % puis −20 %, c'est −4 %), évolution réciproque (celle de +25 % est −20 %), proportion d'une proportion.
+- **Statistiques de Seconde** (SW) : moyenne pondérée, médiane, quartiles au sens du programme, écart interquartile, effet d'une transformation sur la moyenne.
+- **Probabilités et Échantillonnage** (BP) : un événement, son contraire, A ∪ B, le tableau croisé, et l'échantillonnage. Pour ce dernier, la fréquence observée tombe-t-elle dans [p − 1/√n ; p + 1/√n] ? C'est la formulation de 2019, plus le « seuil de 95 % » des anciens manuels.
+
+« Python Pas à Pas » et « Écrire en Python » sont maintenant marqués Seconde aussi. `docs/couverture-programme.md` reçoit un § 1 ter, chapitre par chapitre.
+
+**Mesuré.**
+
+- Les quinze étapes, 60 tirages chacune : une seule bonne réponse, pas de doublon, pas de tiret à la place du signe moins, pas d'énoncé au-delà de 160 signes.
+- Un leurre absurde est retiré : « 28/4 » pour une probabilité.
+- Au téléphone, « 10 (7 » finissait une ligne : les mots sont maintenant liés par des espaces insécables.
+- Les trois feuilles imprimées ont été regardées.
+- Cinq épreuves neuves (`tests/secondeDonnees.test.mjs`), dont deux vues tomber : la règle des quartiles, et l'oubli de l'intersection dans A ∪ B. La première ne tombait pas au début : sur dix valeurs, la mauvaise règle donne le même Q1. Une série de huit valeurs les sépare.
