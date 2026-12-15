@@ -1062,6 +1062,26 @@ export const numerationExercises = [
         instruction: "Douze marches, deux questions chacune. LES CINQ PREMIÈRES NE DEMANDENT PAS DE CALCULER : seulement de dire si le produit sera positif ou négatif. C'est le vrai sujet du chapitre — (−3) + (−4) fait −7, mais (−3) × (−4) fait +12, et ce n'est pas la même règle. Ensuite on calcule, d'abord avec les parenthèses puis sans. Les trois dernières marches passent à plusieurs facteurs : on ne récite plus une règle, on COMPTE les facteurs négatifs, et leur parité décide. La dernière garde les cas à part : le zéro, le 1, le −1, et le carré d'un négatif — (−4)² vaut +16, mais −4² vaut −16."
     },
     {
+        // DIVISER DES RELATIFS — un trou du programme de 4e : la division
+        // n'avait pas sa compétence, et aucun générateur ne divisait un
+        // relatif. Rémy, 15 décembre : « commence par les trous du collège ».
+        // Voir core/generators/relatifsQuotient.js.
+        id: 'num-relatifs-quotient',
+        cree: '2026-12-15',
+        consignePapier: "D'abord le signe, ensuite le nombre.",
+        title: 'Diviser des Relatifs',
+        generatorId: 'num.relatifs.quotient', activityId: 'numpad',
+        skills: ['num.relatifs.quotient'],
+        motsClefs: ['règle des signes', 'quotient', 'division', 'négatif', 'positif',
+            'écriture fractionnaire', 'signe moins', 'quatrième'],
+        tags: { chemin: [D, REL], niveaux: [QUATRIEME] },
+        instruction: "La règle des signes de la division est CELLE DU PRODUIT : deux signes pareils "
+            + "donnent un quotient positif, deux signes contraires un quotient négatif. La première "
+            + "étape ne demande que le signe. Ensuite on calcule, puis on passe à l'écriture "
+            + "fractionnaire. La dernière étape fait compter les signes moins : −3/4, (−3)/4 et "
+            + "3/(−4) sont le même nombre, mais (−3)/(−4) est positif."
+    },
+    {
         // SOMME OU PRODUIT ? — celui qui fait CHOISIR la règle.
         //
         // RÉMY : « en ce moment avec mes 4ᵉ, je fais les additions,

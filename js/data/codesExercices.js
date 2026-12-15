@@ -60,6 +60,7 @@ export const CODES_EXERCICES = {
     'num-serpent':               'SP',   // le SerPent littéral — « SR » et « SL » étaient pris
     'num-relatifs-addition':      'AR',   // Additionner des Relatifs, pas à pas
     'num-relatifs-produit':       'MR',   // Multiplier des Relatifs, pas à pas
+    'num-relatifs-quotient':      'DK',   // Diviser des Relatifs (15 décembre)
     'num-relatifs-melange':       'SX',   // Somme ou produit ? — Somme et le signe ×
     'num-relatifs-melange-sprint': 'RX',  // Réflexe des signes — le même, contre la montre
     'num-relatifs-melange-arcade': 'VX',  // Attrape le Résultat Relatif — le même, en arcade
@@ -241,6 +242,7 @@ export const CODES_EXERCICES = {
     'frac-pizza':                 'PZ',   // La Pizzeria des Fractions
     'frac-lire':                  'LF',   // Lis la Fraction
     'dec-compare':                'DD',   // Décimaux en Duel
+    'geo-inegalite-triangulaire': 'TX',   // le Triangle eXiste-t-il ? (15 décembre)
     'geo-angles-manquants':       'VM',   // La Valeur Manquante
     'geo-angles-nommer':          'NA',   // Le Nom des Angles
     'geo-quadrilateres':          'RG',   // L'oRGanigramme des Quadrilatères
@@ -275,6 +277,9 @@ export const CODES_EXERCICES = {
     'geo-vecteurs-chasles':       'VT',   // les Vecteurs bouT à bouT (Chasles)
     'geo-vecteurs-multiples':     'VK',   // les Vecteurs multipliés par K
     'geo-vecteurs-calcul':        'VH',   // les vecteurs (cHasles) au tableau
+    'geo-homothetie':             'HM',   // l'HoMothétie sur quadrillage (15 décembre)
+    'geo-sections':               'SJ',   // Sections de solides (15 décembre)
+    'geo-sphere':                 'LL',   // Latitude et Longitude (15 décembre)
     'geo-pavage':                 'ST',   // Symétrique par Rapport à Quoi ?
     'geo-mosaique':               'MZ',   // La Mosaïque des Transformations
     'geo-angles':                 'AE',   // Angle Master
@@ -310,6 +315,7 @@ export const CODES_EXERCICES = {
     // Agrandir, réduire : AR, AG, GR, RD, KK étaient pris. KC, le rapport K
     // et ses puissanCes.
     'mes-agrandissement':         'KC',   // Agrandir, Réduire
+    'mes-echelles-plans':         'KP',   // plans et Cartes à l'échelle (15 décembre)
     'mes-contenances':            'LV',   // Litres et Volumes
     'mes-aires':                  'FC',   // les Figures et leur Contenu (AI, AR sont pris)
     'mes-perimetre':              'TU',   // Le Tour du Rectangle

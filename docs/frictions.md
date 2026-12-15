@@ -9613,3 +9613,17 @@ deux** — 19 novembre
 - *Ce qui a coûté* — trois essais ratés, une dizaine de minutes : Pillow n'est pas utilisable ici, une page Playwright qui ouvre le PNG le rend noir (transparence) puis blanc (mauvais décalage).
 - *Combien de fois* — I
 - *Ce qui manque* — une option `--zone x,y,l,h` (en fractions de page) à `tools/pdfEnImage.mjs`, qui découpe et agrandit sur fond blanc.
+
+## Deux motifs de fraction, l'écran et le papier, qui divergent — 15 décembre
+
+- *Ce que je voulais faire* — imprimer « 1/10 000 » et « (−50)/(−5) » empilés, comme à l'écran.
+- *Ce qui a coûté* — trois générations de feuille et vingt minutes : `fractionColonne.js` (écran) savait les tranches de mille depuis le 30 novembre, `fiche.js` (papier) non ; et le « − » des étages sortait en guillemet parce que seul le texte courant passait par `pourPdf`.
+- *Combien de fois* — II (le 30 novembre côté écran, le 15 décembre côté papier)
+- *Ce qui manque* — un seul motif d'étage partagé par l'écran et le papier, ou une épreuve qui passe les mêmes énoncés dans les deux et exige le même découpage.
+
+## Le « pkill routeurEssai.php » du rituel tue aussi les sondes qui tournent à côté — 15 décembre
+
+- *Ce que je voulais faire* — lancer le harnais pendant qu'un relevé du catalogue et un agent d'audit visuel tournaient en arrière-plan.
+- *Ce qui a coûté* — tous les serveurs d'essai arrêtés d'un coup, y compris ceux des deux mesures en cours : quelques mesures faussées, impossibles à repérer après coup.
+- *Combien de fois* — I
+- *Ce qui manque* — que `harnais.mjs` n'arrête que les serveurs qu'il a lui-même lancés (comme `s.fermer()` de la sonde), et que le rituel n'ait plus besoin du pkill global.

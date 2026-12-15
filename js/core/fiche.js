@@ -166,7 +166,16 @@ export function texteImprime(texte, reponse, largeurTrou = 0) {
  * qu'à un trou : les insécables la bordent exprès.
  */
 const TROU_PERCE = '\\u00A0 {3,}\\u00A0';
-const ETAGE = `(?:\\d+|\\?|\\u2026|\\.\\.\\.|${TROU_PERCE})`;
+// ET DEUX FORMES QUE L'ÉCRAN SAVAIT DÉJÀ, ET LE PAPIER NON (vu le 15 décembre,
+// sur les premières feuilles des « trous du collège ») :
+//   · UN NOMBRE PAR TRANCHES : « 1/10 000 » s'imprimait « 1 sur 10 », puis
+//     « 000 » à côté — une échelle fausse de mille fois, la faute que l'écran
+//     avait payée le 30 novembre (`BAS` dans core/maths/fractionColonne.js) ;
+//   · UN RELATIF ENTRE PARENTHÈSES : « (−50)/(−5) » restait à plat. L'étage
+//     s'imprime SANS ses parenthèses, comme au tableau (`morceauxLigne`).
+const TRANCHES = '\\d{1,3}(?:[ \\u00A0\\u202F]\\d{3})+(?!\\d)';
+const RELATIF = '\\([\\u2212-]?\\d+(?:[.,]\\d+)?\\)';
+const ETAGE = `(?:${TRANCHES}|\\d+|${RELATIF}|\\?|\\u2026|\\.\\.\\.|${TROU_PERCE})`;
 /** Cet étage-là est-il le trou où l'élève écrit ? */
 export const etageEstUnTrou = (t) => /^(?:\?|\u2026|\.\.\.|\u00A0 {3,}\u00A0)$/.test(String(t ?? ''));
 export const RE_FRACTION = () => new RegExp(`(${ETAGE})\\s*\\/\\s*(${ETAGE})`, 'g');

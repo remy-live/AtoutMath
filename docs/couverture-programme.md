@@ -49,6 +49,35 @@ identifiants :
 
 Ce n'est pas un trou du programme : c'est un rattachement à vérifier.
 
+## 1 bis. L'état au 15 décembre 2026 — les trous du collège comblés
+
+> Rémy : « commence par les trous du collège puis tous les trous du lycée ».
+
+Remesuré sur le catalogue du jour (322 exercices avant cette version). Les
+trous de la section 2 ont été comblés un à un depuis novembre :
+
+| Trou (section 2) | Comblé par | Quand |
+| --- | --- | --- |
+| 2.1 Volumes | « Le Volume des Solides », « Volumes et Contenances » | 7 décembre |
+| 2.3 Trigonométrie, calculer | « Trigonométrie : la Longueur et l'Angle » | décembre |
+| 2.4 Agrandissement | « Agrandir, Réduire » | 7 décembre |
+| 2.4 Homothétie | « L'Homothétie sur Quadrillage » | 15 décembre |
+| 2.5 Diagrammes | « Lire un Diagramme » | décembre |
+| 2.6 Somme des angles | 4e marche de « La Valeur Manquante » | 16 novembre |
+| 2.6 Inégalité triangulaire | « Le Triangle Existe-t-il ? » | 15 décembre |
+| 2.7 Aire triangle, parallélogramme | « L'Aire des Figures » | décembre |
+| 2.8 Fonction linéaire | « La Fonction Linéaire » | décembre |
+| 2.9 Échelles | « Plans et Cartes à l'Échelle » | 15 décembre |
+| 2.10 Sections de solides | « Sections de Solides » | 15 décembre |
+| 2.10 Repérage sur la sphère | « Latitude et Longitude » | 15 décembre |
+| 2.10 Quotient de deux relatifs | « Diviser des Relatifs » | 15 décembre |
+| 2.10 Réciproque de Thalès | DÉJÀ LÀ : marche 3 de « Le Théorème de Thalès » (« Non » une fois sur deux, donc la contraposée aussi). Le bilan de novembre l'avait ratée parce qu'elle n'a pas de compétence à elle. | — |
+
+Ce qui reste MINCE et non vide : le tableur (un exercice), la variable et le
+test en algorithmique (couverts par « Python Pas à Pas », pas par les blocs).
+Le nouveau programme de 5e (BO de mars 2026) n'a toujours pas été relu ligne à
+ligne : il demande le texte officiel.
+
 ## 2. Les trous francs, par ordre d'importance
 
 ### 2.1 Les volumes — rien, à aucun niveau

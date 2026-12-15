@@ -197,6 +197,13 @@ import { perimetreTriangleGenerator } from '../generators/perimetreTriangle.js';
 import { disqueGenerator } from '../generators/disque.js';
 import { volumesGenerator } from '../generators/volumes.js';
 import { agrandissementGenerator } from '../generators/agrandissement.js';
+// LES TROUS DU COLLÈGE, 15 décembre : « commence par les trous du collège ».
+import { inegaliteTriangulaireGenerator } from '../generators/inegaliteTriangulaire.js';
+import { echellesPlansGenerator } from '../generators/echellesPlans.js';
+import { relatifsQuotientGenerator } from '../generators/relatifsQuotient.js';
+import { homothetieGenerator } from '../generators/homothetie.js';
+import { sectionsSolidesGenerator } from '../generators/sectionsSolides.js';
+import { reperageSphereGenerator } from '../generators/reperageSphere.js';
 import { volumeContenanceGenerator } from '../generators/volumeContenance.js';
 import { airesGenerator } from '../generators/aires.js';
 import { lireUnDiagrammeGenerator } from '../generators/lireUnDiagramme.js';
@@ -302,6 +309,8 @@ import {
     tuyauxGenerator, pourcentagesGenerator,
     perimetreTriangleGenerator, disqueGenerator, lasersGenerator,
     volumesGenerator, agrandissementGenerator, volumeContenanceGenerator, airesGenerator, lireUnDiagrammeGenerator, trigoCalculGenerator,
+    inegaliteTriangulaireGenerator, echellesPlansGenerator, relatifsQuotientGenerator,
+    homothetieGenerator, sectionsSolidesGenerator, reperageSphereGenerator,
     pythonPasAPasGenerator, pythonEcrireGenerator,
     intervallesGenerator,
     valeurAbsolueGenerator,

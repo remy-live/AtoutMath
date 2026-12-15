@@ -468,5 +468,24 @@ export const mesuresExercises = [
             niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME,
                 TAGS.NIVEAU.TROISIEME] },
         instruction: "Sept solides, un par marche, et chacun arrive à son niveau : le pavé droit et le cube en sixième, le prisme droit et le cylindre en cinquième, la pyramide et le cône en quatrième, la boule en troisième. Le solide est dessiné en perspective cavalière avec ses cotes — les arêtes cachées sont en pointillés, et la HAUTEUR est tracée, pas seulement écrite : sans ce trait, l'élève la confond avec une arête, qui est plus longue. Les quatre premières marches sont une seule et même formule, « aire de la base × hauteur » ; les deux suivantes sont cela divisé par trois, et c'est tout ce qu'il y a de neuf en quatrième. Oublier ce ÷ 3 est la faute du chapitre, et elle donne un nombre parfaitement crédible — elle est donc proposée, avec son explication. Pour le cylindre, le cône et la boule on demande la valeur EXACTE, avec son π : le pavé porte alors sa touche π. Les nombres sont choisis pour que la réponse soit entière — hauteurs multiples de trois, aire de base paire — afin qu'un élève qui se trompe cherche sa faute dans la formule et non dans son écriture."
+    },
+    {
+        // LES ÉCHELLES DES PLANS ET DES CARTES — un trou du programme
+        // (proportionnalité, 6e à 4e). Rémy, 15 décembre : « commence par les
+        // trous du collège ». Voir core/generators/echellesPlans.js.
+        id: 'mes-echelles-plans', title: 'Plans et Cartes à l\'Échelle',
+        cree: '2026-12-15',
+        generatorId: 'mes.echelles-plans', activityId: 'numpad',
+        consignePapier: 'Réponds aux questions. Écris le calcul et la conversion.',
+        skills: ['mes.echelle'],
+        motsClefs: ['échelle', 'plan', 'carte', '1/25 000', 'distance réelle', 'maquette',
+            'proportionnalité', 'conversion', 'km', 'sixième', 'cinquième', 'quatrième'],
+        tags: { chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.PROBLEMES],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME] },
+        instruction: "Une échelle 1/25 000 veut dire : 1 cm sur la carte représente 25 000 cm dans "
+            + "la réalité. C'est un tableau de proportionnalité, et le calcul est facile. Le piège est "
+            + "ailleurs : la CONVERSION. 25 000 cm font 250 m, soit 0,25 km. Calcule en centimètres et "
+            + "convertis à la fin. La dernière étape montre une échelle plus grande que 1 : le dessin "
+            + "d'un insecte, plus grand que l'insecte."
     }
 ];

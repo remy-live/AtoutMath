@@ -1017,7 +1017,9 @@ export function morceauxLigne(ligne, avecFractions) {
         else if (m[0] === '\u2248') out.push({ presque: true });
         else if (m[0] === '\u03C0') out.push({ pi: true });
         else if (queDesExposants.test(m[0])) out.push({ haut: m[0] });
-        else out.push({ num: m[1], den: m[2] });
+        // UN ÉTAGE ENTRE PARENTHÈSES S'IMPRIME SANS ELLES : la barre de
+        // fraction en tient lieu, comme au tableau et comme à l'écran.
+        else out.push({ num: m[1].replace(/^\((.*)\)$/, '$1'), den: m[2].replace(/^\((.*)\)$/, '$1') });
         dernier = m.index + m[0].length;
     }
     if (dernier < ligne.length) out.push({ texte: ligne.slice(dernier) });
@@ -1208,9 +1210,9 @@ function largeurFraction(pdf, m) {
     // Sur « …/… », les deux étages se gonflaient donc mutuellement : onze
     // tirets de part et d'autre pour un chiffre à écrire.
     const large = (t, autre) => (etageEstUnTrou(t)
-        ? Math.max(etageEstUnTrou(autre) ? 0 : pdf.getTextWidth(autre),
+        ? Math.max(etageEstUnTrou(autre) ? 0 : pdf.getTextWidth(pourPdf(autre)),
             pdf.getTextWidth('000'))
-        : pdf.getTextWidth(t));
+        : pdf.getTextWidth(pourPdf(t)));
     return Math.max(large(m.num, m.den), large(m.den, m.num)) + 1.6;
 }
 
@@ -1263,7 +1265,12 @@ export function dessinerLigne(pdf, ligne, x0, y, o, avecFractions, champ) {
             // dénominateur, qui n'a rien sous lui, garde son pointillé.
             const etagePdf = (t, yEtage, dessous) => {
                 if (!etageEstUnTrou(t)) {
-                    pdf.text(t, x + (w - pdf.getTextWidth(t)) / 2, yEtage);
+                    // L'ÉTAGE PASSE PAR `pourPdf` COMME TOUT TEXTE IMPRIMÉ : le
+                    // vrai signe moins « − » n'existe pas dans les polices
+                    // standard, et « (−50)/(−5) » sortait « "50 / "5 » — vu sur
+                    // la feuille de « Diviser des Relatifs », 15 décembre.
+                    const e = pourPdf(t);
+                    pdf.text(e, x + (w - pdf.getTextWidth(e)) / 2, yEtage);
                     return;
                 }
                 if (dessous) pointilles(pdf, x + 0.6, yEtage + o.taille * 0.06, w - 1.2);

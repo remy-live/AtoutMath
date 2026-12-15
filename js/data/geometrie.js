@@ -2239,5 +2239,79 @@ export const geometrieExercises = [
         tags: { chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.NOTATIONS],
             niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME] },
         instruction
-    }))
+    })),
+    {
+        // L'INÉGALITÉ TRIANGULAIRE — un trou du programme de 5e. Rémy,
+        // 15 décembre : « commence par les trous du collège ». Voir
+        // core/generators/inegaliteTriangulaire.js : on compare, on ne
+        // construit pas (la ligne rouge).
+        id: 'geo-inegalite-triangulaire', title: 'Le Triangle Existe-t-il ?',
+        cree: '2026-12-15',
+        generatorId: 'geo.inegalite-triangulaire', activityId: 'numpad',
+        consignePapier: 'Réponds aux questions. Écris la comparaison qui justifie ta réponse.',
+        skills: ['geo.triangle.inegalite'],
+        motsClefs: ['inégalité triangulaire', 'triangle', 'construire', 'constructible',
+            'longueurs', 'alignés', 'aplati', 'cinquième'],
+        tags: { chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.ANGLES],
+            niveaux: [TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME] },
+        instruction: "Trois longueurs font-elles un triangle ? On ne vérifie qu'UNE chose : le PLUS "
+            + "GRAND côté doit être plus petit que la somme des deux autres. Comparer un autre côté "
+            + "ne prouve rien — la comparaison serait toujours vraie. Et attention à l'égalité : "
+            + "4 + 5 = 9 donne trois points ALIGNÉS, un triangle aplati. Les deux dernières étapes "
+            + "cherchent la plus grande et la plus petite longueur possible du troisième côté."
+    },
+    {
+        // L'HOMOTHÉTIE (3e) — un trou du programme. Rémy, 15 décembre :
+        // « commence par les trous du collège ». On LIT le quadrillage, on ne
+        // construit rien : voir core/generators/homothetie.js.
+        id: 'geo-homothetie', title: 'L\'Homothétie sur Quadrillage',
+        cree: '2026-12-15',
+        generatorId: 'geo.homothetie', activityId: 'numpad',
+        consignePapier: 'Réponds aux questions. Écris le calcul.',
+        skills: ['geo.homothetie'],
+        motsClefs: ['homothétie', 'centre', 'rapport', 'image', 'agrandissement', 'réduction',
+            'rapport négatif', 'quadrillage', 'troisième'],
+        tags: { chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.TRANSFORMATIONS],
+            niveaux: [TAGS.NIVEAU.TROISIEME] },
+        instruction: "L'image de A par l'homothétie de centre O et de rapport k : on compte les carreaux "
+            + "pour aller de O à A, on multiplie ce trajet par k, et l'on repart de O. Un rapport "
+            + "NÉGATIF retourne le trajet : l'image est de l'autre côté de O. Les dernières étapes "
+            + "retrouvent le rapport sur la figure, puis son effet sur les longueurs (× la distance à "
+            + "zéro de k) et sur les aires (× k²)."
+    },
+    {
+        // LES SECTIONS DE SOLIDES (3e) — un trou du programme. Voir
+        // core/generators/sectionsSolides.js.
+        id: 'geo-sections', title: 'Sections de Solides',
+        cree: '2026-12-15',
+        generatorId: 'geo.sections', activityId: 'numpad',
+        consignePapier: 'Réponds aux questions. Écris le calcul.',
+        skills: ['geo.espace.sections'],
+        motsClefs: ['section', 'coupe', 'plan', 'pavé', 'cylindre', 'cône', 'pyramide', 'boule',
+            'sphère', 'réduction', 'Pythagore', 'espace', 'troisième'],
+        tags: { chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.ESPACE],
+            niveaux: [TAGS.NIVEAU.TROISIEME] },
+        instruction: "On coupe un solide par un plan, et la coupe est teintée sur le dessin. Parallèle "
+            + "à une face ou à une base, la section la reproduit : un rectangle pour un pavé, un disque "
+            + "pour un cylindre. Pour un cône ou une pyramide, c'est une RÉDUCTION de la base, de "
+            + "rapport « distance au sommet ÷ hauteur ». Pour une boule ou un cylindre coupé le long "
+            + "de l'axe, le rayon de la coupe se calcule avec Pythagore."
+    },
+    {
+        // SE REPÉRER SUR LA SPHÈRE (3e) — un trou du programme. Voir
+        // core/generators/reperageSphere.js.
+        id: 'geo-sphere', title: 'Latitude et Longitude',
+        cree: '2026-12-15',
+        generatorId: 'geo.sphere', activityId: 'numpad',
+        consignePapier: 'Réponds aux questions.',
+        skills: ['geo.espace.sphere'],
+        motsClefs: ['latitude', 'longitude', 'équateur', 'méridien', 'Greenwich', 'parallèle',
+            'globe', 'sphère', 'hémisphère', 'coordonnées', 'troisième'],
+        tags: { chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.ESPACE],
+            niveaux: [TAGS.NIVEAU.TROISIEME] },
+        instruction: "Sur le globe, la LATITUDE se compte depuis l'équateur, vers le Nord ou vers le "
+            + "Sud ; la LONGITUDE se compte depuis le méridien de Greenwich, vers l'Est (à droite) "
+            + "ou vers l'Ouest (à gauche). Les lignes sont tracées tous les 30°. On écrit toujours la "
+            + "latitude d'abord : (30° N ; 60° O)."
+    }
 ];

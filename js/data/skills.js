@@ -1576,6 +1576,21 @@ const BASE = {
         descriptor: 'Calculer le produit de deux ou plusieurs nombres relatifs, et en donner le signe.',
         lesson: 'DEUX GESTES SÉPARÉS, et c\'est ce qui rend la chose simple. D\'ABORD LE SIGNE : on compte combien de facteurs sont négatifs. Un nombre PAIR de facteurs négatifs (0, 2, 4…) donne un produit POSITIF ; un nombre IMPAIR donne un produit négatif. ENSUITE LE NOMBRE : on multiplie les distances à zéro, sans plus s\'occuper des signes. (−3) × (−4) : deux facteurs négatifs, donc positif ; 3 × 4 = 12 ; le produit vaut +12. ATTENTION, CE N\'EST PAS LA RÈGLE DE L\'ADDITION : (−3) + (−4) = −7, mais (−3) × (−4) = +12. C\'est la faute la plus fréquente du chapitre, et elle vient de ce qu\'on applique une règle juste au mauvais endroit. Deux cas à part : un facteur nul rend tout le produit nul, et multiplier par −1 revient à prendre l\'opposé. Enfin (−4)² = +16 alors que −4² = −16 : la parenthèse dit lequel des deux nombres est élevé au carré.'
     },
+    // LE QUOTIENT, une compétence à part du produit : la règle est la même,
+    // mais l'écriture fractionnaire et la place du signe moins sont un
+    // chapitre en soi. Rémy, 15 décembre : « les trous du collège ».
+    'num.relatifs.quotient': {
+        label: 'Diviser des nombres relatifs',
+        chemin: [D.NUMERIQUE, SD.RELATIFS],
+        niveaux: [N.QUATRIEME],
+        prereqs: ['num.relatifs.produit'],
+        descriptor: 'Calculer le quotient de deux relatifs, et reconnaître les écritures égales d\'une fraction négative.',
+        lesson: 'La règle des signes de la division est celle du produit : deux signes pareils donnent '
+            + 'un quotient positif, deux signes contraires un quotient négatif. D\'abord le signe, '
+            + 'ensuite le nombre : (−24) ÷ 6 = −4. Dans une écriture fractionnaire, UN seul signe moins '
+            + 'rend la fraction négative, où qu\'il soit : −3/4 = (−3)/4 = 3/(−4). Deux signes moins se '
+            + 'compensent : (−3)/(−4) = 3/4.'
+    },
     'num.litteral.reduire': {
         label: 'Simplifier et réduire une expression littérale',
         chemin: [D.NUMERIQUE, SD.LITTERAL],
@@ -1663,6 +1678,51 @@ const BASE = {
             + 'on retire leur somme à 180°. La faute la plus fréquente est de n\'en retirer '
             + 'qu\'un : les trois font 180° ENSEMBLE. Un cas se retient : dans un triangle '
             + 'rectangle, les deux angles aigus font 90° à eux deux.'
+    },
+    // L'INÉGALITÉ TRIANGULAIRE (5e). Rémy, 15 décembre : « les trous du
+    // collège ». Elle se raisonne, elle ne se construit pas.
+    // TROIS TROUS DE 3E, comblés le 15 décembre (Rémy : « les trous du collège »).
+    'geo.homothetie': {
+        label: 'L\'homothétie',
+        chemin: [D.GEOMETRIQUE, SD.TRANSFORMATIONS],
+        niveaux: [N.TROISIEME],
+        prereqs: ['mes.agrandissement'],
+        descriptor: 'Trouver l\'image d\'un point par une homothétie, retrouver son rapport, et connaître son effet sur les longueurs et les aires.',
+        lesson: 'L\'image A\' de A par l\'homothétie de centre O et de rapport k vérifie : OA\' = k × OA, en partant de O. '
+            + 'Si k est positif, A\' est du même côté de O que A ; si k est négatif, de l\'autre côté. Les longueurs '
+            + 'sont multipliées par la distance à zéro de k, les aires par k².'
+    },
+    'geo.espace.sections': {
+        label: 'Sections de solides',
+        chemin: [D.GEOMETRIQUE, SD.ESPACE],
+        niveaux: [N.TROISIEME],
+        prereqs: ['geo.pythagore'],
+        descriptor: 'Reconnaître la section d\'un solide par un plan, et en calculer les dimensions.',
+        lesson: 'Coupée parallèlement à une face ou à une base, la section reproduit cette face : un rectangle pour un '
+            + 'pavé, un disque pour un cylindre. Pour un cône ou une pyramide coupés parallèlement à la base, la section '
+            + 'est une réduction de la base, de rapport « distance au sommet ÷ hauteur ». Toute section d\'une boule est '
+            + 'un disque ; son rayon r vérifie r² = R² − d², où d est la distance du plan au centre.'
+    },
+    'geo.espace.sphere': {
+        label: 'Se repérer sur une sphère',
+        chemin: [D.GEOMETRIQUE, SD.ESPACE],
+        niveaux: [N.TROISIEME],
+        prereqs: [],
+        descriptor: 'Utiliser la latitude et la longitude, et le vocabulaire du globe.',
+        lesson: 'La latitude se compte en degrés depuis l\'équateur, vers le Nord ou le Sud (de 0° à 90°). La longitude '
+            + 'se compte depuis le méridien de Greenwich, vers l\'Est ou l\'Ouest (de 0° à 180°). Un parallèle relie les '
+            + 'points de même latitude ; un méridien va d\'un pôle à l\'autre et relie les points de même longitude.'
+    },
+    'geo.triangle.inegalite': {
+        label: 'L\'inégalité triangulaire',
+        chemin: [D.GEOMETRIQUE, SD.ANGLES],
+        niveaux: [N.CINQUIEME, N.QUATRIEME],
+        prereqs: [],
+        descriptor: 'Savoir si trois longueurs permettent de construire un triangle.',
+        lesson: 'Un triangle existe si son PLUS GRAND côté est plus petit que la somme des deux '
+            + 'autres. Une seule comparaison suffit : les autres sont toujours vraies. Si le plus '
+            + 'grand côté est ÉGAL à la somme, les trois points sont alignés et le triangle est '
+            + 'aplati. S\'il est plus grand, les deux petits côtés ne se rejoignent pas.'
     },
     'geo.angles.relations': {
         label: 'Reconnaître et utiliser les angles remarquables',
@@ -1800,6 +1860,20 @@ const BASE = {
         prereqs: ['num.mult.sens'],
         descriptor: 'Trouver le coefficient de proportionnalité et compléter les cases manquantes, dans les deux sens.',
         lesson: "Dans un tableau de proportionnalité, on passe de la ligne du haut à la ligne du bas en MULTIPLIANT toujours par le même nombre : le coefficient. Pour le trouver, il faut une colonne complète, et on divise la valeur du bas par celle du haut. Ensuite on l'applique partout. Pour remonter du bas vers le haut, on divise par ce même coefficient. Le piège à éviter absolument : ajouter l'écart d'une colonne à l'autre. « 4 stylos coûtent 6 €, donc 5 stylos coûtent 7 € » est faux — 5 stylos coûtent 5 × 1,50 = 7,50 €. On multiplie, on n'ajoute jamais. Autre chemin toujours possible : passer par 1 (la valeur unitaire), puis multiplier."
+    },
+    // LES ÉCHELLES : un coefficient de proportionnalité, et une conversion.
+    // Rémy, 15 décembre : « les trous du collège ».
+    'mes.echelle': {
+        label: 'Utiliser l\'échelle d\'un plan ou d\'une carte',
+        chemin: [D.NUMERIQUE, SD.PROBLEMES],
+        niveaux: [N.SIXIEME, N.CINQUIEME, N.QUATRIEME],
+        prereqs: ['num.proportion.tableau'],
+        descriptor: 'Calculer une distance réelle ou une distance sur le plan, et retrouver une échelle.',
+        lesson: 'Une échelle 1/25 000 veut dire : 1 cm sur la carte représente 25 000 cm dans la '
+            + 'réalité. Pour une distance réelle on MULTIPLIE par 25 000, pour une distance sur la '
+            + 'carte on DIVISE. Le piège est la conversion : on calcule en centimètres, puis on '
+            + 'convertit (1 m = 100 cm, 1 km = 100 000 cm). Une échelle plus grande que 1, comme 5, '
+            + 'veut dire que le dessin est 5 fois plus grand que l\'objet.'
     },
     // LES POURCENTAGES — trois compétences, parce que ce sont trois moments.
     //

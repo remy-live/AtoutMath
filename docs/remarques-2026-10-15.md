@@ -15497,3 +15497,47 @@ Regardé : la planche des sept solides, et les trois pages des feuilles
 « Volume » et « Aire » rendues en image. Trois épreuves neuves, vues tomber
 sur l'ancien code : les pointillés de derrière (écran et papier), les cotes
 fléchées de chaque figure papier, et le tracé d'un seul chemin dans le PDF.
+
+### 181. Les trous du collège — 15 décembre
+
+> « commence par les trous du collège puis tous les trous du lycée »
+
+**Remesuré d'abord.** Le bilan du 16 novembre (`docs/couverture-programme.md`)
+listait onze trous ; neuf avaient été comblés depuis. La réciproque de Thalès
+n'en était pas un : c'est la marche 3 de « Le Théorème de Thalès », qui dit
+« Non » une fois sur deux, donc couvre aussi la contraposée. Je ne l'ai pas
+refaite.
+
+**Six exercices neufs (v1412).**
+- **Le Triangle Existe-t-il ?** (5e) : repérer le plus grand côté, décider
+  (existe, aplati, impossible), puis les bornes du troisième côté. On compare,
+  on ne construit pas.
+- **Plans et Cartes à l'Échelle** (6e–4e) : le sens de 1/25 000, la distance
+  réelle, la distance sur le plan, retrouver l'échelle, une échelle plus
+  grande que 1. Les leurres sont d'abord des fautes de CONVERSION.
+- **Diviser des Relatifs** (4e) : le signe d'abord, puis le quotient entier,
+  fractionnaire, décimal, et la place du signe moins (−3/4 = 3/(−4)).
+- **L'Homothétie sur Quadrillage** (3e) : l'image se LIT parmi des points
+  nommés (le mauvais côté, compté depuis A, x et y échangés), le rapport se
+  retrouve, puis l'effet sur longueurs et aires.
+- **Sections de Solides** (3e) : la forme de la coupe, teintée sur le dessin,
+  puis ses dimensions (pavé, réduction d'un cône ou d'une pyramide, Pythagore
+  pour le cylindre et la boule).
+- **Latitude et Longitude** (3e) : un globe vu d'un peu au-dessus, lignes tous
+  les 30°, seulement la moitié visible ; vocabulaire, hémisphères, lire et
+  trouver un point.
+
+**Sur le papier, chaque question a une réponse possible.** Là où l'écran montre
+une figure que la feuille n'imprime pas (quadrillage, globe, propositions), la
+feuille pose une question qui se fait sans elle : des coordonnées dans un
+repère, une position dite en mots, « écris −3/4 de deux autres façons ».
+
+**Deux défauts du papier corrigés en passant, pour tout le logiciel.** Le motif
+des fractions imprimées ne connaissait ni les nombres par tranches de mille ni
+les relatifs entre parenthèses : « 1/10 000 » s'imprimait « 1 sur 10 » suivi
+de « 000 », une échelle fausse de mille fois, et « (−50)/(−5) » restait à plat.
+Et le vrai signe moins, dans un étage de fraction, sortait en guillemet.
+
+Regardé : les six feuilles imprimées, et les six exercices au téléphone et au
+poste. Vingt et une épreuves neuves (`tests/trousDuCollege.test.mjs`) ; celle
+du motif des fractions est vue tomber sur l'ancien motif.

@@ -1355,7 +1355,10 @@ test('DEUX ÉTAGES VIDES NE SE MESURENT PAS L\'UN L\'AUTRE', () => {
     // a posée. Sur « …/… », les deux étages se gonflaient mutuellement : onze
     // tirets de part et d'autre pour un chiffre à écrire.
     const R = readFileSync(new URL('../js/ui/ficheRendu.js', import.meta.url), 'utf8');
-    assert.match(R, /etageEstUnTrou\(autre\) \? 0 : pdf\.getTextWidth\(autre\)/,
+    // LA MESURE PASSE PAR `pourPdf` depuis le 15 décembre (le signe moins
+    // d'un étage), et ce qu'on garde ici n'a pas changé : un trou ne se mesure
+    // pas sur les espaces de son vis-à-vis.
+    assert.match(R, /etageEstUnTrou\(autre\) \? 0 : pdf\.getTextWidth\((?:pourPdf\()?autre\)?\)/,
         'le PDF mesure encore un trou sur les espaces de son vis-à-vis');
     assert.match(R, /etageEstUnTrou\(autre\)\s*\n?\s*\? 3 :/,
         'l\'aperçu mesure encore un trou sur les espaces de son vis-à-vis');
