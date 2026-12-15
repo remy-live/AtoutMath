@@ -347,6 +347,10 @@ export const CODES_EXERCICES = {
     // L'alphabet de ces codes en compte vingt-trois, parce qu'ils se DICTENT en
     // classe et qu'un I, un O ou un Q s'entendent comme un autre.
     'sec-intervalles':            'VL',   // Intervalles : les trois écritures
+    'sec-equations':              'EJ',   // Équations, inéquations, signes (15 décembre)
+    'sec-fonctions-reference':    'FZ',   // les Fonctions de référence (15 décembre)
+    'sec-repere':                 'MV',   // Milieu, distance, Vecteurs (15 décembre)
+    'sec-droites':                'YD',   // droites, « Y = … », et systèmes (15 décembre)
     'sec-intervalles-ecrire':     'NT',   // Le bon côté du crochet
     'sec-intervalles-demi':       'ZA',   // Demi-droites et infini
     'rc-pas':                     'RS',   // Racines carrées, pas à pas (Simplifier)

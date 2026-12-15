@@ -22,6 +22,10 @@ const LIT = TAGS.SOUS_DOMAINE.LITTERAL;
 const FRAC = TAGS.SOUS_DOMAINE.FRACTIONS;
 const RAC = TAGS.SOUS_DOMAINE.RACINES;
 const SECONDE = TAGS.NIVEAU.SECONDE;
+// Les chapitres de Seconde ajoutés le 15 décembre (Rémy : « tous les trous du
+// lycée ») : la géométrie repérée et les fonctions.
+const GEO = TAGS.DOMAINE.GEOMETRIQUE;
+const REP = TAGS.SOUS_DOMAINE.REPERAGE;
 
 // ── FACTORISER : SEPT BARREAUX, ET LA PROGRESSION EST LE PARCOURS ──────────
 //
@@ -508,5 +512,72 @@ export const secondeExercises = [
         instruction: "Les quatre premiers barreaux mélangés. La question n'est plus "
             + "« comment » mais « combien de carrés y a-t-il là-dedans » : un, deux, ou "
             + "le nombre entier en est un."
+    },
+    // ── LES TROUS DU LYCÉE, 15 décembre ─────────────────────────────────────
+    //
+    // Rémy : « commence par les trous du collège puis tous les trous du
+    // lycée ». Le programme de Seconde (BO spécial n° 1 du 22 janvier 2019)
+    // demandait ces quatre chapitres, et rien ne les couvrait : on factorisait
+    // sans jamais résoudre, et les vecteurs ne connaissaient pas de
+    // coordonnées.
+    {
+        id: 'sec-equations',
+        cree: '2026-12-15',
+        title: 'Équations, Inéquations, Signes',
+        consignePapier: 'Résous, et écris l\'ensemble des solutions.',
+        generatorId: 'alg.equations-seconde', activityId: 'numpad',
+        skills: ['alg.equations.seconde'],
+        motsClefs: ['équation', 'produit nul', 'inéquation', 'tableau de signes', 'signe',
+            'x² = a', 'quotient nul', 'valeur interdite', 'ensemble des solutions', 'seconde', 'lycée'],
+        tags: { chemin: [D, LIT], niveaux: [SECONDE] },
+        instruction: "Six étapes : l'équation produit nul, x² = a (deux solutions, une, ou aucune), "
+            + "l'inéquation du premier degré — on CHANGE le sens quand on divise par un négatif —, "
+            + "le signe de ax + b, le signe d'un produit entre ses racines, et l'équation quotient nul, "
+            + "où la valeur qui annule le dénominateur est interdite."
+    },
+    {
+        id: 'sec-fonctions-reference',
+        cree: '2026-12-15',
+        title: 'Les Fonctions de Référence',
+        consignePapier: 'Réponds aux questions.',
+        generatorId: 'alg.fonctions-reference', activityId: 'numpad',
+        skills: ['alg.fonctions.reference'],
+        motsClefs: ['fonction carré', 'fonction inverse', 'racine carrée', 'fonction cube',
+            'courbe', 'parabole', 'hyperbole', 'variations', 'croissante', 'décroissante',
+            'tableau de variations', 'maximum', 'minimum', 'résolution graphique', 'seconde', 'lycée'],
+        tags: { chemin: [D, LIT], niveaux: [SECONDE] },
+        instruction: "x², 1/x, √x et x³ : reconnaître leurs courbes, donner leur sens de variation, "
+            + "s'en servir pour COMPARER deux images sans calculer — (−3)² < (−5)² parce que la "
+            + "fonction carré décroît sur les négatifs —, résoudre graphiquement, et lire un tableau "
+            + "de variations. Chaque courbe est tracée dans un repère gradué."
+    },
+    {
+        id: 'sec-repere',
+        cree: '2026-12-15',
+        title: 'Milieu, Distance, Vecteurs',
+        consignePapier: 'Réponds aux questions. Écris le calcul.',
+        generatorId: 'geo.repere-seconde', activityId: 'numpad',
+        skills: ['geo.repere.seconde'],
+        motsClefs: ['repère', 'coordonnées', 'milieu', 'distance', 'vecteur', 'colinéaires',
+            'déterminant', 'parallélogramme', 'seconde', 'lycée'],
+        tags: { chemin: [GEO, REP], niveaux: [SECONDE] },
+        instruction: "Dans un repère orthonormé : le milieu (les moyennes des coordonnées), les "
+            + "coordonnées d'un vecteur (arrivée moins départ), la distance (Pythagore dans le "
+            + "repère), le quatrième sommet d'un parallélogramme, et la colinéarité par le "
+            + "déterminant. Les points sont toujours placés dans le repère dessiné."
+    },
+    {
+        id: 'sec-droites',
+        cree: '2026-12-15',
+        title: 'Droites et Systèmes',
+        consignePapier: 'Réponds aux questions. Écris le calcul.',
+        generatorId: 'alg.droites-seconde', activityId: 'numpad',
+        skills: ['alg.droites.seconde'],
+        motsClefs: ['droite', 'coefficient directeur', 'pente', 'ordonnée à l\'origine',
+            'équation réduite', 'parallèles', 'système', 'deux équations', 'seconde', 'lycée'],
+        tags: { chemin: [GEO, REP], niveaux: [SECONDE] },
+        instruction: "Le coefficient directeur (Δy/Δx), l'équation réduite lue sur un graphique ou "
+            + "trouvée par deux points, un point sur la droite ou non, les droites parallèles (même "
+            + "coefficient directeur), et le système de deux équations à deux inconnues."
     }
 ];

@@ -537,6 +537,49 @@ const BASE = {
             + 'C\'est pour cela qu\'on décompose avant : la méthode tient encore quand les '
             + 'nombres grandissent.'
     },
+    // --- Les chapitres de Seconde du 15 décembre (Rémy : « tous les trous du lycée ») ---
+    'alg.equations.seconde': {
+        label: 'Équations, inéquations et signes',
+        chemin: [D.NUMERIQUE, SD.LITTERAL],
+        niveaux: [N.SECONDE],
+        prereqs: [],
+        descriptor: 'Résoudre une équation produit nul, x² = a, une inéquation du premier degré, et étudier un signe.',
+        lesson: 'Un produit est nul si et seulement si l\'un de ses facteurs est nul. x² = a a deux solutions √a et −√a '
+            + 'si a > 0, une seule (0) si a = 0, aucune si a < 0. Dans une inéquation, multiplier ou diviser par un '
+            + 'NÉGATIF change le sens de l\'inégalité. ax + b change de signe en −b/a : il a le signe de a après, '
+            + 'le signe contraire avant. Un quotient est nul si son numérateur l\'est ET si son dénominateur ne l\'est pas.'
+    },
+    'alg.fonctions.reference': {
+        label: 'Les fonctions de référence',
+        chemin: [D.NUMERIQUE, SD.LITTERAL],
+        niveaux: [N.SECONDE],
+        prereqs: [],
+        descriptor: 'Connaître les courbes et les variations des fonctions carré, inverse, racine et cube, et s\'en servir.',
+        lesson: 'La fonction carré décroît sur ]−∞ ; 0] et croît sur [0 ; +∞[. La fonction inverse décroît sur ]−∞ ; 0[ '
+            + 'et sur ]0 ; +∞[. Les fonctions racine carrée et cube sont croissantes. Une fonction croissante garde '
+            + 'l\'ordre des nombres, une fonction décroissante l\'inverse : c\'est ainsi qu\'on compare deux images sans calculer.'
+    },
+    'geo.repere.seconde': {
+        label: 'Milieu, distance et vecteurs dans un repère',
+        chemin: [D.GEOMETRIQUE, SD.REPERAGE],
+        niveaux: [N.SECONDE],
+        prereqs: ['geo.pythagore'],
+        descriptor: 'Calculer les coordonnées d\'un milieu, d\'un vecteur, une distance, et tester la colinéarité.',
+        lesson: 'Milieu de [AB] : ((xA + xB)/2 ; (yA + yB)/2). Vecteur AB : (xB − xA ; yB − yA). Distance dans un repère '
+            + 'orthonormé : AB = √((xB − xA)² + (yB − yA)²). Deux vecteurs u(x ; y) et v(x\' ; y\') sont colinéaires si et '
+            + 'seulement si xy\' − yx\' = 0.'
+    },
+    'alg.droites.seconde': {
+        label: 'Droites et systèmes',
+        chemin: [D.GEOMETRIQUE, SD.REPERAGE],
+        niveaux: [N.SECONDE],
+        prereqs: ['geo.repere.seconde'],
+        descriptor: 'Trouver le coefficient directeur et l\'équation réduite d\'une droite, et résoudre un système.',
+        lesson: 'Le coefficient directeur de (AB) vaut (yB − yA)/(xB − xA). L\'équation réduite s\'écrit y = mx + p : m est le '
+            + 'coefficient directeur, p l\'ordonnée à l\'origine. Deux droites sont parallèles si et seulement si elles ont le '
+            + 'même coefficient directeur. Un système de deux équations se résout par substitution ou par combinaison.'
+    },
+
     // --- Chapitre « Ensembles et intervalles » (2de) ---
     //
     // TROIS COMPÉTENCES ET NON UNE, parce que ce sont trois gestes distincts et

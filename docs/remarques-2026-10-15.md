@@ -15541,3 +15541,35 @@ Et le vrai signe moins, dans un étage de fraction, sortait en guillemet.
 Regardé : les six feuilles imprimées, et les six exercices au téléphone et au
 poste. Vingt et une épreuves neuves (`tests/trousDuCollege.test.mjs`) ; celle
 du motif des fractions est vue tomber sur l'ancien motif.
+
+### 182. Les trous du lycée, premier lot : quatre chapitres de Seconde — 15 décembre
+
+> « commence par les trous du collège puis tous les trous du lycée »
+
+Le programme de Seconde (BO spécial n° 1 du 22 janvier 2019) demandait de
+RÉSOUDRE, d'étudier des FONCTIONS de référence et de faire de la géométrie
+REPÉRÉE. Le logiciel factorisait sans jamais résoudre, et ses vecteurs ne
+connaissaient pas de coordonnées.
+
+**Quatre exercices (v1413).**
+- **Équations, Inéquations, Signes** : produit nul, x² = a, inéquation du
+  premier degré (le sens qui change quand on divise par un négatif est le
+  premier leurre), signe de ax + b, signe d'un produit entre ses racines
+  (expliqué par une valeur test), quotient nul et valeur interdite.
+- **Les Fonctions de Référence** : x², 1/x, √x, x³ ; reconnaître la courbe,
+  le sens de variation, comparer sans calculer, résoudre graphiquement, lire
+  un tableau de variations. Chaque courbe est tracée dans un repère gradué.
+- **Milieu, Distance, Vecteurs** : milieu, coordonnées d'un vecteur,
+  distance, quatrième sommet d'un parallélogramme, colinéarité par le
+  déterminant ; les points sont toujours placés dans le repère dessiné.
+- **Droites et Systèmes** : coefficient directeur, équation réduite lue ou
+  calculée, point sur la droite, droites parallèles, système 2 × 2.
+
+**Le papier.** Les quotients entre parenthèses — « (3x + 3)/(2x − 12) = 0 » —
+s'empilent maintenant sur la feuille comme à l'écran : le motif du papier
+reconnaît tout groupe entre parenthèses (il ne savait que les nombres). Et la
+flèche « ↦ », absente de la police du PDF, a laissé la place à « f(x) = x² ».
+
+Regardé : les quatre exercices au téléphone, les quatre feuilles. Neuf
+épreuves neuves (`tests/trousDuLycee.test.mjs`), dont deux vues tomber sur un
+défaut planté (le sens de l'inéquation, la distance sans Pythagore).

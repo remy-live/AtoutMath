@@ -174,7 +174,10 @@ const TROU_PERCE = '\\u00A0 {3,}\\u00A0';
 //   · UN RELATIF ENTRE PARENTHÈSES : « (−50)/(−5) » restait à plat. L'étage
 //     s'imprime SANS ses parenthèses, comme au tableau (`morceauxLigne`).
 const TRANCHES = '\\d{1,3}(?:[ \\u00A0\\u202F]\\d{3})+(?!\\d)';
-const RELATIF = '\\([\\u2212-]?\\d+(?:[.,]\\d+)?\\)';
+// ET TOUT GROUPE ENTRE PARENTHÈSES, comme à l'écran (`GROUPE` dans
+// core/maths/fractionColonne.js) : « (3x + 3)/(2x − 12) = 0 », l'équation
+// quotient nul de Seconde, restait à plat sur la feuille.
+const RELATIF = '\\([^()/]{1,40}\\)';
 const ETAGE = `(?:${TRANCHES}|\\d+|${RELATIF}|\\?|\\u2026|\\.\\.\\.|${TROU_PERCE})`;
 /** Cet étage-là est-il le trou où l'élève écrit ? */
 export const etageEstUnTrou = (t) => /^(?:\?|\u2026|\.\.\.|\u00A0 {3,}\u00A0)$/.test(String(t ?? ''));

@@ -204,6 +204,10 @@ import { relatifsQuotientGenerator } from '../generators/relatifsQuotient.js';
 import { homothetieGenerator } from '../generators/homothetie.js';
 import { sectionsSolidesGenerator } from '../generators/sectionsSolides.js';
 import { reperageSphereGenerator } from '../generators/reperageSphere.js';
+// LES TROUS DU LYCÉE, 15 décembre : quatre chapitres de Seconde.
+import { equationsSecondeGenerator } from '../generators/equationsSeconde.js';
+import { fonctionsReferenceGenerator } from '../generators/fonctionsReference.js';
+import { repereSecondeGenerator, droitesSecondeGenerator } from '../generators/repereSeconde.js';
 import { volumeContenanceGenerator } from '../generators/volumeContenance.js';
 import { airesGenerator } from '../generators/aires.js';
 import { lireUnDiagrammeGenerator } from '../generators/lireUnDiagramme.js';
@@ -311,6 +315,7 @@ import {
     volumesGenerator, agrandissementGenerator, volumeContenanceGenerator, airesGenerator, lireUnDiagrammeGenerator, trigoCalculGenerator,
     inegaliteTriangulaireGenerator, echellesPlansGenerator, relatifsQuotientGenerator,
     homothetieGenerator, sectionsSolidesGenerator, reperageSphereGenerator,
+    equationsSecondeGenerator, fonctionsReferenceGenerator, repereSecondeGenerator, droitesSecondeGenerator,
     pythonPasAPasGenerator, pythonEcrireGenerator,
     intervallesGenerator,
     valeurAbsolueGenerator,
