@@ -15902,3 +15902,15 @@ Reste le lot 3 : décors, sons, carte, dalles, clé joker, « Sans erreur ».
 
    Une route du serveur lit le monde de la partie sans y poser de pion. Mesuré : le terrain du professeur et celui de Tom sont identiques, case par case et valeur par valeur.
 3. Une fois l'étape close, l'élève revient à sa séance comme pour tout autre exercice.
+
+## 196. Le Dessin Gradué : glisser les pastilles, et un écran plus simple — 15 décembre
+
+> « pour le dessin gradué, j'aimerai bien pouvoir glisser les points aussi »
+> « il faut qu'il soit plus simple et plus clair d'ailleurs cet exercice »
+
+1. **Mesuré d'abord** : un point déjà posé se glissait déjà, à la souris comme au doigt (le jeton suivait de 59 et 90 px). Ce qui manquait, c'était le PREMIER geste : on choisissait une pastille, puis on touchait la droite.
+2. **Une pastille de la liste se glisse maintenant jusqu'à la droite** et s'y pose. Le toucher reste. Mesuré avant/après sur la même sonde : avec l'ancien code, B lâchée sur la droite ne posait rien ; avec le nouveau, elle pose B, à 1366 et à 390 px. Glisser un point n'est pas tracer : la ligne rouge est respectée.
+3. **Plus simple et plus clair** :
+   - **une seule consigne, en gros** : « Place A sur la droite 2, à l'abscisse 2 », et dessous, en petit, « Touche la droite, ou glisse la pastille ». La consigne générale, qui disait la même chose, ne s'affiche plus ; elle reste pour la voix et le papier ;
+   - **la droite à viser ressort** : plus épaisse, en couleur, son numéro dans un rond. Il fallait sinon compter les petits numéros gris de cinq droites identiques ;
+   - **chaque pastille porte son nombre** (A 5, B 2…) : on voit d'un coup d'œil ce qui reste à faire. Une écriture longue (en mots, en calcul) reste dans la consigne.

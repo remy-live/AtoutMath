@@ -205,8 +205,18 @@ export function mount(container, session) {
         // dont le corps recouvrait le « 1,5 » de la troisième droite — la
         // borne qu'un élève relit justement pour placer le point suivant.
         const etiquettes = [];
+        // LA DROITE À VISER RESSORT. Rémy, 15 décembre : « il faut qu'il soit
+        // plus simple et plus clair cet exercice ». Mesuré sur la photo à
+        // 390 px : la consigne disait « droite 2 » et l'élève devait compter
+        // les petits numéros gris à gauche de cinq droites identiques. La
+        // droite du point en cours est maintenant plus épaisse et en couleur,
+        // son numéro entouré ; les autres restent discrètes. Le NUMÉRO de la
+        // droite n'est pas la mathématique de l'exercice — la graduation l'est.
+        const enCoursTot = !fini && courant ? points.find(p => p.nom === courant) : null;
+        const ligneCible = enCoursTot ? enCoursTot.ligne : null;
         const axes = droites.map((d, i) => {
             const y = yDeLaLigne(i + 1);
+            const cible = ligneCible === i + 1;
             const crans = Array.from({ length: COLONNES + 1 }, (_, c) => {
                 const x = xDeLaColonne(c).toFixed(1);
                 // LE CRAN DU MILIEU EST PLUS HAUT : sans repère au centre, on
@@ -229,12 +239,14 @@ export function mount(container, session) {
                 <text x="${g.x1.toFixed(1)}" y="${y + g.souscran}" class="dg-borne"
                     text-anchor="middle">${nombreFr(d.max)}</text>
                 ${milieu}
-                <text x="${g.x0 - 12}" y="${y + 5}" class="dg-numero"
-                    text-anchor="end">${i + 1}</text>
+                ${cible ? `<circle cx="${g.x0 - 18}" cy="${y}" r="11" class="dg-numero-rond" />` : ''}
+                <text x="${cible ? g.x0 - 18 : g.x0 - 12}" y="${y + 5}"
+                    class="dg-numero${cible ? ' dg-numero--cible' : ''}"
+                    text-anchor="${cible ? 'middle' : 'end'}">${i + 1}</text>
             </g>`);
             return `<g>
                 <line x1="${g.x0}" y1="${y}" x2="${g.x1.toFixed(1)}" y2="${y}"
-                    class="dg-axe" />
+                    class="dg-axe${cible ? ' dg-axe--cible' : ''}" />
                 ${crans}
             </g>`;
         }).join('');
@@ -304,8 +316,11 @@ export function mount(container, session) {
         const ordre = container.querySelector('.dg-ordre');
         if (ordre) {
             ordre.innerHTML = fini || !enCours ? ''
-                : `Place le point <b>${enCours.nom}</b> — droite <b>${enCours.ligne}</b>,
-                   abscisse <b>${enCours.enonce}</b>`;
+                // UNE SEULE CONSIGNE, ET ELLE DIT TOUT : quel point, quelle
+                // droite, quel nombre. Le « comment » vient dessous, en petit.
+                : `Place <b>${enCours.nom}</b> sur la droite <b>${enCours.ligne}</b>,
+                   à l'abscisse&nbsp;<b>${enCours.enonce}</b>.
+                   <small>Touche la droite, ou glisse la pastille.</small>`;
         }
 
         const chips = container.querySelector('.dg-chips');
@@ -316,13 +331,21 @@ export function mount(container, session) {
                     pose ? 'dg-chip--pose' : '',
                     fini && fautes.includes(p.nom) ? 'dg-chip--faux' : ''
                 ].filter(Boolean).join(' ');
+                // LA PASTILLE PORTE SON NOMBRE quand il est court : on voit d'un
+                // coup d'œil ce qui reste à faire, sans tout relire point par
+                // point. Une écriture longue (mots, calcul) reste dans la
+                // consigne, où elle a la place.
+                const court = /^[−-]?\d+(,\d+)?$/.test(String(p.enonce));
                 return `<button type="button" class="${cl}" data-point="${p.nom}"
                     aria-label="Le point ${p.nom}${pose ? ', posé' : ', à placer'}"
-                    >${p.nom}</button>`;
+                    >${p.nom}${court ? `<small>${p.enonce}</small>` : ''}</button>`;
             }).join('');
             chips.querySelectorAll('[data-point]').forEach(b => {
                 b.disabled = fini || session.locked;
-                b.onclick = () => { courant = b.dataset.point; peindre(); };
+                b.onclick = () => {
+                    if (b.dataset.glisse) { delete b.dataset.glisse; return; }
+                    courant = b.dataset.point; peindre();
+                };
             });
         }
 
@@ -454,6 +477,63 @@ export function mount(container, session) {
         plan.addEventListener('pointerup', lacher);
         plan.addEventListener('pointercancel', () => {
             depart = null; saisi = null; aGlisse = false; peindre();
+        });
+
+        // ── UNE PASTILLE DE LA LISTE SE GLISSE JUSQU'À LA DROITE ────────────
+        //
+        // RÉMY, 15 décembre : « pour le dessin gradué, j'aimerai bien pouvoir
+        // glisser les points aussi ». Un point POSÉ se glissait déjà ; c'est le
+        // premier geste qui manquait : on choisissait la pastille, PUIS on
+        // touchait la droite. On peut maintenant la prendre et la lâcher là où
+        // on veut — le toucher reste, pour qui préfère.
+        //
+        // L'ÉCOUTEUR EST SUR LE CADRE DE L'EXERCICE, en délégation : la liste
+        // est repeinte à chaque geste, ses boutons ne survivent pas.
+        let tire = null;
+        const bouger = (e) => {
+            if (!tire) return;
+            if (!tire.fantome) {
+                if (Math.abs(e.clientX - tire.x) + Math.abs(e.clientY - tire.y) < 8) return;
+                tire.fantome = document.createElement('div');
+                tire.fantome.className = 'dg-fantome';
+                tire.fantome.textContent = tire.nom;
+                document.body.appendChild(tire.fantome);
+            }
+            tire.fantome.style.left = `${e.clientX}px`;
+            tire.fantome.style.top = `${e.clientY}px`;
+        };
+        const finir = (e) => {
+            document.removeEventListener('pointermove', bouger);
+            document.removeEventListener('pointerup', finir);
+            document.removeEventListener('pointercancel', finir);
+            const t = tire;
+            tire = null;
+            if (!t || !t.fantome) return;
+            t.fantome.remove();
+            // UN GLISSER NE DOIT PAS FINIR EN « CLIC » sur la pastille : le
+            // clic la resélectionnerait par-dessus ce qu'on vient de poser.
+            t.bouton.dataset.glisse = '1';
+            const svg = plan.querySelector('svg');
+            const r = svg && svg.getBoundingClientRect();
+            const dedans = r && e.type === 'pointerup' && e.clientX >= r.left && e.clientX <= r.right
+                && e.clientY >= r.top && e.clientY <= r.bottom;
+            if (!dedans || fini || session.locked) { peindre(); return; }
+            const p = place(e);
+            if (!p) return;
+            poses.set(t.nom, p);
+            dernierPose = t.nom;
+            courant = t.nom;
+            const suivant = prochainLibre();
+            if (suivant && suivant !== courant) courant = suivant;
+            peindre();
+        };
+        container.addEventListener('pointerdown', (e) => {
+            const b = e.target.closest ? e.target.closest('.dg-chip') : null;
+            if (!b || b.disabled || fini || destroyed || session.locked || !container.contains(b)) return;
+            tire = { nom: b.dataset.point, x: e.clientX, y: e.clientY, bouton: b, fantome: null };
+            document.addEventListener('pointermove', bouger);
+            document.addEventListener('pointerup', finir);
+            document.addEventListener('pointercancel', finir);
         });
     }
 

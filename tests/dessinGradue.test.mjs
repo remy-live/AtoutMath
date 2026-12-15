@@ -295,3 +295,19 @@ test('toutes les droites tiennent dans la hauteur qu\'on leur donne', () => {
     // épreuves, qui n'ont pas de fenêtre.
     assert.equal(geometrie(1200, { lignes: 6 }).pas, geometrie(1200).pas);
 });
+
+// ── REMARQUE 196 : GLISSER UNE PASTILLE, ET UN ÉCRAN PLUS CLAIR ─────────────
+import { readFileSync as lireR196 } from 'node:fs';
+import { sansCommentaires as sansCom196 } from './helpers.mjs';
+const SRC196 = sansCom196(lireR196(new URL('../js/core/activities/dessinGradue.js', import.meta.url), 'utf8'));
+
+test('R196 — une pastille de la liste se glisse jusqu\'à la droite, et y pose le point', () => {
+    assert.match(SRC196, /container\.addEventListener\('pointerdown', \(e\) => \{\s*const b = e\.target\.closest \? e\.target\.closest\('\.dg-chip'\)/);
+    assert.match(SRC196, /poses\.set\(t\.nom, p\);/);
+    assert.match(SRC196, /if \(b\.dataset\.glisse\) \{ delete b\.dataset\.glisse; return; \}/, 'un glisser ne finit pas en clic');
+});
+
+test('R196 — la droite à viser ressort, et la consigne tient en une phrase', () => {
+    assert.match(SRC196, /class="dg-axe\$\{cible \? ' dg-axe--cible' : ''\}"/);
+    assert.match(SRC196, /Place <b>\$\{enCours\.nom\}<\/b> sur la droite <b>\$\{enCours\.ligne\}<\/b>/);
+});
