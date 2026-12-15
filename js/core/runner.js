@@ -41,6 +41,7 @@ import { reglerCalculatrice, signalerNouvelleQuestion } from '../ui/calculatrice
 // avec l'exercice. Rémy : « pas de persistance ».
 import { reglerBrouillon, oublierLeBrouillon } from '../ui/brouillon.js';
 import { surveillerEnonces } from '../ui/enonce.js';
+import { surveillerSolides } from '../ui/solides3d.js';
 import { oublierLaSeance } from './memoireCourte.js';
 import {
     filtrerEtapes, peutSauter, estRetire, calculatriceAccordee, ordreLibreMaintenant, toutOuvert,
@@ -1612,6 +1613,9 @@ export class Runner {
         // d'arriver. `surveillerEnonces` ne s'installe qu'une fois par racine :
         // l'appeler à chaque question ne coûte rien.
         surveillerEnonces(this.canvas);
+        // LES SOLIDES QUI TOURNENT (`ui/solides3d.js`), pour la même raison : un
+        // `<svg data-solide3d>` peut naître dans n'importe quelle activité.
+        surveillerSolides(this.canvas);
 
         this.handle = mod.mount(this.canvas, this.session, activity.mountOptions || {});
         // La session n'existe qu'ici : c'est seulement maintenant qu'on sait

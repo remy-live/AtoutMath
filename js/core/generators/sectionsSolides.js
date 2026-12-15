@@ -18,9 +18,9 @@
 //
 // ── LE DESSIN EST LE SUPPORT, PAS LA RÉPONSE ─────────────────────────────────
 //
-// La coupe est TEINTÉE dans le solide dessiné en perspective cavalière, avec
-// les conventions des volumes (arêtes cachées en pointillés, moitié arrière
-// d'une base ronde en pointillés : voir `core/volumes.js`). L'énoncé dit
+// La coupe est TEINTÉE dans un solide qui TOURNE (voir « LE DESSIN » plus bas),
+// avec les conventions des volumes (arêtes cachées en pointillés : voir
+// `core/volumes.js`), recalculées à chaque image. L'énoncé dit
 // toujours, en mots, à quoi le plan est parallèle : on ne devine pas une
 // position dans l'espace sur un dessin plat.
 //
@@ -32,6 +32,7 @@ import {
     valeurParMarche
 } from '../progression.js';
 import { figure } from '../figures.js';
+import { solide3dSvg } from '../solides3d.js';
 
 export const MARCHES_SECTIONS = [
     { id: 'forme', nom: '1. La forme de la section' },
@@ -183,97 +184,58 @@ export function leurresSection(t) {
     });
 }
 
-/* ── LES DESSINS ─────────────────────────────────────────────────────────── */
+/* ── LE DESSIN : UN SOLIDE QUI TOURNE ───────────────────────────────────── */
 //
-// LES TEINTES SONT DANS LE DESSIN (`vecteursPavage.js`, `homothetie.js`) : une
-// ligne SVG sans couleur est invisible. Le solide en trait, la coupe teintée.
+// Rémy, 15 décembre : « Pour les sections ce serait bien d'avoir des animations
+// 3D avec rotation autour. »
+//
+// LE DESSIN N'EST PLUS UNE PERSPECTIVE CAVALIÈRE FIGÉE, mais une RECETTE (le
+// solide, ses mesures, le plan) que `core/solides3d.js` projette sous
+// n'importe quel angle et que `ui/solides3d.js` fait tourner. La section y est
+// CALCULÉE — l'intersection du plan et du solide —, plus dessinée à la main :
+// la cavalière d'avant posait l'ellipse d'une coupe de cylindre à vue d'œil.
+//
+// LES MESURES SONT CELLES DE L'ÉNONCÉ quand il en donne : le pavé de 12 × 3 × 5
+// a ses proportions, la coupe d'un cône « à 3 cm du sommet » sur 12 cm est au
+// quart de la hauteur, celle d'une boule à 3 cm du centre sur 5, aux trois
+// cinquièmes du rayon. Le dessin ne ment pas sur ce que l'élève doit calculer.
+//
+// Repère du modèle : y vers le haut, le pavé a sa longueur sur x, sa largeur
+// (la profondeur) sur z. « Face avant » : un plan z = constante ; « dessus » :
+// y = constante.
 
-const TRAIT = 'stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"';
-const CACHE = 'stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" fill="none" opacity=".75"';
-const COUPE = 'fill="var(--primary, #4f46e5)" fill-opacity=".28" stroke="var(--primary, #4f46e5)" stroke-width="2.2"';
-const p = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
-const enveloppe = (corps, l = 260, h = 220, aria = 'Un solide et sa section') =>
-    `<svg class="fig-svg ss-svg" viewBox="0 0 ${l} ${h}" role="img" aria-label="${aria}">${corps}</svg>`;
-
-/** Un pavé (ou un cube) en perspective cavalière, et une coupe parallèle à la face avant ou au-dessus. */
-function paveSvg(L, H, P, plan) {
-    const f = P * 0.5, x0 = 40, y0 = 40 + f;
-    const A = [x0, y0 + H], B = [x0 + L, y0 + H], C = [x0 + L, y0], D = [x0, y0];
-    const d = (q) => [q[0] + f, q[1] - f];
-    const coupe = plan === 'dessus'
-        ? [[A[0], A[1] - H / 2], [B[0], B[1] - H / 2], d([B[0], B[1] - H / 2]), d([A[0], A[1] - H / 2])]
-        : [A, B, C, D].map(q => [q[0] + f / 2, q[1] - f / 2]);
-    return enveloppe(
-        `<polygon points="${coupe.map(q => p(...q)).join(' ')}" ${COUPE}/>`
-        + `<path d="M ${p(...d(A))} L ${p(...A)} M ${p(...d(A))} L ${p(...d(B))} M ${p(...d(A))} L ${p(...d(D))}" ${CACHE}/>`
-        + `<path d="M ${p(...A)} L ${p(...B)} L ${p(...C)} L ${p(...D)} Z M ${p(...B)} L ${p(...d(B))} L ${p(...d(C))} L ${p(...C)} `
-        + `M ${p(...D)} L ${p(...d(D))} L ${p(...d(C))}" ${TRAIT}/>`,
-        // LE CADRE SUIT LE DESSIN : à taille fixe, un pavé haut et profond
-        // sortait par le bas — vu sur la planche des sections.
-        Math.ceil(x0 + L + f + 40), Math.ceil(y0 + H + 40));
-}
-
-/** Un cylindre debout ; coupe parallèle à la base (ellipse) ou à l'axe (rectangle). */
-function cylindreSvg(plan) {
-    const cx = 130, R = 70, ry = 20, haut = 40, bas = 180;
-    const coupe = plan === 'axe'
-        ? `<rect x="${cx - 50}" y="${haut - 10}" width="100" height="${bas - haut}" ${COUPE}/>`
-        : `<ellipse cx="${cx}" cy="${(haut + bas) / 2}" rx="${R}" ry="${ry}" ${COUPE}/>`;
-    return enveloppe(
-        `<path d="M ${p(cx - R, bas)} A ${R} ${ry} 0 0 1 ${p(cx + R, bas)}" ${CACHE}/>` + coupe
-        + `<ellipse cx="${cx}" cy="${haut}" rx="${R}" ry="${ry}" ${TRAIT}/>`
-        + `<path d="M ${p(cx - R, haut)} L ${p(cx - R, bas)} A ${R} ${ry} 0 0 0 ${p(cx + R, bas)} L ${p(cx + R, haut)}" ${TRAIT}/>`);
-}
-
-/** Un cône ou une pyramide, coupé parallèlement à la base au rapport k depuis le sommet. */
-function pointeSvg(solide, k = 0.5) {
-    const cx = 130, sommet = 25, bas = 185, R = 80, ry = 22;
-    const yc = sommet + (bas - sommet) * k;
-    if (solide === 'cone') {
-        return enveloppe(
-            `<path d="M ${p(cx - R, bas)} A ${R} ${ry} 0 0 1 ${p(cx + R, bas)}" ${CACHE}/>`
-            + `<ellipse cx="${cx}" cy="${yc}" rx="${R * k}" ry="${ry * k}" ${COUPE}/>`
-            + `<path d="M ${p(cx - R, bas)} L ${p(cx, sommet)} L ${p(cx + R, bas)} A ${R} ${ry} 0 0 1 ${p(cx - R, bas)}" ${TRAIT}/>`);
-    }
-    // Base carrée en cavalière : avant-gauche, avant-droit, arrière-droit, arrière-gauche.
-    const base = [[cx - 75, bas], [cx + 45, bas], [cx + 85, bas - 40], [cx - 35, bas - 40]];
-    const S = [cx + 5, sommet];
-    const vers = (q) => [S[0] + (q[0] - S[0]) * k, S[1] + (q[1] - S[1]) * k];
-    return enveloppe(
-        `<path d="M ${p(...base[3])} L ${p(...base[0])} M ${p(...base[3])} L ${p(...base[2])} M ${p(...base[3])} L ${p(...S)}" ${CACHE}/>`
-        + `<polygon points="${base.map(vers).map(q => p(...q)).join(' ')}" ${COUPE}/>`
-        + `<path d="M ${p(...base[0])} L ${p(...base[1])} L ${p(...base[2])} M ${p(...base[0])} L ${p(...S)} L ${p(...base[1])} `
-        + `M ${p(...S)} L ${p(...base[2])}" ${TRAIT}/>`);
-}
-
-/** Une boule, son équateur, et une coupe parallèle à l'équateur. */
-function bouleSvg(k = 0.45) {
-    const cx = 130, cy = 110, R = 85, ry = R * 0.28;
-    const yc = cy - R * k, rc = R * Math.sqrt(1 - k * k);
-    return enveloppe(
-        `<path d="M ${p(cx - R, cy)} A ${R} ${ry} 0 0 1 ${p(cx + R, cy)}" ${CACHE}/>`
-        + `<path d="M ${p(cx - R, cy)} A ${R} ${ry} 0 0 0 ${p(cx + R, cy)}" ${TRAIT}/>`
-        + `<ellipse cx="${cx}" cy="${yc.toFixed(1)}" rx="${rc.toFixed(1)}" ry="${(rc * 0.28).toFixed(1)}" ${COUPE}/>`
-        + `<circle cx="${cx}" cy="${cy}" r="${R}" ${TRAIT}/>`
-        + `<circle cx="${cx}" cy="${cy}" r="2.6" fill="currentColor"/>`, 260, 220);
-}
-
-/** Le dessin d'une question. */
-export function dessinSection(t) {
+/** La recette 3D d'une question. */
+export function recetteSection(t) {
     if (t.marche === 'forme') {
-        if (t.solide === 'pave') return paveSvg(150, 90, 90, 'avant');
-        if (t.solide === 'cube') return paveSvg(110, 110, 110, 'avant');
-        if (t.solide === 'cylindre') return cylindreSvg(t.plan);
-        if (t.solide === 'boule') return bouleSvg();
-        return pointeSvg(t.solide, 0.55);
+        return {
+            'pave-face': { solide: 'pave', L: 10, l: 6, h: 7, plan: { axe: 'z', a: 0 } },
+            'cube-face': { solide: 'pave', L: 8, l: 8, h: 8, plan: { axe: 'z', a: 1 } },
+            'cylindre-base': { solide: 'cylindre', R: 5, H: 10, plan: { axe: 'y', a: 5 } },
+            'cylindre-axe': { solide: 'cylindre', R: 5, H: 10, plan: { axe: 'x', a: 2.5 } },
+            'cone-base': { solide: 'cone', R: 5, H: 10, plan: { axe: 'y', a: 4.5 } },
+            'pyramide-base': { solide: 'pyramide', R: 5, H: 10, plan: { axe: 'y', a: 4.5 } },
+            'boule-base': { solide: 'boule', R: 5, plan: { axe: 'y', a: 2.25 } }
+        }[`${t.solide}-${t.plan}`];
     }
     if (t.marche === 'pave') {
-        const k = 130 / Math.max(t.L, t.h, t.l);
-        return paveSvg(t.L * k, t.h * k, t.l * k, t.plan);
+        return { solide: 'pave', L: t.L, l: t.l, h: t.h,
+            plan: t.plan === 'avant' ? { axe: 'z', a: 0 } : { axe: 'y', a: t.h / 2 } };
     }
-    if (t.marche === 'reduction') return pointeSvg(t.solide, t.k[0] / t.k[1]);
-    if (t.marche === 'cylindre') return cylindreSvg('axe');
-    return bouleSvg(t.d / t.R);
+    if (t.marche === 'reduction') {
+        // Le sommet est en haut, à la hauteur h : « à hp du sommet » est y = h − hp.
+        return { solide: t.solide, R: t.solide === 'cone' ? t.dim : t.dim / 2, H: t.h,
+            plan: { axe: 'y', a: t.h - t.hp } };
+    }
+    if (t.marche === 'cylindre') return { solide: 'cylindre', R: t.R, H: t.H, plan: { axe: 'x', a: t.d } };
+    return { solide: 'boule', R: t.R, plan: { axe: 'y', a: t.d } };
+}
+
+const NOMS = { pave: 'un pavé', cylindre: 'un cylindre', cone: 'un cône', pyramide: 'une pyramide', boule: 'une boule' };
+
+/** Le dessin d'une question : le solide, le plan, la section teintée — et il tourne. */
+export function dessinSection(t) {
+    const r = recetteSection(t);
+    return solide3dSvg(r, `${NOMS[r.solide]} coupé par un plan, qui tourne sur lui-même ; on peut le faire tourner du doigt`);
 }
 
 function indicesDe(t) {

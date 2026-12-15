@@ -15573,3 +15573,30 @@ flèche « ↦ », absente de la police du PDF, a laissé la place à « f(x) = 
 Regardé : les quatre exercices au téléphone, les quatre feuilles. Neuf
 épreuves neuves (`tests/trousDuLycee.test.mjs`), dont deux vues tomber sur un
 défaut planté (le sens de l'inéquation, la distance sans Pythagore).
+
+### 183. Les sections de solides tournent — 15 décembre
+
+> « Pour les sections ce serait bien d'avoir des animations 3D avec rotation autour »
+
+**Le dessin des sections (v1414) est un solide en trois dimensions qui tourne.**
+
+- Il fait un tour en quatorze secondes. Au doigt ou à la souris, on le fait tourner soi-même ; la rotation reprend deux secondes après.
+- Rien ne bouge tout seul quand l'appareil demande moins d'animations (`prefers-reduced-motion`). Le geste du doigt, lui, marche encore.
+- L'élève regarde un objet qu'il tourne dans la main : il ne construit rien, et la ligne rouge est respectée.
+
+**La section est calculée, plus dessinée à la main.** C'est l'intersection du plan avec les arêtes du solide (`js/core/solides3d.js`, sans DOM). Les arêtes cachées passent en pointillés à chaque image, ainsi que le bord caché de la section. Un cylindre n'est tracé que par ses deux bases et sa silhouette. Les mesures sont celles de l'énoncé : le pavé de 12 × 3 × 5 a ses proportions, et la coupe du cône « à 3 cm du sommet » sur 12 cm est au quart.
+
+**Mesuré.**
+
+- Dans un vrai navigateur, au téléphone (390 × 844) et à l'ordinateur (1366 × 768) : le dessin change en 1,5 s, sans erreur de page ni fenêtre native.
+- Les épreuves de `tests/solides3d.test.mjs` contrôlent :
+  - l'aire de la section d'un pavé ;
+  - le rectangle de Pythagore pour un cylindre coupé parallèlement à son axe ;
+  - le rapport de réduction d'un cône ;
+  - trois arêtes cachées et neuf vues sous 36 angles ;
+  - deux génératrices seulement pour un cylindre.
+
+  Deux défauts remis dans le code les ont fait tomber.
+- Le cadrage suit l'encombrement exact d'un tour, plus la sphère qui contient le solide. Avant, au téléphone, le cylindre n'occupait que le tiers de son cadre.
+
+**Ce qui reste.** À l'étape « forme » au téléphone, le dessin garde le plafond des figures (21 % de la hauteur de l'écran), fait pour que « Valider » tienne avec le pavé numérique. Les quatre boutons laissent un vide en dessous. Ce point sera traité avec le lot « mise en page » de l'audit visuel.
