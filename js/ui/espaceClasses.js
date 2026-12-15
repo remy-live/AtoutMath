@@ -236,6 +236,8 @@ import { getSkill as laCompetence } from '../data/skills.js';
 // tire déjà les questions, et qu'une seconde façon de les tirer dériverait.
 import { VUE, dessinDeLAngle, estUneEstimation } from '../core/anglesDessin.js';
 import { compteEnPoints } from './defiUI.js';
+// LA LIGUE DE LA CLASSE : son onglet du direct monte son propre panneau.
+import { monterLaLigueProf, titreDeLOnglet } from './ligueProfUI.js';
 
 import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 /**
@@ -3717,6 +3719,15 @@ const OUTILS_DE_LHEURE = [
       titre: (info, ch, enCours, defiCourt) => `Jeux de classe${jeuQuiTourne(defiCourt)
                 ? ` <b class="ec-pilote-outil-vif">· ${jeuQuiTourne(defiCourt)}</b>` : ''}`,
       corps: outilJeuxDeClasse },
+    // LA LIGUE DE LA CLASSE. Rémy : « je sens que les élèves adorent
+    // s'affronter, je pense qu'il faut creuser là bas ». UN ONGLET À ELLE, ET
+    // NON UNE CARTE DE LA GALERIE : les jeux de classe se lancent et
+    // s'arrêtent, tout le monde ensemble ; la ligue s'OUVRE pour des semaines,
+    // et les élèves s'y défient quand ils veulent. Le panneau se monte seul
+    // (`ui/ligueProfUI.js`), voir `reposerLaLigue`.
+    { cle: 'ligue',
+      titre: () => titreDeLOnglet(classeDuDefi()),
+      corps: outilLigue },
     { cle: 'chrono',
       titre: (info, ch, enCours, defiCourt) => `Compte à rebours${enCours
                 ? ` <b class="ec-pilote-outil-vif ec-chrono-reste">${enMinutes(resteDuChrono(ch))}</b>`
@@ -3775,6 +3786,11 @@ function etatDeLaCarte(j, defiCourt) {
     if (j.outil === 'kart' && jeuDeLaClasse('kart')) return 'en course';
     if (j.outil === 'star' && jeuDeLaClasse('star')) return 'en mission';
     return '';
+}
+
+/** La Ligue — une case vide, que `reposerLaLigue` fait remplir par ligueProfUI.js. */
+function outilLigue() {
+    return '<div class="ligue-prof-case-panneau" data-ligue-prof></div>';
 }
 
 /** LA GALERIE : une carte par jeu, sa photo, une ligne, son genre. */
@@ -7655,6 +7671,7 @@ function redessinerSurPlace(racine, dessiner) {
     if (!racine) return;
     reposerLeDefi(racine);
     reposerLaCourse(racine);
+    reposerLaLigue(racine);
     mesurerLaVue(racine);
     const apres = racine.querySelector('.ec-pilote');
     if (apres && defile) apres.scrollTop = defile;
@@ -7729,6 +7746,18 @@ function retenirLeDefi(el) {
     tout[cle] = { ...(tout[cle] || {}), [champ]: el.value };
     // La marche d'un exercice ne dit rien d'un autre.
     if (champ === 'exo') delete tout[cle].marche;
+}
+
+/**
+ * LE PANNEAU DE LA LIGUE SE REMONTE À CHAQUE DESSIN DE LA BARRE : le gabarit
+ * n'en pose que la case vide, et c'est `ligueProfUI.js` qui la remplit et
+ * écoute ses propres cases à cocher.
+ */
+function reposerLaLigue(racine) {
+    const el = racine && racine.querySelector('[data-ligue-prof]');
+    if (!el) return;
+    const info = (vue.liste && vue.liste.classe) || vue.classe || {};
+    monterLaLigueProf(el, { classId: classeDuDefi(), niveau: niveauDeLaClasse(niveauDeLInfo(info)) });
 }
 
 function reposerLeDefi(racine) {

@@ -607,6 +607,10 @@ function etatDeSeance(array $eleve): array
         // LE DUEL : son tour, son adversaire NOMMÉ, son dernier match, et à la
         // fin le podium et sa place. Voir lib/duel.php.
         'duel' => function_exists('duelPourLEleve') ? duelPourLEleve($classe, (string) $eleve['id']) : null,
+        // LA LIGUE DE LA CLASSE : ouverte ou non, et combien de duels attendent
+        // cet élève. C'est ce qui fait paraître l'onglet « ⚔ La Ligue » sur son
+        // profil sans qu'il ait à le chercher. Voir lib/ligue.php.
+        'ligue' => function_exists('liguePourLeBattement') ? liguePourLeBattement($eleve) : null,
         // LE FACTEUR DE SES DÉLAIS DE JEU — voir `$coefTemps` plus haut.
         'coefTemps' => $coefTemps,
         'maintenant' => time(),

@@ -15970,3 +15970,33 @@ Mesuré avec quatre élèves entrés par leur porte, et le professeur :
 - aucune erreur de page, aucune fenêtre native.
 
 Épreuves au serveur : 11 de plus, 811 en tout. Celle de « personne ne répond à sa place » a été vue tomber sans sa garde.
+
+## 200. La Ligue de la classe, premier lot — 15 décembre
+
+> « je sens que les élèves adorent s'affronter, je pense qu'il faut creuser là bas car il y a une vraie motivation à apprendre »
+> « que pourrait on mettre en place pour "forcer" à apprendre » — « Si un élève se plante, on lui explique comment se corriger » — « il faut vraiment axer la motivation sur l'apprentissage »
+
+Construit d'après les maquettes validées.
+
+1. **Une cote par élève** : départ à 1000, calcul Elo, et trois divisions (Bronze, Argent, Or). Chacun se voit proposer les trois camarades de cote la plus proche : on affronte quelqu'un de son niveau.
+2. **Le duel** : 5 questions à 4 propositions, les mêmes pour les deux joueurs, sur une notion choisie par le professeur.
+   - Chaque tablette joue seule, donc la latence ne compte pas : on joue en direct ou en différé, et l'adversaire qui a déjà joué apparaît comme un fantôme.
+   - Gagne celui qui a le plus de bonnes réponses ; à égalité, le plus rapide.
+   - Une réponse fausse donnée en moins de 1,2 s impose une pause de lecture de 3 s.
+3. **Après le duel, chaque erreur est corrigée** : ce qu'on a répondu, la bonne réponse, puis la méthode. On montre d'abord l'erreur reconnue quand le générateur la connaît (« Tu as additionné au lieu de multiplier »), puis le calcul.
+4. **La revanche se mérite.** Le perdant s'entraîne sur la notion ratée jusqu'à réussir 3 questions de suite. Chaque erreur montre aussitôt l'explication et remet la série à zéro. Réussir rend +6 points et ouvre la revanche. Le serveur tient le verrou : il ne s'efface pas en rechargeant la page.
+5. **Le rappel** : une question ratée revient dans un duel deux jours plus tard, tant qu'elle n'est pas réussie.
+6. **Chez le professeur**, l'onglet « La Ligue » du direct permet d'ouvrir la ligue, de cocher les notions et de « Projeter le mur ».
+   - Le mur montre une colonne par division (chacune ne montre que les siens) et le fil du jour : duels, revanches gagnées, questions revues.
+   - Seuls les exercices à quatre propositions sont proposés : à deux, le duel serait un pile ou face.
+
+Mesuré par `tools/ligueEnClasse.mjs` (30 vérifications), avec le professeur et deux élèves entrés par leur porte :
+- les deux élèves ont la même série ;
+- le duel tient sans défiler au téléphone et au poste ;
+- les cotes suivent le calcul : 1 000 − 12 + 6 = 994 ;
+- le mur affiche les deux duels ;
+- aucune erreur de page, aucune fenêtre native.
+
+Épreuves au serveur : 48 de plus, 859 en tout. Les règles pures sont dans `js/core/ligue.js`, avec leurs épreuves, et comparées au PHP. Les épreuves du verrou, de la remise à zéro, du rappel et de l'Elo ont été vues tomber.
+
+Reste pour le lot 2 : l'examen de passage vers la division supérieure.

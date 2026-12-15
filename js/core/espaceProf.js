@@ -519,6 +519,18 @@ export const voirLeJeuDeClasse = (classId) =>
 export const intervenirDansLeJeu = (classId, coup) =>
     auServeur('/teacher/class', { classId, action: 'jeuIntervenir', ...coup });
 
+/**
+ * LA LIGUE DE LA CLASSE (api/lib/ligue.php). Rémy : « je sens que les élèves
+ * adorent s'affronter ». Sans `changements`, on LIT les réglages ; avec
+ * `{ active }` ou `{ notions }`, on les écrit — une case cochée est gardée tout
+ * de suite, comme pour les automatismes : pas de bouton « Enregistrer » à oublier.
+ */
+export const reglerLaLigue = (classId, changements = {}) =>
+    auServeur('/teacher/class', { classId, action: 'ligueReglages', ...changements });
+/** Le mur à projeter : une colonne par division, et ce qui s'est passé aujourd'hui. */
+export const murDeLaLigue = (classId) =>
+    auServeur('/teacher/class', { classId, action: 'ligueMur' });
+
 /** Les réglages d'exercice d'une classe : saut autorisé, exercice retiré. */
 export const lesReglages = (classId) =>
     auServeur('/teacher/override', { classId, action: 'list' });

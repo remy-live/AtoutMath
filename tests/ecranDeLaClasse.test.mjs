@@ -78,7 +78,10 @@ test('LES OUTILS DE L\'HEURE SONT DE VRAIS ONGLETS', () => {
         // « jeux » : depuis le 14 décembre, le défi, le plateau, MultiKart,
         // Star Multi et les jeux vifs sont des cartes d'une galerie, derrière
         // un seul onglet. Rémy : « on pourrait même regrouper un peu ? », puis « B ».
-        ['maison', 'jeux', 'chrono', 'calc', 'bac', 'liste', 'tableau'],
+        // « ligue » : la Ligue de la classe (15 décembre). Rémy : « je sens que
+        // les élèves adorent s'affronter ». Un onglet À ELLE et non une carte
+        // de la galerie : elle s'ouvre pour des semaines, elle ne se lance pas.
+        ['maison', 'jeux', 'ligue', 'chrono', 'calc', 'bac', 'liste', 'tableau'],
         'la barre de pilotage a changé d\'onglets');
     assert.equal(corps.length, cles.length, 'un onglet n\'a pas de corps');
     // ET UN SECOND CLIC REFERME : c'est ce qui rend la barre à deux lignes

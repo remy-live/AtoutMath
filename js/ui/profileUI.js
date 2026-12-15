@@ -24,6 +24,7 @@ import {
     startErrorReview, startSkillSession, startRecommendedSession, buildRecommendedPreview
 } from '../core/remediation.js';
 import { formatDuration } from './reportUI.js';
+import { etatSeance } from '../core/seanceDistante.js';
 import { listProfiles, getActiveProfileId, createProfile, renameProfile, deleteProfile } from '../core/profile.js';
 import { showConfirm, showModal } from './modal.js';
 
@@ -78,9 +79,36 @@ export function initProfileUI() {
 
 const CLE_ONGLET = 'mathbox-profil-onglet';
 
+/**
+ * L'ONGLET « ⚔ LA LIGUE » PARAÎT QUAND LE PROFESSEUR OUVRE LA LIGUE.
+ *
+ * C'est le battement de la séance qui le dit (`ligue` dans l'état, voir
+ * `liguePourLeBattement` côté serveur), avec le nombre de duels qui attendent
+ * l'élève : le compteur sur l'onglet est ce qui le fait venir jouer.
+ */
+function majOngletLigue() {
+    const btn = document.querySelector('.prof-onglets [data-onglet="ligue"]');
+    if (!btn) return;
+    const l = etatSeance().ligue;
+    const active = !!(l && l.active);
+    btn.hidden = !active;
+    const compte = btn.querySelector('[data-compte="ligue"]');
+    const n = active ? Number(l.aJouer) || 0 : 0;
+    if (compte) {
+        compte.textContent = n ? String(n) : '';
+        compte.hidden = !n;
+        compte.title = n ? `${n} duel${n > 1 ? 's' : ''} à jouer` : '';
+    }
+    // FERMÉE PENDANT QU'IL LA REGARDAIT : on le ramène à ses révisions plutôt
+    // que de laisser un panneau qui n'a plus de sens.
+    if (!active && btn.classList.contains('prof-onglet-btn--actif')) montrerOnglet('reviser');
+}
+
 function initOnglets() {
     const barre = document.querySelector('.prof-onglets');
     if (!barre) return;
+    majOngletLigue();
+    document.addEventListener('seance_distante', majOngletLigue);
     let vise = null;
     try { vise = localStorage.getItem(CLE_ONGLET); } catch (e) { vise = null; }
     const connus = [...barre.querySelectorAll('[data-onglet]')].map(b => b.dataset.onglet);
@@ -127,6 +155,12 @@ function montrerOnglet(nom) {
     // change avec chaque séance finie et chaque don, et l'on ne le garde pas.
     if (nom === 'album') {
         import('./cartesUI.js').then(m => m.ouvrirAlbum(document.getElementById('cfig-album')))
+            .catch(() => { /* le panneau dira qu'il n'a pas pu s'ouvrir */ });
+    }
+    // LA LIGUE AUSSI SE DEMANDE EN OUVRANT : les cotes bougent quand un
+    // camarade joue, et c'est le serveur qui les tient (api/lib/ligue.php).
+    if (nom === 'ligue') {
+        import('./ligueUI.js').then(m => m.ouvrirMaLigue(document.getElementById('ligue-panneau')))
             .catch(() => { /* le panneau dira qu'il n'a pas pu s'ouvrir */ });
     }
     try { localStorage.setItem(CLE_ONGLET, nom); } catch (e) { /* privé */ }

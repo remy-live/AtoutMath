@@ -32,5 +32,7 @@ test('LES CINQ ANCIENS ONGLETS DE JEU NE SONT PLUS DANS LA BARRE', () => {
     const cles = [...barre.matchAll(/\{ cle: '(\w+)'/g)].map(m => m[1]);
     assert.ok(cles.includes('jeux'));
     for (const o of ['defi', 'plateau', 'kart', 'star', 'vifs']) assert.ok(!cles.includes(o), `l'onglet « ${o} » est revenu`);
-    assert.equal(cles.length, 7, cles.join(', '));
+    // HUIT DEPUIS LA LIGUE DE LA CLASSE (15 décembre) — qui n'est pas un jeu
+    // qu'on lance, et a donc son onglet à elle, hors de la galerie.
+    assert.equal(cles.length, 8, cles.join(', '));
 });

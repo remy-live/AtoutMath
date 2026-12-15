@@ -2407,6 +2407,7 @@ $tables = array_column(db()->query(
 // à payer pour que l'oubli crie ici plutôt que là-bas.
 $attendues = ['assignments', 'cartes', 'classes', 'connexions', 'defi_scores', 'events',
               'jeu_coups', 'jeu_pions', 'jeu_prises',
+              'ligue_classes', 'ligue_duels', 'ligue_joueurs', 'ligue_rappels', 'ligue_revanches',
               'message_reads', 'messages', 'overrides', 'paths', 'qcm_copies', 'qcms', 'reglages',
               'reinitialisations', 'signalements', 'student_tokens', 'students',
               'teachers'];
@@ -5575,6 +5576,252 @@ verifier('et la supprimer la fait disparaître',
 // « supprimé » sans que rien ne le soit.
 verifier('une action inconnue sur /teacher/classes est refusée, pas avalée',
     json('/teacher/classes', ['action' => 'delete'], $jetonNotre)['code'] === 400);
+
+titre('12 novies bis. La ligue de la classe : cotes, duels, revanche, rappel, mur');
+
+// RÉMY : « je sens que les élèves adorent s'affronter […] que pourrait on
+// mettre en place pour "forcer" à apprendre », « Si un élève se plante, on lui
+// explique comment se corriger ». Ce qui se garde ICI, et qu'aucune épreuve de
+// navigateur ne peut garder : que le SERVEUR tienne les cotes, la série commune,
+// le verrou de la revanche et le rappel — la tablette ne fait qu'annoncer.
+//
+// UNE CLASSE À PART, cinq élèves, et une seconde classe pour les cloisons : un
+// décor partagé se paie toujours, et jamais là où on l'a touché.
+json('/teacher/classes', ['action' => 'create', 'name' => 'La ligue'], $jetonNotre);
+json('/teacher/classes', ['action' => 'create', 'name' => 'Autre ligue'], $jetonNotre);
+$idLigue = (string) enBase()->query("SELECT id FROM classes WHERE name = 'La ligue'")->fetchColumn();
+$idLigue2 = (string) enBase()->query("SELECT id FROM classes WHERE name = 'Autre ligue'")->fetchColumn();
+json('/teacher/roster', ['classId' => $idLigue, 'action' => 'importer',
+    'liste' => "Ines Lig ; ines.lig ; LIG001\nTom Lig ; tom.lig ; LIG002\nLeo Lig ; leo.lig ; LIG003\n"
+             . "Sami Lig ; sami.lig ; LIG004\nEmma Lig ; emma.lig ; LIG005"], $jetonNotre);
+json('/teacher/roster', ['classId' => $idLigue2, 'action' => 'importer',
+    'liste' => "Paul Ail ; paul.ail ; LIG006"], $jetonNotre);
+$codesLigue = ['ines' => 'LIG001', 'tom' => 'LIG002', 'leo' => 'LIG003', 'sami' => 'LIG004', 'emma' => 'LIG005'];
+$jl = [];
+foreach ($codesLigue as $p => $code) {
+    $jl[$p] = json('/login', ['login' => "$p.lig", 'code' => $code])['json']['token'] ?? '';
+}
+$jPaul = json('/login', ['login' => 'paul.ail', 'code' => 'LIG006'])['json']['token'] ?? '';
+verifier('les six élèves de la ligue sont entrés', count(array_filter($jl)) === 5 && $jPaul !== '');
+$lg = fn (string $jeton, array $corps = []) => json('/ligue', $corps, $jeton);
+$profLigue = fn (string $cid, array $corps) => json('/teacher/class',
+    array_merge(['classId' => $cid], $corps), $jetonNotre);
+
+// ── FERMÉE PAR DÉFAUT ────────────────────────────────────────────────────
+verifier('LA LIGUE EST FERMÉE TANT QUE LE PROFESSEUR NE L\'A PAS OUVERTE',
+    ($lg($jl['ines'])['json']['active'] ?? null) === false
+    && $lg($jl['ines'], ['action' => 'defier', 'adversaireId' => 'x'])['code'] === 403);
+$seanceFermee = json('/session', [], $jl['ines'])['json']['session'] ?? [];
+verifier('ET LE BATTEMENT NE L\'ANNONCE PAS',
+    array_key_exists('ligue', $seanceFermee) && $seanceFermee['ligue'] === null,
+    json_encode($seanceFermee['ligue'] ?? 'absent'));
+
+$r = $profLigue($idLigue, ['action' => 'ligueReglages', 'active' => true,
+    'notions' => ['calc-add', 'num-relatifs-addition', '<script>', 'calc-add']]);
+verifier('LE PROFESSEUR L\'OUVRE ET CHOISIT SES NOTIONS — sans doublon ni identifiant étrange',
+    ($r['json']['ligue']['active'] ?? false) === true
+    && ($r['json']['ligue']['notions'] ?? []) === ['calc-add', 'num-relatifs-addition'],
+    json_encode($r['json']));
+verifier('ET IL LES RELIT TELLES QU\'IL LES A RANGÉES',
+    ($profLigue($idLigue, ['action' => 'ligueReglages'])['json']['ligue']['notions'] ?? []) === ['calc-add', 'num-relatifs-addition']);
+$profLigue($idLigue2, ['action' => 'ligueReglages', 'active' => true, 'notions' => ['calc-add']]);
+verifier('UN AUTRE PROFESSEUR NE TOUCHE PAS À SA LIGUE',
+    json('/teacher/class', ['classId' => $idLigue, 'action' => 'ligueReglages', 'active' => false], $jetonAutre)['code'] === 404
+    && json('/teacher/class', ['classId' => $idLigue, 'action' => 'ligueMur'], $jetonAutre)['code'] === 404);
+verifier('LE BATTEMENT DE L\'ÉLÈVE DIT QUE LA LIGUE EST OUVERTE',
+    (json('/session', [], $jl['ines'])['json']['session']['ligue']['active'] ?? false) === true);
+
+// ── MA LIGUE ─────────────────────────────────────────────────────────────
+$etat = $lg($jl['ines'])['json'];
+$ids = []; $prenoms = [];
+foreach ($jl as $p => $j) {
+    $moi = $lg($j)['json']['moi'] ?? [];
+    $ids[$p] = $moi['id'] ?? '';
+    $prenoms[$p] = $moi['prenom'] ?? '';
+}
+$nomDe = array_flip($ids);
+verifier('TOUT LE MONDE PART DE 1 000, EN BRONZE',
+    ($etat['moi']['cote'] ?? 0) === 1000 && ($etat['moi']['division'] ?? '') === 'bronze', json_encode($etat['moi'] ?? null));
+$proposes = array_column($etat['adversaires'] ?? [], 'id');
+verifier('TROIS ADVERSAIRES À SA MESURE, TOUS DE SA CLASSE, JAMAIS LUI',
+    count($proposes) === 3 && !in_array($ids['ines'], $proposes, true)
+    && !array_diff($proposes, array_values($ids)), json_encode($proposes));
+$b = $nomDe[$proposes[0]];                       // son premier adversaire proposé
+$horsMesure = $nomDe[array_values(array_diff(array_values($ids), $proposes, [$ids['ines']]))[0]];
+
+verifier('ON NE DÉFIE PAS QUELQU\'UN HORS DE SA MESURE',
+    $lg($jl['ines'], ['action' => 'defier', 'adversaireId' => $ids[$horsMesure]])['code'] === 403);
+verifier('UN ÉLÈVE D\'UNE AUTRE CLASSE NE PEUT PAS DÉFIER',
+    $lg($jPaul, ['action' => 'defier', 'adversaireId' => $ids['ines']])['code'] === 404);
+verifier('ET IL NE VOIT PAS LES ÉLÈVES DE L\'AUTRE CLASSE',
+    ($lg($jPaul)['json']['adversaires'] ?? ['?']) === []);
+
+// ── UN DUEL : LA MÊME SÉRIE POUR LES DEUX ───────────────────────────────
+$r = $lg($jl['ines'], ['action' => 'defier', 'adversaireId' => $ids[$b]]);
+$duel = $r['json']['duel'] ?? [];
+$vuParB = $lg($jl[$b], ['action' => 'duel', 'duelId' => $duel['id'] ?? ''])['json']['duel'] ?? [];
+verifier('UN DUEL EST CRÉÉ AU SERVEUR, AVEC CINQ QUESTIONS D\'UNE NOTION DE LA CLASSE',
+    count($duel['serie'] ?? []) === 5 && in_array($duel['notion'] ?? '', ['calc-add', 'num-relatifs-addition'], true),
+    json_encode($duel['serie'] ?? null));
+verifier('LES DEUX JOUEURS REÇOIVENT LA MÊME SÉRIE',
+    ($duel['serie'] ?? 1) === ($vuParB['serie'] ?? 2) && strlen((string) ($duel['serie'][0]['graine'] ?? '')) >= 8);
+verifier('UN ÉLÈVE D\'UNE AUTRE CLASSE NE PEUT PAS LIRE LE DUEL',
+    $lg($jPaul, ['action' => 'duel', 'duelId' => $duel['id'] ?? ''])['code'] === 404);
+verifier('NI UN CAMARADE QUI N\'Y JOUE PAS',
+    $lg($jl[$horsMesure], ['action' => 'duel', 'duelId' => $duel['id'] ?? ''])['code'] === 404);
+verifier('DÉFIER DEUX FOIS LE MÊME REND LE MÊME DUEL',
+    ($lg($jl['ines'], ['action' => 'defier', 'adversaireId' => $ids[$b]])['json']['duel']['id'] ?? '') === ($duel['id'] ?? '-'));
+verifier('ET LE DUEL ATTEND L\'ADVERSAIRE DANS SON BATTEMENT',
+    (json('/session', [], $jl[$b])['json']['session']['ligue']['aJouer'] ?? 0) === 1);
+
+$toutJuste = array_fill(0, 5, ['juste' => true, 'donnee' => 1]);
+// UN RÉSULTAT IMPOSSIBLE EST BORNÉ : neuf bonnes sur cinq, en cinq millièmes.
+$r = $lg($jl['ines'], ['action' => 'resultat', 'duelId' => $duel['id'], 'bonnes' => 9, 'ms' => 5,
+    'reponses' => $toutJuste]);
+verifier('UN RÉSULTAT IMPOSSIBLE EST BORNÉ : 5 au plus, et pas moins de 0,6 s par question',
+    ($r['json']['duel']['moi']['bonnes'] ?? 0) === 5 && ($r['json']['duel']['moi']['ms'] ?? 0) === 3000,
+    json_encode($r['json']['duel']['moi'] ?? $r['json']));
+$r = $lg($jl['ines'], ['action' => 'resultat', 'duelId' => $duel['id'],
+    'bonnes' => 0, 'ms' => 99999, 'reponses' => []]);
+verifier('UN MÊME JOUEUR NE PEUT PAS ENVOYER DEUX FOIS SON RÉSULTAT', $r['code'] === 409, (string) $r['code']);
+
+$vuParB = $lg($jl[$b], ['action' => 'duel', 'duelId' => $duel['id']])['json']['duel'] ?? [];
+verifier('L\'ADVERSAIRE VOIT LE FANTÔME : « a déjà joué, 5 sur 5 », sans les réponses données',
+    ($vuParB['lui']['bonnes'] ?? 0) === 5 && !isset($vuParB['lui']['reponses'][0]['donnee']),
+    json_encode($vuParB['lui'] ?? null));
+
+$repB = [['juste' => true, 'donnee' => 0], ['juste' => false, 'donnee' => 2], ['juste' => true, 'donnee' => 3],
+         ['juste' => false, 'donnee' => 0], ['juste' => true, 'donnee' => 1]];
+$r = $lg($jl[$b], ['action' => 'resultat', 'duelId' => $duel['id'], 'bonnes' => 5, 'ms' => 9000, 'reponses' => $repB]);
+verifier('B ANNONCE 5 AVEC DEUX CROIX : LE SERVEUR COMPTE 3',
+    ($r['json']['duel']['moi']['bonnes'] ?? 0) === 3, json_encode($r['json']['duel']['moi'] ?? null));
+verifier('LES DEUX ONT JOUÉ : LE DUEL EST JUGÉ, B A PERDU',
+    ($r['json']['duel']['statut'] ?? '') === 'fini' && ($r['json']['duel']['gagne'] ?? '') === 'lui');
+// L'ELO : deux cotes de 1 000, K = 24 → le gagnant prend 12, le perdant les perd.
+$ci = $lg($jl['ines'])['json']['moi']['cote'] ?? 0;
+$cb = $lg($jl[$b])['json']['moi']['cote'] ?? 0;
+verifier('LA COTE ELO EST JUSTE APRÈS LE DUEL : 1 012 et 988', $ci === 1012 && $cb === 988, "$ci / $cb");
+
+// ── LE RAPPEL ────────────────────────────────────────────────────────────
+$etatB = $lg($jl[$b])['json'];
+verifier('SES DEUX QUESTIONS RATÉES SONT RANGÉES POUR DANS DEUX JOURS',
+    ($etatB['rappels']['attente'] ?? 0) === 2 && ($etatB['rappels']['echus'] ?? -1) === 0,
+    json_encode($etatB['rappels'] ?? null));
+
+// ── LA REVANCHE SE MÉRITE ────────────────────────────────────────────────
+$rev = $etatB['revanches'][0] ?? [];
+verifier('LE PERDANT A UNE REVANCHE VERROUILLÉE, SUR LA NOTION DE SA PREMIÈRE QUESTION RATÉE',
+    ($rev['ouverte'] ?? true) === false && ($rev['adversaire']['id'] ?? '') === $ids['ines']
+    && ($rev['notion'] ?? '') === ($duel['serie'][1]['ex'] ?? '-'), json_encode($rev));
+// LE MOTIF EST EXIGÉ, ET PAS SEULEMENT LE 403. La première écriture ne
+// regardait que le code : MESURÉ par `tools/epreuveTombe.mjs`, le verrou retiré,
+// elle restait verte — B, à 988, n'a plus Ines (1 012) parmi ses trois plus
+// proches, et c'est « pas à ta mesure » qui refusait à la place du verrou.
+$redefi = $lg($jl[$b], ['action' => 'defier', 'adversaireId' => $ids['ines']]);
+verifier('LE VERROU TIENT : IL NE PEUT PAS REDÉFIER SON VAINQUEUR',
+    $redefi['code'] === 403 && ($redefi['json']['error'] ?? '') === 'revanche_verrouillee',
+    $redefi['code'] . ' ' . ($redefi['json']['error'] ?? ''));
+$avantEntr = $lg($jl[$b], ['action' => 'revanche', 'revancheId' => $rev['id'] ?? '']);
+verifier('NI DEMANDER SA REVANCHE AVANT L\'ENTRAÎNEMENT',
+    $avantEntr['code'] === 403 && ($avantEntr['json']['error'] ?? '') === 'revanche_verrouillee');
+$jetonNeuf = json('/login', ['login' => "$b.lig", 'code' => $codesLigue[$b]])['json']['token'] ?? '';
+verifier('LE VERROU EST AU SERVEUR : IL TIENT APRÈS UNE RECONNEXION',
+    $jetonNeuf !== '' && ($lg($jetonNeuf)['json']['revanches'][0]['ouverte'] ?? true) === false);
+
+$entrainer = function (bool $juste, ?int $q = null, bool $attendre = true) use ($lg, $jl, $b, $rev) {
+    // LE SERVEUR EXIGE 1,2 s ENTRE DEUX RÉPONSES : on efface la trace plutôt
+    // que de dormir, sauf quand c'est précisément cela qu'on mesure.
+    if ($attendre) enBase()->prepare('UPDATE ligue_revanches SET dernier = NULL WHERE id = ?')->execute([$rev['id']]);
+    $etat = $lg($jl[$b])['json']['revanches'][0] ?? null;
+    return $lg($jl[$b], ['action' => 'entrainement', 'revancheId' => $rev['id'], 'juste' => $juste,
+        'question' => $q ?? ($etat['question']['n'] ?? 0)]);
+};
+$r1 = $entrainer(true);
+$r2 = $entrainer(true);
+verifier('DEUX BONNES RÉPONSES : 2 DE SUITE, TOUJOURS VERROUILLÉ',
+    ($r2['json']['revanche']['serie'] ?? 0) === 2 && ($r2['json']['revanche']['ouverte'] ?? true) === false,
+    json_encode($r2['json']));
+verifier('CHAQUE QUESTION D\'ENTRAÎNEMENT EST NEUVE (graine du serveur, rang qui avance)',
+    ($r1['json']['revanche']['question']['n'] ?? 0) === 1 && ($r2['json']['revanche']['question']['n'] ?? 0) === 2
+    && str_starts_with((string) ($r2['json']['revanche']['question']['graine'] ?? ''), 'rv'));
+$trop = $lg($jl[$b], ['action' => 'entrainement', 'revancheId' => $rev['id'], 'juste' => true, 'question' => 2]);
+verifier('UNE RÉPONSE PLUS RAPIDE QU\'UNE LECTURE EST REFUSÉE', $trop['code'] === 429, (string) $trop['code']);
+$re = $entrainer(true, 1);
+verifier('UNE RÉPONSE RENVOYÉE (ancienne question) NE COMPTE PAS DEUX FOIS',
+    ($re['json']['ignore'] ?? false) === true && ($re['json']['revanche']['serie'] ?? 0) === 2);
+$r3 = $entrainer(false);
+verifier('UNE ERREUR REMET LA SÉRIE À ZÉRO', ($r3['json']['revanche']['serie'] ?? -1) === 0
+    && ($r3['json']['revanche']['ouverte'] ?? true) === false, json_encode($r3['json']));
+$entrainer(true); $entrainer(true);
+$coteAvant = $lg($jl[$b])['json']['moi']['cote'] ?? 0;
+$r6 = $entrainer(true);
+verifier('TROIS DE SUITE DÉCLARÉS : LA REVANCHE S\'OUVRE', ($r6['json']['revanche']['ouverte'] ?? false) === true,
+    json_encode($r6['json']));
+verifier('ET L\'ENTRAÎNEMENT RÉUSSI REND 6 POINTS DE COTE',
+    ($lg($jl[$b])['json']['moi']['cote'] ?? 0) === $coteAvant + 6, $coteAvant . ' → ' . ($lg($jl[$b])['json']['moi']['cote'] ?? 0));
+
+// ── LE RAPPEL ENTRE DANS LE DUEL SUIVANT ────────────────────────────────
+enBase()->prepare('UPDATE ligue_rappels SET echeance = ? WHERE student_id = ?')->execute([time() - 60, $ids[$b]]);
+verifier('DEUX JOURS PLUS TARD, SES DEUX RAPPELS SONT ÉCHUS',
+    ($lg($jl[$b])['json']['rappels']['echus'] ?? 0) === 2);
+$r = $lg($jl[$b], ['action' => 'revanche', 'revancheId' => $rev['id']]);
+$duel2 = $r['json']['duel'] ?? [];
+$rappelPlace = array_values(array_filter($duel2['serie'] ?? [], fn ($s) => ($s['pour'] ?? '') === $ids[$b]));
+$premierRate = $duel['serie'][1] ?? [];
+verifier('LA REVANCHE CRÉE UN DUEL CONTRE LE MÊME ADVERSAIRE',
+    ($duel2['adversaire']['id'] ?? '') === $ids['ines'] && ($duel2['revancheDe'] ?? '') === ($duel['id'] ?? '-'));
+verifier('LE RAPPEL ENTRE DANS LE DUEL SUIVANT : UNE QUESTION, LA PLUS ANCIENNE, À LA 2ᵉ PLACE',
+    count($rappelPlace) === 1 && ($duel2['serie'][1]['pour'] ?? '') === $ids[$b],
+    json_encode($duel2['serie'] ?? null));
+verifier('ET C\'EST LA MÊME QUESTION QUE CELLE QU\'IL AVAIT RATÉE (même spec)',
+    in_array([$rappelPlace[0]['ex'] ?? '', $rappelPlace[0]['graine'] ?? '', $rappelPlace[0]['n'] ?? -1],
+        [[$duel['serie'][1]['ex'], $duel['serie'][1]['graine'], $duel['serie'][1]['n']],
+         [$duel['serie'][3]['ex'], $duel['serie'][3]['graine'], $duel['serie'][3]['n']]], true));
+verifier('LA REVANCHE EST CONSOMMÉE : ELLE NE SE REDEMANDE PAS',
+    $lg($jl[$b], ['action' => 'revanche', 'revancheId' => $rev['id']])['code'] === 404);
+$lg($jl[$b], ['action' => 'resultat', 'duelId' => $duel2['id'], 'ms' => 7000, 'reponses' => $toutJuste]);
+$lg($jl['ines'], ['action' => 'resultat', 'duelId' => $duel2['id'], 'ms' => 7000,
+    'reponses' => [['juste' => true], ['juste' => false], ['juste' => true], ['juste' => false], ['juste' => false]]]);
+$solde = (int) enBase()->query("SELECT COUNT(*) FROM ligue_rappels WHERE student_id = '" . $ids[$b] . "' AND solde_le IS NOT NULL")->fetchColumn();
+verifier('LA QUESTION DE RAPPEL RÉUSSIE EST SOLDÉE, L\'AUTRE ATTEND SON TOUR',
+    $solde === 1 && ($lg($jl[$b])['json']['rappels']['attente'] ?? 0) === 1);
+
+// ── UN DUEL NON JOUÉ EN 48 H EXPIRE, SANS TOUCHER AUX COTES ─────────────
+// UN TROISIÈME LARRON, QUI N'A PAS ENCORE JOUÉ : ni Ines, ni son adversaire.
+$c = array_values(array_diff(['sami', 'emma', 'leo', 'tom'], [$b]))[0];
+$autre = array_values(array_filter(array_column($lg($jl[$c])['json']['adversaires'] ?? [], 'id'),
+    fn ($id) => $id !== $ids['ines'] && $id !== $ids[$b]))[0] ?? '';
+$d3 = $lg($jl[$c], ['action' => 'defier', 'adversaireId' => $autre])['json']['duel'] ?? [];
+$lg($jl[$c], ['action' => 'resultat', 'duelId' => $d3['id'] ?? '', 'ms' => 8000, 'reponses' => $toutJuste]);
+enBase()->prepare('UPDATE ligue_duels SET expire = ? WHERE id = ?')->execute([time() - 1, $d3['id'] ?? '']);
+$nomAutre = $nomDe[$autre] ?? 'emma';
+$r = $lg($jl[$nomAutre], ['action' => 'resultat', 'duelId' => $d3['id'] ?? '', 'ms' => 8000, 'reponses' => []]);
+verifier('UN DUEL NON JOUÉ EN 48 H EXPIRE', $r['code'] === 410, (string) $r['code']);
+verifier('ET LES COTES N\'ONT PAS BOUGÉ',
+    ($lg($jl[$c])['json']['moi']['cote'] ?? 0) === 1000 && ($lg($jl[$nomAutre])['json']['moi']['cote'] ?? 0) === 1000);
+
+// ── LE MUR NE MÉLANGE PAS LES DIVISIONS ─────────────────────────────────
+enBase()->prepare('UPDATE ligue_joueurs SET cote = 1250, duels = 3 WHERE id = ?')->execute([$ids[$c]]);
+enBase()->prepare('UPDATE ligue_joueurs SET cote = 1150, duels = 2 WHERE id = ?')->execute([$ids[$nomAutre]]);
+$mur = $profLigue($idLigue, ['action' => 'ligueMur'])['json'];
+$melange = [];
+foreach (['or' => [1200, 99999], 'argent' => [1100, 1199], 'bronze' => [0, 1099]] as $div => [$bas, $haut]) {
+    foreach ($mur['divisions'][$div] ?? [] as $l) {
+        if ($l['cote'] < $bas || $l['cote'] > $haut) $melange[] = "$div:{$l['prenom']}={$l['cote']}";
+    }
+}
+verifier('LE MUR NE MÉLANGE PAS LES DIVISIONS : CHACUNE NE MONTRE QUE LES SIENS',
+    !$melange && count($mur['divisions']['or'] ?? []) === 1 && count($mur['divisions']['argent'] ?? []) === 1,
+    $melange ? implode(', ', $melange) : json_encode($mur['divisions'] ?? null));
+verifier('IL MONTRE DES PRÉNOMS SEULS, DÉCHIFFRÉS',
+    ($mur['divisions']['or'][0]['prenom'] ?? '') === $prenoms[$c] && $prenoms[$c] !== '', json_encode($mur['divisions']['or'] ?? null));
+$lignes = array_map(fn ($f) => ($f['nul'] ? 'nul' : $f['gagnant'] . ' bat ' . $f['perdant'])
+    . " {$f['bonnesG']}–{$f['bonnesP']}" . ($f['revanche'] ? ' (revanche)' : ''), $mur['fil'] ?? []);
+verifier('AUJOURD\'HUI : LES DEUX DUELS, ET LA REVANCHE GAGNÉE',
+    in_array($prenoms['ines'] . ' bat ' . $prenoms[$b] . ' 5–3', $lignes, true)
+    && in_array($prenoms[$b] . ' bat ' . $prenoms['ines'] . ' 5–2 (revanche)', $lignes, true), json_encode($lignes, JSON_UNESCAPED_UNICODE));
+verifier('ET LE COMPTE DES QUESTIONS RATÉES REVUES', ($mur['revues'] ?? 0) === 1 && ($mur['entrainements'] ?? 0) === 1,
+    json_encode([$mur['revues'] ?? null, $mur['entrainements'] ?? null]));
 
 titre('12 decies. Créer un second professeur');
 

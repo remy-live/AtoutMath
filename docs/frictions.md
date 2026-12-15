@@ -9669,3 +9669,10 @@ deux** — 19 novembre
 - *Ce qui a coûté* — un aller-retour avec `nouvelExercice.mjs` : le O n'est pas dans l'alphabet des codes, et FH était le seul « F » encore libre.
 - *Combien de fois* — I
 - *Ce qui manque* — que `node tools/nouvelExercice.mjs --codes F` liste les codes libres qui commencent par une lettre, pour proposer un code valable AVANT de l'imposer.
+
+## Une garde de testApi.php qui ne lit que le code HTTP passe pour un AUTRE refus — 15 décembre
+
+- *Ce que je voulais faire* — garder le verrou de la revanche de la ligue (« il ne peut pas redéfier son vainqueur » → 403).
+- *Ce qui a coûté* — `epreuveTombe.mjs` l'a vue rester verte verrou retiré : la cote du perdant avait bougé, son vainqueur n'était plus « à sa mesure », et c'est CE 403-là qui répondait. Un tour de plus, attrapé par l'outil et pas par moi.
+- *Combien de fois* — I
+- *Ce qui manque* — dans `tools/testApi.php`, une petite aide `refuse($r, 403, 'motif')` qui exige le code ET le `error` du corps, pour que la forme courte soit aussi la forme juste.

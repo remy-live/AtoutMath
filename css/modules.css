@@ -21930,3 +21930,211 @@ body.visite-en-cours .modal-overlay > * {
                    .pb-wrap, .pc-wrap, .rd-wrap, .py-wrap) {
     justify-content: safe center;
 }
+
+/* ── LA LIGUE DE LA CLASSE (js/ui/ligueUI.js, js/ui/ligueProfUI.js) ─────────
+   RÉMY : « je sens que les élèves adorent s'affronter ». L'allure est celle
+   des maquettes qu'il a validées (tools/tmp/ligue/maquettes.html) : des cartes
+   pâles, une pastille ronde par camarade, des boutons pleins.
+   PRÉFIXE « ligue- » : vérifié libre par tools/prefixeLibre.mjs (« lg- » est
+   pris par le logigramme). */
+
+/* L'ONGLET DU PROFIL N'EXISTE QUE LIGUE OUVERTE. `.prof-onglet-btn` pose un
+   « display: inline-flex », qui gagne contre [hidden] : sans cette ligne,
+   l'onglet resterait à l'écran ligue fermée. */
+.prof-onglet-btn[hidden] { display: none; }
+
+.ligue-vide { color: var(--text-muted); font-weight: 600; }
+.ligue-petit { font-size: .85rem; color: var(--text-muted); }
+.ligue-centre { text-align: center; }
+.ligue-titre { display: block; font-weight: 800; margin: 4px 0 2px; color: var(--text-main); }
+.ligue-ok { color: var(--success-texte); font-weight: 800; }
+.ligue-ko { color: var(--danger-texte); font-weight: 800; }
+.ligue-ma { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
+.ligue-carte {
+    border-radius: 16px; padding: 12px 14px;
+    background: color-mix(in srgb, var(--primary) 7%, var(--bg-panel));
+}
+.ligue-div-tete { display: flex; align-items: center; gap: 12px; }
+.ligue-div-nom { font-size: 1.25rem; }
+/* LES TROIS MÉTAUX SONT ÉCRITS EN DUR, comme les deux équipes du défi : l'or
+   est jaune dans tous les thèmes, et une division « Or » peinte aux couleurs
+   du thème mentirait à l'élève. */
+.ligue-blason {
+    flex: none; width: 52px; height: 52px; border-radius: 14px;
+    display: grid; place-items: center; font-size: 28px; color: #fff;
+}
+.ligue-blason--or { background: linear-gradient(135deg, #d97706, #fbbf24); }
+.ligue-blason--argent { background: linear-gradient(135deg, #94a3b8, #cbd5e1); }
+.ligue-blason--bronze { background: linear-gradient(135deg, #9a3412, #f59e0b); }
+.ligue-jauge { height: 12px; border-radius: 99px; background: var(--bg-hover); overflow: hidden; margin: 10px 0 5px; }
+.ligue-jauge i { display: block; height: 100%; background: var(--primary); border-radius: 99px; }
+.ligue-adv {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px;
+    background: var(--bg-panel); border: 2px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+}
+.ligue-adv--attend { border-color: var(--warning); }
+.ligue-adv-qui { flex: 1 1 auto; min-width: 0; }
+.ligue-av {
+    flex: none; width: 36px; height: 36px; border-radius: 50%;
+    display: inline-grid; place-items: center; font-weight: 800; color: #fff; font-size: .9rem;
+}
+.ligue-av--0, .ligue-av--moi { background: var(--primary); }
+.ligue-av--1 { background: #f97316; }
+.ligue-av--2 { background: #16a34a; }
+.ligue-av--3 { background: #db2777; }
+.ligue-btn {
+    border: 0; border-radius: 12px; padding: 9px 14px; min-height: 40px;
+    font: inherit; font-weight: 800; font-size: .95rem; cursor: pointer;
+    background: var(--bg-hover); color: var(--text-main);
+}
+.ligue-btn--prim { background: var(--primary); color: #fff; }
+/* LE VERT QUI PORTE DU BLANC est --success-fond (5,48) et non --success (2,28 :
+   illisible, tests/blancSurJeton.test.mjs). */
+.ligue-btn--vert { background: var(--success-fond); color: #fff; }
+.ligue-btn--gris { background: var(--bg-hover); color: var(--text-muted); }
+.ligue-btn--large { display: block; width: 100%; padding: 12px; font-size: 1rem; }
+.ligue-btn:disabled { cursor: default; opacity: .85; }
+.ligue-recent {
+    display: flex; gap: 8px; align-items: baseline; text-align: left; width: 100%;
+    border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px;
+    background: var(--bg-panel); color: var(--text-main); font: inherit; cursor: pointer;
+}
+.ligue-recent b { margin-left: auto; }
+.ligue-recent-moi { color: var(--success-texte); font-weight: 800; }
+.ligue-recent-lui { color: var(--danger-texte); font-weight: 800; }
+.ligue-recent-nul { color: var(--text-muted); font-weight: 800; }
+/* LES « -fond » SONT DES APLATS FONCÉS faits pour porter du blanc : un fond
+   PÂLE se mélange au panneau. */
+.ligue-rappel { background: color-mix(in srgb, var(--warning) 16%, var(--bg-panel)); }
+.ligue-rappel .ligue-petit { color: var(--warning-texte); }
+.ligue-attente { margin: 0; }
+
+/* ── LE VOILE : le duel, le résultat, l'entraînement ──────────────────────
+   AU-DESSUS DE TOUT, comme le défi — et juste sous lui : si le professeur
+   lance un défi pendant qu'un élève joue son duel, c'est le défi qui gagne. */
+.ligue-voile {
+    position: fixed; inset: 0; z-index: 2147479000;
+    display: flex; align-items: center; justify-content: center;
+    padding: max(12px, env(safe-area-inset-top, 0px)) 12px;
+    background: color-mix(in srgb, var(--bg-app) 88%, var(--primary));
+}
+.ligue-ecran {
+    background: var(--bg-panel); border-radius: 22px; box-shadow: var(--shadow-lg);
+    width: min(560px, 100%); max-height: 100%; overflow-y: auto;
+    display: flex; flex-direction: column;
+}
+.ligue-barre {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 14px 16px 10px; font-weight: 800; border-bottom: 1px solid var(--border);
+}
+.ligue-corps { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ligue-voile--duel .ligue-ecran { padding-bottom: 14px; }
+.ligue-voile--duel .ligue-ecran > :not(.ligue-barre):not(.ligue-pause) { margin-left: 16px; margin-right: 16px; }
+.ligue-vs { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.ligue-j { display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 800; min-width: 0; }
+.ligue-vs .ligue-av { width: 48px; height: 48px; font-size: 1.1rem; }
+.ligue-vs--petit { margin-top: 0; }
+.ligue-vs-mot { font-size: 1.5rem; font-weight: 900; color: var(--text-muted); }
+.ligue-pastilles { display: flex; gap: 4px; justify-content: center; }
+.ligue-pas {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--bg-hover);
+    display: grid; place-items: center; font-size: 11px; color: #fff; font-weight: 900;
+}
+.ligue-pas--ok { background: var(--success-fond); }
+.ligue-pas--ko { background: var(--danger-fond); }
+.ligue-fantome { text-align: center; font-size: .85rem; color: var(--text-muted); margin-top: 8px; }
+.ligue-temps { text-align: center; font-weight: 800; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ligue-tag-place { text-align: center; min-height: 24px; }
+.ligue-tag {
+    display: inline-block; font-size: .78rem; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+    background: color-mix(in srgb, var(--warning) 18%, var(--bg-panel)); color: var(--warning-texte);
+}
+.ligue-tag[hidden] { display: none; }
+/* LA QUESTION DOMINE, SANS RÉGNER : l'énoncé du générateur arrive avec sa
+   propre classe (.game-question, faite pour un plateau de jeu entier). On la
+   ramène à la taille de la carte. */
+.ligue-question { text-align: center; font-weight: 900; font-size: clamp(1.3rem, 5.5vmin, 2.1rem); margin: 6px 0; }
+.ligue-question .game-question {
+    font-size: inherit; margin: 0 auto; max-width: 100%; line-height: 1.25;
+}
+.ligue-question svg { max-width: 100%; max-height: 34vh; height: auto; }
+.ligue-retour { text-align: center; min-height: 1.6em; font-size: 1.05rem; }
+.ligue-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ligue-choix-btn {
+    min-height: 58px; border: 2px solid var(--border); border-radius: 14px;
+    background: var(--bg-panel); color: var(--text-main);
+    font: inherit; font-weight: 800; font-size: clamp(1rem, 3.4vmin, 1.35rem); cursor: pointer;
+}
+.ligue-choix-btn:active { background: var(--bg-hover); }
+.ligue-choix-btn--bonne { border-color: var(--success); background: color-mix(in srgb, var(--success) 18%, var(--bg-panel)); }
+.ligue-choix-btn--mauvaise { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, var(--bg-panel)); }
+.ligue-choix-btn:disabled { cursor: default; color: var(--text-main); }
+.ligue-pause {
+    position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px;
+    align-items: center; justify-content: center; text-align: center;
+    background: color-mix(in srgb, var(--bg-panel) 92%, transparent); border-radius: 22px;
+    font-size: 1.2rem;
+}
+.ligue-pause span { font-size: 3rem; font-weight: 900; color: var(--warning-texte); }
+.ligue-pause[hidden] { display: none; }
+.ligue-voile--duel .ligue-ecran { position: relative; }
+.ligue-fini { font-size: 2.4rem; }
+.ligue-delta { font-weight: 900; }
+.ligue-erreur { border: 2px solid var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--bg-panel)); display: flex; flex-direction: column; gap: 6px; }
+.ligue-enonce { font-weight: 900; font-size: 1.15rem; }
+.ligue-expl { font-size: .92rem; color: var(--text-main); line-height: 1.4; }
+.ligue-bravo { text-align: center; font-size: 1.4rem; font-weight: 900; color: var(--success-texte); }
+.ligue-etapes { display: flex; gap: 6px; margin-top: 8px; }
+.ligue-etapes span { flex: 1; height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--primary) 18%, var(--bg-panel)); }
+.ligue-etapes--grand span { height: 14px; }
+.ligue-etapes .ligue-etape--faite { background: var(--success); }
+.ligue-fermer {
+    border: 0; background: transparent; color: var(--text-muted); font-size: 1.2rem;
+    cursor: pointer; min-width: 40px; min-height: 40px;
+}
+
+/* ── CÔTÉ PROFESSEUR : l'onglet du direct ────────────────────────────────── */
+.ligue-prof { display: flex; flex-direction: column; gap: 8px; }
+.ligue-prof-haut { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.ligue-prof-choisies { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ligue-puce {
+    border: 1px solid var(--primary); border-radius: 99px; padding: 3px 10px;
+    background: color-mix(in srgb, var(--primary) 10%, var(--bg-panel)); color: var(--primary-texte);
+    font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer;
+}
+.ligue-prof-cherche { width: 100%; max-width: 420px; }
+.ligue-prof-liste {
+    max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px;
+    padding: 6px 10px; background: var(--bg-panel);
+}
+.ligue-prof-groupe { border: 0; margin: 0 0 6px; padding: 0; }
+.ligue-prof-groupe legend { font-weight: 800; font-size: .85rem; color: var(--text-muted); padding: 4px 0; }
+.ligue-prof-case { display: flex; gap: 8px; align-items: center; padding: 3px 0; cursor: pointer; }
+.ligue-prof-case small { color: var(--text-muted); }
+
+/* ── LE MUR, À PROJETER ───────────────────────────────────────────────────
+   SOMBRE, comme sur la maquette validée : il vit au tableau, dans une salle
+   éclairée, et un fond sombre se lit de plus loin. Ses couleurs sont donc les
+   siennes, et non celles du thème du professeur. */
+.ligue-mur-voile {
+    position: fixed; inset: 0; z-index: 2147478000; overflow-y: auto;
+    background: #0f172a; color: #fff; padding: clamp(14px, 2.4vw, 30px);
+}
+.ligue-mur-tete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.ligue-mur-tete h2 { margin: 0; font-size: clamp(1.3rem, 2.4vw, 2rem); }
+.ligue-mur-fermer {
+    border: 0; border-radius: 12px; background: #1e293b; color: #fff;
+    font-size: 1.3rem; min-width: 44px; min-height: 44px; cursor: pointer;
+}
+.ligue-mur-colonnes { display: grid; grid-template-columns: repeat(3, 1fr) 1.3fr; gap: 18px; }
+@media (max-width: 900px) { .ligue-mur-colonnes { grid-template-columns: 1fr 1fr; } }
+.ligue-mur-col { background: #1e293b; border-radius: 16px; padding: 14px; min-width: 0; }
+.ligue-mur-col h3 { margin: 0 0 10px; font-size: clamp(1.1rem, 1.6vw, 1.5rem); }
+.ligue-mur-l {
+    display: flex; justify-content: space-between; gap: 10px; padding: 6px 0;
+    border-bottom: 1px solid #334155; font-size: clamp(.95rem, 1.25vw, 1.25rem);
+}
+.ligue-mur-l > span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ligue-mur-monte { color: #4ade80; font-weight: 800; }
+.ligue-mur-vide { color: #94a3b8; margin: 6px 0; }
+.ligue-mur-revues { border-bottom: 0; font-weight: 800; }

@@ -52,6 +52,8 @@ require_once __DIR__ . '/lib/eleves.php';
 require_once __DIR__ . '/lib/schema.php';
 require_once __DIR__ . '/lib/qcm.php';
 require_once __DIR__ . '/lib/cartes.php';
+// LA LIGUE DE LA CLASSE : cotes, duels, revanches, rappel, mur.
+require_once __DIR__ . '/lib/ligue.php';
 // `lireReglage` / `ecrireReglage` : le magasin clé/valeur du site.
 require_once __DIR__ . '/lib/guichet.php';
 
@@ -125,6 +127,7 @@ switch ($route) {
     // LES CARTES DE FIGURES (remarque 166) : l'album, la carte d'une séance
     // finie, le don à un ami.
     case '/cartes':          handleCartes(); break;
+    case '/ligue':           handleLigue(); break;
     // LE BATTEMENT DES JEUX DE CLASSE. Rémy : « Fais tout ». C'est la seule
     // route du logiciel appelée à la SECONDE, et elle est faite pour :
     // elle pose un pion, réclame une prise au plus, et rend le monde. Rien
@@ -2045,6 +2048,22 @@ function handleTeacherClass(): void
     // ET IL INTERVIENT. Rémy : « un jeu où je vois les joueurs et où je peux
     // intervenir, déposer des bonus, poser des questions » — voir
     // `intervenirDansLeJeu`. Un refus n'est pas une panne : il dit pourquoi.
+    // ── LA LIGUE DE LA CLASSE (api/lib/ligue.php) ─────────────────────────
+    //
+    // DEUX GESTES DU PROFESSEUR, et deux seulement : l'allumer en choisissant
+    // ses notions, et regarder le mur. Tout le reste se joue entre élèves.
+    // `ligueReglages` sans `active` ni `notions` LIT les réglages : l'écran
+    // les demande en ouvrant l'onglet, avec la même route.
+    if ($action === 'ligueReglages') {
+        $lu = (array_key_exists('active', $body) || array_key_exists('notions', $body))
+            ? ligueEcrireReglages($classe['id'], $body) : ligueReglages($classe['id']);
+        respond(['ok' => true, 'ligue' => $lu]);
+    }
+    if ($action === 'ligueMur') {
+        respond(['ok' => true, 'classe' => $classe['name'], 'ligue' => ligueReglages($classe['id'])]
+            + ligueMur($classe['id']));
+    }
+
     if ($action === 'jeuIntervenir') {
         $r = intervenirDansLeJeu($classe, $body);
         if (empty($r['ok'])) {

@@ -1187,6 +1187,109 @@ function lesTablesDuSchema(bool $sqlite): array
         FOREIGN KEY (qcm_id) REFERENCES qcms(id) ON DELETE CASCADE,
         FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE";
 
+    // ── LA LIGUE DE LA CLASSE (api/lib/ligue.php) ─────────────────────────
+    //
+    // RÉMY : « je sens que les élèves adorent s'affronter […] il faut vraiment
+    // axer la motivation sur l'apprentissage ». Cinq tables, et AUCUNE colonne
+    // ajoutée à `classes` : la ligue est un monde à part, qu'une classe a ou
+    // n'a pas, et `etatDeSeance` n'a pas à relire ses réglages dans son SELECT
+    // déjà long. Les instants sont des secondes Unix (`time()`), comme ceux du
+    // défi : on les compare à « maintenant » sans passer par le texte d'une date.
+    $entier0  = $sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'INT NOT NULL DEFAULT 0';
+    $entierN  = $sqlite ? 'INTEGER NULL' : 'BIGINT NULL';
+    $instant  = $sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'BIGINT NOT NULL DEFAULT 0';
+    $long     = $sqlite ? 'TEXT NULL' : 'TEXT NULL';
+
+    // LA LIGUE D'UNE CLASSE : allumée ou non, et ses notions (une liste
+    // d'identifiants d'exercices, en JSON). La clé EST l'identifiant de la classe.
+    $tables['ligue_classes'] = "
+        id         $id,
+        active     $bool,
+        notions    $long,
+        created_at $date,
+        FOREIGN KEY (id) REFERENCES classes(id) ON DELETE CASCADE";
+
+    // LA COTE D'UN ÉLÈVE. La clé est l'identifiant de l'élève ; `class_id` dit
+    // dans quelle classe elle a été gagnée (un élève qui change de classe
+    // repart de 1000, voir `ligueCote`).
+    $tables['ligue_joueurs'] = "
+        id         $id,
+        class_id   $ref,
+        cote       " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 1000' : 'INT NOT NULL DEFAULT 1000') . ",
+        duels      $entier0,
+        created_at $date,
+        FOREIGN KEY (id) REFERENCES students(id) ON DELETE CASCADE";
+
+    // UN DUEL : deux élèves, une série de cinq specs {ex, graine, n} la même
+    // pour les deux, et ce que CHACUN a rendu. `a_joue` / `b_joue` disent
+    // quand ; tant que l'un est vide, le duel est « ouvert ». `revanche_de`
+    // désigne le duel dont celui-ci est la revanche (le mur dit alors « Sami a
+    // gagné sa revanche »).
+    $tables['ligue_duels'] = "
+        id          $id,
+        class_id    $ref,
+        a_id        $ref,
+        b_id        $ref,
+        notion      $txt,
+        serie       $json,
+        cree        $instant,
+        expire      $instant,
+        statut      " . ($sqlite ? "TEXT NOT NULL DEFAULT 'ouvert'" : "VARCHAR(12) NOT NULL DEFAULT 'ouvert'") . ",
+        a_bonnes    $entierN,
+        a_ms        $entierN,
+        a_reponses  $long,
+        a_joue      $entierN,
+        b_bonnes    $entierN,
+        b_ms        $entierN,
+        b_reponses  $long,
+        b_joue      $entierN,
+        vainqueur   $refNull,
+        delta_a     $entierN,
+        delta_b     $entierN,
+        fini        $entierN,
+        revanche_de $refNull,
+        created_at  $date,
+        FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";
+
+    // LA REVANCHE SE MÉRITE. Une ligne par duel perdu : le perdant s'entraîne
+    // sur `notion` ; `serie` compte ses bonnes réponses DE SUITE, `question` le
+    // numéro de la question en cours (une réponse renvoyée deux fois ne compte
+    // qu'une fois), `dernier` l'instant en MILLISECONDES de la dernière
+    // réponse. `ouverte_le` : il a réussi ; `utilisee_le` : il l'a jouée.
+    $tables['ligue_revanches'] = "
+        id          $id,
+        class_id    $ref,
+        duel_id     $ref,
+        perdant_id  $ref,
+        gagnant_id  $ref,
+        notion      $txt,
+        serie       $entier0,
+        question    $entier0,
+        dernier     $entierN,
+        ouverte_le  $entierN,
+        utilisee_le $entierN,
+        created_at  $date,
+        FOREIGN KEY (perdant_id) REFERENCES students(id) ON DELETE CASCADE";
+
+    // LE RAPPEL : une question ratée en duel, rangée pour revenir. `ex`,
+    // `graine` et `n` suffisent à la refabriquer à l'identique sur n'importe
+    // quelle tablette. `place_dans` : le duel où elle a été glissée (elle n'en
+    // est pas tirée une seconde fois tant qu'il n'est pas joué) ; `solde_le` :
+    // réussie, elle ne revient plus.
+    $tables['ligue_rappels'] = "
+        id         $id,
+        class_id   $ref,
+        student_id $ref,
+        ex         $txt,
+        graine     $txt,
+        n          $entier0,
+        echeance   $instant,
+        solde_le   $entierN,
+        duel_id    $refNull,
+        place_dans $refNull,
+        created_at $date,
+        FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE";
+
     return $tables;
 }
 
@@ -1248,6 +1351,15 @@ function migrerLaSuite(PDO $pdo, bool $sqlite, array $tables): void
         'idx_jeu_pions'        => 'jeu_pions(class_id, jeu_debut)',
         'idx_jeu_prises'       => 'jeu_prises(class_id, jeu_debut)',
         'idx_jeu_coups'        => 'jeu_coups(class_id, jeu_debut)',
+        // LA LIGUE. Le battement de chaque élève compte « ses duels à jouer »
+        // (par joueur) ; le mur lit les duels finis du jour (par classe) ; le
+        // rappel cherche la plus vieille question échue d'un élève.
+        'idx_ligue_duels_a'    => 'ligue_duels(a_id, statut)',
+        'idx_ligue_duels_b'    => 'ligue_duels(b_id, statut)',
+        'idx_ligue_duels_cl'   => 'ligue_duels(class_id, statut, fini)',
+        'idx_ligue_joueurs_cl' => 'ligue_joueurs(class_id)',
+        'idx_ligue_rev_perdant' => 'ligue_revanches(perdant_id, gagnant_id)',
+        'idx_ligue_rappels'    => 'ligue_rappels(student_id, echeance)',
     ] as $nom => $cible) {
         try {
             $pdo->exec("CREATE INDEX IF NOT EXISTS $nom ON $cible");

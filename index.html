@@ -119,12 +119,12 @@
     <!-- Le suffixe ?v= force le navigateur à retélécharger la feuille après
          une modification : une URL jamais vue ne peut pas venir du cache.
          À incrémenter quand on touche au CSS. -->
-    <link rel="stylesheet" href="css/base.css?v=1430">
-    <link rel="stylesheet" href="css/layout.css?v=1430">
-    <link rel="stylesheet" href="css/ui.css?v=1430">
-    <link rel="stylesheet" href="css/games.css?v=1430">
-    <link rel="stylesheet" href="css/components.css?v=1430">
-    <link rel="stylesheet" href="css/modules.css?v=1430">
+    <link rel="stylesheet" href="css/base.css?v=1431">
+    <link rel="stylesheet" href="css/layout.css?v=1431">
+    <link rel="stylesheet" href="css/ui.css?v=1431">
+    <link rel="stylesheet" href="css/games.css?v=1431">
+    <link rel="stylesheet" href="css/components.css?v=1431">
+    <link rel="stylesheet" href="css/modules.css?v=1431">
     <!-- LES BIBLIOTHÈQUES SONT SERVIES AVEC L'APPLICATION, plus depuis un CDN.
          Une classe derrière un filtre d'établissement, un réseau qui tombe, un
          bloqueur de publicité : il suffisait de l'un des trois pour que le
@@ -1445,6 +1445,14 @@
                             <button type="button" class="prof-onglet-btn" role="tab" data-onglet="album">
                                 <span class="prof-onglet-nom">Album</span>
                             </button>
+                            <!-- LA LIGUE DE LA CLASSE. Rémy : « je sens que les élèves adorent
+                                 s'affronter ». L'onglet n'existe que si le professeur a ouvert la
+                                 ligue de la classe (le battement le dit, voir ui/profileUI.js), et
+                                 son compteur dit combien de duels attendent l'élève. -->
+                            <button type="button" class="prof-onglet-btn" role="tab" data-onglet="ligue" hidden>
+                                <span class="prof-onglet-nom">⚔ La Ligue</span>
+                                <span class="prof-onglet-compte" data-compte="ligue" hidden></span>
+                            </button>
                         </div>
 
                         <!-- Ce qu'il faut réviser : la seule section qui dise à
@@ -1509,6 +1517,10 @@
                         <section class="prof-panneau" data-panneau="album" role="tabpanel" hidden>
                             <h3 class="section-title">Mon album de figures</h3>
                             <div id="cfig-album"></div>
+                        </section>
+                        <section class="prof-panneau" data-panneau="ligue" role="tabpanel" hidden>
+                            <h3 class="section-title">Ma ligue</h3>
+                            <div id="ligue-panneau"></div>
                         </section>
                     </div>
                 </div>
