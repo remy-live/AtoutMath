@@ -15890,3 +15890,15 @@ Reste le lot 3 : décors, sons, carte, dalles, clé joker, « Sans erreur ».
 4. **Huit manches seul, sans chrono.** Une seule case se prend, avec un seul des ronds. Un essai à côté n'est pas puni : il déroule l'explication une phrase à la fois, puis l'on choisit une autre case. Un bouton « Aide » rappelle la question à se poser et la table. À la fin, un bilan en mots, puis « Jouer la vraie partie », « Recommencer » ou « Revoir la leçon ».
 5. **Le même décor que la partie** (cases, ronds bleus et orange), pour que l'élève reconnaisse le jeu en sortant. L'addition a sa leçon aussi (7 + ? = 15).
 6. Mesuré à 1366 et à 390 px avec la sonde `pde-sonde` : la leçon traversée en entier, une erreur volontaire corrigée, les deux prises, puis une manche. Aucune erreur, aucune fenêtre native. Deux ronds réunis cachaient le 8 et le 56 ; ils sont maintenant plus petits et côte à côte.
+
+## 195. Plateau : l'entraînement se voit au direct, et le professeur voit la partie — 15 décembre
+
+> « oui et fais le trou, étape 3 et moi il faut que je puisse voir la partie »
+
+1. **L'entraînement se voit au direct.** Chaque essai d'une manche est noté : la grille et le carnet le voient, mais il ne fait pas avancer le compteur. La fin des huit manches **clôt l'étape**. Le professeur sait donc, d'un coup d'œil, qui est prêt pour la partie de classe. Mesuré, avec Tom joué par la sonde (leçon entière, huit manches, un essai à côté exprès) : au direct, l'étape est « réussie » avec 9 justes sur 10.
+2. **« 👁 Voir la partie »**, dans le pilotage du plateau, dès qu'une partie est lancée. Il ouvre le même écran que les tablettes, en plein écran pour le projeter :
+   - les ronds de tous les élèves avec leurs prénoms, les cases, les scores et le temps ;
+   - sans rond à soi, et sans rien que le professeur puisse bouger.
+
+   Une route du serveur lit le monde de la partie sans y poser de pion. Mesuré : le terrain du professeur et celui de Tom sont identiques, case par case et valeur par valeur.
+3. Une fois l'étape close, l'élève revient à sa séance comme pour tout autre exercice.

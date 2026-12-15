@@ -9641,3 +9641,10 @@ deux** — 19 novembre
 - *Ce qui a coûté* — deux des cinq « cassés » étaient voulus et documentés à côté de la règle CSS : l'axe au centième qui glisse au téléphone (« il faut évidemment qu'il y ait de la place en largeur ») et le fondu de l'organigramme des quadrilatères. Vingt minutes pour remonter jusqu'aux commentaires avant de toucher quoi que ce soit.
 - *Combien de fois* — I
 - *Ce qui manque* — que le relevé d'un balayage signale, pour chaque défaut mesuré, le commentaire voisin de la règle CSS en cause quand il en existe un (« MESURÉ », une citation de Rémy) : c'est souvent la décision qui l'a produit.
+
+## Le harnais plante sur les copies de travail des agents — 2026-12-15
+
+- **Ce que je voulais faire** : livrer l'entraînement du Plateau pendant que trois agents construisaient des jeux dans leurs copies (`isolation: worktree`).
+- **Ce qui a coûté** : dix minutes de harnais réussi (npm, API, bout en bout), puis un plantage `EISDIR` au calcul de l'empreinte — aucun verdict, et tout à relancer. Et `livrer.sh`, qui prend `git status`, aurait ajouté les trois dépôts au commit.
+- **Combien de fois** : |
+- **Ce qui manque** : fermé tout de suite — `.claude/worktrees/` dans `.gitignore`, et l'empreinte saute les dossiers.

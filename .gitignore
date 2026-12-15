@@ -8,6 +8,9 @@
 node_modules
 node_modules/
 .claude/settings.local.json
+# Les copies de travail des agents (Agent, isolation « worktree ») : ce sont
+# des dépôts entiers, à ne jamais committer ni lire comme des fichiers.
+.claude/worktrees/
 
 # Contient les identifiants de base de données et le secret applicatif.
 api/config.php

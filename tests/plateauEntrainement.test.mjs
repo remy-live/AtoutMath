@@ -57,3 +57,22 @@ test('au catalogue : un réglage « À l\'ouverture », et l\'élève choisit pa
     const pont = sansCommentaires(lire('js/games/jeuxDeClasse.js'));
     assert.match(pont, /const mode = this\.isDemo \? 'partie' : \(this\.params\?\.mode \|\| 'choix'\);/);
 });
+
+test('l\'entraînement se voit au direct : chaque essai noté, et les huit manches closent l\'étape', () => {
+    const pont = sansCommentaires(lire('js/games/jeuxDeClasse.js'));
+    assert.match(pont, /surEssai: \(e\) => \{/);
+    assert.match(pont, /partiel: true \}\);/, 'un essai ne fait pas avancer le compteur');
+    assert.match(pont, /surBilan: \(\{ prises, aCote \}\) => this\.terminerPartie\(\{/);
+    assert.match(sansCommentaires(lire('js/ui/plateauEntrainement.js')),
+        /if \(o\.surEssai\) o\.surEssai\(\{ juste: !!avec, question, attendu, donne: String\(ci\.valeur\) \}\);/);
+});
+
+test('le professeur voit la partie : une route qui lit sans poser, et un spectateur qui ne bouge pas', () => {
+    assert.match(lire('api/index.php'), /if \(\$action === 'jeuVoir'\) \{[\s\S]{0,200}mondeDuJeu\(\$classe, ''\)/);
+    const ui = sansCommentaires(lire('js/ui/plateauUI.js'));
+    assert.match(ui, /if \(spectateur\) \{ moi\.id = '__professeur__'; moi\.x = -50; moi\.y = -50; \}/);
+    assert.match(ui, /if \(!spectateur && !question && !jeSuisFige\)/);
+    const ec = lire('js/ui/espaceClasses.js');
+    assert.match(ec, /\[data-plateau-voir\],'/, 'sans le crochet dans la liste, le bouton ne fait rien');
+    assert.match(ec, /spectateur: true,/);
+});

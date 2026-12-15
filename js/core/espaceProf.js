@@ -503,6 +503,14 @@ export const lancerLeDefi = (classId, exo, secondes, mode = 'qcm', opts = {}) =>
 export const lancerUnJeuDeClasse = (classId, jeu, secondes, reglages = {}) =>
     auServeur('/teacher/class', { classId, action: 'jeu', jeu, secondes, reglages });
 
+/**
+ * LE MONDE DE LA PARTIE, VU PAR LE PROFESSEUR. Rémy : « il faut que je puisse
+ * voir la partie ». Le même monde que celui des ardoises (positions, prises,
+ * scores, prénoms), sans pion à soi : le professeur regarde, il ne joue pas.
+ */
+export const voirLeJeuDeClasse = (classId) =>
+    auServeur('/teacher/class', { classId, action: 'jeuVoir' });
+
 /** Les réglages d'exercice d'une classe : saut autorisé, exercice retiré. */
 export const lesReglages = (classId) =>
     auServeur('/teacher/override', { classId, action: 'list' });

@@ -4666,6 +4666,9 @@ function outilPlateau() {
                         title="Ouvrir le plateau sur les tablettes de toute la classe"
                         >🎲 Lancer à la classe</button>
                 ${jeuDeLaClasse('plateau') ? `
+                <button type="button" class="ec-pilote-btn" data-plateau-voir
+                        title="Regarder la partie en cours, à projeter au tableau"
+                        >👁 Voir la partie</button>
                 <button type="button" class="ec-pilote-btn" data-plateau-stop
                         >■ Arrêter</button>` : ''}
             </span>
@@ -5249,7 +5252,7 @@ async function brancher(e, redessiner) {
         // `tools/defiEnManches.mjs`, qui a cliqué « Au tableau » sans qu'il se
         // passe quoi que ce soit — ni fenêtre, ni message, ni erreur.
         + '[data-defi-rejouer], [data-defi-tableau], [data-defi-mur], [data-plateau-demo],'
-        + '[data-plateau-go], [data-plateau-stop],'
+        + '[data-plateau-go], [data-plateau-stop], [data-plateau-voir],'
         + '[data-kart-go], [data-kart-stop], [data-kart-projeter],'
         + '[data-star-go], [data-star-stop],'
         + '[data-vif-demo],'
@@ -6969,6 +6972,47 @@ async function brancher(e, redessiner) {
                 joueurs: Math.max(2, Math.min(40,
                     Number(lu('[data-plateau-combien]', '')) || combienDeJoueursParDefaut()))
             }));
+        return;
+    }
+
+    // LA PARTIE, VUE DU BUREAU. Rémy : « il faut que je puisse voir la
+    // partie ». Le même écran que les tablettes, en spectateur, plein écran
+    // pour le projeter ; il lit le monde chaque seconde, et se termine avec
+    // la partie (ou quand on le ferme).
+    if (d.plateauVoir !== undefined) {
+        const { voirLeJeuDeClasse } = await import('../core/espaceProf.js');
+        const premier = await voirLeJeuDeClasse(cid).catch(() => null);
+        if (!premier || !premier.jeu) {
+            showToast('Aucune partie en cours.', 'info');
+            return;
+        }
+        const j = premier.jeu;
+        const r = j.reglages || {};
+        const { ouvrirLePlateau, brancherLaSortie } = await import('./plateauUI.js');
+        let ouvert = true;
+        let minuteur = null;
+        const partie = ouvrirLePlateau({
+            graine: j.graine,
+            operation: r.operation === '+' ? '+' : '×',
+            style: r.style,
+            quoi: r.quoi || {},
+            noms: true,
+            penalite: r.penalite,
+            robots: Math.max(1, Math.round(Number(r.joueurs) || 24)),
+            secondes: Math.max(1, j.reste || 1),
+            lien: { reclamer() {}, figer() {}, fermer() {} },
+            spectateur: true,
+            nom: 'Professeur',
+            surLaFin: () => { if (minuteur) clearInterval(minuteur); minuteur = null; }
+        });
+        const arreter = () => { ouvert = false; if (minuteur) clearInterval(minuteur); minuteur = null; };
+        brancherLaSortie(partie, arreter);
+        partie.recevoirLeMonde(premier);
+        minuteur = setInterval(async () => {
+            if (!ouvert || !partie.element.isConnected) { arreter(); return; }
+            const m = await voirLeJeuDeClasse(cid).catch(() => null);
+            if (m && ouvert) partie.recevoirLeMonde(m);
+        }, 1000);
         return;
     }
 

@@ -2028,6 +2028,19 @@ function handleTeacherClass(): void
         respond(murDuDefi($classe));
     }
 
+    // LE PROFESSEUR REGARDE LA PARTIE. Rémy : « il faut que je puisse voir la
+    // partie ». Le monde que reçoivent les ardoises, sans pion à soi : on le
+    // lit, on ne pose rien. Les prénoms sont ceux de SA classe.
+    if ($action === 'jeuVoir') {
+        $jeu = jeuEnCours($classe);
+        if (!$jeu) {
+            respond(['jeu' => null, 'maintenant' => time()]);
+        }
+        $monde = mondeDuJeu($classe, '');
+        respond(['jeu' => $jeu, 'pions' => $monde['pions'], 'prises' => $monde['prises'],
+                 'scores' => $monde['scores'], 'maintenant' => time()]);
+    }
+
     if ($action === 'jeu') {
         $secondes = (int) ($body['secondes'] ?? 0);
         if ($secondes <= 0) {

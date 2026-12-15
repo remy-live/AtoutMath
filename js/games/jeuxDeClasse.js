@@ -214,9 +214,28 @@ class LePlateauDesNombres extends JeuDeClasse {
         this.vider();
         const r = this.reglagesDeLaPartie();
         this.enEntrainement = true;
+        // L'ENTRAÎNEMENT SE VOIT AU DIRECT. Chaque essai est noté (`partiel` :
+        // il nourrit la grille et le carnet sans faire avancer le compteur),
+        // et la fin des huit manches CLÔT L'ÉTAPE — c'est ce qui dit au
+        // professeur que l'élève est prêt pour la partie de classe.
+        const concept = 'num.mult.facteur-manquant';
         this.partie = ouvrirLEntrainement({
             hote: this.container, operation: r.operation, quoi: r.quoi,
-            surPartie: () => { this.enEntrainement = false; this.ouvrirLaPartie(); }
+            surPartie: () => { this.enEntrainement = false; this.ouvrirLaPartie(); },
+            surEssai: (e) => {
+                if (e.juste) {
+                    this.onCorrectAnswer(null, concept, { questionText: e.question,
+                        expected: e.attendu, given: e.donne, partiel: true });
+                } else {
+                    this.onWrongAnswer(null, { questionText: e.question, input: e.donne,
+                        expected: e.attendu, concept, partiel: true, silencieux: true });
+                }
+            },
+            surBilan: ({ prises, aCote }) => this.terminerPartie({
+                gagne: true, concept,
+                quoi: 'Finir l’entraînement du Plateau (8 manches)',
+                obtenu: `${prises} prise(s) du premier coup, ${aCote} essai(s) à côté`
+            })
         });
     }
 

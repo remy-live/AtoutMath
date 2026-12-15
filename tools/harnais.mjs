@@ -31,7 +31,7 @@
 
 import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -60,6 +60,11 @@ export function empreinteDeLArbre() {
     const fichiers = {};
     for (const f of [...new Set([...changes, ...nouveaux])].sort()) {
         const chemin = join(RACINE, f);
+        // UN DOSSIER N'A PAS DE CONTENU À EMPREINTER : une copie de travail
+        // d'agent (.claude/worktrees/…) apparaît comme un dossier non suivi,
+        // et sa lecture faisait planter le harnais APRÈS dix minutes de mesure
+        // réussie, sans verdict (journal, 15 décembre).
+        if (existsSync(chemin) && statSync(chemin).isDirectory()) { fichiers[f] = 'dossier'; continue; }
         fichiers[f] = existsSync(chemin) ? createHash('sha256').update(readFileSync(chemin)).digest('hex').slice(0, 16) : 'supprimé';
     }
     const tout = createHash('sha256').update(tete + JSON.stringify(fichiers)).digest('hex').slice(0, 12);

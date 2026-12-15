@@ -162,6 +162,11 @@ export function ouvrirLePlateau(o = {}) {
     //   · les scores et l'horloge descendent du serveur, et ne se comptent
     //     plus ici.
     const lien = o.lien || null;
+    // LE PROFESSEUR REGARDE. Rémy : « il faut que je puisse voir la partie ».
+    // Même écran, même terrain, mêmes prises que sur les tablettes — mais
+    // SON rond n'existe pas : il est posé hors du terrain, invisible, et rien
+    // ne le déplace. Il ne prend donc rien et ne gêne personne.
+    const spectateur = !!o.spectateur;
     const pionsDeLOrdinateur = lien ? 0 : combienDeRobots;
     // CE QUE J'AI FAIT PERDRE À MON ÉQUIPE, cumulé depuis le début. On envoie
     // le CUMUL et non l'erreur du moment : le serveur garde le plus grand des
@@ -214,6 +219,7 @@ export function ouvrirLePlateau(o = {}) {
     ajouter(o.nom || 'Toi', false, lien ? (o.monEquipe === 1 ? 1 : 0) : undefined, monRang);
     const moi = pions[0];
     if (lien && o.monId) moi.id = o.monId;
+    if (spectateur) { moi.id = '__professeur__'; moi.x = -50; moi.y = -50; }
     for (let i = 0; i < pionsDeLOrdinateur; i++) ajouter(`Pion ${i + 1}`, true);
 
     let jetons = style === 'jetons' ? semerDesJetons(plateau, 14, rng) : [];
@@ -341,6 +347,10 @@ export function ouvrirLePlateau(o = {}) {
         p.elNb = d.querySelector('[data-nb]');
     };
     for (const p of pions) creerLeRond(p);
+    if (spectateur) {
+        moi.el.style.display = 'none';
+        voile.classList.add('pdn-voile--spectateur');
+    }
 
     /* ────────────────────────── LA BOUCLE ───────────────────────────── */
 
@@ -407,6 +417,13 @@ export function ouvrirLePlateau(o = {}) {
         el('[data-score1]').textContent = String(scores[1]);
         const dit = el('[data-dit]');
         if (fini) return;
+        if (spectateur) {
+            const enJeu = pions.filter(p => p !== moi).length;
+            dit.className = 'pdn-dit';
+            dit.textContent = `Vue du professeur — ${enJeu} élève${enJeu > 1 ? 's' : ''} sur le terrain, `
+                + `${prises.length} nombre${prises.length > 1 ? 's' : ''} pris.`;
+            return;
+        }
         const sous = cibleSous(plateau, moi.x, moi.y);
         if (!sous || dejaPris.has(sous.i)) {
             dit.className = 'pdn-dit';
@@ -844,7 +861,7 @@ export function ouvrirLePlateau(o = {}) {
         if (!dt) return;
 
         const jeSuisFige = moi.figeJusqua > Date.now();
-        if (!question && !jeSuisFige) {
+        if (!spectateur && !question && !jeSuisFige) {
             const v = voulu();
             if (v) {
                 const vers = avancer(plateau, moi.x, moi.y, v.dx, v.dy, dt);
@@ -1024,7 +1041,7 @@ export function ouvrirLePlateau(o = {}) {
             // une règle, c'est une décoration — et le jour où la partie en
             // réseau fera avancer les pions par ici, la pénalité serait
             // devenue gratuite sans que rien ne le dise.
-            if (moi.figeJusqua > Date.now()) return;
+            if (moi.figeJusqua > Date.now() || spectateur) return;
             const d = { haut: [0, -1], bas: [0, 1], gauche: [-1, 0], droite: [1, 0] }[direction];
             if (!d) return;
             const vers = avancer(plateau, moi.x, moi.y, d[0], d[1], 1, combien);

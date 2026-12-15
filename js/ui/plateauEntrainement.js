@@ -389,9 +389,13 @@ export function ouvrirLEntrainement(o = {}) {
         peutBouger = true;
         peindre();
         consigne();
+        // CE QUE LE PROFESSEUR VOIT AU DIRECT : chaque essai, juste ou à côté.
+        const question = `Tu portes ${m.moi} : quelle case prendre ? (${m.cibles.join(', ')})`;
+        const attendu = `${m.bonne} (${m.moi} ${signe} ${m.partenaire})`;
         surArrivee = (ci) => {
             if (!ci) { consigne(); return; }
             const avec = pions.find(p => !p.moi && prendLaCible(ci.valeur, [m.moi, p.n], op));
+            if (o.surEssai) o.surEssai({ juste: !!avec, question, attendu, donne: String(ci.valeur) });
             if (avec) {
                 surArrivee = null;
                 if (!essaiACote) prises++;

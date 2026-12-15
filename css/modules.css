@@ -20337,6 +20337,8 @@ body.visite-en-cours .modal-overlay > * {
    l'une ne ferme que la moitié de l'écran, c'est une erreur en attente. */
 .pdn-voile--cadre .pdn-sortir,
 .jv-voile--cadre .jv-sortir { display: none; }
+/* LE PROFESSEUR REGARDE : pas de nombre à porter, pas de manette. */
+.pdn-voile--spectateur .pdn-bas { display: none; }
 
 /* ── DANS LE CADRE, LE TERRAIN SE MESURE SUR LA CARTE, PAS SUR LA FENÊTRE ──
    MESURÉ, ET C'EST POUR ÇA QUE CETTE RÈGLE EXISTE : la hauteur du terrain est
