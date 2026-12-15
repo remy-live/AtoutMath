@@ -17308,7 +17308,10 @@ body.en-boite > #app-container { background: none; }
     grid-template-columns: repeat(var(--sk-c), 1fr);
     grid-template-rows: repeat(var(--sk-l), auto);
     gap: var(--sk-jour);
-    width: min(100%, 520px);
+    /* ET LA HAUTEUR LA BORNE AUSSI — même défaut et même remède que les
+       grilles de nombres (.gn-board) : hors plein écran, la grille coulait
+       sous le bas de la fenêtre. */
+    width: min(100%, 520px, max(200px, calc((100cqh - 190px) * var(--sk-c) / var(--sk-l))));
     padding: var(--sk-jour);
     border-radius: 14px;
     background: var(--bg-panel);
@@ -17442,6 +17445,14 @@ body.en-boite > #app-container { background: none; }
        traits : mesuré 70 × 68 sur le Shikaku, soit des cases qui mentent de
        deux pour cent sur leur forme. */
     width: min(100%, 460px);
+    /* ET LA HAUTEUR LA BORNE AUSSI. Rémy : « parfois c'est coulé en bas quand
+       c'est pas en plein écran ». MESURÉ dans une fenêtre de portable hors
+       plein écran (1366 × 625) : la grille du Kakuro gardait ses 460 px et
+       le plateau défilait de 241 px — les jetons et « Vérifier » sous le bas
+       de la fenêtre. La largeur suit maintenant la hauteur du plateau
+       (`100cqh`, le conteneur `plateau`), moins ce qu'il faut à la consigne,
+       aux jetons et aux boutons, et au rapport colonnes / rangées. */
+    width: min(100%, 460px, max(200px, calc((100cqh - 250px) * var(--gn-cols) / var(--gn-rows))));
     border-collapse: collapse;
 }
 .gn-cell, .gn-marge {

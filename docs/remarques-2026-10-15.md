@@ -15638,3 +15638,17 @@ Mesuré au téléphone, avant et après, par le balayage de l'audit.
 - Au téléphone, « 10 (7 » finissait une ligne : les mots sont maintenant liés par des espaces insécables.
 - Les trois feuilles imprimées ont été regardées.
 - Cinq épreuves neuves (`tests/secondeDonnees.test.mjs`), dont deux vues tomber : la règle des quartiles, et l'oubli de l'intersection dans A ∪ B. La première ne tombait pas au début : sur dix valeurs, la mauvaise règle donne le même Q1. Une série de huit valeurs les sépare.
+
+### 186. « Coulé en bas » hors plein écran, et deux grandes causes de l'audit — 15 décembre
+
+> « parfois c'est coulé en bas quand c'est pas en plein écran »
+
+**Mesuré d'abord.** L'audit visuel avait mesuré à 1366 × 768, la taille de l'écran entier, c'est-à-dire le plein écran : il ne pouvait pas voir ce défaut. Remesuré à 1366 × 625, la fenêtre d'un portable avec ses barres de navigateur : dans 23 exercices, une partie de l'écran passe sous le bas de la fenêtre. Le plateau défile, donc rien n'est perdu, mais l'élève doit descendre pour trouver les boutons.
+
+**Ce lot (v1417).**
+
+- **Les grilles de nombres** (Kakuro, Yohaku, Suguru, Gratte-ciel, Chemin des nombres) **et le Shikaku** se règlent maintenant aussi sur la hauteur du plateau (`100cqh`), et plus seulement sur sa largeur. Éléments sous la fenêtre, avant → après : 15 → 1, 15 → 0, 11 → 0, 10 → 1, 5 → 0, 3 → 0. Au téléphone, rien ne change (mesuré).
+- **La consigne à 8 px** (relatifs, calcul littéral, puissances, détour par l'arrondi : 7 exercices). `ui/enonce.js` ne compte plus la petite ligne de consigne dans la longueur de l'énoncé, et cette ligne a un plancher de 0,82 rem. Au téléphone, la plus petite police passe de 8,1 à 12 px. « (+4) × (+3) » retrouve la taille d'un calcul.
+- **L'expression plus petite que sa consigne** (familles cf, fac et rc, 29 exercices). La consigne se calme à la taille d'une ligne de texte, et l'expression grandit avec l'écran. Les tailles du téléphone ne bougent pas.
+
+**Restent pour le lot suivant**, parmi les 23 : le pont et la lampe, la droite rouge, l'estimation d'angle, le bilan des identités, l'enquête, le jardin des mots, l'épreuve des automatismes, et quelques jeux.

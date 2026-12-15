@@ -1096,6 +1096,27 @@ body.mobile-view #toast-container {
 
 .rc-consigne { margin-bottom: 2px; }
 
+/* L'EXPRESSION EST PLUS GRANDE QUE SA CONSIGNE, dans les trois familles.
+   Audit visuel du 15 décembre, à l'ordinateur : « Calcule cette expression. »
+   à 36 px au-dessus de « ½ × 8 » à 25 px — la consigne, lue une fois, portait
+   le palier de `.game-question` ; l'expression, lue à chaque question, était
+   fixée en `rem`. La consigne se calme donc à la taille d'une ligne de texte,
+   et l'expression grandit avec l'écran. Au téléphone, les règles
+   `max-width: 480px` plus bas gardent leurs tailles. */
+.game-question.cf-consigne,
+.game-question.fa-consigne,
+.game-question.rc-consigne {
+    font-size: clamp(1rem, .5vw + .85rem, 1.3rem);
+    max-width: 44ch;
+}
+/* Hors téléphone seulement : posée après les règles `max-width: 480px` de
+   factoriser, la taille de l'expression les écrasait. */
+@media (min-width: 481px) {
+    .cf-expression { font-size: clamp(1.55rem, 1.4vw + 1rem, 2.3rem); }
+    .fa-expression,
+    .rc-expression { font-size: clamp(1.7rem, 1.4vw + 1.1rem, 2.4rem); }
+}
+
 /* LE RADICAL A DÉMÉNAGÉ — voir « LES FORMULES » en bas de ce fichier.
    Les règles qui étaient ici (.rc-rac / .rc-signe / .rc-sous) posaient le
    caractère « √ » à côté d'une bordure CSS, avec un `translateY(-.04em)` pour

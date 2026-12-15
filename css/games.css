@@ -189,7 +189,11 @@
    l'énoncé. Sert au calcul littéral et aux produits de relatifs. */
 .game-question .lit-consigne,
 .game-question .rel-q {
-    display: block; font-size: .48em; font-weight: 700;
+    /* UN PLANCHER EN `rem` : à .48 em d'un énoncé déjà réduit par son palier,
+       la consigne tombait à 8 px au téléphone (audit visuel du 15 décembre,
+       relatifs et calcul littéral). Voir aussi `ui/enonce.js`, qui ne compte
+       plus cette ligne dans la longueur de l'énoncé. */
+    display: block; font-size: max(.48em, .82rem); font-weight: 700;
     color: var(--text-muted); letter-spacing: .01em; line-height: 1.3;
     margin-bottom: .35em;
 }

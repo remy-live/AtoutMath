@@ -45,10 +45,29 @@ export function palierEnonce(texte) {
     return (PALIERS_ENONCE.find(p => n <= p.jusqua) || PALIERS_ENONCE[PALIERS_ENONCE.length - 1]).classe;
 }
 
+/**
+ * LES CONSIGNES SECONDAIRES NE COMPTENT PAS DANS LA LONGUEUR.
+ *
+ * « (+4) × (+4) » et sa petite ligne « Ce produit sera-t-il positif ou
+ * négatif ? » faisaient 52 signes : palier « long », donc une expression
+ * réduite — et la petite ligne, posée à .48 em de cette taille déjà réduite,
+ * tombait à 8 px au téléphone (audit visuel du 15 décembre, sept exercices).
+ * C'est l'EXPRESSION qui doit décider de la taille : elle se lit à chaque
+ * question, la consigne une fois par exercice.
+ */
+const SECONDAIRES = '.lit-consigne, .rel-q';
+
+function texteMesure(el) {
+    if (!el.querySelector || !el.querySelector(SECONDAIRES)) return el.textContent;
+    const copie = el.cloneNode(true);
+    copie.querySelectorAll(SECONDAIRES).forEach(n => n.remove());
+    return copie.textContent;
+}
+
 /** Pose le bon palier sur un élément d'énoncé. */
 export function ajusterEnonce(el) {
     if (!el || !el.classList) return;
-    const voulu = palierEnonce(el.textContent);
+    const voulu = palierEnonce(texteMesure(el));
     CLASSES.forEach(c => el.classList.toggle(c, c === voulu));
 }
 
