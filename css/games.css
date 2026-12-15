@@ -48,7 +48,12 @@
    L'ardoise est écrite en dur et non prise à un jeton, parce qu'elle doit
    tenir dans les cinq thèmes ET sous la partie remplie : c'est un SOCLE de
    lisibilité, pas une couleur d'habillage. */
-#game-progress-container { position: relative; flex: 1; max-width: 250px; height: 24px; margin: 0 15px; background: #475569; border-radius: 12px; overflow: hidden; display: none; box-shadow: inset 0 2px 4px rgba(0,0,0,0.12); }
+/* LE TITRE PASSE AVANT LA BARRE. Sur une tablette (768 px), la barre prenait
+   ses 250 px et le titre se coupait dans 230 exercices sur 328 (« Des Lettres
+   aux Ch… », audit visuel du 15 décembre). La barre rétrécit maintenant trois
+   fois plus vite que le titre, jusqu'à ce que « 0 / 8 questions » y tienne
+   juste. */
+#game-progress-container { position: relative; flex: 0 3 250px; min-width: 8.5em; max-width: 250px; height: 24px; margin: 0 15px; background: #475569; border-radius: 12px; overflow: hidden; display: none; box-shadow: inset 0 2px 4px rgba(0,0,0,0.12); }
 /* Le dégradé finissait sur `--accent`, un bleu ciel où le blanc tombe à 2,14 :
    une barre presque pleine redevenait illisible à son extrémité. Il finit
    maintenant sur la version texte du même bleu — même famille, 5,93. */
@@ -193,7 +198,7 @@
        la consigne tombait à 8 px au téléphone (audit visuel du 15 décembre,
        relatifs et calcul littéral). Voir aussi `ui/enonce.js`, qui ne compte
        plus cette ligne dans la longueur de l'énoncé. */
-    display: block; font-size: max(.48em, .82rem); font-weight: 700;
+    display: block; font-size: max(.48em, .92rem); font-weight: 700;
     color: var(--text-muted); letter-spacing: .01em; line-height: 1.3;
     margin-bottom: .35em;
 }

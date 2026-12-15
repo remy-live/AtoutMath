@@ -80,7 +80,12 @@ class Enquete extends BaseGame {
                 }
                 .eq-plateau { display: flex; flex-direction: column; align-items: center; gap: 8px;
                     width: min(100%, 560px); }
-                @container (min-width: 820px) { .eq-plateau { width: min(58cqw, 560px); } }
+                /* ET LA HAUTEUR LE BORNE : le plan est CARRÉ, et hors plein écran
+                   (1366 × 625, mesuré) ses 560 px dépassaient le plateau de 555 —
+                   le bas du plan et ses meubles sous la fenêtre. « 100cqh » est la
+                   hauteur du plateau (le conteneur « canvas-area »), moins
+                   l'histoire au-dessus. */
+                @container (min-width: 820px) { .eq-plateau { width: min(58cqw, 560px, max(320px, calc(100cqh - 120px))); } }
 
                 /* LE PLAN EST UNE IMAGE, LA GRILLE DE CLICS EST POSÉE DESSUS, à
                    la marge près : la marge porte le mur extérieur. */

@@ -119,8 +119,14 @@ export class Balance extends BaseGame {
     render() {
         this.container.innerHTML = `
             <style>
+                /* LE TOUT SE CENTRE DANS LA HAUTEUR. Audit visuel du 15 décembre,
+                   au téléphone : équation, boutons, balance et journal tenaient
+                   dans les 360 px du haut, et 320 px restaient vides dessous —
+                   « collé en haut ». « safe center » centre quand il y a de la
+                   place, et retombe en haut quand il n'y en a pas. */
                 .bl-wrap {
                     display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%;
+                    justify-content: safe center;
                     padding: 8px 10px 10px; box-sizing: border-box; color: var(--text-main);
                     min-height: 0; container-type: inline-size;
                 }

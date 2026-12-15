@@ -15652,3 +15652,45 @@ Mesuré au téléphone, avant et après, par le balayage de l'audit.
 - **L'expression plus petite que sa consigne** (familles cf, fac et rc, 29 exercices). La consigne se calme à la taille d'une ligne de texte, et l'expression grandit avec l'écran. Les tailles du téléphone ne bougent pas.
 
 **Restent pour le lot suivant**, parmi les 23 : le pont et la lampe, la droite rouge, l'estimation d'angle, le bilan des identités, l'enquête, le jardin des mots, l'épreuve des automatismes, et quelques jeux.
+
+### 187. Le grand lot de l'audit visuel, et le calcul à part — 15 décembre
+
+> « si ça passe et que c'est beau fais tout d'un coup » — et, capture à l'appui : « le calcul doit être à part, car là il est cassé en milieu »
+
+**Ce lot (v1418), catalogue entier remesuré aux quatre formats.** Avant → après, nombre d'exercices concernés :
+
+| Format | Coulé en bas | Collé au bord | Décentré (> 60 px) | Police < 9 px |
+| --- | --- | --- | --- | --- |
+| Téléphone 390 × 844 | 5 → 5 | 27 → 6 | 0 → 0 | 24 → 18 |
+| Tablette 768 × 1024 | 4 → 5 | 5 → 5 | 7 → 7 | 3 → 3 |
+| Ordinateur 1366 × 768 | 11 → 5 | 2 → 2 | 44 → 15 | 3 → 2 |
+| Hors plein écran 1366 × 625 | 23 → 14 | 2 → 3 | 36 → 14 | 8 → 6 |
+
+**Corrigé.**
+
+- **Diviser des relatifs.** Le calcul est posé à part (`htmlQuotient`), comme dans « Multiplier des relatifs » : « (−49) ÷ 7 » en grand, la question dessous. Le calcul posé à part prend un tiers de plus que son énoncé.
+- **Ordinateur.** Sans figure, la colonne de l'énoncé redevient la largeur de l'énoncé : le couple énoncé–pavé se centre (marges de 373/124 → 380/380).
+- **Téléphone.** L'énoncé garde 12 px de marge de chaque côté (bord de 6 → 18 px).
+- **Tablette.** L'ombre du volet fermé ne déborde plus sur le bord droit, et le titre passe avant la barre de progression.
+- **Hors plein écran.** Éléments sous la fenêtre, à 1366 × 625 :
+
+  | Exercice | Correction | Avant → après |
+  | --- | --- | --- |
+  | Pont et lampe | Scène bornée par la hauteur | 8 → 0 |
+  | Droite rouge | Figure à gauche des choix | 13 → 0 |
+  | Estimer un angle | Dessin borné par la hauteur | 7 → 0 |
+  | Bilan des identités | Dessin borné par la hauteur | 4 → 0 |
+  | Enquête | Plan borné par la hauteur | 10 → 0 |
+  | Jardin des mots | Indices à droite de la grille, qui défilent dans leur colonne | 54 → 3 |
+- **La balance** se centre dans la hauteur. **Les boutons du patron** font 44 px. **Les noms des pions** des jeux à plateau ne descendent plus sous 10 px.
+- **Un défaut trouvé par le balayage**, sans rapport avec l'apparence : `js/core/python/executer.js` retirait un écouteur `surDebout` qui n'existe pas. Quinze secondes après chaque lancement de Python, une ReferenceError tombait sur l'écran où se trouvait l'élève. Une épreuve neuve (`tests/ecouteursRetires.test.mjs`) a été vue tomber.
+
+**Laissé exprès**, parce que la décision est écrite à côté de la règle :
+- le « = » et la ligne pâle des exercices « pas à pas » ;
+- l'en-tête plus haut quand il y a un chronomètre.
+
+**Reste**, faute d'un remède général :
+- les étiquettes de figures sous 12 px au téléphone : chaque dessin est à reprendre ;
+- les petits pavés d'un autre style ;
+- les menus des jeux d'arcade au téléphone ;
+- le choix d'un seul dessin de bouton-réponse, qui revient à Rémy.

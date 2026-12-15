@@ -1545,6 +1545,14 @@ body.mobile-view #toast-container {
 
 .dv-consigne { margin-bottom: 2px; }
 
+/* HORS PLEIN ÉCRAN, LE DESSIN CÈDE LA HAUTEUR AUX PROPOSITIONS. MESURÉ à
+   1366 × 625 sur « Identités remarquables : le bilan » : le tableau de
+   l'aire, puis quatre propositions empilées, débordaient de 93 px — la
+   quatrième sous le bas de la fenêtre. Le dessin se borne à ce qui reste
+   une fois l'énoncé et les quatre barres posés. */
+@container plateau (max-height: 700px) {
+    .dv-figure svg { max-height: max(110px, calc(100cqh - 360px)); width: auto; }
+}
 .dv-figure {
     display: flex;
     justify-content: center;

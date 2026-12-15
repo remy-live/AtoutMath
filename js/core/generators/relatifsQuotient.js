@@ -91,6 +91,35 @@ export function enonceQuotient(t) {
     return `Calcule : ${par(t.a)} ÷ ${par(t.b)}`;
 }
 
+/**
+ * L'ÉNONCÉ À L'ÉCRAN : LE CALCUL À PART, LA PHRASE À CÔTÉ.
+ *
+ * Rémy, capture à l'appui : « tu vois là c'est mauvais, le calcul doit être à
+ * part, car là il est cassé en milieu ». « Sans calculer : le quotient (−49)
+ * ÷ 7 est-il positif ou négatif ? » passait à la ligne ENTRE « (−49) » et
+ * « ÷ 7 » : le calcul, qui est tout l'exercice, se lisait en deux morceaux.
+ *
+ * C'est la mise en page de « Multiplier des relatifs » (`.lit-expr`,
+ * `.rel-q`, `css/games.css`) : le calcul en grand, insécable, et la phrase en
+ * petit. Pour le signe, la question vient DESSOUS — c'est le calcul qu'on
+ * regarde, la question ne change jamais ; pour les autres, la consigne vient
+ * DESSUS, comme « Écris cette expression plus simplement ». Le texte (papier,
+ * voix) reste la phrase entière de `enonceQuotient`.
+ */
+export function htmlQuotient(t) {
+    const expr = (e) => `<span class="lit-expr">${afficherEnColonnes(e)}</span>`;
+    if (t.marche === 'signe') {
+        return `<div class="game-question">${expr(`${par(t.a)} ÷ ${par(t.b)}`)}`
+            + '<span class="rel-q">Sans calculer : ce quotient est-il positif ou négatif ?</span></div>';
+    }
+    if (t.marche === 'meme-nombre') {
+        return '<div class="game-question"><span class="lit-consigne">Quelle écriture est égale à ce nombre ?</span>'
+            + `${expr(`−${t.a}/${t.b}`)}</div>`;
+    }
+    const e = t.marche === 'fraction' ? `${par(t.a)}/${par(t.b)}` : `${par(t.a)} ÷ ${par(t.b)}`;
+    return `<div class="game-question"><span class="lit-consigne">Calcule.</span>${expr(e)}</div>`;
+}
+
 /** L'explication : le signe d'abord, le nombre ensuite — les deux gestes. */
 export function expliquerQuotient(t) {
     if (t.marche === 'meme-nombre') {
@@ -178,7 +207,7 @@ export const relatifsQuotientGenerator = {
         const titre = (MARCHES_QUOTIENT.find(m => m.id === id) || {}).nom;
         const commun = {
             seed: rng.seed, generatorId: 'num.relatifs.quotient', skillId: SKILL,
-            prompt: { text: enonce, html: `<div class="game-question">${afficherEnColonnes(enonce)}</div>` },
+            prompt: { text: enonce, html: htmlQuotient(t) },
             hints: indicesDe(t), explanation: expliquerQuotient(t),
             difficulty: { signe: 1, quotient: 2, fraction: 2, decimal: 3, 'meme-nombre': 4 }[id] || 2
         };

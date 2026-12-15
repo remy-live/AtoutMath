@@ -29,6 +29,17 @@ const STYLE = `
 <style>
     .drr-scene { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
     .drr-scene .figure-wrap { max-width: min(100%, 340px); }
+    /* SUR UN ÉCRAN LARGE MAIS BAS, LA FIGURE PASSE À GAUCHE. Rémy : « parfois
+       c'est coulé en bas quand c'est pas en plein écran ». Empilés, figure,
+       phrase, trois rangées et Valider font 840 px : MESURÉ à 1366 × 625, le
+       plateau en a 555, et Valider était 290 px sous le bas. Côte à côte, ils
+       tiennent dans la hauteur. */
+    @container plateau (min-width: 860px) and (max-height: 820px) {
+        .drr-scene { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 560px);
+            column-gap: 36px; row-gap: 10px; justify-content: center; align-items: center; justify-items: center; }
+        .drr-scene > * { grid-column: 2; }
+        .drr-scene > .figure-wrap { grid-column: 1; grid-row: 1 / span 6; }
+    }
     .drr-phrase {
         font-size: clamp(1.05rem, 4.2vw, 1.4rem); font-weight: 700; text-align: center;
         padding: 10px 16px; border-radius: 14px; max-width: 34ch; line-height: 1.5;

@@ -321,7 +321,12 @@ export class Patrons extends BaseGame {
                 .pa-btn {
                     border: 1.5px solid var(--border); background: var(--bg-panel);
                     color: var(--text-main); border-radius: 10px; padding: 7px 18px; cursor: pointer;
-                    font-size: clamp(12px, 2.4cqw, 15px); font-weight: 700;
+                    font-size: clamp(14px, 3.6cqw, 17px); font-weight: 700;
+                    /* UNE CIBLE DE DOIGT. Audit visuel du 15 décembre : au
+                       téléphone, « Oui, ça se plie en cube » faisait 12 px de
+                       haut de texte dans un bouton de 32 — les deux réponses
+                       de l'exercice, minuscules en bas d'un écran vide. */
+                    min-height: 44px;
                 }
                 @media (hover: hover) {
                     .pa-btn:hover:not(:disabled) { border-color: var(--primary); }

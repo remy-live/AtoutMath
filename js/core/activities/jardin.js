@@ -172,7 +172,7 @@ export function mount(container, session, opts = {}) {
         container.innerHTML = `
             <div class="jardin-layout">
                 <div class="jardin-context">${item.prompt.html || item.prompt.text}</div>
-                <div class="ja-cadre" style="aspect-ratio:${(cadre.largeur / cadre.hauteur).toFixed(4)}">
+                <div class="ja-cadre" style="aspect-ratio:${(cadre.largeur / cadre.hauteur).toFixed(4)}; --ja-r:${(cadre.largeur / cadre.hauteur).toFixed(4)}">
                     <div class="ja-champ" role="group" aria-label="Le jardin">${cases}</div>
                 </div>
                 <div class="ja-indices">

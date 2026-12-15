@@ -148,8 +148,13 @@ export function chargerPython() {
         // depuis « / » que depuis « /atoutmath/ », et un chemin absolu
         // casserait la seconde.
         cadre.src = PAGE_DU_BAC;
+        // `surMot`, ET PAS `surDebout` : ce nom n'existait nulle part. Quinze
+        // secondes après CHAQUE lancement de Python, la limite de patience
+        // levait « surDebout is not defined » — sur l'écran où l'élève se
+        // trouvait alors. Le balayage du 15 décembre l'a vue tomber sur les
+        // probabilités, ouvertes juste après « Python Pas à Pas ».
         cadre.addEventListener('error', () => {
-            window.removeEventListener('message', surDebout);
+            window.removeEventListener('message', surMot);
             finir(false);
         });
         document.body.appendChild(cadre);
@@ -159,7 +164,7 @@ export function chargerPython() {
         // « Lancer » sur « Je lance… » pour toujours, ce qui est la pire
         // réponse possible : l'élève ne sait pas s'il doit attendre.
         setTimeout(() => {
-            window.removeEventListener('message', surDebout);
+            window.removeEventListener('message', surMot);
             finir(false);
         }, 15000);
     });
