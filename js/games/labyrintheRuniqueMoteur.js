@@ -71,6 +71,41 @@ export function glisser(vx, vy, voulueX, voulueY, dt, surGlace, plume) {
   return { vx: vx + (voulueX - vx) * k, vy: vy + (voulueY - vy) * k };
 }
 
+// LA CLÉ JOKER ouvre n'importe quelle porte. Rémy : « une clé rare qui
+// ouvre n'importe quelle porte ». Sa valeur est un nombre qu'aucune porte ne
+// porte (les cibles sont positives) : toutes les copies de clé du jeu
+// recopient { expr, value }, et elle reste joker sans qu'on les touche.
+export const JOKER = -1;
+
+// LES SALLES D'UN DONJON. CORRIGÉ : sa page donnait 4 cases de large aux
+// salles 1, 2, 3… avec un pas de 4 colonnes — chaque salle MANGEAIT le mur
+// qui la séparait de la suivante, et l'on contournait les portes par
+// au-dessus (mesuré sur la grille dessinée par la sonde : « #.kA..kS.....# »
+// sans un seul mur entre les salles 1 à 3). Seule la règle « toutes les
+// portes avant l'escalier » cachait le défaut. Un pas de 5 colonnes : 4 de
+// sol, 1 de mur, où s'ouvre la porte.
+export function sallesDuDonjon(nombre) {
+  const H = nombre >= 5 ? 15 : 13;
+  const W = 5 * nombre + 1;
+  const rooms = [];
+  for (let i = 0; i < nombre; i++) {
+    const x = 1 + 5 * i;
+    const y = 2;
+    const w = 4;
+    const h = H - 4;
+    rooms.push({ x, y, w, h, cx: x + 2, cy: y + Math.floor(h / 2) });
+  }
+  return { W, H, rooms };
+}
+
+// LA HERSE est ouverte tant qu'une dalle est pressée (par une caisse ou par
+// le chevalier) ou qu'un levier est abaissé.
+export function herseVoulueOuverte(dalles, leviers, caisses, joueur) {
+  const surDalle = (d) => caisses.some(c => !c.sunk && c.x === d.x && c.y === d.y)
+    || (joueur && Math.floor(joueur.x) === d.x && Math.floor(joueur.y) === d.y);
+  return dalles.some(surDalle) || leviers.some(l => l.actif);
+}
+
 export const STYLE_LABYRINTHE = `
 
   * {
@@ -706,7 +741,7 @@ export function monterLabyrinthe(racine, options = {}) {
   // atteint, le nombre de salles d'initiation terminées et les reliques
   // découvertes ». Sur l'appareil, comme les records de la Traversée.
   const CLE_RECORDS = 'labyrinthe-runique-records';
-  const NOMS_RELIQUES = { boots: 'Bottes d’Hermès', blade: 'Lame Runique', heart: 'Cœur de Cristal' };
+  const NOMS_RELIQUES = Object.fromEntries(RELIQUES.map(r => [r.id, r.title]));
   function lireRecords() {
     try { return Object.assign({ etage: 0, initiation: 0, reliques: [] }, JSON.parse(lire(CLE_RECORDS) || '{}')); }
     catch (e) { return { etage: 0, initiation: 0, reliques: [] }; }
@@ -725,6 +760,7 @@ export function monterLabyrinthe(racine, options = {}) {
     if (!r.etage) { el.textContent = ''; return; }
     const rel = r.reliques.map(id => NOMS_RELIQUES[id] || id);
     el.textContent = `🏆 Meilleur étage : ${r.etage} · Initiation : ${r.initiation}/6 salles`
+      + (r.sansErreur ? ` · Étages sans erreur : ${r.sansErreur}` : '')
       + (rel.length ? ` · Reliques découvertes : ${rel.join(', ')}` : '');
   }
 
@@ -985,6 +1021,24 @@ export function monterLabyrinthe(racine, options = {}) {
     playEnemyHit() { this.tone(240, 0.1, 'square', 0.06, 110); }
     playDeflect() { this.tone(920, 0.08, 'triangle', 0.08, 1240); }
     playPlayerHurt() { this.tone(160, 0.2, 'sawtooth', 0.09, 80); }
+    playPas(sol) {
+      const v = 0.9 + Math.random() * 0.2;
+      if (sol === 'B') {
+        // Planches qui sonnent creux, et l'eau dessous.
+        this.tone(170 * v, 0.07, 'triangle', 0.035, 130 * v);
+        setTimeout(() => this.tone(520 * v, 0.12, 'sine', 0.012, 300), 40);
+      } else if (sol === 'I') {
+        this.tone(900 * v, 0.05, 'sine', 0.012, 1300 * v);
+      } else {
+        this.tone(95 * v, 0.05, 'triangle', 0.03, 70 * v);
+      }
+    }
+    playLevier() { this.tone(260, 0.06, 'square', 0.04, 200); setTimeout(() => this.tone(340, 0.08, 'triangle', 0.05), 60); }
+    playHerse(ouverte) { this.tone(ouverte ? 120 : 200, 0.28, 'sawtooth', 0.04, ouverte ? 220 : 90); }
+    playAccord() {
+      // L'accord doux d'une salle d'initiation franchie : do, mi, sol.
+      [523, 659, 784].forEach((f, k) => setTimeout(() => this.tone(f, 0.5, 'sine', 0.045), k * 70));
+    }
     playStairs() {
       this.tone(440, 0.12, 'sine', 0.08, 587);
       setTimeout(() => this.tone(659, 0.18, 'sine', 0.08, 880), 100);
@@ -1194,35 +1248,15 @@ export function monterLabyrinthe(racine, options = {}) {
         return this.getTutorialStage(floor, rank);
       }
 
-      const roomCount = sizePreset === 'large' ? 5 : 4;
-      const W = sizePreset === 'large' ? 23 : 19;
-      const H = sizePreset === 'large' ? 15 : 13;
+      const plan = sallesDuDonjon(sizePreset === 'large' ? 5 : 4);
+      const W = plan.W;
+      const H = plan.H;
       const grid = Array.from({ length: H }, () => Array(W).fill('#'));
-
-      const rooms = [];
-      const margin = 1;
-      const stepW = Math.floor((W - 2) / roomCount);
-
-      for (let i = 0; i < roomCount; i++) {
-        const rx = margin + i * stepW + (i > 0 ? 1 : 0);
-        const rw = Math.max(4, stepW - (i > 0 ? 1 : 0));
-        const rh = H - 4;
-        const ry = 2;
-        for (let y = ry; y < ry + rh; y++) {
-          for (let x = rx; x < rx + rw; x++) {
-            if (x > 0 && x < W - 1 && y > 0 && y < H - 1) {
-              grid[y][x] = '.';
-            }
-          }
+      const rooms = plan.rooms;
+      for (const r of rooms) {
+        for (let y = r.y; y < r.y + r.h; y++) {
+          for (let x = r.x; x < r.x + r.w; x++) grid[y][x] = '.';
         }
-        rooms.push({
-          x: rx,
-          y: ry,
-          w: rw,
-          h: rh,
-          cx: Math.floor(rx + rw / 2),
-          cy: Math.floor(ry + rh / 2)
-        });
       }
 
       const usedValues = new Set();
@@ -1351,9 +1385,11 @@ export function monterLabyrinthe(racine, options = {}) {
         // UNE FLAQUE DE GLACE une salle sur trois, au milieu de la rangée du
         // couloir : sans elle, le Pas de Plume, offert après l'initiation, ne
         // servirait jamais (le générateur ne posait de glace nulle part).
-        if (i >= 1 && (floor + i) % 3 === 0 && curr.w >= 6 && !useRecette && !useCauldron) {
-          for (let x = curr.x + 2; x <= curr.x + curr.w - 3; x++) {
-            if (grid[curr.cy][x] === '.') grid[curr.cy][x] = 'I';
+        if (i >= 1 && (floor + i) % 3 === 0 && !useRecette && !useCauldron) {
+          for (let y = curr.cy + 1; y <= curr.cy + 2 && y < curr.y + curr.h - 2; y++) {
+            for (let x = curr.x + 1; x <= curr.x + 2; x++) {
+              if (grid[y][x] === '.') grid[y][x] = 'I';
+            }
           }
         }
       }
@@ -1361,6 +1397,24 @@ export function monterLabyrinthe(racine, options = {}) {
       // Ajouter une caisse et une petite mare décorative / pont dans la salle 1
       if (r0.w >= 4 && r0.h >= 6) {
         grid[r0.y + r0.h - 2][r0.x + r0.w - 2] = 'C';
+      }
+
+      // LA HERSE DE LA PREMIÈRE SALLE. Rémy : « des dalles à maintenir
+      // appuyées avec une caisse (pour libérer l'accès à une clé ou ouvrir
+      // une herse) » et des « leviers runiques ». La bonne clé est en haut de
+      // la salle, derrière une herse sur toute la largeur. Étage impair : un
+      // levier. Étage pair : une dalle, juste au-dessus de la caisse — on
+      // passe dessous et l'on pousse vers le haut. Une fausse poussée se
+      // rattrape par « Annuler », ou en tenant soi-même la dalle un instant.
+      if (r0.w >= 4 && r0.h >= 8) {
+        for (let x = r0.x; x < r0.x + r0.w; x++) grid[r0.y + 2][x] = 'H';
+        if (floor % 2 === 1) grid[r0.y + r0.h - 3][r0.x + r0.w - 1] = 'L';
+        else grid[r0.y + r0.h - 3][r0.x + r0.w - 2] = 'O';
+        // UNE CLÉ JOKER, RARE : un étage sur trois, derrière la herse.
+        if (floor % 3 === 0) {
+          grid[r0.y][r0.x + r0.w - 1] = 'Z';
+          keys.push({ char: 'Z', expr: '★ Joker', value: JOKER });
+        }
       }
 
       return {
@@ -1490,6 +1544,14 @@ export function monterLabyrinthe(racine, options = {}) {
     STATE.floatingTexts = [];
     STATE.undoStack = [];
     STATE.indiceUtilise = false;
+    STATE.herses = [];
+    STATE.dalles = [];
+    STATE.leviers = [];
+    STATE.herseOuverte = false;
+    // LE DÉFI « SANS ERREUR ». Rémy : « un petit bonus si l'étage est terminé
+    // sans toucher de mauvaise porte ni perdre de cœur ».
+    STATE.fautesEtage = 0;
+    STATE.coeursPerdusEtage = 0;
     STATE.exitPos = { x: W - 3, y: Math.floor(H / 2) };
 
     const keyMap = new Map((lvl.keys || []).map(k => [k.char, k]));
@@ -1510,6 +1572,15 @@ export function monterLabyrinthe(racine, options = {}) {
         } else if (ch === 'E') {
           STATE.exitPos = { x, y };
           STATE.grid[y][x] = 'E';
+        } else if (ch === 'H') {
+          STATE.herses.push({ x, y });
+          STATE.grid[y][x] = '.';
+        } else if (ch === 'O') {
+          STATE.dalles.push({ x, y });
+          STATE.grid[y][x] = '.';
+        } else if (ch === 'L') {
+          STATE.leviers.push({ x, y, actif: false });
+          STATE.grid[y][x] = '.';
         } else if (ch === 'C') {
           STATE.crates.push({ x, y, rx: x, ry: y, x0: x, y0: y, sunk: false, sliding: false, felure: 0 });
           STATE.grid[y][x] = '.';
@@ -1618,10 +1689,15 @@ export function monterLabyrinthe(racine, options = {}) {
   /* ==========================================================================
      7. COLLISIONS & POUSSÉE DE CAISSES
      ========================================================================== */
+  function herseFermeeEn(gx, gy) {
+    return !STATE.herseOuverte && (STATE.herses || []).some(h => h.x === gx && h.y === gy);
+  }
+
   function isCellFreeForCrate(gx, gy) {
     if (gy < 0 || gy >= STATE.grid.length || gx < 0 || gx >= STATE.grid[0].length) return false;
     const cell = STATE.grid[gy][gx];
     if (cell === '#' || cell === 'E') return false;
+    if (herseFermeeEn(gx, gy)) return false;
     if (STATE.doors.some(d => !d.opened && d.x === gx && d.y === gy)) return false;
     if (STATE.cauldrons.some(c => c.x === gx && c.y === gy)) return false;
     if (STATE.crates.some(c => !c.sunk && c.x === gx && c.y === gy)) return false;
@@ -1641,6 +1717,7 @@ export function monterLabyrinthe(racine, options = {}) {
       if (gy < 0 || gy >= STATE.grid.length || gx < 0 || gx >= STATE.grid[0].length) return false;
       const cell = STATE.grid[gy][gx];
       if (cell === '#' || cell === '~') return false;
+      if (herseFermeeEn(gx, gy)) return false;
       if (STATE.doors.some(d => !d.opened && d.x === gx && d.y === gy)) return false;
       if (STATE.cauldrons.some(c => c.x === gx && c.y === gy)) return false;
       if (STATE.crates.some(c => !c.sunk && c.x === gx && c.y === gy)) return false;
@@ -1814,6 +1891,10 @@ export function monterLabyrinthe(racine, options = {}) {
 
     if (!p.heldKey) {
       showBanner('Portez une clé pour l’ajouter au chaudron.', 'info', 1800);
+      return;
+    }
+    if (p.heldKey.value === JOKER) {
+      showBanner('La clé joker ne se verse pas : elle ouvre une porte telle quelle.', 'info', 2400);
       return;
     }
 
@@ -2010,6 +2091,16 @@ export function monterLabyrinthe(racine, options = {}) {
     const p = STATE.player;
     if (!p || STATE.paused) return;
 
+    // 0. Un levier tout proche : on l'abaisse, ou on le relève.
+    const levier = (STATE.leviers || []).find(l => Math.hypot(l.x + 0.5 - p.x, l.y + 0.5 - p.y) < 1.15);
+    if (levier) {
+      levier.actif = !levier.actif;
+      sfx.playLevier();
+      spawnParticles(levier.x + 0.5, levier.y + 0.5, '#facc15', 10);
+      addFloatingText(levier.x + 0.5, levier.y - 0.3, levier.actif ? 'Levier abaissé' : 'Levier relevé', '#a16207');
+      return;
+    }
+
     // 1. Priorité au chaudron tout proche si on peut y verser ou en reprendre une clé
     const caul = findNearbyCauldron(1.55);
     if (caul && (caul.brewedKey || p.heldKey || caul.ingredients.length > 0)) {
@@ -2080,6 +2171,8 @@ export function monterLabyrinthe(racine, options = {}) {
     const p = STATE.player;
     if (!p || p.invulnTimer > 0) return;
     p.hp = Math.max(0, p.hp - amount);
+    STATE.coeursPerdusEtage = (STATE.coeursPerdusEtage || 0) + amount;
+    noterFaute();
     p.invulnTimer = 1.05;
     STATE.shakeTime = 0.22;
     sfx.playPlayerHurt();
@@ -2203,10 +2296,32 @@ export function monterLabyrinthe(racine, options = {}) {
     showBanner('Le Sapeur a brisé la caisse : elle se reforme à sa place de départ !', 'error', 2600);
   }
 
+  function noterFaute() {
+    STATE.fautesEtage = (STATE.fautesEtage || 0) + 1;
+    if (STATE.fautesEtage === 1 && STATE.player) {
+      addFloatingText(STATE.player.x, STATE.player.y - 1.05, 'Défi « Sans erreur » perdu pour cet étage', '#64748b');
+    }
+  }
+
+  function recompenserSansErreur() {
+    const p = STATE.player;
+    const avant = p.hp;
+    p.hp = Math.min(p.maxHp, p.hp + 1);
+    STATE.score = (STATE.score || 0) + 3;
+    const r = lireRecords();
+    r.sansErreur = (r.sansErreur || 0) + 1;
+    ecrire(CLE_RECORDS, JSON.stringify(r));
+    showBanner(p.hp > avant ? 'Étage précédent sans erreur : +1 ❤️' : 'Étage précédent sans erreur : bravo !', 'success', 3000);
+    updateHUD();
+  }
+
   function advanceToNextFloor() {
-    sfx.playStairs();
+    const sansErreur = !STATE.fautesEtage;
+    if (STATE.sizePreset === 'tutorial' && STATE.floor <= 6) sfx.playAccord();
+    else sfx.playStairs();
     STATE.floor += 1;
     noterRecord();
+    STATE.bonusSansErreur = sansErreur;
 
     if (STATE.floor > 6 || (STATE.sizePreset !== 'tutorial' && STATE.floor > 2)) {
       STATE.paused = true;
@@ -2215,6 +2330,7 @@ export function monterLabyrinthe(racine, options = {}) {
       const lvl = DungeonGenerator.generate(STATE.floor, STATE.rank, STATE.sizePreset);
       loadLevelData(lvl, true);
       showBanner(lvl.tutorialTip || `Étage ${STATE.floor} atteint !`, 'success', 3200);
+      if (STATE.bonusSansErreur) { STATE.bonusSansErreur = false; setTimeout(recompenserSansErreur, 3300); }
     }
   }
 
@@ -2238,6 +2354,7 @@ export function monterLabyrinthe(racine, options = {}) {
         updateHUD();
         STATE.paused = false;
         showBanner(`Relique équipée : ${rel.title} !`, 'success', 2600);
+        if (STATE.bonusSansErreur) { STATE.bonusSansErreur = false; setTimeout(recompenserSansErreur, 2700); }
       });
       container.appendChild(card);
     }
@@ -2338,11 +2455,13 @@ export function monterLabyrinthe(racine, options = {}) {
     for (const door of STATE.doors) {
       if (door.opened) continue;
       if (Math.hypot(door.x + 0.5 - p.x, door.y + 0.5 - p.y) < 0.92) {
-        if (p.heldKey && p.heldKey.value === door.target) {
+        const joker = Boolean(p.heldKey && p.heldKey.value === JOKER);
+        if (p.heldKey && (p.heldKey.value === door.target || joker)) {
           door.opened = true;
           const usedExpr = p.heldKey.expr;
           const brassee = Boolean(p.heldKey.brassee);
-          if (options.surPorte) {
+          // La clé joker n'a rien calculé : rien ne part au carnet.
+          if (options.surPorte && !joker) {
             try { options.surPorte({ cible: door.target, expr: usedExpr, brassee, rang: STATE.rank }); } catch (e) { /* le jeu continue */ }
           }
           // UNE CLÉ BRASSÉE SANS INDICE SOIGNE. Rémy, idées d'amélioration :
@@ -2364,6 +2483,7 @@ export function monterLabyrinthe(racine, options = {}) {
         } else if (p.heldKey && (!door.lastWarnTime || performance.now() - door.lastWarnTime > 1800)) {
           door.lastWarnTime = performance.now();
           sfx.playWrongKey();
+          noterFaute();
           addFloatingText(door.x + 0.5, door.y - 0.3, `Clé = ${p.heldKey.value} ≠ ${door.target}`, '#dc2626');
         }
       }
@@ -2395,6 +2515,32 @@ export function monterLabyrinthe(racine, options = {}) {
           key.x += (p.x - kx) / d * 1.4 * dt;
           key.y += (p.y - ky) / d * 1.4 * dt;
         }
+      }
+    }
+
+    // LA HERSE suit dalles et leviers — mais ne retombe jamais sur quelqu'un :
+    // tant que le chevalier, une caisse ou un ennemi est dessous, elle attend.
+    if (STATE.herses.length) {
+      const voulue = herseVoulueOuverte(STATE.dalles, STATE.leviers, STATE.crates, p);
+      if (voulue !== STATE.herseOuverte) {
+        const dessous = (h) => (Math.abs(p.x - (h.x + 0.5)) < 0.8 && Math.abs(p.y - (h.y + 0.5)) < 0.8)
+          || STATE.crates.some(c => !c.sunk && c.x === h.x && c.y === h.y)
+          || STATE.enemies.some(en => en.hp > 0 && Math.abs(en.x - (h.x + 0.5)) < 0.8 && Math.abs(en.y - (h.y + 0.5)) < 0.8);
+        if (voulue || !STATE.herses.some(dessous)) {
+          STATE.herseOuverte = voulue;
+          sfx.playHerse(voulue);
+          for (const h of STATE.herses) spawnParticles(h.x + 0.5, h.y + 0.3, '#94a3b8', 3);
+        }
+      }
+    }
+
+    // LES PAS. Rémy : « petites variations de hauteur sur les pas, bruit
+    // d'eau distinct quand on marche sur un pont en bois ».
+    if (p.isMoving) {
+      p.pas = (p.pas || 0) - dt;
+      if (p.pas <= 0) {
+        p.pas = 0.3;
+        sfx.playPas(STATE.grid[Math.floor(p.y)]?.[Math.floor(p.x)]);
       }
     }
 
@@ -2598,6 +2744,248 @@ export function monterLabyrinthe(racine, options = {}) {
       ctx.lineTo(x, y + r);
       ctx.quadraticCurveTo(x, y, x + r, y);
     }
+  }
+
+  // LES DÉCORS VIVANTS. Rémy : « torches murales vacillantes dans les cryptes,
+  // nénuphars ou roseaux sur l'eau dans les ruines moussues, dunes/rochers
+  // sculptés dans le désert d'ocre, lucioles ou cristaux pulsants dans le
+  // sanctuaire ». Un décor par biome, posé par une règle fixe sur la grille
+  // (jamais au hasard à chaque image : il ne doit pas sautiller), et jamais
+  // sur une case où l'on joue — les clés, portes et chaudrons restent nets.
+  function caseDecor(x, y, n) { return ((x * 7 + y * 13 + x * y * 3) % n) === 0; }
+  function dessinerDecor(t, W, H, phase) {
+    const biome = STATE.palette.name;
+    const g = STATE.grid;
+    const temps = STATE.time;
+    const libre = (x, y) => g[y]?.[x] === '.'
+      && !STATE.keys.some(k => !k.collected && Math.floor(k.x) === x && Math.floor(k.y) === y)
+      && !STATE.doors.some(d => d.x === x && d.y === y)
+      && !STATE.cauldrons.some(c => c.x === x && c.y === y)
+      && !(STATE.exitPos && STATE.exitPos.x === x && STATE.exitPos.y === y);
+    ctx.save();
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const px = x * t;
+        const py = y * t;
+        const c = g[y][x];
+        if (phase === 'sol') {
+          if (biome.startsWith('Ruines')) {
+            if (c === '~' && caseDecor(x, y, 2)) {
+              // Nénuphar qui dérive doucement
+              const dx = Math.sin(temps * 0.8 + x) * 3;
+              ctx.fillStyle = '#4d7c0f';
+              ctx.beginPath();
+              ctx.arc(px + t * 0.5 + dx, py + t * 0.55, t * 0.17, 0.4, Math.PI * 2 - 0.1);
+              ctx.lineTo(px + t * 0.5 + dx, py + t * 0.55);
+              ctx.fill();
+              ctx.fillStyle = '#f9a8d4';
+              ctx.beginPath();
+              ctx.arc(px + t * 0.42 + dx, py + t * 0.48, 3, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (libre(x, y) && caseDecor(x, y, 5)) {
+              // Touffe d'herbe qui ondule
+              ctx.strokeStyle = '#65a30d';
+              ctx.lineWidth = 1.6;
+              for (let k = -1; k <= 1; k++) {
+                const sway = Math.sin(temps * 2 + x + k) * 2;
+                ctx.beginPath();
+                ctx.moveTo(px + t * 0.25 + k * 3, py + t * 0.85);
+                ctx.quadraticCurveTo(px + t * 0.25 + k * 3, py + t * 0.7, px + t * 0.25 + k * 4 + sway, py + t * 0.6);
+                ctx.stroke();
+              }
+            }
+          } else if (biome.startsWith('Désert')) {
+            if (libre(x, y) && caseDecor(x, y, 3)) {
+              // Rides de dune
+              ctx.strokeStyle = 'rgba(180, 83, 9, 0.28)';
+              ctx.lineWidth = 1.5;
+              for (let k = 0; k < 2; k++) {
+                ctx.beginPath();
+                ctx.moveTo(px + 5, py + t * (0.35 + k * 0.3));
+                ctx.quadraticCurveTo(px + t * 0.5, py + t * (0.25 + k * 0.3), px + t - 5, py + t * (0.35 + k * 0.3));
+                ctx.stroke();
+              }
+            } else if (libre(x, y) && caseDecor(x, y, 11)) {
+              ctx.fillStyle = '#a8a29e';
+              ctx.beginPath();
+              ctx.ellipse(px + t * 0.7, py + t * 0.75, t * 0.12, t * 0.08, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else if (biome.startsWith('Sanctuaire')) {
+            const contreMur = g[y - 1]?.[x] === '#';
+            if (libre(x, y) && contreMur && caseDecor(x, y, 3)) {
+              // Cristal pulsant au pied du mur
+              const a = 0.55 + Math.sin(temps * 2.5 + x) * 0.3;
+              ctx.globalAlpha = a;
+              ctx.fillStyle = '#c084fc';
+              ctx.beginPath();
+              ctx.moveTo(px + t * 0.2, py + t * 0.35);
+              ctx.lineTo(px + t * 0.28, py + 4);
+              ctx.lineTo(px + t * 0.36, py + t * 0.35);
+              ctx.closePath();
+              ctx.fill();
+              ctx.globalAlpha = 1;
+            }
+          } else if (biome.startsWith('Temple')) {
+            if (libre(x, y) && caseDecor(x, y, 9)) {
+              // Rayon de soleil tombé d'une meurtrière
+              const a = 0.12 + Math.sin(temps * 1.2 + y) * 0.05;
+              ctx.fillStyle = `rgba(253, 224, 71, ${a})`;
+              ctx.beginPath();
+              ctx.ellipse(px + t * 0.5, py + t * 0.5, t * 0.42, t * 0.28, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else if (c === '#' && g[y + 1]?.[x] && g[y + 1][x] !== '#' && (x * 3 + y * 5) % 4 === 0
+                   && (biome.startsWith('Crypte') || biome.startsWith('Temple'))) {
+          // Torche murale vacillante
+          const fx = px + t * 0.5;
+          const fy = py + t * 0.55;
+          ctx.fillStyle = '#57534e';
+          ctx.fillRect(fx - 2, fy, 4, t * 0.25);
+          const vac = Math.sin(temps * 17 + x * 3) * 1.5 + Math.sin(temps * 11 + y) * 1;
+          const halo = ctx.createRadialGradient(fx, fy - 4, 1, fx, fy - 4, t * 0.55);
+          halo.addColorStop(0, biome.startsWith('Crypte') ? 'rgba(125, 211, 252, 0.45)' : 'rgba(253, 186, 116, 0.5)');
+          halo.addColorStop(1, 'rgba(253, 186, 116, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(fx, fy - 4, t * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = biome.startsWith('Crypte') ? '#38bdf8' : '#f97316';
+          ctx.beginPath();
+          ctx.ellipse(fx, fy - 5 + vac * 0.3, 4 + vac * 0.4, 7 + vac, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fef3c7';
+          ctx.beginPath();
+          ctx.ellipse(fx, fy - 3, 2, 3.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    if (phase === 'mur' && biome.startsWith('Sanctuaire')) {
+      // Lucioles : dix, qui flottent sur toute la salle
+      for (let k = 0; k < 10; k++) {
+        const fx = ((k * 0.37 + Math.sin(temps * 0.3 + k) * 0.08) % 1) * W * t;
+        const fy = ((k * 0.61 + Math.cos(temps * 0.25 + k * 2) * 0.08 + 1) % 1) * H * t;
+        ctx.globalAlpha = 0.4 + Math.sin(temps * 3 + k) * 0.35;
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(fx, fy, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  function dessinerMecanismes(t) {
+    for (const d of STATE.dalles || []) {
+      const px = d.x * t;
+      const py = d.y * t;
+      const pressee = herseVoulueOuverte([d], [], STATE.crates, STATE.player);
+      ctx.fillStyle = pressee ? '#a3a3a3' : '#d6d3d1';
+      drawRoundedRect(px + 6, py + 6 + (pressee ? 2 : 0), t - 12, t - 12, 4);
+      ctx.fill();
+      ctx.strokeStyle = pressee ? '#16a34a' : '#78716c';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = pressee ? '#16a34a' : '#57534e';
+      ctx.font = `900 ${Math.round(t * 0.32)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ᚱ', px + t / 2, py + t / 2 + (pressee ? 2 : 0));
+    }
+    for (const l of STATE.leviers || []) {
+      const px = l.x * t + t / 2;
+      const py = l.y * t + t * 0.7;
+      ctx.fillStyle = '#57534e';
+      drawRoundedRect(px - 9, py - 3, 18, 8, 3);
+      ctx.fill();
+      const a = l.actif ? 0.7 : -0.7;
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + Math.sin(a) * t * 0.4, py - Math.cos(a) * t * 0.4);
+      ctx.stroke();
+      ctx.fillStyle = l.actif ? '#16a34a' : '#dc2626';
+      ctx.beginPath();
+      ctx.arc(px + Math.sin(a) * t * 0.4, py - Math.cos(a) * t * 0.4, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function dessinerHerses(t) {
+    for (const h of STATE.herses || []) {
+      const px = h.x * t;
+      const py = h.y * t;
+      if (STATE.herseOuverte) {
+        ctx.fillStyle = 'rgba(71, 85, 105, 0.55)';
+        ctx.fillRect(px + 2, py + 2, t - 4, 5);
+        continue;
+      }
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.18)';
+      ctx.fillRect(px, py + t - 4, t, 4);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let k = 1; k <= 3; k++) {
+        ctx.moveTo(px + (t * k) / 4, py - t * 0.2);
+        ctx.lineTo(px + (t * k) / 4, py + t - 3);
+      }
+      ctx.moveTo(px + 2, py + t * 0.15);
+      ctx.lineTo(px + t - 2, py + t * 0.15);
+      ctx.moveTo(px + 2, py + t * 0.6);
+      ctx.lineTo(px + t - 2, py + t * 0.6);
+      ctx.stroke();
+    }
+  }
+
+  // LE PETIT PLAN. Rémy : « un petit plan ou un indicateur de direction vers
+  // les salles restantes pour éviter de tourner en rond ». Il ne sert que
+  // quand la caméra défile — au poste, le donjon entier tient à l'écran et
+  // le plan ne ferait que le répéter ; au téléphone, on n'en voit qu'un bout.
+  function dessinerPlan(viewW, viewH, worldW, worldH) {
+    if (worldW <= viewW + 1 && worldH <= viewH + 1) return;
+    const g = STATE.grid;
+    const H = g.length;
+    const W = g[0].length;
+    const c = Math.max(3, Math.min(6, Math.floor(120 / W)));
+    const pw = W * c;
+    const ph = H * c;
+    const ox = viewW - pw - 10;
+    const oy = 10;
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = 'rgba(252, 249, 242, 0.92)';
+    drawRoundedRect(ox - 4, oy - 4, pw + 8, ph + 8, 6);
+    ctx.fill();
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const v = g[y][x];
+        ctx.fillStyle = v === '#' ? '#78716c' : v === '~' ? '#38bdf8' : v === 'I' ? '#bae6fd' : '#ede4d3';
+        ctx.fillRect(ox + x * c, oy + y * c, c, c);
+      }
+    }
+    for (const d of STATE.doors) {
+      ctx.fillStyle = d.opened ? '#16a34a' : '#dc2626';
+      ctx.fillRect(ox + d.x * c, oy + d.y * c, c, c);
+    }
+    for (const k of STATE.keys) {
+      if (k.collected) continue;
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(ox + Math.floor(k.x) * c + 1, oy + Math.floor(k.y) * c + 1, Math.max(2, c - 2), Math.max(2, c - 2));
+    }
+    if (STATE.exitPos) {
+      ctx.fillStyle = '#7c3aed';
+      ctx.fillRect(ox + STATE.exitPos.x * c, oy + STATE.exitPos.y * c, c, c);
+    }
+    const p = STATE.player;
+    ctx.fillStyle = '#1d4ed8';
+    ctx.beginPath();
+    ctx.arc(ox + p.x * c, oy + p.y * c, Math.max(2.5, c * 0.7), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   function renderFrame() {
@@ -2834,6 +3222,9 @@ export function monterLabyrinthe(racine, options = {}) {
       }
     }
 
+    dessinerDecor(tileSize, W, H, 'sol');
+    dessinerMecanismes(tileSize);
+
     // 2. Murs 2.5D et Portes Runiques (Styles B & C, orientation automatique Face / Profil) triés par rangée Y
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
@@ -2916,7 +3307,7 @@ export function monterLabyrinthe(racine, options = {}) {
         if (door) {
           const cx = px + tileSize / 2;
           const cy = py + tileSize / 2;
-          const matchesHeld = Boolean(STATE.player.heldKey && STATE.player.heldKey.value === door.target);
+          const matchesHeld = Boolean(STATE.player.heldKey && (STATE.player.heldKey.value === door.target || STATE.player.heldKey.value === JOKER));
           const runeColor = matchesHeld ? '#34d399' : '#f59e0b';
           const hasTopWall = y > 0 && STATE.grid[y - 1][x] === '#';
           const hasBottomWall = y < H - 1 && STATE.grid[y + 1][x] === '#';
@@ -3036,6 +3427,9 @@ export function monterLabyrinthe(racine, options = {}) {
         }
       }
     }
+
+    dessinerHerses(tileSize);
+    dessinerDecor(tileSize, W, H, 'mur');
 
     // 3. Chaudrons Alchimiques 2.5D Orfèvrés (+, −, ×, ÷)
     const nearCaul = findNearbyCauldron(1.55);
@@ -3718,6 +4112,11 @@ export function monterLabyrinthe(racine, options = {}) {
       ctx.fillText(ft.text, ft.x * tileSize, ft.y * tileSize);
     }
 
+    ctx.restore();
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    dessinerPlan(viewW, viewH, worldW, worldH);
     ctx.restore();
   }
 

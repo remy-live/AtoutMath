@@ -62,7 +62,7 @@ test('au catalogue, compté en portes, sans note', () => {
 });
 
 // ---------------------------------------------------------------- lot 2
-import { choisirReliques, glisser, RELIQUES } from '../js/games/labyrintheRuniqueMoteur.js';
+import { choisirReliques, glisser, RELIQUES, sallesDuDonjon, herseVoulueOuverte, JOKER } from '../js/games/labyrintheRuniqueMoteur.js';
 
 test('trois reliques au choix, jamais une qu\'on possède, et le Cœur quand tout est pris', () => {
     const toutes = new Set(RELIQUES.map(r => r.id));
@@ -94,4 +94,48 @@ test('le Sapeur ne pousse jamais une caisse : il la renvoie à sa place de dépa
 test('le Gardien tourne autour de la clé, prépare, charge, puis souffle', () => {
     for (const m of ["'prepare'", "'charge'", "'souffle'", "'patrouille'"]) assert.ok(MOTEUR.includes(`en.mode = ${m}`) || MOTEUR.includes(`mode: ${m}`), m);
     assert.match(MOTEUR, /enemies\.push\(\{ type: 'guardian', x: ax \+ 1\.2, y: ay \+ 1, ax, ay \}\)/);
+});
+
+// ---------------------------------------------------------------- lot 3
+
+test('un mur, et un seul, sépare deux salles : les portes ne se contournent plus', () => {
+    for (const n of [4, 5]) {
+        const { W, rooms } = sallesDuDonjon(n);
+        for (let i = 0; i + 1 < rooms.length; i++) {
+            assert.equal(rooms[i + 1].x - (rooms[i].x + rooms[i].w), 1, `salles ${i} et ${i + 1}`);
+        }
+        const der = rooms.at(-1);
+        assert.equal(W - (der.x + der.w), 1, 'le mur du bord');
+        assert.ok(rooms.every(r => r.w >= 4), 'quatre cases de large : la recette pose trois clés distinctes');
+    }
+});
+
+test('la herse s\'ouvre par une caisse sur la dalle, le chevalier dessus, ou un levier', () => {
+    const dalles = [{ x: 3, y: 8 }];
+    assert.equal(herseVoulueOuverte(dalles, [], [], { x: 1.5, y: 6.5 }), false);
+    assert.equal(herseVoulueOuverte(dalles, [], [{ x: 3, y: 8, sunk: false }], null), true);
+    assert.equal(herseVoulueOuverte(dalles, [], [{ x: 3, y: 8, sunk: true }], null), false);
+    assert.equal(herseVoulueOuverte(dalles, [], [], { x: 3.4, y: 8.6 }), true);
+    assert.equal(herseVoulueOuverte([], [{ actif: true }], [], null), true);
+});
+
+test('la herse fermée arrête le chevalier ET les caisses', () => {
+    for (const f of ['canPlayerOccupy', 'isCellFreeForCrate']) {
+        const i = MOTEUR.indexOf(`function ${f}`);
+        assert.match(MOTEUR.slice(i, MOTEUR.indexOf('return true;', i)), /herseFermeeEn\(gx, gy\)/, f);
+    }
+});
+
+test('la clé joker ouvre une porte sans rien envoyer au carnet, et ne se verse pas', () => {
+    assert.ok(JOKER < 0, 'aucune porte ne vaut un nombre négatif');
+    assert.match(MOTEUR, /if \(options\.surPorte && !joker\)/);
+    assert.match(MOTEUR, /if \(p\.heldKey\.value === JOKER\) \{\s*showBanner\('La clé joker ne se verse pas/);
+});
+
+test('« Sans erreur » : une mauvaise porte ou un cœur perdu suffit à perdre le bonus', () => {
+    const blesse = MOTEUR.slice(MOTEUR.indexOf('function hurtPlayer'), MOTEUR.indexOf('function deplacerEnnemi'));
+    assert.match(blesse, /noterFaute\(\);/);
+    assert.match(MOTEUR, /sfx\.playWrongKey\(\);\s*noterFaute\(\);/);
+    assert.match(MOTEUR, /const sansErreur = !STATE\.fautesEtage;/);
+    assert.match(MOTEUR, /STATE\.fautesEtage = 0;/);
 });

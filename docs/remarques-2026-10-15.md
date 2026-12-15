@@ -15849,3 +15849,26 @@ Rémy répondait à mes trois conseils sur ce qui restait.
 7. Mesuré au poste avec la sonde `lr-sonde2` : le Gardien prépare puis souffle, le Sapeur fend la caisse, le miroir renvoie le projectile sans perte de cœur, trois reliques proposées. Aucune erreur, aucune fenêtre native.
 
 Reste le lot 3 : décors, sons, carte, dalles, clé joker, « Sans erreur ».
+
+## 193. Le Labyrinthe des Clés Runiques, lot 3 — 15 décembre
+
+> « oui lot 3 »
+
+1. **Un défaut du jeu d'origine, corrigé** : dans les donjons, les salles 1, 2, 3… faisaient 4 cases de large avec un pas de 4 colonnes. Chacune mangeait le mur qui la séparait de la suivante, et l'on contournait les portes par au-dessus. Mesuré sur la grille : aucun mur entre les salles 1 à 3. Désormais, un mur sépare chaque salle de la suivante, et la porte s'ouvre dans ce mur.
+2. **La herse de la première salle** : la bonne clé est en haut, derrière une herse.
+   - Aux étages impairs, un levier l'ouvre (Action à côté du levier).
+   - Aux étages pairs, c'est une dalle, juste au-dessus de la caisse : on passe dessous et l'on pousse vers le haut.
+   - La herse ne retombe jamais sur le chevalier, une caisse ou un ennemi.
+3. **La clé joker** : un étage sur trois, derrière la herse. Elle ouvre n'importe quelle porte. Elle n'a rien calculé, donc rien ne part au carnet, et elle ne se verse pas dans un chaudron.
+4. **Le défi « Sans erreur »** : un étage fini sans toucher de mauvaise porte ni perdre de cœur rend un cœur à l'étage suivant. Il est compté dans les records. À la première faute, une petite phrase dit que le défi est perdu pour l'étage.
+5. **Les décors vivants** : torches qui vacillent (Crypte, Temple), nénuphars et herbes (Ruines), rides de dune et cailloux (Désert), cristaux qui pulsent et lucioles (Sanctuaire), rayons de soleil (Temple). Une règle fixe les pose : ils ne sautillent pas, et jamais sur une clé, une porte ou un chaudron.
+6. **Les sons** : des pas qui varient de hauteur, un pont en bois qui sonne creux, la glace qui tinte, un levier, une herse, et un accord doux (do, mi, sol) à chaque salle d'initiation franchie.
+7. **Le petit plan** : il n'apparaît que lorsque la caméra défile, donc au téléphone. Il montre les portes fermées en rouge, les clés, l'escalier et le chevalier. Au poste, le donjon entier tient à l'écran.
+8. Mesuré avec la sonde `lr-sonde3`, à 1366 et à 390 px :
+   - la herse arrête le chevalier à son bord (5,50 → 5,28) ;
+   - le levier l'ouvre ;
+   - le joker ouvre une porte et le carnet reste à 0 ;
+   - un étage sans faute fait passer de 2 à 3 cœurs ;
+   - aucune erreur, aucune fenêtre native.
+
+   Les sondes des lots 1 et 2 ont été repassées sur le nouveau générateur.
