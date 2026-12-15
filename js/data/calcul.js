@@ -2056,6 +2056,45 @@ export const calculExercises = [
         instruction: "Un canon tire des billes vers la grille. Accroche chaque bille à celle qui lui est ASSOCIÉE : un produit et son calcul (56 et 7×8), deux nombres qui font 100, deux angles complémentaires, deux écritures du même nombre (1/2, 0,5 et 50 %). Les couleurs ne disent rien : c'est le calcul qui associe. Tu as quatre billes au choix (touches 1 à 4, ou touche-les). Six tirs sans association, et le plafond descend. Vise avec la souris ou le doigt, tire d'un clic ou d'un toucher."
     },
     {
+        // ORBE-CANON — la page de Rémy (15 décembre : « tu peux me l'inclure
+        // en tant que jeu »), portée (js/games/orbeCanonMoteur.js). Sa page
+        // n'avait pas de mathématiques ; Rémy : « le A et le C, ce serait un
+        // réglage » — des billes à calculs, ou ses couleurs seules. Les
+        // valeurs et leurs écritures : js/games/orbeCanonRegles.js.
+        id: 'calc-orbe-canon', title: 'Orbe-Canon',
+        cree: '2026-12-15',
+        activityId: 'orbe-canon',
+        skills: ['num.mult.table.*', 'num.add.entiers'],
+        params: { mode: 'choix', operations: 'tables' },
+        paramSchema: [
+            {
+                id: 'mode', type: 'select', label: 'Le jeu', default: 'choix',
+                aide: 'Billes à calculs : on aligne trois billes de même valeur (12, 3×4 et 2×6), toutes de la même couleur. Couleurs seules : le jeu sans calcul.',
+                options: [
+                    { value: 'choix', label: 'L\'élève choisit' },
+                    { value: 'calcul', label: 'Billes à calculs' },
+                    { value: 'couleurs', label: 'Couleurs seules' }
+                ]
+            },
+            {
+                id: 'operations', type: 'select', label: 'Les calculs', default: 'tables',
+                aide: 'Ce qui s\'écrit sur les billes en mode calcul.',
+                options: [
+                    { value: 'tables', label: 'Tables de multiplication (3×4, 2×6…)' },
+                    { value: 'additions', label: 'Additions (7+5, 9+3…)' },
+                    { value: 'melange', label: 'Les deux' }
+                ]
+            }
+        ],
+        motsClefs: ['billes', 'anneau', 'canon', 'aligner', 'tables', 'multiplication', 'addition',
+            'égalité', 'même valeur', 'arcade'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME]
+        },
+        instruction: "Un anneau de billes tourne autour du canon. Tire une bille dans l'anneau : trois billes voisines qui VALENT la même chose éclatent — 12, 3×4 et 2×6 vont ensemble. Toutes les billes ont la même couleur : c'est le calcul qui décide. Fais tomber l'anneau sous le cercle vert avant qu'il n'atteigne le rouge. Touche le canon pour échanger la bille chargée et la suivante ; vise les ennemis quand la visée devient rouge. En « Couleurs seules », on aligne trois billes de même couleur."
+    },
+    {
         id: 'calc-tetris', title: 'La Chute des Nombres',
         // LE NOM EST DE RÉMY (remarque 136) : « Tetris » est une marque, et le
         // jeu ne lui emprunte que le principe des pièces qui tombent.

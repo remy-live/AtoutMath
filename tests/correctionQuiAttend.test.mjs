@@ -108,9 +108,11 @@ test('SEULS LES JEUX QUI AVANCENT TOUT SEULS GARDENT LA CARTE FUGACE', () => {
     // « bubbleMath » et « diviBulles » s'ajoutent le même soir (remarque 130) :
     // les billes tombent et les bulles rebondissent pendant qu'on lit ; rien
     // au carnet.
+    // « orbeCanon » s'ajoute le 15 décembre : l'anneau tourne et les renforts
+    // arrivent pendant qu'on vise ; rien au carnet.
     const attendus = ['astroSimplif', 'bomberMath', 'boulderDash', 'bubbleMath', 'bumpy', 'canon', 'course', 'demineur',
         'diviBulles', 'diviseurs', 'duel', 'escadrille', 'galactic', 'jeuxDeClasse', 'jezzball',
-        'microDefis', 'multiKart', 'ninja', 'nova', 'pousseur', 'serpent', 'skweek', 'starMulti', 'tetris',
+        'microDefis', 'multiKart', 'ninja', 'nova', 'orbeCanon', 'pousseur', 'serpent', 'skweek', 'starMulti', 'tetris',
         'traverseePiegee'];
     assert.deepEqual(declarent, attendus,
         'la liste des jeux en temps réel a changé — mesure-la avant de la corriger '

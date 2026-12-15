@@ -15779,3 +15779,35 @@ Douze questions donnent 1, 1, … 1, 0. Une épreuve neuve (`tests/partageEgal.t
 Le reste des coulés tient surtout à « L'épreuve » (longue par nature), aux jeux d'arcade et au Jardin au téléphone.
 
 **Ce que le balayage a fait reculer, et sa correction.** La bande lisible du Pont et la lampe se montre aussi sur un poste bas : la scène s'y règle sur la hauteur, et « 10 min » y retombait à 6 px.
+
+### 190. Orbe-Canon, et l'indice du Chat qui parlait en code — 15 décembre
+
+> « tu peux me l'inclure en tant que jeu »
+
+Sa page « Orbe-Canon : Overdrive » n'avait aucune mathématique : on y aligne trois billes de même couleur.
+
+> « le A et le C, ce serait un réglage »
+
+**Un seul exercice (v1421), « Orbe-Canon »**, et la séance choisit, ou laisse l'élève choisir :
+- **Billes à calculs** : chaque bille porte un nombre ou un calcul, et trois billes voisines de même VALEUR éclatent (12, 3×4, 2×6). Les calculs sont tirés des tables (facteurs de 2 à 10, jamais « 1× ») ou d'additions, au réglage. Toutes les billes ont la même teinte : la couleur ne dit rien. Le halo qui signalait deux voisines égales est éteint, car il donnait la réponse.
+- **Couleurs seules** : son jeu tel quel.
+
+> « il faut que les calculs rentrent quitte à faire moins de boules et un peu plus grosses »
+
+En mode calcul, l'anneau compte 16 billes au départ (victoire à 8, défaite à 30), au lieu de 22, 12 et 44. Les billes ont un rayon de 18 à 28 px, au lieu de 12 à 18.
+
+**Le portage** suit celui de la Traversée :
+- une racine d'ombre ;
+- ni Tailwind ni polices distantes, que le site refuse : sa feuille est traduite en classes `oc-` ;
+- tout s'arrête en quittant : boucle, clavier, son, observateur ;
+- « 7,0 s » et « 45 % ».
+
+Chaque éclat remonte comme une réussite, dans la compétence de sa table. Rien au carnet, et l'exercice ne se note pas, comme les autres jeux d'arcade.
+
+**Mesuré** au poste (1366 × 768) et au téléphone (390 × 844) : partie lancée, quatorze tirs, éclats comptés dans la barre de progression, zéro erreur de page. Au téléphone, les neuf boutons tiennent maintenant sur une ligne (à 60 px chacun, « Tirer » sortait de l'écran). La sortie par la croix arrête bien le jeu.
+
+> « l'indice est complexe !!!! »
+
+« Donne-moi la réponse » du Chat Géomètre imprimait le programme rangé en données : `[{"type":"repeter","valeur":3,…}]`. Il dit maintenant « répéter 3 fois [ avancer de 20 pas, lever le stylo, avancer de 10 pas, poser le stylo ] ».
+
+Une garde générale empêche tout autre exercice d'imprimer une réponse JSON. Les épreuves neuves ont été vues tomber : `tests/indiceLisible.test.mjs` et `tests/orbeCanon.test.mjs`.

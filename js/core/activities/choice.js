@@ -635,6 +635,16 @@ function answerLabelOf(item) {
     if (item.answerKind === 'point' && item.meta && item.meta.x !== undefined) {
         return `(${item.meta.x} ; ${item.meta.y})`;
     }
+    // JAMAIS UNE RÉPONSE RANGÉE EN DONNÉES. Le Chat Géomètre range la sienne
+    // en JSON, et l'indice l'imprimait telle quelle (Rémy : « l'indice est
+    // complexe !!!! »). Un générateur qui range ainsi sa réponse doit dire
+    // comment elle se lit (`reponseLisible`) ; à défaut, on ne montre rien
+    // plutôt que du code.
+    const brut = typeof item.answer === 'string' ? item.answer.trim() : item.answer;
+    if (brut && typeof brut === 'object') return 'celle que montre la correction';
+    if (typeof brut === 'string' && /^[[{]/.test(brut)) {
+        try { JSON.parse(brut); return 'celle que montre la correction'; } catch (e) { /* du texte */ }
+    }
     return String(item.answer);
 }
 

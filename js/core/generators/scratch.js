@@ -21,6 +21,30 @@
 
 import { makeItem } from '../items.js';
 import { executer } from '../scratchVM.js';
+
+/**
+ * LE PROGRAMME EN TOUTES LETTRES, sur une ligne — ce que dit « Donne-moi la
+ * réponse ». Rémy, capture à l'appui : « l'indice est complexe !!!! ».
+ * L'indice imprimait la réponse telle qu'elle est rangée :
+ * [{"type":"repeter","valeur":3,"corps":[…]}]. Un élève de sixième y lit du
+ * code, pas un programme.
+ */
+export function programmeEnMots(script) {
+    const dire = (b) => {
+        switch (b.type) {
+            case 'avancer': return `avancer de ${b.valeur} pas`;
+            case 'droite': return `tourner à droite de ${b.valeur}°`;
+            case 'gauche': return `tourner à gauche de ${b.valeur}°`;
+            case 'orienter': return `s'orienter à ${b.valeur}°`;
+            case 'allerA': return `aller à x : ${b.valeur}, y : ${b.valeur2}`;
+            case 'stylo': return 'poser le stylo';
+            case 'leveStylo': return 'lever le stylo';
+            case 'repeter': return `répéter ${b.valeur} fois [ ${(b.corps || []).map(dire).join(', ')} ]`;
+            default: return String(b.type || '');
+        }
+    };
+    return (Array.isArray(script) ? script : []).map(dire).join(', puis ');
+}
 import {
     paramMarches, marchesCochees, marcheAuRang, conseilProgression, totalDe
 } from '../progression.js';
@@ -552,6 +576,9 @@ export const scratchGenerator = {
                 total: NIVEAUX.length, id: niveau.id, titre: niveau.titre,
                 palette: niveau.palette, depart, amorce,
                 modele, figure, exigences: niveau.exigences || null,
+                // CE QUE « DONNE-MOI LA RÉPONSE » LIT : des mots, pas le
+                // programme rangé (voir `programmeEnMots`).
+                reponseLisible: programmeEnMots(modele),
                 // CE QUE VAUT UN CARREAU, pour la scène, la correction et les
                 // nombres proposés dans les blocs : dix pas, ou un.
                 carreau: u,

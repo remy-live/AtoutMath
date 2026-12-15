@@ -1285,6 +1285,11 @@ const legacy = [
     // (7×8 et 56) ; douze, c'est une grille entamée en quatre minutes
     // environ. Rien au carnet, et seules les justes remontent.
     ['bubble-math', 'Bubble Math', 'bubbleMath', 'engineBubbleMath', 'association', 12],
+    // ORBE-CANON SE COMPTE EN ÉCLATS. Un éclat, c'est trois billes ou plus
+    // rapprochées parce qu'elles valent la même chose (en mode calcul) ;
+    // douze, c'est un monde bien entamé, en trois minutes environ. Rien au
+    // carnet (remarque 115), et seuls les éclats remontent.
+    ['orbe-canon', 'Orbe-Canon', 'orbeCanon', 'engineOrbeCanon', 'éclat', 12],
     ['tetris', 'La Chute des Nombres', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],
@@ -1588,6 +1593,9 @@ const SANS_NOTE = [
     // les associations justes remontent (rien au carnet, remarque 115) ; en
     // « ratio », tout élève qui joue aurait 20.
     'divi-bulles', 'bubble-math',
+    // ORBE-CANON NON PLUS : seuls les éclats remontent, rien au carnet ; en
+    // « ratio », tout élève qui joue aurait 20.
+    'orbe-canon',
     // ── LES QUATRE JEUX DE CLASSE NE SE NOTENT PAS ────────────────────────
     //
     // Une partie n'est pas une série de questions. On y marque des points en
