@@ -22161,3 +22161,98 @@ body.visite-en-cours .modal-overlay > * {
     border: 0; border-radius: 10px; padding: 10px 18px; min-height: 44px;
     background: var(--primary); color: #fff; font: inherit; font-weight: 800; cursor: pointer;
 }
+
+/* ── LOT 2 : LA MANCHE (js/ui/ligueProfUI.js, js/ui/ligueMancheUI.js) ──────
+   Rémy : « je suis souvent en salle informatique avec 15 ou 25 élèves. Je
+   peux lancer une ligue avec tout le monde ? ». Préfixes vérifiés libres par
+   tools/prefixeLibre.mjs (« ligue-banniere », « ligue-manche », « ldm »). */
+.ligue-prof-boutons { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.ligue-prof-manche {
+    border: 2px solid color-mix(in srgb, var(--primary) 30%, var(--border)); border-radius: 14px;
+    padding: 10px 12px; background: color-mix(in srgb, var(--primary) 5%, var(--bg-panel));
+    display: flex; flex-direction: column; gap: 6px;
+}
+.ligue-prof-manche .ec-note { margin: 0; }
+.ligue-manche-tete { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.ligue-manche-titre { font-size: 1.05rem; }
+.ligue-prof-manche .ligue-jauge { margin: 2px 0; }
+.ligue-manche-duels { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; max-height: 220px; overflow-y: auto; }
+.ligue-manche-duel {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; font-size: .88rem;
+    padding: 3px 8px; border-radius: 8px; background: var(--bg-panel);
+}
+/* LES DEUX MOITIÉS PASSENT L'UNE SOUS L'AUTRE quand la ligne est trop étroite.
+   Mesuré sur la photo du direct : la ligne du fantôme s'écrasait mot par mot
+   dans une colonne de deux centimètres, et son résultat sortait du cadre. */
+.ligue-manche-duel > span:first-child { flex: 1 1 14em; min-width: 0; }
+.ligue-manche-duel > span:last-child { margin-left: auto; text-align: right; color: var(--text-muted); }
+.ligue-manche-duel--fini > span:last-child { color: var(--success-texte); }
+
+/* LA CARTE EN TÊTE DE « MA LIGUE », et LE BANDEAU, où que l'élève soit.
+   Le bandeau passe SOUS le voile de la ligue et celui du défi : il ne couvre
+   jamais un duel en cours. */
+.ligue-manche-carte {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    border: 2px solid var(--warning); background: color-mix(in srgb, var(--warning) 14%, var(--bg-panel));
+}
+.ligue-manche-carte--joue { border-color: var(--border); background: var(--bg-panel); }
+.ligue-banniere {
+    position: fixed; z-index: 2147470000; left: 50%; transform: translateX(-50%);
+    top: max(10px, env(safe-area-inset-top, 0px)); width: min(620px, calc(100% - 20px));
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+    padding: 10px 12px 10px 16px; border-radius: 16px; box-shadow: var(--shadow-lg);
+    background: var(--bg-panel); color: var(--text-main); border: 3px solid var(--warning);
+    font-weight: 800; animation: ligue-banniere-arrive .45s ease-out;
+}
+.ligue-banniere-dit { flex: 1 1 260px; }
+.ligue-banniere-plus-tard {
+    border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: .85rem;
+    cursor: pointer; min-height: 40px; padding: 0 6px;
+}
+@keyframes ligue-banniere-arrive { from { transform: translate(-50%, -24px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ligue-banniere { animation: none; } }
+
+/* LA MANCHE AU MUR : une bande sur toute la largeur, en tête. */
+.ligue-mur-manche { grid-column: 1 / -1; }
+.ligue-mur-manche-l { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.ligue-mur-resultat {
+    padding: 4px 10px; border-radius: 99px; background: #334155; font-size: clamp(.9rem, 1.15vw, 1.15rem);
+}
+.ligue-mur-resultat--attend { background: transparent; border: 1px dashed #475569; color: #cbd5e1; }
+
+/* ── LA DÉMO (js/ui/ligueDemoUI.js) ─────────────────────────────────────────
+   Une bulle en haut, au-dessus de TOUT — même des écrans du duel, qu'elle
+   repousse vers le bas (`body.ldm-actif .ligue-voile`) au lieu de les couvrir. */
+.ldm-voile {
+    position: fixed; inset: 0; z-index: 2147478500; overflow-y: auto;
+    background: var(--bg-app); padding: calc(var(--ldm-bulle, 132px) + 12px) clamp(12px, 2.4vw, 28px) 20px;
+}
+body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); align-items: flex-start; }
+.ldm-bulle {
+    position: fixed; z-index: 2147479500; left: 50%; transform: translateX(-50%);
+    top: max(8px, env(safe-area-inset-top, 0px)); width: min(760px, calc(100% - 16px));
+    max-height: 40vh; overflow-y: auto; box-sizing: border-box;
+    padding: 9px 14px 10px; border-radius: 16px; box-shadow: var(--shadow-lg);
+    background: var(--primary); color: #fff;
+}
+.ldm-bulle-haut { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ldm-etape { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; opacity: .9; }
+.ldm-quitter {
+    border: 0; border-radius: 10px; background: rgba(255, 255, 255, .18); color: #fff;
+    font: inherit; font-size: .82rem; font-weight: 700; padding: 4px 10px; cursor: pointer; min-height: 32px;
+}
+.ldm-dit { margin: 4px 0 6px; font-size: .95rem; line-height: 1.35; font-weight: 600; }
+.ldm-gestes:empty { display: none; }
+.ldm-gestes .ligue-btn--prim { background: #fff; color: var(--primary-texte); }
+.ldm-scene { max-width: 1240px; margin: 0 auto; }
+.ldm-h3 { margin: 0 0 8px; font-size: 1rem; color: var(--text-muted); }
+.ldm-deux { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 800px) { .ldm-deux { grid-template-columns: 1fr; } }
+.ldm-ecran { border: 2px solid var(--border); border-radius: 20px; padding: 14px; background: var(--bg-panel); }
+.ldm-liste { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 14px; }
+.ldm-liste li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 6px; border-radius: 8px; break-inside: avoid; }
+.ldm-liste li span:last-child { font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.ldm-liste .ldm-moi { background: color-mix(in srgb, var(--primary) 12%, var(--bg-panel)); font-weight: 800; }
+.ldm-manche { display: flex; flex-direction: column; gap: 14px; }
+.ldm-mur { background: #0f172a; color: #fff; border-radius: 18px; padding: clamp(10px, 1.8vw, 20px); }
+.ldm-h3--mur { color: #cbd5e1; }

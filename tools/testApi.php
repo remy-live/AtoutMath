@@ -2407,7 +2407,8 @@ $tables = array_column(db()->query(
 // à payer pour que l'oubli crie ici plutôt que là-bas.
 $attendues = ['assignments', 'cartes', 'classes', 'connexions', 'defi_scores', 'essai_charge', 'events',
               'jeu_coups', 'jeu_pions', 'jeu_prises',
-              'ligue_classes', 'ligue_duels', 'ligue_joueurs', 'ligue_rappels', 'ligue_revanches',
+              'ligue_classes', 'ligue_duels', 'ligue_joueurs', 'ligue_manches', 'ligue_rappels',
+              'ligue_revanches',
               'message_reads', 'messages', 'overrides', 'paths', 'qcm_copies', 'qcms', 'reglages',
               'reinitialisations', 'signalements', 'student_tokens', 'students',
               'teachers'];
@@ -5841,6 +5842,168 @@ verifier('AUJOURD\'HUI : LES DEUX DUELS, ET LA REVANCHE GAGNÉE',
     && in_array($prenoms[$b] . ' bat ' . $prenoms['ines'] . ' 5–2 (revanche)', $lignes, true), json_encode($lignes, JSON_UNESCAPED_UNICODE));
 verifier('ET LE COMPTE DES QUESTIONS RATÉES REVUES', ($mur['revues'] ?? 0) === 1 && ($mur['entrainements'] ?? 0) === 1,
     json_encode([$mur['revues'] ?? null, $mur['entrainements'] ?? null]));
+
+titre('12 novies ter. La ligue : la manche, toute la salle d\'un coup');
+
+// RÉMY : « je suis souvent en salle informatique avec 15 ou 25 élèves. Je peux
+// lancer une ligue avec tout le monde ? », « je travaille par demi groupe ».
+// UNE CLASSE À ELLE, sept élèves dont deux restés chez eux, et Paul, d'une
+// autre classe, en ligne lui aussi : la cloison se mesure là où elle peut fuir.
+// Les règles pures (`ligueCleDePaire`) et la lecture d'un duel, ici, de ce côté.
+require_once $API . '/lib/ligue.php';
+json('/teacher/classes', ['action' => 'create', 'name' => 'Manche'], $jetonNotre);
+$idManche = (string) enBase()->query("SELECT id FROM classes WHERE name = 'Manche'")->fetchColumn();
+$nomsManche = ['ana' => 'Ana', 'bob' => 'Bob', 'cyd' => 'Cyd', 'dan' => 'Dan', 'eve' => 'Eve', 'fay' => 'Fay', 'gus' => 'Gus'];
+$liste = '';
+$k = 10;
+foreach ($nomsManche as $l => $p) $liste .= "$p Man ; $l.man ; MAN0" . ($k++) . "\n";
+json('/teacher/roster', ['classId' => $idManche, 'action' => 'importer', 'liste' => trim($liste)], $jetonNotre);
+$jm = []; $k = 10;
+foreach ($nomsManche as $l => $p) $jm[$l] = json('/login', ['login' => "$l.man", 'code' => 'MAN0' . ($k++)])['json']['token'] ?? '';
+verifier('les sept élèves de la classe « Manche » sont entrés', count(array_filter($jm)) === 7);
+$profLigue($idManche, ['action' => 'ligueReglages', 'active' => true, 'notions' => ['calc-add']]);
+$idM = [];
+foreach ($jm as $l => $j) $idM[$l] = $lg($j)['json']['moi']['id'] ?? '';
+$deM = array_flip($idM);
+$prenomDe = fn ($id) => ($nomsManche[$deM[$id] ?? ''] ?? '?') . ' Man';
+// FAY ET GUS SONT RESTÉS CHEZ EUX : vus hier. Les cinq autres, et Paul, à l'instant.
+enBase()->prepare("UPDATE students SET last_seen_at = '2000-01-01 00:00:00' WHERE id IN (?, ?)")->execute([$idM['fay'], $idM['gus']]);
+enBase()->prepare("UPDATE students SET last_seen_at = datetime('now') WHERE class_id = ? AND id NOT IN (?, ?)")
+    ->execute([$idManche, $idM['fay'], $idM['gus']]);
+enBase()->prepare("UPDATE students SET last_seen_at = datetime('now') WHERE class_id = ?")->execute([$idLigue2]);
+$manche = fn (array $corps = []) => $profLigue($idManche, array_merge(['action' => 'ligueManche'], $corps))['json'];
+$duelsDeLaManche = function (string $mid) {
+    $q = enBase()->prepare('SELECT * FROM ligue_duels WHERE manche_id = ? ORDER BY fantome_de IS NOT NULL, cree, id');
+    $q->execute([$mid]);
+    return $q->fetchAll(PDO::FETCH_ASSOC);
+};
+
+verifier('AVANT LA PREMIÈRE MANCHE : rien en cours, et le professeur voit cinq élèves en ligne',
+    ($m0 = $manche())['manche'] === null && ($m0['enLigne'] ?? 0) === 5, json_encode($m0));
+verifier('UN AUTRE PROFESSEUR NE LANCE PAS LA MANCHE DE CETTE CLASSE',
+    json('/teacher/class', ['classId' => $idManche, 'action' => 'ligueManche', 'quoi' => 'lancer'], $jetonAutre)['code'] === 404);
+$m1 = $manche(['quoi' => 'lancer']);
+$mid1 = (string) ($m1['manche']['id'] ?? '');
+$d1 = $duelsDeLaManche($mid1);
+$apparies = array_merge(array_column($d1, 'a_id'), array_column($d1, 'b_id'));
+$seul1 = (string) enBase()->query("SELECT seul_id FROM ligue_manches WHERE id = '$mid1'")->fetchColumn();
+verifier('LA MANCHE APPARIE LES CINQ EN LIGNE : deux paires et un seul, chacun une fois',
+    count($d1) === 2 && count(array_unique($apparies)) === 4 && $seul1 !== '' && !in_array($seul1, $apparies, true)
+    && !array_diff(array_merge($apparies, [$seul1]), [$idM['ana'], $idM['bob'], $idM['cyd'], $idM['dan'], $idM['eve']]),
+    json_encode(array_map($prenomDe, array_merge($apparies, [$seul1]))));
+verifier('FAY ET GUS, QUI NE SONT PAS LÀ, NE SONT APPARIÉS À PERSONNE',
+    !in_array($idM['fay'], $apparies, true) && !in_array($idM['gus'], $apparies, true) && $seul1 !== $idM['fay'] && $seul1 !== $idM['gus']);
+verifier('PAUL, D\'UNE AUTRE CLASSE, EN LIGNE LUI AUSSI, N\'Y ENTRE PAS',
+    !in_array($ids['tom'] ?? '-', $apparies, true)
+    && (json('/session', [], $jPaul)['json']['session']['ligue']['manche'] ?? null) === null
+    && $lg($jPaul, ['action' => 'duel', 'duelId' => $d1[0]['id'] ?? ''])['code'] === 404);
+verifier('L\'AVANCEMENT : « Manche 1 · 0 duel sur 3 », le fantôme attendu compté d\'avance',
+    ($m1['manche']['numero'] ?? 0) === 1 && ($m1['manche']['joues'] ?? -1) === 0 && ($m1['manche']['total'] ?? 0) === 3
+    && ($m1['manche']['attente'] ?? '') === $prenomDe($seul1) && count($m1['manche']['pasFini'] ?? []) === 4,
+    json_encode($m1['manche'] ?? null, JSON_UNESCAPED_UNICODE));
+$encore = $manche(['quoi' => 'lancer']);
+verifier('UNE SEULE MANCHE À LA FOIS : la relancer est refusé, et le dit',
+    ($encore['manche']['id'] ?? '') === $mid1 && str_contains((string) ($encore['dit'] ?? ''), 'déjà en cours')
+    && (int) enBase()->query("SELECT COUNT(*) FROM ligue_manches WHERE class_id = '$idManche'")->fetchColumn() === 1);
+
+// ── CHACUN REÇOIT SON DUEL PAR LE BATTEMENT ─────────────────────────────
+[$x1, $y1] = [$deM[$d1[0]['a_id']], $deM[$d1[0]['b_id']]];
+[$x2, $y2] = [$deM[$d1[1]['a_id']], $deM[$d1[1]['b_id']]];
+$s1 = $deM[$seul1];
+$bat = fn (string $l) => json('/session', [], $jm[$l])['json']['session']['ligue']['manche'] ?? null;
+$bx = $bat($x1);
+verifier('LE BATTEMENT APPORTE SON DUEL À CHACUN, avec le prénom de l\'adversaire',
+    ($bx['duelId'] ?? '') === $d1[0]['id'] && ($bx['adversaire'] ?? '') === $prenomDe($idM[$y1])
+    && ($bx['numero'] ?? 0) === 1 && ($bx['joue'] ?? true) === false, json_encode($bx, JSON_UNESCAPED_UNICODE));
+verifier('ET À CELUI QUI EST SEUL : « tu attends le fantôme d\'un camarade »',
+    ($b = $bat($s1)) !== null && ($b['attente'] ?? false) === true && array_key_exists('duelId', $b) && $b['duelId'] === null,
+    json_encode($b));
+verifier('FAY, ABSENTE, N\'A PAS DE MANCHE DANS SON BATTEMENT', $bat('fay') === null);
+
+// ── LE FANTÔME ARRIVE AU PREMIER RÉSULTAT ───────────────────────────────
+$lg($jm[$x1], ['action' => 'resultat', 'duelId' => $d1[0]['id'], 'ms' => 8000, 'reponses' => $toutJuste]);
+$bs = $bat($s1);
+$fant = $bs && $bs['duelId'] ? ligueDuel((string) $bs['duelId']) : null;
+verifier('UN DUEL EST RENDU : LE SEUL REÇOIT LE FANTÔME DE CELUI QUI VIENT DE JOUER',
+    ($bs['fantome'] ?? false) === true && ($bs['adversaire'] ?? '') === $prenomDe($idM[$x1])
+    && $fant && $fant['fantome_de'] === $d1[0]['id'] && $fant['b_id'] === $idM[$x1], json_encode($bs, JSON_UNESCAPED_UNICODE));
+$vuFant = $lg($jm[$s1], ['action' => 'duel', 'duelId' => $bs['duelId'] ?? ''])['json']['duel'] ?? [];
+verifier('MÊME SÉRIE, MÊMES RÉPONSES, MÊME TEMPS QUE LE DUEL DU CAMARADE',
+    ($vuFant['serie'] ?? 1) === json_decode((string) $d1[0]['serie'], true) && ($vuFant['lui']['bonnes'] ?? 0) === 5
+    && ($vuFant['lui']['ms'] ?? 0) === 8000 && ($vuFant['fantome'] ?? false) === true, json_encode($vuFant['lui'] ?? null));
+$coteX1 = $lg($jm[$x1])['json']['moi'] ?? [];
+$r = $lg($jm[$s1], ['action' => 'resultat', 'duelId' => $bs['duelId'] ?? '', 'ms' => 9000,
+    'reponses' => [['juste' => true], ['juste' => true], ['juste' => false], ['juste' => true], ['juste' => false]]]);
+verifier('LE SEUL JOUE CONTRE LE FANTÔME ET PERD 3 À 5 : SA COTE BOUGE (−12)',
+    ($r['json']['duel']['gagne'] ?? '') === 'lui' && ($lg($jm[$s1])['json']['moi']['cote'] ?? 0) === 988,
+    json_encode([$r['json']['duel']['gagne'] ?? null, $lg($jm[$s1])['json']['moi']['cote'] ?? null]));
+$apresX1 = $lg($jm[$x1])['json'];
+verifier('… MAIS PAS CELLE DU CAMARADE DONT ON A PRIS LE FANTÔME : ni cote, ni duel compté',
+    ($apresX1['moi']['cote'] ?? 0) === ($coteX1['cote'] ?? -1) && ($apresX1['moi']['duels'] ?? -1) === ($coteX1['duels'] ?? -2),
+    json_encode([$coteX1, $apresX1['moi'] ?? null]));
+verifier('ET CE DUEL N\'APPARAÎT PAS DANS SA LIGUE À LUI',
+    !in_array($bs['duelId'] ?? '-', array_merge(array_column($apresX1['duels'] ?? [], 'id'), array_column($apresX1['recents'] ?? [], 'id')), true));
+$lg($jm[$y1], ['action' => 'resultat', 'duelId' => $d1[0]['id'], 'ms' => 8000,
+    'reponses' => [['juste' => true], ['juste' => false], ['juste' => true], ['juste' => true], ['juste' => true]]]);
+$av = $manche()['manche'] ?? [];
+verifier('LE PROFESSEUR VOIT L\'AVANCEMENT : 2 duels sur 3, et qui n\'a pas fini',
+    ($av['joues'] ?? 0) === 2 && ($av['total'] ?? 0) === 3 && array_key_exists('attente', $av) && $av['attente'] === null
+    && $av['pasFini'] === [$prenomDe($idM[$x2]), $prenomDe($idM[$y2])], json_encode($av, JSON_UNESCAPED_UNICODE));
+$murM = $profLigue($idManche, ['action' => 'ligueMur'])['json'];
+verifier('LE MUR ANNONCE LA MANCHE EN COURS ET SES RÉSULTATS',
+    ($murM['manche']['numero'] ?? 0) === 1 && ($murM['manche']['enCours'] ?? false) === true
+    && count(array_filter($murM['fil'] ?? [], fn ($f) => ($f['fantome'] ?? null) === $prenomDe($idM[$x1]))) === 1,
+    json_encode($murM['fil'] ?? null, JSON_UNESCAPED_UNICODE));
+
+// ── TERMINER : LES NON JOUÉS EXPIRENT SANS TOUCHER AUX COTES ────────────
+$lg($jm[$x2], ['action' => 'resultat', 'duelId' => $d1[1]['id'], 'ms' => 8000, 'reponses' => $toutJuste]);
+$fin = $manche(['quoi' => 'terminer'])['manche'] ?? [];
+$p2 = ligueDuel((string) $d1[1]['id']);
+verifier('« TERMINER LA MANCHE » : le duel non joué expire, la manche est close',
+    ($fin['enCours'] ?? true) === false && ($p2['statut'] ?? '') === 'expire', json_encode([$fin['enCours'] ?? null, $p2['statut'] ?? null]));
+verifier('ET LES COTES DES DEUX JOUEURS N\'ONT PAS BOUGÉ',
+    ($lg($jm[$x2])['json']['moi']['cote'] ?? 0) === 1000 && ($lg($jm[$y2])['json']['moi']['cote'] ?? 0) === 1000);
+verifier('CELUI QUI N\'AVAIT PAS JOUÉ NE PEUT PLUS RENDRE SON DUEL',
+    $lg($jm[$y2], ['action' => 'resultat', 'duelId' => $d1[1]['id'], 'ms' => 8000, 'reponses' => $toutJuste])['code'] === 410);
+verifier('LE BATTEMENT NE L\'ANNONCE PLUS', $bat($y2) === null);
+
+// ── MANCHE 2 : D'AUTRES PAIRES ──────────────────────────────────────────
+// FAY EST REDEVENUE « EN LIGNE » : son battement, demandé plus haut pour
+// vérifier qu'elle n'avait pas de manche, a écrit `last_seen_at` comme celui
+// d'un vrai élève. On la renvoie chez elle.
+enBase()->prepare("UPDATE students SET last_seen_at = '2000-01-01 00:00:00' WHERE id IN (?, ?)")->execute([$idM['fay'], $idM['gus']]);
+enBase()->prepare("UPDATE students SET last_seen_at = datetime('now') WHERE class_id = ? AND id NOT IN (?, ?)")
+    ->execute([$idManche, $idM['fay'], $idM['gus']]);
+// LES COTES REMISES À ÉGALITÉ, comme au premier cours : c'est le cas où le
+// tirage du jour redonnerait EXACTEMENT les paires de la manche 1. Sans cela,
+// les cotes de la manche 1 suffisent à changer les paires, et l'épreuve ne
+// distinguerait pas un serveur qui évite d'un serveur qui n'évite rien.
+enBase()->prepare('UPDATE ligue_joueurs SET cote = 1000 WHERE class_id = ?')->execute([$idManche]);
+$m2 = $manche(['quoi' => 'lancer']);
+$mid2 = (string) ($m2['manche']['id'] ?? '');
+$d2 = $duelsDeLaManche($mid2);
+$avant = array_map(fn ($d) => ligueCleDePaire($d['a_id'], $d['b_id']), $d1);
+$remises = array_filter($d2, fn ($d) => in_array(ligueCleDePaire($d['a_id'], $d['b_id']), $avant, true));
+$seul2 = (string) enBase()->query("SELECT seul_id FROM ligue_manches WHERE id = '$mid2'")->fetchColumn();
+verifier('LA MANCHE 2 NE REMET ENSEMBLE AUCUNE PAIRE DE LA MANCHE 1',
+    ($m2['manche']['numero'] ?? 0) === 2 && count($d2) === 2 && !$remises,
+    json_encode(array_map(fn ($d) => $prenomDe($d['a_id']) . '-' . $prenomDe($d['b_id']), $d2)));
+verifier('ET CELUI QUI ÉTAIT SEUL NE L\'EST PAS DEUX FOIS DE SUITE', $seul2 !== '' && $seul2 !== $seul1,
+    $prenomDe($seul1) . ' puis ' . $prenomDe($seul2));
+$libre = $lg($jm[$deM[$d2[0]['a_id']]])['json']['adversaires'][0]['id'] ?? '';
+verifier('LES DÉFIS LIBRES RESTENT POSSIBLES PENDANT LA MANCHE',
+    $lg($jm[$deM[$d2[0]['a_id']]], ['action' => 'defier', 'adversaireId' => $libre])['code'] === 200);
+foreach ($d2 as $d) {
+    foreach (['a_id', 'b_id'] as $c) {
+        $lg($jm[$deM[$d[$c]]], ['action' => 'resultat', 'duelId' => $d['id'], 'ms' => 8000, 'reponses' => $toutJuste]);
+    }
+}
+$bs2 = $bat($deM[$seul2]);
+$lg($jm[$deM[$seul2]], ['action' => 'resultat', 'duelId' => $bs2['duelId'] ?? '', 'ms' => 9500, 'reponses' => $toutJuste]);
+$fin2 = $manche()['manche'] ?? [];
+verifier('QUAND TOUS SES DUELS SONT JOUÉS, LA MANCHE SE TERMINE SEULE',
+    ($fin2['id'] ?? '') === $mid2 && ($fin2['enCours'] ?? true) === false && ($fin2['joues'] ?? 0) === 3,
+    json_encode($fin2, JSON_UNESCAPED_UNICODE));
 
 titre('12 decies. Créer un second professeur');
 

@@ -530,6 +530,13 @@ export const reglerLaLigue = (classId, changements = {}) =>
 /** Le mur à projeter : une colonne par division, et ce qui s'est passé aujourd'hui. */
 export const murDeLaLigue = (classId) =>
     auServeur('/teacher/class', { classId, action: 'ligueMur' });
+/**
+ * LA MANCHE : `quoi` vaut 'lancer', 'terminer', ou rien pour LIRE
+ * l'avancement. Rend `{ manche, enLigne, dit }` — `dit` porte un refus
+ * (personne en ligne, une manche déjà en cours), à montrer tel quel.
+ */
+export const mancheDeLaLigue = (classId, quoi = '') =>
+    auServeur('/teacher/class', { classId, action: 'ligueManche', quoi });
 
 /** Les réglages d'exercice d'une classe : saut autorisé, exercice retiré. */
 export const lesReglages = (classId) =>

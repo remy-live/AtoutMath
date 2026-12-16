@@ -1257,7 +1257,28 @@ function lesTablesDuSchema(bool $sqlite): array
         delta_b     $entierN,
         fini        $entierN,
         revanche_de $refNull,
+        manche_id   $refNull,
+        fantome_de  $refNull,
         created_at  $date,
+        FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";
+
+    // UNE MANCHE : le professeur apparie d'un coup la salle en ligne (Rémy :
+    // « je suis souvent en salle informatique avec 15 ou 25 élèves. Je peux
+    // lancer une ligue avec tout le monde ? »). Ses duels portent `manche_id`.
+    // `seul_id` : l'élève resté seul (nombre impair) ; `attente_id` : le même,
+    // TANT QUE son fantôme n'est pas arrivé — le duel contre le fantôme d'un
+    // camarade se crée au premier résultat de la manche, et porte alors
+    // `fantome_de` (le duel dont il rejoue la série et les réponses).
+    // `fini` vide : la manche est en cours ; il n'y en a qu'une à la fois.
+    $tables['ligue_manches'] = "
+        id         $id,
+        class_id   $ref,
+        numero     $entier0,
+        cree       $instant,
+        fini       $entierN,
+        seul_id    $refNull,
+        attente_id $refNull,
+        created_at $date,
         FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";
 
     // LA REVANCHE SE MÉRITE. Une ligne par duel perdu : le perdant s'entraîne
@@ -1328,6 +1349,16 @@ function migrerLaSuite(PDO $pdo, bool $sqlite, array $tables): void
         // Il existe déjà.
     }
 
+    // UNE SEULE MANCHE PAR NUMÉRO ET PAR CLASSE : deux clics sur « Lancer une
+    // manche » dans la même seconde lisent tous deux « aucune en cours » ; c'est
+    // l'index qui refuse la seconde, pas la lecture d'avant.
+    try {
+        $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_ligue_manche_num'
+            . ' ON ligue_manches(class_id, numero)');
+    } catch (Throwable $t) {
+        // Il existe déjà.
+    }
+
     foreach ([
         'idx_students_class'   => 'students(class_id)',
         'idx_students_prenom'  => 'students(class_id, first_name_key)',
@@ -1369,6 +1400,9 @@ function migrerLaSuite(PDO $pdo, bool $sqlite, array $tables): void
         'idx_ligue_joueurs_cl' => 'ligue_joueurs(class_id)',
         'idx_ligue_rev_perdant' => 'ligue_revanches(perdant_id, gagnant_id)',
         'idx_ligue_rappels'    => 'ligue_rappels(student_id, echeance)',
+        // LA MANCHE : l'avancement du professeur et le battement de chaque
+        // élève lisent « les duels de cette manche ».
+        'idx_ligue_duels_manche' => 'ligue_duels(manche_id)',
     ] as $nom => $cible) {
         try {
             $pdo->exec("CREATE INDEX IF NOT EXISTS $nom ON $cible");

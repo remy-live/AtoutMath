@@ -34,13 +34,25 @@
 // LE SERVEUR DÉCIDE DE TOUT LE RESTE (api/lib/ligue.php) : les cotes, le
 // vainqueur, le verrou de la revanche, le rappel. L'écran montre, et dit
 // pourquoi quand le serveur refuse.
+//
+// ── LE LOT 2 : LA MANCHE, ET LA DÉMO ─────────────────────────────────────
+//
+// UNE MANCHE lancée par le professeur arrive par le battement (voir
+// ui/ligueMancheUI.js, le bandeau) ; ici, « Ma ligue » la met EN PREMIER, au
+// dessus de tout. Contre un FANTÔME, le duel se joue comme un autre : ses ✓ et
+// ✗ sont ceux du camarade, et l'écran dit que c'est son fantôme.
+//
+// LA DÉMO DU PROFESSEUR (ui/ligueDemoUI.js) JOUE SUR CES MÊMES ÉCRANS : les
+// trois fonctions publiques acceptent `o.appel`, qui remplace `apiEleve`. La
+// démo y branche un faux serveur, et rien ne part au vrai — c'est ce qui
+// permet de « réutiliser les écrans du lot 1 plutôt que d'en refaire ».
 
 import { apiEleve, isActive, rafraichirSeance } from '../core/sync.js';
 import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 import { showToast } from './modal.js';
 import {
     DIVISIONS, DE_SUITE, BONUS_ENTRAINEMENT, QUESTIONS_PAR_DUEL, PAUSE_LECTURE_MS,
-    divisionDe, versLaSuivante, reponseEclair, ecrireCote, ecrireEcart
+    divisionDe, versLaSuivante, reponseEclair, ecrireCote, ecrireEcart, fantomeDe
 } from '../core/ligue.js';
 import { questionDeLaLigue, titreDeLaNotion } from './ligueQuestions.js';
 
@@ -66,6 +78,7 @@ function teinte(id) {
 }
 
 const ORDINAL = (n) => (n === 1 ? '1ʳᵉ' : `${n}ᵉ`);
+const majuscule = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 
 /* ─────────────────────────────────────────────────────── ① Ma ligue ─── */
 
@@ -95,7 +108,11 @@ export async function ouvrirMaLigue(boite) {
     dessinerMaLigue(boite, r);
 }
 
-function dessinerMaLigue(boite, r) {
+/**
+ * DESSINE « MA LIGUE » à partir d'un état (celui du serveur, ou celui de la
+ * démo). `o.surClic` remplace les gestes réels — la démo ne doit rien envoyer.
+ */
+export function dessinerMaLigue(boite, r, o = {}) {
     if (!r.active) {
         boite.innerHTML = '<p class="ligue-vide">Ton professeur n\'a pas encore ouvert la ligue de ta classe.</p>';
         return;
@@ -114,11 +131,15 @@ function dessinerMaLigue(boite, r) {
             lignes.push({ id: x.adversaire.id, prenom: x.adversaire.prenom, cote: null, revanche: x });
         }
     });
-    const aJouer = (r.duels || []).filter(d => !d.moi);
+    // LE DUEL DE MANCHE N'EST PAS RÉPÉTÉ dans « À toi de jouer » : il a sa
+    // carte à lui, en tête.
+    const m = r.manche || null;
+    const aJouer = (r.duels || []).filter(d => !d.moi && !(m && m.duelId === d.id));
     const attente = (r.duels || []).filter(d => d.moi && !d.lui);
     const rap = r.rappels || { attente: 0, echus: 0 };
 
     boite.innerHTML = `<div class="ligue-ma">
+        ${carteDeManche(m)}
         <div class="ligue-carte ligue-div">
             <div class="ligue-div-tete">
                 <span class="ligue-blason ligue-blason--${div}" aria-hidden="true">${DIVISIONS[div].blason}</span>
@@ -154,7 +175,49 @@ function dessinerMaLigue(boite, r) {
                 : 'Aucune question ratée en attente : chaque erreur de duel revient deux jours plus tard, pour la réussir.'}</div>
         </div>
     </div>`;
-    boite.onclick = (ev) => surClic(ev, boite);
+    boite.onclick = o.surClic || ((ev) => surClic(ev, boite));
+}
+
+/**
+ * LA CARTE DE LA MANCHE, EN TÊTE DE « MA LIGUE » — la même phrase que le
+ * bandeau (ui/ligueMancheUI.js), pour qu'il la reconnaisse.
+ */
+export function carteDeManche(m) {
+    if (!m) return '';
+    if (m.attente) {
+        return `<div class="ligue-carte ligue-manche-carte" data-ligue-manche-carte>
+            <b>⚔ Manche ${m.numero}</b>
+            <div class="ligue-petit">👻 Ton adversaire sera le fantôme d'un camarade : il arrive dès qu'un duel est fini.</div>
+        </div>`;
+    }
+    if (!m.duelId) return '';
+    const qui = esc(m.fantome ? fantomeDe(m.adversaire) : m.adversaire);
+    if (m.joue) {
+        return `<div class="ligue-carte ligue-manche-carte ligue-manche-carte--joue" data-ligue-manche-carte>
+            <b>⚔ Manche ${m.numero} : duel joué contre ${qui}</b>
+            <button type="button" class="ligue-btn" data-ligue-voir="${esc(m.duelId)}">Voir</button>
+        </div>`;
+    }
+    return `<div class="ligue-carte ligue-manche-carte" data-ligue-manche-carte>
+        <b>⚔ Manche ${m.numero} : ton duel contre ${qui} est prêt</b>
+        <button type="button" class="ligue-btn ligue-btn--prim" data-ligue-jouer="${esc(m.duelId)}">Jouer</button>
+    </div>`;
+}
+
+/**
+ * JOUER LE DUEL DE MANCHE, depuis le bandeau — même sans être passé par « Ma
+ * ligue » : on lit d'abord son état, qui dit qui il est (le « 🔁 question de
+ * ton rappel » en dépend), puis le duel.
+ */
+export async function jouerLeDuelDeManche(duelId) {
+    try {
+        if (!dernier) dernier = await apiEleve('/ligue', { action: 'etat' });
+        const r = await apiEleve('/ligue', { action: 'duel', duelId });
+        await jouerLeDuel(r.duel);
+    } catch (e) {
+        showToast(raison(e, 'Le serveur n\'a pas répondu. Réessaie dans un moment.'), 'error', 4500);
+    }
+    if (boiteOuverte && boiteOuverte.isConnected) ouvrirMaLigue(boiteOuverte);
 }
 
 function ligneAdversaire(a) {
@@ -244,26 +307,33 @@ function enonceHtml(item) {
  * JOUE UN DUEL, puis montre son résultat. Si l'élève l'a déjà joué, on va
  * droit au résultat : un duel ne se rejoue pas.
  */
-export async function jouerLeDuel(duel) {
+export async function jouerLeDuel(duel, o = {}) {
     if (!duel) return;
-    if (duel.moi) { await montrerLeResultat(duel); return; }
-    const moiId = dernier && dernier.moi ? dernier.moi.id : '';
+    if (duel.moi) { await montrerLeResultat(duel, o); return; }
+    const appel = o.appel || apiEleve;
+    const moiId = o.moiId !== undefined ? o.moiId : (dernier && dernier.moi ? dernier.moi.id : '');
     const serie = duel.serie || [];
     const adv = duel.adversaire || {};
     const fantome = duel.lui || null;
     const notion = titreDeLaNotion(duel.notion);
+    // CONTRE UN FANTÔME (duel de manche, nombre impair) : ses ✓ et ✗ sont ceux
+    // d'un camarade dans cette manche. On le dit, et seule ta cote bougera.
+    const nomAdv = duel.fantome ? `👻 ${esc(adv.prenom)}` : esc(adv.prenom);
+    const ligneFantome = duel.fantome && fantome
+        ? `👻 Tu joues contre ${esc(fantomeDe(adv.prenom))} : ses réponses de cette manche, <b>${fantome.bonnes} sur ${QUESTIONS_PAR_DUEL}</b>`
+        : fantome ? `👻 ${esc(adv.prenom)} a déjà joué : <b>${fantome.bonnes} sur ${QUESTIONS_PAR_DUEL}</b>`
+            : o.direct ? `${esc(adv.prenom)} joue en même temps que toi.`
+                : `${esc(adv.prenom)} jouera de son côté : le plus de bonnes réponses gagne, puis le plus rapide.`;
     const v = voile(`
         <div class="ligue-barre"><span>Duel · ${esc(notion)}</span><span class="ligue-petit" data-q>Q 1 / ${QUESTIONS_PAR_DUEL}</span></div>
         <div class="ligue-vs">
             <div class="ligue-j"><span class="ligue-av ligue-av--moi">${initiales('Toi')}</span>Toi
                 <div class="ligue-pastilles" data-moi>${pastilles([])}</div></div>
             <div class="ligue-vs-mot">VS</div>
-            <div class="ligue-j"><span class="ligue-av ${teinte(adv.id)}">${initiales(adv.prenom)}</span>${esc(adv.prenom)}
+            <div class="ligue-j"><span class="ligue-av ${teinte(adv.id)}">${initiales(adv.prenom)}</span>${nomAdv}
                 <div class="ligue-pastilles" data-lui>${pastilles([])}</div></div>
         </div>
-        <div class="ligue-fantome" data-fantome>${fantome
-            ? `👻 ${esc(adv.prenom)} a déjà joué : <b>${fantome.bonnes} sur ${QUESTIONS_PAR_DUEL}</b>`
-            : `${esc(adv.prenom)} jouera de son côté : le plus de bonnes réponses gagne, puis le plus rapide.`}</div>
+        <div class="ligue-fantome" data-fantome>${ligneFantome}</div>
         <div class="ligue-temps"><span data-temps>0,0 s</span></div>
         <div class="ligue-tag-place"><span class="ligue-tag" data-rappel hidden>🔁 question de ton rappel</span></div>
         <div class="ligue-question" data-question></div>
@@ -275,9 +345,26 @@ export async function jouerLeDuel(duel) {
     const reponses = [];
     let ms = 0;
     const debut = performance.now();
+    // L'ADVERSAIRE QUI JOUE EN MÊME TEMPS — la démo seule s'en sert : ses ✓ et
+    // ✗ tombent à son rythme (`instants`, en ms depuis le départ),
+    // indépendamment des réponses du joueur. `o.direct` est l'adversaire, ou
+    // une fonction qui le donne pour CE duel (la revanche en a un autre).
+    const direct = typeof o.direct === 'function' ? o.direct(duel) : (o.direct || null);
+    let vusDirect = -1;
     const montre = setInterval(() => {
         const t = el('[data-temps]');
-        if (t) t.textContent = `${((performance.now() - debut) / 1000).toFixed(1).replace('.', ',')} s`;
+        const ecoule = performance.now() - debut;
+        if (t) t.textContent = `${(ecoule / 1000).toFixed(1).replace('.', ',')} s`;
+        if (direct) {
+            const k = direct.instants.filter(x => ecoule >= x).length;
+            if (k !== vusDirect) {
+                vusDirect = k;
+                el('[data-lui]').innerHTML = pastilles(direct.reponses, k);
+                el('[data-fantome]').textContent = k >= QUESTIONS_PAR_DUEL
+                    ? `${adv.prenom} a fini : ${direct.reponses.filter(r => r.juste).length} sur ${QUESTIONS_PAR_DUEL}`
+                    : `${adv.prenom} joue en même temps que toi : question ${k + 1} sur ${QUESTIONS_PAR_DUEL}`;
+            }
+        }
     }, 100);
 
     for (let i = 0; i < serie.length && i < QUESTIONS_PAR_DUEL; i++) {
@@ -350,11 +437,11 @@ export async function jouerLeDuel(duel) {
     let rendu = null;
     for (let essai = 0; essai < 5 && !rendu; essai++) {
         try {
-            rendu = (await apiEleve('/ligue', { action: 'resultat', duelId: duel.id, bonnes, ms: Math.round(ms), reponses })).duel;
+            rendu = (await appel('/ligue', { action: 'resultat', duelId: duel.id, bonnes, ms: Math.round(ms), reponses })).duel;
         } catch (e) {
             const c = codeHttp(e);
             if (c === 409 || c === 410) {
-                try { rendu = (await apiEleve('/ligue', { action: 'duel', duelId: duel.id })).duel; } catch (x) { /* on réessaie */ }
+                try { rendu = (await appel('/ligue', { action: 'duel', duelId: duel.id })).duel; } catch (x) { /* on réessaie */ }
                 if (c === 410) showToast(raison(e, 'Ce duel a expiré.'), 'error', 4500);
             } else {
                 await dormir(1500);
@@ -362,7 +449,9 @@ export async function jouerLeDuel(duel) {
         }
     }
     v.remove();
-    try { rafraichirSeance(); } catch (e) { /* le battement suivant le dira */ }
+    if (!o.appel) {
+        try { rafraichirSeance(); } catch (e) { /* le battement suivant le dira */ }
+    }
     if (!rendu) {
         showToast('Ton duel n\'a pas pu partir : vérifie la connexion, il sera à rejouer.', 'error', 5000);
         return;
@@ -370,7 +459,7 @@ export async function jouerLeDuel(duel) {
     // CE QUE L'ÉLÈVE A FAIT, ICI, gagne sur ce que dit un serveur qui aurait
     // tout perdu : on garde ses réponses pour le récapitulatif.
     if (!rendu.moi) rendu.moi = { bonnes, ms: Math.round(ms), reponses };
-    await montrerLeResultat(rendu);
+    await montrerLeResultat(rendu, o);
 }
 
 /* ────────────────────────────────────────────────── ③ Le résultat ─── */
@@ -384,9 +473,12 @@ export async function jouerLeDuel(duel) {
  * présente sur les 139 exercices à propositions du catalogue — mesuré). Quand
  * elle manque, on dit où revoir la notion plutôt que de laisser un vide.
  */
-export function montrerLeResultat(duel) {
+export function montrerLeResultat(duel, o = {}) {
     return new Promise((resolve) => {
-        const adv = (duel && duel.adversaire) || {};
+        const adv0 = (duel && duel.adversaire) || {};
+        // CONTRE UN FANTÔME, on nomme le fantôme, pas le camarade : « Le
+        // fantôme d'Inès gagne 5 à 3 ». Inès n'a rien joué de plus.
+        const adv = duel.fantome ? { ...adv0, prenom: fantomeDe(adv0.prenom) } : adv0;
         const moi = duel.moi || { bonnes: 0, reponses: [] };
         const lui = duel.lui;
         let titre, sous = '';
@@ -394,12 +486,16 @@ export function montrerLeResultat(duel) {
             titre = `Tu as fait ${moi.bonnes} sur ${QUESTIONS_PAR_DUEL}`;
             sous = `En attente de ${esc(adv.prenom)}`;
         } else if (duel.gagne === 'moi') {
-            titre = `Tu gagnes ${moi.bonnes} à ${lui.bonnes}`;
+            // À ÉGALITÉ DE BONNES RÉPONSES, C'EST LE TEMPS QUI A DÉPARTAGÉ, et on
+            // le dit : « Tu gagnes 4 à 4 » se lisait comme une erreur (vu sur la
+            // démo, où la moitié des duels finissent ainsi).
+            titre = `Tu gagnes ${moi.bonnes} à ${lui.bonnes}${moi.bonnes === lui.bonnes ? ', au temps' : ''}`;
         } else if (duel.gagne === 'lui') {
-            titre = `${esc(adv.prenom)} gagne ${lui.bonnes} à ${moi.bonnes}`;
+            titre = `${esc(majuscule(adv.prenom))} gagne ${lui.bonnes} à ${moi.bonnes}${moi.bonnes === lui.bonnes ? ', au temps' : ''}`;
         } else {
             titre = `Match nul, ${moi.bonnes} à ${lui.bonnes}`;
         }
+        if (duel.fantome && lui) sous = `Contre ${esc(adv.prenom)} : seule ta cote bouge.`;
         if (lui && moi.bonnes === lui.bonnes && duel.gagne !== 'nul') {
             sous = `Départagés au temps : ${(moi.ms / 1000).toFixed(1).replace('.', ',')} s contre ${(lui.ms / 1000).toFixed(1).replace('.', ',')} s`;
         }
@@ -450,7 +546,7 @@ export function montrerLeResultat(duel) {
         const fermer = () => { v.remove(); resolve(); };
         v.querySelector('[data-ligue-fermer]').onclick = fermer;
         const entr = v.querySelector('[data-ligue-entr]');
-        if (entr) entr.onclick = async () => { v.remove(); await sEntrainer({ ...rev, adversaire: rev.adversaire || adv }); resolve(); };
+        if (entr) entr.onclick = async () => { v.remove(); await sEntrainer({ ...rev, adversaire: rev.adversaire || adv }, o); resolve(); };
     });
 }
 
@@ -491,7 +587,8 @@ function etapes(serie) {
  * suivante (une graine neuve à chaque fois) et refuse deux réponses à moins de
  * 1,2 s l'une de l'autre : on attend donc ce délai avant d'envoyer.
  */
-export function sEntrainer(rev) {
+export function sEntrainer(rev, o = {}) {
+    const appel = o.appel || apiEleve;
     return new Promise((resolve) => {
         let etat = rev;
         const adv = (rev && rev.adversaire) || {};
@@ -518,9 +615,9 @@ export function sEntrainer(rev) {
             el('[data-apres]').innerHTML = `<button type="button" class="ligue-btn ligue-btn--vert ligue-btn--large" data-ligue-go>Revanche contre ${esc(adv.prenom)}</button>`;
             el('[data-ligue-go]').onclick = async () => {
                 try {
-                    const r = await apiEleve('/ligue', { action: 'revanche', revancheId: etat.id });
+                    const r = await appel('/ligue', { action: 'revanche', revancheId: etat.id });
                     v.remove();
-                    await jouerLeDuel(r.duel);
+                    await jouerLeDuel(r.duel, o);
                 } catch (e) {
                     showToast(raison(e, 'La revanche n\'a pas pu se lancer.'), 'error', 4500);
                     v.remove();
@@ -563,7 +660,7 @@ export function sEntrainer(rev) {
                 let r = null;
                 for (let essai = 0; essai < 3 && !r; essai++) {
                     try {
-                        r = await apiEleve('/ligue', { action: 'entrainement', revancheId: etat.id, question: spec.n, juste });
+                        r = await appel('/ligue', { action: 'entrainement', revancheId: etat.id, question: spec.n, juste });
                     } catch (err) {
                         if (codeHttp(err) === 429) await dormir(1300);
                         else if (essai === 2) showToast(raison(err, 'Le serveur n\'a pas répondu.'), 'error', 4000);

@@ -152,23 +152,121 @@ export function vainqueur(a, b) {
 }
 
 /**
+ * UN TIRAGE QUI SE REJOUE : FNV-1a sur 32 bits, octet par octet (UTF-8).
+ *
+ * Écrit pour rendre EXACTEMENT le même nombre que `ligueBrassage` en PHP — le
+ * serveur vérifie qu'on défie bien l'un des trois proposés, il doit donc tirer
+ * les mêmes. `Math.imul` et `>>> 0` tiennent le calcul sur 32 bits non signés,
+ * comme le `& 0xffffffff` de l'autre côté.
+ */
+export function brassage(texte) {
+    let h = 0x811c9dc5;
+    for (const o of new TextEncoder().encode(String(texte))) {
+        h = Math.imul(h ^ o, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+}
+
+/** « 2026-12-16 » : le jour d'une date, à l'heure locale. */
+export function jourDe(date = new Date()) {
+    const d = date instanceof Date ? date : new Date(date);
+    const z = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
+}
+
+const cmpId = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+
+/**
  * LES ADVERSAIRES À SA MESURE : les camarades de cote la plus proche.
  *
- * À ÉCART ÉGAL, L'ORDRE EST FIXE (par identifiant) et non tiré au sort : le
- * serveur vérifie qu'on défie bien l'un d'eux, et il doit trouver les mêmes
- * trois que l'écran.
+ * À ÉCART ÉGAL, UN TIRAGE PROPRE À CHAQUE ÉLÈVE ET À CHAQUE JOUR. Rémy : « je
+ * suis souvent en salle informatique avec 15 ou 25 élèves ». Au premier cours
+ * toutes les cotes valent 1 000 : départagés par l'identifiant, comme au
+ * premier lot, les vingt-cinq voyaient les MÊMES trois camarades — MESURÉ,
+ * 4 élèves distincts dans l'union des vingt-cinq listes. Le tirage dépend de
+ * (moi, lui, jour) : deux élèves n'ont pas la même liste, et un élève qui
+ * recharge sa page dans la journée retrouve la sienne. Le serveur fait le même
+ * tirage (`ligueALaMesure`) : il vérifie qu'on défie l'un des trois.
  *
  * @param {{id:string, cote:number}} moi
  * @param {Array<{id:string, cote:number}>} autres
  * @param {number} [n]
+ * @param {string} [jour]  « AAAA-MM-JJ » ; celui du serveur quand on compare
  */
-export function adversairesALaMesure(moi, autres, n = ADVERSAIRES) {
+export function adversairesALaMesure(moi, autres, n = ADVERSAIRES, jour = jourDe()) {
     const c = Number(moi && moi.cote) || COTE_DEPART;
+    const moiId = (moi && moi.id) || '';
     return (autres || [])
-        .filter(x => x && x.id && x.id !== (moi && moi.id))
-        .map(x => ({ ...x, ecart: Math.abs((Number(x.cote) || COTE_DEPART) - c) }))
-        .sort((x, y) => x.ecart - y.ecart || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0))
-        .slice(0, n);
+        .filter(x => x && x.id && x.id !== moiId)
+        .map(x => ({ ...x, ecart: Math.abs((Number(x.cote) || COTE_DEPART) - c),
+            tirage: brassage(`${moiId}|${x.id}|${jour}`) }))
+        .sort((x, y) => x.ecart - y.ecart || x.tirage - y.tirage || cmpId(x.id, y.id))
+        .slice(0, n)
+        .map(({ tirage, ...x }) => x);
+}
+
+/** La clé d'une paire, dans un sens ou dans l'autre. */
+export function cleDePaire(x, y) {
+    return x < y ? `${x}|${y}` : `${y}|${x}`;
+}
+
+/**
+ * LES PAIRES D'UNE MANCHE — « Lancer une manche », pour toute la salle.
+ *
+ * Rémy : « je suis souvent en salle informatique avec 15 ou 25 élèves. Je peux
+ * lancer une ligue avec tout le monde ? ». Le serveur apparie d'un coup ceux
+ * qui sont EN LIGNE (le même critère que l'écran du direct) :
+ *
+ *   · PAR COTE PROCHE : on trie par cote, et l'on prend 1-2, 3-4… Les égalités
+ *     (tout le monde à 1 000 au premier cours) sont départagées par un tirage
+ *     du jour, sans quoi ce seraient toujours les mêmes paires ;
+ *   · ON ÉVITE DE REMETTRE ENSEMBLE ceux qui viennent de s'affronter à la
+ *     manche précédente : à cotes égales, le tirage du jour redonnerait
+ *     exactement les mêmes paires. Chacun prend le premier libre qui n'est pas
+ *     son adversaire d'avant ; puis on RÉPARE une paire répétée en l'échangeant
+ *     avec une autre, quand un échange existe. Quand rien ne l'évite (deux
+ *     élèves en ligne), la paire se rejoue : mieux vaut un duel qu'aucun ;
+ *   · NOMBRE IMPAIR : le dernier (la plus petite cote) reste seul — il jouera
+ *     contre le fantôme d'un camarade, voir `ligueFantome` au serveur. Pas
+ *     deux fois de suite le même quand on peut l'éviter : celui qui était seul
+ *     à la manche d'avant cède sa place au suivant.
+ *
+ * @param {Array<{id:string, cote:number}>} joueurs  les élèves en ligne
+ * @param {{jour?:string, evite?:Array<[string,string]>, dejaSeul?:string|null}} [o]
+ * @returns {{paires:Array<[string,string]>, seul:string|null}}
+ */
+export function apparierLaManche(joueurs, o = {}) {
+    const jour = o.jour || '';
+    const evite = new Set((o.evite || []).map(([x, y]) => cleDePaire(x, y)));
+    const interdite = (x, y) => evite.has(cleDePaire(x, y));
+    const l = (joueurs || []).filter(x => x && x.id)
+        .map(x => ({ id: String(x.id), cote: Number(x.cote) || COTE_DEPART, tirage: brassage(`${x.id}|${jour}`) }))
+        .sort((x, y) => y.cote - x.cote || x.tirage - y.tirage || cmpId(x.id, y.id));
+    let seul = null;
+    if (l.length % 2) {
+        let k = l.length - 1;
+        if (o.dejaSeul && l[k].id === o.dejaSeul && l.length > 1) k--;
+        seul = l.splice(k, 1)[0].id;
+    }
+    const libres = l.map(x => x.id);
+    const paires = [];
+    while (libres.length >= 2) {
+        const a = libres.shift();
+        let j = libres.findIndex(b => !interdite(a, b));
+        if (j < 0) j = 0;
+        paires.push([a, libres.splice(j, 1)[0]]);
+    }
+    for (let i = 0; i < paires.length; i++) {
+        if (!interdite(paires[i][0], paires[i][1])) continue;
+        for (let k = 0; k < paires.length; k++) {
+            if (k === i) continue;
+            const [a, b] = paires[i];
+            const [c, d] = paires[k];
+            if (!interdite(a, c) && !interdite(b, d)) { paires[i] = [a, c]; paires[k] = [b, d]; break; }
+            if (!interdite(a, d) && !interdite(b, c)) { paires[i] = [a, d]; paires[k] = [b, c]; break; }
+        }
+    }
+    return { paires, seul };
 }
 
 /**
@@ -233,6 +331,12 @@ export function quatreChoix(choices) {
     const garde = tous.slice(0, 3);
     garde.splice(bonne % 4, 0, tous[bonne]);
     return garde;
+}
+
+/** « le fantôme d'Inès », « le fantôme de Tom » — l'élision devant une voyelle. */
+export function fantomeDe(prenom) {
+    const p = String(prenom || '').trim();
+    return `le fantôme ${/^[aeiouyhàâäéèêëîïôöûüœ]/i.test(p) ? "d'" : 'de '}${p}`;
 }
 
 /** « 1 240 » : les cotes s'écrivent avec l'espace des milliers, comme au mur. */

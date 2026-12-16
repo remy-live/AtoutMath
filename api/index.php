@@ -2053,14 +2053,22 @@ function handleTeacherClass(): void
     // `intervenirDansLeJeu`. Un refus n'est pas une panne : il dit pourquoi.
     // ── LA LIGUE DE LA CLASSE (api/lib/ligue.php) ─────────────────────────
     //
-    // DEUX GESTES DU PROFESSEUR, et deux seulement : l'allumer en choisissant
-    // ses notions, et regarder le mur. Tout le reste se joue entre élèves.
+    // DEUX GESTES DU PROFESSEUR au premier lot : l'allumer en choisissant ses
+    // notions, et regarder le mur ; les défis libres se jouent entre élèves.
     // `ligueReglages` sans `active` ni `notions` LIT les réglages : l'écran
     // les demande en ouvrant l'onglet, avec la même route.
     if ($action === 'ligueReglages') {
         $lu = (array_key_exists('active', $body) || array_key_exists('notions', $body))
             ? ligueEcrireReglages($classe['id'], $body) : ligueReglages($classe['id']);
         respond(['ok' => true, 'ligue' => $lu]);
+    }
+    // ET UN TROISIÈME, DEPUIS LE LOT 2 : LA MANCHE. Rémy : « je suis souvent en
+    // salle informatique avec 15 ou 25 élèves. Je peux lancer une ligue avec
+    // tout le monde ? ». `quoi` : 'lancer', 'terminer', ou rien pour LIRE
+    // l'avancement. Un refus (personne en ligne, une manche déjà en cours) n'est
+    // pas une panne : il revient dans `dit`, et l'écran le montre.
+    if ($action === 'ligueManche') {
+        respond(['ok' => true] + ligueMancheDuProfesseur($classe, $body));
     }
     if ($action === 'ligueMur') {
         respond(['ok' => true, 'classe' => $classe['name'], 'ligue' => ligueReglages($classe['id'])]

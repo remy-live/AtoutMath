@@ -94,22 +94,105 @@ function ligueVainqueur(int $ba, int $ma, int $bb, int $mb): string
     return 'nul';
 }
 
+/** FNV-1a sur 32 bits, octet par octet : le même nombre que `brassage` en JS. */
+function ligueBrassage(string $t): int
+{
+    $h = 0x811c9dc5;
+    $n = strlen($t);
+    for ($i = 0; $i < $n; $i++) {
+        $h = (($h ^ ord($t[$i])) * 0x01000193) & 0xffffffff;
+    }
+    return $h;
+}
+
+/** Le jour du serveur, « AAAA-MM-JJ » : la graine du tirage du jour. */
+function ligueJour(): string
+{
+    return date('Y-m-d');
+}
+
 /**
- * Les n camarades de cote la plus proche ; à écart égal, par identifiant —
- * l'ordre exact de `adversairesALaMesure` côté écran.
+ * Les n camarades de cote la plus proche ; à écart égal, un TIRAGE PROPRE À
+ * CET ÉLÈVE ET À CE JOUR (voir `adversairesALaMesure` côté écran, qui dit
+ * pourquoi : au premier cours, les vingt-cinq voyaient les mêmes trois).
  *
  * @param array $autres [['id' => …, 'cote' => …], …]
  */
-function ligueALaMesure(string $moiId, int $maCote, array $autres, int $n = LIGUE_ADVERSAIRES): array
+function ligueALaMesure(string $moiId, int $maCote, array $autres, int $n = LIGUE_ADVERSAIRES,
+                        ?string $jour = null): array
 {
+    $jour = $jour ?? ligueJour();
     $l = [];
     foreach ($autres as $x) {
         if (($x['id'] ?? '') === '' || $x['id'] === $moiId) continue;
         $x['ecart'] = abs((int) $x['cote'] - $maCote);
+        $x['tirage'] = ligueBrassage($moiId . '|' . $x['id'] . '|' . $jour);
         $l[] = $x;
     }
-    usort($l, fn ($x, $y) => [$x['ecart'], $x['id']] <=> [$y['ecart'], $y['id']]);
-    return array_slice($l, 0, $n);
+    usort($l, fn ($x, $y) => [$x['ecart'], $x['tirage'], $x['id']] <=> [$y['ecart'], $y['tirage'], $y['id']]);
+    return array_map(function ($x) { unset($x['tirage']); return $x; }, array_slice($l, 0, $n));
+}
+
+function ligueCleDePaire(string $x, string $y): string
+{
+    // `strcmp` et non `<` : PHP compare en NOMBRES deux chaînes qui en ont
+    // l'air, JavaScript jamais.
+    return strcmp($x, $y) < 0 ? "$x|$y" : "$y|$x";
+}
+
+/**
+ * LES PAIRES D'UNE MANCHE — miroir exact de `apparierLaManche` (js/core/ligue.js),
+ * qui explique la règle : par cote, égalités au tirage du jour, sans remettre
+ * ensemble ceux de la manche d'avant quand on peut l'éviter, et le dernier seul
+ * quand le nombre est impair.
+ *
+ * @param array $joueurs [['id' => …, 'cote' => …], …]
+ * @param array $evite   [[x, y], …] les paires de la manche précédente
+ * @return array ['paires' => [[a, b], …], 'seul' => id|null]
+ */
+function ligueApparier(array $joueurs, string $jour, array $evite = [], ?string $dejaSeul = null): array
+{
+    $interdites = [];
+    foreach ($evite as $p) $interdites[ligueCleDePaire((string) $p[0], (string) $p[1])] = true;
+    $interdite = fn (string $x, string $y) => isset($interdites[ligueCleDePaire($x, $y)]);
+    $l = [];
+    foreach ($joueurs as $x) {
+        if (($x['id'] ?? '') === '') continue;
+        $l[] = ['id' => (string) $x['id'], 'cote' => (int) ($x['cote'] ?? LIGUE_COTE_DEPART),
+                'tirage' => ligueBrassage($x['id'] . '|' . $jour)];
+    }
+    usort($l, fn ($x, $y) => [$y['cote'], $x['tirage'], $x['id']] <=> [$x['cote'], $y['tirage'], $y['id']]);
+    $seul = null;
+    if (count($l) % 2) {
+        $k = count($l) - 1;
+        if ($dejaSeul !== null && $l[$k]['id'] === $dejaSeul && count($l) > 1) $k--;
+        $seul = $l[$k]['id'];
+        array_splice($l, $k, 1);
+    }
+    $libres = array_column($l, 'id');
+    $paires = [];
+    while (count($libres) >= 2) {
+        $a = array_shift($libres);
+        $j = 0;
+        foreach ($libres as $i => $b) {
+            if (!$interdite($a, $b)) { $j = $i; break; }
+        }
+        $b = $libres[$j];
+        array_splice($libres, $j, 1);
+        $paires[] = [$a, $b];
+    }
+    $n = count($paires);
+    for ($i = 0; $i < $n; $i++) {
+        if (!$interdite($paires[$i][0], $paires[$i][1])) continue;
+        for ($k = 0; $k < $n; $k++) {
+            if ($k === $i) continue;
+            [$a, $b] = $paires[$i];
+            [$c, $d] = $paires[$k];
+            if (!$interdite($a, $c) && !$interdite($b, $d)) { $paires[$i] = [$a, $c]; $paires[$k] = [$b, $d]; break; }
+            if (!$interdite($a, $d) && !$interdite($b, $c)) { $paires[$i] = [$a, $d]; $paires[$k] = [$b, $c]; break; }
+        }
+    }
+    return ['paires' => $paires, 'seul' => $seul];
 }
 
 /** La série : cinq specs, et les rappels glissés à la 2ᵉ puis à la 4ᵉ place. */
@@ -236,10 +319,14 @@ function ligueRevancheEnCours(string $perdant, string $gagnant): ?array
     return $l ?: null;
 }
 
-/** Le duel encore ouvert entre ces deux-là, dans un sens ou dans l'autre. */
+/**
+ * Le duel encore ouvert entre ces deux-là, dans un sens ou dans l'autre. UN
+ * DUEL CONTRE UN FANTÔME N'EN EST PAS UN : le camarade dont on rejoue les
+ * réponses n'y joue pas, et « Défier » ne doit pas le lui rendre.
+ */
 function ligueDuelOuvertEntre(string $x, string $y): ?array
 {
-    $l = lireUne("SELECT * FROM ligue_duels WHERE statut = 'ouvert'
+    $l = lireUne("SELECT * FROM ligue_duels WHERE statut = 'ouvert' AND fantome_de IS NULL
                     AND ((a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?)) LIMIT 1", [$x, $y, $y, $x]);
     return $l ?: null;
 }
@@ -248,7 +335,8 @@ function ligueDuelOuvertEntre(string $x, string $y): ?array
  * CRÉER UN DUEL — le serveur tire la notion et la graine, et glisse jusqu'à
  * une question de rappel échue de CHACUN des deux joueurs.
  */
-function ligueCreerDuel(array $classe, string $aId, string $bId, ?string $revancheDe = null): array
+function ligueCreerDuel(array $classe, string $aId, string $bId, ?string $revancheDe = null,
+                        ?string $mancheId = null, ?int $expire = null): array
 {
     $reglages = ligueReglages($classe['id']);
     if (!$reglages['notions']) fail(400, 'sans_notion', 'Ton professeur n\'a pas encore choisi les notions de la ligue.');
@@ -264,10 +352,10 @@ function ligueCreerDuel(array $classe, string $aId, string $bId, ?string $revanc
         if ($r) $rappels[] = $r;
     }
     $serie = ligueComposerSerie($notion, $graine, $rappels);
-    db()->prepare('INSERT INTO ligue_duels (id, class_id, a_id, b_id, notion, serie, cree, expire, statut, revanche_de)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        ->execute([$id, $classe['id'], $aId, $bId, $notion, json_encode($serie), $now, $now + LIGUE_DUREE_S,
-                   'ouvert', $revancheDe]);
+    db()->prepare('INSERT INTO ligue_duels (id, class_id, a_id, b_id, notion, serie, cree, expire, statut, revanche_de, manche_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute([$id, $classe['id'], $aId, $bId, $notion, json_encode($serie), $now, $expire ?? $now + LIGUE_DUREE_S,
+                   'ouvert', $revancheDe, $mancheId]);
     foreach ($rappels as $r) {
         db()->prepare('UPDATE ligue_rappels SET place_dans = ? WHERE id = ?')->execute([$id, $r['id']]);
     }
@@ -353,13 +441,21 @@ function ligueFinaliser(string $duelId): void
     $sa = $qui === 'a' ? 1.0 : ($qui === 'b' ? 0.0 : 0.5);
     $delta = ligueDeltaElo($ca, $cb, $sa);
     $gagnant = $qui === 'a' ? $d['a_id'] : ($qui === 'b' ? $d['b_id'] : null);
+    // CONTRE UN FANTÔME, LE DUEL NE COMPTE QUE POUR CELUI QUI L'A JOUÉ : le
+    // camarade dont on a repris les réponses n'a rien joué de plus, sa cote ne
+    // bouge pas, et il ne doit pas de revanche à un duel qu'il n'a pas vu.
+    $fantome = !empty($d['fantome_de']);
+    $deltaB = $fantome ? 0 : -$delta;
     $s = db()->prepare("UPDATE ligue_duels SET statut = 'fini', vainqueur = ?, delta_a = ?, delta_b = ?, fini = ?
                          WHERE id = ? AND statut = 'ouvert'");
-    $s->execute([$gagnant, $delta, -$delta, time(), $duelId]);
+    $s->execute([$gagnant, $delta, $deltaB, time(), $duelId]);
     if ($s->rowCount() !== 1) return;
     db()->prepare('UPDATE ligue_joueurs SET cote = cote + ?, duels = duels + 1 WHERE id = ?')->execute([$delta, $d['a_id']]);
-    db()->prepare('UPDATE ligue_joueurs SET cote = cote + ?, duels = duels + 1 WHERE id = ?')->execute([-$delta, $d['b_id']]);
+    if (!$fantome) {
+        db()->prepare('UPDATE ligue_joueurs SET cote = cote + ?, duels = duels + 1 WHERE id = ?')->execute([$deltaB, $d['b_id']]);
+    }
     if ($gagnant === null) return;
+    if ($fantome && $gagnant === $d['a_id']) return;
 
     // LA REVANCHE SE MÉRITE, SUR LA NOTION DE SA PREMIÈRE QUESTION RATÉE. Celui
     // qui a perdu au temps sans erreur s'entraîne sur la notion du duel.
@@ -426,6 +522,10 @@ function ligueDuelVue(array $d, string $moiId, array $joueurs): array
         'delta' => $d['statut'] === 'fini' ? (int) $d['delta_' . $moi] : null,
         'expire' => (int) $d['expire'], 'revancheDe' => $d['revanche_de'],
         'revanche' => $rev,
+        // UN DUEL DE MANCHE, et CONTRE UN FANTÔME : l'écran le dit (« 👻 le
+        // fantôme d'Inès ») plutôt que de laisser croire qu'Inès joue.
+        'mancheId' => $d['manche_id'] ?? null,
+        'fantome' => !empty($d['fantome_de']),
     ];
 }
 
@@ -454,7 +554,9 @@ function ligueEtat(array $eleve): array
         if (isset($joueurs[$r['gagnant_id']])) $revanches[] = ligueRevancheVue($r, $joueurs);
     }
 
-    $q = db()->prepare("SELECT * FROM ligue_duels WHERE class_id = ? AND (a_id = ? OR b_id = ?)
+    // LE CAMARADE DONT ON A REPRIS LE FANTÔME ne voit pas ce duel : il ne l'a
+    // ni lancé ni joué, et un « en attente » qu'il n'a pas demandé l'égarerait.
+    $q = db()->prepare("SELECT * FROM ligue_duels WHERE class_id = ? AND (a_id = ? OR (b_id = ? AND fantome_de IS NULL))
                           AND (statut = 'ouvert' OR (statut = 'fini' AND fini >= ?)) ORDER BY cree DESC LIMIT 30");
     $q->execute([$classId, $eleve['id'], $eleve['id'], time() - 7 * 86400]);
     $ouverts = []; $finis = [];
@@ -473,6 +575,7 @@ function ligueEtat(array $eleve): array
         'adversaires' => $adversaires, 'revanches' => $revanches,
         'duels' => $ouverts, 'recents' => $finis,
         'rappels' => ['attente' => (int) ($r['n'] ?? 0), 'echus' => (int) ($r['echus'] ?? 0)],
+        'manche' => ligueMancheDeLEleve($classId, (string) $eleve['id']),
         'maintenant' => time(),
     ];
 }
@@ -490,12 +593,264 @@ function liguePourLeBattement(array $eleve): ?array
         $n = lireUne("SELECT COUNT(*) n FROM ligue_duels WHERE statut = 'ouvert' AND expire >= ?
                         AND ((a_id = ? AND a_joue IS NULL) OR (b_id = ? AND b_joue IS NULL))",
             [time(), $eleve['id'], $eleve['id']]);
-        return ['active' => true, 'aJouer' => (int) ($n['n'] ?? 0)];
+        // LA MANCHE EN COURS, quand il y joue : c'est ce qui fait arriver son
+        // duel sur son écran sans qu'il recharge — voir ui/ligueMancheUI.js.
+        return ['active' => true, 'aJouer' => (int) ($n['n'] ?? 0),
+                'manche' => ligueMancheDeLEleve((string) $eleve['class_id'], (string) $eleve['id'])];
     } catch (Throwable $t) {
         // UNE BASE PAS ENCORE MIGRÉE ne doit pas faire tomber le battement :
         // la ligue n'existe simplement pas encore pour elle.
         return null;
     }
+}
+
+// ── LA MANCHE : TOUTE LA SALLE D'UN COUP ────────────────────────────────────
+//
+// RÉMY : « je suis souvent en salle informatique avec 15 ou 25 élèves. Je peux
+// lancer une ligue avec tout le monde ? », « Pour l'instant, Atout Math ne sert
+// qu'en cours », « je travaille par demi groupe ». Puis, pour les trois points
+// proposés : « oui je pense qu'il faut faire cela ».
+//
+// AU PREMIER LOT, IL N'Y AVAIT RIEN À LANCER : les élèves se défiaient entre
+// eux. C'est vrai hors du cours ; en cours, le défi libre laisse vingt-cinq
+// élèves chercher leur adversaire, et trois d'entre eux en recevoir dix. La
+// manche est le geste du professeur : UN clic, et chacun reçoit SON duel.
+//
+//   · SEULS LES ÉLÈVES EN LIGNE sont appariés — le demi-groupe resté chez lui
+//     ne doit pas recevoir un duel qu'il ne jouera pas, ni faire attendre un
+//     camarade. Le critère est celui de l'écran du direct (« en ligne » :
+//     vu dans les quatre-vingt-dix dernières secondes, `EN_LIGNE_SECONDES`
+//     dans js/core/espaceProf.js), et non celui du tournoi (deux minutes) :
+//     ce que le professeur VOIT en ligne doit être ce qui est apparié ;
+//   · LE NOMBRE IMPAIR : le dernier joue contre LE FANTÔME d'un camarade —
+//     la série et les réponses d'un duel déjà joué dans la manche. Il arrive au
+//     premier résultat ; d'ici là, son écran le dit ;
+//   · UNE SEULE MANCHE À LA FOIS, et elle se termine seule quand tout est
+//     joué — ou quand le professeur la termine : les duels non joués expirent
+//     alors SANS TOUCHER AUX COTES, comme au bout de 48 h ;
+//   · UNE MANCHE OUBLIÉE se ferme d'elle-même au bout de trois heures (une
+//     séance, largement) : sans quoi l'élève retrouverait la semaine suivante
+//     un bandeau « ton duel est prêt » d'un cours fini.
+
+const LIGUE_PRESENCE_S = 90;
+const LIGUE_MANCHE_S = 3 * 3600;
+
+/** Les élèves EN LIGNE de la classe : vus depuis 90 s, et non mis de côté. */
+function ligueEnLigne(string $classId): array
+{
+    $q = db()->prepare('SELECT id, last_seen_at, blocked FROM students WHERE class_id = ?');
+    $q->execute([$classId]);
+    $ids = [];
+    foreach ($q->fetchAll() as $e) {
+        $vu = instantDe($e['last_seen_at'] ?? null);
+        if (empty($e['blocked']) && $vu !== null && $vu >= time() - LIGUE_PRESENCE_S) $ids[] = (string) $e['id'];
+    }
+    return $ids;
+}
+
+function ligueManche(string $id): ?array
+{
+    $l = lireUne('SELECT * FROM ligue_manches WHERE id = ?', [$id]);
+    return $l ?: null;
+}
+
+/** La manche en cours de la classe — et celle qui a dépassé trois heures se ferme ici. */
+function ligueMancheEnCours(string $classId): ?array
+{
+    $m = lireUne('SELECT * FROM ligue_manches WHERE class_id = ? AND fini IS NULL ORDER BY numero DESC LIMIT 1', [$classId]);
+    if (!$m) return null;
+    if ((int) $m['cree'] < time() - LIGUE_MANCHE_S) {
+        ligueTerminerManche((string) $m['id']);
+        return null;
+    }
+    return $m;
+}
+
+/**
+ * TERMINER UNE MANCHE : les duels non joués expirent, sans toucher aux cotes
+ * (les questions de rappel qu'on y avait glissées retournent dans la file), et
+ * l'élève qui attendait son fantôme n'attend plus.
+ */
+function ligueTerminerManche(string $mancheId): void
+{
+    $q = db()->prepare("SELECT id FROM ligue_duels WHERE manche_id = ? AND statut = 'ouvert'");
+    $q->execute([$mancheId]);
+    foreach (array_column($q->fetchAll(), 'id') as $id) {
+        db()->prepare("UPDATE ligue_duels SET statut = 'expire' WHERE id = ? AND statut = 'ouvert'")->execute([$id]);
+        db()->prepare('UPDATE ligue_rappels SET place_dans = NULL WHERE place_dans = ?')->execute([$id]);
+    }
+    db()->prepare('UPDATE ligue_manches SET fini = ?, attente_id = NULL WHERE id = ? AND fini IS NULL')
+        ->execute([time(), $mancheId]);
+}
+
+/**
+ * LANCER UNE MANCHE. Rend ['ok' => bool, 'dit' => phrase] : un refus n'est pas
+ * une panne, il dit au professeur pourquoi.
+ */
+function ligueLancerManche(array $classe): array
+{
+    $classId = (string) $classe['id'];
+    $reglages = ligueReglages($classId);
+    if (!$reglages['active']) return ['ok' => false, 'dit' => 'Ouvrez d\'abord la ligue de cette classe.'];
+    if (!$reglages['notions']) return ['ok' => false, 'dit' => 'Cochez d\'abord au moins une notion : les duels y piochent leurs questions.'];
+    if (ligueMancheEnCours($classId)) return ['ok' => false, 'dit' => 'Une manche est déjà en cours : terminez-la d\'abord.'];
+    ligueExpirer($classId);
+    $joueurs = ligueJoueursDeLaClasse($classId);
+    $presents = [];
+    foreach (ligueEnLigne($classId) as $id) if (isset($joueurs[$id])) $presents[] = $joueurs[$id];
+    if (count($presents) < 2) {
+        return ['ok' => false, 'dit' => 'Il faut au moins deux élèves en ligne pour une manche ('
+            . count($presents) . ' en ce moment).'];
+    }
+    // LA MANCHE D'AVANT : ses paires à ne pas remettre, et celui qui était seul.
+    $avant = lireUne('SELECT * FROM ligue_manches WHERE class_id = ? ORDER BY numero DESC LIMIT 1', [$classId]);
+    $evite = [];
+    if ($avant) {
+        $q = db()->prepare('SELECT a_id, b_id FROM ligue_duels WHERE manche_id = ? AND fantome_de IS NULL');
+        $q->execute([$avant['id']]);
+        foreach ($q->fetchAll() as $p) $evite[] = [(string) $p['a_id'], (string) $p['b_id']];
+    }
+    $app = ligueApparier($presents, ligueJour(), $evite, $avant ? ($avant['seul_id'] ?? null) : null);
+
+    $id = uuidv4();
+    $now = time();
+    try {
+        db()->prepare('INSERT INTO ligue_manches (id, class_id, numero, cree, seul_id, attente_id) VALUES (?, ?, ?, ?, ?, ?)')
+            ->execute([$id, $classId, $avant ? (int) $avant['numero'] + 1 : 1, $now, $app['seul'], $app['seul']]);
+    } catch (Throwable $t) {
+        // L'INDEX D'UNICITÉ a refusé : un second clic, dans la même seconde,
+        // a lancé la même manche. Ce n'est pas une panne.
+        return ['ok' => false, 'dit' => 'Une manche est déjà en cours : terminez-la d\'abord.'];
+    }
+    foreach ($app['paires'] as [$a, $b]) {
+        ligueCreerDuel($classe, $a, $b, null, $id, $now + LIGUE_MANCHE_S);
+    }
+    if ($app['seul'] !== null) ligueCote($app['seul'], $classId);
+    return ['ok' => true, 'dit' => ''];
+}
+
+/**
+ * APRÈS UN RÉSULTAT DE MANCHE.
+ *
+ * LE FANTÔME : si un élève attend, il reçoit le fantôme de celui qui vient de
+ * rendre — la MÊME série, ses réponses (juste ou faux) et son temps. L'écriture
+ * est CONDITIONNELLE (`attente_id = ?`) : deux résultats dans la même seconde ne
+ * font qu'un fantôme.
+ *
+ * PUIS LA MANCHE SE TERMINE SEULE quand plus rien n'est ouvert ni attendu.
+ */
+function ligueApresUnResultat(string $mancheId, string $duelId, string $cote): void
+{
+    $m = ligueManche($mancheId);
+    if (!$m || $m['fini'] !== null) return;
+    $d = ligueDuel($duelId);
+    if ($d && empty($d['fantome_de']) && !empty($m['attente_id']) && $d[$cote . '_joue'] !== null) {
+        $seul = (string) $m['attente_id'];
+        $s = db()->prepare('UPDATE ligue_manches SET attente_id = NULL WHERE id = ? AND attente_id = ?');
+        $s->execute([$mancheId, $seul]);
+        if ($s->rowCount() === 1) {
+            $id = uuidv4();
+            $now = time();
+            db()->prepare('INSERT INTO ligue_duels (id, class_id, a_id, b_id, notion, serie, cree, expire, statut,
+                               b_bonnes, b_ms, b_reponses, b_joue, manche_id, fantome_de)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$id, $d['class_id'], $seul, $d[$cote . '_id'], $d['notion'], $d['serie'], $now,
+                           (int) $m['cree'] + LIGUE_MANCHE_S, 'ouvert',
+                           $d[$cote . '_bonnes'], $d[$cote . '_ms'], $d[$cote . '_reponses'], $now,
+                           $mancheId, $duelId]);
+        }
+    }
+    $m = ligueManche($mancheId);
+    $ouverts = lireUne("SELECT COUNT(*) n FROM ligue_duels WHERE manche_id = ? AND statut = 'ouvert'", [$mancheId]);
+    if ((int) ($ouverts['n'] ?? 0) === 0 && empty($m['attente_id'])) {
+        db()->prepare('UPDATE ligue_manches SET fini = ? WHERE id = ? AND fini IS NULL')->execute([time(), $mancheId]);
+    }
+}
+
+/**
+ * CE QUE L'ÉLÈVE SAIT DE LA MANCHE EN COURS — ou null s'il n'y joue pas.
+ *
+ * `duelId` : son duel ; `joue` : il l'a rendu ; `attente` : il attend le
+ * fantôme d'un camarade. Lu à chaque battement : deux lectures sur index.
+ */
+function ligueMancheDeLEleve(string $classId, string $eleveId): ?array
+{
+    $m = lireUne('SELECT * FROM ligue_manches WHERE class_id = ? AND fini IS NULL AND cree >= ?
+                   ORDER BY numero DESC LIMIT 1', [$classId, time() - LIGUE_MANCHE_S]);
+    if (!$m) return null;
+    $base = ['id' => $m['id'], 'numero' => (int) $m['numero']];
+    if (($m['attente_id'] ?? null) === $eleveId) {
+        return $base + ['duelId' => null, 'attente' => true, 'joue' => false, 'adversaire' => null, 'fantome' => false];
+    }
+    $d = lireUne("SELECT * FROM ligue_duels WHERE manche_id = ? AND (a_id = ? OR (b_id = ? AND fantome_de IS NULL))
+                   LIMIT 1", [$m['id'], $eleveId, $eleveId]);
+    if (!$d) return null;
+    $c = $d['a_id'] === $eleveId ? 'a' : 'b';
+    $adv = $c === 'a' ? $d['b_id'] : $d['a_id'];
+    $p = lireUne('SELECT first_name FROM students WHERE id = ?', [$adv]);
+    return $base + ['duelId' => $d['id'], 'attente' => false, 'joue' => $d[$c . '_joue'] !== null,
+        'statut' => $d['statut'], 'fantome' => !empty($d['fantome_de']),
+        'adversaire' => $p ? (string) dechiffrer($p['first_name']) : '?'];
+}
+
+/**
+ * CE QUE LE PROFESSEUR VOIT DE LA MANCHE : « Manche 2 · 9 duels sur 12 joués »,
+ * qui n'a pas fini, et chaque duel. Le duel attendu contre le fantôme compte
+ * dans le total dès le départ : « 12 » ne doit pas devenir « 13 » en route.
+ */
+function ligueMancheVue(array $m, array $joueurs): array
+{
+    $q = db()->prepare('SELECT * FROM ligue_duels WHERE manche_id = ? ORDER BY fantome_de IS NOT NULL, cree, id');
+    $q->execute([$m['id']]);
+    $prenom = fn ($id) => $joueurs[$id]['prenom'] ?? '?';
+    $duels = [];
+    $pasFini = [];
+    foreach ($q->fetchAll() as $d) {
+        $fantome = !empty($d['fantome_de']);
+        $duels[] = [
+            'a' => $prenom($d['a_id']), 'b' => $prenom($d['b_id']), 'fantome' => $fantome,
+            'aJoue' => $d['a_joue'] !== null, 'bJoue' => $d['b_joue'] !== null, 'statut' => $d['statut'],
+            'bonnesA' => $d['a_bonnes'] === null ? null : (int) $d['a_bonnes'],
+            'bonnesB' => $d['b_bonnes'] === null ? null : (int) $d['b_bonnes'],
+            'gagnant' => $d['vainqueur'] === null ? null : $prenom($d['vainqueur']),
+            'delta' => $d['delta_a'] === null ? null : (int) $d['delta_a'],
+        ];
+        if ($d['statut'] === 'ouvert') {
+            if ($d['a_joue'] === null) $pasFini[] = $prenom($d['a_id']);
+            if (!$fantome && $d['b_joue'] === null) $pasFini[] = $prenom($d['b_id']);
+        }
+    }
+    $attente = !empty($m['attente_id']) ? $prenom($m['attente_id']) : null;
+    $joues = count(array_filter($duels, fn ($d) => $d['statut'] === 'fini'));
+    return ['id' => $m['id'], 'numero' => (int) $m['numero'], 'enCours' => $m['fini'] === null,
+            'cree' => (int) $m['cree'], 'fini' => $m['fini'] === null ? null : (int) $m['fini'],
+            'joues' => $joues, 'total' => count($duels) + ($attente !== null ? 1 : 0),
+            'attente' => $attente, 'pasFini' => $pasFini, 'duels' => $duels];
+}
+
+/** La manche à montrer au professeur : celle en cours, sinon la dernière d'aujourd'hui. */
+function ligueMancheDuProf(string $classId): ?array
+{
+    $m = ligueMancheEnCours($classId)
+        ?: lireUne('SELECT * FROM ligue_manches WHERE class_id = ? AND cree >= ? ORDER BY numero DESC LIMIT 1',
+            [$classId, strtotime('today')]);
+    return $m ? ligueMancheVue($m, ligueJoueursDeLaClasse($classId)) : null;
+}
+
+/** La route du professeur : lire, lancer, terminer. */
+function ligueMancheDuProfesseur(array $classe, array $body): array
+{
+    $classId = (string) $classe['id'];
+    $quoi = (string) ($body['quoi'] ?? '');
+    $dit = '';
+    if ($quoi === 'lancer') {
+        $r = ligueLancerManche($classe);
+        if (!$r['ok']) $dit = $r['dit'];
+    } elseif ($quoi === 'terminer') {
+        $m = ligueMancheEnCours($classId);
+        if ($m) ligueTerminerManche((string) $m['id']);
+    }
+    return ['manche' => ligueMancheDuProf($classId), 'enLigne' => count(ligueEnLigne($classId)), 'dit' => $dit];
 }
 
 // ── LA ROUTE DE L'ÉLÈVE ─────────────────────────────────────────────────────
@@ -539,7 +894,9 @@ function handleLigue(): void
         if (!in_array($adv, $proches, true) && !($rev && $rev['ouverte_le'] !== null)) {
             fail(403, 'pas_a_ta_mesure', 'Défie un des camarades proposés : ils sont à ta mesure.');
         }
-        $lances = lireUne("SELECT COUNT(*) n FROM ligue_duels WHERE a_id = ? AND statut = 'ouvert'", [$eleve['id']]);
+        // LES DUELS DE MANCHE NE COMPTENT PAS : c'est le professeur qui les a
+        // lancés, et ils ne doivent pas fermer les défis libres.
+        $lances = lireUne("SELECT COUNT(*) n FROM ligue_duels WHERE a_id = ? AND statut = 'ouvert' AND manche_id IS NULL", [$eleve['id']]);
         if ((int) ($lances['n'] ?? 0) >= LIGUE_DUELS_OUVERTS) {
             fail(429, 'trop_de_duels', 'Tu as déjà ' . LIGUE_DUELS_OUVERTS . ' duels en attente : joue-les d\'abord.');
         }
@@ -568,6 +925,9 @@ function handleLigue(): void
             if ($s->rowCount() !== 1) fail(409, 'deja_joue', 'Tu as déjà joué ce duel.');
             ligueRanger($d, $eleve['id'], $r['reponses']);
             ligueFinaliser($d['id']);
+            // UN RÉSULTAT DE MANCHE peut faire naître le fantôme qu'attend
+            // l'élève resté seul, et clore la manche si c'était le dernier.
+            if (!empty($d['manche_id'])) ligueApresUnResultat((string) $d['manche_id'], (string) $d['id'], $c);
             $joueurs = ligueJoueursDeLaClasse($classe['id']);
             $d = ligueDuel($d['id']);
         }
@@ -655,6 +1015,10 @@ function ligueMur(string $classId): array
         }
         if (count($fil) < 12) {
             $fil[] = ['nul' => $d['vainqueur'] === null, 'revanche' => $revanche,
+                      // CONTRE UN FANTÔME : le mur dit « bat le fantôme de Léo »,
+                      // et non « bat Léo », qui n'a rien joué de plus.
+                      'fantome' => !empty($d['fantome_de']) ? $joueurs[$d['b_id']]['prenom'] : null,
+                      'gagneFantome' => !empty($d['fantome_de']) && $d['vainqueur'] === $d['b_id'],
                       'gagnant' => $joueurs[$d[$g . '_id']]['prenom'], 'perdant' => $joueurs[$d[$p . '_id']]['prenom'],
                       'bonnesG' => (int) $d[$g . '_bonnes'], 'bonnesP' => (int) $d[$p . '_bonnes'],
                       'notion' => $d['notion'], 'quand' => (int) $d['fini']];
@@ -677,6 +1041,9 @@ function ligueMur(string $classId): array
     $r = lireUne('SELECT COUNT(*) n FROM ligue_rappels WHERE class_id = ? AND solde_le >= ?', [$classId, $minuit]);
     $e = lireUne('SELECT COUNT(*) n FROM ligue_revanches WHERE class_id = ? AND ouverte_le >= ?', [$classId, $minuit]);
     return ['divisions' => $divisions, 'pasEncore' => $pasEncore, 'fil' => $fil,
+            // LA MANCHE EN COURS (ou la dernière du jour) : le mur l'annonce au
+            // tableau, et ses résultats s'y inscrivent un à un.
+            'manche' => ligueMancheDuProf($classId),
             'revues' => (int) ($r['n'] ?? 0), 'entrainements' => (int) ($e['n'] ?? 0), 'maintenant' => time()];
 }
 

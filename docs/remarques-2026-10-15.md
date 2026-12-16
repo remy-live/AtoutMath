@@ -16042,3 +16042,30 @@ Mesuré : le relais a tourné en local (`wrangler dev`), mesuré par la vraie fo
 - 0 perdu, médiane 1 ms, 1 sur 20 au-delà de 2 ms.
 
 Sans réseau, ce chiffre ne dit que la tenue du relais ; c'est en salle, vers Cloudflare, qu'il faut le mesurer. La CSP du site d'essai bloquait bien `ws://localhost` : c'est la même règle qui laissera passer `*.workers.dev`.
+
+## 203. La Ligue, lot 2 : la manche pour toute la salle, des adversaires différents, la démo — 16 décembre
+
+> « je suis souvent en salle informatique avec 15 ou 25 élèves. Je peux lancer une ligue avec tout le monde ? » — « Pour l'instant, Atout Math ne sert qu'en cours » — « je travaille par demi groupe » — « il y a un mode démo pour comprendre ? » — « oui je pense qu'il faut faire cela »
+
+1. **Chacun voit ses propres adversaires.** Au premier cours, toutes les cotes valent 1 000. Avant, les égalités se départageaient par identifiant, et les vingt-cinq élèves voyaient presque les mêmes trois camarades : mesuré, 4 élèves distincts dans l'union des 25 listes. Désormais, un tirage propre à chaque élève et à chaque jour les départage. Résultat : 24 élèves distincts. La liste d'un élève ne change pas dans la journée.
+2. **« ⚔ Lancer une manche »** dans l'onglet La Ligue du direct.
+   - Le serveur apparie d'un coup les élèves **en ligne**, avec le même critère que l'écran du direct (vus dans les 90 dernières secondes). Le demi-groupe resté chez lui n'est apparié à personne.
+   - On forme les paires par cote proche, sans remettre ensemble deux élèves qui viennent de s'affronter à la manche d'avant.
+   - Si le nombre d'élèves est impair, le dernier joue contre le **fantôme** d'un camarade : la même série, avec les réponses et le temps de ce camarade. Ce duel ne compte que pour lui.
+   - Chaque élève voit son duel arriver en **bandeau**, où qu'il soit dans l'application, au battement suivant (toutes les 10 secondes). Le duel est aussi en tête de « Ma ligue ».
+   - Le professeur suit « Manche 2 · 9 duels sur 12 joués » et voit qui n'a pas fini. Il peut terminer la manche : les duels non joués expirent alors sans toucher aux cotes. La manche se termine aussi seule quand tout est joué, ou au bout de trois heures si elle est oubliée.
+   - Le mur annonce la manche et ses résultats. Les défis libres restent possibles.
+3. **« ▶ Voir en démo »** déroule quatre étapes, chacune avec une bulle d'explication :
+   - une classe inventée de 15 élèves, et la page « Ma ligue » de Lina ;
+   - un duel que le professeur joue lui-même contre un camarade qui répond en même temps ;
+   - la correction, puis l'entraînement de revanche ;
+   - une manche qui se joue toute seule pendant que le mur se remplit.
+
+   Les écrans sont ceux du premier lot, branchés sur un faux serveur. Mesuré : la démo n'envoie aucune requête d'écriture au serveur.
+
+Mesuré par `tools/ligueManche.mjs` avec 5 élèves entrés par leur porte et Noé, qui ne s'est pas connecté : deux paires et un fantôme, et Noé n'est apparié à personne. Sur deux passages, les bandeaux sont arrivés entre 0,5 et 11,6 secondes, sans recharger. La manche 2 a formé d'autres paires. Épreuves au serveur : 26 de plus, 885 en tout.
+
+Relu à l'intégration (arbre principal, après les v1432 et v1433) :
+- `tools/ligueManche.mjs` repasse en entier, et la démo n'écrit toujours rien au serveur ;
+- une retouche, vue sur le relevé de la démo : à égalité de bonnes réponses, le titre dit « Tu gagnes 4 à 4, au temps ». « Tu gagnes 4 à 4 » se lisait comme une erreur.
+- et une deuxième, vue sur la photo du professeur pendant la manche : la ligne d'un duel contre un fantôme s'écrasait mot par mot dans une colonne étroite, et son résultat sortait du cadre. Les deux moitiés passent désormais l'une sous l'autre quand la place manque, et le fantôme vainqueur s'écrit « 👻 gagne 3–4 ».

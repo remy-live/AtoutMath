@@ -9676,3 +9676,17 @@ deux** — 19 novembre
 - *Ce qui a coûté* — `epreuveTombe.mjs` l'a vue rester verte verrou retiré : la cote du perdant avait bougé, son vainqueur n'était plus « à sa mesure », et c'est CE 403-là qui répondait. Un tour de plus, attrapé par l'outil et pas par moi.
 - *Combien de fois* — I
 - *Ce qui manque* — dans `tools/testApi.php`, une petite aide `refuse($r, 403, 'motif')` qui exige le code ET le `error` du corps, pour que la forme courte soit aussi la forme juste.
+
+## Une garde de testApi.php qui interroge un élève « absent » le rend présent — 16 décembre
+
+- *Ce que je voulais faire* — vérifier, dans la manche de la ligue, que Fay (restée chez elle) n'avait rien dans son battement, puis lancer la manche 2 sans elle.
+- *Ce qui a coûté* — la manche 2 l'a appariée : `json('/session', …, $jetonDeFay)` passe par `requireStudent`, qui écrit `last_seen_at` comme pour un vrai élève. Un tour de testApi (≈ 20 s) et dix minutes à chercher l'erreur dans `ligueEnLigne`.
+- *Combien de fois* — I
+- *Ce qui manque* — dans `tools/testApi.php`, une aide `absent($id)` / `present($id)` qui pose `last_seen_at`, et une phrase en tête de section : toute requête d'élève le remet en ligne.
+
+## En PHP, `($x['cle'] ?? 'x') === null` ne vaut jamais vrai — 16 décembre
+
+- *Ce que je voulais faire* — exiger dans testApi qu'un champ rendu par le serveur soit `null` (le `duelId` de l'élève qui attend son fantôme, l'`attente` de la manche finie).
+- *Ce qui a coûté* — deux gardes rouges sur du code sain : `??` traite `null` comme ABSENT et rend la valeur de repli. Deux tours de testApi.
+- *Combien de fois* — II
+- *Ce qui manque* — une aide `vautNull($tableau, 'cle')` (array_key_exists ET === null) dans testApi, pour ne plus écrire la forme fausse qui se lit juste.

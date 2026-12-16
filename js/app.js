@@ -50,6 +50,7 @@ import { initSeanceDistante } from './core/seanceDistante.js';
 import { initSeanceDistanteUI } from './ui/seanceDistanteUI.js';
 import { initDefiUI } from './ui/defiUI.js';
 import { initJeuDeClasseUI } from './ui/jeuDeClasseUI.js';
+import { initLigueMancheUI } from './ui/ligueMancheUI.js';
 import { modeLibre, estRattache, adresseApiDeduite } from './core/portail.js';
 import { chargerReglagesSite } from './core/reglagesSite.js';
 import { outilsAuteur, reglerOutilsAuteur, appliquerOutilsAuteur } from './core/outilsAuteur.js';
@@ -164,6 +165,9 @@ const demarrerLApplication = async () => {
     // du défi, parce qu'il pose les mêmes quatre questions et les résout de la
     // même façon : voir le préambule de `ui/jeuDeClasseUI.js`.
     initJeuDeClasseUI();
+    // ET LA MANCHE DE LA LIGUE, par le même battement : le duel que le
+    // professeur vient de lancer arrive en bandeau, où que l'élève soit.
+    initLigueMancheUI();
     initSync();
 
     // LES PARCOURS ET LE SERVEUR, DANS LES DEUX SENS.
