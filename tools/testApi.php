@@ -4640,6 +4640,24 @@ verifier('ET IL S\'EFFACE EN FINISSANT',
     ($apresEssai['json']['tablettes'] ?? 0) === 1, json_encode($apresEssai['json']));
 $essai(['essai' => 'epreuve', 'fin' => true]);
 
+// ── QUI EST EN LIGNE : CE QUI ALLUME « LE DIRECT » ──────────────────────
+//
+// Rémy : « dès qu'un élève se connecte, l'interface doit être réactive et
+// faire apparaitre le bouton direct ». Zoé et Yanis viennent de jouer : leur
+// classe doit y être, avec au moins eux deux, et le voisin n'en voit rien.
+$enLigne = json('/teacher/en-ligne', [], $jetonNotre);
+$premiere = $enLigne['json']['classes'][0] ?? [];
+verifier('LE PROFESSEUR VOIT SA CLASSE EN LIGNE, AVEC SES ÉLÈVES PRÉSENTS',
+    ($enLigne['code'] ?? 0) === 200 && is_string($premiere['classId'] ?? null)
+    && is_string($premiere['nom'] ?? null) && ($premiere['enLigne'] ?? 0) >= 2,
+    json_encode($enLigne['json'], JSON_UNESCAPED_UNICODE));
+$chezLautre = json('/teacher/en-ligne', [], $jetonAutre)['json']['classes'] ?? null;
+verifier('UN AUTRE PROFESSEUR N\'Y VOIT PAS SES ÉLÈVES',
+    is_array($chezLautre) && !in_array($premiere['classId'] ?? '?', array_column($chezLautre, 'classId'), true),
+    json_encode($chezLautre));
+verifier('UN ÉLÈVE NE PEUT PAS LE DEMANDER',
+    (json('/teacher/en-ligne', [], $jetonZoe)['code'] ?? 0) === 401);
+
 // ── CE QUE LE SERVEUR REFUSE DE CROIRE ──────────────────────────────────
 //
 // Il ne connaît pas les règles du jeu — c'est une décision —, mais il borne ce

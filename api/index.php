@@ -143,6 +143,7 @@ switch ($route) {
     case '/relais/verifier': respond(verifierUneCleDuRelais((string) ($_GET['jeton'] ?? ''))); break;
     case '/teacher/login':   handleTeacherLogin(); break;
     case '/teacher/classes': handleTeacherClasses(); break;
+    case '/teacher/en-ligne': respond(['classes' => elevesEnLigneParClasse(requireTeacher())]); break;
     case '/teacher/paths':   handleTeacherPaths(); break;
     case '/teacher/assign':  handleTeacherAssign(); break;
     case '/teacher/report':  handleTeacherReport(); break;
@@ -773,6 +774,49 @@ function handleTeacherClasses(): void
     );
     $stmt->execute([$teacher['id']]);
     respond(['classes' => $stmt->fetchAll(), 'creee' => $creee]);
+}
+
+/**
+ * QUI EST LÀ, CLASSE PAR CLASSE — ce qui fait apparaître « Le direct » dans la
+ * barre du haut. Rémy : « dès qu'un élève se connecte, l'interface doit être
+ * réactive et faire apparaitre le bouton direct ».
+ *
+ * Quatre-vingt-dix secondes, comme `EN_LIGNE_SECONDES` dans
+ * js/core/espaceProf.js : le direct dit « en ligne » sur la même règle, et le
+ * bouton ne doit pas annoncer quatorze élèves quand la liste en montre douze.
+ * `last_seen_at` s'écrit toutes les vingt secondes au plus (api/lib/db.php),
+ * la marge est donc large.
+ *
+ * PAS D'EMPLOI DU TEMPS : Rémy, 16 décembre, « Je ne mettrai pas mon emploi
+ * du temps ». La classe qui compte est celle où il y a du monde.
+ *
+ * Les classes archivées et les élèves en pause n'y sont pas : ni l'une ni
+ * l'autre ne peut faire de séance.
+ *
+ * UNE VARIABLE, ET NON UNE CONSTANTE DE FICHIER : `const` au niveau du
+ * fichier ne s'exécute qu'une fois sa ligne atteinte, et l'aiguillage des
+ * routes passe AVANT. Mesuré : code 500 à chaque appel.
+ */
+function elevesEnLigneParClasse(array $teacher): array
+{
+    $enLigneSecondes = 90;
+    $q = db()->prepare('SELECT c.id, c.name, s.last_seen_at FROM classes c '
+        . 'JOIN students s ON s.class_id = c.id '
+        . 'WHERE c.teacher_id = ? AND (c.archived IS NULL OR c.archived = 0) '
+        . 'AND (s.blocked IS NULL OR s.blocked = 0) AND s.last_seen_at IS NOT NULL');
+    $q->execute([$teacher['id']]);
+    $par = [];
+    $seuil = time() - $enLigneSecondes;
+    foreach ($q->fetchAll() as $l) {
+        $vu = instantDe($l['last_seen_at']);
+        if ($vu === null || $vu < $seuil) continue;
+        $id = (string) $l['id'];
+        if (!isset($par[$id])) $par[$id] = ['classId' => $id, 'nom' => (string) $l['name'], 'enLigne' => 0];
+        $par[$id]['enLigne']++;
+    }
+    $liste = array_values($par);
+    usort($liste, fn($a, $b) => $b['enLigne'] <=> $a['enLigne']);
+    return $liste;
 }
 
 function handleTeacherPaths(): void

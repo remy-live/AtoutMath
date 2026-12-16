@@ -7468,3 +7468,47 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .jdv-quoi { margin: 0 0 6px; font-size: .86rem; line-height: 1.4; color: var(--text-muted); }
 .jdv-jouer { margin-top: auto; align-self: flex-start; }
 body.visite-en-jeu #vs-ecran, body.visite-en-jeu .vs-bande { display: none; }
+
+/* ── « LE DIRECT », QUI S'ALLUME QUAND UN ÉLÈVE ENTRE ─────────────────────
+   Rémy : « dès qu'un élève se connecte, l'interface doit être réactive et
+   faire apparaitre le bouton direct ». Vert, avec un point qui bat : c'est
+   le seul onglet qui dit que quelque chose se passe MAINTENANT.
+   Le nombre garde sa taille quand l'écran replie les libellés sur leurs
+   icônes (max-width 900 px met font-size à 0) : sans lui, à 390 px, le
+   bouton ne serait plus qu'un point vert sans rien dire. */
+.tdir {
+    color: var(--success-texte);
+    background: color-mix(in srgb, var(--success) 12%, var(--bg-panel));
+    border-color: color-mix(in srgb, var(--success) 40%, transparent);
+}
+.tdir[hidden] { display: none !important; }
+.tdir-point {
+    width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+    background: var(--success);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent);
+    animation: tdir-bat 2s ease-out infinite;
+}
+.tdir-nb {
+    font-size: .8rem; font-weight: 800; font-variant-numeric: tabular-nums;
+    padding: 1px 7px; border-radius: 999px;
+    background: var(--success-fond); color: #fff;
+}
+@media (max-width: 900px) {
+    .tdir { gap: 6px; }
+    .tdir-nb { font-size: .8rem; }
+    /* Les autres onglets se replient sur leur icône ; celui-ci n'en a pas,
+       et « 1 » seul ne dit pas DE QUELLE classe. */
+    .tdir-classe { font-size: .85rem; }
+}
+/* AU TÉLÉPHONE, LA BARRE PARTAGE SA LARGEUR EN TROIS. Mesuré à 390 px :
+   « Le direct · 6e B » sortait de l'écran, nombre compris. On y garde le
+   point vert, la classe et le nombre — le point dit déjà « en direct ». */
+body.mobile-view .tdir { font-size: .9rem; gap: 6px; min-width: 0; }
+body.mobile-view .tdir-mot { display: none; }
+body.mobile-view .tdir-texte { overflow: hidden; text-overflow: ellipsis; }
+@keyframes tdir-bat {
+    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent); }
+    70%  { box-shadow: 0 0 0 7px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .tdir-point { animation: none; } }

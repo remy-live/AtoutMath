@@ -16153,3 +16153,35 @@ Corrigé après la mesure :
 - le bilan de l'étape dit « Sans faute » quand la course est réussie, même avec des calculs faux (les erreurs sont pourtant au carnet) ;
 - un 100 m ne fait que 6 calculs environ ;
 - dans un peloton serré, les prénoms se chevauchent.
+
+## 207. Refonte, premier pas : « Le direct » s'allume quand un élève entre — 16 décembre
+
+> « dès qu'un élève se connecte, l'interface doit être réactive et faire apparaitre le bouton direct. Je pense qu'il faut le laisse[r]. »
+>
+> « Je ne mettrai pas mon emploi du temps. »
+
+Un troisième onglet vert apparaît dans la barre du haut, à côté de « Préparer » et « La classe », **dès qu'un élève d'une de tes classes est en ligne** : « ● Le direct · 6e B **14** ».
+- Un clic ouvre **directement le direct de cette classe**, sans passer par la liste des classes.
+- Sans emploi du temps, la classe montrée est **celle où il y a le plus d'élèves en ligne**. Si une autre classe a aussi du monde, le nombre se lit « 14 +1 ».
+- Quand plus personne n'est là, le bouton disparaît.
+- « En ligne » suit la même règle que le direct : vu dans les 90 dernières secondes. Les classes archivées et les élèves en pause n'y comptent pas.
+- Le site regarde toutes les 15 secondes, et seulement quand l'onglet est visible.
+- Au téléphone, il ne reste que « ● 6e B 14 ». En tablette, « ● 6e B 14 ».
+
+Mesuré par `tools/tmp/sondeDirect.mjs` (professeur connecté, puis un élève qui entre par sa porte, à 1440, 768 et 390 px) :
+- le bouton paraît **1,7 à 2,1 s** après l'entrée de l'élève, **sans recharger la page** ;
+- son clic ouvre le direct de 6e B ;
+- 0 erreur de page, 0 fenêtre native.
+
+Corrigé pendant la mesure :
+- la route renvoyait une erreur 500 : une constante PHP posée au milieu du fichier n'existe pas encore quand la route est appelée ;
+- à 390 px, « Le direct · 6e B » sortait de l'écran.
+
+Épreuves : 5 dans `tests/boutonDirect.test.mjs` (vues tomber), et 3 au serveur (un autre professeur ne voit pas tes élèves ; un élève ne peut pas le demander).
+
+**Tes trois réponses sont notées** :
+- pas d'emploi du temps ;
+- l'erreur fréquente ne paraît qu'à partir de 3 élèves ;
+- les doublons disparaissent, **sauf la fiche PDF**, qui reste à deux endroits.
+
+Suivent : le direct simplifié, puis Préparer, puis Mes classes.

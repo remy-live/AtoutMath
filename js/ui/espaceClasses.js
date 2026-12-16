@@ -315,7 +315,7 @@ export function fermerEspaceClasses() {
     document.body.classList.remove('classe-ouverte');
 }
 
-export async function ouvrirEspaceClasses() {
+export async function ouvrirEspaceClasses({ classeId = null } = {}) {
     vue = { ou: 'classes', classes: null, erreur: '', classe: null, onglet: 'direct',
         // EN LIGNES OU EN TUILES : l'ancien « Le mur » est devenu une forme
         // de ce même écran. Rémy : « j'ai l'impression le direct et le mur
@@ -564,6 +564,16 @@ export async function ouvrirEspaceClasses() {
     if (liste.erreur) vue.erreur = liste.erreur;
     else vue.classes = liste;
     redessiner();
+
+    // VENU PAR « LE DIRECT » DE LA BARRE DU HAUT : on entre dans la classe,
+    // sur son direct. On CLIQUE sa carte plutôt que de recopier ce que fait
+    // ce clic (séances, battement, rafraîchissement) : deux chemins pour
+    // ouvrir une classe finiraient par ne plus ouvrir la même chose.
+    if (classeId) {
+        const carte = [...document.querySelectorAll('#ec-racine [data-ouvrir]')]
+            .find(el => el.dataset.ouvrir === classeId);
+        if (carte) carte.click();
+    }
 
     // LES RÉGLAGES DU SITE, APRÈS LES CLASSES. Ce sont les classes qu'on vient
     // voir ; le mode libre est en bas de l'écran, et rien ne presse. Une seule

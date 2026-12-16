@@ -87,6 +87,7 @@ export function initBuilder() {
     initGameAccessPanel();
     initClassesPanel();
     initPortesProf();
+    initBoutonDirect();
     initChapitresPanel();
     initHistorique();
     initOutilsMenu();
@@ -162,6 +163,70 @@ function initPortesProf() {
     document.addEventListener('classe_ouverte', regarder);
     document.addEventListener('classe_fermee', regarder);
     new MutationObserver(regarder).observe(document.body, { childList: true });
+    regarder();
+}
+
+// --- « Le direct », qui s'allume quand un élève entre ------------------------
+//
+// Rémy : « dès qu'un élève se connecte, l'interface doit être réactive et faire
+// apparaitre le bouton direct. Je pense qu'il faut le laisse[r] ». Et, le 16
+// décembre : « Je ne mettrai pas mon emploi du temps » — la classe montrée est
+// donc celle où il y a du monde, pas celle de l'heure.
+//
+// TOUTES LES QUINZE SECONDES, ET SEULEMENT ONGLET VISIBLE. Le serveur note un
+// élève « vu » toutes les vingt secondes au plus ; regarder plus souvent ne
+// verrait rien de plus tôt. Onglet caché, on ne demande rien ; on redemande
+// en y revenant, tout de suite, puisque c'est le moment où il regarde.
+const DIRECT_TOUTES_LES = 15000;
+
+function initBoutonDirect() {
+    const bouton = document.getElementById('top-btn-direct');
+    if (!bouton) return;
+    let classeId = null;
+    let enCours = false;
+    // Chargé avec le reste de l'espace professeur, au premier tour.
+    let libelleDuDirect = () => null;
+
+    const montrer = (classes) => {
+        const l = libelleDuDirect(classes);
+        bouton.hidden = !l;
+        classeId = l ? l.classId : null;
+        if (!l) return;
+        bouton.querySelector('.tdir-classe').textContent = l.classe;
+        bouton.querySelector('.tdir-nb').textContent = l.nb;
+        bouton.setAttribute('aria-label', l.aria);
+        bouton.title = l.aria;
+    };
+
+    const regarder = async () => {
+        if (enCours || document.hidden) return;
+        if (!document.body.classList.contains('teacher-mode')) { montrer(null); return; }
+        enCours = true;
+        try {
+            const { jetonProf } = await import('../core/verrouProf.js');
+            if (!jetonProf()) { montrer(null); return; }
+            const prof = await import('../core/espaceProf.js');
+            libelleDuDirect = prof.libelleDuDirect;
+            const { elevesEnLigne } = prof;
+            const r = await elevesEnLigne();
+            // Une erreur de réseau ne dit pas « personne » : on garde ce qu'on
+            // montrait, plutôt que de faire clignoter le bouton.
+            if (!r.erreur) montrer(r);
+        } catch (e) { /* on retentera au prochain tour */ }
+        finally { enCours = false; }
+    };
+
+    bouton.onclick = async () => {
+        if (!classeId) return;
+        const { ouvrirEspaceClasses } = await import('./espaceClasses.js');
+        ouvrirEspaceClasses({ classeId });
+    };
+
+    setInterval(regarder, DIRECT_TOUTES_LES);
+    document.addEventListener('visibilitychange', regarder);
+    // Le professeur vient de s'identifier, ou de passer en mode professeur :
+    // on n'attend pas quinze secondes.
+    new MutationObserver(regarder).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     regarder();
 }
 

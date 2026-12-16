@@ -110,6 +110,36 @@ export async function mesClasses() {
     return Array.isArray(d.classes) ? d.classes : { erreur: 'Réponse inattendue du serveur.' };
 }
 
+/**
+ * Les classes où il y a quelqu'un en ce moment, la plus peuplée d'abord :
+ * `[{ classId, nom, enLigne }]`, ou `{ erreur }`. C'est ce qui allume « Le
+ * direct » dans la barre du haut (js/ui/builder.js).
+ */
+export async function elevesEnLigne() {
+    const d = await auServeur('/teacher/en-ligne', {});
+    if (d.erreur) return d;
+    return Array.isArray(d.classes) ? d.classes : { erreur: 'Réponse inattendue du serveur.' };
+}
+
+/**
+ * Ce que dit « Le direct » de la barre du haut : la classe la plus peuplée,
+ * son nombre d'élèves en ligne, et « +1 » s'il y en a une autre. `null` quand
+ * personne n'est là — le bouton se cache.
+ */
+export function libelleDuDirect(classes) {
+    if (!Array.isArray(classes) || !classes.length) return null;
+    const c = classes[0];
+    const autres = classes.length - 1;
+    return {
+        classId: c.classId,
+        classe: c.nom,
+        nb: c.enLigne + (autres ? ' +' + autres : ''),
+        aria: 'Ouvrir le direct de ' + c.nom + ' : ' + c.enLigne
+            + (c.enLigne > 1 ? ' élèves en ligne' : ' élève en ligne')
+            + (autres ? ', et ' + autres + (autres > 1 ? ' autres classes' : ' autre classe') : ''),
+    };
+}
+
 /** Créer une classe. Rend la classe créée, ou `{ erreur }`. */
 export async function creerClasse(nom, niveau = '') {
     const d = await auServeur('/teacher/classes',

@@ -1,0 +1,58 @@
+// « LE DIRECT » S'ALLUME QUAND UN ÉLÈVE ENTRE.
+//
+// Rémy : « dès qu'un élève se connecte, l'interface doit être réactive et
+// faire apparaitre le bouton direct ». Et : « Je ne mettrai pas mon emploi du
+// temps » — la classe montrée est celle où il y a du monde.
+//
+// Mesuré au navigateur (tools/tmp/sondeDirect.mjs, 1440 / 768 / 390 px) : le
+// bouton paraît 1,7 à 2,1 s après l'entrée de l'élève, sans recharger, et son
+// clic ouvre le direct de sa classe.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { sansCommentaires } from './helpers.mjs';
+import { libelleDuDirect } from '../js/core/espaceProf.js';
+
+const lire = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+
+test('personne en ligne : pas de bouton', () => {
+    assert.equal(libelleDuDirect([]), null);
+    assert.equal(libelleDuDirect(null), null);
+});
+
+test('la classe la plus peuplée est nommée, avec son nombre', () => {
+    const l = libelleDuDirect([{ classId: 'a', nom: '4C', enLigne: 14 }]);
+    assert.equal(l.classId, 'a');
+    assert.equal(l.classe, '4C');
+    assert.equal(l.nb, '14');
+    assert.match(l.aria, /4C : 14 élèves en ligne/);
+});
+
+test('une autre classe en ligne se dit « +1 », au singulier comme au pluriel', () => {
+    const l = libelleDuDirect([{ classId: 'a', nom: '4C', enLigne: 3 },
+        { classId: 'b', nom: '6B', enLigne: 1 }]);
+    assert.equal(l.nb, '3 +1');
+    assert.match(l.aria, /et 1 autre classe$/);
+    assert.match(libelleDuDirect([{ classId: 'a', nom: '4C', enLigne: 1 }]).aria, /1 élève en ligne/);
+});
+
+test('le serveur range les classes, la plus peuplée d\'abord, et oublie les absents', () => {
+    const src = sansCommentaires(lire('api/index.php'));
+    const i = src.indexOf('function elevesEnLigneParClasse');
+    const corps = src.slice(i, src.indexOf('\n}\n', i));
+    assert.match(corps, /\$b\['enLigne'\] <=> \$a\['enLigne'\]/);
+    assert.match(corps, /\$enLigneSecondes = 90;/, 'la même règle que EN_LIGNE_SECONDES du direct');
+    assert.match(corps, /c\.teacher_id = \?/, 'seulement SES classes');
+    assert.match(src, /case '\/teacher\/en-ligne': respond\(\['classes' => elevesEnLigneParClasse\(requireTeacher\(\)\)\]\)/);
+});
+
+test('le bouton existe, caché au départ, et son clic ouvre la classe sur son direct', () => {
+    const html = lire('index.html');
+    assert.match(html, /id="top-btn-direct" hidden/);
+    const b = sansCommentaires(lire('js/ui/builder.js'));
+    assert.match(b, /ouvrirEspaceClasses\(\{ classeId \}\)/);
+    assert.match(b, /initBoutonDirect\(\);/);
+    const ec = sansCommentaires(lire('js/ui/espaceClasses.js'));
+    assert.match(ec, /export async function ouvrirEspaceClasses\(\{ classeId = null \} = \{\}\)/);
+    assert.match(ec, /el\.dataset\.ouvrir === classeId/);
+});
