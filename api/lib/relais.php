@@ -50,7 +50,7 @@
 const RELAIS_PAR_DEFAUT = 'wss://atoutmath-relais.devoddere-remy.workers.dev';
 
 /** Les jeux dont les positions passent par le relais. Le plateau d'abord. */
-const JEUX_PAR_LE_RELAIS = ['plateau'];
+const JEUX_PAR_LE_RELAIS = ['plateau', 'sprint'];
 
 function adresseDuRelais(): string
 {

@@ -44,7 +44,10 @@ import { state } from '../core/state.js';
 // à 15 ? » — voir `lancerLaCourse` plus bas.
 // STAR MULTI EST LE TROISIÈME. Rémy, 4 décembre : « intègre moi cela et permet
 // le multi joueur, toujours sur du calcul » — voir `lancerLEscadron`.
-const EN_RESEAU = ['plateau', 'kart', 'star'];
+// LE SPRINT NUMÉRIQUE EST LE QUATRIÈME. Rémy, 16 décembre, de son propre jeu :
+// « qu'on puisse courir en groupe et qu'on voie les joueurs » — voir
+// `lancerLeSprint`. Le premier jeu né sur le relais Cloudflare.
+const EN_RESEAU = ['plateau', 'kart', 'star', 'sprint'];
 
 const NOMS = {
     plateau: 'Le plateau des nombres',
@@ -52,7 +55,8 @@ const NOMS = {
     ruee: 'La ruée',
     pluie: 'La pluie de nombres',
     kart: 'MultiKart — la course de la classe',
-    star: 'Star Multi — la mission de la classe'
+    star: 'Star Multi — la mission de la classe',
+    sprint: 'Sprint numérique — la course de la classe'
 };
 
 /**
@@ -69,7 +73,10 @@ const AIDES = {
     // lit dans son cockpit (« CIBLE : 56 »), mais rien d'autre n'apprend qu'on
     // joue POUR une équipe.
     star: 'Abats les vaisseaux qui valent le nombre écrit en haut. Chaque calcul juste compte pour ton escadron.',
-    kart: 'Ton calcul sera écrit en haut — chacun a le sien. Place ton kart sous l\'arche de son résultat.'
+    kart: 'Ton calcul sera écrit en haut — chacun a le sien. Place ton kart sous l\'arche de son résultat.',
+    // LE SPRINT : tout le monde a LES MÊMES calculs, et c'est ce qu'il faut
+    // savoir pour comprendre que celui de devant n'a pas eu plus facile.
+    sprint: 'Tout le monde a les mêmes calculs. Une touche de 0 à 9 par calcul : juste, tu accélères ; faux, tu freines. Le premier à l\'arrivée gagne.'
 };
 
 const CLE_FAITS = 'atoutmath-jeux-joues';
@@ -152,6 +159,7 @@ function quitterLAttente() {
 async function lancer(j) {
     if (j.type === 'kart') return lancerLaCourse(j);
     if (j.type === 'star') return lancerLEscadron(j);
+    if (j.type === 'sprint') return lancerLeSprint(j);
     const r = j.reglages || {};
     // LE MODULE EST CHARGÉ AU MOMENT OÙ IL SERT, et non au démarrage de la
     // page : un élève qui ne joue aucune partie de l'année ne doit pas
@@ -375,6 +383,61 @@ async function lancerLaCourse(j) {
         }
     });
     aLivrer = () => (Number((course.dernierEtat || {}).temps) > 0 && !course.acquis ? leFil : null);
+}
+
+/**
+ * LE SPRINT NUMÉRIQUE, COURU PAR TOUTE LA CLASSE.
+ *
+ * DEUX FILS, ET CHACUN FAIT CE QU'IL FAIT BIEN : les mètres des autres
+ * arrivent par le relais Cloudflare dix fois par seconde (`surDesPositions`),
+ * et tout le reste par OVH à la seconde — qui court, son prénom, l'heure du
+ * départ, les temps d'arrivée. Si le relais ne répond pas, OVH porte aussi les
+ * mètres, à la seconde : on voit les autres avancer par bonds, mais on court.
+ *
+ * L'ARRIVÉE PART TOUT DE SUITE (`pousser`), et l'on continue de la redire
+ * après la fin tant que le serveur ne l'a pas écrite — c'est la même marge de
+ * cinq minutes que la course de karts (`courseEncoreOuverte`).
+ */
+async function lancerLeSprint(j) {
+    const { ouvrirLeSprintDeClasse } = await import('./sprintDeClasseUI.js');
+    const monId = monIdentifiantEleve();
+    let leFil = null;
+    let apresLaFin = 0;
+    const clore = () => {
+        if (leFil) leFil.fermer();
+        if (fil === leFil) fil = null;
+        leFil = null;
+    };
+    partie = ouvrirLeSprintDeClasse({
+        graine: j.graine,
+        reglages: j.reglages || {},
+        monId,
+        surLaFermeture: () => { clore(); fermer(); },
+        surLArrivee: () => { if (leFil) leFil.pousser(); }
+    });
+    const maPartie = partie;
+    leFil = fil = ouvrirLeLien({
+        monEtat: () => ({ ...maPartie.monEtat(), debut: j.debut }),
+        surDesPositions: (liste) => maPartie.recevoirDesPositions(liste),
+        surLeMonde: (monde) => {
+            if (!monde) return;
+            if (!monde.jeu) {
+                if (Array.isArray(monde.pions)) maPartie.recevoirLeMonde(monde);
+                maPartie.terminer();
+                // MON TEMPS EST-IL ÉCRIT ? Sinon on le redit, quelques fois.
+                const moi = (monde.pions || []).find(p => String(p.id) === String(monId));
+                const aDire = maPartie.monEtat().temps > 0 && !(moi && Number(moi.temps) > 0);
+                if (!aDire || !monde.encore || ++apresLaFin > 5) clore();
+                return;
+            }
+            // LE DÉPART EST LE MÊME POUR TOUS : l'heure du serveur, ramenée à
+            // celle de cette tablette par l'écart mesuré à chaque battement.
+            if (typeof monde.ecartMs === 'number' && monde.jeu.debut) {
+                maPartie.partirA(monde.jeu.debut * 1000 + VERT_APRES_MS - monde.ecartMs);
+            }
+            maPartie.recevoirLeMonde(monde);
+        }
+    });
 }
 
 /**

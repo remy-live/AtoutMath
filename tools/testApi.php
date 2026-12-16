@@ -5641,6 +5641,45 @@ verifier('et la supprimer la fait disparaître',
 verifier('une action inconnue sur /teacher/classes est refusée, pas avalée',
     json('/teacher/classes', ['action' => 'delete'], $jetonNotre)['code'] === 400);
 
+// ══ LE SPRINT NUMÉRIQUE, COURU PAR LA CLASSE ═════════════════════════════
+//
+// RÉMY, 16 décembre : « qu'on puisse courir en groupe et qu'on voie les
+// joueurs ». Les mètres de chacun dans `x` (en centaines), son arrivée dans
+// `temps` — écrite une fois, et jamais plus courte que la distance courue au
+// turbo tout du long.
+
+titre('14 sexies. Le sprint numérique : une course de classe sur le relais');
+
+$r = $jeuProf(['jeu' => 'sprint', 'secondes' => 90,
+               'reglages' => ['themes' => ['muldiv', 'addsub'], 'distance' => 100, 'noms' => true]]);
+verifier('LE PROFESSEUR LANCE LE SPRINT', ($r['json']['ok'] ?? false) === true, json_encode($r['json']));
+// LA COURSE EST PARTIE IL Y A TRENTE SECONDES : sans cela, une arrivée
+// annoncée avant le départ serait ramenée à une seconde.
+enBase()->prepare('UPDATE classes SET jeu_debut = jeu_debut - 30, jeu_fin = jeu_fin - 30 WHERE id = ?')
+    ->execute([$idDefi]);
+$a = $battre($jetonZoe, ['x' => 0.573, 'y' => 0, 'points' => 4, 'temps' => 0]);
+verifier('AU SPRINT AUSSI, L\'ÉLÈVE REÇOIT SA CLÉ DU RELAIS',
+    is_array($a['json']['relais'] ?? null), json_encode($a['json']['relais'] ?? null));
+$b = $battre($jetonYanis, ['x' => 1.0, 'y' => 0, 'points' => 7, 'temps' => 9000]);
+$zoe = null; $yanis = null;
+foreach (($b['json']['pions'] ?? []) as $p) {
+    if (abs(($p['x'] ?? 0) - 0.573) < 0.001) { $zoe = $p; } else { $yanis = $p; }
+}
+verifier('LES MÈTRES REVIENNENT AU DÉCIMÈTRE PRÈS (57,3 m)', $zoe !== null, json_encode($b['json']['pions'] ?? null));
+verifier('ET L\'ARRIVÉE DE YANIS EST ÉCRITE : 9,000 s', ($yanis['temps'] ?? 0) === 9000, json_encode($yanis));
+$b2 = $battre($jetonYanis, ['x' => 1.0, 'y' => 0, 'points' => 7, 'temps' => 5000]);
+$yanis2 = array_values(array_filter($b2['json']['pions'] ?? [], fn ($p) => ($p['temps'] ?? 0) > 0))[0] ?? null;
+verifier('UNE ARRIVÉE NE SE RÉÉCRIT PAS EN PLUS COURT', ($yanis2['temps'] ?? 0) === 9000, json_encode($yanis2));
+$a2 = $battre($jetonZoe, ['x' => 1.0, 'y' => 0, 'points' => 6, 'temps' => 1200]);
+$zoe2 = array_values(array_filter($a2['json']['pions'] ?? [], fn ($p) => ($p['temps'] ?? 0) > 0 && ($p['temps'] ?? 0) !== 9000))[0] ?? null;
+verifier('100 M EN 1,2 S EST IMPOSSIBLE : RAMENÉ À 3,333 S (TURBO TOUT DU LONG)',
+    ($zoe2['temps'] ?? 0) === 3333, json_encode($zoe2));
+$c = $jeuProf(['action' => 'course']);
+verifier('LE TABLEAU LIT LES DEUX COUREURS',
+    count($c['json']['karts'] ?? []) === 2 && ($c['json']['jeu']['type'] ?? '') === 'sprint',
+    json_encode($c['json']['karts'] ?? null));
+$jeuProf(['jeu' => 'sprint', 'secondes' => 0]);
+
 titre('12 novies bis. La ligue de la classe : cotes, duels, revanche, rappel, mur');
 
 // RÉMY : « je sens que les élèves adorent s'affronter […] que pourrait on

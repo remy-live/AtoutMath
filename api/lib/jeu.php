@@ -43,10 +43,20 @@
 // du plateau : un pion par élève, dont les POINTS sont ses calculs justes, et
 // les deux équipes — ici les deux escadrons — en font la somme. Le serveur n'a
 // rien de plus à savoir du jeu.
-const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart', 'star'];
+// LE SPRINT NUMÉRIQUE EST LE SEPTIÈME. Rémy, 16 décembre, de son propre jeu :
+// « l'adapter […] à un jeu en groupe, où il faudrait aller le plus vite
+// possible », « qu'on puisse courir en groupe et qu'on voie les joueurs ».
+// Les rails de la course de karts : un pion par élève, ses MÈTRES dans `x`
+// (en centaines de mètres, pour tenir dans la colonne), ses épreuves réussies
+// dans `points`, son temps d'arrivée dans `temps`. Les positions passent par
+// le relais Cloudflare (lib/relais.php) ; l'arrivée, elle, s'écrit ici.
+const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart', 'star', 'sprint'];
+
+/** Les jeux qui sont des COURSES : un pion par élève, une arrivée, un classement. */
+const JEUX_DE_COURSE = ['kart', 'sprint'];
 
 /** Les jeux dont on prend encore l'état cinq minutes après la fin : voir `courseEncoreOuverte`. */
-const JEUX_A_RATTRAPAGE = ['kart', 'star'];
+const JEUX_A_RATTRAPAGE = ['kart', 'star', 'sprint'];
 
 /**
  * COMBIEN DE TEMPS APRÈS LA FIN D'UNE COURSE ON PREND ENCORE UNE ARRIVÉE.
@@ -206,7 +216,7 @@ function mondeDuJeu(array $classe, string $eleveId): array
         // les bonnes réponses et le temps d'arrivée. Le plateau ne les reçoit
         // pas — sa route est appelée trente fois par seconde, et l'on n'y
         // ajoute rien qu'il ne lise.
-        if (($classe['jeu_type'] ?? '') === 'kart') {
+        if (in_array(($classe['jeu_type'] ?? ''), JEUX_DE_COURSE, true)) {
             $pion['points'] = (int) $l['points'];
             $pion['temps'] = (int) $l['temps'];
             // DE QUAND DATE CETTE POSITION, en secondes. Les tablettes ne
@@ -371,7 +381,13 @@ function poserMonPion(array $eleve, array $classe, array $corps): void
         $ecoule = max(0, $maintenant - $debut) * 1000;
         $reglages = json_decode((string) ($classe['jeu_reglages'] ?? ''), true);
         $portiques = max(1, min(40, (int) (is_array($reglages) ? ($reglages['portiques'] ?? 10) : 10)));
-        $temps = max(1, min($ecoule + 1000, max(2000 * $portiques, $annonce)));
+        // AU SPRINT, LE BAS EST LA DISTANCE COURUE AU TURBO TOUT DU LONG : le
+        // moteur de Rémy plafonne à 28,4 m/s, on arrondit à 30. Cent mètres ne
+        // se courent pas en moins de 3,3 s.
+        $plancher = ($classe['jeu_type'] ?? '') === 'sprint'
+            ? (int) round(max(50, min(1000, (int) (is_array($reglages) ? ($reglages['distance'] ?? 200) : 200))) * 1000 / 30)
+            : 2000 * $portiques;
+        $temps = max(1, min($ecoule + 1000, max($plancher, $annonce)));
     }
     if ($deja) {
         ecrireMalgreLaRuee(
@@ -495,7 +511,7 @@ function resumeDuJeu(array $classe): ?array
 function courseDeLaClasse(array $classe): array
 {
     $debut = (int) ($classe['jeu_debut'] ?? 0);
-    if (($classe['jeu_type'] ?? '') !== 'kart' || !$debut) {
+    if (!in_array(($classe['jeu_type'] ?? ''), JEUX_DE_COURSE, true) || !$debut) {
         return ['jeu' => null, 'finie' => false, 'karts' => [], 'maintenant' => time()];
     }
     $jeu = jeuEnCours($classe);

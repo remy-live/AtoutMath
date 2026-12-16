@@ -917,7 +917,13 @@ export function monterSprint(racine, options = {}) {
             // PLUS DE PORTIQUE AVANT LA LIGNE : on ne pose rien à moins de
             // six mètres de l'arrivée, et la carte le dit au lieu d'attendre.
             const finale = parDistance() && e.phase === 'course' && !e.portiques.some((p) => p.statut === 'attend');
-            el('badge').textContent = e.phase === 'fini' || e.phase === 'arrive' ? 'Course terminée' : finale ? 'Ligne droite finale' : 'Prochaine épreuve…';
+            // « LIGNE DROITE FINALE » SEULEMENT DANS LES TRENTE DERNIERS MÈTRES. Mesuré
+            // en classe (tools/sprintEnClasse.mjs) : un élève rapide avait résolu
+            // tous les portiques d'un 100 m à 38 m, et lisait « ligne droite
+            // finale » à mi-course.
+            const presDeLaLigne = finale && e.metres >= distanceArrivee - 30;
+            el('badge').textContent = e.phase === 'fini' || e.phase === 'arrive' ? 'Course terminée'
+                : presDeLaLigne ? 'Ligne droite finale' : finale ? 'Plus de calcul avant l\'arrivée' : 'Prochaine épreuve…';
             el('calcul').textContent = e.phase === 'accueil' ? 'Prêt ?' : finale ? 'Fonce !' : '…';
             return;
         }

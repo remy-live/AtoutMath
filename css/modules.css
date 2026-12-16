@@ -20142,6 +20142,40 @@ body.visite-en-cours .modal-overlay > * {
 .kdc-voile { position: fixed; inset: 0; z-index: 2147479000; background: #0b1220; }
 .kdc-scene { position: absolute; inset: 0; }
 
+/* ── LE SPRINT NUMÉRIQUE, COURU PAR LA CLASSE ─────────────────────────────
+   Le même voile que la course de karts. Le jeu apporte son style dans sa
+   racine d'ombre ; ici, la place, le bouton pour sortir et l'écran de fin
+   quand le professeur arrête la course. */
+.sdc-voile { position: fixed; inset: 0; z-index: 2147479000; background: #090d16; }
+.sdc-scene, .sdc-hote { position: absolute; inset: 0; }
+/* À GAUCHE, À MI-HAUTEUR : en bas, il recouvrait les touches 6 et 7
+   du pavé au téléphone (mesuré à 390 px) ; en haut, la carte du calcul. */
+.sdc-quitter {
+    position: absolute; left: 10px; top: 46%; z-index: 2;
+    padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(9,13,22,.8); color: #e2e8f0; font: 600 .85rem/1.2 inherit; cursor: pointer;
+}
+.sdc-fin {
+    position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; padding: 16px;
+    background: rgba(9,13,22,.88); color: #f8fafc;
+}
+.sdc-fin[hidden] { display: none; }
+.sdc-titre { margin: 0; font-size: clamp(1.4rem, 4vmin, 2.2rem); color: #facc15; }
+.sdc-classement { margin: 0; padding: 0; list-style: none; width: min(420px, 100%); counter-reset: sdc; }
+.sdc-classement li {
+    display: flex; justify-content: space-between; gap: 12px; padding: 7px 12px;
+    border-bottom: 1px solid rgba(255,255,255,.12); counter-increment: sdc;
+}
+.sdc-classement li::before { content: counter(sdc) "."; width: 2em; color: #94a3b8; }
+.sdc-classement .sdc-nom { flex: 1; }
+.sdc-classement .sdc-res { font-variant-numeric: tabular-nums; color: #34d399; }
+.sdc-classement .sdc-moi { background: rgba(250,204,21,.16); border-radius: 8px; }
+.sdc-fermer {
+    padding: 10px 22px; border-radius: 12px; border: 0; background: #facc15; color: #111827;
+    font: 700 1rem/1.2 inherit; cursor: pointer;
+}
+
 /* ── MULTIKART À L'ÉCRAN PROJETÉ : LA COURSE VUE DE CÔTÉ ──────────────────
    Une ligne par élève, le départ à gauche, le damier à droite. C'est une
    SCÈNE, comme le jeu lui-même : elle garde ses couleurs de nuit quel que soit

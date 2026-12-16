@@ -16105,3 +16105,51 @@ Mesuré par `tools/relaisEnClasse.mjs` — deux élèves entrés par leur porte,
 Au serveur : chaque élève reçoit sa clé, la même salle, une place différente ; le monde dit la place de chaque rond ; la clé ne porte ni prénom ni identifiant ; une clé retouchée ou inventée est refusée. Au navigateur, l'Espace d'essais s'ouvre depuis l'engrenage, et dit « Oui » ou « Non » selon que le relais répond.
 
 **À déployer** : le relais se redépose tout seul par GitHub (le code de `relais/cloudflare/` a changé) ; le site, par le zip habituel.
+
+## 206. Le Sprint numérique de Rémy : un exercice de parcours, et une course de toute la classe — 16 décembre
+
+> « j'ai fait ce jeu, j'aimerai bien l'adapter en exercice pour parcours mais aussi à un jeu en groupe, où il faudrait aller le plus vite possible. Je veux que tu comprennes le principe, que tu améliores les graphismes, qu'on puisse courir en groupe et qu'on voie les joueurs »
+
+**Le principe, gardé tel quel** :
+- chaque calcul se résout par une seule touche, de 0 à 9 ;
+- une bonne réponse monte l'allure (la série, puis le Turbo) ;
+- une erreur freine, et un portique laissé fermé fait trébucher ;
+- un obstacle sur trois est un saut en hauteur.
+
+Les décors de Rémy (stade, coucher de soleil, montgolfières, tribunes) sont conservés.
+
+1. **L'exercice** (`calc-sprint-numerique`, code SB), dans `js/games/sprintNumerique*.js` :
+   - les règles sont pures : calculs tirés à partir d'une graine, allure, classement ;
+   - le jeu est porté dans une racine d'ombre ;
+   - réglages : calculs en cases, format (chrono 60 s, 10 épreuves, ou une course de 100, 200 ou 400 m), part de justes exigée, adversaires robots ;
+   - chaque calcul va au carnet.
+2. **Les graphismes** :
+   - un athlète nettement plus grand ;
+   - une vraie ligne d'arrivée avec son portique « ARRIVÉE », et un podium ;
+   - les autres coureurs dans les couloirs voisins, leur prénom au-dessus ;
+   - une flèche au bord de l'écran pour qui est hors champ (« Tom −8 m ») ;
+   - une barre de classement en direct ;
+   - au téléphone, le pavé passe sur deux rangées.
+3. **La course de classe** : « Jeux de classe » → **Sprint numérique** → **Lancer la course**.
+   - **Tout le monde a les mêmes calculs dans le même ordre** (la graine vient du serveur) : celui de devant n'a pas eu plus facile.
+   - Les mètres de chacun passent par le **relais Cloudflare**, dix fois par seconde. Les arrivées sont écrites par OVH, une seule fois, et jamais plus courtes que la distance courue au Turbo tout du long.
+   - Le tableau suit la tête de course, avec le classement en clair.
+   - Si le professeur arrête la course, chaque tablette affiche le classement.
+
+Mesuré par `tools/sprintEnClasse.mjs` : trois élèves entrés par leur porte (dont une tablette de 390 px), le vrai relais servi par `wrangler dev`, le tableau ouvert.
+- Départ commun : **29 ms** d'écart entre les tablettes.
+- Ce qu'une tablette voit d'un autre coureur est à **1,5 m** de sa vraie place (médiane), à plus de 15 m/s.
+- Trois arrivées, écrites au serveur ; le tableau montre les trois coureurs ; 0 erreur de page.
+
+Le portage (mesuré par l'agent avec `tools/sondeSprint.mjs`, à 1280 et 390 px) : 10 épreuves en 13,6 s, un 200 m contre 5 robots, un chrono de 60 s (1 417 m).
+
+Corrigé après la mesure :
+- « Ligne droite finale » s'affichait à 38 m d'un 100 m chez un élève rapide : la phrase n'apparaît plus que dans les 30 derniers mètres ;
+- au téléphone, « Quitter la course » recouvrait les touches 6 et 7 : il est passé à gauche, à mi-hauteur.
+
+Épreuves : 14 pour l'exercice, 5 pour la course, 7 au serveur.
+
+**Encore à revoir** :
+- le bilan de l'étape dit « Sans faute » quand la course est réussie, même avec des calculs faux (les erreurs sont pourtant au carnet) ;
+- un 100 m ne fait que 6 calculs environ ;
+- dans un peloton serré, les prénoms se chevauchent.

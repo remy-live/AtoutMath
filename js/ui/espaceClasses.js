@@ -3765,6 +3765,8 @@ const JEUX_DE_CLASSE = [
     { outil: 'plateau', nom: 'Le plateau', dit: 'Par équipes, on se retrouve sur le bon nombre', genre: 'Équipes', photo: 'classe-plateau' },
     { outil: 'kart', nom: 'MultiKart', dit: 'La course : chaque bonne réponse accélère', genre: 'Course', photo: 'calc-multikart' },
     { outil: 'star', nom: 'Star Multi', dit: 'Deux escadrons, une mission en calcul', genre: 'Équipes', photo: 'calc-star-multi' },
+    // LE SPRINT DE RÉMY. « qu'on puisse courir en groupe et qu'on voie les joueurs ».
+    { outil: 'sprint', nom: 'Sprint numérique', dit: 'Les mêmes calculs pour tous : le premier à l\'arrivée gagne', genre: 'Course', photo: 'calc-sprint-numerique' },
     { outil: 'vifs', vif: 'chat', nom: 'Le chat perché', dit: 'On n\'est sauvé que sur un bon nombre', genre: 'Jeu vif', photo: 'classe-chat' },
     { outil: 'vifs', vif: 'ruee', nom: 'La ruée', dit: 'On ramasse les bons, on évite les autres', genre: 'Jeu vif', photo: 'classe-ruee' },
     { outil: 'vifs', vif: 'pluie', nom: 'La pluie', dit: 'On attrape les bons qui tombent', genre: 'Jeu vif', photo: 'classe-pluie' }
@@ -3776,6 +3778,7 @@ function jeuQuiTourne(defiCourt) {
     if (jeuDeLaClasse('plateau')) return 'plateau en jeu';
     if (jeuDeLaClasse('kart')) return 'MultiKart en course';
     if (jeuDeLaClasse('star')) return 'Star Multi en mission';
+    if (jeuDeLaClasse('sprint')) return 'Sprint en course';
     return '';
 }
 
@@ -3785,6 +3788,7 @@ function etatDeLaCarte(j, defiCourt) {
     if (j.outil === 'plateau' && jeuDeLaClasse('plateau')) return 'en jeu';
     if (j.outil === 'kart' && jeuDeLaClasse('kart')) return 'en course';
     if (j.outil === 'star' && jeuDeLaClasse('star')) return 'en mission';
+    if (j.outil === 'sprint' && jeuDeLaClasse('sprint')) return 'en course';
     return '';
 }
 
@@ -3811,7 +3815,7 @@ function outilJeuxDeClasse(info, ch, enCours, defiCourt) {
 
 /** UN JEU OUVERT DEPUIS LA GALERIE : son panneau habituel, et le chemin du retour. */
 function panneauDUnJeu(outil, info, ch, enCours, defiCourt) {
-    const corps = { defi: outilDefi, plateau: outilPlateau, kart: outilKart, star: outilStar, vifs: outilJeuxVifs }[outil];
+    const corps = { defi: outilDefi, plateau: outilPlateau, kart: outilKart, star: outilStar, sprint: outilSprint, vifs: outilJeuxVifs }[outil];
     return `<button type="button" class="gjc-retour" data-outil="jeux">← Tous les jeux</button>`
         + (corps ? corps(info, ch, enCours, defiCourt) : '');
 }
@@ -4456,6 +4460,48 @@ function calculsDuKart(quoi, tables) {
  * LE BOUTON « PROJETER » RESTE LÀ APRÈS LA COURSE : le podium se commente une
  * fois les tablettes reposées, et c'est « Arrêter » qui l'efface.
  */
+/**
+ * LE SPRINT NUMÉRIQUE, LA COURSE DE RÉMY POUR TOUTE LA CLASSE.
+ *
+ * RÉMY, 16 décembre : « un jeu en groupe, où il faudrait aller le plus vite
+ * possible », « qu'on puisse courir en groupe et qu'on voie les joueurs ».
+ * À la différence du kart, TOUT LE MONDE A LES MÊMES CALCULS dans le même
+ * ordre : celui de devant n'a pas eu plus facile. Les coureurs des autres se
+ * voient dans les couloirs voisins ; leurs mètres passent par le relais
+ * Cloudflare, dix fois par seconde (api/lib/relais.php).
+ */
+function outilSprint() {
+    const enCourse = jeuDeLaClasse('sprint');
+    return `<span class="ec-pilote-dit">Toute la classe court en même temps, avec
+               <b>les mêmes calculs dans le même ordre</b>. Une touche de 0 à 9 par
+               calcul : juste, on accélère ; faux, on freine. <b>Le premier à
+               l'arrivée gagne</b>, et chacun voit les autres courir à côté de lui.</span>
+            <span class="ec-pilote-cadre" role="group" aria-label="Régler la course">
+                <select class="ec-champ ec-champ--mince" data-sprint-themes aria-label="Quels calculs">
+                    <option value="mixte">× : + − mélangés</option>
+                    <option value="muldiv">× et : seulement</option>
+                    <option value="addsub">+ et − seulement</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-sprint-distance aria-label="Quelle distance">
+                    <option value="200">200 m</option>
+                    <option value="100">100 m</option>
+                    <option value="400">400 m</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-sprint-noms aria-label="Afficher les prénoms">
+                    <option value="oui">avec les prénoms</option>
+                    <option value="non">sans les prénoms</option>
+                </select>
+                <button type="button" class="ec-pilote-btn ec-pilote-btn--go" data-sprint-go
+                        title="Ouvrir la course sur les tablettes de toute la classe, et au tableau"
+                        >🏃 Lancer la course</button>
+                ${enCourse ? `
+                <button type="button" class="ec-pilote-btn" data-sprint-stop>■ Arrêter</button>` : ''}
+                <button type="button" class="ec-pilote-btn" data-sprint-projeter
+                        title="Montrer la course à toute la classe, sur cet écran"
+                        >📽 Projeter la course</button>
+            </span>`;
+}
+
 function outilKart() {
     const enCourse = jeuDeLaClasse('kart');
     return `<span class="ec-pilote-dit">Toute la classe court en même temps. Le
@@ -5323,6 +5369,7 @@ async function brancher(e, redessiner) {
         + '[data-plateau-go], [data-plateau-stop], [data-plateau-voir],'
         + '[data-kart-go], [data-kart-stop], [data-kart-projeter],'
         + '[data-star-go], [data-star-stop],'
+        + '[data-sprint-go], [data-sprint-stop], [data-sprint-projeter],'
         + '[data-vif-demo], [data-essai-charge],'
         + '[data-chrono], [data-chrono-off], [data-bac], [data-supprimer-carte],'
         + '[data-annuler-reglage], [data-fiche], [data-saut-eleve], [data-voir-exo],'
@@ -7006,6 +7053,31 @@ async function brancher(e, redessiner) {
             noms: lu('[data-kart-noms]', 'oui') === 'oui'
         }), null, 'Course annoncée : départ dans 12 secondes.');
         if (r) ouvrirLaCourseProjetee(cid);
+        return;
+    }
+
+    // ── LE SPRINT NUMÉRIQUE ───────────────────────────────────────────────
+    if (d.sprintProjeter !== undefined) {
+        const { ouvrirLeSprintProjete } = await import('./sprintProjeteUI.js');
+        ouvrirLeSprintProjete(cid);
+        return;
+    }
+    if (d.sprintGo !== undefined || d.sprintStop !== undefined) {
+        if (d.sprintStop !== undefined) {
+            await fait(lancerUnJeuDeClasse(cid, 'sprint', 0));
+            return;
+        }
+        const zone = el.closest('.ec-pilote') || document;
+        const lu = (sel, defaut) => ((zone.querySelector(sel) || {}).value || defaut);
+        const quoi = lu('[data-sprint-themes]', 'mixte');
+        const distance = Number(lu('[data-sprint-distance]', '200')) || 200;
+        const { ouvrirLeSprintProjete, dureeDuSprint } = await import('./sprintProjeteUI.js');
+        const r = await fait(lancerUnJeuDeClasse(cid, 'sprint', dureeDuSprint(distance), {
+            themes: quoi === 'mixte' ? ['muldiv', 'addsub'] : [quoi],
+            distance,
+            noms: lu('[data-sprint-noms]', 'oui') === 'oui'
+        }), null, 'Course annoncée : départ dans 16 secondes.');
+        if (r) ouvrirLeSprintProjete(cid);
         return;
     }
 

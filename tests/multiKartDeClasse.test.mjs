@@ -436,7 +436,8 @@ test('EN CLASSE : NI ÉCRAN DE DÉPART, NI « REJOUER », NI CARNET — ET CINQ 
 test('LE JEU DE CLASSE CONNAÎT LE KART, ET DIT LA RÈGLE PENDANT L\'ATTENTE', () => {
     const src = sansCommentaires(lire('js/ui/jeuDeClasseUI.js'));
     // Star Multi y est entré le 4 décembre, après le kart : voir tests/starMulti.test.mjs.
-    assert.match(src, /const EN_RESEAU = \['plateau', 'kart'(, 'star')?\];/);
+    // Et le sprint le 16 décembre : voir tests/sprintDeClasse.test.mjs.
+    assert.match(src, /const EN_RESEAU = \['plateau', 'kart'(, 'star')?(, 'sprint')?\];/);
     assert.match(src, /chacun a le sien/);
     assert.match(src, /if \(j\.type === 'kart'\) return lancerLaCourse\(j\);/);
     assert.match(lire('api/lib/jeu.php'), /const JEUX_DE_CLASSE = \[[^\]]*'kart'[^\]]*\];/);
@@ -543,7 +544,9 @@ test('UNE ARRIVÉE SE LIVRE APRÈS LA FIN, ÉCRAN FERMÉ COMPRIS — et jamais d
     assert.match(php, /if \(isset\(\$corps\['debut'\]\) && \(int\) \$corps\['debut'\] !== \$debut\) \{\s+return;/);
     assert.match(php, /const KART_APRES_LA_FIN = 300;/);
     // LE PLANCHER DU TEMPS : deux secondes par portique, et plus « dix secondes avant maintenant ».
-    assert.match(php, /\$temps = max\(1, min\(\$ecoule \+ 1000, max\(2000 \* \$portiques, \$annonce\)\)\);/);
+    assert.match(php, /\$temps = max\(1, min\(\$ecoule \+ 1000, max\(\$plancher, \$annonce\)\)\);/);
+    // LE PLANCHER DU KART RESTE DEUX SECONDES PAR PORTIQUE ; le sprint a le sien.
+    assert.match(php, /: 2000 \* \$portiques;/);
     assert.match(lire('api/index.php'), /if \(\$classe && courseEncoreOuverte\(\$classe\)\) \{\s+poserMonPion\(\$eleve, \$classe, \$corps\);/);
     // LE FIL NE SE LÂCHE QUE QUAND IL N'Y A PLUS RIEN À DIRE.
     assert.match(ui, /if \(!aLivrer \|\| !monde\.encore \|\| course\.essais > ESSAIS_APRES_LA_FIN\) clore\(\);/);
