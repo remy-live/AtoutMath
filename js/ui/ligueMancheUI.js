@@ -31,6 +31,8 @@ const esc = (s) => String(s == null ? '' : s)
 let replie = '';
 /** La dernière manche vue, pour rafraîchir « Ma ligue » quand elle change. */
 let vue = '';
+/** Les duels déjà ouverts d'office : on n'en rouvre pas un que l'élève a quitté. */
+const ouvertsDOffice = new Set();
 
 export function initLigueMancheUI() {
     document.addEventListener('seance_distante', regarder);
@@ -58,6 +60,17 @@ function regarder() {
         if (panneau && panneau.offsetParent !== null) {
             import('./ligueUI.js').then(x => x.ouvrirMaLigue(panneau)).catch(() => { /* le panneau le dira */ });
         }
+    }
+    // LE PROFESSEUR A CHOISI QUE LE DUEL S'IMPOSE (« au choix ») : il s'ouvre de
+    // lui-même, une fois. L'élève qui le quitte retrouve le bandeau, et le
+    // duel n'est pas rouvert à chaque battement.
+    if (m && m.imposer && m.duelId && !m.joue && !ouvertsDOffice.has(m.duelId)
+        && !document.querySelector('.ligue-voile')) {
+        ouvertsDOffice.add(m.duelId);
+        const d = document.querySelector('.ligue-banniere');
+        if (d) d.remove();
+        import('./ligueUI.js').then(x => x.jouerLeDuelDeManche(m.duelId)).catch(() => { /* le bandeau reste */ });
+        return;
     }
     const aMontrer = m && !m.joue && (m.attente || m.duelId) && replie !== cle;
     const deja = document.querySelector('.ligue-banniere');

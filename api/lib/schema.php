@@ -1279,6 +1279,9 @@ function lesTablesDuSchema(bool $sqlite): array
         seul_id    $refNull,
         attente_id $refNull,
         created_at $date,
+        -- LE DUEL S'OUVRE-T-IL DE LUI-MÊME chez l'élève (1), ou par un bandeau
+        -- (rien) ? Rémy, à qui l'on demandait de choisir : « au choix ».
+        imposer    $entierN,
         FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";
 
     // LA REVANCHE SE MÉRITE. Une ligne par duel perdu : le perdant s'entraîne

@@ -48,6 +48,12 @@ const esc = (s) => String(s == null ? '' : s)
 
 /** Ce qu'on sait de la ligue de chaque classe — pour l'onglet, sans attendre. */
 const connu = new Map();
+/**
+ * LE DUEL S'OUVRE-T-IL DE LUI-MÊME CHEZ LES ÉLÈVES ? Rémy, à « un bandeau, ou
+ * le duel qui s'impose comme le défi ? » : « au choix ». Le choix se fait au
+ * lancement de chaque manche, et l'on garde le dernier sur ce poste.
+ */
+let imposerLaManche = (() => { try { return localStorage.getItem('atoutmath.ligue.imposer') === '1'; } catch (e) { return false; } })();
 
 /** « La Ligue · ouverte » — le titre de l'onglet, avec son état. */
 export function titreDeLOnglet(classId) {
@@ -181,6 +187,12 @@ function dessiner(el, classId, niveau, ligue) {
             await agirSurLaManche(classId, geste.matches('[data-ligue-lancer]') ? 'lancer' : 'terminer');
             return;
         }
+        const caseImposer = ev.target.closest('[data-ligue-imposer]');
+        if (caseImposer) {
+            imposerLaManche = caseImposer.checked;
+            try { localStorage.setItem('atoutmath.ligue.imposer', imposerLaManche ? '1' : '0'); } catch (e) { /* tant pis */ }
+            return;
+        }
         const ote = ev.target.closest('[data-ligue-ote]');
         if (ote) {
             choisies.delete(ote.dataset.ligueOte);
@@ -233,7 +245,7 @@ function suivreLaManche(classId) {
 }
 
 async function lireLaManche(classId, quoi = '') {
-    const r = await mancheDeLaLigue(classId, quoi);
+    const r = await mancheDeLaLigue(classId, quoi, quoi === 'lancer' && imposerLaManche);
     if (!r || r.erreur) return r;
     manches.set(classId, { manche: r.manche || null, enLigne: Number(r.enLigne) || 0 });
     peindreLaManche(classId);
@@ -256,7 +268,8 @@ async function agirSurLaManche(classId, quoi) {
     // se dit tel que le serveur l'a écrit.
     if (r.dit) { showToast(r.dit, 'info', 5000); return; }
     if (quoi === 'lancer' && r.manche) {
-        showToast(`Manche ${r.manche.numero} lancée : chaque élève en ligne reçoit son duel.`, 'success', 3500);
+        showToast(`Manche ${r.manche.numero} lancée : chaque élève en ligne ${imposerLaManche
+            ? 'voit son duel s\'ouvrir' : 'reçoit son duel dans un bandeau'}.`, 'success', 3500);
     } else if (quoi === 'terminer') {
         showToast('Manche terminée : les duels non joués n\'ont rien changé aux cotes.', 'success', 3500);
     }
@@ -275,7 +288,10 @@ export function mancheHtml(etat, o = {}) {
     if (!m || !m.enCours) {
         const lancer = o.sansBoutons ? '' : `<button type="button" class="ec-pilote-btn ec-pilote-btn--actif" data-ligue-lancer
             title="Apparie les élèves en ligne par cote proche : chacun reçoit son duel tout de suite">⚔ Lancer ${m ? `la manche ${m.numero + 1}` : 'une manche'}</button>`;
-        return `<div class="ligue-manche-tete">${lancer}
+        const choix = o.sansBoutons ? '' : `<label class="ligue-imposer">
+                <input type="checkbox" data-ligue-imposer${imposerLaManche ? ' checked' : ''}>
+                Ouvrir le duel tout de suite chez les élèves <span class="ec-note">(sinon : un bandeau « Jouer »)</span></label>`;
+        return `<div class="ligue-manche-tete">${lancer}${choix}
                 <span class="ec-note" data-ligue-en-ligne>${pluriel(n, 'élève')} en ligne : chacun reçoit tout de suite un duel
                 contre un camarade de cote proche${n % 2 ? ' ; le nombre est impair, le dernier jouera contre le fantôme d\'un camarade' : ''}.</span>
             </div>

@@ -22162,6 +22162,11 @@ body.visite-en-cours .modal-overlay > * {
     background: var(--primary); color: #fff; font: inherit; font-weight: 800; cursor: pointer;
 }
 
+/* LE CHOIX « OUVRIR LE DUEL TOUT DE SUITE » : une case sous le bouton de la
+   manche. Rémy : « au choix ». */
+.ligue-imposer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; color: var(--text-main); cursor: pointer; }
+.ligue-imposer input { width: 20px; height: 20px; }
+
 /* ── LOT 2 : LA MANCHE (js/ui/ligueProfUI.js, js/ui/ligueMancheUI.js) ──────
    Rémy : « je suis souvent en salle informatique avec 15 ou 25 élèves. Je
    peux lancer une ligue avec tout le monde ? ». Préfixes vérifiés libres par

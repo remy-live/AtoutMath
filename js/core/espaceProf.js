@@ -535,8 +535,8 @@ export const murDeLaLigue = (classId) =>
  * l'avancement. Rend `{ manche, enLigne, dit }` — `dit` porte un refus
  * (personne en ligne, une manche déjà en cours), à montrer tel quel.
  */
-export const mancheDeLaLigue = (classId, quoi = '') =>
-    auServeur('/teacher/class', { classId, action: 'ligueManche', quoi });
+export const mancheDeLaLigue = (classId, quoi = '', imposer = false) =>
+    auServeur('/teacher/class', { classId, action: 'ligueManche', quoi, imposer });
 
 /** Les réglages d'exercice d'une classe : saut autorisé, exercice retiré. */
 export const lesReglages = (classId) =>

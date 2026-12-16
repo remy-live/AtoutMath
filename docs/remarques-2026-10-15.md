@@ -16069,3 +16069,17 @@ Relu à l'intégration (arbre principal, après les v1432 et v1433) :
 - `tools/ligueManche.mjs` repasse en entier, et la démo n'écrit toujours rien au serveur ;
 - une retouche, vue sur le relevé de la démo : à égalité de bonnes réponses, le titre dit « Tu gagnes 4 à 4, au temps ». « Tu gagnes 4 à 4 » se lisait comme une erreur.
 - et une deuxième, vue sur la photo du professeur pendant la manche : la ligne d'un duel contre un fantôme s'écrasait mot par mot dans une colonne étroite, et son résultat sortait du cadre. Les deux moitiés passent désormais l'une sous l'autre quand la place manque, et le fantôme vainqueur s'écrit « 👻 gagne 3–4 ».
+
+## 204. La manche : le duel ouvert d'office, au choix — 16 décembre
+
+> À « un bandeau, ou le duel qui s'impose comme le défi ? » : « au choix. » — fermeture seule au bout de 3 h : « ok » — correction, entraînement et revanche après une défaite contre un fantôme : « ok ».
+
+Sous « Lancer une manche », une case **« Ouvrir le duel tout de suite chez les élèves »** :
+- **cochée**, le duel de chaque élève s'ouvre de lui-même, comme le défi ;
+- **décochée**, on garde le bandeau « Jouer / Plus tard ».
+
+Le choix vaut pour la manche qu'on lance. Le poste garde le dernier choix (stockage local), et le serveur l'écrit avec la manche (colonne `ligue_manches.imposer`, NULLable). Un duel ouvert d'office ne se rouvre pas à chaque battement : l'élève qui le quitte retrouve le bandeau.
+
+Mesuré :
+- au navigateur, deux élèves entrés par leur porte, la case cochée : le duel s'ouvre chez chacun sans clic, en 7,3 s et 8,9 s (le battement est de 10 s), et aucun bandeau n'apparaît ; 0 erreur de page ;
+- au serveur : la manche lancée avec le choix le porte jusqu'au battement de l'élève, celle lancée sans ne l'impose pas. 890 vérifications.

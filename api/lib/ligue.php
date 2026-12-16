@@ -687,7 +687,7 @@ function ligueTerminerManche(string $mancheId): void
  * LANCER UNE MANCHE. Rend ['ok' => bool, 'dit' => phrase] : un refus n'est pas
  * une panne, il dit au professeur pourquoi.
  */
-function ligueLancerManche(array $classe): array
+function ligueLancerManche(array $classe, bool $imposer = false): array
 {
     $classId = (string) $classe['id'];
     $reglages = ligueReglages($classId);
@@ -715,8 +715,8 @@ function ligueLancerManche(array $classe): array
     $id = uuidv4();
     $now = time();
     try {
-        db()->prepare('INSERT INTO ligue_manches (id, class_id, numero, cree, seul_id, attente_id) VALUES (?, ?, ?, ?, ?, ?)')
-            ->execute([$id, $classId, $avant ? (int) $avant['numero'] + 1 : 1, $now, $app['seul'], $app['seul']]);
+        db()->prepare('INSERT INTO ligue_manches (id, class_id, numero, cree, seul_id, attente_id, imposer) VALUES (?, ?, ?, ?, ?, ?, ?)')
+            ->execute([$id, $classId, $avant ? (int) $avant['numero'] + 1 : 1, $now, $app['seul'], $app['seul'], $imposer ? 1 : null]);
     } catch (Throwable $t) {
         // L'INDEX D'UNICITÉ a refusé : un second clic, dans la même seconde,
         // a lancé la même manche. Ce n'est pas une panne.
@@ -778,7 +778,8 @@ function ligueMancheDeLEleve(string $classId, string $eleveId): ?array
     $m = lireUne('SELECT * FROM ligue_manches WHERE class_id = ? AND fini IS NULL AND cree >= ?
                    ORDER BY numero DESC LIMIT 1', [$classId, time() - LIGUE_MANCHE_S]);
     if (!$m) return null;
-    $base = ['id' => $m['id'], 'numero' => (int) $m['numero']];
+    // `imposer` : le professeur a choisi que le duel s'ouvre de lui-même.
+    $base = ['id' => $m['id'], 'numero' => (int) $m['numero'], 'imposer' => (int) ($m['imposer'] ?? 0) === 1];
     if (($m['attente_id'] ?? null) === $eleveId) {
         return $base + ['duelId' => null, 'attente' => true, 'joue' => false, 'adversaire' => null, 'fantome' => false];
     }
@@ -844,7 +845,7 @@ function ligueMancheDuProfesseur(array $classe, array $body): array
     $quoi = (string) ($body['quoi'] ?? '');
     $dit = '';
     if ($quoi === 'lancer') {
-        $r = ligueLancerManche($classe);
+        $r = ligueLancerManche($classe, !empty($body['imposer']));
         if (!$r['ok']) $dit = $r['dit'];
     } elseif ($quoi === 'terminer') {
         $m = ligueMancheEnCours($classId);

@@ -5979,9 +5979,16 @@ enBase()->prepare("UPDATE students SET last_seen_at = datetime('now') WHERE clas
 // les cotes de la manche 1 suffisent à changer les paires, et l'épreuve ne
 // distinguerait pas un serveur qui évite d'un serveur qui n'évite rien.
 enBase()->prepare('UPDATE ligue_joueurs SET cote = 1000 WHERE class_id = ?')->execute([$idManche]);
-$m2 = $manche(['quoi' => 'lancer']);
+// LA MANCHE 2 EST LANCÉE « OUVERTE D'OFFICE ». Rémy, à « un bandeau, ou le
+// duel qui s'impose ? » : « au choix ». La manche 1 ne l'était pas.
+$m2 = $manche(['quoi' => 'lancer', 'imposer' => true]);
 $mid2 = (string) ($m2['manche']['id'] ?? '');
 $d2 = $duelsDeLaManche($mid2);
+$vuImpose = $bat($deM[$d2[0]['a_id']] ?? '');
+verifier('LE CHOIX « OUVRIR LE DUEL TOUT DE SUITE » ARRIVE CHEZ L\'ÉLÈVE',
+    ($vuImpose['imposer'] ?? null) === true && ($vuImpose['duelId'] ?? '') !== '', json_encode($vuImpose));
+verifier('ET LA MANCHE 1, LANCÉE SANS LUI, NE L\'IMPOSAIT PAS',
+    (int) enBase()->query("SELECT COALESCE(imposer, 0) FROM ligue_manches WHERE id = '$mid1'")->fetchColumn() === 0);
 $avant = array_map(fn ($d) => ligueCleDePaire($d['a_id'], $d['b_id']), $d1);
 $remises = array_filter($d2, fn ($d) => in_array(ligueCleDePaire($d['a_id'], $d['b_id']), $avant, true));
 $seul2 = (string) enBase()->query("SELECT seul_id FROM ligue_manches WHERE id = '$mid2'")->fetchColumn();
