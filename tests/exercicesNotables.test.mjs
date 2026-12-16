@@ -206,7 +206,9 @@ test('COMBIEN, EXACTEMENT', () => {
     // quarante-neuvième sont l'Alchimiste des fractions, l'Ascenseur des
     // relatifs et la Forge des proportions : seules les potions, les clés et
     // les commandes réussies remontent.
-    assert.equal(sans.length, 49, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
+    // Le cinquantième est Sprint numérique (16 décembre) : une étape est UNE
+    // course, réussie ou à rejouer ; ses calculs vont au carnet un par un.
+    assert.equal(sans.length, 50, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
     assert.ok(sans.some(e => e.id === 'calc-micro-defis'), 'Micro-Défis doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-bomber-math'), 'Bomber-Math doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-divi-bulles'), 'Divi-Bulles doit être sans note');

@@ -2134,6 +2134,65 @@ export const calculExercises = [
         instruction: "Un anneau de billes tourne autour du canon. Tire une bille dans l'anneau : trois billes voisines qui VALENT la même chose éclatent — 12, 3×4 et 2×6 vont ensemble. Toutes les billes ont la même couleur : c'est le calcul qui décide. Fais tomber l'anneau sous le cercle vert avant qu'il n'atteigne le rouge. Touche le canon pour échanger la bille chargée et la suivante ; vise les ennemis quand la visée devient rouge. En « Couleurs seules », on aligne trois billes de même couleur."
     },
     {
+        // SPRINT NUMÉRIQUE — la page de Rémy (16 décembre : « j'ai fait ce
+        // jeu, j'aimerais bien l'adapter en exercice pour parcours mais aussi
+        // à un jeu en groupe »), portée (js/games/sprintNumeriqueMoteur.js).
+        // Chaque calcul se résout d'UNE touche ; les calculs et l'allure sont
+        // dans js/games/sprintNumeriqueRegles.js. Une étape est une course.
+        id: 'calc-sprint-numerique', title: 'Sprint numérique',
+        cree: '2026-12-16',
+        activityId: 'sprint-numerique',
+        skills: ['num.mult.table.*', 'num.div.quotient', 'num.add.entiers', 'num.sub.entiers'],
+        params: { themes: ['muldiv', 'addsub'], format: 'chrono60', reussite: 70, adversaires: 0 },
+        paramSchema: [
+            {
+                id: 'themes', type: 'multiselect', label: 'Calculs', default: ['muldiv', 'addsub'],
+                aide: 'Chaque calcul se résout d\'une seule touche, de 0 à 9. Cocher les deux, c\'est le « Mixte » du jeu.',
+                options: [
+                    { value: 'muldiv', label: '5 × ? = 15', aide: 'Tables et divisions exactes : 5 × ? = 15, 24 : 6 = ?' },
+                    { value: 'addsub', label: '7 + ? = 13', aide: 'Additions et soustractions : 7 + ? = 13, 14 − 8 = ?' }
+                ]
+            },
+            {
+                id: 'format', type: 'select', label: 'La course', default: 'chrono60',
+                aide: 'Chrono : aller le plus loin en une minute. Épreuves : dix calculs justes, au meilleur temps. 100, 200, 400 m : arriver le plus vite, ligne d\'arrivée et podium.',
+                options: [
+                    { value: 'chrono60', label: 'Chrono 60 s — la plus grande distance' },
+                    { value: 'epreuves10', label: '10 épreuves — le meilleur temps' },
+                    { value: 'm100', label: '100 m — arriver le plus vite' },
+                    { value: 'm200', label: '200 m — arriver le plus vite' },
+                    { value: 'm400', label: '400 m — arriver le plus vite' }
+                ]
+            },
+            {
+                id: 'reussite', type: 'select', label: 'Course réussie à', default: 70,
+                aide: 'La part de calculs justes parmi ceux posés — une mauvaise touche et un portique laissé fermé comptent comme ratés —, avec cinq justes au moins.',
+                options: [
+                    { value: 50, label: '50 % de calculs justes' },
+                    { value: 70, label: '70 % de calculs justes' },
+                    { value: 80, label: '80 % de calculs justes' },
+                    { value: 90, label: '90 % de calculs justes' }
+                ]
+            },
+            {
+                id: 'adversaires', type: 'select', label: 'Adversaires', default: 0,
+                aide: 'Des coureurs robots dans les couloirs voisins, et la barre de classement : l\'avant-goût de la course de classe.',
+                options: [
+                    { value: 0, label: 'Seul sur la piste' },
+                    { value: 3, label: '3 coureurs robots' },
+                    { value: 5, label: '5 coureurs robots' }
+                ]
+            }
+        ],
+        motsClefs: ['sprint', 'course', 'athlétisme', 'stade', 'calcul mental', 'tables', 'division',
+            'addition', 'soustraction', 'chiffre', 'rapidité', 'chrono', 'podium', 'arcade'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME]
+        },
+        instruction: "Ton athlète court tout seul : à toi de lui ouvrir les portiques. Chaque calcul se résout d'UNE touche, de 0 à 9, au clavier ou sur le pavé. Une bonne réponse le fait accélérer, jusqu'au Turbo ; une erreur le freine ; un portique encore fermé quand il l'atteint le fait trébucher. Un portique sur trois est un saut en hauteur. Selon la course : aller le plus loin en 60 secondes, franchir dix épreuves au meilleur temps, ou arriver le premier au bout des 100, 200 ou 400 m."
+    },
+    {
         id: 'calc-tetris', title: 'La Chute des Nombres',
         // LE NOM EST DE RÉMY (remarque 136) : « Tetris » est une marque, et le
         // jeu ne lui emprunte que le principe des pièces qui tombent.

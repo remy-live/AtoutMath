@@ -1290,6 +1290,12 @@ const legacy = [
     // douze, c'est un monde bien entamé, en trois minutes environ. Rien au
     // carnet (remarque 115), et seuls les éclats remontent.
     ['orbe-canon', 'Orbe-Canon', 'orbeCanon', 'engineOrbeCanon', 'éclat', 12],
+    // SPRINT NUMÉRIQUE SE COMPTE EN COURSES. Une course, c'est un chrono de
+    // 60 s, dix épreuves ou une distance courue jusqu'à la ligne : un travail
+    // fini, jugé sur la justesse de ses calculs. Ses calculs vont au carnet
+    // comme ceux de PRISMA, sans faire avancer le compte (voir
+    // games/sprintNumerique.js).
+    ['sprint-numerique', 'Sprint numérique', 'sprintNumerique', 'engineSprintNumerique', 'course', 1],
     // LE LABYRINTHE DES CLÉS RUNIQUES SE COMPTE EN PORTES. Une porte, c'est
     // une clé calculée (ou forgée au chaudron) qui vaut son nombre ; six,
     // c'est l'initiation entière, en dix minutes environ. Rien au carnet.
@@ -1615,6 +1621,10 @@ const SANS_NOTE = [
     // ORBE-CANON NON PLUS : seuls les éclats remontent, rien au carnet ; en
     // « ratio », tout élève qui joue aurait 20.
     'orbe-canon',
+    // SPRINT NUMÉRIQUE NON PLUS : une étape est UNE course, réussie ou à
+    // rejouer ; noter 20 ou 0 n'en dirait pas plus que le verdict. Ses
+    // calculs, eux, vont au carnet un par un.
+    'sprint-numerique',
     // LE LABYRINTHE DES CLÉS RUNIQUES NON PLUS : une mauvaise clé est
     // refusée par la porte, on en essaie une autre ; seules les portes
     // ouvertes remontent.

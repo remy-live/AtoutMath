@@ -110,9 +110,12 @@ test('SEULS LES JEUX QUI AVANCENT TOUT SEULS GARDENT LA CARTE FUGACE', () => {
     // au carnet.
     // « orbeCanon » s'ajoute le 15 décembre : l'anneau tourne et les renforts
     // arrivent pendant qu'on vise ; rien au carnet.
+    // « sprintNumerique » s'ajoute le 16 décembre : l'athlète court pendant
+    // qu'on lit, et le portique suivant arrive. La correction s'écrit sur le
+    // panneau du portique.
     const attendus = ['astroSimplif', 'bomberMath', 'boulderDash', 'bubbleMath', 'bumpy', 'canon', 'course', 'demineur',
         'diviBulles', 'diviseurs', 'duel', 'escadrille', 'galactic', 'jeuxDeClasse', 'jezzball',
-        'labyrintheRunique', 'microDefis', 'multiKart', 'ninja', 'nova', 'orbeCanon', 'pousseur', 'serpent', 'skweek', 'starMulti', 'tetris',
+        'labyrintheRunique', 'microDefis', 'multiKart', 'ninja', 'nova', 'orbeCanon', 'pousseur', 'serpent', 'skweek', 'sprintNumerique', 'starMulti', 'tetris',
         'traverseePiegee'];
     assert.deepEqual(declarent, attendus,
         'la liste des jeux en temps réel a changé — mesure-la avant de la corriger '

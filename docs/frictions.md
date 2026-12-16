@@ -9697,3 +9697,10 @@ deux** — 19 novembre
 - *Ce qui a coûté* — trois relances : `routeWebSocket` posé APRÈS le chargement de la page ne détourne rien, la ligne part vers le vrai hôte (refusé par le mandataire), et l'écran dit « Non » comme si le logiciel était cassé. Posé sur le contexte AVANT `identifier()` (qui recharge), il marche.
 - *Combien de fois* — I
 - *Ce qui manque* — une option de `ouvrirSonde({ relais: 'echo' | <port local> })` qui pose le détournement avant le premier chargement.
+
+## La sonde ne traverse pas une racine d'ombre — 16 décembre
+
+- *Ce que je voulais faire* — mesurer Sprint numérique (racine d'ombre, comme Orbe-Canon et PRISMA) avec `s.doitExister` et `s.doitEtreUnique`.
+- *Ce qui a coûté* — `doitExister('[data-sn="lancer"]')` a jeté « ne désigne RIEN » sur un bouton bien là : il cherche par `document.querySelectorAll`, qui s'arrête à l'hôte. Contourné par `page.locator(…).count()` (Playwright, lui, traverse) ; et `s.photo` d'un écran de fin prenait assez longtemps pour que l'étape se referme sous la sonde.
+- *Combien de fois* — I
+- *Ce qui manque* — que `doitExister`, `doitEtreUnique` et `vu` traversent les racines d'ombre ouvertes (ou passent par les localisateurs), puisque tous les jeux portés de Rémy y vivent.

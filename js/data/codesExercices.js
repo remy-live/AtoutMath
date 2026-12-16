@@ -177,6 +177,7 @@ export const CODES_EXERCICES = {
     'calc-divi-bulles':           'DX',   // DiviX (Divi-Bulles) — DB, DV et DL étaient pris
     'calc-bubble-math':           'BU',   // BUbble Math — BL était pris
     'calc-orbe-canon':            'ZB',   // Zone des Billes (Orbe-Canon) — tous les O sont interdits
+    'calc-sprint-numerique':      'SB',   // Sprint, saut à la Barre — SN, SP, SR et ST étaient pris ; SB est le seul S libre
     'calc-labyrinthe-runique':    'KL',   // Clés du Labyrinthe (runique) — LR et RU étaient pris
     'num-ascenseur-relatifs':     'XD',   // L'Ascenseur des relatifs — code imposé
     'calc-forge-proportions':     'FH',   // Forge, Haut-fourneau — FO était voulu, mais le O est hors de l'alphabet ; FH est le seul F libre
