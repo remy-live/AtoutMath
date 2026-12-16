@@ -4282,12 +4282,10 @@ function outilJeuxVifs() {
                 <button type="button" class="ec-pilote-btn" data-vif-demo
                         title="Jouer une partie seul, les autres joueurs tenus par l'ordinateur"
                         >▶ Essayer en démo</button>
-                <!-- RÉMY : « j'ai pas envie de payer sans tester ». Ce que son
-                     hébergement tient vraiment, mesuré sur lui : voir
-                     ui/essaiChargeUI.js. -->
-                <button type="button" class="ec-pilote-btn" data-essai-charge
-                        title="Simuler 25 tablettes qui jouent, et voir ce que l'hébergement tient — environ une minute, hors cours"
-                        >📶 Mesurer la réactivité du serveur</button>
+                <!-- L'ESSAI DE CHARGE N'EST PLUS ICI. Rémy : « tu devrais me faire
+                     un espace pour faire des tests […] plutôt que des boutons
+                     disséminés partout » — il ne l'avait pas trouvé sur cette
+                     carte. Il vit dans l'Espace d'essais (engrenage). -->
             </span>
             <span class="ec-pilote-dit">Flèches du clavier, la manette au doigt, ou
                le doigt posé sur le terrain. En démo, les autres joueurs lisent la

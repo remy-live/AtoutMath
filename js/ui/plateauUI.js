@@ -862,6 +862,34 @@ export function ouvrirLePlateau(o = {}) {
      * en réseau reste jouable : chacun est maître de son propre rond, et le
      * serveur n'arbitre que ce qu'une ardoise seule ne peut pas trancher.
      */
+    /**
+     * LES POSITIONS QUI ARRIVENT PAR LE RELAIS CLOUDFLARE, dix fois par
+     * seconde, entre deux battements d'OVH (`core/jeuDistant.js`). On ne
+     * touche QU'AUX RONDS DÉJÀ CONNUS : qui est dans la partie, son équipe, son
+     * gel, les prises et les scores restent l'affaire d'OVH, et un rond ne
+     * naît ni ne meurt par ici.
+     *
+     * LE GLISSEMENT EST PLUS COURT qu'avec OVH seul : la durée suit l'écart
+     * réel entre deux positions, cent millièmes au lieu d'une seconde — sans
+     * quoi le rond traînerait d'une seconde derrière l'élève qu'il montre.
+     */
+    const recevoirDesPositions = (liste) => {
+        if (fini || !lien || !Array.isArray(liste)) return;
+        const maintenant = Date.now();
+        for (const v of liste) {
+            if (!v || String(v.id) === String(moi.id)) continue;
+            const p = pions.find(q => q.distant && String(q.id) === String(v.id));
+            if (!p) continue;
+            p.vue = p.vue ? positionGlissee(p.vue, { x: p.x, y: p.y },
+                maintenant - (p.recuLe || maintenant), p.duree || 100) : { x: p.x, y: p.y };
+            p.duree = p.recuLe ? Math.max(60, Math.min(400, maintenant - p.recuLe)) : 100;
+            p.recuLe = maintenant;
+            p.x = Number(v.x) || 0;
+            p.y = Number(v.y) || 0;
+            p.nombre = Math.round(Number(v.nombre) || 0);
+        }
+    };
+
     const recevoirLeMonde = (monde) => {
         if (fini || !lien || !monde) return;
         // PLUS DE JEU : le professeur a arrêté, ou le temps est tombé. On finit
@@ -1280,6 +1308,7 @@ export function ouvrirLePlateau(o = {}) {
         monEtat: () => ({ x: moi.x, y: moi.y, nombre: moi.nombre,
                           points: 0, malus: malusCumule }),
         recevoirLeMonde,
+        recevoirDesPositions,
         etat: () => ({ scores, prises: [...prises], fini,
                        moi: { x: moi.x, y: moi.y, nombre: moi.nombre },
                        cibles: plateau.cibles.filter(c => !dejaPris.has(c.i)).length }),

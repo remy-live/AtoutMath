@@ -9690,3 +9690,10 @@ deux** — 19 novembre
 - *Ce qui a coûté* — deux gardes rouges sur du code sain : `??` traite `null` comme ABSENT et rend la valeur de repli. Deux tours de testApi.
 - *Combien de fois* — II
 - *Ce qui manque* — une aide `vautNull($tableau, 'cle')` (array_key_exists ET === null) dans testApi, pour ne plus écrire la forme fausse qui se lit juste.
+
+## Détourner une ligne WebSocket dans une sonde — 16 décembre
+
+- *Ce que je voulais faire* — faire croire à la page qu'elle parle au relais `wss://…workers.dev`, pour mesurer l'Espace d'essais et le Plateau sans le vrai Cloudflare.
+- *Ce qui a coûté* — trois relances : `routeWebSocket` posé APRÈS le chargement de la page ne détourne rien, la ligne part vers le vrai hôte (refusé par le mandataire), et l'écran dit « Non » comme si le logiciel était cassé. Posé sur le contexte AVANT `identifier()` (qui recharge), il marche.
+- *Combien de fois* — I
+- *Ce qui manque* — une option de `ouvrirSonde({ relais: 'echo' | <port local> })` qui pose le détournement avant le premier chargement.

@@ -201,6 +201,8 @@ async function lancer(j) {
     fil = ouvrirLeLien({
         monEtat: () => (partie ? partie.monEtat()
             : { x: 0, y: 0, nombre: 0, points: 0, malus: 0 }),
+        // LES POSITIONS DU RELAIS CLOUDFLARE, entre deux battements d'OVH.
+        surDesPositions: (liste) => { if (partie && partie.recevoirDesPositions) partie.recevoirDesPositions(liste); },
         surLeMonde: (monde) => {
             if (!monde) return;
             // ── LE PROFESSEUR A ARRÊTÉ, OU LE TEMPS EST TOMBÉ ─────────────

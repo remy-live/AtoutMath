@@ -11,3 +11,9 @@ class_name = "Salle"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Salle"]
+
+# LES SITES À QUI LE RELAIS DEMANDE « CETTE CLÉ EST-ELLE DE TOI ? ». Un collègue
+# qui installe son propre AtoutMath ajoute ici l'adresse de son site, séparée
+# par une virgule ; sans cela, ses élèves ne pourront pas entrer (voir worker.js).
+[vars]
+SITES = "https://atout-math.fr,https://www.atout-math.fr"

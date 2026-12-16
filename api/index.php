@@ -55,6 +55,8 @@ require_once __DIR__ . '/lib/cartes.php';
 // LA LIGUE DE LA CLASSE : cotes, duels, revanches, rappel, mur.
 require_once __DIR__ . '/lib/ligue.php';
 require_once __DIR__ . '/lib/essaiCharge.php';
+// LA CLÉ DE PARTIE DU RELAIS CLOUDFLARE : voir lib/relais.php.
+require_once __DIR__ . '/lib/relais.php';
 // `lireReglage` / `ecrireReglage` : le magasin clé/valeur du site.
 require_once __DIR__ . '/lib/guichet.php';
 
@@ -135,6 +137,10 @@ switch ($route) {
     // d'autre — surtout pas l'état de séance entier, qui voyage déjà dans le
     // battement des dix secondes.
     case '/jeu':             handleJeu(); break;
+    // LE RELAIS CLOUDFLARE DEMANDE SI UNE CLÉ DE PARTIE EST BIEN DE NOUS.
+    // Une fois par tablette et par partie ; sans compte, puisque c'est le
+    // relais qui appelle, et la clé ne dit rien d'autre que ce qu'elle porte.
+    case '/relais/verifier': respond(verifierUneCleDuRelais((string) ($_GET['jeton'] ?? ''))); break;
     case '/teacher/login':   handleTeacherLogin(); break;
     case '/teacher/classes': handleTeacherClasses(); break;
     case '/teacher/paths':   handleTeacherPaths(); break;
@@ -3016,6 +3022,10 @@ function handleJeu(): void
         'prises' => $monde['prises'],
         'scores' => $monde['scores'],
         'moi' => $monde['moi'],
+        // LA CLÉ DU RELAIS, pour les jeux dont les positions y passent : la
+        // tablette ouvre alors une ligne vers Cloudflare, et les ronds des
+        // autres bougent dix fois par seconde au lieu d'une. Voir lib/relais.php.
+        'relais' => cleDuRelais($classe, (string) $eleve['id']),
         'maintenant' => time(),
         // L'HEURE D'ICI AU MILLIÈME, pour la course de karts : trente tablettes
         // doivent passer au vert ENSEMBLE, et `maintenant`, à la seconde, les

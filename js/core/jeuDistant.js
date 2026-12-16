@@ -64,6 +64,40 @@ export function meilleurEcart(ancien, neuf) {
     return !ancien || neuf.allerRetour < ancien.allerRetour ? neuf : ancien;
 }
 
+/** Le rythme des positions par le relais, en millisecondes : dix par seconde. */
+const PAS_RELAIS_MS = 100;
+/** Au-delà, une position venue du relais est plus vieille que celle d'OVH. */
+const RELAIS_FRAIS_MS = 1500;
+/** Combien de fois on retente le relais avant de laisser OVH seul. */
+const RELAIS_ESSAIS = 3;
+
+/**
+ * L'ADRESSE DE LA LIGNE VERS LE RELAIS, à partir de ce qu'OVH a délivré.
+ * Rien d'élève n'y figure : la salle et la clé sont des empreintes, et
+ * l'adresse de l'API est celle du site (voir `api/lib/relais.php`).
+ */
+export function adresseDeLaSalle(cle) {
+    if (!cle || !/^wss:\/\/[a-z0-9.-]+\.workers\.dev$/.test(String(cle.adresse || ''))) return '';
+    return `${cle.adresse}/?salle=${encodeURIComponent(cle.salle || '')}`
+        + `&jeton=${encodeURIComponent(cle.jeton || '')}&api=${encodeURIComponent(cle.api || '')}`;
+}
+
+/**
+ * LES POSITIONS D'OVH, CORRIGÉES PAR CELLES DU RELAIS QUAND ELLES SONT PLUS
+ * FRAÎCHES. Sans cela, chaque battement d'OVH ramènerait les ronds une
+ * seconde en arrière — ils avanceraient dix fois par seconde par le relais,
+ * puis sauteraient en arrière une fois par seconde. C'est le défaut qu'on
+ * verrait le premier, et il se verrait sur trente ronds à la fois.
+ */
+export function corrigerParLeRelais(pions, frais, maintenant = Date.now()) {
+    if (!Array.isArray(pions)) return pions;
+    return pions.map((p) => {
+        const f = p && frais.get(String(p.id));
+        if (!f || maintenant - f.t > RELAIS_FRAIS_MS) return p;
+        return { ...p, x: f.x, y: f.y, nombre: f.nombre };
+    });
+}
+
 export function ouvrirLeLien(o) {
     let vivant = true;
     let enVol = false;
@@ -78,6 +112,78 @@ export function ouvrirLeLien(o) {
     let horloge = null;
     // LA RÉPONSE À LA QUESTION ÉCLAIR DU PROFESSEUR, qui attend son envoi.
     let reponseEclair = null;
+
+    // ── LE RELAIS CLOUDFLARE, QUAND OVH EN DONNE LA CLÉ ───────────────────
+    //
+    // RÉMY a mesuré les deux le 16 décembre : OVH répond en 46 à 120 ms, avec
+    // des pointes à près d'une seconde ; le relais en 28 ms, 40 au pire. Les
+    // POSITIONS passent donc par le relais, dix fois par seconde, et TOUT LE
+    // RESTE continue de passer par OVH à la seconde : les prises, les scores,
+    // le gel, l'heure. Si le relais ne répond pas, on ne perd que la fluidité.
+    let relais = null;          // la ligne ouverte, ou null
+    let relaisEssais = 0;
+    let relaisCle = null;
+    const placeVersId = new Map();
+    const frais = new Map();    // id → { x, y, nombre, t }
+    let aPeindre = new Map();
+    let peinture = null;
+    let dernierEnvoiRelais = { x: NaN, y: NaN, nombre: NaN, t: 0 };
+
+    const ouvrirLeRelais = () => {
+        if (!vivant || relais || !relaisCle || relaisEssais >= RELAIS_ESSAIS) return;
+        if (typeof WebSocket !== 'function') return;
+        const adresse = adresseDeLaSalle(relaisCle);
+        if (!adresse) return;
+        relaisEssais++;
+        let ws;
+        try { ws = new WebSocket(adresse); } catch (e) { return; }
+        ws.onopen = () => { relais = ws; relaisEssais = 0; };
+        ws.onmessage = (ev) => {
+            let r;
+            try { r = JSON.parse(ev.data); } catch (e) { return; }
+            const id = r && placeVersId.get(String(r.de));
+            const m = r && r.m;
+            if (!id || !m) return;
+            const p = { id, x: Number(m.x) || 0, y: Number(m.y) || 0,
+                        nombre: Math.round(Number(m.n) || 0), t: Date.now() };
+            frais.set(id, p);
+            aPeindre.set(id, p);
+            // ON PEINT PAR PAQUETS, vingt fois par seconde au plus : trente
+            // tablettes à dix positions par seconde, c'est trois cents
+            // messages, et l'écran n'a pas à se redessiner trois cents fois.
+            if (!peinture && o.surDesPositions) {
+                peinture = setTimeout(() => {
+                    peinture = null;
+                    const liste = [...aPeindre.values()];
+                    aPeindre = new Map();
+                    if (vivant && liste.length) o.surDesPositions(liste);
+                }, 50);
+            }
+        };
+        ws.onclose = () => {
+            if (relais === ws) relais = null;
+            // ON RETENTE, MAIS PAS SANS FIN : au troisième échec, OVH reste
+            // seul, comme avant, et personne ne s'en aperçoit.
+            if (vivant) setTimeout(ouvrirLeRelais, 3000);
+        };
+        ws.onerror = () => { /* onclose suit, et décide */ };
+    };
+
+    const envoyerParLeRelais = () => {
+        if (!relais || relais.readyState !== 1 || !o.monEtat) return;
+        const e = o.monEtat() || {};
+        const x = Math.round((Number(e.x) || 0) * 1000) / 1000;
+        const y = Math.round((Number(e.y) || 0) * 1000) / 1000;
+        const nombre = Math.round(Number(e.nombre) || 0);
+        const d = dernierEnvoiRelais;
+        // ON NE RÉPÈTE PAS UNE POSITION QUI N'A PAS CHANGÉ, sauf une fois par
+        // seconde : c'est ce qui garde l'offre gratuite de Cloudflare loin de
+        // ses limites — un élève qui réfléchit ne bouge pas.
+        if (x === d.x && y === d.y && nombre === d.nombre && Date.now() - d.t < 1000) return;
+        try { relais.send(JSON.stringify({ x, y, n: nombre })); } catch (err) { return; }
+        dernierEnvoiRelais = { x, y, nombre, t: Date.now() };
+    };
+    const minuteurRelais = setInterval(() => { if (vivant) envoyerParLeRelais(); }, PAS_RELAIS_MS);
 
     const envoyer = async () => {
         if (!vivant || enVol) return;
@@ -123,6 +229,14 @@ export function ouvrirLeLien(o) {
                 if (r && Number(r.ms) > 0) {
                     horloge = meilleurEcart(horloge, ecartDHorloge(parti, Date.now(), Number(r.ms)));
                     r.ecartMs = horloge.ecart;
+                }
+                if (r && Array.isArray(r.pions)) {
+                    for (const p of r.pions) if (p && p.r) placeVersId.set(String(p.r), String(p.id));
+                    if (frais.size) r.pions = corrigerParLeRelais(r.pions, frais);
+                }
+                if (r && r.relais && !relaisCle) {
+                    relaisCle = r.relais;
+                    ouvrirLeRelais();
                 }
                 if (o.surLeMonde) o.surLeMonde(r || {});
             } catch (e) {
@@ -190,10 +304,16 @@ export function ouvrirLeLien(o) {
         },
         /** Combien de prises attendent encore leur tour. */
         enAttente: () => aReclamer.length,
+        /** Les positions passent-elles par le relais en ce moment ? Pour la sonde. */
+        parLeRelais: () => !!(relais && relais.readyState === 1),
         fermer() {
             vivant = false;
             if (minuteur) clearInterval(minuteur);
             minuteur = null;
+            clearInterval(minuteurRelais);
+            if (peinture) clearTimeout(peinture);
+            if (relais) { try { relais.close(1000, 'fin'); } catch (e) { /* déjà fermée */ } }
+            relais = null;
         }
     };
 }

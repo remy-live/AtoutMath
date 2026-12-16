@@ -40,6 +40,31 @@ export function resumeDesDurees(durees) {
     return { mediane: Math.round(rang(0.5)), p95: Math.round(rang(0.95)) };
 }
 
+/**
+ * LE RYTHME VRAIMENT TENU PAR CHAQUE TABLETTE, en échanges par seconde.
+ *
+ * RÉMY A LU « Votre hébergement tient 6 échanges par seconde » le 16 décembre,
+ * alors que ses 25 tablettes n'en avaient envoyé que 1 161 en quinze secondes
+ * au palier 6 : à peine plus de 3 chacune. Elles attendaient la réponse d'OVH
+ * avant de renvoyer, et l'essai ne disait que « aucune erreur ». Une mesure
+ * qui ne compare pas ce qu'elle a obtenu à ce qu'elle a demandé dit oui à
+ * tout.
+ */
+export function rythmeTenu(envoyees, tablettes, dureeMs) {
+    if (!tablettes || !dureeMs) return 0;
+    return Math.round((envoyees / tablettes / (dureeMs / 1000)) * 10) / 10;
+}
+
+/** Le verdict du serveur, en une phrase : ce qu'il a tenu SANS ERREUR, et à quel rythme. */
+export function verdictDuServeur(tenu, meilleurRythme, tablettes = TABLETTES) {
+    if (!tenu) return `Il peine dès 1 échange par seconde avec ${tablettes} tablettes.`;
+    if (meilleurRythme < 0.8 * tenu) {
+        return `Aucune erreur jusqu'à ${tenu} échanges demandés par seconde, mais chaque tablette `
+            + `n'a pu en faire que ${String(meilleurRythme).replace('.', ',')} : les réponses ne revenaient pas assez vite.`;
+    }
+    return `Votre hébergement tient ${tenu} échange${tenu > 1 ? 's' : ''} par seconde avec ${tablettes} tablettes.`;
+}
+
 /** Faut-il s'arrêter après ce palier ? Et pourquoi, en mots. */
 export function faut_il_sarreter(p) {
     if (p.envoyees === 0) return 'aucune requête n\'est partie';
@@ -53,15 +78,70 @@ export function faut_il_sarreter(p) {
 const esc = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/**
+ * L'ADRESSE DU RELAIS DÉPOSÉ PAR GITHUB LE 16 DÉCEMBRE. Le champ s'en remplit
+ * tout seul : Rémy n'a plus à la recopier. La même que `RELAIS_PAR_DEFAUT`
+ * côté serveur (`api/lib/relais.php`), qui la donne aux tablettes.
+ */
+export const RELAIS_PAR_DEFAUT = 'https://atoutmath-relais.devoddere-remy.workers.dev';
+
+/**
+ * LE RELAIS RÉPOND-IL DEPUIS CE POSTE ? Une ligne, cinq messages, le temps
+ * d'un aller-retour. C'est la question à poser AVANT un cours : le réseau d'un
+ * collège peut bloquer les lignes qui restent ouvertes (WebSocket), et le jeu
+ * retombe alors sur OVH — il marche, mais sans la fluidité.
+ */
+export function relaisRepondIl(adresse, delaiMs = 6000) {
+    return new Promise((fin) => {
+        let ws;
+        const salle = 'essai-' + Math.random().toString(36).slice(2, 12);
+        try { ws = new WebSocket(`${adresse}/?salle=${salle}`); } catch (e) { fin({ ok: false }); return; }
+        const durees = [];
+        let parti = 0;
+        const garde = setTimeout(() => { try { ws.close(); } catch (e) { /* */ } fin({ ok: false }); }, delaiMs);
+        const envoyer = () => { parti = performance.now(); ws.send(JSON.stringify({ essai: durees.length })); };
+        ws.onopen = envoyer;
+        ws.onmessage = () => {
+            durees.push(performance.now() - parti);
+            if (durees.length < 5) { envoyer(); return; }
+            clearTimeout(garde);
+            ws.close();
+            fin({ ok: true, mediane: resumeDesDurees(durees).mediane });
+        };
+        ws.onerror = () => { clearTimeout(garde); fin({ ok: false }); };
+    });
+}
+
+/**
+ * L'ESPACE D'ESSAIS — un seul endroit pour tout ce qu'on mesure.
+ *
+ * RÉMY, 16 décembre : « tu devrais me faire un espace pour faire des tests
+ * quand tu as besoin de qqch plutôt que des boutons disséminés partout ». Le
+ * bouton « 📶 » vivait sur la carte du chat perché, où personne ne le
+ * cherchait — Rémy ne l'a pas trouvé. Il s'ouvre maintenant depuis
+ * l'engrenage (Préparer → Réglages), et le prochain essai dont j'aurai besoin
+ * viendra s'ajouter ICI, avec sa phrase qui dit à quoi il sert.
+ */
+export function ouvrirLEspaceDEssais() { return ouvrirLEssaiDeCharge(); }
+
 /** Ouvre la fenêtre de l'essai. Rien ne part avant le clic sur « Lancer ». */
 export function ouvrirLEssaiDeCharge() {
-    const f = showModal('📶 Mesurer la réactivité du serveur', `
+    const f = showModal('🧪 Espace d\'essais', `
+        <p class="ech-dit">Ces essais ne touchent à rien d'élève. Faites-les hors cours,
+        depuis un poste branché comme ceux de la salle.</p>
+        <h4 class="ech-titre">Le relais répond-il depuis ce poste ?</h4>
+        <p class="ech-dit">Cinq secondes. À faire avant un jeu de classe : si le réseau du
+        collège bloque le relais, le jeu marche quand même, mais par OVH, moins fluide.</p>
+        <p class="ech-verdict" data-ech-verdict-ping></p>
+        <div class="ech-boutons">
+            <button type="button" class="ech-btn" data-ech-ping>Vérifier le relais</button>
+        </div>
+        <h4 class="ech-titre">La réactivité du serveur OVH</h4>
         <p class="ech-dit">On simule <b>${TABLETTES} tablettes</b> qui jouent ensemble, et l'on
         monte par paliers : 1, 2, 4 puis 6 échanges par seconde et par tablette (les
-        jeux vifs en font 1 aujourd'hui). Environ une minute.</p>
+        jeux de classe en font 1 par OVH). Environ une minute.</p>
         <p class="ech-dit">L'essai <b>s'arrête de lui-même</b> au premier signe de gêne : il ne
-        ressemble jamais qu'à une classe qui joue. Rien d'élève n'est touché. Faites-le
-        hors cours, depuis un poste branché comme ceux de la salle.</p>
+        ressemble jamais qu'à une classe qui joue.</p>
         <div class="ech-tableau" data-ech-tableau></div>
         <p class="ech-verdict" data-ech-verdict></p>
         <div class="ech-boutons">
@@ -72,8 +152,8 @@ export function ouvrirLEssaiDeCharge() {
              tablettes, mais par une ligne qui reste ouverte, et des paliers
              plus hauts : c'est là tout l'intérêt d'un relais. -->
         <h4 class="ech-titre">Le relais Cloudflare</h4>
-        <p class="ech-dit">Collez l'adresse du relais que GitHub a déposé (elle finit par
-        <code>.workers.dev</code>). Paliers : 5, 10 puis 20 échanges par seconde.</p>
+        <p class="ech-dit">Les mêmes 25 tablettes, par le relais. Paliers : 5, 10 puis
+        20 échanges par seconde. L'adresse est déjà remplie.</p>
         <input type="url" class="ech-champ" id="ech-relais" placeholder="https://atoutmath-relais.….workers.dev"
                autocomplete="off" spellcheck="false">
         <div class="ech-tableau" data-ech-tableau-relais></div>
@@ -95,9 +175,9 @@ export function ouvrirLEssaiDeCharge() {
 
     const lignes = [];
     const peindre = () => {
-        tableau.innerHTML = `<table><thead><tr><th>Échanges / s</th><th>Envoyées</th>
+        tableau.innerHTML = `<table><thead><tr><th>Demandés / s</th><th>Tenus / s</th><th>Envoyées</th>
             <th>Erreurs</th><th>Médiane</th><th>1 sur 20 au-delà de</th></tr></thead><tbody>${
-            lignes.map(l => `<tr class="${l.arret ? 'ech-ko' : 'ech-ok'}"><td>${l.hz}</td><td>${l.envoyees}</td>
+            lignes.map(l => `<tr class="${l.arret ? 'ech-ko' : 'ech-ok'}"><td>${l.hz}</td><td>${l.rythme}</td><td>${l.envoyees}</td>
                 <td>${l.erreurs}</td><td>${l.mediane} ms</td><td>${l.p95} ms</td></tr>`).join('')
         }</tbody></table>`;
     };
@@ -118,6 +198,7 @@ export function ouvrirLEssaiDeCharge() {
         });
         try { await envoyer({ tablette: 0, debut: true }); } catch (e) { /* le premier palier le dira */ }
         let tenu = 0;
+        let meilleurRythme = 0;
         let raison = '';
         for (const hz of PALIERS) {
             if (arrete) break;
@@ -149,6 +230,7 @@ export function ouvrirLEssaiDeCharge() {
             }));
             const { mediane, p95 } = resumeDesDurees(durees);
             const ligne = { hz, envoyees, erreurs, mediane, p95,
+                rythme: rythmeTenu(envoyees, TABLETTES, DUREE_PALIER_MS),
                 codes: [...codes].map(([c, n]) => `${n} × ${c}`).join(', ') };
             raison = faut_il_sarreter(ligne);
             ligne.arret = !!raison;
@@ -156,15 +238,14 @@ export function ouvrirLEssaiDeCharge() {
             peindre();
             if (raison) break;
             tenu = hz;
+            meilleurRythme = Math.max(meilleurRythme, ligne.rythme);
         }
         try { await envoyer({ fin: true }); } catch (e) { /* une ligne oubliée est balayée au prochain essai */ }
         const protocole = (performance.getEntriesByType('resource')
             .filter(r => r.name.includes('/teacher/essai-charge')).pop() || {}).nextHopProtocol || '?';
         const h2 = /^h[23]/.test(protocole);
         verdict.innerHTML = (arrete && !lignes.length ? 'Essai arrêté.'
-            : tenu
-                ? `<b>Votre hébergement tient ${tenu} échange${tenu > 1 ? 's' : ''} par seconde avec ${TABLETTES} tablettes.</b>`
-                : '<b>Il peine dès 1 échange par seconde avec 25 tablettes.</b>')
+            : `<b>${esc(verdictDuServeur(tenu, meilleurRythme))}</b>`)
             + (raison ? ` Arrêt au palier suivant : ${esc(raison)}.` : '')
             // LE PROTOCOLE N'EST PAS TOUJOURS DIT : certains navigateurs le taisent
             // pour un autre site. On ne suppose alors rien — mesuré sur le site
@@ -178,7 +259,23 @@ export function ouvrirLEssaiDeCharge() {
 
     // ── LE RELAIS ────────────────────────────────────────────────────────
     const champ = racine.querySelector('#ech-relais');
-    try { champ.value = localStorage.getItem('atoutmath.relais') || ''; } catch (e) { /* navigation privée */ }
+    champ.value = RELAIS_PAR_DEFAUT;
+    try { champ.value = localStorage.getItem('atoutmath.relais') || RELAIS_PAR_DEFAUT; } catch (e) { /* navigation privée */ }
+
+    // ── LE RELAIS RÉPOND-IL ? ────────────────────────────────────────────
+    const boutonP = racine.querySelector('[data-ech-ping]');
+    const verdictP = racine.querySelector('[data-ech-verdict-ping]');
+    boutonP.onclick = async () => {
+        const adresse = adresseDuRelais(champ.value) || adresseDuRelais(RELAIS_PAR_DEFAUT);
+        boutonP.disabled = true;
+        verdictP.textContent = 'Vérification…';
+        const r = await relaisRepondIl(adresse);
+        verdictP.innerHTML = r.ok
+            ? `<b>Oui : le relais répond en ${r.mediane} ms.</b> Les jeux de classe passeront par lui.`
+            : '<b>Non : pas de réponse depuis ce poste.</b> Le réseau bloque peut-être les WebSockets ; '
+              + 'les jeux de classe marcheront quand même, par OVH, moins fluides.';
+        boutonP.disabled = false;
+    };
     const boutonR = racine.querySelector('[data-ech-relais]');
     const tableauR = racine.querySelector('[data-ech-tableau-relais]');
     const verdictR = racine.querySelector('[data-ech-verdict-relais]');
@@ -199,9 +296,9 @@ export function ouvrirLEssaiDeCharge() {
             palier: (hz) => { verdictR.textContent = `Palier ${hz} échanges par seconde…`; },
             ligne: (l) => {
                 lignesR.push(l);
-                tableauR.innerHTML = `<table><thead><tr><th>Échanges / s</th><th>Envoyées</th>
+                tableauR.innerHTML = `<table><thead><tr><th>Demandés / s</th><th>Tenus / s</th><th>Envoyées</th>
                     <th>Perdues</th><th>Médiane</th><th>1 sur 20 au-delà de</th></tr></thead><tbody>${
-                    lignesR.map(x => `<tr class="${x.arret ? 'ech-ko' : 'ech-ok'}"><td>${x.hz}</td><td>${x.envoyees}</td>
+                    lignesR.map(x => `<tr class="${x.arret ? 'ech-ko' : 'ech-ok'}"><td>${x.hz}</td><td>${x.rythme}</td><td>${x.envoyees}</td>
                         <td>${x.erreurs}</td><td>${x.mediane} ms</td><td>${x.p95} ms</td></tr>`).join('')
                 }</tbody></table>`;
             }
@@ -286,7 +383,8 @@ export async function mesurerLeRelais(adresse, o) {
         const durees = ouvertes.flatMap(p => p.durees);
         const perdues = ouvertes.reduce((s, p) => s + p.attente.size, 0);
         const { mediane, p95 } = resumeDesDurees(durees);
-        const ligne = { hz, envoyees, erreurs: perdues, mediane, p95 };
+        const ligne = { hz, envoyees, erreurs: perdues, mediane, p95,
+            rythme: rythmeTenu(envoyees, TABLETTES, DUREE_RELAIS_MS) };
         raison = faut_il_sarreter(ligne);
         ligne.arret = !!raison;
         lignes.push(ligne);

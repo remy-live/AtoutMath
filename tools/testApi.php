@@ -4386,6 +4386,50 @@ verifier('CHACUN SAIT DANS QUELLE ÉQUIPE IL EST',
     'Zoe ' . json_encode($a['json']['moi']['equipe'] ?? null)
     . ', Yanis ' . json_encode($b['json']['moi']['equipe'] ?? null));
 
+// ── LA CLÉ DU RELAIS CLOUDFLARE ─────────────────────────────────────────
+//
+// RÉMY a mesuré OVH et Cloudflare le 16 décembre, et dit « oui » au relais.
+// Ce qui doit tenir : chaque élève reçoit SA clé, la même salle que les
+// autres, une place qui ne dit rien de lui ; le relais peut la faire vérifier
+// ici ; une clé retouchée ne passe pas.
+$cleZoe = $a['json']['relais'] ?? null;
+$cleYanis = $b['json']['relais'] ?? null;
+verifier('AU PLATEAU, CHAQUE ÉLÈVE REÇOIT UNE CLÉ DU RELAIS',
+    is_array($cleZoe) && is_array($cleYanis)
+    && str_starts_with((string) ($cleZoe['adresse'] ?? ''), 'wss://'),
+    json_encode($cleZoe));
+verifier('LA MÊME SALLE POUR LES DEUX, DEUX PLACES DIFFÉRENTES',
+    ($cleZoe['salle'] ?? 'a') === ($cleYanis['salle'] ?? 'b')
+    && ($cleZoe['place'] ?? 'a') !== ($cleYanis['place'] ?? 'a'));
+$placesVues = array_column($b['json']['pions'] ?? [], 'r');
+verifier('ET LE MONDE DIT LA PLACE DE CHAQUE ROND, pour relier ce qui arrive du relais',
+    in_array($cleZoe['place'] ?? '?', $placesVues, true)
+    && in_array($cleYanis['place'] ?? '?', $placesVues, true), json_encode($placesVues));
+// RIEN D'ÉLÈVE NE PART VERS CLOUDFLARE : ni prénom, ni identifiant.
+$ceQuiPart = json_encode($cleZoe);
+verifier('LA CLÉ NE PORTE NI PRÉNOM NI IDENTIFIANT D\'ÉLÈVE',
+    stripos($ceQuiPart, 'zoe') === false
+    && !str_contains($ceQuiPart, (string) ($zoeVuParYanis['id'] ?? 'inconnu')), $ceQuiPart);
+$verifierCle = function (string $jeton) {
+    global $BASE;
+    $ch = curl_init($BASE . '/relais/verifier?jeton=' . rawurlencode($jeton));
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+    $rep = curl_exec($ch);
+    curl_close($ch);
+    return json_decode((string) $rep, true) ?: [];
+};
+$v = $verifierCle((string) ($cleZoe['jeton'] ?? ''));
+verifier('LE RELAIS PEUT FAIRE VÉRIFIER LA CLÉ, SANS COMPTE',
+    ($v['ok'] ?? false) === true && ($v['place'] ?? '') === ($cleZoe['place'] ?? '?')
+    && ($v['salle'] ?? '') === ($cleZoe['salle'] ?? '?'), json_encode($v));
+// UNE CLÉ RETOUCHÉE — la place de Yanis glissée dans celle de Zoe, pour
+// faire bouger son rond — ne passe pas.
+$falsifiee = str_replace((string) ($cleZoe['place'] ?? 'x'), (string) ($cleYanis['place'] ?? 'y'),
+    (string) ($cleZoe['jeton'] ?? ''));
+verifier('UNE CLÉ RETOUCHÉE EST REFUSÉE',
+    ($verifierCle($falsifiee)['ok'] ?? true) === false);
+verifier('UNE CLÉ INVENTÉE AUSSI', ($verifierCle('p-123.abc.9.sig')['ok'] ?? true) === false);
+
 // ── L'ARBITRAGE : LE PREMIER ARRIVÉ L'EMPORTE ───────────────────────────
 //
 // C'EST LE SEUL ENDROIT OÙ LE SERVEUR TRANCHE, et c'est la situation NORMALE

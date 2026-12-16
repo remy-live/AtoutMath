@@ -759,7 +759,10 @@ function majBoutonsHistorique() {
 //
 // « Réglages par défaut » EN TÊTE (remarque 140) : c'est le seul de la liste
 // qui soit un réglage au sens où Rémy l'entend — ce que voient ses élèves.
-const OUTILS = ['btn-reglages-defaut', 'btn-chapitres', 'btn-game-access', 'btn-open-import-export-teacher'];
+// L'« ESPACE D'ESSAIS » EN DERNIER : Rémy, « plutôt que des boutons
+// disséminés partout ». On ne s'en sert pas tous les jours, mais on sait où.
+const OUTILS = ['btn-reglages-defaut', 'btn-chapitres', 'btn-game-access', 'btn-open-import-export-teacher',
+    'btn-espace-essais'];
 
 function initOutilsMenu() {
     const btn = document.getElementById('btn-outils-prof');
@@ -772,6 +775,11 @@ function initOutilsMenu() {
     if (defaut) {
         defaut.onclick = () => import('./reglagesParDefaut.js')
             .then(m => m.ouvrirReglagesParDefaut()).catch(() => {});
+    }
+    const essais = document.getElementById('btn-espace-essais');
+    if (essais) {
+        essais.onclick = () => import('./essaiChargeUI.js')
+            .then(m => m.ouvrirLEspaceDEssais()).catch(() => {});
     }
 
     menu.innerHTML = '';

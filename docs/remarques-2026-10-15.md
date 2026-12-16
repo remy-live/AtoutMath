@@ -16083,3 +16083,25 @@ Le choix vaut pour la manche qu'on lance. Le poste garde le dernier choix (stock
 Mesuré :
 - au navigateur, deux élèves entrés par leur porte, la case cochée : le duel s'ouvre chez chacun sans clic, en 7,3 s et 8,9 s (le battement est de 10 s), et aucun bandeau n'apparaît ; 0 erreur de page ;
 - au serveur : la manche lancée avec le choix le porte jusqu'au battement de l'élève, celle lancée sans ne l'impose pas. 890 vérifications.
+
+## 205. Le relais Cloudflare branché sur le Plateau, et un Espace d'essais — 16 décembre
+
+> Après sa mesure au collège (OVH : médiane 46 à 120 ms, une réponse sur vingt au-delà de 946 ms ; Cloudflare : 28 ms, 40 ms au pire) : « oui ». Puis : « et si un jour, je "commercialise" atout math ou que je l'ouvre aux collègues, que faudra il faire ». Et : « tu devrais me faire un espace pour faire des test quand tu as besoin de qqch plutôt que des boutons disséminés partout ».
+
+Trouvé en lisant le code, et dit à Rémy : le chat perché, la ruée et la pluie ne se jouent aujourd'hui qu'en démo. Les jeux de classe en réseau sont le Plateau, la course et Star. Le relais est donc branché d'abord sur **le Plateau** ; les trois jeux vifs deviendront de vrais jeux de classe dans une version suivante, directement sur le relais.
+
+1. **La clé de partie** (`api/lib/relais.php`). OVH la délivre à chaque élève avec le monde du jeu, signée par le secret qu'il a déjà : aucun réglage neuf. Le relais la fait vérifier par la route `/relais/verifier`, une fois par tablette, et seulement auprès des sites de sa liste `SITES`. **Il tamponne lui-même la place** de l'envoyeur : une tablette ne peut pas faire bouger le rond d'une autre. **Cloudflare ne voit rien d'élève** — c'est la réponse à la question des collègues : l'établissement responsable des données n'aura rien à déclarer de ce côté.
+2. **Les positions passent par le relais**, dix fois par seconde, et seulement quand l'élève bouge (une fois par seconde sinon). **Le reste reste chez OVH**, à la seconde : prises, scores, gel, heure. Une position d'OVH plus vieille que celle du relais ne ramène plus le rond en arrière.
+3. **Si le relais ne répond pas, le jeu continue par OVH**, sans rien dire ; trois essais de reconnexion, puis OVH seul.
+4. **L'essai d'OVH ne dit plus « tient 6 »** quand ses tablettes n'en ont fait que 3 : une colonne « Tenus / s » à côté des « Demandés / s », et le verdict compare les deux. Sur le relevé de Rémy, il aurait dit « chaque tablette n'a pu en faire que 3,1 ».
+5. **L'Espace d'essais**, dans le menu de l'engrenage (Préparer). Il réunit : « Le relais répond-il depuis ce poste ? » (cinq secondes, à faire avant un cours), la réactivité d'OVH, celle du relais (adresse déjà remplie). Le bouton « 📶 » a quitté la carte du chat perché, où Rémy ne l'avait pas trouvé. Les prochains essais viendront ici.
+
+Mesuré par `tools/relaisEnClasse.mjs` — deux élèves entrés par leur porte, le vrai code du relais servi par `wrangler dev`, la clé vérifiée par le site d'essai :
+- relais branché : le rond de Zoé bouge chez Tom en **81 ms** de médiane (114, 149, 81, 79, 80) ;
+- relais coupé : il bouge quand même, par OVH, en **1 064 ms** ;
+- sans clé, avec une clé inventée, ou avec un autre site comme garant : la salle refuse ;
+- 0 fenêtre native, 0 erreur de page.
+
+Au serveur : chaque élève reçoit sa clé, la même salle, une place différente ; le monde dit la place de chaque rond ; la clé ne porte ni prénom ni identifiant ; une clé retouchée ou inventée est refusée. Au navigateur, l'Espace d'essais s'ouvre depuis l'engrenage, et dit « Oui » ou « Non » selon que le relais répond.
+
+**À déployer** : le relais se redépose tout seul par GitHub (le code de `relais/cloudflare/` a changé) ; le site, par le zip habituel.

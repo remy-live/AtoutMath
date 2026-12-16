@@ -182,6 +182,7 @@ function mondeDuJeu(array $classe, string $eleveId): array
     $pions = [];
     $scores = [0, 0];
     $moi = null;
+    $parLeRelais = function_exists('partieParLeRelais') && partieParLeRelais($classe);
     foreach ($lignes as $l) {
         $equipe = equipeDeLEleve((string) $classe['id'], (string) $l['student_id']);
         // LES POSITIONS SONT RANGÉES EN MILLIÈMES DE CASE : on les rend en
@@ -195,6 +196,12 @@ function mondeDuJeu(array $classe, string $eleveId): array
             'nombre' => (int) $l['nombre'],
             'fige' => max(0, ((int) $l['fige']) - $maintenant),
         ];
+        // SA PLACE AU RELAIS : c'est sous ce nom-là, et non sous son
+        // identifiant, que ses positions arrivent par Cloudflare. L'ardoise
+        // fait le lien ; Cloudflare, lui, ne le peut pas (lib/relais.php).
+        if ($parLeRelais) {
+            $pion['r'] = placeDansLaPartie($classe, (string) $l['student_id']);
+        }
         // LA COURSE A BESOIN DE DEUX NOMBRES DE PLUS PAR KART, et elle seule :
         // les bonnes réponses et le temps d'arrivée. Le plateau ne les reçoit
         // pas — sa route est appelée trente fois par seconde, et l'on n'y

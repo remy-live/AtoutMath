@@ -48,13 +48,14 @@ Sur la page du dépôt AtoutMath : **Settings** → **Secrets and variables** �
 
 ## 4. La mesure, depuis un poste de la salle informatique
 
-Dans AtoutMath, connecté comme professeur : une classe → **Le direct** →
-**Jeux** → **jeux vifs** → **📶 Mesurer la réactivité du serveur**.
+Dans AtoutMath, connecté comme professeur : **Préparer → l'engrenage →
+Espace d'essais** (toutes les mesures sont là, et nulle part ailleurs).
 
-- **« Lancer l'essai »** mesure ton serveur OVH actuel (1, 2, 4 puis 6
-  échanges par seconde).
-- Plus bas, **colle l'adresse du relais**, puis **« Mesurer le relais »** (5,
-  10 puis 20 échanges par seconde).
+- **« Vérifier le relais »** dit en cinq secondes si ce poste joint le relais.
+- **« Lancer l'essai »** mesure ton serveur OVH (1, 2, 4 puis 6 échanges par
+  seconde demandés, et le rythme vraiment tenu à côté).
+- **« Mesurer le relais »** fait la même chose par Cloudflare (5, 10 puis 20).
+  L'adresse est déjà remplie.
 
 Fais les deux **depuis un poste de la salle**, sur le réseau du collège :
 c'est lui qui compte. Si le relais répond « 0 ligne ouverte sur 25 », c'est que
@@ -69,3 +70,30 @@ chiffres.
 Rien à cette échelle : l'offre gratuite de Cloudflare compte 100 000 requêtes
 par jour, et un message de jeu en vaut un vingtième. Une partie de trois
 minutes à 25 élèves et 10 échanges par seconde fait environ 2 000 requêtes.
+
+## 5. Ce que le relais fait aujourd'hui (v1436)
+
+Mesuré par toi le 16 décembre : OVH 46 à 120 ms de médiane, avec des pointes
+près d'une seconde ; le relais 28 ms, 40 ms au pire. Depuis :
+
+- **Le Plateau des nombres** fait passer les positions par le relais, dix fois
+  par seconde. Mesuré en local (`tools/relaisEnClasse.mjs`) : le rond d'un
+  élève bouge chez l'autre en **81 ms** par le relais, contre **1 064 ms** par
+  OVH seul.
+- **Tout ce qui compte reste chez OVH** : qui est dans la partie, qui a pris
+  un nombre, les scores, le gel.
+- **Si le relais ne répond pas** (réseau du collège, panne), le jeu continue
+  par OVH, à la seconde, sans rien dire. Mesuré aussi.
+- **Il n'entre qu'avec une clé** que ton site délivre à chaque élève, pour une
+  partie, et qu'il fait vérifier par ton site. Sans clé, ou avec une clé
+  retouchée : refusé.
+- **Cloudflare ne voit rien d'élève** : ni prénom, ni identifiant, ni note.
+  Une salle au nom tiré d'une empreinte, une « place » de huit signes qui
+  change à chaque partie, et des coordonnées.
+
+### Le jour où un collègue installe son propre AtoutMath
+
+Il n'a rien à régler chez lui. Il faut seulement ajouter l'adresse de son site
+dans `relais/cloudflare/wrangler.toml`, ligne `SITES`, séparée par une
+virgule — sinon le relais refusera de demander à son site si les clés sont
+bonnes. GitHub redéposera le relais tout seul.
