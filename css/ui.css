@@ -7694,3 +7694,12 @@ body.mobile-view .tdir-texte { overflow: hidden; text-overflow: ellipsis; }
    moins. Une croix et la couleur suffisent. */
 .dir-tableau-faux b { color: #dc2626; }
 .dir-tableau-juste b { color: #059669; }
+
+/* MES CLASSES : OÙ EN EST CHACUNE (remarque 212). Une ligne sous le nom :
+   qui est en ligne (vert, comme « Le direct » de la barre du haut), puis la
+   séance en cours ou la dernière donnée. */
+.ec-carte-seance { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: .88rem; margin: 2px 0 6px; }
+.ec-carte-direct {
+    padding: 2px 9px; border-radius: 999px; font-weight: 800; font-size: .8rem;
+    color: var(--success-texte); background: color-mix(in srgb, var(--success) 14%, var(--bg-panel));
+}

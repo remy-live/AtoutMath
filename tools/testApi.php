@@ -4657,6 +4657,14 @@ verifier('UN AUTRE PROFESSEUR N\'Y VOIT PAS SES ÉLÈVES',
     json_encode($chezLautre));
 verifier('UN ÉLÈVE NE PEUT PAS LE DEMANDER',
     (json('/teacher/en-ligne', [], $jetonZoe)['code'] ?? 0) === 401);
+// MES CLASSES DIT OÙ EN EST CHACUNE (remarque 212) : la même présence, et la
+// séance — imposée, ou la dernière donnée.
+$liste = json('/teacher/classes', ['action' => 'list'], $jetonNotre)['json']['classes'] ?? [];
+$laMeme = array_values(array_filter($liste, fn ($c) => ($c['id'] ?? '') === ($premiere['classId'] ?? '?')))[0] ?? [];
+verifier('LA CARTE DE LA CLASSE DIT COMBIEN SONT EN LIGNE, COMME LE BOUTON « LE DIRECT »',
+    ($laMeme['en_ligne'] ?? -1) === ($premiere['enLigne'] ?? -2)
+    && array_key_exists('seance_imposee', $laMeme) && array_key_exists('seance_derniere', $laMeme),
+    json_encode(array_intersect_key($laMeme, array_flip(['en_ligne', 'seance_imposee', 'seance_derniere'])), JSON_UNESCAPED_UNICODE));
 
 // ── CE QUE LE SERVEUR REFUSE DE CROIRE ──────────────────────────────────
 //

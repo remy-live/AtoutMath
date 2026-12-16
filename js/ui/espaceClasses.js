@@ -837,6 +837,30 @@ function classesHtml() {
         + modeLibreHtml() + piedHtml();
 }
 
+/**
+ * OÙ EN EST LA CLASSE, SUR SA CARTE (refonte 4, remarque 212).
+ *
+ * Rémy : « Je ne mettrai pas mon emploi du temps ». La carte ne devine donc pas
+ * quelle classe est « la prochaine » : elle dit ce qui est — qui est en ligne,
+ * la séance imposée, sinon la dernière donnée et sa date. Le serveur l'envoie
+ * avec la liste (`seance_imposee`, `seance_derniere`, `en_ligne`).
+ */
+function seanceDeLaCarteHtml(c) {
+    const n = Number(c.en_ligne) || 0;
+    const enLigne = n ? `<span class="ec-carte-direct">● ${n} en ligne</span>` : '';
+    let seance;
+    if (c.seance_imposee) {
+        seance = `<span>Séance en cours : <b>${esc(c.seance_imposee)}</b></span>`;
+    } else if (c.seance_derniere) {
+        const le = c.seance_derniere_le
+            ? new Date(c.seance_derniere_le * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
+        seance = `<span class="ec-note">Dernière séance : <b>${esc(c.seance_derniere)}</b>${le ? ` · ${esc(le)}` : ''}</span>`;
+    } else {
+        seance = '<span class="ec-note">Aucune séance donnée pour l\'instant</span>';
+    }
+    return `<div class="ec-carte-seance">${enLigne}${seance}</div>`;
+}
+
 function carteClasseHtml(c) {
     const n = Number(c.student_count) || 0;
     // `vue.reglagesSite` vaut `null` tant que le serveur n'a pas répondu, et la
@@ -848,6 +872,7 @@ function carteClasseHtml(c) {
             <b class="ec-carte-nom">${esc(c.name)}</b>
             ${c.level ? `<span class="ec-niveau">${esc(c.level)}</span>` : ''}
         </div>
+        ${seanceDeLaCarteHtml(c)}
         <!-- LE CODE PORTE SON ÉTAT, ET LE GESTE QUI L'OUVRE EST À CÔTÉ.
              Mesuré deux fois : ce code s'affichait en gros, avec son bouton de
              copie, alors que le champ pour le taper n'existe chez l'élève que si

@@ -769,12 +769,28 @@ function handleTeacherClasses(): void
         if ($creee) $creee['student_count'] = 0;
     }
 
+    // MES CLASSES DIT OÙ EN EST CHACUNE (refonte 4, remarque 212) : la séance
+    // imposée, sinon la dernière donnée à la classe et sa date, et combien
+    // d'élèves sont là. Rémy : « Je ne mettrai pas mon emploi du temps » — la
+    // liste ne devine pas l'heure, elle dit ce qui est.
     $stmt = db()->prepare(
-        'SELECT c.*, (SELECT COUNT(*) FROM students s WHERE s.class_id = c.id) AS student_count
+        'SELECT c.*, (SELECT COUNT(*) FROM students s WHERE s.class_id = c.id) AS student_count,
+                (SELECT p.name FROM paths p WHERE p.id = c.impose_path_id) AS seance_imposee,
+                (SELECT p.name FROM assignments a JOIN paths p ON p.id = a.path_id
+                  WHERE a.class_id = c.id ORDER BY a.created_at DESC LIMIT 1) AS seance_derniere,
+                (SELECT a.created_at FROM assignments a
+                  WHERE a.class_id = c.id ORDER BY a.created_at DESC LIMIT 1) AS seance_derniere_le
          FROM classes c WHERE c.teacher_id = ? ORDER BY c.created_at DESC'
     );
     $stmt->execute([$teacher['id']]);
-    respond(['classes' => $stmt->fetchAll(), 'creee' => $creee]);
+    $classes = $stmt->fetchAll();
+    $enLigne = array_column(elevesEnLigneParClasse($teacher), 'enLigne', 'classId');
+    foreach ($classes as &$c) {
+        $c['en_ligne'] = (int) ($enLigne[(string) $c['id']] ?? 0);
+        $c['seance_derniere_le'] = instantDe($c['seance_derniere_le'] ?? null);
+    }
+    unset($c);
+    respond(['classes' => $classes, 'creee' => $creee]);
 }
 
 /**

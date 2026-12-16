@@ -16335,3 +16335,27 @@ Boutons à l'écran, à 1440 px : **46 avant la refonte, 39 maintenant**, et la 
 Corrigé pendant la mesure : Mode et barème et Présenter revenaient dans la barre dès la première étape posée.
 
 Épreuves : 2 de plus dans `tests/preparerBarre.test.mjs` (vues tomber).
+
+## 212. Refonte, dernier pas : « Mes classes » dit où en est chaque classe — 16 décembre
+
+> « Je ne mettrai pas mon emploi du temps. »
+
+Chaque carte de classe porte maintenant une ligne sous son nom :
+- **● 3 en ligne**, en vert comme « Le direct » de la barre du haut, quand des élèves sont là ;
+- **Séance en cours : …** si une séance est imposée ;
+- sinon **Dernière séance : … · 12 décembre** ;
+- sinon « Aucune séance donnée pour l'instant ».
+
+Sans emploi du temps, la liste ne devine pas « la prochaine classe » : elle dit ce qui est. Un clic sur la carte ouvre toujours la classe sur son direct.
+
+Mesuré par `tools/sondeMesClasses.mjs` (1440 et 390 px) :
+- avant : « Aucune séance donnée pour l'instant » sur les deux classes ;
+- après avoir donné une séance et fait entrer un élève : « ● 1 en ligne · Séance en cours : Séance de la sonde » sur 6e B, et rien de changé sur 5e A ;
+- 0 erreur.
+
+Épreuve au serveur : la carte compte les élèves en ligne comme le bouton « Le direct », et porte la séance.
+
+**Ce que la refonte n'a pas fait, et pourquoi** :
+- **L'aperçu miniature** d'un exercice dans le volet de Préparer : il s'ouvre en plein écran (voir la remarque 211).
+- **L'avancement par classe sur la carte** (« 12 ont fini ») : il demande de calculer l'avancement de chaque élève de chaque classe à l'ouverture de la liste. C'est ce que fait le direct d'une seule classe toutes les dix secondes, et je n'ai pas voulu le multiplier par six sans le mesurer sur OVH.
+- Le « **la poser à tous** » de la maquette est devenu « 📺 Au tableau » (voir la remarque 209).
