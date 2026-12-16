@@ -16262,3 +16262,33 @@ Corrigé à la mesure : le trait barré sur « −8 » se confondait avec le sig
 Épreuves :
 - au serveur, 4 vérifications (deux élèves ne suffisent pas ; trois oui ; l'erreur nommée regroupe des questions différentes ; de bout en bout par la synchronisation), vues tomber en remettant le seuil à 2, puis en vidant la réponse ;
 - 1 de plus dans `tests/directSimplifie.test.mjs`, vue tomber.
+
+## 210. Refonte, troisième pas : la barre de « Préparer » dit ce qu'elle fait — 16 décembre
+
+> « ca me chagrinne tous ces boutons » · « Je veux du très simple, ergonomique » · « on fait disparaitre les doublons, sauf le pdf »
+
+La barre au-dessus du parcours était faite de quatorze carrés sans un mot. Il fallait le bouton « Que font ces icônes ? » pour la lire. Maintenant :
+
+- **Ligne du titre** : le nom du parcours, puis **+ Exercice**, **+ Message**, **Nouveau** et ↶ Annuler.
+- **Ligne des gestes** :
+  - l'aperçu (téléphone, tablette, ordinateur) ;
+  - **Mode et barème** ;
+  - **Outils** (tes chapitres, l'accès aux jeux, les données, l'Espace d'essais) ;
+  - **Présenter** ;
+  - **▶ Tester** ;
+  - **Donner à une classe ▾**. La flèche ouvre les deux autres façons de donner : **🔗 Lien Code Élève** et **🖨 Fiche PDF**.
+- **Cachés, parce qu'ils faisaient doublon** :
+  - « Que font ces icônes ? » : les boutons portent maintenant leur nom ;
+  - « Mes parcours enregistrés » : c'est l'onglet **Mes parcours** de la colonne de gauche.
+- **Au téléphone**, Mode et barème, Outils, Présenter et Nouveau reprennent leur icône seule. **Tester** et **Donner** gardent leur nom.
+
+Mesuré par `tools/sondePreparerBarre.mjs` (1440 et 390 px) :
+- « Donner ▾ » ouvre le lien Code Élève (« Partager « Parcours de la sonde » ») et la fiche PDF (« Fiche du parcours ») ;
+- le menu se referme après un choix, et d'un clic ailleurs ;
+- 0 erreur.
+
+Boutons à l'écran : 46 → 43 à 1440 px, 27 → 24 à 390 px. Surtout, **chacun dit ce qu'il fait** au lieu d'être une icône à deviner.
+
+**Pas encore fait** : le panneau d'aperçu à droite, avec ses onglets « L'étape » et « Le parcours ». C'est la version suivante. La fiche PDF y sera à son deuxième endroit.
+
+Épreuves : 4 (`tests/preparerBarre.test.mjs`, vue tomber).

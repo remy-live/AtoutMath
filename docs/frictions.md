@@ -9704,3 +9704,10 @@ deux** — 19 novembre
 - *Ce qui a coûté* — `doitExister('[data-sn="lancer"]')` a jeté « ne désigne RIEN » sur un bouton bien là : il cherche par `document.querySelectorAll`, qui s'arrête à l'hôte. Contourné par `page.locator(…).count()` (Playwright, lui, traverse) ; et `s.photo` d'un écran de fin prenait assez longtemps pour que l'étape se referme sous la sonde.
 - *Combien de fois* — I
 - *Ce qui manque* — que `doitExister`, `doitEtreUnique` et `vu` traversent les racines d'ombre ouvertes (ou passent par les localisateurs), puisque tous les jeux portés de Rémy y vivent.
+
+## Une sonde qui attend « une fenêtre visible » bute sur la CSP et sur neuf fenêtres cachées — 16 décembre
+
+- *Ce que je voulais faire* — vérifier que « Donner ▾ → Fiche PDF » ouvre bien sa fenêtre (tools/sondePreparerBarre.mjs).
+- *Ce qui a coûté* — trois essais, dix minutes : `waitForSelector('.modal-overlay')` prend la première des NEUF fenêtres cachées que porte la page et attend qu'elle se montre ; puis `waitForFunction` avec une chaîne tombe sur la CSP (« unsafe-eval » refusé), avec un message qui n'en dit rien tant qu'on ne cherche pas la première ligne.
+- *Combien de fois* — I
+- *Ce qui manque* — un `s.fenetreOuverte()` dans tools/sonde.mjs, qui attend la fenêtre qui SE VOIT et rend son titre ; et, dans l'en-tête de la sonde, la règle « toujours une fonction, jamais une chaîne ».

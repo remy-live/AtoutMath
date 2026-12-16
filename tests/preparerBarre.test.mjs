@@ -1,0 +1,40 @@
+// LA BARRE DE « PRÉPARER », DES BOUTONS QUI DISENT CE QU'ILS FONT — remarque 210.
+//
+// Rémy : « ca me chagrinne tous ces boutons », « Je veux du très simple,
+// ergonomique », « on fait disparaitre les doublons, sauf le pdf ».
+// Mesuré au navigateur : tools/sondePreparerBarre.mjs (1440 et 390 px).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const HTML = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const balise = (id) => {
+    const i = HTML.indexOf(`<button id="${id}"`);
+    assert.ok(i > 0, `le bouton #${id} a disparu`);
+    return HTML.slice(i, HTML.indexOf('</button>', i));
+};
+
+test('Tester et Donner portent leur nom', () => {
+    assert.match(balise('btn-test-sequence'), /<span class="prep-texte">Tester<\/span>/);
+    assert.match(balise('btn-donner-classe'), /<span class="prep-texte">Donner à une classe<\/span>/);
+});
+
+test('le lien Code Élève et la fiche PDF vivent sous « Donner ▾ »', () => {
+    const i = HTML.indexOf('<div id="donner-menu"');
+    const menu = HTML.slice(i, HTML.indexOf('</div>', i));
+    assert.match(menu, /id="btn-generate-code"/);
+    assert.match(menu, /id="btn-fiche-parcours"/);
+    assert.match(HTML, /<button id="btn-donner-plus"[^>]*aria-haspopup="menu"/);
+});
+
+test('les doublons sont cachés, pas supprimés', () => {
+    // « ? » : les boutons portent leur nom. « Mes parcours enregistrés » :
+    // c'est l'onglet « Mes parcours » de la colonne de gauche.
+    assert.match(balise('btn-aide-outils'), /aria-expanded="false" hidden>/);
+    assert.match(balise('btn-open-path-browser'), / hidden>/);
+});
+
+test('le menu « Donner » se referme d\'un clic ailleurs', () => {
+    const B = readFileSync(new URL('../js/ui/builder.js', import.meta.url), 'utf8');
+    assert.match(B, /if \(!e\.target\.closest\('\.donner-hote'\)\) fermer\(\);/);
+});

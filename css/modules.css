@@ -22295,3 +22295,46 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
 .ldm-manche { display: flex; flex-direction: column; gap: 14px; }
 .ldm-mur { background: #0f172a; color: #fff; border-radius: 18px; padding: clamp(10px, 1.8vw, 20px); }
 .ldm-h3--mur { color: #cbd5e1; }
+
+/* ── PRÉPARER : DES BOUTONS QUI DISENT CE QU'ILS FONT (refonte 3, remarque 210)
+   Rémy : « ca me chagrinne tous ces boutons », puis « Je veux du très simple,
+   ergonomique ». MESURÉ AVANT : 46 boutons à l'écran à 1440 px, dont une barre
+   de quatorze carrés sans un mot — il fallait le bouton « Que font ces
+   icônes ? » pour la lire. Les boutons portent maintenant leur nom ; le « ? »
+   et « Mes parcours enregistrés » (doublon de l'onglet « Mes parcours » à
+   gauche) sont cachés, et le lien Code Élève et la fiche PDF passent sous
+   « Donner ▾ ». */
+.toolbar-icon-btn.prep-libelle {
+    width: auto; min-width: 38px; padding: 0 12px; gap: 6px;
+    font: inherit; font-size: .88rem; font-weight: 700; white-space: nowrap;
+}
+.prep-texte { line-height: 1; }
+.donner-hote { position: relative; display: inline-flex; margin-left: -8px; }
+#btn-donner-classe.prep-libelle { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.toolbar-icon-btn.donner-fleche {
+    width: 32px; border-top-left-radius: 0; border-bottom-left-radius: 0;
+    border-left: 1px solid rgba(255, 255, 255, .35); font-size: .9rem;
+}
+.donner-menu {
+    position: absolute; z-index: 40; top: calc(100% + 6px); right: 0;
+    display: flex; flex-direction: column; gap: 2px; min-width: 220px; padding: 6px;
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow-md);
+}
+.donner-menu[hidden] { display: none !important; }
+.donner-menu > .toolbar-icon-btn.donner-item {
+    width: 100%; height: auto; min-height: 40px; justify-content: flex-start; gap: 8px;
+    padding: 8px 10px; border: 0; box-shadow: none; border-radius: 8px;
+    background: none; color: var(--text-main); font: inherit; font-size: .9rem; font-weight: 600;
+}
+.donner-menu > .donner-item svg { display: none; }
+@media (hover: hover) {
+    .donner-menu > .toolbar-icon-btn.donner-item:hover { background: var(--bg-hover); transform: none; }
+}
+/* AU TÉLÉPHONE, les trois boutons secondaires reprennent leur icône seule :
+   le nom reste dans l'infobulle et la lecture d'écran. « Tester » et
+   « Donner » gardent le leur — ce sont les deux gestes de la barre. */
+@media (max-width: 560px) {
+    #btn-path-policy .prep-texte, #btn-presentation .prep-texte, #btn-new-path .prep-texte, #btn-outils-prof .prep-texte { display: none; }
+    #btn-path-policy.prep-libelle, #btn-presentation.prep-libelle, #btn-new-path.prep-libelle, #btn-outils-prof.prep-libelle { padding: 0; width: 44px; }
+}

@@ -2216,6 +2216,23 @@ function testStep(index) {
 }
 
 function initToolbar() {
+    // « DONNER ▾ » : le lien Code Élève et la fiche PDF (refonte 3). Leurs
+    // boutons gardent leur identifiant et leur geste ; seule leur place change.
+    // Un clic ailleurs referme le menu, un choix aussi.
+    const plus = document.getElementById('btn-donner-plus');
+    const menu = document.getElementById('donner-menu');
+    if (plus && menu) {
+        const fermer = () => { menu.hidden = true; plus.setAttribute('aria-expanded', 'false'); };
+        plus.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const ouvrir = menu.hidden;
+            menu.hidden = !ouvrir;
+            plus.setAttribute('aria-expanded', ouvrir ? 'true' : 'false');
+        });
+        menu.addEventListener('click', () => setTimeout(fermer, 0));
+        document.addEventListener('click', (e) => { if (!e.target.closest('.donner-hote')) fermer(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fermer(); });
+    }
     const btnTest = document.getElementById('btn-test-sequence');
     if (btnTest) {
         btnTest.onclick = () => {
