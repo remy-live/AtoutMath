@@ -16292,3 +16292,46 @@ Boutons à l'écran : 46 → 43 à 1440 px, 27 → 24 à 390 px. Surtout, **chac
 **Pas encore fait** : le panneau d'aperçu à droite, avec ses onglets « L'étape » et « Le parcours ». C'est la version suivante. La fiche PDF y sera à son deuxième endroit.
 
 Épreuves : 4 (`tests/preparerBarre.test.mjs`, vue tomber).
+
+## 211. Refonte, quatrième pas : l'aperçu à droite de « Préparer » — 16 décembre
+
+> « j'aimais bien l'apercu à droite pour le parcours » · « et donc quand on clique sur l'onglet parcours à droite de l'étape on voit l'apercu du parcour, c'est ca ? »
+
+Un bouton **Aperçu** dans la barre ouvre un volet à droite, avec deux onglets.
+
+**Le parcours** :
+- « **Ce que l'élève vivra** » : la frise des étapes, avec ce qu'il faut réussir pour passer (« 11 sur 15 pour passer »), les messages, les cadeaux et les étapes facultatives ;
+- le résumé de la séance ;
+- **▶ Jouer la séance comme un élève** ;
+- **🎓 Mode et barème** ;
+- **📺 Présenter en grand** ;
+- **🖨 Fiche PDF** — son deuxième endroit, comme tu l'as voulu. Le premier est sous « Donner ▾ ».
+
+**L'étape** : quand tu ouvres une étape dans la liste, le volet passe sur elle. On y trouve :
+- ses questions et ce qu'il faut pour passer ;
+- **Voir sur** Téléphone, Tablette ou Ordinateur ;
+- **👁 Voir cette étape** ;
+- **⚙ Tous les réglages de l'étape**.
+
+**Les doublons quittent la barre** : Mode et barème, Présenter et le choix de l'appareil vivent maintenant dans le volet. La barre se réduit à + Exercice, + Message, Nouveau, ↶, Outils, Aperçu, ▶ Tester et Donner à une classe ▾.
+
+**Ce que l'aperçu n'est pas, et je préfère le dire** : un exercice qui tourne en miniature dans le volet. « Voir cette étape » l'ouvre en plein écran, dans l'appareil choisi, avec le même moteur que « Tester ». Faire jouer une activité dans 300 px aurait été une seconde façon de les afficher, et les deux auraient fini par diverger. Si tu tiens à la miniature, on en reparle.
+
+Le volet reprend la place de celui qui existait déjà à droite :
+- sur grand écran, il pousse la liste ;
+- sur tablette, il glisse par-dessus ;
+- au téléphone, il couvre l'écran.
+
+Mesuré par `tools/sondeVoletApercu.mjs` à 1440, 768 et 390 px :
+- la frise montre les trois étapes ;
+- « Mode et barème » et « Fiche PDF » ouvrent leurs fenêtres ;
+- ouvrir une étape passe le volet sur « L'étape » ;
+- choisir « Téléphone » allume bien l'appareil ;
+- « Voir cette étape » lance l'aperçu ;
+- 0 erreur.
+
+Boutons à l'écran, à 1440 px : **46 avant la refonte, 39 maintenant**, et la barre n'a plus que des mots.
+
+Corrigé pendant la mesure : Mode et barème et Présenter revenaient dans la barre dès la première étape posée.
+
+Épreuves : 2 de plus dans `tests/preparerBarre.test.mjs` (vues tomber).

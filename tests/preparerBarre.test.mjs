@@ -38,3 +38,24 @@ test('le menu « Donner » se referme d\'un clic ailleurs', () => {
     const B = readFileSync(new URL('../js/ui/builder.js', import.meta.url), 'utf8');
     assert.match(B, /if \(!e\.target\.closest\('\.donner-hote'\)\) fermer\(\);/);
 });
+
+// ── LE VOLET D'APERÇU (remarque 211) ─────────────────────────────────────
+const B = readFileSync(new URL('../js/ui/builder.js', import.meta.url), 'utf8');
+
+test('le volet porte « Le parcours » et « L\'étape », et la fiche PDF à son second endroit', () => {
+    assert.match(B, /onglet\('parcours', 'Le parcours'\)\}\$\{onglet\('etape', 'L\\'étape'\)\}/);
+    assert.match(B, /data-volet-clic="btn-fiche-parcours">🖨 Fiche PDF/);
+    assert.match(B, /data-volet-clic="btn-path-policy">🎓 Mode et barème/);
+    assert.match(B, /data-volet-clic="btn-presentation">📺 Présenter en grand/);
+});
+
+test('Mode et barème, Présenter et l\'appareil ne reviennent pas dans la barre', () => {
+    // MESURÉ : inscrits dans OUTILS_DU_PARCOURS, ils réapparaissaient dès la
+    // première étape posée — doublons du volet.
+    const i = B.indexOf('const OUTILS_DU_PARCOURS = [');
+    const liste = B.slice(i, B.indexOf('];', i));
+    assert.doesNotMatch(liste, /btn-path-policy|btn-presentation/);
+    assert.match(liste, /btn-volet-apercu/);
+    assert.match(balise('btn-path-policy'), / hidden>/);
+    assert.match(balise('btn-presentation'), / hidden>/);
+});

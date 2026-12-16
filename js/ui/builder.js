@@ -81,6 +81,7 @@ export function initBuilder() {
     initNameInput();
     initPreviewModes();
     initToolbar();
+    initVoletApercu();
     initPathBrowser();
     initPolicyPanel();
     initPresentationMode();
@@ -996,9 +997,13 @@ function pastilleDuree(steps) {
 // ait quelque chose à annuler, ou à refaire. `majBoutonsHistorique` en est le
 // seul maître ; les inscrire ici aussi ferait réapparaître un « refaire »
 // inutile à chaque rendu du parcours, selon lequel des deux passe en dernier.
+//
+// « MODE ET BARÈME », « PRÉSENTER » ET L'APPAREIL D'APERÇU N'Y SONT PLUS : ils
+// vivent dans le volet « Aperçu » (remarque 211), et leurs boutons restent
+// cachés dans la barre pour que le volet les clique. MESURÉ : inscrits ici, ils
+// réapparaissaient dans la barre dès la première étape posée — doublons du volet.
 const OUTILS_DU_PARCOURS = [
-    'btn-path-policy',
-    'btn-presentation', 'btn-test-sequence', 'btn-generate-code', 'btn-fiche-parcours'
+    'btn-volet-apercu', 'btn-test-sequence', 'btn-generate-code', 'btn-fiche-parcours'
 ];
 
 function outilsDuParcours(visible) {
@@ -1006,8 +1011,6 @@ function outilsDuParcours(visible) {
         const el = document.getElementById(id);
         if (el) el.hidden = !visible;
     });
-    document.querySelectorAll('.preview-mode-group')
-        .forEach(el => { el.hidden = !visible; });
 }
 
 export function renderTeacherPath() {
@@ -1092,6 +1095,8 @@ export function renderTeacherPath() {
     // que le professeur a dit « j'ai compris ».
     poserLeBandeauDesOutils();
     autoSavePath();
+    // LE VOLET D'APERÇU SUIT LE PARCOURS (une étape ajoutée, déplacée, réglée).
+    accorderLeVoletDApercu();
 }
 
 // --- MARQUER PLUSIEURS ÉTAPES D'UN COUP -------------------------------------
@@ -1130,6 +1135,130 @@ let modeCocher = false;
 let etapeOuverte = null;
 
 /** Ouvrir cette étape, refermer les autres ; la refermer si elle l'était. */
+// ── LE VOLET D'APERÇU : « LE PARCOURS » ET « L'ÉTAPE » (refonte 3, remarque 211)
+//
+// Rémy, sur la maquette : « j'aimais bien l'apercu à droite pour le parcours »,
+// puis « et donc quand on clique sur l'onglet parcours à droite de l'étape on
+// voit l'apercu du parcour, c'est ca ? » — oui. Et : « on fait disparaitre les
+// doublons, sauf le pdf ».
+//
+// IL OCCUPE LE VOLET QUI EXISTAIT DÉJÀ À DROITE (`#builder-properties-panel`,
+// celui de « à qui ce parcours est donné ») : une troisième colonne fixe
+// écrasait le parcours sous 1 024 px — c'est la leçon écrite dans
+// css/layout.css. Sur grand écran il pousse, sur tablette il glisse, au
+// téléphone il couvre.
+//
+// CE QU'IL N'EST PAS : un exercice qui tourne en miniature. « Voir cette étape »
+// l'ouvre en plein écran, dans l'appareil choisi — le même moteur que « Tester ».
+// Faire jouer une activité dans 300 px aurait été une seconde façon de les
+// afficher, et ce dépôt sait ce que coûtent deux chemins.
+let ongletDuVolet = 'parcours';
+
+function voletApercuHtml() {
+    const steps = state.currentPath.steps || [];
+    const resume = (document.getElementById('path-summary') || {}).textContent || '';
+    const lignes = steps.map((step, i) => {
+        if (estUnMessage(step)) {
+            const m = step.message || {};
+            return `<li class="volet-mot">✉ ${escapeHtml(m.titre || 'Message')}</li>`;
+        }
+        const exo = getExerciseById(step.exerciseId);
+        const nom = exo ? exo.title : 'Exercice introuvable';
+        const seuil = step.threshold ?? step.nbItems;
+        const marques = (step.bonus ? ' 🎁' : '') + (step.facultatif && !step.bonus ? ' · facultative' : '');
+        return `<li><b>${i + 1}. ${escapeHtml(nom)}</b>${marques}
+            <span class="volet-note">${step.nbItems ? `${seuil} sur ${step.nbItems} pour passer` : ''}</span></li>`;
+    }).join('');
+    const ouverte = steps.find(s => s.stepId === (etapeOuverte || selectedStepId));
+    const rang = ouverte ? steps.indexOf(ouverte) : -1;
+    // LE BOUTON ALLUMÉ DIT L'APPAREIL, et non une seconde lecture du réglage :
+    // la règle du cadre ne s'écrit qu'à un endroit (tests/cadreDApercu.test.mjs).
+    const modeActuel = ((document.querySelector('.preview-mode-btn.active') || {}).id || '')
+        .replace('preview-mode-', '');
+    const appareil = (cle, mot) => `<button type="button" class="volet-appareil${modeActuel === cle ? ' volet-appareil--actif' : ''}"
+        data-volet-appareil="${cle}" aria-pressed="${modeActuel === cle ? 'true' : 'false'}">${mot}</button>`;
+    let etape;
+    if (!ouverte) {
+        etape = `<p class="volet-vide">Cliquez une étape dans la liste : elle s'ouvre ici.</p>`;
+    } else if (estUnMessage(ouverte)) {
+        const m = ouverte.message || {};
+        etape = `<p class="volet-titre">✉ ${escapeHtml(m.titre || 'Message')}</p>
+            <p class="volet-note">Un mot à lire entre deux exercices. Il s'écrit dans la liste.</p>`;
+    } else {
+        const exo = getExerciseById(ouverte.exerciseId);
+        etape = `<p class="volet-titre">${rang + 1}. ${escapeHtml(exo ? exo.title : 'Exercice introuvable')}</p>
+            <p class="volet-note">${ouverte.nbItems || 0} questions · ${ouverte.threshold ?? ouverte.nbItems ?? 0} pour passer</p>
+            <p class="volet-sous">Voir sur</p>
+            <div class="volet-appareils" role="group" aria-label="Voir sur quel appareil">
+                ${appareil('mobile', '📱 Téléphone')}${appareil('tablet', 'Tablette')}${appareil('desktop', '🖥 Ordinateur')}
+            </div>
+            <button type="button" class="volet-geste volet-geste--plein" data-volet-voir="${rang}">👁 Voir cette étape</button>
+            <button type="button" class="volet-geste" data-volet-reglages="${escapeHtml(ouverte.stepId)}">⚙ Tous les réglages de l'étape</button>`;
+    }
+    const parcours = `<p class="volet-sous">Ce que l'élève vivra</p>
+        ${steps.length ? `<ol class="volet-frise">${lignes}</ol>` : '<p class="volet-vide">Le parcours est vide.</p>'}
+        <p class="volet-note">${escapeHtml(resume)}</p>
+        <button type="button" class="volet-geste volet-geste--plein" data-volet-clic="btn-test-sequence">▶ Jouer la séance comme un élève</button>
+        <button type="button" class="volet-geste" data-volet-clic="btn-path-policy">🎓 Mode et barème</button>
+        <button type="button" class="volet-geste" data-volet-clic="btn-presentation">📺 Présenter en grand</button>
+        <button type="button" class="volet-geste" data-volet-clic="btn-fiche-parcours">🖨 Fiche PDF</button>`;
+    const onglet = (cle, mot) => `<button type="button" role="tab" class="volet-onglet${ongletDuVolet === cle ? ' volet-onglet--actif' : ''}"
+        aria-selected="${ongletDuVolet === cle ? 'true' : 'false'}" data-volet-onglet="${cle}">${mot}</button>`;
+    return `<button type="button" class="props-close" data-volet-fermer aria-label="Fermer l'aperçu">×</button>
+        <div class="volet-onglets" role="tablist" aria-label="Aperçu">${onglet('parcours', 'Le parcours')}${onglet('etape', 'L\'étape')}</div>
+        <div class="volet-corps" role="tabpanel">${ongletDuVolet === 'etape' ? etape : parcours}</div>`;
+}
+
+function voletOuvert() {
+    const panel = document.getElementById('builder-properties-panel');
+    return !!(panel && panel.dataset.pour === 'apercu' && panel.classList.contains('mob-open'));
+}
+
+/** Ouvre (ou redessine) le volet d'aperçu. */
+function dessinerLeVolet() {
+    const panel = document.getElementById('builder-properties-panel');
+    if (!panel) return;
+    panel.dataset.pour = 'apercu';
+    panel.innerHTML = voletApercuHtml();
+    panel.classList.add('mob-open');
+    const b = document.getElementById('btn-volet-apercu');
+    if (b) b.setAttribute('aria-expanded', 'true');
+}
+
+/** Redessine le volet s'il est ouvert : le parcours vient de changer. */
+function accorderLeVoletDApercu() {
+    if (voletOuvert()) dessinerLeVolet();
+}
+
+function initVoletApercu() {
+    const bouton = document.getElementById('btn-volet-apercu');
+    const panel = document.getElementById('builder-properties-panel');
+    if (!bouton || !panel) return;
+    bouton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (voletOuvert()) { fermerProprietes(); bouton.setAttribute('aria-expanded', 'false'); return; }
+        dessinerLeVolet();
+    });
+    panel.addEventListener('click', (e) => {
+        if (panel.dataset.pour !== 'apercu') return;
+        const el = e.target.closest('[data-volet-onglet], [data-volet-fermer], [data-volet-clic], [data-volet-voir], [data-volet-reglages], [data-volet-appareil]');
+        if (!el) return;
+        const d = el.dataset;
+        if (d.voletOnglet) { ongletDuVolet = d.voletOnglet; dessinerLeVolet(); return; }
+        if (d.voletFermer !== undefined) { fermerProprietes(); bouton.setAttribute('aria-expanded', 'false'); return; }
+        // LES GESTES DU VOLET SONT CEUX DE LA BARRE : on clique le bouton
+        // d'origine, qui garde sa logique (parcours vide, avertissements…).
+        if (d.voletClic) { const b = document.getElementById(d.voletClic); if (b) b.click(); return; }
+        if (d.voletVoir !== undefined) { testStep(Number(d.voletVoir)); return; }
+        if (d.voletReglages) { selectStep(d.voletReglages); return; }
+        if (d.voletAppareil) {
+            const b = document.getElementById('preview-mode-' + d.voletAppareil);
+            if (b) b.click();
+            dessinerLeVolet();
+        }
+    });
+}
+
 function ouvrirEtape(stepId) {
     etapeOuverte = etapeOuverte === stepId ? null : stepId;
     document.querySelectorAll('.path-step').forEach(el => {
@@ -1142,6 +1271,8 @@ function ouvrirEtape(stepId) {
                 ? 'Refermer cette étape' : 'Ouvrir cette étape');
         }
     });
+    // LE VOLET SUIT L'ÉTAPE QU'ON VIENT D'OUVRIR, sur son onglet « L'étape ».
+    if (voletOuvert()) { if (etapeOuverte) ongletDuVolet = 'etape'; dessinerLeVolet(); }
 }
 
 /**

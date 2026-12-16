@@ -22338,3 +22338,42 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
     #btn-path-policy .prep-texte, #btn-presentation .prep-texte, #btn-new-path .prep-texte, #btn-outils-prof .prep-texte { display: none; }
     #btn-path-policy.prep-libelle, #btn-presentation.prep-libelle, #btn-new-path.prep-libelle, #btn-outils-prof.prep-libelle { padding: 0; width: 44px; }
 }
+
+/* ── LE VOLET D'APERÇU DE « PRÉPARER » (remarque 211) ─────────────────────
+   Deux onglets, « Le parcours » (ce que l'élève vivra, et les réglages de la
+   séance) et « L'étape » (celle qu'on vient d'ouvrir). Il vit dans le volet de
+   droite qui existait déjà : il pousse sur grand écran, glisse sur tablette,
+   couvre au téléphone — voir css/layout.css. */
+#builder-properties-panel[data-pour="apercu"] { gap: 10px; }
+.volet-onglets { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--bg-app); }
+.volet-onglet {
+    flex: 1 1 0; min-height: 38px; border: 0; border-radius: 8px; cursor: pointer;
+    background: none; font: inherit; font-weight: 700; font-size: .9rem; color: var(--text-muted);
+}
+.volet-onglet--actif { background: var(--bg-panel); color: var(--primary-texte, var(--primary)); box-shadow: var(--shadow-sm); }
+.volet-corps { display: flex; flex-direction: column; gap: 8px; }
+.volet-sous { margin: 6px 0 0; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.volet-frise { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.volet-frise li {
+    display: flex; flex-direction: column; padding: 6px 10px; border-radius: 8px;
+    border-left: 3px solid var(--primary); background: var(--bg-app); font-size: .88rem;
+}
+.volet-frise li.volet-mot { border-left-color: #f59e0b; font-style: italic; }
+.volet-note { font-size: .8rem; color: var(--text-muted); margin: 0; }
+.volet-titre { margin: 0; font-weight: 800; font-size: 1.05rem; }
+.volet-vide { color: var(--text-muted); font-style: italic; margin: 8px 0; }
+.volet-geste {
+    min-height: 42px; padding: 8px 12px; border-radius: 10px; cursor: pointer; text-align: left;
+    font: inherit; font-weight: 700; font-size: .9rem;
+    background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border);
+}
+.volet-geste--plein { background: var(--primary); border-color: var(--primary); color: #fff; }
+.volet-appareils { display: flex; gap: 4px; }
+.volet-appareil {
+    flex: 1 1 0; min-height: 38px; border-radius: 8px; cursor: pointer; font: inherit; font-size: .82rem;
+    background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-main);
+}
+.volet-appareil--actif { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); font-weight: 700; }
+@media (hover: hover) {
+    .volet-geste:hover, .volet-appareil:hover { border-color: var(--primary); }
+}
