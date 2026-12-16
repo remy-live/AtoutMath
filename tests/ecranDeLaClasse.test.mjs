@@ -45,10 +45,16 @@ test('LES OUTILS DE L\'HEURE SONT DE VRAIS ONGLETS', () => {
     // de forme à chaque clic. Mesuré après la correction : la rangée d'onglets
     // reste au même pixel (437, hauteur 53) qu'on ouvre le défi, le chrono ou
     // rien du tout.
-    assert.match(source, /class="ec-pilote-onglets" role="tablist"/,
-        'la rangée d\'onglets a disparu');
-    assert.match(source, /class="ec-pilote-panneau" role="tabpanel"/,
+    //
+    // DEPUIS LE DIRECT SIMPLIFIÉ (remarque 208) : les onglets sont rangés dans
+    // le menu « Outils ▾ » — mêmes clés, même panneau unique, qui se referme
+    // d'une croix. Rémy : « Je veux du très simple ».
+    assert.match(source, /<div class="dir-menu" role="menu" hidden>\$\{menu\}<\/div>/,
+        'le menu des outils a disparu');
+    assert.match(source, /class="ec-pilote-panneau" role="region"/,
         'le panneau unique a disparu : les outils se rouvrent chacun chez soi');
+    assert.match(source, /data-outil-fermer aria-label="Fermer ce panneau"/,
+        'le panneau ouvert ne se referme plus');
     assert.doesNotMatch(source, /<details class="ec-pilote-outil/,
         'les pastilles dépliantes sont revenues');
     // HUIT OUTILS, ET CHACUN SON CORPS : un onglet sans corps est un bouton
@@ -139,7 +145,7 @@ test('LE MUR EST UNE FORME DU DIRECT, ET NON UN ÉCRAN DE PLUS', () => {
     // chaque fois qu'on ouvre l'écran.
     assert.doesNotMatch(source, /\$\{onglet\('mur'/,
         'l\'onglet « Le mur » est revenu : c\'est le même écran que le direct');
-    assert.match(source, /data-forme-direct="tuiles"/,
+    assert.match(source, /\{ cle: 'tuiles', mot: '▦ en tuiles'/,
         'l\'interrupteur « en tuiles » a disparu : le mur n\'est plus atteignable');
     // (Depuis la remarque 162, la GRILLE passe devant : `enGrille ? … : enTuiles ? murHtml() : …`.)
     assert.match(source, /enTuiles \? murHtml\(\) :/,
@@ -197,18 +203,17 @@ test('L\'EN-TÊTE DU DIRECT TIENT SUR UNE LIGNE', () => {
     // fouillis ». MESURÉ avant : trois bandeaux empilés dans l'en-tête, et le
     // premier élève à 333 px du haut de l'écran — alors que c'est lui qu'on
     // vient voir. Après : un seul bandeau, 225 px.
-    assert.match(source, /const entete = `<p class="ec-compte ec-entete">/,
-        'l\'en-tête du direct n\'est plus une ligne unique');
-    // LA JAUGE NE S'AFFICHE QUE QUAND ELLE A QUELQUE CHOSE À DIRE : vide, elle
-    // occupait toute la largeur pour annoncer « rien », sous un titre « La
-    // séance » qui ne nommait aucune séance.
+    //
+    // DIRECT SIMPLIFIÉ (remarque 208) : la séance monte dans le bandeau, et
+    // sous lui il ne reste QU'UNE ligne de résumé. MESURÉ : le premier élève à
+    // 660 px au lieu de 1 228 sur un téléphone de 390.
+    assert.match(source, /const resume = `<div class="dir-resume">/,
+        'le résumé du direct n\'est plus une ligne unique');
     assert.match(source, /const aDire = !!info\.impose_path_id \|\| \(cl\.finis \+ cl\.enCours\) > 0;/,
         'la jauge de classe s\'affiche à nouveau quand il n\'y a rien à montrer');
-    assert.match(source, /const avance = !aDire \? '' :/,
+    assert.match(source, /\$\{aDire \? `<span class="ec-classe-chiffres">/,
         'la jauge n\'est plus conditionnée');
-    // ET LE TITRE NE SE RÉPÈTE PAS : il ne nomme le travail que lorsque ce
-    // qu'ils FONT diffère de ce qu'on a imposé.
-    assert.match(source, /quoiFait && quoiFait !== nomImpose/,
+    assert.match(source, /quoiFait && quoiFait !== seance/,
         'le direct répète le nom de la séance imposée sous elle-même');
 });
 

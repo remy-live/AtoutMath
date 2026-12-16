@@ -7512,3 +7512,166 @@ body.mobile-view .tdir-texte { overflow: hidden; text-overflow: ellipsis; }
     100% { box-shadow: 0 0 0 0 transparent; }
 }
 @media (prefers-reduced-motion: reduce) { .tdir-point { animation: none; } }
+
+/* ══ LE DIRECT SIMPLIFIÉ (refonte 2, remarque 208) ══════════════════════════
+   Rémy : « Je veux du très simple, ergonomique ». La maquette retenue : un
+   bandeau sombre (la séance et quatre gestes), une ligne de pastilles d'état,
+   une ligne de résumé, puis les élèves. Le panneau d'un outil ouvert prend la
+   colonne de droite sur grand écran — et seulement quand il est ouvert.
+
+   `.ec-pilote` DEVIENT TRANSPARENT À LA MISE EN PAGE (`display: contents`) :
+   il reste l'élément que le battement compare (data-forme) et que les
+   gestes cherchent par closest('.ec-pilote'), mais ses trois enfants se
+   placent eux-mêmes dans la grille du direct. */
+.ec-direct.dir > .ec-pilote { display: contents; }
+/* `align-items: stretch` EXPRÈS : l'ancienne grille à deux colonnes posait
+   `start`, et chaque bloc se serrait sur son contenu (mesuré : la liste
+   faisait 770 px sur un écran de 1440). */
+.ec-direct.dir { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.ec-direct.dir > * { margin: 0; }
+
+.dir-bande {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px 16px; padding: 10px 14px; border-radius: 14px;
+    background: #1e1b4b; color: #eef2ff;
+}
+.dir-bande-quoi { display: flex; flex-direction: column; min-width: 0; }
+.dir-bande-seance { font-weight: 800; font-size: 1.05rem; overflow-wrap: anywhere; }
+.dir-bande-note { font-size: .8rem; color: #c7d2fe; }
+.dir-bande-lien {
+    align-self: flex-start; padding: 0; border: 0; background: none; cursor: pointer;
+    font: inherit; font-size: .8rem; color: #c7d2fe; text-decoration: underline;
+}
+.dir-bande-gestes { display: flex; flex-wrap: wrap; gap: 8px; }
+.dir-geste {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px;
+    padding: 6px 14px; border-radius: 10px; cursor: pointer;
+    font: inherit; font-weight: 700; font-size: .9rem; white-space: nowrap;
+    color: #eef2ff; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22);
+}
+.dir-geste:focus-visible, .dir-etat:focus-visible, .dir-choix:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+.dir-geste--pause { background: #fbbf24; color: #1e1b4b; border-color: #fbbf24; }
+.dir-geste--pause.ec-pilote-btn--actif { background: #10b981; border-color: #10b981; color: #fff; }
+.dir-bande .dir-geste--ouvert,
+.dir-bande .dir-geste.ec-pilote-onglet--actif { background: #eef2ff; color: #1e1b4b; }
+/* La classe `ec-pilote-onglet` reste sur « Jeux de classe » pour les sondes :
+   on lui retire tout ce que les anciennes règles d'onglet lui donnaient. */
+.ec-direct.dir .dir-bande .dir-geste.ec-pilote-onglet {
+    box-shadow: none; margin: 0; min-width: 0; width: auto;
+    color: #eef2ff; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22);
+}
+.ec-direct.dir .dir-bande .dir-geste.ec-pilote-onglet.ec-pilote-onglet--actif { background: #eef2ff; color: #1e1b4b; }
+
+/* LES MENUS : Outils, Ranger, Montrer. */
+.dir-menu-hote { position: relative; display: inline-flex; }
+.dir-menu {
+    position: absolute; z-index: 30; top: calc(100% + 6px); right: 0;
+    display: flex; flex-direction: column; gap: 2px; min-width: 240px; padding: 6px;
+    background: var(--bg-panel); color: var(--text-main);
+    border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-md, 0 10px 30px rgba(0,0,0,.18));
+}
+.dir-menu[hidden] { display: none !important; }
+.dir-ranger .dir-menu { right: auto; left: 0; }
+.ec-direct.dir .dir-menu > button,
+.ec-direct.dir .dir-menu > .ec-pilote-onglet {
+    display: flex; justify-content: space-between; gap: 10px; width: 100%;
+    min-height: 40px; padding: 8px 10px; margin: 0; border: 0; border-radius: 8px;
+    background: none; color: var(--text-main); box-shadow: none;
+    font: inherit; font-size: .9rem; font-weight: 600; text-align: left; white-space: normal; cursor: pointer;
+}
+.ec-direct.dir .dir-menu > .ec-ordre-btn--actif,
+.ec-direct.dir .dir-menu > .ec-pilote-onglet--actif { background: color-mix(in srgb, var(--primary) 12%, var(--bg-panel)); color: var(--primary-texte, var(--primary)); }
+
+/* LES PASTILLES D'ÉTAT : une ligne qui défile de côté au téléphone plutôt
+   que de pousser les élèves trois lignes plus bas. */
+.dir-etats { display: flex; gap: 6px; flex-wrap: wrap; }
+.dir-etat {
+    display: inline-flex; align-items: center; gap: 4px; min-height: 34px;
+    padding: 4px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    font: inherit; font-size: .85rem; font-weight: 600;
+    color: var(--text-main); background: var(--bg-panel); border: 1px solid var(--border);
+}
+.dir-etat--ferme { background: color-mix(in srgb, #f59e0b 14%, var(--bg-panel)); border-color: color-mix(in srgb, #f59e0b 50%, var(--border)); }
+.dir-etat--vif { background: color-mix(in srgb, var(--primary) 10%, var(--bg-panel)); border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
+.dir-etat--tourne { background: color-mix(in srgb, #10b981 14%, var(--bg-panel)); border-color: color-mix(in srgb, #10b981 50%, var(--border)); }
+.dir-etat--ouvert { box-shadow: 0 0 0 2px var(--primary); }
+
+/* LE PANNEAU D'UN OUTIL : son nom, et une croix pour le refermer. */
+.ec-direct.dir .ec-pilote-panneau {
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-panel);
+}
+.dir-panneau-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.dir-fermer {
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
+    background: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;
+}
+
+/* LA LIGNE DE RÉSUMÉ, et « À regarder » juste dessous. */
+.ec-direct.dir .ec-direct-haut { display: flex; flex-direction: column; gap: 6px; }
+.dir-resume { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.dir-jauge { flex: 1 1 120px; min-width: 80px; max-width: 260px; height: 8px; }
+.ec-alarme-titre { margin-right: 6px; }
+.dir-ranger { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dir-choix {
+    min-height: 36px; padding: 4px 12px; border-radius: 10px; cursor: pointer;
+    font: inherit; font-size: .85rem; color: var(--text-muted);
+    background: var(--bg-panel); border: 1px solid var(--border);
+}
+.dir-choix b { color: var(--text-main); }
+.dir-chevron { color: var(--text-muted); font-size: 1.2rem; padding: 0 4px; }
+
+/* LA BARRE DES COCHÉS, collée en bas de l'écran. */
+.dir-choisis {
+    position: sticky; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 20;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: 14px; background: #1e1b4b; color: #eef2ff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .25);
+}
+.dir-choisis[hidden] { display: none !important; }
+.dir-choisis-n { margin-right: 4px; }
+.dir-geste--doux { background: none; border-color: transparent; text-decoration: underline; }
+
+/* GRAND ÉCRAN, PANNEAU OUVERT : deux colonnes, le panneau collé à droite. */
+@media (min-width: 1180px) {
+    .ec-direct.dir.dir--panneau:not(.ec-direct--tuiles),
+    .ec-direct.dir.dir--panneau.ec-direct--tuiles {
+        display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 18px; row-gap: 10px;
+        align-items: start;
+    }
+    .ec-direct.dir.dir--panneau > * { grid-column: 1; }
+    /* L'ANCIENNE COLONNE DE COMMANDES posait sur `.ec-pilote` un ascenseur
+       (overflow, max-height, sticky). Il n'a plus de boîte, mais le navigateur
+       gardait l'ascenseur pour ses enfants : MESURÉ, le menu « Outils » était
+       coupé, « hors du cadre de div.ec-pilote, qui défile ». */
+    .ec-direct.dir:not(.ec-direct--tuiles) > .ec-pilote {
+        overflow: visible; max-height: none; position: static;
+    }
+    .ec-direct.dir.dir--panneau .dir-bande,
+    .ec-direct.dir.dir--panneau .dir-etats { grid-column: 1 / -1; }
+    .ec-direct.dir.dir--panneau .ec-pilote-panneau {
+        grid-column: 2; grid-row: 3 / span 6;
+        position: sticky; top: 8px;
+        max-height: calc(var(--ec-vue, 100vh) - 24px); overflow-y: auto; overscroll-behavior: contain;
+    }
+}
+
+/* TÉLÉPHONE : les pastilles défilent de côté, les gestes du bandeau se
+   partagent la largeur. */
+@media (max-width: 640px) {
+    .dir-bande { padding: 10px; }
+    .dir-bande-gestes { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .dir-bande-gestes .dir-geste, .dir-bande-gestes .dir-menu-hote { width: 100%; justify-content: center; }
+    .dir-bande-gestes .dir-menu-hote > .dir-geste { width: 100%; justify-content: center; }
+    .dir-etats { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+    .dir-menu { right: 0; left: auto; min-width: min(300px, calc(100vw - 32px)); }
+}
+
+/* LE SURVOL, SEULEMENT LÀ OÙ IL Y A UNE SOURIS : au doigt il resterait collé
+   (voir tests/survolTactile.test.mjs). */
+@media (hover: hover) {
+    .dir-geste:hover { background: rgba(255, 255, 255, .18); }
+    .dir-geste--pause:hover { background: #f59e0b; }
+    .ec-direct.dir .dir-menu > button:hover { background: var(--bg-hover); }
+    .dir-etat:hover { border-color: var(--primary); }
+    .dir-fermer:hover { color: var(--text-main); background: var(--bg-hover); }
+}

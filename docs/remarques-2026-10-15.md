@@ -16185,3 +16185,52 @@ Corrigé pendant la mesure :
 - les doublons disparaissent, **sauf la fiche PDF**, qui reste à deux endroits.
 
 Suivent : le direct simplifié, puis Préparer, puis Mes classes.
+
+## 208. Refonte, deuxième pas : le direct simplifié — 16 décembre
+
+> « il faut changer cette interface vieille et surchargé. Je veux du très simple, ergonomique. »
+>
+> « on coche le ou les élèves et on fait l'action »
+>
+> « on fait disparaitre les doublons, sauf le pdf »
+
+Le direct suit maintenant la maquette retenue :
+
+1. **Un bandeau sombre** : le nom de la séance, et **quatre boutons** — **⏸ Pause** (le seul en couleur), **✉ Un mot à tous**, **🎮 Jeux de classe**, **Outils ▾**.
+2. **Outils ▾** contient tout le reste, rien n'a disparu : à la maison, la Ligue, le compte à rebours, la calculatrice, le bac à sable, la liste, le mot au tableau et les dispenses.
+3. **Une ligne de pastilles** qui dit l'état de la classe, et chaque pastille se clique :
+   - 🏠 Maison ouverte ;
+   - 📚 Catalogue ouvert (il bascule sur place) ;
+   - 🧸 Bac à sable ouvert ;
+   - 🪜 Étapes dans l'ordre (c'est là qu'on les ouvre toutes, quelques minutes) ;
+   - et, quand c'est le cas : calculatrice accordée, mot au tableau affiché, ⏱ le compte à rebours qui tourne, 🎮 le jeu en cours.
+4. **Une ligne de résumé** : combien sont en ligne, ont fini, sont en cours ou n'ont pas commencé. Dessous, **« À regarder »** avec les prénoms cliquables.
+5. **Ranger ▾** et **Montrer ▾** : deux menus au lieu de sept boutons.
+6. **Clic sur un élève** : sa fiche s'ouvre avec tous ses gestes (un mot, un coup de pouce, son exercice chez toi, laisser tomber, la calculatrice, tout débloquer, et maintenant **son profil**). Les boutons « mot » et « indice » de chaque ligne, qui faisaient doublon, sont partis.
+7. **Cocher des élèves** fait paraître une barre en bas de l'écran :
+   - ✉ un mot à tous les cochés ;
+   - 🧮 la calculatrice ;
+   - → envoyer à une étape (en grille) ;
+   - tout décocher.
+8. Un outil ouvert s'affiche **dans la colonne de droite** sur grand écran, avec une **croix** pour le refermer. Sans outil ouvert, la liste prend toute la largeur.
+
+Mesuré (une classe de six, un élève entré par sa porte) :
+
+| | Avant | Après |
+| --- | --- | --- |
+| Boutons à l'écran, à 1440 px | 37 | 16 |
+| Premier élève, à 390 px | 1 228 px (sous le bord) | 660 px |
+
+`tools/sondeDirectSimplifie.mjs` passe chaque geste à 1440 et 390 px : le menu, le panneau et sa croix, le mot à tous, le catalogue, la fiche, la barre des cochés, Ranger, Montrer en grille. 0 erreur, 0 fenêtre native.
+
+Corrigé pendant la mesure :
+- la liste ne prenait que la moitié de l'écran ;
+- le menu « Outils » était coupé par l'ancien ascenseur de la colonne ;
+- en fermant le catalogue, le message disait « **Classe en pause** », alors que la pause est un autre geste. Il dit maintenant « Catalogue fermé ».
+- la colonne d'un défi gardait sa position en défilant, et je l'ai vérifié à nouveau : 30 px avant, 30 px après un redessin.
+
+Épreuves : 5 neuves (`tests/directSimplifie.test.mjs`, vues tomber) ; 6 anciennes réécrites pour la nouvelle forme.
+
+**Pas encore fait** :
+- **l'erreur fréquente** (« −3 + 5 = −8, 6 élèves · la poser à tous ») : le serveur ne garde pas encore les réponses fausses de l'heure pour le direct. C'est la prochaine version ;
+- la **grille à 12 étapes** reste celle de la remarque 162.

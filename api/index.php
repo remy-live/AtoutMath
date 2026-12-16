@@ -1819,8 +1819,11 @@ function handleTeacherClass(): void
         $on = !empty($body['locked']) ? 1 : 0;
         db()->prepare('UPDATE classes SET locked = ? WHERE id = ?')->execute([$on, $classe['id']]);
         respond(['ok' => true, 'locked' => (bool) $on, 'dit' => $on
-            ? 'Classe en pause : les élèves ne voient plus que ce que vous leur donnez.'
-            : 'Classe rouverte : les élèves retrouvent tout le catalogue.']);
+            // « CATALOGUE », ET NON « CLASSE EN PAUSE » : la pause est un autre
+            // geste (l'écran se couvre). Mesuré dans le direct simplifié : la
+            // pastille « Catalogue fermé » répondait « Classe en pause ».
+            ? 'Catalogue fermé : les élèves ne voient plus que ce que vous leur donnez.'
+            : 'Catalogue ouvert : les élèves le retrouvent en entier.']);
     }
 
     // ── FERMÉ EN DEHORS D'UNE SÉANCE IMPOSÉE ────────────────────────────────

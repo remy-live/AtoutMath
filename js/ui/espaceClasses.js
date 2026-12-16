@@ -1137,7 +1137,7 @@ function classeHtml() {
          se lit assis, une ligne par élève, avec les commandes sous la
          main ; le mur se lit debout, du fond de la salle, et ne règle
          rien. Une ligne sous l'onglet coûte moins qu'un écran de plus. -->
-    <p class="ec-onglet-dit">${esc(DIT_ONGLET[vue.onglet] || DIT_ONGLET.direct)}</p>
+    ${vue.onglet === 'direct' ? '' : `<p class="ec-onglet-dit">${esc(DIT_ONGLET[vue.onglet] || DIT_ONGLET.direct)}</p>`}
     <div class="ec-corps">${corps}</div>`;
 }
 
@@ -1235,120 +1235,103 @@ function directHtml() {
     // QUI EST LÀ, ET SUR QUOI : les deux tiennent sur une ligne. L'échéance de
     // la séance passe en infobulle — on la lit une fois en l'imposant, pas
     // trente fois dans l'heure.
-    const nomImpose = info.impose_path_id
-        ? (imposee ? imposee.nom : 'une séance imposée') : '';
-    const entete = `<p class="ec-compte ec-entete">
-        <b>${enLigne} en ligne</b> <span class="ec-note">sur ${eleves.length}</span>
-        <span class="ec-note ec-entete-sep">·</span>
-        ${nomImpose
-            ? `<span title="Elle s'ouvre toute seule chez eux, ${esc(jusquaDit())}."
-                >Séance : <b>${esc(nomImpose)}</b></span>`
-            : `<span class="ec-note">Aucune séance imposée — chacun choisit dans sa
-                liste. Pour en imposer une, allez dans <b>Les séances</b>.</span>`}
-        <span class="ec-note ec-entete-fin">actualisé tout seul</span>
-    </p>`;
-
-    // LA JAUGE NE S'AFFICHE QUE QUAND ELLE A QUELQUE CHOSE À DIRE.
+    // ── UNE LIGNE DE RÉSUMÉ, SOUS LE BANDEAU ──────────────────────────────
     //
-    // Vide, elle occupait toute la largeur pour annoncer « rien », sous un
-    // titre « La séance » qui ne nommait aucune séance. On la montre donc
-    // lorsqu'une séance est imposée, ou que quelqu'un travaille.
-    //
-    // ET LE TITRE NE SE RÉPÈTE PAS : il ne nomme le travail que lorsque ce
-    // qu'ils FONT diffère de ce qu'on a imposé. Rémy : « Dans la classe, on ne
-    // voit que le parcours découverte » — c'est le cas qu'il faut dire, et lui
-    // seul.
+    // Qui est là, où en est la classe, et qui il faut aller voir. Le nom de la
+    // séance est monté dans le bandeau (refonte 2) ; il ne se répète ici que
+    // quand ce qu'ils FONT n'est pas ce qu'on a imposé. Rémy : « Dans la
+    // classe, on ne voit que le parcours découverte ».
+    const seance = nomDeLaSeanceEnCours(info);
     const quoiFait = fait ? fait.pathName : '';
     const aDire = !!info.impose_path_id || (cl.finis + cl.enCours) > 0;
-    const avance = !aDire ? '' : `<div class="ec-classe-avance">
-        <div class="ec-classe-ligne">
-            ${quoiFait && quoiFait !== nomImpose
-                ? `<b>${esc(quoiFait)}</b><span class="ec-note">— ce qu'ils font</span>` : ''}
-            <span class="ec-classe-chiffres">
-                <span class="ec-pastille ec-pastille--fini">${cl.finis} ${
-                    cl.finis > 1 ? 'ont fini' : 'a fini'}</span>
+    const resume = `<div class="dir-resume">
+        <span class="dir-resume-qui"><b>${enLigne} en ligne</b> <span class="ec-note">sur ${eleves.length}</span></span>
+        ${aDire ? `<span class="ec-classe-chiffres">
+                <span class="ec-pastille ec-pastille--fini">${cl.finis} ${cl.finis > 1 ? 'ont fini' : 'a fini'}</span>
                 <span class="ec-pastille ec-pastille--cours">${cl.enCours} en cours</span>
-                <span class="ec-pastille${cl.pasCommence ? ' ec-pastille--rien' : ''}"
-                    >${cl.pasCommence} pas commencé</span>
+                <span class="ec-pastille${cl.pasCommence ? ' ec-pastille--rien' : ''}">${cl.pasCommence} pas commencé</span>
             </span>
-        </div>
-        <div class="ec-jauge" title="${pourcent} % du travail de la classe">
-            <i style="width:${pourcent}%"></i>
-        </div>
+            <span class="ec-jauge dir-jauge" title="${pourcent} % du travail de la classe"><i style="width:${pourcent}%"></i></span>` : ''}
+        ${quoiFait && quoiFait !== seance
+            ? `<span class="ec-note">Ils font : <b>${esc(quoiFait)}</b></span>` : ''}
     </div>`;
 
-    // ── EN TUILES, LA BARRE DE PILOTAGE DESCEND ──────────────────────────
+    // ── RANGER ET MONTRER : DEUX MENUS, ET NON SEPT BOUTONS ──────────────
     //
-    // RÉMY, devant la maquette C : « j'aime bien le C ».
-    //
-    // Les tuiles sont la forme qu'on regarde DEBOUT, en marchant entre les
-    // rangs. Les commandes restaient alors en haut d'une page qu'il faut
-    // remonter — mesuré sur une classe de 27 : la barre est à 430 px du haut,
-    // et le dernier élève à 1 400 px. Posée en bas et collée à l'écran, elle
-    // est à portée de pouce sur une tablette tenue à deux mains, et les
-    // tuiles occupent tout ce qui reste.
-    //
-    // EN LIGNES ELLE NE BOUGE PAS : on y est assis, on lit le détail d'un
-    // élève, et les commandes au-dessus de la liste sont à leur place.
-    const pilote = barrePiloteHtml();
-    return `<div class="ec-direct${enTuiles ? ' ec-direct--tuiles' : ''}">
-    <div class="ec-direct-haut">` + alarmeHtml(eleves, maintenant)
-        + entete + avance + `
-    </div>
-    ${enTuiles ? '' : pilote}
-    <!-- CEUX QU'IL FAUT ALLER VOIR SONT EN HAUT.
-         Le direct rangeait ses élèves par ordre alphabétique — celui de la
-         liste du professeur. Un élève arrêté dont le nom commence par V est
-         donc en bas, hors de l'écran, pendant que la bande d'alarme le nomme
-         en haut : on lit son prénom, on ne le trouve pas, on fait défiler.
-         Le tri par urgence existe déjà, il est écrit, éprouvé et documenté
-         (core/vigilance.js), et le MUR s'en sert depuis toujours. Le direct
-         ne l'appelait pas. -->
-    <div class="ec-ordre" role="group" aria-label="Dans quel ordre ranger les élèves">
-        <span class="ec-note">Ranger</span>
-        ${ORDRES_DU_DIRECT.map(o => `<button type="button"
-            class="ec-ordre-btn${o.cle === ordreDuDirect ? ' ec-ordre-btn--actif' : ''}"
-            data-ordre-direct="${esc(o.cle)}"
-            aria-pressed="${o.cle === ordreDuDirect ? 'true' : 'false'}"
-            >${esc(o.mot)}</button>`).join('')}
-        <!-- LE MUR N'EST PLUS UN ÉCRAN : C'EST UNE FAÇON DE REGARDER CELUI-CI.
-
-             RÉMY, deux fois : « J'ai du mal à voir la différence avec les murs
-             et le direct », puis « j'ai l'impression le direct et le mur font
-             la même chose mais présenté différement ». Il a raison, et je lui
-             ai d'abord répondu par une PHRASE sous l'onglet — ce qui revenait à
-             expliquer une distinction au lieu de la supprimer.
-
-             C'EST LA MÊME CLASSE, LA MÊME SECONDE, LES MÊMES DONNÉES : seule
-             la forme change. Deux onglets pour cela, c'est une question de
-             plus à se poser chaque fois qu'on ouvre l'écran. Un interrupteur
-             de forme ne la pose pas : on voit les deux états, on prend celui
-             qu'on veut.
-
-             LES TUILES GARDENT LEUR TRI PAR URGENCE : c'est le seul écran
-             qu'on lit debout, de loin, et l'ordre y est l'information. -->
-        <span class="ec-forme" role="group" aria-label="Comment les montrer">
-            <span class="ec-note">Montrer</span>
-            <button type="button" class="ec-ordre-btn${enTuiles || enGrille ? '' : ' ec-ordre-btn--actif'}"
-                data-forme-direct="lignes" aria-pressed="${enTuiles || enGrille ? 'false' : 'true'}"
-                title="Une ligne par élève : le détail, assis">≡ en lignes</button>
-            <button type="button" class="ec-ordre-btn${enTuiles ? ' ec-ordre-btn--actif' : ''}"
-                data-forme-direct="tuiles" aria-pressed="${enTuiles ? 'true' : 'false'}"
-                title="Des tuiles de couleur, lisibles du fond de la salle">▦ en tuiles</button>
-            <!-- LA GRILLE (remarque 162). Rémy : « un tableau où je vois tous
-                 les élèves les uns en dessous des autres et leurs progressions
-                 d'exercices ». Une ligne par élève, une colonne par étape. -->
-            <button type="button" class="ec-ordre-btn${enGrille ? ' ec-ordre-btn--actif' : ''}"
-                data-forme-direct="grille" aria-pressed="${enGrille ? 'true' : 'false'}"
-                title="Une ligne par élève, une colonne par étape de la séance">⊞ en grille</button>
+    // On choisit une fois par heure comment ranger la liste ; les sept
+    // boutons restaient pourtant affichés au-dessus du premier élève. Chaque
+    // menu dit son choix en cours, et garde ses crochets
+    // (`data-ordre-direct`, `data-forme-direct`).
+    const ordreActuel = ORDRES_DU_DIRECT.find(o => o.cle === ordreDuDirect) || ORDRES_DU_DIRECT[0];
+    const formes = [
+        { cle: 'lignes', mot: '≡ en lignes', dit: 'Une ligne par élève : le détail, assis' },
+        { cle: 'tuiles', mot: '▦ en tuiles', dit: 'Des tuiles de couleur, lisibles du fond de la salle' },
+        { cle: 'grille', mot: '⊞ en grille', dit: 'Une ligne par élève, une colonne par étape' }
+    ];
+    const formeActuelle = enGrille ? formes[2] : (enTuiles ? formes[1] : formes[0]);
+    const reglage = `<div class="ec-ordre dir-ranger" role="group" aria-label="Ranger et montrer les élèves">
+        <span class="dir-menu-hote">
+            <button type="button" class="dir-choix" data-dir-menu aria-haspopup="menu" aria-expanded="false"
+                >Ranger : <b data-dir-libelle-ordre>${esc(ordreActuel.mot)}</b> ▾</button>
+            <div class="dir-menu" role="menu" hidden>${ORDRES_DU_DIRECT.map(o => `<button type="button"
+                role="menuitemradio" class="ec-ordre-btn${o.cle === ordreDuDirect ? ' ec-ordre-btn--actif' : ''}"
+                data-ordre-direct="${esc(o.cle)}" aria-checked="${o.cle === ordreDuDirect ? 'true' : 'false'}"
+                aria-pressed="${o.cle === ordreDuDirect ? 'true' : 'false'}">${esc(o.mot)}</button>`).join('')}</div>
         </span>
-    </div>
+        <span class="dir-menu-hote">
+            <button type="button" class="dir-choix" data-dir-menu aria-haspopup="menu" aria-expanded="false"
+                >Montrer : <b>${esc(formeActuelle.mot)}</b> ▾</button>
+            <div class="dir-menu" role="menu" hidden>${formes.map(f => `<button type="button"
+                role="menuitemradio" class="ec-ordre-btn${f === formeActuelle ? ' ec-ordre-btn--actif' : ''}"
+                data-forme-direct="${f.cle}" aria-checked="${f === formeActuelle ? 'true' : 'false'}"
+                aria-pressed="${f === formeActuelle ? 'true' : 'false'}" title="${esc(f.dit)}">${esc(f.mot)}</button>`).join('')}</div>
+        </span>
+    </div>`;
+
+    // LA COLONNE DE DROITE N'EXISTE QUE QUAND UN PANNEAU EST OUVERT : les jeux
+    // de classe y gardent leurs 400 px (Rémy, v1289 : « sur grand écran la
+    // partie droite est trop petite »), et sans panneau la liste prend toute
+    // la largeur.
+    const pilote = barrePiloteHtml();
+    const avecPanneau = pilote.includes('class="ec-pilote-panneau"');
+    return `<div class="ec-direct dir${enTuiles ? ' ec-direct--tuiles' : ''}${avecPanneau ? ' dir--panneau' : ''}">
+    ${pilote}
+    <div class="ec-direct-haut">${resume}${alarmeHtml(eleves, maintenant)}</div>
+    ${reglage}
     ${enGrille ? grilleHtml(eleves, maintenant, info.impose_path_id || null) : enTuiles ? murHtml() : `<div class="ec-rangs">
         ${trieurDuDirect(ordreDuDirect)(eleves, maintenant, { enPause: classeEnPause() })
             .map(v => rangHtml(v.eleve, maintenant)).join('')}
     </div>`}
-    ${enTuiles ? pilote : ''}
+    ${barreDesChoisisHtml()}
     </div>`;
+}
+
+/**
+ * LES ÉLÈVES COCHÉS ONT LEURS GESTES EN BAS DE L'ÉCRAN.
+ *
+ * RÉMY : « on coche le ou les élèves et on fait l'action ». La barre n'existe
+ * que s'il y a quelqu'un de coché, et dit combien ; elle se met à jour au
+ * moment où l'on coche, sans redessiner la liste (`majBarreDesChoisis`).
+ */
+function barreDesChoisisHtml() {
+    const n = elevesChoisis().length;
+    return `<div class="dir-choisis" role="region" aria-label="Les élèves cochés"${n ? '' : ' hidden'}>
+        <b class="dir-choisis-n" data-dir-choisis-n>${n} coché${n > 1 ? 's' : ''}</b>
+        <button type="button" class="dir-geste" data-choisis-mot>✉ Un mot</button>
+        <button type="button" class="dir-geste" data-outil="calc">🧮 Calculatrice</button>
+        <button type="button" class="dir-geste" data-forme-direct="grille"
+            title="En grille, une colonne d'étape agit sur les élèves cochés">→ Envoyer à une étape</button>
+        <button type="button" class="dir-geste dir-geste--doux" data-choisis-rien>Tout décocher</button>
+    </div>`;
+}
+
+function majBarreDesChoisis() {
+    const barre = document.querySelector('.dir-choisis');
+    if (!barre) return;
+    const n = elevesChoisis().length;
+    barre.hidden = !n;
+    const t = barre.querySelector('[data-dir-choisis-n]');
+    if (t) t.textContent = `${n} coché${n > 1 ? 's' : ''}`;
 }
 
 /**
@@ -1464,20 +1447,11 @@ function rangHtml(e, maintenant) {
             ${avanceHtml(e.avancement, e.quand, maintenant)}
         </div>
         ${score}
-        <span class="ec-rang-gestes">
-            <button type="button" class="ec-mini" data-mot-eleve="${esc(e.id)}"
-                    data-prenom="${esc(e.prenom)}" title="Lui écrire un mot">mot</button>
-            <button type="button" class="ec-mini ec-mini--indice" data-indice-eleve="${esc(e.id)}"
-                    data-prenom="${esc(e.prenom)}" data-exo="${esc(exerciceCourant(e) || '')}"
-                    title="Lui souffler un coup de pouce, sans l'interrompre">indice</button>
-            ${ecranDeSeanceActif() ? `
-            <button type="button" class="ec-mini${e.profilOuvert ? ' ec-mini--rendu' : ''}"
-                    data-profil-eleve="${esc(e.id)}" data-ouvert="${e.profilOuvert ? '0' : '1'}"
-                    data-prenom="${esc(e.prenom)}"
-                    title="${e.profilOuvert
-                        ? 'Refermer son profil'
-                        : 'Lui rendre son profil sans attendre qu\'il ait fini une étape'}"
-                    >profil</button>` : ''}
+        <!-- PLUS DE « mot » NI D'« indice » SUR CHAQUE LIGNE : ils sont dans la
+             fiche, qu'un clic sur la ligne ouvre. Rémy : « on fait disparaitre
+             les doublons ». La cellule reste, pour que la grille de la ligne
+             garde son compte de colonnes (voir .ec-rang dans css/ui.css). -->
+        <span class="ec-rang-gestes" aria-hidden="true"><span class="dir-chevron">${ouverte ? '⌃' : '›'}</span>
         </span>
     </div>
     ${ouverte ? ficheHtml(e, maintenant) : ''}
@@ -1601,6 +1575,13 @@ function ficheHtml(e, maintenant) {
                         ? 'Il peut passer n\'importe quel exercice. Appuyer le lui retire.'
                         : 'Il pourra passer n\'importe quel exercice de la séance. Aucune étape sautée ne comptera contre lui.'}"
                     >🔓 ${sonSaut ? 'Refermer son parcours' : 'Tout lui débloquer'}</button>
+            ${ecranDeSeanceActif() ? `<button type="button" class="ec-bouton ec-bouton--doux"
+                    data-profil-eleve="${esc(e.id)}" data-ouvert="${e.profilOuvert ? '0' : '1'}"
+                    data-prenom="${esc(e.prenom)}"
+                    title="${e.profilOuvert
+                        ? 'Refermer son profil'
+                        : 'Lui rendre son profil sans attendre qu\'il ait fini une étape'}"
+                    >👤 ${e.profilOuvert ? 'Refermer son profil' : 'Lui rendre son profil'}</button>` : ''}
             ${g.rouvrir ? `<button type="button" class="ec-bouton" data-ecarter="${esc(e.id)}"
                     data-etat="1" data-prenom="${esc(e.prenom)}">Lui rendre l'acc\u00e8s</button>` : ''}
         </div>
@@ -1770,6 +1751,7 @@ function alarmeHtml(eleves, maintenant) {
     const quiHasard = (eleves || []).filter(e => cliqueAuHasard(e, maintenant)).map(e => ({ eleve: e }));
     return `<div class="ec-alarme${dur ? ' ec-alarme--dur' : ''}" role="status">
         <span class="ec-alarme-oeil" aria-hidden="true">${dur ? '!' : '·'}</span>
+        <b class="ec-alarme-titre">À regarder</b>
         <span class="ec-alarme-mot">${alarmes.length ? prenomsCliquables(esc(direLesAlarmes(alarmes)), alarmes) : ''}${
             hasard ? `${alarmes.length ? ' ' : ''}${prenomsCliquables(esc(hasard), quiHasard)}` : ''}</span>
     </div>`;
@@ -3830,59 +3812,173 @@ function panneauDUnJeu(outil, info, ch, enCours, defiCourt) {
         + (corps ? corps(info, ch, enCours, defiCourt) : '');
 }
 
+// ── LE DIRECT SIMPLIFIÉ (refonte 2, remarque 208) ─────────────────────────
+//
+// RÉMY : « il faut changer cette interface vieille et surchargé. Je veux du
+// très simple, ergonomique », puis, sur la maquette retenue : « on fait
+// disparaitre les doublons, sauf le pdf ».
+//
+// MESURÉ AVANT (tools/tmp/directAvant.mjs, une classe de six) : 37 boutons à
+// l'écran à 1440 px ; à 390 px, le premier élève à 1 228 px du haut, sous le
+// bord. Neuf onglets d'outils, deux interrupteurs, un champ, la pause, tous
+// au même poids.
+//
+// CE QUI RESTE SOUS LA MAIN : quatre gestes dans un bandeau (la pause, un mot
+// à tous, les jeux de classe, les outils), et UNE LIGNE DE PASTILLES qui dit
+// l'état de la classe — chacune s'ouvre d'un clic. Les neuf outils sont dans
+// « Outils ▾ » ; ce qui tourne (un compte à rebours, un jeu) a sa pastille.
+//
+// LES CROCHETS N'ONT PAS BOUGÉ (`data-outil`, `data-pause`, `data-pause-classe`,
+// `data-mot-classe`, `#ec-mot`, `data-tout-ouvrir`, `.ec-pilote-onglet`) : ce
+// sont les mêmes gestes, rangés autrement, et les sondes les connaissent.
+
+/** Les deux panneaux qui n'étaient pas des onglets : le mot à tous, les étapes. */
+const PANNEAUX_DU_BANDEAU = {
+    mot: {
+        titre: 'Un mot à toute la classe',
+        corps: () => `<div class="ec-pilote-mot">
+                <input type="text" id="ec-mot" class="ec-champ" maxlength="500"
+                       placeholder="Un mot à toute la classe…"
+                       aria-label="Un mot à toute la classe"
+                       data-valide-sur-entree="data-mot-classe">
+                <button type="button" class="ec-pilote-btn ec-pilote-btn--plein" data-mot-classe>Envoyer</button>
+            </div>
+            <p class="ec-note">Il s'affiche chez chacun, par-dessus son travail. Pour un seul élève :
+                cliquez sur son nom.</p>`
+    },
+    etapes: {
+        titre: 'Les étapes de la séance',
+        corps: (info) => `<p class="ec-note">D'ordinaire, il faut réussir une étape pour ouvrir
+                la suivante. Ouvertes, elles le sont toutes, puis se referment seules.</p>
+            <div class="ec-pilote-etats">${boutonToutOuvrir(info)}</div>`
+    }
+};
+
+/** Le nom de la séance, en tête du bandeau. */
+function nomDeLaSeanceEnCours(info) {
+    if (!info.impose_path_id) return '';
+    const s = vue.seances && (vue.seances.seances || []).find(x => x.pathId === info.impose_path_id);
+    return s ? s.nom : 'Séance imposée';
+}
+
+/**
+ * LES PASTILLES D'ÉTAT : ce qui est vrai de la classe en ce moment, en mots, et
+ * de quoi le changer d'un clic. Le catalogue se bascule sur place ; les autres
+ * ouvrent leur panneau. Rémy, devant la maquette : « on comprend ».
+ */
+function pastillesDEtat(info, ch, enCours, defiCourt, ouvert) {
+    const marque = (cle) => (cle === ouvert ? ' dir-etat--ouvert' : '');
+    const p = [];
+    p.push(`<button type="button" class="dir-etat${info.hors_seance ? ' dir-etat--ferme' : ''}${marque('maison')}"
+        data-outil="maison" title="Peuvent-ils travailler chez eux, en dehors de la séance ?"
+        >🏠 Maison ${info.hors_seance ? 'fermée' : 'ouverte'}</button>`);
+    p.push(`<button type="button" class="dir-etat${info.locked ? ' dir-etat--ferme' : ''}"
+        data-pause="${info.locked ? '0' : '1'}" aria-pressed="${info.locked ? 'true' : 'false'}"
+        title="${info.locked
+            ? 'Fermé : ils ne voient que ce que vous leur donnez. Un clic le rouvre.'
+            : 'Ouvert : ils voient tout le catalogue. Un clic le ferme.'}"
+        >📚 Catalogue ${info.locked ? 'fermé' : 'ouvert'}</button>`);
+    p.push(`<button type="button" class="dir-etat${bacDeLaClasse() ? ' dir-etat--ferme' : ''}${marque('bac')}"
+        data-outil="bac" title="Les jeux libres, quand ils ont fini"
+        >🧸 Bac à sable ${bacDeLaClasse() ? 'fermé' : 'ouvert'}</button>`);
+    if (toutEstOuvert(info)) {
+        const fin = new Date(info.toutOuvertJusqua * 1000);
+        p.push(`<button type="button" class="dir-etat dir-etat--vif${marque('etapes')}" data-outil="etapes"
+            >🔓 Étapes ouvertes jusqu'à ${fin.getHours()} h ${String(fin.getMinutes()).padStart(2, '0')}</button>`);
+    } else {
+        p.push(`<button type="button" class="dir-etat${marque('etapes')}" data-outil="etapes"
+            title="Il faut réussir une étape pour ouvrir la suivante. Un clic pour toutes les ouvrir quelques minutes."
+            >🪜 Étapes dans l'ordre</button>`);
+    }
+    if ((vue.reglages || []).some(x => x.mode === 'calculatrice')) {
+        p.push(`<button type="button" class="dir-etat dir-etat--vif${marque('calc')}" data-outil="calc"
+            >🧮 Calculatrice accordée</button>`);
+    }
+    if (info.notice) {
+        p.push(`<button type="button" class="dir-etat dir-etat--vif${marque('tableau')}" data-outil="tableau"
+            >📋 Mot au tableau affiché</button>`);
+    }
+    // CE QUI TOURNE : on le surveille, donc il se voit sans rien ouvrir.
+    if (enCours) {
+        p.push(`<button type="button" class="dir-etat dir-etat--tourne${marque('chrono')}" data-outil="chrono"
+            >⏱ <b class="ec-chrono-reste">${enMinutes(resteDuChrono(ch))}</b></button>`);
+    }
+    const jeu = jeuQuiTourne(defiCourt);
+    if (jeu) {
+        const j = JEUX_DE_CLASSE.find(x => etatDeLaCarte(x, defiCourt));
+        p.push(`<button type="button" class="dir-etat dir-etat--tourne${marque(j ? j.outil : 'jeux')}"
+            data-outil="${j ? j.outil : 'jeux'}">🎮 ${esc(jeu)}</button>`);
+    }
+    return `<div class="dir-etats" role="group" aria-label="L'état de la classe">${p.join('')}</div>`;
+}
+
 function barrePiloteHtml() {
     const info = (vue.liste && vue.liste.classe) || {};
     const ch = vue.direct && vue.direct.chrono;
     const enCours = chronoQuiTourne(ch);
     const defiCourt = !!(vue.direct && vue.direct.defi && !vue.direct.defi.fini);
     // CE QUI TOURNE DÉJÀ S'OUVRE TOUT SEUL : un défi lancé ou un chrono qui
-    // court sont des choses qu'on surveille, pas qu'on range.
+    // court sont des choses qu'on surveille, pas qu'on range. `''` veut dire
+    // « refermé exprès » (la croix du panneau), et ne rouvre rien.
     const ouvert = vue.outil !== undefined && vue.outil !== null
         ? vue.outil
         : (defiCourt ? 'defi' : (enCours ? 'chrono' : null));
-    // UN JEU OUVERT DEPUIS LA GALERIE garde l'onglet « Jeux de classe »
-    // allumé : c'est sous lui qu'on l'a trouvé, et c'est là qu'on y revient.
+    // UN JEU OUVERT DEPUIS LA GALERIE garde « Jeux de classe » allumé : c'est
+    // sous lui qu'on l'a trouvé.
     const onglet = JEUX_DE_CLASSE.some(j => j.outil === ouvert) ? 'jeux' : ouvert;
     const lOutil = OUTILS_DE_LHEURE.find(o => o.cle === onglet) || null;
+    const enPlus = PANNEAUX_DU_BANDEAU[onglet] || null;
+    const p = vue.direct && vue.direct.pause;
+    const enPause = !!(p && p.mot);
+    const seance = nomDeLaSeanceEnCours(info);
+    // LES OUTILS DU MENU, SAUF LES JEUX (ils ont leur bouton) : la clé de
+    // chacun est celle de son ancien onglet, et il garde sa classe
+    // `ec-pilote-onglet` — les sondes l'ouvrent par là.
+    const menu = OUTILS_DE_LHEURE.filter(o => o.cle !== 'jeux').map(o => `<button type="button"
+            class="ec-pilote-onglet${o.cle === onglet ? ' ec-pilote-onglet--actif' : ''}" role="menuitem"
+            data-outil="${o.cle}">${o.titre(info, ch, enCours, defiCourt)}</button>`).join('');
+    const titrePanneau = enPlus ? enPlus.titre
+        : (lOutil ? lOutil.titre(info, ch, enCours, defiCourt).replace(/<[^>]*>/g, '').replace(/\s*·.*$/, '') : '');
     return `
     <!-- L'attribut data-forme dit ce qui, dans cette barre, changerait sa
          STRUCTURE. Le battement s'en sert pour savoir s'il doit la refaire —
          sinon il la laisse tranquille, avec le message qu'on est en train d'y
-         écrire. Elle le porte elle-même : posé après coup, il manquerait au
-         premier dessin, et le premier battement effacerait le premier message.
-         (Et pas de guillemet oblique dans ce commentaire : il est DANS un
+         écrire. (Pas de guillemet oblique dans ce commentaire : il est DANS un
          gabarit, et le premier qu'on y pose ferme le gabarit.) -->
     <div class="ec-pilote" data-forme="${esc(signatureDuPilote())}">
-        ${rangeeDuHaut(info)}
-        <div class="ec-pilote-onglets" role="tablist" aria-label="Les commandes de l'heure">
-            ${OUTILS_DE_LHEURE.map(o => `<button type="button" role="tab"
-                class="ec-pilote-onglet${o.cle === onglet ? ' ec-pilote-onglet--actif' : ''}"
-                aria-selected="${o.cle === onglet ? 'true' : 'false'}"
-                data-outil="${o.cle}">${o.titre(info, ch, enCours, defiCourt)}</button>`).join('')}
+        <div class="dir-bande">
+            <div class="dir-bande-quoi">
+                <span class="dir-bande-seance">${seance ? esc(seance) : 'Aucune séance imposée'}</span>
+                ${seance ? `<span class="dir-bande-note">${esc(jusquaDit())}</span>`
+                    : '<button type="button" class="dir-bande-lien" data-onglet="seances">en imposer une</button>'}
+            </div>
+            <div class="dir-bande-gestes">
+                <button type="button" class="dir-geste dir-geste--pause${enPause ? ' ec-pilote-btn--actif' : ''}"
+                        data-pause-classe="${enPause ? '0' : '1'}"
+                        title="L'écran de chaque élève se couvre, et son travail reste dessous.">
+                    ${enPause ? '▶ Rendre la main' : '⏸ Pause'}</button>
+                <button type="button" class="dir-geste${onglet === 'mot' ? ' dir-geste--ouvert' : ''}"
+                        data-outil="mot">✉ Un mot à tous</button>
+                <button type="button" class="dir-geste ec-pilote-onglet${onglet === 'jeux' ? ' ec-pilote-onglet--actif dir-geste--ouvert' : ''}"
+                        data-outil="jeux">🎮 Jeux de classe</button>
+                <span class="dir-menu-hote">
+                    <button type="button" class="dir-geste" data-dir-menu aria-haspopup="menu"
+                            aria-expanded="false">Outils ▾</button>
+                    <div class="dir-menu" role="menu" hidden>${menu}</div>
+                </span>
+            </div>
         </div>
-        ${lOutil ? `<div class="ec-pilote-panneau" role="tabpanel">${onglet === 'jeux' && ouvert !== 'jeux'
-            ? panneauDUnJeu(ouvert, info, ch, enCours, defiCourt)
-            : lOutil.corps(info, ch, enCours, defiCourt)}</div>` : ''}
+        ${pastillesDEtat(info, ch, enCours, defiCourt, onglet)}
+        ${(lOutil || enPlus) ? `<div class="ec-pilote-panneau" role="region" aria-label="${esc(titrePanneau)}">
+            <div class="dir-panneau-tete"><b>${esc(titrePanneau)}</b>
+                <button type="button" class="dir-fermer" data-outil-fermer aria-label="Fermer ce panneau">×</button></div>
+            ${enPlus ? enPlus.corps(info)
+                : (onglet === 'jeux' && ouvert !== 'jeux'
+                    ? panneauDUnJeu(ouvert, info, ch, enCours, defiCourt)
+                    : lOutil.corps(info, ch, enCours, defiCourt))}</div>` : ''}
     </div>`;
 }
 
-/**
- * La rangée qui ne se replie jamais : la pause, et le mot à toute la classe.
- *
- * ── DEUX GESTES PORTAIENT LE MÊME MOT ──────────────────────────────────────
- *
- * RÉMY : « je n'ai pas réussi à mettre toute la classe en pause ».
- *
- * Ce bouton disait « ⏸ Mettre en pause » et fermait le CATALOGUE. C'est utile,
- * mais cela ne se voit pas chez l'élève qui travaille déjà : il appuyait, rien
- * ne changeait à l'écran de ses élèves, et il concluait que ça ne marchait pas.
- * Pendant ce temps, le vrai voile de pause n'existait que comme issue d'un
- * compte à rebours arrivé à zéro.
- *
- * CHACUN REPREND SON NOM. Le verrou dit « catalogue », la pause dit « pause »,
- * et c'est elle qui est en premier : c'est le geste qu'on fait en pleine heure,
- * d'une main, en parlant.
- */
 /**
  * OUVRIR TOUTES LES ÉTAPES DU PARCOURS, POUR QUELQUES MINUTES — le geste de fin
  * d'heure.
@@ -3922,48 +4018,6 @@ function boutonToutOuvrir(info) {
             </button>
             <select id="ec-tout-minutes" class="ec-champ ec-champ--court" aria-label="Pendant combien de minutes">${choix}</select>
         </span>`;
-}
-
-/**
- * ── UN BOUTON PLEIN, DEUX INTERRUPTEURS ────────────────────────────────────
- *
- * RÉMY, capture de cette barre : « tu pourrais me maquette différents design
- * pour cette partie. Qqch me dérange ». MESURÉ : treize boutons, AUCUN qui se
- * détache — la pause, qu'on touche dix fois par heure, avait le poids de « À
- * la maison », qu'on règle une fois par trimestre. Et un ÉTAT (le catalogue
- * fermé) avait le dessin d'une ACTION (envoyer un mot).
- *
- * La pause est donc le seul bouton plein de la barre. Le mot à la classe la
- * suit. Le catalogue et « tout ouvrir » sont des interrupteurs : leur nom ne
- * change plus — « Catalogue fermé », allumé ou éteint —, et l'on lit d'un coup
- * d'œil où en est la classe. Les crochets (`data-pause`, `data-tout-ouvrir`,
- * `data-pause-classe`) n'ont pas bougé : ce sont les mêmes gestes.
- */
-function rangeeDuHaut(info) {
-    const p = vue.direct && vue.direct.pause;
-    const enPause = !!(p && p.mot);
-    return `<div class="ec-pilote-rangee">
-            <button type="button" class="ec-pilote-btn ec-pilote-btn--plein${enPause ? ' ec-pilote-btn--actif' : ''}"
-                    data-pause-classe="${enPause ? '0' : '1'}"
-                    title="L'écran de chaque élève se couvre, et son travail reste dessous : il le retrouvera exactement où il l'a laissé.">
-                ${enPause ? '▶ Rendre la main' : '⏸ Mettre la classe en pause'}
-            </button>
-            <span class="ec-pilote-mot">
-                <input type="text" id="ec-mot" class="ec-champ" maxlength="500"
-                       placeholder="Un mot à toute la classe…"
-                       aria-label="Un mot à toute la classe"
-                       data-valide-sur-entree="data-mot-classe">
-                <button type="button" class="ec-pilote-btn" data-mot-classe>Envoyer</button>
-            </span>
-            <span class="ec-pilote-etats">
-            <button type="button" class="ec-pilote-btn ec-bascule${info.locked ? ' ec-pilote-btn--actif' : ''}"
-                    data-pause="${info.locked ? '0' : '1'}" aria-pressed="${info.locked ? 'true' : 'false'}"
-                    title="Fermé, les élèves ne voient plus que ce que vous leur donnez : le catalogue disparaît de leur écran.">
-                <i class="ec-bascule-i" aria-hidden="true"></i>Catalogue fermé
-            </button>
-            ${boutonToutOuvrir(info)}
-            </span>
-        </div>`;
 }
 
 /** 🏠 Hors séance — corps de l'onglet. */
@@ -5279,6 +5333,11 @@ function modifierDansLaCellule(cellule, redessiner) {
 }
 
 async function brancher(e, redessiner) {
+    // UN CLIC AILLEURS REFERME LES MENUS DU DIRECT (« Outils », « Ranger »,
+    // « Montrer ») : un menu resté ouvert cache les élèves qu'il recouvre.
+    if (!(e.target.closest && e.target.closest('.dir-menu-hote'))) {
+        document.querySelectorAll('.dir-menu').forEach(m => { m.hidden = true; });
+    }
     // ── LA PORTE DE LA MAISON, DEPUIS LA LISTE DES CLASSES ─────────────────
     //
     // RÉMY : « j'aimerai bloquer son accès chez lui, on peut le mettre dans
@@ -5352,6 +5411,7 @@ async function brancher(e, redessiner) {
     }
 
     const el = e.target.closest('[data-ouvrir], [data-retour], [data-onglet], [data-nouvelle-classe],'
+        + '[data-outil-fermer], [data-dir-menu], [data-choisis-rien], [data-choisis-mot],'
         // UN CROCHET NEUF DOIT ÊTRE INSCRIT ICI, et l'oublier échoue EN
         // SILENCE : le bouton existe, il a la bonne taille, la bonne
         // infobulle, les bons attributs — et le clic ne déclenche rien, parce
@@ -5429,7 +5489,14 @@ async function brancher(e, redessiner) {
             const actif = b.dataset.ordreDirect === ordreDuDirect;
             b.classList.toggle('ec-ordre-btn--actif', actif);
             b.setAttribute('aria-pressed', actif ? 'true' : 'false');
+            b.setAttribute('aria-checked', actif ? 'true' : 'false');
         });
+        // LE MENU DIT SON CHOIX, ET SE REFERME.
+        const lib = zone && zone.querySelector('[data-dir-libelle-ordre]');
+        const o = ORDRES_DU_DIRECT.find(x => x.cle === ordreDuDirect);
+        if (lib && o) lib.textContent = o.mot;
+        document.querySelectorAll('.dir-menu').forEach(m => { m.hidden = true; });
+        document.querySelectorAll('[data-dir-menu]').forEach(b => b.setAttribute('aria-expanded', 'false'));
         return;
     }
 
@@ -5704,6 +5771,36 @@ async function brancher(e, redessiner) {
         if (laCase) laCase.checked = vue.choisis.has(d.choix);
         const eti = document.querySelector('[data-calc-aqui]');
         if (eti) eti.textContent = aQuiLaCalculatrice();
+        majBarreDesChoisis();
+        return;
+    }
+
+    // ── LES MENUS DU DIRECT S'OUVRENT SUR PLACE ─────────────────────────────
+    //
+    // « Outils ▾ », « Ranger ▾ », « Montrer ▾ » : on ne redessine rien, pour la
+    // même raison que la case à cocher — un redessin effacerait le mot qu'on
+    // écrit peut-être. Un seul menu ouvert à la fois.
+    if (d.dirMenu !== undefined) {
+        const menu = el.nextElementSibling;
+        const ouvrir = !!(menu && menu.hidden);
+        document.querySelectorAll('.dir-menu').forEach(m => { m.hidden = true; });
+        document.querySelectorAll('[data-dir-menu]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+        if (menu && ouvrir) { menu.hidden = false; el.setAttribute('aria-expanded', 'true'); }
+        return;
+    }
+    if (d.choisisRien !== undefined) {
+        if (vue.choisis) vue.choisis.clear();
+        document.querySelectorAll('[data-choix] input[type="checkbox"]').forEach(c => { c.checked = false; });
+        const eti = document.querySelector('[data-calc-aqui]');
+        if (eti) eti.textContent = aQuiLaCalculatrice();
+        majBarreDesChoisis();
+        return;
+    }
+    // LA CROIX DU PANNEAU : `''` et non `null`, qui rouvrirait tout seul ce
+    // qui tourne (le chrono, le défi) — voir barrePiloteHtml.
+    if (d.outilFermer !== undefined) {
+        vue.outil = '';
+        redessiner();
         return;
     }
 
@@ -7469,6 +7566,23 @@ async function brancher(e, redessiner) {
         return;
     }
 
+    // UN MOT AUX ÉLÈVES COCHÉS, depuis la barre du bas. Rémy : « on coche le ou
+    // les élèves et on fait l'action ».
+    if (d.choisisMot !== undefined) {
+        const qui = elevesChoisis();
+        if (!qui.length) return;
+        const corps = await demander(qui.length > 1 ? `Un mot pour ${qui.length} élèves` : 'Un mot pour cet élève', {
+            bouton: 'Envoyer', max: 500,
+            aide: 'Chacun le verra à sa prochaine synchronisation, dans les secondes qui viennent.'
+        });
+        if (!corps) return;
+        const r = await Promise.all(qui.map(id => envoyerUnMot(cid, corps, id)));
+        const echec = r.find(x => x && x.erreur);
+        if (echec) showToast(echec.erreur, 'error');
+        else showToast(qui.length > 1 ? `Mot envoyé à ${qui.length} élèves.` : 'Mot envoyé.', 'success');
+        return;
+    }
+
     if (d.motEleve) {
         const corps = await demander(`Un mot pour ${d.prenom}`, {
             bouton: 'Envoyer', max: 500,
@@ -7821,8 +7935,13 @@ function signatureDuPilote() {
  * qu'on voit vraiment (`mesurerLaVue`).
  */
 function redessinerSurPlace(racine, dessiner) {
+    // DEPUIS LE DIRECT SIMPLIFIÉ, C'EST LE PANNEAU QUI DÉFILE, et non plus
+    // `.ec-pilote` (devenu transparent à la mise en page). On garde les deux :
+    // l'un vaut zéro, l'autre porte ce qu'il regardait.
     const avant = racine && racine.querySelector('.ec-pilote');
     const defile = avant ? avant.scrollTop : 0;
+    const panneauAvant = racine && racine.querySelector('.ec-pilote-panneau');
+    const defilePanneau = panneauAvant ? panneauAvant.scrollTop : 0;
     dessiner();
     if (!racine) return;
     reposerLeDefi(racine);
@@ -7831,6 +7950,8 @@ function redessinerSurPlace(racine, dessiner) {
     mesurerLaVue(racine);
     const apres = racine.querySelector('.ec-pilote');
     if (apres && defile) apres.scrollTop = defile;
+    const panneauApres = racine.querySelector('.ec-pilote-panneau');
+    if (panneauApres && defilePanneau) panneauApres.scrollTop = defilePanneau;
 }
 
 /**

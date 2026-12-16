@@ -35,15 +35,19 @@ test('LA PAUSE ET LE MOT NE SE REPLIENT JAMAIS', () => {
     // deuxième remarque de Rémy : « là ce sont des boutons qui ouvrent ou
     // ferment pas terrible ca fait un peu désorganié ». Ce que cette épreuve
     // garde n'a pas changé : la rangée du haut reste hors des onglets.)
-    const haut = source.slice(source.indexOf('function rangeeDuHaut(info)'),
-        source.indexOf('/** 🏠 Hors séance'));
-    assert.match(haut, /data-pause=/,
-        'la pause est passée dans un onglet : elle doit rester sous la main');
-    assert.match(haut, /data-mot-classe/,
-        'le mot à la classe est passé dans un onglet');
-    // ET LA BARRE APPELLE BIEN CETTE RANGÉE.
-    assert.match(source, /\$\{rangeeDuHaut\(info\)\}/,
-        'la barre n\'affiche plus la rangée du haut');
+    //
+    // DEPUIS LE DIRECT SIMPLIFIÉ (remarque 208), ils vivent dans le BANDEAU,
+    // hors du menu « Outils » : la pause est un bouton du bandeau, le mot à tous
+    // aussi (il ouvre son champ d'un clic), et le catalogue est une pastille
+    // d'état qui bascule sur place.
+    const barre = source.slice(source.indexOf('function barrePiloteHtml()'),
+        source.indexOf('function toutEstOuvert'));
+    const bande = barre.slice(barre.indexOf('<div class="dir-bande">'), barre.indexOf('${pastillesDEtat('));
+    assert.match(bande, /data-pause-classe=/, 'la pause a quitté le bandeau : elle doit rester sous la main');
+    assert.match(bande, /data-outil="mot"/, 'le mot à toute la classe a quitté le bandeau');
+    const pastilles = source.slice(source.indexOf('function pastillesDEtat('), source.indexOf('function barrePiloteHtml()'));
+    assert.match(pastilles, /data-pause="/, 'le catalogue n\'est plus une pastille qui bascule');
+    assert.match(source, /mot: \{[\s\S]*?id="ec-mot"[\s\S]*?data-mot-classe/, 'le champ du mot à tous a disparu');
 });
 
 test('UNE PASTILLE REPLIÉE DIT CE QUI AGIT DÉJÀ', () => {

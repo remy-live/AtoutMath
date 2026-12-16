@@ -1,0 +1,67 @@
+// LE DIRECT SIMPLIFIÉ, AU NAVIGATEUR (remarque 208) — node tools/sondeDirectSimplifie.mjs [1440|390]
+// Un élève entre ; le professeur ouvre le direct par « Le direct » de la barre du haut, puis
+// passe chaque geste : Outils ▾, le panneau et sa croix, le mot à tous, le catalogue, la fiche
+// d'un élève, la barre des cochés, Ranger ▾, Montrer ▾. Remplace tools/piloteAuDoigt.mjs,
+// qui mesurait l'ancienne colonne de commandes.
+import { ouvrirSonde } from './sonde.mjs';
+const largeur = Number(process.argv[2] || 1440);
+const s = await ouvrirSonde({ largeur, hauteur: largeur < 500 ? 844 : 900 });
+const p = s.page;
+try {
+  await s.identifier();
+  await s.donnerUneSeance(['calc-add', 'num-rang'], { imposer: true });
+  const e = await s.entrerCommeEleve();
+  await p.waitForFunction(() => !document.getElementById('top-btn-direct').hidden, null, { timeout: 25000 });
+  await p.click('#top-btn-direct');
+  await p.waitForSelector('.dir-bande', { timeout: 15000 });
+  // 1. Outils ▾ → Compte à rebours
+  await s.doitEtreUnique('.dir-bande [data-dir-menu]');
+  await p.click('.dir-bande [data-dir-menu]');
+  await s.doitSeVoir('.dir-bande .dir-menu [data-outil="chrono"]');
+  await p.click('.dir-bande .dir-menu [data-outil="chrono"]');
+  await p.waitForSelector('.ec-pilote-panneau');
+  const panneau = await p.evaluate(() => { const r = document.querySelector('.ec-pilote-panneau').getBoundingClientRect(); return { x: Math.round(r.x), w: Math.round(r.width), titre: document.querySelector('.dir-panneau-tete b').textContent }; });
+  console.log('panneau', JSON.stringify(panneau));
+  await p.screenshot({ path: `tools/tmp/direct-panneau-${largeur}.png` });
+  await p.click('[data-outil-fermer]');
+  await p.waitForTimeout(300);
+  console.log('fermé :', await p.evaluate(() => !document.querySelector('.ec-pilote-panneau')));
+  // 2. Un mot à tous
+  await p.click('.dir-bande [data-outil="mot"]');
+  await s.doitSeVoir('#ec-mot');
+  await p.fill('#ec-mot', 'Prenez le cahier rouge');
+  await p.click('[data-mot-classe]');
+  await p.waitForTimeout(800);
+  // 3. Catalogue : bascule sur place
+  const avantCat = await p.textContent('.dir-etats [data-pause]');
+  await p.click('.dir-etats [data-pause]');
+  await p.waitForFunction((a) => document.querySelector('.dir-etats [data-pause]').textContent !== a, avantCat, { timeout: 8000 });
+  console.log('catalogue :', avantCat.trim(), '→', (await p.textContent('.dir-etats [data-pause]')).trim());
+  await p.click('.dir-etats [data-pause]');
+  await p.waitForTimeout(800);
+  // 4. Clic élève → fiche ; cocher → barre
+  await p.click('.ec-rang .ec-rang-qui');
+  await s.doitSeVoir('.ec-fiche');
+  console.log('fiche gestes :', await p.evaluate(() => [...document.querySelectorAll('.ec-fiche-gestes button')].map(b => b.textContent.trim().replace(/\s+/g,' ')).join(' | ')));
+  console.log('barre cachée avant :', await p.evaluate(() => document.querySelector('.dir-choisis').hidden));
+  await p.click('.ec-rang [data-choix]');
+  await s.doitSeVoir('.dir-choisis');
+  console.log('barre :', (await p.textContent('.dir-choisis')).trim().replace(/\s+/g, ' '));
+  await p.screenshot({ path: `tools/tmp/direct-coche-${largeur}.png` });
+  await p.click('[data-choisis-rien]');
+  console.log('barre cachée après :', await p.evaluate(() => document.querySelector('.dir-choisis').hidden));
+  // 5. Ranger ▾
+  await p.click('.dir-ranger [data-dir-menu]');
+  await p.click('[data-ordre-direct="urgence"]');
+  console.log('ranger :', (await p.textContent('[data-dir-libelle-ordre]')).trim(), 'menu fermé :', await p.evaluate(() => [...document.querySelectorAll('.dir-menu')].every(m => m.hidden)));
+  // 6. Montrer ▾ grille
+  await p.click('.dir-ranger .dir-menu-hote:nth-child(2) [data-dir-menu]');
+  await p.click('.dir-ranger [data-forme-direct="grille"]');
+  await p.waitForSelector('.grd-cadre', { timeout: 8000 });
+  console.log('grille : ok');
+  await p.click('.dir-ranger .dir-menu-hote:nth-child(2) [data-dir-menu]');
+  await p.click('.dir-ranger [data-forme-direct="lignes"]');
+  await p.waitForTimeout(500);
+  await e.fermer();
+  console.log('erreurs', s.erreurs.length, s.erreurs.slice(0, 3), 'fenêtres', s.fenetresNatives.length);
+} finally { await s.fermer(); }

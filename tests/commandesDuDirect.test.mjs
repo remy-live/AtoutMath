@@ -29,32 +29,30 @@ const corpsDe = (nom, suivante) => {
     return JS.slice(a, b);
 };
 
-test('UN SEUL BOUTON PLEIN DANS LA BARRE, ET C\'EST LA PAUSE', () => {
-    const rangee = corpsDe('rangeeDuHaut', 'function outilMaison');
-    const pleins = rangee.match(/<button[^>]*ec-pilote-btn--plein[\s\S]*?>/g) || [];
-    assert.equal(pleins.length, 1, 'la rangée du haut doit porter un bouton plein, un seul');
-    assert.match(pleins[0], /data-pause-classe=/, 'le bouton plein n\'est pas la pause');
-    // Et nulle part ailleurs dans la barre : un second bouton plein, et la
-    // pause redevient un bouton parmi d'autres.
-    const barre = JS.slice(JS.indexOf('const OUTILS_DE_LHEURE = ['), JS.indexOf('function outilMaison'));
-    assert.equal((barre.match(/ec-pilote-btn--plein/g) || []).length, 1);
+test('UN SEUL BOUTON QUI SE DÉTACHE DANS LE BANDEAU, ET C\'EST LA PAUSE', () => {
+    // Le direct simplifié (remarque 208) : quatre gestes dans le bandeau, la
+    // pause seule en couleur pleine.
+    const barre = corpsDe('barrePiloteHtml', 'function toutEstOuvert');
+    assert.equal((barre.match(/dir-geste--pause/g) || []).length, 1, 'la pause doit être seule à se détacher');
+    assert.match(barre, /dir-geste dir-geste--pause[\s\S]{0,120}data-pause-classe=/, 'le bouton qui se détache n\'est plus la pause');
+    const gestes = barre.slice(barre.indexOf('<div class="dir-bande-gestes">'), barre.indexOf('${pastillesDEtat('));
+    const n = (gestes.match(/<button /g) || []).length;
+    assert.equal(n, 4, `le bandeau porte ${n} boutons : la pause, un mot, les jeux, les outils`);
 });
 
-test('LE CATALOGUE ET « TOUT OUVRIR » SONT DES INTERRUPTEURS, qui disent leur état', () => {
-    const rangee = corpsDe('rangeeDuHaut', 'function outilMaison');
-    const tout = corpsDe('boutonToutOuvrir', 'function rangeeDuHaut');
-    const bascules = [...(rangee + tout).matchAll(/<button[^>]*class="[^"]*ec-bascule[\s\S]*?>/g)].map(m => m[0]);
-    assert.equal(bascules.length, 3, 'le catalogue, et les deux états de « tout ouvrir »');
-    for (const b of bascules) {
-        assert.match(b, /aria-pressed="/, `sans aria-pressed, l'état ne se lit ni ne s'entend : ${b.slice(0, 70)}`);
-        assert.match(b, /data-pause=|data-tout-ouvrir=/, 'un interrupteur garde son crochet');
-    }
-    // SON NOM NE CHANGE PLUS : « Catalogue fermé », allumé ou éteint. C'était
-    // « Fermer le catalogue » puis « Rouvrir le catalogue » — une action, qui
-    // changeait de verbe, pour dire un état.
-    assert.match(rangee, /<\/i>Catalogue fermé/);
-    assert.ok(!/Rouvrir le catalogue|Fermer le catalogue/.test(rangee));
-    // La pastille qui glisse est dessinée par la feuille de style.
+test('LE CATALOGUE ET LES ÉTAPES DISENT LEUR ÉTAT, et le catalogue bascule sur place', () => {
+    const pastilles = corpsDe('pastillesDEtat', 'function barrePiloteHtml');
+    // SON NOM DIT UN ÉTAT, PAS UNE ACTION : « Catalogue ouvert / fermé ».
+    assert.match(pastilles, /Catalogue \$\{info\.locked \? 'fermé' : 'ouvert'\}/);
+    assert.ok(!/Rouvrir le catalogue|Fermer le catalogue/.test(pastilles));
+    assert.match(pastilles, /data-pause="\$\{info\.locked \? '0' : '1'\}" aria-pressed=/,
+        'sans aria-pressed, l\'état ne se lit ni ne s\'entend');
+    assert.match(pastilles, /Étapes dans l'ordre/);
+    // « TOUT OUVRIR » GARDE SES DEUX INTERRUPTEURS, dans le panneau des étapes.
+    const tout = corpsDe('boutonToutOuvrir', 'function outilMaison');
+    const bascules = [...tout.matchAll(/<button[^>]*class="[^"]*ec-bascule[\s\S]*?>/g)].map(m => m[0]);
+    assert.equal(bascules.length, 2, 'les deux états de « tout ouvrir »');
+    for (const b of bascules) assert.match(b, /aria-pressed="[\s\S]*data-tout-ouvrir=|data-tout-ouvrir=[\s\S]*aria-pressed="/);
     assert.match(CSS, /\.ec-bascule\[aria-pressed="true"\] \.ec-bascule-i::after \{ left: 16px; \}/);
 });
 

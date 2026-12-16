@@ -1,0 +1,62 @@
+// LE DIRECT SIMPLIFIÉ — refonte 2, remarque 208.
+//
+// Rémy : « il faut changer cette interface vieille et surchargé. Je veux du
+// très simple, ergonomique », puis, devant la maquette : « on coche le ou les
+// élèves et on fait l'action », et « on fait disparaitre les doublons, sauf le
+// pdf ».
+//
+// MESURÉ (tools/tmp/directAvant.mjs, une classe de six) : 37 boutons à l'écran
+// à 1440 px avant, 16 après ; à 390 px, le premier élève à 1 228 px avant,
+// 660 après. Les gestes, eux, se mesurent à la sonde (tools/tmp/directGestes.mjs).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { sansCommentaires } from './helpers.mjs';
+
+const JS = sansCommentaires(readFileSync(new URL('../js/ui/espaceClasses.js', import.meta.url), 'utf8'));
+const CSS = readFileSync(new URL('../css/ui.css', import.meta.url), 'utf8');
+const fonction = (nom) => {
+    const a = JS.indexOf(`function ${nom}(`);
+    assert.ok(a > 0, `la fonction « ${nom} » a disparu`);
+    const b = JS.indexOf('\nfunction ', a + 10);
+    return JS.slice(a, b > a ? b : undefined);
+};
+
+test('une ligne d\'élève ne porte plus « mot » ni « indice » : ils sont dans sa fiche', () => {
+    const rang = fonction('rangHtml');
+    assert.doesNotMatch(rang, /data-mot-eleve=/, 'le « mot » est revenu sur chaque ligne');
+    assert.doesNotMatch(rang, /data-indice-eleve=/, 'l\'« indice » est revenu sur chaque ligne');
+    assert.doesNotMatch(rang, /data-profil-eleve=/, 'le « profil » est revenu sur chaque ligne');
+    const fiche = fonction('ficheHtml');
+    assert.match(fiche, /data-mot-eleve=/);
+    assert.match(fiche, /data-indice-eleve=/);
+    assert.match(fiche, /data-profil-eleve=/, 'le profil doit avoir rejoint la fiche');
+});
+
+test('cocher des élèves fait paraître leurs gestes en bas, sans redessiner', () => {
+    assert.match(fonction('barreDesChoisisHtml'), /data-choisis-mot[\s\S]*data-outil="calc"[\s\S]*data-choisis-rien/);
+    assert.match(JS, /if \(d\.choix !== undefined\) \{[\s\S]{0,900}majBarreDesChoisis\(\);\s*return;/,
+        'cocher ne met plus la barre à jour');
+    assert.match(JS, /\[data-choisis-rien\], \[data-choisis-mot\]/, 'les crochets de la barre ne sont plus aiguillés');
+    assert.match(CSS, /\.dir-choisis\[hidden\] \{ display: none !important; \}/);
+});
+
+test('les neuf outils sont dans « Outils ▾ », et la croix referme sans rien rouvrir', () => {
+    const barre = fonction('barrePiloteHtml');
+    assert.match(barre, /OUTILS_DE_LHEURE\.filter\(o => o\.cle !== 'jeux'\)/);
+    assert.match(JS, /if \(d\.outilFermer !== undefined\) \{\s*vue\.outil = '';/,
+        'la croix doit poser \'\' : null rouvrirait le chrono ou le défi qui tourne');
+});
+
+test('le panneau ne prend la colonne de droite que quand il est ouvert', () => {
+    assert.match(JS, /const avecPanneau = pilote\.includes\('class="ec-pilote-panneau"'\);/);
+    assert.match(CSS, /\.ec-direct\.dir\.dir--panneau \.ec-pilote-panneau \{\s*grid-column: 2;/);
+    // L'ANCIEN ASCENSEUR DE LA COLONNE coupait le menu « Outils » (mesuré).
+    assert.match(CSS, /\.ec-direct\.dir:not\(\.ec-direct--tuiles\) > \.ec-pilote \{\s*overflow: visible; max-height: none;/);
+});
+
+test('Ranger et Montrer sont deux menus qui disent leur choix', () => {
+    assert.match(JS, /Ranger : <b data-dir-libelle-ordre>/);
+    assert.match(JS, />Montrer : <b>\$\{esc\(formeActuelle\.mot\)\}<\/b>/);
+    assert.match(JS, /if \(lib && o\) lib\.textContent = o\.mot;/, 'le menu Ranger ne dit plus son choix');
+});

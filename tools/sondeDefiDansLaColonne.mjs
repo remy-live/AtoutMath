@@ -40,7 +40,7 @@ try {
 
     const lire = () => s.page.evaluate(() => {
         const r = (e) => e.getBoundingClientRect();
-        const col = document.querySelector('.ec-pilote');
+        const col = document.querySelector('.ec-pilote-panneau');
         const v = (c) => { const e = document.querySelector(`[data-defi-${c}]`); return e ? e.value : null; };
         const visibles = [...col.querySelectorAll('select, input, button')].filter(e => r(e).width > 0);
         const dernier = visibles[visibles.length - 1];
@@ -53,7 +53,7 @@ try {
             dernier: dernier ? [(dernier.textContent || '').trim().slice(0, 18) || dernier.tagName, Math.round(r(dernier).bottom)] : null,
             // L'ÉTAT DU DÉFI SE LIT SUR L'ONGLET « JEUX DE CLASSE » depuis que
             // les jeux du direct y sont rangés (remarque 173).
-            dedans, onglet: ((document.querySelector('.ec-pilote-onglet[data-outil="jeux"]') || {}).textContent || '').replace(/\s+/g, ' ').trim() };
+            dedans, onglet: ((document.querySelector('.dir-etat--tourne') || {}).textContent || '').replace(/\s+/g, ' ').trim() };
     });
 
     // ── IL RÈGLE SON DÉFI ────────────────────────────────────────────────────
@@ -88,7 +88,7 @@ try {
     for (let t = 0; t < 16; t++) { await dormir(500); m = await lire(); if (/en cours/.test(m.onglet)) break; }
     dire('le défi tourne', /en cours/.test(m.onglet), `l'onglet dit « ${m.onglet} »`);
     // On défile la colonne jusqu'en bas, comme lui pour lire le classement.
-    await s.page.evaluate(() => { const c = document.querySelector('.ec-pilote'); c.scrollTop = c.scrollHeight; });
+    await s.page.evaluate(() => { const c = document.querySelector('.ec-pilote-panneau'); c.scrollTop = c.scrollHeight; });
     await dormir(300);
     const pose = await lire();
     dire('le bas de la colonne s\'atteint', pose.dernier && pose.dernier[1] <= pose.ecran && pose.bas <= pose.ecran,
@@ -107,7 +107,7 @@ try {
     // provoque donc le redessin que le logiciel fait de lui-même quand un défi
     // finit — « Arrêter » — après avoir défilé la colonne de 100 px, et l'on
     // regarde où elle est ensuite. (La classe d'essai ne reste pas en jeu.)
-    await s.page.evaluate(() => { document.querySelector('.ec-pilote').scrollTop = 100; });
+    await s.page.evaluate(() => { document.querySelector('.ec-pilote-panneau').scrollTop = 100; });
     await dormir(300);
     const avantArret = await lire();
     await s.page.evaluate(() => { const b = [...document.querySelectorAll('.ec-pilote button')].find(x => /Arrêter/.test(x.textContent)); if (b) b.click(); });
