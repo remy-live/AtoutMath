@@ -57,6 +57,7 @@ require_once __DIR__ . '/lib/ligue.php';
 require_once __DIR__ . '/lib/essaiCharge.php';
 // LA CLÉ DE PARTIE DU RELAIS CLOUDFLARE : voir lib/relais.php.
 require_once __DIR__ . '/lib/relais.php';
+require_once __DIR__ . '/lib/erreursDeLHeure.php';
 // `lireReglage` / `ecrireReglage` : le magasin clé/valeur du site.
 require_once __DIR__ . '/lib/guichet.php';
 
@@ -2929,6 +2930,9 @@ function handleTeacherLive(): void
         // différentes, une tablette mal réglée fait disparaître toute la classe.
         'maintenant' => time(),
         'eleves' => $rangs,
+        // L'ERREUR QUE TROIS ÉLÈVES AU MOINS FONT EN CE MOMENT (remarque 209),
+        // ou null. Voir api/lib/erreursDeLHeure.php.
+        'erreurFrequente' => erreurFrequenteDeLaClasse((string) $classe['id']),
         // LE DÉFI ET SON CLASSEMENT ENTIER. Rémy a choisi « podium + ta place »
         // pour les élèves ; lui voit tout, parce que c'est avec ce tableau-là
         // qu'il parlera à la classe ensuite.

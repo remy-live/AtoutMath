@@ -16234,3 +16234,31 @@ Corrigé pendant la mesure :
 **Pas encore fait** :
 - **l'erreur fréquente** (« −3 + 5 = −8, 6 élèves · la poser à tous ») : le serveur ne garde pas encore les réponses fausses de l'heure pour le direct. C'est la prochaine version ;
 - la **grille à 12 étapes** reste celle de la remarque 162.
+
+## 209. Le direct : l'erreur que plusieurs élèves font en ce moment — 16 décembre
+
+> Sur la maquette : « Erreur fréquente : −3 + 5 = −8 (6 élèves) · la poser à tous ». Seuil à trois élèves : « Ok ».
+
+Sous la ligne de résumé du direct, une ligne ambre apparaît **dès que trois élèves au moins font la même erreur dans le dernier quart d'heure**. Par exemple : « Erreur fréquente · 3 élèves · −3 + 5 → −8 · Additions Mystères · 📺 Au tableau ».
+
+« **La même erreur** » veut dire :
+- soit l'exercice la reconnaît (pour l'addition des relatifs, par exemple « signe inversé »), même avec des nombres différents d'un élève à l'autre ;
+- soit la même question et la même réponse fausse.
+
+On compte des **élèves**, pas des essais : un élève qui se trompe dix fois ne fait pas une erreur de classe.
+
+**📺 Au tableau** projette, en grand, la question, la réponse donnée (en rouge, avec une croix) et la bonne réponse (en vert). Rien n'est envoyé aux élèves : c'est toi qui expliques. J'ai remplacé « la poser à tous » de la maquette par ce geste, qui me semble plus juste — dis-moi si tu voulais autre chose.
+
+Pour ne pas alourdir le serveur, le direct ne relit que les 400 derniers essais de la classe.
+
+Mesuré par `tools/sondeErreurFrequente.mjs` (1440 et 390 px) :
+- trois élèves de la classe d'essai envoient « −3 + 5 → −8 » ;
+- la ligne paraît **5,3 s** plus tard sur le direct, **sans recharger** ;
+- « Au tableau » montre la question, « −8 » et « 2 » ;
+- 0 erreur de page.
+
+Corrigé à la mesure : le trait barré sur « −8 » se confondait avec le signe moins ; c'est maintenant une croix et la couleur.
+
+Épreuves :
+- au serveur, 4 vérifications (deux élèves ne suffisent pas ; trois oui ; l'erreur nommée regroupe des questions différentes ; de bout en bout par la synchronisation), vues tomber en remettant le seuil à 2, puis en vidant la réponse ;
+- 1 de plus dans `tests/directSimplifie.test.mjs`, vue tomber.

@@ -7675,3 +7675,22 @@ body.mobile-view .tdir-texte { overflow: hidden; text-overflow: ellipsis; }
     .dir-etat:hover { border-color: var(--primary); }
     .dir-fermer:hover { color: var(--text-main); background: var(--bg-hover); }
 }
+
+/* L'ERREUR FRÉQUENTE (remarque 209) : une ligne ambre sous le résumé, et sa
+   version projetée, en grand. */
+.dir-erreur {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+    padding: 8px 12px; border-radius: 12px;
+    background: color-mix(in srgb, #f59e0b 12%, var(--bg-panel));
+    border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--border));
+}
+.dir-erreur-n { font-weight: 700; }
+.dir-erreur-ex { font-variant-numeric: tabular-nums; }
+.dir-tableau { display: flex; flex-direction: column; gap: 14px; text-align: center; padding: 8px 4px; }
+.dir-tableau-q { font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 800; margin: 0; }
+.dir-tableau-faux, .dir-tableau-juste { font-size: clamp(1.2rem, 4vw, 1.8rem); margin: 0; }
+.dir-tableau-faux span, .dir-tableau-juste span { display: block; font-size: .9rem; color: var(--text-muted); }
+/* PAS DE TRAIT BARRÉ : mesuré sur « −8 », il se confondait avec le signe
+   moins. Une croix et la couleur suffisent. */
+.dir-tableau-faux b { color: #dc2626; }
+.dir-tableau-juste b { color: #059669; }

@@ -1296,13 +1296,35 @@ function directHtml() {
     const avecPanneau = pilote.includes('class="ec-pilote-panneau"');
     return `<div class="ec-direct dir${enTuiles ? ' ec-direct--tuiles' : ''}${avecPanneau ? ' dir--panneau' : ''}">
     ${pilote}
-    <div class="ec-direct-haut">${resume}${alarmeHtml(eleves, maintenant)}</div>
+    <div class="ec-direct-haut">${resume}${alarmeHtml(eleves, maintenant)}${erreurFrequenteHtml(vue.direct.erreurFrequente)}</div>
     ${reglage}
     ${enGrille ? grilleHtml(eleves, maintenant, info.impose_path_id || null) : enTuiles ? murHtml() : `<div class="ec-rangs">
         ${trieurDuDirect(ordreDuDirect)(eleves, maintenant, { enPause: classeEnPause() })
             .map(v => rangHtml(v.eleve, maintenant)).join('')}
     </div>`}
     ${barreDesChoisisHtml()}
+    </div>`;
+}
+
+/**
+ * L'ERREUR QUE TROIS ÉLÈVES AU MOINS FONT EN CE MOMENT (remarque 209).
+ *
+ * Le serveur la choisit (api/lib/erreursDeLHeure.php) ; on la montre avec un
+ * exemple réel — la question d'un élève et ce qu'il a répondu —, plus parlant
+ * qu'un nom d'erreur. Rémy : seuil à trois élèves, « Ok ».
+ *
+ * « 📺 AU TABLEAU » la projette en grand, avec la bonne réponse : c'est le
+ * moment d'arrêter la classe deux minutes et de l'expliquer.
+ */
+function erreurFrequenteHtml(ef) {
+    if (!ef || !ef.exemple || !(ef.eleves >= 3)) return '';
+    const x = ef.exemple;
+    return `<div class="dir-erreur" role="status">
+        <b class="dir-erreur-titre">Erreur fréquente</b>
+        <span class="dir-erreur-n">${Number(ef.eleves)} élèves</span>
+        <span class="dir-erreur-ex">${afficherEnColonnes(x.question)} → <b>${afficherEnColonnes(x.donne)}</b></span>
+        <span class="ec-note">${esc(nomDExercice(ef.exerciseId) || '')}</span>
+        <button type="button" class="dir-choix" data-erreur-tableau>📺 Au tableau</button>
     </div>`;
 }
 
@@ -5411,7 +5433,7 @@ async function brancher(e, redessiner) {
     }
 
     const el = e.target.closest('[data-ouvrir], [data-retour], [data-onglet], [data-nouvelle-classe],'
-        + '[data-outil-fermer], [data-dir-menu], [data-choisis-rien], [data-choisis-mot],'
+        + '[data-outil-fermer], [data-dir-menu], [data-choisis-rien], [data-choisis-mot], [data-erreur-tableau],'
         // UN CROCHET NEUF DOIT ÊTRE INSCRIT ICI, et l'oublier échoue EN
         // SILENCE : le bouton existe, il a la bonne taille, la bonne
         // infobulle, les bons attributs — et le clic ne déclenche rien, parce
@@ -5794,6 +5816,20 @@ async function brancher(e, redessiner) {
         const eti = document.querySelector('[data-calc-aqui]');
         if (eti) eti.textContent = aQuiLaCalculatrice();
         majBarreDesChoisis();
+        return;
+    }
+    // L'ERREUR FRÉQUENTE, EN GRAND, POUR LA CLASSE. Rien n'est envoyé aux
+    // élèves : c'est le professeur qui explique, l'écran ne fait que montrer.
+    if (d.erreurTableau !== undefined) {
+        const ef = vue.direct && vue.direct.erreurFrequente;
+        if (!ef || !ef.exemple) return;
+        const x = ef.exemple;
+        showModal('Une erreur que plusieurs ont faite', `<div class="dir-tableau">
+            <p class="dir-tableau-q">${afficherEnColonnes(x.question)}</p>
+            <p class="dir-tableau-faux"><span>Réponse donnée</span> <b>✗ ${afficherEnColonnes(x.donne)}</b></p>
+            ${x.attendu ? `<p class="dir-tableau-juste"><span>Bonne réponse</span> <b>${afficherEnColonnes(x.attendu)}</b></p>` : ''}
+            <p class="ec-note">${Number(ef.eleves)} élèves l'ont faite dans le dernier quart d'heure.</p>
+        </div>`);
         return;
     }
     // LA CROIX DU PANNEAU : `''` et non `null`, qui rouvrirait tout seul ce

@@ -60,3 +60,13 @@ test('Ranger et Montrer sont deux menus qui disent leur choix', () => {
     assert.match(JS, />Montrer : <b>\$\{esc\(formeActuelle\.mot\)\}<\/b>/);
     assert.match(JS, /if \(lib && o\) lib\.textContent = o\.mot;/, 'le menu Ranger ne dit plus son choix');
 });
+
+test('l\'erreur fréquente ne paraît qu\'à partir de trois élèves, et se projette', () => {
+    // Rémy : seuil à trois, « Ok ». Le serveur le garde aussi
+    // (api/lib/erreursDeLHeure.php, éprouvé par tools/testApi.php).
+    const f = fonction('erreurFrequenteHtml');
+    assert.match(f, /if \(!ef \|\| !ef\.exemple \|\| !\(ef\.eleves >= 3\)\) return '';/);
+    assert.match(f, /afficherEnColonnes\(x\.question\)/, 'la question doit passer par afficherEnColonnes');
+    assert.match(JS, /\$\{erreurFrequenteHtml\(vue\.direct\.erreurFrequente\)\}/);
+    assert.match(JS, /if \(d\.erreurTableau !== undefined\) \{/, '« Au tableau » n\'est plus aiguillé');
+});

@@ -4818,6 +4818,34 @@ verifier('ARRÊTÉE, IL N\'Y A PLUS DE COURSE À MONTRER',
 //   · une arrivée est encore prise APRÈS la fin, et le classement final rendu ;
 //   · l'arrivée d'une course ne s'écrit jamais dans la suivante.
 $jetonXavier = json('/login', ['login' => 'xavier.defi', 'code' => 'DEFI03'])['json']['token'] ?? '';
+
+// ── L'ERREUR FRÉQUENTE DE L'HEURE (remarque 209) ────────────────────────
+//
+// Rémy, sur la maquette du direct : « Erreur fréquente : −3 + 5 = −8
+// (6 élèves) ». Seuil retenu avec lui : TROIS élèves.
+require_once $API . '/lib/erreursDeLHeure.php';
+$essai = fn ($qui, $mc = null, $q = '−3 + 5', $d = '−8') => ['eleve' => $qui, 'exerciseId' => 'calc-relatifs',
+    'misconception' => $mc, 'questionText' => $q, 'given' => $d, 'expected' => '2'];
+verifier('DEUX ÉLÈVES NE FONT PAS UNE ERREUR FRÉQUENTE',
+    erreurLaPlusFrequente([$essai('a'), $essai('b'), $essai('a'), $essai('a')]) === null);
+$trois = erreurLaPlusFrequente([$essai('a'), $essai('b'), $essai('c')]);
+verifier('TROIS ÉLÈVES, LA MÊME QUESTION ET LA MÊME RÉPONSE : ELLE PARAÎT',
+    ($trois['eleves'] ?? 0) === 3 && ($trois['exemple']['donne'] ?? '') === '−8', json_encode($trois, JSON_UNESCAPED_UNICODE));
+$nommee = erreurLaPlusFrequente([$essai('a', 'relatifs:signe-inverse', '−4 + 7', '−3'),
+    $essai('b', 'relatifs:signe-inverse', '2 + (−9)', '7'), $essai('c', 'relatifs:signe-inverse', '−1 + 6', '−5')]);
+verifier('L\'ERREUR NOMMÉE PAR L\'EXERCICE REGROUPE DES QUESTIONS DIFFÉRENTES',
+    ($nommee['eleves'] ?? 0) === 3 && ($nommee['exemple']['question'] ?? '') === '−1 + 6', json_encode($nommee, JSON_UNESCAPED_UNICODE));
+// DE BOUT EN BOUT : trois élèves de la classe envoient la même erreur.
+$maintenantMs = (int) (microtime(true) * 1000);
+foreach ([$jetonZoe, $jetonYanis, $jetonXavier] as $i => $jet) {
+    json('/sync', ['deviceId' => 'essai-erreur', 'cursor' => 0, 'events' => [[
+        'id' => sprintf('e7e7e7e7-0000-4000-8000-%012d', $i + 1), 'type' => 'attempt', 'ts' => $maintenantMs - 1000 * $i,
+        'payload' => ['exerciseId' => 'calc-relatifs', 'questionText' => '−3 + 5', 'given' => '−8',
+            'expected' => '2', 'correct' => false]]]], $jet);
+}
+$ef = json('/teacher/live', ['classId' => $idDefi], $jetonNotre)['json']['erreurFrequente'] ?? null;
+verifier('LE DIRECT MONTRE L\'ERREUR QUE TROIS ÉLÈVES VIENNENT DE FAIRE',
+    ($ef['eleves'] ?? 0) === 3 && ($ef['exemple']['question'] ?? '') === '−3 + 5', json_encode($ef, JSON_UNESCAPED_UNICODE));
 $jetonWassim = json('/login', ['login' => 'wassim.defi', 'code' => 'DEFI04'])['json']['token'] ?? '';
 $jeuProf(['jeu' => 'kart', 'secondes' => 120,
           'reglages' => ['operations' => ['mul'], 'portiques' => 12]]);
