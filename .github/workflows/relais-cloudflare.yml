@@ -1,0 +1,53 @@
+# DÉPOSER LE RELAIS DES JEUX VIFS CHEZ CLOUDFLARE — voir relais/cloudflare/worker.js.
+#
+# Rémy : « il faudrait que je puisse tester les deux, serveur et cloudflare »,
+# et « j'ai pas envie de payer sans tester ». Le relais tient dans l'offre
+# gratuite de Cloudflare.
+#
+# RIEN À INSTALLER SUR L'ORDINATEUR : GitHub fait le dépôt, comme il publie
+# déjà le site. Il faut seulement lui confier deux clés, une fois pour toutes :
+#   Settings → Secrets and variables → Actions → New repository secret
+#     CLOUDFLARE_API_TOKEN   un jeton Cloudflare « Edit Cloudflare Workers »
+#     CLOUDFLARE_ACCOUNT_ID  l'identifiant du compte (colonne de droite du tableau de bord)
+#
+# SANS CES CLÉS, LA TÂCHE S'ARRÊTE D'ELLE-MÊME, en le disant : une poussée ne
+# doit jamais échouer parce que l'essai Cloudflare n'est pas encore branché.
+#
+# ELLE NE PART QUE SI LE RELAIS A CHANGÉ (ou à la main, depuis l'onglet
+# Actions) : le reste du site n'a rien à faire chez Cloudflare.
+
+name: Relais Cloudflare
+
+on:
+  push:
+    paths:
+      - 'relais/cloudflare/**'
+      - '.github/workflows/relais-cloudflare.yml'
+  workflow_dispatch:
+
+jobs:
+  deposer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Les clés Cloudflare sont-elles là ?
+        id: cles
+        env:
+          JETON: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          COMPTE: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$JETON" ] && [ -n "$COMPTE" ]; then
+            echo "pret=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "Pas de clé Cloudflare dans les secrets : rien à déposer (voir l'en-tête de ce fichier)."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cles.outputs.pret == 'oui'
+
+      - name: Déposer le relais
+        if: steps.cles.outputs.pret == 'oui'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: relais/cloudflare

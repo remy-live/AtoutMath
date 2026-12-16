@@ -16022,3 +16022,23 @@ Mesuré :
 - **Les jeux vifs** : avec trois élèves en ligne, le champ s'ouvre sur 3.
 - **L'essai de charge** sur le site local : 4 paliers, 0 erreur, médiane de 3 à 4 ms, 63 s. Ce chiffre ne dit rien d'OVH : c'est sur le vrai site qu'il faut le lancer.
 - **Les épreuves** : testApi passe à 862 vérifications (3 neuves).
+
+## 202. Le relais Cloudflare, prêt à essayer — 16 décembre
+
+> « il faudrait que je puisse tester les deux, serveur et cloudflare » — « non pas clever cloud juste cloudflare et le serveur php de ovh » — « j'ai pas envie de payer sans tester »
+
+1. **`relais/cloudflare/worker.js`** : un Worker avec une « salle » par partie (un Durable Object). Chaque tablette y tient une ligne ouverte (WebSocket), et ce qu'elle envoie est aussitôt rediffusé à toute la salle.
+   - Le relais ne garde rien ; un message de plus de 2 Ko est ignoré.
+   - Il tient dans l'offre gratuite de Cloudflare.
+   - Pour l'essai, une salle n'est protégée que par son nom tiré au hasard. Le jour d'un vrai jeu, le site délivrera un jeton signé ; le commentaire le dit, pour que personne ne branche un jeu dessus avant.
+2. **`.github/workflows/relais-cloudflare.yml`** : GitHub dépose le relais chez Cloudflare avec deux secrets que Rémy remplit (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). Sans eux, la tâche s'arrête d'elle-même. Rien à installer sur son ordinateur.
+3. **La fenêtre « 📶 Mesurer la réactivité du serveur »** gagne une partie « Le relais Cloudflare » : on colle l'adresse, puis 25 lignes ouvertes montent à 5, 10 et 20 échanges par seconde. On chronomètre le retour de son propre message.
+4. **La CSP** s'ouvre d'une seule sortie : `connect-src 'self' wss://*.workers.dev`.
+5. **La notice pas à pas** : `docs/relais-cloudflare.md`.
+
+Mesuré : le relais a tourné en local (`wrangler dev`), mesuré par la vraie fonction de la fenêtre :
+- 25 lignes ouvertes ;
+- 5, 10 puis 20 échanges par seconde, soit 1 251, 2 503 puis 5 003 messages ;
+- 0 perdu, médiane 1 ms, 1 sur 20 au-delà de 2 ms.
+
+Sans réseau, ce chiffre ne dit que la tenue du relais ; c'est en salle, vers Cloudflare, qu'il faut le mesurer. La CSP du site d'essai bloquait bien `ws://localhost` : c'est la même règle qui laissera passer `*.workers.dev`.

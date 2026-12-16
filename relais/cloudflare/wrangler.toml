@@ -1,0 +1,13 @@
+# Le relais des jeux vifs, sur Cloudflare — voir worker.js.
+name = "atoutmath-relais"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[durable_objects.bindings]]
+name = "SALLES"
+class_name = "Salle"
+
+# Les salles « SQLite » sont celles que l'offre gratuite de Cloudflare permet.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Salle"]

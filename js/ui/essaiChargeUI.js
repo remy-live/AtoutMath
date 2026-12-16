@@ -66,6 +66,20 @@ export function ouvrirLEssaiDeCharge() {
         <p class="ech-verdict" data-ech-verdict></p>
         <div class="ech-boutons">
             <button type="button" class="ech-btn" data-ech-lancer>Lancer l'essai</button>
+        </div>
+        <!-- LE MÊME ESSAI VERS LE RELAIS CLOUDFLARE. Rémy : « il faudrait que je
+             puisse tester les deux, serveur et cloudflare ». Les mêmes 25
+             tablettes, mais par une ligne qui reste ouverte, et des paliers
+             plus hauts : c'est là tout l'intérêt d'un relais. -->
+        <h4 class="ech-titre">Le relais Cloudflare</h4>
+        <p class="ech-dit">Collez l'adresse du relais que GitHub a déposé (elle finit par
+        <code>.workers.dev</code>). Paliers : 5, 10 puis 20 échanges par seconde.</p>
+        <input type="url" class="ech-champ" id="ech-relais" placeholder="https://atoutmath-relais.….workers.dev"
+               autocomplete="off" spellcheck="false">
+        <div class="ech-tableau" data-ech-tableau-relais></div>
+        <p class="ech-verdict" data-ech-verdict-relais></p>
+        <div class="ech-boutons">
+            <button type="button" class="ech-btn" data-ech-relais>Mesurer le relais</button>
         </div>`, { width: '560px' });
     const racine = f.element;
     const tableau = racine.querySelector('[data-ech-tableau]');
@@ -161,4 +175,125 @@ export function ouvrirLEssaiDeCharge() {
         enCours = false;
         arrete = false;
     };
+
+    // ── LE RELAIS ────────────────────────────────────────────────────────
+    const champ = racine.querySelector('#ech-relais');
+    try { champ.value = localStorage.getItem('atoutmath.relais') || ''; } catch (e) { /* navigation privée */ }
+    const boutonR = racine.querySelector('[data-ech-relais]');
+    const tableauR = racine.querySelector('[data-ech-tableau-relais]');
+    const verdictR = racine.querySelector('[data-ech-verdict-relais]');
+    let relaisEnCours = false;
+    boutonR.onclick = async () => {
+        if (relaisEnCours) { arrete = true; return; }
+        const adresse = adresseDuRelais(champ.value);
+        if (!adresse) {
+            showToast('Collez l\'adresse du relais : https://….workers.dev', 'error');
+            return;
+        }
+        try { localStorage.setItem('atoutmath.relais', champ.value.trim()); } catch (e) { /* tant pis */ }
+        relaisEnCours = true;
+        boutonR.textContent = 'Arrêter';
+        const lignesR = [];
+        const { tenu, raison, coupe } = await mesurerLeRelais(adresse, {
+            arreter: () => arrete,
+            palier: (hz) => { verdictR.textContent = `Palier ${hz} échanges par seconde…`; },
+            ligne: (l) => {
+                lignesR.push(l);
+                tableauR.innerHTML = `<table><thead><tr><th>Échanges / s</th><th>Envoyées</th>
+                    <th>Perdues</th><th>Médiane</th><th>1 sur 20 au-delà de</th></tr></thead><tbody>${
+                    lignesR.map(x => `<tr class="${x.arret ? 'ech-ko' : 'ech-ok'}"><td>${x.hz}</td><td>${x.envoyees}</td>
+                        <td>${x.erreurs}</td><td>${x.mediane} ms</td><td>${x.p95} ms</td></tr>`).join('')
+                }</tbody></table>`;
+            }
+        });
+        verdictR.innerHTML = coupe
+            ? `<b>Le relais ne répond pas.</b> ${esc(coupe)}`
+            : (tenu ? `<b>Le relais tient ${tenu} échanges par seconde avec ${TABLETTES} tablettes.</b>`
+                : '<b>Le relais peine dès le premier palier.</b>')
+              + (raison ? ` Arrêt : ${esc(raison)}.` : '');
+        boutonR.textContent = 'Relancer';
+        relaisEnCours = false;
+        arrete = false;
+    };
+}
+
+/** « https://x.workers.dev » → « wss://x.workers.dev » ; rien d'autre n'est accepté. */
+export function adresseDuRelais(saisie) {
+    const t = String(saisie || '').trim().replace(/\/+$/, '');
+    const m = /^(?:https|wss):\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)*\.workers\.dev)$/i.exec(t);
+    return m ? `wss://${m[1].toLowerCase()}` : '';
+}
+
+const PALIERS_RELAIS = [5, 10, 20];
+const DUREE_RELAIS_MS = 10000;
+
+/**
+ * VINGT-CINQ LIGNES OUVERTES VERS UNE MÊME SALLE, et l'on chronomètre le
+ * retour de son propre message : c'est le délai qu'un élève verrait entre son
+ * geste et l'écran des autres, à un battement près.
+ */
+export async function mesurerLeRelais(adresse, o) {
+    const salle = 'essai-' + Math.random().toString(36).slice(2, 12);
+    const lignes = [];
+    // OUVRIR LES 25 LIGNES — un relais qui n'en accepte aucune le dit tout de suite.
+    const prises = await Promise.all(Array.from({ length: TABLETTES }, (_, t) => new Promise((ok) => {
+        let ws;
+        try { ws = new WebSocket(`${adresse}/?salle=${salle}`); } catch (e) { ok(null); return; }
+        const garde = setTimeout(() => ok(null), 8000);
+        ws.onopen = () => { clearTimeout(garde); ok({ ws, t, attente: new Map(), durees: [] }); };
+        ws.onerror = () => { clearTimeout(garde); ok(null); };
+    })));
+    const ouvertes = prises.filter(Boolean);
+    if (ouvertes.length < TABLETTES) {
+        ouvertes.forEach(p => p.ws.close());
+        return { tenu: 0, raison: '', coupe: `${ouvertes.length} ligne(s) ouverte(s) sur ${TABLETTES} — adresse, ou réseau qui bloque les WebSockets.` };
+    }
+    for (const p of ouvertes) {
+        p.ws.onmessage = (ev) => {
+            let m = null;
+            try { m = JSON.parse(ev.data); } catch (e) { return; }
+            if (!m || m.t !== p.t) return;
+            const parti = p.attente.get(m.n);
+            if (parti === undefined) return;
+            p.attente.delete(m.n);
+            p.durees.push(performance.now() - parti);
+        };
+    }
+    let tenu = 0;
+    let raison = '';
+    for (const hz of PALIERS_RELAIS) {
+        if (o.arreter()) break;
+        o.palier(hz);
+        let envoyees = 0;
+        for (const p of ouvertes) { p.durees = []; p.attente.clear(); }
+        const fin = performance.now() + DUREE_RELAIS_MS;
+        await Promise.all(ouvertes.map(async (p) => {
+            await new Promise(r => setTimeout(r, Math.random() * (1000 / hz)));
+            let n = 0;
+            while (!o.arreter() && performance.now() < fin) {
+                const depart = performance.now();
+                // UNE POSITION, comme celle qu'enverrait un jeu : quelques dizaines d'octets.
+                p.attente.set(n, depart);
+                try { p.ws.send(JSON.stringify({ t: p.t, n, x: Math.random() * 18, y: Math.random() * 8 })); } catch (e) { /* comptée perdue */ }
+                envoyees++;
+                n++;
+                const reste = (1000 / hz) - (performance.now() - depart);
+                if (reste > 0) await new Promise(r => setTimeout(r, reste));
+            }
+        }));
+        // LES DERNIERS ÉCHOS ONT UNE SECONDE POUR REVENIR.
+        await new Promise(r => setTimeout(r, 1000));
+        const durees = ouvertes.flatMap(p => p.durees);
+        const perdues = ouvertes.reduce((s, p) => s + p.attente.size, 0);
+        const { mediane, p95 } = resumeDesDurees(durees);
+        const ligne = { hz, envoyees, erreurs: perdues, mediane, p95 };
+        raison = faut_il_sarreter(ligne);
+        ligne.arret = !!raison;
+        lignes.push(ligne);
+        o.ligne(ligne);
+        if (raison) break;
+        tenu = hz;
+    }
+    ouvertes.forEach(p => { try { p.ws.close(1000, 'fin'); } catch (e) { /* déjà fermée */ } });
+    return { tenu, raison, coupe: '' };
 }

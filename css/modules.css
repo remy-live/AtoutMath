@@ -22152,6 +22152,11 @@ body.visite-en-cours .modal-overlay > * {
 .ech-verdict { margin: 10px 0; color: var(--text-main); }
 .ech-verdict small { color: var(--text-muted); }
 .ech-boutons { display: flex; justify-content: flex-end; }
+.ech-titre { margin: 18px 0 6px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-main); }
+.ech-champ {
+    width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg-app); color: var(--text-main); margin-bottom: 6px;
+}
 .ech-btn {
     border: 0; border-radius: 10px; padding: 10px 18px; min-height: 44px;
     background: var(--primary); color: #fff; font: inherit; font-weight: 800; cursor: pointer;

@@ -107,8 +107,13 @@ export function fabriquerCsp(lireFichier = (f) => readFileSync(join(RACINE, f), 
         // pour les fiches PDF engendrées dans le navigateur.
         "img-src 'self' data: blob:",
         "font-src 'self' data:",
-        // L'API est sur le même hôte. Rien ne sort ailleurs.
-        "connect-src 'self'",
+        // L'API est sur le même hôte. UNE SEULE SORTIE DE PLUS : les lignes
+        // ouvertes (WebSocket) vers le relais des jeux vifs chez Cloudflare,
+        // que Rémy veut essayer — « il faudrait que je puisse tester les deux,
+        // serveur et cloudflare ». `wss:` seulement, et seulement vers
+        // `*.workers.dev` ; le jour où le relais aura son propre nom
+        // (jeu.atout-math.fr), on remplacera cette ligne par lui.
+        "connect-src 'self' wss://*.workers.dev",
         // `blob:` : les fiches imprimées s'ouvrent dans un cadre.
         "frame-src 'self' blob:",
         // `worker-src` — ET IL MANQUAIT, ce qui aurait cassé les confettis en

@@ -41,3 +41,6 @@ atoutmath-v*.zip
 # et une capture de trois mégaoctets dans l'historique ne redit rien que le
 # code ne dise déjà.
 livraison/
+
+# Les fichiers de travail de wrangler (outil Cloudflare) quand on fait tourner le relais en local.
+relais/cloudflare/.wrangler/
