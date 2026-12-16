@@ -54,6 +54,7 @@ require_once __DIR__ . '/lib/qcm.php';
 require_once __DIR__ . '/lib/cartes.php';
 // LA LIGUE DE LA CLASSE : cotes, duels, revanches, rappel, mur.
 require_once __DIR__ . '/lib/ligue.php';
+require_once __DIR__ . '/lib/essaiCharge.php';
 // `lireReglage` / `ecrireReglage` : le magasin clé/valeur du site.
 require_once __DIR__ . '/lib/guichet.php';
 
@@ -143,6 +144,8 @@ switch ($route) {
     case '/teacher/class':   handleTeacherClass(); break;
     case '/teacher/roster':  handleTeacherRoster(); break;
     case '/teacher/live':    handleTeacherLive(); break;
+    // L'ESSAI DE CHARGE : voir `api/lib/essaiCharge.php`.
+    case '/teacher/essai-charge': respond(battementDEssai(requireTeacher(), jsonBody())); break;
     case '/teacher/message': handleTeacherMessage(); break;
     case '/teacher/signup':  handleTeacherSignup(); break;
     case '/teacher/override': handleTeacherOverride(); break;

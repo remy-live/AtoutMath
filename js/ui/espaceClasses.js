@@ -79,7 +79,7 @@ import {
     seancesDeLaClasse,
     envoyerUnMot, soufflerUnIndice, reglerLeBac,
     creerUnProfesseur, lesProfesseurs, retirerUnProfesseur,
-    lesReglages, reglerUnExercice, annulerUnReglage, estEnLigne, depuis, fermerHorsSeance,
+    lesReglages, reglerUnExercice, reglerPourDesEleves, annulerUnReglage, estEnLigne, depuis, fermerHorsSeance,
     lesConnexions,
     accorderLaCalculatrice, retirerLaCalculatrice,
     imposerLaSeance, lancerLeChrono, arreterLeChrono, lancerLeDefi, lancerUnJeuDeClasse,
@@ -1825,8 +1825,8 @@ function grilleHtml(eleves, maintenant, imposePathId) {
                     >Y envoyer ${coches ? (coches > 1 ? `les ${coches} élèves cochés` : 'l\'élève coché') : 'les élèves cochés'}</button>` : ''}
                 ${c.exerciseId ? `<button type="button" class="ec-bouton ec-bouton--doux"
                     data-grd-debloquer-classe="${esc(c.exerciseId)}"
-                    title="Toute la classe pourra passer cette étape. Elle ne comptera ni pour ni contre eux."
-                    >La débloquer pour toute la classe</button>` : ''}
+                    title="Les élèves en ligne pourront passer cette étape — pas les absents (l'autre demi-groupe). Elle ne comptera ni pour ni contre eux."
+                    >La débloquer pour les élèves en ligne</button>` : ''}
                 <button type="button" class="ec-bouton ec-bouton--doux" data-grd-fermer>Fermer</button>
                 </div></div></td></tr>`;
         }
@@ -4269,16 +4269,25 @@ function outilJeuxVifs() {
                     <option value="multiples">les multiples seulement</option>
                     <option value="premiers">premiers et carrés</option>
                 </select>
-                <select class="ec-champ ec-champ--mince" data-vif-combien
-                        aria-label="Combien de joueurs">
-                    <option value="11">12 joueurs</option>
-                    <option value="5">6 joueurs</option>
-                    <option value="23">24 joueurs</option>
-                    <option value="29">30 joueurs</option>
-                </select>
+                <!-- LE NOMBRE DE JOUEURS, COMME AU PLATEAU : un champ qui s'ouvre
+                     sur les élèves EN LIGNE, et non une liste figée (6, 12, 24,
+                     30). Rémy : « pour les jeux de plateaux, le nombre d'élèves
+                     c'est par liste » — « c'est le jeu, la ruée, le chat perché ».
+                     En demi-groupe, 12 ou 24 n'est jamais le bon nombre. -->
+                <input type="number" class="ec-champ ec-champ--court"
+                       data-vif-combien min="2" max="40" step="1"
+                       value="${combienDeJoueursParDefaut()}"
+                       aria-label="Combien de joueurs sur le terrain">
+                <span class="ec-pilote-mot-liant">joueurs</span>
                 <button type="button" class="ec-pilote-btn" data-vif-demo
                         title="Jouer une partie seul, les autres joueurs tenus par l'ordinateur"
                         >▶ Essayer en démo</button>
+                <!-- RÉMY : « j'ai pas envie de payer sans tester ». Ce que son
+                     hébergement tient vraiment, mesuré sur lui : voir
+                     ui/essaiChargeUI.js. -->
+                <button type="button" class="ec-pilote-btn" data-essai-charge
+                        title="Simuler 25 tablettes qui jouent, et voir ce que l'hébergement tient — environ une minute, hors cours"
+                        >📶 Mesurer la réactivité du serveur</button>
             </span>
             <span class="ec-pilote-dit">Flèches du clavier, la manette au doigt, ou
                le doigt posé sur le terrain. En démo, les autres joueurs lisent la
@@ -4374,6 +4383,37 @@ function resumeDuJeuHtml(type) {
  * DEUX AU MOINS : un plateau à un joueur n'est pas un jeu, et le terrain se
  * calcule sur ce nombre.
  */
+/**
+ * LES ÉLÈVES EN LIGNE, d'après le dernier direct reçu — leurs identifiants.
+ *
+ * RÉMY : « Les exercices à passer dans le direct ne le sont que pour les
+ * enfants en ligne. En effet, je travaille par demi groupe, du coup je peux
+ * faire passer un exercice mais celui ci devient alors passant pour le
+ * deuxième groupe ». Le saut d'un exercice se donne donc à ceux qui sont là ;
+ * l'autre demi-groupe le trouvera fermé, comme il doit l'être.
+ */
+function elevesEnLigne() {
+    const d = vue.direct;
+    if (!d || !Array.isArray(d.eleves)) return [];
+    return d.eleves.filter(e => e && e.id && estEnLigne(e.vu, d.maintenant)).map(e => String(e.id));
+}
+
+/**
+ * ACCORDER LE SAUT AUX ÉLÈVES EN LIGNE — ou à la classe, si personne ne l'est.
+ *
+ * PERSONNE EN LIGNE, C'EST LE PROFESSEUR QUI PRÉPARE AVANT L'ARRIVÉE DES
+ * ÉLÈVES : on garde alors l'ancien geste, pour la classe, et le bandeau le dit.
+ */
+function sauterPourCeuxQuiSontLa(cid, exo) {
+    const ids = elevesEnLigne();
+    if (!ids.length) {
+        return { appel: reglerUnExercice(cid, exo, 'saut'),
+                 dit: `Personne n'est en ligne : toute la classe pourra passer « ${nomDExercice(exo)} ».` };
+    }
+    return { appel: reglerPourDesEleves(cid, exo, 'saut', ids),
+             dit: `${ids.length > 1 ? `Les ${ids.length} élèves en ligne pourront` : 'L\'élève en ligne pourra'} passer « ${nomDExercice(exo)} » — pas les absents.` };
+}
+
 function combienDeJoueursParDefaut() {
     const d = vue.direct;
     if (d && Array.isArray(d.eleves) && d.eleves.length) {
@@ -4848,8 +4888,8 @@ function outilTableau(info, ch, enCours, defiCourt) {
                              désormais marqué en rouge, il dit sa portée dans
                              son libellé, et il demande confirmation. -->
                         <button type="button" class="ec-bouton" data-saut
-                                title="Toute la classe verra un bouton « passer » sur cet exercice. L'étape ne comptera ni pour ni contre eux."
-                                >Autoriser le saut</button>
+                                title="Les élèves en ligne verront un bouton « passer » sur cet exercice — pas les absents (l'autre demi-groupe). L'étape ne comptera ni pour ni contre eux."
+                                >Autoriser le saut (élèves en ligne)</button>
                         <button type="button" class="ec-bouton ec-bouton--rouge" data-retire
                                 title="L'exercice disparaît de la séance pour toute la classe.\n\nOn vous le fera confirmer, et le réglage s'annule juste en dessous."
                                 >Le retirer pour tous</button>
@@ -4911,12 +4951,26 @@ function elevesChoisis() {
 function reglagesHtml() {
     const r = vue.reglages;
     if (!r || !r.length) return '';
+    // LE MÊME RÉGLAGE DONNÉ À QUATORZE ÉLÈVES FAIT UNE SEULE PUCE. Depuis que
+    // le saut ne va qu'aux élèves en ligne, un clic écrit une ligne par élève ;
+    // quatorze puces « ↷ Tables · Tom », « ↷ Tables · Léa »… noieraient l'écran.
+    // On les regroupe par (geste, exercice), on dit combien, les prénoms vont
+    // dans la bulle, et la croix les annule tous.
+    const groupes = [];
+    const parCle = new Map();
+    for (const x of r) {
+        const cle = x.pour ? `${x.mode}|${x.exerciseId}` : `seul|${x.id}`;
+        if (!parCle.has(cle)) { const g = { x, ids: [], noms: [] }; parCle.set(cle, g); groupes.push(g); }
+        const g = parCle.get(cle);
+        g.ids.push(x.id);
+        if (x.pour) g.noms.push(x.pour);
+    }
     return `<div class="ec-puces ec-puces--reglages">
-        ${r.map(x => `<span class="ec-puce">
+        ${groupes.map(({ x, ids, noms }) => `<span class="ec-puce"${noms.length > 1 ? ` title="${esc(noms.join(', '))}"` : ''}>
             ${x.mode === 'retire' ? '⊘' : (x.mode === 'calculatrice' ? '🧮' : '↷')} ${
         x.exerciseId === '*' ? 'toute la séance' : esc(nomDExercice(x.exerciseId))}
-            ${x.pour ? '· ' + esc(x.pour) : '· toute la classe'}
-            <button type="button" class="ec-mini" data-annuler-reglage="${esc(x.id)}"
+            ${noms.length > 1 ? `· ${noms.length} élèves` : (x.pour ? '· ' + esc(x.pour) : '· toute la classe')}
+            <button type="button" class="ec-mini" data-annuler-reglage="${esc(ids.join(','))}"
                     title="Annuler ce réglage">×</button>
         </span>`).join('')}
     </div>`;
@@ -5271,7 +5325,7 @@ async function brancher(e, redessiner) {
         + '[data-plateau-go], [data-plateau-stop], [data-plateau-voir],'
         + '[data-kart-go], [data-kart-stop], [data-kart-projeter],'
         + '[data-star-go], [data-star-stop],'
-        + '[data-vif-demo],'
+        + '[data-vif-demo], [data-essai-charge],'
         + '[data-chrono], [data-chrono-off], [data-bac], [data-supprimer-carte],'
         + '[data-annuler-reglage], [data-fiche], [data-saut-eleve], [data-voir-exo],'
         + '[data-choix], [data-calc-donner], [data-calc-retirer], [data-bac-minutes],'
@@ -6646,10 +6700,11 @@ async function brancher(e, redessiner) {
     // DÉBLOQUER UNE ÉTAPE POUR TOUTE LA CLASSE : le saut d'un exercice, celui
     // que « Laisse tomber celui-là » accorde déjà à un seul.
     if (d.grdDebloquerClasse) {
-        await fait(reglerUnExercice(cid, d.grdDebloquerClasse, 'saut'), (r) => {
+        const s = sauterPourCeuxQuiSontLa(cid, d.grdDebloquerClasse);
+        await fait(s.appel, (r) => {
             vue.reglages = r.reglages || vue.reglages;
             vue.grilleOuverte = null;
-        }, `Toute la classe pourra passer « ${nomDExercice(d.grdDebloquerClasse)} ».`);
+        }, s.dit);
         return;
     }
 
@@ -6876,6 +6931,12 @@ async function brancher(e, redessiner) {
     }
 
     // ── LES TROIS JEUX VIFS, EN DÉMO ──────────────────────────────────────
+    if (d.essaiCharge !== undefined) {
+        const { ouvrirLEssaiDeCharge } = await import('./essaiChargeUI.js');
+        ouvrirLEssaiDeCharge();
+        return;
+    }
+
     if (d.vifDemo !== undefined) {
         const zone = el.closest('.ec-pilote') || document;
         const lu = (sel, defaut) => ((zone.querySelector(sel) || {}).value || defaut);
@@ -6892,7 +6953,10 @@ async function brancher(e, redessiner) {
         const partie = ouvrirUnJeuVif({
             jeu: lu('[data-vif-jeu]', 'chat'),
             familles,
-            robots: Number(lu('[data-vif-combien]', '11')) || 11,
+            // LE CHAMP PORTE LE NOMBRE DE JOUEURS, le professeur compris : en
+            // démo, les autres sont tenus par l'ordinateur.
+            robots: Math.max(1, Math.min(39,
+                (Number(lu('[data-vif-combien]', '')) || combienDeJoueursParDefaut()) - 1)),
             secondes: 150, noms: true
         });
         brancherLaSortie(partie);
@@ -7249,11 +7313,19 @@ async function brancher(e, redessiner) {
             });
             if (!ok) return;
         }
-        await fait(reglerUnExercice(cid, exo, d.retire !== undefined ? 'retire' : 'saut'), (r) => {
+        // LE RETRAIT RESTE POUR TOUTE LA CLASSE : c'est le geste du professeur
+        // qui a vu l'exercice planter, et il plante aussi pour l'autre groupe.
+        // LE SAUT, LUI, NE VA QU'AUX ÉLÈVES EN LIGNE (voir `sauterPourCeuxQuiSontLa`).
+        if (d.retire !== undefined) {
+            await fait(reglerUnExercice(cid, exo, 'retire'), (r) => {
+                vue.reglages = r.reglages || vue.reglages;
+            }, `« ${nomDExercice(exo)} » est retiré du parcours.`);
+            return;
+        }
+        const s = sauterPourCeuxQuiSontLa(cid, exo);
+        await fait(s.appel, (r) => {
             vue.reglages = r.reglages || vue.reglages;
-        }, d.retire !== undefined
-            ? `« ${nomDExercice(exo)} » est retiré du parcours.`
-            : `Le saut de « ${nomDExercice(exo)} » est autorisé : un bouton « passer » apparaîtra.`);
+        }, s.dit);
         return;
     }
 
@@ -7282,7 +7354,11 @@ async function brancher(e, redessiner) {
     }
 
     if (d.annulerReglage) {
-        await fait(annulerUnReglage(cid, d.annulerReglage), (r) => {
+        // UNE PUCE PEUT EN PORTER PLUSIEURS (voir `reglagesHtml`) : on les
+        // annule une à une, et la dernière réponse dit la liste à jour.
+        const ids = String(d.annulerReglage).split(',').filter(Boolean);
+        for (const id of ids.slice(0, -1)) await annulerUnReglage(cid, id);
+        await fait(annulerUnReglage(cid, ids[ids.length - 1]), (r) => {
             vue.reglages = r.reglages || [];
         });
         return;

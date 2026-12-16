@@ -1132,6 +1132,15 @@ function lesTablesDuSchema(bool $sqlite): array
         gele       $txtNull,
         FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";
 
+    // L'ESSAI DE CHARGE (voir `api/lib/essaiCharge.php`) : une ligne par
+    // tablette SIMULÉE, effacée à la fin de l'essai. Rien d'élève.
+    $tables['essai_charge'] = "
+        id        $id,
+        essai     $txt,
+        tablette  " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'INT NOT NULL DEFAULT 0') . ",
+        valeur    " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'INT NOT NULL DEFAULT 0') . ",
+        maj       " . ($sqlite ? 'INTEGER NOT NULL DEFAULT 0' : 'BIGINT NOT NULL DEFAULT 0');
+
     // LES CARTES DE FIGURES — remarque 166. Une ligne par EXEMPLAIRE : deux
     // cubes, deux lignes. `run_id` dit la séance qui l'a fait gagner (une seule
     // carte par séance finie, voir l'index unique) ; `de_student_id`, l'ami qui

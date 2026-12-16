@@ -16000,3 +16000,25 @@ Mesuré par `tools/ligueEnClasse.mjs` (30 vérifications), avec le professeur et
 Épreuves au serveur : 48 de plus, 859 en tout. Les règles pures sont dans `js/core/ligue.js`, avec leurs épreuves, et comparées au PHP. Les épreuves du verrou, de la remise à zéro, du rappel et de l'Elo ont été vues tomber.
 
 Reste pour le lot 2 : l'examen de passage vers la division supérieure.
+
+## 201. Demi-groupe, jeux vifs, et la réactivité du serveur mesurée sur le vrai site — 16 décembre
+
+> « Les exercices à passer dans le direct ne le sont que pour les enfants en ligne. En effet, je travaille par demi groupe, du coup je peux faire passer un exercice mais celui ci devient alors passant pour le deuxième groupe »
+> « pour les jeux de plateaux, le nombre d'élèves c'est par liste » — « c'est le jeu, la ruée, le chat perché »
+> « je peux l'essayer ce matin, mais ovh ne va pas me bloquer si il y a trop de requête » — « j'ai pas envie de payer sans tester »
+
+1. **Le saut ne va plus qu'aux élèves en ligne.** C'est le cas de « Autoriser le saut (élèves en ligne) » et de « La débloquer pour les élèves en ligne » dans la grille. L'autre demi-groupe trouve l'exercice fermé.
+   - Si personne n'est connecté, le saut vaut pour la classe, et le bandeau le dit.
+   - « Le retirer pour tous » reste pour toute la classe : un exercice qui plante, plante pour les deux groupes.
+   - Le direct regroupe ces sauts en une seule puce (« ↷ Additions Mystères · 14 élèves », les prénoms dans la bulle), et la croix les annule tous.
+2. **Ruée, chat perché, pluie** : le nombre de joueurs n'est plus une liste figée (6, 12, 24, 30). C'est un champ qui s'ouvre sur le nombre d'élèves en ligne, comme au plateau.
+3. **« 📶 Mesurer la réactivité du serveur »** (onglet des jeux vifs du direct) : 25 tablettes simulées montent par paliers à 1, 2, 4 puis 6 échanges par seconde, 15 s chacun.
+   - L'essai s'arrête de lui-même au-delà de 2 % d'erreurs ou d'une réponse sur vingt plus lente qu'une seconde.
+   - Il écrit dans sa propre table, `essai_charge`, et s'efface en finissant ; rien d'élève n'est touché.
+   - Il dit en une phrase ce que l'hébergement tient.
+
+Mesuré :
+- **Le saut** : sur les cinq élèves de la classe d'essai, Tom, seul en ligne, reçoit le saut ; les quatre absents non.
+- **Les jeux vifs** : avec trois élèves en ligne, le champ s'ouvre sur 3.
+- **L'essai de charge** sur le site local : 4 paliers, 0 erreur, médiane de 3 à 4 ms, 63 s. Ce chiffre ne dit rien d'OVH : c'est sur le vrai site qu'il faut le lancer.
+- **Les épreuves** : testApi passe à 862 vérifications (3 neuves).

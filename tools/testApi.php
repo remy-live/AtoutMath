@@ -2405,7 +2405,7 @@ $tables = array_column(db()->query(
 // déploiement ne se voit qu'au moment où une route l'interroge — c'est-à-dire
 // en classe. On la met à jour à la main à chaque table neuve, et c'est le prix
 // à payer pour que l'oubli crie ici plutôt que là-bas.
-$attendues = ['assignments', 'cartes', 'classes', 'connexions', 'defi_scores', 'events',
+$attendues = ['assignments', 'cartes', 'classes', 'connexions', 'defi_scores', 'essai_charge', 'events',
               'jeu_coups', 'jeu_pions', 'jeu_prises',
               'ligue_classes', 'ligue_duels', 'ligue_joueurs', 'ligue_rappels', 'ligue_revanches',
               'message_reads', 'messages', 'overrides', 'paths', 'qcm_copies', 'qcms', 'reglages',
@@ -4575,6 +4575,25 @@ verifier('LE PROFESSEUR VOIT SES DEUX QUESTIONS, LA CLASSE D\'ABORD, PUIS À QUI
     count($tous) === 2 && array_key_exists('pour', $tous[0] ?? []) && $tous[0]['pour'] === null
     && is_string($vuPerso['pour'] ?? null) && ($vuPerso['repondu'] ?? 0) === 1,
     json_encode($tous, JSON_UNESCAPED_UNICODE));
+
+// ── L'ESSAI DE CHARGE ───────────────────────────────────────────────────
+//
+// RÉMY : « j'ai pas envie de payer sans tester ». Le battement d'une tablette
+// SIMULÉE : il écrit sa valeur et relit les autres, sans toucher à rien d'élève,
+// et l'essai s'efface en finissant.
+$essai = fn (array $c) => json('/teacher/essai-charge', $c, $jetonNotre);
+$essai(['essai' => 'epreuve', 'tablette' => 0, 'debut' => true]);
+$essai(['essai' => 'epreuve', 'tablette' => 1]);
+$e3 = $essai(['essai' => 'epreuve', 'tablette' => 2]);
+verifier('L\'ESSAI DE CHARGE RELIT LES TABLETTES SIMULÉES',
+    ($e3['json']['tablettes'] ?? 0) === 3 && isset($e3['json']['serveurMs']), json_encode($e3['json']));
+verifier('IL FAUT ÊTRE PROFESSEUR POUR LE LANCER',
+    (json('/teacher/essai-charge', ['essai' => 'epreuve', 'tablette' => 0], $jetonZoe)['code'] ?? 0) === 401);
+$essai(['essai' => 'epreuve', 'fin' => true]);
+$apresEssai = $essai(['essai' => 'epreuve', 'tablette' => 9]);
+verifier('ET IL S\'EFFACE EN FINISSANT',
+    ($apresEssai['json']['tablettes'] ?? 0) === 1, json_encode($apresEssai['json']));
+$essai(['essai' => 'epreuve', 'fin' => true]);
 
 // ── CE QUE LE SERVEUR REFUSE DE CROIRE ──────────────────────────────────
 //

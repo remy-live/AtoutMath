@@ -22138,3 +22138,21 @@ body.visite-en-cours .modal-overlay > * {
 .ligue-mur-monte { color: #4ade80; font-weight: 800; }
 .ligue-mur-vide { color: #94a3b8; margin: 6px 0; }
 .ligue-mur-revues { border-bottom: 0; font-weight: 800; }
+
+/* ── L'ESSAI DE CHARGE (ui/essaiChargeUI.js) ─────────────────────────────
+   Rémy : « j'ai pas envie de payer sans tester ». Un tableau par palier, et
+   un verdict en une phrase. */
+.ech-dit { margin: 0 0 10px; color: var(--text-main); line-height: 1.45; }
+.ech-tableau { overflow-x: auto; margin: 6px 0; }
+.ech-tableau table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ech-tableau th, .ech-tableau td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+.ech-tableau th:first-child, .ech-tableau td:first-child { text-align: left; }
+.ech-tableau th { font-size: .85rem; color: var(--text-muted); font-weight: 700; }
+.ech-ko td { color: var(--danger-texte); font-weight: 700; }
+.ech-verdict { margin: 10px 0; color: var(--text-main); }
+.ech-verdict small { color: var(--text-muted); }
+.ech-boutons { display: flex; justify-content: flex-end; }
+.ech-btn {
+    border: 0; border-radius: 10px; padding: 10px 18px; min-height: 44px;
+    background: var(--primary); color: #fff; font: inherit; font-weight: 800; cursor: pointer;
+}

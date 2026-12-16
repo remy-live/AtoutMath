@@ -556,6 +556,13 @@ export const reglerUnExercice = (classId, exerciseId, mode, studentId = '') =>
 export const envoyerALEtape = (classId, stepId, eleves = []) =>
     auServeur('/teacher/override', { classId, action: 'add', exerciseId: stepId, mode: 'aller',
         studentIds: eleves });
+/**
+ * LE MÊME RÉGLAGE, POUR UNE LISTE D'ÉLÈVES — ceux qui sont en ligne. Rémy : « je
+ * travaille par demi groupe, du coup je peux faire passer un exercice mais
+ * celui ci devient alors passant pour le deuxième groupe ».
+ */
+export const reglerPourDesEleves = (classId, exerciseId, mode, eleves = []) =>
+    auServeur('/teacher/override', { classId, action: 'add', exerciseId, mode, studentIds: eleves });
 export const annulerUnReglage = (classId, overrideId) =>
     auServeur('/teacher/override', { classId, action: 'cancel', overrideId });
 
