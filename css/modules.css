@@ -22474,3 +22474,24 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
 .volet-tete .volet-appareil svg { width: 18px; height: 18px; }
 .volet-tete .volet-voir { flex: 1 1 auto; min-width: 0; }
 .volet-petit.volet-presenter { margin-left: 0; width: 100%; min-height: 40px; }
+
+/* L'APERÇU VIVANT DU VOLET « L'ÉTAPE » (builder.js, monterLApercuDuVolet).
+   Rémy : « c'est ça que je veux voir à droite quand on clique sur l'exercice,
+   mais en petit, et on peut passer les questions ». Le cadre a une hauteur
+   FIXE — comme celui des réglages d'étape — sans quoi le volet changerait de
+   taille à chaque question ; la toile y est réduite par `adapterAuContenu`.
+   Elle est en colonne, comme le vrai jeu (voir .re-apercu-toile). */
+.vap-vivant { display: flex; flex-direction: column; gap: 8px; }
+.vap-cadre {
+    position: relative; overflow: hidden; height: 230px;
+    border: 1px solid var(--border); border-radius: 12px; background: var(--bg-plateau);
+}
+.vap-toile { position: absolute; inset: 0; transform-origin: top left; display: flex; flex-direction: column; }
+.vap-pied { display: flex; align-items: center; gap: 8px; }
+.vap-rang { flex: 1 1 auto; font-size: .8rem; color: var(--text-muted); text-align: center; font-variant-numeric: tabular-nums; }
+.vap-nav {
+    flex: 0 0 auto; min-height: 36px; min-width: 36px; padding: 0 12px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); font: inherit; font-weight: 700;
+}
+.vap-nav[hidden] { display: none; }
+.vap-vide { margin: 0; padding: 16px; font-size: .85rem; color: var(--text-muted); text-align: center; }

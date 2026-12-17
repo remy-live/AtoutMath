@@ -91,8 +91,8 @@ test('« › » est un petit carré sur la ligne des onglets, pas le rond flotta
     const CSSM = readFileSync(new URL('../css/modules.css', import.meta.url), 'utf8');
     assert.match(CSSM, /\.volet-replier \{[^}]*width: 32px; height: 32px;[^}]*border-radius: 8px;/);
 });
-test('plus de fausse miniature : une vraie photo, ou le bouton seul', () => {
+test('plus de fausse miniature : l\'exercice tourne pour de vrai dans le volet', () => {
     const v = B.slice(B.indexOf('function voletApercuHtml('), B.indexOf('function voletOuvert('));
     assert.ok(!/class="volet-ecran">\s*<span class="volet-ecran-titre"/.test(v));
-    assert.match(v, /PHOTOS_D_EXERCICES\.has\(exo\.id\)/);
+    assert.match(v, /<div class="vap-vivant" data-vap-cle=/);
 });

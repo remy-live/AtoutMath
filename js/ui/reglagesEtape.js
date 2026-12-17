@@ -95,7 +95,7 @@ function grilleHtml(g, r) {
  * elle qu'on réduit. Seules ces boîtes-là bougent ; un plateau qui tient dans
  * la sienne n'est pas touché.
  */
-function deroulerLesDefilants(toile) {
+export function deroulerLesDefilants(toile) {
     if (!toile) return toile;
     toile.querySelectorAll('*').forEach(e => {
         if (e.scrollHeight <= e.clientHeight + 2) return;

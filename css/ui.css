@@ -5075,6 +5075,22 @@ body.mobile-view.teacher-mode #top-navbar .nav-center--prof { order: 3; }
    cherche pas à masquer sa propre barre d'outils. L'élève, lui, le garde. */
 body.mobile-view.teacher-mode #top-navbar #btn-fullscreen { display: none; }
 
+/* ET LA TROISIÈME RANGÉE ÉTAIT REVENUE. Rémy, devant une capture des séances au
+   téléphone : « oui » à « la barre du haut prend 300 px, je la réduis ? ».
+   MESURÉ à 390 × 844 (tools/tmp/barre.mjs) : 153 px en trois rangées — le
+   logo et « Prof » (226 px), puis ⚙ ⋯ ★ (164 px), puis les onglets. 226 + 164
+   = 390 pour 370 disponibles : la règle ci-dessus avait gagné vingt-six
+   pixels, l'étoile et les marges les ont repris.
+   ON NE GRATTE PLUS DES PIXELS, ON CHANGE LA CAUSE : une ligne flexible se
+   coupe sur la taille de BASE des éléments, avant tout rétrécissement. Le
+   groupe de gauche prend donc une base nulle — il partage la ligne avec les
+   icônes et grandit dans ce qui reste ; si un jour il manque encore de la
+   place, c'est le nom qui se termine en « … » (règle de .title), pas la barre
+   qui passe à la ligne. Et les intervalles se resserrent, pour que « AtoutMath »
+   reste entier à 360 px. */
+body.mobile-view.teacher-mode #top-navbar .nav-left { flex: 1 1 0; min-width: 0; gap: 6px; }
+body.mobile-view.teacher-mode #top-navbar .nav-right { gap: 2px; }
+
 /* Les portes du professeur GARDENT LEUR NOM sur téléphone.
    Une règle générale réduit les onglets à leur icône en dessous d'une certaine
    largeur (`font-size: 0`) : elle a été écrite pour les QUATRE onglets de
@@ -7928,3 +7944,50 @@ body.mobile-view .ec-fiche-gestes > * { min-height: 52px; width: 100%; }
 .ec-encours .ec-reglage-pastille b { color: inherit; }
 .ec-encours.ec-encours--direct .ec-reglage[open] > summary.ec-reglage-pastille { background: #fff; color: #1e1b4b; opacity: 1; }
 .ec-encours .ec-reglage-bulle b { color: var(--text-main); }
+
+/* « ▶ METTRE EN DIRECT » SUR LA LIGNE D'UNE CLASSE DONNÉE (parcoursClasses.js,
+   enDirectHtml) : le vert des « Mettre en direct » de Les séances, en petit —
+   c'est le seul geste de la ligne qui change ce que voient les élèves. */
+.pc-endirect {
+    flex: 0 0 auto; border: 0; border-radius: 999px; cursor: pointer; font: inherit;
+    font-size: .74rem; font-weight: 800; padding: 4px 10px; min-height: 28px;
+    background: #059669; color: #fff;
+}
+.pc-endirect:disabled { opacity: .6; cursor: wait; }
+.pc-direct { background: color-mix(in srgb, #059669 16%, transparent); color: #047857; }
+.pc-direct-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 0 2px 32px; }
+.pc-direct-dit { font-size: .78rem; color: var(--text-muted); }
+
+/* « EXPORTER ▾ » À DROITE DES ONGLETS DU BILAN (remarque 220) — un menu qui
+   s'ouvre PAR-DESSUS, comme les bulles de réglage : rien ne bouge en dessous. */
+.ec-exporter { position: relative; margin-left: auto; }
+.ec-exporter-bouton {
+    list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 40px;
+    padding: 0 16px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-panel); color: var(--text-main); font-weight: 700;
+}
+.ec-exporter-bouton::-webkit-details-marker { display: none; }
+.ec-exporter[open] > .ec-exporter-bouton { border-color: var(--primary); color: var(--primary-texte); }
+.ec-exporter-menu {
+    position: absolute; z-index: 50; top: calc(100% + 6px); right: 0; min-width: 240px;
+    display: flex; flex-direction: column; padding: 6px; border-radius: 12px;
+    background: var(--bg-panel); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(15, 23, 42, .18);
+}
+.ec-exporter-choix {
+    text-align: left; border: 0; background: none; font: inherit; font-weight: 600; color: var(--text-main);
+    padding: 10px 12px; border-radius: 8px; cursor: pointer; min-height: 40px;
+}
+.ec-exporter-choix:focus-visible { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+@media (hover: hover) {
+    .ec-exporter-choix:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+}
+
+/* SOUS 380 PX (petits Android, iPhone SE en 360) : le nom passait à « Atout… »
+   — mesuré, 73 px de titre pour 103. Le titre se resserre d'un cran et les
+   icônes rendent quatre pixels chacune : 40 px se touchent encore au pouce. */
+@media (max-width: 380px) {
+    body.mobile-view.teacher-mode #top-navbar .title { font-size: .95rem; letter-spacing: -.01em; }
+    body.mobile-view.teacher-mode #top-navbar .btn-icon,
+    body.mobile-view.teacher-mode #top-navbar .btn-icon--sm { min-width: 40px; }
+    body.mobile-view.teacher-mode #top-navbar .nav-left { gap: 4px; }
+}

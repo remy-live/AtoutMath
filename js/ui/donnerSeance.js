@@ -97,6 +97,12 @@ export async function lireClasses({ fraiches = false } = {}) {
         code: c.join_code || '',
         niveau: c.level || '',
         effectif: Number(c.student_count) || 0,
+        // LA SÉANCE EN DIRECT DE LA CLASSE, si elle tient encore (même règle
+        // que `imposeEncoreValide` au serveur : sans échéance, elle tient ;
+        // avec, jusqu'à l'échéance, en secondes). Le panneau « Donner » s'en
+        // sert pour dire « ● En direct » ou proposer « ▶ Mettre en direct ».
+        imposee: (c.impose_path_id && (!(Number(c.impose_jusqu_a) > 0)
+            || Date.now() / 1000 < Number(c.impose_jusqu_a))) ? String(c.impose_path_id) : '',
         eleves: [],              // demandés au dépliage, pas avant
         serveur: true
     }));

@@ -20,7 +20,7 @@ import { TITRE_MAX, LONGUEUR_MAX, inviteDuMot } from '../core/messageEtape.js';
 import { resolvePolicy, isEvaluation, describePolicy, MODES, politiqueDUneSeanceNeuve } from '../core/policy.js';
 import { poserLeBandeauDesOutils, basculerLeBandeauDesOutils } from './bandeauOutils.js';
 import { communDe, appliquerAuxEtapes } from '../core/reglagesGroupes.js';
-import { ouvrirReglagesEtape, fermerReglagesEtape } from './reglagesEtape.js';
+import { ouvrirReglagesEtape, fermerReglagesEtape, deroulerLesDefilants } from './reglagesEtape.js';
 import { MAX_ETAPE } from '../core/seuilEtape.js';
 import { creerHistorique } from '../core/historique.js';
 import {
@@ -34,6 +34,7 @@ import {
 import { initTiroirOnglets, montrerPanneau } from './tiroirParcours.js';
 import { chapitresDe } from '../core/chapitres.js';
 import { cadreDApercu } from '../core/presentation.js';
+import { adapterAuContenu, ajusterDesQueDessine, motDeRelance } from './apercuTiroir.js';
 import { nomPropose, themesDExercice, domaineDExercice } from '../core/nomDeParcours.js';
 import {
     renderGameConfigUI, renderPolicyEditor, conseilEtape, aApercuAide, direLesReglages
@@ -1064,13 +1065,8 @@ const ICONES_D_APPAREIL = {
     desktop: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><path d="M8 21h8" /><path d="M12 17v4" /></svg>',
 };
 
-// LES EXERCICES QUI ONT UNE VRAIE PHOTO dans img/jeux/ — prise une fois pour
-// toutes dans le jeu qui tourne (voir JEUX_DE_LA_VISITE, core/decouverte.js).
-// Le volet ne montre une image que pour eux ; les autres n'en ont pas, et on
-// n'en invente pas.
-const PHOTOS_D_EXERCICES = new Set(['calc-bomber-math', 'calc-divi-bulles', 'calc-multikart',
-    'calc-prisma', 'calc-sprint-numerique', 'calc-star-multi', 'calc-traversee-piegee',
-    'defi-pousseur', 'geo-chat-geometre']);
+// LES PHOTOS DES JEUX (img/jeux/) NE SERVENT PLUS AU VOLET : il fait tourner
+// le jeu lui-même (remarque 220). Elles restent à la visite et à la vitrine.
 
 const OUTILS_DU_PARCOURS = [
     'btn-test-sequence', 'btn-generate-code', 'btn-fiche-parcours'
@@ -1275,8 +1271,25 @@ function voletApercuHtml() {
         // maquettes, Rémy : « fais toutes tes suggestions »). Une vraie photo
         // quand il y en a une — celles des jeux, prises une fois pour toutes
         // par la visite —, sinon le bouton seul, qui ouvre la vraie étape.
-        const photo = exo && PHOTOS_D_EXERCICES.has(exo.id)
-            ? `<img class="volet-photo" src="img/jeux/${exo.id}.jpg" alt="Le jeu ${escapeHtml(nom)}, tel que l'élève le voit" width="320" height="180">` : '';
+        //
+        // PUIS LA PETITE FENÊTRE REVIENT, ET ELLE TOURNE. Rémy : « on a
+        // toujours pas l'aperçu à droite », « dans une petite fenêtre comme sur
+        // la maquette », puis, capture de l'aperçu épinglé du catalogue : « tu
+        // as déjà qqch qui donne l'aperçu, c'est ça que je veux voir à droite
+        // quand on clique sur l'exercice mais en petit et on peut passer les
+        // questions ». C'est donc LE MÊME MOTEUR que l'aperçu du catalogue et
+        // que l'onglet Aperçu des réglages d'étape (`launchPreview`), avec les
+        // réglages de CETTE étape, réduit à la largeur du volet, et ‹ / « Question
+        // suivante » pour passer les questions. Il est monté après le dessin
+        // du volet, par `monterLApercuDuVolet`.
+        const photo = exo ? `<div class="vap-vivant" data-vap-cle="${escapeHtml(cleDApercu(ouverte))}">
+                <div class="vap-cadre"><div class="vap-toile"></div></div>
+                <div class="vap-pied">
+                    <button type="button" class="vap-nav" data-vap-precedente aria-label="Question précédente">‹</button>
+                    <span class="vap-rang" data-vap-rang role="status"></span>
+                    <button type="button" class="vap-nav vap-suivante" data-vap-suivante>${escapeHtml(motDeRelance(exo))}</button>
+                </div>
+            </div>` : '';
         etape = tete(`<button type="button" class="volet-voir" data-volet-voir="${rang}">▶ Voir comme l'élève</button>`) + `${photo}
             <h2 class="volet-h">${rang + 1}. ${escapeHtml(nom)}</h2>
             <dl class="volet-fiche">
@@ -1322,13 +1335,98 @@ function voletOuvert() {
     return !!(panel && panel.dataset.pour === 'apercu' && panel.classList.contains('mob-open'));
 }
 
+// ── L'APERÇU VIVANT DU VOLET ─────────────────────────────────────────────────
+//
+// UN SEUL À LA FOIS, ET IL SURVIT AU REDESSIN. Le volet se redessine à chaque
+// geste sur la liste (`renderTeacherPath`) : relancer le jeu à chaque fois
+// ferait repartir la question qu'on regarde dès qu'on touche une autre ligne.
+// On garde donc le cadre vivant tant que l'étape, ses réglages et son nombre de
+// questions sont les mêmes (`cleDApercu`), et on le remet à sa place.
+const apercuVolet = { cle: null, rang: 0, handle: null, tour: 0 };
+
+/** Ce qui fait qu'un aperçu est « le même » : l'étape, ses réglages, sa taille. */
+function cleDApercu(step) {
+    return step ? `${step.stepId}|${step.exerciseId}|${step.nbItems}|${JSON.stringify(step.overrides || {})}` : '';
+}
+
+function arreterLApercuDuVolet() {
+    apercuVolet.tour++;
+    const h = apercuVolet.handle;
+    apercuVolet.handle = null;
+    if (h && typeof h.destroy === 'function') { try { h.destroy(); } catch (e) { /* déjà démonté */ } }
+}
+
+/**
+ * MONTER L'EXERCICE DANS LA PETITE FENÊTRE, à la question `rang`.
+ *
+ * Le même chemin que l'onglet Aperçu des réglages d'étape (reglagesEtape.js) :
+ * `launchPreview` avec `depuis` et `nbItems` — c'est ce qui fait qu'une étape
+ * à marches montre la marche de cette question-là —, puis la mise à l'échelle
+ * de l'aperçu du catalogue, qui mesure le jeu et le réduit à la fenêtre.
+ */
+function monterLApercuDuVolet(vivant, step) {
+    const exo = step && getExerciseById(step.exerciseId);
+    const toile = vivant.querySelector('.vap-toile');
+    const cadre = vivant.querySelector('.vap-cadre');
+    if (!exo || !toile || !cadre) return;
+    arreterLApercuDuVolet();
+    const monTour = apercuVolet.tour;
+    const total = Math.max(1, Number(step.nbItems) || 1);
+    apercuVolet.rang = ((apercuVolet.rang % total) + total) % total;
+    const rangEl = vivant.querySelector('[data-vap-rang]');
+    if (rangEl) rangEl.textContent = exo.generatorId ? `Question ${apercuVolet.rang + 1} sur ${total}` : '';
+    const prec = vivant.querySelector('[data-vap-precedente]');
+    if (prec) prec.hidden = !exo.generatorId;
+    toile.innerHTML = '';
+    toile.style.transform = 'none';
+    cadre.style.visibility = 'hidden';
+    import('../games/engine.js').then(({ launchPreview }) => {
+        if (monTour !== apercuVolet.tour) return null;
+        return Promise.resolve(launchPreview(exo, toile, step.overrides || {},
+            { muet: true, depuis: apercuVolet.rang, nbItems: total })).then(h => {
+            if (monTour !== apercuVolet.tour) {
+                if (h && typeof h.destroy === 'function') { try { h.destroy(); } catch (e) { /* démonté */ } }
+                return;
+            }
+            apercuVolet.handle = h;
+            ajusterDesQueDessine({
+                vivant: () => monTour === apercuVolet.tour,
+                ajuster: (proche) => adapterAuContenu(deroulerLesDefilants(toile), {
+                    maxL: cadre.clientWidth, maxH: cadre.clientHeight,
+                    centrerDans: { l: cadre.clientWidth, h: cadre.clientHeight }, proche
+                }),
+                montrer: () => { cadre.style.visibility = ''; }
+            });
+        });
+    }).catch(() => {
+        if (monTour !== apercuVolet.tour) return;
+        cadre.style.visibility = '';
+        toile.innerHTML = '<p class="vap-vide">Cet exercice ne se montre pas en aperçu : « ▶ Voir comme l\'élève ».</p>';
+    });
+}
+
 /** Ouvre (ou redessine) le volet d'aperçu. */
 function dessinerLeVolet() {
     const panel = document.getElementById('builder-properties-panel');
     if (!panel) return;
+    // LE CADRE QUI TOURNE DÉJÀ, mis de côté avant le redessin.
+    const ancien = panel.dataset.pour === 'apercu' ? panel.querySelector('.vap-vivant') : null;
     panel.dataset.pour = 'apercu';
     panel.innerHTML = voletApercuHtml();
     panel.classList.add('mob-open');
+    const neuf = panel.querySelector('.vap-vivant');
+    if (!neuf) {
+        arreterLApercuDuVolet();
+        apercuVolet.cle = null;
+    } else if (ancien && ancien.dataset.vapCle === neuf.dataset.vapCle && apercuVolet.cle === neuf.dataset.vapCle) {
+        neuf.replaceWith(ancien);
+    } else {
+        // UNE AUTRE ÉTAPE, OU D'AUTRES RÉGLAGES : on repart de la première question.
+        if (apercuVolet.cle !== neuf.dataset.vapCle) apercuVolet.rang = 0;
+        apercuVolet.cle = neuf.dataset.vapCle;
+        const step = (state.currentPath.steps || []).find(s => cleDApercu(s) === neuf.dataset.vapCle);
+        monterLApercuDuVolet(neuf, step);
+    }
     const b = document.getElementById('btn-volet-apercu');
     if (b) b.setAttribute('aria-expanded', 'true');
 }
@@ -1362,17 +1460,26 @@ function initVoletApercu() {
     if (!bouton || !panel) return;
     bouton.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (voletOuvert()) { fermerProprietes(); bouton.setAttribute('aria-expanded', 'false'); retenirLeRepli(true); return; }
+        if (voletOuvert()) { fermerProprietes(); arreterLApercuDuVolet(); apercuVolet.cle = null; bouton.setAttribute('aria-expanded', 'false'); retenirLeRepli(true); return; }
         retenirLeRepli(false);
         dessinerLeVolet();
     });
     panel.addEventListener('click', (e) => {
         if (panel.dataset.pour !== 'apercu') return;
-        const el = e.target.closest('[data-volet-onglet], [data-volet-fermer], [data-volet-clic], [data-volet-jouer], [data-volet-voir], [data-volet-reglages], [data-volet-appareil]');
+        const el = e.target.closest('[data-volet-onglet], [data-volet-fermer], [data-volet-clic], [data-volet-jouer], [data-volet-voir], [data-volet-reglages], [data-volet-appareil], [data-vap-suivante], [data-vap-precedente]');
         if (!el) return;
         const d = el.dataset;
+        // PASSER LES QUESTIONS DANS LA PETITE FENÊTRE : « on peut passer les questions ».
+        if (d.vapSuivante !== undefined || d.vapPrecedente !== undefined) {
+            const vivant = el.closest('.vap-vivant');
+            const step = (state.currentPath.steps || []).find(s => cleDApercu(s) === (vivant && vivant.dataset.vapCle));
+            if (!vivant || !step) return;
+            apercuVolet.rang += d.vapSuivante !== undefined ? 1 : -1;
+            monterLApercuDuVolet(vivant, step);
+            return;
+        }
         if (d.voletOnglet) { ongletDuVolet = d.voletOnglet; dessinerLeVolet(); return; }
-        if (d.voletFermer !== undefined) { fermerProprietes(); bouton.setAttribute('aria-expanded', 'false'); retenirLeRepli(true); return; }
+        if (d.voletFermer !== undefined) { fermerProprietes(); arreterLApercuDuVolet(); apercuVolet.cle = null; bouton.setAttribute('aria-expanded', 'false'); retenirLeRepli(true); return; }
         // LES GESTES DU VOLET SONT CEUX DE LA BARRE : on clique le bouton
         // d'origine, qui garde sa logique (parcours vide, avertissements…).
         if (d.voletClic) { const b = document.getElementById(d.voletClic); if (b) b.click(); return; }

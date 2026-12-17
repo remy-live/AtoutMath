@@ -221,7 +221,7 @@ function combienDEleves(classe) {
     return (classe && classe.eleves || []).length || Number(classe && classe.effectif) || 0;
 }
 
-function ligneClasseHtml(classe, info) {
+function ligneClasseHtml(classe, info, sourceId = null) {
     // L'EFFECTIF VIENT DU SERVEUR, LA LISTE VIENDRA AU DÉPLIAGE. On ne charge
     // pas trente élèves par classe pour afficher un nombre.
     const n = combienDEleves(classe);
@@ -253,6 +253,7 @@ function ligneClasseHtml(classe, info) {
                 aria-expanded="false" aria-label="Voir les élèves de ${esc(classe.nom)}">▸</button>
         </div>
         ${info.seance ? `<div class="pc-etat">${esc(direSeance(info.seance))}</div>` : ''}
+        ${enDirectHtml(classe, info, sourceId)}
         ${(info.rattrapages || []).map(r => `<div class="pc-rattr">
             <span>↻ Rattrapage — ${(r.eleveIds || []).length} élève${(r.eleveIds || []).length > 1 ? 's' : ''}</span>
             <button type="button" class="pc-bilan" data-bilan-rattrapage="${esc(r.id)}"
@@ -273,6 +274,27 @@ function ligneClasseHtml(classe, info) {
  * resterait sur « On va chercher les élèves… » pour toujours est pire qu'un
  * dépliage vide : on attend quelque chose qui ne viendra pas.
  */
+/**
+ * « ● EN DIRECT » OU « ▶ METTRE EN DIRECT », sur la ligne d'une classe cochée.
+ *
+ * Rémy, à la question « Donner à une classe devrait-il proposer “et la mettre
+ * en direct maintenant” ? » : « oui ». La classe le reçoit d'ici, sans passer
+ * par Mes classes. Seulement pour une classe du serveur (c'est lui qui impose)
+ * et seulement si la séance lui est donnée : on ne met pas en direct ce que la
+ * classe ne reçoit pas.
+ */
+function enDirectHtml(classe, info, sourceId) {
+    if (!classe || !classe.serveur || !sourceId || !info || !info.cochee || info.retiree) return '';
+    // SUR UNE LIGNE À LUI, SOUS L'ÉTAT : posé dans la ligne de la classe, il
+    // écrasait son nom — « 6e B » disparaissait derrière « Ouverte · clore »
+    // (mesuré à 330 px de volet, tools/sondeDonnerEnDirect.mjs).
+    if (classe.imposee && classe.imposee === String(sourceId)) {
+        return '<div class="pc-direct-ligne"><span class="pc-puce pc-direct">● En direct</span> <span class="pc-direct-dit">elle s\'ouvre toute seule chez les élèves, jusqu\'à demain matin</span></div>';
+    }
+    return `<div class="pc-direct-ligne"><button type="button" class="pc-endirect" data-en-direct="${esc(classe.id)}"
+        title="${classe.imposee ? 'Remplace la séance en direct de cette classe. ' : ''}Elle s'ouvre toute seule chez les élèves, même maison fermée, jusqu'à demain matin.">▶ Mettre en direct</button></div>`;
+}
+
 async function elevesDeLaClasse(classe) {
     try {
         const { listeDeClasse } = await import('../core/espaceProf.js');
@@ -652,7 +674,7 @@ export async function ouvrirPanneauClasses(parcours, onChange) {
                 <p class="pc-mode-dit">${esc(DIT_MODE[mode] || '')}</p>
 
                 ${classes.length ? `<div class="pc-classes">
-                    ${classes.map(c => ligneClasseHtml(c, infos.get(c.id))).join('')}
+                    ${classes.map(c => ligneClasseHtml(c, infos.get(c.id), sourceId)).join('')}
                 </div>` : (classesIllisibles()
         // MUET N'EST PAS VIDE — voir `lireClasses` dans ui/donnerSeance.js.
         // Rémy : « je n'ai plus les paramètres qui me permettent de donner un
@@ -993,6 +1015,28 @@ export async function ouvrirPanneauClasses(parcours, onChange) {
         //
         // CLORE NE COUPE RIEN : ça pose une frontière dans le temps. La séance
         // reste ouverte à l'entraînement, c'est la fenêtre NOTÉE qui se ferme.
+        // METTRE EN DIRECT, D'ICI. Même route que « ▶ Mettre en direct » de
+        // l'onglet Les séances (`imposerLaSeance`), sans le plein écran : il
+        // se règle là-bas, sur la pastille de la séance en direct.
+        panel.querySelectorAll('[data-en-direct]').forEach(b => {
+            b.onclick = async () => {
+                const classe = classes.find(c => String(c.id) === b.dataset.enDirect);
+                if (!classe || !sourceId) return;
+                b.disabled = true;
+                const { imposerLaSeance } = await import('../core/espaceProf.js');
+                const r = await imposerLaSeance(classe.id, sourceId, false);
+                if (r && r.erreur) {
+                    b.disabled = false;
+                    showToast(`${classe.nom} : pas mise en direct — ${r.erreur}`, 'error');
+                    return;
+                }
+                classe.imposee = String(sourceId);
+                oublierLesClasses();
+                showToast(`${classe.nom} : en direct. Elle s'ouvre toute seule chez les élèves, jusqu'à demain matin.`, 'success');
+                dessiner();
+            };
+        });
+
         panel.querySelectorAll('[data-clore]').forEach(b => {
             b.onclick = async () => {
                 const classe = classes.find(c => c.id === b.dataset.clore);
@@ -1277,7 +1321,10 @@ export async function ouvrirPanneauClasses(parcours, onChange) {
                 seances = [...seances, donnerSeance(classe, parcours, {
                     code: Shortcodes.encodePath(parcours)
                 })];
-                showToast(`Donné à ${classe.nom}.`, 'success');
+                // DONNER N'EST PAS METTRE EN DIRECT, et c'est ce qui a coûté
+                // un « C'est fermé » à toute une classe (remarque 217). On le
+                // dit au moment de donner, et le bouton est sur la ligne.
+                showToast(`Donné à ${classe.nom}. « ▶ Mettre en direct » l'ouvre tout de suite chez les élèves.`, 'success');
             }
         } else if (!info.seance) {
             // ── DÉCOCHER UNE CLASSE QUE SEUL LE SERVEUR CONNAÎT ──────────────

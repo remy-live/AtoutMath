@@ -16530,3 +16530,23 @@ Le défaut de la 218 : « Réglages ▾ », ouvert, poussait tout le bloc et ré
 - les titres disent ce qu'ils montrent : « Les autres séances de la classe », « Déjà faites par la classe ».
 
 Mesuré au navigateur (tools/sondeSeancesAllegees.mjs, 1440 et 390 px) : la bulle « profil » ouverte, la ligne du dessous a bougé de **0 px** ; « dès une étape » choisi, la pastille dit « jusqu'à une étape finie » ; un clic ailleurs ferme la bulle ; 0 erreur, 0 fenêtre native. À 390 px, le deux-points de « Profil fermé : » tombait seul sous l'étiquette (la pastille était en flex) : elle se coupe maintenant comme un texte.
+
+## 220. Trois « oui », et l'aperçu de l'étape dans sa petite fenêtre — 17 décembre
+
+> Aux trois questions de la 219 : « 1 oui, 2. oui, 3. oui ». Puis, capture du volet « L'étape » à l'appui : « Et aussi on a toujours pas l'aperçu à droite » — « dans une petite fenêtre comme sur la maquette ».
+
+**L'aperçu, dans le volet « L'étape » de Préparer.** Une première version posait une case sombre avec la première question écrite dedans, comme la maquette. Rémy, capture de l'aperçu épinglé du catalogue à l'appui : « tu as déjà qqch qui donne l'aperçu, c'est ça que je veux voir à droite quand on clique sur l'exercice mais en petit et on peut passer les questions ». C'est donc LE MÊME MOTEUR (`launchPreview`, celui du catalogue et de l'onglet Aperçu des réglages) qui tourne dans une fenêtre de 230 px, avec les réglages de l'étape, réduit par la même mesure que la vignette du catalogue ; dessous, ‹ « Question 2 sur 15 » « Question suivante » (« Relancer » pour un jeu, qui n'a pas de questions). Le volet se redessine à chaque geste sur la liste : la fenêtre survit au redessin tant que l'étape et ses réglages sont les mêmes, et le jeu s'arrête quand on replie le volet. La case fixe et son module sont retirés.
+
+**1. « Donner à une classe »… et la mettre en direct.** Sur chaque classe cochée du panneau, « ▶ Mettre en direct » (la même route que dans Les séances) ; une fois fait, « ● En direct — elle s'ouvre toute seule chez les élèves, jusqu'à demain matin ». Et le message de « Donné à 6e B » le rappelle. C'est la confusion de la 217 — une séance donnée, jamais imposée, maison fermée — qui se règle à l'endroit même où l'on donne.
+
+**2. « Exporter ▾ ».** Les quatre exports du bilan (imprimer, tableur, fiches de reprise, pages parents) dans un menu, à droite des onglets comme sur la maquette, et dans TOUS les onglets — ils lisent la classe, pas l'écran. Il s'ouvre par-dessus, se ferme sur un choix ou un clic ailleurs. Le « Résumé » continue de cliquer les vrais boutons.
+
+**3. La barre du haut au téléphone.** 153 px en trois rangées à 390 px — la règle qui l'avait ramenée à deux s'était fait reprendre vingt pixels. On ne gratte plus : le groupe du logo a une base nulle et partage la ligne avec les icônes. 103 px, deux rangées, « AtoutMath » entier jusqu'à 360 px.
+
+**Trouvé en mesurant** : le tableau du bilan disait encore « (jamais venu) » d'élèves qui avaient répondu à quatre questions. La règle de la 218 — ni connexion, ni une seule question — y est maintenant aussi.
+
+Mesuré au navigateur :
+- volet « L'étape », cinq exercices (tools/tmp/vap3.mjs) : Additions « Question 1 sur 15 → 2 sur 15 », « 10 + 4 » puis « 10 + 1 » ; Pythagore, le triangle MNP puis EFG ; Chasse au chiffre, deux nombres différents ; Bomber-Math tourne, « Relancer » ; 0 erreur ;
+- tools/sondeDonnerEnDirect.mjs : maison fermée, l'élève lit « C'est fermé pour le moment » ; le professeur coche 6e B, clique « ▶ Mettre en direct » ; la ligne dit « ● En direct » ; l'élève qui recharge entre dans la séance ; 0 erreur ;
+- « Exporter ▾ » dans le vrai bilan : menu ouvert, la ligne du dessous bouge de 0 px ; le CSV se télécharge et le menu se ferme ; présent dans « Par séance » ; Résumé → Imprimer télécharge le PDF ;
+- barre du haut : 153 → 103 px à 390, 103 px à 360, titre entier (76 sur 76 px).

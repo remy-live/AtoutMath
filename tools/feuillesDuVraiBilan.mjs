@@ -224,6 +224,8 @@ await s.doitExister('[data-feuilles-reprise]', 'le bouton « Fiches de reprise �
 dire('LES DEUX BOUTONS SONT DANS « Les bilans » de la VRAIE classe', true);
 
 async function presser(crochet, quoi) {
+    // LES EXPORTS SONT SOUS « EXPORTER ▾ » (remarque 220) : on l'ouvre d'abord.
+    if (!(await s.page.locator('.ec-exporter[open]').count())) await s.page.click('.ec-exporter-bouton');
     await s.page.click(crochet);
     await dormir(2000);
     const vue = await s.page.evaluate(() => {

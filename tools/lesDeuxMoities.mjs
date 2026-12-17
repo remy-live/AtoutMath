@@ -316,6 +316,8 @@ await session.send('Browser.setDownloadBehavior', {
     behavior: 'allow', downloadPath: TELECHARGE, eventsEnabled: true
 });
 const attendu = prof.waitForEvent('download', { timeout: 30000 }).catch(() => null);
+// LES EXPORTS SONT SOUS « EXPORTER ▾ » (remarque 220) : on l'ouvre, comme le professeur.
+await prof.click('.ec-exporter-bouton');
 await prof.click('[data-bilan-pdf]');
 const telecharge = await attendu;
 const nom = telecharge ? telecharge.suggestedFilename() : '';

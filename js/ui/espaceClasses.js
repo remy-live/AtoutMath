@@ -450,10 +450,14 @@ export async function ouvrirEspaceClasses({ classeId = null, rienEnDirect = fals
 
     // UNE BULLE DE RÉGLAGE SE FERME QUAND ON CLIQUE AILLEURS (remarque 219),
     // comme toute bulle : sinon elle resterait ouverte par-dessus la liste.
+    // LE MENU « EXPORTER ▾ » AUSSI (remarque 220) — et il se ferme sur un
+    // choix : on a choisi, le menu n'a plus rien à dire.
     document.addEventListener('click', (e) => {
-        document.querySelectorAll('.ec-reglage[open]').forEach(d => {
+        document.querySelectorAll('.ec-reglage[open], .ec-exporter[open]').forEach(d => {
             if (!d.contains(e.target)) d.open = false;
         });
+        const choix = e.target.closest && e.target.closest('.ec-exporter-choix');
+        if (choix) { const d = choix.closest('.ec-exporter'); if (d) d.open = false; }
     });
     racine.addEventListener('change', (e) => {
         // CE QU'IL RÈGLE POUR LE DÉFI SE RETIENT, avant toute autre branche :
@@ -2778,7 +2782,7 @@ function bilansHtml() {
             class="ec-sous-onglet${quel === cle ? ' ec-sous-onglet--actif' : ''}"
             aria-selected="${quel === cle ? 'true' : 'false'}"
             data-sous-bilan="${cle}">${esc(mot)}</button>`).join('')}
-        </nav></div>`;
+        </nav>${barreDuBilanHtml()}</div>`;
 
     if (quel === 'seance') return barre + detailParExerciceHtml(lignes);
     if (quel === 'automatismes') return barre + automatismesHtml(lignes);
@@ -2790,7 +2794,6 @@ function bilansHtml() {
     const notions = notionsAReprendre(lignes);
     return barre
         + resumeHtml(r)
-        + barreDuBilanHtml()
         + reprendreHtml(notions, r.eleves)
         + comprisHtml(notionsComprises(lignes), r.eleves)
         + tableauBilanHtml(lignes);
@@ -3148,20 +3151,28 @@ function barreDuBilanHtml() {
     // ET LES TROIS SONT VOISINS PARCE QUE C'EST LE MÊME MOMENT : on vient de
     // lire qui décroche et sur quoi, et le geste suivant est de donner quelque
     // chose à refaire, ou un mot à porter à la maison.
-    return `<div class="ec-bilan-gestes">
-        <button type="button" class="ec-bouton ec-bouton--doux" data-bilan-pdf
+    //
+    // PUIS SOUS UN SEUL « EXPORTER ▾ », À DROITE DES ONGLETS (maquette « Séances
+    // et bilans allégés », remarque 220). Rémy : « oui ». Quatre boutons gris
+    // au milieu du bilan se lisaient avant les chiffres ; ils sont là quand on
+    // les cherche, dans TOUS les onglets — les quatre gestes lisent la classe
+    // (`vue.bilans`), pas l'écran. Mêmes crochets : le « Résumé » les clique.
+    return `<details class="ec-exporter">
+        <summary class="ec-exporter-bouton">Exporter ▾</summary>
+        <div class="ec-exporter-menu" role="menu">
+        <button type="button" class="ec-exporter-choix" role="menuitem" data-bilan-pdf
             title="Une feuille A4 : ce qu'il faut reprendre, ce qui est compris, le tableau de la classe — et le détail par exercice si vous l'avez ouvert."
-            >Imprimer ce bilan</button>
-        <button type="button" class="ec-bouton ec-bouton--doux" data-bilan-csv
+            >🖨 Imprimer ce bilan</button>
+        <button type="button" class="ec-exporter-choix" role="menuitem" data-bilan-csv
             title="Le tableau élève par élève, pour un tableur : des nombres qu'on peut trier et moyenner. S'ouvre d'un double-clic dans Excel ou LibreOffice."
-            >Tableur (CSV)</button>
-        <button type="button" class="ec-bouton ec-bouton--doux" data-feuilles-reprise
+            >📊 Tableur (CSV)</button>
+        <button type="button" class="ec-exporter-choix" role="menuitem" data-feuilles-reprise
             title="Une feuille par élève, toutes différentes : ses trois notions les plus fragiles, avec des nombres neufs. Vos corrigés à la fin."
-            >Fiches de reprise…</button>
-        <button type="button" class="ec-bouton ec-bouton--doux" data-feuilles-parents
+            >📝 Fiches de reprise…</button>
+        <button type="button" class="ec-exporter-choix" role="menuitem" data-feuilles-parents
             title="Une A4 par élève à donner en main : ce qui est acquis, ce qui reste, et une chose à faire à la maison en cinq minutes. Ni note, ni moyenne, ni rang."
-            >Pages pour les parents…</button>
-    </div>`;
+            >👪 Pages pour les parents…</button>
+        </div></details>`;
 }
 
 /**
@@ -3522,7 +3533,7 @@ function tableauBilanHtml(lignes) {
                     data-bilan-eleve="${esc(l.studentId)}" role="button" tabindex="0"
                     aria-expanded="${ouvert ? 'true' : 'false'}"
                     title="Voir le détail de ${esc(l.firstName)}">
-                    <td><b>${esc(l.firstName)}</b>${l.lastSeenAt ? ''
+                    <td><b>${esc(l.firstName)}</b>${l.lastSeenAt || (l.totalQuestions || 0) > 0 ? ''
                         : ' <span class="ec-note">(jamais venu)</span>'}</td>
                     <td>${l.totalQuestions || 0}</td>
                     <td class="${!rien && l.successRate < 0.5 ? 'ec-td-faible' : ''}">${taux}</td>
