@@ -471,6 +471,10 @@ svg { vertical-align: middle; }
 }
 #game-layer.device-simulator { height: 90vh; width: 400px; max-height: 850px; }
 #game-layer.tablet-simulator { height: 80vh; width: 768px; max-height: 1024px; }
+/* EN PAYSAGE (remarque 223) : le bouton « ⟲ » du volet d'aperçu tourne la
+   tablette et le téléphone, ici comme dans la petite fenêtre. */
+body[data-orientation="paysage"] #game-layer.device-simulator { width: min(820px, 94vw); height: min(400px, 90vh); }
+body[data-orientation="paysage"] #game-layer.tablet-simulator { width: min(1024px, 94vw); height: min(768px, 86vh); max-height: none; }
 
 /* --- UN CODE DANS L'URL : LE PARCOURS, ET RIEN D'AUTRE ---------------------
    Rémy : « quand il y a un code dans l'URL, il faut charger tout de suite le

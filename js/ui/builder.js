@@ -1247,6 +1247,10 @@ function voletApercuHtml() {
     const tete = (voir) => `<div class="volet-tete">
             <div class="volet-appareils" role="group" aria-label="Voir sur quel appareil">
                 ${appareil('tablet', 'Tablette')}${appareil('mobile', 'Téléphone')}${appareil('desktop', 'Ordinateur')}
+                ${modeActuel === 'tablet' || modeActuel === 'mobile'
+        ? `<button type="button" class="volet-appareil volet-tourner" data-volet-tourner
+                aria-label="Tourner : ${orientationVolet === 'paysage' ? 'passer en portrait' : 'passer en paysage'}"
+                title="${orientationVolet === 'paysage' ? 'En paysage — tourner en portrait' : 'En portrait — tourner en paysage'}">⟲</button>` : ''}
             </div>
             ${voir}
         </div>
@@ -1358,20 +1362,38 @@ const apercuVolet = { cle: null, rang: 0, handle: null, tour: 0 };
  */
 const ECRANS_D_APERCU = {
     desktop: { l: 1024, h: 640 },
-    tablet: { l: 1024, h: 768 },
+    tablet: { l: 768, h: 1024 },
     mobile: { l: 390, h: 780 }
 };
+
+// L'ORIENTATION DE LA TABLETTE ET DU TÉLÉPHONE (remarque 223). Rémy : « pour
+// la vue, on n'a pas l'orientation de la tablette et du téléphone ». Un bouton
+// « ⟲ » les tourne ; elle vaut pour la petite fenêtre ET pour « Voir comme
+// l'élève » (`body[data-orientation]`, css/layout.css), et se retient d'une
+// séance à l'autre. L'ordinateur n'en a pas : on ne tourne pas un écran fixe.
+let orientationVolet = (() => {
+    try { return localStorage.getItem('atoutmath.orientation') === 'paysage' ? 'paysage' : 'portrait'; }
+    catch (e) { return 'portrait'; }
+})();
+function poserLOrientation() {
+    if (typeof document !== 'undefined' && document.body) document.body.dataset.orientation = orientationVolet;
+}
+poserLOrientation();
 const HAUTEUR_MAX_APERCU = 340;
 
 // L'APPAREIL SE LIT AU BOUTON ALLUMÉ, comme les icônes du volet le lisent : la
 // règle du cadre ne s'écrit qu'à un endroit (tests/cadreDApercu.test.mjs).
 const appareilDuVolet = () => ((document.querySelector('.preview-mode-btn.active') || {}).id || '')
     .replace('preview-mode-', '') || 'desktop';
-const ecranDApercu = () => ECRANS_D_APERCU[appareilDuVolet()] || ECRANS_D_APERCU.desktop;
+const ecranDApercu = () => {
+    const app = appareilDuVolet();
+    const e = ECRANS_D_APERCU[app] || ECRANS_D_APERCU.desktop;
+    return app !== 'desktop' && orientationVolet === 'paysage' ? { l: e.h, h: e.l } : e;
+};
 
 /** Ce qui fait qu'un aperçu est « le même » : l'étape, ses réglages, sa taille, l'appareil. */
 function cleDApercu(step) {
-    return step ? `${step.stepId}|${step.exerciseId}|${step.nbItems}|${JSON.stringify(step.overrides || {})}|${appareilDuVolet()}` : '';
+    return step ? `${step.stepId}|${step.exerciseId}|${step.nbItems}|${JSON.stringify(step.overrides || {})}|${appareilDuVolet()}|${orientationVolet}` : '';
 }
 
 function arreterLApercuDuVolet() {
@@ -1522,7 +1544,7 @@ function initVoletApercu() {
     });
     panel.addEventListener('click', (e) => {
         if (panel.dataset.pour !== 'apercu') return;
-        const el = e.target.closest('[data-volet-onglet], [data-volet-fermer], [data-volet-clic], [data-volet-jouer], [data-volet-voir], [data-volet-reglages], [data-volet-appareil], [data-vap-suivante], [data-vap-precedente]');
+        const el = e.target.closest('[data-volet-onglet], [data-volet-fermer], [data-volet-clic], [data-volet-jouer], [data-volet-voir], [data-volet-reglages], [data-volet-appareil], [data-volet-tourner], [data-vap-suivante], [data-vap-precedente]');
         if (!el) return;
         const d = el.dataset;
         // PASSER LES QUESTIONS DANS LA PETITE FENÊTRE : « on peut passer les questions ».
@@ -1542,6 +1564,13 @@ function initVoletApercu() {
         if (d.voletJouer !== undefined) { runPath(state.currentPath, previewMode()); return; }
         if (d.voletVoir !== undefined) { testStep(Number(d.voletVoir)); return; }
         if (d.voletReglages) { selectStep(d.voletReglages); return; }
+        if (d.voletTourner !== undefined) {
+            orientationVolet = orientationVolet === 'paysage' ? 'portrait' : 'paysage';
+            try { localStorage.setItem('atoutmath.orientation', orientationVolet); } catch (err) { /* navigation privée */ }
+            poserLOrientation();
+            dessinerLeVolet();
+            return;
+        }
         if (d.voletAppareil) {
             const b = document.getElementById('preview-mode-' + d.voletAppareil);
             if (b) b.click();

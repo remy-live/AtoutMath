@@ -23,6 +23,7 @@
 import { BaseGame } from '../core/BaseGame.js';
 import { STYLE_BOMBER, GABARIT_BOMBER, monterBomberMath } from './bomberMathMoteur.js';
 import { NIVEAUX_BM, ecrireMoins } from './bomberMathRegles.js';
+import { demarrerRobotBomber } from './bomberMathRobot.js';
 
 /** Un réglage de la séance, ou rien (« choix » : l'élève décide). */
 const reglage = (valeurs, v) => (v && Object.prototype.hasOwnProperty.call(valeurs, v) ? v : null);
@@ -57,6 +58,10 @@ export class BomberMath extends BaseGame {
             niveau: reglage(NIVEAUX_BM, this.params.niveau),
             surStage: (s) => this.stageReussi(s)
         });
+        // EN DÉMONSTRATION, LE ROBOT JOUE (remarque 223) : l'aperçu du volet,
+        // la vignette du catalogue, « Le robot joue ». Rien ne s'écrit au
+        // carnet — `stageReussi` sort dès `isDemo`.
+        if (this.isDemo) this.arreterRobot = demarrerRobotBomber(() => this.jeu && this.jeu.jeu());
     }
 
     // Tout part de render() et des boutons de l'accueil du jeu.
@@ -77,6 +82,7 @@ export class BomberMath extends BaseGame {
     }
 
     pause() {
+        if (this.arreterRobot) { this.arreterRobot(); this.arreterRobot = null; }
         if (this.jeu) { this.jeu.arreter(); this.jeu = null; }
         super.pause();
     }

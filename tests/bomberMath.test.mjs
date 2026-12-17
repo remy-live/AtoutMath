@@ -340,7 +340,9 @@ test('LA DISPOSITION LARGE SE DÉCIDE SUR LA BOÎTE DU JEU', () => {
     assert.ok(!dispositionLarge(350, 700));
     assert.ok(!dispositionLarge(1000, 900));
     // Et la classe est posée d'après la taille de #app, par un observateur.
-    assert.match(MOTEUR, /this\.app\.classList\.toggle\('bm-large', dispositionLarge\(r\.width, r\.height\)\)/);
+    // À sa taille de MISE EN PAGE (offsetWidth) : l'aperçu du volet réduit le
+    // jeu d'un bloc, et getBoundingClientRect rendrait la taille réduite.
+    assert.match(MOTEUR, /this\.app\.classList\.toggle\('bm-large', dispositionLarge\(this\.app\.offsetWidth, this\.app\.offsetHeight\)\)/);
     assert.match(MOTEUR, /this\.observateurDisposition\.observe\(this\.app\)/);
 });
 
@@ -348,7 +350,7 @@ test('HORS DU TÉLÉPHONE, L\'ARÈNE TIENT TOUJOURS : ELLE NE DÉFILE PAS', () =
     const i = MOTEUR.indexOf('resizeCanvas() {');
     const corps = MOTEUR.slice(i, MOTEUR.indexOf('\n    }', i));
     // La case « tient tout » dès qu'on n'est pas au téléphone — même sous CASE_MIN.
-    assert.match(corps, /const auTelephone = this\.app && this\.app\.getBoundingClientRect\(\)\.width < LARGEUR_TELEPHONE;/);
+    assert.match(corps, /const auTelephone = this\.app && this\.app\.offsetWidth < LARGEUR_TELEPHONE;/);
     assert.match(corps, /if \(rawTile >= CASE_MIN \|\| !auTelephone\) \{\s*this\.tileSize = Math\.max\(16, rawTile\);/,
         'sur un poste, l\'arène repasserait en mode « téléphone » et défilerait');
     // Une tablette debout (780 px de jeu) n'est PAS un téléphone.

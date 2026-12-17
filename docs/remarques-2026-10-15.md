@@ -16591,3 +16591,23 @@ Mesuré au navigateur :
 - php tools/testApi.php : heure passée refusée, heure à venir gardée, rien avant l'heure, allumée par le premier élève après ;
 - tools/sondeBilansLotB.mjs : menus par onglet, CSV des connexions téléchargé, ⚡ → l'élève entre dans « Révision — Additionner des entiers », aucun « jamais venu » à côté de questions ; 0 erreur ;
 - aperçu : moniteur 339 × 218, téléphone 186 × 368 ; le clic ouvre « 25 est-il divisible par 3 ? » en grand ; en-tête replié 55 px à 390 px.
+
+## 223. Les jeux de l'aperçu joués par le robot, et l'orientation de l'aperçu — 17 décembre
+
+> « oui commence par Bomber-Math et MultiKart et pour la vue, on n'a pas l'orientation de la tablette et du téléphone »
+
+**L'orientation.** Un bouton « ⟲ » à côté de Tablette et Téléphone tourne l'appareil, dans la petite fenêtre du volet comme dans « Voir comme l'élève ». Il se retient d'une séance à l'autre. La tablette est maintenant en portrait par défaut (768 × 1024) ; l'ordinateur ne tourne pas.
+
+**Bomber-Math joué par le robot.** Dans l'aperçu, la partie démarre seule et le robot joue avec les touches d'un élève (`js/games/bomberMathRobot.js`) : il ne fait sauter que les caisses valides, fuit le souffle de ses bombes, va au portail quand il s'ouvre, et relance une partie après la dernière vie. Le calcul est pur et s'éprouve sous Node (tests/robotBomber.test.mjs).
+
+Trois défauts trouvés en le regardant jouer :
+- l'arène ne montrait que trois cases au milieu d'un écran vide : le jeu se mesurait par `getBoundingClientRect`, qui rend la taille RÉDUITE par l'aperçu ; il se croyait au téléphone. Il se mesure maintenant à sa taille de mise en page (`offsetWidth`) ;
+- le robot s'arrêtait dès que son centre passait la ligne, le corps encore à moitié dans la flamme : il juge maintenant toutes les cases que son corps touche, et attend au centre de sa case ;
+- il posait sa bombe loin de tout abri, ou fuyait par une flamme encore allumée : l'abri est à cinq cases au plus, la fuite contourne les flammes, les monstres ont deux cases de marge.
+
+**MultiKart** avait déjà son pilote : dans l'aperçu, le kart roule et répond seul.
+
+Mesuré au navigateur (volet de Préparer, 1440 × 1000) :
+- orientation : tablette 277 × 362 → 339 × 260, téléphone 186 × 368 → 339 × 190, « Voir comme l'élève » en paysage 820 × 400 ;
+- Bomber-Math : 13 × 11 cases visibles ; la partie passe au stage 2 en 24 s, puis au stage 3 ; blessures sur une minute et demie : 5 ou 6 avant les retouches (4 par une flamme), 4 après (1 par une flamme) ;
+- 0 erreur de page.

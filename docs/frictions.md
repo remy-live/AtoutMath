@@ -9739,3 +9739,10 @@ deux** — 19 novembre
 - *Ce qui a coûté* — dix minutes de harnais de plus : « LES DÉFIS LIBRES RESTENT POSSIBLES PENDANT LA MANCHE » (testApi, §12) a échoué une fois, puis est passée seule sans rien changer. Les paires de la manche sont tirées au hasard.
 - *Combien de fois* — I
 - *Ce qui manque* — une graine fixe pour le tirage des paires dans testApi, ou une épreuve qui ne dépend pas de la paire tirée.
+
+## Un jeu qui se mesure par `getBoundingClientRect` se croit au téléphone dans l'aperçu réduit — 17 décembre
+
+- *Ce que je voulais faire* — montrer Bomber-Math joué par le robot dans la petite fenêtre du volet.
+- *Ce qui a coûté* — l'arène tenait en trois cases au milieu d'un écran vide. L'aperçu réduit tout l'écran d'un bloc (`transform: scale`) ; `getBoundingClientRect` rend la taille RÉDUITE, le jeu se croyait au téléphone et ouvrait sa caméra. `offsetWidth` donne la taille de mise en page. Quarante-huit fichiers de `js/games/` appellent `getBoundingClientRect` : chacun peut tomber dans le même trou.
+- *Combien de fois* — I
+- *Ce qui manque* — une sonde qui ouvre chaque jeu dans l'aperçu réduit et compare sa photo à celle de « Voir comme l'élève » (même dessin, à l'échelle près).

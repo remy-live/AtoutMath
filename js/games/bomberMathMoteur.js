@@ -1282,7 +1282,11 @@ export function monterBomberMath(racine, options = {}) {
 
     /* ---------------- GESTION DU REDIMENSIONNEMENT ---------------- */
     resizeCanvas() {
-      const rect = this.arenaWrapper.getBoundingClientRect();
+      // LA TAILLE DE MISE EN PAGE, PAS LA BOÎTE À L'ÉCRAN : dans l'aperçu du
+      // volet de Préparer, l'écran entier est réduit d'un bloc (transform), et
+      // getBoundingClientRect rendait la taille RÉDUITE — le jeu se croyait au
+      // téléphone et ne montrait que trois cases de l'arène (mesuré, v1453).
+      const rect = { width: this.arenaWrapper.offsetWidth, height: this.arenaWrapper.offsetHeight };
       if (!rect.width || !rect.height) return;
       const availW = Math.max(200, rect.width - 12);
       const availH = Math.max(180, rect.height - 12);
@@ -1292,7 +1296,7 @@ export function monterBomberMath(racine, options = {}) {
       // remarque 142 : « je ne veux pas scroller ». Les cases y descendent sous
       // CASE_MIN plutôt que l'arène ne défile ; la disposition large (bandeau à
       // gauche) est là pour que cela n'arrive presque jamais.
-      const auTelephone = this.app && this.app.getBoundingClientRect().width < LARGEUR_TELEPHONE;
+      const auTelephone = this.app && this.app.offsetWidth < LARGEUR_TELEPHONE;
       if (rawTile >= CASE_MIN || !auTelephone) {
         // Toute l'arène tient : comme sa page.
         this.tileSize = Math.max(16, rawTile);
@@ -1327,8 +1331,7 @@ export function monterBomberMath(racine, options = {}) {
       // l'observateur du dessus voit, et la taille des cases suit.
       if (this.app) {
         this.observateurDisposition = new ResizeObserver(() => {
-          const r = this.app.getBoundingClientRect();
-          this.app.classList.toggle('bm-large', dispositionLarge(r.width, r.height));
+          this.app.classList.toggle('bm-large', dispositionLarge(this.app.offsetWidth, this.app.offsetHeight));
         });
         this.observateurDisposition.observe(this.app);
       }

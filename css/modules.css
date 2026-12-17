@@ -22492,6 +22492,8 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
 .vap-cadre[data-appareil="desktop"] { border: 8px solid #1f2937; border-radius: 10px; }
 .vap-cadre[data-appareil="tablet"] { border: 11px solid #1f2937; border-radius: 18px; }
 .vap-cadre[data-appareil="mobile"] { border: 8px solid #1f2937; border-top-width: 14px; border-bottom-width: 14px; border-radius: 22px; }
+/* Le téléphone COUCHÉ a ses bords épais sur les côtés (remarque 223). */
+body[data-orientation="paysage"] .vap-cadre[data-appareil="mobile"] { border-width: 8px 14px; }
 .vap-cadre:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 /* LA TOILE EST UN VRAI ÉCRAN (1024 × 640 sur ordinateur), réduit d'un bloc par
    le script : elle porte `.canvas-area`, la boîte du vrai jeu, qui dispose
