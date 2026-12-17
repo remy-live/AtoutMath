@@ -16550,3 +16550,15 @@ Mesuré au navigateur :
 - tools/sondeDonnerEnDirect.mjs : maison fermée, l'élève lit « C'est fermé pour le moment » ; le professeur coche 6e B, clique « ▶ Mettre en direct » ; la ligne dit « ● En direct » ; l'élève qui recharge entre dans la séance ; 0 erreur ;
 - « Exporter ▾ » dans le vrai bilan : menu ouvert, la ligne du dessous bouge de 0 px ; le CSV se télécharge et le menu se ferme ; présent dans « Par séance » ; Résumé → Imprimer télécharge le PDF ;
 - barre du haut : 153 → 103 px à 390, 103 px à 360, titre entier (76 sur 76 px).
+
+## 221. L'aperçu du volet, à la bonne échelle et selon les réglages — 17 décembre
+
+> Capture du volet, « 21 est-il divisible par 3 ? » avec Oui et Non l'un sous l'autre : « fais que ce soit bien proportionné (donc comme si on voyait en petit un écran plus grand) et aussi que ça respecte les réglages (QCM2, QCM4, etc). »
+
+**Les proportions.** La v1450 mesurait le CONTENU de l'exercice et le recadrait dans les 330 px du volet : l'exercice se disposait pour un écran de 330 px (boutons empilés, énoncé énorme). Maintenant l'exercice se dispose dans un écran de VRAIE taille — 1024 × 640 sur ordinateur, 1024 × 768 sur tablette, 390 × 780 au téléphone, selon l'icône choisie en tête du volet —, dans la boîte même du jeu (`.canvas-area`, qui range l'exercice selon sa propre taille), et c'est l'écran entier qu'on réduit d'un seul facteur. On voit donc l'écran de l'élève en petit.
+
+**Les réglages.** La forme de chaque question vient de la grille de l'étape (`grilleDeLApercu`, le même calcul que la grille des réglages) et s'impose à cette question seule, comme dans l'onglet Aperçu des réglages. Sous la fenêtre : « Question 6 sur 15 · Clavier ».
+
+Mesuré au navigateur (tools/tmp/vap4.mjs) : Additions, questions 1 à 3 « QCM 2 », 4 et 5 « QCM 4 », 6 à 15 « Clavier » avec le pavé à droite de la question ; « Divisible » : Oui et Non côte à côte ; au téléphone, l'écran étroit et haut, réduit dans 340 px ; 0 erreur.
+
+**Reste à voir avec Rémy** : pour « Divisible, oui ou non ? », la grille annonce « QCM 4 » à partir de la question 2, alors que l'exercice n'a que deux réponses possibles. C'est le même calcul que la grille des réglages, donc on ne l'a pas changé sans lui.

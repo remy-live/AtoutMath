@@ -20,7 +20,7 @@ import { TITRE_MAX, LONGUEUR_MAX, inviteDuMot } from '../core/messageEtape.js';
 import { resolvePolicy, isEvaluation, describePolicy, MODES, politiqueDUneSeanceNeuve } from '../core/policy.js';
 import { poserLeBandeauDesOutils, basculerLeBandeauDesOutils } from './bandeauOutils.js';
 import { communDe, appliquerAuxEtapes } from '../core/reglagesGroupes.js';
-import { ouvrirReglagesEtape, fermerReglagesEtape, deroulerLesDefilants } from './reglagesEtape.js';
+import { ouvrirReglagesEtape, fermerReglagesEtape } from './reglagesEtape.js';
 import { MAX_ETAPE } from '../core/seuilEtape.js';
 import { creerHistorique } from '../core/historique.js';
 import {
@@ -34,7 +34,7 @@ import {
 import { initTiroirOnglets, montrerPanneau } from './tiroirParcours.js';
 import { chapitresDe } from '../core/chapitres.js';
 import { cadreDApercu } from '../core/presentation.js';
-import { adapterAuContenu, ajusterDesQueDessine, motDeRelance } from './apercuTiroir.js';
+import { motDeRelance } from './apercuTiroir.js';
 import { nomPropose, themesDExercice, domaineDExercice } from '../core/nomDeParcours.js';
 import {
     renderGameConfigUI, renderPolicyEditor, conseilEtape, aApercuAide, direLesReglages
@@ -1283,7 +1283,7 @@ function voletApercuHtml() {
         // suivante » pour passer les questions. Il est monté après le dessin
         // du volet, par `monterLApercuDuVolet`.
         const photo = exo ? `<div class="vap-vivant" data-vap-cle="${escapeHtml(cleDApercu(ouverte))}">
-                <div class="vap-cadre"><div class="vap-toile"></div></div>
+                <div class="vap-cadre"><div class="vap-toile canvas-area"></div></div>
                 <div class="vap-pied">
                     <button type="button" class="vap-nav" data-vap-precedente aria-label="Question précédente">‹</button>
                     <span class="vap-rang" data-vap-rang role="status"></span>
@@ -1344,9 +1344,33 @@ function voletOuvert() {
 // questions sont les mêmes (`cleDApercu`), et on le remet à sa place.
 const apercuVolet = { cle: null, rang: 0, handle: null, tour: 0 };
 
-/** Ce qui fait qu'un aperçu est « le même » : l'étape, ses réglages, sa taille. */
+/**
+ * L'ÉCRAN QU'ON MONTRE EN PETIT, selon l'appareil choisi en tête du volet.
+ *
+ * Rémy, capture du volet : « fais que ce soit bien proportionné (donc comme si
+ * on voyait en petit un écran plus grand) ». La première version mesurait le
+ * CONTENU et le recadrait dans 330 px : l'exercice se disposait pour un écran
+ * de 330 px — « Oui » et « Non » l'un sous l'autre, énoncé en gros — puis
+ * était agrandi. On fait l'inverse : l'exercice se dispose dans un écran de
+ * vraie taille (`.canvas-area` répond à SA taille, par requêtes de conteneur),
+ * et c'est l'écran entier qu'on réduit, d'un seul facteur.
+ */
+const ECRANS_D_APERCU = {
+    desktop: { l: 1024, h: 640 },
+    tablet: { l: 1024, h: 768 },
+    mobile: { l: 390, h: 780 }
+};
+const HAUTEUR_MAX_APERCU = 340;
+
+// L'APPAREIL SE LIT AU BOUTON ALLUMÉ, comme les icônes du volet le lisent : la
+// règle du cadre ne s'écrit qu'à un endroit (tests/cadreDApercu.test.mjs).
+const appareilDuVolet = () => ((document.querySelector('.preview-mode-btn.active') || {}).id || '')
+    .replace('preview-mode-', '') || 'desktop';
+const ecranDApercu = () => ECRANS_D_APERCU[appareilDuVolet()] || ECRANS_D_APERCU.desktop;
+
+/** Ce qui fait qu'un aperçu est « le même » : l'étape, ses réglages, sa taille, l'appareil. */
 function cleDApercu(step) {
-    return step ? `${step.stepId}|${step.exerciseId}|${step.nbItems}|${JSON.stringify(step.overrides || {})}` : '';
+    return step ? `${step.stepId}|${step.exerciseId}|${step.nbItems}|${JSON.stringify(step.overrides || {})}|${appareilDuVolet()}` : '';
 }
 
 function arreterLApercuDuVolet() {
@@ -1356,13 +1380,20 @@ function arreterLApercuDuVolet() {
     if (h && typeof h.destroy === 'function') { try { h.destroy(); } catch (e) { /* déjà démonté */ } }
 }
 
+/** QCM 2, QCM 4, Clavier : le nom d'une forme, comme dans l'onglet Aperçu des réglages. */
+const nomDeLaForme = (cle) => (cle === 'k' ? 'Clavier' : (cle === 't' ? 'Toutes' : `QCM ${cle}`));
+
 /**
  * MONTER L'EXERCICE DANS LA PETITE FENÊTRE, à la question `rang`.
  *
- * Le même chemin que l'onglet Aperçu des réglages d'étape (reglagesEtape.js) :
- * `launchPreview` avec `depuis` et `nbItems` — c'est ce qui fait qu'une étape
- * à marches montre la marche de cette question-là —, puis la mise à l'échelle
- * de l'aperçu du catalogue, qui mesure le jeu et le réduit à la fenêtre.
+ * Le même chemin que l'onglet Aperçu des réglages d'étape (reglagesEtape.js),
+ * RÉGLAGES COMPRIS. Rémy : « et aussi que ça respecte les réglages (QCM2,
+ * QCM4, etc) ». MESURÉ : la première version passait les réglages de l'étape
+ * tels quels, et une session d'aperçu neuve entre au rang `depuis` avec un
+ * escalier NEUF — elle reposait donc la forme du début de l'escalier, quelle
+ * que soit la question. On fait comme l'onglet Aperçu : la grille de l'étape
+ * (`grilleDeLApercu`, le MÊME calcul que la grille des réglages) dit la forme
+ * de CETTE question, et on l'impose pour elle seule.
  */
 function monterLApercuDuVolet(vivant, step) {
     const exo = step && getExerciseById(step.exerciseId);
@@ -1373,34 +1404,49 @@ function monterLApercuDuVolet(vivant, step) {
     const monTour = apercuVolet.tour;
     const total = Math.max(1, Number(step.nbItems) || 1);
     apercuVolet.rang = ((apercuVolet.rang % total) + total) % total;
-    const rangEl = vivant.querySelector('[data-vap-rang]');
-    if (rangEl) rangEl.textContent = exo.generatorId ? `Question ${apercuVolet.rang + 1} sur ${total}` : '';
+    const rang = apercuVolet.rang;
+    const params = { ...(exo.params || {}), ...(step.overrides || {}) };
     const prec = vivant.querySelector('[data-vap-precedente]');
     if (prec) prec.hidden = !exo.generatorId;
+
+    // L'ÉCRAN, À SA VRAIE TAILLE, PUIS RÉDUIT D'UN BLOC ET CENTRÉ.
+    const e = ecranDApercu();
+    const large = cadre.clientWidth || 320;
+    const ech = Math.min(large / e.l, HAUTEUR_MAX_APERCU / e.h);
+    cadre.style.height = `${Math.round(e.h * ech)}px`;
     toile.innerHTML = '';
-    toile.style.transform = 'none';
-    cadre.style.visibility = 'hidden';
-    import('../games/engine.js').then(({ launchPreview }) => {
+    toile.style.width = `${e.l}px`;
+    toile.style.height = `${e.h}px`;
+    toile.style.transform = `translate(${Math.max(0, (large - e.l * ech) / 2)}px, 0) scale(${ech})`;
+
+    Promise.all([import('../games/engine.js'), import('../games/configUI.js')]).then(([{ launchPreview }, { grilleDeLApercu }]) => {
         if (monTour !== apercuVolet.tour) return null;
-        return Promise.resolve(launchPreview(exo, toile, step.overrides || {},
-            { muet: true, depuis: apercuVolet.rang, nbItems: total })).then(h => {
+        let g = null;
+        try {
+            g = exo.generatorId ? grilleDeLApercu(exo, params, total,
+                { evaluation: isEvaluation(resolvePolicy(state.currentPath.policy)) }) : null;
+        } catch (err) { g = null; }
+        const col = g && g.aide ? g.colonnes[rang] : null;
+        const rangEl = vivant.querySelector('[data-vap-rang]');
+        if (rangEl) {
+            rangEl.textContent = exo.generatorId
+                ? `Question ${rang + 1} sur ${total}${col && col.cle ? ` · ${nomDeLaForme(col.cle)}` : ''}` : '';
+        }
+        const pourLApercu = col && col.cle
+            ? { ...params, repartition: `${total}:${col.cle}`, frise: 'exercice', frisesMarches: '' }
+            : params;
+        return Promise.resolve(launchPreview(exo, toile, pourLApercu,
+            { muet: true, depuis: rang, nbItems: total })).then(h => {
             if (monTour !== apercuVolet.tour) {
-                if (h && typeof h.destroy === 'function') { try { h.destroy(); } catch (e) { /* démonté */ } }
+                if (h && typeof h.destroy === 'function') { try { h.destroy(); } catch (err) { /* démonté */ } }
                 return;
             }
             apercuVolet.handle = h;
-            ajusterDesQueDessine({
-                vivant: () => monTour === apercuVolet.tour,
-                ajuster: (proche) => adapterAuContenu(deroulerLesDefilants(toile), {
-                    maxL: cadre.clientWidth, maxH: cadre.clientHeight,
-                    centrerDans: { l: cadre.clientWidth, h: cadre.clientHeight }, proche
-                }),
-                montrer: () => { cadre.style.visibility = ''; }
-            });
         });
     }).catch(() => {
         if (monTour !== apercuVolet.tour) return;
-        cadre.style.visibility = '';
+        toile.style.transform = 'none';
+        toile.style.width = toile.style.height = '';
         toile.innerHTML = '<p class="vap-vide">Cet exercice ne se montre pas en aperçu : « ▶ Voir comme l\'élève ».</p>';
     });
 }

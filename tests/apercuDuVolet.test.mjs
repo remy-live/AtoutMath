@@ -5,7 +5,10 @@
 // mais en petit et on peut passer les questions ». L'épreuve garde :
 //   · le MÊME moteur que l'aperçu du catalogue et des réglages (`launchPreview`),
 //     avec les réglages de l'étape, `depuis` et `nbItems` ;
-//   · la mise à l'échelle du catalogue (`adapterAuContenu`) ;
+//   · un VRAI écran (1024 × 640, `.canvas-area`) réduit d'un bloc — « comme si
+//     on voyait en petit un écran plus grand » ;
+//   · la forme de CHAQUE question (QCM 2, QCM 4, clavier) que dit la grille
+//     des réglages — « que ça respecte les réglages » ;
 //   · ‹ et « Question suivante » qui changent de question ;
 //   · un cadre qui survit au redessin du volet tant que l'étape ne change pas ;
 //   · un jeu qu'on arrête quand on replie le volet.
@@ -23,8 +26,14 @@ const corps = (nom) => {
 
 test('le volet monte l\'exercice par launchPreview, à la question choisie', () => {
     const m = corps('monterLApercuDuVolet');
-    assert.match(m, /launchPreview\(exo, toile, step\.overrides \|\| \{\},\s*\{ muet: true, depuis: apercuVolet\.rang, nbItems: total \}\)/);
-    assert.match(m, /adapterAuContenu\(deroulerLesDefilants\(toile\)/);
+    assert.match(m, /launchPreview\(exo, toile, pourLApercu,\s*\{ muet: true, depuis: rang, nbItems: total \}\)/);
+    // la forme de la question, imposée pour elle seule, comme l'onglet Aperçu
+    assert.match(m, /grilleDeLApercu\(exo, params, total/);
+    assert.match(m, /const pourLApercu = col && col\.cle\s*\? \{ \.\.\.params, repartition: `\$\{total\}:\$\{col\.cle\}`, frise: 'exercice'/);
+    // un écran de vraie taille, réduit d'UN facteur
+    assert.match(m, /toile\.style\.width = `\$\{e\.l\}px`/);
+    assert.match(m, /scale\(\$\{ech\}\)/);
+    assert.match(B, /<div class="vap-toile canvas-area"><\/div>/);
 });
 
 test('‹ et « Question suivante » changent de question', () => {
