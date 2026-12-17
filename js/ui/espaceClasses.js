@@ -4003,6 +4003,47 @@ function quoiFontIls() {
     return e ? e.avancement.pathName : '';
 }
 
+/**
+ * « AUCUNE SÉANCE EN DIRECT », DIT EN CLAIR, ET DE QUOI LA METTRE.
+ *
+ * RÉMY, 17 décembre : « TRUC HYPER GRAVE. J'ai mis une séance en direct
+ * pourtant l'élève a eu ce message » — « C'est fermé pour le moment ». La
+ * maison était fermée et AUCUNE séance n'était imposée : « Donner à une
+ * classe » rend une séance visible, il ne l'impose pas. Et ce bandeau, depuis
+ * la v1445, disait « Ils font : Ordre - Graduation » — ce qui se lisait comme
+ * « c'est en cours ». Il avait remplacé « Aucune séance imposée » : c'est moi
+ * qui avais retiré l'avertissement.
+ *
+ * Le bouton impose la séance sur laquelle travaillent les élèves en ligne
+ * (la plus suivie), au même chemin que « Mettre en cours » des séances.
+ */
+function boutonMettreEnDirect() {
+    const g = colonnesDeLaGrille((vue.direct && vue.direct.eleves) || [], null);
+    const nom = g.pathName || quoiFontIls();
+    // L'IDENTIFIANT À IMPOSER EST CELUI DE « LES SÉANCES », PAS CELUI DU RUN :
+    // celui que porte l'avancement de l'élève est la copie qu'il a reçue, et le
+    // serveur répond « Parcours introuvable » (mesuré, sondeMaisonSansSeance).
+    // On la retrouve par l'identifiant, sinon par le nom ; sinon, l'onglet.
+    const liste = (vue.seances && vue.seances.seances) || [];
+    const s = liste.find(x => x.pathId === g.pathId) || (nom ? liste.find(x => x.nom === nom) : null);
+    return s
+        ? `<button type="button" class="dir-geste dir-geste--direct" data-mettre-en-cours="${esc(s.pathId)}"
+            data-nom="${esc(s.nom)}" title="Elle s'ouvre toute seule chez les élèves, même maison fermée, jusqu'à demain matin."
+            >▶ Mettre « ${esc(s.nom)} » en direct</button>`
+        : `<button type="button" class="dir-geste dir-geste--direct" data-onglet="seances"
+            >▶ Choisir la séance à mettre en direct</button>`;
+}
+
+/**
+ * LA PORTE FERMÉE SANS SÉANCE IMPOSÉE : les élèves ne voient QUE « C'est fermé
+ * pour le moment ». Cela se dit en rouge, au-dessus de tout.
+ */
+function alerteMaisonSansSeance(info) {
+    if (!info.hors_seance || info.impose_path_id) return '';
+    return `<p class="dir-alerte-fermee" role="alert"><b>Vos élèves voient « C'est fermé pour le moment ».</b>
+        La maison est fermée et aucune séance n'est en direct : mettez-en une en direct, ou ouvrez la maison (Outils ▾).</p>`;
+}
+
 /** Le nom de la séance, en tête du bandeau. */
 function nomDeLaSeanceEnCours(info) {
     if (!info.impose_path_id) return '';
@@ -4138,9 +4179,11 @@ function barrePiloteHtml() {
     <div class="ec-pilote" data-forme="${esc(signatureDuPilote())}">
         <div class="dir-bande">
             <div class="dir-bande-quoi">
-                <span class="dir-bande-seance">${seance ? esc(seance) : (quoiFontIls() ? `Ils font : ${esc(quoiFontIls())}` : 'Pas de séance en cours')}</span>
-                ${seance ? `<span class="dir-bande-note">${esc(jusquaDit())}</span>` : ''}
+                <span class="dir-bande-seance">${seance ? esc(seance) : 'Aucune séance en direct'}</span>
+                ${seance ? `<span class="dir-bande-note">${esc(jusquaDit())}</span>`
+                    : (quoiFontIls() ? `<span class="dir-bande-note">Ils travaillent sur « ${esc(quoiFontIls())} », sans qu'elle soit imposée.</span>` : '')}
             </div>
+            ${seance ? '' : boutonMettreEnDirect()}
             <div class="dir-bande-gestes">
                 <button type="button" class="dir-geste dir-geste--pause${enPause ? ' ec-pilote-btn--actif' : ''}"
                         data-pause-classe="${enPause ? '0' : '1'}"
@@ -4157,6 +4200,7 @@ function barrePiloteHtml() {
                 </span>
             </div>
         </div>
+        ${alerteMaisonSansSeance(info)}
         ${pastillesDEtat(info, ch, enCours, defiCourt, onglet)}
         ${(lOutil || enPlus) ? `<div class="ec-pilote-panneau" role="region" aria-label="${esc(titrePanneau)}">
             <div class="dir-panneau-tete"><b>${esc(titrePanneau)}</b>
@@ -8065,6 +8109,8 @@ function signatureDuPilote() {
         // battement la laisserait telle quelle alors qu'on vient d'en changer.
         vue.outil || '',
         info.impose_path_id || '', info.hors_seance ? 'maison' : '',
+        // CE QU'ILS FONT, pour « ▶ Mettre … en direct » quand rien n'est imposé.
+        info.impose_path_id ? '' : quoiFontIls(),
         (vue.reglages || []).some(x => x.mode === 'calculatrice') ? 'calc' : '',
         String(minutesDuBac()),
         // LE DÉFI DOIT ENTRER DANS LA SIGNATURE, sinon le pilote ne se

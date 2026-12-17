@@ -9725,3 +9725,10 @@ deux** — 19 novembre
 - *Ce qui a coûté* — quatre tours (six minutes chacun) : `questions: 0`, `fin: 'immobile'`, l'écran disant « Le robot joue ▾ À moi de jouer ! ». Ni `politique: { robot: false }` ni d'autres exercices n'y ont rien fait ; la même séance commençant par `calc-add, num-rang` passe. Je n'ai pas trouvé pourquoi.
 - *Combien de fois* — I
 - *Ce qui manque* — que `faireLaSeance` clique « À moi de jouer ! » comme il clique « C'est parti », et qu'un `fin: 'immobile'` nomme le bouton qu'il n'a pas su prendre.
+
+## Rien ne mesurait le nombre de requêtes par minute — 17 décembre
+
+- *Ce que je voulais faire* — rien : c'est Rémy qui l'a appris, banni par OVH.
+- *Ce qui a coûté* — un observateur de `<body>` relançait `/teacher/en-ligne` à chaque classe posée : 64 appels par minute au lieu de 4, pendant six versions. Aucun harnais ne compte les requêtes ; les sondes regardent l'écran, pas le réseau.
+- *Combien de fois* — I
+- *Ce qui manque* — que `boutEnBout` compte les requêtes par minute du professeur et de l'élève et échoue au-delà d'un plafond. En attendant : `node tools/compteRequetes.mjs`.

@@ -7796,3 +7796,13 @@ body.mobile-view .ec-fiche-fermer {
 }
 body.mobile-view .ec-fiche-gestes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 body.mobile-view .ec-fiche-gestes > * { min-height: 52px; width: 100%; }
+
+/* « AUCUNE SÉANCE EN DIRECT » (remarque 217) : le bouton qui la met, et
+   l'alerte quand la maison est fermée — les élèves ne voient alors que
+   « C'est fermé pour le moment ». */
+.dir-geste.dir-geste--direct { background: #10b981; color: #052e16; border-color: transparent; font-weight: 800; }
+.dir-alerte-fermee {
+    margin: 0; padding: 10px 14px; border-radius: 12px;
+    background: color-mix(in srgb, var(--danger, #dc2626) 12%, var(--bg-panel));
+    border: 2px solid var(--danger, #dc2626); color: var(--text-main); font-size: .95rem;
+}

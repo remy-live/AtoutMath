@@ -122,3 +122,18 @@ test('au téléphone : la fiche monte du bas, deux gestes au bandeau, pas de gri
     assert.match(JS, /vue\.formeDuDirect === 'auto' && !auTelephone/);
     assert.match(fonction('rangHtml'), /av\.etat === 'fini' \? '✓'/, 'un signe devant le score');
 });
+
+// RÉMY, 17 décembre : « TRUC HYPER GRAVE. J'ai mis une séance en direct
+// pourtant l'élève a eu ce message » — « C'est fermé pour le moment ». Maison
+// fermée, aucune séance imposée, et le bandeau disait « Ils font : … ».
+test('sans séance imposée, le bandeau le dit, propose de la mettre en direct, et alerte si la maison est fermée', () => {
+    const b = fonction('barrePiloteHtml');
+    assert.match(b, /seance \? esc\(seance\) : 'Aucune séance en direct'/);
+    assert.ok(!/`Ils font : \$\{/.test(b), '« Ils font : … » se lisait comme une séance en cours');
+    assert.match(b, /\$\{seance \? '' : boutonMettreEnDirect\(\)\}/);
+    assert.match(b, /\$\{alerteMaisonSansSeance\(info\)\}/);
+    assert.match(fonction('alerteMaisonSansSeance'), /if \(!info\.hors_seance \|\| info\.impose_path_id\) return '';/);
+    // L'IDENTIFIANT IMPOSÉ VIENT DE « LES SÉANCES » : celui de l'avancement est
+    // la copie de l'élève, et le serveur répondait 404.
+    assert.match(fonction('boutonMettreEnDirect'), /data-mettre-en-cours="\$\{esc\(s\.pathId\)\}"/);
+});

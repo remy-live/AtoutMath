@@ -234,8 +234,19 @@ function initBoutonDirect() {
         bouton.title = dit;
     };
 
-    const regarder = async () => {
+    // UNE REQUÊTE TOUTES LES QUINZE SECONDES, JAMAIS PLUS. Rémy, 17 décembre :
+    // « au secours, j'ai eu ip banned sur atout-math de la part d'ovh ».
+    // MESURÉ avant cette correction, le direct ouvert : 64 appels
+    // `/teacher/en-ligne` par minute, au lieu de 4. L'observateur ci-dessous
+    // relançait la question à CHAQUE classe posée ou ôtée sur <body> — et le
+    // direct en pose à chaque battement. Au collège, toute la classe sort par
+    // la même adresse : OVH a vu une seule machine qui martelait le site.
+    // D'où ce plancher, qui tient quelle que soit la raison de l'appel.
+    let dernier = 0;
+    const regarder = async (force = false) => {
         if (enCours || document.hidden) return;
+        if (force !== true && Date.now() - dernier < DIRECT_TOUTES_LES - 1000) return;
+        dernier = Date.now();
         if (!document.body.classList.contains('teacher-mode')) { montrer(null, false); return; }
         enCours = true;
         try {
@@ -253,16 +264,26 @@ function initBoutonDirect() {
     };
 
     bouton.onclick = async () => {
+        // UN CLIC VAUT UNE QUESTION FRAÎCHE : entre deux tours de quinze
+        // secondes, un élève a pu entrer. Une requête par clic, pas plus.
+        if (!classeId) await regarder(true);
         const { ouvrirEspaceClasses } = await import('./espaceClasses.js');
         ouvrirEspaceClasses(classeId ? { classeId } : { rienEnDirect: true });
     };
 
     setInterval(regarder, DIRECT_TOUTES_LES);
-    document.addEventListener('visibilitychange', regarder);
+    document.addEventListener('visibilitychange', () => regarder());
     // Le professeur vient de s'identifier, ou de passer en mode professeur :
-    // on n'attend pas quinze secondes.
-    new MutationObserver(regarder).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    regarder();
+    // on n'attend pas quinze secondes. SEULEMENT ce passage-là — les autres
+    // classes de <body> changent sans cesse, et ne disent rien du direct.
+    let prof = document.body.classList.contains('teacher-mode');
+    new MutationObserver(() => {
+        const maintenant = document.body.classList.contains('teacher-mode');
+        if (maintenant === prof) return;
+        prof = maintenant;
+        regarder(true);
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    regarder(true);
 }
 
 function initClassesPanel() {

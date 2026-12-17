@@ -16451,3 +16451,38 @@ Mesuré au navigateur :
 - tools/sondeVoletApercu.mjs à 1440 px : la rangée appareils + « Voir comme l'élève », « Présenter » dessous ; « Voir » lance l'étape ; 0 erreur.
 
 **Pas fait** : la barre du haut du site prend encore trois rangées (300 px) au téléphone, au-dessus du direct. C'est tout le site qu'elle touche ; à décider à part.
+
+## 216. Le bouton « En direct » martelait le serveur — 17 décembre
+
+> « Au secours, j'ai eu ip banned sur atout-math de la part d'ovh » — puis : « c'est bon, ça vient d'eux »
+
+Le bannissement venait d'OVH. Mais en le cherchant, un vrai défaut est apparu.
+
+**La cause, mesurée** (`tools/compteRequetes.mjs`, professeur sur le direct, un élève en séance, 60 s) : le bouton « En direct » appelait `/teacher/en-ligne` **64 fois par minute** au lieu de 4. Il devait demander toutes les 15 s ; mais un observateur relançait la question à chaque classe posée ou ôtée sur `<body>`, et le direct en pose à chaque battement. Au collège, tout le monde sort par la même adresse : OVH a vu une seule machine qui martelait le site. Le défaut datait de la v1438.
+
+**La correction :**
+- un plancher : jamais plus d'une question par tour de 15 s, quelle qu'en soit la raison ;
+- l'observateur ne réagit plus qu'au passage en mode professeur ;
+- un clic sur « En direct » pose une question fraîche, une seule, pour ouvrir la bonne classe.
+
+**Après** : 3 appels par minute ; le professeur passe de 76 à 15 requêtes par minute, l'élève reste à 6. Une épreuve (tests/boutonDirect) garde le plancher et l'observateur ; vue tomber.
+
+Une autre source possible : « 📶 Mesurer la réactivité du serveur » simule 25 tablettes jusqu'à 6 requêtes par seconde. Lancé sur le vrai site depuis le collège, il suffit aussi à faire bannir l'adresse.
+
+## 217. Maison fermée, aucune séance en direct, et un bandeau qui ne le disait plus — 17 décembre
+
+> « TRUC HYPER GRAVE. J'ai mis une séance en direct pourtant l'élève a eu ce message » (« C'est fermé pour le moment ») — « comment ça se fait qu'il se soit passé cela ? »
+
+**Ce qui s'est passé** (déduit des deux captures et du code ; je n'ai pas le serveur) :
+- la maison fermée ne laisse entrer qu'avec une séance **imposée** (« Mettre en cours ») ; c'est la règle demandée ;
+- le serveur ne voyait aucune séance imposée sur la 6B : le bandeau du direct ne dit « Ils font : … » que dans ce cas. « Donner à une classe » rend une séance visible, il ne l'impose pas ;
+- **et c'est moi qui avais retiré l'avertissement** : jusqu'à la v1444, le bandeau disait « Aucune séance imposée · en imposer une ». La v1445 l'a remplacé par « Ils font : Ordre - Graduation », qui se lit comme « c'est en cours ».
+
+**La correction :**
+- le bandeau dit **« Aucune séance en direct »**, et dessous « Ils travaillent sur « … », sans qu'elle soit imposée » ;
+- un bouton vert **« ▶ Mettre « … » en direct »** impose la séance sur laquelle travaillent les élèves (retrouvée dans « Les séances » : l'identifiant de l'avancement est la copie de l'élève, et le serveur répondait 404 — mesuré) ;
+- **maison fermée et rien d'imposé : une alerte rouge**, « Vos élèves voient « C'est fermé pour le moment » ».
+
+Mesuré (tools/sondeMaisonSansSeance.mjs, la scène rejouée) : élève en séance, imposition ôtée, maison fermée → l'élève voit « C'est fermé pour le moment » ; le direct montre l'alerte et le bouton ; un clic → l'alerte part, le bandeau nomme la séance, et l'élève qui recharge **entre**. 0 erreur. Épreuve vue tomber.
+
+**Reste à décider avec Rémy** : « Donner à une classe » devrait-il proposer « et la mettre en direct maintenant » ?

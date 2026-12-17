@@ -67,3 +67,17 @@ test('« Rien en direct » dit quoi faire, et mène aux séances de chaque class
     assert.match(ec, /data-ouvrir="\$\{esc\(c\.id\)\}" data-vers="seances"/);
     assert.match(ec, /vue\.onglet = d\.vers === 'seances' \? 'seances' : 'direct';/);
 });
+
+// « AU SECOURS, J'AI EU IP BANNED SUR ATOUT-MATH DE LA PART D'OVH » (Rémy,
+// 17 décembre). MESURÉ : 64 appels `/teacher/en-ligne` par minute, direct
+// ouvert, au lieu de 4 — l'observateur de <body> relançait la question à
+// chaque classe posée. Après : 3 par minute.
+test('le bouton « En direct » ne questionne jamais le serveur plus d\'une fois par tour', () => {
+    const B2 = readFileSync(new URL('../js/ui/builder.js', import.meta.url), 'utf8');
+    const f = B2.slice(B2.indexOf('function initBoutonDirect('), B2.indexOf('function initClassesPanel('));
+    assert.match(f, /if \(force !== true && Date\.now\(\) - dernier < DIRECT_TOUTES_LES - 1000\) return;/,
+        'le plancher de quinze secondes a disparu');
+    assert.match(f, /if \(maintenant === prof\) return;/,
+        'l\'observateur de <body> doit ne réagir qu\'au passage en mode professeur');
+    assert.ok(!/new MutationObserver\(regarder\)/.test(f), 'un observateur branché tout droit sur `regarder` martèle le serveur');
+});
