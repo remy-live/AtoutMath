@@ -140,8 +140,15 @@ function reglageEnVigueur(array $o, ?string $imposeId, ?int $maintenant = null):
     return true;
 }
 
-function imposeEncoreValide(array $classe, ?int $maintenant = null): ?string
+function imposeEncoreValide(array &$classe, ?int $maintenant = null): ?string
 {
+    // LA SÉANCE PROGRAMMÉE S'ALLUME D'ABORD, si son heure est venue (remarque
+    // 222). Ici et nulle part ailleurs : c'est par cette fonction que l'élève,
+    // l'ardoise et le professeur lisent la séance de la classe — un seul
+    // endroit où l'heure se constate, donc un seul où elle s'applique.
+    // `$classe` est passé par référence pour que l'appelant lise aussitôt la
+    // séance allumée, et non celle d'avant.
+    allumerLaSeanceProgrammee($classe, $maintenant);
     $id = $classe['impose_path_id'] ?? null;
     if (!$id) return null;
     $jusqua = (int) ($classe['impose_jusqu_a'] ?? 0);
@@ -238,6 +245,7 @@ function etatDeSeance(array $eleve): array
                               hors_seance_exos,
                               impose_jusqu_a, impose_ecran_seance, impose_profil_ouvert,
                               impose_profil_une_heure,
+                              programme_path_id, programme_des, programme_ecran,
                               chrono_fin, chrono_a_zero,
                               pause_mot, bac_ferme, bac_minutes, bac_jeux,
                               tout_ouvert_jusqu_a,
@@ -1588,4 +1596,36 @@ function sqlIlYA(int $jours): string
     return dbPilote() === 'sqlite'
         ? "datetime('now', '-$jours days')"
         : "DATE_SUB(NOW(), INTERVAL $jours DAY)";
+}
+
+/**
+ * ALLUMER LA SÉANCE PROGRAMMÉE QUAND SON HEURE EST VENUE (remarque 222).
+ *
+ * Elle devient la séance en direct, jusqu'à la fin de SA journée — la même
+ * règle que « ▶ Mettre en direct » —, et, comme lui, elle éteint le compte à
+ * rebours et referme les profils de la séance d'avant : ce qui était réglé
+ * pour l'heure d'avant ne vaut plus pour celle-ci.
+ */
+function allumerLaSeanceProgrammee(array &$classe, ?int $maintenant = null): void
+{
+    $prog = $classe['programme_path_id'] ?? null;
+    $des = (int) ($classe['programme_des'] ?? 0);
+    $t = $maintenant ?? time();
+    if (!$prog || $des <= 0 || $t < $des) return;
+    $change = (string) ($classe['impose_path_id'] ?? '') !== (string) $prog;
+    $jusqua = finDeLaJourneeScolaire($des);
+    $ecran = (int) ($classe['programme_ecran'] ?? 0);
+    db()->prepare('UPDATE classes SET impose_path_id = ?, impose_jusqu_a = ?, impose_ecran_seance = ?,
+                          programme_path_id = NULL, programme_des = NULL WHERE id = ?')
+        ->execute([$prog, $jusqua, $ecran, $classe['id']]);
+    if ($change) {
+        db()->prepare('UPDATE classes SET chrono_fin = NULL, chrono_a_zero = NULL, impose_profil_ouvert = 0
+                       WHERE id = ?')->execute([$classe['id']]);
+        db()->prepare('UPDATE students SET profil_ouvert = 0 WHERE class_id = ?')->execute([$classe['id']]);
+    }
+    $classe['impose_path_id'] = $prog;
+    $classe['impose_jusqu_a'] = $jusqua;
+    $classe['impose_ecran_seance'] = $ecran;
+    $classe['programme_path_id'] = null;
+    $classe['programme_des'] = null;
 }

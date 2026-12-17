@@ -1283,7 +1283,8 @@ function voletApercuHtml() {
         // suivante » pour passer les questions. Il est monté après le dessin
         // du volet, par `monterLApercuDuVolet`.
         const photo = exo ? `<div class="vap-vivant" data-vap-cle="${escapeHtml(cleDApercu(ouverte))}">
-                <div class="vap-cadre"><div class="vap-toile canvas-area"></div></div>
+                <div class="vap-cadre" data-volet-voir="${rang}" role="button" tabindex="0"
+                     title="Voir comme l'élève, en grand" aria-label="Voir cette étape comme l'élève, en grand"><div class="vap-toile canvas-area"></div></div>
                 <div class="vap-pied">
                     <button type="button" class="vap-nav" data-vap-precedente aria-label="Question précédente">‹</button>
                     <span class="vap-rang" data-vap-rang role="status"></span>
@@ -1409,15 +1410,24 @@ function monterLApercuDuVolet(vivant, step) {
     const prec = vivant.querySelector('[data-vap-precedente]');
     if (prec) prec.hidden = !exo.generatorId;
 
-    // L'ÉCRAN, À SA VRAIE TAILLE, PUIS RÉDUIT D'UN BLOC ET CENTRÉ.
+    // L'ÉCRAN, À SA VRAIE TAILLE, PUIS RÉDUIT D'UN BLOC — DANS SON APPAREIL.
+    //
+    // Rémy, sur la maquette : « pour la maquette en petit, on met bien le
+    // device mais en grand pas besoin de voir le contour, au final c'est comme
+    // si on appuyait sur voir comme l'élève ». Le cadre prend donc le contour
+    // de l'appareil choisi (`data-appareil`, css/modules.css), à la taille de
+    // l'écran réduit ; un clic dessus est « ▶ Voir comme l'élève ».
     const e = ecranDApercu();
-    const large = cadre.clientWidth || 320;
+    cadre.dataset.appareil = appareilDuVolet();
+    const bord = 2 * (parseFloat(getComputedStyle(cadre).borderLeftWidth) || 0);
+    const large = Math.max(160, (vivant.clientWidth || 340) - bord);
     const ech = Math.min(large / e.l, HAUTEUR_MAX_APERCU / e.h);
+    cadre.style.width = `${Math.round(e.l * ech)}px`;
     cadre.style.height = `${Math.round(e.h * ech)}px`;
     toile.innerHTML = '';
     toile.style.width = `${e.l}px`;
     toile.style.height = `${e.h}px`;
-    toile.style.transform = `translate(${Math.max(0, (large - e.l * ech) / 2)}px, 0) scale(${ech})`;
+    toile.style.transform = `scale(${ech})`;
 
     Promise.all([import('../games/engine.js'), import('../games/configUI.js')]).then(([{ launchPreview }, { grilleDeLApercu }]) => {
         if (monTour !== apercuVolet.tour) return null;

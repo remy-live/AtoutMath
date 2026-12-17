@@ -74,6 +74,19 @@ export function csvDuBilan(lignes, nomDeClasse = '') {
 }
 
 /** « bilan-5e-b-2026-12-07.csv » : un nom qu'un système accepte partout. */
+/**
+ * DES TABLEAUX DÉJÀ LUS, EN UN FICHIER (remarque 222) : chaque tableau est une
+ * liste de lignes, chaque ligne une liste de cellules ; une ligne vide les
+ * sépare. Même format que le bilan : point-virgule, BOM, fins de ligne Windows.
+ *
+ * @param {string[][][]} tableaux
+ * @returns {string}
+ */
+export function csvDeTableaux(tableaux) {
+    const blocs = (tableaux || []).map(t => (t || []).map(l => (l || []).map(cellule).join(';')).join('\r\n'));
+    return '﻿' + blocs.join('\r\n\r\n') + '\r\n';
+}
+
 export function nomDuFichierDuBilan(nomDeClasse, quand = new Date()) {
     const base = String(nomDeClasse || 'classe')
         .normalize('NFD').replace(/[̀-ͯ]/g, '')

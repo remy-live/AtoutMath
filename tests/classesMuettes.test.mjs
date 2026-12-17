@@ -84,7 +84,9 @@ test('« RÉESSAYER » REDEMANDE VRAIMENT AU SERVEUR', () => {
     // La liste est réécrite SUR PLACE, donc c'est une copie : `lireClasses`
     // rend son propre souvenir, et le vider ici le viderait pour toute
     // l'application.
-    assert.match(PANNEAU, /const classes = \[\.\.\.\(await lireClasses\(\)\)\];/);
+    // (Fraîche à l'ouverture depuis la remarque 222 : le panneau dit quelle
+    // séance est en direct, un souvenir de quinze secondes ne le savait pas.)
+    assert.match(PANNEAU, /const classes = \[\.\.\.\(await lireClasses\(\{ fraiches: true \}\)\)\];/);
     assert.match(bloc, /classes\.length = 0;/);
 });
 

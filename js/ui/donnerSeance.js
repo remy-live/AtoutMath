@@ -103,6 +103,11 @@ export async function lireClasses({ fraiches = false } = {}) {
         // sert pour dire « ● En direct » ou proposer « ▶ Mettre en direct ».
         imposee: (c.impose_path_id && (!(Number(c.impose_jusqu_a) > 0)
             || Date.now() / 1000 < Number(c.impose_jusqu_a))) ? String(c.impose_path_id) : '',
+        imposeeNom: c.seance_imposee || '',
+        // LA MAISON FERMÉE, ET LA SÉANCE PROGRAMMÉE (remarque 222).
+        maisonFermee: !!Number(c.hors_seance),
+        programmee: c.programme_path_id ? String(c.programme_path_id) : '',
+        programmeDes: Number(c.programme_des) || 0,
         eleves: [],              // demandés au dépliage, pas avant
         serveur: true
     }));

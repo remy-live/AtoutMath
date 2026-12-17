@@ -1059,6 +1059,10 @@ function initNavButtons() {
     // l'autre. Sans ce clic, le compteur était un cul-de-sac.
     const etoiles = document.getElementById('btn-score');
     if (etoiles) etoiles.onclick = () => setTopNavMode('profile');
+    // LE MÊME GESTE DEPUIS LE MENU ⋯, où l'étoile se range au téléphone
+    // (remarque 222) : on clique la vraie, qui sait où mener.
+    const etoilesMenu = document.getElementById('btn-score-menu');
+    if (etoilesMenu) etoilesMenu.onclick = () => { if (etoiles) etoiles.click(); };
 
     ['grid', 'path', 'profile'].forEach(k => {
         const top = document.getElementById('top-btn-' + k);

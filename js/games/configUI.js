@@ -52,7 +52,7 @@ import { reglagesQuiChangent as ecartsDeReglages } from '../core/reglagesDUsine.
 import { echelleDe, rangDans } from '../core/echelle.js';
 // Une graine FIXE pour l'aperçu : voir `vraieQuestion`.
 import { makeRng } from '../core/ids.js';
-import { formesPossibles } from '../core/aide.js';
+import { formesPossibles, itemPeutAllerAuClavier } from '../core/aide.js';
 import {
     ajusterDuo, phraseDuo, seuilPourMode, quotaDemande, seuilConseille,
     MIN_ETAPE, MAX_ETAPE
@@ -1543,6 +1543,60 @@ function modesPossibles(exoId, params, total = 10) {
         .map(m => m.cle);
 }
 
+/**
+ * CE QU'UNE MARCHE SAIT FAIRE : combien de propositions au plus, et si ses
+ * questions se tapent.
+ *
+ * Rémy, devant l'aperçu de « Divisible, oui ou non ? » qui annonçait « QCM 4 »
+ * à la question 2 : « Question en suspens, oui bien vu ». MESURÉ : le plafond
+ * de `plafondPropositions` est celui de TOUT l'exercice — ses trois marches
+ * tirées ensemble —, et la troisième (« la liste des diviseurs ») propose
+ * quatre réponses. La grille promettait donc quatre propositions dans la
+ * marche « divisible », où l'élève ne voit jamais que Oui et Non, et le
+ * clavier là où rien ne se tape. On demande à CHAQUE marche ce qu'elle sait
+ * faire, en tirant quelques-unes de ses questions.
+ */
+const formesParMarche = new Map();
+function formesDeLaMarche(exo, params, m, total) {
+    if (!exo || !m || !exo.generatorId) return null;
+    const cle = `${exo.id}|${m.de}-${m.a}|${total}|${JSON.stringify(params || {})}`;
+    if (formesParMarche.has(cle)) return formesParMarche.get(cle);
+    let r = null;
+    try {
+        const gen = getGenerator(exo.generatorId);
+        if (gen && gen.generate) {
+            let max = 0, clavier = false;
+            const combien = Math.min(4, m.a - m.de + 1);
+            for (let k = 0; k < combien; k++) {
+                const i = m.de - 1 + (combien < 2 ? 0 : Math.round(k * (m.a - m.de) / (combien - 1)));
+                const it = gen.generate({ ...(exo.params || {}), ...params },
+                    { index: i, total, rng: makeRng(`marche-${exo.id}-${i}`) });
+                const q = (it && Array.isArray(it.choices)) ? it.choices.length : 0;
+                if (q > max) max = q;
+                if (itemPeutAllerAuClavier(it)) clavier = true;
+            }
+            r = { max, clavier };
+        }
+    } catch { r = null; }
+    formesParMarche.set(cle, r);
+    return r;
+}
+
+/**
+ * LA FORME QU'UNE COLONNE PEUT TENIR DANS SA MARCHE. Une marche dont les
+ * questions ont deux propositions et ne se tapent pas reste « QCM 2 », quoi
+ * que dise l'escalier : c'est ce que l'élève y verra.
+ */
+function tenableDansLaMarche(cle, f) {
+    if (!f || !f.max) return cle;
+    const mode = MODES_ZONE.find(x => x.cle === cle);
+    if (!mode) return cle;
+    const possibles = MODES_ZONE
+        .filter(x => (x.clavier ? f.clavier : (x.propositions !== null && x.propositions <= f.max)))
+        .map(x => x.cle);
+    return modeTenable(cle, possibles);
+}
+
 /** Le mode réellement applicable : on montre ce qui SE PASSERA. */
 function modeTenable(cle, possibles) {
     if (possibles.includes(cle)) return cle;
@@ -1865,7 +1919,8 @@ function colonnesDuPanneau(portee, params, exo, possibles, zones, adaptatif, eva
         const r = k + 1;
         const m = marches.find(z => r >= z.de && r <= z.a) || null;
         if (!f) return { r, cle: null, m, total };
-        const col = { r, cle: modeTenable(cleDeAide(f), possibles), m, total };
+        const tenable = modeTenable(cleDeAide(f), possibles);
+        const col = { r, cle: propre ? tenable : tenableDansLaMarche(tenable, formesDeLaMarche(exo, pJeu, m, total)), m, total };
         if (!adaptatif && zones) {
             if (parMarche) {
                 const la = m || { de: 1, n: total };

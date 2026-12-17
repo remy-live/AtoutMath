@@ -297,6 +297,15 @@ function lesTablesDuSchema(bool $sqlite): array
         --     la case de l'écran de séance juste au-dessus, et pour la même
         --     raison : il ne s'efface pas quand la séance change.
         impose_profil_une_heure INTEGER NOT NULL DEFAULT 1,
+        --   · programme_path_id, programme_des, programme_ecran : LA SÉANCE QUI
+        --     SE METTRA EN DIRECT TOUTE SEULE, à l'heure dite (remarque 222).
+        --     Rémy : « Donner : oui pour les 3 », dont « mettre en direct demain
+        --     à 8 h 30 ». Sans emploi du temps — il l'a dit : une heure, séance
+        --     par séance. Le premier élève qui se synchronise après l'heure
+        --     l'allume (voir imposeEncoreValide, api/lib/seance.php).
+        programme_path_id $refNull,
+        programme_des " . ($sqlite ? 'INTEGER' : 'BIGINT') . " NULL,
+        programme_ecran INTEGER NOT NULL DEFAULT 0,
         --   · hors_seance : la classe est FERMÉE quand aucune séance n'est
         --     imposée, et l'élève ne voit alors que le mot du professeur.
         --

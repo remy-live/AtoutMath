@@ -1027,6 +1027,28 @@ json('/teacher/override', ['classId' => $classId, 'action' => 'cancel',
 verifier('ET L\'ANNULER LE REND À LA CLASSE',
     !$retire(json('/session', [], $lea)['json']['session'], 'num-egypte'));
 
+// ── LA MISE EN DIRECT PROGRAMMÉE (remarque 222) ────────────────────────────
+//
+// RÉMY : « oui » à « mettre en direct demain à 8 h 30 ». Le serveur la garde,
+// la refuse dans le passé, et c'est le premier élève qui se synchronise après
+// l'heure qui l'allume — on avance l'heure à la main plutôt que d'attendre.
+$refus = json('/teacher/class', ['classId' => $classId, 'action' => 'programmer',
+    'pathId' => $deuxiemeParcours, 'des' => time() - 60], $jetonProf);
+verifier('UNE HEURE PASSÉE EST REFUSÉE', ($refus['code'] ?? 0) === 400, json_encode($refus['json'] ?? null));
+$ok = json('/teacher/class', ['classId' => $classId, 'action' => 'programmer',
+    'pathId' => $deuxiemeParcours, 'des' => time() + 3600], $jetonProf);
+verifier('UNE HEURE À VENIR EST GARDÉE', !empty($ok['json']['ok']), json_encode($ok['json'] ?? null));
+$avant = lireUne('SELECT impose_path_id FROM classes WHERE id = ?', [$classId]) ?: [];
+verifier('ET RIEN NE S\'ALLUME AVANT L\'HEURE',
+    (string) ($avant['impose_path_id'] ?? '') !== $deuxiemeParcours, json_encode($avant));
+db()->prepare('UPDATE classes SET programme_des = ? WHERE id = ?')->execute([time() - 5, $classId]);
+json('/session', [], $lea);
+$apres = lireUne('SELECT impose_path_id, programme_path_id FROM classes WHERE id = ?', [$classId]) ?: [];
+verifier('L\'HEURE VENUE, LE PREMIER ÉLÈVE QUI SE SYNCHRONISE L\'ALLUME',
+    (string) ($apres['impose_path_id'] ?? '') === $deuxiemeParcours && empty($apres['programme_path_id']),
+    json_encode($apres));
+json('/teacher/class', ['classId' => $classId, 'action' => 'imposer', 'pathId' => ''], $jetonProf);
+
 // ── ENVOYER UN ÉLÈVE À UNE ÉTAPE (remarque 162) ─────────────────────────────
 //
 // RÉMY : « je débloque facilement ou j'envoie à un exercice », et il y va

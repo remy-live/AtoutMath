@@ -46,3 +46,14 @@ test('le cadre survit au redessin, et s\'arrête quand on replie', () => {
     assert.match(d, /neuf\.replaceWith\(ancien\)/);
     assert.equal((B.match(/fermerProprietes\(\); arreterLApercuDuVolet\(\); apercuVolet\.cle = null;/g) || []).length, 2);
 });
+
+test('en petit, le contour de l\'appareil ; un clic, c\'est « Voir comme l\'élève »', () => {
+    // Rémy : « en petit, on met bien le device mais en grand pas besoin de
+    // voir le contour, au final c'est comme si on appuyait sur voir comme l'élève ».
+    assert.match(B, /<div class="vap-cadre" data-volet-voir="\$\{rang\}"/);
+    assert.match(corps('monterLApercuDuVolet'), /cadre\.dataset\.appareil = appareilDuVolet\(\);/);
+    const CSS = readFileSync('css/modules.css', 'utf8');
+    for (const a of ['desktop', 'tablet', 'mobile']) {
+        assert.match(CSS, new RegExp(`\\.vap-cadre\\[data-appareil="${a}"\\] \\{ border:`), a);
+    }
+});

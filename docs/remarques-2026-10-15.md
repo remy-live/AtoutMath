@@ -16562,3 +16562,32 @@ Mesuré au navigateur :
 Mesuré au navigateur (tools/tmp/vap4.mjs) : Additions, questions 1 à 3 « QCM 2 », 4 et 5 « QCM 4 », 6 à 15 « Clavier » avec le pavé à droite de la question ; « Divisible » : Oui et Non côte à côte ; au téléphone, l'écran étroit et haut, réduit dans 340 px ; 0 erreur.
 
 **Reste à voir avec Rémy** : pour « Divisible, oui ou non ? », la grille annonce « QCM 4 » à partir de la question 2, alors que l'exercice n'a que deux réponses possibles. C'est le même calcul que la grille des réglages, donc on ne l'a pas changé sans lui.
+
+## 222. Le lot des améliorations : Donner, l'escalier, les bilans, le téléphone, l'aperçu — 17 décembre
+
+> Aux idées d'amélioration : « Aperçu : pas bête, pour le 1, et peut-être mettre le device non ? → maquette. 4. Oui. Donner : oui pour les 3. Bilans : oui pour les 3. Téléphone : oui pour les deux. Question en suspens, oui bien vu. » Puis, sur la maquette : « pour la maquette en petit, on met bien le device mais en grand pas besoin de voir le contour, au final c'est comme si on appuyait sur voir comme l'élève ».
+
+**L'escalier des exercices à deux réponses.** La grille annonçait « QCM 4 » puis le clavier dans la marche « divisible » de « Divisible, oui ou non ? », où l'élève ne voit que Oui et Non. Le plafond des propositions était celui de tout l'exercice (trois marches, dont une à quatre réponses). Chaque marche dit maintenant ce qu'elle sait faire (`formesDeLaMarche`, configUI.js) : la marche Oui/Non reste en QCM 2, les deux autres gardent QCM 2 → 4 → clavier.
+
+**Donner à une classe.**
+- Remplacer une séance en direct se demande, en la nommant : « 6e B est en direct sur « Relatifs ». La remplacer par « … » ? ».
+- Maison fermée et rien en direct : l'alerte rouge est dans le panneau, sur la ligne de la classe.
+- « ⏰ à une heure… » : la séance se met en direct toute seule à l'heure choisie (demain 8 h 30 proposé), jusqu'au lendemain matin ; « annuler » la retire. Au serveur, trois colonnes de `classes` ; le premier élève qui se synchronise après l'heure l'allume (`allumerLaSeanceProgrammee`, appelée par `imposeEncoreValide`), compte à rebours et profils remis comme pour « Mettre en direct ».
+- Le panneau relit les classes à chaque ouverture : un souvenir de quinze secondes ne voyait pas la séance qu'on venait d'imposer.
+
+**Les bilans.**
+- « Exporter ▾ » commence par l'export de l'onglet ouvert : le bilan de la séance (Par séance), le tableau des automatismes, le journal des connexions (CSV, depuis les données), les notes Pronote de chaque QCM ; « Toute la classe » dessous.
+- Le Résumé : « ⚡ La réviser maintenant » sous chaque notion à réviser — une séance express de trois exercices calmes de la notion, cinq questions chacun, donnée et mise en direct.
+- « Jamais venu » : sans connexion notée, la dernière réponse en tient lieu, au serveur.
+
+**Le téléphone.** L'étoile du professeur passe dans le menu ⋯ (« Mes étoiles ») ; l'en-tête de classe reste collé en haut et se replie en une ligne dès qu'on défile (117 → 55 px), l'onglet ouvert en vue.
+
+**L'aperçu du volet.** La petite fenêtre a le contour de l'appareil choisi (moniteur, tablette, téléphone) ; un clic dessus est « ▶ Voir comme l'élève », en grand, sans contour.
+
+**Pas fait : les jeux lancés par le robot dans l'aperçu.** Mesuré : Bomber-Math vit dans une racine d'ombre, MultiKart n'a pas de bouton « Jouer », Le Pousseur n'a que « Recommencer ». Il n'y a pas de geste commun ; c'est un travail jeu par jeu, à décider avec Rémy.
+
+Mesuré au navigateur :
+- tools/sondeDonnerProgrammer.mjs : confirmation nommant « Relatifs », puis « ● En direct » ; alerte maison fermée ; heure proposée 2026-12-18T08:30, « ⏰ En direct demain à 8 h 30 », annulée ; programmée à +4 s, l'élève passe de « C'est fermé » à la séance ; 0 erreur ;
+- php tools/testApi.php : heure passée refusée, heure à venir gardée, rien avant l'heure, allumée par le premier élève après ;
+- tools/sondeBilansLotB.mjs : menus par onglet, CSV des connexions téléchargé, ⚡ → l'élève entre dans « Révision — Additionner des entiers », aucun « jamais venu » à côté de questions ; 0 erreur ;
+- aperçu : moniteur 339 × 218, téléphone 186 × 368 ; le clic ouvre « 25 est-il divisible par 3 ? » en grand ; en-tête replié 55 px à 390 px.

@@ -179,5 +179,31 @@ export function faireUneSessionExpress({ jeux = [], minutes = MINUTES_PAR_DEFAUT
     return p;
 }
 
+/**
+ * UNE RÉVISION EXPRESS D'UNE NOTION (remarque 222).
+ *
+ * Rémy : « oui » à « un clic sur une notion “À réviser en classe” proposerait
+ * directement une séance express sur cette notion ». C'est une session express
+ * — mêmes règles : rien à valider, pas de minuteur par étape, « Étape 1 sur 3 »
+ * caché — dont les étapes sont les exercices CALMES de la notion (sans limite
+ * de temps), au plus trois, cinq questions chacun : dix minutes de fin d'heure.
+ *
+ * @param {{ exercices: object[], nom: string }} o  les exercices de la notion
+ *        (catalogue, dans l'ordre de `exercisesForSkill`), et le nom à donner
+ * @returns {object|null} le parcours, ou null s'il n'y a rien à faire
+ */
+export function faireUneRevision({ exercices = [], nom = 'Révision' } = {}) {
+    const calmes = exercices.filter(e => e && e.generatorId && !(e.params && e.params.timeLimit));
+    const choisis = calmes.slice(0, 3);
+    if (!choisis.length) return null;
+    const pas = choisis.map((e, i) => makeStep(e.id, {}, {
+        stepId: 'r' + (i + 1), nbItems: 5, threshold: null, timeLimit: null
+    }));
+    const p = makePath(nom, pas, politiqueExpress());
+    p.express = true;
+    p.minutesExpress = MINUTES_PAR_DEFAUT;
+    return p;
+}
+
 /** Cette séance est-elle une session express ? */
 export const estExpress = (path) => !!(path && path.express);

@@ -776,6 +776,7 @@ function handleTeacherClasses(): void
     $stmt = db()->prepare(
         'SELECT c.*, (SELECT COUNT(*) FROM students s WHERE s.class_id = c.id) AS student_count,
                 (SELECT p.name FROM paths p WHERE p.id = c.impose_path_id) AS seance_imposee,
+                (SELECT p.name FROM paths p WHERE p.id = c.programme_path_id) AS seance_programmee,
                 (SELECT p.name FROM assignments a JOIN paths p ON p.id = a.path_id
                   WHERE a.class_id = c.id ORDER BY a.created_at DESC LIMIT 1) AS seance_derniere,
                 (SELECT a.created_at FROM assignments a
@@ -1602,7 +1603,15 @@ function handleTeacherReport(): void
             'studentId' => $s['id'],
             'firstName' => $s['first_name'],
             // En secondes, comme partout ailleurs dans l'API : voir `instantDe`.
-            'lastSeenAt' => instantDe($s['last_seen_at']),
+            // SANS CONNEXION NOTÉE, LA DERNIÈRE RÉPONSE EN TIENT LIEU (remarque
+            // 222). Rémy : « oui » à « enregistrer la connexion à la première
+            // question ». Une réponse passe toujours par `requireStudent`, qui
+            // note la connexion ; il reste le travail arrivé sans requête de
+            // l'élève — importé, ou semé par le site d'essai —, qui faisait
+            // écrire « (jamais venu) » à côté de quatre questions. On lit
+            // l'heure de son dernier événement (`ts`, en millisecondes).
+            'lastSeenAt' => instantDe($s['last_seen_at'])
+                ?? ($events ? (int) floor(((int) end($events)['ts']) / ((int) end($events)['ts'] > 1e12 ? 1000 : 1)) : null),
             // UNE SEULE DÉFINITION, CELLE DE « PAR SÉANCE » : une question est
             // un premier essai, et elle est réussie si ce premier essai est
             // juste. On comptait ici les ESSAIS — « 9 questions, 67 % » pour
@@ -1955,6 +1964,35 @@ function handleTeacherClass(): void
     // parcours suffirait à faire travailler la classe d'un collègue sur le
     // sien — la même porte qu'on a fermée sur /teacher/assign, et elle doit
     // être fermée ici aussi.
+    // PROGRAMMER LA MISE EN DIRECT À UNE HEURE (remarque 222). Rémy : « oui »
+    // à « mettre en direct demain à 8 h 30 ». Une seule séance programmée par
+    // classe : en programmer une autre remplace la première, et un identifiant
+    // vide l'annule. Elle s'allume dans `allumerLaSeanceProgrammee`.
+    if ($action === 'programmer') {
+        $pathId = trim((string) ($body['pathId'] ?? ''));
+        if ($pathId === '') {
+            db()->prepare('UPDATE classes SET programme_path_id = NULL, programme_des = NULL WHERE id = ?')
+                ->execute([$classe['id']]);
+            respond(['ok' => true, 'programme' => null, 'dit' => 'Programmation annulée.']);
+        }
+        $des = (int) ($body['des'] ?? 0);
+        // DANS LE FUTUR, ET PAS DANS UN MOIS : une heure passée s'allumerait
+        // aussitôt sans qu'on l'ait voulu, et une date lointaine serait oubliée
+        // de tout le monde sauf de la classe.
+        if ($des <= time() || $des > time() + 14 * 86400) {
+            fail(400, 'heure_invalide', 'Choisissez une heure dans les deux semaines qui viennent.');
+        }
+        $q = db()->prepare('SELECT id, name FROM paths WHERE id = ? AND teacher_id = ?');
+        $q->execute([$pathId, $teacher['id']]);
+        $p = $q->fetch();
+        if (!$p) fail(404, 'path_not_found', 'Parcours introuvable.');
+        $ecran = !empty($body['pleinEcran']) ? 1 : 0;
+        db()->prepare('UPDATE classes SET programme_path_id = ?, programme_des = ?, programme_ecran = ? WHERE id = ?')
+            ->execute([$pathId, $des, $ecran, $classe['id']]);
+        respond(['ok' => true, 'programme' => $pathId, 'des' => $des,
+                 'dit' => '« ' . $p['name'] . ' » se mettra en direct toute seule à l\'heure dite.']);
+    }
+
     if ($action === 'imposer') {
         $pathId = trim((string) ($body['pathId'] ?? ''));
         // LE PLEIN ÉCRAN VOYAGE AVEC LA SÉANCE IMPOSÉE, et s'éteint avec elle.

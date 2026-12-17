@@ -7991,3 +7991,48 @@ body.mobile-view .ec-fiche-gestes > * { min-height: 52px; width: 100%; }
     body.mobile-view.teacher-mode #top-navbar .btn-icon--sm { min-width: 40px; }
     body.mobile-view.teacher-mode #top-navbar .nav-left { gap: 4px; }
 }
+
+/* LE PANNEAU « DONNER » : la maison fermée sans rien en direct, la séance
+   programmée, et la petite fenêtre « Mettre en direct à une heure »
+   (parcoursClasses.js, remarque 222). */
+.pc-alerte-fermee {
+    margin: 6px 0 0 32px; padding: 6px 10px; border-radius: 8px; font-size: .8rem; font-weight: 600;
+    background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger-texte, #b91c1c);
+}
+.pc-programmee { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--text-main); }
+.pc-prog { display: flex; flex-direction: column; gap: 14px; }
+.pc-prog p { margin: 0; }
+.pc-prog-champ { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.pc-prog-champ input { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); }
+.pc-prog-gestes { display: flex; justify-content: flex-end; }
+.pc-prog-gestes .pc-endirect { min-height: 40px; padding: 0 16px; font-size: .9rem; }
+/* « Toute la classe » sépare, dans « Exporter ▾ », ce que l'onglet ouvert sait
+   exporter de ce qui vaut pour toute la classe (remarque 222). */
+.ec-exporter-titre {
+    display: block; margin: 6px 12px 2px; padding-top: 8px; border-top: 1px solid var(--border);
+    font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted);
+}
+/* « ⚡ La réviser maintenant », sous chaque notion à réviser (remarque 222). */
+.bres-reviser { display: inline-flex; margin-top: 6px; min-height: 34px; padding: 0 12px; font-size: .85rem; }
+
+/* L'ÉTOILE DU PROFESSEUR SE RANGE DANS ⋯ AU TÉLÉPHONE (remarque 222) : la barre
+   du haut regagne 56 px, et le menu offre « Mes étoiles » au même geste. */
+.nav-menu-item--tel { display: none; }
+body.mobile-view.teacher-mode .nav-menu-item--tel { display: flex; }
+body.mobile-view.teacher-mode #top-navbar #btn-score { display: none; }
+
+/* L'EN-TÊTE DE LA CLASSE AU TÉLÉPHONE : COLLÉ EN HAUT, ET REPLIÉ EN UNE LIGNE
+   DÈS QU'ON DÉFILE (remarque 222). Les onglets restent sous le pouce ; le code
+   et l'état reviennent quand on remonte. La ligne repliée : ← , le nom, puis
+   les onglets, qui défilent de côté s'ils ne tiennent pas. */
+body.mobile-view #zone-classe .ec-tete.clt-ligne {
+    position: sticky; top: 0; z-index: 30; background: var(--bg-app);
+}
+body.mobile-view #zone-classe.ec-defile .ec-tete.clt-ligne {
+    flex-wrap: nowrap; padding-block: 4px; box-shadow: 0 4px 12px rgba(15, 23, 42, .08);
+}
+body.mobile-view #zone-classe.ec-defile .clt-sous { display: none; }
+body.mobile-view #zone-classe.ec-defile .clt-nom { font-size: 1rem; }
+body.mobile-view #zone-classe.ec-defile .clt-ligne .ec-onglets {
+    flex: 1 1 auto; flex-basis: auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none;
+}

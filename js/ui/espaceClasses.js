@@ -38,7 +38,7 @@ import { chercher } from '../core/recherche.js';
 import { ficheDe } from './rechercheUI.js';
 import { makeStep } from '../core/path.js';
 import { PAR_DEFAUT as BAC_PAR_DEFAUT, jeuxDuBac } from '../core/bacASable.js';
-import { faireUneSessionExpress, MINUTES_PAR_DEFAUT } from '../core/sessionExpress.js';
+import { faireUneSessionExpress, faireUneRevision, MINUTES_PAR_DEFAUT } from '../core/sessionExpress.js';
 import {
     faireUneEpreuve, niveauDe, MINUTES_EPREUVE,
     bilanDesAutomatismes, niveauDuTaux, themeDe, correctionDeLaDerniere
@@ -110,7 +110,7 @@ import { adresseAdmin } from './classesServeur.js';
 import { adresseDuPoste } from './posteEleve.js';
 import { versionLisible } from '../core/versionDuSite.js';
 import { copieDEssai } from '../core/copieDEssai.js';
-import { getExerciseById, skillsOf } from '../data/catalog.js';
+import { getExerciseById, skillsOf, exercisesForSkill } from '../data/catalog.js';
 // LA LISTE DES MARCHES D'UN EXERCICE SE LIT SUR SON GÉNÉRATEUR — voir
 // `marchesPourLeDefi`, qui dit pourquoi.
 import { getGenerator } from '../core/registry.js';
@@ -382,6 +382,26 @@ export async function ouvrirEspaceClasses({ classeId = null, rienEnDirect = fals
     if (!zone) return;
     zone.innerHTML = '<div id="ec-racine" class="ec"></div>';
     zone.hidden = false;
+    // L'EN-TÊTE SE REPLIE QUAND ON DÉFILE (remarque 222). Rémy : « oui » à
+    // « l'en-tête de classe prend 150 px au téléphone : le replier en une
+    // ligne quand on fait défiler ». MESURÉ à 390 px : 117 px d'en-tête, qui
+    // partaient avec le contenu — et les onglets avec eux. L'état replié est
+    // posé sur la ZONE, qui ne se redessine pas : l'en-tête, lui, se refait à
+    // chaque battement du direct, et perdrait une classe posée sur lui.
+    if (!zone.dataset.defile) {
+        zone.dataset.defile = '1';
+        zone.addEventListener('scroll', () => {
+            const replie = zone.scrollTop > 40;
+            if (replie === zone.classList.contains('ec-defile')) return;
+            zone.classList.toggle('ec-defile', replie);
+            // L'ONGLET OUVERT RESTE EN VUE dans la ligne repliée, qui défile de
+            // côté — MESURÉ à 390 px : « Les bilans » était coupé au bord.
+            const nav = zone.querySelector('.ec-onglets');
+            const actif = nav && nav.querySelector('.ec-onglet--actif');
+            if (replie && nav && actif) nav.scrollLeft = Math.max(0, actif.offsetLeft - nav.offsetLeft - 8);
+        }, { passive: true });
+    }
+    zone.classList.remove('ec-defile');
     document.body.classList.add('classe-ouverte');
     document.dispatchEvent(new CustomEvent('classe_ouverte'));
 
@@ -2272,6 +2292,35 @@ function niveauDeLInfo(info) {
     return niveauDeLaClasse((info && info.name) || (vue.classe && vue.classe.name) || '');
 }
 
+/**
+ * UNE SÉANCE EXPRESS SUR UNE NOTION, DONNÉE ET MISE EN DIRECT (remarque 222).
+ * Le même chemin que « ⚡ Session express » : au serveur, puis imposée.
+ */
+async function reviserLaNotion(skillId) {
+    const c = laCompetence(skillId);
+    const seance = faireUneRevision({
+        exercices: exercisesForSkill(skillId) || [],
+        nom: `Révision — ${c ? c.label : skillId}`
+    });
+    if (!seance) {
+        showToast('Aucun exercice sans chronomètre ne travaille cette notion : préparez la séance dans « Préparer ».', 'info');
+        return;
+    }
+    // LES DEUX APPELS SONT FAITS ICI, et non par `fait` : ce dernier est
+    // déclaré plus bas dans le gestionnaire de clics, que la branche du
+    // Résumé quitte avant — MESURÉ, « fait is not defined » au clic.
+    const ecran = !!(document.querySelector('[data-ecran-seance]') || {}).checked;
+    const r = await donnerAuServeur(seance, vue.classe.id);
+    if (r && r.erreur) { showToast(r.erreur, 'error'); return; }
+    const i = await imposerLaSeance(vue.classe.id, seance.id, ecran);
+    if (i && i.erreur) { showToast(i.erreur, 'error'); return; }
+    if (vue.liste && vue.liste.classe) {
+        vue.liste.classe.impose_path_id = seance.id;
+        vue.liste.classe.impose_ecran_seance = ecran;
+    }
+    showToast(`« ${seance.name} » est en direct : ${seance.steps.length} exercice${seance.steps.length > 1 ? 's' : ''}.`, 'success');
+}
+
 function sessionExpressDeLaClasse(minutes) {
     const niveau = niveauDeLInfo((vue.liste && vue.liste.classe) || vue.classe);
     return faireUneSessionExpress({ jeux: jeuxDuBac(getExerciseById), minutes, niveau });
@@ -2782,7 +2831,7 @@ function bilansHtml() {
             class="ec-sous-onglet${quel === cle ? ' ec-sous-onglet--actif' : ''}"
             aria-selected="${quel === cle ? 'true' : 'false'}"
             data-sous-bilan="${cle}">${esc(mot)}</button>`).join('')}
-        </nav>${barreDuBilanHtml()}</div>`;
+        </nav>${barreDuBilanHtml(quel)}</div>`;
 
     if (quel === 'seance') return barre + detailParExerciceHtml(lignes);
     if (quel === 'automatismes') return barre + automatismesHtml(lignes);
@@ -2819,7 +2868,9 @@ function resumeDuBilanHtml(lignes) {
             <section class="bres-bloc bres-bloc--reviser">
                 <h3>À réviser en classe</h3>
                 ${r.enClasse.length ? r.enClasse.map(n => `<p><b>${nom(n)}</b> — ${n.combien} élève${n.combien > 1 ? 's' : ''} sur ${r.actifs}<br>
-                    <span class="ec-note">${conseil(n)}</span></p>`).join('')
+                    <span class="ec-note">${conseil(n)}</span>
+                    <button type="button" class="ec-bouton ec-bouton--doux bres-reviser" data-bres-reviser="${esc(n.skillId)}"
+                        title="Une séance express sur cette notion — trois exercices, cinq questions chacun — mise en direct tout de suite.">⚡ La réviser maintenant</button></p>`).join('')
                     : vide('Aucune notion ne touche une grande part de la classe.')}
                 ${r.quelquesUns.length ? `<h4>Avec quelques-uns seulement</h4>
                     ${r.quelquesUns.map(n => `<p>${nom(n)} — ${n.combien} élève${n.combien > 1 ? 's' : ''}</p>`).join('')}` : ''}
@@ -3139,7 +3190,7 @@ const chiffre = (v, quoi, ton = '') => `<div class="ec-chiffre${ton ? ' ec-chiff
  * classe »). Ils ne disent pas la même chose — une heure, contre un terme — et
  * ne se remplacent pas ; ils partagent la mécanique du papier, rien d'autre.
  */
-function barreDuBilanHtml() {
+function barreDuBilanHtml(quel = 'ensemble') {
     // LES DEUX FEUILLES QU'ON TIRE DU BILAN SONT ICI, à côté de l'impression du
     // bilan lui-même. RÉMY, 4 novembre : « ah oui mais du coup on n'a pas fait
     // la page parent ». Elle existait — sur l'écran des classes LOCALES, celui
@@ -3157,9 +3208,17 @@ function barreDuBilanHtml() {
     // au milieu du bilan se lisaient avant les chiffres ; ils sont là quand on
     // les cherche, dans TOUS les onglets — les quatre gestes lisent la classe
     // (`vue.bilans`), pas l'écran. Mêmes crochets : le « Résumé » les clique.
+    //
+    // ET LE MENU COMMENCE PAR CE QUE L'ONGLET OUVERT SAIT EXPORTER (remarque
+    // 222). Rémy : « oui » à « depuis “QCM”, “Imprimer ce bilan” pourrait
+    // imprimer le bilan du QCM ». En tête, ce qu'on regarde : les notes Pronote
+    // de chaque QCM, le tableau des automatismes ou des connexions, le bilan de
+    // la séance ouverte ; dessous, « Toute la classe », les quatre de toujours.
+    const propre = exportsDeLOnglet(quel);
     return `<details class="ec-exporter">
         <summary class="ec-exporter-bouton">Exporter ▾</summary>
         <div class="ec-exporter-menu" role="menu">
+        ${propre ? `${propre}<span class="ec-exporter-titre">Toute la classe</span>` : ''}
         <button type="button" class="ec-exporter-choix" role="menuitem" data-bilan-pdf
             title="Une feuille A4 : ce qu'il faut reprendre, ce qui est compris, le tableau de la classe — et le détail par exercice si vous l'avez ouvert."
             >🖨 Imprimer ce bilan</button>
@@ -3173,6 +3232,41 @@ function barreDuBilanHtml() {
             title="Une A4 par élève à donner en main : ce qui est acquis, ce qui reste, et une chose à faire à la maison en cinq minutes. Ni note, ni moyenne, ni rang."
             >👪 Pages pour les parents…</button>
         </div></details>`;
+}
+
+/**
+ * CE QUE L'ONGLET OUVERT SAIT EXPORTER, en tête du menu — ou rien.
+ *
+ * LES QCM : le geste « Notes pour Pronote » de chacun, le même bouton que dans
+ * l'onglet (`data-qcm-pronote`). LES AUTOMATISMES ET LES CONNEXIONS : leur
+ * tableau, tel qu'il est à l'écran, en CSV (`data-bilan-csv-onglet`). LA
+ * SÉANCE : l'impression du bilan, qui emporte déjà le détail de la séance
+ * ouverte (voir `d.bilanPdf`) — on le dit.
+ */
+function exportsDeLOnglet(quel) {
+    const choix = (attr, mot, titre = '') => `<button type="button" class="ec-exporter-choix" role="menuitem" ${attr}${
+        titre ? ` title="${esc(titre)}"` : ''}>${mot}</button>`;
+    if (quel === 'qcm') {
+        const qcms = (vue.bilanQcm && vue.bilanQcm.qcms) || [];
+        return qcms.map(q => choix(`data-qcm-pronote="${esc(q.id)}"`, `📊 Notes pour Pronote — ${esc(q.titre)}`)).join('');
+    }
+    // SEULEMENT QUAND IL Y A QUELQUE CHOSE À EXPORTER : une entrée qui répond
+    // « rien à exporter » est une entrée de trop.
+    if (quel === 'automatismes') {
+        if (!bilanDesAutomatismes((vue.bilans && vue.bilans.students) || []).themes.length) return '';
+        return choix('data-bilan-csv-onglet="automatismes"', '📊 Ce tableau des automatismes (CSV)',
+            'Le tableau élèves × thèmes, tel qu\'il est à l\'écran, pour un tableur.');
+    }
+    if (quel === 'connexions') {
+        if (!((vue.connexions && vue.connexions.connexions) || []).length) return '';
+        return choix('data-bilan-csv-onglet="connexions"', '📊 Ce journal des connexions (CSV)',
+            'Les connexions, jour par jour, telles qu\'elles sont à l\'écran, pour un tableur.');
+    }
+    if (quel === 'seance') {
+        return choix('data-bilan-pdf', '🖨 Imprimer le bilan de cette séance',
+            'La feuille du bilan, avec le tableau de la séance ouverte.');
+    }
+    return '';
 }
 
 /**
@@ -5749,7 +5843,7 @@ async function brancher(e, redessiner) {
         + '[data-choix], [data-calc-donner], [data-calc-retirer], [data-bac-minutes],'
         + '[data-calc-eleve], [data-saut-tout], [data-bilan-eleve],'
         + '[data-signalement], [data-signalements], [data-voir-photo], [data-classer],'
-        + '[data-ordre-direct], [data-ordre-bilan], [data-sous-bilan], [data-bilan-pdf], [data-bilan-csv],'
+        + '[data-ordre-direct], [data-ordre-bilan], [data-sous-bilan], [data-bilan-pdf], [data-bilan-csv], [data-bilan-csv-onglet],'
         + '[data-feuilles-reprise], [data-feuilles-parents],'
         + '[data-outil], [data-forme-direct], [data-gerer],'
         // LA GRILLE DU DIRECT (remarque 162).
@@ -6013,6 +6107,37 @@ async function brancher(e, redessiner) {
     // LE TABLEUR — balayage de décembre, piste 5 (Rémy : « 5. Oui »). Le même
     // ordre que le tableau qu'on lit, et le fichier tout fait : le module
     // `core/bilanCsv.js` dit pourquoi ce sont des nombres et pas des phrases.
+    // LE TABLEAU DE L'ONGLET OUVERT, EN CSV (remarque 222) : ce qu'on regarde,
+    // ligne pour ligne. Les cellules sont lues à l'écran — c'est l'exception à
+    // « les exports lisent la classe » : ces deux tableaux n'existent que là.
+    if (d.bilanCsvOnglet !== undefined) {
+        const tete = el.closest('.ec-bilan-tete');
+        const zone = tete ? tete.parentElement : null;
+        const lignesDe = (t) => [...t.querySelectorAll('tr')].map(tr =>
+            [...tr.querySelectorAll('th, td')].map(c => c.textContent.replace(/\s+/g, ' ').trim()));
+        // LES CONNEXIONS NE SONT PAS UN TABLEAU À L'ÉCRAN (des listes par jour) :
+        // MESURÉ, la sonde ne recevait aucun fichier. On les prend donc dans les
+        // données — une ligne par connexion : date, heure, élève, où.
+        const tableaux = d.bilanCsvOnglet === 'connexions'
+            ? [[['Date', 'Heure', 'Élève', 'Où'], ...((vue.connexions && vue.connexions.connexions) || []).map(l => {
+                const q = new Date(l.quand);
+                const ok = !Number.isNaN(q.getTime());
+                return [ok ? q.toLocaleDateString('fr-FR') : '', ok ? q.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '',
+                    l.prenom || '', (MOTS_DE_CONTEXTE[l.contexte] || MOTS_DE_CONTEXTE.libre)[0]];
+            })]]
+            : (zone ? [...zone.querySelectorAll('table')] : []).map(lignesDe);
+        if (!tableaux.length || tableaux.every(t => t.length < 2)) {
+            showToast('Il n\'y a pas encore de tableau à exporter ici.', 'info');
+            return;
+        }
+        const classe = (vue.bilans && vue.bilans.class) || vue.classe || {};
+        const [{ csvDeTableaux, nomDuFichierDuBilan }, { telechargerTexte }] = await Promise.all([
+            import('../core/bilanCsv.js'), import('./exporter.js')]);
+        telechargerTexte(nomDuFichierDuBilan(`${classe.name || classe.nom || ''}-${d.bilanCsvOnglet}`),
+            csvDeTableaux(tableaux), 'text/csv');
+        showToast('Le tableau est dans vos téléchargements.', 'success');
+        return;
+    }
     if (d.bilanCsv !== undefined) {
         const lignes = (vue.bilans && vue.bilans.students) || [];
         if (!lignes.length) {
@@ -6114,6 +6239,14 @@ async function brancher(e, redessiner) {
         // SES DEUX BOUTONS SONT CEUX DU BILAN : la fenêtre se ferme, et l'on
         // clique pour de vrai le bouton d'en dessous — un seul chemin par geste.
         if (m && m.element) m.element.addEventListener('click', (ev) => {
+            // ⚡ LA RÉVISER MAINTENANT (remarque 222) : une séance express sur
+            // cette notion, donnée et mise en direct comme « Session express ».
+            const rev = ev.target.closest('[data-bres-reviser]');
+            if (rev) {
+                m.close();
+                reviserLaNotion(rev.dataset.bresReviser);
+                return;
+            }
             const b = ev.target.closest('[data-bres]');
             if (!b) return;
             const cible = document.querySelector(`[${b.dataset.bres}]`);

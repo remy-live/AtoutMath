@@ -328,6 +328,14 @@ export const supprimerClasse = (classId, confirmation) =>
  * Rémy : « lorsque les élèves se connectent, j'impose la séance, comme cela ils
  * n'ont rien à lancer ». Un identifiant vide lève l'imposition.
  */
+/**
+ * PROGRAMMER LA MISE EN DIRECT À UNE HEURE (remarque 222) — `des` en secondes.
+ * Un identifiant vide annule la programmation.
+ */
+export const programmerLaSeance = (classId, pathId, des, pleinEcran = false) =>
+    auServeur('/teacher/class',
+        { classId, action: 'programmer', pathId: pathId || '', des, pleinEcran: !!pleinEcran });
+
 export const imposerLaSeance = (classId, pathId, pleinEcran = false) =>
     auServeur('/teacher/class',
         { classId, action: 'imposer', pathId: pathId || '', pleinEcran: !!pleinEcran });

@@ -288,11 +288,45 @@ function enDirectHtml(classe, info, sourceId) {
     // SUR UNE LIGNE À LUI, SOUS L'ÉTAT : posé dans la ligne de la classe, il
     // écrasait son nom — « 6e B » disparaissait derrière « Ouverte · clore »
     // (mesuré à 330 px de volet, tools/sondeDonnerEnDirect.mjs).
-    if (classe.imposee && classe.imposee === String(sourceId)) {
-        return '<div class="pc-direct-ligne"><span class="pc-puce pc-direct">● En direct</span> <span class="pc-direct-dit">elle s\'ouvre toute seule chez les élèves, jusqu\'à demain matin</span></div>';
+    const estLaNotre = classe.imposee && classe.imposee === String(sourceId);
+    // LA MAISON FERMÉE SANS RIEN EN DIRECT, dite en rouge ICI AUSSI (remarque
+    // 222) : c'est le « C'est fermé » de la remarque 217, et c'est dans ce
+    // panneau qu'on donne la séance — donc là qu'on doit le voir.
+    const fermee = classe.maisonFermee && !classe.imposee
+        ? '<p class="pc-alerte-fermee">Maison fermée et rien en direct : les élèves de cette classe ne voient que « C\'est fermé pour le moment ».</p>' : '';
+    // LA SÉANCE PROGRAMMÉE, si c'est la nôtre : l'heure, et de quoi l'annuler.
+    const programmee = classe.programmee && classe.programmee === String(sourceId) && classe.programmeDes
+        ? `<span class="pc-puce pc-programmee">⏰ En direct ${esc(direQuand(classe.programmeDes))}</span>
+           <button type="button" class="pc-clore" data-deprogrammer="${esc(classe.id)}">annuler</button>` : '';
+    if (estLaNotre) {
+        return `<div class="pc-direct-ligne"><span class="pc-puce pc-direct">● En direct</span> <span class="pc-direct-dit">elle s'ouvre toute seule chez les élèves, jusqu'à demain matin</span>${programmee}</div>`;
     }
-    return `<div class="pc-direct-ligne"><button type="button" class="pc-endirect" data-en-direct="${esc(classe.id)}"
-        title="${classe.imposee ? 'Remplace la séance en direct de cette classe. ' : ''}Elle s'ouvre toute seule chez les élèves, même maison fermée, jusqu'à demain matin.">▶ Mettre en direct</button></div>`;
+    return `${fermee}<div class="pc-direct-ligne"><button type="button" class="pc-endirect" data-en-direct="${esc(classe.id)}"
+        title="Elle s'ouvre toute seule chez les élèves, même maison fermée, jusqu'à demain matin.">▶ Mettre en direct</button>
+        ${programmee || `<button type="button" class="pc-clore" data-programmer="${esc(classe.id)}"
+            title="Elle se mettra en direct toute seule à l'heure choisie, par exemple demain à 8 h 30.">⏰ à une heure…</button>`}</div>`;
+}
+
+/** « demain à 8 h 30 », « aujourd'hui à 14 h », « jeudi 19 à 10 h 05 ». */
+export function direQuand(secondes, maintenant = Date.now()) {
+    const d = new Date(Number(secondes) * 1000);
+    const minuit = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const ecart = Math.round((minuit(d) - minuit(new Date(maintenant))) / 86400000);
+    const h = `${d.getHours()} h${d.getMinutes() ? ' ' + String(d.getMinutes()).padStart(2, '0') : ''}`;
+    if (ecart === 0) return `aujourd'hui à ${h}`;
+    if (ecart === 1) return `demain à ${h}`;
+    const jour = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][d.getDay()];
+    return `${jour} ${d.getDate()} à ${h}`;
+}
+
+/**
+ * L'HEURE QU'ON PROPOSE : demain 8 h 30 — la première heure de cours, le cas
+ * que Rémy a décrit. Il la change d'un geste s'il veut une autre heure.
+ */
+function proposerUneHeure(maintenant = new Date()) {
+    const d = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + 1, 8, 30);
+    const deux = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}T08:30`;
 }
 
 async function elevesDeLaClasse(classe) {
@@ -578,7 +612,12 @@ export async function ouvrirPanneauClasses(parcours, onChange) {
     // UNE COPIE, PARCE QU'ON LA RÉÉCRIT SUR PLACE APRÈS UN « Réessayer » :
     // `lireClasses` rend son propre souvenir, et le vider ici le viderait
     // pour toute l'application.
-    const classes = [...(await lireClasses())];
+    // FRAÎCHES À CHAQUE OUVERTURE (remarque 222) : le panneau dit maintenant
+    // quelle séance est en direct et si la maison est fermée. Un souvenir de
+    // quinze secondes aurait dit « rien en direct » juste après qu'on a imposé
+    // une séance depuis Mes classes — MESURÉ, tools/sondeDonnerProgrammer.mjs :
+    // la confirmation de remplacement ne venait pas.
+    const classes = [...(await lireClasses({ fraiches: true }))];
     let seances = await lireSeances();
     // QUI L'A DÉJÀ — demandé au serveur, pas deviné du navigateur. Le
     // professeur a pu donner ce parcours depuis un autre poste ; son stock
@@ -1022,17 +1061,79 @@ export async function ouvrirPanneauClasses(parcours, onChange) {
             b.onclick = async () => {
                 const classe = classes.find(c => String(c.id) === b.dataset.enDirect);
                 if (!classe || !sourceId) return;
-                b.disabled = true;
-                const { imposerLaSeance } = await import('../core/espaceProf.js');
-                const r = await imposerLaSeance(classe.id, sourceId, false);
-                if (r && r.erreur) {
-                    b.disabled = false;
-                    showToast(`${classe.nom} : pas mise en direct — ${r.erreur}`, 'error');
+                const mettre = async () => {
+                    b.disabled = true;
+                    const { imposerLaSeance } = await import('../core/espaceProf.js');
+                    const r = await imposerLaSeance(classe.id, sourceId, false);
+                    if (r && r.erreur) {
+                        b.disabled = false;
+                        showToast(`${classe.nom} : pas mise en direct — ${r.erreur}`, 'error');
+                        return;
+                    }
+                    classe.imposee = String(sourceId);
+                    classe.imposeeNom = parcours.name || '';
+                    oublierLesClasses();
+                    showToast(`${classe.nom} : en direct. Elle s'ouvre toute seule chez les élèves, jusqu'à demain matin.`, 'success');
+                    dessiner();
+                };
+                // REMPLACER UNE SÉANCE EN DIRECT SE DEMANDE (remarque 222).
+                // Rémy : « oui » à « une petite confirmation éviterait une
+                // erreur en pleine heure » — un clic de trop, et les élèves
+                // qui travaillaient sur « Relatifs » se retrouvent ailleurs.
+                if (classe.imposee && classe.imposee !== String(sourceId)) {
+                    showConfirm(`${esc(classe.nom)} est en direct sur « ${esc(classe.imposeeNom || 'une autre séance')} ». `
+                        + `La remplacer par « ${esc(parcours.name || 'ce parcours')} » ?`,
+                        mettre, { bouton: 'Remplacer', doux: true });
                     return;
                 }
-                classe.imposee = String(sourceId);
+                await mettre();
+            };
+        });
+
+        // ⏰ PROGRAMMER LA MISE EN DIRECT (remarque 222) : « mettre en direct
+        // demain à 8 h 30 ». Une heure, séance par séance — pas d'emploi du temps.
+        panel.querySelectorAll('[data-programmer]').forEach(b => {
+            b.onclick = () => {
+                const classe = classes.find(c => String(c.id) === b.dataset.programmer);
+                if (!classe || !sourceId) return;
+                const m = showModal('Mettre en direct à une heure', `
+                    <div class="pc-prog">
+                        <p>« ${esc(parcours.name || 'Ce parcours')} » se mettra en direct toute seule chez les élèves de ${esc(classe.nom)}, à l'heure choisie, jusqu'au lendemain matin.</p>
+                        <label class="pc-prog-champ">Quand <input type="datetime-local" id="pc-prog-quand" value="${esc(proposerUneHeure())}"></label>
+                        <div class="pc-prog-gestes"><button type="button" class="pc-endirect" data-prog-ok>⏰ Programmer</button></div>
+                    </div>`);
+                const ok = m && m.element && m.element.querySelector('[data-prog-ok]');
+                if (!ok) return;
+                ok.onclick = async () => {
+                    const v = (m.element.querySelector('#pc-prog-quand') || {}).value || '';
+                    const des = Math.round(new Date(v).getTime() / 1000);
+                    if (!v || !Number.isFinite(des) || des * 1000 <= Date.now()) {
+                        showToast('Choisissez une heure à venir.', 'error');
+                        return;
+                    }
+                    const { programmerLaSeance } = await import('../core/espaceProf.js');
+                    const r = await programmerLaSeance(classe.id, sourceId, des, false);
+                    if (r && r.erreur) { showToast(`${classe.nom} : ${r.erreur}`, 'error'); return; }
+                    classe.programmee = String(sourceId);
+                    classe.programmeDes = des;
+                    oublierLesClasses();
+                    m.close();
+                    showToast(`${classe.nom} : en direct ${direQuand(des)}.`, 'success');
+                    dessiner();
+                };
+            };
+        });
+        panel.querySelectorAll('[data-deprogrammer]').forEach(b => {
+            b.onclick = async () => {
+                const classe = classes.find(c => String(c.id) === b.dataset.deprogrammer);
+                if (!classe) return;
+                const { programmerLaSeance } = await import('../core/espaceProf.js');
+                const r = await programmerLaSeance(classe.id, '', 0, false);
+                if (r && r.erreur) { showToast(`${classe.nom} : ${r.erreur}`, 'error'); return; }
+                classe.programmee = '';
+                classe.programmeDes = 0;
                 oublierLesClasses();
-                showToast(`${classe.nom} : en direct. Elle s'ouvre toute seule chez les élèves, jusqu'à demain matin.`, 'success');
+                showToast(`${classe.nom} : programmation annulée.`, 'info');
                 dessiner();
             };
         });

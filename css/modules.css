@@ -22483,9 +22483,16 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
    Elle est en colonne, comme le vrai jeu (voir .re-apercu-toile). */
 .vap-vivant { display: flex; flex-direction: column; gap: 8px; }
 .vap-cadre {
-    position: relative; overflow: hidden; height: 230px;
-    border: 1px solid var(--border); border-radius: 12px; background: var(--bg-app);
+    position: relative; overflow: hidden; height: 230px; box-sizing: content-box; margin: 0 auto;
+    border: 1px solid var(--border); border-radius: 12px; background: var(--bg-app); cursor: zoom-in;
 }
+/* LE CONTOUR DE L'APPAREIL CHOISI (remarque 222) — « en petit, on met bien le
+   device ». Un moniteur à pied, une tablette, un téléphone : l'écran réduit
+   est dedans, à ses proportions. */
+.vap-cadre[data-appareil="desktop"] { border: 8px solid #1f2937; border-radius: 10px; }
+.vap-cadre[data-appareil="tablet"] { border: 11px solid #1f2937; border-radius: 18px; }
+.vap-cadre[data-appareil="mobile"] { border: 8px solid #1f2937; border-top-width: 14px; border-bottom-width: 14px; border-radius: 22px; }
+.vap-cadre:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 /* LA TOILE EST UN VRAI ÉCRAN (1024 × 640 sur ordinateur), réduit d'un bloc par
    le script : elle porte `.canvas-area`, la boîte du vrai jeu, qui dispose
    l'exercice selon SA taille. Rien ne s'y clique : on regarde. */

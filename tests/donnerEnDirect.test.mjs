@@ -27,7 +27,7 @@ test('une classe cochée offre « Mettre en direct », par la route qui impose',
 
 test('les exports sont sous « Exporter ▾ », dans l\'en-tête de tous les onglets', () => {
     const barre = EC.slice(EC.indexOf('const barre = `<div class="ec-bilan-tete">'));
-    assert.match(barre.slice(0, 1200), /<\/nav>\$\{barreDuBilanHtml\(\)\}<\/div>/);
+    assert.match(barre.slice(0, 1200), /<\/nav>\$\{barreDuBilanHtml\(quel\)\}<\/div>/);
     assert.match(EC, /<details class="ec-exporter">/);
     for (const c of ['data-bilan-pdf', 'data-bilan-csv', 'data-feuilles-reprise', 'data-feuilles-parents']) {
         assert.match(EC, new RegExp(`class="ec-exporter-choix" role="menuitem" ${c}`), c);
@@ -45,4 +45,40 @@ test('la barre du haut du professeur, au téléphone, tient sur deux rangées', 
     // il partage la ligne avec les icônes (153 px → 103 px mesurés à 390).
     const CSS = sansCommentaires(readFileSync('css/ui.css', 'utf8'));
     assert.match(CSS, /body\.mobile-view\.teacher-mode #top-navbar \.nav-left \{ flex: 1 1 0; min-width: 0;/);
+});
+
+// ── REMARQUE 222 : REMPLACER SE DEMANDE, LA MAISON FERMÉE SE DIT, L'HEURE SE PROGRAMME
+test('remplacer une séance en direct demande confirmation, en la nommant', () => {
+    assert.match(PC, /if \(classe\.imposee && classe\.imposee !== String\(sourceId\)\) \{\s*showConfirm\(/);
+    assert.match(PC, /classe\.imposeeNom/);
+    assert.match(DS, /imposeeNom: c\.seance_imposee/);
+});
+
+test('maison fermée sans rien en direct : l\'alerte est dans le panneau', () => {
+    assert.match(PC, /classe\.maisonFermee && !classe\.imposee/);
+    assert.match(DS, /maisonFermee: !!Number\(c\.hors_seance\)/);
+});
+
+test('le panneau relit les classes à chaque ouverture', () => {
+    assert.match(PC, /const classes = \[\.\.\.\(await lireClasses\(\{ fraiches: true \}\)\)\];/);
+});
+
+test('programmer : le geste, l\'heure dite, et l\'annulation', async () => {
+    assert.match(PC, /programmerLaSeance\(classe\.id, sourceId, des, false\)/);
+    assert.match(PC, /programmerLaSeance\(classe\.id, '', 0, false\)/);
+    const { direQuand } = await import('../js/ui/parcoursClasses.js').catch(() => ({}));
+    if (direQuand) {
+        const maintenant = new Date(2026, 11, 17, 10, 0).getTime();
+        assert.equal(direQuand(new Date(2026, 11, 18, 8, 30).getTime() / 1000, maintenant), 'demain à 8 h 30');
+        assert.equal(direQuand(new Date(2026, 11, 17, 14, 0).getTime() / 1000, maintenant), 'aujourd\'hui à 14 h');
+    }
+});
+
+test('au téléphone, l\'étoile du professeur passe dans ⋯, et l\'en-tête de classe se replie', () => {
+    const HTML = readFileSync('index.html', 'utf8');
+    const CSS = sansCommentaires(readFileSync('css/ui.css', 'utf8'));
+    assert.match(HTML, /id="btn-score-menu" class="nav-menu-item nav-menu-item--tel teacher-only"/);
+    assert.match(CSS, /body\.mobile-view\.teacher-mode #top-navbar #btn-score \{ display: none; \}/);
+    assert.match(EC, /zone\.classList\.toggle\('ec-defile', replie\);/);
+    assert.match(CSS, /body\.mobile-view #zone-classe\.ec-defile \.clt-sous \{ display: none; \}/);
 });
