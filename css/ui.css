@@ -7205,6 +7205,13 @@ body.classe-ouverte #bottom-nav { display: none !important; }
 .plct-reste { font-weight: 700; color: var(--warning-texte) !important; font-variant-numeric: tabular-nums; }
 /* « CLIQUE AU HASARD », à côté du prénom (remarque 165) : la teinte de
    l'avertissement, plus discrète que l'alarme rouge — on garde un œil. */
+/* LES SORTIES DE PAGE (remarque 225) : la même forme que « clique au hasard »,
+   en gris — c'est un indice à aller voir, pas une alerte. */
+.ec-sorties {
+    display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle;
+    color: var(--text-muted); background: color-mix(in srgb, var(--text-muted) 14%, transparent);
+}
 .ec-hasard {
     display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
     font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle;

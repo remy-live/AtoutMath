@@ -191,6 +191,12 @@ function runsOf(array $events): array
                 $ensure($runId);
                 $runs[$runId]['pauses'][] = (int) $e['ts'];
                 break;
+            case 'sortie_page':
+                // UNE SORTIE DE PAGE (remarque 225) : miroir de computeRuns.
+                if (!$runId) break;
+                $ensure($runId);
+                $runs[$runId]['sorties'][] = max(0, (int) ($p['ms'] ?? 0));
+                break;
         }
     }
 
@@ -529,6 +535,9 @@ function avancementDeRun(?array $run, ?int $maintenant = null): ?array
         // Les pauses de lecture (remarque 165) : combien, et la dernière.
         'pauses'    => count($run['pauses'] ?? []),
         'dernierePause' => ($run['pauses'] ?? []) ? max($run['pauses']) : null,
+        // Les sorties de page (remarque 225) : combien, et combien de secondes.
+        'sorties'   => count($run['sorties'] ?? []),
+        'horsPage'  => (int) round(array_sum($run['sorties'] ?? []) / 1000),
         // Une case par étape du plan, pour la grille du direct (remarque 162).
         'cases'     => casesDeRunPhp($run, $plan, $enTrain, $enCours, $poseesIci, $justesIci, $maintenant),
         'questions' => $questions,

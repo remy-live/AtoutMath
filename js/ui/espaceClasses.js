@@ -91,6 +91,19 @@ import {
 import { colonnesDeLaGrille, seuilsDesEtapes, clignote, caseDe, finisDeLaColonne,
     cleDeCase, direSecondes, etapeDeLaClasse, fenetreDeLaGrille } from '../core/grilleDuDirect.js';
 import { cliqueAuHasard, direLesHasards } from '../core/clicsAuHasard.js';
+import { direLesSorties } from '../core/sortiesDePage.js';
+
+/**
+ * « ↗ 3 SORTIES », À CÔTÉ DU PRÉNOM — remarque 225, quand « Mode & barème »
+ * l'a demandé. La marque dit le nombre ; la bulle, la durée et la réserve :
+ * un indice, pas une preuve.
+ */
+function marqueSorties(e) {
+    const av = e && e.avancement;
+    const dit = av && direLesSorties(av.sorties, av.horsPage);
+    return dit ? `<span class="ec-sorties" title="${esc(dit)} pendant cette séance. Un indice, pas une preuve : une notification ou une tablette en veille comptent aussi.">↗ ${
+        Number(av.sorties)} sortie${Number(av.sorties) > 1 ? 's' : ''}</span>` : '';
+}
 
 /**
  * « CLIQUE AU HASARD », À CÔTÉ DU PRÉNOM — remarque 165.
@@ -1591,7 +1604,7 @@ function rangHtml(e, maintenant) {
                  donc là où l oeil arrive. (Pas de guillemet oblique ici : ce
                  commentaire est DANS un gabarit.) -->
             ${aFini(e) ? '<span class="ec-fini">a fini</span>' : ''}
-            ${marqueHasard(e, maintenant)}
+            ${marqueHasard(e, maintenant)}${marqueSorties(e)}
             <span class="ec-rang-quand">${esc(depuis(e.vu, maintenant))}</span>
         </div>
         <div class="ec-rang-quoi">
@@ -2045,7 +2058,7 @@ function grilleHtml(eleves, maintenant, imposePathId) {
                 <button type="button" class="grd-prenom" data-fiche="${esc(e.id)}"
                     aria-expanded="${vue.fiche === e.id ? 'true' : 'false'}"
                     title="Voir où en est ${esc(e.prenom)}">${esc(e.prenom)}</button>
-                ${marqueHasard(e, maintenant)}
+                ${marqueHasard(e, maintenant)}${marqueSorties(e)}
             </th>${cases}</tr>`;
         return html + bulleDeCase(e, g, maintenant, n) + (vue.fiche === e.id
             ? `<tr class="grd-depli"><td colspan="${n + 1}">${ficheHtml(e, maintenant)}</td></tr>` : '');

@@ -9753,3 +9753,10 @@ deux** — 19 novembre
 - *Ce qui a coûté* — deux épreuves rouges sur du CSS sain. `sansCommentaires` suit les chaînes du JavaScript : l'apostrophe d'un commentaire CSS (« l'élève ») ouvre pour elle une chaîne, et la règle d'après disparaît du texte lu.
 - *Combien de fois* — I
 - *Ce qui manque* — que `sansCommentaires` reconnaisse une feuille (`.css`) et n'y retire que les `/* … */`, ou qu'une `sansCommentairesCss` existe dans `tests/helpers.mjs`.
+
+## Un onglet passé derrière reste « visible » dans le Chromium des sondes — 17 décembre
+
+- *Ce que je voulais faire* — mesurer les sorties de page de l'élève (remarque 225) par un vrai changement d'onglet.
+- *Ce qui a coûté* — un autre onglet ouvert et mis devant (`bringToFront`) laisse `document.visibilityState` à « visible » : sans écran, Chromium ne cache rien. La sonde doit annoncer elle-même la page cachée.
+- *Combien de fois* — I
+- *Ce qui manque* — un `e.quitterLaPage(ms)` dans la sonde de l'élève, qui annonce `hidden` puis `visible` comme le ferait une tablette.

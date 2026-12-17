@@ -118,6 +118,14 @@ export function defaultPolicy() {
         // parcours enregistré avant lui reçoit donc la valeur de son mode, et
         // `compact` (core/shortcodes.js) n'émet que les écarts au mode.
         robot: false,
+        // PRÉVENIR LE PROFESSEUR QUAND L'ÉLÈVE QUITTE LA PAGE (remarque 225).
+        //
+        // Rémy : « tu le mets en option ». Éteint partout par défaut : en
+        // entraînement, relire sa leçon dans un autre onglet n'est pas une
+        // faute, et c'est au professeur de dire quand cela compte. Un parcours
+        // d'avant ce réglage reçoit `false` et n'émet rien de plus : son
+        // empreinte ne bouge pas. Voir core/sortiesDePage.js.
+        surveillerOnglet: false,
         allowRetryStep: true,   // réessayer une étape ratée
         pointsPerItem: 10,
         hintPenalty: 0.25,      // part de points perdue par aide utilisée
@@ -286,6 +294,14 @@ export function isApprentissage(policy) {
 /** Libellé court affiché à l'élève avant de démarrer. */
 export function describePolicy(policy) {
     const p = resolvePolicy(policy);
+    // LES SORTIES DE PAGE SE DISENT DÈS LE DÉPART (remarque 225) : cette
+    // phrase est celle que l'élève lit sur la carte de sa séance, avant de
+    // commencer. Impersonnelle comme les autres — le professeur la lit aussi.
+    const sorties = p.surveillerOnglet ? ' Quitter la page ou changer d\'onglet est signalé au professeur.' : '';
+    return regleDuMode(p) + sorties;
+}
+
+function regleDuMode(p) {
     if (isEvaluation(p)) {
         const note = p.grading && p.grading.scale ? ` Noté sur ${p.grading.scale}.` : '';
         // UN DROIT QU'ON N'ANNONCE PAS EST UN DROIT QUE PERSONNE N'EXERCE.

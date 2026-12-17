@@ -4908,6 +4908,13 @@ export function renderPolicyEditor(path, onChange, containerId = 'builder-policy
             <input type="checkbox" id="cfg-robot" ${p.robot === false ? '' : 'checked'}>
             Permettre à l'élève de regarder le robot faire l'exercice
         </label>
+        <!-- LES SORTIES DE PAGE. Remy, remarque 225 : « tu le mets en option ».
+             Eteint par defaut ; l'eleve est prevenu au depart de la seance. -->
+        <label class="cfg-check">
+            <input type="checkbox" id="cfg-sorties" ${p.surveillerOnglet ? 'checked' : ''}>
+            Me prévenir quand l'élève change d'onglet ou quitte la page
+        </label>
+        <p class="cfg-help">L'élève en est averti dès le départ. Le direct dit combien de fois et combien de temps — un indice, pas une preuve : une notification ou une tablette en veille comptent aussi.</p>
 
         <div class="cfg-group ${isEval ? '' : 'cfg-group--muted'}">
             <div class="cfg-group-title">Barème</div>
@@ -5003,6 +5010,7 @@ export function renderPolicyEditor(path, onChange, containerId = 'builder-policy
             presentation: (document.getElementById('cfg-presentation') || {}).value || base.presentation,
             decor: (document.getElementById('cfg-decor') || {}).value || base.decor,
             robot: !!(document.getElementById('cfg-robot') || {}).checked,
+            surveillerOnglet: !!(document.getElementById('cfg-sorties') || {}).checked,
             // Ce que l'ordinateur fait après chaque réponse. `resolvePolicy`
             // en déduira `showCorrection` : c'est le mot qui commande.
             correction: (document.getElementById('cfg-correction') || {}).value || base.correction,

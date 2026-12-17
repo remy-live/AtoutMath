@@ -42,6 +42,10 @@ export const EventTypes = {
     // Charge utile : { runId, pathId, stepId, exerciseId }. Le direct la lit pour
     // le dire au professeur.
     PAUSE_LECTURE: 'pause_lecture',
+    // L'ÉLÈVE A QUITTÉ LA PAGE (remarque 225), quand le professeur l'a demandé
+    // dans « Mode & barème ». Charge utile : { runId, pathId, ms } — la durée,
+    // deux secondes au moins (voir core/sortiesDePage.js).
+    SORTIE_PAGE: 'sortie_page',
     STEP_COMPLETED: 'step_completed',
     TIME_SPENT: 'time_spent',
     BADGE_GRANTED: 'badge_granted',

@@ -49,6 +49,7 @@ import {
 } from './seanceDistante.js';
 import { majFilSeance, cacherFilSeance } from '../ui/filSeance.js';
 import { guetteur, noterReponse, PAUSE_S } from './clicsAuHasard.js';
+import { surveillerLesSorties, arreterLesSorties } from './sortiesDePage.js';
 
 // --- LE RÉGIME DU ✓ ET DU ✗ : UNE CASE COCHÉE, PAS UN AUTOMATE ----------------
 //
@@ -330,6 +331,17 @@ export class Runner {
 
         if (this.missing.length) {
             console.warn('[runner] étapes ignorées, exercice introuvable :', this.missing);
+        }
+
+        // LES SORTIES DE PAGE (remarque 225), quand le professeur les a
+        // demandées : chaque sortie de deux secondes au moins part au journal,
+        // que le direct lit. L'élève en est prévenu AVANT de commencer.
+        if (!this.sansTrace && this.isStudentPath && this.policy.surveillerOnglet) {
+            surveillerLesSorties({
+                runId: this.runId, pathId: this.path.id,
+                noter: (p) => journal.emit(EventTypes.SORTIE_PAGE, p)
+            });
+            this.prevenirDesSorties();
         }
 
         this.showLayer();
@@ -955,6 +967,26 @@ export class Runner {
                 runId: this.runId, solved: 0, required: 0, questions: 0, passed: true
             });
         }
+    }
+
+    /**
+     * L'ÉLÈVE EST PRÉVENU DÈS LE DÉPART (remarque 225) — une fois par séance
+     * et par jour : la phrase de Rémy, dite à l'élève avant la première
+     * question. Une surveillance qu'on ne dit pas n'est pas honnête.
+     */
+    prevenirDesSorties() {
+        const cle = `atoutmath.prevenuSorties.${this.path.id}`;
+        try { if (sessionStorage.getItem(cle)) return; sessionStorage.setItem(cle, '1'); }
+        catch (e) { /* navigation privée : on prévient à chaque fois */ }
+        import('../ui/modal.js').then(({ showModal }) => {
+            const m = showModal('Avant de commencer', `
+                <p class="sorties-avis">👀 Si tu changes d'onglet ou quittes cette page pendant la séance, ton professeur le verra.</p>
+                <p style="text-align:center;margin:16px 0 0">
+                    <button type="button" class="btn-toggle active" data-sorties-compris>J'ai compris</button></p>`,
+            { width: '440px' });
+            const b = document.querySelector('[data-sorties-compris]');
+            if (b) { b.focus(); b.onclick = () => (m && m.close ? m.close() : b.closest('.modal-overlay')?.remove()); }
+        }).catch(() => { /* sans fenêtre, la séance continue */ });
     }
 
     /**
@@ -3048,6 +3080,8 @@ export class Runner {
      */
     finish(aborted = false, { bilanQuandMeme = '', arrete = null } = {}) {
         this.teardownStep();
+        // La séance finie, on ne regarde plus où est l'élève.
+        arreterLesSorties();
         // L'ÉCOUTE MEURT AVEC LE PARCOURS. Un runner fini qui écoute encore
         // rallumerait un bouton dans une page où il n'y a plus d'étape — et
         // dix parcours joués dans l'heure en laisseraient dix.

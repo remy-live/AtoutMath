@@ -189,7 +189,9 @@ export function computeRuns(events) {
                 dejaFaites: [],
                 attempts: [], steps: [], aborted: false,
                 // LES PAUSES DE LECTURE (remarque 165) : leurs instants.
-                pauses: []
+                pauses: [],
+                // LES SORTIES DE PAGE (remarque 225) : leurs durées, en ms.
+                sorties: []
             });
         }
         return runs.get(runId);
@@ -221,6 +223,8 @@ export function computeRuns(events) {
             ensure(p.runId).steps.push({ ...p, ts: e.ts });
         } else if (e.type === A.PAUSE_LECTURE && p.runId) {
             ensure(p.runId).pauses.push(e.ts);
+        } else if (e.type === A.SORTIE_PAGE && p.runId) {
+            ensure(p.runId).sorties.push(Math.max(0, Number(p.ms) || 0));
         }
         // L'INDICE N'EST PLUS ACCROCHÉ À LA DERNIÈRE TENTATIVE DU RUN.
         //

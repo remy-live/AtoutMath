@@ -865,7 +865,10 @@ const CLES_POLITIQUE = {
     // ET LE ROBOT (remarque 121). Un parcours d'avant ce réglage n'a pas le
     // champ : il reçoit la valeur de son mode, n'émet rien, et son empreinte
     // ne bouge pas.
-    robot: 'rb'
+    robot: 'rb',
+    // ET LES SORTIES DE PAGE (remarque 225) : éteintes dans tous les modes,
+    // un parcours qui ne les allume pas n'émet rien de plus.
+    surveillerOnglet: 'so'
 };
 const CLES_BAREME = {
     scale: 's', rule: 'r', penalties: 'p', arrondi: 'a',

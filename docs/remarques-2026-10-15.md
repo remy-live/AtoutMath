@@ -16637,3 +16637,24 @@ Mesuré au navigateur (tools/sondeRetouches224.mjs, 1440 px) :
 - nom du parcours : 361 px de texte dans 361 px de champ ;
 - l'étape 12 hors de la liste, puis l'aperçu redessiné : elle revient en vue ; avec l'ancien builder.js, elle restait cachée (tools/avantApres.mjs) ;
 - « ● En direct Relatifs », « Bonjour Rémy ! », maison ouverte en vert, « Modifier » dans la rangée des réglages, opacité de « Les élèves » : 1 ; 0 erreur de page.
+
+## 225. Prévenir le professeur quand l'élève quitte la page — 17 décembre
+
+> « j'ai eu cela : L'élève est prévenu dès le départ : s'il change d'onglet ou quitte la page, son enseignant le verra. C'est possible ça ? » — puis, les limites dites : « tu le mets en option ».
+
+**Le réglage.** Dans « Mode & barème », sous le robot : « Me prévenir quand l'élève change d'onglet ou quitte la page ». Éteint par défaut, dans les trois modes ; il voyage avec la séance (code court `so`), et un parcours qui ne l'allume pas garde son empreinte.
+
+**Chez l'élève.**
+- La carte de la séance le dit avant tout : « Quitter la page ou changer d'onglet est signalé au professeur. »
+- Au lancement, une fenêtre : « 👀 Si tu changes d'onglet ou quittes cette page pendant la séance, ton professeur le verra. » — « J'ai compris ». Une fois par séance et par jour.
+- Chaque sortie de deux secondes au moins (page cachée, ou fenêtre qui perd la main) part au journal avec sa durée (`sortie_page`, js/core/sortiesDePage.js). Une page fermée ou rechargée pendant la séance compte au retour.
+
+**Dans le direct.** « ↗ 2 sorties » à côté du prénom (liste et grille) ; la bulle : « 2 sorties · 1 min 40 hors de la page pendant cette séance. Un indice, pas une preuve : une notification ou une tablette en veille comptent aussi. » Le compte suit le chemin des pauses de lecture (remarque 165) : journal → projections (JS et PHP) → avancement → direct.
+
+**Les limites, dites aussi dans le réglage.** On sait qu'il est sorti, jamais ce qu'il a fait ailleurs ; ni un téléphone sous la table ni une seconde fenêtre regardée sans clic ne se voient.
+
+Mesuré au navigateur (tools/sondeSortiesDePage.mjs), élève par sa porte :
+- avec l'option : la carte le dit, l'avertissement s'ouvre au départ, une sortie de 3,2 s est notée (3204 ms), une de 0,6 s ne l'est pas ; le direct montre « ↗ 1 sortie » ;
+- sans l'option : rien sur la carte, pas d'avertissement, aucune marque ;
+- la sortie est ANNONCÉE à la page comme le fait le navigateur (`visibilitychange`) : Chromium sans écran laisse un onglet « visible » même quand un autre passe devant (mesuré) ;
+- 0 erreur de page.

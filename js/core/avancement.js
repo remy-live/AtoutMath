@@ -382,6 +382,9 @@ export function avancementDuRun(run, maintenant = Date.now()) {
         // LES PAUSES DE LECTURE (remarque 165) : combien, et la dernière.
         pauses: (run.pauses || []).length,
         dernierePause: (run.pauses || []).reduce((m, t) => Math.max(m, t || 0), 0) || null,
+        // LES SORTIES DE PAGE (remarque 225) : combien, et combien de secondes.
+        sorties: (run.sorties || []).length,
+        horsPage: Math.round((run.sorties || []).reduce((s, ms) => s + (Number(ms) || 0), 0) / 1000),
         // UNE CASE PAR ÉTAPE DU PLAN, pour la grille du direct (remarque 162).
         cases: casesDuRun(run, plan, enTrain, enCoursVraiment, poseesIci, justesIci, maintenant),
         questions, prevues, justes,
