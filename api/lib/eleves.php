@@ -73,7 +73,7 @@ function sortDeLaLigne(array $l, string $classeId, string $profId): array
     //     créer un second élève qui n'aurait fait aucun exercice.
     $s = db()->prepare(
         'SELECT id, first_name, login, login_key FROM students
-          WHERE class_id = ? AND first_name_key = ? LIMIT 1'
+          WHERE class_id = ? AND first_name_key = ? AND est_test = 0 LIMIT 1'
     );
     $s->execute([$classeId, empreintePrenom($l['nom'])]);
     $parPrenom = $s->fetchAll()[0] ?? null;
@@ -207,7 +207,7 @@ function travauxDeLaClasse(string $classeId): array
 {
     $s = db()->prepare(
         "SELECT student_id, type, payload FROM events
-          WHERE student_id IN (SELECT id FROM students WHERE class_id = ?)
+          WHERE student_id IN (SELECT id FROM students WHERE class_id = ? AND est_test = 0)
             AND type IN ('run_started', 'step_completed', 'run_finished')
           ORDER BY ts ASC"
     );
@@ -290,9 +290,11 @@ function phraseDImport(array $b): string
  * Le tri se fait APRÈS déchiffrement : `ORDER BY` sur du texte chiffré trierait
  * des vecteurs d'initialisation tirés au hasard.
  */
-function elevesDeLaClasse(string $classeId): array
+function elevesDeLaClasse(string $classeId, bool $avecTest = false): array
 {
-    $s = db()->prepare('SELECT * FROM students WHERE class_id = ?');
+    // L'ÉLÈVE TEST N'EST PAS DE LA CLASSE, sauf pour le direct qui le demande
+    // (remarque 227) : la liste, les billets, les bilans ne le voient pas.
+    $s = db()->prepare('SELECT * FROM students WHERE class_id = ?' . ($avecTest ? '' : ' AND est_test = 0'));
     $s->execute([$classeId]);
     return trierParPrenom(array_map(function ($e) {
         $e['first_name'] = dechiffrer($e['first_name']);
@@ -473,7 +475,7 @@ function nouveauCodePourEleve(string $eleveId, string $classeId, string $choisi 
 function refaireLesCodes(string $classeId, string $commun = ''): int
 {
     $s = db()->prepare(
-        'SELECT id FROM students WHERE class_id = ? AND login_key IS NOT NULL AND login_key <> \'\''
+        'SELECT id FROM students WHERE class_id = ? AND est_test = 0 AND login_key IS NOT NULL AND login_key <> \'\''
     );
     $s->execute([$classeId]);
     $tous = $s->fetchAll();

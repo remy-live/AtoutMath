@@ -115,7 +115,7 @@ function handleCartes(): void
         $q = db()->prepare(
             "SELECT s.id, s.first_name,
                     (SELECT COUNT(*) FROM cartes c WHERE c.student_id = s.id AND c.carte_id = ?) n
-               FROM students s WHERE s.class_id = ? AND s.id <> ?"
+               FROM students s WHERE s.class_id = ? AND s.id <> ? AND s.est_test = 0"
         );
         $q->execute([$carte, $eleve['class_id'], $eleve['id']]);
         $amis = array_map(fn ($l) => ['id' => $l['id'], 'prenom' => (string) dechiffrer($l['first_name']),

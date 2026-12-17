@@ -660,6 +660,12 @@ function lesTablesDuSchema(bool $sqlite): array
         -- LA RAISON : un trouble dys est une donnée de santé, et le logiciel
         -- n'a pas à la connaître.
         temps_majore $txtNull,
+        -- L'ÉLÈVE TEST DE LA CLASSE (remarque 227). Rémy : « un élève test par
+        -- classe, la possibilité de voir ce que voit l'élève d'une classe ». Un
+        -- par classe, créé à la demande du professeur ; il voit tout ce que
+        -- la classe voit, apparaît au direct marqué « test », et ne compte
+        -- NULLE PART : ni effectif, ni bilan, ni billet, ni ligue, ni cartes.
+        est_test     $bool,
         created_at   $date,
         last_seen_at $dateN,
         FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE";

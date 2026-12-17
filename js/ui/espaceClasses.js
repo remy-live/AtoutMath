@@ -1272,6 +1272,17 @@ function classeHtml() {
         <button type="button" class="ec-retour" data-retour aria-label="Revenir à mes classes">←</button>
         <h1 class="ec-titre clt-nom">${esc(info.name || c.name)}</h1>
         <p class="ec-sous clt-sous">${sous}</p>` + messageHtml() + `
+    <!-- VOIR COMME UN ELEVE DE LA CLASSE (remarque 227) : l'eleve test,
+         en ecran flottant, en plein ecran ou dans une fenetre. -->
+    <details class="ec-voir-eleve">
+        <summary title="Ouvrir l'espace de l'élève test de cette classe : ce que voit un élève, avec les vrais réglages de la classe.">👁 Voir comme un élève</summary>
+        <div class="ec-voir-eleve-menu" role="menu">
+            <button type="button" role="menuitem" data-eleve-test="flottant">🪟 Écran flottant <small>se déplace, se redimensionne, reste à l'écran</small></button>
+            <button type="button" role="menuitem" data-eleve-test="plein">⤢ Plein écran ici</button>
+            <button type="button" role="menuitem" data-eleve-test="fenetre">↗ Dans une nouvelle fenêtre</button>
+            <button type="button" role="menuitem" data-eleve-test="remettre">↺ Remettre l'élève test à zéro</button>
+        </div>
+    </details>
     <nav class="ec-onglets">
         ${onglet('direct', 'Le direct')}
         ${onglet('seances', 'Les séances')}
@@ -1452,7 +1463,7 @@ function directHtml() {
     ${reglage}
     ${enGrille ? grilleHtml(eleves, maintenant, info.impose_path_id || null) : enTuiles ? murHtml() : `<div class="ec-rangs">
         ${trieurDuDirect(ordreDuDirect)(eleves, maintenant, { enPause: classeEnPause() })
-            .map(v => rangHtml(v.eleve, maintenant)).join('')}
+            .map(v => rangHtml(v.eleve, maintenant)).join('')}${rangDeLEleveTest(maintenant)}
     </div>`}
     ${barreDesChoisisHtml()}
     </div>`;
@@ -1558,6 +1569,16 @@ function avanceHtml(av, quand, maintenant, ici = true) {
  * UNE SEULE FICHE À LA FOIS, pour la même raison : trois fiches ouvertes, et la
  * liste des élèves ne tient plus à l'écran.
  */
+/** La rangée de l'élève test, à la fin du direct en lignes (remarque 227). */
+function rangDeLEleveTest(maintenant) {
+    const t = vue.direct && vue.direct.eleveTest;
+    return t ? rangHtml(t, maintenant) : '';
+}
+
+/** « test », à côté du prénom de l'élève test — partout où il apparaît. */
+const marqueTest = (e) => (e && e.test
+    ? '<span class="ec-test" title="L\'élève test de la classe : il voit ce que voit la classe, et ne compte dans aucun chiffre.">test</span>' : '');
+
 function rangHtml(e, maintenant) {
     const ici = estEnLigne(e.vu, maintenant);
     const v = vigilanceDe(e, maintenant, { enPause: classeEnPause() });
@@ -1624,7 +1645,7 @@ function rangHtml(e, maintenant) {
                  donc là où l oeil arrive. (Pas de guillemet oblique ici : ce
                  commentaire est DANS un gabarit.) -->
             ${aFini(e) ? '<span class="ec-fini">a fini</span>' : ''}
-            ${marqueHasard(e, maintenant)}${marqueSorties(e)}
+            ${marqueHasard(e, maintenant)}${marqueSorties(e)}${marqueTest(e)}
             <span class="ec-rang-quand">${esc(depuis(e.vu, maintenant))}</span>
         </div>
         <div class="ec-rang-quoi">
@@ -2078,14 +2099,16 @@ function grilleHtml(eleves, maintenant, imposePathId) {
                 <button type="button" class="grd-prenom" data-fiche="${esc(e.id)}"
                     aria-expanded="${vue.fiche === e.id ? 'true' : 'false'}"
                     title="Voir où en est ${esc(e.prenom)}">${esc(e.prenom)}</button>
-                ${marqueHasard(e, maintenant)}${marqueSorties(e)}
+                ${marqueHasard(e, maintenant)}${marqueSorties(e)}${marqueTest(e)}
             </th>${cases}</tr>`;
         return html + bulleDeCase(e, g, maintenant, n) + (vue.fiche === e.id
             ? `<tr class="grd-depli"><td colspan="${n + 1}">${ficheHtml(e, maintenant)}</td></tr>` : '');
     };
 
     const rangs = trieurDuDirect(ordreDuDirect)(g.sur, maintenant, { enPause })
-        .map(x => ligne(x.eleve)).join('');
+        .map(x => ligne(x.eleve)).join('')
+        // L'ÉLÈVE TEST, À LA FIN ET MARQUÉ (remarque 227).
+        + (vue.direct && vue.direct.eleveTest ? ligne(vue.direct.eleveTest) : '');
     const ailleurs = g.ailleurs.map(e => `<tr class="grd-ligne grd-ligne--ailleurs">
         <th scope="row" class="grd-nom"><span class="ec-point${estEnLigne(e.vu, maintenant) ? ' ec-point--vert' : ''}"></span>
             <button type="button" class="grd-prenom" data-fiche="${esc(e.id)}">${esc(e.prenom)}</button></th>
@@ -5859,7 +5882,7 @@ async function brancher(e, redessiner) {
         return;
     }
 
-    const el = e.target.closest('[data-ouvrir], [data-retour], [data-onglet], [data-nouvelle-classe],'
+    const el = e.target.closest('[data-ouvrir], [data-retour], [data-onglet], [data-nouvelle-classe], [data-eleve-test],'
         + '[data-outil-fermer], [data-dir-menu], [data-choisis-rien], [data-choisis-mot], [data-erreur-tableau],'
         // UN CROCHET NEUF DOIT ÊTRE INSCRIT ICI, et l'oublier échoue EN
         // SILENCE : le bouton existe, il a la bonne taille, la bonne
@@ -5930,7 +5953,8 @@ async function brancher(e, redessiner) {
         if (rangs && vue.direct) {
             rangs.innerHTML = trieurDuDirect(ordreDuDirect)(
                 vue.direct.eleves, vue.direct.maintenant, { enPause: classeEnPause() })
-                .map(v => rangHtml(v.eleve, vue.direct.maintenant)).join('');
+                .map(v => rangHtml(v.eleve, vue.direct.maintenant)).join('')
+                + rangDeLEleveTest(vue.direct.maintenant);
         }
         // ET LES DEUX BOUTONS DISENT LEQUEL EST ACTIF : un réglage qu'on ne
         // voit pas est un réglage qu'on reclique.
@@ -6903,6 +6927,26 @@ async function brancher(e, redessiner) {
         if (l.erreur) vue.erreur = l.erreur;
         else { vue.profs = l.professeurs; vue.fondateur = !!l.vousEtesLeFondateur; }
         redessiner();
+        return;
+    }
+
+    // L'ÉLÈVE TEST (remarque 227). Pas d'attente avant d'appeler : la fenêtre
+    // doit s'ouvrir DANS le clic, sans quoi le navigateur la bloque.
+    if (d.eleveTest !== undefined && vue.classe) {
+        const menu = el.closest('details');
+        if (menu) menu.open = false;
+        const classe = { id: vue.classe.id, name: (vue.liste && vue.liste.classe && vue.liste.classe.name) || vue.classe.name || '' };
+        if (d.eleveTest === 'remettre') {
+            showConfirm(`Remettre à zéro l'élève test de ${classe.name} ? Son travail est effacé ; il redécouvre la séance.`, async () => {
+                const { remettreLEleveTest } = await import('../core/espaceProf.js');
+                const { fermerLEcranDeTest } = await import('./ecranEleveTest.js');
+                fermerLEcranDeTest();
+                const r = await remettreLEleveTest(classe.id);
+                showToast(r && !r.erreur ? 'L\'élève test repart de zéro.' : `Échec : ${(r && r.erreur) || 'serveur'}`, r && !r.erreur ? 'success' : 'error');
+            }, { bouton: 'Remettre à zéro' });
+            return;
+        }
+        import('./ecranEleveTest.js').then(m => m.ouvrirLEleveTest(classe, d.eleveTest));
         return;
     }
 

@@ -7207,6 +7207,12 @@ body.classe-ouverte #bottom-nav { display: none !important; }
    l'avertissement, plus discrète que l'alarme rouge — on garde un œil. */
 /* LES SORTIES DE PAGE (remarque 225) : la même forme que « clique au hasard »,
    en gris — c'est un indice à aller voir, pas une alerte. */
+.ec-test {
+    flex: 0 0 auto; align-self: flex-start; width: max-content;
+    display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; vertical-align: middle;
+    color: var(--primary-texte, var(--primary)); border: 1px dashed currentColor;
+}
 .ec-sorties {
     display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
     font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: middle;
@@ -8075,3 +8081,56 @@ body.mobile-view #zone-classe.ec-defile .clt-nom { font-size: 1rem; }
 body.mobile-view #zone-classe.ec-defile .clt-ligne .ec-onglets {
     flex: 1 1 auto; flex-basis: auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none;
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   L'ÉLÈVE TEST (remarque 227) — « Voir comme un élève » dans l'en-tête de la
+   classe, et son écran : flottant (déplaçable par le bandeau, redimensionnable
+   par le coin, il reste à l'écran quand on change de page), ou plein écran.
+   ════════════════════════════════════════════════════════════════════════ */
+.ec-voir-eleve { position: relative; }
+.ec-voir-eleve > summary {
+    list-style: none; cursor: pointer; white-space: nowrap; font-weight: 700; font-size: .9rem;
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--bg-panel); color: var(--primary-texte, var(--primary));
+}
+.ec-voir-eleve > summary::-webkit-details-marker { display: none; }
+.ec-voir-eleve-menu {
+    position: absolute; z-index: 60; top: calc(100% + 6px); right: 0; width: min(320px, 90vw);
+    display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 14px;
+    background: var(--bg-panel); border: 1px solid var(--border); box-shadow: 0 14px 40px rgba(17, 24, 39, .22);
+}
+.ec-voir-eleve-menu button {
+    text-align: left; font: inherit; font-weight: 600; padding: 9px 10px; border-radius: 10px;
+    border: none; background: transparent; color: var(--text-main); cursor: pointer; min-height: 40px;
+}
+.ec-voir-eleve-menu button small { display: block; font-weight: 500; color: var(--text-muted); font-size: .78rem; }
+@media (hover: hover) { .ec-voir-eleve-menu button:hover { background: var(--bg-hover); } }
+
+.evt {
+    position: fixed; z-index: 9990; width: 400px; height: 760px;
+    min-width: 280px; min-height: 320px; max-width: 96vw; max-height: 94vh;
+    display: flex; flex-direction: column; overflow: hidden; resize: both;
+    border-radius: 18px; border: 1px solid var(--border); background: var(--bg-panel);
+    box-shadow: 0 24px 60px rgba(17, 24, 39, .35);
+}
+.evt--plein {
+    inset: 0; width: 100vw !important; height: 100vh !important; max-width: none; max-height: none;
+    border-radius: 0; resize: none;
+}
+.evt-tete {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 8px 6px 14px; cursor: grab; user-select: none; touch-action: none;
+    background: #1e1b4b; color: #fff;
+}
+.evt--plein .evt-tete { cursor: default; }
+.evt.flot--glisse .evt-tete { cursor: grabbing; }
+/* Pendant qu'on le tire, le cadre ne doit pas avaler le pointeur. */
+.evt.flot--glisse .evt-cadre { pointer-events: none; }
+.evt-titre { font-weight: 800; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evt-gestes { display: flex; gap: 4px; flex: 0 0 auto; }
+.evt-btn {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .25);
+    background: rgba(255, 255, 255, .08); color: #fff; font: inherit; font-size: 1rem; cursor: pointer;
+}
+@media (hover: hover) { .evt-btn:hover { background: rgba(255, 255, 255, .2); } }
+.evt-cadre { flex: 1 1 auto; width: 100%; border: 0; background: var(--bg-app); }

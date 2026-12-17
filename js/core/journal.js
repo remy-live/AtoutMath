@@ -315,7 +315,9 @@ export class Journal {
     _ouvrirLeCanal() {
         if (this._canal || typeof BroadcastChannel === 'undefined') return;
         try {
-            this._canal = new BroadcastChannel('atoutmath-journal');
+            // L'espace de l'élève test a son propre canal (remarque 227).
+            const pre = (typeof window !== 'undefined' && window.__ATOUTMATH_PREFIXE) || '';
+            this._canal = new BroadcastChannel(pre + 'atoutmath-journal');
             // Sous Node (les épreuves), un canal ouvert retiendrait le
             // processus pour toujours ; le navigateur n'a pas cette méthode.
             if (typeof this._canal.unref === 'function') this._canal.unref();

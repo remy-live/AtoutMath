@@ -16671,3 +16671,23 @@ Avant : Tout sur papier, Gamma, Beta, Alpha. Après : Gamma, Beta, Alpha, Tout s
 **Les parcours supprimés qui reviennent.** Mesuré (tools/sondeParcoursRessuscite.mjs) : le collège jette un parcours et vide sa corbeille ; la maison, qui l'avait reçu, le gardait pour toujours — le serveur ne le nommait plus nulle part, il ne pouvait donc pas le lui dire. Chaque poste sait ce qu'il a déjà échangé avec le serveur : un parcours qu'il a envoyé et que le serveur n'a plus (ni vivant, ni à la corbeille) a été effacé ailleurs, il l'oublie à son tour. Un parcours jamais envoyé (fait hors ligne) n'est pas touché ; une liste vide au serveur n'efface rien. Avant : encore chez la maison ; après : oublié, « À garder » toujours là.
 
 **Le direct programmé se voit.** La fiche de la classe porte maintenant le direct programmé (`programme`), et il se dit : « ⏰ « Les relatifs » se mettra en direct demain à 8 h 30 » — dans le bandeau du direct, dans Les séances, sur la carte de la classe et sur l'écran « Rien en direct ». Mesuré (tools/sondeDirectProgramme.mjs) aux trois premiers endroits ; 0 erreur de page.
+
+## 227. Un élève test par classe : voir ce que voit l'élève — 17 décembre
+
+> « je sais ce qui manque c'est un élève test par classe, la possibilité de voir ce que voit l'élève d'une classe […] ça peut s'ouvrir en popup ou en plein écran » — puis, au choix de l'ouverture : « Les deux et en plus une sorte d'écran virtuel qui se met au-dessus et qu'on peut redimensionner et qui peut rester sur l'écran ». Au direct : « Oui, marqué « test » ».
+
+**Un vrai élève, qui ne compte nulle part.** Chaque classe a son « Élève-test » (colonne `est_test`), créé à la première demande. Il entre par la vraie porte (`/login`), avec un code que le serveur refait à chaque ouverture : l'ancien ne sert plus. Il est écarté de l'effectif, de la liste, du bilan, de la ligue, des cartes, des équipes, des codes refaits et du rattachement par prénom. Au direct, il paraît en dernier, marqué « test », et ne compte pas dans « en ligne sur 6 ».
+
+**Le professeur reste professeur.** L'espace de l'élève test (`?eleveTest=<classe>`) range tout à part : chaque clé porte son préfixe (rangement, magasin, canal du journal), et « repartir de zéro » n'y vide que les siennes (js/core/espaceEleveTest.js, premier module chargé). Les deux sessions vivent donc dans le même navigateur.
+
+**« 👁 Voir comme un élève »**, dans l'en-tête de la classe, l'ouvre de trois façons :
+- **écran flottant** : au-dessus de tout, déplaçable par sa barre, redimensionnable par son coin ; il garde sa place et sa taille, et RESTE quand on passe dans Préparer ou au direct ;
+- **plein écran**, dans la page (et le flottant y bascule par ⤢) ;
+- **nouvelle fenêtre**.
+« Remettre à zéro » efface l'élève test et tout ce qu'il a fait.
+
+Mesuré au navigateur (tools/sondeEleveTest.mjs) :
+- le flottant montre « Bonjour Élève-test ! » et la séance de la classe ; déplacé de 400 px ; toujours là dans Préparer ; plein écran 1440 × 900 ; nouvelle fenêtre ouverte sur l'espace de l'élève, le code retiré de l'adresse ;
+- après tout cela, la page rechargée est toujours celle du professeur ;
+- 0 erreur de page, 0 fenêtre native.
+API (tools/testApi.php) : billet, entrée, un seul par classe, ancien code refusé, absent de la liste, « test » au direct, refusé à un élève, remise à zéro.

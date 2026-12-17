@@ -38,7 +38,10 @@ export class LocalStore {
     }
 
     _k(key) {
-        return `${this.namespace}:${key}`;
+        // L'ESPACE DE L'ÉLÈVE TEST range à part (remarque 227) : voir
+        // core/espaceEleveTest.js, qui pose ce préfixe avant tout le reste.
+        const pre = (typeof window !== 'undefined' && window.__ATOUTMATH_PREFIXE) || '';
+        return `${pre}${this.namespace}:${key}`;
     }
 
     async get(key, fallback = null) {

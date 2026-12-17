@@ -249,7 +249,17 @@ export const ouvrirLesProfils = (classId, ouvert) =>
 export const reglerLeRetourDuProfil = (classId, uneHeure) =>
     auServeur('/teacher/class', { classId, action: 'profilHeure', uneHeure: !!uneHeure });
 
-export const leDirect = (classId) => auServeur('/teacher/live', { classId });
+// L'ÉLÈVE TEST EST MIS À PART DÈS LA RÉCEPTION (remarque 227) : tout ce que
+// le direct calcule — en ligne, grille, alarmes, qui a fini, erreur fréquente —
+// lit `eleves`, qui ne le contient plus. Seules les rangées le rajoutent à la
+// fin, marqué « test » (`eleveTest`).
+export const leDirect = (classId) => auServeur('/teacher/live', { classId }).then((d) => {
+    if (d && Array.isArray(d.eleves)) {
+        d.eleveTest = d.eleves.find(e => e && e.test) || null;
+        d.eleves = d.eleves.filter(e => !(e && e.test));
+    }
+    return d;
+});
 /**
  * LA DURÉE D'UNE QUESTION CHEZ SES ÉLÈVES, exercice par exercice — remarque
  * 163. `{ mesures: { exoId: { medianeMs, nombre } } }`, voir `handleTeacherDurees`.
@@ -332,6 +342,15 @@ export const supprimerClasse = (classId, confirmation) =>
  * PROGRAMMER LA MISE EN DIRECT À UNE HEURE (remarque 222) — `des` en secondes.
  * Un identifiant vide annule la programmation.
  */
+/**
+ * L'ÉLÈVE TEST DE LA CLASSE (remarque 227) : son billet — identifiant et code,
+ * refait à chaque demande —, ou sa remise à zéro (il repart de rien).
+ */
+export const billetDeLEleveTest = (classId) =>
+    auServeur('/teacher/class', { classId, action: 'eleveTest', quoi: 'billet' });
+export const remettreLEleveTest = (classId) =>
+    auServeur('/teacher/class', { classId, action: 'eleveTest', quoi: 'remettre' });
+
 export const programmerLaSeance = (classId, pathId, des, pleinEcran = false) =>
     auServeur('/teacher/class',
         { classId, action: 'programmer', pathId: pathId || '', des, pleinEcran: !!pleinEcran });

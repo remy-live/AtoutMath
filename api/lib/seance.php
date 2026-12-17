@@ -1050,7 +1050,7 @@ function equipeDeLEleve(string $classeId, string $eleveId): int
 {
     static $cache = [];
     if (!isset($cache[$classeId])) {
-        $s = db()->prepare('SELECT id FROM students WHERE class_id = ? ORDER BY id');
+        $s = db()->prepare('SELECT id FROM students WHERE class_id = ? AND est_test = 0 ORDER BY id');
         $s->execute([$classeId]);
         $cache[$classeId] = array_column($s->fetchAll(), 'id');
     }

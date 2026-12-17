@@ -613,6 +613,34 @@ json('/teacher/class', ['classId' => $classId, 'action' => 'lock', 'locked' => f
 $r = json('/session', [], $lea);
 verifier('et le déverrouillage aussi', ($r['json']['session']['locked'] ?? null) === false);
 
+// ── L'ÉLÈVE TEST (remarque 227) ─────────────────────────────────────────────
+//
+// Rémy : « un élève test par classe, la possibilité de voir ce que voit l'élève
+// d'une classe ». Un vrai élève, qui entre par la vraie porte avec un code
+// refait à chaque demande, et qui ne compte NULLE PART.
+$avant = count(json('/teacher/roster', ['classId' => $classId, 'action' => 'list'], $jetonProf)['json']['eleves'] ?? []);
+$b1 = json('/teacher/class', ['classId' => $classId, 'action' => 'eleveTest'], $jetonProf);
+verifier('LE PROFESSEUR REÇOIT LE BILLET DE SON ÉLÈVE TEST',
+    $b1['code'] === 200 && str_starts_with($b1['json']['login'] ?? '', 'test.') && ($b1['json']['code'] ?? '') !== '', $b1['brut']);
+$entree = json('/login', ['login' => $b1['json']['login'] ?? '', 'code' => $b1['json']['code'] ?? '']);
+verifier('l\'élève test entre par la vraie porte', $entree['code'] === 200 && !empty($entree['json']['token']), $entree['brut']);
+$b2 = json('/teacher/class', ['classId' => $classId, 'action' => 'eleveTest'], $jetonProf);
+verifier('UN SEUL ÉLÈVE TEST PAR CLASSE, avec un code refait à chaque billet',
+    ($b2['json']['studentId'] ?? 1) === ($b1['json']['studentId'] ?? 2) && ($b2['json']['code'] ?? '') !== ($b1['json']['code'] ?? ''), $b2['brut']);
+verifier('L\'ANCIEN CODE NE SERT PLUS',
+    json('/login', ['login' => $b1['json']['login'] ?? '', 'code' => $b1['json']['code'] ?? ''])['code'] !== 200);
+verifier('IL NE COMPTE PAS DANS LA LISTE DE LA CLASSE',
+    count(json('/teacher/roster', ['classId' => $classId, 'action' => 'list'], $jetonProf)['json']['eleves'] ?? []) === $avant);
+$dir = json('/teacher/live', ['classId' => $classId], $jetonProf)['json']['eleves'] ?? [];
+verifier('LE DIRECT LE MONTRE, marqué « test »',
+    count(array_filter($dir, fn($x) => !empty($x['test']))) === 1);
+$r = json('/teacher/class', ['classId' => $classId, 'action' => 'eleveTest'], $lea);
+verifier('UN ÉLÈVE NE PEUT PAS DEMANDER LE BILLET', $r['code'] !== 200, $r['brut']);
+$r = json('/teacher/class', ['classId' => $classId, 'action' => 'eleveTest', 'quoi' => 'remettre'], $jetonProf);
+verifier('le professeur le remet à zéro', $r['code'] === 200, $r['brut']);
+verifier('ET IL A DISPARU DU DIRECT',
+    count(array_filter(json('/teacher/live', ['classId' => $classId], $jetonProf)['json']['eleves'] ?? [], fn($x) => !empty($x['test']))) === 0);
+
 // ── LES AUTOMATISMES : CE QUE LA CLASSE A DÉJÀ VU ──────────────────────────
 //
 // RÉMY : « Ok allons-y pour les automatismes je te fais confiance ». Le

@@ -3,6 +3,11 @@
 // L'ordre compte : le registre des générateurs et des activités doit être
 // peuplé avant que le catalogue ne soit interrogé (il en déduit les schémas de
 // configuration et les compétences travaillées). D'où cet import en premier.
+//
+// SAUF L'ESPACE DE L'ÉLÈVE TEST, qui passe devant tout (remarque 227) : il doit
+// préfixer le rangement du navigateur AVANT qu'aucun module n'y lise ou n'y
+// écrive. Sans `?eleveTest=` dans l'adresse, il ne fait rien.
+import { connecterLEleveTest } from './core/espaceEleveTest.js';
 import './core/activities/index.js';
 
 // La capture de console s'installe AVANT tout le reste : une erreur survenue
@@ -484,6 +489,11 @@ const demarrerLApplication = async () => {
     // n'était encore monté. D'où ce second drapeau, qui ne ment pas.
     window.__atoutmathPret = true;
     document.dispatchEvent(new CustomEvent('atoutmath_pret'));
+    // L'ÉLÈVE TEST ENTRE PAR /login quand l'adresse porte son billet.
+    connecterLEleveTest().catch((err) => {
+        import('./ui/modal.js').then(({ showToast }) => showToast(
+            `L'élève test n'a pas pu se connecter : ${err.message}`, 'error'));
+    });
 
     // ── LA TABLETTE PRÉPARÉE EST-ELLE ENCORE PRÊTE ? ───────────────────────
     // (voir plus bas pour la mise en route elle-même)

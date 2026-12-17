@@ -223,7 +223,8 @@ function handleJoin(): void
     // On cherche sur l'INDEX AVEUGLE, pas sur le prénom : le prénom est chiffré
     // et ne se compare pas. Voir `lib/coffre.php`.
     $empreinte = empreintePrenom($name);
-    $stmt = db()->prepare('SELECT * FROM students WHERE class_id = ? AND first_name_key = ? LIMIT 1');
+    // Un élève qui taperait « Élève test » n'entre pas dans le compte de test.
+    $stmt = db()->prepare('SELECT * FROM students WHERE class_id = ? AND first_name_key = ? AND est_test = 0 LIMIT 1');
     $stmt->execute([$class['id'], $empreinte]);
     $student = $stmt->fetch();
 
@@ -774,7 +775,7 @@ function handleTeacherClasses(): void
     // d'élèves sont là. Rémy : « Je ne mettrai pas mon emploi du temps » — la
     // liste ne devine pas l'heure, elle dit ce qui est.
     $stmt = db()->prepare(
-        'SELECT c.*, (SELECT COUNT(*) FROM students s WHERE s.class_id = c.id) AS student_count,
+        'SELECT c.*, (SELECT COUNT(*) FROM students s WHERE s.class_id = c.id AND s.est_test = 0) AS student_count,
                 (SELECT p.name FROM paths p WHERE p.id = c.impose_path_id) AS seance_imposee,
                 (SELECT p.name FROM paths p WHERE p.id = c.programme_path_id) AS seance_programmee,
                 (SELECT p.name FROM assignments a JOIN paths p ON p.id = a.path_id
@@ -821,7 +822,7 @@ function elevesEnLigneParClasse(array $teacher): array
     $q = db()->prepare('SELECT c.id, c.name, s.last_seen_at FROM classes c '
         . 'JOIN students s ON s.class_id = c.id '
         . 'WHERE c.teacher_id = ? AND (c.archived IS NULL OR c.archived = 0) '
-        . 'AND (s.blocked IS NULL OR s.blocked = 0) AND s.last_seen_at IS NOT NULL');
+        . 'AND (s.blocked IS NULL OR s.blocked = 0) AND s.last_seen_at IS NOT NULL AND s.est_test = 0');
     $q->execute([$teacher['id']]);
     $par = [];
     $seuil = time() - $enLigneSecondes;
@@ -1058,7 +1059,7 @@ function handleTeacherAssign(): void
 
         $s = db()->prepare(
             'SELECT a.id, a.class_id, a.due_at, a.created_at, c.name,
-                    (SELECT COUNT(*) FROM students st WHERE st.class_id = c.id) AS effectif
+                    (SELECT COUNT(*) FROM students st WHERE st.class_id = c.id AND st.est_test = 0) AS effectif
                FROM assignments a JOIN classes c ON c.id = a.class_id
               WHERE a.path_id = ? AND c.teacher_id = ?
               ORDER BY a.created_at DESC'
@@ -1421,7 +1422,8 @@ function handleTeacherReport(): void
         if ($ident !== '') $pont[$ident] = (string) $a['path_id'];
     }
 
-    $stmt = db()->prepare('SELECT id, first_name, last_seen_at FROM students WHERE class_id = ?');
+    // L'ÉLÈVE TEST NE COMPTE DANS AUCUN BILAN (remarque 227).
+    $stmt = db()->prepare('SELECT id, first_name, last_seen_at FROM students WHERE class_id = ? AND est_test = 0');
     $stmt->execute([$classId]);
     // Le tri se fait après déchiffrement : `ORDER BY` sur du texte chiffré
     // trierait des vecteurs d'initialisation tirés au hasard.
@@ -1968,6 +1970,44 @@ function handleTeacherClass(): void
     // à « mettre en direct demain à 8 h 30 ». Une seule séance programmée par
     // classe : en programmer une autre remplace la première, et un identifiant
     // vide l'annule. Elle s'allume dans `allumerLaSeanceProgrammee`.
+    // L'ÉLÈVE TEST (remarque 227) — son billet, ou sa remise à zéro.
+    //
+    // IL ENTRE PAR LA VRAIE PORTE. Le professeur reçoit un identifiant et un
+    // code, et l'espace de l'élève test se connecte par `/login`, comme un
+    // élève avec son billet : ce qu'on y voit est donc exactement ce que voit
+    // la classe, sans chemin à part qui pourrait mentir. Le code est refait à
+    // chaque demande — il ne sert qu'au professeur, à l'instant.
+    //
+    // « remettre » efface l'élève test et tout son travail (cascade) : le
+    // prochain billet en crée un neuf, qui découvre la séance.
+    if ($action === 'eleveTest') {
+        $quoi = (string) ($body['quoi'] ?? 'billet');
+        $q = db()->prepare('SELECT id FROM students WHERE class_id = ? AND est_test = 1 LIMIT 1');
+        $q->execute([$classe['id']]);
+        $id = $q->fetchColumn();
+        if ($quoi === 'remettre') {
+            if ($id) db()->prepare('DELETE FROM students WHERE id = ?')->execute([$id]);
+            respond(['ok' => true]);
+        }
+        $login = 'test.' . strtolower((string) $classe['join_code']);
+        $code = codeEleve(6);
+        if ($id) {
+            db()->prepare('UPDATE students SET access_code = ?, blocked = 0 WHERE id = ?')
+                ->execute([chiffrer($code), $id]);
+        } else {
+            $id = uuidv4();
+            db()->prepare(
+                'INSERT INTO students (id, class_id, first_name, first_name_key, login, login_key,
+                                       access_code, token_hash, est_test)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)'
+            // « ÉLÈVE-TEST », D'UN SEUL MOT : l'accueil prend le prénom au
+            // dernier mot du registre (« NOM Prénom »), et disait « Bonjour test ! ».
+            )->execute([$id, $classe['id'], chiffrer('Élève-test'), empreintePrenom('Élève-test'),
+                        chiffrer($login), empreinteLogin($login), chiffrer($code), hash('sha256', uuidv4())]);
+        }
+        respond(['ok' => true, 'studentId' => $id, 'login' => $login, 'code' => $code]);
+    }
+
     if ($action === 'programmer') {
         $pathId = trim((string) ($body['pathId'] ?? ''));
         if ($pathId === '') {
@@ -2942,11 +2982,15 @@ function handleTeacherLive(): void
 
     $rangs = [];
     $maintenant = time();
-    foreach (elevesDeLaClasse($classe['id']) as $e) {
+    // LE DIRECT MONTRE L'ÉLÈVE TEST, marqué (remarque 227) : Rémy veut
+    // essayer sur lui « Envoyer à l'étape », la pause, le mot à la classe. Le
+    // navigateur le met à part de tous les comptes (voir `elevesDuDirect`).
+    foreach (elevesDeLaClasse($classe['id'], true) as $e) {
         $a = derniereActivite($e['id'], $identiteSeance, $nomSeance);
         $rangs[] = [
             'id' => $e['id'],
             'prenom' => $e['first_name'],
+            'test' => !empty($e['est_test']),
             'vu' => instantDe($e['last_seen_at']),
             'ecarte' => !empty($e['blocked']),
             // SON PROFIL LUI A-T-IL ÉTÉ RENDU NOMINATIVEMENT ? Le bouton du

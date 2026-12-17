@@ -260,7 +260,7 @@ function ligueJoueursDeLaClasse(string $classId): array
     $q = db()->prepare(
         'SELECT s.id, s.first_name, j.cote, j.duels FROM students s
            LEFT JOIN ligue_joueurs j ON j.id = s.id AND j.class_id = s.class_id
-          WHERE s.class_id = ?'
+          WHERE s.class_id = ? AND s.est_test = 0'
     );
     $q->execute([$classId]);
     $out = [];
@@ -638,7 +638,7 @@ const LIGUE_MANCHE_S = 3 * 3600;
 /** Les élèves EN LIGNE de la classe : vus depuis 90 s, et non mis de côté. */
 function ligueEnLigne(string $classId): array
 {
-    $q = db()->prepare('SELECT id, last_seen_at, blocked FROM students WHERE class_id = ?');
+    $q = db()->prepare('SELECT id, last_seen_at, blocked FROM students WHERE class_id = ? AND est_test = 0');
     $q->execute([$classId]);
     $ids = [];
     foreach ($q->fetchAll() as $e) {
