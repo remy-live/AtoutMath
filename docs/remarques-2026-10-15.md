@@ -16405,3 +16405,29 @@ Mesuré au navigateur (1440 et 390 px) :
 - un en-tête de classe sur une ligne, sans doublons ;
 - la grille colorée par défaut ;
 - les actions d'un élève à côté de lui.
+
+## 214. Le direct comme la maquette retenue, et la critique des maquettes appliquée — 17 décembre
+
+Rémy, après ma critique de mes propres maquettes : « Il n'y a jamais 256 étapes, maxi 30. Évidemment remets les boutons. 4. Je suis d'accord. 5. Je suis d'accord mais il faut qu'elle soit accessible, et fais toutes tes suggestions sauf cas difficiles, car vraiment maxi 40 étapes. » Et, sur le volet : « le petit cercle de rétractation du tiroir de droite n'est pas tout à fait le même que sur ta maquette ».
+
+**Le direct :**
+- **l'en-tête de la classe tient sur une ligne** : ←, le nom, le code et la porte, et les onglets poussés à droite (64 px de haut au poste) ;
+- **la grille est la forme par défaut dès qu'un élève a ouvert la séance** ; sans séance, ce sont les lignes. Un choix fait dans « Montrer » passe devant ;
+- le bandeau dit « Ils font : … » ou « Pas de séance en cours » ; « rien depuis 40 h » ne s'écrit plus sous un élève absent.
+
+**Les pastilles seulement quand l'état sort de l'ordinaire** : maison fermée, catalogue fermé, bac à sable fermé, étapes ouvertes, calculatrice, mot au tableau, chrono, jeu. Quand tout est ordinaire, il n'y a pas de rangée du tout. **Et tout reste accessible** : « Outils ▾ » commence par « Le catalogue · ouvert » (un clic le ferme) et « Les étapes · dans l'ordre », et chaque outil y dit son état.
+
+**Un signe dans chaque case de la grille**, pas seulement une couleur : ✓ finie, ✗ à revoir, … en cours, ⏱ bien plus long que la classe, · pas encore.
+
+**Sur tablette et téléphone (moins de 1 024 px), trois étapes seulement** : celle où travaillent le plus d'élèves, et ses deux voisines, avec « ‹ Étapes 1 à 3 sur 5 › » pour glisser. Une autre séance, et la fenêtre suit de nouveau la classe. Au poste, toutes les étapes.
+
+**Le volet de Préparer :**
+- les onglets « L'étape / Le parcours » sont deux étiquettes, l'active en indigo pâle, et « › » est un **carré de 32 px aux coins de 8 px, sur la même ligne**, comme la maquette ;
+- **plus de case sombre** qui faisait semblant d'être un écran. Les neuf jeux qui ont une vraie photo (Star Multi, MultiKart, PRISMA, Bomber-Math…) la montrent ; pour les autres, il reste le bouton **▶ Voir comme l'élève**, qui ouvre la vraie étape.
+
+Mesuré au navigateur :
+- tools/sondeDirectSimplifie.mjs, 1440 et 390 px : aucune pastille au départ ; le catalogue fermé depuis le menu fait paraître « 📚 Catalogue fermé », rouvert, elle part ; grille par défaut avec « …3 s » dans la case en cours ; 0 erreur ;
+- tools/sondeGrilleReduite.mjs : à 768 px, 3 colonnes « Étapes 1 à 3 sur 5 », puis « 2 à 4 » après « › » ; à 1440 px, les 5 ;
+- tools/sondeVoletApercu.mjs : « › » de 32 × 32, rayon 8 px, sur la ligne des onglets ; « Voir comme l'élève » lance l'étape ; 0 erreur.
+
+**Reste à faire, à valider d'abord** : le direct au téléphone, dessiné en maquette avant d'être codé.

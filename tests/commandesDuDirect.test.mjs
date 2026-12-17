@@ -41,13 +41,18 @@ test('UN SEUL BOUTON QUI SE DÉTACHE DANS LE BANDEAU, ET C\'EST LA PAUSE', () =>
 });
 
 test('LE CATALOGUE ET LES ÉTAPES DISENT LEUR ÉTAT, et le catalogue bascule sur place', () => {
-    const pastilles = corpsDe('pastillesDEtat', 'function barrePiloteHtml');
-    // SON NOM DIT UN ÉTAT, PAS UNE ACTION : « Catalogue ouvert / fermé ».
-    assert.match(pastilles, /Catalogue \$\{info\.locked \? 'fermé' : 'ouvert'\}/);
-    assert.ok(!/Rouvrir le catalogue|Fermer le catalogue/.test(pastilles));
-    assert.match(pastilles, /data-pause="\$\{info\.locked \? '0' : '1'\}" aria-pressed=/,
+    // DEPUIS LA REMARQUE 214, l'état ordinaire n'a plus de pastille : il se lit
+    // dans « Outils ▾ » (`etatsDuMenu`), toujours, ouvert comme fermé.
+    const menu = corpsDe('etatsDuMenu', 'function barrePiloteHtml');
+    // SON NOM DIT UN ÉTAT, PAS UNE ACTION : « Le catalogue · ouvert / fermé ».
+    assert.match(menu, /Le catalogue\$\{vif\(info\.locked \? 'fermé' : 'ouvert'\)\}/);
+    assert.ok(!/Rouvrir le catalogue|Fermer le catalogue/.test(menu));
+    assert.match(menu, /data-pause="\$\{info\.locked \? '0' : '1'\}" aria-pressed=/,
         'sans aria-pressed, l\'état ne se lit ni ne s\'entend');
-    assert.match(pastilles, /Étapes dans l'ordre/);
+    assert.match(menu, /dans l\\'ordre/);
+    // FERMÉ, IL SE VOIT AUSSI SANS RIEN OUVRIR, et se rouvre d'un clic.
+    const pastilles = corpsDe('pastillesDEtat', 'function etatsDuMenu');
+    assert.match(pastilles, /data-pause="0" aria-pressed="true"[\s\S]{0,200}Catalogue fermé/);
     // « TOUT OUVRIR » GARDE SES DEUX INTERRUPTEURS, dans le panneau des étapes.
     const tout = corpsDe('boutonToutOuvrir', 'function outilMaison');
     const bascules = [...tout.matchAll(/<button[^>]*class="[^"]*ec-bascule[\s\S]*?>/g)].map(m => m[0]);

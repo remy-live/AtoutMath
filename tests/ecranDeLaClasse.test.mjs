@@ -49,7 +49,7 @@ test('LES OUTILS DE L\'HEURE SONT DE VRAIS ONGLETS', () => {
     // DEPUIS LE DIRECT SIMPLIFIÉ (remarque 208) : les onglets sont rangés dans
     // le menu « Outils ▾ » — mêmes clés, même panneau unique, qui se referme
     // d'une croix. Rémy : « Je veux du très simple ».
-    assert.match(source, /<div class="dir-menu" role="menu" hidden>\$\{menu\}<\/div>/,
+    assert.match(source, /<div class="dir-menu" role="menu" hidden>\$\{etatsDuMenu\(info, onglet\)\}\$\{menu\}<\/div>/,
         'le menu des outils a disparu');
     assert.match(source, /class="ec-pilote-panneau" role="region"/,
         'le panneau unique a disparu : les outils se rouvrent chacun chez soi');

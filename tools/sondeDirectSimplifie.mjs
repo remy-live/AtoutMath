@@ -11,6 +11,8 @@ try {
   await s.identifier();
   await s.donnerUneSeance(['calc-add', 'num-rang'], { imposer: true });
   const e = await s.entrerCommeEleve();
+  // L'ÉLÈVE COMMENCE : la grille n'a de colonnes qu'une fois la séance ouverte.
+  console.log('élève :', JSON.stringify((({ fin, questions }) => ({ fin, questions }))(await e.faireLaSeance({ questions: 2 }))));
   await p.waitForFunction(() => !document.getElementById('top-btn-direct').hidden, null, { timeout: 25000 });
   await p.click('#top-btn-direct');
   await p.waitForSelector('.dir-bande', { timeout: 15000 });
@@ -32,16 +34,30 @@ try {
   await p.fill('#ec-mot', 'Prenez le cahier rouge');
   await p.click('[data-mot-classe]');
   await p.waitForTimeout(800);
-  // 3. Catalogue : bascule sur place
-  const avantCat = await p.textContent('.dir-etats [data-pause]');
+  // 3. PASTILLES : rien d'inhabituel → pas de rangée ; « Outils ▾ » dit l'état
+  // du catalogue et le ferme ; fermé, la pastille paraît ; rouvert, elle part.
+  const pastilles = () => p.evaluate(() => [...document.querySelectorAll('.dir-etats .dir-etat')].map(b => b.textContent.trim().replace(/\s+/g, ' ')));
+  console.log('pastilles au départ :', JSON.stringify(await pastilles()));
+  await p.click('.dir-bande [data-dir-menu]');
+  await s.doitSeVoir('.dir-bande .dir-menu [data-pause]');
+  console.log('menu, catalogue :', (await p.textContent('.dir-bande .dir-menu [data-pause]')).trim().replace(/\s+/g, ' '));
+  await p.click('.dir-bande .dir-menu [data-pause]');
+  await p.waitForSelector('.dir-etats [data-pause]', { timeout: 8000 });
+  console.log('fermé → pastilles :', JSON.stringify(await pastilles()));
   await p.click('.dir-etats [data-pause]');
-  await p.waitForFunction((a) => document.querySelector('.dir-etats [data-pause]').textContent !== a, avantCat, { timeout: 8000 });
-  console.log('catalogue :', avantCat.trim(), '→', (await p.textContent('.dir-etats [data-pause]')).trim());
-  await p.click('.dir-etats [data-pause]');
-  await p.waitForTimeout(800);
+  await p.waitForFunction(() => !document.querySelector('.dir-etats [data-pause]'), null, { timeout: 8000 });
+  console.log('rouvert → pastilles :', JSON.stringify(await pastilles()));
+  // 3 bis. Séance imposée : la grille par défaut, un signe dans chaque case.
+  await p.waitForSelector('.grd-cadre', { timeout: 30000 });
+  console.log('forme par défaut : grille ; cases :', JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('.grd-ligne .grd-case')].map(b => b.textContent.trim().replace(/\s+/g, ' ')))));
+  console.log('en-tête :', JSON.stringify(await p.evaluate(() => { const t = document.querySelector('.clt-ligne'); return { h: Math.round(t.getBoundingClientRect().height), texte: t.textContent.trim().replace(/\s+/g, ' ').slice(0, 120) }; })));
+  await p.screenshot({ path: `tools/tmp/direct-grille-${largeur}.png` });
+  await p.click('.dir-ranger .dir-menu-hote:nth-child(2) [data-dir-menu]');
+  await p.click('.dir-ranger [data-forme-direct="lignes"]');
+  await p.waitForSelector('.ec-rang', { timeout: 8000 });
   // 4. Clic élève → fiche ; cocher → barre
   await p.click('.ec-rang .ec-rang-qui');
-  await s.doitSeVoir('.ec-fiche');
+  await s.doitSeVoir('.ec-fiche', 'la fiche, sous la ligne', { defiler: true });
   console.log('fiche gestes :', await p.evaluate(() => [...document.querySelectorAll('.ec-fiche-gestes button')].map(b => b.textContent.trim().replace(/\s+/g,' ')).join(' | ')));
   console.log('barre cachée avant :', await p.evaluate(() => document.querySelector('.dir-choisis').hidden));
   await p.click('.ec-rang [data-choix]');

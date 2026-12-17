@@ -22345,12 +22345,27 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
    droite qui existait déjà : il pousse sur grand écran, glisse sur tablette,
    couvre au téléphone — voir css/layout.css. */
 #builder-properties-panel[data-pour="apercu"] { gap: 10px; }
-.volet-onglets { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--bg-app); }
+/* LA TÊTE DU VOLET, COMME LA MAQUETTE : deux étiquettes, l'active en indigo
+   pâle, et « › » dans un petit carré bordé tout à droite, sur la même ligne. */
+.volet-entete { display: flex; align-items: center; gap: 4px; }
+.volet-onglets { display: flex; gap: 4px; }
 .volet-onglet {
-    flex: 1 1 0; min-height: 38px; border: 0; border-radius: 8px; cursor: pointer;
+    min-height: 36px; padding: 8px 12px; border: 0; border-radius: 9px; cursor: pointer;
     background: none; font: inherit; font-weight: 700; font-size: .9rem; color: var(--text-muted);
 }
-.volet-onglet--actif { background: var(--bg-panel); color: var(--primary-texte, var(--primary)); box-shadow: var(--shadow-sm); }
+.volet-onglet--actif { background: color-mix(in srgb, var(--primary) 12%, var(--bg-panel)); color: var(--primary-texte, var(--primary)); }
+.volet-replier {
+    margin-left: auto; flex: 0 0 auto; width: 32px; height: 32px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--bg-panel);
+    color: var(--text-muted); font: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer;
+}
+@media (hover: hover) { .volet-replier:hover { color: var(--text-main); background: var(--bg-hover); } }
+.volet-photo { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; display: block; }
+.volet-voir {
+    min-height: 42px; border-radius: 10px; border: 0; cursor: pointer;
+    background: var(--primary); color: #fff; font: inherit; font-weight: 800;
+}
 .volet-corps { display: flex; flex-direction: column; gap: 8px; }
 .volet-sous { margin: 6px 0 0; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
 .volet-frise { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
@@ -22422,7 +22437,6 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
 @media (min-width: 1024px) {
     body:not(.mobile-view) #builder-properties-panel[data-pour="apercu"].mob-open { width: 380px; }
 }
-.volet-replier { font-size: 1.2rem; }
 .volet-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .volet-tete .volet-appareils { flex: 0 1 auto; gap: 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
 .volet-tete .volet-appareil { flex: 0 0 auto; min-height: 32px; padding: 0 10px; border: 0; border-radius: 0; font-weight: 600; font-size: .82rem; box-shadow: none; }

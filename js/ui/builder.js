@@ -1036,6 +1036,14 @@ function pastilleDuree(steps) {
 // vivent dans le volet « Aperçu » (remarque 211), et leurs boutons restent
 // cachés dans la barre pour que le volet les clique. MESURÉ : inscrits ici, ils
 // réapparaissaient dans la barre dès la première étape posée — doublons du volet.
+// LES EXERCICES QUI ONT UNE VRAIE PHOTO dans img/jeux/ — prise une fois pour
+// toutes dans le jeu qui tourne (voir JEUX_DE_LA_VISITE, core/decouverte.js).
+// Le volet ne montre une image que pour eux ; les autres n'en ont pas, et on
+// n'en invente pas.
+const PHOTOS_D_EXERCICES = new Set(['calc-bomber-math', 'calc-divi-bulles', 'calc-multikart',
+    'calc-prisma', 'calc-sprint-numerique', 'calc-star-multi', 'calc-traversee-piegee',
+    'defi-pousseur', 'geo-chat-geometre']);
+
 const OUTILS_DU_PARCOURS = [
     'btn-test-sequence', 'btn-generate-code', 'btn-fiche-parcours'
 ];
@@ -1224,7 +1232,7 @@ function voletApercuHtml() {
         </div>`;
     let etape;
     if (!ouverte) {
-        etape = tete + `<div class="volet-ecran"><span class="volet-ecran-dit">Cliquez une étape dans la liste : elle s'affiche ici, comme l'élève la verra.</span></div>`;
+        etape = tete + `<p class="volet-note">Cliquez une étape dans la liste : sa fiche s'affiche ici.</p>`;
     } else if (estUnMessage(ouverte)) {
         const m = ouverte.message || {};
         etape = tete + `<div class="volet-ecran volet-ecran--mot"><span class="volet-ecran-titre">✉ ${escapeHtml(m.titre || 'Message')}</span>
@@ -1236,11 +1244,15 @@ function voletApercuHtml() {
         const seuil = ouverte.threshold ?? ouverte.nbItems ?? 0;
         const d = exo ? dureeDeLEtape(exo, ouverte) : null;
         const ligne = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
-        etape = tete + `<div class="volet-ecran">
-                <span class="volet-ecran-titre">${escapeHtml(nom)}</span>
-                <button type="button" class="volet-ecran-jouer" data-volet-voir="${rang}">▶ Voir comme l'élève</button>
-                <span class="volet-ecran-dit">l'étape choisie, comme l'élève la verra</span>
-            </div>
+        // PLUS DE CASE SOMBRE QUI FAIT SEMBLANT D'ÊTRE UN ÉCRAN. Elle portait le
+        // nom de l'exercice et un bouton, sur le fond d'une miniature qui ne
+        // tournait pas : une promesse que le volet ne tenait pas (critique des
+        // maquettes, Rémy : « fais toutes tes suggestions »). Une vraie photo
+        // quand il y en a une — celles des jeux, prises une fois pour toutes
+        // par la visite —, sinon le bouton seul, qui ouvre la vraie étape.
+        const photo = exo && PHOTOS_D_EXERCICES.has(exo.id)
+            ? `<img class="volet-photo" src="img/jeux/${exo.id}.jpg" alt="Le jeu ${escapeHtml(nom)}, tel que l'élève le voit" width="320" height="180">` : '';
+        etape = tete + `${photo}<button type="button" class="volet-voir" data-volet-voir="${rang}">▶ Voir comme l'élève</button>
             <h2 class="volet-h">${rang + 1}. ${escapeHtml(nom)}</h2>
             <dl class="volet-fiche">
                 ${ligne('Questions', `<b>${ouverte.nbItems || 0}</b>`)}
@@ -1266,8 +1278,15 @@ function voletApercuHtml() {
         ${steps.length ? `<ol class="volet-frise">${lignes}</ol>` : '<p class="volet-vide">Le parcours est vide.</p>'}`;
     const onglet = (cle, mot) => `<button type="button" role="tab" class="volet-onglet${ongletDuVolet === cle ? ' volet-onglet--actif' : ''}"
         aria-selected="${ongletDuVolet === cle ? 'true' : 'false'}" data-volet-onglet="${cle}">${mot}</button>`;
-    return `<button type="button" class="props-close volet-replier" data-volet-fermer aria-label="Replier l'aperçu" title="Replier l'aperçu">›</button>
-        <div class="volet-onglets" role="tablist" aria-label="Aperçu">${onglet('etape', 'L\'étape')}${onglet('parcours', 'Le parcours')}</div>
+    // LES ONGLETS ET « › » SUR UNE MÊME LIGNE, comme la maquette retenue : deux
+    // étiquettes simples, l'active en indigo pâle, et un petit carré bordé tout
+    // à droite. Rémy : « le petit cercle de rétractation du tiroir de droite
+    // n'est pas tout à fait le même que sur ta maquette ». C'était le rond
+    // flottant `props-close` des réglages d'étape, posé au-dessus des onglets.
+    return `<div class="volet-entete">
+            <div class="volet-onglets" role="tablist" aria-label="Aperçu">${onglet('etape', 'L\'étape')}${onglet('parcours', 'Le parcours')}</div>
+            <button type="button" class="volet-replier" data-volet-fermer aria-label="Replier l'aperçu" title="Replier l'aperçu">›</button>
+        </div>
         <div class="volet-corps" role="tabpanel">${ongletDuVolet === 'etape' ? etape : parcours}</div>`;
 }
 

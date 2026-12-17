@@ -112,3 +112,23 @@ test('la médiane, pas la moyenne', () => {
     assert.equal(mediane([100, 200]), 150);
     assert.equal(mediane([]), null);
 });
+
+// LA GRILLE RÉDUITE DE LA TABLETTE (remarque 214).
+import { etapeDeLaClasse, fenetreDeLaGrille } from '../js/core/grilleDuDirect.js';
+test('la fenêtre de trois étapes reste dans la séance et garde toujours trois colonnes', () => {
+    assert.deepEqual(fenetreDeLaGrille(12, 0), { debut: 0, fin: 3 });
+    assert.deepEqual(fenetreDeLaGrille(12, 5), { debut: 4, fin: 7 }, 'l\'étape de la classe au milieu');
+    assert.deepEqual(fenetreDeLaGrille(12, 11), { debut: 9, fin: 12 });
+    assert.deepEqual(fenetreDeLaGrille(12, 5, 3, 100), { debut: 9, fin: 12 }, 'un glissement trop loin s\'arrête au bout');
+    assert.deepEqual(fenetreDeLaGrille(2, 1), { debut: 0, fin: 2 }, 'moins de trois étapes : toutes');
+});
+test('l\'étape de la classe : celle où le plus d\'élèves travaillent', () => {
+    const cols = [{ cle: 'a', rang: 0 }, { cle: 'b', rang: 1 }, { cle: 'c', rang: 2 }];
+    const eleve = (etats) => ({ avancement: { pathId: 'p', cases: etats.map((etat, i) => ({ stepId: 'abc'[i], rang: i, etat })) } });
+    const un = eleve(['reussie', 'en-cours', 'a-venir']);
+    const deux = eleve(['reussie', 'reussie', 'en-cours']);
+    const trois = eleve(['reussie', 'reussie', 'en-cours']);
+    assert.equal(etapeDeLaClasse([un, deux, trois], cols), 2);
+    assert.equal(etapeDeLaClasse([eleve(['reussie', 'a-venir', 'a-venir'])], cols), 1, 'personne en cours : la première pas finie de tous');
+    assert.equal(etapeDeLaClasse([], []), 0);
+});

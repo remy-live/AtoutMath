@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { sansCommentaires } from './helpers.mjs';
 
 const HTML = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const balise = (id) => {
@@ -69,4 +70,21 @@ test('« Tester » ouvre le volet sur « Le parcours », gestes au-dessus des é
     const corps = B.slice(j, B.indexOf('`;', j));
     assert.ok(corps.indexOf('data-volet-jouer') < corps.indexOf('volet-frise'), 'Jouer doit précéder les étapes');
     assert.ok(corps.indexOf('btn-fiche-parcours') < corps.indexOf('volet-frise'), 'la fiche PDF doit précéder les étapes');
+});
+
+// LA TÊTE DU VOLET COMME LA MAQUETTE (remarque 214). Rémy : « le petit cercle de
+// rétractation du tiroir de droite n'est pas tout à fait le même que sur ta
+// maquette ». Et la case sombre qui faisait semblant d'être un écran est partie.
+test('« › » est un petit carré sur la ligne des onglets, pas le rond flottant', () => {
+    const SB = sansCommentaires(B);
+    const v = SB.slice(SB.indexOf('function voletApercuHtml('), SB.indexOf('function voletOuvert('));
+    assert.match(v, /<div class="volet-entete">\s*<div class="volet-onglets"[^]*?<button type="button" class="volet-replier" data-volet-fermer/);
+    assert.ok(!v.includes('props-close'), 'plus le rond `props-close` des réglages d\'étape');
+    const CSSM = readFileSync(new URL('../css/modules.css', import.meta.url), 'utf8');
+    assert.match(CSSM, /\.volet-replier \{[^}]*width: 32px; height: 32px;[^}]*border-radius: 8px;/);
+});
+test('plus de fausse miniature : une vraie photo, ou le bouton seul', () => {
+    const v = B.slice(B.indexOf('function voletApercuHtml('), B.indexOf('function voletOuvert('));
+    assert.ok(!/class="volet-ecran">\s*<span class="volet-ecran-titre"/.test(v));
+    assert.match(v, /PHOTOS_D_EXERCICES\.has\(exo\.id\)/);
 });

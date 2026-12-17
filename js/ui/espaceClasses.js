@@ -89,7 +89,7 @@ import {
     envoyerALEtape
 } from '../core/espaceProf.js';
 import { colonnesDeLaGrille, seuilsDesEtapes, clignote, caseDe, finisDeLaColonne,
-    cleDeCase, direSecondes } from '../core/grilleDuDirect.js';
+    cleDeCase, direSecondes, etapeDeLaClasse, fenetreDeLaGrille } from '../core/grilleDuDirect.js';
 import { cliqueAuHasard, direLesHasards } from '../core/clicsAuHasard.js';
 
 /**
@@ -209,7 +209,11 @@ let ordreDesBilans = (() => {
  * `CLEF_ORDRE_BILAN`, et elle vaut mot pour mot ici.
  */
 const CLEF_FORME = 'atoutmath.direct.forme';
-const FORME_PAR_DEFAUT = 'lignes';
+// « AUTO » : LA GRILLE DÈS QU'IL Y A UNE SÉANCE, LES LIGNES SINON (remarque
+// 214). La maquette retenue du direct est une grille ; sans séance, elle
+// n'aurait aucune colonne à montrer. Un choix fait dans « Montrer » est retenu
+// et passe devant.
+const FORME_PAR_DEFAUT = 'auto';
 const formeRetenue = () => {
     // UN STOCKAGE QUI REFUSE NE DOIT PAS EMPÊCHER LA CLASSE DE S'OUVRIR : en
     // navigation privée, `localStorage` peut jeter à la simple lecture.
@@ -1176,13 +1180,22 @@ function classeHtml() {
     else if (vue.onglet === 'seances') corps = seancesHtml();
     else corps = directHtml();
 
-    return enTeteHtml(info.name || c.name, sous, true) + messageHtml() + `
+    // L'EN-TÊTE DE LA CLASSE SUR UNE LIGNE (remarque 214). Rémy, capture du
+    // direct : « parce que même là, il y a des doublons ». Son nom et la croix
+    // redisaient la barre du haut, et quatre rangées passaient avant le premier
+    // élève. La maquette retenue : « 4C · Les séances · Les bilans · Les
+    // élèves », une ligne.
+    return `<header class="ec-tete clt-ligne">
+        <button type="button" class="ec-retour" data-retour aria-label="Revenir à mes classes">←</button>
+        <h1 class="ec-titre clt-nom">${esc(info.name || c.name)}</h1>
+        <p class="ec-sous clt-sous">${sous}</p>` + messageHtml() + `
     <nav class="ec-onglets">
         ${onglet('direct', 'Le direct')}
         ${onglet('seances', 'Les séances')}
         ${onglet('bilans', 'Les bilans')}
         ${onglet('liste', 'Les élèves', true)}
     </nav>
+    </header>
     <!-- CE QUE CHAQUE ÉCRAN EST, ÉCRIT SOUS SON ONGLET.
          RÉMY : « J'ai du mal à voir la différence avec les murs et le
          direct ». Les deux montrent la même classe à la même seconde, et
@@ -1221,7 +1234,8 @@ function directHtml() {
     // EN LIGNES OU EN TUILES — c'est l'ancien « Le mur », devenu une forme de
     // ce même écran. Voir l'interrupteur, plus bas.
     const enTuiles = vue.formeDuDirect === 'tuiles';
-    const enGrille = vue.formeDuDirect === 'grille';
+    const enGrille = vue.formeDuDirect === 'grille' || (vue.formeDuDirect === 'auto'
+        && colonnesDeLaGrille(eleves, ((vue.liste && vue.liste.classe) || {}).impose_path_id || null).colonnes.length > 0);
     if (!eleves.length) {
         // LA CONSIGNE SUIT L'ÉTAT DE LA PORTE. « Dictez le code de classe »
         // sous un en-tête qui dit « porte fermée » — l'état PAR DÉFAUT — ne peut
@@ -1305,7 +1319,7 @@ function directHtml() {
                 <span class="ec-pastille${cl.pasCommence ? ' ec-pastille--rien' : ''}">${cl.pasCommence} pas commencé</span>
             </span>
             <span class="ec-jauge dir-jauge" title="${pourcent} % du travail de la classe"><i style="width:${pourcent}%"></i></span>` : ''}
-        ${quoiFait && quoiFait !== seance
+        ${seance && quoiFait && quoiFait !== seance
             ? `<span class="ec-note">Ils font : <b>${esc(quoiFait)}</b></span>` : ''}
     </div>`;
 
@@ -1420,7 +1434,7 @@ function majBarreDesChoisis() {
  * (L'alarme proprement dite — celle qui va CHERCHER le professeur au lieu
  * d'attendre qu'il lise — reste à faire. Ici on ne fait que le dire.)
  */
-function avanceHtml(av, quand, maintenant) {
+function avanceHtml(av, quand, maintenant, ici = true) {
     if (!av) return '<span class="ec-note ec-pasparti">Pas commencé</span>';
     const p = Math.round((av.fraction || 0) * 100);
     const classe = av.etat === 'fini' ? ' ec-jauge--fini'
@@ -1433,7 +1447,10 @@ function avanceHtml(av, quand, maintenant) {
     // devoir rendu, ce qui n'inquiète personne et encombre la ligne.
     const silence = (quand && maintenant && av.etat === 'en-cours')
         ? Math.max(0, maintenant - Math.round(quand / 1000)) : 0;
-    const muet = silence >= 60
+    // PAS SUR UN ÉLÈVE QUI N'EST PAS LÀ : « il y a 2 jours » à gauche et « rien
+    // depuis 40 h » à droite disaient deux fois la même absence (Rémy :
+    // « il y a des doublons »).
+    const muet = silence >= 60 && ici
         ? ` <span class="ec-silence">· rien depuis ${esc(depuisCombien(silence))}</span>` : '';
 
     return `<div class="ec-avance">
@@ -1519,7 +1536,7 @@ function rangHtml(e, maintenant) {
         <div class="ec-rang-quoi">
             ${exerciceCourant(e) ? `<span class="ec-exo">${esc(nomDExercice(exerciceCourant(e)))}</span>`
                     : '<span class="ec-note">—</span>'}
-            ${avanceHtml(e.avancement, e.quand, maintenant)}
+            ${avanceHtml(e.avancement, e.quand, maintenant, ici)}
         </div>
         ${score}
         <!-- PLUS DE « mot » NI D'« indice » SUR CHAQUE LIGNE : ils sont dans la
@@ -1865,10 +1882,28 @@ function grilleHtml(eleves, maintenant, imposePathId) {
     const enPause = classeEnPause();
     const vus = vue.vusGrille || {};
     const ouvert = vue.grilleOuverte || null;
-    const n = g.colonnes.length;
     const choisis = vue.choisis ? [...vue.choisis] : [];
 
-    const tete = g.colonnes.map(c => {
+    // SUR TABLETTE ET TÉLÉPHONE, TROIS ÉTAPES SEULEMENT : celle où en est la
+    // classe et ses deux voisines, et « ‹ › » pour glisser. Trente élèves sur
+    // douze étapes faisaient 360 cases de 30 px qui ne disaient plus rien ;
+    // Rémy, devant cette critique : « je suis d'accord ». Au poste, tout.
+    const total = g.colonnes.length;
+    const etroit = typeof window !== 'undefined' && window.innerWidth < 1024;
+    let fen = { debut: 0, fin: total };
+    // UNE AUTRE SÉANCE, ET LA FENÊTRE SUIT DE NOUVEAU LA CLASSE.
+    if (vue.grilleDebutPour !== g.pathId) { vue.grilleDebut = null; vue.grilleDebutPour = g.pathId; }
+    if (etroit && total > 3) {
+        fen = Number.isFinite(vue.grilleDebut)
+            ? fenetreDeLaGrille(total, vue.grilleDebut + 1)
+            : fenetreDeLaGrille(total, etapeDeLaClasse(g.sur, g.colonnes));
+        vue.grilleDebutVu = fen.debut;
+    }
+    const reduite = fen.fin - fen.debut < total;
+    const colonnes = g.colonnes.slice(fen.debut, fen.fin);
+    const n = colonnes.length;
+
+    const tete = colonnes.map(c => {
         const nom = c.titre || nomDExercice(c.exerciseId) || `Étape ${c.rang}`;
         const actif = ouvert && ouvert.col === c.cle;
         return `<th scope="col"><button type="button" class="grd-col${actif ? ' grd-col--ouverte' : ''}"
@@ -1903,14 +1938,19 @@ function grilleHtml(eleves, maintenant, imposePathId) {
         const v = vigilanceDe(e, maintenant, { enPause });
         const ici = estEnLigne(e.vu, maintenant);
         let alerte = false;
-        const cases = g.colonnes.map(col => {
+        const cases = colonnes.map(col => {
             const c = caseDe(e, col);
             const etat = c ? c.etat : 'a-venir';
             const seuil = (seuils.get(col.cle) || {}).seuil;
             const vite = c && clignote(c, seuil, v.etat, vus[e.id] || null);
             if (vite) alerte = true;
+            // UN SIGNE DANS CHAQUE CASE, PAS SEULEMENT UNE COULEUR : un garçon
+            // sur douze distingue mal le rouge du vert. ✓ finie, ✗ à revoir,
+            // … en cours, ⏱ bien plus long que la classe, · pas encore.
+            const signe = vite ? '⏱' : ({ 'reussie': '✓', 'ratee': '✗', 'en-cours': '…' }[etat] || '');
             const score = c && c.justes !== null && c.questions
-                ? `${c.justes}/${c.questions}` : (etat === 'reussie' ? '✓' : (etat === 'ratee' ? '✗' : '·'));
+                ? `<span>${signe ? `<i class="grd-signe" aria-hidden="true">${signe}</i>` : ''}${c.justes}/${c.questions}</span>`
+                : (signe || '·');
             const temps = etat === 'en-cours' && Number.isFinite(c.secondes)
                 ? `<small>${esc(direSecondes(c.secondes))}</small>` : '';
             const nom = col.titre || nomDExercice(col.exerciseId) || `Étape ${col.rang}`;
@@ -1948,12 +1988,19 @@ function grilleHtml(eleves, maintenant, imposePathId) {
             <button type="button" class="grd-prenom" data-fiche="${esc(e.id)}">${esc(e.prenom)}</button></th>
         <td colspan="${n}" class="grd-ailleurs">travaille sur « ${esc((e.avancement && e.avancement.pathName) || 'autre chose')} »</td></tr>`
         + (vue.fiche === e.id ? `<tr class="grd-depli"><td colspan="${n + 1}">${ficheHtml(e, maintenant)}</td></tr>` : '')).join('');
-    const pied = g.colonnes.map(c => {
+    const pied = colonnes.map(c => {
         const f = finisDeLaColonne(g.sur, c);
         return `<td>${f.finis}/${f.sur}</td>`;
     }).join('');
 
-    return `<div class="grd-cadre">
+    const glisser = reduite ? `<div class="grd-glisse">
+        <button type="button" class="ec-bouton ec-bouton--doux" data-grd-glisser="-1"
+            ${fen.debut > 0 ? '' : 'disabled'} aria-label="Étapes précédentes">‹</button>
+        <span>Étapes ${fen.debut + 1} à ${fen.fin} sur ${total}</span>
+        <button type="button" class="ec-bouton ec-bouton--doux" data-grd-glisser="1"
+            ${fen.fin < total ? '' : 'disabled'} aria-label="Étapes suivantes">›</button>
+    </div>` : '';
+    return `<div class="grd-cadre${reduite ? ' grd-cadre--reduite' : ''}">${glisser}
     <div class="grd-defile">
     <table class="grd-table">
         <thead><tr><th scope="col" class="grd-nom grd-nom--tete">${esc(g.pathName || 'La séance')}</th>${tete}</tr></thead>
@@ -1962,10 +2009,10 @@ function grilleHtml(eleves, maintenant, imposePathId) {
     </table>
     </div>
     <p class="grd-legende">
-        <span><i class="grd-case grd-case--reussie">7/8</i>finie</span>
-        <span><i class="grd-case grd-case--ratee">4/8</i>finie, à revoir</span>
-        <span><i class="grd-case grd-case--en-cours">3/8</i>en cours</span>
-        <span><i class="grd-case grd-case--en-cours grd-case--clignote">3/8</i>bien plus long que la classe</span>
+        <span><i class="grd-case grd-case--reussie">✓7/8</i>finie</span>
+        <span><i class="grd-case grd-case--ratee">✗4/8</i>finie, à revoir</span>
+        <span><i class="grd-case grd-case--en-cours">…3/8</i>en cours</span>
+        <span><i class="grd-case grd-case--en-cours grd-case--clignote">⏱3/8</i>bien plus long que la classe</span>
         <span><i class="grd-case grd-case--a-venir">·</i>pas encore</span>
     </p>
     </div>`;
@@ -3929,6 +3976,12 @@ const PANNEAUX_DU_BANDEAU = {
     }
 };
 
+/** Ce que la plupart font, quand rien n'est imposé — ou ''. */
+function quoiFontIls() {
+    const e = ((vue.direct && vue.direct.eleves) || []).find(x => x.avancement && x.avancement.pathName);
+    return e ? e.avancement.pathName : '';
+}
+
 /** Le nom de la séance, en tête du bandeau. */
 function nomDeLaSeanceEnCours(info) {
     if (!info.impose_path_id) return '';
@@ -3940,30 +3993,39 @@ function nomDeLaSeanceEnCours(info) {
  * LES PASTILLES D'ÉTAT : ce qui est vrai de la classe en ce moment, en mots, et
  * de quoi le changer d'un clic. Le catalogue se bascule sur place ; les autres
  * ouvrent leur panneau. Rémy, devant la maquette : « on comprend ».
+ *
+ * SEULEMENT CE QUI SORT DE L'ORDINAIRE. « Maison ouverte, Catalogue ouvert,
+ * Bac à sable ouvert, Étapes dans l'ordre » s'affichaient à chaque heure de
+ * cours pour dire « rien de spécial » : du bruit, 95 % du temps. Rémy, devant
+ * cette critique : « je suis d'accord mais il faut qu'elle soit accessible ».
+ * D'où les deux moitiés : ici, une pastille n'apparaît que quand l'état est
+ * inhabituel (maison fermée, catalogue fermé, étapes ouvertes, chrono…) ;
+ * et CHAQUE état, ordinaire ou non, se lit et se change dans « Outils ▾ »
+ * (`etatsDuMenu`), qui dit toujours « · ouverte » ou « · fermée ».
  */
 function pastillesDEtat(info, ch, enCours, defiCourt, ouvert) {
     const marque = (cle) => (cle === ouvert ? ' dir-etat--ouvert' : '');
     const p = [];
-    p.push(`<button type="button" class="dir-etat${info.hors_seance ? ' dir-etat--ferme' : ''}${marque('maison')}"
-        data-outil="maison" title="Peuvent-ils travailler chez eux, en dehors de la séance ?"
-        >🏠 Maison ${info.hors_seance ? 'fermée' : 'ouverte'}</button>`);
-    p.push(`<button type="button" class="dir-etat${info.locked ? ' dir-etat--ferme' : ''}"
-        data-pause="${info.locked ? '0' : '1'}" aria-pressed="${info.locked ? 'true' : 'false'}"
-        title="${info.locked
-            ? 'Fermé : ils ne voient que ce que vous leur donnez. Un clic le rouvre.'
-            : 'Ouvert : ils voient tout le catalogue. Un clic le ferme.'}"
-        >📚 Catalogue ${info.locked ? 'fermé' : 'ouvert'}</button>`);
-    p.push(`<button type="button" class="dir-etat${bacDeLaClasse() ? ' dir-etat--ferme' : ''}${marque('bac')}"
-        data-outil="bac" title="Les jeux libres, quand ils ont fini"
-        >🧸 Bac à sable ${bacDeLaClasse() ? 'fermé' : 'ouvert'}</button>`);
+    if (info.hors_seance) {
+        p.push(`<button type="button" class="dir-etat dir-etat--ferme${marque('maison')}"
+            data-outil="maison" title="Ils ne peuvent pas travailler chez eux, en dehors de la séance."
+            >🏠 Maison fermée</button>`);
+    }
+    if (info.locked) {
+        p.push(`<button type="button" class="dir-etat dir-etat--ferme"
+            data-pause="0" aria-pressed="true"
+            title="Fermé : ils ne voient que ce que vous leur donnez. Un clic le rouvre."
+            >📚 Catalogue fermé</button>`);
+    }
+    if (bacDeLaClasse()) {
+        p.push(`<button type="button" class="dir-etat dir-etat--ferme${marque('bac')}"
+            data-outil="bac" title="Les jeux libres, quand ils ont fini"
+            >🧸 Bac à sable fermé</button>`);
+    }
     if (toutEstOuvert(info)) {
         const fin = new Date(info.toutOuvertJusqua * 1000);
         p.push(`<button type="button" class="dir-etat dir-etat--vif${marque('etapes')}" data-outil="etapes"
             >🔓 Étapes ouvertes jusqu'à ${fin.getHours()} h ${String(fin.getMinutes()).padStart(2, '0')}</button>`);
-    } else {
-        p.push(`<button type="button" class="dir-etat${marque('etapes')}" data-outil="etapes"
-            title="Il faut réussir une étape pour ouvrir la suivante. Un clic pour toutes les ouvrir quelques minutes."
-            >🪜 Étapes dans l'ordre</button>`);
     }
     if ((vue.reglages || []).some(x => x.mode === 'calculatrice')) {
         p.push(`<button type="button" class="dir-etat dir-etat--vif${marque('calc')}" data-outil="calc"
@@ -3984,7 +4046,29 @@ function pastillesDEtat(info, ch, enCours, defiCourt, ouvert) {
         p.push(`<button type="button" class="dir-etat dir-etat--tourne${marque(j ? j.outil : 'jeux')}"
             data-outil="${j ? j.outil : 'jeux'}">🎮 ${esc(jeu)}</button>`);
     }
-    return `<div class="dir-etats" role="group" aria-label="L'état de la classe">${p.join('')}</div>`;
+    // RIEN D'INHABITUEL, RIEN À LIRE : pas même une rangée vide.
+    return p.length
+        ? `<div class="dir-etats" role="group" aria-label="Ce qui sort de l'ordinaire">${p.join('')}</div>`
+        : '';
+}
+
+/**
+ * LES DEUX ÉTATS QUI N'AVAIENT PAS D'ENTRÉE DANS « OUTILS » : le catalogue (un
+ * interrupteur, pas un panneau) et l'ordre des étapes. Depuis que leurs
+ * pastilles se taisent quand tout est ordinaire, c'est ici qu'on les trouve —
+ * toujours, et avec leur état écrit.
+ */
+function etatsDuMenu(info, onglet) {
+    const vif = (t) => ` <b class="ec-pilote-outil-vif">· ${t}</b>`;
+    return `<button type="button" class="ec-pilote-onglet" role="menuitem"
+            data-pause="${info.locked ? '0' : '1'}" aria-pressed="${info.locked ? 'true' : 'false'}"
+            title="${info.locked
+                ? 'Fermé : ils ne voient que ce que vous leur donnez. Un clic le rouvre.'
+                : 'Ouvert : ils voient tout le catalogue. Un clic le ferme.'}"
+            >Le catalogue${vif(info.locked ? 'fermé' : 'ouvert')}</button>
+        <button type="button" class="ec-pilote-onglet${onglet === 'etapes' ? ' ec-pilote-onglet--actif' : ''}"
+            role="menuitem" data-outil="etapes"
+            >Les étapes${vif(toutEstOuvert(info) ? 'toutes ouvertes' : 'dans l\'ordre')}</button>`;
 }
 
 function barrePiloteHtml() {
@@ -4023,9 +4107,8 @@ function barrePiloteHtml() {
     <div class="ec-pilote" data-forme="${esc(signatureDuPilote())}">
         <div class="dir-bande">
             <div class="dir-bande-quoi">
-                <span class="dir-bande-seance">${seance ? esc(seance) : 'Aucune séance imposée'}</span>
-                ${seance ? `<span class="dir-bande-note">${esc(jusquaDit())}</span>`
-                    : '<button type="button" class="dir-bande-lien" data-onglet="seances">en imposer une</button>'}
+                <span class="dir-bande-seance">${seance ? esc(seance) : (quoiFontIls() ? `Ils font : ${esc(quoiFontIls())}` : 'Pas de séance en cours')}</span>
+                ${seance ? `<span class="dir-bande-note">${esc(jusquaDit())}</span>` : ''}
             </div>
             <div class="dir-bande-gestes">
                 <button type="button" class="dir-geste dir-geste--pause${enPause ? ' ec-pilote-btn--actif' : ''}"
@@ -4039,7 +4122,7 @@ function barrePiloteHtml() {
                 <span class="dir-menu-hote">
                     <button type="button" class="dir-geste" data-dir-menu aria-haspopup="menu"
                             aria-expanded="false">Outils ▾</button>
-                    <div class="dir-menu" role="menu" hidden>${menu}</div>
+                    <div class="dir-menu" role="menu" hidden>${etatsDuMenu(info, onglet)}${menu}</div>
                 </span>
             </div>
         </div>
@@ -5525,7 +5608,7 @@ async function brancher(e, redessiner) {
         + '[data-feuilles-reprise], [data-feuilles-parents],'
         + '[data-outil], [data-forme-direct], [data-gerer],'
         // LA GRILLE DU DIRECT (remarque 162).
-        + '[data-grd-case], [data-grd-col], [data-grd-fermer], [data-grd-envoyer], [data-grd-debloquer-classe],'
+        + '[data-grd-case], [data-grd-col], [data-grd-fermer], [data-grd-envoyer], [data-grd-debloquer-classe], [data-grd-glisser],'
         + '[data-libre-ajout], [data-libre-retire],'
         + '[data-effacer-signal],'
         // LE LOT 3 DU QCM (remarque 101) : neutraliser, Pronote, la reprise.
@@ -5584,6 +5667,14 @@ async function brancher(e, redessiner) {
     // CLIQUER UNE CASE, C'EST AUSSI DIRE « JE L'AI VU » : le clignotement de cet
     // élève s'arrête, et ne reprend que s'il reste encore autant de temps (voir
     // `clignote`, core/grilleDuDirect.js).
+    // « ‹ › » DE LA GRILLE RÉDUITE : la fenêtre glisse d'une étape, et ne suit
+    // plus la classe tant qu'on ne change pas de séance.
+    if (d.grdGlisser !== undefined) {
+        vue.grilleDebut = (Number.isFinite(vue.grilleDebutVu) ? vue.grilleDebutVu : 0) + Number(d.grdGlisser);
+        const zone = el.closest('.ec-corps');
+        if (zone) rafraichirLeDirect(zone);
+        return;
+    }
     if (d.grdCase !== undefined || d.grdCol !== undefined || d.grdFermer !== undefined) {
         const avant = vue.grilleOuverte;
         if (d.grdFermer !== undefined) vue.grilleOuverte = null;

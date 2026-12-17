@@ -159,3 +159,36 @@ export function direSecondes(s) {
     if (m < 60) return `${m} min`;
     return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
 }
+
+/**
+ * L'ÉTAPE OÙ EST LA CLASSE : celle où le plus d'élèves sont en train de
+ * travailler. Sans personne en cours, la première que tous n'ont pas finie ;
+ * tout fini, la dernière. Rend un indice dans `colonnes`.
+ */
+export function etapeDeLaClasse(eleves, colonnes) {
+    const n = (colonnes || []).length;
+    if (!n) return 0;
+    let mieux = -1, plus = 0;
+    colonnes.forEach((col, i) => {
+        const k = (eleves || []).filter(e => { const c = caseDe(e, col); return c && c.etat === 'en-cours'; }).length;
+        if (k > plus) { plus = k; mieux = i; }
+    });
+    if (mieux >= 0) return mieux;
+    const pasFinie = colonnes.findIndex(col => finisDeLaColonne(eleves, col).finis < (eleves || []).length);
+    return pasFinie >= 0 ? pasFinie : n - 1;
+}
+
+/**
+ * LA GRILLE RÉDUITE DE LA TABLETTE. Trente élèves sur douze étapes font 360
+ * cases ; sur 768 px, elles font 30 px et ne disent plus rien. On n'en montre
+ * que `largeur` (trois : l'étape de la classe et ses deux voisines), et
+ * `decalage` — les flèches « ‹ › » — la fait glisser. Rend { debut, fin }
+ * (fin exclue), toujours dans [0, n], et toujours `largeur` colonnes quand il
+ * y en a assez.
+ */
+export function fenetreDeLaGrille(n, centre, largeur = 3, decalage = 0) {
+    if (n <= largeur) return { debut: 0, fin: n };
+    let debut = centre - Math.floor((largeur - 1) / 2) + (Number(decalage) || 0);
+    debut = Math.max(0, Math.min(n - largeur, debut));
+    return { debut, fin: debut + largeur };
+}

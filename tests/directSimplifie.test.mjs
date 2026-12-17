@@ -70,3 +70,42 @@ test('l\'erreur fréquente ne paraît qu\'à partir de trois élèves, et se pro
     assert.match(JS, /\$\{erreurFrequenteHtml\(vue\.direct\.erreurFrequente\)\}/);
     assert.match(JS, /if \(d\.erreurTableau !== undefined\) \{/, '« Au tableau » n\'est plus aiguillé');
 });
+
+// REMARQUE 214 — la critique des maquettes, acceptée par Rémy : « je suis
+// d'accord mais il faut qu'elle soit accessible ».
+test('une pastille ne paraît que si l\'état sort de l\'ordinaire', () => {
+    const p = fonction('pastillesDEtat');
+    for (const ordinaire of ['Maison ouverte', 'Catalogue ouvert', 'Bac à sable ouvert', 'Étapes dans l\'ordre']) {
+        assert.ok(!p.includes(ordinaire), `« ${ordinaire} » est l'état ordinaire : pas de pastille`);
+    }
+    assert.match(p, /if \(info\.hors_seance\)/);
+    assert.match(p, /if \(info\.locked\)/);
+    assert.match(p, /return p\.length\s*\?/, 'rien d\'inhabituel : pas même une rangée vide');
+});
+
+test('chaque état, ordinaire ou non, reste dans « Outils ▾ » avec son état écrit', () => {
+    const m = fonction('etatsDuMenu');
+    assert.match(m, /data-pause=/, 'le catalogue s\'ouvre et se ferme depuis le menu');
+    assert.match(m, /data-outil="etapes"/);
+    assert.match(fonction('barrePiloteHtml'), /\$\{etatsDuMenu\(info, onglet\)\}\$\{menu\}/);
+});
+
+test('un signe dans chaque case de la grille, pas seulement une couleur', () => {
+    const g = fonction('grilleHtml');
+    assert.match(g, /'reussie': '✓', 'ratee': '✗', 'en-cours': '…'/);
+    assert.match(g, /vite \? '⏱'/);
+});
+
+test('sur tablette, la grille ne montre que trois étapes, et glisse', () => {
+    const g = fonction('grilleHtml');
+    assert.match(g, /window\.innerWidth < 1024/);
+    assert.match(g, /fenetreDeLaGrille\(total, etapeDeLaClasse\(g\.sur, g\.colonnes\)\)/);
+    assert.match(g, /const pied = colonnes\.map/, 'le pied suit les colonnes montrées');
+    assert.match(JS, /\[data-grd-glisser\]/, 'le crochet « ‹ › » est branché');
+    assert.match(CSS, /\.grd-glisse \{/);
+});
+
+test('l\'en-tête de la classe tient sur une ligne', () => {
+    assert.match(fonction('classeHtml'), /class="ec-tete clt-ligne"/);
+    assert.match(CSS, /\.clt-ligne \.ec-onglets \{ margin-left: auto; \}/);
+});

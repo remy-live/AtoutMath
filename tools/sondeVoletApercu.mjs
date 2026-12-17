@@ -13,7 +13,6 @@ const fenetre = () => [...document.querySelectorAll('.modal-overlay')]
 try {
     await s.identifier();
     await s.poserParcours(['calc-add', 'num-rang', 'calc-sub']);
-    await s.doitSeVoir('#btn-volet-apercu');
     await p.click('#btn-test-sequence');
     await p.waitForTimeout(450);   // le volet glisse en 0,3 s sous 1 024 px
     await s.doitSeVoir('.volet-frise');
@@ -47,5 +46,13 @@ try {
     await p.click('[data-volet-voir]');
     await p.waitForSelector('#game-layer', { state: 'visible', timeout: 10000 });
     console.log("aperçu de l'étape lancé : oui");
+    // LA TÊTE DU VOLET : le carré « › » sur la même ligne que les onglets.
+    console.log('tête du volet :', JSON.stringify(await p.evaluate(() => {
+        const b = document.querySelector('.volet-replier').getBoundingClientRect();
+        const o = document.querySelector('.volet-onglet').getBoundingClientRect();
+        const cs = getComputedStyle(document.querySelector('.volet-replier'));
+        return { carre: [Math.round(b.width), Math.round(b.height)], rayon: cs.borderRadius,
+            memeLigne: Math.abs((b.top + b.bottom) / 2 - (o.top + o.bottom) / 2) < 4 };
+    })));
     console.log('erreurs', s.erreurs.length, s.erreurs.slice(0, 3), 'fenêtres natives', s.fenetresNatives.length);
 } finally { await s.fermer(); }

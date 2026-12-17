@@ -9711,3 +9711,17 @@ deux** — 19 novembre
 - *Ce qui a coûté* — trois essais, dix minutes : `waitForSelector('.modal-overlay')` prend la première des NEUF fenêtres cachées que porte la page et attend qu'elle se montre ; puis `waitForFunction` avec une chaîne tombe sur la CSP (« unsafe-eval » refusé), avec un message qui n'en dit rien tant qu'on ne cherche pas la première ligne.
 - *Combien de fois* — I
 - *Ce qui manque* — un `s.fenetreOuverte()` dans tools/sonde.mjs, qui attend la fenêtre qui SE VOIT et rend son titre ; et, dans l'en-tête de la sonde, la règle « toujours une fonction, jamais une chaîne ».
+
+## Le message de `doitSeVoir` propose `{ defiler: true }` en deuxième argument, qui est la raison — 17 décembre
+
+- *Ce que je voulais faire* — voir la fiche d'un élève à 390 px dans tools/sondeDirectSimplifie.mjs.
+- *Ce qui a coûté* — le message dit « { defiler: true } fait le geste de l'élève » ; passé en deuxième argument, il devient le POURQUOI (« ([object Object]) ») et l'option n'arrive pas. Il faut `doitSeVoir(sel, 'raison', { defiler: true })`.
+- *Combien de fois* — I
+- *Ce qui manque* — que `doitSeVoir` accepte un objet en deuxième place, ou que le message écrive l'appel entier.
+
+## `faireLaSeance` reste « immobile » devant « Le robot joue ▾ / À moi de jouer ! » — 17 décembre
+
+- *Ce que je voulais faire* — faire commencer une séance de six étapes à l'élève de la sonde, pour mesurer la grille réduite.
+- *Ce qui a coûté* — quatre tours (six minutes chacun) : `questions: 0`, `fin: 'immobile'`, l'écran disant « Le robot joue ▾ À moi de jouer ! ». Ni `politique: { robot: false }` ni d'autres exercices n'y ont rien fait ; la même séance commençant par `calc-add, num-rang` passe. Je n'ai pas trouvé pourquoi.
+- *Combien de fois* — I
+- *Ce qui manque* — que `faireLaSeance` clique « À moi de jouer ! » comme il clique « C'est parti », et qu'un `fin: 'immobile'` nomme le bouton qu'il n'a pas su prendre.

@@ -7737,3 +7737,30 @@ body:not(.mobile-view) .nav-center--prof .top-nav-tab.active { background: var(-
 .ec-rien-classe b { font-size: 1.05rem; }
 .ec-rien-classe span { font-size: .85rem; color: var(--primary-texte, var(--primary)); font-weight: 700; }
 @media (hover: hover) { .ec-rien-classe:hover { border-color: var(--primary); } }
+
+/* ======================================================================
+   LE DIRECT COMME LA MAQUETTE RETENUE (v1445)
+   ====================================================================== */
+
+/* L'EN-TÊTE DE LA CLASSE SUR UNE LIGNE : ← , le nom, ce qui tourne, et les
+   onglets poussés à droite. Il prenait trois lignes et 120 px avant le
+   premier élève ; la maquette « DirectFinal » n'en prend qu'une. */
+.ec-tete.clt-ligne {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start;
+    gap: 6px 12px; padding: 10px 20px;
+}
+.clt-ligne .ec-retour { flex: 0 0 auto; }
+.clt-ligne .clt-nom { font-size: 1.15rem; white-space: nowrap; }
+.clt-ligne .clt-sous { margin: 0; font-size: .85rem; }
+.clt-ligne .ec-onglets { margin-left: auto; }
+body.mobile-view .clt-ligne .ec-onglets { margin-left: 0; flex-basis: 100%; }
+
+/* UN SIGNE DANS CHAQUE CASE : la couleur ne parle pas à tout le monde. */
+.grd-signe { font-style: normal; margin-right: 2px; font-weight: 800; }
+
+/* LA GRILLE RÉDUITE DE LA TABLETTE : « ‹ Étapes 4 à 6 sur 12 › ». */
+.grd-glisse {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin-bottom: 8px; font-size: .9rem; color: var(--text-muted); font-weight: 600;
+}
+.grd-glisse .ec-bouton { min-width: 44px; min-height: 40px; font-size: 1.2rem; padding: 0 10px; }
