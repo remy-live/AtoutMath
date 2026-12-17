@@ -93,7 +93,8 @@ export function resumeDeClasse(lignes) {
         // mensonge — c'est « rien à dire », pas « tout est faux ».
         questions, justes, erreurs, secondes,
         reussite: questions ? justes / questions : null,
-        jamaisVenus: liste.filter(l => !l.lastSeenAt).length
+        // NI CONNEXION NI QUESTION : la même définition que `resumeDuBilan`.
+        jamaisVenus: liste.filter(l => !l.lastSeenAt && !(Number(l.totalQuestions) > 0)).length
     };
 }
 
@@ -336,4 +337,46 @@ export function elevesPourLesFeuilles(lignes, nommer = (id) => id) {
             .filter(s => s && s.skillId).map(competence),
         tetu: null
     }));
+}
+
+/**
+ * LE RÉSUMÉ DU BILAN : ce qu'il faut réviser, et ce qui est bien.
+ *
+ * RÉMY, 17 décembre : « pour les bilans, rajoute un bouton résumé qui dit ce
+ * qu'il faut réviser et ce qui est bien », puis, devant la maquette : « c'est
+ * bien mieux ».
+ *
+ * RIEN DE NOUVEAU N'EST CALCULÉ : on range ce que le bilan sait déjà —
+ * `notionsAReprendre`, `notionsComprises`, et la réussite de chaque élève —
+ * en quatre réponses courtes.
+ *
+ * LE PARTAGE « EN CLASSE / AVEC QUELQUES-UNS » est celui que le bilan écrit
+ * déjà sous « À reprendre » : « ce qui touche la moitié de la classe se reprend
+ * au tableau ; ce qui touche deux élèves se reprend avec eux ». Le seuil est
+ * un tiers des élèves qui ont travaillé, et au moins trois.
+ *
+ * @returns {{enClasse, quelquesUns, bien, faibles, jamais, actifs}}
+ */
+export function resumeDuBilan(lignes) {
+    const liste = lignes || [];
+    const actifs = liste.filter(l => (Number(l.totalQuestions) || 0) > 0);
+    const seuil = Math.max(3, Math.ceil(actifs.length / 3));
+    const fragiles = notionsAReprendre(liste);
+    const prenom = (l) => l.firstName || '?';
+    return {
+        actifs: actifs.length,
+        enClasse: fragiles.filter(n => n.combien >= seuil).slice(0, 5),
+        quelquesUns: fragiles.filter(n => n.combien < seuil).slice(0, 6),
+        // CE QUI EST BIEN NE CACHE PAS CEUX POUR QUI ÇA NE TIENT PAS ENCORE :
+        // une notion n'y entre que si personne, ou presque, ne l'a fragile.
+        bien: notionsComprises(liste).filter(n => !n.fragilePour || n.fragilePour <= 2).slice(0, 5),
+        faibles: actifs
+            .filter(l => l.successRate !== null && l.successRate !== undefined && Number(l.successRate) < 0.5)
+            .map(prenom),
+        // « JAMAIS VENU » : ni connexion, NI une seule question. Mesuré sur le
+        // site d'essai : des élèves avec 4 questions et 75 % de réussite, mais
+        // sans connexion enregistrée, étaient dits « jamais venus » — le tableau
+        // juste en dessous disait le contraire.
+        jamais: liste.filter(l => !l.lastSeenAt && !(Number(l.totalQuestions) > 0)).map(prenom)
+    };
 }

@@ -9732,3 +9732,10 @@ deux** — 19 novembre
 - *Ce qui a coûté* — un observateur de `<body>` relançait `/teacher/en-ligne` à chaque classe posée : 64 appels par minute au lieu de 4, pendant six versions. Aucun harnais ne compte les requêtes ; les sondes regardent l'écran, pas le réseau.
 - *Combien de fois* — I
 - *Ce qui manque* — que `boutEnBout` compte les requêtes par minute du professeur et de l'élève et échoue au-delà d'un plafond. En attendant : `node tools/compteRequetes.mjs`.
+
+## Une épreuve de la ligue tombe au hasard — 17 décembre
+
+- *Ce que je voulais faire* — livrer une correction urgente (élèves bloqués par « C'est fermé »).
+- *Ce qui a coûté* — dix minutes de harnais de plus : « LES DÉFIS LIBRES RESTENT POSSIBLES PENDANT LA MANCHE » (testApi, §12) a échoué une fois, puis est passée seule sans rien changer. Les paires de la manche sont tirées au hasard.
+- *Combien de fois* — I
+- *Ce qui manque* — une graine fixe pour le tirage des paires dans testApi, ou une épreuve qui ne dépend pas de la paire tirée.

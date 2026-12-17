@@ -16486,3 +16486,32 @@ Une autre source possible : « 📶 Mesurer la réactivité du serveur » simule
 Mesuré (tools/sondeMaisonSansSeance.mjs, la scène rejouée) : élève en séance, imposition ôtée, maison fermée → l'élève voit « C'est fermé pour le moment » ; le direct montre l'alerte et le bouton ; un clic → l'alerte part, le bandeau nomme la séance, et l'élève qui recharge **entre**. 0 erreur. Épreuve vue tomber.
 
 **Reste à décider avec Rémy** : « Donner à une classe » devrait-il proposer « et la mettre en direct maintenant » ?
+
+## 218. Les séances allégées, et un « Résumé » des bilans — 17 décembre
+
+> « je trouve que les séances c'est hyper chargé. Il y a bcp de texte et pour les bilans, rajoute un bouton résumé qui dit ce qu'il faut réviser et ce qui est bien. Tu me maquettes cela » — puis, devant la maquette « Séances et bilans allégés » : « c'est bien mieux ».
+
+**Les séances :**
+- un seul bloc **« ● En direct »** : le nom de la séance, ses étapes, jusqu'à quand, et trois gestes, **Ouvrir le direct · Réglages ▾ · Arrêter** ;
+- sous **« Réglages ▾ »**, replié : l'écran de séance, le retour du profil, « Ouvrir les profils », et « Gérer cette séance » (sa carte) ;
+- sans séance en direct : « Aucune séance en direct — mettez-en une en direct ci-dessous » ;
+- Session express et Épreuve d'automatismes : deux boutons ; leurs explications passent dans l'info-bulle ;
+- chaque séance à faire porte un bouton vert **« ▶ Mettre en direct »** (c'était « mettre en cours ») ;
+- « Déjà faites » est replié ; les phrases d'explication sous les titres sont parties.
+
+**Les bilans :** un bouton **« ✦ Résumé »** en tête. La fenêtre dit :
+- **À réviser en classe** : les notions fragiles chez au moins un tiers des élèves qui ont travaillé (et au moins trois), avec un conseil d'une ligne ;
+- **Avec quelques-uns seulement** : les autres ;
+- **Ce qui est bien** : les notions acquises, fragiles pour deux élèves au plus ;
+- **À suivre de près** : sous 50 % de réussite, et ceux qui ne sont jamais venus ;
+- et deux gestes, « Imprimer le bilan » et « Fiches de reprise… », qui passent par les vrais boutons du bilan.
+
+Le calcul est pur, dans `js/core/bilanClasse.js` (`resumeDuBilan`), éprouvé sous Node ; rien de nouveau n'est demandé au serveur.
+
+**Un défaut trouvé en mesurant** : des élèves avec 4 questions et 75 % étaient dits « jamais venus » (pas de connexion enregistrée), pendant que le tableau du dessous montrait leurs réponses. « Jamais venu » veut maintenant dire : ni connexion, ni une seule question — dans le résumé et dans le chiffre du haut.
+
+Mesuré au navigateur :
+- tools/sondeSeancesAllegees.mjs, 1440 et 390 px : le bloc et ses trois gestes, « Réglages ▾ » replié puis ouvert (écran de séance et profil visibles), aucun paragraphe sous les lanceurs ; 0 erreur ;
+- tools/sondeResumeBilan.mjs : un élève fait 10 questions, une sur deux fausse ; « ✦ Résumé » ouvre la fenêtre (« Additionner des entiers — 1 élève » chez quelques-uns) ; « Imprimer le bilan » ferme la fenêtre et passe par le bouton du bilan ; 0 erreur, 0 fenêtre native.
+
+**Pas fait de la maquette** : regrouper les quatre exports sous « Exporter ▾ ».

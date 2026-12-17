@@ -107,9 +107,12 @@ test('le résumé compte ceux qui ne sont jamais venus', () => {
     // C'est le premier chiffre que regarde un professeur qui distribue des
     // billets : combien n'ont pas réussi à entrer.
     const r = resumeDeClasse([
-        eleve({ id: 'a' }), eleve({ id: 'b', vu: null }), eleve({ id: 'c', vu: null })
+        eleve({ id: 'a' }), eleve({ id: 'b', vu: null, questions: 0 }), eleve({ id: 'c', vu: null, questions: 0 }),
+        // A RÉPONDU, DONC EST VENU, même sans connexion enregistrée (remarque
+        // 218 : le chiffre contredisait le tableau juste en dessous).
+        eleve({ id: 'd', vu: null, questions: 4 })
     ]);
-    assert.equal(r.eleves, 3);
+    assert.equal(r.eleves, 4);
     assert.equal(r.jamaisVenus, 2);
 });
 

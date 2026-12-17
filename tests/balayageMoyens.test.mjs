@@ -180,7 +180,7 @@ test('D8 — classe vide et porte fermée : on parle des billets, pas du code de
     assert.match(bloc, /imprimez les billets/);
 });
 
-test('E7 — chaque explication des séances est sous SON bouton', async () => {
+test('E7 — chaque explication des séances est sur SON bouton (en info-bulle depuis la remarque 218)', async () => {
     const { readFileSync } = await import('node:fs');
     const { sansCommentaires } = await import('./helpers.mjs');
     const src = sansCommentaires(readFileSync('js/ui/espaceClasses.js', 'utf8'));
@@ -188,8 +188,11 @@ test('E7 — chaque explication des séances est sous SON bouton', async () => {
     const corps = src.slice(debut, src.indexOf('\nfunction ', debut + 10));
     const lanceurs = corps.split('class="ec-lanceur"').slice(1);
     assert.equal(lanceurs.length, 2, 'les deux lanceurs ne sont plus deux blocs');
-    assert.match(lanceurs[0], /data-session-express[\s\S]*data-express-apercu[\s\S]*minutes de jeux de maths/);
-    assert.match(lanceurs[1], /data-epreuve-auto[\s\S]*Dix questions/);
+    // Rémy : « les séances c'est hyper chargé. Il y a bcp de texte » — la phrase
+    // passe dans le `title` de SON bouton, toujours lisible au survol.
+    assert.match(lanceurs[0], /data-session-express="[^"]*"\s*title="[^"]*minutes de jeux de maths/);
+    assert.match(lanceurs[1], /data-epreuve-auto="1"\s*title="Dix questions/);
+    assert.ok(!/ec-lanceur-dit/.test(corps), 'plus de paragraphe sous les boutons');
     assert.doesNotMatch(src, /<p>\$\{boutonExpressHtml\(\)\}<\/p>/, 'un bloc dans un paragraphe se referme tout seul');
 });
 

@@ -224,7 +224,7 @@ const formeRetenue = () => {
 };
 import { enMinutes } from './leMoment.js';
 import { ficheDeLEleve, gestesPossibles, pourquoiDebloquer, exerciceCourant } from '../core/ficheEleve.js';
-import { notionsAReprendre, notionsComprises, resumeDeClasse, enHeures,
+import { notionsAReprendre, notionsComprises, resumeDeClasse, resumeDuBilan, enHeures,
     ORDRES_DU_BILAN, trieurDuBilan, elevesPourLesFeuilles,
     SEUIL_DU_SERVEUR } from '../core/bilanClasse.js';
 import { tableauDesExercices, phraseDuTableau } from '../core/tableauDesExercices.js';
@@ -1219,8 +1219,7 @@ function classeHtml() {
 const DIT_ONGLET = {
     direct: 'Pendant l\'heure — qui travaille, où il en est, et les commandes de '
         + 'la classe. En lignes pour le détail, en tuiles pour lire du fond de la salle.',
-    seances: 'Avant l\'heure — ce que vous donnez à cette classe. Celle qui est en '
-        + 'cours est sur fond coloré.',
+    seances: 'Avant l\'heure — ce que vous donnez à cette classe.',
     bilans: 'Après — ce que la classe a travaillé, et ce qu\'il faudrait reprendre.',
     liste: 'Trois fois par an — les prénoms, les identifiants et les codes, et '
         + 'c\'est ici qu\'on ajoute un élève.'
@@ -2211,26 +2210,27 @@ function tuileHtml(v) {
 // — ses boutons, puis sa phrase dessous —, et les deux blocs se rangent côte
 // à côte quand la place le permet, l'un sous l'autre sinon.
 function boutonExpressHtml() {
+    // LES EXPLICATIONS PASSENT DANS L'INFO-BULLE (remarque 218). Rémy : « je
+    // trouve que les séances c'est hyper chargé. Il y a bcp de texte ». Elles
+    // restent écrites, au survol et au lecteur d'écran — chacune sur SON
+    // bouton (E7) —, mais plus en paragraphe sous chaque bouton.
     return `<div class="ec-lanceurs">
         <div class="ec-lanceur">
             <div class="ec-lanceur-boutons">
                 <button type="button" class="ec-bouton ec-bouton--express"
-                    data-session-express="${MINUTES_PAR_DEFAUT}">⚡ Session express</button>
+                    data-session-express="${MINUTES_PAR_DEFAUT}"
+                    title="${MINUTES_PAR_DEFAUT} minutes de jeux de maths, en un clic — avec son code à dicter.">⚡ Session express</button>
                 <button type="button" class="ec-bouton ec-bouton--doux"
                     data-express-apercu="${MINUTES_PAR_DEFAUT}"
                     title="Voir les jeux de la session, et l'essayer comme un élève, avant de la lancer">👁 Aperçu</button>
             </div>
-            <span class="ec-lanceur-dit">${MINUTES_PAR_DEFAUT} minutes de jeux de maths, en un clic —
-                avec son code à dicter.</span>
         </div>
         <div class="ec-lanceur">
             <div class="ec-lanceur-boutons">
                 <button type="button" class="ec-bouton ec-bouton--express"
-                    data-epreuve-auto="1">📝 Épreuve d'automatismes</button>
+                    data-epreuve-auto="1"
+                    title="Dix questions tirées de ce que la classe a déjà vu, ${MINUTES_EPREUVE} minutes, sans calculatrice, notée sur 10 — le même sujet pour toute la classe. On voit le sujet, et on peut l'essayer, avant de lancer.">📝 Épreuve d'automatismes</button>
             </div>
-            <span class="ec-lanceur-dit">Dix questions tirées de ce que la classe a déjà vu, ${MINUTES_EPREUVE} minutes,
-                sans calculatrice, notée sur 10 — le même sujet pour toute la classe.
-                On voit le sujet, et on peut l'essayer, avant de lancer.</span>
         </div>
     </div>`;
 }
@@ -2403,23 +2403,21 @@ function seancesHtml() {
     const uneHeure = !(vue.liste && vue.liste.classe
         && vue.liste.classe.impose_profil_une_heure === false);
     const caseEcran = `
-        <label class="ec-encours-ecran">
+        <label class="ec-encours-ecran" title="Un écran de départ, puis le plein écran.
+
+· L'élève valide l'écran de départ : sans ce clic, le navigateur refuse le plein écran.
+· Un bouton pour en sortir reste visible ; Safari sur iPad n'a pas de plein écran.
+· Son profil est fermé le temps de s'y mettre.">
             <input type="checkbox" data-ecran-seance${ecranSeance ? ' checked' : ''}>
             <span>Écran de séance chez les élèves</span>
         </label>
-        <span class="ec-note">Un écran de départ à valider, puis le plein écran —
-            un navigateur ne l'accorde pas autrement. Le bouton pour en sortir
-            reste à l'écran, et sur iPad Safari ne le donne pas du tout. Le profil
-            de l'élève est fermé le temps de s'y mettre.</span>
-        <label class="ec-encours-profil">
+        <label class="ec-encours-profil" title="L'heure part du moment où l'élève commence. Finir toute la séance, ou « Ouvrir les profils », le rend tout de suite.">
             <span>Son profil revient</span>
             <select data-profil-heure aria-label="Quand le profil de l'élève revient">
                 <option value="1"${uneHeure ? ' selected' : ''}>au bout d'une heure, s'il a fini une étape</option>
                 <option value="0"${uneHeure ? '' : ' selected'}>dès qu'il a fini une étape</option>
             </select>
-        </label>
-        <span class="ec-note">L'heure part du moment où l'élève commence. Finir
-            toute la séance, ou « Ouvrir les profils », le rend tout de suite.</span>`;
+        </label>`;
     // ── RENDRE LES PROFILS À TOUTE LA CLASSE ────────────────────────────────
     //
     // Rémy : « il ne peut accéder à son profil que si je l'y autorise ». C'est
@@ -2435,11 +2433,7 @@ function seancesHtml() {
                    data-profils-classe="${profilsOuverts ? '0' : '1'}">${
             profilsOuverts ? 'Refermer les profils' : 'Ouvrir les profils'
         }</button>
-           <span class="ec-note">${profilsOuverts
-            ? 'Les profils sont rendus : chacun peut aller voir ses badges et ses erreurs.'
-            : uneHeure
-                ? 'Sans cela, chacun retrouve le sien à la séance finie, ou au bout d\'une heure s\'il a fini une étape.'
-                : 'Sans cela, chaque élève retrouve le sien en terminant une étape.'}</span>`
+`
         : '';
     // ── LA SESSION EXPRESS ─────────────────────────────────────────────
     //
@@ -2464,36 +2458,39 @@ function seancesHtml() {
     // non faites, replie les ». Celle qui est EN COURS garde sa carte : c'est
     // la séance de l'heure, et c'est sur elle qu'on règle — le bandeau du haut
     // la nomme déjà. Les autres se lisent en lignes, à faire puis faites.
-    const enCoursCarte = liste.filter(s => s.pathId === impose && !s.pour);
+    const enCoursCarte = liste.filter(s => s.pathId === impose && !s.pour);  // dans le bloc du haut, sous « Réglages ▾ »
     const faites = liste.filter(s => estFaite(s) && !enCoursCarte.includes(s));
     const aFaire = liste.filter(s => !faites.includes(s) && !enCoursCarte.includes(s));
+    // UN BLOC, TROIS GESTES (remarque 218, maquette « Séances et bilans
+    // allégés », Rémy : « c'est bien mieux »). La séance en direct, et
+    // « Ouvrir le direct », « Réglages ▾ » (les réglages rares, repliés),
+    // « Arrêter ». Sans séance : la phrase qui dit quoi faire, en une ligne.
+    const reglages = `<details class="ec-encours-reglages"><summary>Réglages ▾</summary>
+            <div class="ec-encours-reglages-corps">${caseEcran}${boutonProfils}
+            ${enCours ? `<details class="ec-encours-gerer"><summary>Gérer cette séance</summary>${carteDeSeance(enCours, impose)}</details>` : ''}</div></details>`;
     return `
-        <div class="ec-encours${enCours ? '' : ' ec-encours--aucune'}">
+        <div class="ec-encours${enCours ? ' ec-encours--direct' : ' ec-encours--aucune'}">
             ${enCours
-                ? `<b>En ce moment : ${esc(enCours.nom)}</b>
-                   <span>Elle s'ouvre toute seule chez vos élèves, sans qu'ils aient rien à
-                         lancer, ${esc(jusquaDit())}.</span>
-                   ${caseEcran}
-                   ${boutonProfils}
-                   <button type="button" class="ec-bouton ec-bouton--doux" data-imposer-rien>Ne plus rien imposer</button>
-                   ${boutonExpress}`
-                : `<b>Aucune séance imposée</b>
-                   <span>Vos élèves voient TOUTES les séances ci-dessous et choisissent eux-mêmes.
-                         Pour qu'une seule s'ouvre toute seule, cliquez <b>mettre en cours</b>.</span>
-                   ${caseEcran}
-                   ${boutonExpress}`}
+                ? `<div class="ec-encours-tete"><span class="ec-encours-pastille">● En direct</span>
+                       <b>${esc(enCours.nom)}</b>
+                       <span class="ec-encours-dit">${enCours.etapes} étape${enCours.etapes > 1 ? 's' : ''} · ${esc(jusquaDit())}</span></div>
+                   <div class="ec-encours-gestes">
+                       <button type="button" class="ec-bouton ec-encours-ouvrir" data-onglet="direct">Ouvrir le direct</button>
+                       ${reglages}
+                       <button type="button" class="ec-bouton ec-bouton--doux" data-imposer-rien
+                           title="Plus aucune séance ne s'ouvre toute seule : chacun choisit.">Arrêter</button>
+                   </div>`
+                : `<div class="ec-encours-tete"><b>Aucune séance en direct</b>
+                       <span class="ec-encours-dit">Mettez-en une en direct ci-dessous : elle s'ouvrira toute seule chez vos élèves.</span></div>
+                   <div class="ec-encours-gestes">${reglages}</div>`}
         </div>
-        ${enCoursCarte.length ? `<div class="ec-seances">${enCoursCarte.map(s => carteDeSeance(s, impose)).join('')}</div>` : ''}
+        ${boutonExpress}
         ${aFaire.length ? `<h3 class="ec-h3 ec-faites-titre" data-seances-a-faire>Pas encore faites
             <span class="ec-faites-compte">${aFaire.length}</span></h3>
-        <p class="ec-note ec-note--bloc">De la plus récente à la plus ancienne. Une ligne
-            chacune ; « gérer » rouvre ses réglages.</p>
         <ul class="ec-faites">${aFaire.map(s => ligneDeSeance(s, impose)).join('')}</ul>` : ''}
-        ${faites.length ? `<h3 class="ec-h3 ec-faites-titre" data-seances-faites>Déjà faites par la classe
-            <span class="ec-faites-compte">${faites.length}</span></h3>
-        <p class="ec-note ec-note--bloc">Au moins un élève y a terminé une étape.
-            « bilan » montre qui a fait quoi.</p>
-        <ul class="ec-faites">${faites.map(s => ligneDeSeance(s, impose)).join('')}</ul>` : ''}`;
+        ${faites.length ? `<details class="ec-faites-repli"><summary class="ec-h3 ec-faites-titre" data-seances-faites>Déjà faites
+            <span class="ec-faites-compte">${faites.length}</span></summary>
+        <ul class="ec-faites">${faites.map(s => ligneDeSeance(s, impose)).join('')}</ul></details>` : ''}`;
 }
 
 /**
@@ -2554,9 +2551,9 @@ function ligneDeSeance(s, impose) {
             </summary>
             ${carteDeSeance(s, impose)}
         </details>
-        ${!s.pour && s.pathId !== impose ? `<button type="button" class="ec-mini ec-faite-bilan"
+        ${!s.pour && s.pathId !== impose ? `<button type="button" class="ec-mini ec-faite-bilan ec-faite-direct"
                 data-mettre-en-cours="${esc(s.pathId)}" data-nom="${esc(s.nom)}"
-                title="Ouvrir cette séance-là toute seule chez les élèves">mettre en cours</button>` : ''}
+                title="Ouvrir cette séance-là toute seule chez les élèves — même maison fermée">▶ Mettre en direct</button>` : ''}
         ${estFaite(s) && (s.exercices || []).length ? `<button type="button" class="ec-mini ec-faite-bilan"
                 data-onglet="bilans" data-voir-seance="${esc(s.pathId)}"
                 title="Le tableau élèves × exercices de cette séance">bilan</button>` : ''}
@@ -2758,12 +2755,17 @@ function bilansHtml() {
             <p class="ec-vide-grand">Aucun élève dans cette classe.</p></div>`;
     }
     const quel = vue.sousBilan || 'ensemble';
-    const barre = `<nav class="ec-sous-onglets" role="tablist" aria-label="Le bilan à lire">
+    // « ✦ RÉSUMÉ » EN TÊTE, AVANT LES ONGLETS (remarque 218). Rémy : « rajoute
+    // un bouton résumé qui dit ce qu'il faut réviser et ce qui est bien ».
+    const barre = `<div class="ec-bilan-tete">
+        <button type="button" class="ec-bouton ec-bilan-resume-ouvrir" data-bilan-resume
+            title="Ce qu'il faut réviser, ce qui est bien, et qui suivre de près — en une fenêtre">✦ Résumé</button>
+        <nav class="ec-sous-onglets" role="tablist" aria-label="Le bilan à lire">
         ${SOUS_BILANS.map(([cle, mot]) => `<button type="button" role="tab"
             class="ec-sous-onglet${quel === cle ? ' ec-sous-onglet--actif' : ''}"
             aria-selected="${quel === cle ? 'true' : 'false'}"
             data-sous-bilan="${cle}">${esc(mot)}</button>`).join('')}
-    </nav>`;
+        </nav></div>`;
 
     if (quel === 'seance') return barre + detailParExerciceHtml(lignes);
     if (quel === 'automatismes') return barre + automatismesHtml(lignes);
@@ -2779,6 +2781,50 @@ function bilansHtml() {
         + reprendreHtml(notions, r.eleves)
         + comprisHtml(notionsComprises(lignes), r.eleves)
         + tableauBilanHtml(lignes);
+}
+
+/**
+ * LA FENÊTRE « RÉSUMÉ » — maquette « Séances et bilans allégés » (remarque
+ * 218). Quatre réponses courtes : à réviser en classe, avec quelques-uns, ce
+ * qui est bien, qui suivre de près. Les prénoms ne sont écrits que là où l'on
+ * agit sur des personnes — « à suivre » ; ailleurs, un nombre.
+ */
+function resumeDuBilanHtml(lignes) {
+    const r = resumeDuBilan(lignes);
+    const nom = (n) => { const c = laCompetence(n.skillId); return esc(c ? c.label : n.skillId); };
+    const part = (n) => Math.round(100 * n.combien / Math.max(1, r.actifs));
+    const conseil = (n) => part(n) >= 50 ? 'Plus de la moitié : à reprendre au tableau.'
+        : 'Une bonne part de la classe : un rappel et un exercice court.';
+    const vide = (t) => `<p class="ec-note">${t}</p>`;
+    const qui = (l) => l.slice(0, 6).map(esc).join(', ') + (l.length > 6 ? ` et ${l.length - 6} autres` : '');
+    if (!r.actifs) return vide('Personne n\'a encore travaillé : il n\'y a rien à résumer.');
+    return `<div class="bres">
+        <div class="bres-cols">
+            <section class="bres-bloc bres-bloc--reviser">
+                <h3>À réviser en classe</h3>
+                ${r.enClasse.length ? r.enClasse.map(n => `<p><b>${nom(n)}</b> — ${n.combien} élève${n.combien > 1 ? 's' : ''} sur ${r.actifs}<br>
+                    <span class="ec-note">${conseil(n)}</span></p>`).join('')
+                    : vide('Aucune notion ne touche une grande part de la classe.')}
+                ${r.quelquesUns.length ? `<h4>Avec quelques-uns seulement</h4>
+                    ${r.quelquesUns.map(n => `<p>${nom(n)} — ${n.combien} élève${n.combien > 1 ? 's' : ''}</p>`).join('')}` : ''}
+            </section>
+            <section class="bres-bloc bres-bloc--bien">
+                <h3>Ce qui est bien</h3>
+                ${r.bien.length ? r.bien.map(n => `<p><b>${nom(n)}</b> — ${n.combien} élève${n.combien > 1 ? 's' : ''} l'ont acquise${
+                    n.fragilePour ? `, encore fragile pour ${n.fragilePour}` : ''}</p>`).join('')
+                    : vide('Pas encore assez de travail enregistré pour dire ce qui est acquis.')}
+            </section>
+        </div>
+        ${r.faibles.length || r.jamais.length ? `<section class="bres-bloc bres-bloc--suivre">
+            <h3>À suivre de près</h3>
+            ${r.faibles.length ? `<p><b>${qui(r.faibles)}</b> : sous 50 % de réussite.</p>` : ''}
+            ${r.jamais.length ? `<p><b>${qui(r.jamais)}</b> : ${r.jamais.length > 1 ? 'ne sont jamais venus' : 'n\'est jamais venu'}.</p>` : ''}
+        </section>` : ''}
+        <div class="bres-gestes">
+            <button type="button" class="ec-bouton" data-bres="data-bilan-pdf">🖨 Imprimer le bilan</button>
+            <button type="button" class="ec-bouton ec-bouton--doux" data-bres="data-feuilles-reprise">Fiches de reprise…</button>
+        </div>
+    </div>`;
 }
 
 /**
@@ -5683,7 +5729,7 @@ async function brancher(e, redessiner) {
         + '[data-feuilles-reprise], [data-feuilles-parents],'
         + '[data-outil], [data-forme-direct], [data-gerer],'
         // LA GRILLE DU DIRECT (remarque 162).
-        + '[data-grd-case], [data-grd-col], [data-grd-fermer], [data-grd-envoyer], [data-grd-debloquer-classe], [data-grd-glisser],'
+        + '[data-bilan-resume], [data-grd-case], [data-grd-col], [data-grd-fermer], [data-grd-envoyer], [data-grd-debloquer-classe], [data-grd-glisser],'
         + '[data-libre-ajout], [data-libre-retire],'
         + '[data-effacer-signal],'
         // LE LOT 3 DU QCM (remarque 101) : neutraliser, Pronote, la reprise.
@@ -6039,6 +6085,19 @@ async function brancher(e, redessiner) {
     }
     // L'ERREUR FRÉQUENTE, EN GRAND, POUR LA CLASSE. Rien n'est envoyé aux
     // élèves : c'est le professeur qui explique, l'écran ne fait que montrer.
+    if (d.bilanResume !== undefined) {
+        const m = showModal('Résumé', resumeDuBilanHtml((vue.bilans && vue.bilans.students) || []));
+        // SES DEUX BOUTONS SONT CEUX DU BILAN : la fenêtre se ferme, et l'on
+        // clique pour de vrai le bouton d'en dessous — un seul chemin par geste.
+        if (m && m.element) m.element.addEventListener('click', (ev) => {
+            const b = ev.target.closest('[data-bres]');
+            if (!b) return;
+            const cible = document.querySelector(`[${b.dataset.bres}]`);
+            m.close();
+            if (cible) cible.click();
+        });
+        return;
+    }
     if (d.erreurTableau !== undefined) {
         const ef = vue.direct && vue.direct.erreurFrequente;
         if (!ef || !ef.exemple) return;

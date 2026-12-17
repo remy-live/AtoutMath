@@ -7806,3 +7806,67 @@ body.mobile-view .ec-fiche-gestes > * { min-height: 52px; width: 100%; }
     background: color-mix(in srgb, var(--danger, #dc2626) 12%, var(--bg-panel));
     border: 2px solid var(--danger, #dc2626); color: var(--text-main); font-size: .95rem;
 }
+
+/* ── LES SÉANCES, ALLÉGÉES (remarque 218) ─────────────────────────────────
+   Maquette « Séances et bilans allégés », Rémy : « c'est bien mieux ». Un
+   bloc sombre pour la séance en direct, trois gestes, les réglages rares
+   repliés ; les explications passent dans l'info-bulle. Les sélecteurs
+   portent la classe du bloc : « .ec-encours span » et « .ec-encours button »
+   (plus haut) donnaient à tout « flex: 1 1 260px » et « margin-left: auto ». */
+.ec-encours.ec-encours--direct, .ec-encours.ec-encours--aucune {
+    display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+    padding: 18px 22px; border-radius: 16px; border: 0;
+}
+.ec-encours.ec-encours--direct { background: #1e1b4b; color: #fff; }
+.ec-encours.ec-encours--aucune { background: var(--bg-panel); border: 1px solid var(--border); }
+.ec-encours .ec-encours-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.ec-encours .ec-encours-tete b { font-size: 1.3rem; }
+.ec-encours--direct .ec-encours-tete b { color: #fff; }
+.ec-encours .ec-encours-tete .ec-encours-pastille { flex: none; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #6ee7b7; }
+.ec-encours .ec-encours-tete .ec-encours-dit { flex: 0 1 auto; font-size: .92rem; }
+.ec-encours--direct .ec-encours-tete .ec-encours-dit { color: #c7d2fe; }
+.ec-encours .ec-encours-gestes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.ec-encours .ec-encours-gestes > button { margin-left: 0; min-height: 44px; }
+.ec-encours--direct .ec-encours-gestes > .ec-encours-ouvrir { background: #fff; color: #1e1b4b; border-color: #fff; font-weight: 800; }
+.ec-encours--direct .ec-encours-gestes > .ec-bouton--doux { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .4); }
+.ec-encours-reglages > summary {
+    list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px;
+    padding: 0 16px; border-radius: 11px; border: 1px solid var(--border); font-weight: 700;
+}
+.ec-encours-reglages > summary::-webkit-details-marker { display: none; }
+.ec-encours--direct .ec-encours-reglages > summary { border-color: rgba(255, 255, 255, .4); color: #fff; }
+.ec-encours-reglages[open] { flex: 1 1 100%; order: 9; }
+.ec-encours-reglages-corps {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 10px;
+    padding: 14px 16px; border-radius: 12px; background: var(--bg-panel); color: var(--text-main);
+}
+.ec-encours-reglages-corps .ec-encours-gerer > summary { cursor: pointer; font-weight: 700; color: var(--primary-texte, var(--primary)); }
+.ec-faite-bilan.ec-faite-direct { background: #10b981; color: #052e16; border-color: transparent; font-weight: 800; }
+.ec-faites-repli > summary { cursor: pointer; list-style: none; }
+.ec-faites-repli > summary::-webkit-details-marker { display: none; }
+.ec-faites-repli > summary::after { content: " ▸"; color: var(--text-muted); }
+.ec-faites-repli[open] > summary::after { content: " ▾"; }
+/* Ce qui est replié sous « Réglages ▾ » échappe aux deux règles larges de
+   `.ec-encours` (span étiré, bouton poussé à droite). */
+.ec-encours .ec-encours-reglages-corps button { margin-left: 0; }
+.ec-encours .ec-encours-reglages-corps span { flex: 0 1 auto; }
+.ec-encours .ec-encours-reglages > summary { color: inherit; }
+/* Les deux lanceurs, sur une ligne : sans leurs phrases dessous (passées dans
+   l'info-bulle), deux colonnes de 240 px les écartaient d'un bout à l'autre. */
+.ec-lanceurs { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ── LE RÉSUMÉ DU BILAN (remarque 218) ─────────────────────────────────── */
+.ec-bilan-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.ec-bilan-tete .ec-sous-onglets { flex: 1 1 auto; }
+.ec-bouton.ec-bilan-resume-ouvrir { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 800; min-height: 44px; }
+.bres { display: flex; flex-direction: column; gap: 14px; max-width: 900px; }
+.bres-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.bres-bloc { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); }
+.bres-bloc h3 { margin: 0; font-size: 1.05rem; }
+.bres-bloc h4 { margin: 6px 0 0; font-size: .95rem; }
+.bres-bloc p { margin: 0; }
+.bres-bloc--reviser { background: color-mix(in srgb, #f97316 9%, var(--bg-panel)); border-color: color-mix(in srgb, #f97316 35%, var(--border)); }
+.bres-bloc--reviser h3, .bres-bloc--reviser h4 { color: color-mix(in srgb, #9a3412 80%, var(--text-main)); }
+.bres-bloc--bien { background: color-mix(in srgb, var(--success, #10b981) 9%, var(--bg-panel)); border-color: color-mix(in srgb, var(--success, #10b981) 35%, var(--border)); }
+.bres-bloc--bien h3 { color: var(--success-texte, #065f46); }
+.bres-gestes { display: flex; flex-wrap: wrap; gap: 10px; }

@@ -84,7 +84,9 @@ test('toutes les séances se replient sur une ligne — sauf celle en cours', ()
     // « MÊME LES SÉANCES NON FAITES, REPLIE LES » : seule celle en cours
     // garde sa carte — c'est sur elle qu'on règle l'heure.
     assert.match(SRC, /const enCoursCarte = liste\.filter\(s => s\.pathId === impose && !s\.pour\);/);
-    assert.match(SRC, /enCoursCarte\.map\(s => carteDeSeance\(s, impose\)\)/);
+    // DEPUIS LA REMARQUE 218, sa carte est dans le bloc « En direct », sous
+    // « Réglages ▾ › Gérer cette séance » : un seul endroit pour la séance du jour.
+    assert.match(SRC, /<summary>Gérer cette séance<\/summary>\$\{carteDeSeance\(enCours, impose\)\}/);
     assert.match(SRC, /aFaire\.map\(s => ligneDeSeance\(s, impose\)\)/);
     assert.match(SRC, /faites\.map\(s => ligneDeSeance\(s, impose\)\)/);
     assert.doesNotMatch(SRC, /aFaire\.map\(s => carteDeSeance/, 'une séance à faire ne reprend pas sa carte');
