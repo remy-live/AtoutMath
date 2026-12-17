@@ -22377,3 +22377,76 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
 @media (hover: hover) {
     .volet-geste:hover, .volet-appareil:hover { border-color: var(--primary); }
 }
+
+/* ══ PRÉPARER, FIDÈLE À LA MAQUETTE RETENUE (remarque 213) ══════════════════
+   Rémy, 17 décembre, devant le site : « ce que tu m'as proposé en maquette ne
+   ressemble pas tout à fait à la version retenue que je trouvais vraiment
+   chouette ». Les mesures ci-dessous sont celles de ★PreparerFinal :
+   rangées de 44 px, rayons de 11-12 px, bord gauche de 5 px, indigo #4338ca. */
+
+/* Nouveau et Outils : de petites icônes, comme ↶ — la maquette ne les montre
+   pas, ils restent sous la main sans peser. */
+#btn-new-path .prep-texte, #btn-outils-prof .prep-texte { display: none; }
+#btn-new-path.prep-libelle, #btn-outils-prof.prep-libelle { width: 38px; padding: 0; }
+
+/* ▶ Tester : en contour, et « Donner à une classe » seul en plein. */
+.toolbar-icon-btn.prep-contour {
+    height: 44px; background: var(--bg-panel); color: var(--primary-texte, #4338ca);
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border)); border-radius: 11px;
+}
+#btn-donner-classe.prep-libelle, #btn-donner-plus { height: 44px; }
+
+/* « + un exercice », « + un message » : des liens sous la liste. */
+.prep-ajouts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 4px 0; }
+.toolbar-icon-btn.prep-ajout {
+    width: auto; height: auto; min-height: 36px; padding: 4px 6px; gap: 4px;
+    background: none; border: 0; box-shadow: none; color: var(--primary-texte, #4338ca);
+    font-weight: 700; font-size: .92rem;
+}
+.toolbar-icon-btn.prep-ajout svg { display: none; }
+.toolbar-icon-btn.prep-ajout::before { content: '+'; font-weight: 800; }
+.prep-ajouts-dit { color: var(--text-muted); font-size: .85rem; }
+@media (hover: hover) {
+    .toolbar-icon-btn.prep-ajout:hover { text-decoration: underline; transform: none; box-shadow: none; }
+}
+
+/* LES ÉTAPES : des rangées blanches de 44 px, bord gauche indigo de 5 px,
+   la durée en gris à côté du ✔ ; un message a son bord orange. */
+#path-container .path-step { border-radius: 12px; border-left-width: 5px; box-shadow: none; }
+#path-container .path-step--mot { border-left-color: #f59e0b; }
+#path-container .path-step--ouvert { background: color-mix(in srgb, var(--primary) 7%, var(--bg-panel)); border: 2px solid color-mix(in srgb, var(--primary) 75%, transparent); border-left-width: 5px; }
+.path-step-temps { font-size: .82rem; color: var(--text-muted); white-space: nowrap; margin-right: 10px; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .path-step-temps { display: none; } }
+
+/* LE VOLET : une colonne de 380 px, comme la maquette. */
+@media (min-width: 1024px) {
+    body:not(.mobile-view) #builder-properties-panel[data-pour="apercu"].mob-open { width: 380px; }
+}
+.volet-replier { font-size: 1.2rem; }
+.volet-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.volet-tete .volet-appareils { flex: 0 1 auto; gap: 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+.volet-tete .volet-appareil { flex: 0 0 auto; min-height: 32px; padding: 0 10px; border: 0; border-radius: 0; font-weight: 600; font-size: .82rem; box-shadow: none; }
+.volet-tete .volet-appareil--actif { background: #4338ca; color: #fff; }
+.volet-petit {
+    margin-left: auto; min-height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg-panel); color: var(--text-main); font: inherit; font-weight: 600; font-size: .82rem; cursor: pointer;
+}
+.volet-ecran {
+    min-height: 200px; border-radius: 12px; background: #1e1b4b; color: #e0e7ff; padding: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
+}
+.volet-ecran--mot { background: #451a03; color: #fef3c7; }
+.volet-ecran-titre { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+.volet-ecran-dit { font-size: .82rem; color: #a5b4fc; }
+.volet-ecran--mot .volet-ecran-dit { color: #fcd34d; }
+.volet-ecran-jouer {
+    min-height: 40px; padding: 0 16px; border-radius: 10px; border: 0; cursor: pointer;
+    background: #eef2ff; color: #1e1b4b; font: inherit; font-weight: 800;
+}
+.volet-h { margin: 4px 0 0; font-size: 1.1rem; font-weight: 800; }
+.volet-fiche { margin: 0; display: flex; flex-direction: column; gap: 9px; font-size: .9rem; }
+.volet-fiche > div { display: flex; justify-content: space-between; gap: 10px; }
+.volet-fiche dt { color: var(--text-muted); }
+.volet-fiche dd { margin: 0; text-align: right; }
+.volet-gestes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.volet-gestes .volet-geste:last-child:nth-child(odd) { grid-column: 1 / -1; }

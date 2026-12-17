@@ -43,7 +43,7 @@ test('le menu « Donner » se referme d\'un clic ailleurs', () => {
 const B = readFileSync(new URL('../js/ui/builder.js', import.meta.url), 'utf8');
 
 test('le volet porte « Le parcours » et « L\'étape », et la fiche PDF à son second endroit', () => {
-    assert.match(B, /onglet\('parcours', 'Le parcours'\)\}\$\{onglet\('etape', 'L\\'étape'\)\}/);
+    assert.match(B, /onglet\('etape', 'L\\'étape'\)\}\$\{onglet\('parcours', 'Le parcours'\)\}/);
     assert.match(B, /data-volet-clic="btn-fiche-parcours">🖨 Fiche PDF/);
     assert.match(B, /data-volet-clic="btn-path-policy">🎓 Mode et barème/);
     assert.match(B, /data-volet-clic="btn-presentation">📺 Présenter en grand/);
@@ -55,7 +55,18 @@ test('Mode et barème, Présenter et l\'appareil ne reviennent pas dans la barre
     const i = B.indexOf('const OUTILS_DU_PARCOURS = [');
     const liste = B.slice(i, B.indexOf('];', i));
     assert.doesNotMatch(liste, /btn-path-policy|btn-presentation/);
-    assert.match(liste, /btn-volet-apercu/);
+    assert.match(liste, /btn-test-sequence/);
     assert.match(balise('btn-path-policy'), / hidden>/);
     assert.match(balise('btn-presentation'), / hidden>/);
+});
+
+test('« Tester » ouvre le volet sur « Le parcours », gestes au-dessus des étapes', () => {
+    // Rémy : « quand on met tester, il faut que l'on puisse voir le parcours
+    // et aussi le jouer », puis « pdf doivent être au dessus des étapes ».
+    const i = B.indexOf("const btnTest = document.getElementById('btn-test-sequence');");
+    assert.match(B.slice(i, i + 1400), /ongletDuVolet = 'parcours';[\s\S]*dessinerLeVolet\(\);/);
+    const j = B.indexOf('const parcours = `');
+    const corps = B.slice(j, B.indexOf('`;', j));
+    assert.ok(corps.indexOf('data-volet-jouer') < corps.indexOf('volet-frise'), 'Jouer doit précéder les étapes');
+    assert.ok(corps.indexOf('btn-fiche-parcours') < corps.indexOf('volet-frise'), 'la fiche PDF doit précéder les étapes');
 });

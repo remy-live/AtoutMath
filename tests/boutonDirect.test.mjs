@@ -46,13 +46,24 @@ test('le serveur range les classes, la plus peuplée d\'abord, et oublie les abs
     assert.match(src, /case '\/teacher\/en-ligne': respond\(\['classes' => elevesEnLigneParClasse\(requireTeacher\(\)\)\]\)/);
 });
 
-test('le bouton existe, caché au départ, et son clic ouvre la classe sur son direct', () => {
+test('le bouton existe, et son clic ouvre la classe en direct, ou l\'écran « Rien en direct »', () => {
     const html = lire('index.html');
     assert.match(html, /id="top-btn-direct" hidden/);
     const b = sansCommentaires(lire('js/ui/builder.js'));
-    assert.match(b, /ouvrirEspaceClasses\(\{ classeId \}\)/);
+    // TOUJOURS LÀ, VERT S'IL Y A QUELQU'UN ; SINON L'ÉCRAN « RIEN EN DIRECT ».
+    // Rémy : « j'aimerai le bouton direct quand même même si il n'y a pas de
+    // direct, il n'y a pas de bouton vert, c'est tout ».
+    assert.match(b, /ouvrirEspaceClasses\(classeId \? \{ classeId \} : \{ rienEnDirect: true \}\)/);
+    assert.match(b, /bouton\.classList\.toggle\('tdir--calme', !l\);/);
     assert.match(b, /initBoutonDirect\(\);/);
     const ec = sansCommentaires(lire('js/ui/espaceClasses.js'));
-    assert.match(ec, /export async function ouvrirEspaceClasses\(\{ classeId = null \} = \{\}\)/);
+    assert.match(ec, /export async function ouvrirEspaceClasses\(\{ classeId = null, rienEnDirect = false \} = \{\}\)/);
     assert.match(ec, /el\.dataset\.ouvrir === classeId/);
+});
+
+test('« Rien en direct » dit quoi faire, et mène aux séances de chaque classe', () => {
+    const ec = sansCommentaires(lire('js/ui/espaceClasses.js'));
+    assert.match(ec, /Rien en direct pour l'instant/);
+    assert.match(ec, /data-ouvrir="\$\{esc\(c\.id\)\}" data-vers="seances"/);
+    assert.match(ec, /vue\.onglet = d\.vers === 'seances' \? 'seances' : 'direct';/);
 });

@@ -7703,3 +7703,37 @@ body.mobile-view .tdir-texte { overflow: hidden; text-overflow: ellipsis; }
     padding: 2px 9px; border-radius: 999px; font-weight: 800; font-size: .8rem;
     color: var(--success-texte); background: color-mix(in srgb, var(--success) 14%, var(--bg-panel));
 }
+
+/* « LE DIRECT » SANS PERSONNE EN LIGNE : un onglet comme les autres, sans le
+   vert ni le point qui bat. Rémy : « il n'y a pas de bouton vert, c'est tout ». */
+.tdir.tdir--calme { color: var(--text-muted); background: transparent; border-color: transparent; }
+.tdir.tdir--calme .tdir-point, .tdir.tdir--calme .tdir-mot, .tdir.tdir--calme .tdir-nb { display: none; }
+.tdir.tdir--calme .tdir-classe { font-size: inherit; }
+@media (max-width: 900px) { .tdir.tdir--calme .tdir-classe { font-size: .85rem; } }
+
+/* LA BARRE DU HAUT, COMME LA MAQUETTE RETENUE (remarque 213) : les trois
+   lieux du professeur dans UN groupe gris clair, l'onglet actif en blanc. */
+body:not(.mobile-view) .nav-center--prof {
+    /* COMPACT ET CENTRÉ : sans `flex: 0 0 auto`, le groupe s'étirait sur
+       toute la barre (mesuré, 1 400 px de gris pour trois onglets). */
+    flex: 0 0 auto; margin-inline: auto;
+    gap: 6px; padding: 4px; border-radius: 12px; background: color-mix(in srgb, var(--primary) 5%, var(--bg-app));
+}
+body:not(.mobile-view) .nav-center--prof .top-nav-tab { border-radius: 9px; }
+body:not(.mobile-view) .nav-center--prof .top-nav-tab.active { background: var(--bg-panel); box-shadow: var(--shadow-sm); }
+
+/* « RIEN EN DIRECT POUR L'INSTANT » (remarque 213) : une phrase, et un bouton
+   par classe qui mène à ses séances. */
+.ec-rien { max-width: 720px; margin: 32px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
+.ec-rien-titre { margin: 0; font-size: 1.6rem; font-weight: 800; }
+.ec-rien-dit { margin: 0; color: var(--text-muted); line-height: 1.5; }
+.ec-rien-classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.ec-rien-classe {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 64px;
+    padding: 12px 14px; border-radius: 12px; cursor: pointer; text-align: left;
+    background: var(--bg-panel); border: 1px solid var(--border); border-left: 5px solid var(--primary);
+    font: inherit; color: var(--text-main);
+}
+.ec-rien-classe b { font-size: 1.05rem; }
+.ec-rien-classe span { font-size: .85rem; color: var(--primary-texte, var(--primary)); font-weight: 700; }
+@media (hover: hover) { .ec-rien-classe:hover { border-color: var(--primary); } }

@@ -119,9 +119,19 @@ function initPortesProf() {
     const classe = document.getElementById('top-btn-classe');
     if (!preparer || !classe) return;
 
+    // TROIS LIEUX, ET UN SEUL ALLUMÉ (remarque 213). « En direct » l'est quand
+    // la pièce montre un direct ou l'écran « Rien en direct » ; « Mes classes »
+    // pour tout le reste de la pièce. Mesuré : sans cela, « Mes classes »
+    // restait allumé sur l'écran « Rien en direct ».
+    const direct = document.getElementById('top-btn-direct');
     const dire = (ouvert) => {
-        classe.classList.toggle('active', ouvert);
-        classe.setAttribute('aria-selected', String(ouvert));
+        const enDirect = ouvert && !!document.querySelector('#zone-classe .ec-rien, #zone-classe .ec-direct');
+        classe.classList.toggle('active', ouvert && !enDirect);
+        classe.setAttribute('aria-selected', String(ouvert && !enDirect));
+        if (direct) {
+            direct.classList.toggle('active', enDirect);
+            direct.setAttribute('aria-selected', String(enDirect));
+        }
         preparer.classList.toggle('active', !ouvert);
         preparer.setAttribute('aria-selected', String(!ouvert));
     };
@@ -164,6 +174,13 @@ function initPortesProf() {
     document.addEventListener('classe_ouverte', regarder);
     document.addEventListener('classe_fermee', regarder);
     new MutationObserver(regarder).observe(document.body, { childList: true });
+    // ET CE QUE LA PIÈCE MONTRE : passer d'un onglet de classe à l'autre ne
+    // change que son contenu, deux niveaux plus bas. MESURÉ : en ne regardant
+    // que ses enfants directs, « Mes classes » restait allumé sur l'écran
+    // « Rien en direct ». `regarder` ne fait que deux bascules de classe : le
+    // battement du direct, toutes les cinq secondes, ne le rend pas coûteux.
+    const zone = document.getElementById('zone-classe');
+    if (zone) new MutationObserver(regarder).observe(zone, { childList: true, subtree: true });
     regarder();
 }
 
@@ -188,24 +205,42 @@ function initBoutonDirect() {
     // Chargé avec le reste de l'espace professeur, au premier tour.
     let libelleDuDirect = () => null;
 
-    const montrer = (classes) => {
+    // LE BOUTON EST TOUJOURS LÀ, IL N'EST VERT QUE QUAND QUELQU'UN EST LÀ.
+    // Rémy, 17 décembre, après l'avoir vu disparaître : « j'aimerai le bouton
+    // direct quand même même si il n'y a pas de direct, il n'y a pas de bouton
+    // vert, c'est tout ». Sans personne en ligne, il ouvre la dernière classe
+    // ouverte (retenue par espaceClasses.js), sinon la liste des classes.
+    const montrer = (classes, connecte = true) => {
+        bouton.hidden = !connecte;
+        if (!connecte) { classeId = null; return; }
         const l = libelleDuDirect(classes);
-        bouton.hidden = !l;
-        classeId = l ? l.classId : null;
-        if (!l) return;
-        bouton.querySelector('.tdir-classe').textContent = l.classe;
-        bouton.querySelector('.tdir-nb').textContent = l.nb;
-        bouton.setAttribute('aria-label', l.aria);
-        bouton.title = l.aria;
+        bouton.classList.toggle('tdir--calme', !l);
+        if (l) {
+            classeId = l.classId;
+            bouton.querySelector('.tdir-classe').textContent = l.classe;
+            bouton.querySelector('.tdir-nb').textContent = l.nb;
+            bouton.setAttribute('aria-label', l.aria);
+            bouton.title = l.aria;
+            return;
+        }
+        // PERSONNE EN LIGNE : « En direct » ouvre l'écran qui dit comment en
+        // lancer un (Rémy : « on explique qu'il faut passer dans mes classes,
+        // mettre une séance en direct »).
+        classeId = null;
+        bouton.querySelector('.tdir-classe').textContent = 'En direct';
+        bouton.querySelector('.tdir-nb').textContent = '';
+        const dit = 'Ouvrir le direct — personne n\'est en ligne pour l\'instant';
+        bouton.setAttribute('aria-label', dit);
+        bouton.title = dit;
     };
 
     const regarder = async () => {
         if (enCours || document.hidden) return;
-        if (!document.body.classList.contains('teacher-mode')) { montrer(null); return; }
+        if (!document.body.classList.contains('teacher-mode')) { montrer(null, false); return; }
         enCours = true;
         try {
             const { jetonProf } = await import('../core/verrouProf.js');
-            if (!jetonProf()) { montrer(null); return; }
+            if (!jetonProf()) { montrer(null, false); return; }
             const prof = await import('../core/espaceProf.js');
             libelleDuDirect = prof.libelleDuDirect;
             const { elevesEnLigne } = prof;
@@ -218,9 +253,8 @@ function initBoutonDirect() {
     };
 
     bouton.onclick = async () => {
-        if (!classeId) return;
         const { ouvrirEspaceClasses } = await import('./espaceClasses.js');
-        ouvrirEspaceClasses({ classeId });
+        ouvrirEspaceClasses(classeId ? { classeId } : { rienEnDirect: true });
     };
 
     setInterval(regarder, DIRECT_TOUTES_LES);
@@ -1003,7 +1037,7 @@ function pastilleDuree(steps) {
 // cachés dans la barre pour que le volet les clique. MESURÉ : inscrits ici, ils
 // réapparaissaient dans la barre dès la première étape posée — doublons du volet.
 const OUTILS_DU_PARCOURS = [
-    'btn-volet-apercu', 'btn-test-sequence', 'btn-generate-code', 'btn-fiche-parcours'
+    'btn-test-sequence', 'btn-generate-code', 'btn-fiche-parcours'
 ];
 
 function outilsDuParcours(visible) {
@@ -1152,7 +1186,7 @@ let etapeOuverte = null;
 // l'ouvre en plein écran, dans l'appareil choisi — le même moteur que « Tester ».
 // Faire jouer une activité dans 300 px aurait été une seconde façon de les
 // afficher, et ce dépôt sait ce que coûtent deux chemins.
-let ongletDuVolet = 'parcours';
+let ongletDuVolet = 'etape';
 
 function voletApercuHtml() {
     const steps = state.currentPath.steps || [];
@@ -1169,7 +1203,9 @@ function voletApercuHtml() {
         return `<li><b>${i + 1}. ${escapeHtml(nom)}</b>${marques}
             <span class="volet-note">${step.nbItems ? `${seuil} sur ${step.nbItems} pour passer` : ''}</span></li>`;
     }).join('');
-    const ouverte = steps.find(s => s.stepId === (etapeOuverte || selectedStepId));
+    // SANS ÉTAPE OUVERTE, LA PREMIÈRE : une case sombre vide n'aperçoit rien.
+    const ouverte = steps.find(s => s.stepId === (etapeOuverte || selectedStepId))
+        || steps.find(s => !estUnMessage(s)) || null;
     const rang = ouverte ? steps.indexOf(ouverte) : -1;
     // LE BOUTON ALLUMÉ DIT L'APPAREIL, et non une seconde lecture du réglage :
     // la règle du cadre ne s'écrit qu'à un endroit (tests/cadreDApercu.test.mjs).
@@ -1177,35 +1213,61 @@ function voletApercuHtml() {
         .replace('preview-mode-', '');
     const appareil = (cle, mot) => `<button type="button" class="volet-appareil${modeActuel === cle ? ' volet-appareil--actif' : ''}"
         data-volet-appareil="${cle}" aria-pressed="${modeActuel === cle ? 'true' : 'false'}">${mot}</button>`;
+    // L'ÉTAPE, COMME SUR LA MAQUETTE RETENUE (remarque 213) : l'appareil et
+    // « Présenter en grand » en tête, une case sombre « comme l'élève la verra »,
+    // puis sa fiche en quatre lignes.
+    const tete = `<div class="volet-tete">
+            <div class="volet-appareils" role="group" aria-label="Voir sur quel appareil">
+                ${appareil('mobile', 'Téléphone')}${appareil('tablet', 'Tablette')}${appareil('desktop', 'Ordinateur')}
+            </div>
+            <button type="button" class="volet-petit" data-volet-clic="btn-presentation">Présenter en grand</button>
+        </div>`;
     let etape;
     if (!ouverte) {
-        etape = `<p class="volet-vide">Cliquez une étape dans la liste : elle s'ouvre ici.</p>`;
+        etape = tete + `<div class="volet-ecran"><span class="volet-ecran-dit">Cliquez une étape dans la liste : elle s'affiche ici, comme l'élève la verra.</span></div>`;
     } else if (estUnMessage(ouverte)) {
         const m = ouverte.message || {};
-        etape = `<p class="volet-titre">✉ ${escapeHtml(m.titre || 'Message')}</p>
-            <p class="volet-note">Un mot à lire entre deux exercices. Il s'écrit dans la liste.</p>`;
+        etape = tete + `<div class="volet-ecran volet-ecran--mot"><span class="volet-ecran-titre">✉ ${escapeHtml(m.titre || 'Message')}</span>
+                <span class="volet-ecran-dit">un mot à lire entre deux exercices</span></div>
+            <p class="volet-note">Il s'écrit directement dans la liste.</p>`;
     } else {
         const exo = getExerciseById(ouverte.exerciseId);
-        etape = `<p class="volet-titre">${rang + 1}. ${escapeHtml(exo ? exo.title : 'Exercice introuvable')}</p>
-            <p class="volet-note">${ouverte.nbItems || 0} questions · ${ouverte.threshold ?? ouverte.nbItems ?? 0} pour passer</p>
-            <p class="volet-sous">Voir sur</p>
-            <div class="volet-appareils" role="group" aria-label="Voir sur quel appareil">
-                ${appareil('mobile', '📱 Téléphone')}${appareil('tablet', 'Tablette')}${appareil('desktop', '🖥 Ordinateur')}
+        const nom = exo ? exo.title : 'Exercice introuvable';
+        const seuil = ouverte.threshold ?? ouverte.nbItems ?? 0;
+        const d = exo ? dureeDeLEtape(exo, ouverte) : null;
+        const ligne = (dt, dd) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`;
+        etape = tete + `<div class="volet-ecran">
+                <span class="volet-ecran-titre">${escapeHtml(nom)}</span>
+                <button type="button" class="volet-ecran-jouer" data-volet-voir="${rang}">▶ Voir comme l'élève</button>
+                <span class="volet-ecran-dit">l'étape choisie, comme l'élève la verra</span>
             </div>
-            <button type="button" class="volet-geste volet-geste--plein" data-volet-voir="${rang}">👁 Voir cette étape</button>
-            <button type="button" class="volet-geste" data-volet-reglages="${escapeHtml(ouverte.stepId)}">⚙ Tous les réglages de l'étape</button>`;
+            <h2 class="volet-h">${rang + 1}. ${escapeHtml(nom)}</h2>
+            <dl class="volet-fiche">
+                ${ligne('Questions', `<b>${ouverte.nbItems || 0}</b>`)}
+                ${ligne('Réussie à partir de', `<b>${seuil} juste${seuil > 1 ? 's' : ''}</b>`)}
+                ${ligne('Compte dans la note', `<b>${exo && estNotable(exo, ouverte.overrides) && !ouverte.bonus ? 'oui' : 'non'}</b>`)}
+                ${d ? ligne(d.mesure ? 'Durée mesurée en classe' : 'Durée estimée', `<b>${d.mesure ? '' : '≈ '}${escapeHtml(direDuree(d.min, d.max))}</b>`) : ''}
+                ${ouverte.bonus ? ligne('Rôle', '<b>🎁 jeu de récompense</b>') : (ouverte.facultatif ? ligne('Rôle', '<b>facultative</b>') : '')}
+            </dl>
+            <button type="button" class="volet-geste" data-volet-reglages="${escapeHtml(ouverte.stepId)}">Tous les réglages de l'étape</button>
+            <p class="volet-note">Onglet <b>Le parcours</b> : Mode &amp; barème, et <b>🖨 Fiche PDF</b> du parcours.</p>`;
     }
-    const parcours = `<p class="volet-sous">Ce que l'élève vivra</p>
-        ${steps.length ? `<ol class="volet-frise">${lignes}</ol>` : '<p class="volet-vide">Le parcours est vide.</p>'}
+    // LES GESTES AU-DESSUS DES ÉTAPES. Rémy, capture d'un parcours de 256
+    // étapes : « pdf doivent être au dessus des étapes dans le tiroir de
+    // droite » — dessous, il fallait faire défiler 256 lignes pour les trouver.
+    const parcours = `<button type="button" class="volet-geste volet-geste--plein" data-volet-jouer>▶ Jouer la séance comme un élève</button>
+        <div class="volet-gestes">
+            <button type="button" class="volet-geste" data-volet-clic="btn-path-policy">🎓 Mode et barème</button>
+            <button type="button" class="volet-geste" data-volet-clic="btn-fiche-parcours">🖨 Fiche PDF</button>
+            <button type="button" class="volet-geste" data-volet-clic="btn-presentation">📺 Présenter en grand</button>
+        </div>
         <p class="volet-note">${escapeHtml(resume)}</p>
-        <button type="button" class="volet-geste volet-geste--plein" data-volet-clic="btn-test-sequence">▶ Jouer la séance comme un élève</button>
-        <button type="button" class="volet-geste" data-volet-clic="btn-path-policy">🎓 Mode et barème</button>
-        <button type="button" class="volet-geste" data-volet-clic="btn-presentation">📺 Présenter en grand</button>
-        <button type="button" class="volet-geste" data-volet-clic="btn-fiche-parcours">🖨 Fiche PDF</button>`;
+        <p class="volet-sous">Ce que l'élève vivra</p>
+        ${steps.length ? `<ol class="volet-frise">${lignes}</ol>` : '<p class="volet-vide">Le parcours est vide.</p>'}`;
     const onglet = (cle, mot) => `<button type="button" role="tab" class="volet-onglet${ongletDuVolet === cle ? ' volet-onglet--actif' : ''}"
         aria-selected="${ongletDuVolet === cle ? 'true' : 'false'}" data-volet-onglet="${cle}">${mot}</button>`;
-    return `<button type="button" class="props-close" data-volet-fermer aria-label="Fermer l'aperçu">×</button>
-        <div class="volet-onglets" role="tablist" aria-label="Aperçu">${onglet('parcours', 'Le parcours')}${onglet('etape', 'L\'étape')}</div>
+    return `<button type="button" class="props-close volet-replier" data-volet-fermer aria-label="Replier l'aperçu" title="Replier l'aperçu">›</button>
+        <div class="volet-onglets" role="tablist" aria-label="Aperçu">${onglet('etape', 'L\'étape')}${onglet('parcours', 'Le parcours')}</div>
         <div class="volet-corps" role="tabpanel">${ongletDuVolet === 'etape' ? etape : parcours}</div>`;
 }
 
@@ -1227,7 +1289,25 @@ function dessinerLeVolet() {
 
 /** Redessine le volet s'il est ouvert : le parcours vient de changer. */
 function accorderLeVoletDApercu() {
-    if (voletOuvert()) dessinerLeVolet();
+    if (voletOuvert()) { dessinerLeVolet(); return; }
+    // SUR GRAND ÉCRAN, L'APERÇU EST LÀ D'OFFICE, comme sur la maquette retenue :
+    // une colonne à droite, qu'on replie d'un « › » — et qui reste repliée,
+    // d'une séance à l'autre, si on l'a voulu. Jamais par-dessus un autre
+    // usage du volet (« à qui ce parcours est donné »).
+    const panel = document.getElementById('builder-properties-panel');
+    if (!panel || (panel.dataset.pour && panel.dataset.pour !== 'apercu')) return;
+    if (document.body.classList.contains('mobile-view') || window.innerWidth < 1280) return;
+    if (!(state.currentPath.steps || []).length) return;
+    let replie = false;
+    try { replie = localStorage.getItem('atoutmath.apercuReplie') === '1'; } catch (e) { /* navigation privée */ }
+    if (!replie) dessinerLeVolet();
+}
+
+function retenirLeRepli(replie) {
+    try {
+        if (replie) localStorage.setItem('atoutmath.apercuReplie', '1');
+        else localStorage.removeItem('atoutmath.apercuReplie');
+    } catch (e) { /* navigation privée : il se rouvrira, c'est tout */ }
 }
 
 function initVoletApercu() {
@@ -1236,19 +1316,21 @@ function initVoletApercu() {
     if (!bouton || !panel) return;
     bouton.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (voletOuvert()) { fermerProprietes(); bouton.setAttribute('aria-expanded', 'false'); return; }
+        if (voletOuvert()) { fermerProprietes(); bouton.setAttribute('aria-expanded', 'false'); retenirLeRepli(true); return; }
+        retenirLeRepli(false);
         dessinerLeVolet();
     });
     panel.addEventListener('click', (e) => {
         if (panel.dataset.pour !== 'apercu') return;
-        const el = e.target.closest('[data-volet-onglet], [data-volet-fermer], [data-volet-clic], [data-volet-voir], [data-volet-reglages], [data-volet-appareil]');
+        const el = e.target.closest('[data-volet-onglet], [data-volet-fermer], [data-volet-clic], [data-volet-jouer], [data-volet-voir], [data-volet-reglages], [data-volet-appareil]');
         if (!el) return;
         const d = el.dataset;
         if (d.voletOnglet) { ongletDuVolet = d.voletOnglet; dessinerLeVolet(); return; }
-        if (d.voletFermer !== undefined) { fermerProprietes(); bouton.setAttribute('aria-expanded', 'false'); return; }
+        if (d.voletFermer !== undefined) { fermerProprietes(); bouton.setAttribute('aria-expanded', 'false'); retenirLeRepli(true); return; }
         // LES GESTES DU VOLET SONT CEUX DE LA BARRE : on clique le bouton
         // d'origine, qui garde sa logique (parcours vide, avertissements…).
         if (d.voletClic) { const b = document.getElementById(d.voletClic); if (b) b.click(); return; }
+        if (d.voletJouer !== undefined) { runPath(state.currentPath, previewMode()); return; }
         if (d.voletVoir !== undefined) { testStep(Number(d.voletVoir)); return; }
         if (d.voletReglages) { selectStep(d.voletReglages); return; }
         if (d.voletAppareil) {
@@ -1892,6 +1974,14 @@ function stepRow(step, index, policy) {
         ? `<b class="path-step-seuil">📝 ${step.nbItems} q. · notée</b>`
         : `<b class="path-step-seuil">✔ ${seuil}/${step.nbItems}</b>`)
         + (extras.length ? `<span class="path-step-extras"> • ${escapeHtml(extras.join(' • '))}</span>` : '');
+    // LA DURÉE SUR LA LIGNE, comme sur la maquette retenue (« 12 min »,
+    // remarque 213). Rémy l'avait écartée d'une maquette plus ancienne ; celle
+    // qu'il a retenue la porte, en petit et en gris, à côté du ✔.
+    const dureeLigne = dureeDeLEtape(exo, step);
+    const temps = document.createElement('span');
+    temps.className = 'path-step-temps';
+    temps.textContent = (dureeLigne.mesure ? '' : '≈ ') + direDuree(dureeLigne.min, dureeLigne.max);
+    head.appendChild(temps);
     head.appendChild(rule);
 
     // SOUS LE TITRE, DE QUOI RECONNAÎTRE L'ÉTAPE SANS L'OUVRIR : son niveau,
@@ -2371,7 +2461,13 @@ function initToolbar() {
                 showAlert('Ajoutez au moins un exercice pour tester le parcours.');
                 return;
             }
-            runPath(state.currentPath, previewMode());
+            // « TESTER » MONTRE LE PARCOURS, ET DE QUOI LE JOUER. Rémy, 17
+            // décembre : « quand on met tester, il faut que l'on puisse voir le
+            // parcours et aussi le jouer ». Le volet s'ouvre sur « Le parcours »,
+            // dont le premier geste est « Jouer la séance comme un élève ».
+            ongletDuVolet = 'parcours';
+            retenirLeRepli(false);
+            dessinerLeVolet();
         };
     }
 

@@ -315,7 +315,7 @@ export function fermerEspaceClasses() {
     document.body.classList.remove('classe-ouverte');
 }
 
-export async function ouvrirEspaceClasses({ classeId = null } = {}) {
+export async function ouvrirEspaceClasses({ classeId = null, rienEnDirect = false } = {}) {
     vue = { ou: 'classes', classes: null, erreur: '', classe: null, onglet: 'direct',
         // EN LIGNES OU EN TUILES : l'ancien « Le mur » est devenu une forme
         // de ce même écran. Rémy : « j'ai l'impression le direct et le mur
@@ -569,6 +569,7 @@ export async function ouvrirEspaceClasses({ classeId = null } = {}) {
     // sur son direct. On CLIQUE sa carte plutôt que de recopier ce que fait
     // ce clic (séances, battement, rafraîchissement) : deux chemins pour
     // ouvrir une classe finiraient par ne plus ouvrir la même chose.
+    if (rienEnDirect && !vue.erreur) { vue.ou = 'rien'; redessiner(); }
     if (classeId) {
         const carte = [...document.querySelectorAll('#ec-racine [data-ouvrir]')]
             .find(el => el.dataset.ouvrir === classeId);
@@ -593,10 +594,37 @@ export async function ouvrirEspaceClasses({ classeId = null } = {}) {
 
 // --- Le dessin --------------------------------------------------------------
 
+/**
+ * « EN DIRECT », QUAND RIEN NE L'EST (remarque 213).
+ *
+ * Rémy : « dans le direct quand rien n'est en direct, on explique qu'il faut
+ * passer dans mes classes, mettre une séance en direct. Là c'est compliqué je
+ * trouve ». On le dit en une phrase, et l'on donne le geste : un bouton par
+ * classe, qui ouvre directement ses séances.
+ */
+function rienEnDirectHtml() {
+    const classes = vue.classes || [];
+    const boutons = classes.map(c => `<button type="button" class="ec-rien-classe"
+            data-ouvrir="${esc(c.id)}" data-vers="seances">
+            <b>${esc(c.name)}</b><span>${c.seance_imposee
+                ? `en cours : ${esc(c.seance_imposee)}`
+                : 'mettre une séance en direct →'}</span></button>`).join('');
+    return `<section class="ec-rien">
+        <h1 class="ec-rien-titre">Rien en direct pour l'instant</h1>
+        <p class="ec-rien-dit">Personne n'est connecté. Pour lancer une séance : choisissez la classe,
+            puis, dans <b>Les séances</b>, appuyez sur <b>mettre en cours</b>. Dès qu'un élève se connecte,
+            « En direct » passe au vert.</p>
+        ${classes.length
+            ? `<div class="ec-rien-classes">${boutons}</div>`
+            : '<p class="ec-rien-dit">Vous n\'avez pas encore de classe : créez-la dans <b>Mes classes</b>.</p>'}
+    </section>`;
+}
+
 function ecranHtml() {
     if (vue.ou === 'signalements') return signalementsHtml();
     if (vue.ou === 'profs') return profsHtml();
     if (vue.ou === 'classe' && vue.classe) return classeHtml();
+    if (vue.ou === 'rien') return rienEnDirectHtml();
     return classesHtml();
 }
 
@@ -6455,7 +6483,10 @@ async function brancher(e, redessiner) {
     if (d.ouvrir) {
         const c = (vue.classes || []).find(x => x.id === d.ouvrir);
         if (!c) return;
-        vue.ou = 'classe'; vue.classe = c; vue.onglet = 'direct'; vue.fiche = null;
+        vue.ou = 'classe'; vue.classe = c; vue.onglet = d.vers === 'seances' ? 'seances' : 'direct'; vue.fiche = null;
+        // « LE DIRECT » DE LA BARRE DU HAUT ROUVRE CETTE CLASSE-CI quand personne
+        // n'est en ligne (js/ui/builder.js, initBoutonDirect).
+        try { localStorage.setItem('atoutmath.derniereClasse', c.id); } catch (e) { /* navigation privée */ }
         vue.liste = null; vue.direct = null; vue.apercu = null; vue.erreur = '';
         vue.bilans = null; vue.seances = null;
         redessiner();

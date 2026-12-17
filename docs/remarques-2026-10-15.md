@@ -16359,3 +16359,49 @@ Mesuré par `tools/sondeMesClasses.mjs` (1440 et 390 px) :
 - **L'aperçu miniature** d'un exercice dans le volet de Préparer : il s'ouvre en plein écran (voir la remarque 211).
 - **L'avancement par classe sur la carte** (« 12 ont fini ») : il demande de calculer l'avancement de chaque élève de chaque classe à l'ouverture de la liste. C'est ce que fait le direct d'une seule classe toutes les dix secondes, et je n'ai pas voulu le multiplier par six sans le mesurer sur OVH.
 - Le « **la poser à tous** » de la maquette est devenu « 📺 Au tableau » (voir la remarque 209).
+
+## 213. Préparer comme la maquette retenue, « En direct » toujours là — 17 décembre
+
+> « ce que tu m'as proposé en maquette ne ressemble pas tout à fait à la version retenue que je trouvais vraiment chouette »
+>
+> « j'aimerai le bouton direct quand même même si il n'y a pas de direct, il n'y a pas de bouton vert, c'est tout »
+>
+> « et le tri switch en haut, je mettrais, Préparer / Mes classes / En direct »
+>
+> « dans le direct quand rien n'est en direct, on explique qu'il faut passer dans mes classes, mettre une séance en direct »
+>
+> « quand on met tester, il faut que l'on puisse voir le parcours et aussi le jouer la séance, pdf doivent être au dessus des étapes dans le tiroir de droite »
+
+**La barre du haut** : **Préparer · Mes classes · En direct**, dans un groupe gris clair, compact et centré, comme sur la maquette. L'onglet allumé suit l'écran affiché.
+
+**En direct** est toujours là :
+- **vert**, avec la classe et le nombre d'élèves, dès que quelqu'un est en ligne ;
+- **neutre** sinon. Il ouvre alors l'écran « **Rien en direct pour l'instant** », qui explique en une phrase comment lancer une séance, avec un bouton par classe qui mène directement à ses séances.
+
+**Préparer**, rapproché de ★PreparerFinal :
+- en haut, le titre, ↶ et deux petites icônes (Nouveau, Outils) ;
+- **▶ Tester** en contour, **Donner à une classe ▾** en plein ;
+- les étapes ont des rangées blanches à bord indigo et portent leur **durée** (« ≈ 1 à 3 min ») à côté du ✔ ; un message a son bord orange ;
+- **+ un exercice** et **+ un message** sont sous la liste, avec la phrase « Les exercices s'ajoutent aussi depuis le catalogue » ;
+- **le volet de droite est ouvert d'office** sur grand écran. On le replie d'un « › », et il s'en souvient.
+
+**L'étape**, comme sur la maquette :
+- en tête, Téléphone, Tablette ou Ordinateur, et « Présenter en grand » ;
+- une case sombre « comme l'élève la verra », avec **▶ Voir comme l'élève** ;
+- la fiche de l'étape : questions, « réussie à partir de », « compte dans la note », durée ;
+- « Tous les réglages de l'étape ».
+
+Sans étape ouverte, c'est la première qui s'y affiche.
+
+**Tester** ouvre le volet sur **Le parcours**. Les gestes y sont **au-dessus** des étapes : ▶ Jouer la séance comme un élève, Mode et barème, Fiche PDF, Présenter en grand. Sur un parcours de 256 étapes, ils étaient tout en bas. Le bouton « Aperçu », qui faisait doublon avec Tester, est caché.
+
+Mesuré au navigateur (1440 et 390 px) :
+- « Tester » ouvre « Le parcours », avec « Jouer » en premier et les étapes en dernier ; « Jouer » lance la séance ;
+- « En direct » sans personne ouvre « Rien en direct » ; le bouton de 6e B ouvre ses séances ;
+- l'onglet allumé est bien Préparer, puis En direct, puis Mes classes, puis de nouveau Préparer ;
+- 0 erreur.
+
+**Pas encore fait** : le direct comme ★DirectFinal. C'est la version suivante :
+- un en-tête de classe sur une ligne, sans doublons ;
+- la grille colorée par défaut ;
+- les actions d'un élève à côté de lui.

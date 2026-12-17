@@ -14,7 +14,7 @@ try {
     await s.identifier();
     await s.poserParcours(['calc-add', 'num-rang', 'calc-sub']);
     await s.doitSeVoir('#btn-volet-apercu');
-    await p.click('#btn-volet-apercu');
+    await p.click('#btn-test-sequence');
     await p.waitForTimeout(450);   // le volet glisse en 0,3 s sous 1 024 px
     await s.doitSeVoir('.volet-frise');
     console.log('frise :', (await p.textContent('.volet-frise')).replace(/\s+/g, ' ').trim());
@@ -24,20 +24,20 @@ try {
     console.log('Mode et barème →', (await p.evaluate(fenetre)).join(' | '));
     await p.keyboard.press('Escape'); await p.waitForTimeout(500);
     const ouvert = await p.evaluate(() => document.getElementById('builder-properties-panel').classList.contains('mob-open'));
-    if (!ouvert) { await p.click('#btn-volet-apercu'); await p.waitForTimeout(450); }
+    if (!ouvert) { await p.click('#btn-test-sequence'); await p.waitForTimeout(450); }
     await p.click('[data-volet-clic="btn-fiche-parcours"]');
     await p.waitForFunction(() => [...document.querySelectorAll('.modal-overlay')].some(m => getComputedStyle(m).display !== 'none' && m.getBoundingClientRect().width > 0), null, { timeout: 8000 });
     console.log('Fiche PDF →', (await p.evaluate(fenetre)).join(' | '));
     await p.keyboard.press('Escape'); await p.waitForTimeout(500);
     // Ouvrir une étape dans la liste : le volet passe sur « L'étape ».
-    if (!(await p.evaluate(() => document.getElementById('builder-properties-panel').classList.contains('mob-open')))) { await p.click('#btn-volet-apercu'); await p.waitForTimeout(450); }
+    if (!(await p.evaluate(() => document.getElementById('builder-properties-panel').classList.contains('mob-open')))) { await p.click('#btn-test-sequence'); await p.waitForTimeout(450); }
     if (largeur < 1024) {
         // Sur tablette et téléphone le volet recouvre la liste : on passe par son onglet.
         await p.click('[data-volet-fermer]');
         await p.waitForTimeout(450);
     }
     await p.click('.path-step .path-step-name');
-    if (largeur < 1024) await p.click('#btn-volet-apercu');
+    if (largeur < 1024) await p.click('#btn-test-sequence');
     if (largeur < 1024) { await p.waitForTimeout(450); await p.click('[data-volet-onglet="etape"]'); }
     await s.doitSeVoir('[data-volet-voir]');
     console.log("l'étape :", (await p.textContent('.volet-corps')).replace(/\s+/g, ' ').trim().slice(0, 120));
