@@ -16611,3 +16611,29 @@ Mesuré au navigateur (volet de Préparer, 1440 × 1000) :
 - orientation : tablette 277 × 362 → 339 × 260, téléphone 186 × 368 → 339 × 190, « Voir comme l'élève » en paysage 820 × 400 ;
 - Bomber-Math : 13 × 11 cases visibles ; la partie passe au stage 2 en 24 s, puis au stage 3 ; blessures sur une minute et demie : 5 ou 6 avant les retouches (4 par une flamme), 4 après (1 par une flamme) ;
 - 0 erreur de page.
+
+## 224. Trois écrans relus : Préparer, Mes classes, la fiche d'une classe — 17 décembre
+
+> Sur trois captures : « qu'en penses-tu ? », puis, la liste faite : « fais tout ».
+
+**Préparer.**
+- La pastille de réglage affichait le code enregistré : « ⚙ Répartition : 5:2,7:4/2,3:k/42 ». Elle dit maintenant ce que l'élève rencontre : « ⚙ Aide : QCM 2 → QCM 4 → clavier » (`direLaRepartition`, core/aide.js) ; les frises retouchées marche par marche se disent « Aide réglée marche par marche ».
+- Le nom de l'exercice passe avant la pastille : le titre garde sa largeur, la pastille prend la place qui reste et se replie en « ⚙ … » (texte entier en bulle). Elle se pose entre le titre et la durée, qui garde sa colonne.
+- Le nom du parcours prend la largeur de son texte (« Séance 6 ème avant les vacances » entier).
+- L'étape montrée dans l'aperçu se met en vue dans la liste quand l'aperçu change.
+- La palette d'auteur repliée devient translucide et reprend sa couleur au survol ; on ne la déplace pas, c'est toi qui l'as posée là.
+
+**Mes classes.**
+- « ● En direct » en vert sur la carte d'une classe en direct, avec le nombre d'élèves en ligne.
+- La maison : 🏠 en vert quand elle est ouverte, 🔒 en rouge quand elle est fermée ; le clic change l'état, la bulle le dit.
+- « ⏸ en pause » a sa bulle : les élèves voient un écran d'attente et ne peuvent pas répondre.
+- Les cartes se rangent : en direct d'abord, puis par nom (4A, 4C, 6A, 6B, 6E, Famille).
+- « Bonjour DEVODDERE ! » devient « Bonjour Devoddere ! » ; un nom de compte « DUPONT Marie » dit « Bonjour Marie ! ».
+
+**La fiche d'une classe.** « Modifier cette séance » passe au bout de la rangée des réglages ; « Voir ses jeux » prend la voix de ses voisins ; « Les élèves » n'a plus l'air désactivé (plus d'opacité, un filet le sépare).
+
+Mesuré au navigateur (tools/sondeRetouches224.mjs, 1440 px) :
+- pastille « ⚙ Aide : QCM 2 → QCM 4 → … », « 2. Divisible, oui ou non ? » entier (168/168 px) — avant : « 2. Divisible, oui ou no… » ;
+- nom du parcours : 361 px de texte dans 361 px de champ ;
+- l'étape 12 hors de la liste, puis l'aperçu redessiné : elle revient en vue ; avec l'ancien builder.js, elle restait cachée (tools/avantApres.mjs) ;
+- « ● En direct Relatifs », « Bonjour Rémy ! », maison ouverte en vert, « Modifier » dans la rangée des réglages, opacité de « Les élèves » : 1 ; 0 erreur de page.

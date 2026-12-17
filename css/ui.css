@@ -156,10 +156,17 @@
     background: var(--bg-panel); color: var(--text-muted);
     border: 1px solid var(--border); white-space: nowrap;
 }
-/* FERMÉE, ELLE SE VOIT — c'est l'état qui agit sur trente élèves. */
+/* L'ÉTAT EN COULEUR D'ÉTAT (remarque 224). Fermée était en violet — la
+   couleur des boutons qu'on presse — et ouverte en gris : Rémy ne savait pas
+   si le bouton montrait l'état ou proposait le geste. Vert, la maison est
+   ouverte ; rouge et 🔒, elle est fermée. Le clic change l'état, la bulle le dit. */
+.ec-maison-btn--ouverte {
+    color: var(--success-texte); border-color: color-mix(in srgb, var(--success) 40%, var(--border));
+    background: color-mix(in srgb, var(--success) 8%, var(--bg-panel));
+}
 .ec-maison-btn--ferme {
-    color: var(--primary-texte); border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
-    background: color-mix(in srgb, var(--primary) 8%, var(--bg-panel));
+    color: var(--danger-texte); border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+    background: color-mix(in srgb, var(--danger) 8%, var(--bg-panel));
 }
 @media (hover: hover) {
     .ec-maison-btn:hover { background: var(--bg-hover); color: var(--text-main); }
@@ -238,9 +245,12 @@
 /* L'ONGLET QU'ON OUVRE TROIS FOIS PAR AN, mis à part : il part à droite et
    parle moins fort. Il reste à un clic — c'est un rangement, pas un repli. */
 .ec-onglet--apart {
-    margin-left: auto; font-size: .84rem; opacity: .75;
+    margin-left: auto; font-size: .84rem;
 }
-.ec-onglet--apart.ec-onglet--actif { opacity: 1; }
+/* PAS D'OPACITÉ (remarque 224) : à .75, Rémy le lisait « désactivé ». Il
+   parle moins fort par sa taille et sa place, plus par un gris de bouton éteint.
+   Un filet à sa gauche le sépare des trois autres. */
+.ec-onglets .ec-onglet--apart { border-left: 1px solid var(--border); padding-left: 14px; }
 /* LA FICHE D'UN ÉLÈVE, DÉPLIÉE SOUS SA LIGNE.
 
    Six boutons par ligne faisaient cent quatre-vingts boutons sur une classe de
@@ -2062,6 +2072,13 @@ body.teacher-mode .student-only { display: none !important; }
 .dbg-tools::-webkit-scrollbar { display: none; }
 body.outils-auteur #debug-toolbar { display: flex; }
 #debug-toolbar.dbg--folded .dbg-tools { display: none; }
+/* REPLIÉE, ELLE S'EFFACE (remarque 224) : Rémy l'a vue posée sur « Avant
+   l'heure — ce que vous donnez… » et sur « Chercher un parcours ». On ne la
+   déplace pas — c'est lui qui l'a posée là, et la place se retient —, on la
+   rend translucide ; le survol, le doigt ou le clavier lui rendent sa couleur. */
+#debug-toolbar.dbg--folded { opacity: .35; transition: opacity .15s; }
+#debug-toolbar.dbg--folded:focus-within, #debug-toolbar.dbg--folded:active { opacity: 1; }
+@media (hover: hover) { #debug-toolbar.dbg--folded:hover { opacity: 1; } }
 .dbg-version, .dbg-fold, .dbg-grip { flex-shrink: 0; }
 
 /* --- LA LIGNE DES ÉTAPES ----------------------------------------------------
@@ -7927,6 +7944,16 @@ body.mobile-view .ec-fiche-gestes > * { min-height: 52px; width: 100%; }
 .ec-reglage-choix:has(input:checked) { border: 2px solid var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--bg-panel)); }
 .ec-reglage-choix input { margin-top: 4px; }
 .ec-encours-gerer > summary { cursor: pointer; font-weight: 700; }
+/* « MODIFIER CETTE SÉANCE » AU BOUT DE LA RANGÉE DES RÉGLAGES (remarque 224) :
+   seule sur sa ligne, elle ajoutait une rangée vide au bloc. Ouverte, sa carte
+   prend toute la largeur, sous les pastilles. */
+.ec-encours .ec-encours-reglages > .ec-encours-gerer { margin-left: auto; align-self: center; }
+.ec-encours .ec-encours-reglages > .ec-encours-gerer[open] { flex: 1 1 100%; margin-left: 0; }
+/* « VOIR SES JEUX » À LA MÊME VOIX QUE SES VOISINS (remarque 224) : c'est le
+   compagnon de « Session express », pas un bouton d'un autre écran. */
+.ec-lanceur-boutons > .ec-bouton--doux {
+    color: var(--primary-texte); border-color: var(--primary); border-width: 2px; background: var(--bg-panel);
+}
 .ec-encours--direct .ec-encours-gerer > summary { color: #c7d2fe; }
 .ec-encours-gerer[open] > .ec-seance { margin-top: 10px; color: var(--text-main); }
 .ec-lanceurs-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 18px; }

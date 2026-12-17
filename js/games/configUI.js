@@ -63,7 +63,7 @@ import {
     lireZones, ecrireZones, normaliserZones, zonesDuMode,
     modeZone, MODES_ZONE, ZONES_MAX, MODELES_FRISE, zonesDuModele,
     zonesEcrites, zonesALaLongueur, zoneDuRang, deroulePremierCoup, modeDe, affine, ECHELONS,
-    filetPropre, avecLaFriseDe, lireFrisesMarches, ecrireFrisesMarches
+    filetPropre, avecLaFriseDe, lireFrisesMarches, ecrireFrisesMarches, direLaRepartition
 } from '../core/aide.js';
 import { apercuAidePythagore, escalierPythagore } from '../core/pythagore.js';
 import { zoneDeMarche } from '../core/progression.js';
@@ -3619,6 +3619,14 @@ export function direLesReglages(overrides, schema, combien = 2) {
         // par marche, par exemple. On ne l'invente pas : on la compte, sans
         // prétendre la nommer.
         if (!p) return null;
+        // LES RÉGLAGES DE L'AIDE S'ÉCRIVENT EN CODE (« 5:2,7:4/2,3:k/42 ») : on
+        // dit ce que l'élève rencontre, jamais la valeur enregistrée. Rémy l'a
+        // vue telle quelle sur la ligne de son étape (remarque 224).
+        if (cle === 'repartition') {
+            const dit = direLaRepartition(v);
+            return dit ? `Aide : ${dit}` : null;
+        }
+        if (cle === 'frisesMarches') return v ? 'Aide réglée marche par marche' : null;
         const nom = p.label || cle;
         if (p.type === 'bool' || typeof v === 'boolean') return v ? nom : `sans ${nom.toLowerCase()}`;
         if (Array.isArray(v)) return v.length ? `${nom} : ${v.length} choisi${v.length > 1 ? 's' : ''}` : null;

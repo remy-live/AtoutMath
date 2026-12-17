@@ -237,6 +237,14 @@
 .path-header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .path-header-title { margin: 0; font-size: 1.5rem; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
 #path-name-input { font-size: 1.5rem; font-weight: bold; color: var(--text-main); background: transparent; border: none; outline: none; border-bottom: 1px dashed var(--border); padding: 2px 0; min-width: 150px; max-width: 300px; }
+/* LE NOM DU PARCOURS À SA LONGUEUR (remarque 224) : « Séance 6 ème avant les
+   vac » se coupait dans un champ de 300 px fixes, la place libre à côté. Le
+   champ prend la largeur de son texte (`field-sizing`), jusqu'à la colonne ;
+   il garde ses 300 px là où le navigateur ne le connaît pas. */
+@supports (field-sizing: content) {
+    #path-name-input { field-sizing: content; max-width: min(100%, 34ch); }
+    .path-header-title { min-width: 0; max-width: 100%; }
+}
 /* Le fond est `--primary-hover` et non `--primary` : mesuré, du blanc sur
    #6366f1 donne 4,47 — sous les 4,5 exigés pour un texte de cette taille. La
    teinte d'un cran plus soutenue le remonte à 6,29, et une pastille de compte

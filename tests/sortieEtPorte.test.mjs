@@ -49,7 +49,8 @@ test('LA PORTE DE LA MAISON EST SUR LA CARTE DE CHAQUE CLASSE', () => {
     // LE LIBELLÉ PORTE L'ÉTAT, PAS L'ACTION : « Maison ouverte » se lit d'un
     // coup d'œil sur six cartes ; « Fermer la maison » demande de déduire
     // l'état de ce qu'on propose.
-    assert.match(CLASSES, /'Maison fermée' : 'Maison ouverte'/);
+    // Remarque 224 : l'état se dit aussi en couleur et en signe (🔒 / 🏠).
+    assert.match(CLASSES, /'🔒 Maison fermée' : '🏠 Maison ouverte'/);
     // ET LE MOT DU PROFESSEUR VOYAGE AVEC : `fermerHorsSeance` envoie l'état
     // COMPLET, et poster une chaîne vide effacerait le message écrit ailleurs.
     assert.match(CLASSES, /data-mot="\$\{esc\(c\.hors_seance_mot \|\| ''\)\}"/);

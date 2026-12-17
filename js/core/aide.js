@@ -361,6 +361,31 @@ export function zonesEcrites(params = {}) {
     return longueur > 0 ? lireZones(params, longueur) : null;
 }
 
+/**
+ * LA RÉPARTITION DITE EN MOTS, pour la pastille de la ligne d'étape.
+ *
+ * Rémy, devant Préparer : la ligne affichait « ⚙ Répartition : 5:2,7:4/2,3:k/42 »
+ * — la valeur codée, telle qu'elle est enregistrée. On dit ce que l'élève
+ * rencontre, dans l'ordre : « QCM 2 → QCM 4 → clavier ». Les nombres de
+ * questions restent dans le panneau, où la frise les dessine.
+ *
+ * @returns {string|null} `null` en « s'adapte » ou si rien n'est lisible.
+ */
+export function direLaRepartition(brut) {
+    // « 3-5 », la forme courte, n'a pas de longueur à elle : on la lit sur
+    // vingt questions, assez pour que ses trois zones existent.
+    const zones = zonesEcrites({ repartition: brut })
+        || (/^\s*\d+\s*-\s*\d+\s*$/.test(String(brut ?? '')) ? lireZones({ repartition: brut }, 20) : null);
+    if (!zones || !zones.length) return null;
+    const mot = (cle) => (cle === 'k' ? 'clavier' : cle === 't' ? 'toutes les propositions' : `QCM ${cle}`);
+    const suite = [];
+    for (const z of zones) {
+        const m = mot(modeZone(z.mode).cle);
+        if (suite[suite.length - 1] !== m) suite.push(m);
+    }
+    return suite.join(' → ');
+}
+
 // ── UNE FRISE PAR MARCHE — remarque 157 ─────────────────────────────────────
 //
 // Rémy, devant la grille de Pythagore (marches 1 à 4, « Je définis ») : « Quand

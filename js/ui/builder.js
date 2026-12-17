@@ -1504,6 +1504,11 @@ function dessinerLeVolet() {
         apercuVolet.cle = neuf.dataset.vapCle;
         const step = (state.currentPath.steps || []).find(s => cleDApercu(s) === neuf.dataset.vapCle);
         monterLApercuDuVolet(neuf, step);
+        // L'ÉTAPE MONTRÉE À DROITE SE VOIT À GAUCHE (remarque 224) : Rémy avait
+        // l'aperçu de la 7 et une liste arrêtée à la 6. « nearest » : on ne
+        // bouge la liste que si la ligne en sort.
+        const ligne = step && document.querySelector(`.path-step[data-step-id="${step.stepId}"]`);
+        if (ligne) ligne.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     const b = document.getElementById('btn-volet-apercu');
     if (b) b.setAttribute('aria-expanded', 'true');
@@ -2271,7 +2276,9 @@ function stepRow(step, index, policy) {
         pastille.className = 'pstep-regle';
         pastille.title = regle;
         pastille.textContent = `⚙ ${regle}`;
-        head.insertBefore(pastille, rule);
+        // ENTRE LE TITRE ET LA DURÉE (remarque 224) : la pastille prend la
+        // place libre, et la durée garde sa colonne d'une ligne à l'autre.
+        head.insertBefore(pastille, temps.parentNode === head ? temps : rule);
     }
     dessous.innerHTML = morceaux.join('');
 

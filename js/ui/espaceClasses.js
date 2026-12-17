@@ -890,7 +890,7 @@ function classesHtml() {
         </div>`;
     } else {
         corps = `<div class="ec-grille">
-            ${vue.classes.map(carteClasseHtml).join('')}
+            ${[...vue.classes].sort(ordreDesCartes).map(carteClasseHtml).join('')}
             <button type="button" class="ec-carte ec-carte--ajout" data-nouvelle-classe>
                 <span class="ec-plus">+</span>
                 <span>Nouvelle classe</span>
@@ -912,10 +912,15 @@ function classesHtml() {
  */
 function seanceDeLaCarteHtml(c) {
     const n = Number(c.en_ligne) || 0;
-    const enLigne = n ? `<span class="ec-carte-direct">● ${n} en ligne</span>` : '';
+    // « ● EN DIRECT », LE SIGNE DE PARTOUT AILLEURS (remarque 224). Rémy lisait
+    // « Séance en cours » en noir sur 6E et 6B, sans le vert que porte la même
+    // séance dans la classe et dans la barre du haut.
+    const direct = c.seance_imposee
+        ? `<span class="ec-carte-direct">● En direct${n ? ` · ${n} en ligne` : ''}</span>`
+        : (n ? `<span class="ec-carte-direct">● ${n} en ligne</span>` : '');
     let seance;
     if (c.seance_imposee) {
-        seance = `<span>Séance en cours : <b>${esc(c.seance_imposee)}</b></span>`;
+        seance = `<span><b>${esc(c.seance_imposee)}</b></span>`;
     } else if (c.seance_derniere) {
         const le = c.seance_derniere_le
             ? new Date(c.seance_derniere_le * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
@@ -923,7 +928,18 @@ function seanceDeLaCarteHtml(c) {
     } else {
         seance = '<span class="ec-note">Aucune séance donnée pour l\'instant</span>';
     }
-    return `<div class="ec-carte-seance">${enLigne}${seance}</div>`;
+    return `<div class="ec-carte-seance">${direct}${seance}</div>`;
+}
+
+/**
+ * L'ORDRE DES CARTES (remarque 224) : les classes en direct d'abord, puis par
+ * nom, les nombres lus comme des nombres — 4A, 4C, 6A, 6B, 6E, puis « Famille ».
+ * Rémy les voyait dans l'ordre de leur création, qui ne dit rien à personne.
+ */
+export function ordreDesCartes(a, b) {
+    const da = a.seance_imposee ? 0 : 1, db = b.seance_imposee ? 0 : 1;
+    if (da !== db) return da - db;
+    return String(a.name || '').localeCompare(String(b.name || ''), 'fr', { numeric: true, sensitivity: 'base' });
 }
 
 function carteClasseHtml(c) {
@@ -966,7 +982,8 @@ function carteClasseHtml(c) {
         </div>
         <div class="ec-carte-bas">
             <span class="ec-eff">${n} élève${n > 1 ? 's' : ''}</span>
-            ${Number(c.locked) ? '<span class="ec-pastille ec-pastille--pause">en pause</span>' : ''}
+            ${Number(c.locked) ? `<span class="ec-pastille ec-pastille--pause"
+                title="Classe en pause : vos élèves voient un écran d'attente et ne peuvent pas répondre. Ouvrez la classe pour la relancer.">⏸ en pause</span>` : ''}
             ${c.notice ? '<span class="ec-pastille ec-pastille--mot">consigne</span>' : ''}
             <!-- LA PORTE DE LA MAISON, SUR LA CARTE — voir brancher(), qui dit
                  pourquoi elle est ici en plus d'être dans Le direct. Le libellé
@@ -974,14 +991,14 @@ function carteClasseHtml(c) {
                  coup d'œil sur six cartes, « Fermer la maison » demande de
                  déduire l'état de ce qu'on propose. -->
             <button type="button" class="ec-maison-btn${Number(c.hors_seance)
-                    ? ' ec-maison-btn--ferme' : ''}"
+                    ? ' ec-maison-btn--ferme' : ' ec-maison-btn--ouverte'}"
                     data-maison-classe="${esc(c.id)}"
                     data-ferme="${Number(c.hors_seance) ? '1' : '0'}"
                     data-mot="${esc(c.hors_seance_mot || '')}"
                     title="${Number(c.hors_seance)
                         ? 'Fermé : hors de la séance en cours, l\'élève ne lit que votre message. Cliquer pour rouvrir.'
                         : 'Ouvert : vos élèves peuvent travailler chez eux. Cliquer pour fermer.'}"
-                    >🏠 ${Number(c.hors_seance) ? 'Maison fermée' : 'Maison ouverte'}</button>
+                    >${Number(c.hors_seance) ? '🔒 Maison fermée' : '🏠 Maison ouverte'}</button>
             <!-- SUPPRIMER DEPUIS LA LISTE, LÀ OÙ ON LES VOIT TOUTES.
                  Rémy : « il faudrait pouvoir supprimer les classes ». Le geste
                  existait — au fond de l'onglet « La séance », À L'INTÉRIEUR de
@@ -2547,8 +2564,8 @@ function seancesHtml() {
                     : `<div class="ec-encours-tete"><b>Aucune séance en direct</b>
                            <span class="ec-encours-dit">Choisissez-en une ci-dessous : « ▶ Mettre en direct » l'ouvre toute seule chez les élèves.</span></div>`}
             </div>
-            <div class="ec-encours-reglages">${caseEcran}${boutonProfils}</div>
-            ${enCours ? `<details class="ec-encours-gerer"><summary>Modifier cette séance</summary>${carteDeSeance(enCours, impose)}</details>` : ''}
+            <div class="ec-encours-reglages">${caseEcran}${boutonProfils}${enCours
+                ? `<details class="ec-encours-gerer"><summary>Modifier cette séance</summary>${carteDeSeance(enCours, impose)}</details>` : ''}</div>
         </div>
         <div class="ec-lanceurs-ligne"><span class="ec-lanceurs-dit">En fin d'heure :</span>${boutonExpress}</div>
         ${aFaire.length ? `<h3 class="ec-h3 ec-faites-titre" data-seances-a-faire>${enCours ? 'Les autres séances' : 'Les séances'} de la classe

@@ -78,7 +78,9 @@ test('CE QU\'ON A RÉGLÉ RESTE SUR LA LIGNE', () => {
     // mesuré en octobre, une étape réglée et une étape intacte se lisaient
     // caractère pour caractère pareil.
     assert.match(LIGNE, /pastille\.className = 'pstep-regle';/);
-    assert.match(LIGNE, /head\.insertBefore\(pastille, rule\);/);
+    // Entre le titre et la durée depuis la remarque 224 : la durée garde sa
+    // colonne, la pastille prend la place libre.
+    assert.match(LIGNE, /head\.insertBefore\(pastille, temps\.parentNode === head \? temps : rule\);/);
 });
 
 test('UNE SEULE ÉTAPE OUVERTE, ET ELLE LE RESTE QUAND LA LISTE SE REDESSINE', () => {

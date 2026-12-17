@@ -13239,7 +13239,18 @@ body.teacher-mode #view-accordion summary:active { cursor: grabbing; }
 }
 .path-step--exo .path-step-head { gap: 6px; min-height: 40px; }
 .path-step--exo .path-step-rule { margin: 0 6px; }
-.path-step--exo .path-step-head > .pstep-regle { font-size: .74rem; flex-shrink: 1; min-width: 0; }
+.path-step--exo .path-step-head > .pstep-regle { font-size: .74rem; flex: 1 1 0; min-width: 2.4em; }
+/* LE NOM DE L'EXERCICE PASSE AVANT LA PASTILLE DE RÉGLAGE (remarque 224).
+   Rémy a vu « 3. Le Détour pa… » à côté d'une pastille entière : le titre
+   partait de zéro (flex 1 1 0) et la pastille de sa largeur. MESURÉ : un
+   « flex-shrink: 100 » ne suffisait pas — la pastille partait de sa largeur
+   de contenu (≈ 280 px), son plafond de 22ch mangeait le rétrécissement, et
+   le titre perdait encore 50 px. C'est donc l'inverse : le titre garde sa
+   largeur, la pastille part de ZÉRO et prend ce qui reste, jusqu'à 22ch ;
+   elle se replie jusqu'à « ⚙ … », son texte entier reste en bulle. Ce qui
+   reste après elle pousse la durée et les boutons au bord droit. */
+.path-step--exo .path-step-head > .path-step-title { flex: 0 1 auto; }
+.path-step--exo .path-step-head > .path-step-temps { margin-left: auto; }
 /* L'ÉTAPE OUVERTE SE DÉTACHE DES AUTRES : un cerne, pas une couleur de fond —
    le fond dit déjà « facultative » ou « récompense ». */
 .path-step--exo.path-step--ouvert {

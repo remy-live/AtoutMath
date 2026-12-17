@@ -86,6 +86,24 @@ export function prenomSeul(nom) {
     return sansGenerique(String(nom || '').trim().split(/\s+/)[0] || '');
 }
 
+/**
+ * LE NOM DU PROFESSEUR, DIT SANS CRIER (remarque 224).
+ *
+ * Le nom du compte s'écrit souvent comme une liste d'appel : « DUPONT » ou
+ * « DUPONT Marie ». Rémy lisait « Bonjour DEVODDERE ! » en capitales, ce qui
+ * sonne comme un appel au tableau. On prend le mot qui n'est PAS en capitales
+ * — le prénom — quand il y en a un ; sinon le nom, en minuscules avec sa
+ * majuscule : « Bonjour Dupont ! ».
+ */
+export function prenomDuProf(nom) {
+    const mots = String(nom || '').trim().split(/\s+/).filter(Boolean);
+    const prenom = mots.find(m => m !== m.toUpperCase()) || mots[0] || '';
+    const dit = prenom === prenom.toUpperCase()
+        ? prenom.toLowerCase().replace(/(^|[-'’])(\p{L})/gu, (t, sep, l) => sep + l.toUpperCase())
+        : prenom;
+    return sansGenerique(dit);
+}
+
 function sansGenerique(p) {
     if (!p || /^(élève|eleve|professeur|prof)$/i.test(p)) return '';
     return p;
@@ -143,7 +161,8 @@ export function prenomDeLEleve(profil) {
  */
 export function salutation({ nom = '', prenom: connu, pour = 'eleve', quand = new Date() } = {}) {
     // `prenom` quand on le sait déjà (prenomDeLEleve) ; sinon on le tire de `nom`.
-    const prenom = connu !== undefined ? sansGenerique(String(connu).trim()) : prenomSeul(nom);
+    const prenom = connu !== undefined ? sansGenerique(String(connu).trim())
+        : (pour === 'prof' ? prenomDuProf(nom) : prenomSeul(nom));
     // « BONSOIR » À PARTIR DE 18 HEURES : l'élève qui révise le soir chez lui
     // n'est pas accueilli comme le matin en classe.
     const mot = quand.getHours() >= 18 ? 'Bonsoir' : 'Bonjour';
