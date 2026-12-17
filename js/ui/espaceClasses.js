@@ -92,6 +92,24 @@ import { colonnesDeLaGrille, seuilsDesEtapes, clignote, caseDe, finisDeLaColonne
     cleDeCase, direSecondes, etapeDeLaClasse, fenetreDeLaGrille } from '../core/grilleDuDirect.js';
 import { cliqueAuHasard, direLesHasards } from '../core/clicsAuHasard.js';
 import { direLesSorties } from '../core/sortiesDePage.js';
+import { direQuand } from '../core/direQuand.js';
+
+/**
+ * LE DIRECT PROGRAMMÉ D'UNE CLASSE, s'il est encore à venir (remarque 226).
+ *
+ * Rémy : « ce serait bien que dans le direct, si un direct est planifié, on
+ * puisse le voir ». Deux formes arrivent : la fiche de la classe porte
+ * `programme` ; la liste des classes, ses colonnes (`seance_programmee`,
+ * `programme_des`). `null` quand rien n'est programmé, ou que l'heure est passée.
+ */
+function programmeDe(c) {
+    if (!c) return null;
+    const p = c.programme || (c.seance_programmee
+        ? { nom: c.seance_programmee, des: Number(c.programme_des) || 0 } : null);
+    if (!p || !p.des || p.des * 1000 <= Date.now()) return null;
+    return p;
+}
+const direLeProgramme = (p) => `⏰ « ${esc(p.nom)} » se mettra en direct ${esc(direQuand(p.des))}`;
 
 /**
  * « ↗ 3 SORTIES », À CÔTÉ DU PRÉNOM — remarque 225, quand « Mode & barème »
@@ -658,7 +676,7 @@ function rienEnDirectHtml() {
             data-ouvrir="${esc(c.id)}" data-vers="seances">
             <b>${esc(c.name)}</b><span>${c.seance_imposee
                 ? `en cours : ${esc(c.seance_imposee)}`
-                : 'mettre une séance en direct →'}</span></button>`).join('');
+                : (programmeDe(c) ? direLeProgramme(programmeDe(c)) : 'mettre une séance en direct →')}</span></button>`).join('');
     return `<section class="ec-rien">
         <h1 class="ec-rien-titre">Rien en direct pour l'instant</h1>
         <p class="ec-rien-dit">Personne n'est connecté. Pour lancer une séance : choisissez la classe,
@@ -934,6 +952,8 @@ function seanceDeLaCarteHtml(c) {
     let seance;
     if (c.seance_imposee) {
         seance = `<span><b>${esc(c.seance_imposee)}</b></span>`;
+    } else if (programmeDe(c)) {
+        seance = `<span class="dir-programme">${direLeProgramme(programmeDe(c))}</span>`;
     } else if (c.seance_derniere) {
         const le = c.seance_derniere_le
             ? new Date(c.seance_derniere_le * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
@@ -2574,7 +2594,8 @@ function seancesHtml() {
                        <button type="button" class="ec-bouton ec-encours-ouvrir" data-onglet="direct">Ouvrir le direct</button>
                        <button type="button" class="ec-bouton ec-bouton--doux ec-encours-arreter" data-imposer-rien
                            title="Plus aucune séance ne s'ouvre toute seule : chacun choisit.">⏹ Arrêter</button>`
-                    : `<div class="ec-encours-tete"><b>Aucune séance en direct</b>
+                    : `<div class="ec-encours-tete"><b>Aucune séance en direct</b>${programmeDe(vue.liste && vue.liste.classe)
+                        ? `<span class="ec-encours-dit dir-programme">${direLeProgramme(programmeDe(vue.liste.classe))}</span>` : ''}
                            <span class="ec-encours-dit">Choisissez-en une ci-dessous : « ▶ Mettre en direct » l'ouvre toute seule chez les élèves.</span></div>`}
             </div>
             <div class="ec-encours-reglages">${caseEcran}${boutonProfils}${enCours
@@ -4376,6 +4397,7 @@ function barrePiloteHtml() {
                 <span class="dir-bande-seance">${seance ? esc(seance) : 'Aucune séance en direct'}</span>
                 ${seance ? `<span class="dir-bande-note">${esc(jusquaDit())}</span>`
                     : (quoiFontIls() ? `<span class="dir-bande-note">Ils travaillent sur « ${esc(quoiFontIls())} », sans qu'elle soit imposée.</span>` : '')}
+                ${!seance && programmeDe(info) ? `<span class="dir-bande-note dir-programme">${direLeProgramme(programmeDe(info))}</span>` : ''}
             </div>
             ${seance ? '' : boutonMettreEnDirect()}
             <div class="dir-bande-gestes">

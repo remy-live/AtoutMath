@@ -7739,6 +7739,11 @@ body.mobile-view .tdir-texte { overflow: hidden; text-overflow: ellipsis; }
    qui est en ligne (vert, comme « Le direct » de la barre du haut), puis la
    séance en cours ou la dernière donnée. */
 .ec-carte-seance { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: .88rem; margin: 2px 0 6px; }
+.dir-programme { color: var(--primary-texte, var(--primary)); font-weight: 600; }
+/* SUR LE BANDEAU SOMBRE DU DIRECT, le bleu clair qu'y prennent déjà les liens
+   (« Modifier cette séance ») : le violet s'y lisait mal. */
+.dir-bande .dir-programme, .ec-encours--direct .dir-programme { color: #c7d2fe; }
+.ec-encours--direct .dir-programme, .ec-encours--aucune .dir-programme { display: block; }
 .ec-carte-direct {
     padding: 2px 9px; border-radius: 999px; font-weight: 800; font-size: .8rem;
     color: var(--success-texte); background: color-mix(in srgb, var(--success) 14%, var(--bg-panel));

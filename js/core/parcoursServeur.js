@@ -56,6 +56,7 @@ import { formeEnvoyee, sceauDeParcours, quiGagne, fondreDansLeLocal }
     from './arbitrageParcours.js';
 import { estUnParcoursSeme } from './parcoursSemes.js';
 import { cheminDeLEntree } from './entreeParcours.js';
+import { instantDe } from './explorateurParcours.js';
 
 /**
  * CE QU'ON SAIT DU SERVEUR : identifiant → empreinte de ce qui s'y trouve.
@@ -214,6 +215,40 @@ export async function ramenerLaBibliotheque() {
         }
     }
 
+    // CE QUI A ÉTÉ EFFACÉ POUR DE BON AILLEURS (remarque 226).
+    //
+    // Rémy : « certains parcours que j'avais supprimés sur un autre poste
+    // reviennent ici ». MESURÉ (tools/sondeParcoursRessuscite.mjs) : le
+    // collège jette un parcours et VIDE sa corbeille ; la ligne quitte le
+    // serveur, donc la liste de la corbeille ne le nomme plus — et la maison,
+    // qui l'avait reçu, le gardait pour toujours. Retouché là-bas, il serait
+    // remonté, et revenu partout.
+    //
+    // CE POSTE SAIT CE QU'IL A ÉCHANGÉ AVEC LE SERVEUR (`dejaMonte`). Un
+    // parcours qu'il a déjà envoyé, et que le serveur n'a plus nulle part —
+    // ni vivant, ni à la corbeille —, a été effacé d'ailleurs : on l'oublie
+    // ici aussi. Un parcours jamais monté (fait hors ligne) n'est pas touché :
+    // il montera.
+    //
+    // UNE LISTE VIDE NE PROUVE RIEN. Un serveur remis à neuf, ou qui répond à
+    // moitié, rendrait zéro parcours : on n'efface alors rien, plutôt que de
+    // vider la bibliothèque d'un poste sur une panne.
+    let effaces = 0;
+    const vivants = new Set();
+    for (const ligne of (r.paths || [])) {
+        if (ligne && ligne.id) vivants.add(ligne.id);
+        if (ligne && ligne.data && ligne.data.id) vivants.add(ligne.data.id);
+    }
+    if (vivants.size) {
+        for (const p of [...(state.teacherPaths || [])]) {
+            if (!p || !p.id || !dejaMonte.has(p.id) || estUnParcoursSeme(p)) continue;
+            if (vivants.has(p.id) || aLaCorbeille.has(p.id)) continue;
+            state.removeTeacherPath(p.id);
+            dejaMonte.delete(p.id);
+            effaces++;
+        }
+    }
+
     // LE RANG DE CHAQUE PARCOURS, et non un simple « on le connaît » : il faut
     // pouvoir REMPLACER l'entrée à sa place, et non l'ajouter à la fin — un
     // parcours qui change de rang à chaque démarrage se cherche dans le tiroir.
@@ -264,7 +299,12 @@ export async function ramenerLaBibliotheque() {
             // quand même `brut.folderId` derrière, pour les quelques entrées
             // qu'une version d'avant y aurait laissé traîner.
             folderId: ligne.folder_id || brut.folderId || null,
-            timestamp: brut.timestamp || Date.now()
+            // SA DATE, ET JAMAIS L'HEURE DU CHARGEMENT (remarque 226). Une
+            // enveloppe sans date recevait `Date.now()` : toute la bibliothèque
+            // redescendue se datait « aujourd'hui », et le tri « du plus
+            // récent » n'avait plus rien à départager. La ligne du serveur
+            // porte `updated_at` ; c'est elle qui parle quand l'enveloppe se tait.
+            timestamp: brut.timestamp || instantDe(ligne.updated_at) || Date.now()
         };
 
         const rang = rangDe.get(brut.id);
@@ -326,8 +366,8 @@ export async function ramenerLaBibliotheque() {
     if (ramenes || rafraichis || gardes) {
         await globalStore.set(CLE_MONTEE, Object.fromEntries(dejaMonte)).catch(() => {});
     }
-    if (jetes) await globalStore.set(CLE_MONTEE, Object.fromEntries(dejaMonte)).catch(() => {});
-    return { ramenes, rafraichis, gardes, jetes, dossiers: dossiersAjoutes, erreur: '' };
+    if (jetes || effaces) await globalStore.set(CLE_MONTEE, Object.fromEntries(dejaMonte)).catch(() => {});
+    return { ramenes, rafraichis, gardes, jetes, effaces, dossiers: dossiersAjoutes, erreur: '' };
 }
 
 /**

@@ -2813,6 +2813,12 @@ function handleTeacherRoster(): void
             // que ses élèves ne reçoivent plus depuis ce matin.
             'impose_path_id' => imposeEncoreValide($classe),
             'impose_jusqu_a' => $classe['impose_jusqu_a'] ?? null,
+            // LE DIRECT PROGRAMMÉ, quand il est encore à venir (remarque 226).
+            // Rémy : « ce serait bien que dans le direct, si un direct est
+            // planifié, on puisse le voir ». Il n'était dit que dans le panneau
+            // « Donner » de Préparer ; le direct l'ignorait.
+            'programme' => (!empty($classe['programme_path_id']) && (int) ($classe['programme_des'] ?? 0) > time())
+                ? programmeDeLaClasse($classe) : null,
             // LA CASE DOIT MONTRER SON ÉTAT, sinon le professeur la recoche à
             // chaque heure sans savoir si elle l'était déjà — c'est la leçon
             // écrite deux lignes plus haut, et elle vaut pour tout réglage.

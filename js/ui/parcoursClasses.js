@@ -35,6 +35,7 @@
 
 import { showToast, showConfirm, showAlert, showModal } from './modal.js';
 import { MODES, resolvePolicy } from '../core/policy.js';
+import { direQuand } from '../core/direQuand.js';
 import { Shortcodes, identiteDeParcours } from '../core/shortcodes.js';
 import {
     donnerSeance, seancesDe, etatSeance, direSeance, ETATS,
@@ -307,17 +308,8 @@ function enDirectHtml(classe, info, sourceId) {
             title="Elle se mettra en direct toute seule à l'heure choisie, par exemple demain à 8 h 30.">⏰ à une heure…</button>`}</div>`;
 }
 
-/** « demain à 8 h 30 », « aujourd'hui à 14 h », « jeudi 19 à 10 h 05 ». */
-export function direQuand(secondes, maintenant = Date.now()) {
-    const d = new Date(Number(secondes) * 1000);
-    const minuit = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-    const ecart = Math.round((minuit(d) - minuit(new Date(maintenant))) / 86400000);
-    const h = `${d.getHours()} h${d.getMinutes() ? ' ' + String(d.getMinutes()).padStart(2, '0') : ''}`;
-    if (ecart === 0) return `aujourd'hui à ${h}`;
-    if (ecart === 1) return `demain à ${h}`;
-    const jour = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][d.getDay()];
-    return `${jour} ${d.getDate()} à ${h}`;
-}
+// « demain à 8 h 30 » vit dans core/direQuand.js : le direct le dit aussi.
+export { direQuand };
 
 /**
  * L'HEURE QU'ON PROPOSE : demain 8 h 30 — la première heure de cours, le cas

@@ -702,7 +702,7 @@ export const state = {
      *
      * On le lui dit donc ici, au seul endroit par où passe un renommage.
      */
-    updateTeacherPath(id, name, pathData) {
+    updateTeacherPath(id, name, pathData, { garderLaDate = false } = {}) {
         const p = this.teacherPaths.find(x => x.id === id);
         if (!p) return;
         // CE QU'IL S'APPELAIT AVANT, retenu avant de l'écraser : c'est la seule
@@ -715,7 +715,10 @@ export const state = {
         if (name && p.data && typeof p.data === 'object' && !Array.isArray(p.data)) {
             p.data.name = name;
         }
-        p.timestamp = Date.now();
+        // UNE MISE À JOUR QUE LE LOGICIEL SE FAIT À LUI-MÊME NE DATE RIEN
+        // (remarque 226) : « Tout sur papier », recalculé à chaque démarrage,
+        // passait devant tout ce que le professeur avait vraiment modifié.
+        if (!garderLaDate) p.timestamp = Date.now();
         this.saveTeacherPaths(name && name !== ancienNom
             ? { renomme: { id, ancienNom, nouveauNom: name } } : null);
     },

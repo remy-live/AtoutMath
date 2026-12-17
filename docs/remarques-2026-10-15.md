@@ -16658,3 +16658,16 @@ Mesuré au navigateur (tools/sondeSortiesDePage.mjs), élève par sa porte :
 - sans l'option : rien sur la carte, pas d'avertissement, aucune marque ;
 - la sortie est ANNONCÉE à la page comme le fait le navigateur (`visibilitychange`) : Chromium sans écran laisse un onglet « visible » même quand un autre passe devant (mesuré) ;
 - 0 erreur de page.
+
+## 226. Le tri « du plus récent », les parcours supprimés qui reviennent, le direct programmé — 17 décembre
+
+> « 2 choses à corriger. Le tri par récent ne fonctionne pas. Ce serait bien que dans le direct, si un direct est planifié, on puisse le voir » — puis : « et certains parcours que j'avais supprimés sur un autre poste reviennent ici ».
+
+**Le tri.** Deux causes, mesurées (tools/sondeTriRecent.mjs) :
+- « Tout sur papier », recalculé par le logiciel à chaque démarrage, recevait l'heure du démarrage : il passait toujours en tête. Il garde maintenant sa date (`updateTeacherPath(…, { garderLaDate: true })`).
+- un parcours redescendu du serveur sans date dans son enveloppe recevait l'heure du chargement : toute la bibliothèque disait « aujourd'hui », et le tri n'avait plus rien à départager. Il prend la date du serveur (`updated_at`).
+Avant : Tout sur papier, Gamma, Beta, Alpha. Après : Gamma, Beta, Alpha, Tout sur papier.
+
+**Les parcours supprimés qui reviennent.** Mesuré (tools/sondeParcoursRessuscite.mjs) : le collège jette un parcours et vide sa corbeille ; la maison, qui l'avait reçu, le gardait pour toujours — le serveur ne le nommait plus nulle part, il ne pouvait donc pas le lui dire. Chaque poste sait ce qu'il a déjà échangé avec le serveur : un parcours qu'il a envoyé et que le serveur n'a plus (ni vivant, ni à la corbeille) a été effacé ailleurs, il l'oublie à son tour. Un parcours jamais envoyé (fait hors ligne) n'est pas touché ; une liste vide au serveur n'efface rien. Avant : encore chez la maison ; après : oublié, « À garder » toujours là.
+
+**Le direct programmé se voit.** La fiche de la classe porte maintenant le direct programmé (`programme`), et il se dit : « ⏰ « Les relatifs » se mettra en direct demain à 8 h 30 » — dans le bandeau du direct, dans Les séances, sur la carte de la classe et sur l'écran « Rien en direct ». Mesuré (tools/sondeDirectProgramme.mjs) aux trois premiers endroits ; 0 erreur de page.

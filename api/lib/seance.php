@@ -1606,6 +1606,23 @@ function sqlIlYA(int $jours): string
  * rebours et referme les profils de la séance d'avant : ce qui était réglé
  * pour l'heure d'avant ne vaut plus pour celle-ci.
  */
+function programmeDeLaClasse(array $classe): ?array
+{
+    // LE DIRECT PROGRAMMÉ, TEL QUE LE PROFESSEUR LE LIT (remarque 226) : son
+    // nom, son heure, et s'il s'ouvrira en plein écran. Le nom se relit dans la
+    // bibliothèque — un parcours renommé depuis se dit sous son nom d'aujourd'hui.
+    $pathId = $classe['programme_path_id'] ?? null;
+    if (!$pathId) return null;
+    $nom = db()->prepare('SELECT name FROM paths WHERE id = ?');
+    $nom->execute([$pathId]);
+    return [
+        'pathId' => (string) $pathId,
+        'nom'    => (string) ($nom->fetchColumn() ?: 'Séance'),
+        'des'    => (int) ($classe['programme_des'] ?? 0),
+        'ecran'  => (bool) ($classe['programme_ecran'] ?? 0),
+    ];
+}
+
 function allumerLaSeanceProgrammee(array &$classe, ?int $maintenant = null): void
 {
     $prog = $classe['programme_path_id'] ?? null;

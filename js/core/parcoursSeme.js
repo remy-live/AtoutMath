@@ -77,6 +77,9 @@ export function reposerUnParcoursSeme(state, o) {
     const dOrigine = motifHistorique
         ? motifHistorique.test(String(entree.name || '')) : true;
     const nom = dOrigine ? parcours.name : String(entree.name);
-    state.updateTeacherPath(entree.id, nom, { ...parcours, semence, name: nom });
+    // SA DATE NE BOUGE PAS : le recalcul vient du catalogue, pas du
+    // professeur, et le tri « du plus récent » ne doit pas le remonter à
+    // chaque démarrage (remarque 226, mesuré : toujours en tête).
+    state.updateTeacherPath(entree.id, nom, { ...parcours, semence, name: nom }, { garderLaDate: true });
     return { quoi, id: entree.id };
 }
