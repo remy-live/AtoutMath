@@ -37,9 +37,9 @@ const LIGNE = (() => {
 test('LE CLIC SUR LA LIGNE OUVRE L\'ÉTAPE, PAS LA FENÊTRE DES RÉGLAGES', () => {
     assert.match(LIGNE, /row\.classList\.add\('path-step--exo'\);/);
     assert.match(LIGNE, /row\.onclick = \(\) => ouvrirEtape\(step\.stepId\);/);
-    // La roue, elle, ouvre toujours les réglages — sur la ligne et dans le détail.
+    // La roue, elle, ouvre toujours les réglages — sur la ligne seulement
+    // (remarque 215 : « y a pas un doublon dans les réglages »).
     assert.match(LIGNE, /props\.onclick = \(e\) => \{ e\.stopPropagation\(\); selectStep\(step\.stepId\); \};/);
-    assert.match(LIGNE, /geste\('Réglages', ICONS\.gear, \(\) => selectStep\(step\.stepId\)\)/);
 });
 
 test('LA LIGNE FERMÉE NE PORTE QUE L\'ŒIL, LA ROUE ET LE CHEVRON', () => {
@@ -53,9 +53,10 @@ test('LA LIGNE FERMÉE NE PORTE QUE L\'ŒIL, LA ROUE ET LE CHEVRON', () => {
         ['eye', 'gear', 'chevron']);
 });
 
-test('LES SIX GESTES SONT ÉCRITS, DANS L\'ORDRE DE LA MAQUETTE', () => {
+test('LES GESTES SONT ÉCRITS, SANS REDIRE L\'ŒIL NI LA ROUE DE LA LIGNE', () => {
     const mots = [...LIGNE.matchAll(/geste\('([^']+)'/g)].map(m => m[1]);
-    assert.deepEqual(mots, ['Monter', 'Descendre', 'Aperçu', 'Réglages', 'Dupliquer', 'Supprimer']);
+    assert.deepEqual(mots, ['Monter', 'Descendre', 'Dupliquer', 'Supprimer']);
+    assert.ok(!/pstep-duree/.test(LIGNE), 'la durée est déjà sur la ligne, à côté du ✔');
     // `data-sens` : `deplacerEtape` rend le clavier à la flèche qu'on vient d'employer.
     assert.match(LIGNE, /monter\.dataset\.sens = 'haut';/);
     assert.match(LIGNE, /descendre\.dataset\.sens = 'bas';/);

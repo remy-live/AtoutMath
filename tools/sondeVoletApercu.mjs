@@ -15,8 +15,8 @@ try {
     await s.poserParcours(['calc-add', 'num-rang', 'calc-sub']);
     await p.click('#btn-test-sequence');
     await p.waitForTimeout(450);   // le volet glisse en 0,3 s sous 1 024 px
-    await s.doitSeVoir('.volet-frise');
-    console.log('frise :', (await p.textContent('.volet-frise')).replace(/\s+/g, ' ').trim());
+    await s.doitSeVoir('[data-volet-jouer]');
+    console.log('le parcours :', (await p.textContent('.volet-corps')).replace(/\s+/g, ' ').trim().slice(0, 160));
     await p.screenshot({ path: `tools/tmp/volet-parcours-${largeur}.png` });
     await p.click('[data-volet-clic="btn-path-policy"]');
     await p.waitForFunction(() => [...document.querySelectorAll('.modal-overlay')].some(m => getComputedStyle(m).display !== 'none' && m.getBoundingClientRect().width > 0), null, { timeout: 8000 });

@@ -109,3 +109,16 @@ test('l\'en-tête de la classe tient sur une ligne', () => {
     assert.match(fonction('classeHtml'), /class="ec-tete clt-ligne"/);
     assert.match(CSS, /\.clt-ligne \.ec-onglets \{ margin-left: auto; \}/);
 });
+
+// LE DIRECT AU TÉLÉPHONE, comme la maquette validée (remarque 215). Rémy :
+// « super pour téléphone ».
+test('au téléphone : la fiche monte du bas, deux gestes au bandeau, pas de grille d\'office', () => {
+    const f = fonction('ficheHtml');
+    assert.match(f, /class="ec-fiche-fond" data-fiche=/, 'un fond qui referme la fiche');
+    assert.match(f, /class="ec-fiche-fermer" data-fiche=/, 'une croix qui la referme');
+    assert.match(CSS, /body\.mobile-view \.ec-rang-hote--ouverte \.ec-fiche \{\s*position: fixed; left: 0; right: 0; bottom: 0;/);
+    assert.match(CSS, /body\.mobile-view \.dir-bande-gestes > \.dir-geste\[data-outil="mot"\],/);
+    assert.match(fonction('gestesDuTelephone'), /data-outil="mot"[\s\S]*data-outil="jeux"/);
+    assert.match(JS, /vue\.formeDuDirect === 'auto' && !auTelephone/);
+    assert.match(fonction('rangHtml'), /av\.etat === 'fini' \? '✓'/, 'un signe devant le score');
+});

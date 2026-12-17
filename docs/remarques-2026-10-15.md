@@ -16431,3 +16431,23 @@ Mesuré au navigateur :
 - tools/sondeVoletApercu.mjs : « › » de 32 × 32, rayon 8 px, sur la ligne des onglets ; « Voir comme l'élève » lance l'étape ; 0 erreur.
 
 **Reste à faire, à valider d'abord** : le direct au téléphone, dessiné en maquette avant d'être codé.
+
+## 215. Le direct au téléphone, l'étape du volet, et trois doublons de moins — 17 décembre
+
+Rémy, devant la maquette du téléphone : « super pour téléphone ». Puis, sur une étape dépliée : « y a pas un doublon dans les réglages », sur le volet : « l'icône tablette, téléphone, ordinateur et à droite voir comme l'élève et en dessous le bouton présenter », et « ce que l'élève vivra c'est utile ?? ».
+
+**Le direct au téléphone, comme la maquette validée :**
+- la fiche d'un élève **monte du bas**, sur un fond assombri qui la referme, avec son prénom et une croix ; ses gestes vont par deux ;
+- le bandeau n'a plus que **⏸ Pause et Outils ▾** : « Un mot à tous » et « Jeux de classe » passent en tête du menu (au téléphone seulement) ;
+- la forme par défaut y est **la liste**, pas la grille, et chaque ligne porte un signe devant son score (✓ … ⏱).
+
+**Préparer :**
+- une étape dépliée ne redit plus **Aperçu** ni **Réglages** (l'œil et la roue sont sur la ligne), ni **la durée** (elle est à côté du ✔, qui dit maintenant si elle est mesurée ou estimée) ;
+- l'onglet **L'étape** : tablette, téléphone, ordinateur en icônes, **▶ Voir comme l'élève** à leur droite, **📺 Présenter en grand** dessous ;
+- l'onglet **Le parcours** perd la frise « Ce que l'élève vivra » : elle redisait la liste du milieu, ligne pour ligne. Il garde Jouer, Mode et barème, Fiche PDF, Présenter et le résumé.
+
+Mesuré au navigateur :
+- tools/sondeDirectSimplifie.mjs à 390 px : lignes par défaut, signe « … » ; la fiche en `position: fixed`, collée en bas (0 px), haut à 418 px ; la croix la referme ; bandeau « ⏸ Pause | Outils ▾ » ; le mot à tous part depuis le menu ; 0 erreur ;
+- tools/sondeVoletApercu.mjs à 1440 px : la rangée appareils + « Voir comme l'élève », « Présenter » dessous ; « Voir » lance l'étape ; 0 erreur.
+
+**Pas fait** : la barre du haut du site prend encore trois rangées (300 px) au téléphone, au-dessus du direct. C'est tout le site qu'elle touche ; à décider à part.

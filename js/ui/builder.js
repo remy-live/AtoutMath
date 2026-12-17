@@ -1036,6 +1036,13 @@ function pastilleDuree(steps) {
 // vivent dans le volet « Aperçu » (remarque 211), et leurs boutons restent
 // cachés dans la barre pour que le volet les clique. MESURÉ : inscrits ici, ils
 // réapparaissaient dans la barre dès la première étape posée — doublons du volet.
+// LES ICÔNES DES TROIS APPAREILS, celles des boutons d'aperçu d'index.html.
+const ICONES_D_APPAREIL = {
+    mobile: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2" /><line x1="12" y1="18" x2="12.01" y2="18" /></svg>',
+    tablet: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" ry="2" /><line x1="18" y1="12" x2="18.01" y2="12" /></svg>',
+    desktop: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><path d="M8 21h8" /><path d="M12 17v4" /></svg>',
+};
+
 // LES EXERCICES QUI ONT UNE VRAIE PHOTO dans img/jeux/ — prise une fois pour
 // toutes dans le jeu qui tourne (voir JEUX_DE_LA_VISITE, core/decouverte.js).
 // Le volet ne montre une image que pour eux ; les autres n'en ont pas, et on
@@ -1199,18 +1206,6 @@ let ongletDuVolet = 'etape';
 function voletApercuHtml() {
     const steps = state.currentPath.steps || [];
     const resume = (document.getElementById('path-summary') || {}).textContent || '';
-    const lignes = steps.map((step, i) => {
-        if (estUnMessage(step)) {
-            const m = step.message || {};
-            return `<li class="volet-mot">✉ ${escapeHtml(m.titre || 'Message')}</li>`;
-        }
-        const exo = getExerciseById(step.exerciseId);
-        const nom = exo ? exo.title : 'Exercice introuvable';
-        const seuil = step.threshold ?? step.nbItems;
-        const marques = (step.bonus ? ' 🎁' : '') + (step.facultatif && !step.bonus ? ' · facultative' : '');
-        return `<li><b>${i + 1}. ${escapeHtml(nom)}</b>${marques}
-            <span class="volet-note">${step.nbItems ? `${seuil} sur ${step.nbItems} pour passer` : ''}</span></li>`;
-    }).join('');
     // SANS ÉTAPE OUVERTE, LA PREMIÈRE : une case sombre vide n'aperçoit rien.
     const ouverte = steps.find(s => s.stepId === (etapeOuverte || selectedStepId))
         || steps.find(s => !estUnMessage(s)) || null;
@@ -1219,23 +1214,32 @@ function voletApercuHtml() {
     // la règle du cadre ne s'écrit qu'à un endroit (tests/cadreDApercu.test.mjs).
     const modeActuel = ((document.querySelector('.preview-mode-btn.active') || {}).id || '')
         .replace('preview-mode-', '');
+    // DES ICÔNES, PAS DES MOTS : les mêmes que l'aperçu plein écran. Le mot
+    // reste au survol et pour le lecteur d'écran.
     const appareil = (cle, mot) => `<button type="button" class="volet-appareil${modeActuel === cle ? ' volet-appareil--actif' : ''}"
-        data-volet-appareil="${cle}" aria-pressed="${modeActuel === cle ? 'true' : 'false'}">${mot}</button>`;
+        data-volet-appareil="${cle}" aria-pressed="${modeActuel === cle ? 'true' : 'false'}"
+        aria-label="${mot}" title="${mot}">${ICONES_D_APPAREIL[cle]}</button>`;
     // L'ÉTAPE, COMME SUR LA MAQUETTE RETENUE (remarque 213) : l'appareil et
     // « Présenter en grand » en tête, une case sombre « comme l'élève la verra »,
     // puis sa fiche en quatre lignes.
-    const tete = `<div class="volet-tete">
+    //
+    // RÉMY, devant le volet : « l'icône tablette, téléphone, ordinateur et à
+    // droite voir comme l'élève et en dessous le bouton présenter ». Une
+    // rangée — l'appareil, puis ce qu'on lance dessus —, et « Présenter en
+    // grand » sous elle.
+    const tete = (voir) => `<div class="volet-tete">
             <div class="volet-appareils" role="group" aria-label="Voir sur quel appareil">
-                ${appareil('mobile', 'Téléphone')}${appareil('tablet', 'Tablette')}${appareil('desktop', 'Ordinateur')}
+                ${appareil('tablet', 'Tablette')}${appareil('mobile', 'Téléphone')}${appareil('desktop', 'Ordinateur')}
             </div>
-            <button type="button" class="volet-petit" data-volet-clic="btn-presentation">Présenter en grand</button>
-        </div>`;
+            ${voir}
+        </div>
+        <button type="button" class="volet-petit volet-presenter" data-volet-clic="btn-presentation">📺 Présenter en grand</button>`;
     let etape;
     if (!ouverte) {
-        etape = tete + `<p class="volet-note">Cliquez une étape dans la liste : sa fiche s'affiche ici.</p>`;
+        etape = tete('') + `<p class="volet-note">Cliquez une étape dans la liste : sa fiche s'affiche ici.</p>`;
     } else if (estUnMessage(ouverte)) {
         const m = ouverte.message || {};
-        etape = tete + `<div class="volet-ecran volet-ecran--mot"><span class="volet-ecran-titre">✉ ${escapeHtml(m.titre || 'Message')}</span>
+        etape = tete('') + `<div class="volet-ecran volet-ecran--mot"><span class="volet-ecran-titre">✉ ${escapeHtml(m.titre || 'Message')}</span>
                 <span class="volet-ecran-dit">un mot à lire entre deux exercices</span></div>
             <p class="volet-note">Il s'écrit directement dans la liste.</p>`;
     } else {
@@ -1252,7 +1256,7 @@ function voletApercuHtml() {
         // par la visite —, sinon le bouton seul, qui ouvre la vraie étape.
         const photo = exo && PHOTOS_D_EXERCICES.has(exo.id)
             ? `<img class="volet-photo" src="img/jeux/${exo.id}.jpg" alt="Le jeu ${escapeHtml(nom)}, tel que l'élève le voit" width="320" height="180">` : '';
-        etape = tete + `${photo}<button type="button" class="volet-voir" data-volet-voir="${rang}">▶ Voir comme l'élève</button>
+        etape = tete(`<button type="button" class="volet-voir" data-volet-voir="${rang}">▶ Voir comme l'élève</button>`) + `${photo}
             <h2 class="volet-h">${rang + 1}. ${escapeHtml(nom)}</h2>
             <dl class="volet-fiche">
                 ${ligne('Questions', `<b>${ouverte.nbItems || 0}</b>`)}
@@ -1274,8 +1278,10 @@ function voletApercuHtml() {
             <button type="button" class="volet-geste" data-volet-clic="btn-presentation">📺 Présenter en grand</button>
         </div>
         <p class="volet-note">${escapeHtml(resume)}</p>
-        <p class="volet-sous">Ce que l'élève vivra</p>
-        ${steps.length ? `<ol class="volet-frise">${lignes}</ol>` : '<p class="volet-vide">Le parcours est vide.</p>'}`;
+        ${steps.length ? '' : '<p class="volet-vide">Le parcours est vide.</p>'}`;
+    // PLUS DE FRISE « CE QUE L'ÉLÈVE VIVRA » : elle redisait la liste du
+    // milieu, ligne pour ligne, avec le même « 11 sur 15 pour passer » que le
+    // ✔ 11/15 de chaque étape. Rémy : « ce que l'élève vivra c'est utile ?? ».
     const onglet = (cle, mot) => `<button type="button" role="tab" class="volet-onglet${ongletDuVolet === cle ? ' volet-onglet--actif' : ''}"
         aria-selected="${ongletDuVolet === cle ? 'true' : 'false'}" data-volet-onglet="${cle}">${mot}</button>`;
     // LES ONGLETS ET « › » SUR UNE MÊME LIGNE, comme la maquette retenue : deux
@@ -2027,13 +2033,13 @@ function stepRow(step, index, policy) {
     chapitres.slice(0, 2).forEach(c =>
         morceaux.push(`<span class="pstep-chap">${escapeHtml(c.nom)}</span>`));
     if (!chapitres.length) morceaux.push('<span class="pstep-chap pstep-chap--vide">hors chapitre</span>');
-    morceaux.push(`<span class="pstep-duree${duree.mesure ? ' pstep-duree--mesure' : ''}"`
-        + ` title="${duree.mesure
-            ? (mesuresDesClasses && mesuresDesClasses[exo.id]
-                ? `Mesuré sur ${mesuresDesClasses[exo.id].nombre} réponses de vos élèves, et non estimé.`
-                : 'Mesuré sur les réponses déjà enregistrées, et non estimé.')
-            : 'Estimation d\'après la nature de l\'exercice.'}">`
-        + `${duree.mesure ? '' : '≈ '}${escapeHtml(direDuree(duree.min, duree.max))}</span>`);
+    // LA DURÉE N'EST PLUS RÉPÉTÉE ICI : elle est sur la ligne, à côté du ✔
+    // (`path-step-temps`), qui porte maintenant d'où elle vient.
+    temps.title = duree.mesure
+        ? (mesuresDesClasses && mesuresDesClasses[exo.id]
+            ? `Mesuré sur ${mesuresDesClasses[exo.id].nombre} réponses de vos élèves, et non estimé.`
+            : 'Mesuré sur les réponses déjà enregistrées, et non estimé.')
+        : 'Estimation d\'après la nature de l\'exercice.';
     // CE QU'ON A RÉGLÉ SE LIT SUR LA LIGNE, et non seulement dans le panneau.
     //
     // Mesuré : régler « Dénominateurs : identiques → différents » ne changeait
@@ -2119,9 +2125,10 @@ function stepRow(step, index, policy) {
 
     const gestes = document.createElement('div');
     gestes.className = 'path-step-gestes';
+    // PLUS D'« APERÇU » NI DE « RÉGLAGES » ÉCRITS ICI : l'œil et la roue sont
+    // juste au-dessus, sur la ligne, et le faisaient déjà. Rémy, devant la
+    // rangée ouverte : « y a pas un doublon dans les réglages ».
     [monter, descendre,
-        geste('Aperçu', ICONS.eye, () => testStep(index)),
-        geste('Réglages', ICONS.gear, () => selectStep(step.stepId)),
         geste('Dupliquer', ICONS.copy, () => duplicateStep(step.stepId)),
         geste('Supprimer', ICONS.trash, () => removeStep(step.stepId), 'danger')
     ].forEach(b => gestes.appendChild(b));

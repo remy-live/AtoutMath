@@ -1234,7 +1234,10 @@ function directHtml() {
     // EN LIGNES OU EN TUILES — c'est l'ancien « Le mur », devenu une forme de
     // ce même écran. Voir l'interrupteur, plus bas.
     const enTuiles = vue.formeDuDirect === 'tuiles';
-    const enGrille = vue.formeDuDirect === 'grille' || (vue.formeDuDirect === 'auto'
+    // AU TÉLÉPHONE, « AUTO » VEUT DIRE LES LIGNES : la maquette validée n'y met
+    // pas de grille (une carte par élève, un signe). « Montrer » la rend.
+    const auTelephone = typeof document !== 'undefined' && document.body.classList.contains('mobile-view');
+    const enGrille = vue.formeDuDirect === 'grille' || (vue.formeDuDirect === 'auto' && !auTelephone
         && colonnesDeLaGrille(eleves, ((vue.liste && vue.liste.classe) || {}).impose_path_id || null).colonnes.length > 0);
     if (!eleves.length) {
         // LA CONSIGNE SUIT L'ÉTAT DE LA PORTE. « Dictez le code de classe »
@@ -1491,10 +1494,19 @@ function rangHtml(e, maintenant) {
     // questions sur neuf, à côté d'un bilan qui disait 3 sur 6 du premier coup
     // pour le même travail (balayage de décembre, ligne B4). Rémy : « ok »
     // pour « 6 justes sur 9 essais ».
+    // UN SIGNE DEVANT LE SCORE, comme dans les cases de la grille : ✓ a fini,
+    // ⏱ bien plus long que les autres, … en cours. La couleur seule ne parle
+    // pas à tout le monde, et au téléphone il n'y a plus de grille pour le
+    // dire (maquette « Le direct au téléphone », Rémy : « super »).
+    const av = e.avancement;
+    const signe = !av ? '' : (av.etat === 'fini' ? '✓'
+        : (v.etat === 'bloque' || v.etat === 'ralenti' ? '⏱' : (av.etat === 'en-cours' ? '…' : '')));
+    const leSigne = signe ? `<i class="ec-signe" aria-hidden="true">${signe}</i>` : '';
     const score = e.total
-        ? `<span class="ec-score${e.justes / e.total >= 0.7 ? ' ec-score--bien' : ''}">${e.justes} juste${
+        ? `<span class="ec-score${e.justes / e.total >= 0.7 ? ' ec-score--bien' : ''}">${leSigne}${e.justes} juste${
             e.justes > 1 ? 's' : ''} sur ${e.total} essai${e.total > 1 ? 's' : ''}</span>`
-        : '<span class="ec-score ec-score--vide" aria-hidden="true"></span>';
+        : (leSigne ? `<span class="ec-score">${leSigne}</span>`
+            : '<span class="ec-score ec-score--vide" aria-hidden="true"></span>');
     return `
     <div class="ec-rang-hote${ouverte ? ' ec-rang-hote--ouverte' : ''}">
     <div class="ec-rang ec-rang--cliquable${ici ? ' ec-rang--ici' : ''}${e.ecarte ? ' ec-rang--ecarte' : ''}${
@@ -1584,8 +1596,17 @@ function ficheHtml(e, maintenant) {
         title="\u00c9tape ${x.rang}${x.titre ? ' \u2014 ' + esc(x.titre) : ''} : ${MOT_ETAPE[x.etat]}"
         >${x.rang}</span>`).join('');
 
+    // AU TÉLÉPHONE, LA FICHE MONTE DU BAS (maquette « Le direct au téléphone »,
+    // validée par Rémy : « super pour téléphone »). Le fond assombri et la
+    // croix ne se montrent qu'à cette largeur (css/ui.css) ; ils portent le
+    // même `data-fiche` que la ligne, qui ouvre et referme.
     return `
+    <button type="button" class="ec-fiche-fond" data-fiche="${esc(e.id)}" aria-label="Fermer la fiche de ${esc(e.prenom)}"></button>
     <div class="ec-fiche" data-fiche-de="${esc(e.id)}">
+        <div class="ec-fiche-tel">
+            <b>${esc(e.prenom)}</b>
+            <button type="button" class="ec-fiche-fermer" data-fiche="${esc(e.id)}" aria-label="Fermer">×</button>
+        </div>
         <div class="ec-fiche-haut">
             <div>
                 <p class="ec-fiche-ou">${esc(f.ou)}</p>
@@ -4058,6 +4079,16 @@ function pastillesDEtat(info, ch, enCours, defiCourt, ouvert) {
  * pastilles se taisent quand tout est ordinaire, c'est ici qu'on les trouve —
  * toujours, et avec leur état écrit.
  */
+function gestesDuTelephone(onglet) {
+    // AU TÉLÉPHONE, LE BANDEAU N'A QUE « PAUSE » ET « OUTILS » : le mot à tous
+    // et les jeux de classe passent en tête du menu. Ces deux entrées ne se
+    // montrent qu'à cette largeur — ailleurs, elles sont déjà dans le bandeau.
+    return `<button type="button" class="ec-pilote-onglet dir-menu-tel${onglet === 'mot' ? ' ec-pilote-onglet--actif' : ''}"
+            role="menuitem" data-outil="mot">✉ Un mot à tous</button>
+        <button type="button" class="ec-pilote-onglet dir-menu-tel${onglet === 'jeux' ? ' ec-pilote-onglet--actif' : ''}"
+            role="menuitem" data-outil="jeux">🎮 Jeux de classe</button>`;
+}
+
 function etatsDuMenu(info, onglet) {
     const vif = (t) => ` <b class="ec-pilote-outil-vif">· ${t}</b>`;
     return `<button type="button" class="ec-pilote-onglet" role="menuitem"
@@ -4122,7 +4153,7 @@ function barrePiloteHtml() {
                 <span class="dir-menu-hote">
                     <button type="button" class="dir-geste" data-dir-menu aria-haspopup="menu"
                             aria-expanded="false">Outils ▾</button>
-                    <div class="dir-menu" role="menu" hidden>${etatsDuMenu(info, onglet)}${menu}</div>
+                    <div class="dir-menu" role="menu" hidden>${gestesDuTelephone(onglet)}${etatsDuMenu(info, onglet)}${menu}</div>
                 </span>
             </div>
         </div>

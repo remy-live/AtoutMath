@@ -29,7 +29,9 @@ try {
   await p.waitForTimeout(300);
   console.log('fermé :', await p.evaluate(() => !document.querySelector('.ec-pilote-panneau')));
   // 2. Un mot à tous
-  await p.click('.dir-bande [data-outil="mot"]');
+  // AU TÉLÉPHONE, LE MOT À TOUS EST DANS « OUTILS ▾ » (remarque 215).
+  if (largeur < 768) { await p.click('.dir-bande [data-dir-menu]'); await p.click('.dir-menu .dir-menu-tel[data-outil="mot"]'); }
+  else await p.click('.dir-bande > .dir-bande-gestes > [data-outil="mot"]');
   await s.doitSeVoir('#ec-mot');
   await p.fill('#ec-mot', 'Prenez le cahier rouge');
   await p.click('[data-mot-classe]');
@@ -48,8 +50,14 @@ try {
   await p.waitForFunction(() => !document.querySelector('.dir-etats [data-pause]'), null, { timeout: 8000 });
   console.log('rouvert → pastilles :', JSON.stringify(await pastilles()));
   // 3 bis. Séance imposée : la grille par défaut, un signe dans chaque case.
+  if (largeur < 768) {
+    await p.waitForSelector('.ec-rang', { timeout: 30000 });
+    console.log('téléphone : lignes ; signes :', JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('.ec-rang .ec-signe')].map(x => x.textContent))));
+    await p.click('.dir-ranger .dir-menu-hote:nth-child(2) [data-dir-menu]');
+    await p.click('.dir-ranger [data-forme-direct="grille"]');
+  }
   await p.waitForSelector('.grd-cadre', { timeout: 30000 });
-  console.log('forme par défaut : grille ; cases :', JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('.grd-ligne .grd-case')].map(b => b.textContent.trim().replace(/\s+/g, ' ')))));
+  console.log('grille ; cases :', JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('.grd-ligne .grd-case')].map(b => b.textContent.trim().replace(/\s+/g, ' ')))));
   console.log('en-tête :', JSON.stringify(await p.evaluate(() => { const t = document.querySelector('.clt-ligne'); return { h: Math.round(t.getBoundingClientRect().height), texte: t.textContent.trim().replace(/\s+/g, ' ').slice(0, 120) }; })));
   await p.screenshot({ path: `tools/tmp/direct-grille-${largeur}.png` });
   await p.click('.dir-ranger .dir-menu-hote:nth-child(2) [data-dir-menu]');
@@ -58,6 +66,14 @@ try {
   // 4. Clic élève → fiche ; cocher → barre
   await p.click('.ec-rang .ec-rang-qui');
   await s.doitSeVoir('.ec-fiche', 'la fiche, sous la ligne', { defiler: true });
+  if (largeur < 768) {
+    console.log('feuille du bas :', JSON.stringify(await p.evaluate(() => { const r = document.querySelector('.ec-fiche').getBoundingClientRect(); return { bas: Math.round(innerHeight - r.bottom), haut: Math.round(r.top), position: getComputedStyle(document.querySelector('.ec-fiche')).position }; })));
+    await p.screenshot({ path: `tools/tmp/direct-fiche-${largeur}.png` });
+    await p.click('.ec-fiche-fermer');
+    await p.waitForFunction(() => !document.querySelector('.ec-fiche'), null, { timeout: 5000 });
+    console.log('la croix referme : oui');
+    console.log('bandeau :', await p.evaluate(() => [...document.querySelectorAll('.dir-bande-gestes > .dir-geste, .dir-bande-gestes .dir-menu-hote > .dir-geste')].filter(b => b.offsetWidth > 0).map(b => b.textContent.trim()).join(' | ')));
+  }
   console.log('fiche gestes :', await p.evaluate(() => [...document.querySelectorAll('.ec-fiche-gestes button')].map(b => b.textContent.trim().replace(/\s+/g,' ')).join(' | ')));
   console.log('barre cachée avant :', await p.evaluate(() => document.querySelector('.dir-choisis').hidden));
   await p.click('.ec-rang [data-choix]');

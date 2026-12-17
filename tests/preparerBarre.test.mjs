@@ -68,8 +68,16 @@ test('« Tester » ouvre le volet sur « Le parcours », gestes au-dessus des é
     assert.match(B.slice(i, i + 1400), /ongletDuVolet = 'parcours';[\s\S]*dessinerLeVolet\(\);/);
     const j = B.indexOf('const parcours = `');
     const corps = B.slice(j, B.indexOf('`;', j));
-    assert.ok(corps.indexOf('data-volet-jouer') < corps.indexOf('volet-frise'), 'Jouer doit précéder les étapes');
-    assert.ok(corps.indexOf('btn-fiche-parcours') < corps.indexOf('volet-frise'), 'la fiche PDF doit précéder les étapes');
+    assert.ok(corps.includes('data-volet-jouer') && corps.includes('btn-fiche-parcours'));
+    // LA FRISE EST PARTIE (remarque 215) : elle redisait la liste du milieu.
+    // Rémy : « ce que l'élève vivra c'est utile ?? ».
+    assert.ok(!corps.includes('volet-frise'), 'la frise doublait la liste des étapes');
+});
+
+test('L\'étape : l\'appareil en icônes, « Voir comme l\'élève » à droite, « Présenter » dessous', () => {
+    const v = B.slice(B.indexOf('function voletApercuHtml('), B.indexOf('function voletOuvert('));
+    assert.match(v, /const tete = \(voir\) => `<div class="volet-tete">[\s\S]*?\$\{appareil\('tablet'[\s\S]*?\$\{voir\}\s*<\/div>\s*<button type="button" class="volet-petit volet-presenter"/);
+    assert.match(v, /etape = tete\(`<button type="button" class="volet-voir"/);
 });
 
 // LA TÊTE DU VOLET COMME LA MAQUETTE (remarque 214). Rémy : « le petit cercle de
