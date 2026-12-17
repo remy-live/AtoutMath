@@ -17,20 +17,26 @@ try {
   await p.click('.ec-onglets [data-onglet="seances"]');
   await p.waitForSelector('.ec-encours', { timeout: 15000 });
   const lire = () => p.evaluate(() => ({
-    bloc: document.querySelector('.ec-encours').className,
     tete: (document.querySelector('.ec-encours-tete') || {}).textContent?.replace(/\s+/g, ' ').trim(),
-    gestes: [...document.querySelectorAll('.ec-encours-gestes > button, .ec-encours-gestes > details > summary')].map(b => b.textContent.trim()),
-    reglagesOuverts: !!document.querySelector('.ec-encours-reglages[open]'),
-    lanceurs: [...document.querySelectorAll('.ec-lanceur button')].map(b => b.textContent.trim()),
-    phrasesSousLanceurs: document.querySelectorAll('.ec-lanceur-dit').length,
-    aFaire: [...document.querySelectorAll('.ec-faite--a-faire')].map(l => l.textContent.replace(/\s+/g, ' ').trim().slice(0, 80)),
-    hauteur: Math.round(document.querySelector('.ec-corps, #zone-classe').scrollHeight)
+    gestes: [...document.querySelectorAll('.ec-encours-ligne > button')].map(b => b.textContent.trim()),
+    pastilles: [...document.querySelectorAll('.ec-encours-reglages .ec-reglage-pastille')].map(b => b.textContent.replace(/\s+/g, ' ').trim()),
+    lanceurs: (document.querySelector('.ec-lanceurs-ligne') || {}).textContent?.replace(/\s+/g, ' ').trim(),
+    lignes: [...document.querySelectorAll('.ec-faite--a-faire')].map(l => l.querySelector('.ec-faite-ligne').textContent.replace(/\s+/g, ' ').trim()),
   }));
+  const hautDeLaListe = () => p.evaluate(() => Math.round(document.querySelector('.ec-lanceurs-ligne').getBoundingClientRect().top));
   console.log(JSON.stringify(await lire(), null, 1));
-  await p.screenshot({ path: `tools/tmp/seances-allegees-${largeur}.png`, fullPage: false });
-  await s.deplier('.ec-encours-reglages');
-  await s.doitSeVoir('[data-ecran-seance]');
-  console.log('Réglages ▾ ouvert : écran de séance et profil visibles');
-  await p.screenshot({ path: `tools/tmp/seances-reglages-${largeur}.png` });
+  await p.screenshot({ path: `tools/tmp/seances-v2-${largeur}.png` });
+  // UNE BULLE S'OUVRE PAR-DESSUS : ce qui est dessous ne bouge pas d'un pixel.
+  const avant = await hautDeLaListe();
+  await p.click('[data-reglage="profil"] > summary');
+  await s.doitSeVoir('[data-reglage="profil"] [data-profil-heure][value="0"]');
+  const apres = await hautDeLaListe();
+  console.log('bulle « profil » ouverte ; la ligne du dessous a bougé de', apres - avant, 'px');
+  await p.screenshot({ path: `tools/tmp/seances-v2-bulle-${largeur}.png` });
+  await p.click('[data-reglage="profil"] [data-profil-heure][value="0"]');
+  await p.waitForFunction(() => (document.querySelector('[data-etat-profil]') || {}).textContent === 'jusqu\'à une étape finie', null, { timeout: 8000 });
+  console.log('choix « dès une étape » : la pastille dit', await p.textContent('[data-etat-profil]'));
+  await p.mouse.click(5, 5);
+  console.log('clic ailleurs : bulle fermée =', await p.evaluate(() => !document.querySelector('.ec-reglage[open]')));
   console.log('erreurs', s.erreurs.length, s.erreurs.slice(0, 3), 'fenêtres', s.fenetresNatives.length);
 } finally { await s.fermer(); }

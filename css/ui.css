@@ -7870,3 +7870,61 @@ body.mobile-view .ec-fiche-gestes > * { min-height: 52px; width: 100%; }
 .bres-bloc--bien { background: color-mix(in srgb, var(--success, #10b981) 9%, var(--bg-panel)); border-color: color-mix(in srgb, var(--success, #10b981) 35%, var(--border)); }
 .bres-bloc--bien h3 { color: var(--success-texte, #065f46); }
 .bres-gestes { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ── LES SÉANCES v2 (remarque 219) ───────────────────────────────────────
+   Rémy : « c'est pas clair et la mise en page se casse » — « Réglages ▾ »
+   repoussait tout le bloc. Ici : une ligne (la séance, ses deux gestes), un
+   filet, les réglages en pastilles dont la bulle s'ouvre PAR-DESSUS. */
+.ec-encours .ec-encours-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+.ec-encours .ec-encours-ligne .ec-encours-tete { flex: 1 1 360px; flex-direction: column; align-items: flex-start; gap: 2px; }
+.ec-encours .ec-encours-ligne > button { margin-left: 0; min-height: 46px; }
+.ec-encours--direct .ec-encours-ligne > .ec-encours-ouvrir { background: #fff; color: #1e1b4b; border-color: #fff; font-weight: 800; }
+.ec-encours--direct .ec-encours-ligne > .ec-encours-arreter { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .4); }
+.ec-encours .ec-encours-reglages {
+    display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+.ec-reglage { position: relative; }
+.ec-encours .ec-reglage-pastille, .ec-encours button.ec-reglage-pastille {
+    /* inline-block, PAS inline-flex : en flex, « Profil fermé : » et sa
+       valeur <b> devenaient deux colonnes, et à 390 px le deux-points
+       tombait seul sous l'étiquette (mesuré). En bloc, la ligne se coupe
+       comme un texte. */
+    list-style: none; cursor: pointer; display: inline-block; text-align: left; line-height: 1.35;
+    min-height: 40px; box-sizing: border-box; padding: 9px 14px; margin-left: 0; border-radius: 20px; font: inherit; font-size: .95rem;
+    border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main);
+}
+.ec-reglage-pastille::-webkit-details-marker { display: none; }
+.ec-encours--direct .ec-reglage-pastille, .ec-encours--direct button.ec-reglage-pastille {
+    border-color: rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #fff;
+}
+.ec-encours--direct .ec-reglage[open] > .ec-reglage-pastille { background: #fff; color: #1e1b4b; }
+.ec-reglage-bulle {
+    position: absolute; z-index: 50; top: calc(100% + 8px); left: 0; width: min(440px, 86vw); box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 16px;
+    border-radius: 16px; background: var(--bg-panel); color: var(--text-main);
+    border: 1px solid var(--border); box-shadow: 0 18px 50px rgba(17, 24, 39, .28);
+}
+.ec-encours .ec-reglage-bulle span { flex: 0 1 auto; }
+.ec-encours .ec-reglage-bulle .ec-note { margin: 0; }
+.ec-reglage-choix { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); cursor: pointer; }
+.ec-reglage-choix:has(input:checked) { border: 2px solid var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--bg-panel)); }
+.ec-reglage-choix input { margin-top: 4px; }
+.ec-encours-gerer > summary { cursor: pointer; font-weight: 700; }
+.ec-encours--direct .ec-encours-gerer > summary { color: #c7d2fe; }
+.ec-encours-gerer[open] > .ec-seance { margin-top: 10px; color: var(--text-main); }
+.ec-lanceurs-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 18px; }
+.ec-lanceurs-dit { color: var(--text-muted); font-weight: 600; }
+.ec-lanceurs-ligne .ec-lanceurs { margin: 0; flex: 0 1 auto; }
+/* La ligne d'une séance : une seule boîte, « Modifier » et « ▶ Mettre en
+   direct » dedans, au même bord droit. */
+.ec-faites > .ec-faite { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 6px 8px 6px 4px;
+    border: 1px solid var(--border); border-radius: 12px; background: var(--bg-panel); }
+.ec-faites > .ec-faite > .ec-faite-plis { flex: 1 1 300px; min-width: 0; border: 0; background: transparent; }
+.ec-faites > .ec-faite > .ec-faite-bilan { margin-top: 4px; align-self: flex-start; min-height: 38px; }
+.ec-faite-gerer { padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px; font-weight: 700; color: var(--text-main); }
+/* LE MOT EN GRAS DE LA PASTILLE suit la pastille : « .ec-encours b » (plus
+   haut) le peignait en couleur de texte, noir sur le bloc sombre. */
+.ec-encours .ec-reglage-pastille b { color: inherit; }
+.ec-encours.ec-encours--direct .ec-reglage[open] > summary.ec-reglage-pastille { background: #fff; color: #1e1b4b; opacity: 1; }
+.ec-encours .ec-reglage-bulle b { color: var(--text-main); }

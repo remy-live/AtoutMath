@@ -16515,3 +16515,18 @@ Mesuré au navigateur :
 - tools/sondeResumeBilan.mjs : un élève fait 10 questions, une sur deux fausse ; « ✦ Résumé » ouvre la fenêtre (« Additionner des entiers — 1 élève » chez quelques-uns) ; « Imprimer le bilan » ferme la fenêtre et passe par le bouton du bilan ; 0 erreur, 0 fenêtre native.
 
 **Pas fait de la maquette** : regrouper les quatre exports sous « Exporter ▾ ».
+
+## 219. Les séances, deuxième passe : des pastilles, et rien qui bouge — 17 décembre
+
+> « c'est pas clair et la mise en page se casse, fais mieux en maquette d'abord » — puis, devant la maquette « Séances v2 » : « oui ».
+
+Le défaut de la 218 : « Réglages ▾ », ouvert, poussait tout le bloc et réordonnait ses gestes ; on ne savait plus ce qui était réglé sans ouvrir.
+
+**Ce qui change :**
+- le bloc « ● En direct » tient sur une ligne : le nom, « N étapes · s'ouvre toute seule chez les élèves jusqu'à… », et deux gestes, **Ouvrir le direct · ⏹ Arrêter** ;
+- dessous, des **pastilles qui disent l'état** : « Plein écran chez les élèves : non ▾ », « Profil fermé : 1 h, puis dès une étape finie ▾ », « 🔓 Rendre les profils à tous ». Un clic ouvre une **bulle par-dessus** — la page ne bouge pas —, le choix met la pastille à jour tout de suite, un clic ailleurs la referme ;
+- « Modifier cette séance » (repli) remplace « Gérer » ; dans la liste, « Modifier » ;
+- les lanceurs sont annoncés « En fin d'heure : » ; « Aperçu » devient « Voir ses jeux » ;
+- les titres disent ce qu'ils montrent : « Les autres séances de la classe », « Déjà faites par la classe ».
+
+Mesuré au navigateur (tools/sondeSeancesAllegees.mjs, 1440 et 390 px) : la bulle « profil » ouverte, la ligne du dessous a bougé de **0 px** ; « dès une étape » choisi, la pastille dit « jusqu'à une étape finie » ; un clic ailleurs ferme la bulle ; 0 erreur, 0 fenêtre native. À 390 px, le deux-points de « Profil fermé : » tombait seul sous l'étiquette (la pastille était en flex) : elle se coupe maintenant comme un texte.

@@ -448,6 +448,13 @@ export async function ouvrirEspaceClasses({ classeId = null, rienEnDirect = fals
     };
     window.addEventListener('resize', surTaille);
 
+    // UNE BULLE DE RÉGLAGE SE FERME QUAND ON CLIQUE AILLEURS (remarque 219),
+    // comme toute bulle : sinon elle resterait ouverte par-dessus la liste.
+    document.addEventListener('click', (e) => {
+        document.querySelectorAll('.ec-reglage[open]').forEach(d => {
+            if (!d.contains(e.target)) d.open = false;
+        });
+    });
     racine.addEventListener('change', (e) => {
         // CE QU'IL RÈGLE POUR LE DÉFI SE RETIENT, avant toute autre branche :
         // voir `retenirLeDefi`.
@@ -486,6 +493,8 @@ export async function ouvrirEspaceClasses({ classeId = null, rienEnDirect = fals
             reglerLeRetourDuProfil(vue.classe && vue.classe.id, voulu).then((r) => {
                 if (r.erreur) { showToast(r.erreur, 'error'); return; }
                 if (vue.liste && vue.liste.classe) vue.liste.classe.impose_profil_une_heure = !!r.uneHeure;
+                const etat = document.querySelector('[data-etat-profil]');
+                if (etat) etat.textContent = r.uneHeure ? '1 h, puis dès une étape finie' : 'jusqu\'à une étape finie';
                 showToast(r.dit || 'Réglage enregistré.', 'success');
             });
             return;
@@ -2222,7 +2231,7 @@ function boutonExpressHtml() {
                     title="${MINUTES_PAR_DEFAUT} minutes de jeux de maths, en un clic — avec son code à dicter.">⚡ Session express</button>
                 <button type="button" class="ec-bouton ec-bouton--doux"
                     data-express-apercu="${MINUTES_PAR_DEFAUT}"
-                    title="Voir les jeux de la session, et l'essayer comme un élève, avant de la lancer">👁 Aperçu</button>
+                    title="Voir les jeux de la session, et l'essayer comme un élève, avant de la lancer">Voir ses jeux</button>
             </div>
         </div>
         <div class="ec-lanceur">
@@ -2402,22 +2411,30 @@ function seancesHtml() {
     // élève entré avant le premier clic — la leçon de la case juste au-dessus.
     const uneHeure = !(vue.liste && vue.liste.classe
         && vue.liste.classe.impose_profil_une_heure === false);
-    const caseEcran = `
-        <label class="ec-encours-ecran" title="Un écran de départ, puis le plein écran.
-
-· L'élève valide l'écran de départ : sans ce clic, le navigateur refuse le plein écran.
-· Un bouton pour en sortir reste visible ; Safari sur iPad n'a pas de plein écran.
-· Son profil est fermé le temps de s'y mettre.">
+    // LES RÉGLAGES DE LA SÉANCE, EN PHRASES TOUJOURS VISIBLES (remarque 219).
+    // Rémy, devant la v1448 et son « Réglages ▾ » qui repoussait tout le bloc :
+    // « c'est pas clair et la mise en page se casse, fais mieux en maquette
+    // d'abord » — puis « oui » à la maquette v2. Chaque réglage dit son état
+    // sur sa pastille ; un clic ouvre une bulle PAR-DESSUS, qui ne décale rien.
+    const bulle = (cle, etiquette, corps) => `<details class="ec-reglage" data-reglage="${cle}">
+            <summary class="ec-reglage-pastille">${etiquette} ▾</summary>
+            <div class="ec-reglage-bulle">${corps}</div></details>`;
+    const caseEcran = bulle('ecran',
+        `Plein écran chez les élèves : <b data-etat-ecran>${ecranSeance ? 'oui' : 'non'}</b>`,
+        `<label class="ec-encours-ecran">
             <input type="checkbox" data-ecran-seance${ecranSeance ? ' checked' : ''}>
             <span>Écran de séance chez les élèves</span>
         </label>
-        <label class="ec-encours-profil" title="L'heure part du moment où l'élève commence. Finir toute la séance, ou « Ouvrir les profils », le rend tout de suite.">
-            <span>Son profil revient</span>
-            <select data-profil-heure aria-label="Quand le profil de l'élève revient">
-                <option value="1"${uneHeure ? ' selected' : ''}>au bout d'une heure, s'il a fini une étape</option>
-                <option value="0"${uneHeure ? '' : ' selected'}>dès qu'il a fini une étape</option>
-            </select>
-        </label>`;
+        <p class="ec-note">Un écran de départ à valider, puis le plein écran. Son profil est fermé le temps de s'y mettre.
+            Safari sur iPad n'a pas de plein écran.</p>`)
+        + bulle('profil',
+        `Profil fermé : <b data-etat-profil>${uneHeure ? '1 h, puis dès une étape finie' : 'jusqu\'à une étape finie'}</b>`,
+        `<b class="ec-reglage-titre">Quand l'élève retrouve-t-il son profil ?</b>
+        <label class="ec-reglage-choix"><input type="radio" name="profil-heure" value="1" data-profil-heure${uneHeure ? ' checked' : ''}>
+            <span><b>Après 1 h, s'il a fini une étape</b><br><span class="ec-note">L'heure part du moment où il commence.</span></span></label>
+        <label class="ec-reglage-choix"><input type="radio" name="profil-heure" value="0" data-profil-heure${uneHeure ? '' : ' checked'}>
+            <span><b>Dès qu'il a fini une étape</b></span></label>
+        <p class="ec-note">Finir toute la séance le rend toujours. Pour tous d'un coup : « Rendre les profils à tous ».</p>`);
     // ── RENDRE LES PROFILS À TOUTE LA CLASSE ────────────────────────────────
     //
     // Rémy : « il ne peut accéder à son profil que si je l'y autorise ». C'est
@@ -2429,12 +2446,12 @@ function seancesHtml() {
     // case cochée, aucun profil n'est fermé, et un bouton qui ne fait rien se
     // clique quand même puis se signale comme cassé.
     const boutonProfils = (enCours && ecranSeance)
-        ? `<button type="button" class="ec-bouton ec-bouton--doux"
+        ? `<button type="button" class="ec-reglage-pastille"
                    data-profils-classe="${profilsOuverts ? '0' : '1'}">${
-            profilsOuverts ? 'Refermer les profils' : 'Ouvrir les profils'
-        }</button>
-`
+            profilsOuverts ? '🔒 Refermer les profils' : '🔓 Rendre les profils à tous'
+        }</button>`
         : '';
+;
     // ── LA SESSION EXPRESS ─────────────────────────────────────────────
     //
     // RÉMY : « on pourrait envisager une session express, avec des jeux
@@ -2458,37 +2475,33 @@ function seancesHtml() {
     // non faites, replie les ». Celle qui est EN COURS garde sa carte : c'est
     // la séance de l'heure, et c'est sur elle qu'on règle — le bandeau du haut
     // la nomme déjà. Les autres se lisent en lignes, à faire puis faites.
-    const enCoursCarte = liste.filter(s => s.pathId === impose && !s.pour);  // dans le bloc du haut, sous « Réglages ▾ »
+    const enCoursCarte = liste.filter(s => s.pathId === impose && !s.pour);  // dans le bloc du haut, sous « Modifier cette séance »
     const faites = liste.filter(s => estFaite(s) && !enCoursCarte.includes(s));
     const aFaire = liste.filter(s => !faites.includes(s) && !enCoursCarte.includes(s));
-    // UN BLOC, TROIS GESTES (remarque 218, maquette « Séances et bilans
-    // allégés », Rémy : « c'est bien mieux »). La séance en direct, et
-    // « Ouvrir le direct », « Réglages ▾ » (les réglages rares, repliés),
-    // « Arrêter ». Sans séance : la phrase qui dit quoi faire, en une ligne.
-    const reglages = `<details class="ec-encours-reglages"><summary>Réglages ▾</summary>
-            <div class="ec-encours-reglages-corps">${caseEcran}${boutonProfils}
-            ${enCours ? `<details class="ec-encours-gerer"><summary>Gérer cette séance</summary>${carteDeSeance(enCours, impose)}</details>` : ''}</div></details>`;
+    // LE BLOC v2 (remarque 219) : la séance et ses deux gestes sur une ligne,
+    // puis, sous un filet, les réglages en pastilles. Sa carte (échéance,
+    // exercices) s'ouvre par « Modifier », comme celle des autres séances.
     return `
         <div class="ec-encours${enCours ? ' ec-encours--direct' : ' ec-encours--aucune'}">
-            ${enCours
-                ? `<div class="ec-encours-tete"><span class="ec-encours-pastille">● En direct</span>
-                       <b>${esc(enCours.nom)}</b>
-                       <span class="ec-encours-dit">${enCours.etapes} étape${enCours.etapes > 1 ? 's' : ''} · ${esc(jusquaDit())}</span></div>
-                   <div class="ec-encours-gestes">
+            <div class="ec-encours-ligne">
+                ${enCours
+                    ? `<div class="ec-encours-tete"><span class="ec-encours-pastille">● En direct</span>
+                           <b>${esc(enCours.nom)}</b>
+                           <span class="ec-encours-dit">${enCours.etapes} étape${enCours.etapes > 1 ? 's' : ''} · s'ouvre toute seule chez les élèves ${esc(jusquaDit())}</span></div>
                        <button type="button" class="ec-bouton ec-encours-ouvrir" data-onglet="direct">Ouvrir le direct</button>
-                       ${reglages}
-                       <button type="button" class="ec-bouton ec-bouton--doux" data-imposer-rien
-                           title="Plus aucune séance ne s'ouvre toute seule : chacun choisit.">Arrêter</button>
-                   </div>`
-                : `<div class="ec-encours-tete"><b>Aucune séance en direct</b>
-                       <span class="ec-encours-dit">Mettez-en une en direct ci-dessous : elle s'ouvrira toute seule chez vos élèves.</span></div>
-                   <div class="ec-encours-gestes">${reglages}</div>`}
+                       <button type="button" class="ec-bouton ec-bouton--doux ec-encours-arreter" data-imposer-rien
+                           title="Plus aucune séance ne s'ouvre toute seule : chacun choisit.">⏹ Arrêter</button>`
+                    : `<div class="ec-encours-tete"><b>Aucune séance en direct</b>
+                           <span class="ec-encours-dit">Choisissez-en une ci-dessous : « ▶ Mettre en direct » l'ouvre toute seule chez les élèves.</span></div>`}
+            </div>
+            <div class="ec-encours-reglages">${caseEcran}${boutonProfils}</div>
+            ${enCours ? `<details class="ec-encours-gerer"><summary>Modifier cette séance</summary>${carteDeSeance(enCours, impose)}</details>` : ''}
         </div>
-        ${boutonExpress}
-        ${aFaire.length ? `<h3 class="ec-h3 ec-faites-titre" data-seances-a-faire>Pas encore faites
+        <div class="ec-lanceurs-ligne"><span class="ec-lanceurs-dit">En fin d'heure :</span>${boutonExpress}</div>
+        ${aFaire.length ? `<h3 class="ec-h3 ec-faites-titre" data-seances-a-faire>${enCours ? 'Les autres séances' : 'Les séances'} de la classe
             <span class="ec-faites-compte">${aFaire.length}</span></h3>
         <ul class="ec-faites">${aFaire.map(s => ligneDeSeance(s, impose)).join('')}</ul>` : ''}
-        ${faites.length ? `<details class="ec-faites-repli"><summary class="ec-h3 ec-faites-titre" data-seances-faites>Déjà faites
+        ${faites.length ? `<details class="ec-faites-repli"><summary class="ec-h3 ec-faites-titre" data-seances-faites>Déjà faites par la classe
             <span class="ec-faites-compte">${faites.length}</span></summary>
         <ul class="ec-faites">${faites.map(s => ligneDeSeance(s, impose)).join('')}</ul></details>` : ''}`;
 }
@@ -2547,7 +2560,7 @@ function ligneDeSeance(s, impose) {
                 ${pastilleFaite(s)}
                 ${s.pourLe ? `<span class="ec-devoir-quand">${esc(direAuProf(instantDe(s.pourLe)))}</span>` : ''}
                 <span class="ec-faite-quand">${esc(quandLisible(s.donneeLe))}</span>
-                <span class="ec-faite-gerer" aria-hidden="true">gérer</span>
+                <span class="ec-faite-gerer" aria-hidden="true">Modifier</span>
             </summary>
             ${carteDeSeance(s, impose)}
         </details>
@@ -6527,6 +6540,9 @@ async function brancher(e, redessiner) {
         // tout de suite. Sans séance imposée, il n'y a rien à appliquer — la
         // case garde sa valeur et partira avec la prochaine imposition.
         const ecran = !!el.checked;
+        // LA PASTILLE DIT L'ÉTAT : elle change avec la case, sans attendre un redessin.
+        const etat = document.querySelector('[data-etat-ecran]');
+        if (etat) etat.textContent = ecran ? 'oui' : 'non';
         const encours = (vue.liste && vue.liste.classe && vue.liste.classe.impose_path_id) || '';
         if (vue.liste && vue.liste.classe) vue.liste.classe.impose_ecran_seance = ecran;
         if (!encours) return;

@@ -85,8 +85,8 @@ test('toutes les séances se replient sur une ligne — sauf celle en cours', ()
     // garde sa carte — c'est sur elle qu'on règle l'heure.
     assert.match(SRC, /const enCoursCarte = liste\.filter\(s => s\.pathId === impose && !s\.pour\);/);
     // DEPUIS LA REMARQUE 218, sa carte est dans le bloc « En direct », sous
-    // « Réglages ▾ › Gérer cette séance » : un seul endroit pour la séance du jour.
-    assert.match(SRC, /<summary>Gérer cette séance<\/summary>\$\{carteDeSeance\(enCours, impose\)\}/);
+    // « Modifier cette séance » : un seul endroit pour la séance du jour.
+    assert.match(SRC, /<summary>Modifier cette séance<\/summary>\$\{carteDeSeance\(enCours, impose\)\}/);
     assert.match(SRC, /aFaire\.map\(s => ligneDeSeance\(s, impose\)\)/);
     assert.match(SRC, /faites\.map\(s => ligneDeSeance\(s, impose\)\)/);
     assert.doesNotMatch(SRC, /aFaire\.map\(s => carteDeSeance/, 'une séance à faire ne reprend pas sa carte');
@@ -110,4 +110,18 @@ test('dépliée, la carte garde « mettre en cours »', () => {
     assert.doesNotMatch(CSS, /\.ec-faite-plis \.ec-seance-haut \{ display: none; \}/,
         'cacher toute la tête cacherait « mettre en cours », qui y vit');
     assert.match(CSS, /\.ec-faite-plis \.ec-seance-haut > b,/);
+});
+
+// REMARQUE 219 — Rémy, devant la v1448 : « c'est pas clair et la mise en page
+// se casse, fais mieux en maquette d'abord », puis « oui » à la maquette v2.
+test('les réglages de la séance en direct sont des pastilles qui disent leur état, en bulles par-dessus', () => {
+    const SRC = sansCommentaires(lire('js/ui/espaceClasses.js'));
+    const i = SRC.indexOf('function seancesHtml(');
+    const corps = SRC.slice(i, SRC.indexOf('\nfunction ', i + 10));
+    assert.ok(!/Réglages ▾/.test(corps), 'plus de « Réglages ▾ » qui repousse tout le bloc');
+    assert.match(corps, /bulle\('ecran',\s*`Plein écran chez les élèves : <b data-etat-ecran>/);
+    assert.match(corps, /bulle\('profil',\s*`Profil fermé : <b data-etat-profil>/);
+    assert.match(corps, /type="radio" name="profil-heure" value="1" data-profil-heure/);
+    const CSS = lire('css/ui.css');
+    assert.match(CSS, /\.ec-reglage-bulle \{\s*position: absolute;/, 'la bulle passe PAR-DESSUS, elle ne décale rien');
 });
