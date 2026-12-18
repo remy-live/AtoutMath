@@ -16745,3 +16745,39 @@ Corrigé :
 
 Remesuré : chrono à 35 s avant, 29 s à l'ouverture du jeu (les quelques secondes où la tablette ne sait pas encore qu'un jeu arrive, l'élève travaille encore), puis 29 s huit secondes plus tard ; après le jeu, la même question « 3 / 10 », et le chrono repart (25 s, puis 22 s) ; 0 erreur.
 Épreuve : tests/repriseApresJeu.test.mjs (vue tomber : sans la garde, le chrono décompte).
+
+## 231. Le direct pendant un jeu de classe : les équipes en grand, et les jeux sur toute la largeur — 18 décembre
+
+> « dans les jeux de classe, j'aimerais bien voir les équipes ou l'arbre d'opposition selon le mode (et on voit leur score) » — « quand on choisit les jeux de classe, on n'est plus obligé de voir le tableau du direct » — « et toujours la possibilité de voir la course en grand » — « ok pour les 3 » — puis : « jeu de classe quand ça s'ouvre ça n'occupe pas tout l'écran comme on avait dit ? »
+
+Premier des trois lots retenus sur maquette : le direct en mode jeu, et le suivi par équipes (Plateau, Star Multi). Le suivi des courses, l'arbre du Défi et la bulle « Encourager » viennent au lot suivant ; le chrono et le tableau en grand, au troisième.
+
+**Les jeux de classe prennent tout l'écran.** Dès qu'on ouvre « 🎮 Jeux de classe », la galerie puis le pilotage du jeu s'étalent sur toute la largeur, à la place de la liste des élèves. Avant, c'était une colonne de 400 px à droite.
+
+**Pendant une partie, le suivi remplace la liste**, au-dessus du pilotage :
+- les deux équipes face à face, leur score en grand, la barre de qui mène (« Bleus devant de 21 ») ;
+- chaque élève avec ses points et sa barre, les meilleurs en haut ;
+- un élève qui ne bat plus depuis 15 s (page fermée, onglet quitté, réseau perdu) passe en gris avec « ⏸ 29 s », et une ligne d'alerte le nomme.
+
+**L'interrupteur « 🎮 Jeu ⇄ 👥 Élèves »**, dans le bandeau, ramène la liste d'un clic ; une pastille rouge y compte les élèves qui ont décroché. Le choix vaut pour la partie en cours : la suivante rouvre sur le jeu.
+
+**La partie finie**, le résultat reste une minute (« 🏆 Les Bleus gagnent, 86 à 65 », les trois meilleurs) avec « ✓ Les élèves ont repris leur exercice » ; puis la liste revient d'elle-même, ou tout de suite par « maintenant ».
+
+**Les grands écrans restent** : « 👁 Voir la partie » (Plateau, Star) et la course projetée, à côté de « Arrêter ».
+
+Au serveur, le résumé du jeu que lit le professeur donne maintenant chaque joueur (équipe, points, ce qu'il a fait perdre, mètres et arrivée pour une course, âge de son dernier battement) ; les tablettes n'en reçoivent rien de plus.
+
+Mesuré (tools/sondeSceneDuJeu.mjs, pour le Plateau puis Star), professeur et élève dans deux navigateurs :
+- au lancement, le direct passe sur les équipes, Tom dans la sienne ;
+- « 👥 Élèves » ramène la liste, « 🎮 Jeu » les équipes ;
+- l'élève ferme sa page : « Bernard Tom ne joue plus depuis 29 s », pastille « 1 » ;
+- à l'arrêt, le résultat ; « maintenant » ramène la liste, l'interrupteur disparaît ;
+- la galerie et le pilotage occupent 1388 px sur 1440 (avant : 400) ;
+- 0 erreur, 0 fenêtre native.
+Une alerte rouge était illisible (le rouge « danger » du thème est plein) : ses teintes sont écrites en dur.
+Épreuves : tests/suiviDuJeu.test.mjs (vue tomber : sans l'âge du battement, personne ne décroche), une vérification de plus dans testApi.php.
+
+**Ajouté en cours de route** — « pour les jeux de la classe, prends la même place pour chaque et tu peux peut-être inclure la ligue » :
+- toutes les cartes de la galerie ont la même taille (le Défi prenait toute une rangée) : 263 × 235 px chacune à 1440 px, 161 px de large à 390 px ;
+- **La Ligue** a sa carte (emblème 🏆, « Des duels quand on veut, pendant des semaines »), qui ouvre son panneau comme les autres jeux ; elle reste aussi dans « Outils ».
+Deux anciennes épreuves lisaient une fenêtre de caractères que l'ajout débordait : l'une a vu son texte raccourci, l'autre sa borne portée de 2 400 à 3 000 caractères (elle le prévoit).

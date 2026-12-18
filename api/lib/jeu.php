@@ -488,14 +488,49 @@ function resumeDuJeu(array $classe): ?array
             $arrives++;
         }
     }
+    // LE SUIVI DU PROFESSEUR (remarque 231). Rémy : « dans les jeux de
+    // classe, j'aimerais bien voir les équipes […] et on voit leur score ».
+    // Le résumé ne donnait que les deux totaux ; il donne maintenant chaque
+    // joueur : son équipe, SES points (et ce qu'il a fait perdre), ses mètres
+    // et son arrivée pour une course, et l'âge de son dernier battement — un
+    // élève qui ne bat plus a décroché. C'est la route du PROFESSEUR, lue
+    // toutes les dix secondes : les ardoises, elles, n'en reçoivent rien.
+    $parId = [];
+    foreach ($monde['pions'] as $pion) {
+        $parId[(string) $pion['id']] = $pion;
+    }
+    $s = db()->prepare('SELECT student_id, points, malus, temps, x, maj FROM jeu_pions
+                         WHERE class_id = ? AND jeu_debut = ?');
+    $s->execute([$classe['id'], $debut]);
+    $liste = [];
+    $maintenant = time();
+    foreach ($s->fetchAll() as $l) {
+        $pion = $parId[(string) $l['student_id']] ?? null;
+        if (!$pion) {
+            continue;
+        }
+        $liste[] = [
+            'id' => (string) $l['student_id'],
+            'prenom' => (string) ($pion['prenom'] ?? ''),
+            'equipe' => (int) ($pion['equipe'] ?? 0),
+            'points' => (int) $l['points'],
+            'malus' => (int) $l['malus'],
+            'temps' => (int) $l['temps'],
+            'x' => ((int) $l['x']) / 1000,
+            'age' => max(0, $maintenant - (int) $l['maj']),
+        ];
+    }
     return [
         'arrives' => $arrives,
         'type' => $j['type'],
+        'debut' => $debut,
         'reste' => $j['reste'],
         'avant' => $j['avant'],
         'joueurs' => (int) ($n['n'] ?? 0),
         'scores' => $monde['scores'],
         'prises' => count($monde['prises']),
+        'liste' => $liste,
+        'reglages' => $j['reglages'],
     ];
 }
 

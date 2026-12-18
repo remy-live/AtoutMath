@@ -4428,6 +4428,13 @@ $b = $battre($jetonYanis, ['x' => 9.0, 'y' => 5.5, 'nombre' => 8, 'points' => 0]
 verifier('CHACUN POSE SON PION, ET VOIT CELUI DE L\'AUTRE',
     count($b['json']['pions'] ?? []) === 2,
     count($b['json']['pions'] ?? []) . ' pion(s)');
+// LE SUIVI DU PROFESSEUR (remarque 231) : chaque joueur, son équipe, ses
+// points et l'âge de son battement, dans le direct.
+$suivi = json('/teacher/live', ['classId' => $idDefi], $jetonNotre)['json']['jeu'] ?? [];
+$prenomsDuSuivi = array_map(fn($x) => $x['prenom'] ?? '', $suivi['liste'] ?? []);
+verifier('LE DIRECT DU PROFESSEUR NOMME CHAQUE JOUEUR, avec son équipe et son battement',
+    count($suivi['liste'] ?? []) === 2 && isset($suivi['liste'][0]['equipe'], $suivi['liste'][0]['age'], $suivi['debut']),
+    json_encode($suivi['liste'] ?? null));
 $zoeVuParYanis = null;
 foreach (($b['json']['pions'] ?? []) as $p) {
     if (abs(($p['x'] ?? 0) - 3.5) < 0.01) { $zoeVuParYanis = $p; }

@@ -204,7 +204,9 @@ test('ON CHOISIT L\'EXERCICE À DISPENSER, ON NE TAPE PLUS SON IDENTIFIANT', () 
     // gênait : si un jour le `join` passait dans une AUTRE fonction, aucune
     // borne raisonnable ne les réunirait, et l'épreuve crierait comme il faut.
     assert.match(ec, /function signatureDuPilote\(\)[\s\S]{0,900}info\.impose_path_id \|\| ''/);
-    assert.match(ec, /signatureDuPilote\(\)[\s\S]{0,2400}\]\.join\('\|'\)/);
+    // PORTÉE À 3 000 (remarque 231) : la scène du direct — liste ou jeu — est
+    // entrée dans la signature, pour la même raison que le défi.
+    assert.match(ec, /signatureDuPilote\(\)[\s\S]{0,3000}\]\.join\('\|'\)/);
 });
 
 // ── COMMENT ON COMPTE : LE CLASSEMENT, LE BUT COMMUN, LES DEUX ÉQUIPES ──────

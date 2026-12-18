@@ -275,6 +275,7 @@ import { compteEnPoints } from './defiUI.js';
 import { monterLaLigueProf, titreDeLOnglet } from './ligueProfUI.js';
 
 import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
+import { suiviEnEquipes, JEUX_SUIVIS, direQuiMene, direLeResultat } from '../core/suiviDuJeu.js';
 /**
  * LE NOM DE L'EXERCICE, PAS SON IDENTIFIANT.
  *
@@ -1457,6 +1458,21 @@ function directHtml() {
     // la largeur.
     const pilote = barrePiloteHtml();
     const avecPanneau = pilote.includes('class="ec-pilote-panneau"');
+    // PENDANT UN JEU, LE SUIVI PREND LA PLACE DE LA LISTE (remarque 231). Il
+    // garde le nom `.ec-rangs` : le battement le recopie ainsi toutes les dix
+    // secondes, comme il recopie la liste, sans redessiner le bandeau.
+    //
+    // ET LE PANNEAU DES JEUX N'EST PLUS UNE COLONNE ÉTROITE À DROITE : il
+    // prend toute la largeur, sous le suivi pendant une partie (on règle et
+    // l'on arrête en dessous de ce qu'on regarde), seul avant la partie.
+    const scene = sceneDuDirect();
+    if (scene === 'jeu' || scene === 'fin' || scene === 'jeux') {
+        return `<div class="ec-direct dir dir--scene-jeu">
+        ${pilote}
+        <div class="ec-direct-haut">${alarmeHtml(eleves, maintenant)}</div>
+        <div class="ec-rangs ec-rangs--jeu">${scene === 'jeu' ? suiviHtml() : scene === 'fin' ? finDeJeuHtml() : ''}</div>
+        </div>`;
+    }
     return `<div class="ec-direct dir${enTuiles ? ' ec-direct--tuiles' : ''}${avecPanneau ? ' dir--panneau' : ''}">
     ${pilote}
     <div class="ec-direct-haut">${resume}${alarmeHtml(eleves, maintenant)}${erreurFrequenteHtml(vue.direct.erreurFrequente)}</div>
@@ -4142,7 +4158,13 @@ const JEUX_DE_CLASSE = [
     { outil: 'sprint', nom: 'Sprint numérique', dit: 'Les mêmes calculs pour tous : le premier à l\'arrivée gagne', genre: 'Course', photo: 'calc-sprint-numerique' },
     { outil: 'vifs', vif: 'chat', nom: 'Le chat perché', dit: 'On n\'est sauvé que sur un bon nombre', genre: 'Jeu vif', photo: 'classe-chat' },
     { outil: 'vifs', vif: 'ruee', nom: 'La ruée', dit: 'On ramasse les bons, on évite les autres', genre: 'Jeu vif', photo: 'classe-ruee' },
-    { outil: 'vifs', vif: 'pluie', nom: 'La pluie', dit: 'On attrape les bons qui tombent', genre: 'Jeu vif', photo: 'classe-pluie' }
+    { outil: 'vifs', vif: 'pluie', nom: 'La pluie', dit: 'On attrape les bons qui tombent', genre: 'Jeu vif', photo: 'classe-pluie' },
+    // LA LIGUE REJOINT LA GALERIE (remarque 231). Rémy : « tu peux peut-être
+    // inclure la ligue ». Elle n'est pas un jeu qu'on lance et qu'on arrête
+    // ensemble — elle s'OUVRE pour des semaines —, mais c'est là qu'on la
+    // cherche : avec les autres jeux de la classe. Elle n'a pas de photo de
+    // partie ; sa carte porte son emblème.
+    { outil: 'ligue', nom: 'La Ligue', dit: 'Des duels quand on veut, pendant des semaines', genre: 'Championnat', embleme: '🏆' }
 ];
 
 /** Le jeu qui tourne en ce moment, dit en trois mots, ou ''. */
@@ -4178,7 +4200,8 @@ function outilJeuxDeClasse(info, ch, enCours, defiCourt) {
             const etat = etatDeLaCarte(j, defiCourt);
             return `<button type="button" class="gjc-carte${etat ? ' gjc-carte--tourne' : ''}"
                     data-outil="${j.outil}"${j.vif ? ` data-vif-choix="${j.vif}"` : ''}>
-                <img src="img/jeux/${j.photo}.jpg" alt="" loading="lazy" width="320" height="180">
+                ${j.photo ? `<img src="img/jeux/${j.photo}.jpg" alt="" loading="lazy" width="320" height="180">`
+                    : `<span class="gjc-embleme" aria-hidden="true">${j.embleme || '🎮'}</span>`}
                 <span class="gjc-nom">${esc(j.nom)}</span>
                 <span class="gjc-ligne">${esc(j.dit)}</span>
                 <span class="gjc-genre">${etat ? `· ${etat}` : esc(j.genre)}</span>
@@ -4188,7 +4211,7 @@ function outilJeuxDeClasse(info, ch, enCours, defiCourt) {
 
 /** UN JEU OUVERT DEPUIS LA GALERIE : son panneau habituel, et le chemin du retour. */
 function panneauDUnJeu(outil, info, ch, enCours, defiCourt) {
-    const corps = { defi: outilDefi, plateau: outilPlateau, kart: outilKart, star: outilStar, sprint: outilSprint, vifs: outilJeuxVifs }[outil];
+    const corps = { defi: outilDefi, plateau: outilPlateau, kart: outilKart, star: outilStar, sprint: outilSprint, vifs: outilJeuxVifs, ligue: outilLigue }[outil];
     return `<button type="button" class="gjc-retour" data-outil="jeux">← Tous les jeux</button>`
         + (corps ? corps(info, ch, enCours, defiCourt) : '');
 }
@@ -4424,6 +4447,7 @@ function barrePiloteHtml() {
             </div>
             ${seance ? '' : boutonMettreEnDirect()}
             <div class="dir-bande-gestes">
+                ${basculeDeSceneHtml()}
                 <button type="button" class="dir-geste dir-geste--pause${enPause ? ' ec-pilote-btn--actif' : ''}"
                         data-pause-classe="${enPause ? '0' : '1'}"
                         title="L'écran de chaque élève se couvre, et son travail reste dessous.">
@@ -4873,6 +4897,120 @@ function filtreDuPlateau(choix) {
 function jeuDeLaClasse(type) {
     const j = vue.direct && vue.direct.jeu;
     return (j && j.type === type) ? j : null;
+}
+
+/* ══════════════════ LA SCÈNE DU DIRECT PENDANT UN JEU (remarque 231) ═════════
+
+   RÉMY : « quand on choisit les jeux de classe, on n'est plus obligé de voir
+   le tableau du direct ». Pendant une partie, les élèves ne travaillent plus
+   leur exercice : leurs cases sont figées, et la liste n'a plus rien à dire.
+   Le direct bascule donc tout seul sur « 🎮 Jeu » — les équipes en grand, leur
+   score, qui mène, et qui a décroché —, et l'interrupteur du bandeau ramène
+   la liste d'un clic. La partie finie, le résultat reste une minute, puis la
+   liste revient d'elle-même : les élèves ont repris leur exercice.
+
+   TROIS SCÈNES : 'eleves' (la liste, comme toujours), 'jeu' (le suivi),
+   'fin' (le résultat). `vue.scene` ne garde que le CHOIX du professeur
+   pour la partie en cours — il repart à zéro à chaque nouvelle partie. */
+
+/** La scène à montrer maintenant — et ce qu'on retient de la partie pour sa fin. */
+function sceneDuDirect() {
+    const j = vue.direct && vue.direct.jeu;
+    const classe = vue.classe && vue.classe.id;
+    if (j && JEUX_SUIVIS.includes(j.type)) {
+        // UNE NOUVELLE PARTIE REMET LE CHOIX À ZÉRO : avoir choisi la liste
+        // pendant la précédente ne doit pas cacher celle-ci.
+        if (vue.scenePartie !== `${classe}:${j.debut}`) { vue.scenePartie = `${classe}:${j.debut}`; vue.scene = null; }
+        vue.dernierSuivi = { classe, suivi: suiviEnEquipes(j) };
+        vue.finDeJeu = null;
+        return vue.scene === 'eleves' ? 'eleves' : 'jeu';
+    }
+    // LA PARTIE VIENT DE FINIR : on garde son dernier état une minute.
+    if (vue.dernierSuivi && vue.dernierSuivi.classe === classe) {
+        vue.finDeJeu = { ...vue.dernierSuivi, jusqua: Date.now() + 60 * 1000 };
+        vue.scene = null;
+    }
+    vue.dernierSuivi = null;
+    if (vue.finDeJeu && vue.finDeJeu.classe === classe && Date.now() < vue.finDeJeu.jusqua) {
+        return vue.scene === 'eleves' ? 'eleves' : 'fin';
+    }
+    vue.finDeJeu = null;
+    // LES JEUX DE CLASSE OUVERTS, SANS PARTIE EN COURS : la galerie et le
+    // pilotage prennent toute la largeur. Rémy : « jeu de classe quand ça
+    // s'ouvre ça n'occupe pas tout l'écran comme on avait dit ? »
+    if (jeuxOuverts() && vue.scene !== 'eleves') return 'jeux';
+    return 'eleves';
+}
+
+/** Le panneau ouvert est-il celui des jeux de classe (la galerie, ou le pilotage d'un jeu) ? */
+function jeuxOuverts() {
+    return vue.outil === 'jeux' || JEUX_DE_CLASSE.some(j => j.outil === vue.outil);
+}
+
+/** Combien d'élèves ont décroché de la partie en cours (la pastille de « 👥 Élèves »). */
+function decrochesDuJeu() {
+    const j = vue.direct && vue.direct.jeu;
+    const s = j ? suiviEnEquipes(j) : null;
+    return s ? s.decroches.length : 0;
+}
+
+/** L'interrupteur « 🎮 Jeu ⇄ 👥 Élèves », dans le bandeau, tant qu'il y a une partie (ou son résultat). */
+function basculeDeSceneHtml() {
+    const scene = sceneDuDirect();
+    const j = vue.direct && vue.direct.jeu;
+    if (!(j && JEUX_SUIVIS.includes(j.type)) && scene !== 'fin' && !vue.finDeJeu && !jeuxOuverts()) return '';
+    const n = decrochesDuJeu();
+    const surJeu = scene === 'jeu' || scene === 'fin' || scene === 'jeux';
+    return `<span class="dsj-bascule" role="group" aria-label="Ce que montre le direct">
+        <button type="button" class="dsj-bascule-btn${surJeu ? ' dsj-bascule-btn--on' : ''}" data-scene="jeu"
+                aria-pressed="${surJeu}">🎮 Jeu</button>
+        <button type="button" class="dsj-bascule-btn${surJeu ? '' : ' dsj-bascule-btn--on'}" data-scene="eleves"
+                aria-pressed="${!surJeu}">👥 Élèves${n ? `<i class="dsj-pastille" title="${n} élève(s) ont décroché de la partie">${n}</i>` : ''}</button>
+    </span>`;
+}
+
+/** Le suivi en deux équipes, sur toute la largeur. */
+function suiviHtml() {
+    const j = vue.direct && vue.direct.jeu;
+    const s = j ? suiviEnEquipes(j) : null;
+    if (!s) return '';
+    const alerte = s.decroches.length ? `<div class="dsj-alerte" role="status">⚠ <span>${s.decroches.map(x =>
+        `<b>${esc(x.prenom)}</b>`).join(', ')} ${s.decroches.length > 1 ? 'ne jouent plus' : 'ne joue plus'} depuis
+        ${Math.max(...s.decroches.map(x => x.age))} s : page fermée, onglet quitté ou réseau perdu.</span></div>` : '';
+    const attente = j.avant > 0 ? `<div class="dsj-attente">La partie commence dans <b>${j.avant} s</b> : les tablettes
+        l'apprennent à leur battement, puis chaque élève apparaît dans son équipe.</div>` : '';
+    const total = s.equipes[0].score + s.equipes[1].score;
+    const partBleus = total > 0 ? Math.round(100 * s.equipes[0].score / total) : 50;
+    const equipe = (e, i) => `<div class="dsj-eq dsj-eq--${i}">
+        <div class="dsj-eq-tete"><b>${esc(e.nom)} · ${e.joueurs.length}</b><span class="dsj-eq-score">${e.score}</span></div>
+        ${e.joueurs.length ? e.joueurs.map(x => `<div class="dsj-ligne${x.decroche ? ' dsj-ligne--decroche' : ''}"
+                data-fiche="${esc(x.id)}" role="button" tabindex="0">
+            <span class="dsj-pt${x.decroche ? ' dsj-pt--off' : ''}" aria-hidden="true"></span>
+            <span class="dsj-n">${esc(x.prenom)}</span>
+            ${x.decroche ? `<span class="dsj-tag">⏸ ${x.age} s</span>` : ''}
+            <span class="dsj-mini" aria-hidden="true"><i style="width:${Math.round(x.part * 100)}%"></i></span>
+            <span class="dsj-s">${x.points}</span>
+        </div>`).join('') : '<div class="dsj-vide">Personne encore.</div>'}
+    </div>`;
+    return `${alerte}${attente}<div class="dsj-equipes">
+        ${equipe(s.equipes[0], 0)}
+        <div class="dsj-vs">contre<div class="dsj-barre" aria-hidden="true"><i style="width:${partBleus}%"></i></div>
+            <div class="dsj-mene">${esc(direQuiMene(s))}</div></div>
+        ${equipe(s.equipes[1], 1)}
+    </div>`;
+}
+
+/** Le résultat de la partie qui vient de finir. */
+function finDeJeuHtml() {
+    const f = vue.finDeJeu;
+    if (!f) return '';
+    const r = direLeResultat(f.suivi);
+    return `<div class="dsj-fin">
+        <div class="dsj-fin-titre">🏆 ${esc(r.titre)}</div>
+        ${r.meilleurs ? `<div class="dsj-fin-meilleurs">${esc(r.meilleurs)}</div>` : ''}
+        <div class="dsj-fin-repris">✓ Les élèves ont repris leur exercice, là où ils l'avaient laissé.
+            <span>La liste revient dans une minute · <button type="button" class="dsj-lien" data-scene="eleves">maintenant</button></span></div>
+    </div>`;
 }
 
 /**
@@ -5909,6 +6047,7 @@ async function brancher(e, redessiner) {
         + '[data-seance-ajouter], [data-seance-retirer], [data-bac-jeux],'
         + '[data-retirer], [data-ecarter], [data-codes-communs], [data-codes-chacun],'
         + '[data-imprimer], [data-billet], [data-consigne], [data-consigne-off], [data-mot-classe],'
+        + '[data-scene],'
         + '[data-mot-eleve], [data-indice-eleve], [data-pause], [data-pause-classe], [data-tout-ouvrir], [data-renommer], [data-vider], [data-supprimer],'
         + '[data-nouveau-prof], [data-retirer-prof], [data-saut], [data-retire],'
         + '[data-profs], [data-reessayer], [data-poste], [data-mur-postes],'
@@ -6098,6 +6237,7 @@ async function brancher(e, redessiner) {
         if (d.vifChoix) vue.vifChoix = d.vifChoix;
         const ouvre = carte || vue.outil !== d.outil;
         vue.outil = ouvre ? d.outil : null;
+        if (ouvre && jeuxOuverts()) vue.scene = null; // les jeux s'ouvrent en grand (remarque 231)
         redessiner();
         // ET SUR UN TÉLÉPHONE, ON VA VOIR CE QU'ON VIENT D'OUVRIR.
         //
@@ -6123,6 +6263,15 @@ async function brancher(e, redessiner) {
     // pour la même raison que l'ordre des rangs : changer de forme ne demande
     // rien au serveur, et un redessin complet effacerait le mot que le
     // professeur est peut-être en train d'écrire dans la barre.
+    // 🎮 JEU ⇄ 👥 ÉLÈVES (remarque 231). Revenir à la liste pendant le résultat
+    // d'une partie finie, c'est aussi dire « j'ai lu » : il ne revient pas.
+    if (d.scene !== undefined) {
+        vue.scene = d.scene === 'eleves' ? 'eleves' : 'jeu';
+        if (d.scene === 'eleves' && vue.finDeJeu) vue.finDeJeu = null;
+        redessiner();
+        return;
+    }
+
     if (d.formeDirect !== undefined) {
         vue.formeDuDirect = d.formeDirect;
         // ET LE CHOIX SE GARDE — c'est la demande de Rémy : « mets la maquette
@@ -8442,6 +8591,8 @@ function signatureDuJeu() {
     return `${j.type}:${j.avant}:${j.reste}:${(j.scores || []).join('-')}:${j.joueurs}:${j.arrives || 0}`;
 }
 
+// LA SCÈNE DU DIRECT (remarque 231) ferme la signature : passer de la liste
+// au jeu, ou voir un élève décrocher, change l'interrupteur du bandeau.
 function signatureDuPilote() {
     const info = (vue.liste && vue.liste.classe) || {};
     const ch = vue.direct && vue.direct.chrono;
@@ -8479,7 +8630,8 @@ function signatureDuPilote() {
         String((vue.direct && vue.direct.defiBut) || 0),
         String((vue.direct && vue.direct.defiRecord
             && vue.direct.defiRecord.points) || 0),
-        String((vue.direct && vue.direct.classement || []).length)].join('|');
+        String((vue.direct && vue.direct.classement || []).length),
+        `scene:${sceneDuDirect()}:${decrochesDuJeu()}`].join('|');
 }
 
 /**
