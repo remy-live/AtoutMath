@@ -3514,6 +3514,20 @@ html[data-point="plus"] .pt-croix { display: none; }
    logiciel. C'est lui qui fait la différence entre une décoration et une
    consigne — il demande un geste, donc il demande d'avoir regardé. */
 .run-mot-btn { min-height: 44px; padding: 0 26px; margin-top: 4px; }
+/* LE DÉCOMPTE AVANT DE CONTINUER (js/ui/decompteLecture.js, remarque 235) :
+   gris tant qu'il compte, un anneau qui se remplit, puis le bouton reprend sa
+   couleur. Il garde sa taille : sinon il sauterait sous le doigt à la fin. */
+.dlc-attend, .dlc-attend:disabled {
+    background: #e2e8f0 !important; color: #475569 !important; border-color: #e2e8f0 !important;
+    cursor: wait; display: inline-flex; align-items: center; gap: 10px; opacity: 1;
+}
+.dlc-anneau {
+    width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center;
+    background: conic-gradient(#4f46e5 0 var(--dlc-fait, 0%), #cbd5e1 var(--dlc-fait, 0%) 100%);
+}
+.dlc-anneau i { width: 18px; height: 18px; border-radius: 50%; background: #e2e8f0; display: grid; place-items: center;
+    font-style: normal; font-size: .75rem; font-weight: 900; color: #334155; }
+.dlc-dit { font-weight: 800; }
 
 /* ═══ LA CARTE, ENTRE LES EXERCICES ═══════════════════════════════════════════
    Rémy : « quand on lance un parcours, le tiroir de gauche disparaît et il
@@ -22470,7 +22484,79 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
 }
 #btn-donner-classe.prep-libelle, #btn-donner-plus { height: 44px; }
 
-/* « + un exercice », « + un message » : des liens sous la liste. */
+/* « 💬 UN MESSAGE » EN HAUT (remarque 235) : il a l'allure d'une étape qu'on
+   attrape — bord pointillé orange, la couleur des mots dans la liste, et sa
+   poignée ⠿ — pour qu'on comprenne au premier regard qu'il se glisse. */
+.toolbar-icon-btn.prep-mot-btn {
+    width: auto; height: 44px; padding: 0 14px; gap: 6px; cursor: grab;
+    border: 2px dashed #f59e0b; background: #fffbeb; color: #92400e; font-weight: 800; box-shadow: none;
+}
+.toolbar-icon-btn.prep-mot-btn:active { cursor: grabbing; }
+.prep-mot-poignee { opacity: .6; font-size: 1.05rem; line-height: 1; }
+@media (hover: hover) { .toolbar-icon-btn.prep-mot-btn:hover { background: #fef3c7; transform: none; } }
+
+/* LA BARRE D'ÉCRITURE D'UN MESSAGE (js/ui/barreEcriture.js, remarque 235). */
+.bec-barre { display: flex; flex-wrap: wrap; gap: 4px; }
+.bec-btn {
+    min-width: 34px; height: 32px; padding: 0 8px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main);
+    font: inherit; font-weight: 700; display: inline-grid; place-items: center;
+}
+@media (hover: hover) { .bec-btn:hover { background: var(--bg-hover); } }
+.bec-frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; font-size: .72rem; }
+.bec-frac span:first-child { border-bottom: 1.5px solid currentColor; padding: 0 2px; }
+.bec-apercu {
+    border: 1px dashed #c7d2fe; background: #f8faff; border-radius: 10px; padding: 8px 10px;
+    font-size: .95rem; color: #1e1b4b;
+}
+.bec-apercu p { margin: 0 0 4px; }
+.bec-apercu-eti { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #6366f1; margin-bottom: 2px; }
+.path-mot-champs .bec-barre { margin-top: 2px; }
+
+/* LE RÉGLAGE « FENÊTRE D'ACCUEIL » du volet, onglet Le parcours. */
+.volet-accueil { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-panel); }
+.volet-accueil-tete { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.volet-accueil-tete input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primary, #4f46e5); flex: 0 0 auto; }
+.volet-accueil-tete span { display: flex; flex-direction: column; gap: 2px; }
+.volet-accueil-tete small { color: var(--text-muted); font-size: .85rem; }
+.volet-accueil-msg { display: flex; flex-direction: column; gap: 6px; }
+.volet-accueil-msg[hidden], .bec-apercu[hidden] { display: none; }
+.volet-accueil-eti { font-size: .75rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
+.volet-accueil-champ { width: 100%; box-sizing: border-box; resize: vertical; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font: inherit; color: var(--text-main); background: var(--bg-app); }
+
+/* LA FENÊTRE D'ACCUEIL D'UNE SÉANCE, CHEZ L'ÉLÈVE (js/ui/accueilSeanceUI.js,
+   remarque 235) : par-dessus le parcours, en dessous des fenêtres du site
+   (10050), au-dessus de tout le reste. */
+.acs-voile {
+    position: fixed; inset: 0; z-index: 10040; display: grid; place-items: center; padding: 16px;
+    background: rgba(15, 23, 42, .45); overflow-y: auto;
+}
+.acs-carte {
+    width: min(560px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: 12px;
+    background: #ffffff; color: #0f172a; border-radius: 20px; border-top: 6px solid #4f46e5;
+    padding: 22px 24px; box-shadow: 0 18px 48px rgba(15, 23, 42, .25);
+}
+.acs-titre { margin: 0; font-size: 1.8rem; font-weight: 900; color: #1e1b4b; }
+/* PENDANT L'ACCUEIL, PAS D'INFOBULLE. Mesuré : l'étape courante de la carte
+   prend le focus en se dessinant, et sa bulle « Additions Mystères » — dans
+   une couche à 2147483000, au-dessus de tout — venait couvrir le « Bonjour ». */
+body:has([data-accueil-seance]) #infobulle-couche { display: none; }
+.acs-carte:focus { outline: none; }
+.acs-phrase { margin: 0; font-size: 1.08rem; line-height: 1.45; color: #334155; }
+.acs-cases { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.acs-case { border-radius: 14px; padding: 10px 12px; line-height: 1.35; }
+.acs-case b { display: block; font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 3px; }
+.acs-case--fort { background: #f0fdf4; color: #14532d; }
+.acs-case--fort b { color: #15803d; }
+.acs-case--revoir { background: #fff7ed; color: #7c2d12; }
+.acs-case--revoir b { color: #c2410c; }
+.acs-prof { border-top: 1px dashed #e2e8f0; padding-top: 10px; color: #334155; }
+.acs-prof p { margin: 0 0 4px; }
+.acs-prof-eti { display: block; font-size: .8rem; font-weight: 800; color: #4f46e5; margin-bottom: 2px; }
+.acs-go { align-self: flex-end; min-height: 48px; padding: 0 22px; font-size: 1.05rem; font-weight: 800; }
+@media (max-width: 520px) { .acs-cases { grid-template-columns: 1fr; } .acs-titre { font-size: 1.45rem; } .acs-carte { padding: 16px; } }
+
+/* « + un exercice » : un lien sous la liste. */
 .prep-ajouts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 4px 0; }
 .toolbar-icon-btn.prep-ajout {
     width: auto; height: auto; min-height: 36px; padding: 4px 6px; gap: 4px;

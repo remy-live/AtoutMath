@@ -1188,7 +1188,7 @@ async function habiller(page, { ctx, nav, port, info, doigt, serveur, eleve, the
          */
         async donnerUneSeance(etapes, o = {}) {
             if (eleve) throw new Error('donnerUneSeance() se demande à la sonde du PROFESSEUR.');
-            const r = await page.evaluate(async ([liste, nom, cid, imposer, ecran, politique]) => {
+            const r = await page.evaluate(async ([liste, nom, cid, imposer, ecran, politique, accueil]) => {
                 const { state } = await import('./js/core/state.js');
                 const { makeStep, makePath } = await import('./js/core/path.js');
                 const P = await import('./js/core/policy.js');
@@ -1203,6 +1203,9 @@ async function habiller(page, { ctx, nav, port, info, doigt, serveur, eleve, the
                     const { nbItems, threshold, ...reglages } = reg;
                     return makeStep(id, reglages, { stepId: 'e' + (i + 1), nbItems, threshold });
                 }), base ? { ...base, ...politique } : null);
+                // LA FENÊTRE D'ACCUEIL (remarque 235) : `{ actif, message }`,
+                // comme le volet « Le parcours » la range sur le parcours.
+                if (accueil) brut.accueil = accueil;
                 const entree = state.saveTeacherPath(nom, brut);
                 const p = { ...brut, id: entree.id };
                 const d = await donnerAuServeur(p, cid);
@@ -1211,7 +1214,7 @@ async function habiller(page, { ctx, nav, port, info, doigt, serveur, eleve, the
                 const m = await imposerLaSeance(cid, p.id, !!ecran);
                 return { pathId: p.id, nom, impose: !(m && m.erreur), erreur: (m && m.erreur) || '' };
             }, [etapesNettes(etapes), o.nom || 'Séance de la sonde', o.classe || info.classe, !!o.imposer, !!o.ecran,
-                o.politique || null]);
+                o.politique || null, o.accueil || null]);
             if (r.erreur) throw new Error(`donnerUneSeance : ${r.erreur}`);
             return r;
         },
@@ -1438,6 +1441,16 @@ async function habiller(page, { ctx, nav, port, info, doigt, serveur, eleve, the
                     if (devant(document.getElementById('btn-report-close'))) return 'bilan';
                     const fait = cliquer('.fb-card--blocking .fb-close', 'correction') || cliquer('#es-go', 'début de séance');
                     if (fait) return fait;
+                    // LA FENÊTRE D'ACCUEIL DE LA SÉANCE (remarque 235) : « C'est
+                    // parti » reste gris le temps de lire. On attend comme un
+                    // élève, sans compter ce temps pour « immobile » : il se
+                    // passe quelque chose, un décompte.
+                    const accueil = document.querySelector('[data-accueil-go]');
+                    if (accueil) {
+                        if (accueil.disabled) return 'accueil (décompte)';
+                        accueil.click();
+                        return 'accueil « C\'est parti »';
+                    }
                     // UNE FENÊTRE DE L'APPLICATION PAR-DESSUS : la carte de fin
                     // de série (`finDeSerie.js`) s'ouvre sur la carte quand une
                     // étape passe AVEC des erreurs — « C'est en train de

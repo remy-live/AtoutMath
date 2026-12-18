@@ -16863,3 +16863,35 @@ Mesuré (tools/sondeMotEnHaut.mjs, avant puis après, par tools/avantApres.mjs) 
 - ordre : « Additions | Chasse au chiffre | mot » → « mot | Additions | Chasse au chiffre » ;
 - bandeau : « 3 exercices • 25 questions • ≈ 6 à 15 min » → « 2 exercices • 1 mot • 25 questions • ≈ 4 à 8 min ».
 Épreuve : tests/motEnHaut.test.mjs, vue tomber deux fois (mot posé à la fin ; durée qui compte le mot).
+
+## 235. Le message du professeur : en haut, lu, et une fenêtre d'accueil — 18 décembre
+
+> « je voulais que ce qui permet de faire un message sorte en haut, on le glisse comme un exercice. Il apparaît en bouton. »
+> « en fait ça apparaît mais l'élève ne le lit pas il faudrait que ça apparaisse et qu'on ait un décompte »
+> « Je mettrais Tes points forts et À revoir. […] Cette popup fait partie du réglage de la séance et par défaut c'est activé. »
+> « restons juste sur le message pour le moment » (les figures dans le message sont remises à plus tard)
+
+**Le bouton « 💬 Un message » est en haut de Préparer**, dans la barre d'outils, avec une poignée ⠿. Il se clique (le mot se pose en tête du parcours) ou se glisse entre deux exercices, comme une carte du catalogue. Les exercices sont numérotés sans compter les mots : « 1. Additions Mystères », puis le mot, puis « 2. Chasse au Chiffre ».
+
+**Le mot se lit avant de se fermer.** Le bouton « J'ai compris » reste gris quelques secondes, avec un anneau qui se vide et « Lis bien… encore N s ». La durée suit la longueur du texte : 2 s, plus une seconde par quatre mots, entre 4 et 15 s.
+
+**Une barre d'écriture** au-dessus du champ : gras, fraction, x², x³, √, π. La fraction s'écrit `3/4` et s'affiche en colonnes chez l'élève (avant : à plat). Sous le champ, « L'élève lira » montre le rendu dès qu'il y a quelque chose à rendre.
+
+**Le réglage « Fenêtre d'accueil »**, dans l'onglet « Le parcours » du volet, allumé par défaut, avec un « Message pour toute la séance ». Changer ce message ne crée pas une autre séance : les bilans restent ensemble.
+
+**Chez l'élève, la fenêtre d'accueil s'ouvre au-dessus de son parcours**, une seule fois par séance :
+- « Bonjour Tom » et une phrase, de curiosité ou d'encouragement, qui change d'une séance à l'autre ;
+- « Tes points forts » et « À revoir » : deux notions au plus chacune, seulement celles qu'il a assez travaillées pour qu'on puisse le dire ; « À revoir aujourd'hui » quand la notion est dans la séance ;
+- le message du professeur ;
+- « ▶ C'est parti », gris pendant le décompte.
+Pendant ce temps, le chrono de l'exercice ne décompte pas, et la bulle d'aide de la carte ne passe pas par-dessus. Elle ne s'ouvre jamais par-dessus un exercice déjà lancé : le bout en bout l'a montré, la fenêtre recouvrait le jeu et aucune question n'était posée. Elle attend alors le retour au parcours.
+
+**Ce qui n'est PAS fait, et qu'annonçait la maquette :** dans le direct, la coche « lu » arrive toujours dès que le mot s'affiche, pas après le décompte.
+
+Mesuré :
+- bouton (tools/tmp/sondeBoutonMot.mjs) : en haut à 1440 px et à 390 px ; glissé entre deux exercices, il donne « calc-add | MOT | num-rang » ;
+- mot (tools/entreeDansLaSeance.mjs) : bouton gris avec « Lis bien », actif après 3,1 s, puis « J'ai compris » ;
+- accueil (tools/sondeAccueilSeance.mjs, à 1440 px puis à 390 px) : la fenêtre s'ouvre sur le parcours, « Bonjour Tom », la phrase, la fraction du professeur en colonnes, le bouton gris environ 11 s, rien ne la recouvre, elle se ferme et ne revient pas au rechargement ; réglage éteint, elle ne s'ouvre pas ;
+- après 12 bonnes réponses sur 12 en additions : « Tes points forts : Additionner des entiers » ;
+- 0 erreur, 0 fenêtre native.
+Épreuve : tests/accueilSeance.test.mjs (8), vue tomber trois fois : sans le décompte du mot ; sans les fractions en colonnes ; avec l'accueil éteint par défaut.

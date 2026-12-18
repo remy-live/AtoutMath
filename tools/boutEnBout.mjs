@@ -214,6 +214,14 @@ let filPendant = null;
 /** Ce qu'on savait à la fin de chaque étape — pour expliquer un échec. */
 const journalDesEtapes = [];
 
+// LA FENÊTRE D'ACCUEIL DE LA SÉANCE (remarque 235) s'ouvre au-dessus du
+// parcours, son bouton gris le temps du décompte : l'élève la ferme avant de
+// jouer, la sonde aussi — sans quoi elle recouvre le jeu lancé ci-dessous.
+if (await eleve.locator('[data-accueil-go]').count()) {
+    await eleve.locator('[data-accueil-go]:not([disabled])').click({ timeout: 25000 });
+    await eleve.waitForSelector('[data-accueil-seance]', { state: 'detached', timeout: 5000 });
+}
+
 for (const i of [0, 1]) {
     await eleve.evaluate(async (k) => {
         const { Runner } = await import('./js/core/runner.js');

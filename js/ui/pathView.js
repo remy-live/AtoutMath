@@ -662,6 +662,12 @@ export function renderStudentPathView() {
     container.appendChild(sectionMesExercices());
     const last = lastResultSection();
     if (last) container.appendChild(last);
+    // LA FENÊTRE D'ACCUEIL DE LA SÉANCE, par-dessus (remarque 235). Rémy :
+    // « la séance apparaît déjà en parcours et au-dessus une popup avec
+    // chrono ». Elle décide seule s'il y a lieu : réglage, déjà lue, professeur.
+    import('./accueilSeanceUI.js')
+        .then(m => m.accueillirSiBesoin())
+        .catch(() => { /* l'écran vaut mieux sans que cassé par son accueil */ });
 }
 
 // --- 1. Parcours assigné ----------------------------------------------------

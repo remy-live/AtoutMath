@@ -14,6 +14,8 @@
 
 import { exercices, getExerciseById, paramSchemaOf, estNotable } from '../data/catalog.js';
 import { state } from '../core/state.js';
+import { barreHtml, brancherLaBarre as brancherLaBarreDEcriture } from './barreEcriture.js';
+import { accueilDe } from '../core/accueilSeance.js';
 import { makePath, makeStep, formeImposee, makeMessage, estUnMessage, normalizePath, totalItems, memeContenu }
     from '../core/path.js';
 import { TITRE_MAX, LONGUEUR_MAX, inviteDuMot } from '../core/messageEtape.js';
@@ -1304,7 +1306,7 @@ function voletApercuHtml() {
                 </div>
             </div>` : '';
         etape = tete(`<button type="button" class="volet-voir" data-volet-voir="${rang}">▶ Voir comme l'élève</button>`) + `${photo}
-            <h2 class="volet-h">${rang + 1}. ${escapeHtml(nom)}</h2>
+            <h2 class="volet-h">${numeroDExercice(rang)}. ${escapeHtml(nom)}</h2>
             <dl class="volet-fiche">
                 ${ligne('Questions', `<b>${ouverte.nbItems || 0}</b>`)}
                 ${ligne('Réussie à partir de', `<b>${seuil} juste${seuil > 1 ? 's' : ''}</b>`)}
@@ -1324,6 +1326,7 @@ function voletApercuHtml() {
             <button type="button" class="volet-geste" data-volet-clic="btn-fiche-parcours">🖨 Fiche PDF</button>
             <button type="button" class="volet-geste" data-volet-clic="btn-presentation">📺 Présenter en grand</button>
         </div>
+        ${accueilDuVoletHtml()}
         <p class="volet-note">${escapeHtml(resume)}</p>
         ${steps.length ? '' : '<p class="volet-vide">Le parcours est vide.</p>'}`;
     // PLUS DE FRISE « CE QUE L'ÉLÈVE VIVRA » : elle redisait la liste du
@@ -1341,6 +1344,46 @@ function voletApercuHtml() {
             <button type="button" class="volet-replier" data-volet-fermer aria-label="Replier l'aperçu" title="Replier l'aperçu">›</button>
         </div>
         <div class="volet-corps" role="tabpanel">${ongletDuVolet === 'etape' ? etape : parcours}</div>`;
+}
+
+/**
+ * LA FENÊTRE D'ACCUEIL DE LA SÉANCE, ET SON MESSAGE (remarque 235).
+ *
+ * Rémy : « cette popup fait partie du réglage de la séance et par défaut c'est
+ * activé », puis « je peux rajouter pour la séance un message global ».
+ * Elle vit ici, à côté de « Mode et barème » : c'est un réglage DU PARCOURS,
+ * qui part avec lui quand on le donne.
+ */
+function accueilDuVoletHtml() {
+    const a = accueilDe(state.currentPath);
+    return `<div class="volet-accueil">
+            <label class="volet-accueil-tete"><input type="checkbox" data-accueil-actif${a.actif ? ' checked' : ''}>
+                <span><b>Fenêtre d'accueil</b><small>Chaque élève est accueilli en ouvrant la séance : bonjour, une phrase, ses points forts, ce qu'il doit revoir.</small></span></label>
+            <div class="volet-accueil-msg"${a.actif ? '' : ' hidden'}>
+                <span class="volet-accueil-eti">Message pour toute la séance</span>
+                ${barreHtml()}
+                <textarea class="volet-accueil-champ" data-accueil-message maxlength="600" rows="3"
+                          placeholder="Facultatif. Chaque élève le lira dans sa fenêtre d'accueil."
+                          aria-label="Message pour toute la séance">${escapeHtml(a.message)}</textarea>
+                <div class="bec-apercu" hidden></div>
+            </div>
+        </div>`;
+}
+
+/** Ce que le professeur règle dans ce bloc va sur le parcours, et s'enregistre. */
+function brancherLAccueilDuVolet(panel) {
+    const bloc = panel.querySelector('.volet-accueil');
+    if (!bloc) return;
+    const champ = bloc.querySelector('[data-accueil-message]');
+    const ecrire = () => {
+        const actif = bloc.querySelector('[data-accueil-actif]').checked;
+        state.currentPath.accueil = { actif, message: champ.value };
+        bloc.querySelector('.volet-accueil-msg').hidden = !actif;
+        autoSavePath();
+    };
+    bloc.querySelector('[data-accueil-actif]').addEventListener('change', ecrire);
+    champ.addEventListener('input', ecrire);
+    brancherLaBarreDEcriture(bloc.querySelector('.bec-barre'), champ, bloc.querySelector('.bec-apercu'));
 }
 
 function voletOuvert() {
@@ -1499,6 +1542,7 @@ function dessinerLeVolet() {
     const ancien = panel.dataset.pour === 'apercu' ? panel.querySelector('.vap-vivant') : null;
     panel.dataset.pour = 'apercu';
     panel.innerHTML = voletApercuHtml();
+    brancherLAccueilDuVolet(panel);
     panel.classList.add('mob-open');
     const neuf = panel.querySelector('.vap-vivant');
     if (!neuf) {
@@ -1974,6 +2018,15 @@ function miniBande(exo, step) {
 const inviteDuChampMot = (step) => inviteDuMot(
     step, (state.currentPath && state.currentPath.steps) || [], estUnMessage);
 
+/**
+ * LE NUMÉRO D'UN EXERCICE NE COMPTE PAS LES MOTS. Mesuré (remarque 235) : un mot
+ * glissé entre deux exercices faisait du second « 3. Chasse au Chiffre ».
+ */
+function numeroDExercice(index) {
+    const steps = (state.currentPath && state.currentPath.steps) || [];
+    return steps.slice(0, index + 1).filter(s => !estUnMessage(s)).length;
+}
+
 function stepRow(step, index, policy) {
     const exo = getExerciseById(step.exerciseId);
     const row = document.createElement('div');
@@ -2006,9 +2059,11 @@ function stepRow(step, index, policy) {
                        placeholder="Titre (facultatif)"
                        aria-label="Titre du mot, facultatif"
                        value="${escapeHtml(m.titre || '')}">
+                ${barreHtml()}
                 <textarea class="path-mot-texte" rows="1" maxlength="${LONGUEUR_MAX}"
                           placeholder="${escapeHtml(inviteDuChampMot(step))}"
                           aria-label="Le texte du mot">${escapeHtml(m.texte || '')}</textarea>
+                <div class="bec-apercu" hidden></div>
             </div>
         </div>`;
 
@@ -2069,6 +2124,9 @@ function stepRow(step, index, policy) {
             c.onclick = (e) => e.stopPropagation();
             c.oninput = lire;
         });
+        // LA BARRE D'ÉCRITURE (remarque 235) : elle écrit dans le champ puis
+        // émet `input`, donc `lire` enregistre aussi ce qu'elle a posé.
+        brancherLaBarreDEcriture(row.querySelector('.bec-barre'), row.querySelector('.path-mot-texte'), row.querySelector('.bec-apercu'));
         // ON NE REDESSINE PAS LA LISTE EN QUITTANT LE CHAMP, et c'est une
         // correction, pas une économie.
         //
@@ -2113,7 +2171,7 @@ function stepRow(step, index, policy) {
 
     if (!exo) {
         row.classList.add('path-step--broken');
-        row.innerHTML = `<div class="path-step-title">${index + 1}. Exercice introuvable
+        row.innerHTML = `<div class="path-step-title">${numeroDExercice(index)}. Exercice introuvable
             <code>${escapeHtml(step.exerciseId)}</code></div>`;
         const del = iconButton('Supprimer', ICONS.trash, 'danger');
         del.onclick = (e) => { e.stopPropagation(); removeStep(step.stepId); };
@@ -2181,7 +2239,7 @@ function stepRow(step, index, policy) {
             + 'aucune question à rater : on y construit ou l\'on y réfléchit. Il reste '
             + 'au bilan par compétence.">hors '
             + 'note</span>' : '')
-        + `<span class="path-step-name">${index + 1}. ${escapeHtml(exo.title)}</span>`;
+        + `<span class="path-step-name">${numeroDExercice(index)}. ${escapeHtml(exo.title)}</span>`;
     title.title = step.bonus ? `${exo.title} — jeu de récompense`
         : (step.facultatif ? `${exo.title} — non obligatoire` : exo.title);
 

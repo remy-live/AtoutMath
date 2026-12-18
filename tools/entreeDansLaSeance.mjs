@@ -131,6 +131,18 @@ dire('LE MOT ARRIVE EN FENÊTRE, ET NON SUR UN ÉCRAN À LUI SEUL',
 dire('TÉMOIN : L\'EXERCICE EST DÉJÀ MONTÉ DERRIÈRE LA FENÊTRE', vu.question,
     vu.question ? 'une question est là' : 'le plateau est vide');
 
+// LE TEMPS DE LIRE (remarque 235) : le bouton est d'abord GRIS, il compte.
+// Rémy : « l'élève ne le lit pas, il faudrait […] qu'on ait un décompte ».
+const pendant = await p.evaluate(() => {
+    const b = document.getElementById('btn-run-mot') || {};
+    return { gris: !!b.disabled, dit: (b.textContent || '').replace(/\s+/g, ' ').trim() };
+});
+dire('LE BOUTON EST GRIS LE TEMPS DE LIRE, ET LE DIT',
+    pendant.gris && /Lis bien/.test(pendant.dit), JSON.stringify(pendant));
+const t0 = Date.now();
+await p.waitForFunction(() => { const b = document.getElementById('btn-run-mot'); return b && !b.disabled; }, null, { timeout: 20000 });
+console.log(`   le bouton s'allume ${((Date.now() - t0) / 1000).toFixed(1)} s plus tard`);
+
 const bouton = await p.evaluate(() =>
     (document.getElementById('btn-run-mot') || {}).textContent || '');
 dire('et il faut appuyer sur un bouton pour poursuivre',

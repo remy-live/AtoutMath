@@ -122,6 +122,11 @@ export async function rafraichir({ redessiner = true } = {}) {
             const v = await import('./pathView.js');
             v.renderStudentPathView();
         }
+        // ET LA FENÊTRE D'ACCUEIL DE LA SÉANCE (remarque 235), QUI ATTENDAIT
+        // AUSSI CETTE LECTURE. Mesuré : l'élève rechargé est remis dans son
+        // exercice avant que la séance soit lue, et l'accueil, demandé trop
+        // tôt, ne venait jamais. Elle décide seule s'il y a lieu.
+        import('./accueilSeanceUI.js').then(m => m.accueillirSiBesoin()).catch(() => {});
     }
     return cache;
 }

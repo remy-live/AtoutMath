@@ -13,7 +13,7 @@ test('LE CHRONO DE L\'EXERCICE NE DÉCOMPTE PAS sous un jeu de classe ni pendant
     const r = lire('js/core/runner.js');
     const i = r.indexOf('runTimerCycle(seconds) {');
     const corps = r.slice(i, r.indexOf('paintTimer(total) {', i));
-    const garde = corps.indexOf("document.querySelector('[data-jdc-sortie], .jdc-voile')");
+    const garde = corps.indexOf("document.querySelector('[data-jdc-sortie], .jdc-voile, [data-accueil-seance]')");
     assert.ok(garde > 0, 'la garde du chrono');
     assert.ok(garde < corps.indexOf('this.timeLeft--'), 'la garde passe AVANT le décompte');
 });

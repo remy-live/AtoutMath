@@ -81,21 +81,8 @@ export function inviteDuMot(step, steps, estUnMot) {
     return premier && premier.stepId === step.stepId ? ASTUCE_MOT : INVITE_MOT;
 }
 
-/**
- * ÉCHAPPER, ET ÉCHAPPER D'ABORD.
- *
- * Les cinq caractères qui comptent. `&` EN PREMIER, sans quoi l'on
- * ré-échapperait les `&` que l'on vient d'écrire — un `<` deviendrait
- * `&amp;lt;` et s'afficherait tel quel à l'élève.
- */
-function echapper(texte) {
-    return String(texte)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
+import { afficherEnColonnes } from './maths/fractionColonne.js';
+
 
 /**
  * LE TEXTE, NETTOYÉ MAIS PAS CORRIGÉ.
@@ -187,7 +174,11 @@ export function messageEnHtml(brut) {
         .split(/\n{2,}/)
         .map((paragraphe) => {
             const lignes = paragraphe.split('\n')
-                .map((ligne) => gras(echapper(ligne)))
+                // LES FRACTIONS EN COLONNES (remarque 235) : « 3/4 » tapé dans un
+                // mot s'affichait à plat chez l'élève. `afficherEnColonnes`
+                // échappe le reste — les cinq caractères, comme `echapper` —
+                // et laisse « et/ou » et les dates tranquilles (mesuré).
+                .map(ligneEnHtml)
                 .join('<br>');
             return `<p>${lignes}</p>`;
         })
@@ -195,12 +186,25 @@ export function messageEnHtml(brut) {
 }
 
 /**
- * `*gras*` → `<b>gras</b>`, et une étoile seule reste une étoile.
- *
- * L'étoile ouvrante est collée à un caractère qui n'est ni une espace ni une
- * étoile ; la fermante est collée de l'autre côté. « 3 * 4 * 5 » n'a donc
- * aucun gras, et « *attention* » en a un.
+ * LES GUILLEMETS AUSSI, comme le faisait `echapper` : `afficherEnColonnes`
+ * échappe `& < >` mais laisse `" '`. Toute balise de sa sortie est la sienne —
+ * un `<` du professeur y est déjà devenu `&lt;` — on échappe donc les deux
+ * signes partout SAUF dans ces balises, dont les attributs en ont besoin.
  */
-function gras(ligne) {
-    return ligne.replace(/\*([^\s*][^*]*?)\*/g, '<b>$1</b>');
+/**
+ * UNE LIGNE : le gras d'abord, les fractions ensuite, DANS chaque morceau.
+ * Dans l'autre ordre, « *3/4* » restait à plat — les étoiles collées à la
+ * fraction empêchaient de la reconnaître (mesuré).
+ */
+function ligneEnHtml(ligne) {
+    return ligne.split(/(\*[^\s*][^*]*?\*)/).map((morceau) => {
+        const enGras = /^\*[^\s*][^*]*?\*$/.test(morceau);
+        const html = guillemets(afficherEnColonnes(enGras ? morceau.slice(1, -1) : morceau));
+        return enGras ? `<b>${html}</b>` : html;
+    }).join('');
 }
+
+function guillemets(html) {
+    return html.replace(/(<[^>]*>)|"|'/g, (m, balise) => balise || (m === '"' ? '&quot;' : '&#39;'));
+}
+

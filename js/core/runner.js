@@ -40,6 +40,7 @@ import { reglerCalculatrice, signalerNouvelleQuestion } from '../ui/calculatrice
 // endroits : il se règle à l'étape, il s'oublie à chaque question, il s'en va
 // avec l'exercice. Rémy : « pas de persistance ».
 import { reglerBrouillon, oublierLeBrouillon } from '../ui/brouillon.js';
+import { dureeDeLecture, armerLeDecompte } from '../ui/decompteLecture.js';
 import { surveillerEnonces } from '../ui/enonce.js';
 import { surveillerSolides } from '../ui/solides3d.js';
 import { oublierLaSeance } from './memoireCourte.js';
@@ -743,7 +744,11 @@ export class Runner {
                         >J'ai compris</button>
             </div>`;
         const btn = document.getElementById('btn-run-mot');
-        if (btn) btn.onclick = () => this.passerLeMessage(step);
+        if (btn) {
+            btn.onclick = () => this.passerLeMessage(step);
+            // LE TEMPS DE LIRE (remarque 235) : « l'élève ne le lit pas ».
+            armerLeDecompte(btn, dureeDeLecture(`${titre} ${m.texte || ''}`));
+        }
     }
 
     /**
@@ -827,6 +832,10 @@ export class Runner {
             // au clavier, « Entrée » doit suffire, et sans focus posé ici il
             // serait resté sur le dernier bouton de l'étape d'AVANT.
             try { btn.focus(); } catch (e) { /* sans focus, le clic suffit */ }
+            // LE TEMPS DE LIRE (remarque 235). Rémy : « ça apparaît mais
+            // l'élève ne le lit pas, il faudrait […] qu'on ait un décompte ».
+            // Le bouton reste gris, puis s'allume et reprend le focus.
+            this._arreterDecompte = armerLeDecompte(btn, dureeDeLecture(`${titre} ${m.texte || ''}`));
         }
     }
 
@@ -899,6 +908,7 @@ export class Runner {
 
     /** La fenêtre du mot ne survit pas à l'étape qu'elle surmonte. */
     effacerLeMot() {
+        if (this._arreterDecompte) { this._arreterDecompte(); this._arreterDecompte = null; }
         const vieille = document.getElementById('run-mot-popup');
         if (vieille && vieille.parentNode) vieille.parentNode.removeChild(vieille);
     }
@@ -2915,7 +2925,7 @@ export class Runner {
             // COMPTE À REBOURS QUI L'ANNONCE (`.jdc-voile`) : douze secondes
             // qu'on lui prenait avant même que le jeu s'ouvre (mesuré : 35 s
             // avant l'annonce, 22 s à l'ouverture du jeu).
-            if (document.querySelector('[data-jdc-sortie], .jdc-voile')) return;
+            if (document.querySelector('[data-jdc-sortie], .jdc-voile, [data-accueil-seance]')) return;
             this.timeLeft--;
             this.paintTimer(seconds);
             if (this.timeLeft <= 0) {
