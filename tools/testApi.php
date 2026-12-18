@@ -1448,13 +1448,20 @@ verifier('UN TRAVAIL HORS SÉANCE NE FAIT AUCUNE SÉANCE',
 // ON RECULE L'ÉCHÉANCE EN BASE pour avancer l'horloge sans attendre dix minutes.
 json('/teacher/class', ['classId' => $classId, 'action' => 'imposer',
                         'pathId' => $premiereSeance], $jetonProf);
-json('/teacher/class', ['classId' => $classId, 'action' => 'chrono',
+$lance = json('/teacher/class', ['classId' => $classId, 'action' => 'chrono',
                         'minutes' => 10, 'aZero' => 'terminer'], $jetonProf);
+// « +1 MIN » DÉPLACE LA FIN, il ne relance pas (remarque 232, lot 3).
+$plus = json('/teacher/class', ['classId' => $classId, 'action' => 'chrono', 'ajouter' => 60], $jetonProf);
+verifier('+1 MIN DÉPLACE LA FIN D\'UNE MINUTE, ET GARDE CE QUI SE PASSE À ZÉRO',
+    ($plus['json']['chrono']['finAt'] ?? 0) === ($lance['json']['chrono']['finAt'] ?? -1) + 60
+    && ($plus['json']['chrono']['aZero'] ?? '') === 'terminer', $plus['brut']);
 enBase()->prepare('UPDATE classes SET chrono_fin = ? WHERE id = ?')
     ->execute([time() - 300, $classId]);
 $chronoDe = fn () => json('/session', [], $lea)['json']['session']['chrono'] ?? null;
 verifier('UN COMPTE À REBOURS ÉCOULÉ CONTINUE D\'ÊTRE ENVOYÉ',
     is_array($chronoDe()), json_encode($chronoDe()));
+$fini = json('/teacher/class', ['classId' => $classId, 'action' => 'chrono', 'ajouter' => 60], $jetonProf);
+verifier('ON N\'ALLONGE PAS UN COMPTE À REBOURS ÉCOULÉ', $fini['code'] === 409, $fini['brut']);
 
 // ET IL DOIT LE RESTER TANT QUE C'EST LA MÊME SÉANCE : « Temps écoulé » a un
 // sens pour celui qui a vu les minutes descendre, et c'est encore son heure.

@@ -406,6 +406,10 @@ export const lancerLeChrono = (classId, minutes, aZero = 'terminer') =>
 export const arreterLeChrono = (classId) =>
     auServeur('/teacher/class', { classId, action: 'chrono', minutes: 0 });
 
+/** « +1 min », « −1 min » : l'instant de fin se déplace, le compte ne repart pas de zéro. */
+export const allongerLeChrono = (classId, secondes) =>
+    auServeur('/teacher/class', { classId, action: 'chrono', ajouter: secondes });
+
 /**
  * OUVRIR OU FERMER LE BAC À SABLE de ceux qui ont fini.
  *

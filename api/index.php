@@ -2491,6 +2491,19 @@ function handleTeacherClass(): void
     // l'appareil se réveille, doit voir le temps qui reste VRAIMENT — pas celui
     // qui restait quand le professeur a cliqué.
     if ($action === 'chrono') {
+        // « −1 MIN, +1 MIN » DÉPLACENT L'INSTANT DE FIN, ils ne relancent rien
+        // (remarque 232, lot 3). Relancer « 4 min » à 3 min 24 aurait volé
+        // 24 secondes à la classe, ou lui en aurait donné.
+        if (isset($body['ajouter'])) {
+            $d = (int) $body['ajouter'];
+            $fin = (int) ($classe['chrono_fin'] ?? 0);
+            if ($d === 0 || abs($d) > 3600) fail(400, 'ajout_invalide', 'Une heure au plus, dans un sens ou dans l\'autre.');
+            if ($fin <= time()) fail(409, 'pas_de_chrono', 'Aucun compte à rebours ne tourne.');
+            $fin = min(time() + 180 * 60, max(time() + 1, $fin + $d));
+            db()->prepare('UPDATE classes SET chrono_fin = ? WHERE id = ?')->execute([$fin, $classe['id']]);
+            respond(['ok' => true, 'chrono' => ['finAt' => $fin, 'aZero' => $classe['chrono_a_zero'] ?: 'terminer'],
+                     'dit' => ($d > 0 ? '+' : '−') . abs(intdiv($d, 60)) . ' min.']);
+        }
         $minutes = (int) ($body['minutes'] ?? 0);
         if ($minutes <= 0) {
             db()->prepare('UPDATE classes SET chrono_fin = NULL, chrono_a_zero = NULL WHERE id = ?')

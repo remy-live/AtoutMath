@@ -16816,3 +16816,35 @@ Mesuré (tools/sondeCourseEtEncourager.mjs, pour MultiKart puis le Sprint), prof
 - la fin dit le résultat ; 0 erreur, 0 fenêtre native.
 Le Défi lancé prend toute la largeur avec l'interrupteur (sonde jetable). Son classement s'affiche dès les premières réponses ; ce point n'a pas été remesuré ici, faute d'élève qui réponde dans la sonde.
 Épreuves : tests/encouragerEnJeu.test.mjs. Deux ont été vues tomber : sans la garde, le mot repart dans la fenêtre cachée ; sans la règle, le « Fermer » projeté perd son style. La seconde ne gardait d'abord rien (elle ne cherchait que le nom de la règle) et a été resserrée.
+
+## 233. Le compte à rebours et le mot au tableau en grand — 18 décembre
+
+> « et pour les outils ? » — maquette B retenue : « Les outils qui occupent la classe plusieurs minutes — le chrono, le tableau — prennent la même grande place, avec le même interrupteur. » — « oui » (troisième lot)
+
+Dernier des trois lots du direct en mode jeu.
+
+**Le compte à rebours en grand.** Dès qu'il est lancé, le direct bascule dessus :
+- des chiffres de 11 rem, lisibles du fond de la salle ;
+- « À zéro, la classe se met en pause. » ou « … la séance se termine. » ;
+- quatre gestes : −1 min, +1 min, ■ Arrêter, 📺 Projeter en plein écran ;
+- l'interrupteur « ⏱ Chrono ⇄ 👥 Élèves » ramène la liste ; un nouveau compte à rebours rouvre sur le chrono ;
+- à zéro ou à l'arrêt, la liste revient seule.
+
+**« +1 min » et « −1 min » déplacent l'instant de fin**, ils ne relancent rien. Relancer « 4 min » à 3 min 24 aurait volé 24 secondes à la classe, ou lui en aurait donné. Au serveur, un geste nouveau (`ajouter`), refusé si aucun chrono ne tourne.
+
+**« Le mot au tableau » s'ouvre en grand**, comme les jeux. Le mot affiché s'y lit en très gros (« Affiché chez tous les élèves »), au-dessus de son réglage, et se projette aussi.
+
+**La projection** pose le cadre en plein écran, sur fond sombre. Les gestes du professeur disparaissent (la classe n'a pas à lire « Arrêter »). Il ne reste, discret, en haut à droite, que « ✕ Quitter le plein écran ».
+
+**Deux défauts trouvés en route :**
+- le panneau du chrono disait toujours « puis on termine », même pour un compte à rebours qui met la classe en pause : il lisait un champ que le serveur n'envoie pas (`quoi` au lieu de `aZero`) ;
+- après « +1 min » ou « Arrêter », l'écran attendait le battement suivant (jusqu'à 10 s) pour l'apprendre. Mesuré avant : 295 s, puis 293, puis 292 après deux clics, et le chrono restait affiché après « Arrêter ». L'écran prend maintenant la réponse du serveur tout de suite.
+
+Mesuré (tools/sondeChronoEtTableauEnGrand.mjs, à 1440 px puis à 390 px), avec un élève connecté :
+- lancement de 5 min « puis on s'arrête » : le direct bascule, « 04:59 », « À zéro, la classe se met en pause. », le petit panneau dit « puis on s'arrête » ;
+- +1 min puis −1 min : 299 s → 357 s → 296 s ;
+- l'élève lit le même compte à rebours (04:56) ;
+- « 👥 Élèves » ramène la liste, « ⏱ Chrono » le chrono ; « Arrêter » rend la liste et retire l'interrupteur ;
+- « Le mot au tableau » ouvert prend 1388 px sur 1440 ; le mot affiché se lit en grand ; la projection met le cadre en plein écran ;
+- 0 erreur, 0 fenêtre native, aux deux largeurs.
+Épreuves : tests/chronoEnGrand.test.mjs, dont deux vues tomber (sans la réponse prise tout de suite ; avec l'ancien champ `quoi`), et deux vérifications de plus dans testApi.php (+1 min déplace la fin d'une minute ; on n'allonge pas un chrono écoulé).

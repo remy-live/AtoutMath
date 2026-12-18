@@ -54,7 +54,9 @@ test('LE SERVEUR DONNE AU PROFESSEUR CHAQUE JOUEUR (équipe, points, âge du bat
 test('LE DIRECT BASCULE : interrupteur aiguillé, scène « jeu », jeux sur toute la largeur', () => {
     const ec = lire('js/ui/espaceClasses.js');
     assert.match(ec, /closest\([^)]*\[data-scene\]/, 'le crochet doit être aiguillé');
-    assert.match(ec, /if \(scene === 'jeu' \|\| scene === 'fin' \|\| scene === 'jeux'\)/);
+    // TOUTE SCÈNE AUTRE QUE LA LISTE prend la grande place : jeu, fin, jeux
+    // ouverts, puis le chrono et le tableau (remarque 233).
+    assert.match(ec, /if \(scene !== 'eleves'\) \{\s*return `<div class="ec-direct dir dir--scene-jeu">/);
     assert.match(ec, /`scene:\$\{sceneDuDirect\(\)\}:\$\{decrochesDuJeu\(\)\}`/, 'la scène entre dans la signature du bandeau');
     const css = readFileSync(new URL('../css/ui.css', import.meta.url), 'utf8');
     assert.match(css, /\.ec-direct\.dir\.dir--scene-jeu > \.ec-pilote \{ display: contents; \}/);

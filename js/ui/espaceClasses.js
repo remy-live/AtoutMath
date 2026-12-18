@@ -82,7 +82,7 @@ import {
     lesReglages, reglerUnExercice, reglerPourDesEleves, annulerUnReglage, estEnLigne, depuis, fermerHorsSeance,
     lesConnexions,
     accorderLaCalculatrice, retirerLaCalculatrice,
-    imposerLaSeance, lancerLeChrono, arreterLeChrono, lancerLeDefi, lancerUnJeuDeClasse,
+    imposerLaSeance, lancerLeChrono, arreterLeChrono, allongerLeChrono, lancerLeDefi, lancerUnJeuDeClasse,
     ouvrirLeProfil, ouvrirLesProfils, reglerLeRetourDuProfil, tempsMajore,
     auServeur, reglagesDuSite,
     lesSignalements, photoDuSignalement, classerSignalement, effacerSignalement,
@@ -1466,11 +1466,12 @@ function directHtml() {
     // prend toute la largeur, sous le suivi pendant une partie (on règle et
     // l'on arrête en dessous de ce qu'on regarde), seul avant la partie.
     const scene = sceneDuDirect();
-    if (scene === 'jeu' || scene === 'fin' || scene === 'jeux') {
+    if (scene !== 'eleves') {
         return `<div class="ec-direct dir dir--scene-jeu">
         ${pilote}
         <div class="ec-direct-haut">${alarmeHtml(eleves, maintenant)}</div>
-        <div class="ec-rangs ec-rangs--jeu">${scene === 'jeu' ? suiviHtml() : scene === 'fin' ? finDeJeuHtml() : ''}</div>
+        <div class="ec-rangs ec-rangs--jeu">${scene === 'jeu' ? suiviHtml() : scene === 'fin' ? finDeJeuHtml()
+            : scene === 'chrono' ? chronoEnGrandHtml() : scene === 'outil' ? tableauEnGrandHtml(info) : ''}</div>
         </div>`;
     }
     return `<div class="ec-direct dir${enTuiles ? ' ec-direct--tuiles' : ''}${avecPanneau ? ' dir--panneau' : ''}">
@@ -4939,7 +4940,35 @@ function sceneDuDirect() {
     // pilotage prennent toute la largeur. Rémy : « jeu de classe quand ça
     // s'ouvre ça n'occupe pas tout l'écran comme on avait dit ? »
     if (jeuxOuverts() && vue.scene !== 'eleves') return 'jeux';
+    // LE COMPTE À REBOURS EN GRAND (lot 3). Il occupe la classe plusieurs
+    // minutes : le direct bascule dessus, et l'interrupteur ramène la liste.
+    // Un NOUVEAU compte à rebours remet le choix à zéro, comme une partie.
+    const ch = vue.direct && vue.direct.chrono;
+    if (chronoQuiTourne(ch)) {
+        if (vue.sceneChrono !== classe) { vue.sceneChrono = classe; vue.scene = null; }
+        if (vue.scene !== 'eleves') return 'chrono';
+    } else if (vue.sceneChrono === classe) { vue.sceneChrono = null; vue.scene = null; }
+    // « LE MOT AU TABLEAU » OUVERT prend la même grande place que les jeux.
+    if (vue.outil === 'tableau' && vue.scene !== 'eleves') return 'outil';
     return 'eleves';
+}
+
+/**
+ * LE CHRONO QUE LE SERVEUR VIENT DE RENDRE, PRIS TOUT DE SUITE. Sans lui,
+ * l'écran attendait le battement suivant : « +1 min » ne changeait rien
+ * pendant dix secondes, et « Arrêter » laissait tourner les chiffres —
+ * mesuré : 295 s, puis 293 s, puis 292 s après deux clics.
+ */
+function prendreLeChrono(r) {
+    if (vue.direct && r && 'chrono' in r) vue.direct.chrono = r.chrono;
+}
+
+/** Ce que montrerait la grande scène si l'on ne regardait pas la liste. */
+function grandeScene() {
+    const j = vue.direct && vue.direct.jeu;
+    if ((j && JEUX_SUIVIS.includes(j.type)) || vue.finDeJeu || jeuxOuverts()) return 'jeu';
+    if (chronoQuiTourne(vue.direct && vue.direct.chrono)) return 'chrono';
+    return vue.outil === 'tableau' ? 'outil' : '';
 }
 
 /** Le panneau ouvert est-il celui des jeux de classe (la galerie, ou le pilotage d'un jeu) ? */
@@ -4962,13 +4991,14 @@ function decrochesDuJeu() {
 /** L'interrupteur « 🎮 Jeu ⇄ 👥 Élèves », dans le bandeau, tant qu'il y a une partie (ou son résultat). */
 function basculeDeSceneHtml() {
     const scene = sceneDuDirect();
-    const j = vue.direct && vue.direct.jeu;
-    if (!(j && JEUX_SUIVIS.includes(j.type)) && scene !== 'fin' && !vue.finDeJeu && !jeuxOuverts()) return '';
-    const n = decrochesDuJeu();
-    const surJeu = scene === 'jeu' || scene === 'fin' || scene === 'jeux';
+    const grande = grandeScene();
+    if (!grande) return '';
+    const n = grande === 'jeu' ? decrochesDuJeu() : 0;
+    const surJeu = scene !== 'eleves';
+    const nom = { jeu: '🎮 Jeu', chrono: '⏱ Chrono', outil: '📋 Tableau' }[grande];
     return `<span class="dsj-bascule" role="group" aria-label="Ce que montre le direct">
         <button type="button" class="dsj-bascule-btn${surJeu ? ' dsj-bascule-btn--on' : ''}" data-scene="jeu"
-                aria-pressed="${surJeu}">🎮 Jeu</button>
+                aria-pressed="${surJeu}">${nom}</button>
         <button type="button" class="dsj-bascule-btn${surJeu ? '' : ' dsj-bascule-btn--on'}" data-scene="eleves"
                 aria-pressed="${!surJeu}">👥 Élèves${n ? `<i class="dsj-pastille" title="${n} élève(s) ont décroché de la partie">${n}</i>` : ''}</button>
     </span>`;
@@ -5032,6 +5062,38 @@ function courseHtml(j, s) {
             <span class="dsj-cl-t">${esc(c.mesure)}</span>
         </div>`).join('') : '<div class="dsj-vide">Personne encore.</div>'}
     </div>`;
+}
+
+/**
+ * LE COMPTE À REBOURS EN GRAND (maquette B, retenue). Lisible du fond de la
+ * salle quand on le projette ; les chiffres portent `ec-chrono-reste`, et le
+ * tic-tac les fait donc avancer à la seconde comme les deux autres.
+ */
+function chronoEnGrandHtml() {
+    const ch = vue.direct && vue.direct.chrono;
+    if (!chronoQuiTourne(ch)) return '';
+    const reste = resteDuChrono(ch);
+    return `<div class="dgr-chrono">
+        <b class="dgr-chiffres ec-chrono-reste${reste <= 60 ? ' ec-chrono-reste--court' : ''}" role="timer" aria-live="off">${enMinutes(reste)}</b>
+        <div class="dgr-dit">À zéro, ${ch.aZero === 'pause' ? 'la classe se met en pause' : 'la séance se termine'}.</div>
+        <div class="dgr-gestes">
+            <button type="button" class="dgr-btn" data-chrono-plus="-60">−1 min</button>
+            <button type="button" class="dgr-btn" data-chrono-plus="60">+1 min</button>
+            <button type="button" class="dgr-btn dgr-btn--stop" data-chrono-off>■ Arrêter</button>
+            <button type="button" class="dgr-btn" data-chrono-projeter>📺 Projeter en plein écran</button>
+        </div>
+        <p class="dgr-eleves">👀 Chez les élèves : le même compte à rebours en haut de l'écran, sans rien cacher de leur question.</p>
+    </div>`;
+}
+
+/** « LE MOT AU TABLEAU » EN GRAND : ce que lisent les élèves, au-dessus de son réglage. */
+function tableauEnGrandHtml(info) {
+    const mot = String((info && info.notice) || '').trim();
+    return mot ? `<div class="dgr-tableau">
+        <span class="dgr-tableau-eti">Affiché chez tous les élèves</span>
+        <p class="dgr-tableau-mot">${afficherEnColonnes(mot)}</p>
+        <button type="button" class="dgr-btn" data-chrono-projeter>📺 Projeter en plein écran</button>
+    </div>` : '<div class="dsj-attente">Rien d\'affiché au tableau pour l\'instant : écrivez le mot ci-dessous, puis « Afficher ».</div>';
 }
 
 /** Le résultat de la partie qui vient de finir. */
@@ -5516,7 +5578,7 @@ function outilChrono(info, ch, enCours, defiCourt) {
                 ${enCours ? `
                 <b class="ec-chrono-reste${resteDuChrono(ch) <= 60 ? ' ec-chrono-reste--court' : ''}"
                    role="timer" aria-live="off">${enMinutes(resteDuChrono(ch))}</b>
-                <span class="ec-pilote-mot-liant">${ch.quoi === 'pause'
+                <span class="ec-pilote-mot-liant">${ch.aZero === 'pause'
                     ? 'puis on s\'arrête' : 'puis on termine'}</span>
                 <button type="button" class="ec-pilote-btn ec-pilote-btn--actif"
                         data-chrono-off>Arrêter</button>
@@ -6081,7 +6143,7 @@ async function brancher(e, redessiner) {
         + '[data-seance-ajouter], [data-seance-retirer], [data-bac-jeux],'
         + '[data-retirer], [data-ecarter], [data-codes-communs], [data-codes-chacun],'
         + '[data-imprimer], [data-billet], [data-consigne], [data-consigne-off], [data-mot-classe],'
-        + '[data-scene], [data-encourager],'
+        + '[data-scene], [data-encourager], [data-chrono-plus], [data-chrono-projeter],'
         + '[data-mot-eleve], [data-indice-eleve], [data-pause], [data-pause-classe], [data-tout-ouvrir], [data-renommer], [data-vider], [data-supprimer],'
         + '[data-nouveau-prof], [data-retirer-prof], [data-saut], [data-retire],'
         + '[data-profs], [data-reessayer], [data-poste], [data-mur-postes],'
@@ -6271,7 +6333,7 @@ async function brancher(e, redessiner) {
         if (d.vifChoix) vue.vifChoix = d.vifChoix;
         const ouvre = carte || vue.outil !== d.outil;
         vue.outil = ouvre ? d.outil : null;
-        if (ouvre && jeuxOuverts()) vue.scene = null; // les jeux s'ouvrent en grand (remarque 231)
+        if (ouvre && (jeuxOuverts() || d.outil === 'tableau')) vue.scene = null; // en grand (231, 232)
         redessiner();
         // ET SUR UN TÉLÉPHONE, ON VA VOIR CE QU'ON VIENT D'OUVRIR.
         //
@@ -6998,12 +7060,27 @@ async function brancher(e, redessiner) {
         // sept minutes devait les retaper à chaque fois, et ne pouvait pas
         // relire ce qu'il venait de lancer.
         if (min > 0) vue.chronoMin = min;
-        await fait(lancerLeChrono(vue.classe.id, min, quoi));
+        await fait(lancerLeChrono(vue.classe.id, min, quoi), prendreLeChrono);
         return;
     }
 
     if (d.chronoOff !== undefined) {
-        await fait(arreterLeChrono(vue.classe.id));
+        await fait(arreterLeChrono(vue.classe.id), prendreLeChrono);
+        return;
+    }
+
+    if (d.chronoPlus !== undefined) {
+        await fait(allongerLeChrono(vue.classe.id, Number(d.chronoPlus) || 0), prendreLeChrono);
+        return;
+    }
+
+    // LE PLEIN ÉCRAN SE POSE SUR LE CADRE, PAS SUR LE CHRONO : le battement
+    // réécrit le contenu de `.ec-rangs` toutes les dix secondes, et un élément
+    // remplacé sort du plein écran sans prévenir.
+    if (d.chronoProjeter !== undefined) {
+        const cadre = el.closest('.ec-rangs');
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else if (cadre && cadre.requestFullscreen) cadre.requestFullscreen().catch(() => showToast('Le plein écran est refusé par ce navigateur.', 'error'));
         return;
     }
 
