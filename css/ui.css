@@ -8218,6 +8218,47 @@ body.mobile-view #zone-classe.ec-defile .clt-ligne .ec-onglets {
     padding: 10px 14px; border-radius: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-weight: 700;
 }
 .dsj-lien { border: 0; background: none; padding: 0; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+
+/* LA COURSE (MultiKart, Sprint) : UN CLASSEMENT, PAS DEUX ÉQUIPES. Chaque ligne
+   porte sa piste : on voit d'un coup d'œil qui est devant et qui traîne, sans
+   lire un nombre. Les arrivés passent en vert et restent en tête, rangés par
+   temps. */
+.dsj-course { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.dsj-course-tete { padding: 12px 16px; background: #1e1b4b; color: #ffffff; font-weight: 800; }
+.dsj-cl {
+    display: grid; grid-template-columns: 2.4em minmax(6em, 14em) 1fr auto; align-items: center; gap: 12px;
+    padding: 9px 16px; border-top: 1px solid var(--border); cursor: pointer; color: var(--text-main);
+}
+@media (hover: hover) { .dsj-cl:hover { background: var(--bg-hover); } }
+.dsj-cl--arrive { background: #f0fdf4; color: #14532d; }
+.dsj-cl-r { text-align: center; font-weight: 900; font-variant-numeric: tabular-nums; }
+.dsj-cl-piste { height: 10px; border-radius: 999px; background: var(--bg-hover); border: 1px solid var(--border); overflow: hidden; }
+.dsj-cl-piste i { display: block; height: 100%; background: #6366f1; }
+.dsj-cl--arrive .dsj-cl-piste i { background: #16a34a; }
+.dsj-cl-t { min-width: 5ch; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* LA BULLE « ENCOURAGER ». Posée dans <body> en position fixe, au-dessus du
+   direct : le battement réécrit le suivi toutes les dix secondes, et une bulle
+   posée dedans disparaîtrait pendant qu'on écrit. Couleurs écrites en dur, comme
+   l'alerte : elle doit se lire sur n'importe quel thème. */
+.dsj-bulle {
+    position: fixed; z-index: 10040; width: min(340px, calc(100vw - 16px));
+    display: flex; flex-direction: column; gap: 10px; padding: 14px;
+    background: #ffffff; color: #1e1b4b; border: 1px solid #c7d2fe; border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(30, 27, 75, .25);
+}
+.dsj-bulle-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 1.05rem; }
+.dsj-bulle-x { border: 0; background: none; font-size: 1.4rem; line-height: 1; cursor: pointer; color: #64748b; padding: 2px 6px; }
+.dsj-bulle-dit { margin: 0; font-size: .85rem; color: #475569; }
+.dsj-bulle-vite { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.dsj-bulle-mot {
+    border: 1px solid #c7d2fe; background: #eef2ff; color: #1e1b4b; border-radius: 10px;
+    padding: 8px; font: inherit; font-size: .88rem; font-weight: 700; text-align: left; cursor: pointer;
+}
+@media (hover: hover) { .dsj-bulle-mot:hover { background: #e0e7ff; } }
+.dsj-bulle-ecrire { display: flex; gap: 6px; }
+.dsj-bulle-champ { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; color: #0f172a; background: #ffffff; }
+.dsj-bulle-envoyer { border: 0; border-radius: 10px; padding: 8px 14px; background: #4f46e5; color: #ffffff; font: inherit; font-weight: 800; cursor: pointer; }
 @media (max-width: 760px) {
     .dsj-equipes { grid-template-columns: 1fr; }
     .dsj-vs { order: -1; }

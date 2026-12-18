@@ -458,6 +458,14 @@ function montrerLesMots(liste) {
     }
     if (motOuvert || document.getElementById('mot-du-prof')) return;   // il y en a déjà un
 
+    // PENDANT UN JEU DE CLASSE, LE MOT S'AFFICHE DANS LE JEU. Rémy, 18 décembre :
+    // « si je clique sur un élève, je peux l'encourager ». La fenêtre ordinaire
+    // (z-index 10050) s'ouvrirait SOUS le voile du jeu (2147479000) : l'élève ne
+    // la verrait qu'après la partie, quand « Allez, tu peux ! » ne veut plus
+    // rien dire. La pastille de sortie est commune à tous les jeux de classe :
+    // c'est elle qui dit qu'on joue.
+    if (document.querySelector('[data-jdc-sortie]')) { motDansLeJeu(mot); return; }
+
     const corps = document.createElement('div');
     corps.id = 'mot-du-prof';
     corps.className = 'mot-du-prof';
@@ -490,6 +498,32 @@ function montrerLesMots(liste) {
             // affichera le suivant s'il y en a un.
         };
     }
+}
+
+/** Les mots déjà montrés dans un jeu, le temps que `direLu` revienne. */
+const motsMontresEnJeu = new Set();
+
+/**
+ * UN BANDEAU QUI N'ARRÊTE PAS LE JEU. Pas de « J'ai lu » à toucher en pleine
+ * course : il s'efface seul au bout de six secondes, ou au toucher. Le mot est
+ * marqué lu tout de suite — il a été montré, au-dessus de tout, et la console
+ * du professeur le dit sans attendre la fin de la partie.
+ */
+function motDansLeJeu(mot) {
+    if (motsMontresEnJeu.has(mot.id)) return;
+    motsMontresEnJeu.add(mot.id);
+    const b = document.createElement('div');
+    b.className = 'mdj-bandeau';
+    b.setAttribute('role', 'status');
+    b.setAttribute('data-mot-en-jeu', '');
+    b.innerHTML = '<span class="mdj-qui"></span><span class="mdj-texte"></span>';
+    b.querySelector('.mdj-qui').textContent = mot.scope === 'class' ? 'Ton professeur, à la classe' : 'Ton professeur';
+    b.querySelector('.mdj-texte').textContent = mot.body;
+    document.body.appendChild(b);
+    const partir = () => { b.classList.add('mdj-bandeau--part'); setTimeout(() => b.remove(), 400); };
+    b.addEventListener('pointerdown', partir);
+    setTimeout(partir, 6000);
+    direLu([mot.id]).catch(() => {}).finally(() => setTimeout(() => motsMontresEnJeu.delete(mot.id), 30000));
 }
 
 /* ------------------------------------------------------------- Les indices */

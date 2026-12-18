@@ -20158,6 +20158,15 @@ body.visite-en-cours .modal-overlay > * {
    racine d'ombre ; ici, la place, le bouton pour sortir et l'écran de fin
    quand le professeur arrête la course. */
 .sdc-voile { position: fixed; inset: 0; z-index: 2147479000; background: #090d16; }
+/* LE « FERMER » DE LA VUE PROJETÉE DU PROFESSEUR (sprintProjeteUI.js).
+   Retirée par erreur avec le bouton de l'élève (remarque 229), alors que la
+   projection s'en sert encore : le bouton restait là, nu, sans place ni
+   couleur. Remise en remarque 232, en haut à gauche, lisible au tableau. */
+.sdc-quitter {
+    position: absolute; left: 10px; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 2;
+    min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 2px solid rgba(255,255,255,.55);
+    background: rgba(9,13,22,.85); color: #ffffff; font: 800 .95rem/1.1 inherit; cursor: pointer;
+}
 .sdc-scene, .sdc-hote { position: absolute; inset: 0; }
 /* LA SORTIE COMMUNE DES JEUX DE CLASSE (js/ui/sortieDuJeu.js). Rémy : « je
    n'ai pas vu le bouton quitter la course, peut-être trop discret ». L'ancien
@@ -20173,6 +20182,25 @@ body.visite-en-cours .modal-overlay > * {
 /* À MI-HAUTEUR pour le Sprint : en bas, elle recouvrait les touches 6 et 7
    du pavé au téléphone (mesuré à 390 px) ; en haut, la carte du calcul. */
 .jdc-sortie--milieu { top: 46%; }
+/* LE MOT DU PROFESSEUR PENDANT UN JEU DE CLASSE (seanceDistanteUI.js) :
+   au-dessus du voile de jeu, en bas, là où il ne couvre ni le score ni la
+   pastille de sortie. */
+.mdj-bandeau {
+    position: fixed; z-index: 2147479600; left: 50%; transform: translateX(-50%);
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100% - 24px));
+    display: flex; flex-direction: column; gap: 2px; padding: 12px 18px; box-sizing: border-box;
+    border-radius: 18px; background: #ffffff; color: #1e1b4b; border: 3px solid #6366f1;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: mdj-arrive .35s ease-out;
+    transition: opacity .35s, transform .35s;
+}
+.mdj-qui { font-size: .78rem; font-weight: 800; color: #4f46e5; text-transform: uppercase; letter-spacing: .04em; }
+.mdj-texte { font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere; }
+.mdj-bandeau--part { opacity: 0; transform: translate(-50%, 12px); }
+/* LE SPRINT A SES SCORES EN BAS (mesuré : le bandeau couvrait « 1 | 0 ») :
+   on le pose dans le ciel, sous la question. */
+body:has(.sdc-voile) .mdj-bandeau { bottom: auto; top: 26%; }
+@keyframes mdj-arrive { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .mdj-bandeau { animation: none; transition: none; } }
 .jdc-sortie-btn {
     min-height: 44px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
     border: 2px solid #ef4444; background: #ffffff; color: #b91c1c;

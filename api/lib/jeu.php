@@ -499,7 +499,7 @@ function resumeDuJeu(array $classe): ?array
     foreach ($monde['pions'] as $pion) {
         $parId[(string) $pion['id']] = $pion;
     }
-    $s = db()->prepare('SELECT student_id, points, malus, temps, x, maj FROM jeu_pions
+    $s = db()->prepare('SELECT student_id, points, malus, temps, x, y, maj FROM jeu_pions
                          WHERE class_id = ? AND jeu_debut = ?');
     $s->execute([$classe['id'], $debut]);
     $liste = [];
@@ -517,6 +517,8 @@ function resumeDuJeu(array $classe): ?array
             'malus' => (int) $l['malus'],
             'temps' => (int) $l['temps'],
             'x' => ((int) $l['x']) / 1000,
+            // MULTIKART RANGE SA DISTANCE DANS `y` (multiKart.js, `kartVersLeFil`).
+            'y' => ((int) $l['y']) / 1000,
             'age' => max(0, $maintenant - (int) $l['maj']),
         ];
     }

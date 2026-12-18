@@ -275,7 +275,7 @@ import { compteEnPoints } from './defiUI.js';
 import { monterLaLigueProf, titreDeLOnglet } from './ligueProfUI.js';
 
 import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
-import { suiviEnEquipes, JEUX_SUIVIS, direQuiMene, direLeResultat } from '../core/suiviDuJeu.js';
+import { suiviDuJeu, JEUX_SUIVIS, direQuiMene, direLeResultat } from '../core/suiviDuJeu.js';
 /**
  * LE NOM DE L'EXERCICE, PAS SON IDENTIFIANT.
  *
@@ -4921,7 +4921,7 @@ function sceneDuDirect() {
         // UNE NOUVELLE PARTIE REMET LE CHOIX À ZÉRO : avoir choisi la liste
         // pendant la précédente ne doit pas cacher celle-ci.
         if (vue.scenePartie !== `${classe}:${j.debut}`) { vue.scenePartie = `${classe}:${j.debut}`; vue.scene = null; }
-        vue.dernierSuivi = { classe, suivi: suiviEnEquipes(j) };
+        vue.dernierSuivi = { classe, suivi: suiviDuJeu(j) };
         vue.finDeJeu = null;
         return vue.scene === 'eleves' ? 'eleves' : 'jeu';
     }
@@ -4944,13 +4944,18 @@ function sceneDuDirect() {
 
 /** Le panneau ouvert est-il celui des jeux de classe (la galerie, ou le pilotage d'un jeu) ? */
 function jeuxOuverts() {
-    return vue.outil === 'jeux' || JEUX_DE_CLASSE.some(j => j.outil === vue.outil);
+    // LE DÉFI QUI TOURNE OUVRE SON PANNEAU TOUT SEUL (barrePiloteHtml) : il
+    // prend alors la grande place lui aussi, avec son classement, ses duels
+    // ou son arbre (remarque 232).
+    const defiSeul = (vue.outil === undefined || vue.outil === null)
+        && !!(vue.direct && vue.direct.defi && !vue.direct.defi.fini);
+    return defiSeul || vue.outil === 'jeux' || JEUX_DE_CLASSE.some(j => j.outil === vue.outil);
 }
 
 /** Combien d'élèves ont décroché de la partie en cours (la pastille de « 👥 Élèves »). */
 function decrochesDuJeu() {
     const j = vue.direct && vue.direct.jeu;
-    const s = j ? suiviEnEquipes(j) : null;
+    const s = j ? suiviDuJeu(j) : null;
     return s ? s.decroches.length : 0;
 }
 
@@ -4972,8 +4977,9 @@ function basculeDeSceneHtml() {
 /** Le suivi en deux équipes, sur toute la largeur. */
 function suiviHtml() {
     const j = vue.direct && vue.direct.jeu;
-    const s = j ? suiviEnEquipes(j) : null;
+    const s = j ? suiviDuJeu(j) : null;
     if (!s) return '';
+    if (s.forme === 'course') return courseHtml(j, s);
     const alerte = s.decroches.length ? `<div class="dsj-alerte" role="status">⚠ <span>${s.decroches.map(x =>
         `<b>${esc(x.prenom)}</b>`).join(', ')} ${s.decroches.length > 1 ? 'ne jouent plus' : 'ne joue plus'} depuis
         ${Math.max(...s.decroches.map(x => x.age))} s : page fermée, onglet quitté ou réseau perdu.</span></div>` : '';
@@ -4984,7 +4990,7 @@ function suiviHtml() {
     const equipe = (e, i) => `<div class="dsj-eq dsj-eq--${i}">
         <div class="dsj-eq-tete"><b>${esc(e.nom)} · ${e.joueurs.length}</b><span class="dsj-eq-score">${e.score}</span></div>
         ${e.joueurs.length ? e.joueurs.map(x => `<div class="dsj-ligne${x.decroche ? ' dsj-ligne--decroche' : ''}"
-                data-fiche="${esc(x.id)}" role="button" tabindex="0">
+                ${attributsEncourager(x, 'equipes', `${x.points} point${x.points > 1 ? 's' : ''}${x.decroche ? ` · rien depuis ${x.age} s` : ''}.`)}>
             <span class="dsj-pt${x.decroche ? ' dsj-pt--off' : ''}" aria-hidden="true"></span>
             <span class="dsj-n">${esc(x.prenom)}</span>
             ${x.decroche ? `<span class="dsj-tag">⏸ ${x.age} s</span>` : ''}
@@ -4997,6 +5003,34 @@ function suiviHtml() {
         <div class="dsj-vs">contre<div class="dsj-barre" aria-hidden="true"><i style="width:${partBleus}%"></i></div>
             <div class="dsj-mene">${esc(direQuiMene(s))}</div></div>
         ${equipe(s.equipes[1], 1)}
+    </div>`;
+}
+
+/**
+ * CE QUE PORTE UNE LIGNE POUR OUVRIR LA BULLE « ENCOURAGER » (remarque 232).
+ * Rémy : « si je clique sur un élève, je peux l'encourager ».
+ */
+function attributsEncourager(x, forme, dit) {
+    return `data-encourager="${esc(x.id)}" data-prenom="${esc(x.prenom)}" data-forme="${forme}"
+        data-dit="${esc(dit)}" data-etat="${esc(JSON.stringify({ decroche: !!x.decroche, arrive: !!x.arrive, premier: x.rang === 1 }))}"
+        role="button" tabindex="0" title="Encourager ${esc(x.prenom)}"`;
+}
+
+/** LE SUIVI D'UNE COURSE (MultiKart, Sprint) : le classement vivant, chacun sur sa piste. */
+function courseHtml(j, s) {
+    const alerte = s.decroches.length ? `<div class="dsj-alerte" role="status">⚠ <span>${s.decroches.map(x =>
+        `<b>${esc(x.prenom)}</b>`).join(', ')} ${s.decroches.length > 1 ? 'ne courent plus' : 'ne court plus'} : page fermée, onglet quitté ou réseau perdu.</span></div>` : '';
+    const attente = j.avant > 0 ? `<div class="dsj-attente">Départ dans <b>${j.avant} s</b> : chaque coureur apparaît à son premier battement.</div>` : '';
+    const medaille = (c) => c.arrive && c.rang <= 3 ? ['🥇', '🥈', '🥉'][c.rang - 1] : (c.arrive ? '🏁' : String(c.rang));
+    return `${alerte}${attente}<div class="dsj-course">
+        <div class="dsj-course-tete">${s.arrives} arrivé${s.arrives > 1 ? 's' : ''} sur ${s.coureurs.length}</div>
+        ${s.coureurs.length ? s.coureurs.map(c => `<div class="dsj-cl${c.arrive ? ' dsj-cl--arrive' : ''}${c.decroche ? ' dsj-ligne--decroche' : ''}"
+                ${attributsEncourager(c, 'course', `${c.arrive ? `Arrivé${c.rang <= 3 ? `, ${c.rang}e` : ''} en ${c.mesure}` : `${c.mesure} · ${c.rang}e sur ${s.coureurs.length}`}${c.decroche ? ` · rien depuis ${c.age} s` : ''}.`)}>
+            <span class="dsj-cl-r">${medaille(c)}</span>
+            <span class="dsj-n">${esc(c.prenom)}</span>
+            <span class="dsj-cl-piste" aria-hidden="true"><i style="width:${Math.round(c.part * 100)}%"></i></span>
+            <span class="dsj-cl-t">${esc(c.mesure)}</span>
+        </div>`).join('') : '<div class="dsj-vide">Personne encore.</div>'}
     </div>`;
 }
 
@@ -6047,7 +6081,7 @@ async function brancher(e, redessiner) {
         + '[data-seance-ajouter], [data-seance-retirer], [data-bac-jeux],'
         + '[data-retirer], [data-ecarter], [data-codes-communs], [data-codes-chacun],'
         + '[data-imprimer], [data-billet], [data-consigne], [data-consigne-off], [data-mot-classe],'
-        + '[data-scene],'
+        + '[data-scene], [data-encourager],'
         + '[data-mot-eleve], [data-indice-eleve], [data-pause], [data-pause-classe], [data-tout-ouvrir], [data-renommer], [data-vider], [data-supprimer],'
         + '[data-nouveau-prof], [data-retirer-prof], [data-saut], [data-retire],'
         + '[data-profs], [data-reessayer], [data-poste], [data-mur-postes],'
@@ -6263,6 +6297,16 @@ async function brancher(e, redessiner) {
     // pour la même raison que l'ordre des rangs : changer de forme ne demande
     // rien au serveur, et un redessin complet effacerait le mot que le
     // professeur est peut-être en train d'écrire dans la barre.
+    // LA BULLE « ENCOURAGER » (remarque 232) : un mot à cet élève, sans
+    // quitter le suivi. Elle vit dans <body> (voir bulleEncourager.js).
+    if (d.encourager !== undefined) {
+        const { ouvrirLaBulle } = await import('./bulleEncourager.js');
+        let etat = {};
+        try { etat = JSON.parse(d.etat || '{}'); } catch (err) { etat = {}; }
+        ouvrirLaBulle(el, { classId: vue.classe && vue.classe.id, id: d.encourager, prenom: d.prenom || '', forme: d.forme || 'equipes', etat, dit: d.dit || '' });
+        return;
+    }
+
     // 🎮 JEU ⇄ 👥 ÉLÈVES (remarque 231). Revenir à la liste pendant le résultat
     // d'une partie finie, c'est aussi dire « j'ai lu » : il ne revient pas.
     if (d.scene !== undefined) {

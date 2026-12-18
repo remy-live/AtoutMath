@@ -16781,3 +16781,38 @@ Une alerte rouge était illisible (le rouge « danger » du thème est plein) : 
 - toutes les cartes de la galerie ont la même taille (le Défi prenait toute une rangée) : 263 × 235 px chacune à 1440 px, 161 px de large à 390 px ;
 - **La Ligue** a sa carte (emblème 🏆, « Des duels quand on veut, pendant des semaines »), qui ouvre son panneau comme les autres jeux ; elle reste aussi dans « Outils ».
 Deux anciennes épreuves lisaient une fenêtre de caractères que l'ajout débordait : l'une a vu son texte raccourci, l'autre sa borne portée de 2 400 à 3 000 caractères (elle le prévoit).
+
+## 232. Les courses suivies dans le direct, et un mot d'encouragement qui arrive dans le jeu — 18 décembre
+
+> « si je clique sur un élève, je peux l'encourager » — « et toujours la possibilité de voir la course en grand, le sprint etc » — « oui » (deuxième lot)
+
+Deuxième des trois lots du direct en mode jeu.
+
+**MultiKart et le Sprint ont leur suivi**, comme le Plateau et Star :
+- un classement vivant : chaque coureur sur sa piste, sa place, ses mètres (Sprint) ou son pourcentage du circuit (MultiKart) ;
+- les arrivés passent en vert, en tête, rangés par temps, avec 🥇🥈🥉 ;
+- un coureur qui ne bat plus depuis 15 s est nommé dans l'alerte ; un arrivé, qui ne bat plus parce qu'il a fini, ne l'est pas ;
+- à la fin, « Lucas gagne la course, en 38,4 s » et le podium, ou « Course terminée, personne à l'arrivée ».
+
+**Le Défi qui tourne prend lui aussi toute la place**, avec son classement, ses duels ou son arbre, et l'interrupteur « 🎮 Jeu ⇄ 👥 Élèves ».
+
+**La bulle « Encourager ».** Un clic sur un élève (dans une équipe ou dans une course) ouvre une bulle à côté de son nom :
+- ce qu'il fait (« 73 m · 1er sur 4 », « rien depuis 29 s ») ;
+- quatre mots tout faits qui changent avec la situation : « 💪 Allez, tu peux ! » pendant la course, « 🏆 Bravo, champion ! » au premier arrivé, « 💪 Reviens dans la partie ! » à celui qui a décroché ;
+- ou une phrase à soi, et « Envoyer ».
+La bulle vit hors du suivi : le battement de dix secondes la laisse tranquille pendant qu'on écrit.
+
+**Côté élève, le mot s'affiche DANS le jeu.** La fenêtre ordinaire du mot s'ouvrait sous le voile du jeu, et l'élève ne l'aurait vue qu'après la partie. Pendant un jeu de classe, c'est maintenant un bandeau blanc « TON PROFESSEUR — 💪 Allez, tu peux ! », au-dessus de tout, qui ne met pas le jeu en pause. Il s'efface seul au bout de 6 s, ou au toucher. Le mot est marqué lu tout de suite. Dans le Sprint, il se pose sous la question, pour ne pas couvrir les scores.
+
+**Réparé au passage** : le bouton « Fermer » de la course projetée du Sprint avait perdu son style en remarque 229, en même temps que l'ancien bouton de l'élève. Il a retrouvé sa place en haut à gauche.
+
+Au serveur, le résumé du jeu donne aussi la distance de MultiKart, qui se range dans une autre colonne que celle du Sprint.
+
+Mesuré (tools/sondeCourseEtEncourager.mjs, pour MultiKart puis le Sprint), professeur et élève dans deux navigateurs :
+- le suivi de la course paraît (« 0 arrivé sur 1 · Bernard Tom · 1 % ») ;
+- un clic sur Tom ouvre la bulle ; « 💪 Allez, tu peux ! » part, « Mot envoyé à Bernard Tom. » ;
+- l'élève, dans son jeu, voit le bandeau en 5 s au plus, et c'est bien le bandeau qui est au premier plan (et non le voile du jeu) ;
+- aucune fenêtre « Message » cachée sous le jeu ;
+- la fin dit le résultat ; 0 erreur, 0 fenêtre native.
+Le Défi lancé prend toute la largeur avec l'interrupteur (sonde jetable). Son classement s'affiche dès les premières réponses ; ce point n'a pas été remesuré ici, faute d'élève qui réponde dans la sonde.
+Épreuves : tests/encouragerEnJeu.test.mjs. Deux ont été vues tomber : sans la garde, le mot repart dans la fenêtre cachée ; sans la règle, le « Fermer » projeté perd son style. La seconde ne gardait d'abord rien (elle ne cherchait que le nom de la règle) et a été resserrée.
