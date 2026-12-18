@@ -73,6 +73,6 @@ test('le professeur voit la partie : une route qui lit sans poser, et un spectat
     assert.match(ui, /if \(spectateur\) \{ moi\.id = '__professeur__'; moi\.x = -50; moi\.y = -50; \}/);
     assert.match(ui, /if \(!spectateur && !question && !jeSuisFige\)/);
     const ec = lire('js/ui/espaceClasses.js');
-    assert.match(ec, /\[data-plateau-voir\],'/, 'sans le crochet dans la liste, le bouton ne fait rien');
+    assert.match(ec, /\[data-plateau-voir\],/, 'sans le crochet dans la liste, le bouton ne fait rien');
     assert.match(ec, /spectateur: true,/);
 });

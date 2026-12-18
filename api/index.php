@@ -2248,7 +2248,9 @@ function handleTeacherClass(): void
         if (empty($r['ok'])) {
             fail(400, 'jeu', (string) ($r['dit'] ?? 'Jeu inconnu.'));
         }
-        respond($r + ['dit' => 'Jeu annoncé : départ dans 12 secondes.']);
+        respond($r + ['dit' => $type === 'lecon'
+            ? 'Tutoriel annoncé : il s\'ouvre sur les tablettes dans 12 secondes.'
+            : 'Jeu annoncé : départ dans 12 secondes.']);
     }
 
     if ($action === 'defi') {

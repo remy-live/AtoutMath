@@ -38,6 +38,7 @@ import { jeuDeClasse } from '../core/seanceDistante.js';
 import { ouvrirLeLien } from '../core/jeuDistant.js';
 import { monIdentifiantEleve } from '../core/sync.js';
 import { state } from '../core/state.js';
+import { poserLaSortie } from './sortieDuJeu.js';
 
 /** Les jeux que cet écran sait jouer en réseau, aujourd'hui. */
 // LE KART EST LE SECOND. Rémy, 1er décembre : « on pourrait jouer au multi kart
@@ -47,7 +48,7 @@ import { state } from '../core/state.js';
 // LE SPRINT NUMÉRIQUE EST LE QUATRIÈME. Rémy, 16 décembre, de son propre jeu :
 // « qu'on puisse courir en groupe et qu'on voie les joueurs » — voir
 // `lancerLeSprint`. Le premier jeu né sur le relais Cloudflare.
-const EN_RESEAU = ['plateau', 'kart', 'star', 'sprint'];
+const EN_RESEAU = ['plateau', 'kart', 'star', 'sprint', 'lecon'];
 
 const NOMS = {
     plateau: 'Le plateau des nombres',
@@ -56,7 +57,8 @@ const NOMS = {
     pluie: 'La pluie de nombres',
     kart: 'MultiKart — la course de la classe',
     star: 'Star Multi — la mission de la classe',
-    sprint: 'Sprint numérique — la course de la classe'
+    sprint: 'Sprint numérique — la course de la classe',
+    lecon: 'Le plateau des nombres — la leçon'
 };
 
 /**
@@ -76,6 +78,7 @@ const AIDES = {
     kart: 'Ton calcul sera écrit en haut — chacun a le sien. Place ton kart sous l\'arche de son résultat.',
     // LE SPRINT : tout le monde a LES MÊMES calculs, et c'est ce qu'il faut
     // savoir pour comprendre que celui de devant n'a pas eu plus facile.
+    lecon: 'Avant la partie, on t\'explique comment jouer. Seul, à ton rythme : fais chaque geste qu\'on te demande.',
     sprint: 'Tout le monde a les mêmes calculs. Une touche de 0 à 9 par calcul : juste, tu accélères ; faux, tu freines. Le premier à l\'arrivée gagne.'
 };
 
@@ -96,12 +99,20 @@ function regarder() {
         return;
     }
     const j = jeuDeClasse();
+    // LA LEÇON SE REFERME QUAND LE PROFESSEUR PASSE À AUTRE CHOSE : il
+    // l'arrête, ou il lance la vraie partie (un autre départ). Sans cela,
+    // `partie` resterait occupée par la leçon et le terrain ne s'ouvrirait
+    // jamais sur cette ardoise.
+    if (lecon && (!j || j.debut !== lecon.debut)) {
+        const l = lecon; lecon = null; l.fermer();
+    }
     if (!j) {
         // LE PROFESSEUR A ARRÊTÉ. L'écran se referme de lui-même : c'est ce
         // qu'il attend quand il appuie sur « Arrêter » devant la classe.
         quitterLAttente();
         return;
     }
+    if (lecon) return;
     if (partie || attente) return;
     if (!EN_RESEAU.includes(j.type)) return;
     if (dejaJoue(j.debut)) return;
@@ -156,7 +167,32 @@ function quitterLAttente() {
 
 /* ────────────────────────── OUVRIR LE TERRAIN ─────────────────────────── */
 
+/**
+ * LA LEÇON DU PLATEAU, ENVOYÉE PAR LE PROFESSEUR (remarque 228).
+ *
+ * C'est l'écran de l'étape « Le Plateau des Nombres » (plateauEntrainement.js),
+ * ouvert tel quel : la leçon en sept gestes, puis les huit manches seul. Aucun
+ * fil, aucun pion : la leçon ne demande rien au serveur, trente ardoises qui
+ * la suivent ne lui coûtent rien de plus que leur battement habituel.
+ */
+let lecon = null;
+
+async function ouvrirLaLecon(j) {
+    const r = j.reglages || {};
+    const { ouvrirLEntrainement } = await import('./plateauEntrainement.js');
+    // ENTRE-TEMPS, LE PROFESSEUR A PU PASSER À LA PARTIE : on n'ouvre pas une
+    // leçon qu'il vient de remplacer.
+    const neuf = jeuDeClasse();
+    if (!neuf || neuf.debut !== j.debut || lecon) return;
+    const ecran = ouvrirLEntrainement({ operation: r.operation === '+' ? '+' : '×', quoi: r.quoi || {}, graine: j.graine });
+    lecon = { debut: j.debut, fermer: () => ecran.fermer() };
+    // ET L'ÉLÈVE PEUT EN SORTIR, sans question : il n'y a rien à perdre.
+    poserLaSortie(ecran.element, () => { const l = lecon; lecon = null; if (l) l.fermer(); },
+        { mot: 'Quitter le tutoriel', sansQuestion: true });
+}
+
 async function lancer(j) {
+    if (j.type === 'lecon') return ouvrirLaLecon(j);
     if (j.type === 'kart') return lancerLaCourse(j);
     if (j.type === 'star') return lancerLEscadron(j);
     if (j.type === 'sprint') return lancerLeSprint(j);
@@ -200,6 +236,12 @@ async function lancer(j) {
             surLaFin: () => { if (fil) fil.fermer(); }
         });
         brancherLaSortie(partie, () => fermer());
+        // EN CLASSE, LA CROIX GRISE DU BANDEAU CÈDE LA PLACE À LA SORTIE
+        // COMMUNE (sortieDuJeu.js) : visible, et qui demande avant de sortir,
+        // puisqu'on ne revient pas dans la partie.
+        const croix = partie.element.querySelector('[data-sortir]');
+        if (croix) croix.remove();
+        poserLaSortie(partie.element, () => fermer(), { mot: 'Quitter la partie' });
         // ET ON LUI DONNE TOUT DE SUITE CE MONDE-LÀ : il porte déjà les
         // positions des autres et les nombres déjà pris. Attendre le battement
         // suivant, c'est une seconde de terrain faux.

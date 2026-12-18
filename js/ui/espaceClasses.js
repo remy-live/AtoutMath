@@ -5297,6 +5297,18 @@ function outilPlateau() {
                      lance — dans cet ordre, avec les mêmes déroulants. Deux
                      endroits séparés auraient fini par ne pas lancer ce qu'on
                      venait d'essayer. -->
+                <!-- LE TUTORIEL AUX TRENTE ARDOISES. Rémy : « tu me rajoutes
+                     juste une option lancer le tutoriel pour le jeu ». C'est la
+                     leçon pas à pas de l'étape du parcours (remarque 194),
+                     envoyée comme on lance une partie ; « Lancer à la classe »
+                     la remplace ensuite par la vraie partie. -->
+                ${jeuDeLaClasse('lecon') ? `
+                <button type="button" class="ec-pilote-btn" data-plateau-lecon-stop
+                        title="Refermer le tutoriel sur les tablettes"
+                        >■ Fermer le tutoriel</button>` : `
+                <button type="button" class="ec-pilote-btn" data-plateau-lecon
+                        title="Chaque élève suit, seul, la leçon pas à pas : la règle, « 7 × ? = 56 », puis huit manches sans chrono"
+                        >📘 Lancer le tutoriel</button>`}
                 <button type="button" class="ec-pilote-btn ec-pilote-btn--go"
                         data-plateau-go
                         title="Ouvrir le plateau sur les tablettes de toute la classe"
@@ -5309,6 +5321,9 @@ function outilPlateau() {
                         >■ Arrêter</button>` : ''}
             </span>
             ${resumeDuJeuHtml('plateau')}
+            ${jeuDeLaClasse('lecon') ? `<span class="ec-pilote-dit ec-jeu-vivant">Tutoriel
+                ${jeuDeLaClasse('lecon').avant > 0 ? `annoncé — <b>il s'ouvre dans ${jeuDeLaClasse('lecon').avant} s</b>`
+                    : '<b>ouvert sur les tablettes</b>'}. « Lancer à la classe » le referme et ouvre la partie.</span>` : ''}
             <span class="ec-pilote-dit">En démo, les autres pions sont tenus par
                l'ordinateur&nbsp;: ils lisent le plateau avec les mêmes règles que
                vous et ne trichent pas. Flèches du clavier, ou la case voisine au
@@ -5908,7 +5923,7 @@ async function brancher(e, redessiner) {
         // `tools/defiEnManches.mjs`, qui a cliqué « Au tableau » sans qu'il se
         // passe quoi que ce soit — ni fenêtre, ni message, ni erreur.
         + '[data-defi-rejouer], [data-defi-tableau], [data-defi-mur], [data-plateau-demo],'
-        + '[data-plateau-go], [data-plateau-stop], [data-plateau-voir],'
+        + '[data-plateau-go], [data-plateau-stop], [data-plateau-voir], [data-plateau-lecon], [data-plateau-lecon-stop],'
         + '[data-kart-go], [data-kart-stop], [data-kart-projeter],'
         + '[data-star-go], [data-star-stop],'
         + '[data-sprint-go], [data-sprint-stop], [data-sprint-projeter],'
@@ -7774,6 +7789,22 @@ async function brancher(e, redessiner) {
         await fait(lancerUnJeuDeClasse(cid, 'star', Number(lu('[data-star-duree]', '180')) || 180, {
             tables, mode: lu('[data-star-mode]', 'mixed'), vitesse: lu('[data-star-vitesse]', 'pilote')
         }), null, 'Mission annoncée : décollage dans 12 secondes.');
+        return;
+    }
+
+    if (d.plateauLecon !== undefined || d.plateauLeconStop !== undefined) {
+        if (d.plateauLeconStop !== undefined) {
+            await fait(lancerUnJeuDeClasse(cid, 'lecon', 0));
+            return;
+        }
+        const zone = el.closest('.ec-pilote') || document;
+        const lu = (sel, defaut) => ((zone.querySelector(sel) || {}).value || defaut);
+        // DIX MINUTES, LE PLAFOND DU SERVEUR : la leçon prend trois à cinq
+        // minutes, et le professeur la referme en lançant la partie.
+        await fait(lancerUnJeuDeClasse(cid, 'lecon', 600, {
+            operation: lu('[data-plateau-op]', '×'),
+            quoi: filtreDuPlateau(lu('[data-plateau-quoi]', 'tout'))
+        }));
         return;
     }
 

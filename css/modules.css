@@ -20159,12 +20159,30 @@ body.visite-en-cours .modal-overlay > * {
    quand le professeur arrête la course. */
 .sdc-voile { position: fixed; inset: 0; z-index: 2147479000; background: #090d16; }
 .sdc-scene, .sdc-hote { position: absolute; inset: 0; }
-/* À GAUCHE, À MI-HAUTEUR : en bas, il recouvrait les touches 6 et 7
+/* LA SORTIE COMMUNE DES JEUX DE CLASSE (js/ui/sortieDuJeu.js). Rémy : « je
+   n'ai pas vu le bouton quitter la course, peut-être trop discret ». L'ancien
+   était gris sur fond de nuit, en petits caractères. Celle-ci est une
+   pastille BLANCHE à bord rouge : elle se voit sur tous les décors, de nuit
+   comme de jour, et la même dans chaque jeu. Une scène de jeu garde ses
+   couleurs quel que soit le thème : les teintes sont donc écrites ici. */
+.jdc-sortie {
+    position: absolute; z-index: 20; left: 10px;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 20px);
+}
+/* À MI-HAUTEUR pour le Sprint : en bas, elle recouvrait les touches 6 et 7
    du pavé au téléphone (mesuré à 390 px) ; en haut, la carte du calcul. */
-.sdc-quitter {
-    position: absolute; left: 10px; top: 46%; z-index: 2;
-    padding: 6px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25);
-    background: rgba(9,13,22,.8); color: #e2e8f0; font: 600 .85rem/1.2 inherit; cursor: pointer;
+.jdc-sortie--milieu { top: 46%; }
+.jdc-sortie-btn {
+    min-height: 44px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    border: 2px solid #ef4444; background: #ffffff; color: #b91c1c;
+    font: 800 1rem/1.1 inherit; box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+.jdc-sortie-btn--oui { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+.jdc-sortie-btn--non { border-color: #cbd5e1; color: #0f172a; }
+.jdc-sortie-question {
+    padding: 8px 12px; border-radius: 12px; background: rgba(15, 23, 42, .92);
+    color: #ffffff; font: 700 .95rem/1.25 inherit;
 }
 .sdc-fin {
     position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;

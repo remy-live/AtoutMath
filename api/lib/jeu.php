@@ -50,7 +50,14 @@
 // (en centaines de mètres, pour tenir dans la colonne), ses épreuves réussies
 // dans `points`, son temps d'arrivée dans `temps`. Les positions passent par
 // le relais Cloudflare (lib/relais.php) ; l'arrivée, elle, s'écrit ici.
-const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart', 'star', 'sprint'];
+// LA LEÇON DU PLATEAU N'EST PAS UN JEU, MAIS ELLE EMPRUNTE SON RAIL. Rémy,
+// 18 décembre : « si je lance le plateau tel quel, il n'y a pas
+// d'entraînement ». La leçon pas à pas existait (remarque 194), mais seulement
+// en étape de parcours. Le professeur l'envoie maintenant aux trente ardoises
+// comme il lance une partie ; chaque élève la suit seul, sans pion ni monde —
+// le serveur ne range rien de plus que le type et l'opération. Le « Lancer »
+// suivant la remplace par la vraie partie.
+const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart', 'star', 'sprint', 'lecon'];
 
 /** Les jeux qui sont des COURSES : un pion par élève, une arrivée, un classement. */
 const JEUX_DE_COURSE = ['kart', 'sprint'];

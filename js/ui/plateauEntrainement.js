@@ -432,6 +432,8 @@ export function ouvrirLEntrainement(o = {}) {
     else lecon[0]();
 
     return {
+        // Le voile, pour qu'un hôte y pose sa sortie (le tutoriel de classe).
+        element: voile,
         fermer() {
             for (const t of minuteurs) clearTimeout(t);
             minuteurs.clear();

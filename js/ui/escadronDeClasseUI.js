@@ -21,6 +21,7 @@
 // games/starMulti.js. Ce fichier ne fait qu'ouvrir l'écran et les relier.
 
 import { engineStarMulti } from '../games/starMulti.js';
+import { poserLaSortie } from './sortieDuJeu.js';
 
 /**
  * @param {Object} o
@@ -52,6 +53,9 @@ export function ouvrirLEscadronDeClasse(o = {}) {
         voile.remove();
         if (o.surLaFermeture) o.surLaFermeture();
     };
+    // Même manque que la course : aucune sortie avant le bilan. Voir sortieDuJeu.js.
+    // À MI-HAUTEUR : en haut à gauche, elle couvrait le nom de l'escadron.
+    poserLaSortie(voile, fermer, { mot: 'Quitter la mission', ou: 'milieu' });
 
     jeu = engineStarMulti(scene, false, {
         tables: Array.isArray(r.tables) ? r.tables : undefined,

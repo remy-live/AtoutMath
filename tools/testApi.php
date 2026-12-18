@@ -4401,6 +4401,14 @@ $jeuProf = fn (array $corps) => json('/teacher/class',
     array_merge(['classId' => $idDefi, 'action' => 'jeu'], $corps), $jetonNotre);
 $battre = fn (string $jeton, array $corps = []) => json('/jeu', $corps, $jeton);
 
+// LE TUTORIEL DU PLATEAU (remarque 228) emprunte le même rail : Rémy, « tu me
+// rajoutes juste une option lancer le tutoriel pour le jeu ».
+$r = $jeuProf(['jeu' => 'lecon', 'secondes' => 600, 'reglages' => ['operation' => '×']]);
+verifier('LE PROFESSEUR LANCE LE TUTORIEL DU PLATEAU, et le message le nomme',
+    ($r['json']['ok'] ?? false) === true && str_contains((string) ($r['json']['dit'] ?? ''), 'Tutoriel'), $r['brut']);
+$s = json('/session', [], $jetonZoe)['json']['session'] ?? [];
+verifier('L\'ÉLÈVE L\'APPREND À SON BATTEMENT', ($s['jeu']['type'] ?? '') === 'lecon', json_encode($s['jeu'] ?? null));
+
 $r = $jeuProf(['jeu' => 'plateau', 'secondes' => 120,
                'reglages' => ['operation' => '×', 'style' => 'question']]);
 verifier('LE PROFESSEUR LANCE UN JEU DE CLASSE', ($r['json']['ok'] ?? false) === true,

@@ -150,7 +150,7 @@ test('LA VEILLE N\'OUVRE QUE LES JEUX QU\'ELLE SAIT JOUER EN RÉSEAU', () => {
     //
     // LE SPRINT Y EST ENTRÉ LE 16 DÉCEMBRE, pour la raison du kart : sa suite
     // de calculs sort de la graine du serveur, la même pour tous.
-    assert.match(VEILLE, /const EN_RESEAU = \['plateau', 'kart', 'star', 'sprint'\]/,
+    assert.match(VEILLE, /const EN_RESEAU = \['plateau', 'kart', 'star', 'sprint', 'lecon'\]/,
         'la liste des jeux jouables en réseau doit être explicite');
     assert.match(VEILLE, /if \(!EN_RESEAU\.includes\(j\.type\)\) return/,
         'et un jeu absent de la liste ne doit rien ouvrir du tout');

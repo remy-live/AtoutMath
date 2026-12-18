@@ -98,7 +98,7 @@ test('SUR UN TÉLÉPHONE, LA FOCALE SUIT LA LARGEUR, et la barre du bas passe su
 
 test('LA MISSION DE CLASSE : le serveur la connaît, et rattrape les derniers points après la fin', () => {
     const jeu = lire('api/lib/jeu.php');
-    assert.match(jeu, /const JEUX_DE_CLASSE = \['plateau', 'chat', 'ruee', 'pluie', 'kart', 'star'(, 'sprint')?\];/);
+    assert.match(jeu, /const JEUX_DE_CLASSE = \['plateau', 'chat', 'ruee', 'pluie', 'kart', 'star'(, 'sprint')?(, 'lecon')?\];/);
     assert.match(jeu, /const JEUX_A_RATTRAPAGE = \['kart', 'star'(, 'sprint')?\];/);
     assert.match(jeu, /in_array\(\(\$classe\['jeu_type'\] \?\? ''\), JEUX_A_RATTRAPAGE, true\)/);
     assert.match(lire('api/index.php'), /'encore' => true, 'pions' => \$monde\['pions'\],\s*'scores' => \$monde\['scores'\],/,
@@ -107,7 +107,7 @@ test('LA MISSION DE CLASSE : le serveur la connaît, et rattrape les derniers po
 
 test('LA MISSION BAT COMME LA COURSE : une seconde avant le départ, quatre ensuite', () => {
     const ui = sansCommentaires(lire('js/ui/jeuDeClasseUI.js'));
-    assert.match(ui, /const EN_RESEAU = \['plateau', 'kart', 'star'(, 'sprint')?\];/);
+    assert.match(ui, /const EN_RESEAU = \['plateau', 'kart', 'star'(, 'sprint')?(, 'lecon')?\];/);
     const i = ui.indexOf('async function lancerLEscadron(j) {');
     const corps = ui.slice(i, ui.indexOf('\n}\n', i));
     assert.match(corps, /pasMs: \(\) => \(maPartie\.auDepart\(\) \? PAS_AUX_FEUX_MS : PAS_EN_COURSE_MS\)/);

@@ -26,6 +26,7 @@
 // chargement d'une tablette qui ne courra peut-être jamais.
 
 import { engineMultiKart } from '../games/multiKart.js';
+import { poserLaSortie } from './sortieDuJeu.js';
 
 /**
  * @param {object} o
@@ -56,6 +57,11 @@ export function ouvrirLaCourseDeClasse(o = {}) {
         voile.remove();
         if (o.surLaFermeture) o.surLaFermeture();
     };
+    // IL N'Y AVAIT AUCUNE SORTIE PENDANT LA COURSE (Rémy, 18 décembre : « on
+    // ne peut pas quitter la course ») : seul le bouton de l'écran de fin
+    // fermait le jeu. Voir sortieDuJeu.js.
+    // À MI-HAUTEUR : en haut à gauche, elle couvrait la place (« 1er sur 12 »).
+    poserLaSortie(voile, fermer, { mot: 'Quitter la course', ou: 'milieu' });
 
     jeu = engineMultiKart(scene, false, {
         seed: String(o.graine || 'classe'),

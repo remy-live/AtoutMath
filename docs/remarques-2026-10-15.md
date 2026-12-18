@@ -16691,3 +16691,41 @@ Mesuré au navigateur (tools/sondeEleveTest.mjs) :
 - après tout cela, la page rechargée est toujours celle du professeur ;
 - 0 erreur de page, 0 fenêtre native.
 API (tools/testApi.php) : billet, entrée, un seul par classe, ancien code refusé, absent de la liste, « test » au direct, refusé à un élève, remise à zéro.
+
+## 228. « Lancer le tutoriel » du Plateau, envoyé à toute la classe — 18 décembre
+
+> « ah d'accord par contre si je lance le plateau tel quel, il n'y a pas d'entraînement » — puis : « tu me rajoutes juste une option lancer le tutoriel pour le jeu ».
+
+La leçon pas à pas du Plateau (remarque 194) n'arrivait que par une étape de parcours. Lancée depuis **Jeux de classe**, la partie ouvrait directement le terrain.
+
+**Dans le pilotage du Plateau, un bouton « 📘 Lancer le tutoriel »**, à côté de « Lancer à la classe ». Il envoie à toutes les tablettes la même leçon que l'étape : la règle, « 7 × ? = 56 », la prise du 56 avec Léo, le 45 qu'on ne peut pas prendre, puis huit manches seul et sans chrono. Il prend l'opération et les tables réglées juste au-dessus.
+- Le tutoriel emprunte le rail des jeux de classe (type `lecon`) : chaque élève le suit seul, sans pion ni monde au serveur, donc sans aucune requête de plus que son battement habituel.
+- Pendant qu'il est ouvert, le pilotage le dit et propose « ■ Fermer le tutoriel ».
+- **« Lancer à la classe » referme le tutoriel** sur chaque tablette et ouvre la vraie partie.
+
+Mesuré (tools/sondeTutorielPlateau.mjs), professeur et élève dans deux navigateurs :
+- l'élève, entré par sa porte, reçoit la leçon (« Leçon 1 / 7 ») 9 à 10 s après le clic ;
+- le professeur voit « ■ Fermer le tutoriel » ;
+- « Lancer à la classe » : la partie s'ouvre chez l'élève 12 s plus tard, et la leçon a disparu ;
+- 0 erreur de page, 0 fenêtre native.
+Épreuves : tests/tutorielPlateau.test.mjs (vue tomber : sans la fermeture, la partie ne s'ouvrirait jamais), 2 vérifications de plus dans testApi.php.
+
+## 229. Quitter un jeu de classe : un bouton qu'on voit, dans chaque jeu — 18 décembre
+
+> « on ne peut pas quitter la course » — « non je n'ai pas vu le bouton quitter la course, peut-être trop discret » — « revérifie pour les jeux ».
+
+Revérifié écran par écran :
+- **Sprint** : un « Quitter la course » gris sur fond de nuit, en petits caractères. Il existait, personne ne le voyait.
+- **MultiKart** et **Star Multi** : **aucune sortie** pendant la partie. Seul le bouton de l'écran de fin fermait le jeu.
+- **Plateau** : une croix « × » grise dans le bandeau.
+- **Tutoriel du Plateau** (remarque 228) : aucune sortie.
+
+**Une seule sortie pour tous** (`js/ui/sortieDuJeu.js`) : une pastille blanche à bord rouge, « ✕ Quitter la course / la mission / la partie / le tutoriel », de 44 px de haut, au même endroit d'un jeu à l'autre. Elle est en haut à gauche, ou à mi-hauteur quand le haut est pris par le jeu (Sprint, MultiKart, Star).
+- **Elle demande avant de sortir** : « Tu ne pourras pas revenir dans cette partie. Quitter / Rester ». Une partie quittée ne se rouvre pas sur l'ardoise, et un doigt qui frôle le bouton en pleine course ne doit pas coûter la partie. Sans réponse, la question s'efface au bout de 6 s. Le tutoriel sort sans question : il n'y a rien à perdre.
+- La question se pose dans la pastille elle-même : la fenêtre de confirmation du site s'ouvrirait derrière le voile du jeu.
+
+Mesuré (tools/sondeSortieDesJeux.mjs), le professeur lance chaque jeu, l'élève entre par sa porte, à 1366 px puis à 390 px :
+- Plateau, tutoriel, MultiKart, Star, Sprint : la pastille se voit (rien ne la recouvre au centre), la question s'affiche, « Quitter » ferme le jeu, et il ne s'est pas rouvert 12 s plus tard ;
+- en haut à gauche, elle couvrait la place dans MultiKart et l'escadron dans Star : les deux passent à mi-hauteur ;
+- 0 erreur de page, 0 fenêtre native.
+Épreuve : tests/sortieDesJeux.test.mjs (vue tomber : MultiKart sans sa sortie).

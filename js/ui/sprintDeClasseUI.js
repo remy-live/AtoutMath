@@ -24,6 +24,7 @@
 
 import { STYLE_SPRINT, GABARIT_SPRINT, monterSprint } from '../games/sprintNumeriqueMoteur.js';
 import { classer } from '../games/sprintNumeriqueRegles.js';
+import { poserLaSortie } from './sortieDuJeu.js';
 
 const esc = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -77,7 +78,6 @@ export function ouvrirLeSprintDeClasse(o = {}) {
     voile.setAttribute('aria-modal', 'true');
     voile.setAttribute('aria-label', 'Sprint numérique, la course de la classe');
     voile.innerHTML = `<div class="sdc-scene"></div>
-        <button type="button" class="sdc-quitter" data-sdc-quitter>Quitter la course</button>
         <div class="sdc-fin" data-sdc-fin hidden></div>`;
     document.body.appendChild(voile);
     const hote = document.createElement('div');
@@ -126,7 +126,10 @@ export function ouvrirLeSprintDeClasse(o = {}) {
         voile.remove();
         if (o.surLaFermeture) o.surLaFermeture();
     };
-    voile.querySelector('[data-sdc-quitter]').onclick = fermer;
+    // LA SORTIE COMMUNE À TOUS LES JEUX DE CLASSE (sortieDuJeu.js). À
+    // mi-hauteur, comme l'ancienne : en bas elle couvrait les touches 6 et 7
+    // du pavé au téléphone, en haut la carte du calcul (mesuré à 390 px).
+    poserLaSortie(voile, fermer, { mot: 'Quitter la course', ou: 'milieu' });
 
     /** Le classement de la classe, moi compris, tel que je le connais. */
     const classement = () => classer([
