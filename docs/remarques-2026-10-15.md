@@ -16848,3 +16848,18 @@ Mesuré (tools/sondeChronoEtTableauEnGrand.mjs, à 1440 px puis à 390 px), avec
 - « Le mot au tableau » ouvert prend 1388 px sur 1440 ; le mot affiché se lit en grand ; la projection met le cadre en plein écran ;
 - 0 erreur, 0 fenêtre native, aux deux largeurs.
 Épreuves : tests/chronoEnGrand.test.mjs, dont deux vues tomber (sans la réponse prise tout de suite ; avec l'ancien champ `quoi`), et deux vérifications de plus dans testApi.php (+1 min déplace la fin d'une minute ; on n'allonge pas un chrono écoulé).
+
+## 234. Le mot ajouté au parcours se pose en haut — 18 décembre
+
+> « par contre le message dans l'éditeur de parcours est mal situé, je l'aimerais en haut »
+
+**Un clic sur « + un message » pose le mot en tête du parcours**, le curseur déjà dans son champ. Avant, il tombait à la fin, après le dernier exercice, c'est-à-dire là où l'élève a déjà fini. `tools/relireUneSeance.mjs` signalait justement « un mot resté en dernière position ». Le glisser, lui, pose toujours le mot à l'endroit où on le lâche, entre deux exercices.
+
+**Deux défauts vus en le mesurant :**
+- le bandeau comptait le mot comme un exercice : deux exercices et un mot s'annonçaient « 3 exercices ». Il dit maintenant « 2 exercices • 1 mot » ;
+- la durée estimée comptait le mot comme dix questions d'une notion inconnue : un mot vide faisait passer « 4 à 8 min » à « 6 à 15 min ». Les mots sont écartés de l'estimation, comme la relecture des séances le faisait déjà.
+
+Mesuré (tools/sondeMotEnHaut.mjs, avant puis après, par tools/avantApres.mjs) :
+- ordre : « Additions | Chasse au chiffre | mot » → « mot | Additions | Chasse au chiffre » ;
+- bandeau : « 3 exercices • 25 questions • ≈ 6 à 15 min » → « 2 exercices • 1 mot • 25 questions • ≈ 4 à 8 min ».
+Épreuve : tests/motEnHaut.test.mjs, vue tomber deux fois (mot posé à la fin ; durée qui compte le mot).

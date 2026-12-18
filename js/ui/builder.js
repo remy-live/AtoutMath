@@ -1001,7 +1001,10 @@ function initHistorique() {
  * qu'on a mis, celui-ci dit si ça passe.
  */
 function pastilleDuree(steps) {
-    const etapes = steps.map(s => {
+    // UN MOT NE DURE PAS DIX QUESTIONS. Il passait pour une « notion » inconnue
+    // de dix questions : un mot vide faisait passer « 4 à 8 min » à « 6 à 15 min »
+    // (mesuré, remarque 234). `tools/relireUneSeance.mjs` les écartait déjà.
+    const etapes = steps.filter(s => !estUnMessage(s)).map(s => {
         const exo = getExerciseById(s.exerciseId);
         return exo
             ? { exerciceId: exo.id, nature: natureDe(exo), questions: s.nbItems || 10 }
@@ -1111,7 +1114,12 @@ export function renderTeacherPath() {
         summary.innerHTML = '';
         if (steps.length) {
             const compte = document.createElement('span');
-            compte.textContent = `${steps.length} exercice${steps.length > 1 ? 's' : ''}`
+            // UN MOT N'EST PAS UN EXERCICE. Mesuré : deux exercices et un mot
+            // s'annonçaient « 3 exercices » (remarque 234).
+            const nbMots = steps.filter(estUnMessage).length;
+            const nbExos = steps.length - nbMots;
+            compte.textContent = `${nbExos} exercice${nbExos > 1 ? 's' : ''}`
+                + (nbMots ? ` • ${nbMots} mot${nbMots > 1 ? 's' : ''}` : '')
                 + ` • ${totalItems(state.currentPath)} questions • `;
             summary.appendChild(compte);
             summary.appendChild(pastilleDuree(steps));
@@ -2798,12 +2806,16 @@ function initToolbar() {
     // Rémy : « l'idéal est de pouvoir faire glisser en drag drop une ligne de
     // texte entre les exercices ». Le glisser POSE LE MOT À SA PLACE, ce qui
     // est le geste juste — un mot n'a de sens qu'entre deux exercices précis.
-    // Le clic reste, et ajoute à la fin : c'est ce qu'on veut quand on écrit
-    // un parcours de haut en bas, et c'est aussi la seule porte accessible au
-    // clavier et au doigt.
+    // LE CLIC POSE LE MOT EN HAUT DU PARCOURS. Rémy, 18 décembre : « le
+    // message dans l'éditeur de parcours est mal situé, je l'aimerais en
+    // haut ». Ajouté à la fin, il tombait APRÈS le dernier exercice, là où
+    // l'élève a déjà fini — `tools/relireUneSeance.mjs` signalait justement
+    // « un mot resté en dernière position ». Un mot sert d'abord à dire ce
+    // qu'on va faire ; ailleurs, on le glisse. Le clic reste la seule porte
+    // accessible au clavier et au doigt.
     const btnMot = document.getElementById('btn-ajouter-mot');
     if (btnMot) {
-        btnMot.onclick = () => ajouterUnMot();
+        btnMot.onclick = () => ajouterUnMot(0);
         btnMot.draggable = true;
         btnMot.ondragstart = (e) => {
             e.dataTransfer.setData('text/mot', '1');
