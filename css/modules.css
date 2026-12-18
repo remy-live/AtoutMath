@@ -20179,6 +20179,8 @@ body.visite-en-cours .modal-overlay > * {
     font: 800 1rem/1.1 inherit; box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
 }
 .jdc-sortie-btn--oui { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+/* La partie finie : on ne quitte plus, on REPREND son travail (remarque 230). */
+.jdc-sortie-btn--fini { background: #059669; color: #ffffff; border-color: #059669; }
 .jdc-sortie-btn--non { border-color: #cbd5e1; color: #0f172a; }
 .jdc-sortie-question {
     padding: 8px 12px; border-radius: 12px; background: rgba(15, 23, 42, .92);

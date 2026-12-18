@@ -202,6 +202,7 @@ async function lancer(j) {
     // télécharger le plateau. C'est la règle du dépôt pour tous les jeux.
     const { ouvrirLePlateau, brancherLaSortie } = await import('./plateauUI.js');
     const monId = monIdentifiantEleve();
+    let sortiePlateau = null;
 
     // ── ON OUVRE LE FIL D'ABORD, ET LE TERRAIN À SA PREMIÈRE RÉPONSE ──────
     //
@@ -241,7 +242,7 @@ async function lancer(j) {
         // puisqu'on ne revient pas dans la partie.
         const croix = partie.element.querySelector('[data-sortir]');
         if (croix) croix.remove();
-        poserLaSortie(partie.element, () => fermer(), { mot: 'Quitter la partie' });
+        sortiePlateau = poserLaSortie(partie.element, () => fermer(), { mot: 'Quitter la partie' });
         // ET ON LUI DONNE TOUT DE SUITE CE MONDE-LÀ : il porte déjà les
         // positions des autres et les nombres déjà pris. Attendre le battement
         // suivant, c'est une seconde de terrain faux.
@@ -269,6 +270,7 @@ async function lancer(j) {
             if (!monde.jeu) {
                 if (fil) { fil.fermer(); fil = null; }
                 if (partie) partie.terminer();
+                if (sortiePlateau) sortiePlateau.finir();
                 return;
             }
             if (!partie) ouvrir(monde); else partie.recevoirLeMonde(monde);

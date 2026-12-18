@@ -129,7 +129,7 @@ export function ouvrirLeSprintDeClasse(o = {}) {
     // LA SORTIE COMMUNE À TOUS LES JEUX DE CLASSE (sortieDuJeu.js). À
     // mi-hauteur, comme l'ancienne : en bas elle couvrait les touches 6 et 7
     // du pavé au téléphone, en haut la carte du calcul (mesuré à 390 px).
-    poserLaSortie(voile, fermer, { mot: 'Quitter la course', ou: 'milieu' });
+    const sortie = poserLaSortie(voile, fermer, { mot: 'Quitter la course', ou: 'milieu' });
 
     /** Le classement de la classe, moi compris, tel que je le connais. */
     const classement = () => classer([
@@ -179,6 +179,7 @@ export function ouvrirLeSprintDeClasse(o = {}) {
         /** LE PROFESSEUR A ARRÊTÉ, OU LE TEMPS EST TOMBÉ : on arrête de courir, et l'on dit le classement. */
         terminer: () => {
             if (ferme) return;
+            sortie.finir();
             try { jeu.arreter(); } catch (e) { /* déjà arrêté */ }
             const fin = voile.querySelector('[data-sdc-fin]');
             const liste = classement();

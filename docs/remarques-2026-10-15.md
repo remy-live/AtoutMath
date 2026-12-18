@@ -16729,3 +16729,19 @@ Mesuré (tools/sondeSortieDesJeux.mjs), le professeur lance chaque jeu, l'élèv
 - en haut à gauche, elle couvrait la place dans MultiKart et l'escadron dans Star : les deux passent à mi-hauteur ;
 - 0 erreur de page, 0 fenêtre native.
 Épreuve : tests/sortieDesJeux.test.mjs (vue tomber : MultiKart sans sa sortie).
+
+## 230. Après un jeu de classe, l'élève reprend là où il en était — 18 décembre
+
+> « quand on fait un jeu de classe, il faut que l'élève reprenne à l'endroit dans l'exercice »
+
+Mesuré d'abord (tools/sondeJeuPendantExercice.mjs) : un élève à la question 3 sur 10, le professeur lance le Plateau, l'élève joue, le professeur arrête.
+- **La question l'attendait déjà** : « 3 / 10 », la même question, avant et après. Le jeu se pose par-dessus l'exercice sans le fermer.
+- **Mais son chrono, lui, tournait sous le jeu** : 35 s avant l'annonce, 22 s à l'ouverture, et il continuait de descendre pendant la partie. Une question chronométrée aurait été comptée fausse pendant que l'élève jouait.
+- **Et l'écran de fin ne proposait que « ✕ Quitter la partie »**, qui demandait encore « Tu ne pourras pas revenir » d'une partie terminée.
+
+Corrigé :
+- **Le chrono de l'exercice s'arrête** tant qu'un jeu de classe est à l'écran, et pendant les douze secondes du compte à rebours qui l'annonce. Il repart quand l'élève revient.
+- **La partie finie, la sortie devient « ✓ Reprendre mon travail »** (verte, sans question), dans le Plateau, MultiKart, Star et le Sprint.
+
+Remesuré : chrono à 35 s avant, 29 s à l'ouverture du jeu (les quelques secondes où la tablette ne sait pas encore qu'un jeu arrive, l'élève travaille encore), puis 29 s huit secondes plus tard ; après le jeu, la même question « 3 / 10 », et le chrono repart (25 s, puis 22 s) ; 0 erreur.
+Épreuve : tests/repriseApresJeu.test.mjs (vue tomber : sans la garde, le chrono décompte).

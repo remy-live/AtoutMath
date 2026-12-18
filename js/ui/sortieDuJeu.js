@@ -36,14 +36,16 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
  * @param {boolean} [o.sansQuestion] le tutoriel : rien à perdre, on sort tout de suite
  */
 export function poserLaSortie(hote, quitter, o = {}) {
-    const mot = o.mot || 'Quitter la partie';
+    let mot = o.mot || 'Quitter la partie';
+    let sansQuestion = !!o.sansQuestion;
+    let fini = false;
     const el = document.createElement('div');
     el.className = `jdc-sortie${o.ou === 'milieu' ? ' jdc-sortie--milieu' : ''}`;
     el.dataset.jdcSortie = '';
     let minuteur = null;
     const repos = () => {
         clearTimeout(minuteur);
-        el.innerHTML = `<button type="button" class="jdc-sortie-btn" data-jdc-quitter>✕ ${esc(mot)}</button>`;
+        el.innerHTML = `<button type="button" class="jdc-sortie-btn${fini ? ' jdc-sortie-btn--fini' : ''}" data-jdc-quitter>${fini ? '✓' : '✕'} ${esc(mot)}</button>`;
     };
     const demander = () => {
         el.innerHTML = `<span class="jdc-sortie-question">Tu ne pourras pas revenir dans cette partie.</span>
@@ -56,7 +58,7 @@ export function poserLaSortie(hote, quitter, o = {}) {
     };
     el.addEventListener('click', (e) => {
         if (e.target.closest('[data-jdc-quitter]')) {
-            if (o.sansQuestion) { clearTimeout(minuteur); quitter(); } else demander();
+            if (sansQuestion) { clearTimeout(minuteur); quitter(); } else demander();
         } else if (e.target.closest('[data-jdc-oui]')) {
             clearTimeout(minuteur);
             quitter();
@@ -71,5 +73,20 @@ export function poserLaSortie(hote, quitter, o = {}) {
     }
     repos();
     hote.appendChild(el);
-    return el;
+    return {
+        el,
+        /**
+         * LA PARTIE EST FINIE : la sortie ne demande plus rien. Mesuré avant
+         * (remarque 230) : à l'écran de fin du Plateau, le seul bouton était
+         * « ✕ Quitter la partie », qui demandait encore « Tu ne pourras pas
+         * revenir » — une partie terminée. Elle dit maintenant où l'on va.
+         */
+        finir(nouveau = 'Reprendre mon travail') {
+            if (fini) return;
+            fini = true;
+            sansQuestion = true;
+            mot = nouveau;
+            repos();
+        }
+    };
 }

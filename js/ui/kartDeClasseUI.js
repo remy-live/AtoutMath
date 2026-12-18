@@ -61,7 +61,7 @@ export function ouvrirLaCourseDeClasse(o = {}) {
     // ne peut pas quitter la course ») : seul le bouton de l'écran de fin
     // fermait le jeu. Voir sortieDuJeu.js.
     // À MI-HAUTEUR : en haut à gauche, elle couvrait la place (« 1er sur 12 »).
-    poserLaSortie(voile, fermer, { mot: 'Quitter la course', ou: 'milieu' });
+    const sortie = poserLaSortie(voile, fermer, { mot: 'Quitter la course', ou: 'milieu' });
 
     jeu = engineMultiKart(scene, false, {
         seed: String(o.graine || 'classe'),
@@ -81,7 +81,7 @@ export function ouvrirLaCourseDeClasse(o = {}) {
         // L'heure du feu vert, dans l'horloge d'ici — voir `jeuDeClasseUI`.
         partirA: (ms) => jeu.partirA(ms),
         recevoirLeMonde: (monde) => jeu.recevoirLeMonde(monde),
-        terminer: () => jeu.finDeLaClasse(),
+        terminer: () => { sortie.finir(); jeu.finDeLaClasse(); },
         fermer
     };
 }

@@ -55,7 +55,7 @@ export function ouvrirLEscadronDeClasse(o = {}) {
     };
     // Même manque que la course : aucune sortie avant le bilan. Voir sortieDuJeu.js.
     // À MI-HAUTEUR : en haut à gauche, elle couvrait le nom de l'escadron.
-    poserLaSortie(voile, fermer, { mot: 'Quitter la mission', ou: 'milieu' });
+    const sortie = poserLaSortie(voile, fermer, { mot: 'Quitter la mission', ou: 'milieu' });
 
     jeu = engineStarMulti(scene, false, {
         tables: Array.isArray(r.tables) ? r.tables : undefined,
@@ -70,7 +70,7 @@ export function ouvrirLEscadronDeClasse(o = {}) {
         partirA: (ms) => jeu.partirA(ms),
         finirA: (ms) => jeu.finirA(ms),
         recevoirLeMonde: (monde) => jeu.recevoirLeMonde(monde),
-        terminer: () => jeu.finDeLaClasse(),
+        terminer: () => { sortie.finir(); jeu.finDeLaClasse(); },
         fermer
     };
 }

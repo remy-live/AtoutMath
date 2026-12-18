@@ -2905,6 +2905,17 @@ export class Runner {
         this.paintTimer(seconds);
 
         this.timerInterval = setInterval(() => {
+            // UN JEU DE CLASSE PAR-DESSUS, ET LE CHRONO S'ARRÊTE. Rémy : « quand
+            // on fait un jeu de classe, il faut que l'élève reprenne à
+            // l'endroit dans l'exercice ». La question l'attend sous le jeu
+            // (mesuré : « 3 / 10 », la même question, avant et après) ; son
+            // temps doit l'attendre aussi. Le signe est la sortie commune des
+            // jeux de classe (sortieDuJeu.js), posée tant que le jeu est à
+            // l'écran : pas d'état à tenir, rien à oublier de remettre. ET LE
+            // COMPTE À REBOURS QUI L'ANNONCE (`.jdc-voile`) : douze secondes
+            // qu'on lui prenait avant même que le jeu s'ouvre (mesuré : 35 s
+            // avant l'annonce, 22 s à l'ouverture du jeu).
+            if (document.querySelector('[data-jdc-sortie], .jdc-voile')) return;
             this.timeLeft--;
             this.paintTimer(seconds);
             if (this.timeLeft <= 0) {
