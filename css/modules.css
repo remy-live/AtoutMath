@@ -22495,6 +22495,55 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
 .prep-mot-poignee { opacity: .6; font-size: 1.05rem; line-height: 1; }
 @media (hover: hover) { .toolbar-icon-btn.prep-mot-btn:hover { background: #fef3c7; transform: none; } }
 
+/* LA LIGNE DU MOT, SIMPLE (maquette 2B, 19 décembre) : un champ, ou son rendu
+   hors du champ, et « ✎ Mise en forme ». */
+.path-mot-zone { flex: 1; min-width: 0; display: flex; }
+.path-mot-zone .path-mot-texte[hidden], .path-mot-rendu[hidden] { display: none; }
+.path-mot-rendu {
+    flex: 1; min-width: 0; padding: 2px 6px; border: 1px solid transparent; border-radius: 6px;
+    cursor: text; line-height: 1.6; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.path-mot-rendu p { display: inline; margin: 0; }
+.path-mot-rendu p + p::before { content: ' · '; color: var(--text-soft); }
+.path-mot-rendu-titre { margin-right: 8px; }
+@media (hover: hover) { .path-mot-rendu:hover { border-color: var(--border); } }
+.path-mot-forme {
+    flex: 0 0 auto; align-self: flex-start; height: 32px; padding: 0 10px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg-panel); color: var(--primary-texte); font-family: inherit; font-weight: 700; font-size: .85rem;
+    white-space: nowrap;
+}
+@media (hover: hover) { .path-mot-forme:hover { background: color-mix(in srgb, var(--primary) 8%, var(--bg-panel)); } }
+
+/* AU TÉLÉPHONE, LE ✎ SEUL : mesuré à 390 px, le bouton entier ne laissait
+   au texte que « Aujo… ». */
+@media (max-width: 600px) { .path-mot-forme-txt { display: none; } }
+
+/* LA FENÊTRE « METTRE EN FORME LE MESSAGE » (js/ui/builder.js, ouvrirLaMiseEnForme). */
+.pmf-fen { display: flex; flex-direction: column; gap: 12px; }
+.pmf-titre, .pmf-zone {
+    font: inherit; color: var(--text-main); background: var(--bg-panel);
+    border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px; width: 100%;
+}
+.pmf-titre { font-weight: 700; }
+.pmf-zone { resize: vertical; min-height: 160px; line-height: 1.5; }
+.pmf-titre:focus, .pmf-zone:focus { outline: none; border-color: var(--primary); }
+.pmf-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pmf-ecrire { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pmf-eleve { border: 1px solid #fed7aa; border-radius: 14px; padding: 14px; background: #fff7ed; color: #1e1b4b; min-width: 0; }
+.pmf-eleve-eti { font-weight: 800; margin-bottom: 8px; }
+.pmf-rendu-titre { display: block; font-size: 1.1rem; margin-bottom: 6px; }
+.pmf-rendu p { margin: 0 0 8px; line-height: 1.5; }
+.pmf-vide { color: #94a3b8; font-style: italic; }
+.pmf-decompte {
+    display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 10px;
+    background: #e2e8f0; color: #64748b; font-weight: 800;
+}
+.pmf-pied { display: flex; justify-content: flex-end; gap: 10px; }
+.pmf-annuler, .pmf-ok { padding: 9px 16px; border-radius: 10px; font-family: inherit; font-weight: 800; font-size: .95rem; cursor: pointer; }
+.pmf-annuler { border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); }
+.pmf-ok { border: none; background: var(--primary); color: #fff; }
+@media (max-width: 720px) { .pmf-deux { grid-template-columns: 1fr; } }
+
 /* LE FANTÔME DU MESSAGE pendant qu'on le glisse : la place exacte où il
    tombera, dans les couleurs du bouton (js/ui/builder.js, poserLeFantomeDuMot). */
 .pmf-fantome {

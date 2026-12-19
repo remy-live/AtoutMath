@@ -15,10 +15,11 @@
 import { exercices, getExerciseById, paramSchemaOf, estNotable } from '../data/catalog.js';
 import { state } from '../core/state.js';
 import { barreHtml, brancherLaBarre as brancherLaBarreDEcriture } from './barreEcriture.js';
+import { dureeDeLecture } from './decompteLecture.js';
 import { accueilDe } from '../core/accueilSeance.js';
 import { makePath, makeStep, formeImposee, makeMessage, estUnMessage, normalizePath, totalItems, memeContenu }
     from '../core/path.js';
-import { TITRE_MAX, LONGUEUR_MAX, inviteDuMot } from '../core/messageEtape.js';
+import { TITRE_MAX, LONGUEUR_MAX, inviteDuMot, messageEnHtml } from '../core/messageEtape.js';
 import { resolvePolicy, isEvaluation, describePolicy, MODES, politiqueDUneSeanceNeuve } from '../core/policy.js';
 import { poserLeBandeauDesOutils, basculerLeBandeauDesOutils } from './bandeauOutils.js';
 import { communDe, appliquerAuxEtapes } from '../core/reglagesGroupes.js';
@@ -2086,17 +2087,14 @@ function stepRow(step, index, policy) {
         row.innerHTML = `<div class="path-mot-ligne">
             <span class="path-step-grip" aria-hidden="true">☰</span>
             <span class="path-mot-marque" aria-hidden="true">💬</span>
-            <div class="path-mot-champs">
-                <input class="path-mot-titre" type="text" maxlength="${TITRE_MAX}"
-                       placeholder="Titre (facultatif)"
-                       aria-label="Titre du mot, facultatif"
-                       value="${escapeHtml(m.titre || '')}">
-                ${barreHtml()}
-                <textarea class="path-mot-texte" rows="1" maxlength="${LONGUEUR_MAX}"
-                          placeholder="${escapeHtml(inviteDuChampMot(step))}"
-                          aria-label="Le texte du mot">${escapeHtml(m.texte || '')}</textarea>
-                <div class="bec-apercu" hidden></div>
+            <div class="path-mot-zone">
+                <input class="path-mot-texte" type="text" maxlength="${LONGUEUR_MAX}"
+                       placeholder="${escapeHtml(inviteDuChampMot(step))}"
+                       aria-label="Le texte du mot"
+                       value="${escapeHtml(m.texte || '')}">
+                <div class="path-mot-rendu" hidden title="Cliquer pour modifier"></div>
             </div>
+            <button type="button" class="path-mot-forme" data-mot-forme title="Mise en forme" aria-label="Mise en forme">✎<span class="path-mot-forme-txt"> Mise en forme</span></button>
         </div>`;
 
         // LA POIGNÉE PORTE LE GLISSER, PAS LA LIGNE — et c'est une nécessité,
@@ -2140,47 +2138,73 @@ function stepRow(step, index, policy) {
         // sous les doigts reprendrait le champ à zéro, curseur compris.
         // `renderTeacherPath` est rappelé au DÉPART du champ, quand le reste de
         // l'écran — le résumé, les numéros — a besoin de suivre.
-        const champs = row.querySelectorAll('.path-mot-titre, .path-mot-texte');
+        // UNE SIMPLE LIGNE ; LA MISE EN FORME S'OUVRE À PART.
+        //
+        // Rémy, 19 décembre, devant la ligne qui portait en permanence titre,
+        // barre, champ et aperçu : « je pense que pour tout ce qui est mise en
+        // forme il faut ouvrir qqch non ? là une simple ligne c'est bien » —
+        // puis, sur la maquette : « 2B, sinon ligne simple ». La ligne garde
+        // donc un seul champ, et « ✎ Mise en forme » ouvre une fenêtre
+        // (`ouvrirLaMiseEnForme`). Ce n'est pas la fenêtre d'écriture d'avant
+        // (« hyper vieillot ») : on n'est jamais obligé d'y passer, le texte
+        // s'écrit toujours ici.
+        //
+        // DEUX DÉCISIONS PLUS ANCIENNES TIENNENT TOUJOURS : on ne redessine
+        // pas la liste à chaque frappe (le champ repartirait à zéro, curseur
+        // compris), ni au départ du champ (MESURÉ : le clic qui visait un autre
+        // champ tombait sur un élément déjà détaché). Un mot ne change ni le
+        // barème ni le rang des autres étapes : rien d'autre n'a à suivre.
+        const champ = row.querySelector('.path-mot-texte');
+        const rendu = row.querySelector('.path-mot-rendu');
+        const actuel = () => (state.currentPath.steps.find(s => s.stepId === step.stepId) || step).message || {};
         const lire = () => {
             const i = state.currentPath.steps.findIndex(s => s.stepId === step.stepId);
             if (i === -1) return;
-            state.currentPath.steps[i] = makeMessage({
-                titre: row.querySelector('.path-mot-titre').value,
-                texte: row.querySelector('.path-mot-texte').value
-            }, { stepId: step.stepId });
+            // LE TITRE N'EST PLUS DANS LA LIGNE : on garde celui qui est posé.
+            state.currentPath.steps[i] = makeMessage(
+                { titre: actuel().titre || '', texte: champ.value }, { stepId: step.stepId });
             autoSavePath();
         };
-        champs.forEach((c) => {
-            // Le clic dans un champ ne doit pas être pris pour un clic sur la
-            // ligne — qui, lui, sélectionne l'étape.
-            c.onclick = (e) => e.stopPropagation();
-            c.oninput = lire;
-        });
-        // LA BARRE D'ÉCRITURE (remarque 235) : elle écrit dans le champ puis
-        // émet `input`, donc `lire` enregistre aussi ce qu'elle a posé.
-        brancherLaBarreDEcriture(row.querySelector('.bec-barre'), row.querySelector('.path-mot-texte'), row.querySelector('.bec-apercu'));
-        // ON NE REDESSINE PAS LA LISTE EN QUITTANT LE CHAMP, et c'est une
-        // correction, pas une économie.
-        //
-        // MESURÉ : avec un `renderTeacherPath()` au départ du champ, passer du
-        // titre au texte d'un clic perdait le clic. Le départ du titre
-        // refabrique la ligne, donc le `textarea` que le doigt visait est
-        // DÉTACHÉ avant que le clic n'y arrive : le curseur n'allait nulle
-        // part, et il fallait cliquer une seconde fois. La sonde l'a vu en
-        // perdant le titre ; un professeur l'aurait vu en le retapant.
-        //
-        // ET CE REDESSIN NE SERVAIT À RIEN. Il était là pour que le résumé et
-        // les numéros suivent — or un mot ne change ni le nombre de questions,
-        // ni le barème, ni le rang des autres étapes. Rien à rafraîchir.
-        // LE CHAMP GRANDIT AVEC LE TEXTE, plutôt qu'une barre de défilement de
-        // trois lignes : on relit ce qu'on écrit, surtout quand c'est court.
-        const zone = row.querySelector('.path-mot-texte');
-        const grandir = () => {
-            zone.style.height = 'auto';
-            zone.style.height = Math.min(220, zone.scrollHeight) + 'px';
+        // UN TEXTE DE PLUSIEURS LIGNES NE S'ÉDITE PAS DANS UN CHAMP D'UNE
+        // LIGNE : le navigateur y effacerait les retours à la ligne, sans rien
+        // dire. On le montre rendu, et le clic ouvre la fenêtre.
+        const surPlusieursLignes = () => /\n/.test(actuel().texte || '');
+        // HORS DU CHAMP, LA LIGNE MONTRE CE QUE L'ÉLÈVE LIRA : fractions en
+        // colonnes, gras, et le titre devant. Dans le champ, le texte brut.
+        const montrerLeRendu = () => {
+            const m = actuel();
+            const plein = !!((m.texte || '').trim() || (m.titre || '').trim());
+            const voir = plein && (document.activeElement !== champ || surPlusieursLignes());
+            rendu.hidden = !voir;
+            champ.hidden = voir;
+            if (voir) {
+                rendu.innerHTML = (m.titre ? `<b class="path-mot-rendu-titre">${escapeHtml(m.titre)}</b>` : '')
+                    // UNE LIGNE RESTE UNE LIGNE : les retours deviennent « · ».
+                    // Mesuré : un mot de deux lignes faisait 84 px de haut.
+                    + messageEnHtml((m.texte || '').replace(/\s*\n+\s*/g, ' · '));
+            }
         };
-        zone.addEventListener('input', grandir);
-        requestAnimationFrame(grandir);
+        // ÉCRIRE DANS LA LIGNE — sauf un texte sur plusieurs lignes.
+        row._ecrire = () => {
+            if (surPlusieursLignes()) return false;
+            rendu.hidden = true;
+            champ.hidden = false;
+            champ.focus();
+            return true;
+        };
+        champ.onclick = (e) => e.stopPropagation();
+        champ.oninput = lire;
+        champ.onblur = montrerLeRendu;
+        champ.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); champ.blur(); } };
+        rendu.onclick = (e) => {
+            e.stopPropagation();
+            if (!row._ecrire()) ouvrirLaMiseEnForme(step.stepId);
+        };
+        row.querySelector('[data-mot-forme]').onclick = (e) => {
+            e.stopPropagation();
+            ouvrirLaMiseEnForme(step.stepId);
+        };
+        montrerLeRendu();
 
         // LA CORBEILLE VA DANS LA LIGNE DES CHAMPS, pas à côté d'eux.
         //
@@ -2514,6 +2538,69 @@ function accorderLeVolet() {
  *
  * @param {number} [rang]  où l'insérer ; à la fin quand on ne dit rien.
  */
+/**
+ * LA FENÊTRE « METTRE EN FORME LE MESSAGE » (maquette 2B, retenue par Rémy le
+ * 19 décembre). À gauche on écrit : titre, barre, grand champ ; à droite on
+ * voit la carte de l'élève, avec la durée réelle de son décompte — c'est elle
+ * qui dit si le message est trop long pour être lu.
+ *
+ * RIEN N'EST ENREGISTRÉ AVANT « Enregistrer » : c'est une fenêtre où l'on
+ * essaie (gras, fraction…), on doit pouvoir y renoncer. La ligne, elle,
+ * continue d'enregistrer à chaque frappe.
+ */
+function ouvrirLaMiseEnForme(stepId) {
+    const step = state.currentPath.steps.find(s => s.stepId === stepId);
+    if (!step) return;
+    const m = step.message || {};
+    const fen = showModal('💬 Mettre en forme le message', `<div class="pmf-fen" data-mise-en-forme>
+        <input class="pmf-titre" type="text" maxlength="${TITRE_MAX}" placeholder="Titre (facultatif)"
+               aria-label="Titre du mot, facultatif" value="${escapeHtml(m.titre || '')}">
+        <div class="pmf-deux">
+            <div class="pmf-ecrire">
+                ${barreHtml()}
+                <textarea class="pmf-zone" rows="8" maxlength="${LONGUEUR_MAX}" aria-label="Le texte du mot"
+                          placeholder="${escapeHtml(inviteDuChampMot(step))}">${escapeHtml(m.texte || '')}</textarea>
+            </div>
+            <div class="pmf-eleve">
+                <div class="pmf-eleve-eti">Ce que l'élève verra</div>
+                <div class="pmf-rendu"></div>
+                <div class="pmf-decompte"></div>
+            </div>
+        </div>
+        <div class="pmf-pied">
+            <button type="button" class="pmf-annuler" data-pmf-annuler>Annuler</button>
+            <button type="button" class="pmf-ok" data-pmf-ok>Enregistrer</button>
+        </div>
+    </div>`, { width: '980px' });
+    const el = fen.element;
+    const titre = el.querySelector('.pmf-titre');
+    const zone = el.querySelector('.pmf-zone');
+    const montrer = () => {
+        el.querySelector('.pmf-rendu').innerHTML =
+            (titre.value.trim() ? `<b class="pmf-rendu-titre">${escapeHtml(titre.value)}</b>` : '')
+            + (zone.value.trim() ? messageEnHtml(zone.value) : '<span class="pmf-vide">Le message est vide.</span>');
+        el.querySelector('.pmf-decompte').textContent =
+            `⏳ Lis bien… encore ${dureeDeLecture(`${titre.value} ${zone.value}`)} s`;
+    };
+    brancherLaBarreDEcriture(el.querySelector('.bec-barre'), zone);
+    titre.addEventListener('input', montrer);
+    zone.addEventListener('input', montrer);
+    montrer();
+    el.querySelector('[data-pmf-annuler]').onclick = () => fen.close();
+    el.querySelector('[data-pmf-ok]').onclick = () => {
+        const i = state.currentPath.steps.findIndex(s => s.stepId === stepId);
+        if (i !== -1) {
+            state.currentPath.steps[i] = makeMessage({ titre: titre.value, texte: zone.value }, { stepId });
+            autoSavePath();
+            renderTeacherPath();
+        }
+        fen.close();
+    };
+    // LE CURSEUR : `ui/fenetre.js` le pose dans le premier champ, le titre —
+    // l'ordre de lecture de la fenêtre. Mesuré : un `focus()` ici était
+    // aussitôt repris par elle ; on ne se bat pas contre la règle commune.
+}
+
 export function ajouterUnMot(rang) {
     const step = makeMessage({});
     const steps = state.currentPath.steps;
@@ -2557,9 +2644,8 @@ export function selectStep(stepId) {
     // donc pas, et l'on met le curseur là où Rémy veut taper : dans le champ,
     // qui est déjà sous ses yeux.
     if (estUnMessage(step)) {
-        const champ = document.querySelector(
-            `.path-step[data-step-id="${stepId}"] .path-mot-texte`);
-        if (champ) champ.focus();
+        const ligne = document.querySelector(`.path-step[data-step-id="${stepId}"]`);
+        if (ligne && ligne._ecrire) ligne._ecrire();
         return;
     }
 

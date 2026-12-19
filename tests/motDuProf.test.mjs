@@ -346,7 +346,8 @@ test('L\'ATELIER SAIT L\'AJOUTER ET L\'ÉCRIRE, ET NE L\'ANNONCE PAS CASSÉ', ()
     // dans le champ, au lieu d'ouvrir un panneau de réglages qui n'aurait rien
     // à montrer sur une étape sans exercice ni moteur.
     const choisir = sansCommentaires(b.slice(b.indexOf('export function selectStep')));
-    assert.match(choisir.slice(0, 700), /if \(estUnMessage\(step\)\) \{[\s\S]{0,200}\.focus\(\)/,
+    // (Depuis la remarque 237, c'est `_ecrire()` de la ligne qui pose ce curseur.)
+    assert.match(choisir.slice(0, 700), /if \(estUnMessage\(step\)\) \{[\s\S]{0,200}(\.focus\(\)|\._ecrire\(\));\s*return;/,
         'le clic sur un mot ouvrirait les réglages d\'un exercice qui n\'existe pas');
     // Et le bouton existe dans la page, avec un nom qu'on peut lire.
     assert.match(lire('index.html'), /id="btn-ajouter-mot"/);

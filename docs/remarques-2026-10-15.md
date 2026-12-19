@@ -16904,3 +16904,29 @@ Mesuré :
 
 Mesuré (tools/sondeFantomeMot.mjs, à 1440 px) : le fantôme apparaît entre « 1. Additions Mystères » et « 2. Chasse au Chiffre » ; trois lignes d'exercice restent trois ; promené vers la fin, il suit sans se dédoubler ; lâché, le mot tombe à sa place (calc-add | MOT | num-rang | calc-add) ; il disparaît au dépôt et au glisser abandonné ; 0 erreur, 0 fenêtre native.
 Épreuve : tests/fantomeMot.test.mjs, vue tomber deux fois (sans le retrait au glisser abandonné ; fantôme déclaré comme une étape).
+
+## 237. Le mot du parcours : une simple ligne, la mise en forme dans une fenêtre — 19 décembre
+
+> « je pense que pour tout ce qui est mise en forme il faut ouvrir qqch non ? là une simple ligne c'est bien maquette stp »
+> Puis, sur la maquette : « 2B, sinon ligne simple »
+
+**Au repos, le mot est une simple ligne** : ☰ 💬, le texte, « ✎ Mise en forme », la corbeille. On écrit dedans directement, et c'est enregistré sans bouton, comme avant. Hors du champ, la ligne montre ce que l'élève lira : fractions en colonnes, gras, le titre en gras devant. Un clic rend le texte brut à écrire, et Entrée valide. Le titre, la barre et l'aperçu ne sont plus dans la ligne. Au téléphone, le bouton se réduit à ✎ : entier, il ne laissait au texte que « Aujo… ».
+
+**« ✎ Mise en forme » ouvre une fenêtre** (maquette 2B) :
+- à gauche, le titre, la barre (gras, fraction, x², x³, √, π) et un grand champ ;
+- à droite, « Ce que l'élève verra », avec le bouton gris « Lis bien… encore N s » à sa vraie durée, qui dit si le message est trop long ;
+- rien n'est enregistré avant « Enregistrer » ; « Annuler » ne change rien.
+
+**Un message de plusieurs lignes** se montre dans la ligne sur une seule ligne (les retours deviennent « · »), et le clic rouvre la fenêtre : un champ d'une ligne effacerait les retours sans rien dire.
+
+Mesuré (tools/sondeMiseEnForme.mjs, à 1440 px puis à 390 px) :
+- ligne vide : un seul champ, 46 px, curseur dedans ;
+- « 3/4 » tapé puis Entrée : la ligne montre la fraction en colonnes, et c'est enregistré ;
+- la fenêtre s'ouvre avec le texte et la barre, le rendu et « Lis bien… encore 4 s » ;
+- titre et gras posés : rien d'enregistré avant « Enregistrer », puis titre et deux lignes enregistrés ;
+- la ligne reste à 58 px avec titre et deux lignes (84 px avant la correction du « · ») ;
+- 0 erreur, 0 fenêtre native, aux deux largeurs.
+
+La vieille sonde tools/motDansLeParcours.mjs est alignée sur la ligne simple. Sa seconde moitié, côté élève (« le mot arrive en bulle »), échoue de la même façon avant et après cette retouche (tools/avantApres.mjs) : elle décrit l'ancienne bulle, remplacée depuis. Elle n'est pas corrigée ici.
+
+Épreuves : tests/miseEnForme.test.mjs, vue tomber trois fois (texte sur plusieurs lignes envoyé au champ ; fenêtre qui enregistre avant « Enregistrer » ; ligne rendue sur plusieurs lignes). L'épreuve du clic sur un mot (tests/motDuProf.test.mjs) est élargie et vue tomber sans son `return`.

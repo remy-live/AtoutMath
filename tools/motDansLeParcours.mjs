@@ -129,7 +129,9 @@ const champs = await s.page.evaluate(() => ({
     texte: !!document.querySelector('.path-mot-texte'),
     focus: (document.activeElement || {}).className || ''
 }));
-dire('la ligne porte ses deux champs', champs.titre && champs.texte, JSON.stringify(champs));
+// UNE SIMPLE LIGNE depuis la remarque 237 (Rémy : « là une simple ligne c'est
+// bien ») : le titre est passé dans « ✎ Mise en forme » (tools/sondeMiseEnForme.mjs).
+dire('la ligne porte un seul champ, sans titre', !champs.titre && champs.texte, JSON.stringify(champs));
 
 // LA HAUTEUR SE MESURE SUR UNE LIGNE VIDE, c'est-à-dire sur ce que Rémy voit
 // au moment où il la dépose. Mesurée pleine, elle dirait surtout la longueur du
@@ -151,12 +153,11 @@ dire('et le curseur y est déjà', /path-mot-texte/.test(champs.focus), champs.f
 
 // ON TAPE, PUIS ON CLIQUE DANS L'AUTRE CHAMP — c'est le geste du professeur,
 // et c'est lui qui a révélé que le re-rendu au départ du champ volait le clic.
-await s.page.fill('.path-mot-titre', 'Attention au piège');
 await s.page.click('.path-mot-texte');
 await dormir(300);
 const curseurArrive = await s.page.evaluate(() =>
     (document.activeElement || {}).className || '');
-dire('LE CLIC DU TITRE VERS LE TEXTE ARRIVE À DESTINATION',
+dire('LE CLIC DANS LE CHAMP ARRIVE À DESTINATION',
     /path-mot-texte/.test(curseurArrive), curseurArrive || '(nulle part)');
 await s.page.fill('.path-mot-texte',
     'Ici on change de *méthode*.\n\nOn calcule la parenthèse <b>d\'abord</b>.');
@@ -170,7 +171,7 @@ const garde = await s.page.evaluate(async () => {
     return m ? m.message : null;
 });
 dire('ce qu\'on tape est enregistré sans bouton',
-    !!garde && garde.titre === 'Attention au piège' && /change de \*méthode\*/.test(garde.texte),
+    !!garde && /change de \*méthode\*/.test(garde.texte),
     JSON.stringify(garde));
 
 // ET LE CHAMP SE SÉLECTIONNE — c'est ce qu'un parent `draggable` empêche.
@@ -209,9 +210,10 @@ dire('le mot a sa ligne, et n\'est PAS annoncé cassé',
 // LA VALEUR D'UN CHAMP N'EST PAS DANS `textContent` : on la lit sur le champ.
 // Première version : la sonde cherchait le titre dans le texte de la ligne, et
 // ne l'y trouvait évidemment pas — le titre vit maintenant dans un `input`.
+// HORS DU CHAMP, LA LIGNE MONTRE LE RENDU (remarque 237) : le gras est gras.
 const titreDeLaLigne = await s.page.evaluate(() =>
-    (document.querySelector('.path-step--mot .path-mot-titre') || {}).value || '');
-dire('la ligne porte le titre du mot', /Attention au piège/.test(titreDeLaLigne),
+    (document.querySelector('.path-step--mot .path-mot-rendu b') || {}).textContent || '');
+dire('la ligne montre le rendu du mot', /méthode/.test(titreDeLaLigne),
     titreDeLaLigne || '(vide)');
 dire('il n\'ajoute aucune question au total', liste.questions === avant.questions,
     `${avant.questions} → ${liste.questions} pour ${liste.etapes} étapes`);
