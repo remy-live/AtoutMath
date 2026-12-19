@@ -68,7 +68,11 @@ export function initBuilder() {
     // 315 px du bas rendrait la zone muette, c'est-à-dire indiscernable de
     // celle d'avant la correction.
     const zone = laZoneDeDepot();
-    zone.ondragover = (e) => { e.preventDefault(); pathBox.classList.add('drag-over'); };
+    zone.ondragover = (e) => {
+        e.preventDefault();
+        pathBox.classList.add('drag-over');
+        if ([...(e.dataTransfer.types || [])].includes('text/mot')) poserLeFantomeDuMot(pathBox, rangDuDepot(e, pathBox));
+    };
     zone.ondragleave = (e) => {
         // `dragleave` part AUSSI quand on passe du vide à un exercice, parce
         // qu'on entre alors dans un enfant de la zone. Mesuré : le cadre
@@ -76,6 +80,7 @@ export function initBuilder() {
         // curseur a vraiment quitté la zone.
         if (!e.relatedTarget || !zone.contains(e.relatedTarget)) {
             pathBox.classList.remove('drag-over');
+            retirerLeFantomeDuMot();
         }
     };
     zone.ondrop = (e) => handleDrop(e, pathBox);
@@ -586,9 +591,36 @@ function rangDuDepot(e, pathBox) {
     return rows.length;
 }
 
+// LE FANTÔME DU MESSAGE. Rémy : « j'aimerais bien voir le fantôme du
+// message ». Pendant le glisser, le parcours n'allumait que son cadre : on
+// lâchait sans savoir entre quels exercices le mot tomberait. Le fantôme
+// occupe la place exacte que `rangDuDepot` donnera au dépôt — il n'est PAS
+// une `.path-step`, sans quoi il se compterait lui-même et décalerait le rang.
+function poserLeFantomeDuMot(pathBox, rang) {
+    let f = document.querySelector('[data-fantome-mot]');
+    if (!f) {
+        f = document.createElement('div');
+        f.className = 'pmf-fantome';
+        f.setAttribute('data-fantome-mot', '');
+        f.setAttribute('aria-hidden', 'true');
+        f.innerHTML = '<span class="pmf-bulle">💬</span><span class="pmf-texte">Le message se posera ici</span>';
+    }
+    if (f.dataset.rang === String(rang) && f.isConnected) return;
+    f.dataset.rang = String(rang);
+    const rows = [...pathBox.querySelectorAll('.path-step')];
+    if (rows[rang]) rows[rang].before(f);
+    else if (rows.length) rows[rows.length - 1].after(f);
+    else pathBox.prepend(f);
+}
+
+function retirerLeFantomeDuMot() {
+    document.querySelectorAll('[data-fantome-mot]').forEach(f => f.remove());
+}
+
 function handleDrop(e, pathBox) {
     e.preventDefault();
     pathBox.classList.remove('drag-over');
+    retirerLeFantomeDuMot();
 
     const reorderIdx = e.dataTransfer.getData('text/reorder');
     const exerciseId = e.dataTransfer.getData('text/plain');
@@ -2879,6 +2911,8 @@ function initToolbar() {
             e.dataTransfer.setData('text/mot', '1');
             e.dataTransfer.effectAllowed = 'copy';
         };
+        // Lâché hors du parcours, ou Échap : le fantôme s'en va aussi.
+        btnMot.ondragend = () => retirerLeFantomeDuMot();
     }
 
     // LE « ? » DE LA BARRE. Rémy : « je mettrai éventuellement un petit ? à côté

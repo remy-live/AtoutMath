@@ -115,7 +115,8 @@ test('LA SOURIS ÉCOUTE SUR LA ZONE ET ALLUME LE CADRE', () => {
     // compte. `ondragover` sans `preventDefault` ferait refuser le dépôt par le
     // navigateur lui-même — un cadre qui s'allume et ne reçoit rien.
     assert.match(B, /const zone = laZoneDeDepot\(\);/);
-    assert.match(B, /zone\.ondragover = \(e\) => \{ e\.preventDefault\(\); pathBox\.classList\.add\('drag-over'\); \};/);
+    // (Le fantôme du message, remarque 236, s'ajoute APRÈS ces deux gestes.)
+    assert.match(B, /zone\.ondragover = \(e\) => \{\s*e\.preventDefault\(\);\s*pathBox\.classList\.add\('drag-over'\);/);
     assert.match(B, /zone\.ondrop = \(e\) => handleDrop\(e, pathBox\);/);
     // ET C'EST LE CADRE QUI S'ALLUME, pas la zone : « le cadre autour des
     // exercices restent tel quel ». Une zone qui s'allumerait peindrait

@@ -16895,3 +16895,12 @@ Mesuré :
 - après 12 bonnes réponses sur 12 en additions : « Tes points forts : Additionner des entiers » ;
 - 0 erreur, 0 fenêtre native.
 Épreuve : tests/accueilSeance.test.mjs (8), vue tomber trois fois : sans le décompte du mot ; sans les fractions en colonnes ; avec l'accueil éteint par défaut.
+
+## 236. Le fantôme du message — 18 décembre
+
+> « j'aimerais bien voir le fantôme du message »
+
+**Pendant qu'on glisse « 💬 Un message », une ligne ambre en pointillés, « Le message se posera ici », occupe la place exacte où le mot tombera.** Avant, le parcours n'allumait que son cadre : on lâchait sans savoir entre quels exercices le mot arriverait. Le fantôme suit la souris, respire doucement (immobile si l'ordinateur demande moins d'animations), et s'en va au dépôt comme quand on abandonne le glisser. Il n'est pas une étape : il ne décale ni le rang du dépôt ni la numérotation. Au doigt, rien ne change : on touche le bouton, le mot se pose en haut.
+
+Mesuré (tools/sondeFantomeMot.mjs, à 1440 px) : le fantôme apparaît entre « 1. Additions Mystères » et « 2. Chasse au Chiffre » ; trois lignes d'exercice restent trois ; promené vers la fin, il suit sans se dédoubler ; lâché, le mot tombe à sa place (calc-add | MOT | num-rang | calc-add) ; il disparaît au dépôt et au glisser abandonné ; 0 erreur, 0 fenêtre native.
+Épreuve : tests/fantomeMot.test.mjs, vue tomber deux fois (sans le retrait au glisser abandonné ; fantôme déclaré comme une étape).
