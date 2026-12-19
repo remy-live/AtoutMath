@@ -29,12 +29,36 @@ const EPS = 1e-7;
 
 export const TYPES_CODAGE = ['carre', 'rectangle', 'losange', 'parallelogramme'];
 
+// LES TRIANGLES PARTICULIERS (remarque 238). Rémy : « on n'a pas d'exercice
+// de codage de triangle particulier ou réciproquement si ? » — non, et le
+// noyau ne savait parler que de quadrilatères. Un triangle n'a ni D ni centre
+// O : il entre ici avec ses trois sommets, et tout le reste — longueurs,
+// angles droits, correction — se mesure comme pour les autres.
+export const TYPES_TRIANGLE = ['tri-isocele', 'tri-equilateral', 'tri-rectangle', 'tri-rectangle-isocele'];
+
 export const NOM_TYPE = {
     carre: 'un carré',
     rectangle: 'un rectangle',
     losange: 'un losange',
-    parallelogramme: 'un parallélogramme'
+    parallelogramme: 'un parallélogramme',
+    'tri-isocele': 'un triangle isocèle',
+    'tri-equilateral': 'un triangle équilatéral',
+    'tri-rectangle': 'un triangle rectangle',
+    'tri-rectangle-isocele': 'un triangle rectangle isocèle',
+    'tri-quelconque': 'un triangle quelconque'
 };
+
+export const estUnTriangle = (typeOuFig) =>
+    String(typeof typeOuFig === 'string' ? typeOuFig : (typeOuFig && typeOuFig.type) || '').startsWith('tri-');
+
+/** Les côtés d'un triangle, et ses trois sommets : c'est tout ce qui se code. */
+export const COTES_TRIANGLE = ['AB', 'BC', 'AC'];
+export const POINTS_TRIANGLE = ['A', 'B', 'C'];
+
+/** Les sommets dessinés, dans l'ordre du contour. */
+export function sommetsDe(fig) {
+    return fig && fig.points && fig.points.D ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C'];
+}
 
 /** L'ordre de référence : côtés d'abord, puis les quatre demi-diagonales. */
 export const ORDRE_SEGMENTS = ['AB', 'BC', 'CD', 'DA', 'AO', 'OC', 'BO', 'OD'];
@@ -95,6 +119,14 @@ const milieu = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
  * @param {number} [rotation] - en radians, pour une figure penchée
  */
 export function construireFigure(type, dims, rotation = 0) {
+    // UN TRIANGLE ARRIVE AVEC SES TROIS SOMMETS DÉJÀ PLACÉS ET NOMMÉS : c'est
+    // le générateur qui décide où est le sommet principal, et il ne faut pas
+    // qu'il soit toujours A (l'élève apprendrait une place, pas une figure).
+    if (estUnTriangle(type)) {
+        const points = {};
+        ['A', 'B', 'C'].forEach((nom) => { points[nom] = tourner(dims[nom], rotation); });
+        return { type, points, rotation, dims };
+    }
     const bruts = sommetsBruts(type, dims);
     const points = {};
     ['A', 'B', 'C', 'D'].forEach((nom, i) => { points[nom] = tourner(bruts[i], rotation); });
@@ -133,14 +165,15 @@ export function classesDeLongueur(fig, ids = ORDRE_SEGMENTS) {
 }
 
 /** Les voisins d'un point : ceux avec qui il fait l'angle qu'on peut coder. */
-function brasDe(point) {
+export function brasDe(point, fig) {
+    if (fig && !fig.points.D) return { A: ['B', 'C'], B: ['C', 'A'], C: ['A', 'B'] }[point];
     if (point === 'O') return ['A', 'B'];   // l'angle des deux diagonales
     return { A: ['B', 'D'], B: ['C', 'A'], C: ['D', 'B'], D: ['A', 'C'] }[point];
 }
 
 /** L'angle en ce point est-il droit ? Mesuré, jamais supposé. */
 export function estAngleDroit(fig, point) {
-    const [u, v] = brasDe(point).map(n => fig.points[n]);
+    const [u, v] = brasDe(point, fig).map(n => fig.points[n]);
     const s = fig.points[point];
     const a = { x: u.x - s.x, y: u.y - s.y };
     const b = { x: v.x - s.x, y: v.y - s.y };
@@ -176,12 +209,32 @@ export function canoniser(pose, ids = ORDRE_SEGMENTS, points = POINTS_ANGLE) {
     return `${suite}/${points.filter(p => angles[p]).join('')}`;
 }
 
-/** Le codage juste, sous la même forme — c'est la réponse attendue de l'item. */
-export function codageAttendu(fig, ids = ORDRE_SEGMENTS, points = POINTS_ANGLE) {
+/**
+ * LES MARQUES JUSTES : une par paquet de segments égaux — et AUCUNE sur un
+ * segment qui n'est égal à aucun autre.
+ *
+ * C'est la règle du triangle isocèle : on code [AB] = [AC], et la base [BC]
+ * reste nue. Une marque seule n'affirme aucune égalité ; elle laisse croire
+ * qu'on en a vu une. Les quatre quadrilatères n'ont jamais de segment seul
+ * (tout y va par paires, diagonales comprises) : la règle ne change rien pour
+ * eux, et `tests/codage.test.mjs` le garde.
+ */
+export function marquesAttendues(fig, ids = ORDRE_SEGMENTS) {
     const marques = {};
-    classesDeLongueur(fig, ids).forEach((classe, i) => {
+    classesDeLongueur(fig, ids).filter(c => c.length > 1).forEach((classe, i) => {
         classe.forEach(id => { marques[id] = i + 1; });
     });
+    return marques;
+}
+
+/** Les segments qui ne se codent pas : égaux à aucun autre. */
+export function segmentsSeuls(fig, ids = ORDRE_SEGMENTS) {
+    return classesDeLongueur(fig, ids).filter(c => c.length === 1).map(c => c[0]);
+}
+
+/** Le codage juste, sous la même forme — c'est la réponse attendue de l'item. */
+export function codageAttendu(fig, ids = ORDRE_SEGMENTS, points = POINTS_ANGLE) {
+    const marques = marquesAttendues(fig, ids);
     const angles = {};
     anglesDroitsDe(fig, points).forEach(p => { angles[p] = true; });
     return canoniser({ marques, angles }, ids, points);
@@ -201,7 +254,9 @@ export function verifierCodage(fig, pose, ids = ORDRE_SEGMENTS, points = POINTS_
     const angles = (pose && pose.angles) || {};
     const problemes = [];
 
-    const nus = ids.filter(id => marques[id] === null || marques[id] === undefined || marques[id] === '');
+    const seuls = segmentsSeuls(fig, ids);
+    const nus = ids.filter(id => !seuls.includes(id)
+        && (marques[id] === null || marques[id] === undefined || marques[id] === ''));
     if (nus.length) {
         problemes.push({
             genre: 'manque',
@@ -220,6 +275,20 @@ export function verifierCodage(fig, pose, ids = ORDRE_SEGMENTS, points = POINTS_
                     + `marque : ${nus.map(nomSegment).join(', ')}.`
                 : `Il reste ${nus.length} segment${nus.length > 1 ? 's' : ''} sans marque : `
                     + `${nus.map(nomSegment).join(', ')}.`
+        });
+    }
+
+    // UNE MARQUE SUR UN SEGMENT QUI N'EST ÉGAL À AUCUN AUTRE : la base d'un
+    // triangle isocèle, l'hypoténuse d'un triangle rectangle. Ce n'est pas une
+    // égalité fausse, c'est une marque qui ne dit rien — et l'on ne code que
+    // ce qu'on affirme.
+    const marquesSeules = seuls.filter(id => !(marques[id] === null || marques[id] === undefined || marques[id] === ''));
+    if (marquesSeules.length) {
+        problemes.push({
+            genre: 'marque-seule',
+            cibles: marquesSeules,
+            message: `${marquesSeules.map(nomSegment).join(', ')} n'${marquesSeules.length > 1 ? 'ont' : 'a'} `
+                + `la même longueur qu'aucun autre côté : on ne ${marquesSeules.length > 1 ? 'les' : 'le'} code pas.`
         });
     }
 
@@ -312,6 +381,22 @@ export const PROPRIETES = {
         'les côtés opposés ont la même longueur',
         'les diagonales se coupent en leur milieu',
         'ni angle droit, ni diagonales de même longueur : c\'est ce qui le distingue des autres'
+    ],
+    'tri-isocele': [
+        'les deux côtés qui partent du sommet principal ont la même longueur',
+        'la base, elle, ne se code pas : elle n\'est égale à aucun autre côté'
+    ],
+    'tri-equilateral': [
+        'les trois côtés ont la même longueur : une seule et même marque sur les trois',
+        'aucun angle n\'est droit'
+    ],
+    'tri-rectangle': [
+        'un angle droit, au sommet nommé : le petit carré s\'y pose',
+        'aucun côté n\'est égal à un autre : on ne pose aucune marque'
+    ],
+    'tri-rectangle-isocele': [
+        'un angle droit au sommet principal',
+        'et les deux côtés de l\'angle droit ont la même longueur ; l\'hypoténuse ne se code pas'
     ]
 };
 
@@ -380,10 +465,7 @@ export function direLeCodage(pose, ids = ORDRE_SEGMENTS, points = POINTS_ANGLE) 
  * fois, et non deux vérités qui pourraient diverger.
  */
 export function direLeCodageAttendu(fig, ids = ORDRE_SEGMENTS, points = POINTS_ANGLE) {
-    const marques = {};
-    classesDeLongueur(fig, ids).forEach((classe, i) => {
-        classe.forEach(id => { marques[id] = i + 1; });
-    });
+    const marques = marquesAttendues(fig, ids);
     const angles = {};
     anglesDroitsDe(fig, points).forEach(p => { angles[p] = true; });
     return direLeCodage({ marques, angles }, ids, points);

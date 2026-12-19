@@ -14256,6 +14256,21 @@ body.teacher-mode #view-accordion summary:active { cursor: grabbing; }
     width: auto; height: 100%; max-width: 100%; max-height: 100%;
     overflow: visible;
 }
+/* DANS UN ÉNONCÉ (« Quel est ce triangle ? », remarque 238), la figure de
+   codage suit la borne de TOUTES les figures d'énoncé (`.fig-svg`). La règle
+   ci-dessus, écrite plus loin dans la feuille, l'emportait : un triangle haut
+   montait à 730 px sur 830, et la question passait sous l'en-tête. */
+.cg-svg.fig-svg { width: 100%; height: auto; max-height: 46cqh; }
+@container plateau (min-width: 900px) and (min-height: 620px) {
+    .cg-svg.fig-svg { max-height: 56cqh; }
+}
+/* ET DANS LA DISPOSITION À DEUX COLONNES (figure à gauche, réponses à droite),
+   dont la règle « > .figure-wrap > svg { max-height: 100% } » vise une rangée
+   de grille SANS hauteur : 100 % de rien ne borne rien. Les angles, plus larges
+   que hauts, ne le montraient pas ; un triangle rectangle haut, si — mesuré à
+   1440 px : 832 px de figure, la question 83 px au-dessus du plateau. L'id du
+   plateau donne à cette règle-ci le dernier mot. */
+#game-layer .canvas-area > .figure-wrap > svg.cg-svg.fig-svg { max-height: 56cqh; }
 .cg-cote { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 /* SIX JETONS SUR UNE SEULE LIGNE, même sur un téléphone : quatre marques,
    l'angle droit, la gomme. À la taille commune ils passaient à la ligne, et la

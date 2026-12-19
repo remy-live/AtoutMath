@@ -9747,7 +9747,9 @@ deux** — 19 novembre
 - *Combien de fois* — I
 - *Ce qui manque* — une sonde qui ouvre chaque jeu dans l'aperçu réduit et compare sa photo à celle de « Voir comme l'élève » (même dessin, à l'échelle près).
 
-## `sansCommentaires` appliquée à une feuille CSS saute des règles — 17 décembre
+## ~~`sansCommentaires` appliquée à une feuille CSS saute des règles~~ — 17 décembre
+
+- *Fermée le 19 décembre 2026* — sansCommentairesCss, dans tests/helpers.mjs (elle existait ; l'entrée n'avait pas été fermée — remarque 238)
 
 - *Ce que je voulais faire* — garder par une épreuve deux règles CSS neuves (le nom du parcours, la palette repliée).
 - *Ce qui a coûté* — deux épreuves rouges sur du CSS sain. `sansCommentaires` suit les chaînes du JavaScript : l'apostrophe d'un commentaire CSS (« l'élève ») ouvre pour elle une chaîne, et la règle d'après disparaît du texte lu.

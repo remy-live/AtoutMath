@@ -8,7 +8,7 @@ import {
     ENCRE, POINTE, boiteDe, echapperSheet
 } from './socle.js';
 import { MC_DEF, disposerMotsCroises } from '../../core/dispositionMotsCroises.js';
-import { NOM_TYPE as NOM_TYPE_CODAGE, anglesDroitsDe as anglesDroitsDeCodage, classesDeLongueur as classesDeLongueurCodage, construireFigure as construireFigureCodage } from '../../core/codage.js';
+import { NOM_TYPE as NOM_TYPE_CODAGE, anglesDroitsDe as anglesDroitsDeCodage, classesDeLongueur as classesDeLongueurCodage, construireFigure as construireFigureCodage, sommetsDe as sommetsDeCodage, brasDe as brasDeCodage } from '../../core/codage.js';
 import { THEMES as THEMES_MOTCODE } from '../../core/motCode.js';
 import { encre, pourPdf } from '../ficheRendu.js';
 import { pointsAngleDroit as pointsAngleDroitCodage, pointsProjetes as pointsProjetesCodage, traitsDeMarque as traitsDeMarqueCodage } from '../../core/codageSvg.js';
@@ -18,7 +18,12 @@ import { silhouette } from '../../core/blocScratch.js';
 import { planDuDingbat } from '../../core/dingbatPlan.js';
 
 /** « un losange » -> « Un losange » : le mot se pose sous la figure. */
-const nomTypeCodage = (type) => {
+// LE NOM SOUS LA FIGURE DIT TOUT CE QU'IL FAUT POUR LA CODER : pour un
+// triangle, le sommet principal (« Triangle ABC isocèle en B ») — sans lui, la
+// feuille ne dirait pas quels côtés sont égaux. Le générateur l'écrit dans
+// `meta.nom` ; les quadrilatères gardent leur nom de famille.
+const nomTypeCodage = (type, meta) => {
+    if (meta && meta.nom) return meta.nom;
     const n = NOM_TYPE_CODAGE[type] || '';
     return n.charAt(0).toUpperCase() + n.slice(1);
 };
@@ -945,7 +950,9 @@ function tracesCodage(g, solution) {
     const { P, fig, L, ids, pts } = g;
     const traits = [];
     const gras = [];
-    ['AB', 'BC', 'CD', 'DA'].forEach(id => gras.push([P[id[0]], P[id[1]]]));
+    // LE CONTOUR SUIT LES SOMMETS : trois pour un triangle (remarque 238).
+    const sommets = sommetsDeCodage(fig);
+    sommets.forEach((n, i) => gras.push([P[n], P[sommets[(i + 1) % sommets.length]]]));
     if (g.avecDiagonales) {
         traits.push([P.A, P.C]);
         traits.push([P.B, P.D]);
@@ -953,19 +960,24 @@ function tracesCodage(g, solution) {
 
     const marques = [];
     if (solution) {
-        classesDeLongueurCodage(fig, ids).forEach((classe, i) => {
+        // Les paquets seulement : un côté égal à aucun autre ne se code pas.
+        classesDeLongueurCodage(fig, ids).filter(c => c.length > 1).forEach((classe, i) => {
             classe.forEach(id => {
                 traitsDeMarqueCodage(P[id[0]], P[id[1]], i + 1, L).forEach(t => marques.push(t));
             });
         });
         anglesDroitsDeCodage(fig, pts).forEach(nom => {
-            const [b1, b2] = BRAS_CODAGE[nom];
+            const [b1, b2] = brasDeCodage(nom, fig);
             marques.push(pointsAngleDroitCodage(P[nom], P[b1], P[b2], L * 1.7));
         });
     }
 
-    const noms = ['A', 'B', 'C', 'D'].map(n => {
-        const dx = P[n].x - P.O.x, dy = P[n].y - P.O.y;
+    const centre = P.O || {
+        x: sommets.reduce((t, n) => t + P[n].x, 0) / sommets.length,
+        y: sommets.reduce((t, n) => t + P[n].y, 0) / sommets.length
+    };
+    const noms = sommets.map(n => {
+        const dx = P[n].x - centre.x, dy = P[n].y - centre.y;
         const d = Math.hypot(dx, dy) || 1;
         return { t: n, x: P[n].x + (dx / d) * L * 2.4, y: P[n].y + (dy / d) * L * 2.4 };
     });
@@ -974,11 +986,18 @@ function tracesCodage(g, solution) {
     return { traits, gras, marques, noms };
 }
 
-const BRAS_CODAGE = { A: ['B', 'D'], B: ['C', 'A'], C: ['D', 'B'], D: ['A', 'C'], O: ['A', 'B'] };
 
 function codagePreviewHtml(item, slot, k, solution) {
+    return codagePreviewAvec(item, slot, k, solution, {});
+}
+
+// LES DEUX FICHES DES TRIANGLES (remarque 238) dessinent la même figure, avec
+// deux réglages : `marques` force le codage (« Quel est ce triangle ? » donne
+// un triangle DÉJÀ codé), `pied` remplace le nom sous la figure (« Nature : »
+// à remplir, ou la réponse dans le corrigé).
+function codagePreviewAvec(item, slot, k, solution, o) {
     const g = geoCodage(item, slot);
-    const t = tracesCodage(g, solution);
+    const t = tracesCodage(g, o.marques ?? solution);
     const T = (v) => (v * k).toFixed(2);
     const ligne = ([a, b], w, couleur) => `<line x1="${T(a.x)}" y1="${T(a.y)}" x2="${T(b.x)}" `
         + `y2="${T(b.y)}" stroke="${couleur}" stroke-width="${(w * k).toFixed(2)}" stroke-linecap="round"/>`;
@@ -988,7 +1007,7 @@ function codagePreviewHtml(item, slot, k, solution) {
         ? `<path d="M ${T(m[0].x)} ${T(m[0].y)} L ${T(m[1].x)} ${T(m[1].y)} L ${T(m[2].x)} ${T(m[2].y)}"
              fill="none" stroke="#1a202c" stroke-width="${(0.42 * k).toFixed(2)}"/>`
         : ligne(m, 0.55, '#1a202c'))).join('');
-    dedans += ['A', 'B', 'C', 'D'].map(n => `<circle cx="${T(g.P[n].x)}" cy="${T(g.P[n].y)}"
+    dedans += sommetsDeCodage(g.fig).map(n => `<circle cx="${T(g.P[n].x)}" cy="${T(g.P[n].y)}"
         r="${(0.5 * k).toFixed(2)}" fill="#1a202c"/>`).join('');
     if (g.avecDiagonales) {
         dedans += `<circle cx="${T(g.P.O.x)}" cy="${T(g.P.O.y)}" r="${(0.5 * k).toFixed(2)}" fill="#1a202c"/>`;
@@ -998,14 +1017,24 @@ function codagePreviewHtml(item, slot, k, solution) {
         dominant-baseline="middle" font-family="Helvetica, Arial, sans-serif">${n.t}</text>`).join('');
     dedans += `<text x="${T(g.b.x + g.b.w / 2)}" y="${T(g.b.y + g.b.h - 1.2)}" fill="#6e7684"
         font-size="${(3 * k).toFixed(2)}" text-anchor="middle"
-        font-family="Helvetica, Arial, sans-serif">${nomTypeCodage(item.meta.type)}</text>`;
+        font-family="Helvetica, Arial, sans-serif">${o.pied ? o.pied(item, solution) : nomTypeCodage(item.meta.type, item.meta)}</text>`;
     return `<svg style="position:absolute; left:0; top:0; width:100%; height:100%;
         overflow:visible; pointer-events:none">${dedans}</svg>`;
 }
 
+/** Le triangle est déjà codé ; sous lui, la nature à écrire — ou, au corrigé, la réponse. */
+const PIED_NATURE = {
+    marques: true,
+    pied: (item, solution) => (solution ? `Triangle ${item.meta.nature}` : 'Nature : ____________________')
+};
+
 function dessinerCodagePdf(doc, item, slot, solution) {
+    dessinerCodagePdfAvec(doc, item, slot, solution, {});
+}
+
+function dessinerCodagePdfAvec(doc, item, slot, solution, o) {
     const g = geoCodage(item, slot);
-    const t = tracesCodage(g, solution);
+    const t = tracesCodage(g, o.marques ?? solution);
 
     doc.setDrawColor(...ENCRE.grille);
     doc.setLineWidth(0.28);
@@ -1026,7 +1055,7 @@ function dessinerCodagePdf(doc, item, slot, solution) {
     });
 
     doc.setFillColor(...ENCRE.trait);
-    ['A', 'B', 'C', 'D'].concat(g.avecDiagonales ? ['O'] : [])
+    sommetsDeCodage(g.fig).concat(g.avecDiagonales ? ['O'] : [])
         .forEach(n => doc.circle(g.P[n].x, g.P[n].y, 0.5, 'F'));
 
     doc.setFont('helvetica', 'bold');
@@ -1037,7 +1066,7 @@ function dessinerCodagePdf(doc, item, slot, solution) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(...ENCRE.gris);
-    doc.text(pourPdf(nomTypeCodage(item.meta.type)),
+    doc.text(pourPdf(o.pied ? o.pied(item, solution) : nomTypeCodage(item.meta.type, item.meta)),
         g.b.x + g.b.w / 2, g.b.y + g.b.h - 1.2, { align: 'center' });
 }
 
@@ -1323,6 +1352,31 @@ export const RENDUS_MOTS = {
         previewGrille: codagePreviewHtml,
         pdfGrille: dessinerCodagePdf,
         nomBloc: 'Figure', nomBlocs: 'figures',
+        disposition: { cols: 3, rows: 2, maxCols: 4, maxRows: 3 },
+        parLigneDefaut: 3
+    },
+    // LES TRIANGLES PARTICULIERS (remarque 238), dans les deux sens.
+    codageTriangle: {
+        titre: 'Coder les triangles',
+        consigne: () => 'CODE CHAQUE TRIANGLE. Pose la MÊME marque sur les côtés qui ont la '
+            + 'même longueur, et le petit carré là où l\'angle est droit. Un côté qui n\'est '
+            + 'égal à aucun autre ne se code pas. Le nom sous la figure dit tout ce qu\'il faut '
+            + 'savoir — le sommet principal compris.',
+        previewGrille: codagePreviewHtml,
+        pdfGrille: dessinerCodagePdf,
+        nomBloc: 'Triangle', nomBlocs: 'triangles',
+        disposition: { cols: 3, rows: 2, maxCols: 4, maxRows: 3 },
+        parLigneDefaut: 3
+    },
+    natureTriangle: {
+        titre: 'Quel est ce triangle ?',
+        consigne: () => 'DONNE LA NATURE DE CHAQUE TRIANGLE, la plus précise : isocèle (en '
+            + 'quel sommet ?), équilatéral, rectangle (en quel sommet ?), rectangle isocèle, '
+            + 'ou quelconque. On ne lit QUE le codage : ce qui a l\'air égal ou droit ne '
+            + 'compte pas.',
+        previewGrille: (item, slot, k, solution) => codagePreviewAvec(item, slot, k, solution, PIED_NATURE),
+        pdfGrille: (doc, item, slot, solution) => dessinerCodagePdfAvec(doc, item, slot, solution, PIED_NATURE),
+        nomBloc: 'Triangle', nomBlocs: 'triangles',
         disposition: { cols: 3, rows: 2, maxCols: 4, maxRows: 3 },
         parLigneDefaut: 3
     },

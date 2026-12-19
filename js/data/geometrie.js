@@ -1384,6 +1384,42 @@ export const geometrieExercises = [
         },
         instruction: "Code la figure : pose la MÊME marque sur les segments qui ont la même longueur, et le petit carré sur les angles droits. Glisse un symbole depuis la palette, ou touche directement un segment — la marque défile alors : un trait, deux traits, trois traits, la croix, rien. Les diagonales comptent pour deux segments chacune, coupés au point O. Commence par faire le tour des côtés, puis compare les deux diagonales entre elles, et finis par les angles. Attention : une marque n'est pas une décoration, elle AFFIRME une égalité — deux segments de longueurs différentes ne peuvent pas porter la même."
     },
+    // LES TRIANGLES PARTICULIERS, DANS LES DEUX SENS (remarque 238). Rémy : « on
+    // n'a pas d'exercice de codage de triangle particulier ou réciproquement
+    // si ? », puis « les 2 ». Ils partagent la fabrique de leurs figures
+    // (core/generators/codageTriangle.js) : la figure qu'on code dans l'un est
+    // celle qu'on lit dans l'autre.
+    {
+        id: 'geo-coder-triangle', title: 'Code le Triangle',
+        cree: '2026-12-19',
+        // La même activité que « Code la figure » : la palette, le petit carré,
+        // la correction qui dit ce qui cloche. Seule la figure change.
+        activityId: 'codage',
+        generatorId: 'geo.codage-triangle', printable: 'codageTriangle',
+        params: { familles: ['tri-isocele', 'tri-equilateral', 'tri-rectangle', 'tri-rectangle-isocele'], penchee: 'parfois' },
+        skills: ['geo.triangles.coder'],
+        motsClefs: ['triangle', 'isocèle', 'équilatéral', 'rectangle', 'codage', 'coder', 'angle droit'],
+        tags: {
+            chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.REPERAGE],
+            niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME]
+        },
+        instruction: "Le triangle est NOMMÉ — « isocèle en B », « rectangle en C » — et l'élève pose son codage : la même marque sur les côtés de même longueur, le petit carré sur l'angle droit. Le sommet principal est tiré au hasard, pour qu'on apprenne une propriété (« les deux côtés qui partent de B ») et non une place. Un côté égal à aucun autre — la base d'un isocèle, l'hypoténuse — ne se code pas : une marque seule n'affirme rien, et la correction le dit."
+    },
+    {
+        id: 'geo-nature-triangle', title: 'Quel est ce Triangle ?',
+        cree: '2026-12-19',
+        generatorId: 'geo.nature-triangle', activityId: 'buttons',
+        printable: 'natureTriangle',
+        consignePapier: 'Donne la nature la plus précise de chaque triangle. On ne lit que le codage.',
+        params: { familles: ['tri-isocele', 'tri-equilateral', 'tri-rectangle', 'tri-rectangle-isocele', 'tri-quelconque'], penchee: 'parfois' },
+        skills: ['geo.triangles.reconnaitre'],
+        motsClefs: ['triangle', 'isocèle', 'équilatéral', 'rectangle', 'quelconque', 'nature', 'codage', 'lire'],
+        tags: {
+            chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.REPERAGE],
+            niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME]
+        },
+        instruction: "L'inverse de « Code le Triangle » : le triangle est CODÉ, l'élève dit sa nature la plus précise, sommet compris (« isocèle en A »). Les leurres sont les erreurs de la classe : « équilatéral » quand deux côtés seulement sont marqués, « isocèle » seul pour un rectangle isocèle, le mauvais sommet. « Quelconque » montre un angle qui A L'AIR droit, sans petit carré : la figure est à l'échelle, il ne l'est vraiment pas — on lit le codage, pas l'impression."
+    },
     {
         // LE LABYRINTHE DES NOMBRES. La seconde image envoyée par Rémy : la
         // couverture d'un recueil de « number mazes ».

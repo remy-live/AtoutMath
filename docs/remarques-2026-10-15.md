@@ -16930,3 +16930,45 @@ Mesuré (tools/sondeMiseEnForme.mjs, à 1440 px puis à 390 px) :
 La vieille sonde tools/motDansLeParcours.mjs est alignée sur la ligne simple. Sa seconde moitié, côté élève (« le mot arrive en bulle »), échoue de la même façon avant et après cette retouche (tools/avantApres.mjs) : elle décrit l'ancienne bulle, remplacée depuis. Elle n'est pas corrigée ici.
 
 Épreuves : tests/miseEnForme.test.mjs, vue tomber trois fois (texte sur plusieurs lignes envoyé au champ ; fenêtre qui enregistre avant « Enregistrer » ; ligne rendue sur plusieurs lignes). L'épreuve du clic sur un mot (tests/motDuProf.test.mjs) est élargie et vue tomber sans son `return`.
+
+## 238. Les triangles particuliers : les coder, et les reconnaître à leur codage — 19 décembre
+
+> « on n'a pas d'exercice de codage de triangle particulier ou réciproquement si ? »
+> Puis, sur la proposition des deux exercices : « les 2 »
+
+Il n'y en avait pas : « Code la figure » ne connaissait que les quadrilatères, et « Lire un codage » ne demandait jamais la nature d'une figure. Il y en a deux.
+
+**« Code le Triangle »** (code KY). Le triangle est nommé : « isocèle en B », « rectangle en C », « équilatéral », « rectangle isocèle en A ». L'élève pose le codage avec la même palette que « Code la figure ».
+- Le sommet principal est tiré au hasard : on apprend « les deux côtés qui partent de B », pas « [AB] et [AC] ».
+- **Un côté égal à aucun autre ne se code pas** : la base d'un isocèle, l'hypoténuse. Le coder est compté faux, avec la raison : « [BC] n'a la même longueur qu'aucun autre côté : on ne le code pas. »
+- Les dimensions ne mentent pas : un isocèle n'a jamais un angle au sommet proche de 60° ou de 90°.
+- Fiche papier « Coder les triangles » : le nom sous la figure donne le sommet principal.
+
+**« Quel est ce Triangle ? »** (code NY). Le triangle est codé, et l'élève choisit sa nature la plus précise, sommet compris.
+- Les leurres sont les erreurs habituelles, et chacun dit pourquoi il est faux : « équilatéral » quand deux côtés seulement sont marqués, « isocèle » seul pour un rectangle isocèle, le mauvais sommet.
+- **« Quelconque » est le piège** : un angle de 80 à 84° (ou de 96 à 100°) qui a l'air droit, sans petit carré. La figure est à l'échelle : il n'est vraiment pas droit. On lit le codage, pas l'impression.
+- Fiche papier « Quel est ce triangle ? » : les triangles déjà codés, « Nature : ____ » à remplir, la nature au corrigé.
+
+Le noyau du codage accepte maintenant trois sommets. Les quadrilatères ne changent pas : tout y va par paires, et leurs 34 épreuves restent vertes.
+
+**Deux défauts trouvés en mesurant, avant de livrer :**
+- un guillemet en trop dans le dessin (`viewBox=""0 0…`) laissait la figure sans proportions : 150 px de haut ;
+- dans la disposition à deux colonnes (figure à gauche, réponses à droite), la figure n'avait pas de borne réelle. Un triangle haut montait à 832 px sur 830, et la question passait sous l'en-tête. Elle suit maintenant la borne des figures d'énoncé.
+
+Mesuré :
+- tools/sondeTriangles.mjs, à 1440 px puis à 390 px, comme un élève :
+  - un isocèle tourné, la base codée par erreur puis retirée ;
+  - un rectangle codé par le seul petit carré ;
+  - le piège « quelconque », avec la correction si l'on choisit « rectangle » ;
+  - un rectangle isocèle reconnu ;
+  - huit triangles tournés : question sous l'en-tête, figure à 442 px au plus ;
+  - 0 erreur, 0 fenêtre native.
+- 1 300 graines des deux générateurs : aucun codage faux, aucune proposition en double.
+- Les deux fiches et leurs corrigés, regardés en image (tools/ficheEnPdf.mjs).
+
+Épreuve : tests/codageTriangle.test.mjs, vue tomber cinq fois :
+- base marquée dans le codage attendu ;
+- marque seule non signalée ;
+- guillemet du viewBox ;
+- sommet principal toujours A ;
+- borne de la figure retirée.

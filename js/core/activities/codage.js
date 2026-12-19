@@ -22,7 +22,8 @@ import { brancherGlisserPalette } from './paletteDrag.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../demoPointer.js';
 import {
     construireFigure, classesDeLongueur, anglesDroitsDe, canoniser,
-    verifierCodage, bornesDe, NOM_TYPE, direLeCodage, direLeCodageAttendu
+    verifierCodage, bornesDe, NOM_TYPE, direLeCodage, direLeCodageAttendu,
+    marquesAttendues, estUnTriangle
 } from '../codage.js';
 import { codageSvg, jetonSvg, jetonAngleSvg } from '../codageSvg.js';
 import { meneurDemo } from '../meneurDemo.js';
@@ -264,7 +265,8 @@ export function mount(container, session) {
 
     /** Le premier paquet de segments égaux qui n'est pas encore bien codé. */
     function paquetAAider() {
-        const classes = classesDeLongueur(fig, ids);
+        // Un segment égal à aucun autre ne forme pas un paquet : rien à y poser.
+        const classes = classesDeLongueur(fig, ids).filter(c => c.length > 1);
         return classes.find(classe => {
             const codes = classe.map(id => pose.marques[id]);
             return codes.some(c => !c) || new Set(codes).size > 1;
@@ -298,10 +300,7 @@ export function mount(container, session) {
 
     /** À la révélation, la figure se code toute seule — c'est là qu'on comprend. */
     function montrerLeCodage() {
-        pose = { marques: {}, angles: {} };
-        classesDeLongueur(fig, ids).forEach((classe, i) => {
-            classe.forEach(id => { pose.marques[id] = i + 1; });
-        });
+        pose = { marques: marquesAttendues(fig, ids), angles: {} };
         anglesDroitsDe(fig, pts).forEach(p => { pose.angles[p] = true; });
         const etats = {};
         ids.forEach(id => { etats[id] = 'juste'; });
@@ -342,7 +341,13 @@ export function mount(container, session) {
 
         if (!await robot.pause(600)) return fin();
 
-        const classes = classesDeLongueur(fig, ids);
+        // LES PAQUETS, PAS LES SEGMENTS SEULS : la base d'un isocèle ne se code pas.
+        const classes = classesDeLongueur(fig, ids).filter(c => c.length > 1);
+        if (!classes.length && estUnTriangle(fig)) {
+            if (!await robot.tour()) return fin();
+            cursor.say('Aucun côté n\'est égal à un autre : on ne pose aucune marque.', container.querySelector('.cg-figure'));
+            if (!await robot.pause(DEMO_SPEED.settle)) return fin();
+        }
         for (let i = 0; i < classes.length; i++) {
             const classe = classes[i];
             if (!await robot.tour()) return fin();
@@ -385,6 +390,12 @@ export function mount(container, session) {
     /** Ce que le robot DIT avant de poser un paquet de marques. */
     function phraseClasse(classe, rang) {
         const noms = classe.map(id => `[${bornesDe(id).de}${bornesDe(id).a}]`).join(', ');
+        if (estUnTriangle(fig)) {
+            return classe.length === 3
+                ? `Les trois côtés ont la même longueur : ${noms} portent la même marque.`
+                : `${noms} partent du sommet principal et ont la même longueur : même marque. `
+                    + 'Le troisième côté, égal à aucun autre, reste nu.';
+        }
         const cotes = classe.every(id => !id.includes('O'));
         if (cotes) {
             return classe.length === 4

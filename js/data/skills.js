@@ -1430,6 +1430,25 @@ const BASE = {
         descriptor: 'Écrire sur la figure, avec les marques d\'égalité et l\'angle droit, les propriétés d\'un carré, d\'un rectangle, d\'un losange ou d\'un parallélogramme.',
         lesson: 'Coder, c\'est ÉCRIRE ce que la figure a de vrai, avec deux signes seulement. Les MARQUES D\'ÉGALITÉ — un trait, deux traits, trois traits — se posent sur les segments de même longueur : mêmes marques, mêmes longueurs, et des marques différentes annoncent des longueurs différentes. Le PETIT CARRÉ se pose là où l\'angle est droit, et nulle part ailleurs. Les quatre quadrilatères se distinguent alors d\'un coup d\'œil. Le CARRÉ a tout : quatre côtés égaux, quatre angles droits, des diagonales égales, perpendiculaires, qui se coupent en leur milieu. Le RECTANGLE garde les angles droits et les diagonales égales, mais ses côtés vont deux par deux. Le LOSANGE garde les quatre côtés égaux et les diagonales perpendiculaires, mais ses angles ne sont plus droits et ses diagonales n\'ont plus la même longueur. Le PARALLÉLOGRAMME ne garde que le minimum : côtés opposés égaux, diagonales qui se coupent en leur milieu. Dans les quatre, cette dernière propriété est là — c\'est la famille commune.'
     },
+    // LES TRIANGLES PARTICULIERS, DANS LES DEUX SENS (remarque 238). Rémy : « on
+    // n'a pas d'exercice de codage de triangle particulier ou réciproquement
+    // si ? » — et le codage ne parlait que des quadrilatères.
+    'geo.triangles.coder': {
+        label: 'Coder un triangle particulier',
+        chemin: [D.GEOMETRIQUE, SD.REPERAGE],
+        niveaux: [N.CM2, N.SIXIEME, N.CINQUIEME],
+        prereqs: [],
+        descriptor: 'Poser sur un triangle isocèle, équilatéral, rectangle ou rectangle isocèle les marques d\'égalité et l\'angle droit qui disent sa nature.',
+        lesson: 'ISOCÈLE EN A : les deux côtés qui partent de A, [AB] et [AC], ont la même longueur — même marque sur eux deux ; la base [BC] reste nue, elle n\'est égale à aucun autre côté. ÉQUILATÉRAL : les trois côtés ont la même longueur, une seule marque sur les trois. RECTANGLE EN A : le petit carré en A, et aucune marque d\'égalité. RECTANGLE ISOCÈLE EN A : le petit carré en A ET la même marque sur [AB] et [AC]. On ne code que ce qu\'on affirme : une marque seule ne dit rien.'
+    },
+    'geo.triangles.reconnaitre': {
+        label: 'Reconnaître un triangle à son codage',
+        chemin: [D.GEOMETRIQUE, SD.REPERAGE],
+        niveaux: [N.CM2, N.SIXIEME, N.CINQUIEME],
+        prereqs: ['geo.codage.lire'],
+        descriptor: 'Dire la nature la plus précise d\'un triangle codé, en ne lisant que son codage.',
+        lesson: 'On ne lit QUE le codage. Deux côtés de même marque : isocèle, au sommet d\'où ils partent. Trois : équilatéral. Un petit carré : rectangle, au sommet où il est posé. Un petit carré ET deux côtés de même marque : rectangle isocèle — c\'est le nom le plus précis, « isocèle » seul en dit moins. Rien de codé : quelconque, même si un angle A L\'AIR droit.'
+    },
     // ÉCRIRE le programme, et non l'EXÉCUTER. C'est le geste inverse de
     // « geo.construire.instruments » — là on suit une consigne, ici on la
     // rédige — et il est nettement plus exigeant : il faut nommer les objets

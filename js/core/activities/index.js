@@ -117,6 +117,7 @@ import { carreMagiqueGenerator } from '../generators/carreMagique.js';
 import { futoshikiGenerator } from '../generators/futoshiki.js';
 import { relierGenerator } from '../generators/relier.js';
 import { codageGenerator } from '../generators/codage.js';
+import { codageTriangleGenerator, natureTriangleGenerator } from '../generators/codageTriangle.js';
 import { cheminNumeroteGenerator } from '../generators/cheminNumerote.js';
 import { labyNombresGenerator } from '../generators/labyrintheNombres.js';
 import { bonsCheminsFicheGenerator } from '../generators/bonsCheminsFiche.js';
@@ -286,7 +287,8 @@ import {
     carreMagiqueGenerator, futoshikiGenerator,
     slitherlinkGenerator, relierGenerator, solidesGenerator, cubesGenerator,
     repereFicheGenerator,
-    codageGenerator, cheminNumeroteGenerator, labyNombresGenerator,
+    codageGenerator, codageTriangleGenerator, natureTriangleGenerator,
+    cheminNumeroteGenerator, labyNombresGenerator,
     bonsCheminsFicheGenerator, tableauCroiseFicheGenerator, sansCroiserFicheGenerator,
     organigrammeQuadriGenerator,
     trigoCotesGenerator,

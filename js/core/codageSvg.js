@@ -9,7 +9,7 @@
 // rectangle 12 x 5 : on met la figure à l'échelle sans la déformer, sinon
 // l'élève coderait des égalités que le dessin dément.
 
-import { ORDRE_SEGMENTS, POINTS_ANGLE, bornesDe } from './codage.js';
+import { ORDRE_SEGMENTS, POINTS_ANGLE, bornesDe, sommetsDe, brasDe } from './codage.js';
 
 // La marge laisse passer les noms des sommets, posés à dix-sept unités vers
 // l'extérieur : trente suffisent, et chaque unité rendue au dessin est du
@@ -22,7 +22,7 @@ const W = 320, H = 300, PAD = 30;
  * cadre en millimètres — d'où le même dessin des deux côtés.
  */
 export function projeterDans(fig, { x = 0, y = 0, w = W, h = H, pad = PAD } = {}) {
-    const noms = ['A', 'B', 'C', 'D'];
+    const noms = sommetsDe(fig);
     const xs = noms.map(n => fig.points[n].x), ys = noms.map(n => fig.points[n].y);
     const x0 = Math.min(...xs), x1 = Math.max(...xs);
     const y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -135,7 +135,7 @@ export function jetonAngleSvg() {
  * dessinable, mais ses marques ne doivent pas changer de taille.
  */
 export function cadreDe(fig) {
-    const noms = ['A', 'B', 'C', 'D'];
+    const noms = sommetsDe(fig);
     const xs = noms.map(n => fig.points[n].x), ys = noms.map(n => fig.points[n].y);
     const larg = Math.max(1e-6, Math.max(...xs) - Math.min(...xs));
     const haut = Math.max(1e-6, Math.max(...ys) - Math.min(...ys));
@@ -155,8 +155,12 @@ export function cadreDe(fig) {
 
 // --- La figure entière --------------------------------------------------------
 
-/** Les deux voisins d'un point, pour dessiner son angle droit. */
-const BRAS = { A: ['B', 'D'], B: ['C', 'A'], C: ['D', 'B'], D: ['A', 'C'], O: ['A', 'B'] };
+/** Le point d'où l'on écarte les noms des sommets : O, ou le centre de gravité d'un triangle. */
+export function centreDesNoms(P, fig) {
+    if (P.O) return P.O;
+    const s = sommetsDe(fig);
+    return { x: s.reduce((t, n) => t + P[n].x, 0) / s.length, y: s.reduce((t, n) => t + P[n].y, 0) / s.length };
+}
 
 /**
  * @param {Object} fig - une figure de core/codage.js
@@ -167,10 +171,11 @@ const BRAS = { A: ['B', 'D'], B: ['C', 'A'], C: ['D', 'B'], D: ['A', 'C'], O: ['
  * @param {boolean} [o.interactif] - ajoute les zones de dépôt
  * @param {Object} [o.etats]       - {id: 'juste'|'faux'} pour la correction
  * @param {boolean} [o.nomsSommets]
+ * @param {string}  [o.classe]      - une classe de plus sur le <svg> (« fig-svg » dans un énoncé)
  */
 export function codageSvg(fig, {
     segments = ORDRE_SEGMENTS, points = POINTS_ANGLE, pose = {},
-    interactif = false, etats = {}, nomsSommets = true
+    interactif = false, etats = {}, nomsSommets = true, classe = ''
 } = {}) {
     // LE CADRE ÉPOUSE LA FIGURE. Rémy : « pour l'exercice codage, l'énoncé est
     // parfois énorme et la figure pas si grande ». Un cadre fixe de 320 sur 300
@@ -189,7 +194,7 @@ export function codageSvg(fig, {
 
     // LE CONTOUR D'ABORD, les diagonales par-dessus : le contour est REMPLI, et
     // un remplissage posé après effacerait les diagonales — ce qui est arrivé.
-    parts.push(`<polygon class="cg-contour" points="${['A', 'B', 'C', 'D']
+    parts.push(`<polygon class="cg-contour" points="${sommetsDe(fig)
         .map(n => `${arr(P[n].x)},${arr(P[n].y)}`).join(' ')}"/>`);
 
     if (avecDiagonales) {
@@ -202,7 +207,7 @@ export function codageSvg(fig, {
     // Les angles droits posés, sous les marques : un petit carré au sommet.
     points.forEach(pt => {
         if (!angles[pt]) return;
-        const [b1, b2] = BRAS[pt];
+        const [b1, b2] = brasDe(pt, fig);
         parts.push(angleDroitSvg(P[pt], P[b1], P[b2],
             `cg-angle ${etats[pt] ? `cg-${etats[pt]}` : ''}`));
     });
@@ -217,8 +222,8 @@ export function codageSvg(fig, {
 
     // Les sommets : un point et son nom, posé vers l'extérieur.
     if (nomsSommets) {
-        const centre = P.O;
-        ['A', 'B', 'C', 'D'].forEach(n => {
+        const centre = centreDesNoms(P, fig);
+        sommetsDe(fig).forEach(n => {
             const d = norme({ x: P[n].x - centre.x, y: P[n].y - centre.y });
             parts.push(`<circle class="cg-sommet" cx="${arr(P[n].x)}" cy="${arr(P[n].y)}" r="3"/>`);
             parts.push(`<text class="cg-nom" x="${arr(P[n].x + d.x * 17)}" y="${arr(P[n].y + d.y * 17 + 5)}"
@@ -232,7 +237,7 @@ export function codageSvg(fig, {
             // — celui d'un losange ou d'un carré. On le pose donc dans la
             // direction opposée à la bissectrice de cet angle : la seule qui
             // soit libre à coup sûr.
-            const [b1, b2] = BRAS.O;
+            const [b1, b2] = brasDe('O', fig);
             const u = norme({ x: P[b1].x - P.O.x, y: P[b1].y - P.O.y });
             const v = norme({ x: P[b2].x - P.O.x, y: P[b2].y - P.O.y });
             const loin = norme({ x: -(u.x + v.x), y: -(u.y + v.y) });
@@ -264,6 +269,6 @@ export function codageSvg(fig, {
         });
     }
 
-    return `<svg class="cg-svg" viewBox="0 0 ${cadre.w} ${cadre.h}" role="img"
+    return `<svg class="cg-svg${classe ? ` ${classe}` : ''}" viewBox="0 0 ${cadre.w} ${cadre.h}" role="img"
         aria-label="Figure à coder : ${fig.type}">${parts.join('\n')}</svg>`;
 }

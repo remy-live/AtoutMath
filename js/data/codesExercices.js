@@ -294,6 +294,8 @@ export const CODES_EXERCICES = {
     'geo-galactic':               'GT',   // Galactic : Tir aux Angles
     'geo-ville':                  'PV',   // Le Plan de Ville
     'geo-coder-figure':           'FG',   // Code la figure
+    'geo-coder-triangle':         'KY',   // Code le Triangle (TC, TR, TG, TV, TY pris ; ni I, ni O, ni Q)
+    'geo-nature-triangle':        'NY',   // Quel est ce Triangle ? (la Nature)
     'geo-laby-nombres':           'LN',   // Le labyrinthe des nombres
     'geo-chemin-numerote':        'NU',   // Le chemin numéroté
     'geo-sans-croiser':           'RC',   // Relier sans Croiser
