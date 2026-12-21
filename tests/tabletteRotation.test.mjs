@@ -29,3 +29,12 @@ test('PASSER EN ÉLÈVE REFERME « MES CLASSES »', () => {
     const e = lire('js/ui/espaceClasses.js');
     assert.match(e, /addEventListener\('role_change', \(e\) => \{\s*if \(e\.detail && e\.detail\.professeur === false\) fermerEspaceClasses\(\);/);
 });
+
+test('LE PLEIN ÉCRAN DU PROFESSEUR NE S\'EFFACE QUE SUR UN TÉLÉPHONE (remarque 240)', async () => {
+    // Mesuré : à 625 px (la tablette en portrait), le bouton tient dans la
+    // barre ; à 390 px, il la faisait passer sur trois rangées.
+    const { sansCommentairesCss } = await import('./helpers.mjs');
+    const ui = sansCommentairesCss(readFileSync(new URL('../css/ui.css', import.meta.url), 'utf8'));
+    assert.match(ui, /@media \(max-width: 599px\) \{\s*body\.mobile-view\.teacher-mode #top-navbar #btn-fullscreen \{ display: none; \}\s*\}/,
+        'le plein écran est retiré à toute largeur : la tablette en portrait le perd');
+});

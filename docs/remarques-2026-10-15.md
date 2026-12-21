@@ -16992,3 +16992,18 @@ Mesuré (tools/sondeTabletteRotation.mjs, au doigt, avant puis après par tools/
 Épreuve : tests/tabletteRotation.test.mjs, vue tomber deux fois (rotation ignorée quand un choix est mémorisé ; passage en élève qui ne referme rien).
 
 **Ce qui reste :** en portrait, la tablette garde la présentation du téléphone, donc sans bouton plein écran. C'est la règle écrite pour les écrans de moins de 700 px.
+
+## 240. Le plein écran du professeur sur la tablette en portrait — 21 décembre
+
+> « je ne sais pas il faut tester » (à la question : le plein écran aussi en portrait sur la tablette ?)
+
+**Le bouton ⛶ revient sur la tablette en portrait, pour que tu puisses l'essayer.** En portrait, la tablette (625 px) a la présentation du téléphone, et cette présentation retirait le plein écran au professeur. La raison était juste pour l'iPhone : à 390 px, le bouton faisait passer la barre sur trois rangées, et Safari n'y ouvre pas le plein écran. Sur la tablette, aucune des deux raisons ne tient. Le bouton n'est donc plus retiré que sous 600 px.
+
+Mesuré (tools/sondePleinEcranPortrait.mjs, au doigt, avant puis après par tools/avantApres.mjs) :
+- téléphone 390 px : bouton toujours retiré, barre à 103 px, rien ne déborde ;
+- tablette 625 px : bouton caché, devenu visible, à 561-605 px ; la barre reste à 103 px, rien ne chevauche ;
+- 0 erreur, 0 fenêtre native.
+
+Épreuve : la garde ajoutée à tests/tabletteRotation.test.mjs, vue tomber (règle remise sans condition de largeur).
+
+Si l'essai déplaît, il suffit de remettre la règle sans sa condition de largeur.

@@ -5094,8 +5094,16 @@ body.mobile-view.teacher-mode #top-navbar .nav-center--prof { order: 3; }
    vingt-six de trop, et la barre se remettait sur trois lignes. Ce bouton-ci
    est celui qu'on retire : sur l'iPhone de Rémy il ne fait RIEN (Safari iOS
    n'ouvre pas le plein écran), et un professeur qui prépare un parcours ne
-   cherche pas à masquer sa propre barre d'outils. L'élève, lui, le garde. */
-body.mobile-view.teacher-mode #top-navbar #btn-fullscreen { display: none; }
+   cherche pas à masquer sa propre barre d'outils. L'élève, lui, le garde.
+
+   MAIS SEULEMENT SUR UN TÉLÉPHONE (remarque 240). La tablette en PORTRAIT a
+   aussi cette présentation (625 px), et là les deux raisons tombent : la
+   barre a la place (mesuré : le bouton tient à 561-605 px, rien ne chevauche,
+   pas de débordement, deux rangées), et Chrome sur Android ouvre bien le
+   plein écran. Rémy : « il faut tester » — il revient donc dès 600 px. */
+@media (max-width: 599px) {
+    body.mobile-view.teacher-mode #top-navbar #btn-fullscreen { display: none; }
+}
 
 /* ET LA TROISIÈME RANGÉE ÉTAIT REVENUE. Rémy, devant une capture des séances au
    téléphone : « oui » à « la barre du haut prend 300 px, je la réduis ? ».
