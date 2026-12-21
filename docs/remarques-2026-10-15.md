@@ -17171,3 +17171,51 @@ Mesuré (tools/sondeMicroMathGarage.mjs, au poste 1280 et au doigt 390). Le pass
 Épreuves : deux de plus dans tests/microMath.test.mjs, dix-neuf en tout. Deux ont été vues tomber : l'achat sans course réussie, et l'achat payé deux fois.
 
 **Ensuite :** « Notre quartier » (lot 4), la balade dans de vraies rues, puis la course de classe (lot 5).
+
+## 246. Micro Math, lot 4 : « Notre quartier » — 21 décembre
+
+> « J'aimerai bien un mode dans le paramètre où on peut avoir notre quartier. »
+
+**Chez toi, dans les réglages de l'étape Micro Math** : une ligne « Notre quartier » et un bouton **« Choisir sur la carte… »**. Tu tapes l'adresse du collège, tu choisis le bon lieu dans la liste, et tu vois le plan en petit : les rues, les toits, les parcs, l'eau, un point rouge au lieu choisi. Tu donnes un nom affiché aux élèves (« Autour du collège »), puis « Garder ce quartier ». Le circuit passe tout seul sur « Notre quartier ». « Retirer » enlève le plan.
+
+**La recherche et le plan viennent d'OpenStreetMap.** Ce sont les deux seuls appels du logiciel vers l'extérieur, et c'est toi seul qui les fais, une fois. La fenêtre le dit : ce que tu tapes part chez eux. **Les élèves n'appellent personne** : le plan est rangé dans l'étape (moins d'un kilo-octet pour le quartier d'essai, une quinzaine pour un centre-ville dense), et la balade marche hors ligne. Le jeu cite « Plan © les contributeurs d'OpenStreetMap », comme le demande leur licence.
+
+**Chez l'élève** : la même balade que dans la ville, dans tes rues, avec leurs vrais noms. Le départ est sur la rue la plus proche du lieu choisi. Les portiques sont posés en travers des rues, loin des carrefours. Les maisons arrêtent la voiture. Le nombre de calculs se règle comme pour la ville (12, 20 ou 30).
+
+**Trois choix, imposés par la taille du dessin.**
+- Un carré de 380 m de côté, soit 180 m autour du lieu. Le quartier est dessiné d'un seul tenant, et un iPad refuse un dessin de plus de 16,7 millions de pixels. À 10 pixels par mètre, 380 m donnent 14,4 millions.
+- Des rues de 22 m de large, pour que les trois voies d'un portique y tiennent.
+- Une maison à moins de 8,5 m de l'axe d'une rue est rétrécie vers son centre, ou retirée si cela ne suffit pas. Sinon une rue de centre-ville serait un mur.
+
+Les sentiers, les allées de parking et les escaliers ne sont pas des rues.
+
+**Ce qui n'a pas pu être mesuré ici : le vrai OpenStreetMap.** Ce conteneur n'a pas le droit de l'appeler (réponse 403). J'ai donc fabriqué un quartier factice qui a la forme exacte d'une réponse d'OpenStreetMap, avec les pièges d'une vraie ville : des façades à 5 m de l'axe, un collège à cheval sur un boulevard, une allée de parking, un sentier, une rue en biais qui sort du carré, un parc, un étang. La sonde le sert à la place des deux adresses. Tout le reste est le vrai chemin : la politique de sécurité du site, la fenêtre, le champ caché, l'étape, le jeu.
+
+**Ton premier essai avec ton collège sera donc la vraie première mesure.** Si une rue manque ou si un quartier est trop dense, envoie-moi l'adresse.
+
+Mesuré (tools/sondeMicroMathQuartier.mjs, au poste 1280 et au doigt 390) :
+- au départ, « Aucun quartier choisi » ;
+- deux lieux proposés, l'aperçu dessiné en 24 teintes ;
+- « Autour du collège — 7 rues, 11 bâtiments » ;
+- le circuit réglé tout seul sur « Notre quartier » ;
+- aucune requête refusée par la politique du site ;
+- chez l'élève, le jeu part dans le quartier, sous le nom donné, avec OpenStreetMap cité ;
+- la sonde conduit à la souris en cherchant son chemin dans le plan des rues : 12 calculs en 71 à 76 s, jusqu'à l'écran de fin ;
+- **0 requête de l'élève vers OpenStreetMap**, 0 erreur, 0 fenêtre native.
+
+Corrigé en regardant les photos : les deux boutons de la fenêtre n'avaient pas de style, et l'aperçu était flou sur un écran Retina.
+
+**Trouvé en chemin, et corrigé : au téléphone, tu ne pouvais plus régler une étape.** Sous 820 px de large, la ligne d'une étape cache l'œil (« Aperçu ») et la roue (« Réglages ») pour laisser la place au titre, en comptant sur le détail ouvert pour les porter écrits. Mais le 17 décembre, on les avait retirés du détail pour supprimer le doublon que tu avais vu au poste. Résultat : au téléphone, ni roue ni « Réglages », nulle part. La sonde s'est arrêtée là en voulant choisir le quartier. « Aperçu » et « Réglages » sont revenus dans le détail, **au téléphone seulement** : au poste, pas de doublon. L'épreuve des lignes du parcours le garde, et elle a été vue tomber.
+
+Épreuves : tests/microMathQuartier.test.mjs, dix épreuves.
+- Aucune maison ne mange la rue.
+- Le plan se relit, et un plan abîmé est refusé.
+- Le dessin tient sur un iPad.
+- Les portiques et leurs trois voies sont sur la chaussée.
+- Les maisons arrêtent la voiture.
+- L'élève n'appelle pas le réseau.
+- La politique du site ne laisse passer que les deux adresses d'OpenStreetMap.
+
+Trois épreuves ont été vues tomber : la maison gardée sur la rue, l'allée de parking devenue rue, et une maison en biais réduite à son rectangle.
+
+**Ensuite :** la course de classe sur grande piste, par le relais (lot 5).

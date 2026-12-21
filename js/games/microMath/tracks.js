@@ -1,4 +1,5 @@
 import { construireVille, DEMI_RUE } from './ville.js';
+import { villeDepuisPlan, DEMI_QUARTIER } from './quartier.js';
 export const TRACK_THEMES = {
     bureau: {
         id: 'bureau',
@@ -71,6 +72,20 @@ export const TRACK_THEMES = {
         centerLineColor: 'rgba(255, 253, 247, 0.56)',
         pattern: 'street',
     },
+    // NOTRE QUARTIER : la ville du professeur, tirée d'OpenStreetMap (lot 4).
+    quartier: {
+        id: 'quartier',
+        name: 'Notre quartier',
+        shortDesc: 'Balade dans nos rues',
+        deskColor: '#e8e0cf',
+        deskAccent: '#d6ccb8',
+        roadColor: '#3b424c',
+        roadEdgeColor: '#fffdf7',
+        curbA: '#dc453b',
+        curbB: '#fffdf7',
+        centerLineColor: 'rgba(255, 253, 247, 0.56)',
+        pattern: 'street',
+    },
     rue: {
         id: 'rue',
         name: 'Ma rue',
@@ -103,21 +118,55 @@ function construirePisteLibre() {
     // La voiture part près de la gauche : on fait tourner la liste pour que
     // le dernier point (d'où createInitialCars recule) soit au départ.
     const k = Math.round(((v.depart.x - x0) / (x1 - x0)) * n);
+    return { ...pisteLibreDe(v, TRACK_THEMES.ville, DEMI_RUE), points: [...points.slice(k), ...points.slice(0, k)] };
+}
+
+/**
+ * UNE VILLE (la nôtre ou celle du quartier) au format d'un circuit. La ligne
+ * médiane passe par le départ, dans l'axe de la voiture : elle ne sert qu'à
+ * la poser.
+ */
+function pisteLibreDe(v, theme, demi) {
+    const n = 240;
+    const ux = Math.cos(v.depart.angle), uy = Math.sin(v.depart.angle);
+    const L = 2400;
+    const points = Array.from({ length: n }, (_, i) => {
+        const t = -L / 2 + (L * i) / n;
+        return { x: v.depart.x + ux * t, y: v.depart.y + uy * t, angle: v.depart.angle, tx: ux, ty: uy, nx: -uy, ny: ux };
+    });
+    // Le dernier point (d'où createInitialCars recule) est au départ.
+    const k = n / 2 + 1;
     const tournes = [...points.slice(k), ...points.slice(0, k)];
     return {
-        theme: TRACK_THEMES.ville,
+        theme,
         libre: true,
         ville: v,
         streetMap: v.streetMap,
         worldWidth: v.largeur,
         worldHeight: v.hauteur,
-        roadHalfWidth: DEMI_RUE,
-        outerHalfWidth: DEMI_RUE + 40,
+        roadHalfWidth: demi,
+        outerHalfWidth: demi + 40,
         totalLength: 6000,
         points: tournes,
         gates: [],
         props: [],
     };
+}
+
+/**
+ * POSER LE QUARTIER du professeur (un plan relu par `lirePlan`) : il devient
+ * le circuit « quartier ». Rend false si le plan ne donne pas de quoi rouler.
+ */
+export function poserLeQuartier(plan) {
+    const v = plan ? villeDepuisPlan(plan) : null;
+    if (!v) { delete TRACK_CACHE.quartier; return false; }
+    TRACK_CACHE.quartier = { ...pisteLibreDe(v, TRACK_THEMES.quartier, DEMI_QUARTIER), cle: JSON.stringify(plan.c) + plan.r.length + ':' + plan.m.length };
+    return true;
+}
+
+/** Les circuits qu'on peut choisir : les cinq, et le quartier s'il est posé. */
+export function circuitsDisponibles() {
+    return TRACK_CACHE.quartier ? [...TRACK_ORDER, 'quartier'] : TRACK_ORDER.slice();
 }
 let customStreetTrack = null;
 export function setCustomStreetTrackData(track) {
@@ -342,6 +391,8 @@ export function getTrackData(id) {
         return getTrackData('bureau');
     if (TRACK_CACHE[id])
         return TRACK_CACHE[id];
+    if (id === 'quartier')
+        return getTrackData('ville');
     if (id === 'ville') {
         TRACK_CACHE[id] = construirePisteLibre();
         return TRACK_CACHE[id];

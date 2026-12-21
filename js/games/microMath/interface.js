@@ -22,7 +22,7 @@
 import { GameEngine } from './engine.js';
 import { VEHICLES } from './vehicles.js';
 import { OFFRE_GARAGE, TEINTES, COURSES_POUR_PEINDRE, peutAcheter, couleurDe } from './garage.js';
-import { TRACK_ORDER, TRACK_THEMES } from './tracks.js';
+import { TRACK_THEMES, circuitsDisponibles, getTrackData } from './tracks.js';
 import { DECOR_ORDER, DECORS } from './decors.js';
 import { MultiTouchController, resolvePedalFromPoint, resolveSteerFromPoint } from './touchControls.js';
 import { afficherEnColonnes } from '../../core/maths/fractionColonne.js';
@@ -39,7 +39,10 @@ const echapper = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const NOMS_CIRCUITS = { bureau: 'Le bureau', geometrie: 'L\'atelier de géométrie', cahier: 'Le cahier d\'été', cour: 'La cour de récré (grand)', ville: 'La ville (balade libre)' };
-const nomCircuit = (id) => NOMS_CIRCUITS[id] || (TRACK_THEMES[id] && TRACK_THEMES[id].name) || id;
+// LE QUARTIER PORTE LE NOM QUE LE PROFESSEUR LUI A DONNÉ (« Autour du collège
+// Jean Moulin »), pas un nom de circuit.
+const nomCircuit = (id) => (id === 'quartier' ? getTrackData('quartier').streetMap.placeTitle : null)
+    || NOMS_CIRCUITS[id] || (TRACK_THEMES[id] && TRACK_THEMES[id].name) || id;
 const rang = (p) => (p === 1 ? '1er' : `${p}e`);
 
 export const STYLE_MCM = `
@@ -122,6 +125,9 @@ export const STYLE_MCM = `
 .mcm-vitesse[data-turbo] b { color: #facc15; }
 .mcm-carte-mini { padding: 4px; }
 .mcm-carte-mini canvas { display: block; border-radius: 8px; }
+.mcm-osm { position: absolute; left: 8px; bottom: 4px; font: 600 10px/1.3 system-ui, sans-serif; color: #3b2f22;
+  background: rgba(255, 253, 247, 0.78); padding: 1px 6px; border-radius: 6px; pointer-events: none; }
+.mcm-petit { font-size: 0.8em; opacity: 0.8; margin: 4px 0 0; }
 .mcm-pad { pointer-events: auto; touch-action: none; display: flex; flex: 0 0 auto; width: 176px; height: 78px; border-radius: 18px;
   background: rgba(36,27,19,.9); border: 2px solid rgba(250,243,227,.65); overflow: hidden; }
 .mcm-pad > span { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; }
@@ -216,6 +222,7 @@ export const GABARIT_MCM = `
       <div class="mcm-plaque mcm-carte-mini"><canvas width="168" height="116" data-mcm="mini" aria-label="Mini-carte du circuit"></canvas></div>
       <div class="mcm-pad mcm-pedales" data-mcm="pedales" aria-label="Freiner et accélérer" hidden><span data-pad="down">▼</span><span data-pad="up">▲</span></div>
     </div>
+    <small class="mcm-osm" data-mcm="osm" hidden>Plan © les contributeurs d'OpenStreetMap</small>
   </div>
   <div class="mcm-voile" data-mcm="depart" hidden></div>
   <div class="mcm-voile" data-mcm="pause-voile" hidden></div>
@@ -272,7 +279,8 @@ export function monterMicroMath(racine, options) {
         tours: options.tours,
         vehicule: options.vehicule,
         couleur: options.couleur,
-        calculsBalade: options.calculsBalade
+        calculsBalade: options.calculsBalade,
+        quartier: options.quartier
     });
     moteur.setMinimapCanvas(m('mini'));
 
@@ -288,7 +296,10 @@ export function monterMicroMath(racine, options) {
     // ── L'ÉCRAN DE DÉPART ──
     function montrerLeDepart() {
         const v = m('depart');
-        const circuits = TRACK_ORDER.map((id) =>
+        // LE PLAN D'OPENSTREETMAP SE CITE (licence ODbL) : sous le jeu tant
+        // qu'on roule dans le quartier, et sur cette carte.
+        m('osm').hidden = moteur.trackId !== 'quartier';
+        const circuits = circuitsDisponibles().map((id) =>
             `<button type="button" data-mcm-circuit="${id}" aria-pressed="${id === moteur.trackId}">${echapper(nomCircuit(id))}</button>`).join('');
         const decors = DECOR_ORDER.map((id) =>
             `<button type="button" data-mcm-decor="${id}" aria-pressed="${id === moteur.decor}"><i style="background:${DECORS[id].swatch}"></i>${echapper(DECORS[id].label)}</button>`).join('');
@@ -299,6 +310,7 @@ export function monterMicroMath(racine, options) {
                <b>passe dans la voie de la bonne réponse</b>. Juste, c'est le turbo ; faux, la voiture ralentit.</p>
             <p>Conduis avec les flèches (ou Z Q S D), en gardant le clic sur la piste (la voiture suit la souris), ou au doigt. Pas le temps de viser ? Touche la réponse en haut, ou tape 1, 2, 3.</p>
             <h3>Le circuit</h3><div class="mcm-puces">${circuits}</div>
+            ${moteur.trackId === 'quartier' ? '<p class="mcm-petit">Le plan du quartier vient d\'OpenStreetMap (© ses contributeurs).</p>' : ''}
             <h3>L'ambiance</h3><div class="mcm-puces">${decors}</div>
             <div class="mcm-actions">${essaiDejaFait()
                 ? '<button type="button" class="mcm-lien" data-mcm-bouton="essai">Refaire le tour d\'essai</button><button type="button" class="mcm-go" data-mcm-bouton="partir">Départ !</button>'

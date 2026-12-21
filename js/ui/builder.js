@@ -2467,10 +2467,21 @@ function stepRow(step, index, policy) {
 
     const gestes = document.createElement('div');
     gestes.className = 'path-step-gestes';
-    // PLUS D'« APERÇU » NI DE « RÉGLAGES » ÉCRITS ICI : l'œil et la roue sont
-    // juste au-dessus, sur la ligne, et le faisaient déjà. Rémy, devant la
-    // rangée ouverte : « y a pas un doublon dans les réglages ».
-    [monter, descendre,
+    // « APERÇU » ET « RÉGLAGES » ÉCRITS ICI, MAIS AU TÉLÉPHONE SEULEMENT.
+    // Au poste, l'œil et la roue sont juste au-dessus, sur la ligne — Rémy,
+    // devant la rangée ouverte : « y a pas un doublon dans les réglages ».
+    // Sous 820 px, la feuille de style RETIRE l'œil et la roue de la ligne en
+    // comptant sur le détail pour les porter : retirés des deux côtés le
+    // 17 décembre, ils n'existaient plus nulle part, et un professeur au
+    // téléphone ne pouvait plus régler une étape (mesuré le 21 décembre, en
+    // voulant y choisir « Notre quartier » de Micro Math). La classe
+    // `path-geste--etroit` les cache au poste : pas de doublon.
+    const apercuEcrit = geste('Aperçu', ICONS.eye, () => testStep(index));
+    const reglagesEcrits = geste('Réglages', ICONS.gear, () => selectStep(step.stepId));
+    apercuEcrit.classList.add('path-geste--etroit');
+    reglagesEcrits.classList.add('path-geste--etroit');
+    reglagesEcrits.dataset.geste = 'reglages';
+    [apercuEcrit, reglagesEcrits, monter, descendre,
         geste('Dupliquer', ICONS.copy, () => duplicateStep(step.stepId)),
         geste('Supprimer', ICONS.trash, () => removeStep(step.stepId), 'danger')
     ].forEach(b => gestes.appendChild(b));

@@ -9762,3 +9762,17 @@ deux** — 19 novembre
 - *Ce qui a coûté* — un autre onglet ouvert et mis devant (`bringToFront`) laisse `document.visibilityState` à « visible » : sans écran, Chromium ne cache rien. La sonde doit annoncer elle-même la page cachée.
 - *Combien de fois* — I
 - *Ce qui manque* — un `e.quitterLaPage(ms)` dans la sonde de l'élève, qui annonce `hidden` puis `visible` comme le ferait une tablette.
+
+## « Réglages » d'une étape est devenu une icône : les sondes qui cherchent son texte attendent 30 s — 21 décembre
+
+- *Ce que je voulais faire* — ouvrir les réglages de l'étape Micro Math dans Préparer, pour mesurer « Notre quartier ».
+- *Ce qui a coûté* — `locator('.path-step button', { hasText: 'Réglages' })` ne trouve plus rien depuis la refonte de Préparer (le bouton n'a qu'un `aria-label`) : 30 s d'attente, puis une sonde jetable pour lister les boutons. Huit sondes du dépôt portent encore l'ancienne ligne (`reglagesPrisma`, `apercuEtape`, `marchesPythagore`…). Et au téléphone, la roue est CACHÉE : il faut le geste écrit du détail (`[data-geste="reglages"]`), qui n'existait plus du tout avant le 21 décembre.
+- *Combien de fois* — I
+- *Ce qui manque* — un `s.ouvrirReglagesEtape(rang)` dans `tools/sonde.mjs`, qui clique la rangée puis l'icône et attend le panneau.
+
+## OpenStreetMap est hors d'atteinte du conteneur : une fonction qui en dépend se mesure sur un quartier factice — 21 décembre
+
+- *Ce que je voulais faire* — mesurer « Notre quartier » (recherche Nominatim, plan Overpass) de bout en bout.
+- *Ce qui a coûté* — le mandataire répond 403 aux deux hôtes ; il a fallu fabriquer une réponse d'Overpass (`tools/quartierFactice.mjs`) et la servir par `page.route`. La forme est juste, mais un vrai centre-ville (rues courbes, relations, multipolygones) reste non mesuré.
+- *Combien de fois* — I
+- *Ce qui manque* — un jeu de réponses RÉELLES d'Overpass rangé dans le dépôt (deux ou trois quartiers, récupérés une fois par Rémy), pour éprouver la conversion sur de vraies villes.

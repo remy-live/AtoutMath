@@ -67,6 +67,7 @@ import {
 } from '../core/aide.js';
 import { apercuAidePythagore, escalierPythagore } from '../core/pythagore.js';
 import { zoneDeMarche } from '../core/progression.js';
+import { lirePlan, resumePlan } from './microMath/quartier.js';
 
 // ── LA FRISE D'UNE MARCHE — remarque 149 ─────────────────────────────────────
 //
@@ -1179,6 +1180,25 @@ export function fieldHtml(param, value, options = {}) {
                     <i class="cfg-inter-pastille"></i>
                 </span>
             </button>
+        </div>`;
+    } else if (param.type === 'quartier') {
+        // NOTRE QUARTIER (Micro Math). Rémy : « J'aimerai bien un mode dans
+        // le paramètre où on peut avoir notre quartier. » Le plan est un
+        // JSON de quelques kilo-octets : on ne le montre pas, on le RÉSUME
+        // (« Autour du collège — 14 rues, 212 bâtiments ») et un bouton ouvre
+        // la carte. Le champ caché porte le plan jusqu'à `readParams`.
+        const plan = lirePlan(value);
+        // `&` AUSSI : un nom de lieu peut en porter un (« Place Jean & Paul »).
+        const tout = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        const json = plan ? (typeof value === 'string' ? value : JSON.stringify(value)) : '';
+        control = `<div class="cfg-quartier">
+            <input type="hidden" id="${id}" data-param="${escapeAttr(param.id)}" data-kind="quartier"
+                value="${tout(json)}">
+            <span class="cfg-quartier-resume" data-quartier-resume>${tout(plan ? resumePlan(plan) : 'Aucun quartier choisi')}</span>
+            <span class="cfg-quartier-actions">
+                <button type="button" class="cfg-liste-btn" data-quartier-choisir="${escapeAttr(param.id)}">${plan ? 'Changer…' : 'Choisir sur la carte…'}</button>
+                <button type="button" class="cfg-liste-btn" data-quartier-retirer="${escapeAttr(param.id)}"${plan ? '' : ' hidden'}>Retirer</button>
+            </span>
         </div>`;
     } else {
         control = `<input type="text" id="${id}" class="cfg-input" data-param="${param.id}" data-kind="text" value="${value ?? ''}">`;
@@ -2645,6 +2665,46 @@ document.addEventListener('click', (e) => {
     // flagrant : décoché, il doit rogner la frise sous les yeux du
     // professeur, et il ne se passait rien.
     groupe.dispatchEvent(new Event('change', { bubbles: true }));
+});
+
+// NOTRE QUARTIER : la carte s'ouvre à la demande, et son module ne se charge
+// qu'à ce moment-là (personne d'autre n'en a besoin). Le plan choisi part dans
+// le champ caché, puis `input` et `change` : c'est ce que le panneau écoute
+// pour enregistrer.
+function poserLePlan(champ, json) {
+    champ.value = json || '';
+    const bloc = champ.closest('.cfg-quartier');
+    const plan = lirePlan(champ.value);
+    bloc.querySelector('[data-quartier-resume]').textContent = plan ? resumePlan(plan) : 'Aucun quartier choisi';
+    bloc.querySelector('[data-quartier-choisir]').textContent = plan ? 'Changer…' : 'Choisir sur la carte…';
+    bloc.querySelector('[data-quartier-retirer]').hidden = !plan;
+    // UN PLAN CHOISI, C'EST LE CIRCUIT QU'ON VEUT : on règle « Circuit » sur
+    // « Notre quartier », sans quoi l'élève partirait dans le bureau et le
+    // professeur croirait la carte cassée.
+    if (plan) {
+        let n = bloc.parentElement;
+        let circuit = null;
+        while (n && !(circuit = n.querySelector('select[data-param="circuit"]'))) n = n.parentElement;
+        if (circuit && [...circuit.options].some(o => o.value === 'quartier') && circuit.value !== 'quartier') {
+            circuit.value = 'quartier';
+            circuit.dispatchEvent(new Event('input', { bubbles: true }));
+            circuit.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+    champ.dispatchEvent(new Event('input', { bubbles: true }));
+    champ.dispatchEvent(new Event('change', { bubbles: true }));
+}
+document.addEventListener('click', (e) => {
+    const choisir = e.target.closest('[data-quartier-choisir]');
+    const retirer = e.target.closest('[data-quartier-retirer]');
+    const btn = choisir || retirer;
+    if (!btn) return;
+    const champ = btn.closest('.cfg-quartier')?.querySelector('input[data-kind="quartier"]');
+    if (!champ) return;
+    e.preventDefault();
+    if (retirer) { poserLePlan(champ, ''); return; }
+    import('../ui/choisirQuartier.js').then(({ choisirQuartier }) =>
+        choisirQuartier(lirePlan(champ.value)).then((json) => { if (json) poserLePlan(champ, json); }));
 });
 
 document.addEventListener('click', (e) => {

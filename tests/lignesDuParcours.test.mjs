@@ -53,9 +53,21 @@ test('LA LIGNE FERMÉE NE PORTE QUE L\'ŒIL, LA ROUE ET LE CHEVRON', () => {
         ['eye', 'gear', 'chevron']);
 });
 
-test('LES GESTES SONT ÉCRITS, SANS REDIRE L\'ŒIL NI LA ROUE DE LA LIGNE', () => {
+test('LES GESTES SONT ÉCRITS, SANS REDIRE L\'ŒIL NI LA ROUE DE LA LIGNE — SAUF AU TÉLÉPHONE', () => {
     const mots = [...LIGNE.matchAll(/geste\('([^']+)'/g)].map(m => m[1]);
-    assert.deepEqual(mots, ['Monter', 'Descendre', 'Dupliquer', 'Supprimer']);
+    assert.deepEqual(mots, ['Monter', 'Descendre', 'Aperçu', 'Réglages', 'Dupliquer', 'Supprimer']);
+    // « Aperçu » et « Réglages » écrits ne se montrent QUE sous 820 px, là où
+    // la ligne cache l'œil et la roue. Retirés des deux côtés le 17 décembre,
+    // ils manquaient au téléphone : plus moyen de régler une étape (mesuré le
+    // 21 décembre, tools/sondeMicroMathQuartier.mjs 390).
+    assert.match(LIGNE, /apercuEcrit\.classList\.add\('path-geste--etroit'\);/);
+    assert.match(LIGNE, /reglagesEcrits\.classList\.add\('path-geste--etroit'\);/);
+    const M = css('css/modules.css');
+    assert.match(M, /^\.path-geste--etroit \{ display: none; \}/m, 'au poste, le doublon reviendrait');
+    const etroit = M.slice(M.indexOf('@media (max-width: 820px)', M.indexOf('.path-geste--etroit')));
+    const bloc = etroit.slice(0, etroit.indexOf('\n}'));
+    assert.match(bloc, /\.path-step-head > \.btn-icon:not\(\.path-step-toggle\) \{ display: none; \}/);
+    assert.match(bloc, /\.path-geste--etroit \{ display: inline-flex; \}/, 'au téléphone, ni roue ni « Réglages »');
     assert.ok(!/pstep-duree/.test(LIGNE), 'la durée est déjà sur la ligne, à côté du ✔');
     // `data-sens` : `deplacerEtape` rend le clavier à la flèche qu'on vient d'employer.
     assert.match(LIGNE, /monter\.dataset\.sens = 'haut';/);

@@ -13306,6 +13306,8 @@ body.teacher-mode #view-accordion summary:active { cursor: grabbing; }
 .path-geste:disabled { opacity: .4; cursor: default; }
 .path-geste--haut svg { transform: rotate(180deg); }
 .path-geste--danger, .path-geste--danger svg { color: var(--danger-texte); }
+/* « Aperçu » et « Réglages » écrits : au téléphone seulement (voir builder.js). */
+.path-geste--etroit { display: none; }
 /* LA CASE À COCHER N'EXISTE QUE PENDANT « Régler plusieurs étapes à la fois ».
    Voir `modeCocher` dans js/ui/builder.js. */
 .path-step-case { display: none; }
@@ -13318,6 +13320,7 @@ body.teacher-mode #view-accordion summary:active { cursor: grabbing; }
        égale, c'est la dernière écrite qui gagne.) */
     .path-step--exo .path-step-head > .btn-icon:not(.path-step-toggle) { display: none; }
     .path-step--exo .path-step-head > .pstep-regle { display: none; }
+    .path-geste--etroit { display: inline-flex; }
     .path-step--ouvert > .path-step-detail { padding-left: 2px; }
     .path-step-gestes .path-geste { flex: 1 1 auto; justify-content: center; }
 }
@@ -22727,3 +22730,27 @@ body[data-orientation="paysage"] .vap-cadre[data-appareil="mobile"] { border-wid
 }
 .vap-nav[hidden] { display: none; }
 .vap-vide { margin: 0; padding: 16px; font-size: .85rem; color: var(--text-muted); text-align: center; }
+
+/* ── NOTRE QUARTIER (Micro Math) : le réglage, et la fenêtre de la carte ──
+   Voir js/ui/choisirQuartier.js. Le plan ne se montre pas dans le panneau :
+   on le résume, et un bouton ouvre la carte. */
+.cfg-quartier { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.cfg-quartier-resume { flex: 1 1 12em; color: var(--text-main); font-size: 0.92em; }
+.cfg-quartier-actions { display: flex; gap: 6px; }
+.qrt { display: flex; flex-direction: column; gap: 10px; }
+.qrt-dit { margin: 0; color: var(--text-muted); font-size: 0.92em; line-height: 1.45; }
+.qrt-cherche { display: flex; gap: 8px; }
+.qrt-cherche input { flex: 1; min-width: 0; }
+.qrt-etat { margin: 0; min-height: 1.3em; font-weight: 600; color: var(--text-main); }
+.qrt-resultats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.qrt-resultats:empty, .qrt-etat:empty { display: none; }
+.qrt-lieu { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg-app); color: var(--text-main);
+  cursor: pointer; font: inherit; }
+.qrt-lieu small { color: var(--text-muted); }
+@media (hover: hover) { .qrt-lieu:hover { border-color: var(--primary); } }
+.qrt-apercu { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.qrt-apercu canvas { width: min(320px, 100%); height: auto; aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--border); }
+.qrt-apercu-cote { flex: 1 1 14em; display: flex; flex-direction: column; gap: 8px; }
+.qrt-titre { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.qrt-osm { margin: 0; font-size: 0.8em; color: var(--text-muted); }

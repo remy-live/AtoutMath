@@ -15,6 +15,12 @@
 // rues.
 //
 // Ce module est PUR : ni document, ni canevas.
+//
+// LE QUARTIER (lot 4) passe par les mêmes fonctions : sa ville porte
+// `quartier: true`, et la route, l'eau et les maisons s'y testent sur des
+// segments et des polygones (voir quartier.js).
+
+import { surLaRueDuQuartier, dansLePolygone, heurterLesPolygones } from './quartier.js';
 
 /** Les rues portent des noms de mathématiciens et de notions. */
 const NOMS_VERTICAUX = ['rue Pythagore', 'rue Thalès', 'avenue Hypatie', 'rue Euclide', 'rue Fermat', 'rue Descartes', 'rue Pascal'];
@@ -108,6 +114,7 @@ function porte(id, x, y, angle) {
 
 /** Le point est-il sur la chaussée ? */
 export function surLaRoute(ville, x, y) {
+    if (ville.quartier) return surLaRueDuQuartier(ville, x, y);
     const { xs, ys } = ville;
     const dansY = y >= ys[0] - DEMI_RUE && y <= ys[ys.length - 1] + DEMI_RUE;
     const dansX = x >= xs[0] - DEMI_RUE && x <= xs[xs.length - 1] + DEMI_RUE;
@@ -117,6 +124,7 @@ export function surLaRoute(ville, x, y) {
 
 /** Le point est-il dans l'eau ? */
 export function dansLEau(ville, x, y) {
+    if (ville.quartier) return ville.streetMap.water.some((w) => x >= w.x0 && x <= w.x1 && y >= w.y0 && y <= w.y1 && dansLePolygone(w.points, x, y));
     return ville.streetMap.water.some((w) => x >= w.x0 && x <= w.x1 && y >= w.y0 && y <= w.y1);
 }
 
@@ -128,6 +136,7 @@ export function dansLEau(ville, x, y) {
  * @returns {number} l'intensité du choc (0 sans choc)
  */
 export function heurterLesMaisons(ville, voiture) {
+    if (ville.quartier) return heurterLesPolygones(ville.streetMap.buildings, voiture);
     const r = voiture.radius || 22;
     let choc = 0;
     for (const b of ville.streetMap.buildings) {

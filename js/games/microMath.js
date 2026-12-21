@@ -14,6 +14,10 @@
 // posé, sans faire avancer le compte de l'étape (`partiel`) : c'est la course
 // finie qui compte. L'exercice ne se note donc pas (`SANS_NOTE`).
 //
+// NOTRE QUARTIER (lot 4) : le professeur choisit le plan sur une carte, dans
+// les réglages de l'étape (`ui/choisirQuartier.js`) ; il arrive ici dans
+// `params.quartier`, et l'élève roule dedans sans rien demander au réseau.
+//
 // UNE COURSE RATÉE SE REJOUE, sauf en évaluation.
 //
 // À VENIR, dans cet ordre (Rémy, même message) : le tutoriel, la conduite à la
@@ -98,6 +102,10 @@ export class MicroMath extends BaseGame {
             fournirQuestion: fournisseurDeQuestions({ familles: famillesCochees(p.calculs), graine }),
             circuit: p.circuit,
             calculsBalade: p.calculsBalade,
+            // NOTRE QUARTIER : le plan rangé dans l'étape (lot 4). Il ne
+            // sert que si le circuit est « quartier », ou si l'élève le
+            // choisit sur l'écran de départ.
+            quartier: p.quartier,
             // LE GARAGE, sauf pour la vignette du catalogue (personne au volant).
             ...(this.isDemo ? {} : (() => {
                 const g = garageDeLEleve();

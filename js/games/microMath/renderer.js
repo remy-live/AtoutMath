@@ -4,7 +4,9 @@ export class TrackRenderer {
     bakedCanvas = null;
     bakedTrackId = null;
     bakeTrack(track, decorId = 'ensoleille') {
-        const cacheKey = `${track.theme.id}:${decorId}:${track.streetMap?.placeTitle ?? ''}`;
+        // `cle` : deux quartiers de même nom (deux étapes, deux plans) ne
+        // partagent pas leur dessin.
+        const cacheKey = `${track.theme.id}:${decorId}:${track.streetMap?.placeTitle ?? ''}:${track.cle ?? ''}`;
         if (this.bakedTrackId === cacheKey && this.bakedCanvas)
             return;
         const canvas = document.createElement('canvas');

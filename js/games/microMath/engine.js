@@ -23,7 +23,8 @@ import { TrackRenderer } from './renderer.js';
 import { SoundEngine } from './sound.js';
 import { getVehicleDef } from './vehicles.js';
 import { appuisVersCible, ecranVersMonde } from './conduite.js';
-import { TRACK_ORDER } from './tracks.js';
+import { poserLeQuartier, circuitsDisponibles } from './tracks.js';
+import { lirePlan } from './quartier.js';
 import { DECOR_ORDER } from './decors.js';
 import { prochainPortique } from './ville.js';
 /** Les calculs d'une balade en ville (trois au tour d'essai). */
@@ -102,7 +103,11 @@ export class GameEngine {
         // de calculs d'une balade en ville (réglage du professeur).
         this.couleur = options.couleur || null;
         this.calculsVoulus = Math.max(3, Math.min(60, Number(options.calculsBalade) || CALCULS_BALADE));
-        this.trackId = TRACK_ORDER.includes(options.circuit) ? options.circuit : 'bureau';
+        // NOTRE QUARTIER : le plan rangé dans l'étape par le professeur. Sans
+        // plan (ou un plan abîmé), « quartier » roule dans la ville.
+        const quartierPose = poserLeQuartier(lirePlan(options.quartier));
+        const voulu = options.circuit === 'quartier' && !quartierPose ? 'ville' : options.circuit;
+        this.trackId = circuitsDisponibles().includes(voulu) ? voulu : 'bureau';
         this.decor = DECOR_ORDER.includes(options.decor) ? options.decor : 'ensoleille';
         this.sound.setMuted(!!options.muet);
         this.setupTrackAndCars();
@@ -313,7 +318,7 @@ export class GameEngine {
         this.touchInput = { ...this.touchInput, ...partial };
     }
     setTrack(id) {
-        if (!TRACK_ORDER.includes(id))
+        if (!circuitsDisponibles().includes(id))
             return;
         this.trackId = id;
         this.setupTrackAndCars();

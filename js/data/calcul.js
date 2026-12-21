@@ -1717,13 +1717,21 @@ export const calculExercises = [
                     { value: 'cahier', label: 'Le cahier d\'été' },
                     { value: 'cour', label: 'La cour de récré — grand circuit, deux tours' },
                     // Rémy : « Et la possibilité de se balader dans la ville ».
-                    { value: 'ville', label: 'La ville — balade libre, douze calculs dans les rues' }
+                    { value: 'ville', label: 'La ville — balade libre, douze calculs dans les rues' },
+                    // Rémy : « un mode dans le paramètre où on peut avoir notre quartier ».
+                    { value: 'quartier', label: 'Notre quartier — balade dans le plan choisi ci-dessous' }
                 ]
+            },
+            {
+                // LE PLAN, choisi par le professeur sur une carte (OpenStreetMap)
+                // et rangé dans l'étape : l'élève n'appelle personne.
+                id: 'quartier', type: 'quartier', label: 'Notre quartier', default: '',
+                aide: 'Cherche l\'adresse du collège : les élèves roulent dans les rues autour. Sans plan choisi, « Notre quartier » roule dans la ville.'
             },
             {
                 // Rémy, sur la balade : « oui go » (un réglage du nombre de calculs).
                 id: 'calculsBalade', type: 'select', label: 'Calculs de la balade en ville', default: 12,
-                aide: 'Seulement quand le circuit est « La ville » : la balade finit au dernier calcul.',
+                aide: 'Pour « La ville » et « Notre quartier » : la balade finit au dernier calcul.',
                 options: [
                     { value: 12, label: '12 calculs' },
                     { value: 20, label: '20 calculs' },
@@ -1756,7 +1764,7 @@ export const calculExercises = [
             chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
             niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME]
         },
-        instruction: "Une course de petites voitures vue de dessus, trois tours de circuit. Le calcul est écrit en haut de l'écran ; sur la piste, chaque portique a TROIS VOIES, une réponse par voie : PASSE DANS LA VOIE DE LA BONNE RÉPONSE. Juste, c'est le turbo ; faux, ta voiture ralentit et la correction s'écrit au-dessus d'elle. Tu conduis avec les flèches (ou Z, Q, S, D), la barre d'espace pour déraper ; à la souris, en gardant le clic sur la piste — la voiture suit le pointeur ; ou au doigt, le volant à gauche et les pédales à droite. La première fois, un TOUR D'ESSAI guidé t'apprend tout cela ; il ne compte pas. Pas le temps de viser ? Touche la réponse sous le calcul, ou tape 1, 2 ou 3. La course se juge sur les bonnes voies, pas sur la place : mieux vaut arriver deuxième en ayant bien calculé. Sur l'écran de départ, LA VILLE propose une balade libre : pas de rivaux ni de tours, tu vas où tu veux ; une flèche jaune autour de ta voiture montre le prochain portique, posé en travers d'une rue, et la balade finit au dernier calcul. Attention aux maisons ! Au GARAGE (bouton de l'écran de départ), tes étoiles achètent d'autres voitures — chacune demande aussi des courses RÉUSSIES — et ta première course réussie ouvre la peinture. À l'arrivée, les calculs à revoir avec leur correction."
+        instruction: "Une course de petites voitures vue de dessus, trois tours de circuit. Le calcul est écrit en haut de l'écran ; sur la piste, chaque portique a TROIS VOIES, une réponse par voie : PASSE DANS LA VOIE DE LA BONNE RÉPONSE. Juste, c'est le turbo ; faux, ta voiture ralentit et la correction s'écrit au-dessus d'elle. Tu conduis avec les flèches (ou Z, Q, S, D), la barre d'espace pour déraper ; à la souris, en gardant le clic sur la piste — la voiture suit le pointeur ; ou au doigt, le volant à gauche et les pédales à droite. La première fois, un TOUR D'ESSAI guidé t'apprend tout cela ; il ne compte pas. Pas le temps de viser ? Touche la réponse sous le calcul, ou tape 1, 2 ou 3. La course se juge sur les bonnes voies, pas sur la place : mieux vaut arriver deuxième en ayant bien calculé. Sur l'écran de départ, LA VILLE propose une balade libre : pas de rivaux ni de tours, tu vas où tu veux ; une flèche jaune autour de ta voiture montre le prochain portique, posé en travers d'une rue, et la balade finit au dernier calcul. Attention aux maisons ! Ton professeur peut aussi choisir NOTRE QUARTIER : la même balade, dans les vraies rues autour du collège. Au GARAGE (bouton de l'écran de départ), tes étoiles achètent d'autres voitures — chacune demande aussi des courses RÉUSSIES — et ta première course réussie ouvre la peinture. À l'arrivée, les calculs à revoir avec leur correction."
     },
     {
         // RÉMY, 4 décembre, en joignant son jeu : « intègre moi cela et permet
