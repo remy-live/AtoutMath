@@ -23,6 +23,35 @@
 
 import { BaseGame } from '../core/BaseGame.js';
 import { state } from '../core/state.js';
+import { journal } from '../core/journal.js';
+import { TYPE_GARAGE, etatDuGarage, peutAcheter, OFFRE_GARAGE, couleurDe } from './microMath/garage.js';
+
+/**
+ * LE GARAGE DE L'ÉLÈVE, lu et écrit dans son journal (voir microMath/garage.js).
+ * Les événements « garage » partent au serveur avec le reste : l'élève
+ * retrouve ses voitures sur un autre appareil.
+ */
+export function garageDeLEleve() {
+    const lire = () => etatDuGarage(journal.byType(TYPE_GARAGE), state.score);
+    return {
+        lire,
+        acheter(id) {
+            if (!peutAcheter(lire(), id).ok) return false;
+            journal.emit(TYPE_GARAGE, { action: 'achat', vehicule: id, prix: OFFRE_GARAGE[id].prix });
+            return true;
+        },
+        choisir(id) {
+            if (!lire().achetees.has(id)) return false;
+            journal.emit(TYPE_GARAGE, { action: 'choix', vehicule: id });
+            return true;
+        },
+        peindre(teinte) {
+            if (!lire().peutPeindre) return false;
+            journal.emit(TYPE_GARAGE, { action: 'peinture', teinte: teinte || null });
+            return true;
+        }
+    };
+}
 import { STYLE_MCM, GABARIT_MCM, monterMicroMath } from './microMath/interface.js';
 import { fournisseurDeQuestions, famillesCochees, courseReussieMcm, justesseMcm } from './microMath/questions.js';
 
@@ -68,6 +97,13 @@ export class MicroMath extends BaseGame {
             vitrine: this.isDemo,
             fournirQuestion: fournisseurDeQuestions({ familles: famillesCochees(p.calculs), graine }),
             circuit: p.circuit,
+            calculsBalade: p.calculsBalade,
+            // LE GARAGE, sauf pour la vignette du catalogue (personne au volant).
+            ...(this.isDemo ? {} : (() => {
+                const g = garageDeLEleve();
+                const e = g.lire();
+                return { garage: g, vehicule: e.choisie, couleur: couleurDe(e) };
+            })()),
             decor: p.decor,
             muet: !lireSon(),
             surSon: (muet) => ecrireSon(!muet),
@@ -109,6 +145,9 @@ export class MicroMath extends BaseGame {
         if (this.isDemo) return null;
         const seuil = seuilMcm(this.params);
         const reussi = courseReussieMcm(b, seuil);
+        // CHAQUE COURSE FINIE VA AU REGISTRE DU GARAGE : les réussies ouvrent
+        // les voitures et la peinture (le tour d'essai n'arrive jamais ici).
+        journal.emit(TYPE_GARAGE, { action: 'course', reussi, justesse: justesseMcm(b), libre: !!b.libre });
         const j = justesseMcm(b);
         const message = reussi
             ? `${b.libre ? 'Balade' : 'Course'} réussie : ${j} % de bonnes voies (il en fallait ${seuil} %).`

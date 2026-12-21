@@ -17133,3 +17133,41 @@ Mesuré (tools/sondeMicroMathVille.mjs, conduite À LA SOURIS en suivant les rue
 Épreuves : deux de plus dans tests/microMath.test.mjs, dix-sept en tout. Trois ont été vues tomber : le texte des panneaux tourné, un portique trop près ou trop loin, les maisons traversables.
 
 **À noter :** la sonde va vite ; un élève qui lit ses calculs mettra davantage. Si la balade est trop courte, je peux passer à 15 ou 20 calculs, ou en faire un réglage.
+
+## 245. Micro Math, lot 3 : le garage, et le nombre de calculs de la balade — 21 décembre
+
+> « oui go » (au réglage du nombre de calculs de la balade, et à la suite) — et, depuis le premier message : voitures achetées « avec les étoiles de l'élève », « la possibilité de personnaliser si le travail est bien réussi »
+
+**La balade.** Nouveau réglage « Calculs de la balade en ville » : 12 (par défaut), 20 ou 30. Mesuré : avec 20, le compteur affiche « 0/20 ».
+
+**Le garage.** Un bouton « 🚗 Le garage » sur l'écran de départ. On y trouve les six voitures de ton jeu :
+- chacune avec son dessin, ses quatre barres (vitesse, accélération, adhérence, turbo) et son prix ;
+- un état : au volant, prendre le volant, acheter, ou ce qui manque.
+
+**Deux conditions pour acheter : des étoiles ET des courses réussies.**
+- Coccinelle : 100 ⭐ et 1 course réussie.
+- Pick-up : 200 ⭐ et 2 courses réussies.
+- Muscle : 350 ⭐ et 3 courses réussies.
+- Buggy : 500 ⭐ et 4 courses réussies.
+- Formule : 800 ⭐ et 6 courses réussies.
+
+Pourquoi deux conditions : les étoiles se gagnent partout dans le logiciel, alors qu'une course réussie ne s'obtient qu'en calculant juste dans Micro Math. Sans la seconde condition, un élève riche d'étoiles aurait la plus rapide sans avoir jamais réussi une course. **La peinture** (huit teintes) s'ouvre à la première course réussie. C'est ton « si le travail est bien réussi ».
+
+**Les étoiles de la barre du haut ne baissent pas.** Elles disent le travail fait, pour l'élève, ses parents et toi. Le garage tient son propre registre dans le journal de l'élève : les courses finies, les achats, le choix de la voiture, la peinture. Ce registre ne contient aucun point, et il est synchronisé comme le reste. Le garage affiche « à dépenser = gagnées − dépensées ici ». L'élève retrouve donc sa voiture sur un autre appareil. Un achat compté deux fois, par deux appareils, ne se paie qu'une fois.
+
+**L'achat se fait en deux clics** (« Acheter : 100 ⭐ », puis « Confirmer : 100 ⭐ »), car il ne se reprend pas.
+
+Corrigé en mesurant : au téléphone, le premier clic redessinait la fenêtre, qui remontait en haut. « Confirmer » était alors hors de l'écran. Le défilement est maintenant gardé. Vérifié : sans la correction, « Confirmer » est hors de l'écran ; avec, il est visible et touchable.
+
+Mesuré (tools/sondeMicroMathGarage.mjs, au poste 1280 et au doigt 390). Le passé de l'élève (2 courses réussies, 400 étoiles) est écrit dans son journal ; tout le reste se fait par les boutons :
+- sans course réussie, la Coccinelle est fermée ;
+- la Muscle demande « encore 1 course réussie » ;
+- l'achat en deux clics, puis 300 ⭐ à dépenser, avec 100 dépensées ;
+- les étoiles du haut restent à 400 ;
+- la peinture verte, puis le départ en Coccinelle verte ;
+- l'exercice rouvert retrouve la voiture ;
+- 0 erreur, 0 fenêtre native.
+
+Épreuves : deux de plus dans tests/microMath.test.mjs, dix-neuf en tout. Deux ont été vues tomber : l'achat sans course réussie, et l'achat payé deux fois.
+
+**Ensuite :** « Notre quartier » (lot 4), la balade dans de vraies rues, puis la course de classe (lot 5).

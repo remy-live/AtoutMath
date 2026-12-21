@@ -20,6 +20,8 @@
 //  - plus de points à dépenser : le garage viendra avec les étoiles (lot 3).
 
 import { GameEngine } from './engine.js';
+import { VEHICLES } from './vehicles.js';
+import { OFFRE_GARAGE, TEINTES, COURSES_POUR_PEINDRE, peutAcheter, couleurDe } from './garage.js';
 import { TRACK_ORDER, TRACK_THEMES } from './tracks.js';
 import { DECOR_ORDER, DECORS } from './decors.js';
 import { MultiTouchController, resolvePedalFromPoint, resolveSteerFromPoint } from './touchControls.js';
@@ -93,6 +95,22 @@ export const STYLE_MCM = `
 .mcm-bulle b { display: block; color: #b91c1c; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 .mcm-bulle span { font-size: 17px; font-weight: 600; line-height: 1.35; }
 .mcm-bulle small { display: block; margin-top: 4px; color: #7c6650; font-weight: 700; font-size: 12px; }
+.mcm-carte-large { width: min(860px, 100%); }
+.mcm-solde b { font-size: 22px; }
+.mcm-solde small, .mcm-note { color: #7c6650; font-size: 14px; }
+.mcm-voitures { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.mcm-auto { background: #fff; border: 2px solid #e7d7bb; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.mcm-auto b { font-size: 16px; }
+.mcm-auto small { color: #7c6650; font-size: 13px; }
+.mcm-auto em { font-style: normal; font-size: 13px; font-weight: 700; color: #7c4a1e; }
+.mcm-auto button { font: inherit; font-weight: 800; font-size: 14px; padding: 7px 8px; border-radius: 10px; border: 2px solid #241b13; background: #fff9ec; color: #241b13; cursor: pointer; }
+.mcm-auto button[disabled] { cursor: default; border-color: #d6c8ae; color: #7c6650; background: #f5efe2; }
+.mcm-auto button.mcm-go { background: #e63946; color: #fff; border-color: #241b13; }
+.mcm-auto .mcm-au-volant { background: #dcfce7; color: #14532d; border-color: #86efac; }
+.mcm-auto-vue canvas { display: block; width: 100%; height: auto; max-width: 240px; margin: 0 auto; }
+.mcm-stats { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.mcm-stats li { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 6px; font-size: 12px; color: #4a3d31; }
+.mcm-stats i { display: block; height: 7px; border-radius: 4px; background: linear-gradient(90deg, #e63946 var(--x), #eadfca var(--x)); }
 .mcm-lien { font: inherit; background: none; border: 0; color: #7c4a1e; text-decoration: underline; cursor: pointer; font-weight: 700; padding: 8px; }
 .mcm-demi-tour { background: #dc2626; color: #fff; border: 2px solid #fff9ee; border-radius: 10px;
   padding: 6px 16px; font-size: 22px; font-weight: 800; }
@@ -202,6 +220,7 @@ export const GABARIT_MCM = `
   <div class="mcm-voile" data-mcm="depart" hidden></div>
   <div class="mcm-voile" data-mcm="pause-voile" hidden></div>
   <div class="mcm-voile" data-mcm="fin" hidden></div>
+  <div class="mcm-voile" data-mcm="garage" hidden></div>
 </div>
 `;
 
@@ -250,7 +269,10 @@ export function monterMicroMath(racine, options) {
         circuit: options.circuit,
         decor: options.decor,
         muet: options.muet,
-        tours: options.tours
+        tours: options.tours,
+        vehicule: options.vehicule,
+        couleur: options.couleur,
+        calculsBalade: options.calculsBalade
     });
     moteur.setMinimapCanvas(m('mini'));
 
@@ -280,7 +302,8 @@ export function monterMicroMath(racine, options) {
             <h3>L'ambiance</h3><div class="mcm-puces">${decors}</div>
             <div class="mcm-actions">${essaiDejaFait()
                 ? '<button type="button" class="mcm-lien" data-mcm-bouton="essai">Refaire le tour d\'essai</button><button type="button" class="mcm-go" data-mcm-bouton="partir">Départ !</button>'
-                : '<button type="button" class="mcm-lien" data-mcm-bouton="partir">Passer, je sais jouer</button><button type="button" class="mcm-go" data-mcm-bouton="essai">Tour d\'essai</button>'}</div>
+                : '<button type="button" class="mcm-lien" data-mcm-bouton="partir">Passer, je sais jouer</button><button type="button" class="mcm-go" data-mcm-bouton="essai">Tour d\'essai</button>'}
+              ${garage ? '<button type="button" class="mcm-lien" data-mcm-bouton="garage">🚗 Le garage</button>' : ''}</div>
           </div>`;
         v.hidden = false;
         hud.hidden = true;
@@ -294,7 +317,114 @@ export function monterMicroMath(racine, options) {
         else if (d) { moteur.setDecor(d.dataset.mcmDecor); montrerLeDepart(); }
         else if (e.target.closest('[data-mcm-bouton="partir"]')) partir();
         else if (e.target.closest('[data-mcm-bouton="essai"]')) partir(true);
+        else if (e.target.closest('[data-mcm-bouton="garage"]') && garage) montrerLeGarage();
     });
+
+    // ── LE GARAGE (lot 3) : des voitures payées en étoiles, ouvertes par les
+    // courses réussies, et la peinture. L'exercice fournit `options.garage`
+    // (lire, acheter, choisir, peindre) ; sans lui — vignette, sonde sans
+    // élève —, pas de bouton.
+    const garage = options.garage || null;
+    let confirmer = null;   // la voiture dont l'achat attend un second clic
+    function vignetteDe(def) {
+        const c = document.createElement('canvas');
+        c.width = 240; c.height = 120;
+        c.className = 'mcm-vignette';
+        const g = c.getContext('2d');
+        if (g) {
+            g.translate(120, 60);
+            g.scale(2.2, 2.2);
+            moteur.renderer.drawCar(g, {
+                x: 0, y: 0, angle: 0, steerAngle: 0, boostTimer: 0, hitFlash: 0, isPlayer: false,
+                color: def.couleur, stripeColor: def.stripeColor, accentColor: def.accentColor, bodyStyle: def.bodyStyle
+            }, 0, false);
+        }
+        return c;
+    }
+    function montrerLeGarage() {
+        const etat = garage.lire();
+        const v = m('garage');
+        // LE DÉFILEMENT SURVIT AU REDESSIN. Mesuré au téléphone : après le
+        // premier clic sur « Acheter », la fenêtre redessinée remontait en haut,
+        // et le bouton « Confirmer » était hors de l'écran.
+        const ancienne = v.querySelector('.mcm-carte');
+        const defile = { carte: ancienne ? ancienne.scrollTop : 0, voile: v.scrollTop };
+        const peinture = couleurDe(etat);
+        const barres = (st) => [['Vitesse', st.speed], ['Accélération', st.accel], ['Adhérence', st.grip], ['Turbo', st.turbo]]
+            .map(([n, x]) => `<li><span>${n}</span><i style="--x:${Math.round(x)}%"></i></li>`).join('');
+        const cartes = VEHICLES.map((def) => {
+            const offre = OFFRE_GARAGE[def.id];
+            const verdict = peutAcheter(etat, def.id);
+            let bouton;
+            if (etat.choisie === def.id) bouton = '<button type="button" disabled class="mcm-au-volant">✓ Au volant</button>';
+            else if (etat.achetees.has(def.id)) bouton = `<button type="button" data-mcm-choisir="${def.id}">Prendre le volant</button>`;
+            else if (verdict.ok) bouton = confirmer === def.id
+                ? `<button type="button" class="mcm-go" data-mcm-acheter="${def.id}" data-confirme>Confirmer : ${offre.prix} ⭐</button>`
+                : `<button type="button" data-mcm-acheter="${def.id}">Acheter : ${offre.prix} ⭐</button>`;
+            else if (verdict.raison === 'courses') bouton = `<button type="button" disabled>🔒 Encore ${verdict.manque} course${verdict.manque > 1 ? 's' : ''} réussie${verdict.manque > 1 ? 's' : ''}</button>`;
+            else bouton = `<button type="button" disabled>Il manque ${verdict.manque} ⭐</button>`;
+            return `<li class="mcm-auto" data-mcm-auto="${def.id}">
+                <div class="mcm-auto-vue" data-vue="${def.id}"></div>
+                <b>${echapper(def.name)}</b><small>${echapper(def.tagline)}</small>
+                <ul class="mcm-stats">${barres(def.stats)}</ul>
+                <em>${offre.prix ? `${offre.prix} ⭐ · ${offre.courses} course${offre.courses > 1 ? 's' : ''} réussie${offre.courses > 1 ? 's' : ''}` : 'Offerte'}</em>
+                ${bouton}</li>`;
+        }).join('');
+        const teintes = etat.peutPeindre
+            ? `<div class="mcm-puces">${TEINTES.map((t) => `<button type="button" data-mcm-teinte="${t.id}" aria-pressed="${etat.teinte === t.id}"><i style="background:${t.couleur}"></i>${echapper(t.nom)}</button>`).join('')}
+               <button type="button" data-mcm-teinte="" aria-pressed="${!etat.teinte}">D'origine</button></div>`
+            : `<p>🔒 La peinture s'ouvre à ta première course réussie (${COURSES_POUR_PEINDRE}).</p>`;
+        v.innerHTML = `
+          <div class="mcm-carte mcm-carte-large" role="dialog" aria-label="Le garage">
+            <h2>Le garage</h2>
+            <p class="mcm-solde"><b>⭐ ${etat.disponibles}</b> étoile${etat.disponibles > 1 ? 's' : ''} à dépenser
+               <small>(${etat.gagnees} gagnées dans tout le logiciel, ${etat.depense} dépensées ici) · ${etat.coursesReussies} course${etat.coursesReussies > 1 ? 's' : ''} réussie${etat.coursesReussies > 1 ? 's' : ''}</small></p>
+            <p class="mcm-note">Tes étoiles de la barre du haut ne baissent pas : elles disent ton travail. Le garage compte à part ce que tu y dépenses.</p>
+            <ul class="mcm-voitures">${cartes}</ul>
+            <h3>La peinture</h3>${teintes}
+            <div class="mcm-actions"><button type="button" class="mcm-go" data-mcm-bouton="sortir-garage">Retour au départ</button></div>
+          </div>`;
+        for (const def of VEHICLES) {
+            const place = v.querySelector(`[data-vue="${def.id}"]`);
+            const couleur = etat.choisie === def.id && peinture ? peinture : def.color;
+            if (place) place.appendChild(vignetteDe({ ...def, couleur }));
+        }
+        v.hidden = false;
+        m('depart').hidden = true;
+        const neuve = v.querySelector('.mcm-carte');
+        if (neuve) neuve.scrollTop = defile.carte;
+        v.scrollTop = defile.voile;
+    }
+    if (garage) {
+        m('garage').addEventListener('click', (e) => {
+            const achat = e.target.closest('[data-mcm-acheter]');
+            const choix = e.target.closest('[data-mcm-choisir]');
+            const teinte = e.target.closest('[data-mcm-teinte]');
+            if (e.target.closest('[data-mcm-bouton="sortir-garage"]')) {
+                confirmer = null;
+                m('garage').hidden = true;
+                montrerLeDepart();
+                return;
+            }
+            if (achat) {
+                const id = achat.dataset.mcmAcheter;
+                // DEUX CLICS POUR ACHETER : l'achat ne se reprend pas.
+                if (confirmer !== id) { confirmer = id; montrerLeGarage(); return; }
+                confirmer = null;
+                if (garage.acheter(id)) { garage.choisir(id); moteur.selectVehicle(id); }
+                montrerLeGarage();
+            } else if (choix) {
+                confirmer = null;
+                garage.choisir(choix.dataset.mcmChoisir);
+                moteur.selectVehicle(choix.dataset.mcmChoisir);
+                montrerLeGarage();
+            } else if (teinte) {
+                garage.peindre(teinte.dataset.mcmTeinte || null);
+                moteur.peindre(couleurDe(garage.lire()));
+                montrerLeGarage();
+            }
+        });
+    }
 
     function partir(enEssai = false) {
         essai = !!enEssai;

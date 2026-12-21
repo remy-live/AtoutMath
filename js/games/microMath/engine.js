@@ -98,6 +98,10 @@ export class GameEngine {
         this.toursEssai = null;
         this.maxLaps = this.toursVoulus;
         this.records = { selectedVehicle: options.vehicule || 'classique' };
+        // LA PEINTURE DU GARAGE (null : la couleur de la voiture) et le nombre
+        // de calculs d'une balade en ville (réglage du professeur).
+        this.couleur = options.couleur || null;
+        this.calculsVoulus = Math.max(3, Math.min(60, Number(options.calculsBalade) || CALCULS_BALADE));
         this.trackId = TRACK_ORDER.includes(options.circuit) ? options.circuit : 'bureau';
         this.decor = DECOR_ORDER.includes(options.decor) ? options.decor : 'ensoleille';
         this.sound.setMuted(!!options.muet);
@@ -138,9 +142,11 @@ export class GameEngine {
             this.cars = this.cars.slice(0, 1);
             const v = this.track.ville;
             Object.assign(this.cars[0], { x: v.depart.x, y: v.depart.y, angle: v.depart.angle, vx: 0, vy: 0, speed: 0, parcouru: 0, progress: 0 });
-            this.calculsBalade = this.toursEssai ? 3 : CALCULS_BALADE;
+            this.calculsBalade = this.toursEssai ? 3 : this.calculsVoulus;
             this.poserLePortique(-1);
         }
+        if (this.couleur && this.cars[0])
+            this.cars[0].color = this.couleur;
         this.particles.clear();
         this.skids.clear();
         this.callouts = [];
@@ -320,12 +326,24 @@ export class GameEngine {
         this.renderer.bakeTrack(this.track, this.decor);
         this.emitSnapshot(true);
     }
+    /** La peinture du garage, posée tout de suite sur la voiture (null : d'origine). */
+    peindre(couleur) {
+        this.couleur = couleur || null;
+        const player = this.cars[0];
+        if (player)
+            player.color = this.couleur || getVehicleDef(player.vehicleId).color;
+        this.emitSnapshot(true);
+    }
     selectVehicle(vehicleId) {
         this.sound.unlock();
         this.records.selectedVehicle = vehicleId;
         const player = this.cars[0];
-        if (player)
+        if (player) {
             applyVehicleToCar(player, vehicleId);
+            // La peinture du garage suit l'élève d'une voiture à l'autre.
+            if (this.couleur)
+                player.color = this.couleur;
+        }
         this.emitSnapshot(true);
     }
     toggleMute() {

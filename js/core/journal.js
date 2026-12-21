@@ -71,6 +71,10 @@ export const EventTypes = {
     VERROU_OUVERT: 'verrou_ouvert',
     HINT_USED: 'hint_used',
     BONUS: 'bonus',                     // points hors question (migration, récompense)
+    // LE GARAGE DE MICRO MATH : courses finies, voitures achetées, choisies,
+    // peintes. Jamais de points : les étoiles de la barre du haut disent le
+    // travail, et ne baissent pas quand on achète (voir games/microMath/garage.js).
+    GARAGE: 'garage',
     SNAPSHOT: 'snapshot'                // agrégat de compactage (voir compact())
 };
 

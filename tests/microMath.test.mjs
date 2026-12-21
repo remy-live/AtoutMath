@@ -265,3 +265,44 @@ test('en ville, la voiture roule seule et la balade finit au dernier calcul', ()
     assert.match(libre, /heurterLesMaisons/, 'les maisons n\'arrêtent pas la voiture');
     assert.match(libre, /return events;/, 'la ville passerait par les murs du circuit');
 });
+
+test('le garage : les étoiles du travail, moins ce qui est dépensé ; la réussite ouvre les voitures', async () => {
+    // Rémy : voitures achetées « avec les étoiles de l'élève », et « la
+    // possibilité de personnaliser si le travail est bien réussi ».
+    const { etatDuGarage, peutAcheter, couleurDe, OFFRE_GARAGE, TYPE_GARAGE } = await import('../js/games/microMath/garage.js');
+    const ev = (payload) => ({ type: TYPE_GARAGE, payload });
+    let e = etatDuGarage([], 1000);
+    assert.equal(e.disponibles, 1000);
+    assert.deepEqual([...e.achetees], ['classique']);
+    // Riche d'étoiles mais sans course réussie : rien ne s'achète.
+    assert.deepEqual(peutAcheter(e, 'coccinelle'), { ok: false, raison: 'courses', manque: 1 });
+    assert.equal(couleurDe({ ...e, teinte: 'vert' }), null, 'la peinture demande une course réussie');
+    const journal = [ev({ action: 'course', reussi: true }), ev({ action: 'course', reussi: false }), ev({ action: 'achat', vehicule: 'coccinelle', prix: 100 })];
+    e = etatDuGarage(journal, 1000);
+    assert.equal(e.coursesReussies, 1, 'une course ratée n\'ouvre rien');
+    assert.equal(e.disponibles, 900);
+    assert.deepEqual(peutAcheter(e, 'coccinelle'), { ok: false, raison: 'deja' });
+    assert.equal(peutAcheter(e, 'pickup').raison, 'courses');
+    // Pauvre d'étoiles : la raison le dit, avec ce qui manque.
+    const pauvre = etatDuGarage([ev({ action: 'course', reussi: true }), ev({ action: 'course', reussi: true })], 150);
+    assert.deepEqual(peutAcheter(pauvre, 'pickup'), { ok: false, raison: 'etoiles', manque: OFFRE_GARAGE.pickup.prix - 150 });
+    // Un achat compté deux fois (deux appareils) ne se paie qu'une fois.
+    const double = etatDuGarage([...journal, ev({ action: 'achat', vehicule: 'coccinelle', prix: 100 })], 1000);
+    assert.equal(double.depense, 100);
+    // On ne choisit qu'une voiture achetée ; la peinture suit la réussite.
+    const choix = etatDuGarage([...journal, ev({ action: 'choix', vehicule: 'formule' }), ev({ action: 'choix', vehicule: 'coccinelle' }), ev({ action: 'peinture', teinte: 'vert' })], 1000);
+    assert.equal(choix.choisie, 'coccinelle');
+    assert.equal(couleurDe(choix), '#16a34a');
+    assert.equal(OFFRE_GARAGE.classique.prix, 0);
+});
+
+test('le garage écrit au journal sans points, et les étoiles du haut ne baissent pas', () => {
+    const SRC = sansCommentaires(lire('js/games/microMath.js'));
+    const emissions = SRC.match(/journal\.emit\(TYPE_GARAGE, \{[^}]*\}/g) || [];
+    assert.ok(emissions.length >= 4, 'achat, choix, peinture, course');
+    for (const e of emissions) assert.ok(!/points/.test(e), `un événement du garage porte des points : ${e}`);
+    assert.match(SRC, /etatDuGarage\(journal\.byType\(TYPE_GARAGE\), state\.score\)/);
+    // La balade : le nombre de calculs vient du réglage.
+    assert.match(SRC, /calculsBalade: p\.calculsBalade/);
+    assert.match(sansCommentaires(lire('js/games/microMath/engine.js')), /this\.calculsBalade = this\.toursEssai \? 3 : this\.calculsVoulus/);
+});
