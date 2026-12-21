@@ -268,6 +268,32 @@ test('la cour de récré : grande, sans portions qui se touchent, dessinable sur
     assert.ok(mini > 2 * cour.outerHalfWidth, `deux portions à ${Math.round(mini)} px (murs : ${2 * cour.outerHalfWidth})`);
 });
 
+test('les trois grands circuits : douze calculs, des portions qui ne se touchent pas, un canevas d\'iPad', async () => {
+    // Rémy : « tu peux faire d'autres circuits un peu plus grand ».
+    const { getTrackData, TRACK_ORDER } = await import('../js/games/microMath/tracks.js');
+    const bureau = getTrackData('bureau');
+    const ex = CALCUL.find((e) => e.id === 'calc-micro-math');
+    const proposes = ex.paramSchema.find((p) => p.id === 'circuit').options.map((o) => o.value);
+    for (const id of ['stade', 'salle', 'tableau']) {
+        assert.ok(TRACK_ORDER.includes(id), `${id} absent de l'écran de départ`);
+        assert.ok(proposes.includes(id), `${id} absent des réglages`);
+        const t = getTrackData(id);
+        assert.equal(t.theme.id, id, `${id} dessiné avec le décor d'un autre`);
+        assert.ok(t.totalLength > 2.5 * bureau.totalLength, `${id} : ${Math.round(t.totalLength)} px seulement`);
+        assert.ok(t.worldWidth * t.worldHeight <= 16_777_216, `${id} : trop grand pour un iPad`);
+        assert.equal(t.gates.length * t.tours, 12, `${id} : douze portiques par course`);
+        const pts = t.points, n = pts.length;
+        let mini = Infinity;
+        for (let i = 0; i < n; i += 2) for (let j = i + 2; j < n; j += 2) {
+            if (Math.min(j - i, n - (j - i)) < n * 0.06) continue;
+            mini = Math.min(mini, Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y));
+        }
+        assert.ok(mini > 2 * t.outerHalfWidth, `${id} : deux portions à ${Math.round(mini)} px`);
+        for (const p of pts) assert.ok(p.x > t.outerHalfWidth && p.y > t.outerHalfWidth
+            && p.x < t.worldWidth - t.outerHalfWidth && p.y < t.worldHeight - t.outerHalfWidth, `${id} : la piste sort du dessin`);
+    }
+});
+
 test('le moteur prend les tours du circuit, et un seul au tour d\'essai', () => {
     const SRC = sansCommentaires(lire('js/games/microMath/engine.js'));
     assert.match(SRC, /this\.maxLaps = this\.toursEssai \|\| this\.track\.tours \|\| this\.toursVoulus/);

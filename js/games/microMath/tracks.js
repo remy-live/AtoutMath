@@ -58,6 +58,49 @@ export const TRACK_THEMES = {
         centerLineColor: 'rgba(248, 250, 252, 0.55)',
         pattern: 'herbe',
     },
+    // TROIS GRANDS CIRCUITS DE PLUS — Rémy : « tu peux faire d'autres
+    // circuits un peu plus grand ». Chacun tient dans un canevas d'iPad
+    // (moins de 16,7 millions de pixels), et pose douze calculs comme les
+    // autres : deux tours de six portiques, ou un seul tour de douze.
+    stade: {
+        id: 'stade',
+        name: 'Le stade',
+        shortDesc: 'Piste rouge sur la pelouse',
+        deskColor: '#4f9a4a',
+        deskAccent: '#438a3f',
+        roadColor: '#b54a34',
+        roadEdgeColor: '#fff7ed',
+        curbA: '#f8fafc',
+        curbB: '#1d4ed8',
+        centerLineColor: 'rgba(255, 247, 237, 0.7)',
+        pattern: 'herbe',
+    },
+    salle: {
+        id: 'salle',
+        name: 'La grande salle',
+        shortDesc: 'Parquet ciré, longs virages',
+        deskColor: '#b07a48',
+        deskAccent: '#9a6738',
+        roadColor: '#353a42',
+        roadEdgeColor: '#f5ead6',
+        curbA: '#7c3aed',
+        curbB: '#f5ead6',
+        centerLineColor: 'rgba(245, 234, 214, 0.55)',
+        pattern: 'wood',
+    },
+    tableau: {
+        id: 'tableau',
+        name: 'Le tableau noir',
+        shortDesc: 'Un seul très long tour, en serpentin',
+        deskColor: '#24323a',
+        deskAccent: '#1c2830',
+        roadColor: '#3d4650',
+        roadEdgeColor: '#f1f5f9',
+        curbA: '#facc15',
+        curbB: '#f1f5f9',
+        centerLineColor: 'rgba(241, 245, 249, 0.55)',
+        pattern: 'mat',
+    },
     // LA VILLE : on s'y BALADE, sans boucle ni rivaux (voir ville.js).
     ville: {
         id: 'ville',
@@ -100,7 +143,7 @@ export const TRACK_THEMES = {
         pattern: 'street',
     },
 };
-export const TRACK_ORDER = ['bureau', 'geometrie', 'cahier', 'cour', 'ville'];
+export const TRACK_ORDER = ['bureau', 'geometrie', 'cahier', 'cour', 'stade', 'salle', 'tableau', 'ville'];
 
 /**
  * LA VILLE, AU FORMAT D'UN CIRCUIT. Le moteur et le dessin attendent une
@@ -366,7 +409,7 @@ function buildTrack(id, controlPoints, gateFractions, worldWidth, worldHeight, r
     const { points, totalLength } = sampleClosedSpline(controlPoints);
     const outerHalfWidth = roadHalfWidth + 68;
     const gates = buildGates(points, gateFractions);
-    const seed = id === 'bureau' ? 101 : id === 'geometrie' ? 202 : id === 'cour' ? 404 : 303;
+    const seed = { bureau: 101, geometrie: 202, cour: 404, stade: 505, salle: 606, tableau: 707 }[id] || 303;
     const scattered = scatterPerimeterProps(points, worldWidth, worldHeight, roadHalfWidth, seed, TRACK_THEMES[id].pattern === 'herbe');
     // Keep scattered props from overlapping handcrafted hero props
     const dedupedScatter = scattered.filter((sp) => rawProps.every((hp) => Math.hypot(sp.x - hp.x, sp.y - hp.y) > 155));
@@ -516,6 +559,81 @@ export function getTrackData(id) {
         ];
         data = buildTrack('cour', ctrl, [0.08, 0.24, 0.4, 0.56, 0.72, 0.88], w, h, 150, props);
         data.tours = 2;
+    }
+    else if (id === 'stade') {
+        // 4 800 × 3 400 (16,3 M pixels) : la grande boucle du stade, et une
+        // épingle qui rentre sur la pelouse.
+        const w = 4800;
+        const h = 3400;
+        const ctrl = [
+            { x: 800, y: 3000 }, { x: 2400, y: 3050 }, { x: 4000, y: 3000 }, { x: 4500, y: 2550 },
+            { x: 4450, y: 1900 }, { x: 3900, y: 1650 }, { x: 3200, y: 1900 }, { x: 2500, y: 2300 },
+            { x: 1800, y: 2200 }, { x: 1500, y: 1700 }, { x: 1900, y: 1200 }, { x: 2700, y: 1150 },
+            { x: 3500, y: 1050 }, { x: 4300, y: 850 }, { x: 4350, y: 350 }, { x: 3200, y: 300 },
+            { x: 1800, y: 320 }, { x: 700, y: 400 }, { x: 350, y: 1100 }, { x: 400, y: 2100 },
+            { x: 450, y: 2700 },
+        ];
+        const props = [
+            { kind: 'ballon', x: 2600, y: 1650, angle: 0.3, scale: 1.4, color: '#fff', accent: '#111827' },
+            { kind: 'arbre', x: 1000, y: 1500, angle: 0.4, scale: 1.6, color: '#2f7d3a', accent: '#6cbf5e' },
+            { kind: 'arbre', x: 3900, y: 2400, angle: 1.2, scale: 1.4, color: '#2c6e34', accent: '#86cf6f' },
+            { kind: 'arbre', x: 2400, y: 700, angle: 0.8, scale: 1.3, color: '#357f3b', accent: '#9ad77a' },
+            { kind: 'block', x: 3300, y: 2450, angle: 0.15, scale: 1.2, color: '#dc2626', accent: '#fef2f2', label: '1' },
+            { kind: 'block', x: 3050, y: 2500, angle: -0.1, scale: 1.1, color: '#2563eb', accent: '#eff6ff', label: '2' },
+            { kind: 'block', x: 3550, y: 2520, angle: 0.2, scale: 1.0, color: '#16a34a', accent: '#f0fdf4', label: '3' },
+            { kind: 'pomme', x: 1100, y: 2500, angle: 0.3, scale: 1.1, color: '#dc2626', accent: '#16a34a' },
+        ];
+        data = buildTrack('stade', ctrl, [0.08, 0.24, 0.4, 0.56, 0.72, 0.88], w, h, 150, props);
+        data.tours = 2;
+    }
+    else if (id === 'salle') {
+        // 4 400 × 3 600 (15,8 M pixels) : deux grands lobes sur le parquet.
+        const w = 4400;
+        const h = 3600;
+        const ctrl = [
+            { x: 800, y: 3200 }, { x: 2200, y: 3250 }, { x: 3600, y: 3150 }, { x: 4050, y: 2650 },
+            { x: 3700, y: 2150 }, { x: 3000, y: 2300 }, { x: 2300, y: 2600 }, { x: 1600, y: 2450 },
+            { x: 1400, y: 1900 }, { x: 2000, y: 1500 }, { x: 2900, y: 1600 }, { x: 3700, y: 1450 },
+            { x: 4050, y: 900 }, { x: 3600, y: 400 }, { x: 2400, y: 350 }, { x: 1200, y: 400 },
+            { x: 500, y: 700 }, { x: 450, y: 1500 }, { x: 800, y: 2100 }, { x: 600, y: 2700 },
+        ];
+        const props = [
+            { kind: 'notebook', x: 2600, y: 1050, angle: -0.05, scale: 1.2, color: '#fdfaf3', accent: '#7c3aed', width: 360, height: 250, label: 'Calculs' },
+            { kind: 'calculator', x: 2900, y: 2750, angle: 0.12, scale: 1.1, color: '#334155', accent: '#94a3b8' },
+            { kind: 'mug', x: 1300, y: 1250, angle: 0.4, scale: 1.1, color: '#fff8ec', accent: '#5c341a' },
+            { kind: 'plant', x: 4150, y: 3350, angle: 0, scale: 1.2, color: '#d97757', accent: '#2f855a' },
+            { kind: 'plant', x: 250, y: 250, angle: 0.5, scale: 1.1, color: '#c87d55', accent: '#15803d' },
+            { kind: 'livres', x: 1100, y: 2700, angle: -0.2, scale: 1.3, color: '#2563eb', accent: '#f59e0b' },
+            { kind: 'dice', x: 2050, y: 2050, angle: 0.4, scale: 1.1, color: '#fffdf7', accent: '#1e293b', label: '6' },
+            { kind: 'ruler', x: 2300, y: 3480, angle: 0.02, scale: 1.2, color: '#ecd59a' },
+        ];
+        data = buildTrack('salle', ctrl, [0.08, 0.24, 0.4, 0.56, 0.72, 0.88], w, h, 150, props);
+        data.tours = 2;
+    }
+    else if (id === 'tableau') {
+        // 4 800 × 3 400 : un seul tour, en serpentin sur quatre rangées, et
+        // douze portiques — la course la plus longue sans jamais repasser.
+        const w = 4800;
+        const h = 3400;
+        const ctrl = [
+            { x: 700, y: 3000 }, { x: 2000, y: 3050 }, { x: 3300, y: 3000 }, { x: 4300, y: 2950 },
+            { x: 4500, y: 2400 }, { x: 4000, y: 2080 }, { x: 3000, y: 2150 }, { x: 2000, y: 2200 },
+            { x: 1150, y: 2050 }, { x: 900, y: 1600 }, { x: 1350, y: 1250 }, { x: 2300, y: 1300 },
+            { x: 3300, y: 1350 }, { x: 4200, y: 1250 }, { x: 4450, y: 750 }, { x: 4000, y: 350 },
+            { x: 2800, y: 330 }, { x: 1600, y: 350 }, { x: 650, y: 450 }, { x: 300, y: 1100 },
+            { x: 300, y: 2000 }, { x: 380, y: 2650 },
+        ];
+        const props = [
+            { kind: 'block', x: 2600, y: 2600, angle: 0.1, scale: 1.2, color: '#f8fafc', accent: '#1e293b', label: '+' },
+            { kind: 'block', x: 2850, y: 2620, angle: -0.15, scale: 1.1, color: '#f8fafc', accent: '#1e293b', label: '=' },
+            { kind: 'compass', x: 2200, y: 1750, angle: -0.5, scale: 1.2, color: '#d4af37', accent: '#334155' },
+            { kind: 'protractor', x: 3100, y: 1750, angle: 0.2, scale: 1.2, color: 'rgba(186, 230, 253, 0.72)', accent: '#0c4a6e' },
+            { kind: 'setSquare', x: 2600, y: 850, angle: -0.2, scale: 1.2, color: 'rgba(241, 245, 249, 0.85)', accent: '#0f172a' },
+            { kind: 'eraser', x: 1600, y: 850, angle: 0.3, scale: 1.2, color: '#e2e8f0', accent: '#2563eb' },
+            { kind: 'sticky', x: 4550, y: 3200, angle: 0.2, scale: 1.0, color: '#fde047' },
+        ];
+        data = buildTrack('tableau', ctrl, Array.from({ length: 12 }, (_, i) => 0.06 + i / 12), w, h, 150, props);
+        data.tours = 1;
     }
     else {
         const w = 3100;

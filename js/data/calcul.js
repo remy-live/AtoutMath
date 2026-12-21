@@ -1716,6 +1716,10 @@ export const calculExercises = [
                     { value: 'geometrie', label: 'L\'atelier de géométrie' },
                     { value: 'cahier', label: 'Le cahier d\'été' },
                     { value: 'cour', label: 'La cour de récré — grand circuit, deux tours' },
+                    // Rémy : « tu peux faire d'autres circuits un peu plus grand ».
+                    { value: 'stade', label: 'Le stade — grand circuit, deux tours' },
+                    { value: 'salle', label: 'La grande salle — grand circuit, deux tours' },
+                    { value: 'tableau', label: 'Le tableau noir — un seul très long tour' },
                     // Rémy : « Et la possibilité de se balader dans la ville ».
                     { value: 'ville', label: 'La ville — balade libre, douze calculs dans les rues' }
                     // « NOTRE QUARTIER » EST RETIRÉ DES RÉGLAGES POUR L'INSTANT.
@@ -1762,7 +1766,7 @@ export const calculExercises = [
             },
             {
                 id: 'reussite', type: 'select', label: 'Course réussie à', default: 70,
-                aide: 'La part de calculs réussis (bonne voie, ou bonne réponse touchée) sur une course d\'une douzaine de calculs : trois tours de quatre portiques, ou deux de six dans la cour.',
+                aide: 'La part de calculs réussis (bonne voie, ou bonne réponse touchée) sur une course de douze calculs, quel que soit le circuit.',
                 options: [
                     { value: 50, label: '50 % de bonnes voies' },
                     { value: 70, label: '70 % de bonnes voies' },

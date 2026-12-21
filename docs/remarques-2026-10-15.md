@@ -17243,3 +17243,24 @@ Les flèches du clavier et le volant au doigt ne changent pas : quand l'un d'eux
 **« Notre quartier » est retiré des réglages**, comme tu l'as demandé. Tout le code reste dans le logiciel, avec ses épreuves : pour le rendre, il suffira de remettre deux lignes dans le catalogue. La politique de sécurité du site referme aussi les deux adresses d'OpenStreetMap, puisque plus rien ne les appelle. Ce qui reste de la remarque 246 : les gestes « Aperçu » et « Réglages » d'une étape au téléphone.
 
 Épreuves : deux de plus dans tests/microMath.test.mjs. La première garde le volant proportionnel et le frein dans les virages serrés ; la seconde, la vitesse réglée pour toutes les voitures. Toutes deux ont été vues tomber, avec l'ancien volant et sans le réglage. L'épreuve du quartier vérifie maintenant qu'il n'est **pas** proposé, et que le site ne laisse plus rien sortir vers OpenStreetMap.
+
+## 248. Micro Math : trois grands circuits de plus — 21 décembre
+
+> « tu peux faire d'autres circuits un peu plus grand »
+
+Trois circuits, à choisir dans les réglages de l'étape comme sur l'écran de départ :
+- **Le stade** : une piste rouge d'athlétisme sur la pelouse, une grande boucle et une épingle qui rentre sur l'herbe. Deux tours de six portiques.
+- **La grande salle** : deux grands lobes sur un parquet ciré. Deux tours de six portiques.
+- **Le tableau noir** : un serpentin sur quatre rangées, un seul tour de douze portiques, sans jamais repasser au même endroit.
+
+Chacun pose **douze calculs**, comme les autres circuits : la réussite se juge donc pareil partout.
+
+Ils sont de 2,6 à 3 fois plus longs que le bureau : 16 800 à 19 200 px de piste, contre 6 500 pour le bureau et 16 400 pour la cour. Chacun tient dans un dessin qu'un iPad accepte, moins de 16,7 millions de pixels.
+
+Mesuré :
+- **Par le calcul** : deux portions de piste ne s'approchent jamais à moins de 588 px. Il en faudrait 436 pour que leurs murs se touchent.
+- **Dans le navigateur** (tools/sondeMicroMathCircuits.mjs) : chaque circuit couru jusqu'à l'arrivée par le pilote des rivaux, 12 calculs chacun. Le stade en 73 s, la grande salle en 66 s, le tableau noir en 44 s. 0 erreur, 0 fenêtre native.
+
+Épreuve : une de plus dans tests/microMath.test.mjs (douze calculs, des portions qui ne se touchent pas, une piste dans le dessin, un canevas d'iPad). Vue tomber en rapprochant deux portions du stade.
+
+Retouché en chemin : sur le tableau noir, le premier portique arrivait avant que le tour d'essai ait fini de dire « Tourne ». Il est décalé un peu plus loin.

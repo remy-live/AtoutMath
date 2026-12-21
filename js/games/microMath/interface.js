@@ -38,7 +38,7 @@ const noterEssaiFait = () => { try { localStorage.setItem(CLE_ESSAI, 'fait'); } 
 const echapper = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const NOMS_CIRCUITS = { bureau: 'Le bureau', geometrie: 'L\'atelier de géométrie', cahier: 'Le cahier d\'été', cour: 'La cour de récré (grand)', ville: 'La ville (balade libre)' };
+const NOMS_CIRCUITS = { bureau: 'Le bureau', geometrie: 'L\'atelier de géométrie', cahier: 'Le cahier d\'été', cour: 'La cour de récré (grand)', stade: 'Le stade (grand)', salle: 'La grande salle (grand)', tableau: 'Le tableau noir (très long)', ville: 'La ville (balade libre)' };
 // LE QUARTIER PORTE LE NOM QUE LE PROFESSEUR LUI A DONNÉ (« Autour du collège
 // Jean Moulin »), pas un nom de circuit.
 const nomCircuit = (id) => (id === 'quartier' ? getTrackData('quartier').streetMap.placeTitle : null)
