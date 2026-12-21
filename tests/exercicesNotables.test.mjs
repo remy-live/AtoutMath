@@ -208,7 +208,9 @@ test('COMBIEN, EXACTEMENT', () => {
     // les commandes réussies remontent.
     // Le cinquantième est Sprint numérique (16 décembre) : une étape est UNE
     // course, réussie ou à rejouer ; ses calculs vont au carnet un par un.
-    assert.equal(sans.length, 50, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
+    // Le cinquante et unième est Micro Math (21 décembre), pour la même
+    // raison : une course, et ses portiques au carnet un par un.
+    assert.equal(sans.length, 51, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
     assert.ok(sans.some(e => e.id === 'calc-micro-defis'), 'Micro-Défis doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-bomber-math'), 'Bomber-Math doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-divi-bulles'), 'Divi-Bulles doit être sans note');

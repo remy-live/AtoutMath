@@ -1670,6 +1670,82 @@ export const calculExercises = [
         instruction: "Une course de karts, et un calcul à chaque portique. Le calcul est écrit en haut de l'écran ; des résultats arrivent, un par voie — deux voies au début, puis trois, puis quatre. PLACE TON KART DANS LA VOIE DU BON RÉSULTAT avant de passer dessous : TOUCHE le résultat, ou sers-toi des flèches ← → du clavier (les touches 1, 2, 3, 4 choisissent aussi la voie). Selon le réglage, c'est parfois l'inverse : le RÉSULTAT est écrit en haut, et il faut trouver LE CALCUL qui le donne. Juste, ton kart accélère ; faux, il tousse une seconde, l'arche du bon résultat s'allume en vert et la correction s'écrit sous le calcul. Pas sûr de toi ? Tiens le FREIN — le bouton en bas à gauche, ou la flèche ↓ : tu ralentis, et tu as le temps de finir ton calcul. Mieux vaut arriver deuxième avec le bon résultat. TROIS bons résultats d'affilée te donnent un BONUS, à lancer avec le bouton en bas à droite ou la barre d'ESPACE ; les boules marquées « ? » sur la piste en donnent aussi. Il y en a dix : le turbo, la carapace, l'étoile, le bouclier, l'éclair, la banane, le glaçon, l'échange — et deux pour réfléchir : le SABLIER ralentit le temps, l'INDICE barre les mauvais résultats jusqu'à n'en laisser que deux. Aucun ne donne la réponse. Léo, Mia et Sacha font la même course que toi, mais CHACUN A SON PROPRE CALCUL : la voie qu'ils prennent ne te dit rien de la tienne, inutile de les suivre. Léo se trompe rarement, Sacha souvent. Huit circuits au choix sur l'écran de départ : la prairie, la plage, le canyon, la neige, la forêt d'automne, le volcan, la ville de nuit et l'espace. À l'arrivée, le podium — et la liste des calculs à revoir, avec une course pour les réviser."
     },
     {
+        // ── MICRO MATH ────────────────────────────────────────────────────
+        //
+        // RÉMY, 21 décembre, en joignant son jeu (React, vue de dessus, sur
+        // un bureau d'écolier) : « J'aimerai que tu intègres ce jeu ». Puis :
+        // « A côté de multi kart », « Appelle le Micro Math ».
+        //
+        // IL NE REMPLACE PAS MULTIKART : MultiKart se joue derrière le kart,
+        // sur les tables et le calcul de tête, et chaque portique ouvre deux à
+        // quatre voies. Ici la piste se voit DE DESSUS, on conduit soi-même —
+        // volant, frein, dérapage —, et les calculs viennent de DIX
+        // exercices du catalogue, relatifs, fractions et puissances compris
+        // (js/games/microMath/questions.js). La course se juge sur la
+        // justesse, comme le Sprint numérique.
+        id: 'calc-micro-math', title: 'Micro Math',
+        cree: '2026-12-21',
+        activityId: 'micro-math',
+        skills: ['num.mult.table.*', 'num.div.quotient', 'num.add.entiers', 'num.sub.entiers', 'num.complement',
+            'num.ordre-grandeur', 'num.prio', 'num.relatifs.somme', 'num.frac.add-meme-denom', 'num.puissances.regles'],
+        params: { calculs: ['tables', 'addition', 'soustraction'], circuit: 'bureau', decor: 'ensoleille', reussite: 70 },
+        paramSchema: [
+            {
+                // LES PUCES PORTENT UN EXEMPLE, PAS UN NOM, comme dans MultiKart :
+                // « (−4) + 7 » dit la famille en six caractères.
+                id: 'calculs', type: 'multiselect', label: 'Calculs posés', default: ['tables', 'addition', 'soustraction'],
+                aide: 'On peut en cocher plusieurs : la course les fait tourner. Chaque calcul vient d\'un exercice du catalogue, avec ses leurres et sa compétence.',
+                options: [
+                    { value: 'tables', label: '7 × 8', aide: 'Tables de multiplication' },
+                    { value: 'division', label: '56 ÷ 7', aide: 'Divisions : les tables à l\'envers' },
+                    { value: 'addition', label: '47 + 8', aide: 'Additions de tête' },
+                    { value: 'soustraction', label: '53 − 7', aide: 'Soustractions de tête' },
+                    { value: 'complement', label: '37 + ? = 100', aide: 'Compléments à 10, 100, 1 000' },
+                    { value: 'ordre', label: '9 998 ≈ ?', aide: 'Ordres de grandeur' },
+                    { value: 'priorites', label: '6 + 3 × 4', aide: 'Priorités opératoires' },
+                    { value: 'relatifs', label: '(−4) + 7', aide: 'Additions de relatifs' },
+                    { value: 'fractions', label: '3/7 + 1/7', aide: 'Additions de fractions de même dénominateur' },
+                    { value: 'puissances', label: '3⁴', aide: 'Puissances' }
+                ]
+            },
+            {
+                id: 'circuit', type: 'select', label: 'Circuit', default: 'bureau',
+                aide: 'L\'élève peut en changer sur l\'écran de départ : c\'est un paysage, pas un niveau.',
+                options: [
+                    { value: 'bureau', label: 'Le bureau' },
+                    { value: 'geometrie', label: 'L\'atelier de géométrie' },
+                    { value: 'cahier', label: 'Le cahier d\'été' }
+                ]
+            },
+            {
+                id: 'decor', type: 'select', label: 'Ambiance', default: 'ensoleille',
+                options: [
+                    { value: 'ensoleille', label: 'Soleil' },
+                    { value: 'nuit', label: 'Nuit' },
+                    { value: 'aquarelle', label: 'Pastel' },
+                    { value: 'retro', label: 'Plan' }
+                ]
+            },
+            {
+                id: 'reussite', type: 'select', label: 'Course réussie à', default: 70,
+                aide: 'La part de portiques passés dans la bonne voie, sur les douze de la course (trois tours, quatre portiques).',
+                options: [
+                    { value: 50, label: '50 % de bonnes voies' },
+                    { value: 70, label: '70 % de bonnes voies' },
+                    { value: 80, label: '80 % de bonnes voies' },
+                    { value: 90, label: '90 % de bonnes voies' }
+                ]
+            }
+        ],
+        motsClefs: ['micro math', 'voiture', 'course', 'circuit', 'portique', 'calcul mental', 'tables', 'relatifs',
+            'fractions', 'puissances', 'priorités', 'compléments', 'vue de dessus', 'turbo', 'arcade'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
+            niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME]
+        },
+        instruction: "Une course de petites voitures vue de dessus, trois tours de circuit. Le calcul est écrit en haut de l'écran ; sur la piste, chaque portique a TROIS VOIES, une réponse par voie : PASSE DANS LA VOIE DE LA BONNE RÉPONSE. Juste, c'est le turbo ; faux, ta voiture ralentit et la correction s'écrit au-dessus d'elle. Tu conduis avec les flèches (ou Z, Q, S, D), la barre d'espace pour déraper — ou au doigt, le volant à gauche et les pédales à droite. Pas le temps de viser ? Touche la réponse sous le calcul, ou tape 1, 2 ou 3. La course se juge sur les bonnes voies, pas sur la place : mieux vaut arriver deuxième en ayant bien calculé. À l'arrivée, les calculs à revoir avec leur correction."
+    },
+    {
         // RÉMY, 4 décembre, en joignant son jeu : « intègre moi cela et permet
         // le multi joueur, toujours sur du calcul ». Le jeu est le sien, porté
         // tel quel (js/games/starMultiMoteur.js) ; le multijoueur se lance

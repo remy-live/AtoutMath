@@ -169,6 +169,7 @@ export const CODES_EXERCICES = {
     'calc-garam':                 'GA',   // Garam
     'calc-course':                'CM',   // Course Mathématique
     'calc-multikart':             'KT',   // multiKarT — « MK » est Milli, Kilo, Méga
+    'calc-micro-math':            'MX',   // Micro Math — « MM » et « MC » sont pris
     'calc-star-multi':            'XS',   // Star multi, à l'envers — « SM » est le Sim, « SX » le signe ×
     'calc-prisma':                'RY',   // pRisme — PR, RS, RM, SP, MP, AM, PM sont pris
     'calc-traversee-piegee':      'VG',   // VaGues (La Traversée Piégée) — TP et tous les P sont pris

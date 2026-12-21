@@ -17021,3 +17021,43 @@ Mesuré (tools/sondeTabletteRotation.mjs, au doigt, avant puis après par tools/
 Épreuve : tests/presentation.test.mjs, une épreuve de plus, vue tomber (choix « mobile » honoré au doigt).
 
 Ce qui n'est pas sûr : je n'ai pas lu le stockage de ta tablette, je l'ai déduit de ta capture et reproduit. Si le tiroir est encore là en paysage après cette version, la cause est ailleurs.
+
+## 242. Micro Math, lot 1 : ton jeu dans le catalogue, à côté de MultiKart — 21 décembre
+
+> « J'aimerai que tu intègres ce jeu » — « A côté de multi kart », « Je suis ta proposition », « Appelle le Micro Math »
+
+**Ton moteur est porté tel quel** (circuits, voitures, physique, rivaux, décors, sons). On n'a retiré que ce qui touchait au reste du monde : le générateur de calculs maison, l'enregistrement maison, l'achat de voitures et OpenStreetMap. Ces trois derniers reviennent dans les lots 3 et 4. Le tableau de bord, écrit en React, est récrit à la main : écran de départ (circuit, ambiance, règle en deux phrases), place, tour, justes, calcul et trois réponses à toucher, pause, son, volant et pédales au doigt, arrivée.
+
+**Les calculs viennent de dix exercices du catalogue**, avec leurs leurres et leur compétence : tables, divisions, additions, soustractions, compléments, ordres de grandeur, priorités, relatifs, fractions, puissances. Chaque portique va au carnet sous la bonne compétence. Une étape est **une course** de trois tours, soit douze portiques, jugée sur les bonnes voies (70 % par défaut). La place est dite, mais elle ne compte pas. Une course ratée se rejoue, sauf en évaluation. Le son est coupé par défaut ; le choix de l'élève est retenu sur son appareil.
+
+**Un défaut de ton jeu, trouvé et corrigé : aucun tour n'était jamais compté.** La voiture mettait à jour « le point le plus loin atteint » avant de tester la ligne d'arrivée ; au passage, il valait 2 au lieu de 236. Mesuré : quatre voitures, 90 s, toujours « tour 1 ». La course ne pouvait pas finir. Après correction, un tour prend environ 13 s à un rival.
+
+Corrigé aussi en mesurant :
+- fractions en colonnes partout : bandeau, réponses, panneaux de la piste, correction flottante, arrivée ;
+- vrai signe moins et virgule décimale (« −9,4 », plus « −9.4 ») ;
+- au poste, les pédales tactiles restaient affichées (« hidden » perdait contre display) ;
+- le bandeau du calcul suivant se teintait en rouge avec la correction du précédent ;
+- au téléphone, le volant et les pédales perdaient chacun une moitié : la mini-carte s'efface sous 640 px ;
+- l'arrivée disait « Victoire ! » au-dessus de « Rejoue ! » : le titre suit maintenant la justesse ;
+- Entrée relançait la course sous l'écran de départ ;
+- le clavier agissait même quand on avait ouvert un autre exercice : la course se met désormais en pause ;
+- les puissances posaient « peut-on l'écrire sous la forme d'UNE seule puissance ? », trop long à lire en roulant : on garde la valeur et le carré d'un négatif ;
+- la vignette du catalogue était vide (hauteur nulle, puis 420 px imposés).
+
+Mesuré (tools/sondeMicroMath.mjs, au poste 1280 et au doigt 390) :
+- départ, choix du circuit et de l'ambiance, course, pause par Échap, reprise ;
+- course ENTIÈRE jusqu'à l'arrivée : 12 portiques sur 12, verdict, calculs à revoir avec « ton choix » ;
+- le carnet reçoit chaque portique avec sa compétence ;
+- 0 erreur, 0 fenêtre native.
+
+La sonde ne sait pas conduire : pour la course entière, elle confie le volant au pilote des rivaux.
+
+Épreuves : tests/microMath.test.mjs, onze épreuves. Quatre ont été vues tomber : les tours, les puissances, « hidden » et le clavier caché.
+
+**À venir, dans l'ordre convenu :**
+- lot 2 : tutoriel, conduite à la souris, terrain plus grand, plus de décors ;
+- lot 3 : garage payé en étoiles, ouvert par le travail réussi ;
+- lot 4 : « notre quartier » ;
+- lot 5 : course de classe.
+
+**Remarque pour toi :** trois tours font environ 40 s pour un bon pilote, donc douze calculs en 40 s. C'est vif. Si c'est trop vif en classe, le lot 2 peut allonger la piste, ce que tu demandes de toute façon (« il faut que le terrain soit gros »).

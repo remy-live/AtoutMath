@@ -1298,6 +1298,11 @@ const legacy = [
     // comme ceux de PRISMA, sans faire avancer le compte (voir
     // games/sprintNumerique.js).
     ['sprint-numerique', 'Sprint numérique', 'sprintNumerique', 'engineSprintNumerique', 'course', 1],
+    // MICRO MATH SE COMPTE EN COURSES, comme le Sprint numérique : trois
+    // tours, douze portiques, un verdict sur la justesse. Ses portiques vont
+    // au carnet un par un, sans faire avancer le compte (voir
+    // games/microMath.js).
+    ['micro-math', 'Micro Math', 'microMath', 'engineMicroMath', 'course', 1],
     // LE LABYRINTHE DES CLÉS RUNIQUES SE COMPTE EN PORTES. Une porte, c'est
     // une clé calculée (ou forgée au chaudron) qui vaut son nombre ; six,
     // c'est l'initiation entière, en dix minutes environ. Rien au carnet.
@@ -1627,6 +1632,9 @@ const SANS_NOTE = [
     // rejouer ; noter 20 ou 0 n'en dirait pas plus que le verdict. Ses
     // calculs, eux, vont au carnet un par un.
     'sprint-numerique',
+    // MICRO MATH NON PLUS, pour la même raison : une course réussie ou à
+    // rejouer ; ses portiques vont au carnet un par un.
+    'micro-math',
     // LE LABYRINTHE DES CLÉS RUNIQUES NON PLUS : une mauvaise clé est
     // refusée par la porte, on en essaie une autre ; seules les portes
     // ouvertes remontent.
