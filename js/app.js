@@ -632,11 +632,19 @@ function initDeviceMode() {
 
     appliquer();
 
-    // Rotation portrait ↔ paysage : la présentation suit, tant qu'aucun
-    // choix manuel (bascule 📱) n'a été mémorisé.
+    // ROTATION PORTRAIT ↔ PAYSAGE : LA PRÉSENTATION SUIT, TOUJOURS.
+    //
+    // Elle ne suivait que tant qu'aucun choix n'était mémorisé. Or le choix
+    // « ordinateur » ne vaut que sur un écran qui peut le porter (voir
+    // `core/presentation.js`) : ouverte en PORTRAIT, la tablette passait donc
+    // en présentation téléphone, et y RESTAIT une fois tournée. Rémy, sur sa
+    // tablette en paysage : « est-ce bien pertinent d'avoir le tiroir en bas ?
+    // et il n'y a pas la possibilité de passer en plein écran ». MESURÉ : choix
+    // « ordinateur » mémorisé, 625 px puis 1000 × 478 : présentation téléphone
+    // des deux côtés. `appliquer` relit le choix lui-même : la rappeler à chaque
+    // rotation ne retire rien de ce qu'il honore (« mobile » reste « mobile »).
     let minuteur = null;
     window.addEventListener('resize', () => {
-        if (choixMemorise()) return;
         clearTimeout(minuteur);
         minuteur = setTimeout(appliquer, 250);
     });

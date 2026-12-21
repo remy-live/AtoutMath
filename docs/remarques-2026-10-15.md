@@ -16972,3 +16972,23 @@ Mesuré :
 - guillemet du viewBox ;
 - sommet principal toujours A ;
 - borne de la figure retirée.
+
+## 239. La tablette tournée, et le passage en élève — 21 décembre
+
+> « Pour une tablette en mode paysage est-ce bien pertinent d'avoir le tiroir en bas ? et aussi il n'y a pas la possibilité de passer en plein écran. En tout cas dans le mode prof. Et je pense qu'il y a un bug lorsque je passe du mode prof au mode élève »
+
+**Non, le tiroir en bas n'avait rien à faire en paysage : c'était un défaut, pas un choix.** En paysage, la tablette doit avoir la bibliothèque en colonne à gauche et le bouton plein écran ⛶. C'est ce qu'elle obtient sur une page ouverte directement en paysage.
+
+**La cause.** Un choix de présentation était mémorisé sur la tablette (« ordinateur », par la bascule de la palette). Ce choix ne s'applique qu'à un écran assez large : en portrait (625 px), la tablette prend la présentation du téléphone, et c'est voulu. Mais quand un choix était mémorisé, le logiciel ne suivait plus la rotation. Ouverte en portrait, la page restait donc « téléphone » une fois tournée : menu ☰, onglets sur une seconde ligne, tiroir en bas, plein écran retiré. La rotation repasse maintenant toujours par la règle, et la règle relit elle-même le choix mémorisé.
+
+**Le passage en élève.** Depuis « Mes classes », toucher la pastille Prof faisait passer en élève, mais l'espace « Mes classes » restait ouvert. L'accueil de l'élève s'affichait sous les cartes des classes, avec leurs codes. Passer en élève referme maintenant cet espace.
+
+Mesuré (tools/sondeTabletteRotation.mjs, au doigt, avant puis après par tools/avantApres.mjs) :
+- portrait 625 px : téléphone (avant et après, voulu) ;
+- tourné en 1000 × 478 : « téléphone » et plein écran caché, devenu « ordinateur » et plein écran visible (44 × 44 px) ;
+- « Mes classes » puis la pastille : espace resté ouvert, devenu refermé ;
+- 0 erreur, 0 fenêtre native.
+
+Épreuve : tests/tabletteRotation.test.mjs, vue tomber deux fois (rotation ignorée quand un choix est mémorisé ; passage en élève qui ne referme rien).
+
+**Ce qui reste :** en portrait, la tablette garde la présentation du téléphone, donc sans bouton plein écran. C'est la règle écrite pour les écrans de moins de 700 px.

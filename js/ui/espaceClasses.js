@@ -343,6 +343,15 @@ function arreterLeBattement() {
  * une requête toutes les dix secondes qui survit à la sortie d'écran est
  * exactement le genre de chose qu'on ne remarque jamais.
  */
+// PASSER EN ÉLÈVE FERME LA PIÈCE DU PROFESSEUR. Rémy, depuis « Mes classes »
+// sur sa tablette : « je pense qu'il y a un bug lorsque je passe du mode prof
+// au mode élève » — l'accueil de l'élève s'affichait SOUS les cartes de ses
+// classes, codes compris. La bascule annonce `role_change` ; personne ici ne
+// l'écoutait, et la zone restait ouverte, `classe-ouverte` posé sur la page.
+document.addEventListener('role_change', (e) => {
+    if (e.detail && e.detail.professeur === false) fermerEspaceClasses();
+});
+
 export function fermerEspaceClasses() {
     arreterLeBattement();
     document.dispatchEvent(new CustomEvent('classe_fermee'));
