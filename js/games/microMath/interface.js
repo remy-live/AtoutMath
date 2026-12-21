@@ -280,6 +280,7 @@ export function monterMicroMath(racine, options) {
         vehicule: options.vehicule,
         couleur: options.couleur,
         calculsBalade: options.calculsBalade,
+        vitesse: options.vitesse,
         quartier: options.quartier
     });
     moteur.setMinimapCanvas(m('mini'));

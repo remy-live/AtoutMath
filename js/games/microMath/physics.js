@@ -119,7 +119,14 @@ export function stepCarPhysics(car, input, track, dt) {
     else if (car.offTrack) {
         maxSpeed = maxSpeed * mods.offTrackKeep;
     }
-    const accelBoost = (car.boostTimer > 0 ? 1.55 : 1.0) * mods.accelMult;
+    // LA VITESSE RÉGLÉE PAR LE PROFESSEUR (Rémy : « il faudrait pouvoir
+    // régler la vitesse dans les réglages »). Elle vaut pour TOUTES les
+    // voitures, turbo compris : la course reste juste, et l'élève a plus de
+    // temps pour lire le calcul. L'accélération suit, sinon une voiture lente
+    // atteindrait sa vitesse en un éclair et paraîtrait bridée.
+    const reglee = Number.isFinite(car.vitesseMult) ? car.vitesseMult : 1;
+    maxSpeed *= reglee;
+    const accelBoost = (car.boostTimer > 0 ? 1.55 : 1.0) * mods.accelMult * Math.sqrt(reglee);
     if (input.up) {
         forwardVel += CAR_ACCEL * accelBoost * dt;
     }
@@ -151,6 +158,10 @@ export function stepCarPhysics(car, input, track, dt) {
         steerInput -= 1;
     if (input.right)
         steerInput += 1;
+    // LE VOLANT DE LA SOURIS EST PROPORTIONNEL (conduite.js) : il remplace le
+    // tout-ou-rien des flèches quand il est donné.
+    if (typeof input.steer === 'number' && Number.isFinite(input.steer))
+        steerInput = Math.max(-1, Math.min(1, input.steer));
     const wobbleOffset = car.wobbleTimer > 0 ? Math.sin(car.wobbleTimer * 28) * 0.55 : 0;
     car.steerAngle += (steerInput * 0.48 - car.steerAngle) * Math.min(1, dt * 16);
     const speedFactor = Math.min(1, Math.abs(forwardVel) / 105);

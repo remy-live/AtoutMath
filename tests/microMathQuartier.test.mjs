@@ -149,27 +149,30 @@ test('l\'élève n\'appelle personne : seule la fenêtre du professeur va chez O
     }
     const fen = sansCommentaires(lire('js/ui/choisirQuartier.js'));
     assert.match(fen, /OpenStreetMap/, 'la fenêtre ne dit pas d\'où vient le plan');
-    // La politique du site laisse passer ces deux adresses, et elles seules.
+    // LE QUARTIER EST RETIRÉ DES RÉGLAGES (Rémy : « pour l'instant on
+    // désactive le quartier ») : la politique du site ne laisse donc plus
+    // sortir vers OpenStreetMap. À rouvrir le jour où il revient.
     const csp = lire('.htaccess');
-    assert.match(csp, /connect-src 'self' wss:\/\/\*\.workers\.dev https:\/\/nominatim\.openstreetmap\.org https:\/\/overpass-api\.de;/);
+    assert.match(csp, /connect-src 'self' wss:\/\/\*\.workers\.dev;/);
+    assert.ok(!/openstreetmap|overpass/.test(csp), 'une porte ouverte vers OpenStreetMap sans rien qui l\'appelle');
     // La licence : le plan cite ses auteurs dans le jeu.
     assert.match(sansCommentaires(lire('js/games/microMath/interface.js')), /contributeurs d'OpenStreetMap/);
 });
 
-test('le réglage existe : un circuit « quartier » et un champ qui porte le plan', async () => {
+test('pour l\'instant, « Notre quartier » n\'est pas proposé ; son champ sait toujours porter un plan', async () => {
+    // Rémy : « et pour l'instant on désactive le quartier ».
     const { calculExercises } = await import('../js/data/calcul.js');
     const ex = calculExercises.find((e) => e.id === 'calc-micro-math');
     const circuit = ex.paramSchema.find((p) => p.id === 'circuit');
-    assert.ok(circuit.options.some((o) => o.value === 'quartier'));
-    const q = ex.paramSchema.find((p) => p.id === 'quartier');
-    assert.equal(q.type, 'quartier');
+    assert.ok(!circuit.options.some((o) => o.value === 'quartier'), 'le circuit « quartier » est proposé');
+    assert.ok(!ex.paramSchema.some((p) => p.id === 'quartier'), 'le champ du plan est proposé');
+    assert.ok(!/QUARTIER/.test(ex.instruction), 'la consigne parle d\'un quartier que personne ne peut choisir');
+    // Le jour où il revient, le champ est prêt.
+    const q = { id: 'quartier', type: 'quartier', label: 'Notre quartier', default: '' };
     const { fieldHtml } = await import('../js/games/configUI.js');
-    const vide = fieldHtml(q, '');
-    assert.match(vide, /Choisir sur la carte/);
+    assert.match(fieldHtml(q, ''), /Choisir sur la carte/);
     const plein = fieldHtml(q, JSON.stringify(PLAN));
     assert.match(plein, /Collège des Essais — 7 rues/);
-    assert.match(plein, /data-kind="quartier"/);
-    // Le plan dans l'attribut : aucun guillemet qui le coupe.
     const valeur = plein.match(/data-kind="quartier"\s+value="([^"]*)"/);
     assert.ok(valeur && valeur[1].includes('&quot;r&quot;'), 'le plan n\'est pas dans le champ caché');
 });

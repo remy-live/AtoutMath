@@ -16,6 +16,10 @@
 //     (jamais la réponse), jusqu'à l'écran de fin.
 //
 // Photos : tools/tmp/mcm-quartier-<largeur>-*.png.
+//
+// LE QUARTIER EST RETIRÉ DES RÉGLAGES depuis la remarque 247 (Rémy : « pour
+// l'instant on désactive le quartier ») : la partie 1 de cette sonde ne
+// passe plus tant qu'il n'est pas remis (voir js/data/calcul.js).
 
 import { ouvrirSonde } from './sonde.mjs';
 import { osmFactice, rechercheFactice } from './quartierFactice.mjs';

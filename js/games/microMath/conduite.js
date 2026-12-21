@@ -33,21 +33,34 @@ export function appuisVersCible(voiture, cx, cy) {
     const distance = Math.hypot(dx, dy);
     if (distance < ARRIVEE_CIBLE) {
         // Arrivée : on freine si l'on va vite, sinon on laisse rouler.
-        return { up: false, down: voiture.speed > 140, left: false, right: false, drift: false };
+        return { up: false, down: voiture.speed > 140, left: false, right: false, drift: false, steer: 0 };
     }
     const ecart = ramener(Math.atan2(dy, dx) - voiture.angle);
     const virage = Math.abs(ecart);
-    // CIBLE DERRIÈRE ET VOITURE RAPIDE : on freine d'abord, sinon la voiture
-    // décrit un grand cercle autour du pointeur sans jamais l'atteindre.
-    const freiner = virage > 2.3 && voiture.speed > 160;
+    // LE VOLANT EST PROPORTIONNEL. Rémy : « que ca tourne mieux quand ca suit
+    // la souris ». Le volant était en tout-ou-rien, comme une flèche du
+    // clavier : braqué à fond dès 4°, puis lâché, puis rebraqué.
+    const steer = Math.max(-1, Math.min(1, ecart / BRAQUAGE_PLEIN));
+    // ET L'ON LÈVE LE PIED DANS LES VIRAGES, comme un conducteur : la voiture
+    // tournait à fond de train, et le rayon du virage croît avec la vitesse.
+    // Mesuré (tools/tmp/simSouris.mjs) : lancée, elle dépassait de 118 à
+    // 132 px l'axe de la rue où l'on voulait tourner — la demi-rue en fait
+    // 130 : elle finissait dans les maisons d'en face.
+    const vitesseVoulue = virage < 0.35 ? Infinity : virage < 0.9 ? 300 : 190;
+    // CIBLE DERRIÈRE, OU VIRAGE SERRÉ À VIVE ALLURE : on freine.
+    const freiner = (virage > 2.3 && voiture.speed > 160) || voiture.speed > vitesseVoulue + 60;
     return {
-        up: !freiner,
+        up: !freiner && voiture.speed < vitesseVoulue,
         down: freiner,
-        left: ecart < -0.07,
-        right: ecart > 0.07,
-        drift: virage > 1.0 && voiture.speed > 320
+        left: steer < -0.05,
+        right: steer > 0.05,
+        drift: false,
+        steer
     };
 }
+
+/** L'écart (en radians) à partir duquel le volant est braqué à fond. */
+export const BRAQUAGE_PLEIN = 0.45;
 
 /** Le point du monde sous un point de l'écran, par la caméra du moteur. */
 export function ecranVersMonde(lx, ly, largeur, hauteur, camX, camY, zoom) {

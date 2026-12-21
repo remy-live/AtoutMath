@@ -17219,3 +17219,27 @@ Corrigé en regardant les photos : les deux boutons de la fenêtre n'avaient pas
 Trois épreuves ont été vues tomber : la maison gardée sur la rue, l'allée de parking devenue rue, et une maison en biais réduite à son rectangle.
 
 **Ensuite :** la course de classe sur grande piste, par le relais (lot 5).
+
+## 247. Micro Math : la vitesse réglable, la voiture qui tourne mieux à la souris, le quartier mis de côté — 21 décembre
+
+> « je pense qu'il faudrait pouvoir régler la vitesse dans les réglages et aussi que ca tourne mieux quand ca suit la souris »
+>
+> « et pour l'instant on désactive le quartier »
+
+**La vitesse, dans les réglages de l'étape** : « Vitesse des voitures », avec quatre choix : Très lente, Lente, Normale (par défaut) et Rapide. Elle vaut pour **toutes** les voitures, rivaux et turbo compris : la course reste juste, et seul change le temps qu'a l'élève pour lire le calcul et viser sa voie. Mesuré en jeu : en « Très lente », les rivaux plafonnent à 295 au lieu de 504, soit 0,58 de la vitesse normale.
+
+**À la souris, la voiture tourne mieux.** Deux défauts, et leur correction :
+- **Le volant était en tout-ou-rien**, comme une flèche du clavier : braqué à fond dès 4° d'écart, puis lâché, puis rebraqué. Il est maintenant proportionnel : un peu tourné pour un petit écart, à fond à partir de 26°.
+- **La voiture ne levait jamais le pied.** Elle prenait un virage à angle droit à fond de train, et le rayon du virage croît avec la vitesse. Maintenant elle ralentit quand le pointeur est franchement de côté, et freine pour un virage serré. Elle ne dérape plus toute seule non plus.
+
+Mesuré dans le navigateur, avant puis après, avec le même tirage des portiques des deux côtés : trois balades en ville conduites à la souris.
+- Chocs contre les maisons : 12, 9 et 13 avant ; 6, 4 et 3 après. **34 → 13.**
+- Durée de la balade : la même (36 à 41 s avant, 34 à 42 s après).
+
+La simulation dit pareil : dans un virage en L, en S ou en épingle, l'écart à l'axe de la rue baisse de 20 à 30 %.
+
+Les flèches du clavier et le volant au doigt ne changent pas : quand l'un d'eux est tenu, c'est lui qui décide.
+
+**« Notre quartier » est retiré des réglages**, comme tu l'as demandé. Tout le code reste dans le logiciel, avec ses épreuves : pour le rendre, il suffira de remettre deux lignes dans le catalogue. La politique de sécurité du site referme aussi les deux adresses d'OpenStreetMap, puisque plus rien ne les appelle. Ce qui reste de la remarque 246 : les gestes « Aperçu » et « Réglages » d'une étape au téléphone.
+
+Épreuves : deux de plus dans tests/microMath.test.mjs. La première garde le volant proportionnel et le frein dans les virages serrés ; la seconde, la vitesse réglée pour toutes les voitures. Toutes deux ont été vues tomber, avec l'ancien volant et sans le réglage. L'épreuve du quartier vérifie maintenant qu'il n'est **pas** proposé, et que le site ne laisse plus rien sortir vers OpenStreetMap.

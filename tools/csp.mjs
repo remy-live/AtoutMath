@@ -114,13 +114,10 @@ export function fabriquerCsp(lireFichier = (f) => readFileSync(join(RACINE, f), 
         // `*.workers.dev` ; le jour où le relais aura son propre nom
         // (jeu.atout-math.fr), on remplacera cette ligne par lui.
         //
-        // ET DEUX ADRESSES D'OPENSTREETMAP, pour « Notre quartier » de Micro
-        // Math (Rémy : « un mode dans le paramètre où on peut avoir notre
-        // quartier ») : la recherche d'adresse (Nominatim) et le plan
-        // (Overpass). Seule la fenêtre du professeur les appelle
-        // (`ui/choisirQuartier.js`) ; l'élève roule sur le plan rangé dans
-        // l'étape et n'appelle personne. Des noms exacts, pas de joker.
-        "connect-src 'self' wss://*.workers.dev https://nominatim.openstreetmap.org https://overpass-api.de",
+        // (« Notre quartier » de Micro Math ouvrait ici nominatim.openstreetmap.org
+        // et overpass-api.de ; il est retiré des réglages — Rémy : « pour
+        // l'instant on désactive le quartier » —, les deux adresses aussi.)
+        "connect-src 'self' wss://*.workers.dev",
         // `blob:` : les fiches imprimées s'ouvrent dans un cadre.
         "frame-src 'self' blob:",
         // `worker-src` — ET IL MANQUAIT, ce qui aurait cassé les confettis en

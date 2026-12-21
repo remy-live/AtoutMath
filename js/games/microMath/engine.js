@@ -27,6 +27,12 @@ import { poserLeQuartier, circuitsDisponibles } from './tracks.js';
 import { lirePlan } from './quartier.js';
 import { DECOR_ORDER } from './decors.js';
 import { prochainPortique } from './ville.js';
+/**
+ * LA VITESSE DES VOITURES, en part de la vitesse d'origine. Rémy : « il
+ * faudrait pouvoir régler la vitesse dans les réglages ». Très lente : un peu
+ * plus de la moitié — de quoi lire « 7 × 8 » et viser sa voie sans freiner.
+ */
+export const VITESSES = { 'tres-lente': 0.55, lente: 0.75, normale: 1, rapide: 1.2 };
 /** Les calculs d'une balade en ville (trois au tour d'essai). */
 const CALCULS_BALADE = 12;
 const TOURS_PAR_DEFAUT = 3;
@@ -103,6 +109,8 @@ export class GameEngine {
         // de calculs d'une balade en ville (réglage du professeur).
         this.couleur = options.couleur || null;
         this.calculsVoulus = Math.max(3, Math.min(60, Number(options.calculsBalade) || CALCULS_BALADE));
+        // La vitesse des voitures, réglée par le professeur (« normale » sinon).
+        this.vitesseMult = VITESSES[options.vitesse] || 1;
         // NOTRE QUARTIER : le plan rangé dans l'étape par le professeur. Sans
         // plan (ou un plan abîmé), « quartier » roule dans la ville.
         const quartierPose = poserLeQuartier(lirePlan(options.quartier));
@@ -140,6 +148,8 @@ export class GameEngine {
         // demande (la grande cour en fait deux) ; sinon trois.
         this.maxLaps = this.toursEssai || this.track.tours || this.toursVoulus;
         this.cars = createInitialCars(this.track, this.maxLaps, this.records.selectedVehicle);
+        for (const c of this.cars)
+            c.vitesseMult = this.vitesseMult;
         if (this.track.libre) {
             // LA BALADE : la voiture seule, au départ de la ville, et un seul
             // portique à la fois (une copie de la piste, que l'on modifie).
@@ -416,6 +426,10 @@ export class GameEngine {
             left: k.has('ArrowLeft') || k.has('KeyA') || k.has('KeyQ') || this.touchInput.left || s.left,
             right: k.has('ArrowRight') || k.has('KeyD') || this.touchInput.right || s.right,
             drift: k.has('Space') || k.has('ShiftLeft') || k.has('ShiftRight') || this.touchInput.drift || s.drift,
+            // Le volant proportionnel de la souris, sauf si une flèche (ou le
+            // volant au doigt) est tenue : alors c'est elle qui décide.
+            steer: this.cible && typeof s.steer === 'number' && !(k.has('ArrowLeft') || k.has('KeyA') || k.has('KeyQ')
+                || k.has('ArrowRight') || k.has('KeyD') || this.touchInput.left || this.touchInput.right) ? s.steer : undefined,
         };
     }
     loop = (ts) => {

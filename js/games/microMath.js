@@ -102,6 +102,7 @@ export class MicroMath extends BaseGame {
             fournirQuestion: fournisseurDeQuestions({ familles: famillesCochees(p.calculs), graine }),
             circuit: p.circuit,
             calculsBalade: p.calculsBalade,
+            vitesse: p.vitesse,
             // NOTRE QUARTIER : le plan rangé dans l'étape (lot 4). Il ne
             // sert que si le circuit est « quartier », ou si l'élève le
             // choisit sur l'écran de départ.

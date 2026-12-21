@@ -171,6 +171,61 @@ test('à la souris, la voiture va vers le pointeur et freine quand il est derri�
     assert.deepEqual(ecranVersMonde(400, 200, 400, 200, 1000, 500, 2), { x: 1100, y: 550 });
 });
 
+test('à la souris, le volant est proportionnel et l\'on lève le pied dans les virages serrés', async () => {
+    // Rémy : « que ca tourne mieux quand ca suit la souris ». Mesuré dans le
+    // navigateur (même tirage des portiques, trois balades) : 34 chocs contre
+    // les maisons avant, 13 après, pour la même durée.
+    const { appuisVersCible, BRAQUAGE_PLEIN } = await import('../js/games/microMath/conduite.js');
+    const lance = { x: 0, y: 0, angle: 0, speed: 450 };
+    const leger = appuisVersCible(lance, 1000, 100);          // 5,7° à droite
+    assert.ok(leger.steer > 0 && leger.steer < 0.5, `volant en tout-ou-rien (${leger.steer})`);
+    assert.ok(leger.up, 'tout droit ou presque : on garde le pied au plancher');
+    const plein = appuisVersCible(lance, 100, -100);          // 45° à gauche
+    assert.equal(plein.steer, -1);
+    assert.ok(Math.PI / 4 > BRAQUAGE_PLEIN);
+    const serre = appuisVersCible(lance, 0, -400);            // 90°, lancée
+    assert.ok(serre.down && !serre.up, 'virage à angle droit à pleine vitesse : on freine');
+    assert.ok(!serre.drift, 'la souris ne fait plus déraper toute seule');
+    const lent = appuisVersCible({ ...lance, speed: 150 }, 0, -400);
+    assert.ok(lent.up, 'déjà lente : elle repart dans le virage');
+    // Et la physique prend ce volant-là quand il est donné.
+    const PHY = sansCommentaires(lire('js/games/microMath/physics.js'));
+    assert.match(PHY, /if \(typeof input\.steer === 'number' && Number\.isFinite\(input\.steer\)\)/);
+});
+
+test('la vitesse des voitures se règle, pour toutes les voitures', async () => {
+    // Rémy : « il faudrait pouvoir régler la vitesse dans les réglages ».
+    const { stepCarPhysics, createInitialCars } = await import('../js/games/microMath/physics.js');
+    const { getTrackData } = await import('../js/games/microMath/tracks.js');
+    const { VITESSES } = await import('../js/games/microMath/engine.js').catch(() => ({}));
+    const base = getTrackData('ville');
+    const track = { ...base, worldWidth: 1e6, worldHeight: 1e6, gates: [],
+        ville: { quartier: true, presDe: (x, y) => [{ a: { x: x - 1, y }, b: { x: x + 1, y } }], streetMap: { water: [], buildings: [] } } };
+    const pointe = (mult) => {
+        const c = createInitialCars(track, 1, 'classique')[0];
+        Object.assign(c, { x: 5e5, y: 5e5, angle: 0, vx: 0, vy: 0, speed: 0, vitesseMult: mult });
+        for (let i = 0; i < 300; i++) stepCarPhysics(c, { up: true }, track, 1 / 60);
+        return c.speed;
+    };
+    const normale = pointe(1), tresLente = pointe(0.55);
+    // 0,55 du maximum, et un peu plus en vrai : la vitesse de pointe se tient
+    // au-dessus du maximum d'environ accélération ÷ 6 (le frein doux de la
+    // physique d'origine). Mesuré : 319 contre 546, soit 0,58.
+    const r = tresLente / normale;
+    assert.ok(r > 0.5 && r < 0.65, `très lente : ${Math.round(tresLente)} contre ${Math.round(normale)}`);
+    // Le réglage du catalogue et le moteur parlent des mêmes vitesses.
+    const SRC = lire('js/games/microMath/engine.js');
+    const cles = [...SRC.match(/VITESSES = \{([^}]*)\}/)[1].matchAll(/'?([a-z-]+)'?:/g)].map((m) => m[1]);
+    const ex = CALCUL.find((e) => e.id === 'calc-micro-math');
+    const p = ex.paramSchema.find((q) => q.id === 'vitesse');
+    assert.ok(p && p.default === 'normale', 'pas de réglage « Vitesse des voitures »');
+    assert.deepEqual(p.options.map((o) => o.value), cles);
+    assert.match(SRC, /for \(const c of this\.cars\)\s+c\.vitesseMult = this\.vitesseMult;/, 'les rivaux gardent la vitesse d\'origine');
+    assert.match(lire('js/games/microMath.js'), /vitesse: p\.vitesse,/);
+    assert.match(lire('js/games/microMath/interface.js'), /vitesse: options\.vitesse,/);
+    void VITESSES;
+});
+
 test('le tour d\'essai avance d\'UNE étape à la fois, sans revenir en arrière', async () => {
     const { ETAPES_ESSAI, etapeSuivante } = await import('../js/games/microMath/tutoriel.js');
     const s = (o) => ({ countdown: -1, speedKmh: 0, progress: 0, answeredCount: 0, ...o });
