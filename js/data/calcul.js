@@ -1714,7 +1714,8 @@ export const calculExercises = [
                 options: [
                     { value: 'bureau', label: 'Le bureau' },
                     { value: 'geometrie', label: 'L\'atelier de géométrie' },
-                    { value: 'cahier', label: 'Le cahier d\'été' }
+                    { value: 'cahier', label: 'Le cahier d\'été' },
+                    { value: 'cour', label: 'La cour de récré — grand circuit, deux tours' }
                 ]
             },
             {
@@ -1728,7 +1729,7 @@ export const calculExercises = [
             },
             {
                 id: 'reussite', type: 'select', label: 'Course réussie à', default: 70,
-                aide: 'La part de portiques passés dans la bonne voie, sur les douze de la course (trois tours, quatre portiques).',
+                aide: 'La part de calculs réussis (bonne voie, ou bonne réponse touchée) sur une course d\'une douzaine de calculs : trois tours de quatre portiques, ou deux de six dans la cour.',
                 options: [
                     { value: 50, label: '50 % de bonnes voies' },
                     { value: 70, label: '70 % de bonnes voies' },
@@ -1743,7 +1744,7 @@ export const calculExercises = [
             chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
             niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME]
         },
-        instruction: "Une course de petites voitures vue de dessus, trois tours de circuit. Le calcul est écrit en haut de l'écran ; sur la piste, chaque portique a TROIS VOIES, une réponse par voie : PASSE DANS LA VOIE DE LA BONNE RÉPONSE. Juste, c'est le turbo ; faux, ta voiture ralentit et la correction s'écrit au-dessus d'elle. Tu conduis avec les flèches (ou Z, Q, S, D), la barre d'espace pour déraper — ou au doigt, le volant à gauche et les pédales à droite. Pas le temps de viser ? Touche la réponse sous le calcul, ou tape 1, 2 ou 3. La course se juge sur les bonnes voies, pas sur la place : mieux vaut arriver deuxième en ayant bien calculé. À l'arrivée, les calculs à revoir avec leur correction."
+        instruction: "Une course de petites voitures vue de dessus, trois tours de circuit. Le calcul est écrit en haut de l'écran ; sur la piste, chaque portique a TROIS VOIES, une réponse par voie : PASSE DANS LA VOIE DE LA BONNE RÉPONSE. Juste, c'est le turbo ; faux, ta voiture ralentit et la correction s'écrit au-dessus d'elle. Tu conduis avec les flèches (ou Z, Q, S, D), la barre d'espace pour déraper ; à la souris, en gardant le clic sur la piste — la voiture suit le pointeur ; ou au doigt, le volant à gauche et les pédales à droite. La première fois, un TOUR D'ESSAI guidé t'apprend tout cela ; il ne compte pas. Pas le temps de viser ? Touche la réponse sous le calcul, ou tape 1, 2 ou 3. La course se juge sur les bonnes voies, pas sur la place : mieux vaut arriver deuxième en ayant bien calculé. À l'arrivée, les calculs à revoir avec leur correction."
     },
     {
         // RÉMY, 4 décembre, en joignant son jeu : « intègre moi cela et permet

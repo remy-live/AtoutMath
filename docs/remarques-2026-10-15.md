@@ -17061,3 +17061,44 @@ La sonde ne sait pas conduire : pour la course entière, elle confie le volant a
 - lot 5 : course de classe.
 
 **Remarque pour toi :** trois tours font environ 40 s pour un bon pilote, donc douze calculs en 40 s. C'est vif. Si c'est trop vif en classe, le lot 2 peut allonger la piste, ce que tu demandes de toute façon (« il faut que le terrain soit gros »).
+
+## 243. Micro Math, lot 2 : le tour d'essai, la souris, la grande cour, plus de décors — 21 décembre
+
+> « Oui go » — et, depuis le lot 1 : « il faut un tutorial avant de commencer », « ca peut aussi suivre la souris », « il faut que le terrain soit gros », « Rajoute plein de décor »
+
+**Le tour d'essai.** Une page de règles ne se lit pas avec une voiture sous les doigts. Le tutoriel est donc un vrai tour de piste où une bulle donne une consigne à la fois :
+- accélère ;
+- tourne ;
+- passe dans la voie de la bonne réponse ;
+- ou touche la réponse ;
+- turbo !
+
+Une bulle ne cède la place qu'une fois la chose faite, et reste au moins 2,5 s pour être lue. Le tour ne va pas au carnet et ne clôt pas l'étape. La première fois sur l'appareil, le bouton principal est « Tour d'essai », avec « Passer, je sais jouer » à côté. Ensuite, « Départ ! », avec « Refaire le tour d'essai ».
+
+**La souris.** On garde le clic enfoncé sur la piste : la voiture tourne vers le pointeur et avance. On lâche, elle roule sur son élan. Pourquoi faut-il garder le clic : une souris posée immobile pendant qu'on conduit au clavier serait sinon une cible que la voiture rejoindrait toute seule. Le même geste marche au doigt, sur la piste. Cliquer un panneau de réponse répond toujours, comme avant.
+
+**La cour de récré, un grand circuit.**
+- 16 400 px de piste contre 6 500 au bureau ;
+- de l'herbe tondue en bandes, des fleurs, une marelle ;
+- six portiques et deux tours, donc toujours une douzaine de calculs, mais plus de route entre deux ;
+- taille choisie pour qu'un iPad puisse la dessiner (moins de 16,7 millions de pixels) ;
+- deux portions de piste restent à 466 px l'une de l'autre au plus près, pour 436 px de murs.
+
+**Plus de décor.** Quatre objets nouveaux, dessinés : l'arbre, le ballon, la pomme, la pile de livres. Les pommes et les livres vont sur tous les circuits, les arbres et les ballons sur l'herbe. Les objets semés au bord des pistes sont plus serrés qu'avant.
+
+Corrigé en mesurant :
+- les bulles « Le calcul » et « L'autre façon » étaient sautées : le premier portique arrivait pendant « Tourne ». « Tourne » se valide désormais avant le premier portique, et une seule étape avance à la fois ;
+- la bulle était au milieu de l'écran, sur la voiture : elle est maintenant en bas.
+
+Mesuré :
+- tools/sondeMicroMathEssai.mjs, au poste 1280 sur la cour et au doigt 390 sur le bureau, conduite À LA SOURIS (bouton enfoncé, pointeur promené devant la voiture) ;
+- les cinq bulles dans l'ordre, tour d'essai fini ;
+- 0 tentative au carnet pendant l'essai ;
+- « La vraie course ! » repasse à 2 tours (cour) ou 3 tours (bureau), sans bulle ;
+- au retour, le bouton principal est « Départ ! » ;
+- tools/sondeMicroMath.mjs (lot 1) : course entière toujours jusqu'à l'arrivée ;
+- 0 erreur, 0 fenêtre native partout.
+
+Épreuves : quatre de plus dans tests/microMath.test.mjs (souris, étapes, cour, tours), quinze en tout. Quatre ont été vues tomber : « Tourne » à 12 %, toutes les étapes d'un coup, l'essai au carnet, pas de freinage.
+
+**À venir tout de suite : la balade dans la ville** (« Et la possibilité de se balader dans la ville »). Ton moteur sait déjà dessiner une ville (rues, bâtiments, parcs, eau, noms de rues), mais sa physique enferme la voiture dans une boucle. Il faut une conduite libre, où les bâtiments arrêtent la voiture. Elle servira ensuite à « notre quartier ».

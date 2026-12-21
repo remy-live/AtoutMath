@@ -22,6 +22,7 @@ import { ParticlePool, SkidPool } from './particles.js';
 import { TrackRenderer } from './renderer.js';
 import { SoundEngine } from './sound.js';
 import { getVehicleDef } from './vehicles.js';
+import { appuisVersCible, ecranVersMonde } from './conduite.js';
 import { TRACK_ORDER } from './tracks.js';
 import { DECOR_ORDER } from './decors.js';
 const TOURS_PAR_DEFAUT = 3;
@@ -90,7 +91,9 @@ export class GameEngine {
         this.surReponse = options.surReponse || rien;
         this.surFin = options.surFin || rien;
         this.surSon = options.surSon || rien;
-        this.maxLaps = Math.max(1, Math.min(5, Number(options.tours) || TOURS_PAR_DEFAUT));
+        this.toursVoulus = Math.max(1, Math.min(5, Number(options.tours) || TOURS_PAR_DEFAUT));
+        this.toursEssai = null;
+        this.maxLaps = this.toursVoulus;
         this.records = { selectedVehicle: options.vehicule || 'classique' };
         this.trackId = TRACK_ORDER.includes(options.circuit) ? options.circuit : 'bureau';
         this.decor = DECOR_ORDER.includes(options.decor) ? options.decor : 'ensoleille';
@@ -121,6 +124,9 @@ export class GameEngine {
     }
     setupTrackAndCars() {
         this.track = getTrackData(this.trackId);
+        // LES TOURS : un seul au tour d'essai ; sinon ceux que le circuit
+        // demande (la grande cour en fait deux) ; sinon trois.
+        this.maxLaps = this.toursEssai || this.track.tours || this.toursVoulus;
         this.cars = createInitialCars(this.track, this.maxLaps, this.records.selectedVehicle);
         this.particles.clear();
         this.skids.clear();
@@ -150,6 +156,9 @@ export class GameEngine {
         window.addEventListener('blur', this.clearInputs);
         document.addEventListener('visibilitychange', this.clearInputs);
         this.canvas.addEventListener('pointerdown', this.handleCanvasPointerDown);
+        this.canvas.addEventListener('pointermove', this.handleCanvasPointerMove);
+        this.canvas.addEventListener('pointerup', this.handleCanvasPointerUp);
+        this.canvas.addEventListener('pointercancel', this.handleCanvasPointerUp);
         this.resizeObserver = new ResizeObserver(() => this.handleResize());
         if (this.canvas.parentElement) {
             this.resizeObserver.observe(this.canvas.parentElement);
@@ -164,6 +173,9 @@ export class GameEngine {
         window.removeEventListener('blur', this.clearInputs);
         document.removeEventListener('visibilitychange', this.clearInputs);
         this.canvas.removeEventListener('pointerdown', this.handleCanvasPointerDown);
+        this.canvas.removeEventListener('pointermove', this.handleCanvasPointerMove);
+        this.canvas.removeEventListener('pointerup', this.handleCanvasPointerUp);
+        this.canvas.removeEventListener('pointercancel', this.handleCanvasPointerUp);
         window.removeEventListener('resize', this.handleResize);
         this.resizeObserver?.disconnect();
         this.sound.stopEngine();
@@ -177,7 +189,25 @@ export class GameEngine {
         const hitIdx = this.renderer.hitTestGateChoice(lx, ly, this.viewportW, this.viewportH, this.track, this.activeGateId, this.camX, this.camY, this.camZoom);
         if (hitIdx !== null) {
             this.submitMathChoice(hitIdx);
+            return;
         }
+        // AILLEURS SUR LA PISTE, LE CLIC TENU CONDUIT (voir conduite.js) :
+        // la voiture suit le pointeur jusqu'à ce qu'on lâche.
+        this.sound.unlock();
+        this.cible = { id: e.pointerId, lx, ly };
+        try { this.canvas.setPointerCapture(e.pointerId); } catch { /* rien */ }
+        e.preventDefault();
+    };
+    handleCanvasPointerMove = (e) => {
+        if (!this.cible || e.pointerId !== this.cible.id)
+            return;
+        const rect = this.canvas.getBoundingClientRect();
+        this.cible.lx = e.clientX - rect.left;
+        this.cible.ly = e.clientY - rect.top;
+    };
+    handleCanvasPointerUp = (e) => {
+        if (this.cible && e.pointerId === this.cible.id)
+            this.cible = null;
     };
     handleResize = () => {
         const parent = this.canvas.parentElement;
@@ -193,6 +223,7 @@ export class GameEngine {
         this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     clearInputs = () => {
+        this.cible = null;
         this.keysHeld.clear();
         this.touchInput = { up: false, down: false, left: false, right: false, drift: false };
     };
@@ -292,6 +323,10 @@ export class GameEngine {
         }
         this.emitSnapshot(true);
     }
+    /** Le tour d'essai : un tour (n = 1), ou retour aux tours normaux (null). */
+    setTourEssai(n) {
+        this.toursEssai = n ? Math.max(1, Math.min(5, Number(n))) : null;
+    }
     startRace() {
         this.sound.unlock();
         this.clearInputs();
@@ -330,12 +365,20 @@ export class GameEngine {
     }
     getPlayerInput() {
         const k = this.keysHeld;
+        // LE POINTEUR TENU s'ajoute au clavier et aux pédales, il ne les
+        // remplace pas : la cible se relit à chaque image, car la caméra bouge.
+        const s = this.cible && this.cars[0]
+            ? (() => {
+                const m = ecranVersMonde(this.cible.lx, this.cible.ly, this.viewportW, this.viewportH, this.camX, this.camY, this.camZoom);
+                return appuisVersCible(this.cars[0], m.x, m.y);
+            })()
+            : { up: false, down: false, left: false, right: false, drift: false };
         return {
-            up: k.has('ArrowUp') || k.has('KeyW') || k.has('KeyZ') || this.touchInput.up,
-            down: k.has('ArrowDown') || k.has('KeyS') || this.touchInput.down,
-            left: k.has('ArrowLeft') || k.has('KeyA') || k.has('KeyQ') || this.touchInput.left,
-            right: k.has('ArrowRight') || k.has('KeyD') || this.touchInput.right,
-            drift: k.has('Space') || k.has('ShiftLeft') || k.has('ShiftRight') || this.touchInput.drift,
+            up: k.has('ArrowUp') || k.has('KeyW') || k.has('KeyZ') || this.touchInput.up || s.up,
+            down: k.has('ArrowDown') || k.has('KeyS') || this.touchInput.down || s.down,
+            left: k.has('ArrowLeft') || k.has('KeyA') || k.has('KeyQ') || this.touchInput.left || s.left,
+            right: k.has('ArrowRight') || k.has('KeyD') || this.touchInput.right || s.right,
+            drift: k.has('Space') || k.has('ShiftLeft') || k.has('ShiftRight') || this.touchInput.drift || s.drift,
         };
     }
     loop = (ts) => {
@@ -697,6 +740,8 @@ export class GameEngine {
             standings,
             mistakes: [...this.mistakes],
             playerFinished: Boolean(player?.finished),
+            progress: player?.progress ?? 0,
+            pilotePointeur: Boolean(this.cible),
             playerRank: rank,
         };
         this.onSnapshot(snap);

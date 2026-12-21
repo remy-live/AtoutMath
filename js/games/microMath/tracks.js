@@ -38,6 +38,24 @@ export const TRACK_THEMES = {
         centerLineColor: 'rgba(255, 249, 238, 0.6)',
         pattern: 'craft',
     },
+    // LA COUR DE RÉCRÉ — Rémy : « il faut que le terrain soit gros ». Deux
+    // fois et demie la piste du bureau (16 400 px de ligne médiane contre
+    // 6 500), six portiques au lieu de quatre, et deux tours au lieu de trois
+    // (`tours`) : la course pose douze calculs, comme les autres, mais on a
+    // plus de temps entre deux.
+    cour: {
+        id: 'cour',
+        name: 'La cour de récré',
+        shortDesc: 'Grande boucle sur l’herbe',
+        deskColor: '#6da85b',
+        deskAccent: '#5f9a4e',
+        roadColor: '#474c55',
+        roadEdgeColor: '#f8fafc',
+        curbA: '#f97316',
+        curbB: '#fffbeb',
+        centerLineColor: 'rgba(248, 250, 252, 0.55)',
+        pattern: 'herbe',
+    },
     rue: {
         id: 'rue',
         name: 'Ma rue',
@@ -52,7 +70,7 @@ export const TRACK_THEMES = {
         pattern: 'street',
     },
 };
-export const TRACK_ORDER = ['bureau', 'geometrie', 'cahier'];
+export const TRACK_ORDER = ['bureau', 'geometrie', 'cahier', 'cour'];
 let customStreetTrack = null;
 export function setCustomStreetTrackData(track) {
     customStreetTrack = track;
@@ -187,7 +205,7 @@ function filterSafeProps(candidates, points, safeClearance) {
         return minDistToTrack(p.x, p.y, points) >= safeClearance + extra;
     });
 }
-function scatterPerimeterProps(points, worldWidth, worldHeight, roadHalfWidth, seed) {
+function scatterPerimeterProps(points, worldWidth, worldHeight, roadHalfWidth, seed, herbe = false) {
     const out = [];
     let s = seed >>> 0;
     const rand = () => {
@@ -207,12 +225,25 @@ function scatterPerimeterProps(points, worldWidth, worldHeight, roadHalfWidth, s
         { kind: 'block', color: '#f59e0b', accent: '#fffbeb', scale: 0.72, label: '−' },
         { kind: 'block', color: '#10b981', accent: '#ecfdf5', scale: 0.72, label: '÷' },
         { kind: 'domino', color: '#fffdf7', accent: '#0f172a', scale: 0.8 },
+        // PLUS DE DÉCOR (Rémy : « Rajoute plein de décor ») : la pomme et les
+        // livres sur tous les circuits ; l'arbre et le ballon, sur l'herbe.
+        { kind: 'pomme', color: '#dc2626', accent: '#16a34a', scale: 0.9 },
+        { kind: 'pomme', color: '#84cc16', accent: '#15803d', scale: 0.85 },
+        { kind: 'livres', color: '#2563eb', accent: '#f59e0b', scale: 0.85 },
     ];
+    if (herbe) {
+        palette.push(
+            { kind: 'arbre', color: '#2f7d3a', accent: '#5fb05a', scale: 1.0 },
+            { kind: 'arbre', color: '#2c6e34', accent: '#7cc46c', scale: 1.15 },
+            { kind: 'ballon', color: '#fff', accent: '#111827', scale: 0.9 },
+            { kind: 'arbre', color: '#3b8a3f', accent: '#a3d977', scale: 0.9 });
+    }
     // Try placing charming small props along both outer and inner banks of the track
     for (let i = 6; i < points.length; i += 9) {
         const pt = points[i];
         for (const side of [-1, 1]) {
-            if (rand() > 0.56)
+            // Un peu plus serré qu'avant (0,56 → 0,7 des places tentées).
+            if (rand() > 0.7)
                 continue;
             const offset = roadHalfWidth + 135 + rand() * 145;
             const x = pt.x + pt.nx * side * offset;
@@ -238,8 +269,8 @@ function buildTrack(id, controlPoints, gateFractions, worldWidth, worldHeight, r
     const { points, totalLength } = sampleClosedSpline(controlPoints);
     const outerHalfWidth = roadHalfWidth + 68;
     const gates = buildGates(points, gateFractions);
-    const seed = id === 'bureau' ? 101 : id === 'geometrie' ? 202 : 303;
-    const scattered = scatterPerimeterProps(points, worldWidth, worldHeight, roadHalfWidth, seed);
+    const seed = id === 'bureau' ? 101 : id === 'geometrie' ? 202 : id === 'cour' ? 404 : 303;
+    const scattered = scatterPerimeterProps(points, worldWidth, worldHeight, roadHalfWidth, seed, TRACK_THEMES[id].pattern === 'herbe');
     // Keep scattered props from overlapping handcrafted hero props
     const dedupedScatter = scattered.filter((sp) => rawProps.every((hp) => Math.hypot(sp.x - hp.x, sp.y - hp.y) > 155));
     const props = filterSafeProps([...rawProps, ...dedupedScatter], points, roadHalfWidth + 24);
@@ -349,6 +380,39 @@ export function getTrackData(id) {
             { kind: 'coin', x: 2300, y: 1440, angle: 0, scale: 1.05, color: '#eab308', accent: '#fef08a' },
         ];
         data = buildTrack('geometrie', ctrl, [0.15, 0.39, 0.64, 0.88], w, h, 146, props);
+    }
+    else if (id === 'cour') {
+        // 4 400 × 3 000 : sous les 16,7 millions de pixels qu'un iPad accepte
+        // pour un canevas (la piste est dessinée une fois, en entier). Écart
+        // le plus serré entre deux portions : 466 px (murs : 436), mesuré.
+        const w = 4400;
+        const h = 3000;
+        const ctrl = [
+            { x: 700, y: 2550 }, { x: 1600, y: 2620 }, { x: 2500, y: 2500 }, { x: 3300, y: 2600 },
+            { x: 3950, y: 2250 }, { x: 4000, y: 1600 }, { x: 3500, y: 1400 }, { x: 2900, y: 1550 },
+            { x: 2300, y: 1300 }, { x: 2450, y: 850 }, { x: 3150, y: 800 }, { x: 3950, y: 800 },
+            { x: 3900, y: 330 }, { x: 2700, y: 330 }, { x: 1500, y: 300 }, { x: 650, y: 450 },
+            { x: 420, y: 1050 }, { x: 900, y: 1450 }, { x: 1550, y: 1300 }, { x: 1750, y: 1850 },
+            { x: 1150, y: 2100 }, { x: 480, y: 1950 },
+        ];
+        const props = [
+            { kind: 'arbre', x: 1250, y: 820, angle: 0.2, scale: 1.6, color: '#2f7d3a', accent: '#6cbf5e' },
+            { kind: 'arbre', x: 1900, y: 760, angle: 1.1, scale: 1.3, color: '#2c6e34', accent: '#86cf6f' },
+            { kind: 'arbre', x: 3250, y: 1250, angle: 0.4, scale: 1.2, color: '#357f3b', accent: '#9ad77a' },
+            { kind: 'arbre', x: 2900, y: 2050, angle: 2.0, scale: 1.5, color: '#2f7d3a', accent: '#6cbf5e' },
+            { kind: 'arbre', x: 300, y: 2750, angle: 0.7, scale: 1.4, color: '#2c6e34', accent: '#7cc46c' },
+            { kind: 'arbre', x: 4200, y: 2800, angle: 0.1, scale: 1.3, color: '#2f7d3a', accent: '#a3d977' },
+            { kind: 'ballon', x: 2150, y: 2050, angle: 0.5, scale: 1.2, color: '#fff', accent: '#111827' },
+            { kind: 'livres', x: 1450, y: 1900, angle: -0.3, scale: 1.2, color: '#dc2626', accent: '#2563eb' },
+            { kind: 'pomme', x: 1050, y: 1750, angle: 0.4, scale: 1.1, color: '#dc2626', accent: '#16a34a' },
+            { kind: 'plant', x: 4150, y: 1250, angle: 0.3, scale: 1.1, color: '#d97757', accent: '#2f855a' },
+            { kind: 'block', x: 2700, y: 1950, angle: 0.15, scale: 1.1, color: '#f59e0b', accent: '#fffbeb', label: '+' },
+            { kind: 'block', x: 2850, y: 1850, angle: -0.2, scale: 1.0, color: '#2563eb', accent: '#eff6ff', label: '×' },
+            { kind: 'dice', x: 3300, y: 1900, angle: 0.5, scale: 1.1, color: '#fffdf7', accent: '#dc2626', label: '5' },
+            { kind: 'compass', x: 3550, y: 2000, angle: -0.6, scale: 1.0, color: '#94a3b8', accent: '#1e293b' },
+        ];
+        data = buildTrack('cour', ctrl, [0.08, 0.24, 0.4, 0.56, 0.72, 0.88], w, h, 150, props);
+        data.tours = 2;
     }
     else {
         const w = 3100;

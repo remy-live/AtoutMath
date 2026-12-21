@@ -24,11 +24,19 @@ import { TRACK_ORDER, TRACK_THEMES } from './tracks.js';
 import { DECOR_ORDER, DECORS } from './decors.js';
 import { MultiTouchController, resolvePedalFromPoint, resolveSteerFromPoint } from './touchControls.js';
 import { afficherEnColonnes } from '../../core/maths/fractionColonne.js';
+import { ETAPES_ESSAI, etapeSuivante, LECTURE_MS } from './tutoriel.js';
+
+// LE TOUR D'ESSAI EST PROPOSÉ D'ABORD tant que l'élève ne l'a pas fini une
+// fois sur cet appareil ; après, il reste à un clic (« Refaire le tour
+// d'essai »).
+const CLE_ESSAI = 'atoutmath.microMath.essai';
+const essaiDejaFait = () => { try { return localStorage.getItem(CLE_ESSAI) === 'fait'; } catch { return false; } };
+const noterEssaiFait = () => { try { localStorage.setItem(CLE_ESSAI, 'fait'); } catch { /* rien */ } };
 
 const echapper = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const NOMS_CIRCUITS = { bureau: 'Le bureau', geometrie: 'L\'atelier de géométrie', cahier: 'Le cahier d\'été' };
+const NOMS_CIRCUITS = { bureau: 'Le bureau', geometrie: 'L\'atelier de géométrie', cahier: 'Le cahier d\'été', cour: 'La cour de récré (grand)' };
 const nomCircuit = (id) => NOMS_CIRCUITS[id] || (TRACK_THEMES[id] && TRACK_THEMES[id].name) || id;
 const rang = (p) => (p === 1 ? '1er' : `${p}e`);
 
@@ -77,6 +85,15 @@ export const STYLE_MCM = `
 .mcm-milieu { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .mcm-compte { font-size: 110px; font-weight: 900; color: #fef08a; line-height: 1;
   -webkit-text-stroke: 4px #241b13; paint-order: stroke fill; }
+/* LA BULLE EN BAS, PAS AU MILIEU : la caméra garde la voiture au centre,
+   et la bulle la cachait (mesuré sur les photos du tour d'essai). */
+.mcm-bulle { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); width: min(460px, 92%);
+  pointer-events: none; background: #fff9ec; color: #241b13;
+  border: 3px solid #241b13; border-radius: 14px; padding: 10px 14px; box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+.mcm-bulle b { display: block; color: #b91c1c; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.mcm-bulle span { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.mcm-bulle small { display: block; margin-top: 4px; color: #7c6650; font-weight: 700; font-size: 12px; }
+.mcm-lien { font: inherit; background: none; border: 0; color: #7c4a1e; text-decoration: underline; cursor: pointer; font-weight: 700; padding: 8px; }
 .mcm-demi-tour { background: #dc2626; color: #fff; border: 2px solid #fff9ee; border-radius: 10px;
   padding: 6px 16px; font-size: 22px; font-weight: 800; }
 .mcm-bas { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
@@ -173,6 +190,7 @@ export const GABARIT_MCM = `
     <div class="mcm-milieu">
       <div class="mcm-compte" data-mcm="compte" hidden></div>
       <div class="mcm-demi-tour" data-mcm="demi-tour" hidden>Demi-tour !</div>
+      <div class="mcm-bulle" data-mcm="bulle" aria-live="polite" hidden></div>
     </div>
     <div class="mcm-bas">
       <div class="mcm-pad mcm-volant" data-mcm="volant" aria-label="Tourner" hidden><span data-pad="left">◀</span><span data-pad="right">▶</span></div>
@@ -218,10 +236,14 @@ export function monterMicroMath(racine, options) {
     let derniereRetour = 0;
     let doigt = auDoigt();
     let phasePrecedente = null;
+    // LE TOUR D'ESSAI : rien au carnet, pas de verdict, une bulle à la fois.
+    let essai = false;
+    let etapeEssai = 0;
+    let depuisEtape = 0;
 
     const moteur = new GameEngine(canvas, (snap) => miseAJour(snap), {
         fournirQuestion: options.fournirQuestion,
-        surReponse: options.surReponse,
+        surReponse: (r) => { if (!essai && options.surReponse) options.surReponse(r); },
         surFin: (b) => montrerLaFin(b),
         surSon: options.surSon,
         circuit: options.circuit,
@@ -252,14 +274,16 @@ export function monterMicroMath(racine, options) {
             <h2>Micro Math</h2>
             <p>Un calcul s'affiche en haut. Sur la piste, chaque portique a <b>trois voies</b>, une réponse par voie :
                <b>passe dans la voie de la bonne réponse</b>. Juste, c'est le turbo ; faux, la voiture ralentit.</p>
-            <p>Conduis avec les flèches (ou Z Q S D), ou au doigt. Pas le temps de viser ? Touche la réponse en haut, ou tape 1, 2, 3.</p>
+            <p>Conduis avec les flèches (ou Z Q S D), en gardant le clic sur la piste (la voiture suit la souris), ou au doigt. Pas le temps de viser ? Touche la réponse en haut, ou tape 1, 2, 3.</p>
             <h3>Le circuit</h3><div class="mcm-puces">${circuits}</div>
             <h3>L'ambiance</h3><div class="mcm-puces">${decors}</div>
-            <div class="mcm-actions"><button type="button" class="mcm-go" data-mcm-bouton="partir">Départ !</button></div>
+            <div class="mcm-actions">${essaiDejaFait()
+                ? '<button type="button" class="mcm-lien" data-mcm-bouton="essai">Refaire le tour d\'essai</button><button type="button" class="mcm-go" data-mcm-bouton="partir">Départ !</button>'
+                : '<button type="button" class="mcm-lien" data-mcm-bouton="partir">Passer, je sais jouer</button><button type="button" class="mcm-go" data-mcm-bouton="essai">Tour d\'essai</button>'}</div>
           </div>`;
         v.hidden = false;
         hud.hidden = true;
-        const go = v.querySelector('[data-mcm-bouton="partir"]');
+        const go = v.querySelector('.mcm-go');
         if (go) go.focus({ preventScroll: true });
     }
     m('depart').addEventListener('click', (e) => {
@@ -268,9 +292,16 @@ export function monterMicroMath(racine, options) {
         if (c) { moteur.setTrack(c.dataset.mcmCircuit); montrerLeDepart(); }
         else if (d) { moteur.setDecor(d.dataset.mcmDecor); montrerLeDepart(); }
         else if (e.target.closest('[data-mcm-bouton="partir"]')) partir();
+        else if (e.target.closest('[data-mcm-bouton="essai"]')) partir(true);
     });
 
-    function partir() {
+    function partir(enEssai = false) {
+        essai = !!enEssai;
+        etapeEssai = 0;
+        depuisEtape = Date.now() + 2600;   // le compte à rebours, puis la lecture
+        delete m('bulle').dataset.etape;
+        moteur.setTourEssai(essai ? 1 : null);
+        m('bulle').hidden = !essai;
         m('depart').hidden = true;
         m('fin').hidden = true;
         m('pause-voile').hidden = true;
@@ -287,7 +318,7 @@ export function monterMicroMath(racine, options) {
         if (quoi === 'son') moteur.toggleMute();
         else if (quoi === 'pause') moteur.pauseRace();
         else if (quoi === 'reprendre') { m('pause-voile').hidden = true; moteur.resumeRace(); }
-        else if (quoi === 'recommencer' || quoi === 'rejouer') partir();
+        else if (quoi === 'recommencer' || quoi === 'rejouer') partir(quoi === 'recommencer' && essai);
         else if (quoi === 'doigt') { doigt = !doigt; poserLeDoigt(); }
         b.blur();
     });
@@ -366,12 +397,14 @@ export function monterMicroMath(racine, options) {
         if (!b) return;
         e.stopPropagation();
         if (b.dataset.mcmBouton === 'reprendre') { m('pause-voile').hidden = true; moteur.resumeRace(); }
-        else partir();
+        else partir(essai);
     });
 
     // ── L'ARRIVÉE ──
     function montrerLaFin(bilan) {
         toutLacher();
+        m('bulle').hidden = true;
+        if (essai) { montrerLaFinDeLEssai(bilan); return; }
         const verdict = options.surFin ? options.surFin(bilan) : null;
         const v = m('fin');
         const erreurs = (bilan.erreurs || []).map((x) =>
@@ -393,6 +426,40 @@ export function monterMicroMath(racine, options) {
         hud.hidden = true;
     }
 
+    function montrerLaFinDeLEssai(bilan) {
+        noterEssaiFait();
+        const v = m('fin');
+        v.innerHTML = `
+          <div class="mcm-carte" role="dialog" aria-label="Fin du tour d'essai">
+            <h2>Tu es prêt !</h2>
+            <p>Tu sais accélérer, tourner et répondre (${bilan.justes} bonne${bilan.justes > 1 ? 's' : ''} voie${bilan.justes > 1 ? 's' : ''} sur ${bilan.repondues}).
+               Ce tour ne comptait pas. Dans la vraie course, ce sont les <b>calculs justes</b> qui comptent, pas la place.</p>
+            <div class="mcm-actions">
+              <button type="button" class="mcm-lien" data-mcm-bouton="essai">Encore un tour d'essai</button>
+              <button type="button" class="mcm-go" data-mcm-bouton="vraie">La vraie course !</button>
+            </div>
+          </div>`;
+        v.hidden = false;
+        hud.hidden = true;
+    }
+    m('fin').addEventListener('click', (e) => {
+        if (e.target.closest('[data-mcm-bouton="vraie"]')) { e.stopPropagation(); partir(false); }
+        else if (e.target.closest('[data-mcm-bouton="essai"]')) { e.stopPropagation(); partir(true); }
+    });
+
+    function poserLaBulle(s) {
+        const avant = etapeEssai;
+        const b = m('bulle');
+        if (s.countdown > 0) { b.hidden = true; return; }
+        if (Date.now() - depuisEtape >= LECTURE_MS) etapeEssai = etapeSuivante(etapeEssai, s);
+        if (etapeEssai !== avant) depuisEtape = Date.now();
+        b.hidden = false;
+        if (avant === etapeEssai && b.dataset.etape === String(etapeEssai)) return;
+        const e = ETAPES_ESSAI[etapeEssai];
+        b.dataset.etape = String(etapeEssai);
+        b.innerHTML = `<b>${echapper(e.titre)}</b><span>${echapper(e.texte)}</span><small>Tour d'essai · ${etapeEssai + 1} / ${ETAPES_ESSAI.length} · il ne compte pas</small>`;
+    }
+
     // ── CE QUE LE MOTEUR DIT, ONZE FOIS PAR SECONDE ──
     function miseAJour(s) {
         if (s.phase !== phasePrecedente) {
@@ -401,6 +468,7 @@ export function monterMicroMath(racine, options) {
             phasePrecedente = s.phase;
         }
         if (s.phase === 'title' || s.phase === 'gameover') return;
+        if (essai) poserLaBulle(s);
         m('place').textContent = rang(s.position);
         m('tour').textContent = `${s.lap}/${s.maxLaps}`;
         m('justes').textContent = `${s.correctCount}/${s.answeredCount}`;

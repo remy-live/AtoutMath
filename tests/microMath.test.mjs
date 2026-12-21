@@ -148,6 +148,73 @@ test('une voiture qui roule boucle ses tours : la course peut finir', async () =
         const piste = getTrackData(id);
         const voiture = createInitialCars(piste, 3, 'classique')[1];
         for (let f = 0; f < 60 * 60; f++) stepCarPhysics(voiture, computeAiInput(voiture, 0, piste, 1 / 60, false), piste, 1 / 60);
-        assert.ok(voiture.lap >= 4, `${id} : tour ${voiture.lap} après une minute`);
+        // La cour fait deux fois et demie la longueur des autres : un tour
+        // bouclé en une minute (mesuré : tour 2) ; les autres, quatre (tour 5).
+        const attendu = piste.totalLength > 10000 ? 2 : 4;
+        assert.ok(voiture.lap >= attendu, `${id} : tour ${voiture.lap} après une minute`);
     }
+});
+
+test('à la souris, la voiture va vers le pointeur et freine quand il est derrière', async () => {
+    const { appuisVersCible, ecranVersMonde, ARRIVEE_CIBLE } = await import('../js/games/microMath/conduite.js');
+    const v = { x: 0, y: 0, angle: 0, speed: 200 };
+    const devant = appuisVersCible(v, 500, 0);
+    assert.ok(devant.up && !devant.left && !devant.right, 'cible droit devant : on accélère tout droit');
+    const aDroite = appuisVersCible(v, 300, 300);
+    assert.ok(aDroite.right && !aDroite.left, 'cible en bas à droite (y vers le bas) : on tourne à droite');
+    const derriere = appuisVersCible(v, -500, 10);
+    assert.ok(derriere.down && !derriere.up, 'cible derrière, voiture lancée : on freine');
+    const arrive = appuisVersCible(v, ARRIVEE_CIBLE / 2, 0);
+    assert.ok(!arrive.up, 'pointeur sur la voiture : on n\'accélère plus');
+    assert.deepEqual(ecranVersMonde(200, 100, 400, 200, 1000, 500, 2), { x: 1000, y: 500 });
+    assert.deepEqual(ecranVersMonde(400, 200, 400, 200, 1000, 500, 2), { x: 1100, y: 550 });
+});
+
+test('le tour d\'essai avance d\'UNE étape à la fois, sans revenir en arrière', async () => {
+    const { ETAPES_ESSAI, etapeSuivante } = await import('../js/games/microMath/tutoriel.js');
+    const s = (o) => ({ countdown: -1, speedKmh: 0, progress: 0, answeredCount: 0, ...o });
+    assert.equal(etapeSuivante(0, s({ countdown: 2, speedKmh: 200 })), 0, 'pendant le compte à rebours, rien ne bouge');
+    assert.equal(etapeSuivante(0, s({ speedKmh: 80 })), 1);
+    // Tout est déjà fait : on n'avance quand même que d'une étape, pour que
+    // chaque bulle se lise (mesuré : « Le calcul » était sautée).
+    assert.equal(etapeSuivante(1, s({ speedKmh: 80, progress: 0.5, answeredCount: 3 })), 2);
+    assert.equal(etapeSuivante(2, s({ speedKmh: 0, progress: 0.5, answeredCount: 3 })), 3, 'on ne revient pas à « Accélère »');
+    const derniere = ETAPES_ESSAI.length - 1;
+    assert.equal(etapeSuivante(derniere, s({ answeredCount: 9 })), derniere);
+    // « Tourne » se valide AVANT le premier portique de chaque circuit.
+    const { getTrackData, TRACK_ORDER } = await import('../js/games/microMath/tracks.js');
+    for (const id of TRACK_ORDER) {
+        const t = getTrackData(id);
+        const premier = Math.min(...t.gates.map((g) => g.sampleIndex)) / t.points.length;
+        assert.ok(ETAPES_ESSAI[1].fait(s({ progress: premier - 0.01 })), `${id} : « Tourne » pas encore faite juste avant le premier portique`);
+    }
+});
+
+test('la cour de récré : grande, sans portions qui se touchent, dessinable sur un iPad', async () => {
+    const { getTrackData } = await import('../js/games/microMath/tracks.js');
+    const cour = getTrackData('cour');
+    const bureau = getTrackData('bureau');
+    assert.ok(cour.totalLength > 2 * bureau.totalLength, 'la cour doit être nettement plus grande');
+    // Le canevas de la piste entière : sous 16,7 millions de pixels (Safari).
+    assert.ok(cour.worldWidth * cour.worldHeight <= 16_777_216);
+    assert.equal(cour.gates.length * cour.tours, 12, 'douze portiques par course, comme ailleurs');
+    // Deux portions éloignées sur la piste ne doivent pas se toucher : leurs
+    // murs (`outerHalfWidth` de chaque côté) resteraient séparés.
+    const pts = cour.points;
+    const n = pts.length;
+    let mini = Infinity;
+    for (let i = 0; i < n; i += 2) for (let j = i + 2; j < n; j += 2) {
+        const ecart = Math.min(j - i, n - (j - i));
+        if (ecart < n * 0.06) continue;
+        mini = Math.min(mini, Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y));
+    }
+    assert.ok(mini > 2 * cour.outerHalfWidth, `deux portions à ${Math.round(mini)} px (murs : ${2 * cour.outerHalfWidth})`);
+});
+
+test('le moteur prend les tours du circuit, et un seul au tour d\'essai', () => {
+    const SRC = sansCommentaires(lire('js/games/microMath/engine.js'));
+    assert.match(SRC, /this\.maxLaps = this\.toursEssai \|\| this\.track\.tours \|\| this\.toursVoulus/);
+    const IHM = sansCommentaires(lire('js/games/microMath/interface.js'));
+    assert.match(IHM, /surReponse: \(r\) => \{ if \(!essai && options\.surReponse\)/, 'le tour d\'essai irait au carnet');
+    assert.match(IHM, /if \(essai\) \{ montrerLaFinDeLEssai\(bilan\); return; \}/, 'le tour d\'essai donnerait un verdict');
 });

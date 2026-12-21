@@ -102,6 +102,55 @@ export class TrackRenderer {
                 ctx.fillText(`${x / 20}`, x + 6, 44);
             }
         }
+        else if (theme.pattern === 'herbe') {
+            // LA COUR DE RÉCRÉ : une pelouse tondue en bandes, des touffes plus
+            // claires, quelques fleurs, et une marelle peinte dans un coin.
+            const bande = 180;
+            for (let x = 0; x < w; x += bande) {
+                ctx.fillStyle = (Math.floor(x / bande) % 2 === 0) ? 'rgba(255,255,255,0.05)' : 'rgba(20,60,20,0.06)';
+                ctx.fillRect(x, 0, bande, h);
+            }
+            let s = 7;
+            const hasard = () => { s = (1664525 * s + 1013904223) >>> 0; return s / 0xffffffff; };
+            for (let i = 0; i < 900; i++) {
+                const x = hasard() * w;
+                const y = hasard() * h;
+                ctx.fillStyle = 'rgba(160, 210, 120, 0.22)';
+                ctx.beginPath();
+                ctx.ellipse(x, y, 10 + hasard() * 14, 5 + hasard() * 6, hasard() * 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            const fleurs = ['#fde047', '#f9fafb', '#f472b6', '#fb923c'];
+            for (let i = 0; i < 260; i++) {
+                const x = hasard() * w;
+                const y = hasard() * h;
+                ctx.fillStyle = fleurs[i % fleurs.length];
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            // La marelle : TERRE, 1 à 8, CIEL.
+            ctx.save();
+            ctx.translate(w - 420, h - 330);
+            ctx.rotate(-0.12);
+            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+            ctx.lineWidth = 6;
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.font = '800 34px Outfit, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const cases = [[0, 0, '1'], [0, -90, '2'], [-45, -180, '3'], [45, -180, '4'], [0, -270, '5'], [-45, -360, '6'], [45, -360, '7'], [0, -450, '8']];
+            for (const [cx, cy, n] of cases) {
+                const larg = (n === '3' || n === '4' || n === '6' || n === '7') ? 90 : 90;
+                ctx.strokeRect(cx - larg / 2, cy - 45, larg, 90);
+                ctx.fillText(n, cx, cy);
+            }
+            ctx.beginPath();
+            ctx.arc(0, -540, 60, Math.PI, 0);
+            ctx.stroke();
+            ctx.fillText('CIEL', 0, -555);
+            ctx.restore();
+        }
         else {
             // Warm graph-paper craft mat
             const step = 64;
@@ -912,6 +961,101 @@ export class TrackRenderer {
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText('€', 0, 1);
+                break;
+            }
+            case 'arbre': {
+                // Un arbre vu d'en haut : un houppier de boules, une lumière
+                // en haut à gauche. L'ombre portée est celle de tous les objets.
+                ctx.fillStyle = prop.color;
+                for (const [x, y, r] of [[0, 0, 70], [-48, -20, 48], [44, -30, 50], [30, 40, 46], [-36, 38, 44]]) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.shadowColor = 'transparent';
+                ctx.fillStyle = prop.accent ?? '#7cc46c';
+                for (const [x, y, r] of [[-22, -26, 26], [18, -40, 18], [-50, -24, 16], [8, 6, 14]]) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                break;
+            }
+            case 'ballon': {
+                ctx.fillStyle = prop.color;
+                ctx.beginPath();
+                ctx.arc(0, 0, 34, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowColor = 'transparent';
+                ctx.fillStyle = prop.accent ?? '#111827';
+                // Le pentagone central et ses cinq voisins, coupés par le bord.
+                const penta = (cx, cy, r, a0) => {
+                    ctx.beginPath();
+                    for (let k = 0; k < 5; k++) {
+                        const a = a0 + (k * Math.PI * 2) / 5;
+                        if (k === 0) ctx.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+                        else ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                };
+                penta(0, 0, 11, -Math.PI / 2);
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(0, 0, 34, 0, Math.PI * 2);
+                ctx.clip();
+                for (let k = 0; k < 5; k++) {
+                    const a = -Math.PI / 2 + (k * Math.PI * 2) / 5;
+                    penta(Math.cos(a) * 32, Math.sin(a) * 32, 11, a + Math.PI);
+                }
+                ctx.restore();
+                ctx.strokeStyle = 'rgba(17,24,39,0.35)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 0, 34, 0, Math.PI * 2);
+                ctx.stroke();
+                break;
+            }
+            case 'pomme': {
+                ctx.fillStyle = prop.color;
+                ctx.beginPath();
+                ctx.arc(-11, 2, 26, 0, Math.PI * 2);
+                ctx.arc(11, 2, 26, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowColor = 'transparent';
+                ctx.fillStyle = 'rgba(255,255,255,0.35)';
+                ctx.beginPath();
+                ctx.ellipse(-16, -8, 8, 5, -0.6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#5b3a1e';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, -18);
+                ctx.lineTo(3, -32);
+                ctx.stroke();
+                ctx.fillStyle = prop.accent ?? '#16a34a';
+                ctx.beginPath();
+                ctx.ellipse(13, -30, 11, 5, -0.4, 0, Math.PI * 2);
+                ctx.fill();
+                break;
+            }
+            case 'livres': {
+                // Trois livres empilés, de travers, la tranche des pages en crème.
+                const pile = [[prop.color, 0, 0, 0], [prop.accent ?? '#f59e0b', 6, -8, 0.12], ['#16a34a', -4, -16, -0.08]];
+                for (const [c, dx, dy, a] of pile) {
+                    ctx.save();
+                    ctx.translate(dx, dy);
+                    ctx.rotate(a);
+                    ctx.fillStyle = c;
+                    ctx.fillRect(-62, -40, 124, 80);
+                    ctx.shadowColor = 'transparent';
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.fillRect(52, -36, 8, 72);
+                    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+                    ctx.fillRect(-56, -6, 100, 6);
+                    ctx.restore();
+                }
                 break;
             }
             case 'plant': {
