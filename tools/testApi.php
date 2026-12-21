@@ -5806,6 +5806,40 @@ verifier('LE TABLEAU LIT LES DEUX COUREURS',
     json_encode($c['json']['karts'] ?? null));
 $jeuProf(['jeu' => 'sprint', 'secondes' => 0]);
 
+// ══ MICRO MATH, COURU PAR LA CLASSE ═════════════════════════════════════
+//
+// RÉMY, 21 décembre : « on peut jouer façon jeu de plateau comme le kart ? ».
+// Les rails du sprint : la position sur le circuit dans `x` et `y` (en
+// milliers de pixels), les portiques passés dans `nombre`, les bonnes voies
+// dans `points`, l'arrivée dans `temps` — jamais plus courte que deux
+// secondes par portique.
+
+titre('14 septies. Micro Math : une course de classe sur le relais');
+
+$r = $jeuProf(['jeu' => 'micro', 'secondes' => 240,
+               'reglages' => ['circuit' => 'stade', 'calculs' => ['tables'], 'vitesse' => 'normale', 'portiques' => 12, 'noms' => true]]);
+verifier('LE PROFESSEUR LANCE MICRO MATH', ($r['json']['ok'] ?? false) === true, json_encode($r['json']));
+enBase()->prepare('UPDATE classes SET jeu_debut = jeu_debut - 60, jeu_fin = jeu_fin - 60 WHERE id = ?')
+    ->execute([$idDefi]);
+$a = $battre($jetonZoe, ['x' => 2.345, 'y' => 3.01, 'nombre' => 5, 'points' => 4, 'temps' => 0]);
+verifier('À MICRO MATH, L\'ÉLÈVE REÇOIT SA CLÉ DU RELAIS',
+    is_array($a['json']['relais'] ?? null), json_encode($a['json']['relais'] ?? null));
+$b = $battre($jetonYanis, ['x' => 1.2, 'y' => 0.8, 'nombre' => 12, 'points' => 10, 'temps' => 10000]);
+$zoe = null; $yanis = null;
+foreach (($b['json']['pions'] ?? []) as $p) {
+    if (abs(($p['x'] ?? 0) - 2.345) < 0.001) { $zoe = $p; } else { $yanis = $p; }
+}
+verifier('LA POSITION REVIENT AU PIXEL PRÈS (2 345, 3 010) AVEC SES PORTIQUES',
+    $zoe !== null && abs(($zoe['y'] ?? 0) - 3.01) < 0.001 && ($zoe['nombre'] ?? 0) === 5, json_encode($zoe));
+verifier('DOUZE PORTIQUES EN 10 S EST IMPOSSIBLE : RAMENÉ À 24 S (DEUX PAR PORTIQUE)',
+    ($yanis['temps'] ?? 0) === 24000, json_encode($yanis));
+$c = $jeuProf(['action' => 'course']);
+verifier('LE TABLEAU LIT LES DEUX VOITURES, ET LEURS PORTIQUES',
+    count($c['json']['karts'] ?? []) === 2 && ($c['json']['jeu']['type'] ?? '') === 'micro'
+    && in_array(5, array_column($c['json']['karts'] ?? [], 'portiques'), true),
+    json_encode($c['json']['karts'] ?? null));
+$jeuProf(['jeu' => 'micro', 'secondes' => 0]);
+
 titre('12 novies bis. La ligue de la classe : cotes, duels, revanche, rappel, mur');
 
 // RÉMY : « je sens que les élèves adorent s'affronter […] que pourrait on

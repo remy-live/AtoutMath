@@ -1496,6 +1496,34 @@ export class TrackRenderer {
         }
         ctx.restore();
     }
+    /**
+     * LES CAMARADES EN FANTÔMES (course de la classe) : à demi transparents,
+     * on les traverse ; leur prénom au-dessus, toujours droit à l'écran.
+     */
+    dessinerFantomes(ctx, viewportW, viewportH, fantomes, camX, camY, camZoom, timeSec) {
+        ctx.save();
+        ctx.translate(viewportW / 2, viewportH / 2);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-camX, -camY);
+        ctx.globalAlpha = 0.5;
+        for (const f of fantomes)
+            this.drawCar(ctx, f, timeSec);
+        ctx.globalAlpha = 1;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.font = '800 22px Outfit, system-ui, sans-serif';
+        ctx.lineJoin = 'round';
+        for (const f of fantomes) {
+            if (!f.prenom)
+                continue;
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.strokeText(f.prenom, f.x, f.y - 34);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(f.prenom, f.x, f.y - 34);
+        }
+        ctx.restore();
+    }
     renderMinimap(ctx, w, h, track, cars, activeGateId) {
         ctx.clearRect(0, 0, w, h);
         const pad = 14;

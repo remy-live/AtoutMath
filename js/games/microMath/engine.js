@@ -33,6 +33,22 @@ import { prochainPortique } from './ville.js';
  * plus de la moitié — de quoi lire « 7 × 8 » et viser sa voie sans freiner.
  */
 export const VITESSES = { 'tres-lente': 0.55, lente: 0.75, normale: 1, rapide: 1.2 };
+/** LES COULEURS DES FANTÔMES : huit, dans l'ordre des identifiants. */
+const COULEURS_FANTOMES = ['#2563eb', '#16a34a', '#9333ea', '#eab308', '#0891b2', '#db2777', '#ea580c', '#475569'];
+/**
+ * LES CAMARADES, EN VOITURES À DESSINER. Chacun garde sa couleur d'une image
+ * à l'autre : elle vient de son rang parmi les identifiants, que toutes les
+ * tablettes trient pareil.
+ */
+export function voituresFantomes(liste) {
+    const tries = [...(liste || [])].filter((f) => f && Number.isFinite(f.x) && Number.isFinite(f.y))
+        .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    return tries.map((f, i) => ({
+        id: `f-${f.id}`, x: f.x, y: f.y, angle: Number(f.angle) || 0, prenom: f.prenom || '',
+        color: COULEURS_FANTOMES[i % COULEURS_FANTOMES.length], stripeColor: '#f8fafc', accentColor: '#1e293b',
+        bodyStyle: 'coupe', boostTimer: 0, hitFlash: 0, steerAngle: 0, isPlayer: false, fantome: true
+    }));
+}
 /** Les calculs d'une balade en ville (trois au tour d'essai). */
 const CALCULS_BALADE = 12;
 const TOURS_PAR_DEFAUT = 3;
@@ -111,6 +127,13 @@ export class GameEngine {
         this.calculsVoulus = Math.max(3, Math.min(60, Number(options.calculsBalade) || CALCULS_BALADE));
         // La vitesse des voitures, réglée par le professeur (« normale » sinon).
         this.vitesseMult = VITESSES[options.vitesse] || 1;
+        // LA COURSE DE LA CLASSE (lot 5). Rémy : « on peut jouer façon jeu de
+        // plateau comme le kart ? ». Pas de rivaux : les voitures des
+        // camarades sont des FANTÔMES (`options.fantomes`), qu'on traverse ;
+        // le départ est donné par le serveur (`partirA`), le même pour tous.
+        this.classe = Boolean(options.classe);
+        this.fantomes = typeof options.fantomes === 'function' ? options.fantomes : () => [];
+        this.departClasse = 0;
         // NOTRE QUARTIER : le plan rangé dans l'étape par le professeur. Sans
         // plan (ou un plan abîmé), « quartier » roule dans la ville.
         const quartierPose = poserLeQuartier(lirePlan(options.quartier));
@@ -150,6 +173,8 @@ export class GameEngine {
         this.cars = createInitialCars(this.track, this.maxLaps, this.records.selectedVehicle);
         for (const c of this.cars)
             c.vitesseMult = this.vitesseMult;
+        if (this.classe)
+            this.cars = this.cars.slice(0, 1);
         if (this.track.libre) {
             // LA BALADE : la voiture seule, au départ de la ville, et un seul
             // portique à la fois (une copie de la piste, que l'on modifie).
@@ -291,7 +316,9 @@ export class GameEngine {
         if (this.phase === 'title' || this.phase === 'gameover') {
             return;
         }
-        if (code === 'Escape' || code === 'KeyP') {
+        // EN CLASSE, PAS DE PAUSE : la course est la même pour tous, et
+        // l'horloge du serveur ne s'arrête pas.
+        if ((code === 'Escape' || code === 'KeyP') && !this.classe) {
             if (this.phase === 'playing') {
                 this.pauseRace();
             }
@@ -370,6 +397,22 @@ export class GameEngine {
         }
         this.emitSnapshot(true);
     }
+    /**
+     * LE DÉPART DE LA CLASSE, à l'heure du serveur ramenée à celle de cette
+     * tablette (ms). Redit à chaque battement : la mesure s'affine, et l'on
+     * ne touche plus à rien une fois parti.
+     */
+    partirA(ms) {
+        if (!(ms > 0) || this.phase !== 'title')
+            return;
+        this.departClasse = ms;
+    }
+    /** Ce que la classe voit de moi : position, portiques passés, bonnes voies. */
+    etatDeClasse() {
+        const v = this.cars[0] || {};
+        return { x: v.x || 0, y: v.y || 0, angle: v.angle || 0, portiques: this.answeredCount, justes: this.correctCount,
+            tour: Math.min(this.maxLaps, v.lap || 1), fini: Boolean(v.finished), phase: this.phase };
+    }
     /** Le tour d'essai : un tour (n = 1), ou retour aux tours normaux (null). */
     setTourEssai(n) {
         this.toursEssai = n ? Math.max(1, Math.min(5, Number(n))) : null;
@@ -445,6 +488,12 @@ export class GameEngine {
             return;
         }
         this.timeSec += dt;
+        // LE FEU VERT DE LA CLASSE : le compte à rebours commence trois
+        // secondes avant l'heure donnée par le serveur, et finit à l'heure.
+        if (this.classe && this.phase === 'title' && this.departClasse && Date.now() >= this.departClasse - 3000) {
+            this.startRace();
+            this.countdownTimer = Math.max(0.05, (this.departClasse - Date.now()) / 1000);
+        }
         if (this.phase === 'title') {
             this.updateSimulation(dt, true);
         }
@@ -478,7 +527,7 @@ export class GameEngine {
         if (!player)
             return;
         // L'ÉCRAN DE DÉPART D'UNE BALADE : la voiture attend, rien ne roule.
-        if (demoMode && this.track.libre) {
+        if (demoMode && (this.track.libre || this.classe)) {
             this.camX += (player.x + (this.viewportW >= 900 ? -210 : 0) - this.camX) * Math.min(1, dt * 3);
             this.camY += (player.y - this.camY) * Math.min(1, dt * 3);
             return;
@@ -776,8 +825,12 @@ export class GameEngine {
         this.sound.playFinish(rank === 1);
         this.setPhase('gameover');
         this.emitSnapshot(true);
+        // EN CLASSE, LE TEMPS EST CELUI DE L'HORLOGE MURALE depuis le feu
+        // vert : une tablette passée derrière une autre fenêtre ne gagne pas
+        // de secondes pendant que les autres roulent.
+        const tempsMs = this.classe && this.departClasse ? Math.max(1, Date.now() - this.departClasse) : this.elapsedMs;
         this.surFin({
-            rang: rank, voitures: this.cars.length, tempsMs: Math.round(this.elapsedMs),
+            rang: rank, voitures: this.cars.length, tempsMs: Math.round(tempsMs), classe: this.classe,
             justes: this.correctCount, repondues: this.answeredCount,
             meilleureSerie: this.bestStreak, score: Math.round(this.score),
             erreurs: [...this.mistakes],
@@ -789,10 +842,13 @@ export class GameEngine {
         const shakeX = (Math.random() - 0.5) * 2 * shakeMag;
         const shakeY = (Math.random() - 0.5) * 2 * shakeMag;
         this.renderer.renderFrame(this.ctx, this.viewportW, this.viewportH, this.track, this.cars, this.activeGateId, this.activeQuestion, this.skids, this.particles, this.callouts, this.camX, this.camY, this.camZoom, shakeX, shakeY, this.timeSec, this.phase === 'title', this.decor);
+        const fantomes = this.classe ? voituresFantomes(this.fantomes()) : [];
+        if (fantomes.length)
+            this.renderer.dessinerFantomes(this.ctx, this.viewportW, this.viewportH, fantomes, this.camX, this.camY, this.camZoom, this.timeSec);
         if (this.minimapCanvas && this.phase === 'playing') {
             const mctx = this.minimapCanvas.getContext('2d');
             if (mctx) {
-                this.renderer.renderMinimap(mctx, this.minimapCanvas.width, this.minimapCanvas.height, this.track, this.cars, this.activeGateId);
+                this.renderer.renderMinimap(mctx, this.minimapCanvas.width, this.minimapCanvas.height, this.track, [...fantomes, ...this.cars], this.activeGateId);
             }
         }
         if (this.track.libre && this.phase === 'playing')

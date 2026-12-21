@@ -281,7 +281,9 @@ export function monterMicroMath(racine, options) {
         couleur: options.couleur,
         calculsBalade: options.calculsBalade,
         vitesse: options.vitesse,
-        quartier: options.quartier
+        quartier: options.quartier,
+        classe: options.classe,
+        fantomes: options.fantomes
     });
     moteur.setMinimapCanvas(m('mini'));
 
@@ -292,6 +294,33 @@ export function monterMicroMath(racine, options) {
         e.textContent = 'Micro Math';
         $('.mcm').appendChild(e);
         return { moteur, arreter: () => moteur.destroy() };
+    }
+
+    // ── LA COURSE DE LA CLASSE : pas d'écran de départ ni de tour d'essai ni
+    // de garage ; une carte qui attend le feu vert du serveur. ──
+    let attente = null;
+    function montrerLAttente() {
+        const v = m('depart');
+        const reste = moteur.departClasse ? Math.max(0, Math.ceil((moteur.departClasse - Date.now()) / 1000)) : null;
+        v.innerHTML = `
+          <div class="mcm-carte" role="dialog" aria-label="La course de la classe">
+            <h2>La course de la classe</h2>
+            <p>Circuit : <b>${echapper(nomCircuit(moteur.trackId))}</b>. Toute la classe part en même temps.
+               <b>Chacun a son calcul</b> à chaque portique : suivre la voiture de devant ne sert à rien.
+               Les voitures transparentes sont celles de tes camarades : tu passes à travers.</p>
+            <p class="mcm-attente" data-mcm-attente>${reste === null ? 'On attend le départ…' : `Départ dans <b>${reste}</b> s`}</p>
+          </div>`;
+        v.hidden = false;
+        hud.hidden = true;
+    }
+    if (options.classe) {
+        $('[data-mcm-bouton="pause"]').hidden = true;
+        montrerLAttente();
+        attente = setInterval(() => {
+            if (moteur.phase !== 'title') { clearInterval(attente); attente = null; return; }
+            const p = racine.querySelector('[data-mcm-attente]');
+            if (p && moteur.departClasse) p.innerHTML = `Départ dans <b>${Math.max(0, Math.ceil((moteur.departClasse - Date.now()) / 1000))}</b> s`;
+        }, 250);
     }
 
     // ── L'ÉCRAN DE DÉPART ──
@@ -550,6 +579,24 @@ export function monterMicroMath(racine, options) {
         m('bulle').hidden = true;
         if (essai) { montrerLaFinDeLEssai(bilan); return; }
         const verdict = options.surFin ? options.surFin(bilan) : null;
+        if (bilan.classe) {
+            // EN CLASSE, ON NE REJOUE PAS ET LA PLACE N'EST PAS ENCORE CONNUE :
+            // les autres roulent. Le classement vient avec la fin de la course.
+            const v = m('fin');
+            v.innerHTML = `
+              <div class="mcm-carte" role="dialog" aria-label="Arrivée">
+                <h2>Arrivée !</h2>
+                <div class="mcm-chiffres">
+                  <div><small>Ton temps</small><b>${(Math.round(bilan.tempsMs / 100) / 10).toString().replace('.', ',')} s</b></div>
+                  <div><small>Bonnes voies</small><b>${bilan.justes} / ${bilan.repondues}</b></div>
+                  <div><small>Meilleure série</small><b>${bilan.meilleureSerie}</b></div>
+                </div>
+                <p>Attends les autres : le classement de la classe arrive à la fin de la course.</p>
+              </div>`;
+            v.hidden = false;
+            hud.hidden = true;
+            return;
+        }
         const v = m('fin');
         const erreurs = (bilan.erreurs || []).map((x) =>
             `<li><span>${afficherEnColonnes(x.corrige || `${x.expression} = ${x.correctAnswer}`)}</span><small>ton choix : ${afficherEnColonnes(x.chosenAnswer)}</small></li>`).join('');
@@ -614,10 +661,12 @@ export function monterMicroMath(racine, options) {
             phasePrecedente = s.phase;
         }
         if (s.phase === 'title' || s.phase === 'gameover') return;
+        if (options.classe && !m('depart').hidden) { m('depart').hidden = true; hud.hidden = false; }
         if (essai) poserLaBulle(s);
         m('place').textContent = rang(s.position);
         // EN VILLE, NI PLACE NI TOUR : on compte les calculs de la balade.
-        m('bloc-place').hidden = s.libre;
+        // EN CLASSE NON PLUS : la place se dit à la fin, quand on la sait.
+        m('bloc-place').hidden = s.libre || !!options.classe;
         m('tour-titre').textContent = s.libre ? 'CALCULS' : 'TOUR';
         m('tour').textContent = s.libre ? `${s.answeredCount}/${s.calculsBalade}` : `${s.lap}/${s.maxLaps}`;
         m('justes').textContent = `${s.correctCount}/${s.answeredCount}`;
@@ -658,11 +707,14 @@ export function monterMicroMath(racine, options) {
         }
     }
 
-    montrerLeDepart();
+    if (!options.classe) montrerLeDepart();
 
     return {
         moteur,
+        /** La course de la classe : l'heure du feu vert, ramenée à celle de la tablette. */
+        partirA(ms) { moteur.partirA(ms); },
         arreter() {
+            if (attente) clearInterval(attente);
             window.removeEventListener('pointermove', bouge);
             window.removeEventListener('pointerup', lache);
             window.removeEventListener('pointercancel', lache);

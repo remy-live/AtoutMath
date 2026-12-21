@@ -17264,3 +17264,38 @@ Mesuré :
 Épreuve : une de plus dans tests/microMath.test.mjs (douze calculs, des portions qui ne se touchent pas, une piste dans le dessin, un canevas d'iPad). Vue tomber en rapprochant deux portions du stade.
 
 Retouché en chemin : sur le tableau noir, le premier portique arrivait avant que le tour d'essai ait fini de dire « Tourne ». Il est décalé un peu plus loin.
+
+## 249. Micro Math, lot 5 : la course de la classe — 21 décembre
+
+> « on peut jouer façon jeu de plateau comme le kart ? »
+
+Puis, à mes trois questions : **chacun son calcul** au portique, les camarades en **voitures fantômes**, et au tableau **toute la piste vue d'en haut**.
+
+**Chez toi, dans « Le direct », onglet « Jeux de classe »** : une neuvième carte, « Micro Math ». Tu choisis le circuit (les sept, du bureau au tableau noir), les calculs (tables, × et ÷, + et −, mélangés, relatifs, priorités, fractions), la vitesse et les prénoms. Puis « 🏎 Lancer la course ». La course s'ouvre toute seule sur les tablettes, et la vue du tableau s'ouvre chez toi. « Arrêter » ferme la course pour tout le monde ; « Projeter la course » rouvre le tableau.
+
+**Chez l'élève :**
+- Pendant l'attente, une carte dit le circuit, que **chacun a son calcul** et que les voitures transparentes sont celles des camarades.
+- Au feu vert (le même pour tous), il roule. Il n'a pas de rivaux inventés ni de pause, et pas de tour d'essai ni de garage : c'est une course de classe.
+- Le portique est le même pour tous, mais le calcul est le sien : la voie du voisin ne lui dit rien.
+- Les camarades roulent à côté de lui, à demi transparents, avec leur prénom, et il les traverse.
+- À l'arrivée : son temps et ses bonnes voies, puis « attends les autres ». Quand la course finit, le classement de la classe s'affiche.
+
+**Au tableau** : tout le circuit vu d'en haut, avec une pastille de couleur et le prénom de chaque élève. À côté, le classement : les arrivés au temps, les autres au nombre de portiques passés, puis aux bonnes voies.
+
+**Comment ça passe :** par les mêmes rails que le Sprint numérique. Les positions passent par le relais Cloudflare, dix fois par seconde ; le reste passe par OVH à la seconde (qui roule, son prénom, son arrivée). Si le relais tombe, OVH porte aussi les positions, à la seconde. Le serveur refuse un temps d'arrivée impossible, c'est-à-dire de moins de deux secondes par portique.
+
+Mesuré dans de vrais navigateurs, par le vrai code du relais (tools/microEnClasse.mjs, trois élèves dont un au téléphone, le volant confié au pilote des rivaux) :
+- tu lances depuis le direct, le tableau s'ouvre, et la course s'ouvre seule sur les trois ardoises ;
+- le même départ pour tous, à 30 ms près ;
+- au même portique, trois calculs différents : 5 × 5, 9 × 6, 5 × 2 ;
+- un élève voit la voiture d'un camarade à **35 px** de sa vraie place (médiane sur une cinquantaine de relevés, une voiture fait 40 px) ;
+- les trois arrivées sont écrites au serveur, et le tableau montre les trois voitures puis le classement ;
+- quand tu arrêtes, le classement s'écrit sur les ardoises ;
+- 0 erreur, 0 fenêtre native.
+
+Corrigé en regardant les photos : la carte « Arrivée ! » du jeu transparaissait sous le classement final.
+
+Épreuves :
+- tests/microDeClasse.test.mjs, dix épreuves : ce qui part au serveur, le classement, les fantômes prolongés, les circuits proposés, chacun son calcul, le moteur sans rivaux ni pause, le serveur et le relais, la carte et le suivi du direct, le tableau. Trois ont été vues tomber.
+- L'API : cinq vérifications de plus (la position au pixel près, les portiques, l'arrivée trop rapide ramenée à 24 s, le tableau).
+- Les listes de jeux tenues par six épreuves existantes sont mises à jour.

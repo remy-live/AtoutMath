@@ -42,8 +42,8 @@ test('le serveur range le sprint comme une course, et ses positions passent par 
     const jeu = sansCommentaires(readFileSync(new URL('../api/lib/jeu.php', import.meta.url), 'utf8'));
     const relais = sansCommentaires(readFileSync(new URL('../api/lib/relais.php', import.meta.url), 'utf8'));
     assert.match(jeu, /JEUX_DE_CLASSE = \[[^\]]*'sprint'/);
-    assert.match(jeu, /JEUX_DE_COURSE = \['kart', 'sprint'\]/);
-    assert.match(relais, /JEUX_PAR_LE_RELAIS = \['plateau', 'sprint'\]/);
+    assert.match(jeu, /JEUX_DE_COURSE = \['kart', 'sprint'(, 'micro')?\]/);
+    assert.match(relais, /JEUX_PAR_LE_RELAIS = \['plateau', 'sprint'(, 'micro')?\]/);
 });
 
 test('l\'ardoise sait jouer le sprint en réseau, et le professeur le trouve dans la galerie', () => {

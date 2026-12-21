@@ -48,7 +48,9 @@ import { poserLaSortie } from './sortieDuJeu.js';
 // LE SPRINT NUMÉRIQUE EST LE QUATRIÈME. Rémy, 16 décembre, de son propre jeu :
 // « qu'on puisse courir en groupe et qu'on voie les joueurs » — voir
 // `lancerLeSprint`. Le premier jeu né sur le relais Cloudflare.
-const EN_RESEAU = ['plateau', 'kart', 'star', 'sprint', 'lecon'];
+// MICRO MATH EST LE CINQUIÈME. Rémy, 21 décembre : « on peut jouer façon jeu
+// de plateau comme le kart ? » — le fil du Sprint, voir `lancerLeSprint`.
+const EN_RESEAU = ['plateau', 'kart', 'star', 'sprint', 'micro', 'lecon'];
 
 const NOMS = {
     plateau: 'Le plateau des nombres',
@@ -58,6 +60,7 @@ const NOMS = {
     kart: 'MultiKart — la course de la classe',
     star: 'Star Multi — la mission de la classe',
     sprint: 'Sprint numérique — la course de la classe',
+    micro: 'Micro Math — la course de la classe',
     lecon: 'Le plateau des nombres — la leçon'
 };
 
@@ -79,7 +82,9 @@ const AIDES = {
     // LE SPRINT : tout le monde a LES MÊMES calculs, et c'est ce qu'il faut
     // savoir pour comprendre que celui de devant n'a pas eu plus facile.
     lecon: 'Avant la partie, on t\'explique comment jouer. Seul, à ton rythme : fais chaque geste qu\'on te demande.',
-    sprint: 'Tout le monde a les mêmes calculs. Une touche de 0 à 9 par calcul : juste, tu accélères ; faux, tu freines. Le premier à l\'arrivée gagne.'
+    sprint: 'Tout le monde a les mêmes calculs. Une touche de 0 à 9 par calcul : juste, tu accélères ; faux, tu freines. Le premier à l\'arrivée gagne.',
+    // MICRO MATH : comme au kart, « chacun a le sien » est la phrase qui compte.
+    micro: 'Ton calcul est écrit en haut — chacun a le sien. Passe dans la voie de son résultat. Les voitures transparentes sont tes camarades.'
 };
 
 const CLE_FAITS = 'atoutmath-jeux-joues';
@@ -196,6 +201,7 @@ async function lancer(j) {
     if (j.type === 'kart') return lancerLaCourse(j);
     if (j.type === 'star') return lancerLEscadron(j);
     if (j.type === 'sprint') return lancerLeSprint(j);
+    if (j.type === 'micro') return lancerLeSprint(j, 'micro');
     const r = j.reglages || {};
     // LE MODULE EST CHARGÉ AU MOMENT OÙ IL SERT, et non au démarrage de la
     // page : un élève qui ne joue aucune partie de l'année ne doit pas
@@ -442,8 +448,12 @@ async function lancerLaCourse(j) {
  * après la fin tant que le serveur ne l'a pas écrite — c'est la même marge de
  * cinq minutes que la course de karts (`courseEncoreOuverte`).
  */
-async function lancerLeSprint(j) {
-    const { ouvrirLeSprintDeClasse } = await import('./sprintDeClasseUI.js');
+async function lancerLeSprint(j, quoi = 'sprint') {
+    // LE MÊME FIL POUR MICRO MATH : relais pour les positions, OVH pour le
+    // reste, l'arrivée poussée tout de suite et redite après la fin.
+    const ouvrirLeSprintDeClasse = quoi === 'micro'
+        ? (await import('./microDeClasseUI.js')).ouvrirMicroDeClasse
+        : (await import('./sprintDeClasseUI.js')).ouvrirLeSprintDeClasse;
     const monId = monIdentifiantEleve();
     let leFil = null;
     let apresLaFin = 0;

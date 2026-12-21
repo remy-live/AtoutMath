@@ -57,13 +57,18 @@
 // comme il lance une partie ; chaque élève la suit seul, sans pion ni monde —
 // le serveur ne range rien de plus que le type et l'opération. Le « Lancer »
 // suivant la remplace par la vraie partie.
-const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart', 'star', 'sprint', 'lecon'];
+// MICRO MATH EST LE HUITIÈME. Rémy, 21 décembre : « on peut jouer façon jeu
+// de plateau comme le kart ? ». Les rails du sprint : un pion par élève, sa
+// POSITION sur le circuit dans `x` et `y` (en milliers de pixels), ses
+// portiques passés dans `nombre`, ses bonnes voies dans `points`, son arrivée
+// dans `temps`. Chacun a son calcul : rien de plus à arbitrer ici.
+const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart', 'star', 'sprint', 'micro', 'lecon'];
 
 /** Les jeux qui sont des COURSES : un pion par élève, une arrivée, un classement. */
-const JEUX_DE_COURSE = ['kart', 'sprint'];
+const JEUX_DE_COURSE = ['kart', 'sprint', 'micro'];
 
 /** Les jeux dont on prend encore l'état cinq minutes après la fin : voir `courseEncoreOuverte`. */
-const JEUX_A_RATTRAPAGE = ['kart', 'star', 'sprint'];
+const JEUX_A_RATTRAPAGE = ['kart', 'star', 'sprint', 'micro'];
 
 /**
  * COMBIEN DE TEMPS APRÈS LA FIN D'UNE COURSE ON PREND ENCORE UNE ARRIVÉE.
@@ -499,7 +504,7 @@ function resumeDuJeu(array $classe): ?array
     foreach ($monde['pions'] as $pion) {
         $parId[(string) $pion['id']] = $pion;
     }
-    $s = db()->prepare('SELECT student_id, points, malus, temps, x, y, maj FROM jeu_pions
+    $s = db()->prepare('SELECT student_id, points, malus, temps, x, y, nombre, maj FROM jeu_pions
                          WHERE class_id = ? AND jeu_debut = ?');
     $s->execute([$classe['id'], $debut]);
     $liste = [];
@@ -519,6 +524,9 @@ function resumeDuJeu(array $classe): ?array
             'x' => ((int) $l['x']) / 1000,
             // MULTIKART RANGE SA DISTANCE DANS `y` (multiKart.js, `kartVersLeFil`).
             'y' => ((int) $l['y']) / 1000,
+            // MICRO MATH RANGE SES PORTIQUES PASSÉS DANS `nombre` : c'est son
+            // avancement dans la course (x et y sont sa place sur le circuit).
+            'nombre' => (int) $l['nombre'],
             'age' => max(0, $maintenant - (int) $l['maj']),
         ];
     }

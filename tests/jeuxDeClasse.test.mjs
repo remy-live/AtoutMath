@@ -16,14 +16,16 @@ const cartes = [...bloc.matchAll(/outil: '(\w+)'(?:, vif: '(\w+)')?, nom: '([^']
     .map(m => ({ outil: m[1], vif: m[2], nom: m[3], photo: m[4] }));
 
 // HUIT DEPUIS LE 16 DÉCEMBRE : le Sprint numérique de Rémy (remarque 206).
-test('HUIT JEUX DANS LA GALERIE, chacun avec sa photo sur le disque', () => {
-    assert.equal(cartes.length, 8, cartes.map(c => c.nom).join(', '));
+test('NEUF JEUX DANS LA GALERIE, chacun avec sa photo sur le disque', () => {
+    // Le neuvième est Micro Math (21 décembre) : « on peut jouer façon jeu de
+    // plateau comme le kart ? ».
+    assert.equal(cartes.length, 9, cartes.map(c => c.nom).join(', '));
     for (const c of cartes) assert.ok(existsSync(`img/jeux/${c.photo}.jpg`), `${c.nom} : img/jeux/${c.photo}.jpg manque`);
 });
 
 test('LES TROIS JEUX VIFS ONT CHACUN SA CARTE, et chaque panneau a son ouvreur', () => {
     assert.deepEqual(cartes.filter(c => c.outil === 'vifs').map(c => c.vif).sort(), ['chat', 'pluie', 'ruee']);
-    for (const o of ['defi', 'plateau', 'kart', 'star', 'sprint', 'vifs']) {
+    for (const o of ['defi', 'plateau', 'kart', 'star', 'sprint', 'micro', 'vifs']) {
         assert.ok(cartes.some(c => c.outil === o), `aucune carte n'ouvre « ${o} »`);
     }
 });

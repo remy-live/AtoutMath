@@ -22754,3 +22754,31 @@ body[data-orientation="paysage"] .vap-cadre[data-appareil="mobile"] { border-wid
 .qrt-apercu-cote { flex: 1 1 14em; display: flex; flex-direction: column; gap: 8px; }
 .qrt-titre { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
 .qrt-osm { margin: 0; font-size: 0.8em; color: var(--text-muted); }
+
+/* ── MICRO MATH AU TABLEAU (js/ui/microProjeteUI.js) ──────────────────────
+   Toute la piste vue d'en haut, et le classement à côté. Une scène projetée
+   garde ses couleurs quel que soit le thème : les teintes sont écrites ici. */
+.mpj-scene { position: absolute; inset: 0; display: flex; gap: 0; }
+.mpj-piste { flex: 1 1 auto; min-width: 0; height: 100%; display: block; }
+.mpj-cote {
+    flex: 0 0 min(360px, 34%); display: flex; flex-direction: column; gap: 10px;
+    padding: 64px 16px 16px; background: #0f172a; color: #f8fafc; overflow: auto;
+}
+.mpj-titre { margin: 0; font-size: clamp(1.2rem, 2.6vmin, 1.8rem); color: #facc15; }
+.mpj-etat { margin: 0; font-weight: 700; color: #cbd5e1; }
+.mpj-classement { margin: 0; padding: 0; list-style: none; counter-reset: mpj; }
+.mpj-classement li {
+    display: grid; grid-template-columns: auto 14px 1fr auto auto; align-items: center; gap: 8px;
+    padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.12); counter-increment: mpj;
+    font-size: clamp(.95rem, 2vmin, 1.25rem); font-variant-numeric: tabular-nums;
+}
+.mpj-classement li::before { content: counter(mpj); font-weight: 800; color: #facc15; min-width: 1.4em; }
+.mpj-classement i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #0f172a; }
+.mpj-nom { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mpj-res { font-weight: 800; }
+.mpj-justes { color: #86efac; font-weight: 700; }
+@media (max-width: 700px) {
+    .mpj-scene { flex-direction: column; }
+    .mpj-piste { height: 55%; flex: 0 0 55%; }
+    .mpj-cote { flex: 1 1 auto; padding-top: 12px; }
+}

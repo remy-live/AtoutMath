@@ -15,7 +15,10 @@
 export const JEUX_EN_EQUIPES = ['plateau', 'star'];
 
 /** Les jeux dont le suivi se lit en COURSE : un classement, chacun sur sa piste. */
-export const JEUX_EN_COURSE = ['kart', 'sprint'];
+export const JEUX_EN_COURSE = ['kart', 'sprint', 'micro'];
+
+/** Les portiques d'une course de Micro Math : douze, quel que soit le circuit. */
+export const PORTIQUES_MICRO = 12;
 
 /** Les jeux qui ont un suivi : la scène « 🎮 Jeu » du direct s'ouvre pour eux. */
 export const JEUX_SUIVIS = [...JEUX_EN_EQUIPES, ...JEUX_EN_COURSE];
@@ -49,13 +52,18 @@ export function suiviEnCourse(jeu) {
     const coureurs = (Array.isArray(jeu.liste) ? jeu.liste : []).map(j => {
         const temps = Number(j.temps) || 0;
         const metres = (Number(j.x) || 0) * 100;
-        const part = sprint ? metres / distance : (Number(j.y) || 0) / ARRIVEE_KART;
+        // MICRO MATH : l'avancement est le nombre de portiques passés.
+        const micro = jeu.type === 'micro';
+        const part = micro ? (Number(j.nombre) || 0) / PORTIQUES_MICRO
+            : sprint ? metres / distance : (Number(j.y) || 0) / ARRIVEE_KART;
         const arrive = temps > 0;
         return {
             id: String(j.id), prenom: String(j.prenom || ''),
             arrive, temps,
             part: arrive ? 1 : Math.max(0, Math.min(1, part)),
-            mesure: arrive ? enSecondes(temps) : (sprint ? `${Math.round(Math.min(metres, distance))} m` : `${Math.round(Math.max(0, Math.min(1, part)) * 100)} %`),
+            mesure: arrive ? enSecondes(temps) : (sprint ? `${Math.round(Math.min(metres, distance))} m`
+                : micro ? `${Math.min(PORTIQUES_MICRO, Number(j.nombre) || 0)} / ${PORTIQUES_MICRO} portiques`
+                : `${Math.round(Math.max(0, Math.min(1, part)) * 100)} %`),
             // UN ARRIVÉ NE BAT PLUS, ET CE N'EST PAS UN DÉCROCHAGE.
             decroche: !arrive && (Number(j.age) || 0) > DECROCHE_S,
             age: Number(j.age) || 0

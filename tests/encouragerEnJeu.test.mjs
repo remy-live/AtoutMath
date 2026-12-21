@@ -40,7 +40,8 @@ test('SPRINT : LES MÈTRES SE LISENT DANS x (centaines), SUR LA DISTANCE RÉGLÉ
 
 test('LE SERVEUR REND LA DISTANCE DE MULTIKART (colonne y)', () => {
     const php = brut('api/lib/jeu.php');
-    assert.match(php, /SELECT student_id, points, malus, temps, x, y, maj FROM jeu_pions/);
+    // (Et `nombre` depuis Micro Math : ses portiques passés.)
+    assert.match(php, /SELECT student_id, points, malus, temps, x, y, nombre, maj FROM jeu_pions/);
     assert.match(php, /'y' => \(\(int\) \$l\['y'\]\) \/ 1000/);
 });
 

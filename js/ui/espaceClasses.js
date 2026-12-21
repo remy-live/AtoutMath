@@ -4166,6 +4166,8 @@ const JEUX_DE_CLASSE = [
     { outil: 'star', nom: 'Star Multi', dit: 'Deux escadrons, une mission en calcul', genre: 'Équipes', photo: 'calc-star-multi' },
     // LE SPRINT DE RÉMY. « qu'on puisse courir en groupe et qu'on voie les joueurs ».
     { outil: 'sprint', nom: 'Sprint numérique', dit: 'Les mêmes calculs pour tous : le premier à l\'arrivée gagne', genre: 'Course', photo: 'calc-sprint-numerique' },
+    // MICRO MATH. Rémy : « on peut jouer façon jeu de plateau comme le kart ? ».
+    { outil: 'micro', nom: 'Micro Math', dit: 'Petites voitures vues de dessus, chacun son calcul', genre: 'Course', photo: 'calc-micro-math' },
     { outil: 'vifs', vif: 'chat', nom: 'Le chat perché', dit: 'On n\'est sauvé que sur un bon nombre', genre: 'Jeu vif', photo: 'classe-chat' },
     { outil: 'vifs', vif: 'ruee', nom: 'La ruée', dit: 'On ramasse les bons, on évite les autres', genre: 'Jeu vif', photo: 'classe-ruee' },
     { outil: 'vifs', vif: 'pluie', nom: 'La pluie', dit: 'On attrape les bons qui tombent', genre: 'Jeu vif', photo: 'classe-pluie' },
@@ -4184,6 +4186,7 @@ function jeuQuiTourne(defiCourt) {
     if (jeuDeLaClasse('kart')) return 'MultiKart en course';
     if (jeuDeLaClasse('star')) return 'Star Multi en mission';
     if (jeuDeLaClasse('sprint')) return 'Sprint en course';
+    if (jeuDeLaClasse('micro')) return 'Micro Math en course';
     return '';
 }
 
@@ -4194,6 +4197,7 @@ function etatDeLaCarte(j, defiCourt) {
     if (j.outil === 'kart' && jeuDeLaClasse('kart')) return 'en course';
     if (j.outil === 'star' && jeuDeLaClasse('star')) return 'en mission';
     if (j.outil === 'sprint' && jeuDeLaClasse('sprint')) return 'en course';
+    if (j.outil === 'micro' && jeuDeLaClasse('micro')) return 'en course';
     return '';
 }
 
@@ -4221,7 +4225,7 @@ function outilJeuxDeClasse(info, ch, enCours, defiCourt) {
 
 /** UN JEU OUVERT DEPUIS LA GALERIE : son panneau habituel, et le chemin du retour. */
 function panneauDUnJeu(outil, info, ch, enCours, defiCourt) {
-    const corps = { defi: outilDefi, plateau: outilPlateau, kart: outilKart, star: outilStar, sprint: outilSprint, vifs: outilJeuxVifs, ligue: outilLigue }[outil];
+    const corps = { defi: outilDefi, plateau: outilPlateau, kart: outilKart, star: outilStar, sprint: outilSprint, micro: outilMicro, vifs: outilJeuxVifs, ligue: outilLigue }[outil];
     return `<button type="button" class="gjc-retour" data-outil="jeux">← Tous les jeux</button>`
         + (corps ? corps(info, ch, enCours, defiCourt) : '');
 }
@@ -5281,6 +5285,60 @@ function outilSprint() {
             </span>`;
 }
 
+/**
+ * MICRO MATH, LA COURSE DE LA CLASSE.
+ *
+ * RÉMY, 21 décembre : « on peut jouer façon jeu de plateau comme le kart ? ».
+ * Puis : chacun SON calcul au portique, les camarades en voitures fantômes
+ * qu'on traverse, et au tableau toute la piste vue d'en haut. Douze calculs
+ * sur chaque circuit, comme en étape de parcours.
+ */
+function outilMicro() {
+    const enCourse = jeuDeLaClasse('micro');
+    return `<span class="ec-pilote-dit">Toute la classe roule sur le même circuit. Le
+               portique est le même pour tous, mais <b>chacun a son calcul</b> : suivre la
+               voiture de devant ne sert à rien. Les camarades se voient en <b>voitures
+               transparentes</b>, qu'on traverse. Douze calculs, puis l'arrivée.</span>
+            <span class="ec-pilote-cadre" role="group" aria-label="Régler la course">
+                <select class="ec-champ ec-champ--mince" data-micro-circuit aria-label="Quel circuit">
+                    <option value="bureau">Le bureau</option>
+                    <option value="cahier">Le cahier d'été</option>
+                    <option value="geometrie">L'atelier de géométrie</option>
+                    <option value="cour">La cour de récré (grand)</option>
+                    <option value="stade">Le stade (grand)</option>
+                    <option value="salle">La grande salle (grand)</option>
+                    <option value="tableau">Le tableau noir (très long)</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-micro-calculs aria-label="Quels calculs">
+                    <option value="tables">7 × 8 : les tables</option>
+                    <option value="tables,division">× et ÷</option>
+                    <option value="addition,soustraction">+ et − de tête</option>
+                    <option value="tables,addition,soustraction">× + − mélangés</option>
+                    <option value="relatifs">(−4) + 7 : relatifs</option>
+                    <option value="priorites">6 + 3 × 4 : priorités</option>
+                    <option value="fractions">3/7 + 1/7 : fractions</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-micro-vitesse aria-label="Quelle vitesse">
+                    <option value="normale">vitesse normale</option>
+                    <option value="lente">lente</option>
+                    <option value="tres-lente">très lente</option>
+                    <option value="rapide">rapide</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-micro-noms aria-label="Afficher les prénoms">
+                    <option value="oui">avec les prénoms</option>
+                    <option value="non">sans les prénoms</option>
+                </select>
+                <button type="button" class="ec-pilote-btn ec-pilote-btn--go" data-micro-go
+                        title="Ouvrir la course sur les tablettes de toute la classe, et au tableau"
+                        >🏎 Lancer la course</button>
+                ${enCourse ? `
+                <button type="button" class="ec-pilote-btn" data-micro-stop>■ Arrêter</button>` : ''}
+                <button type="button" class="ec-pilote-btn" data-micro-projeter
+                        title="Montrer la course à toute la classe, sur cet écran"
+                        >📽 Projeter la course</button>
+            </span>`;
+}
+
 function outilKart() {
     const enCourse = jeuDeLaClasse('kart');
     return `<span class="ec-pilote-dit">Toute la classe court en même temps. Le
@@ -6171,6 +6229,7 @@ async function brancher(e, redessiner) {
         + '[data-kart-go], [data-kart-stop], [data-kart-projeter],'
         + '[data-star-go], [data-star-stop],'
         + '[data-sprint-go], [data-sprint-stop], [data-sprint-projeter],'
+        + '[data-micro-go], [data-micro-stop], [data-micro-projeter],'
         + '[data-vif-demo], [data-essai-charge],'
         + '[data-chrono], [data-chrono-off], [data-bac], [data-supprimer-carte],'
         + '[data-annuler-reglage], [data-fiche], [data-saut-eleve], [data-voir-exo],'
@@ -8052,6 +8111,34 @@ async function brancher(e, redessiner) {
             noms: lu('[data-sprint-noms]', 'oui') === 'oui'
         }), null, 'Course annoncée : départ dans 16 secondes.');
         if (r) ouvrirLeSprintProjete(cid);
+        return;
+    }
+
+    // ── MICRO MATH ────────────────────────────────────────────────────────
+    if (d.microProjeter !== undefined) {
+        const { ouvrirMicroProjete } = await import('./microProjeteUI.js');
+        ouvrirMicroProjete(cid);
+        return;
+    }
+    if (d.microGo !== undefined || d.microStop !== undefined) {
+        if (d.microStop !== undefined) {
+            await fait(lancerUnJeuDeClasse(cid, 'micro', 0));
+            return;
+        }
+        const zone = el.closest('.ec-pilote') || document;
+        const lu = (sel, defaut) => ((zone.querySelector(sel) || {}).value || defaut);
+        const circuit = lu('[data-micro-circuit]', 'bureau');
+        const { ouvrirMicroProjete, dureeDeMicro } = await import('./microProjeteUI.js');
+        const r = await fait(lancerUnJeuDeClasse(cid, 'micro', dureeDeMicro(circuit), {
+            circuit,
+            calculs: lu('[data-micro-calculs]', 'tables').split(','),
+            vitesse: lu('[data-micro-vitesse]', 'normale'),
+            // LE PLANCHER DU TEMPS D'ARRIVÉE, au serveur : deux secondes par
+            // portique (lib/jeu.php). Douze portiques sur chaque circuit.
+            portiques: 12,
+            noms: lu('[data-micro-noms]', 'oui') === 'oui'
+        }), null, 'Course annoncée : départ dans 16 secondes.');
+        if (r) ouvrirMicroProjete(cid);
         return;
     }
 
