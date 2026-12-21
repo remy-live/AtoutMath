@@ -17007,3 +17007,17 @@ Mesuré (tools/sondePleinEcranPortrait.mjs, au doigt, avant puis après par tool
 Épreuve : la garde ajoutée à tests/tabletteRotation.test.mjs, vue tomber (règle remise sans condition de largeur).
 
 Si l'essai déplaît, il suffit de remettre la règle sans sa condition de largeur.
+
+## 241. Le tiroir en paysage, encore : le choix « téléphone » mémorisé — 21 décembre
+
+> « il y a tjs le tiroir du bas en paysage pour la tablette :-( » — « j'ai bien la version 1470 »
+
+La remarque 239 corrigeait la rotation, mais pas ce cas. La pastille de la palette d'auteur (« v1467 › ») est visible sur ta tablette, et son bouton 📱 « Vue mobile » mémorise le choix « téléphone ». Ce choix était honoré **à toute largeur, toujours** : c'est voulu, pour voir la présentation du téléphone depuis un ordinateur. Sur la tablette, un seul appui suffisait donc à imposer le tiroir pour de bon, en portrait comme en paysage, après rotation ou rechargement.
+
+**Au doigt, ce choix ne compte plus : c'est l'appareil qui décide.** Sous le doigt, on a déjà le vrai appareil, et le bouton n'a rien à montrer. À la souris, il garde son usage. Le bouton fait toujours effet tout de suite ; c'est seulement le choix mémorisé qui ne fige plus la tablette.
+
+Mesuré (tools/sondeTabletteRotation.mjs, au doigt, avant puis après par tools/avantApres.mjs) : « téléphone » mémorisé, 1000 × 478 → présentation téléphone avant, deux colonnes après. Le reste de la sonde ne change pas (rotation, plein écran, passage en élève), 0 erreur.
+
+Épreuve : tests/presentation.test.mjs, une épreuve de plus, vue tomber (choix « mobile » honoré au doigt).
+
+Ce qui n'est pas sûr : je n'ai pas lu le stockage de ta tablette, je l'ai déduit de ta capture et reproduit. Si le tiroir est encore là en paysage après cette version, la cause est ailleurs.

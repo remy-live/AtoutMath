@@ -53,11 +53,22 @@
  *        'desktop', ou rien du tout.
  * @param {boolean} telephonePortrait - ce que l'appareil dit de lui-même :
  *        écran étroit ET pointeur grossier.
+ * @param {Object} [o]
+ * @param {boolean} [o.tactile] - le pointeur est-il un doigt ?
  * @returns {boolean}
  */
-export function presentationMobile(choix, telephonePortrait) {
-    // Un seul cas où le réglage l'emporte, et c'est celui qui AJOUTE.
-    if (choix === 'mobile') return true;
+export function presentationMobile(choix, telephonePortrait, { tactile = false } = {}) {
+    // Un seul cas où le réglage l'emporte, et c'est celui qui AJOUTE —
+    // SOUS LA SOURIS SEULEMENT (remarque 241).
+    //
+    // Rémy, tablette en paysage, v1470 installée : « il y a tjs le tiroir du
+    // bas en paysage pour la tablette ». MESURÉ : « mobile » mémorisé (la
+    // pastille de la palette, et son 📱, sont à l'écran de sa tablette),
+    // 1000 × 478 au doigt → présentation téléphone, quelle que soit la
+    // rotation. Le bouton sert à VOIR le téléphone depuis un ordinateur ; sous
+    // le doigt, on a déjà le vrai appareil, et un appui de trop épinglait la
+    // tablette pour toujours. Au doigt, c'est donc l'appareil qui dit.
+    if (choix === 'mobile' && !tactile) return true;
     return !!telephonePortrait;
 }
 

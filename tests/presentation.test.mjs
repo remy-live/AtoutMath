@@ -66,3 +66,16 @@ test('UN RÉGLAGE INCONNU NE FAIT PAS BASCULER L\'ÉCRAN', () => {
         assert.equal(presentationMobile(bizarre, false), false, bizarre);
     }
 });
+
+test('AU DOIGT, « MOBILE » MÉMORISÉ NE FIGE PLUS LA TABLETTE (remarque 241)', () => {
+    // Rémy, tablette en paysage, v1470 : « il y a tjs le tiroir du bas en
+    // paysage ». MESURÉ : « mobile » mémorisé, 1000 × 478 au doigt →
+    // présentation téléphone. Le bouton sert à voir le téléphone depuis un
+    // ORDINATEUR : à la souris, il reste honoré (épreuve précédente).
+    assert.equal(presentationMobile('mobile', false, { tactile: true }), false,
+        'une tablette en paysage reprend ses deux colonnes');
+    assert.equal(presentationMobile('mobile', true, { tactile: true }), true,
+        'un téléphone en portrait garde la sienne');
+    assert.equal(presentationMobile('mobile', false, { tactile: false }), true,
+        'à la souris, le bouton garde son usage');
+});

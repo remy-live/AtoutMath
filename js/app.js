@@ -614,7 +614,8 @@ function initDeviceMode() {
     // propre. Voir `js/core/presentation.js` — c'est le défaut que Rémy a
     // signalé sous la forme « je n'arrive plus à fermer le menu ».
     const appliquer = () => {
-        state.isMobileView = presentationMobile(choixMemorise(), telephonePortrait());
+        state.isMobileView = presentationMobile(choixMemorise(), telephonePortrait(),
+            { tactile: window.matchMedia('(pointer: coarse)').matches });
         document.body.classList.toggle('mobile-view', state.isMobileView);
         document.body.style.overflowX = state.isMobileView ? 'hidden' : '';
         if (state.isMobileView) {

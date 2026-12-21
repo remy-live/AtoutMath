@@ -52,5 +52,15 @@ try {
     ok(!apres.prof && !apres.ouverte && !apres.zone,
         'PASSÉ EN ÉLÈVE : LA PIÈCE DU PROFESSEUR EST REFERMÉE', JSON.stringify(apres));
 
+    // ET LE CHOIX « TÉLÉPHONE » MÉMORISÉ (remarque 241). Rémy, v1470 installée :
+    // « il y a tjs le tiroir du bas en paysage pour la tablette ». La pastille
+    // de la palette, et son 📱, sont sur l'écran de sa tablette.
+    await p.evaluate(() => localStorage.setItem('mathbox-device', 'mobile'));
+    await p.reload();
+    await dormir(2000);
+    const epingle = await presentation();
+    ok(epingle === 'ordinateur', 'CHOIX « TÉLÉPHONE » MÉMORISÉ, AU DOIGT, EN PAYSAGE : DEUX COLONNES', epingle);
+    await p.screenshot({ path: 'tools/tmp/tablette-mobile-memorise.png' });
+
     console.log('erreurs', s.erreurs.length, s.erreurs.slice(0, 3), '| fenêtres', s.fenetresNatives.length);
 } finally { await s.fermer(); }
