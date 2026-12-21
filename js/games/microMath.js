@@ -111,12 +111,12 @@ export class MicroMath extends BaseGame {
         const reussi = courseReussieMcm(b, seuil);
         const j = justesseMcm(b);
         const message = reussi
-            ? `Course réussie : ${j} % de bonnes voies (il en fallait ${seuil} %).`
+            ? `${b.libre ? 'Balade' : 'Course'} réussie : ${j} % de bonnes voies (il en fallait ${seuil} %).`
             : `${j} % de bonnes voies : il en faut ${seuil} %. Rejoue !`;
         if (!this.dansUnParcours()) return { message, reussi, rejouer: true };
         if (reussi || this.enEvaluation) {
             this.terminerPartie({
-                gagne: reussi, quoi: 'Micro Math — une course',
+                gagne: reussi, quoi: b.libre ? 'Micro Math — une balade en ville' : 'Micro Math — une course',
                 obtenu: `${b.justes} bonnes voies sur ${b.repondues} (${j} %)`,
                 conseil: message
             });

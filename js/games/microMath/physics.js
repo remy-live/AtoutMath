@@ -1,4 +1,5 @@
 import { getVehicleDef } from './vehicles.js';
+import { surLaRoute, dansLEau, heurterLesMaisons } from './ville.js';
 export const CAR_BASE_MAX_SPEED = 450; // px/s
 export const CAR_BOOST_MAX_SPEED = 695; // px/s
 export const CAR_SLOW_MAX_SPEED = 240; // px/s
@@ -102,8 +103,12 @@ export function stepCarPhysics(car, input, track, dt) {
     let forwardVel = car.vx * fx + car.vy * fy;
     let lateralVel = car.vx * rx + car.vy * ry;
     const prevIdx = car.sampleIndex;
-    const closestBefore = findClosestSample(car.x, car.y, track, prevIdx);
-    car.offTrack = Math.abs(closestBefore.signedLateral) > track.roadHalfWidth + 6;
+    // EN VILLE, PAS DE LIGNE MÉDIANE : on est sur la route, ou pas (l'herbe
+    // des parcs et l'eau freinent ; les maisons arrêtent, plus bas).
+    const closestBefore = track.libre ? null : findClosestSample(car.x, car.y, track, prevIdx);
+    car.offTrack = track.libre
+        ? !surLaRoute(track.ville, car.x, car.y)
+        : Math.abs(closestBefore.signedLateral) > track.roadHalfWidth + 6;
     let maxSpeed = CAR_BASE_MAX_SPEED * mods.maxSpeedMult * (car.isPlayer ? 1 : car.aiSkill + 0.08);
     if (car.boostTimer > 0) {
         maxSpeed = CAR_BOOST_MAX_SPEED * mods.boostSpeedMult;
@@ -127,7 +132,7 @@ export function stepCarPhysics(car, input, track, dt) {
         }
     }
     else {
-        const drag = car.offTrack ? 2.8 : 1.25;
+        const drag = car.offTrack ? (track.libre && dansLEau(track.ville, car.x, car.y) ? 5 : 2.8) : 1.25;
         forwardVel *= Math.exp(-drag * dt);
         if (Math.abs(forwardVel) < 4)
             forwardVel = 0;
@@ -173,6 +178,22 @@ export function stepCarPhysics(car, input, track, dt) {
     car.speed = forwardVel;
     car.x += car.vx * dt;
     car.y += car.vy * dt;
+    if (track.libre) {
+        // LA BALADE : les maisons arrêtent la voiture, le bord du monde aussi ;
+        // ni murs de piste, ni tours. `progress` devient la route parcourue,
+        // en fractions de `totalLength` (le tour d'essai la lit).
+        const choc = heurterLesMaisons(track.ville, car);
+        if (choc > 0) {
+            events.bumpedWall = true;
+            events.bumpIntensity = choc;
+        }
+        car.x = Math.max(40, Math.min(track.worldWidth - 40, car.x));
+        car.y = Math.max(40, Math.min(track.worldHeight - 40, car.y));
+        car.parcouru = (car.parcouru || 0) + Math.abs(forwardVel) * dt;
+        car.progress = car.parcouru / track.totalLength;
+        car.wrongWay = false;
+        return events;
+    }
     const closestAfter = findClosestSample(car.x, car.y, track, closestBefore.index);
     const maxLat = track.outerHalfWidth - car.radius;
     if (Math.abs(closestAfter.signedLateral) > maxLat) {

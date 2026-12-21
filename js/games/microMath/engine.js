@@ -25,6 +25,9 @@ import { getVehicleDef } from './vehicles.js';
 import { appuisVersCible, ecranVersMonde } from './conduite.js';
 import { TRACK_ORDER } from './tracks.js';
 import { DECOR_ORDER } from './decors.js';
+import { prochainPortique } from './ville.js';
+/** Les calculs d'une balade en ville (trois au tour d'essai). */
+const CALCULS_BALADE = 12;
 const TOURS_PAR_DEFAUT = 3;
 const PODIUM_BONUSES = { 1: 150, 2: 80, 3: 40, 4: 15 };
 const rien = () => { };
@@ -128,10 +131,21 @@ export class GameEngine {
         // demande (la grande cour en fait deux) ; sinon trois.
         this.maxLaps = this.toursEssai || this.track.tours || this.toursVoulus;
         this.cars = createInitialCars(this.track, this.maxLaps, this.records.selectedVehicle);
+        if (this.track.libre) {
+            // LA BALADE : la voiture seule, au départ de la ville, et un seul
+            // portique à la fois (une copie de la piste, que l'on modifie).
+            this.track = { ...this.track, gates: [] };
+            this.cars = this.cars.slice(0, 1);
+            const v = this.track.ville;
+            Object.assign(this.cars[0], { x: v.depart.x, y: v.depart.y, angle: v.depart.angle, vx: 0, vy: 0, speed: 0, parcouru: 0, progress: 0 });
+            this.calculsBalade = this.toursEssai ? 3 : CALCULS_BALADE;
+            this.poserLePortique(-1);
+        }
         this.particles.clear();
         this.skids.clear();
         this.callouts = [];
-        this.activeGateId = 0;
+        if (!this.track.libre)
+            this.activeGateId = 0;
         this.activeQuestion = this.questionSuivante();
         this.gateTriggeredThisApproach = false;
         this.score = 0;
@@ -415,10 +429,23 @@ export class GameEngine {
         }
         this.rafId = requestAnimationFrame(this.loop);
     };
+    /** En ville : le prochain portique, ni trop près ni trop loin de la voiture. */
+    poserLePortique(dernier) {
+        const v = this.cars[0];
+        const p = prochainPortique(this.track.ville, v.x, v.y, Math.random, dernier);
+        this.track.gates = [p];
+        this.activeGateId = p.id;
+    }
     updateSimulation(dt, demoMode) {
         const player = this.cars[0];
         if (!player)
             return;
+        // L'ÉCRAN DE DÉPART D'UNE BALADE : la voiture attend, rien ne roule.
+        if (demoMode && this.track.libre) {
+            this.camX += (player.x + (this.viewportW >= 900 ? -210 : 0) - this.camX) * Math.min(1, dt * 3);
+            this.camY += (player.y - this.camY) * Math.min(1, dt * 3);
+            return;
+        }
         // Countdown handling before race starts
         let inCountdown = false;
         if (!demoMode && this.countdownTimer > 0) {
@@ -556,7 +583,15 @@ export class GameEngine {
         const dy = player.y - gate.y;
         const along = dx * gate.tx + dy * gate.ty;
         const lateral = dx * gate.nx + dy * gate.ny;
-        if (along >= -24 && along <= 52 && Math.abs(lateral) < this.track.outerHalfWidth) {
+        // EN VILLE, ON ARRIVE PAR UN BOUT OU PAR L'AUTRE de la rue : la
+        // fenêtre est symétrique. La voie se lit à la position, qui ne dépend
+        // pas du sens : le panneau touché est celui sous la voiture.
+        const dansLaFenetre = this.track.libre
+            ? Math.abs(along) <= 40 && Math.abs(lateral) < this.track.roadHalfWidth
+            : along >= -24 && along <= 52 && Math.abs(lateral) < this.track.outerHalfWidth;
+        if (!dansLaFenetre && this.track.libre)
+            this.gateTriggeredThisApproach = false;
+        if (dansLaFenetre) {
             if (this.gateTriggeredThisApproach)
                 return;
             this.gateTriggeredThisApproach = true;
@@ -655,6 +690,21 @@ export class GameEngine {
             };
         }
         this.surReponse({ question: q, juste: isCorrect, donne: chosen, tour: player.lap });
+        if (this.track.libre) {
+            // LA BALADE FINIT AU DERNIER CALCUL, pas à une ligne d'arrivée.
+            if (this.answeredCount >= this.calculsBalade) {
+                player.finished = true;
+                player.finishTimeMs = this.elapsedMs;
+                this.activeQuestion = null;
+                this.handlePlayerFinish();
+                return;
+            }
+            this.poserLePortique(this.activeGateId);
+            this.activeQuestion = this.questionSuivante();
+            this.gateTriggeredThisApproach = true;   // on est encore dans la rue du portique passé
+            this.emitSnapshot(true);
+            return;
+        }
         this.activeGateId = (this.activeGateId + 1) % this.track.gates.length;
         this.activeQuestion = this.questionSuivante();
         this.gateTriggeredThisApproach = false;
@@ -693,7 +743,8 @@ export class GameEngine {
             rang: rank, voitures: this.cars.length, tempsMs: Math.round(this.elapsedMs),
             justes: this.correctCount, repondues: this.answeredCount,
             meilleureSerie: this.bestStreak, score: Math.round(this.score),
-            erreurs: [...this.mistakes]
+            erreurs: [...this.mistakes],
+            libre: Boolean(this.track.libre)
         });
     }
     render() {
@@ -707,6 +758,57 @@ export class GameEngine {
                 this.renderer.renderMinimap(mctx, this.minimapCanvas.width, this.minimapCanvas.height, this.track, this.cars, this.activeGateId);
             }
         }
+        if (this.track.libre && this.phase === 'playing')
+            this.dessinerLaFleche();
+    }
+    /**
+     * EN VILLE, UNE FLÈCHE MONTRE LE PROCHAIN PORTIQUE : elle tourne autour
+     * de la voiture, et s'efface quand le portique est à l'écran.
+     */
+    dessinerLaFleche() {
+        const v = this.cars[0];
+        const g = this.track.gates[0];
+        if (!v || !g || !this.activeQuestion)
+            return;
+        const dx = g.x - v.x;
+        const dy = g.y - v.y;
+        const d = Math.hypot(dx, dy);
+        const ecranX = this.viewportW / 2 + (v.x - this.camX) * this.camZoom;
+        const ecranY = this.viewportH / 2 + (v.y - this.camY) * this.camZoom;
+        const gx = this.viewportW / 2 + (g.x - this.camX) * this.camZoom;
+        const gy = this.viewportH / 2 + (g.y - this.camY) * this.camZoom;
+        if (gx > 40 && gx < this.viewportW - 40 && gy > 140 && gy < this.viewportH - 40)
+            return;
+        const a = Math.atan2(dy, dx);
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.translate(ecranX + Math.cos(a) * 62, ecranY + Math.sin(a) * 62);
+        ctx.rotate(a);
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#1c1917';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(22, 0);
+        ctx.lineTo(-10, -16);
+        ctx.lineTo(-4, 0);
+        ctx.lineTo(-10, 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        ctx.save();
+        ctx.font = '800 15px Outfit, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(20, 14, 10, 0.9)';
+        const texte = `${Math.round(d / 10)} m`;
+        const tx = ecranX + Math.cos(a) * 100;
+        const ty = ecranY + Math.sin(a) * 100;
+        ctx.strokeText(texte, tx, ty);
+        ctx.fillStyle = '#fef9c3';
+        ctx.fillText(texte, tx, ty);
+        ctx.restore();
     }
     emitSnapshot(_force) {
         const player = this.cars[0];
@@ -721,6 +823,8 @@ export class GameEngine {
             elapsedMs: this.elapsedMs,
             speedKmh: Math.round(Math.abs(player?.speed ?? 0) * 0.34),
             lap: Math.min(this.maxLaps, player?.lap ?? 1),
+            libre: Boolean(this.track.libre),
+            calculsBalade: this.calculsBalade || 0,
             maxLaps: this.maxLaps,
             position: rank,
             totalCars: this.cars.length,

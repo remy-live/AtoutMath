@@ -36,7 +36,7 @@ const noterEssaiFait = () => { try { localStorage.setItem(CLE_ESSAI, 'fait'); } 
 const echapper = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const NOMS_CIRCUITS = { bureau: 'Le bureau', geometrie: 'L\'atelier de géométrie', cahier: 'Le cahier d\'été', cour: 'La cour de récré (grand)' };
+const NOMS_CIRCUITS = { bureau: 'Le bureau', geometrie: 'L\'atelier de géométrie', cahier: 'Le cahier d\'été', cour: 'La cour de récré (grand)', ville: 'La ville (balade libre)' };
 const nomCircuit = (id) => NOMS_CIRCUITS[id] || (TRACK_THEMES[id] && TRACK_THEMES[id].name) || id;
 const rang = (p) => (p === 1 ? '1er' : `${p}e`);
 
@@ -172,8 +172,8 @@ export const GABARIT_MCM = `
   <div class="mcm-hud" hidden>
     <div class="mcm-haut">
       <div class="mcm-plaque mcm-etat">
-        <div><small>PLACE</small><b data-mcm="place">1er</b></div>
-        <div><small>TOUR</small><b data-mcm="tour">1/3</b></div>
+        <div data-mcm="bloc-place"><small>PLACE</small><b data-mcm="place">1er</b></div>
+        <div><small data-mcm="tour-titre">TOUR</small><b data-mcm="tour">1/3</b></div>
         <div><small>JUSTES</small><b data-mcm="justes">0</b></div>
       </div>
       <div class="mcm-centre">
@@ -211,6 +211,7 @@ export const GABARIT_MCM = `
  * aurait lu le titre. La place reste dite, plus bas, dans les chiffres.
  */
 function titreDArrivee(bilan, verdict) {
+    if (bilan.libre) return verdict && verdict.reussi ? 'Balade réussie !' : 'Encore une balade !';
     if (verdict && verdict.reussi === false) return 'Encore un tour de piste !';
     if (verdict && verdict.reussi) return bilan.rang === 1 ? 'Course réussie, et premier !' : 'Course réussie !';
     return bilan.rang === 1 ? 'Premier !' : 'Arrivée !';
@@ -416,7 +417,9 @@ export function monterMicroMath(racine, options) {
             ${verdict && verdict.message ? `<div class="mcm-verdict" data-reussi="${verdict.reussi ? 'oui' : 'non'}">${echapper(verdict.message)}</div>` : ''}
             <div class="mcm-chiffres">
               <div><small>Bonnes voies</small><b>${bilan.justes} / ${bilan.repondues}</b></div>
-              <div><small>Place</small><b>${rang(bilan.rang)} sur ${bilan.voitures}</b></div>
+              ${bilan.libre
+                ? `<div><small>Durée de la balade</small><b>${Math.round(bilan.tempsMs / 1000)} s</b></div>`
+                : `<div><small>Place</small><b>${rang(bilan.rang)} sur ${bilan.voitures}</b></div>`}
               <div><small>Meilleure série</small><b>${bilan.meilleureSerie}</b></div>
             </div>
             ${erreurs ? `<h3>À revoir</h3><ul class="mcm-revoir">${erreurs}</ul>` : ''}
@@ -470,7 +473,10 @@ export function monterMicroMath(racine, options) {
         if (s.phase === 'title' || s.phase === 'gameover') return;
         if (essai) poserLaBulle(s);
         m('place').textContent = rang(s.position);
-        m('tour').textContent = `${s.lap}/${s.maxLaps}`;
+        // EN VILLE, NI PLACE NI TOUR : on compte les calculs de la balade.
+        m('bloc-place').hidden = s.libre;
+        m('tour-titre').textContent = s.libre ? 'CALCULS' : 'TOUR';
+        m('tour').textContent = s.libre ? `${s.answeredCount}/${s.calculsBalade}` : `${s.lap}/${s.maxLaps}`;
         m('justes').textContent = `${s.correctCount}/${s.answeredCount}`;
         m('kmh').textContent = String(s.speedKmh);
         m('vitesse-titre').textContent = s.boostActive ? 'TURBO' : s.slowActive ? 'FREINÉ' : 'KM/H';

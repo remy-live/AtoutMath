@@ -17102,3 +17102,34 @@ Mesuré :
 Épreuves : quatre de plus dans tests/microMath.test.mjs (souris, étapes, cour, tours), quinze en tout. Quatre ont été vues tomber : « Tourne » à 12 %, toutes les étapes d'un coup, l'essai au carnet, pas de freinage.
 
 **À venir tout de suite : la balade dans la ville** (« Et la possibilité de se balader dans la ville »). Ton moteur sait déjà dessiner une ville (rues, bâtiments, parcs, eau, noms de rues), mais sa physique enferme la voiture dans une boucle. Il faut une conduite libre, où les bâtiments arrêtent la voiture. Elle servira ensuite à « notre quartier ».
+
+## 244. Micro Math : la balade dans la ville — 21 décembre
+
+> « Et la possibilité de se balader dans la ville » — « Go »
+
+**« La ville » est un sixième choix sur l'écran de départ et dans le réglage « Circuit ».**
+- Il n'y a ni rivaux ni tours : on va où l'on veut.
+- Les maisons arrêtent la voiture ; l'herbe des parcs et l'étang la freinent.
+- Un seul calcul à la fois, posé en travers d'une rue, à 70-170 m de la voiture. Une flèche jaune autour de la voiture le montre, avec la distance, et s'efface quand le portique est à l'écran.
+- On le prend par un bout de la rue ou par l'autre. Le panneau touché est celui sous la voiture.
+- La balade finit au douzième calcul (trois au tour d'essai). Elle se juge comme la course, sur les bonnes réponses. L'arrivée dit la durée au lieu de la place.
+
+**La ville elle-même :**
+- sept rues et six avenues, aux noms de mathématiciens et de notions (rue Pythagore, avenue Hypatie, boulevard des Fractions, rue des Relatifs…) ;
+- 73 maisons, deux parcs, un étang ;
+- 4 200 × 3 600 px : sous la limite des canevas d'iPad.
+
+**Ton moteur savait déjà dessiner une ville ; il ne savait pas y rouler.** C'est le dessin de « Ma rue », ton circuit OpenStreetMap, qui sert. Ce qui est neuf, c'est une conduite libre : en ville, la physique n'a plus de murs de piste ni de tours, et les maisons repoussent la voiture comme le faisaient les murs. « Notre quartier » (lot 4) sera la même balade dans de vraies rues.
+
+Corrigé en regardant :
+- les rues étaient crème sur fond crème (le trait d'un plan, pas une route) : elles ont maintenant l'asphalte, la bordure et les tirets des circuits ;
+- les nombres des panneaux se lisaient à l'envers (« 18 » devenait « 8L ») : en ville on arrive par tous les côtés et la caméra ne tourne pas, donc le texte des panneaux reste droit à l'écran.
+
+Mesuré (tools/sondeMicroMathVille.mjs, conduite À LA SOURIS en suivant les rues jusqu'à la flèche, au poste 1280 et au doigt 390) :
+- 12 calculs sur 12, balade finie en 30 à 35 s, de 3 à 7 s entre deux portiques ;
+- les maisons heurtées sont repoussées ;
+- 0 erreur, 0 fenêtre native.
+
+Épreuves : deux de plus dans tests/microMath.test.mjs, dix-sept en tout. Trois ont été vues tomber : le texte des panneaux tourné, un portique trop près ou trop loin, les maisons traversables.
+
+**À noter :** la sonde va vite ; un élève qui lit ses calculs mettra davantage. Si la balade est trop courte, je peux passer à 15 ou 20 calculs, ou en faire un réglage.

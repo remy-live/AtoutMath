@@ -1,3 +1,4 @@
+import { construireVille, DEMI_RUE } from './ville.js';
 export const TRACK_THEMES = {
     bureau: {
         id: 'bureau',
@@ -56,6 +57,20 @@ export const TRACK_THEMES = {
         centerLineColor: 'rgba(248, 250, 252, 0.55)',
         pattern: 'herbe',
     },
+    // LA VILLE : on s'y BALADE, sans boucle ni rivaux (voir ville.js).
+    ville: {
+        id: 'ville',
+        name: 'La ville',
+        shortDesc: 'Balade libre dans les rues',
+        deskColor: '#e8e0cf',
+        deskAccent: '#d6ccb8',
+        roadColor: '#3b424c',
+        roadEdgeColor: '#fffdf7',
+        curbA: '#dc453b',
+        curbB: '#fffdf7',
+        centerLineColor: 'rgba(255, 253, 247, 0.56)',
+        pattern: 'street',
+    },
     rue: {
         id: 'rue',
         name: 'Ma rue',
@@ -70,7 +85,40 @@ export const TRACK_THEMES = {
         pattern: 'street',
     },
 };
-export const TRACK_ORDER = ['bureau', 'geometrie', 'cahier', 'cour'];
+export const TRACK_ORDER = ['bureau', 'geometrie', 'cahier', 'cour', 'ville'];
+
+/**
+ * LA VILLE, AU FORMAT D'UN CIRCUIT. Le moteur et le dessin attendent une
+ * ligne médiane (`points`) : on leur donne la rue du départ, tout droit, pour
+ * placer la voiture ; `libre` leur dit que la piste s'arrête là — pas de
+ * murs, pas de tours, et la ville (`ville`, `streetMap`) pour le reste.
+ */
+function construirePisteLibre() {
+    const v = construireVille();
+    const y = v.depart.y;
+    const x0 = v.xs[0] - DEMI_RUE;
+    const x1 = v.xs[v.xs.length - 1] + DEMI_RUE;
+    const n = 240;
+    const points = Array.from({ length: n }, (_, i) => ({ x: x0 + ((x1 - x0) * i) / n, y, angle: 0, tx: 1, ty: 0, nx: 0, ny: 1 }));
+    // La voiture part près de la gauche : on fait tourner la liste pour que
+    // le dernier point (d'où createInitialCars recule) soit au départ.
+    const k = Math.round(((v.depart.x - x0) / (x1 - x0)) * n);
+    const tournes = [...points.slice(k), ...points.slice(0, k)];
+    return {
+        theme: TRACK_THEMES.ville,
+        libre: true,
+        ville: v,
+        streetMap: v.streetMap,
+        worldWidth: v.largeur,
+        worldHeight: v.hauteur,
+        roadHalfWidth: DEMI_RUE,
+        outerHalfWidth: DEMI_RUE + 40,
+        totalLength: 6000,
+        points: tournes,
+        gates: [],
+        props: [],
+    };
+}
 let customStreetTrack = null;
 export function setCustomStreetTrackData(track) {
     customStreetTrack = track;
@@ -294,6 +342,10 @@ export function getTrackData(id) {
         return getTrackData('bureau');
     if (TRACK_CACHE[id])
         return TRACK_CACHE[id];
+    if (id === 'ville') {
+        TRACK_CACHE[id] = construirePisteLibre();
+        return TRACK_CACHE[id];
+    }
     let data;
     if (id === 'bureau') {
         const w = 3200;

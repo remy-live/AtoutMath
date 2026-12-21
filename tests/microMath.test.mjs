@@ -146,6 +146,7 @@ test('une voiture qui roule boucle ses tours : la course peut finir', async () =
     const { createInitialCars, stepCarPhysics, computeAiInput } = await import('../js/games/microMath/physics.js');
     for (const id of TRACK_ORDER) {
         const piste = getTrackData(id);
+        if (piste.libre) continue;   // la ville n'a pas de tours
         const voiture = createInitialCars(piste, 3, 'classique')[1];
         for (let f = 0; f < 60 * 60; f++) stepCarPhysics(voiture, computeAiInput(voiture, 0, piste, 1 / 60, false), piste, 1 / 60);
         // La cour fait deux fois et demie la longueur des autres : un tour
@@ -185,6 +186,7 @@ test('le tour d\'essai avance d\'UNE étape à la fois, sans revenir en arrière
     const { getTrackData, TRACK_ORDER } = await import('../js/games/microMath/tracks.js');
     for (const id of TRACK_ORDER) {
         const t = getTrackData(id);
+        if (t.libre) continue;       // en ville, les portiques se posent en roulant
         const premier = Math.min(...t.gates.map((g) => g.sampleIndex)) / t.points.length;
         assert.ok(ETAPES_ESSAI[1].fait(s({ progress: premier - 0.01 })), `${id} : « Tourne » pas encore faite juste avant le premier portique`);
     }
@@ -217,4 +219,49 @@ test('le moteur prend les tours du circuit, et un seul au tour d\'essai', () => 
     const IHM = sansCommentaires(lire('js/games/microMath/interface.js'));
     assert.match(IHM, /surReponse: \(r\) => \{ if \(!essai && options\.surReponse\)/, 'le tour d\'essai irait au carnet');
     assert.match(IHM, /if \(essai\) \{ montrerLaFinDeLEssai\(bilan\); return; \}/, 'le tour d\'essai donnerait un verdict');
+});
+
+test('la ville : des portiques sur la chaussée, des maisons hors des rues, un canevas d\'iPad', async () => {
+    // Rémy : « Et la possibilité de se balader dans la ville ».
+    const { construireVille, surLaRoute, heurterLesMaisons, prochainPortique, DEMI_RUE } = await import('../js/games/microMath/ville.js');
+    const v = construireVille();
+    assert.ok(v.largeur * v.hauteur <= 16_777_216, 'la ville se dessine en un canevas : moins de 16,7 millions de pixels');
+    assert.ok(surLaRoute(v, v.depart.x, v.depart.y), 'le départ est sur une rue');
+    for (const p of v.portiques) {
+        assert.ok(surLaRoute(v, p.x, p.y), `portique ${p.id} hors de la rue`);
+        // Les trois voies tiennent dans la rue : la largeur entière est chaussée.
+        assert.ok(surLaRoute(v, p.x + p.nx * (DEMI_RUE - 5), p.y + p.ny * (DEMI_RUE - 5)));
+        assert.ok(p.droit, 'en ville, le texte des panneaux reste droit à l\'écran');
+    }
+    for (const b of v.streetMap.buildings) {
+        const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+        assert.ok(!surLaRoute(v, cx, cy), 'une maison posée sur la rue');
+    }
+    // Une voiture lancée contre une maison en est repoussée, vitesse rendue.
+    const b = v.streetMap.buildings[0];
+    const voiture = { x: b.x0 + 5, y: (b.y0 + b.y1) / 2, vx: 300, vy: 0, radius: 22 };
+    const choc = heurterLesMaisons(v, voiture);
+    assert.ok(choc > 0, 'pas de choc');
+    assert.ok(voiture.x <= b.x0 - 21, `la voiture reste dans la maison (x = ${voiture.x}, mur à ${b.x0})`);
+    assert.ok(voiture.vx <= 0, 'la voiture continue d\'entrer dans la maison');
+    // Le prochain portique : ni trop près, ni trop loin, jamais le même.
+    let s = 1;
+    const hasard = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let k = 0; k < 50; k++) {
+        const p = prochainPortique(v, v.depart.x, v.depart.y, hasard, 3);
+        const d = Math.hypot(p.x - v.depart.x, p.y - v.depart.y);
+        assert.ok(d >= 700 && d <= 1700, `portique à ${Math.round(d)}`);
+        assert.notEqual(p.id, 3);
+    }
+});
+
+test('en ville, la voiture roule seule et la balade finit au dernier calcul', () => {
+    const SRC = sansCommentaires(lire('js/games/microMath/engine.js'));
+    assert.match(SRC, /this\.cars = this\.cars\.slice\(0, 1\)/, 'des rivaux en ville');
+    assert.match(SRC, /if \(this\.answeredCount >= this\.calculsBalade\)/, 'la balade ne finit pas');
+    assert.match(SRC, /Math\.abs\(along\) <= 40/, 'un portique de ville ne se prend que par un bout');
+    const PHY = sansCommentaires(lire('js/games/microMath/physics.js'));
+    const libre = PHY.slice(PHY.indexOf('if (track.libre) {'), PHY.indexOf('const closestAfter'));
+    assert.match(libre, /heurterLesMaisons/, 'les maisons n\'arrêtent pas la voiture');
+    assert.match(libre, /return events;/, 'la ville passerait par les murs du circuit');
 });

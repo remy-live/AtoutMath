@@ -1715,7 +1715,9 @@ export const calculExercises = [
                     { value: 'bureau', label: 'Le bureau' },
                     { value: 'geometrie', label: 'L\'atelier de géométrie' },
                     { value: 'cahier', label: 'Le cahier d\'été' },
-                    { value: 'cour', label: 'La cour de récré — grand circuit, deux tours' }
+                    { value: 'cour', label: 'La cour de récré — grand circuit, deux tours' },
+                    // Rémy : « Et la possibilité de se balader dans la ville ».
+                    { value: 'ville', label: 'La ville — balade libre, douze calculs dans les rues' }
                 ]
             },
             {
@@ -1744,7 +1746,7 @@ export const calculExercises = [
             chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.CALCUL_MENTAL],
             niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME]
         },
-        instruction: "Une course de petites voitures vue de dessus, trois tours de circuit. Le calcul est écrit en haut de l'écran ; sur la piste, chaque portique a TROIS VOIES, une réponse par voie : PASSE DANS LA VOIE DE LA BONNE RÉPONSE. Juste, c'est le turbo ; faux, ta voiture ralentit et la correction s'écrit au-dessus d'elle. Tu conduis avec les flèches (ou Z, Q, S, D), la barre d'espace pour déraper ; à la souris, en gardant le clic sur la piste — la voiture suit le pointeur ; ou au doigt, le volant à gauche et les pédales à droite. La première fois, un TOUR D'ESSAI guidé t'apprend tout cela ; il ne compte pas. Pas le temps de viser ? Touche la réponse sous le calcul, ou tape 1, 2 ou 3. La course se juge sur les bonnes voies, pas sur la place : mieux vaut arriver deuxième en ayant bien calculé. À l'arrivée, les calculs à revoir avec leur correction."
+        instruction: "Une course de petites voitures vue de dessus, trois tours de circuit. Le calcul est écrit en haut de l'écran ; sur la piste, chaque portique a TROIS VOIES, une réponse par voie : PASSE DANS LA VOIE DE LA BONNE RÉPONSE. Juste, c'est le turbo ; faux, ta voiture ralentit et la correction s'écrit au-dessus d'elle. Tu conduis avec les flèches (ou Z, Q, S, D), la barre d'espace pour déraper ; à la souris, en gardant le clic sur la piste — la voiture suit le pointeur ; ou au doigt, le volant à gauche et les pédales à droite. La première fois, un TOUR D'ESSAI guidé t'apprend tout cela ; il ne compte pas. Pas le temps de viser ? Touche la réponse sous le calcul, ou tape 1, 2 ou 3. La course se juge sur les bonnes voies, pas sur la place : mieux vaut arriver deuxième en ayant bien calculé. Sur l'écran de départ, LA VILLE propose une balade libre : pas de rivaux ni de tours, tu vas où tu veux ; une flèche jaune autour de ta voiture montre le prochain portique, posé en travers d'une rue, et la balade finit au douzième calcul. Attention aux maisons ! À l'arrivée, les calculs à revoir avec leur correction."
     },
     {
         // RÉMY, 4 décembre, en joignant son jeu : « intègre moi cela et permet

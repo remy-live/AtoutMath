@@ -18,9 +18,12 @@ export class TrackRenderer {
             theme: resolveDecorTheme(track.theme, decorId),
         };
         this.drawTableSurface(ctx, effTrack, decorId);
-        this.drawTrackSurface(ctx, effTrack);
-        this.drawStartFinishLine(ctx, effTrack);
-        this.drawTrackSideDetails(ctx, effTrack, decorId);
+        // EN VILLE, PAS DE BOUCLE À DESSINER : les rues sont le décor.
+        if (!effTrack.libre) {
+            this.drawTrackSurface(ctx, effTrack);
+            this.drawStartFinishLine(ctx, effTrack);
+            this.drawTrackSideDetails(ctx, effTrack, decorId);
+        }
         for (const prop of effTrack.props) {
             this.drawProp(ctx, prop);
         }
@@ -253,8 +256,11 @@ export class TrackRenderer {
                 continue;
             ctx.beginPath();
             road.points.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-            ctx.strokeStyle = d.streetRoadCasing;
-            ctx.lineWidth = road.width + 6;
+            // EN VILLE, DES RUES QU'ON VOIT : l'asphalte et la bordure du
+            // circuit, au lieu du trait crème d'un plan (mesuré : crème sur
+            // crème, la route ne se distinguait pas des trottoirs).
+            ctx.strokeStyle = track.libre ? track.theme.roadEdgeColor : d.streetRoadCasing;
+            ctx.lineWidth = road.width + (track.libre ? 14 : 6);
             ctx.stroke();
         }
         for (const road of map.roads) {
@@ -262,9 +268,23 @@ export class TrackRenderer {
                 continue;
             ctx.beginPath();
             road.points.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-            ctx.strokeStyle = d.streetRoadFill;
+            ctx.strokeStyle = track.libre ? track.theme.roadColor : d.streetRoadFill;
             ctx.lineWidth = road.width;
             ctx.stroke();
+        }
+        if (track.libre) {
+            // La ligne du milieu, en tirets.
+            ctx.save();
+            ctx.setLineDash([46, 38]);
+            ctx.lineCap = 'butt';
+            ctx.strokeStyle = track.theme.centerLineColor;
+            ctx.lineWidth = 6;
+            for (const road of map.roads) {
+                ctx.beginPath();
+                road.points.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+                ctx.stroke();
+            }
+            ctx.restore();
         }
         // Buildings with soft cast shadows
         map.buildings.forEach((poly, i) => {
@@ -1220,19 +1240,26 @@ export class TrackRenderer {
             ctx.translate(0, yStart + tileH / 2);
             // Make text always face the player cleanly (flip 180 if gate heads leftward on screen)
             const headingCos = Math.cos(gate.angle);
-            if (headingCos < 0) {
-                ctx.rotate(Math.PI);
+            if (gate.droit) {
+                // EN VILLE, LE TEXTE RESTE DROIT À L'ÉCRAN : on arrive par
+                // tous les côtés, et la caméra ne tourne pas. Mesuré : sur
+                // une rue horizontale, « 18 » se lisait « 8L ».
+                ctx.rotate(-gate.angle);
             }
             else {
-                ctx.rotate(0);
+                if (headingCos < 0) {
+                    ctx.rotate(Math.PI);
+                }
+                // Keep numbers perpendicular/easy to scan while approaching from left or right
+                ctx.rotate(headingCos < 0 ? -Math.PI / 2 : Math.PI / 2);
             }
-            // Keep numbers perpendicular/easy to scan while approaching from left or right
-            ctx.rotate(headingCos < 0 ? -Math.PI / 2 : Math.PI / 2);
             // UNE RÉPONSE PAR VOIE, FRACTIONS EN COLONNES. La voie est plus
             // large que haute une fois tournée : on borne la largeur à la
             // voie, la hauteur à la profondeur du panneau.
             dessinerTexteMaths(ctx, question.choices[i], 0, 1, {
-                taille: 34, largeurMax: tileH - 16, hauteurMax: gateDepth - 10,
+                taille: 34,
+                largeurMax: gate.droit ? Math.min(tileH, gateDepth) - 14 : tileH - 16,
+                hauteurMax: gate.droit ? Math.min(tileH, gateDepth) - 10 : gateDepth - 10,
                 remplissage: '#1f2937'
             });
             ctx.restore();
@@ -1477,9 +1504,20 @@ export class TrackRenderer {
         const oy = (h - track.worldHeight * scale) / 2;
         const tx = (x) => ox + x * scale;
         const ty = (y) => oy + y * scale;
-        // Road outline
+        if (track.libre && track.streetMap) {
+            // EN VILLE, LA MINI-CARTE EST LE PLAN DES RUES.
+            ctx.strokeStyle = 'rgba(255, 249, 235, 0.55)';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            for (const road of track.streetMap.roads) {
+                ctx.beginPath();
+                road.points.forEach((p, i) => (i === 0 ? ctx.moveTo(tx(p.x), ty(p.y)) : ctx.lineTo(tx(p.x), ty(p.y))));
+                ctx.stroke();
+            }
+        }
+        // Road outline (en ville, pas de boucle : la liste est vide)
         ctx.beginPath();
-        track.points.forEach((p, idx) => {
+        (track.libre ? [] : track.points).forEach((p, idx) => {
             if (idx === 0)
                 ctx.moveTo(tx(p.x), ty(p.y));
             else

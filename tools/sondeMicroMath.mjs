@@ -95,7 +95,10 @@ console.log('bandeau :', texteQ.slice(0, 160));
 if (entiere) {
     await dormir(800);
     await photo(s, 'arrivee');
-    const fin = await ombre('[data-mcm="fin"]').innerText();
+    // UNE COURSE RÉUSSIE CLÔT L'ÉTAPE : le parcours reprend la main, et
+    // l'écran d'arrivée s'en va avec le jeu. On le dit au lieu d'attendre.
+    const fin = await ombre('[data-mcm="fin"]').innerText({ timeout: 3000 })
+        .catch(async () => `(jeu fermé : étape close) ${(await s.page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 160)}`);
     console.log('ARRIVÉE :', fin.replace(/\s+/g, ' ').slice(0, 400));
 } else {
     // LA PAUSE, PAR LA TOUCHE ÉCHAP, puis la reprise par le bouton.
