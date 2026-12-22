@@ -31,6 +31,7 @@ import { hydratePath, estUnMessage } from './path.js';
 import { repriseDeLEtape } from './repriseEtape.js';
 import { messageEnHtml, titreNettoye } from './messageEtape.js';
 import { gradeRun } from './grading.js';
+import { avecLesReglages } from './amelioration.js';
 import { computeRuns } from './projections.js';
 import { uuid, shortId, makeRng } from './ids.js';
 import { direQuOnVoit, oublierLEcran } from './ecran.js';
@@ -2847,6 +2848,19 @@ export class Runner {
             && this.policy.mode !== 'evaluation' && rang >= 0
             && !(step && step.exercise && step.exercise.epreuve);
 
+        // L'ÉTAPE RATÉE N'AVAIT QU'UNE PORTE : « Réessayer » — remarque 253.
+        //
+        // MESURÉ avec une sonde qui se trompe à deux questions sur cinq :
+        // cinquante questions plus tard, elle n'avait toujours pas vu son
+        // bilan. L'élève qui rate est celui qui a le plus besoin de ses points
+        // faibles, du cours et de la feuille, et c'était le seul à ne jamais y
+        // arriver — il fermait par la croix, et rien ne s'affichait.
+        //
+        // CELA NE VALIDE RIEN : l'étape reste à faire, le parcours attend dans
+        // « Mon parcours ». Pas en évaluation, qui ne rejoue pas ses étapes, ni
+        // dans un essai ou une boîte, qui n'écrivent rien et n'ont pas de bilan.
+        const peutVoirSonBilan = !passed && !this.sansTrace && this.policy.mode !== 'evaluation';
+
         this.canvas.innerHTML = `
             <div class="run-screen">
                 <div class="run-screen-icon" aria-hidden="true">${icon}</div>
@@ -2858,6 +2872,9 @@ export class Runner {
                 ${peutRefaire ? `<button id="btn-run-refaire" type="button"
                     class="btn-toggle glass-btn run-screen-btn run-screen-btn--doux"
                     >Refaire pour m'améliorer</button>` : ''}
+                ${peutVoirSonBilan ? `<button id="btn-run-bilan" type="button"
+                    class="btn-toggle glass-btn run-screen-btn run-screen-btn--doux"
+                    >M'arrêter là et voir mon bilan</button>` : ''}
             </div>`;
 
         document.getElementById('btn-run-next').onclick = () => {
@@ -2866,6 +2883,11 @@ export class Runner {
             // est validée, sinon on la rejoue.
             this.runStep();
         };
+
+        const versLeBilan = document.getElementById('btn-run-bilan');
+        if (versLeBilan) versLeBilan.onclick = () => this.finish(true, {
+            bilanQuandMeme: 'Voici où tu en es. Ton parcours n\'est pas fini : tu pourras le reprendre.'
+        });
 
         const refaire = document.getElementById('btn-run-refaire');
         if (refaire) refaire.onclick = () => {
@@ -3131,7 +3153,7 @@ export class Runner {
         // Le bilan est recalculé depuis le journal, pas depuis des compteurs
         // internes : c'est exactement ce que verra le professeur.
         const run = computeRuns(journal.all()).find(r => r.runId === this.runId);
-        const bilan = gradeRun(run, this.policy);
+        const bilan = avecLesReglages(gradeRun(run, this.policy), this.steps);
 
         document.dispatchEvent(new CustomEvent('sequence_completed', {
             detail: {

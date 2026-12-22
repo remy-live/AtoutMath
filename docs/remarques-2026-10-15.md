@@ -17395,3 +17395,31 @@ Mesuré :
 - **Dans le navigateur** : une copie rendue avec « 18 cm2 », « 12 cm » et « 80° » (tools/sondeUniteAutomatismes.mjs) ; une boîte avec deux Pythagore et deux sudokus, à 1280 et à 390 px (tools/sondeBoiteDoublons.mjs). 0 erreur, 0 fenêtre native.
 
 Épreuves : six dans tests/uniteEcrite.test.mjs, trois de plus dans tests/boite.test.mjs.
+
+## 253. L'élève venu par un code : son bilan, sa feuille, ses exercices — 22 décembre
+
+> « Est ce qu a la fin d un parcours dont on donne le code et même si du coup rien n est enregistré l élève peut quand même avoir un bilan ses points forts faibles et même un poly pour travailler ou a nouveau des exercices pour qu il puisse s âmeliorer »
+
+**Mesuré d'abord**, en jouant comme un élève sans compte qui ouvre un lien. Le bilan et « M'améliorer » existaient déjà, faits sur l'appareil. Quatre choses n'allaient pas :
+- **aucune feuille** : les feuilles de reprise ne se fabriquaient que chez le professeur ;
+- **l'élève qui rate une étape n'arrivait jamais à son bilan** : l'écran « Presque… » n'offrait que « Réessayer ». Cinquante questions plus tard, la sonde n'avait toujours rien vu ;
+- **« M'améliorer » jetait les réglages du professeur** : des additions dont tu avais choisi les nombres, et la révision ouvrait l'exercice du catalogue ;
+- **à 8 sur 10**, le bilan écrivait « Quelques points restent à consolider » sans rien proposer.
+
+**Ce que l'élève trouve maintenant à la fin**, avec ou sans compte, avec ou sans internet :
+- deux listes, **« À travailler »** et **« Tes points forts »**. En face de ce qui est à travailler, **« Voir le cours »** ouvre les images de la notion, quand elle en a ;
+- **« M'améliorer »** : la question ratée est reposée avec les réglages de la séance et à sa marche, puis une semblable de la même marche ;
+- **« Ma feuille — à imprimer »** : un PDF avec, pour trois notions au plus, la règle à retenir, le rappel de son erreur et des questions neuves. Le corrigé est sur une page à part. La feuille fait deux pages au plus, sans compter le corrigé ;
+- après une étape ratée, **« M'arrêter là et voir mon bilan »**. L'étape n'est pas validée : le parcours l'attend. Pas en évaluation.
+
+Un sans-faute ne propose toujours rien. Une notion dont aucun exercice ne s'imprime n'a pas de feuille.
+
+**Rien n'est envoyé** : le professeur ne voit pas ces résultats. Le bilan reste sur l'appareil, dans « Mon parcours », tant qu'on n'efface pas le navigateur.
+
+Au passage, sur les feuilles de reprise de la classe : les fractions du rappel « La fois d'avant » s'écrivent en colonnes, et « Le reste est acquis » ne se dit plus quand il reste d'autres notions fragiles.
+
+Mesuré :
+- **344 exercices du catalogue, un par un** : 289 donnent une feuille, sans erreur, en deux pages au plus (quatre avec le corrigé). Avant cette limite, vingt-six en faisaient cinq à douze. Les 55 autres sont des jeux sans notion, ou des notions sans exercice imprimable (« Nommer les solides », « Droites » de seconde) ;
+- **tools/sondeFinSansCompte.mjs**, à 1000 et à 390 px, dont une fois réseau coupé pour de bon : 0 erreur, 0 fenêtre native.
+
+Épreuves : douze dans tests/finSansCompte.test.mjs, neuf défauts remis un par un et vus tomber.

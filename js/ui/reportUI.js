@@ -20,7 +20,9 @@ import { porteHtml as porteDuBac } from './bacASable.js';
 // `amelioration.js` ne connaît que le catalogue : il est léger et il répond
 // tout de suite, ce qu'il faut pour peindre un libellé. `remediation.js`, lui,
 // monte un meneur — il attend le clic.
-import { ilYAQuoiAmeliorer } from '../core/amelioration.js';
+import {
+    ilYAQuoiAmeliorer, feuillePourSAmeliorer, competencesATravailler, competencesSues, exerciceVu
+} from '../core/amelioration.js';
 
 /**
  * @param {string} [opts.enTete] une phrase posée AU-DESSUS du bilan, quand il
@@ -48,10 +50,11 @@ export function showRunReport(bilan, { onClose, enTete = '' } = {}) {
     try { porte = porteDuBac(); } catch (e) { /* jamais au détriment du bilan */ }
 
     modal.innerHTML = `<div class="glass-panel modal-panel-md report-panel">${
-        enTete ? `<p class="report-entete">${escapeHtml(enTete)}</p>` : ''}${reportHtml(bilan)}
+        enTete ? `<p class="report-entete">${escapeHtml(enTete)}</p>` : ''}${reportHtml(bilan, { enCours: !!enTete })}
         ${porte ? `<div class="report-bac">${porte}</div>` : ''}
         <div class="modal-actions-center report-actions">
             ${boutonAmeliorer(bilan)}
+            ${boutonFeuille(bilan)}
             <button id="btn-report-close" class="btn-toggle glass-btn primary active report-close-btn">Terminer</button>
         </div>
     </div>`;
@@ -106,7 +109,80 @@ export function showRunReport(bilan, { onClose, enTete = '' } = {}) {
     }
 
     brancherAmeliorer(modal, bilan, onClose);
+    brancherLaFeuille(modal, bilan);
+    poserLesCours(modal, bilan);
     return modal;
+}
+
+/**
+ * « MA FEUILLE — À IMPRIMER » — remarque 253.
+ *
+ * RÉMY : « Est-ce qu'à la fin d'un parcours dont on donne le code, et même si
+ * du coup rien n'est enregistré, l'élève peut quand même avoir un bilan, ses
+ * points forts, faibles et même un poly pour travailler, ou à nouveau des
+ * exercices pour qu'il puisse s'améliorer ? »
+ *
+ * LE BILAN ET LES EXERCICES EXISTAIENT, LA FEUILLE NON : les feuilles de
+ * reprise ne se fabriquaient que chez le professeur, donc jamais pour un élève
+ * venu par un code, que personne ne suit. Elle se fait ICI, sur l'appareil,
+ * depuis le bilan qu'il a sous les yeux : sans compte, sans serveur, sans
+ * réseau.
+ */
+function boutonFeuille(bilan) {
+    let fiche = null;
+    try { fiche = feuillePourSAmeliorer(bilan); } catch (e) { fiche = null; }
+    if (!fiche) return '';
+    return `<button type="button" class="btn-toggle glass-btn active report-ameliorer-btn"
+        data-feuille title="Un PDF à imprimer : la règle à retenir, des questions
+sur ce que tu as raté, et le corrigé sur une page à part"
+        >Ma feuille <span class="report-ameliorer-quoi">à imprimer</span></button>`;
+}
+
+function brancherLaFeuille(root, bilan) {
+    const btn = root.querySelector('[data-feuille]');
+    if (!btn) return;
+    btn.onclick = async (e) => {
+        e.stopPropagation();
+        // LE BILAN RESTE OUVERT : la feuille se télécharge, et l'élève peut
+        // encore cliquer « M'améliorer ».
+        btn.disabled = true;
+        const [{ telechargerLesReprises }, { showToast }] = await Promise.all([
+            import('./fichesDeReprise.js'), import('./modal.js')
+        ]).catch(() => [{}, {}]);
+        try {
+            const r = await telechargerLesReprises([feuillePourSAmeliorer(bilan)],
+                { fichier: 'ma-feuille-pour-m-ameliorer' });
+            if (!r.feuilles) throw new Error('feuille vide');
+            showToast('Ta feuille est prête : elle est dans tes téléchargements.', 'success');
+        } catch (err) {
+            console.error('[ma feuille]', err);
+            const { showAlert } = await import('./modal.js');
+            showAlert('La feuille n’a pas pu se faire. Réessaie dans un instant.');
+        }
+        btn.disabled = false;
+    };
+}
+
+/**
+ * « LE COURS » EN FACE DE CE QUI EST À TRAVAILLER, quand la notion a son
+ * diaporama. Il vient APRÈS le bilan, à la demande : les dessins des notions
+ * pèsent, et le bilan n'a pas à les attendre.
+ */
+async function poserLesCours(root, bilan) {
+    const places = [...root.querySelectorAll('[data-cours]')];
+    if (!places.length) return;
+    try {
+        const { diaporamaPour } = await import('../core/diaporama.js');
+        for (const p of places) {
+            const d = diaporamaPour(exerciceVu(bilan, p.dataset.cours));
+            if (!d) continue;
+            p.hidden = false;
+            p.onclick = async (e) => {
+                e.stopPropagation();
+                (await import('./diaporamaUI.js')).ouvrirDiaporama(d);
+            };
+        }
+    } catch (e) { /* le bilan se passe du cours */ }
 }
 
 /**
@@ -193,7 +269,7 @@ function nomsDesNotions(bilan) {
     return phrase ? `<p class="report-notions">${escapeHtml(phrase)}</p>` : '';
 }
 
-export function reportHtml(bilan, { compact = false } = {}) {
+export function reportHtml(bilan, { compact = false, enCours = false } = {}) {
     // LE POURCENTAGE SE RETROUVE À PARTIR DES TUILES QU'IL SURMONTE. C'était
     // une moyenne des étapes que l'écran ne disait nulle part : « 65 % » au-
     // dessus de « 16 questions · 14 réussies · 11 du 1er coup », ce qu'aucun
@@ -229,10 +305,12 @@ export function reportHtml(bilan, { compact = false } = {}) {
     const calcul = (bilan.calcul && (bilan.afficherCalcul || compact === 'teacher'))
         ? calculHtml(bilan.calcul) : '';
 
-    const competences = bilan.parCompetence.length ? `
-        <h4 class="report-section-title">Bilan par compétence</h4>
-        <ul class="report-skill-list">
-            ${bilan.parCompetence.map(c => {
+    // EN DEUX PAQUETS, ET NON EN UNE LISTE — remarque 253. Rémy : « ses points
+    // forts, faibles ». Les barres étaient les mêmes, mais c'était à l'élève
+    // d'y lire ce qu'il sait et ce qu'il lui reste. Le partage est celui des
+    // deux boutons du bas (core/amelioration.js) : « À travailler » liste
+    // exactement ce qu'ils font travailler.
+    const ligneDe = (c, cours) => {
         const p = Math.round(c.taux * 100);
         return `<li class="report-skill">
                     <div class="report-skill-head">
@@ -240,14 +318,19 @@ export function reportHtml(bilan, { compact = false } = {}) {
                         <span class="report-skill-level" style="color:${c.niveau.color}">${c.niveau.label}</span>
                     </div>
                     <div class="report-skill-bar"><div style="width:${p}%; background:${c.niveau.color}"></div></div>
-                    <div class="report-skill-sub">${c.reussies}/${c.questions} question${c.questions > 1 ? 's' : ''}</div>
+                    <div class="report-skill-sub">${duPremierCoup(c)}${cours
+        ? `<button type="button" class="report-cours-btn" data-cours="${escapeHtml(c.skillId)}" hidden>Voir le cours</button>` : ''}</div>
                 </li>`;
-    }).join('')}
-        </ul>` : '';
+    };
+    const paquet = (titre, liste, cours) => (liste.length ? `
+        <h4 class="report-section-title">${titre}</h4>
+        <ul class="report-skill-list">${liste.map(c => ligneDe(c, cours)).join('')}</ul>` : '');
+    const competences = paquet('À travailler', competencesATravailler(bilan), true)
+        + paquet('Tes points forts', competencesSues(bilan), false);
 
     const rates = bilan.aRetravailler.filter(q => !q.resolue);
     const retravailler = (!compact && rates.length) ? `
-        <h4 class="report-section-title">À retravailler</h4>
+        <h4 class="report-section-title">Les questions à revoir</h4>
         <ul class="report-miss-list">
             ${rates.slice(0, 8).map(q => `
                 <li class="report-miss">
@@ -264,7 +347,7 @@ export function reportHtml(bilan, { compact = false } = {}) {
     // rattrapé au second essai en sortant avec une compétence à 60 %.
 
     return `
-        <h2 class="report-title">${bilan.mode === 'evaluation' ? 'Évaluation terminée' : 'Parcours terminé'}</h2>
+        <h2 class="report-title">${titreDuBilan(bilan, enCours)}</h2>
         ${bilan.pathName ? `<p class="report-subtitle">${escapeHtml(bilan.pathName)}</p>` : ''}
         ${noteBlock}
         <p class="report-appreciation">${appreciation(bilan)}</p>
@@ -342,6 +425,28 @@ function nb(value) {
 // les mêmes questions.
 function statTile(label, value) {
     return `<div class="report-stat"><div class="report-stat-value">${value}</div><div class="report-stat-label">${label}</div></div>`;
+}
+
+/** « Parcours terminé » sous « ton parcours n'est pas fini » se contredisait. */
+function titreDuBilan(bilan, enCours) {
+    if (bilan.mode === 'evaluation') return 'Évaluation terminée';
+    return enCours ? 'Ton bilan' : 'Parcours terminé';
+}
+
+/**
+ * CE QUI EST ÉCRIT SOUS LA BARRE EST CE QUE LA BARRE MONTRE.
+ *
+ * MESURÉ : une barre à 40 %, « En cours d'acquisition », et dessous « 5/5
+ * questions » — toutes finies justes, mais trois au second essai. La barre
+ * compte le premier coup ; la ligne le dit donc aussi, et garde l'autre compte
+ * quand il apprend quelque chose.
+ */
+function duPremierCoup(c) {
+    const s = c.questions > 1 ? 's' : '';
+    const premier = Math.round(Number(c.premierEssai ?? c.credit) || 0);
+    const reprises = c.reussies - premier;
+    return `${premier} sur ${c.questions} question${s} du premier coup`
+        + (reprises > 0 ? `, ${reprises} après une erreur` : '');
 }
 
 function labelForRule(rule) {

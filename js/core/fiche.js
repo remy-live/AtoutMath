@@ -274,6 +274,31 @@ export function porteUneFraction(...textes) {
     return textes.some(t => RE_FRACTION().test(String(t ?? '')));
 }
 
+/**
+ * OÙ TOMBE CHAQUE LIGNE D'UNE CONSIGNE, et la hauteur que le tout occupe.
+ *
+ * RÉMY : « je ne veux que des fractions en colonnes ». Les consignes des
+ * exercices n'en portent pas ; la règle « À retenir » et le rappel « La fois
+ * d'avant » de la feuille de reprise, si — et ils les imprimaient à plat, vu sur
+ * la feuille de « Multiplier des Fractions ». `enColonnes` le demande : une
+ * ligne qui porte une fraction prend alors la place de ses deux étages.
+ *
+ * Sans lui, `ys` est absent et la consigne s'écrit comme avant.
+ */
+export function placerConsigne(lignes, taille, enColonnes) {
+    const pas = taille * 1.45;
+    if (!enColonnes) return { h: lignes.length * pas };
+    let y = 0;
+    const ys = lignes.map((l) => {
+        const etages = porteUneFraction(l);
+        if (etages) y += taille * 0.35;
+        const ici = y;
+        y += pas + (etages ? taille * 0.6 : 0);
+        return ici;
+    });
+    return { ys, h: y };
+}
+
 /** L'emplacement du trou dans une ligne déjà composée, ou null. */
 export function trouDe(ligne) {
     const m = / {3,}/.exec(ligne || '');
@@ -1344,7 +1369,8 @@ export function composerBlocs(exos, opts, mesurer) {
             const consigneLignes = exo.consigne
                 ? couperEnLignes(exo.consigne, zone.w - 2, o.tailleConsigne, mesurer)
                 : [];
-            const enteteH = o.bandeauH + consigneLignes.length * (o.tailleConsigne * 1.45) + o.apresBandeau;
+            const placeConsigne = placerConsigne(consigneLignes, o.tailleConsigne, exo.consigneEnColonnes);
+            const enteteH = o.bandeauH + placeConsigne.h + o.apresBandeau;
             // UN BLOC « PLEIN » PREND CE QUI RESTE, ET CELA NE SE DÉDUIT PAS
             // D'UNE PROPORTION.
             //
@@ -1401,8 +1427,8 @@ export function composerBlocs(exos, opts, mesurer) {
                 // L'IDENTIFIANT SUIT LA CONSIGNE : c'est lui qui permet à
                 // l'aperçu de la rendre modifiable d'un clic, comme le titre
                 // et les questions.
-                page.items.push({ type: 'consigne', id: exo.id ?? null, lignes: consigneLignes, x: zone.x, y, w: zone.w - 2 });
-                y += consigneLignes.length * (o.tailleConsigne * 1.45);
+                page.items.push({ type: 'consigne', id: exo.id ?? null, lignes: consigneLignes, ys: placeConsigne.ys, x: zone.x, y, w: zone.w - 2 });
+                y += placeConsigne.h;
             }
             y += o.apresBandeau;
 
@@ -1821,7 +1847,8 @@ export function composerBlocs(exos, opts, mesurer) {
         const consigneLignes = exo.consigne
             ? couperEnLignes(exo.consigne, zone.w - 2, o.tailleConsigne, mesurer)
             : [];
-        const enteteH = o.bandeauH + consigneLignes.length * (o.tailleConsigne * 1.45) + o.apresBandeau;
+        const placeConsigne = placerConsigne(consigneLignes, o.tailleConsigne, exo.consigneEnColonnes);
+        const enteteH = o.bandeauH + placeConsigne.h + o.apresBandeau;
 
         // L'exercice commence-t-il sur cette page ? Il faut le bandeau, la
         // consigne et au moins la première rangée — un bandeau seul en bas de
@@ -1860,8 +1887,8 @@ export function composerBlocs(exos, opts, mesurer) {
                 // L'IDENTIFIANT SUIT LA CONSIGNE : c'est lui qui permet à
                 // l'aperçu de la rendre modifiable d'un clic, comme le titre
                 // et les questions.
-                page.items.push({ type: 'consigne', id: exo.id ?? null, lignes: consigneLignes, x: zone.x, y, w: zone.w - 2 });
-                y += consigneLignes.length * (o.tailleConsigne * 1.45);
+                page.items.push({ type: 'consigne', id: exo.id ?? null, lignes: consigneLignes, ys: placeConsigne.ys, x: zone.x, y, w: zone.w - 2 });
+                y += placeConsigne.h;
             }
             y += o.apresBandeau;
         };

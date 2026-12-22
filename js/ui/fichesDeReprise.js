@@ -27,11 +27,12 @@
 // d'impression aurait voulu dire corriger deux fois chaque défaut de mise en
 // page, et n'en corriger qu'un la fois où l'on oublie.
 
-import { composerBlocs, composerSolutions, pageDe } from '../core/fiche.js';
+import { composerBlocs, composerSolutions, couperEnLignes, pageDe, placerConsigne, porteUneFraction } from '../core/fiche.js';
 import { entetePdf, hauteurEntete1, mesureur, pdfItems, pdfSolutions, pourPdf, teindreDoc } from './ficheRendu.js';
 import { phraseDeReprise } from '../core/reprise.js';
 import { analyserParcours, blocsSimples } from './printParcours.js';
 import { chargerJsPDF } from './printSheet.js';
+import { diaporamaPour } from '../core/diaporama.js';
 
 /** Les réglages de mise en page d'une feuille de reprise. */
 const OPTIONS = {
@@ -54,7 +55,7 @@ const OPTIONS = {
  * dès que la phrase fait trois lignes — et elle en fait trois dès trois
  * notions.
  */
-function consigneDeLaFeuille(notionsPresentes) {
+function consigneDeLaFeuille(notionsPresentes, dit = {}) {
     // LA PHRASE DIT CE QUE LA FEUILLE PORTE, PAS CE QU'ON AVAIT PRÉVU.
     //
     // MESURÉ sur la feuille de Louis : l'en-tête annonçait « Aire d'un
@@ -70,7 +71,7 @@ function consigneDeLaFeuille(notionsPresentes) {
     // questions. Le rappel de l'erreur y a d'abord été mis, et la fin était
     // coupée net : « au lieu de 48 m² — 6 », puis rien. Il est descendu là où
     // il sert, juste au-dessus des questions qui le concernent.
-    return phraseDeReprise(notionsPresentes.map(nom => ({ nom })));
+    return phraseDeReprise(notionsPresentes.map(nom => ({ nom })), dit);
 }
 
 /**
@@ -93,7 +94,53 @@ function poserLeRappel(exos, fiche) {
     const rappel = `La fois d'avant : « ${e.question} », tu avais répondu `
         + `${e.donne} au lieu de ${e.attendu}${fois}.`
         + (e.meprise ? ` ${e.meprise}` : '');
-    cible.consigne = `${rappel} ${cible.consigne || ''}`.trim();
+    cible.consigne = `${rappel}${fiche.cours ? '\n' : ' '}${cible.consigne || ''}`.trim();
+}
+
+/**
+ * « À RETENIR », AU-DESSUS DES QUESTIONS — remarque 253.
+ *
+ * RÉMY : « et même un poly pour travailler ». L'élève qui imprime sa feuille
+ * chez lui n'a personne à qui demander la règle : on l'écrit au-dessus des
+ * questions. C'est le champ `retenir` du diaporama de la notion, la même phrase
+ * que sur le polycopié de cours. Un exercice sans diaporama n'a pas de règle
+ * écrite : la feuille passe directement aux questions.
+ *
+ * SUR LA FEUILLE D'UN ÉLÈVE SEULEMENT (`cours`) : celles de la classe, que Rémy
+ * a validées, restent comme elles sont.
+ */
+function poserLeCours(exos, papier) {
+    for (const x of exos) {
+        const e = papier[Number(String(x.id).split('-').pop())];
+        const d = e && e.exercise
+            ? diaporamaPour({ ...e.exercise, params: e.params }) : null;
+        if (!d || !d.retenir) continue;
+        // UN CALCUL NE SE COUPE PAS EN FIN DE LIGNE : « … × 3/4 », puis « = 3/8 »
+        // seul à la ligne — vu sur la feuille. Les espaces du calcul deviennent
+        // insécables, le reste de la phrase coule.
+        x.regle = `À retenir : ${d.retenir.replace(/(\d+\/\d+) ([×÷+−=]) /g, '$1\u00A0$2\u00A0')}`;
+        x.consigne = `${x.regle}\n${x.consigne || ''}`.trim();
+    }
+}
+
+/**
+ * LE FOND DE LA RÈGLE, posé AVANT le texte : un aplat clair et un filet à
+ * gauche, comme l'encadré « À retenir » du polycopié de cours. Sans lui, la
+ * règle, le rappel de l'erreur et la consigne se suivaient en italique gris,
+ * et l'on ne voyait pas laquelle des trois apprendre.
+ */
+function soulignerLesRegles(pdf, page, exos, opts, mesure) {
+    const t = opts.tailleConsigne;
+    for (const it of page.items) {
+        if (it.type !== 'consigne') continue;
+        const x = exos.find(e => e.id === it.id);
+        if (!x || !x.regle) continue;
+        const h = placerConsigne(couperEnLignes(x.regle, it.w, t, mesure), t, x.consigneEnColonnes).h;
+        pdf.setFillColor(238, 242, 255);
+        pdf.rect(it.x, it.y + 0.4, it.w + 2, h, 'F');
+        pdf.setFillColor(79, 70, 229);
+        pdf.rect(it.x - 0.6, it.y + 0.4, 0.8, h, 'F');
+    }
 }
 
 /**
@@ -180,12 +227,12 @@ function bandeauDetachable(pdf, page, reponses, fiche, mesure, avecGrilles) {
 }
 
 /**
- * UNE FEUILLE D'ÉLÈVE, posée dans le document en cours.
+ * UNE FEUILLE D'ÉLÈVE, composée — `poserUneFeuille`, plus bas, la dessine.
  *
  * Rend les questions tirées — la pile du professeur s'en sert pour écrire le
  * corrigé, et elle doit porter EXACTEMENT les mêmes.
  */
-function poserUneFeuille(pdf, fiche, mesure, o) {
+function composerUneFeuille(fiche, mesure) {
     // `hydratePath` donne à chaque étape son exercice et ses réglages ; c'est
     // le même chemin que n'importe quelle feuille, et c'est voulu.
     const chemin = { name: fiche.nom, version: 2, policy: {}, steps: fiche.steps };
@@ -206,7 +253,11 @@ function poserUneFeuille(pdf, fiche, mesure, o) {
     // LES NOTIONS RÉELLEMENT POSÉES, dans l'ordre de la feuille.
     const presentes = exos.map(x => x.notion).filter(Boolean);
     poserLeRappel(exos, fiche);
-    const consigne = consigneDeLaFeuille(presentes);
+    if (fiche.cours) poserLeCours(exos, papier);
+    // AUCUNE FRACTION À PLAT, ni dans la règle, ni dans le rappel de l'erreur.
+    for (const x of exos) x.consigneEnColonnes = porteUneFraction(x.consigne);
+    const consigne = consigneDeLaFeuille(presentes,
+        { autres: fiche.autres, resteAcquis: fiche.resteAcquis !== false });
     const page0 = pageDe('portrait');
     // ON RÉSERVE LA HAUTEUR QUE L'EN-TÊTE PRENDRA VRAIMENT. Sans cela, la
     // consigne est écrite sur UNE ligne et sort de la page par la droite —
@@ -216,7 +267,33 @@ function poserUneFeuille(pdf, fiche, mesure, o) {
     const entete = { titre: fiche.nom, champs: ['nom', 'date'], consigne, mesurer: mesure };
     const opts = { ...OPTIONS, page: page0, entete,
         enteteH1: hauteurEntete1(page0, false, entete) };
-    const mise = composerBlocs(exos, opts, mesure);
+    return { mise: composerBlocs(exos, opts, mesure), exos, toutes, opts };
+}
+
+/**
+ * LA FEUILLE D'UN ÉLÈVE NE DÉPASSE PAS `pagesMax` PAGES — remarque 253.
+ *
+ * MESURÉ sur les 344 exercices du catalogue, un par un : vingt-six en
+ * faisaient cinq à douze pages, corrigé compris, parce que leurs questions portent chacune une
+ * grande figure (un axe à graduer, un plateau). Personne n'imprime douze pages
+ * pour une notion : on retire des questions jusqu'à ce que cela tienne.
+ */
+function composerDansLaPlace(fiche, mesure) {
+    let f = fiche;
+    let c = composerUneFeuille(f, mesure);
+    while (c && fiche.pagesMax && c.mise.pages.length > fiche.pagesMax
+        && f.steps.some(s => s.nbItems > 1)) {
+        f = { ...f, steps: f.steps.map(s => ({ ...s, nbItems: Math.max(1, Math.floor(s.nbItems / 2)) })) };
+        c = composerUneFeuille(f, mesure);
+    }
+    return c;
+}
+
+/** Et la pose, dans le document en cours. */
+function poserUneFeuille(pdf, fiche, mesure, o) {
+    const c = composerDansLaPlace(fiche, mesure);
+    if (!c) return null;
+    const { mise, exos, toutes, opts } = c;
     const page = mise.page || pageDe('portrait');
     mise.pages.forEach((p, i) => {
         if (!o.premiere || i) pdf.addPage('a4', 'portrait');
@@ -227,6 +304,7 @@ function poserUneFeuille(pdf, fiche, mesure, o) {
             consigne: i === 0 ? opts.entete.consigne : '',
             pagination: mise.pages.length > 1 ? `page ${i + 1}/${mise.pages.length}` : ''
         });
+        soulignerLesRegles(pdf, p, exos, mise.opts, mesure);
         pdfItems(pdf, p, mise.opts);
         // Le bandeau ne va QUE sur la dernière page de cet élève — et
         // seulement s'il y a des réponses à écrire : une feuille de grilles se
@@ -243,7 +321,7 @@ function poserUneFeuille(pdf, fiche, mesure, o) {
 function poserLesCorriges(pdf, faites, mesure) {
     const page0 = pageDe('portrait');
     for (const { fiche, toutes, exos } of faites) {
-        const titre = `Corrigé — ${fiche.eleve}`;
+        const titre = fiche.titreCorrige || `Corrigé — ${fiche.eleve}`;
         // PAS DE « Nom » NI DE « Date » SUR UN CORRIGÉ : c'est la feuille du
         // professeur, il sait de qui elle est — le titre le dit.
         const sansChamps = { champs: [] };
@@ -294,6 +372,7 @@ function poserLesCorriges(pdf, faites, mesure) {
  * @param {string} [o.classe]    le nom de la classe, pour le nom du fichier
  * @param {boolean}[o.detachable] poser le corrigé au bas de chaque feuille
  * @param {boolean}[o.corriges]  joindre la pile du professeur (vrai par défaut)
+ * @param {string} [o.fichier]   le nom du fichier, sans « .pdf »
  * @returns {Promise<{feuilles:number, pages:number}>}
  */
 export async function telechargerLesReprises(fiches, o = {}) {
@@ -308,7 +387,7 @@ export async function telechargerLesReprises(fiches, o = {}) {
     }
     if (!faites.length) return { feuilles: 0, pages: 0 };
     if (o.corriges !== false) poserLesCorriges(pdf, faites, mesure);
-    const base = `reprises-${String(o.classe || 'classe').replace(/[^\w-]+/g, '-').toLowerCase()}`;
+    const base = o.fichier || `reprises-${String(o.classe || 'classe').replace(/[^\w-]+/g, '-').toLowerCase()}`;
     pdf.save(`${base}.pdf`);
     return { feuilles: faites.length, pages: pdf.getNumberOfPages() };
 }

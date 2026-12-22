@@ -50,6 +50,13 @@ export const SEUIL = 0.6;
  */
 export function notionsAReprendre(bilan, o = {}) {
     const max = o.max ?? MAX_NOTIONS;
+    return toutesLesNotionsFragiles(bilan, o)
+        .slice(0, max)
+        .map(c => ({ skillId: c.skillId, nom: c.nom, taux: c.taux, essais: c.essais }));
+}
+
+/** Toutes, sans le plafond : pour savoir s'il en reste après les trois premières. */
+function toutesLesNotionsFragiles(bilan, o = {}) {
     const seuil = o.seuil ?? SEUIL;
     const liste = (bilan && bilan.competences) || [];
     return liste
@@ -59,9 +66,7 @@ export function notionsAReprendre(bilan, o = {}) {
         // LA PLUS FRAGILE EN PREMIER. À taux égal, celle qui a été vue le plus
         // souvent : c'est celle sur laquelle l'élève a déjà le plus insisté
         // sans y arriver.
-        .sort((a, b) => (a.taux - b.taux) || (b.essais - a.essais))
-        .slice(0, max)
-        .map(c => ({ skillId: c.skillId, nom: c.nom, taux: c.taux, essais: c.essais }));
+        .sort((a, b) => (a.taux - b.taux) || (b.essais - a.essais));
 }
 
 /**
@@ -93,7 +98,7 @@ export function erreurARappeler(bilan, notions) {
  * liste de ce qu'il lui reste. La différence tient en une proposition, et
  * c'est elle qui décide s'il la fait.
  */
-export function phraseDeReprise(notions) {
+export function phraseDeReprise(notions, { autres = 0, resteAcquis = true } = {}) {
     const noms = notions.map(n => n.nom).filter(Boolean);
     if (!noms.length) return '';
     const liste = noms.length === 1 ? noms[0]
@@ -101,6 +106,12 @@ export function phraseDeReprise(notions) {
     const combien = noms.length === 1 ? 'une seule chose'
         : noms.length === 2 ? 'deux choses, et deux seulement'
             : 'trois choses, et trois seulement';
+    // « LE RESTE EST ACQUIS » SERAIT FAUX quand on n'a gardé que les trois plus
+    // fragiles d'une liste plus longue : on le dit autrement (remarque 253).
+    if (autres > 0) return `Tu commences par ${combien} : ${liste}. Le reste viendra après.`;
+    // ET ON NE LE DIT PAS D'UN PARCOURS QU'IL N'A PAS FINI : l'élève arrêté à la
+    // première étape n'a rien acquis du reste, il ne l'a pas vu.
+    if (!resteAcquis) return `Tu reprends ${combien} : ${liste}.`;
     return `Tu reprends ${combien} : ${liste}. Le reste est acquis — on n'y revient pas.`;
 }
 
@@ -131,13 +142,15 @@ export function parcoursDeReprise(bilan, trouverExo, o = {}) {
         .filter(n => n.exerciseId);
     if (!avecExo.length) return null;
     const parNotion = o.questions ?? QUESTIONS_PAR_NOTION;
+    const autres = toutesLesNotionsFragiles(bilan, o).length - avecExo.length;
     return {
         nom: `Reprise — ${(bilan && bilan.nom) || 'élève'}`,
         eleveId: (bilan && bilan.id) || null,
         eleve: (bilan && bilan.nom) || '',
         notions: avecExo,
         erreur: erreurARappeler(bilan, avecExo),
-        phrase: phraseDeReprise(avecExo),
+        phrase: phraseDeReprise(avecExo, { autres }),
+        autres,
         // `notion` VOYAGE AVEC L'ÉTAPE, et c'est ce qui permet à la feuille de
         // n'annoncer en tête que ce qu'elle porte VRAIMENT. Une étape peut
         // encore tomber en route — un exercice retiré du catalogue, un

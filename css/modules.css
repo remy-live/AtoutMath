@@ -4146,7 +4146,9 @@ html[data-point="plus"] .pt-croix { display: none; }
     margin-inline: auto; text-wrap: balance;
 }
 
-.report-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-bottom: 22px; }
+/* 95 px et non 110 : la quatrième tuile, « Temps », tombait seule sur une
+   seconde rangée et repoussait « À travailler » hors de l'écran. */
+.report-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 12px; margin-bottom: 22px; }
 .report-stat { background: var(--bg-app); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
 .report-stat-value { font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
 .report-stat-label { font-size: .8rem; color: var(--text-muted); }
@@ -4234,9 +4236,22 @@ html[data-point="plus"] .pt-croix { display: none; }
 .report-ameliorer-quoi { font-size: .78rem; font-weight: 600; opacity: .8; }
 .report-close-btn { min-width: 180px; }
 
+/* « VOIR LE COURS », EN FACE DE CE QUI EST À TRAVAILLER (remarque 253). Au bout
+   de la ligne du compte, donc sans décaler les barres d'une ligne à l'autre. */
+.report-skill-sub { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.report-cours-btn {
+    font: inherit; font-weight: 700; color: var(--primary-texte); background: var(--bg-app);
+    border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; min-height: 36px; cursor: pointer;
+}
+.report-cours-btn[hidden] { display: none; }
+@media (hover: hover) { .report-cours-btn:hover { border-color: var(--primary); } }
+
 @media (max-width: 420px) {
-    .report-actions { flex-direction: column; align-items: stretch; gap: 10px; }
+    /* DEUX COLONNES, ET « TERMINER » SUR TOUTE LA LARGEUR : trois boutons
+       empilés mangeaient 190 px, le tiers d'un bilan de téléphone. */
+    .report-actions { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 10px; }
     .report-actions > button { min-width: 0; width: 100%; }
+    .report-actions > .report-close-btn, .report-actions > .report-ameliorer-btn:first-child:nth-last-child(2) { grid-column: 1 / -1; }
 }
 
 /* --- Profil : compétences, erreurs, badges ----------------- */

@@ -74,7 +74,7 @@ test('LA PHRASE SE POSE AU-DESSUS DES CHIFFRES, ET ELLE EST ÉCHAPPÉE', () => {
     // Avant les tuiles, sinon elle explique après coup un « 3 questions,
     // 2 réussies » déjà lu comme un échec.
     assert.match(UI, /export function showRunReport\(bilan, \{ onClose, enTete = '' \} = \{\}\)/);
-    assert.match(UI, /enTete \? `<p class="report-entete">\$\{escapeHtml\(enTete\)\}<\/p>` : ''\}\$\{reportHtml\(bilan\)\}/);
+    assert.match(UI, /enTete \? `<p class="report-entete">\$\{escapeHtml\(enTete\)\}<\/p>` : ''\}\$\{reportHtml\(bilan, \{ enCours: !!enTete \}\)\}/);
     assert.match(lire('css/components.css'), /\.report-entete \{/);
 });
 
@@ -82,8 +82,10 @@ test('LA PHRASE SE POSE AU-DESSUS DES CHIFFRES, ET ELLE EST ÉCHAPPÉE', () => {
 
 test('LE BILAN DIT CE QUI EST RÉUSSI ET CE QUI EST À REVOIR', () => {
     // La réponse à la question de Rémy : oui, et depuis longtemps.
-    assert.match(UI, /Bilan par compétence/);
-    assert.match(UI, /À retravailler/);
+    // En deux listes depuis la remarque 253, et non plus en une.
+    assert.match(UI, /paquet\('À travailler', competencesATravailler\(bilan\), true\)/);
+    assert.match(UI, /paquet\('Tes points forts', competencesSues\(bilan\), false\)/);
+    assert.match(UI, /Les questions à revoir/);
     assert.match(UI, /Rejouer ces questions/);
 });
 

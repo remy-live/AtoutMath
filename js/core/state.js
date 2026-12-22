@@ -380,6 +380,8 @@ export const state = {
             ...(a.parElimination ? { parElimination: true } : {}),
             // LA FORME VUE — voir itemSession.submit (remarque 153).
             ...(a.forme ? { forme: String(a.forme) } : {}),
+            // SA PLACE DANS LA SÉRIE — [rang, total], voir itemSession.next.
+            ...(Array.isArray(a.place) ? { place: a.place } : {}),
             // UNE ERREUR DE MÉMOIRE (une paire du Memory retournée à
             // l'aveugle) : au journal, mais ni au carnet, ni à la maîtrise, ni
             // à la note. Voir math_memory.js.

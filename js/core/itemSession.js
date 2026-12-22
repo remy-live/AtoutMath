@@ -84,6 +84,10 @@ export class ItemSession {
         // autre marche, donc une autre question. Ne vaut que pour la question
         // à graine imposée, comme `forceSeed`.
         this.rejeu = (cfg.rejeu && this.forceSeed) ? cfg.rejeu : null;
+        // ET LA QUESTION « SEMBLABLE » QUI SUIT RESTE SUR LA MÊME MARCHE
+        // (`suite`, remarque 253) : l'élève a raté la marche 6, on ne lui
+        // repose pas une question de la 1.
+        this.placeFixe = (this.rejeu && this.rejeu.suite) ? this.rejeu : null;
         this.preferredKind = cfg.preferredKind || null;
         // Le nombre de questions prévu pour l'étape, quand on le connaît. La
         // session ne l'utilise pas elle-même — c'est le Runner qui arrête —,
@@ -295,6 +299,12 @@ export class ItemSession {
             const autre = this._autreQueLaPrecedente(rang);
             if (autre) ({ seed, item } = autre);
         }
+        // LA PLACE DE CETTE QUESTION DANS SA SÉRIE — remarque 253. Elle part
+        // avec la réponse : c'est ce qui permet à « M'améliorer » de reposer LA
+        // question ratée. Avec la graine seule, un exercice à marches la
+        // retirait au rang 0, donc sur la première marche.
+        const fixe = (forcee && this.rejeu) || this.placeFixe;
+        this.place = fixe ? [fixe.index, fixe.total || null] : [rang, this.nbItems || null];
         if (rejeuPose) this.rejeu = null;
         this.history.push(seed);
         const clefPosee = this._clefDe(item);
@@ -383,7 +393,7 @@ export class ItemSession {
             // où l'on en est, sinon il repose éternellement la première.
             // `history` contient déjà la graine de la question en cours, et
             // `depuis` dit à quel rang on est entré — voir le constructeur.
-            index: rejeu ? rejeu.index : rang,
+            index: (rejeu || this.placeFixe) ? (rejeu || this.placeFixe).index : rang,
             // ET COMBIEN IL Y EN AURA EN TOUT, quand on le sait.
             //
             // Rémy, sur le réglage des progressions : « le nombre de questions
@@ -393,7 +403,7 @@ export class ItemSession {
             // marches. En lui donnant le TOTAL, les marches peuvent se le
             // partager, et c'est le professeur qui règle la longueur. Voir
             // core/progression.js.
-            total: rejeu ? rejeu.total : (this.nbItems || null),
+            total: (rejeu || this.placeFixe) ? (rejeu || this.placeFixe).total : (this.nbItems || null),
             // Certains générateurs posent une question différente selon ce que
             // l'activité sait afficher (placer un point vs lire ses coordonnées).
             preferredKind: (rejeu && rejeu.preferredKind) || this.preferredKind,
@@ -629,6 +639,7 @@ export class ItemSession {
                 // relire une séance sur la grille qui l'a réglée ; le serveur
                 // gardait juste ou faux, pas la forme. Absente ailleurs.
                 ...(this.formeVue ? { forme: String(this.formeVue) } : {}),
+                ...(this.place ? { place: this.place } : {}),
                 // LE THÈME D'UNE QUESTION D'AUTOMATISMES. Toutes portent le même
                 // exercice, « Épreuve d'Automatismes » : sans le thème, le bilan
                 // ne saurait pas dire que la classe tient les fractions et rate

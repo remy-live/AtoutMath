@@ -2673,6 +2673,13 @@ export function pdfItems(pdf, page, o) {
             pdf.setFontSize(o.tailleConsigne * 2.83);
             pdf.setTextColor(...ENCRE.gris);
             it.lignes.forEach((ligne, i) => {
+                // DES FRACTIONS EN COLONNE (voir `placerConsigne`) : la même
+                // plume que les questions, à la taille de la consigne.
+                if (it.ys) {
+                    dessinerLigne(pdf, ligne, it.x + 1, it.y + o.tailleConsigne + it.ys[i],
+                        { ...o, taille: o.tailleConsigne }, true);
+                    return;
+                }
                 texteRiche(pdf, ligne, it.x + 1,
                     it.y + o.tailleConsigne + i * o.tailleConsigne * 1.45, o.tailleConsigne);
             });

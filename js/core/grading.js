@@ -50,6 +50,9 @@ export function gradeRun(run, policyOverride = null) {
                 // exercice d'origine et son rejeu. C'est là qu'on la retravaille.
                 origine: (a.automatisme && a.automatisme.exercice)
                     ? { exerciseId: a.automatisme.exercice, rejeu: a.automatisme.rejeu || null } : null,
+                // SA PLACE DANS LA SÉRIE, [rang, total] : il en faut une pour
+                // reposer la même question quand l'exercice a des marches.
+                place: Array.isArray(a.place) ? a.place : null,
                 questionText: a.questionText || '', expected: a.expected,
                 tries: 0, hintsUsed: 0, solved: false, firstTry: false,
                 msElapsed: 0, given: a.given, misconception: null,
@@ -200,12 +203,13 @@ export function gradeRun(run, policyOverride = null) {
     for (const it of tousLesItems) {
         if (!it.skillId) continue;
         if (!bySkill.has(it.skillId)) {
-            bySkill.set(it.skillId, { skillId: it.skillId, label: skillLabel(it.skillId), questions: 0, credit: 0, reussies: 0 });
+            bySkill.set(it.skillId, { skillId: it.skillId, label: skillLabel(it.skillId), questions: 0, credit: 0, reussies: 0, premierEssai: 0 });
         }
         const s = bySkill.get(it.skillId);
         s.questions++;
         s.credit += creditOf(it);
         if (it.solved) s.reussies++;
+        if (it.firstTry) s.premierEssai++;
     }
     const parCompetence = [...bySkill.values()].map(s => {
         const taux = s.questions ? s.credit / s.questions : 0;
@@ -293,6 +297,10 @@ export function gradeRun(run, policyOverride = null) {
                 // De quoi régénérer exactement la question pour la rejouer.
                 seed: it.itemSeed,
                 exerciseId: it.exerciseId,
+                // L'ÉTAPE D'OÙ ELLE VIENT : c'est elle qui porte les réglages
+                // du professeur (voir `avecLesReglages`, core/amelioration.js).
+                stepId: it.stepId,
+                place: it.place,
                 origine: it.origine || null
             }))
     };

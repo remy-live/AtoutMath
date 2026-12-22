@@ -34,6 +34,7 @@ import { resolvePolicy, isEvaluation, describePolicy } from '../core/policy.js';
 import { journal } from '../core/journal.js';
 import { computeRuns } from '../core/projections.js';
 import { gradeRun, baremeParEtape } from '../core/grading.js';
+import { avecLesReglages } from '../core/amelioration.js';
 import { sousLaPastille } from '../core/ligneDEtape.js';
 import { buildRecommendedPreview, startRecommendedSession, startSkillSession } from '../core/remediation.js';
 import { formatDuration } from './reportUI.js';
@@ -1935,7 +1936,11 @@ function lastResultSection() {
     const run = computeRuns(journal.all()).find(r => r.finishedAt && !r.aborted && r.attempts.length);
     if (!run) return null;
 
-    const bilan = gradeRun(run);
+    // AVEC LES RÉGLAGES DU PARCOURS, quand c'est bien lui (remarque 253) : sans
+    // eux, « M'améliorer » rouvrait les exercices du catalogue.
+    const parcours = state.studentPath;
+    const bilan = avecLesReglages(gradeRun(run),
+        parcours && parcours.pathId === run.pathId ? parcours.steps : []);
     const box = document.createElement('section');
     box.className = 'path-section';
 
