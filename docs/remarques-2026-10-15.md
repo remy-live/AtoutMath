@@ -17374,3 +17374,24 @@ Mesuré (tools/sondeQrSansInternet.mjs) : une tablette préparée par sa page de
 Épreuves : sept dans tests/codeDense.test.mjs, dont l'aller-retour de chaque exercice du catalogue avec ses réglages.
 
 **Un défaut d'outil trouvé en route** : trois vérifications de la sonde de la remarque 250 passaient au vert sans rien mesurer (voir docs/frictions.md). Refaites avec le bon outil, elles tiennent.
+
+## 252. Deux fois le même jeu dans une boîte, et « 48 cm² » accepté — 22 décembre
+
+> « 1. oui 2. oui » — aux deux questions posées après la remarque 251.
+
+**Le même exercice deux fois dans une boîte à jeux.** Les deux tuiles lançaient la première. Chacune a maintenant ses réglages, ses questions, sa roue et son meilleur score. Et une ligne dit ce qui la distingue, avec les mots du joueur :
+- la marche, quand il n'y en a qu'une : « Montrer l'hypoténuse », « Écrire l'égalité » ;
+- sinon « Marches 1 et 2 », la taille de la grille (« 4 × 4 », « 9 × 9 »), le circuit, ou le nombre de questions ;
+- et « n° 1 », « n° 2 » si les deux sont vraiment identiques.
+
+Si le joueur change la taille par la roue, la ligne suit. Les scores déjà enregistrés sur les appareils sont gardés.
+
+**« 48 cm² » dans les automatismes.** La réponse est acceptée avec son unité, comme l'élève l'écrit : « 48 cm² », « 48cm2 », « 48 cm carrés », « 15 euros », « 38° », « 30 minutes », « 36π cm² ». L'unité reste facultative.
+
+**La mauvaise unité est une erreur** : « 48 cm » pour une aire est refusé, et la copie corrigée l'explique — « Le nombre est juste, mais pas l'unité : la réponse est en cm² ». La règle vaut partout où l'on tape une réponse. Dans un QCM, rien ne change : « 48 cm » y reste un leurre.
+
+Mesuré :
+- **3 360 vraies questions d'automatismes**, tous thèmes et niveaux : la réponse que le logiciel affiche avec une unité est maintenant toujours acceptée par lui. Cette mesure a montré qu'une première correction laissait encore refuser « 38° » et « 25 min ».
+- **Dans le navigateur** : une copie rendue avec « 18 cm2 », « 12 cm » et « 80° » (tools/sondeUniteAutomatismes.mjs) ; une boîte avec deux Pythagore et deux sudokus, à 1280 et à 390 px (tools/sondeBoiteDoublons.mjs). 0 erreur, 0 fenêtre native.
+
+Épreuves : six dans tests/uniteEcrite.test.mjs, trois de plus dans tests/boite.test.mjs.

@@ -25,7 +25,7 @@ import { makePath, makeStep, questionsConseilleesDe } from '../core/path.js';
 import {
     estUneBoite, politiqueDeBoite, reglagesDuJoueur, clefDeLaBoite, memoireVide,
     rangerUnePartie, motDeLaCarte, motCourt, LONGUEURS, LONGUEUR_DEFAUT,
-    questionsSelonLongueur, familleDe, monogramme
+    questionsSelonLongueur, familleDe, monogramme, clefsDesJeux, cequiLesDistingue
 } from '../core/boite.js';
 
 const ID = 'boite-layer';
@@ -66,15 +66,30 @@ function ecrireMemoire(path, memoire) {
  * fois se retrouve dans la mémoire, et c'est le plus utile de ce qu'on garde :
  * on ne redemande pas « quelle taille ? » à chaque ouverture.
  */
-function reglagesEnCours(step, memoire) {
-    const garde = (memoire.jeux[step.exerciseId] || {}).reglages || {};
+function reglagesEnCours(step, clef, memoire) {
+    const garde = (memoire.jeux[clef] || {}).reglages || {};
     return { ...step.overrides, ...garde };
 }
 
-function longueurEnCours(step, memoire) {
-    const garde = (memoire.jeux[step.exerciseId] || {}).reglages || {};
+function longueurEnCours(clef, memoire) {
+    const garde = (memoire.jeux[clef] || {}).reglages || {};
     return garde.__longueur || LONGUEUR_DEFAUT;
 }
+
+/**
+ * Ce qui distingue les tuiles d'un même exercice, SELON LES RÉGLAGES DU JOUEUR :
+ * il peut passer son sudoku de 4 × 4 à 6 × 6 par la roue, et la tuile ne doit
+ * pas continuer d'annoncer « 4 × 4 ».
+ */
+function lesDistinctions(path, memoire) {
+    const clefs = clefsDesJeux(path.steps);
+    return cequiLesDistingue(
+        path.steps.map((s, i) => ({ ...s, overrides: reglagesEnCours(s, clefs[i], memoire) })),
+        id => paramSchemaOf(getExerciseById(id)));
+}
+
+/** L'étape que désigne une clef (`clefsDesJeux`) dans la boîte ouverte. */
+const etapeDe = (path, clef) => path.steps[clefsDesJeux(path.steps).indexOf(clef)];
 
 // --- L'ÉCRAN ----------------------------------------------------------------
 
@@ -140,27 +155,32 @@ const ROUE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" '
     + 'l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09'
     + 'a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 
-function tuileHtml(step, memoire) {
+function tuileHtml(step, clef, distinction, memoire) {
     const exo = getExerciseById(step.exerciseId);
     if (!exo) return '';
-    const valeurs = reglagesEnCours(step, memoire);
-    const longueur = longueurEnCours(step, memoire);
-    const resume = resumeDesReglages(exo, valeurs, longueur);
-    const score = motDeLaCarte(memoire.jeux[step.exerciseId]);
-    const id = esc(step.exerciseId);
+    const valeurs = reglagesEnCours(step, clef, memoire);
+    const longueur = longueurEnCours(clef, memoire);
+    // Ce que la ligne du dessus dit déjà ne se redit pas : « 4 × 4 », puis
+    // « Facile · 4 × 4 · Moyenne ».
+    const resume = resumeDesReglages(exo, valeurs, longueur)
+        .split(' · ').filter(x => x !== distinction).join(' · ');
+    const score = motDeLaCarte(memoire.jeux[clef]);
+    const id = esc(clef);
+    const nom = exo.title + (distinction ? ` — ${distinction}` : '');
     return `
       <article class="bj-jeu" data-exo="${id}" data-dom="${familleDe(exo)}">
         <button type="button" class="bj-jeu-ouvrir" data-jouer="${id}">
           <span class="bj-couv" aria-hidden="true"><span class="bj-mono">${esc(monogramme(exo.title))}</span></span>
           <span class="bj-jeu-corps">
             <span class="bj-jeu-titre">${esc(exo.title)}</span>
+            ${distinction ? `<span class="bj-jeu-distinction">${esc(distinction)}</span>` : ''}
             ${resume ? `<span class="bj-jeu-reglages">${esc(resume)}</span>` : ''}
             ${score ? `<span class="bj-jeu-score">${esc(score)}</span>` : ''}
           </span>
         </button>
         <button type="button" class="bj-roue" data-roue="${id}"
-                title="Réglages de ${esc(exo.title)}"
-                aria-label="Réglages de ${esc(exo.title)}">${ROUE}</button>
+                title="Réglages de ${esc(nom)}"
+                aria-label="Réglages de ${esc(nom)}">${ROUE}</button>
       </article>`;
 }
 
@@ -196,41 +216,45 @@ function fermerLaRoue() {
     roueOuverte = null;
 }
 
-function ouvrirLaRoue(exoId) {
+function ouvrirLaRoue(clef) {
     const path = boiteCourante;
     if (!path) return;
-    const step = path.steps.find(x => x.exerciseId === exoId);
-    const exo = getExerciseById(exoId);
-    if (!step || !exo) return;
+    const step = etapeDe(path, clef);
+    const exo = step && getExerciseById(step.exerciseId);
+    if (!exo) return;
     fermerLaRoue();
     const memoire = lireMemoire(path);
-    const valeurs = reglagesEnCours(step, memoire);
-    const longueur = longueurEnCours(step, memoire);
+    const valeurs = reglagesEnCours(step, clef, memoire);
+    const longueur = longueurEnCours(clef, memoire);
+    const distinction = lesDistinctions(path, memoire)[path.steps.indexOf(step)];
     const f = document.createElement('div');
     f.className = 'bj-feuille';
     f.setAttribute('role', 'dialog');
     f.setAttribute('aria-modal', 'true');
     f.setAttribute('aria-label', 'Réglages de ' + exo.title);
     f.innerHTML = `
-      <div class="bj-feuille-panneau" data-exo="${esc(exoId)}" data-dom="${familleDe(exo)}">
+      <div class="bj-feuille-panneau" data-exo="${esc(clef)}" data-dom="${familleDe(exo)}">
         <h2 class="bj-feuille-titre">${esc(exo.title)}</h2>
+        ${distinction ? `<p class="bj-jeu-distinction">${esc(distinction)}</p>` : ''}
         <div class="bj-reglages">
           ${champsDe(exo).map(c => rangeeHtml(c,
         c.id === '__longueur' ? longueur : (valeurs[c.id] ?? c.default))).join('')}
         </div>
         <div class="bj-feuille-pied">
           <button type="button" class="bj-feuille-fermer">Fermer</button>
-          <button type="button" class="bj-jouer" data-jouer="${esc(exoId)}">Jouer</button>
+          <button type="button" class="bj-jouer" data-jouer="${esc(clef)}">Jouer</button>
         </div>
       </div>`;
     document.getElementById(ID).appendChild(f);
-    roueOuverte = exoId;
+    roueOuverte = clef;
     const premier = f.querySelector('.bj-choix, .bj-jouer');
     if (premier) premier.focus();
 }
 
 function dessiner(path) {
     const memoire = lireMemoire(path);
+    const clefs = clefsDesJeux(path.steps);
+    const distinctions = lesDistinctions(path, memoire);
     let el = document.getElementById(ID);
     if (!el) {
         el = document.createElement('div');
@@ -244,7 +268,7 @@ function dessiner(path) {
         <p class="bj-sous">Choisis un jeu. Rien n'est noté, rien n'est envoyé :
            ce que tu joues reste sur cet appareil.</p>
         <div class="bj-grille">
-          ${path.steps.map(s => tuileHtml(s, memoire)).join('')}
+          ${path.steps.map((s, i) => tuileHtml(s, clefs[i], distinctions[i], memoire)).join('')}
         </div>
         <!-- UNE PORTE DE SORTIE, DISCRÈTE MAIS PRÉSENTE.
              La boîte occupe tout l'écran et cache le reste du logiciel : c'est
@@ -359,13 +383,13 @@ let partieEnCours = null;
 function finirLaPartie() {
     const path = boiteCourante;
     if (!path || !partieEnCours) return false;
-    const { exoId, overrides, longueur } = partieEnCours;
+    const { clef, overrides, longueur } = partieEnCours;
     const bilan = meneurCourant && meneurCourant.bilanDeLaPartie
         ? meneurCourant.bilanDeLaPartie() : { reussies: 0, posees: 0 };
     partieEnCours = null;
     meneurCourant = null;
     ecrireMemoire(path, rangerUnePartie(lireMemoire(path), {
-        exoId,
+        exoId: clef,
         reussies: bilan.reussies,
         total: bilan.posees,
         reglages: { ...overrides, __longueur: longueur }
@@ -384,14 +408,15 @@ export function revenirALaBoite() {
     return finirLaPartie();
 }
 
-function jouer(exoId) {
+function jouer(clef) {
     const path = boiteCourante;
     if (!path) return;
-    const step = path.steps.find(s => s.exerciseId === exoId);
+    const step = etapeDe(path, clef);
     if (!step) return;
+    const exoId = step.exerciseId;
     const memoire = lireMemoire(path);
-    const valeurs = reglagesEnCours(step, memoire);
-    const longueur = longueurEnCours(step, memoire);
+    const valeurs = reglagesEnCours(step, clef, memoire);
+    const longueur = longueurEnCours(clef, memoire);
     // On retire le réglage qui n'appartient pas à l'exercice : `__longueur` est
     // un réglage de BOÎTE, il décide du nombre de questions et rien d'autre.
     const overrides = { ...valeurs };
@@ -406,7 +431,7 @@ function jouer(exoId) {
 
     const ecran = document.getElementById(ID);
     if (ecran) ecran.hidden = true;
-    partieEnCours = { exoId, overrides, longueur };
+    partieEnCours = { clef, overrides, longueur };
     import('../core/runner.js').then(({ Runner }) => {
         const meneur = new Runner({
             path: partie,
@@ -443,27 +468,27 @@ document.addEventListener('click', (e) => {
     const choix = e.target.closest('.bj-choix');
     if (!choix || !boiteCourante) return;
     const cadre = choix.closest('[data-exo]');
-    const exoId = cadre && cadre.getAttribute('data-exo');
-    if (!exoId) return;
+    const clef = cadre && cadre.getAttribute('data-exo');
+    const step = clef && etapeDe(boiteCourante, clef);
+    if (!step) return;
     const champ = choix.getAttribute('data-champ');
     let valeur = choix.getAttribute('data-valeur');
     // UN CHOIX QUI ÉTAIT UN NOMBRE DOIT LE REDEVENIR : la taille d'une grille
     // de sudoku vaut 6, pas la chaîne « 6 », et le générateur compare
     // strictement. Un attribut HTML ne sait rendre que du texte.
-    const exo = getExerciseById(exoId);
+    const exo = getExerciseById(step.exerciseId);
     const schema = paramSchemaOf(exo) || [];
     const def = schema.find(c => c && c.id === champ);
     if (def && def.options && def.options.some(o => typeof o.value === 'number')) {
         valeur = Number(valeur);
     }
     const memoire = lireMemoire(boiteCourante);
-    const step = boiteCourante.steps.find(s => s.exerciseId === exoId);
-    const gardes = (memoire.jeux[exoId] || {}).reglages || {};
+    const gardes = (memoire.jeux[clef] || {}).reglages || {};
     const neuf = { ...step.overrides, ...gardes, [champ]: valeur };
-    memoire.jeux[exoId] = {
-        parties: (memoire.jeux[exoId] || {}).parties || 0,
-        meilleur: (memoire.jeux[exoId] || {}).meilleur ?? null,
-        total: (memoire.jeux[exoId] || {}).total ?? null,
+    memoire.jeux[clef] = {
+        parties: (memoire.jeux[clef] || {}).parties || 0,
+        meilleur: (memoire.jeux[clef] || {}).meilleur ?? null,
+        total: (memoire.jeux[clef] || {}).total ?? null,
         reglages: neuf
     };
     ecrireMemoire(boiteCourante, memoire);

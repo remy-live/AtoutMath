@@ -2,17 +2,19 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import './helpers.mjs';
+import { sansCommentaires } from './helpers.mjs';
 import {
     MAX_JEUX, MAX_REGLAGES_JOUEUR, politiqueDeBoite, faireUneBoite, estUneBoite,
     reglagesDuJoueur, clefDeLaBoite, memoireVide, rangerUnePartie, motDeLaCarte,
     LONGUEURS, LONGUEUR_DEFAUT, questionsSelonLongueur, motCourt,
-    monogramme, familleDe, FAMILLES
+    monogramme, familleDe, FAMILLES,
+    clefsDesJeux, cequiLesDistingue
 } from '../js/core/boite.js';
 import { Shortcodes } from '../js/core/shortcodes.js';
 import { MODES } from '../js/core/policy.js';
 import { readFileSync } from 'node:fs';
-import { exercices } from '../js/data/catalog.js';
+import '../js/core/activities/index.js';
+import { exercices, getExerciseById, paramSchemaOf } from '../js/data/catalog.js';
 
 test('une boîte n\'est pas un devoir : pas de note, pas de seuil, pas d\'ordre', () => {
     const b = faireUneBoite({ nom: 'Les jeux de la 6e B', exercices: ['calc-sudoku', 'calc-mathodu'] });
@@ -210,4 +212,35 @@ test('CHAQUE EXERCICE DU CATALOGUE A UNE FAMILLE DE COULEUR DÉCLARÉE', () => {
     const portees = new Set(exercices.map(e => familleDe(e)));
     assert.deepEqual(FAMILLES.filter(f => !portees.has(f)), [],
         'familles déclarées que plus aucun exercice ne porte');
+});
+
+// ── LE MÊME EXERCICE DEUX FOIS (remarque 252) ─────────────────────────────
+
+const lignes = (exercices) => {
+    const p = faireUneBoite({ exercices });
+    return cequiLesDistingue(p.steps, id => paramSchemaOf(getExerciseById(id)));
+};
+const pyth = (marches, nbItems) => ({ id: 'geo-pythagore', overrides: { marches }, nbItems });
+
+test('DEUX TUILES DU MÊME EXERCICE ONT CHACUNE LEUR CLEF, et la première garde la sienne', () => {
+    const p = faireUneBoite({ exercices: [pyth(['1']), 'calc-add', pyth(['3'])] });
+    // Le nom nu à la première : les scores déjà rangés sur les appareils le portent.
+    assert.deepEqual(clefsDesJeux(p.steps), ['geo-pythagore', 'calc-add', 'geo-pythagore#2']);
+    let m = rangerUnePartie(memoireVide(), { exoId: 'geo-pythagore', reussies: 5, total: 5 });
+    m = rangerUnePartie(m, { exoId: 'geo-pythagore#2', reussies: 1, total: 9 });
+    assert.equal(m.jeux['geo-pythagore'].meilleur, 5, 'les deux tuiles partagent un score');
+});
+
+test('ET CHACUNE DIT CE QUI LA DISTINGUE, avec les mots du joueur', () => {
+    assert.deepEqual(lignes([pyth(['1']), 'calc-add', pyth(['3'])]), ['Montrer l’hypoténuse', '', 'Écrire l’égalité']);
+    assert.deepEqual(lignes([pyth(['1', '2']), pyth(['3', '4', '5'])]), ['Marches 1 et 2', 'Marches 3, 4 et 5']);
+    assert.deepEqual(lignes([{ id: 'calc-sudoku', overrides: { taille: 4 } }, { id: 'calc-sudoku', overrides: { taille: 9 } }]), ['4 × 4', '9 × 9']);
+    assert.deepEqual(lignes([pyth(['1'], 5), pyth(['1'], 20)]), ['5 questions', '20 questions']);
+    assert.deepEqual(lignes(['calc-add', 'calc-add']), ['n° 1', 'n° 2'], 'deux tuiles jumelles restent deux tuiles');
+    assert.deepEqual(lignes(['calc-add', 'calc-sudoku']), ['', ''], 'un exercice seul n\'a rien à préciser');
+});
+
+test('L\'ÉCRAN DE LA BOÎTE NE RETROUVE PLUS UN JEU PAR LE NOM DE SON EXERCICE', () => {
+    const src = sansCommentaires(readFileSync(new URL('../js/ui/boiteUI.js', import.meta.url), 'utf8'));
+    assert.doesNotMatch(src, /steps\.find\(/, 'la seconde tuile relancerait la première');
 });

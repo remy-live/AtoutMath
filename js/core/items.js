@@ -11,11 +11,13 @@
 // déclare les genres de réponse qu'elle sait présenter (`accepts`), un
 // générateur ceux qu'il sait produire.
 //
-// LE SEUL IMPORT DE CE FICHIER, et il est là pour une raison qu'on peut écrire :
+// LE PREMIER IMPORT DE CE FICHIER, et il est là pour une raison qu'on peut écrire :
 // tout item passe par `makeItem`, donc la notation de la multiplication se pose
 // ici une fois pour tout le dépôt plutôt que dans les cent soixante-six
 // fichiers qui écrivent un « × ». Voir `notationDeLItem`, plus bas.
 import { avecSigne, sansSigne, signeChoisi, SIGNE_PAR_DEFAUT } from './signeFois.js';
+// Et un second, aussi pur que lui : lire « 48 cm² » comme un nombre et une unité.
+import { direLUnite, lireUneMesure, memeUnite, uniteAttendue } from './uniteEcrite.js';
 
 /**
  * @typedef {'choice'|'numeric'|'text'|'point'|'pair'|'grid'} AnswerKind
@@ -401,8 +403,20 @@ export function evaluate(item, given) {
     const pareil = item.ecritureExacte ? memeEcriture
         : item.fractionsEgales ? memeFraction
             : item.casesSansOrdre ? memeEnsemble : sameAnswer;
-    const correct = pareil(given, item.answer);
+    let correct = pareil(given, item.answer);
     let misconception = null;
+    // L'UNITÉ ÉCRITE AVEC LE NOMBRE (core/uniteEcrite.js) : « 48 cm² » vaut 48
+    // quand on attend des cm². SAUF SI C'EST UN LEURRE QU'ON A CHOISI : là,
+    // « 48 cm » et « 48 cm² » sont deux réponses. Une question qui a des
+    // propositions se pose aussi en champ libre (les automatismes le font) :
+    // c'est la valeur reçue qui décide, pas la présence d'une liste.
+    const leurre = (item.choices || []).some(c => !c.correct && String(c.value) === String(given));
+    const mesure = correct || leurre ? null : lireUneMesure(given);
+    const attendue = mesure ? uniteAttendue(item) : '';
+    if (attendue && pareil(mesure.nombre, item.answer)) {
+        if (memeUnite(mesure, attendue)) correct = true;
+        else misconception = `Le nombre est juste, mais pas l'unité : la réponse est en ${direLUnite(attendue)}.`;
+    }
     if (!correct && item.choices) {
         const picked = item.choices.find(c => pareil(c.value, given));
         if (picked && picked.why) misconception = picked.why;

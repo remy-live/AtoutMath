@@ -15498,6 +15498,14 @@ body.en-boite > #app-container { background: none; }
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
     overflow: hidden;
 }
+/* CE QUI DISTINGUE DEUX TUILES DU MÊME EXERCICE. En couleur de texte pleine et
+   sur deux lignes au plus : c'est elle qu'on lit pour choisir, le titre est le
+   même des deux côtés. */
+.bj-jeu-distinction {
+    font-size: .84rem; font-weight: 600; line-height: 1.3; color: var(--text-main);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    overflow: hidden; margin: 0;
+}
 .bj-jeu-reglages {
     font-size: .78rem; color: var(--text-muted); line-height: 1.35;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

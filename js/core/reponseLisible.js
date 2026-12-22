@@ -20,6 +20,8 @@
 // PDF et à la voix. C'est l'affichage qui l'empile (`afficherEnColonnes`) —
 // « 3/8 » rangé ici devient une fraction en colonnes à l'écran.
 
+import { lireUneMesure } from './uniteEcrite.js';
+
 const ESPACE_INSECABLE = ' ';
 
 // LES CHIFFRES EN EXPOSANT, pour rendre « x<sup>2</sup> » lisible en texte :
@@ -124,7 +126,8 @@ export function valeurLisible(item, valeur) {
 
     const nombre = nombreLisible(v);
     const unite = meta.unit ? String(meta.unit) : '';
-    if (unite && /^[−-]?\d/.test(nombre)) {
+    // SAUF SI L'ÉLÈVE L'A ÉCRITE LUI-MÊME : « 48 cm² » deviendrait « 48 cm² cm² ».
+    if (unite && /^[−-]?\d/.test(nombre) && !lireUneMesure(nombre)) {
         return unite.startsWith('°') ? nombre + unite : nombre + ESPACE_INSECABLE + unite;
     }
     return nombre;

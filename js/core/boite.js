@@ -313,6 +313,82 @@ export function familleDe(exo) {
 // Une boîte n'est pas un carnet de bord, et un jeu qu'on garde pour soi ne
 // demande pas de dossier.
 
+/**
+ * LA CLEF DE CHAQUE JEU DANS SA BOÎTE — et non le nom de l'exercice.
+ *
+ * LE MÊME EXERCICE PEUT Y ÊTRE DEUX FOIS : « Pythagore, l'hypoténuse » et
+ * « Pythagore, calculer ». Tout se retrouvait par l'identifiant de l'exercice,
+ * donc les deux tuiles lançaient la première (mesuré le 22 décembre : 5
+ * questions au lieu de 9 sur la seconde), et partageaient un même score.
+ *
+ * LA PREMIÈRE FOIS GARDE LE NOM NU : les scores déjà rangés sur les appareils
+ * ont cette clef-là, et ils n'ont pas à disparaître.
+ */
+export function clefsDesJeux(steps) {
+    const vus = {};
+    return (steps || []).map(s => {
+        const n = vus[s.exerciseId] = (vus[s.exerciseId] || 0) + 1;
+        return n === 1 ? s.exerciseId : `${s.exerciseId}#${n}`;
+    });
+}
+
+/**
+ * CE QUI DISTINGUE DEUX TUILES DU MÊME EXERCICE, en une ligne chacune.
+ *
+ * Deux tuiles « Le Théorème de Pythagore » côte à côte ne se choisissent pas.
+ * On dit donc le premier réglage qui diffère entre elles, dans l'ordre du
+ * panneau — et les marches par leur NOM quand il n'y en a qu'une : « Montrer
+ * l'hypoténuse » parle au joueur, « Marche 1 » non.
+ *
+ * @param {Array} steps les étapes de la boîte
+ * @param {(id: string) => Array} schemaDe le schéma de réglages d'un exercice
+ * @returns {string[]} une ligne par étape, vide quand l'exercice est seul
+ */
+export function cequiLesDistingue(steps, schemaDe) {
+    const memes = new Map();
+    (steps || []).forEach((s, i) => {
+        if (!memes.has(s.exerciseId)) memes.set(s.exerciseId, []);
+        memes.get(s.exerciseId).push(i);
+    });
+    const out = (steps || []).map(() => '');
+    for (const [id, rangs] of memes) {
+        if (rangs.length < 2) continue;
+        const dire = [
+            ...(schemaDe(id) || []).filter(p => p && p.id && p.type !== 'text')
+                .map(p => (s) => direUnReglage(p, (s.overrides || {})[p.id] ?? p.default)),
+            (s) => (s.nbItems ? `${s.nbItems} questions` : '')
+        ];
+        // LE PREMIER QUI LES SÉPARE TOUTES, sinon le premier qui en sépare deux,
+        // et à défaut un numéro : deux tuiles jumelles restent deux tuiles.
+        const lus = dire.map(d => rangs.map(i => d(steps[i])));
+        const bon = lus.find(l => l.every(Boolean) && new Set(l).size === l.length)
+            || lus.find(l => new Set(l).size > 1);
+        rangs.forEach((i, k) => { out[i] = (bon && bon[k]) || `n° ${k + 1}`; });
+    }
+    return out;
+}
+
+function direUnReglage(p, v) {
+    // « 1. Montrer l'hypoténuse » : le numéro du panneau, puis parfois celui de
+    // l'exercice (« 1. 5 · Transformer… »). Le joueur n'a besoin d'aucun.
+    const nu = (nom) => String(nom).replace(/^\d+\s*(bis)?\s*[.·]\s*/, '').replace(/^\d+\s*·\s*/, '');
+    const choix = p.type === 'marches' ? (p.marches || []).map(m => [m.id, nu(m.nom)])
+        : (p.options || []).map(o => (o && typeof o === 'object' ? [o.value, motCourt(o.label ?? o.value)] : [o, String(o)]));
+    if (Array.isArray(v)) {
+        const noms = choix.filter(([id]) => v.some(x => String(x) === String(id)));
+        if (noms.length === 1) return noms[0][1];
+        if (p.type === 'marches') {
+            const rangs = noms.map(([id]) => choix.filter(([a]) => !(p.marches.find(m => m.id === a) || {}).facultative)
+                .findIndex(([a]) => a === id) + 1).filter(Boolean);
+            return rangs.length ? `Marches ${rangs.join(', ').replace(/, (\d+)$/, ' et $1')}` : '';
+        }
+        return noms.map(n => n[1]).join(', ');
+    }
+    if (typeof v === 'boolean') return v ? String(p.label || '') : `Sans ${String(p.label || '').toLowerCase()}`;
+    const c = choix.find(([id]) => String(id) === String(v));
+    return c ? c[1] : (v === undefined || v === '' ? '' : `${p.label} : ${v}`);
+}
+
 /** La clef de rangement d'une boîte. L'identité vient du contenu du code. */
 export function clefDeLaBoite(path) {
     return 'mathbox-boite-' + ((path && path.id) || 'sans-nom');
@@ -332,6 +408,7 @@ export function memoireVide() {
  *
  * @param {Object} memoire la mémoire relue (ou `memoireVide()`)
  * @param {{exoId: string, reussies?: number, total?: number, reglages?: Object}} partie
+ *   `exoId` : la clef du jeu dans sa boîte (`clefsDesJeux`)
  */
 export function rangerUnePartie(memoire, partie) {
     const m = memoire && memoire.jeux ? { v: 1, jeux: { ...memoire.jeux } } : memoireVide();

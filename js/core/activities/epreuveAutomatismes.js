@@ -23,6 +23,7 @@
 // les mêmes, dans l'ordre, et lui donne chaque réponse : la note, le relevé
 // et les compétences passent par le chemin de toutes les autres questions.
 
+import { lireUneMesure } from '../uniteEcrite.js';
 import { afficherEnColonnes } from '../maths/fractionColonne.js';
 import { automatismesGenerator, nouvelleGraine, casesDe, MINUTES_EPREUVE, reponseLisible as lisible, themesDesParams } from '../automatismes.js';
 import { evaluate } from '../items.js';
@@ -420,6 +421,11 @@ export function mount(container, session, opts = {}) {
             // réglage par défaut ». `afficherEnColonnes` échappe tout le reste.
             c.innerHTML = verdicts[i] ? '✓ Juste'
                 : montrer ? `✗ La réponse était : ${afficherEnColonnes(lisible(q))}` : '✗';
+            // « 48 cm » POUR UNE AIRE : sans un mot, l'élève relit « 48 cm² »,
+            // retrouve son 48 et croit à une erreur du logiciel.
+            const ecrite = valeurDe(i);
+            const unite = !verdicts[i] && montrer && lireUneMesure(ecrite) && evaluate(q, ecrite).misconception;
+            if (unite) c.append(document.createElement('br'), unite);
             // « VOIR COMMENT FAIRE », REPLIÉ. Rémy : « Comment un élève qui se
             // plante à une question peut s'améliorer ? ». La réponse seule lui
             // dit QU'il s'est trompé, pas POURQUOI ; l'exercice d'origine sait
