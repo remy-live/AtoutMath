@@ -31,7 +31,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { sansCommentaires } from './helpers.mjs';
 
 const lire = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -68,4 +68,14 @@ test('`remplacer` ÉCRIT LE TEXTE QU\'ON LUI DONNE', () => {
     // `split().join()` ne connaît pas les substitutions.
     assert.match(R, /apres = apres\.split\(vieux\)\.join\(neuf\)/);
     assert.ok(!/apres\.replace\(vieux, neuf\)/.test(R));
+});
+
+test('AUCUN OUTIL NE POSE À PLAYWRIGHT UNE QUESTION QUI DIT TOUJOURS OUI', () => {
+    // `waitForFunction(async …)` reçoit une promesse et la trouve « vraie » :
+    // trois outils, dont le harnais de bout en bout, validaient ainsi une
+    // séance sans attendre qu'elle arrive. `attendreVrai` (tools/sonde.mjs).
+    const dossier = new URL('../tools/', import.meta.url);
+    const fautifs = readdirSync(dossier).filter(f => f.endsWith('.mjs')).filter(f =>
+        /waitForFunction\(\s*async\b/.test(sansCommentaires(readFileSync(new URL(f, dossier), 'utf8'))));
+    assert.deepEqual(fautifs, []);
 });

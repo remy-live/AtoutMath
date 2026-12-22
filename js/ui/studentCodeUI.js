@@ -6,6 +6,7 @@
 
 import { Shortcodes } from '../core/shortcodes.js';
 import { cleDe, codeDeLaCle, courtDansLAdresse, motDuRefus } from '../core/lienCourt.js';
+import { deplier, estDense, mettreEnReserve } from '../core/codeDense.js';
 import { laCameraEstPossible, ouvrirLeScanner } from './scannerQr.js';
 import { hydratePath } from '../core/path.js';
 import { resolvePolicy } from '../core/policy.js';
@@ -14,6 +15,9 @@ import { state } from '../core/state.js';
 import { estUneBoite } from '../core/boite.js';
 
 export function initStudentCodeUI() {
+    // Après le démarrage, pour ne pas lui prendre sa bande passante.
+    setTimeout(mettreEnReserve, 4000);
+
     const btnSubmit = document.getElementById('btn-submit-code');
     const input = document.getElementById('student-code-input');
     const modal = document.getElementById('code-modal');
@@ -114,7 +118,12 @@ export function initStudentCodeUI() {
 export function scannerUnCodeDeSeance({ surCodeOuvert, surEchec } = {}) {
     return ouvrirLeScanner({
         surCode: (texte) => {
-            const code = courtDansLAdresse(texte) || Shortcodes.codeDeSeanceLu(texte);
+            // Une clé se vérifie au serveur ; tout le reste se décode ICI, et
+            // ce qui ne se décode pas n'est pas à nous : on continue de viser.
+            // Un code condensé (« M3- ») n'est qu'à nous, et se déplie juste après.
+            const court = courtDansLAdresse(texte);
+            const lu = Shortcodes.codeDansLeTexte(texte);
+            const code = cleDe(court) || (estDense(lu) ? lu : Shortcodes.codeDeSeanceLu(court || texte));
             if (!code) return false;
             ouvrirUnCode(code).then(({ ok, mot }) => {
                 if (ok) { if (surCodeOuvert) surCodeOuvert(code); }
@@ -143,7 +152,8 @@ export function scannerUnCodeDeSeance({ surCodeOuvert, surEchec } = {}) {
  *   a toujours dit.
  */
 export async function ouvrirUnCode(texte, options) {
-    const code = courtDansLAdresse(texte) || Shortcodes.codeDansLeTexte(texte);
+    let code = courtDansLAdresse(texte) || Shortcodes.codeDansLeTexte(texte);
+    if (estDense(code)) code = await deplier(code);
     if (applyCode(code, options)) return { ok: true };
     const cle = cleDe(code);
     if (!cle) return { ok: false };

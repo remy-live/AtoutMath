@@ -324,7 +324,7 @@ function valeurDIndex(forme, index) {
 }
 
 /** FNV-1a sur 32 bits : court, sans dépendance, stable d'un moteur à l'autre. */
-function empreinte32(texte) {
+export function empreinte32(texte) {
     let h = 0x811c9dc5;
     for (let i = 0; i < texte.length; i++) {
         h ^= texte.charCodeAt(i);
@@ -1127,12 +1127,18 @@ export const Shortcodes = {
      */
     encodePath(path) {
         try {
-            return chaineCourte(path) || PREFIX + toBase64Url(JSON.stringify(compact(path)));
+            return chaineCourte(path) || this.codeComplet(path);
         } catch (e) {
             console.error('[shortcodes] encodage impossible', e);
             return '';
         }
     },
+
+    /**
+     * Le format complet, même quand la chaîne courte suffirait : c'est lui que
+     * `core/codeDense.js` condense pour les tablettes sans internet.
+     */
+    codeComplet: (path) => PREFIX + toBase64Url(JSON.stringify(compact(path))),
 
     /**
      * @returns {string[]} ce qui empêche le code court — vide s'il suffit.
@@ -1221,9 +1227,12 @@ export const Shortcodes = {
     },
 
     shareUrl(path) {
-        const code = this.encodePath(path);
-        return `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(code)}`;
+        return this.adresseDuCode(this.encodePath(path));
     },
+
+    /** « index.html » n'est pas dans l'adresse : dix caractères pour rien. */
+    adresseDuCode: (code) => window.location.origin
+        + window.location.pathname.replace(/index\.html$/, '') + '?code=' + encodeURIComponent(code),
 
     /**
      * LE CODE CONTENU DANS CE QU'ON VIENT DE LIRE — un code nu, ou une adresse.

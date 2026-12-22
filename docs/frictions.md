@@ -9784,3 +9784,11 @@ L'empreinte de la CSP n'est refaite que par le rituel de version. Entre la retou
 ## Une fenêtre qui se referme pour se rouvrir laisse l'ancienne un instant — 22 décembre
 
 `showModal` anime sa sortie : pendant ce temps, deux fenêtres portent les mêmes identifiants, et `querySelector` rend l'ANCIENNE. La sonde du lien court a lu le lien de la séance sous le nom de la boîte, et a cherché le défaut dans la boîte. Le geste : attendre qu'il n'en reste qu'une (`querySelectorAll(id).length === 1`) avant de lire.
+
+## `waitForFunction(async …)` dit toujours oui — 22 décembre
+
+Playwright reçoit une promesse, la trouve « vraie » et rend la main au premier tour, sans l'attendre. Lire `state` demande un `import()`, donc toute question sur l'état de l'application tombe dans le piège. Trois vérifications neuves au vert ne mesuraient rien, une quatrième accusait une tablette qui avait tout reçu, et trois outils plus anciens l'avaient aussi, dont `boutEnBout` (« la séance donnée arrive chez l'élève »). Fermé par `attendreVrai(page, question, arg, délai)` dans `tools/sonde.mjs`, et par une épreuve qui refuse l'ancienne écriture.
+
+## Une vérification de la ligue tombe une fois sur plusieurs — 22 décembre
+
+« LES DÉFIS LIBRES RESTENT POSSIBLES PENDANT LA MANCHE » (`tools/testApi.php`) prend le premier adversaire proposé, et la manche tire ses paires au sort. Un échec sur un harnais entier, trois passages verts ensuite sans rien changer. À regarder : quel refus le serveur donne à ce moment-là.

@@ -23,6 +23,7 @@
 // Usage :  node tools/leTrajetDeLEleve.mjs
 // Écrit ses captures dans tools/tmp/eleve/ et son relevé sur la sortie.
 
+import { attendreVrai } from './sonde.mjs';
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { setTimeout as attendre } from 'node:timers/promises';
@@ -198,10 +199,10 @@ for (const app of APPAREILS) {
     demarrer(`2. Trouver son travail [${app.nom}]`,
         'La séance donnée par le professeur, il la voit ou il la cherche ?');
 
-    const arrivee = await el.waitForFunction(async () => {
+    const arrivee = !!await attendreVrai(el, async () => {
         const { lireSeances } = await import('./js/ui/donnerSeance.js');
         return (await lireSeances()).length > 0;
-    }, null, { timeout: 25000 }).then(() => true).catch(() => false);
+    }, null, 25000);
     if (!arrivee) frotte('la séance du professeur n\'arrive pas');
     await el.waitForTimeout(1200);
     await vue(el, `${app.nom}-3-accueil`);

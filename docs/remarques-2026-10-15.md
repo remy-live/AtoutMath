@@ -17339,3 +17339,38 @@ Mesuré :
 Corrigé en regardant les photos : au téléphone, le lien perdait ses dernières lettres dans son champ (26 px de trop), et les boutons « Copier », « Imprimer » et « Fermer » n'avaient pas l'air de boutons.
 
 Épreuves : dix dans tests/lienCourt.test.mjs, dont une qui vérifie que la page, le module, Apache et PHP lisent le même alphabet ; cinq défauts remis, cinq vus tomber. Neuf vérifications de plus dans l'API. Reste à voir chez l'hébergeur : la règle du `.htaccess` sur OVH.
+
+## 251. Sans internet : quinze exercices réglés dans un seul QR code — 22 décembre
+
+> « si on est purement en local sans connexion je ne peux envoyer un lien par QR code d'un parcours avec des modifs sur les paramètres »
+
+> « Mais pourquoi il est si long car si je mets genre 15 exercices modifiés ça va être tellement long voire même trop long pour un QR code »
+
+Rémy avait raison : le lien qui porte tout débordait du QR code à partir de huit exercices réglés. **Il est condensé**, environ huit fois plus court.
+
+| Exercices réglés | Avant | Maintenant | QR code |
+|---|---|---|---|
+| 2 | 282 caractères | 46 | 37 carreaux |
+| 5 | 586 | 84 | 45 |
+| 15 | 1 602 (pas de QR possible) | 201 | 61 |
+| 30 | 3 300 (pas de QR possible) | 388 | 79 |
+
+(Moyennes sur douze séances tirées au hasard, avec un à trois réglages changés par exercice. Le carré se compte en petits carreaux de côté : 25 pour le lien de quatre lettres.)
+
+**Pourquoi il était long** : il écrivait en toutes lettres le nom de chaque exercice et de chaque réglage. Or la tablette les connaît déjà. Les deux appareils ont maintenant le même vocabulaire, et le lien ne dit que ce que l'autre ne peut pas deviner.
+
+**Dans « Partager »** : si le professeur n'a pas internet, ce QR code s'affiche tout de suite. S'il en a, il est sous « Des tablettes sans internet ? », avec son bouton **Imprimer cette affiche-là** (l'affiche ordinaire porte le lien court, qu'une tablette hors ligne ne sait pas ouvrir : défaut de la version 1480). Au-delà de trente signes, on ne propose plus de « lettres à taper ».
+
+**À savoir** :
+- **Les tablettes doivent avoir cette version.** Une tablette préparée avant le 22 décembre ne sait pas lire ce QR code : il faut la reconnecter une fois à internet et ouvrir AtoutMath.
+- **Un lien imprimé s'ouvrira toujours.** Le vocabulaire est gelé, et une épreuve garde une affiche du 22 décembre qui doit se relire à la lettre près.
+- Un lien abîmé est refusé, jamais lu de travers.
+- Les anciens liens longs s'ouvrent encore.
+
+Corrigé aussi : un exercice sans réglage, préparé sur une copie locale (`localhost`), n'était plus reconnu par une tablette qui garde l'adresse du site.
+
+Mesuré (tools/sondeQrSansInternet.mjs) : une tablette préparée par sa page de préparation, puis réseau coupé pour de bon des deux côtés ; le professeur partage 2 puis 15 exercices réglés, la tablette scanne et retrouve **tous** les réglages, en 0,2 et 0,5 seconde. La caméra est simulée : pas encore essayé avec une vraie tablette, ni sur un iPad (le calcul n'emploie que des opérations identiques partout, mais ce n'est pas une mesure).
+
+Épreuves : sept dans tests/codeDense.test.mjs, dont l'aller-retour de chaque exercice du catalogue avec ses réglages.
+
+**Un défaut d'outil trouvé en route** : trois vérifications de la sonde de la remarque 250 passaient au vert sans rien mesurer (voir docs/frictions.md). Refaites avec le bon outil, elles tiennent.

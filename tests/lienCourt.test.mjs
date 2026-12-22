@@ -14,6 +14,9 @@ import { cleDe, estUnPetitCode, adresseCourte, courtDansLAdresse, raccourcir, co
 import { demandeDeLAdresse } from '../js/core/portail.js';
 import { Shortcodes, codeCourt } from '../js/core/shortcodes.js';
 import { exercices } from '../js/data/catalog.js';
+import { makePath, makeStep } from '../js/core/path.js';
+import { defaultPolicy } from '../js/core/policy.js';
+import { qrcode } from '../js/core/qrcode.js';
 
 if (typeof globalThis.localStorage === 'undefined') {
     const m = new Map();
@@ -93,9 +96,33 @@ test('LE SCANNER LIT NOS ADRESSES COURTES, ET PAS CELLES DES AUTRES', () => {
         assert.equal(courtDansLAdresse(oui), 'KXRT', oui);
     }
     assert.equal(courtDansLAdresse('https://atout-math.fr/LCR-12'), 'LCR-12');
+    // SANS INTERNET, le professeur prépare sur sa copie locale et les tablettes
+    // gardent l'adresse du site : un code qui porte tout doit passer quand même.
+    assert.equal(courtDansLAdresse('http://localhost:8000/?LCR-12'), 'LCR-12');
     for (const non of ['https://ailleurs.fr/KXRT', 'KXRT', 'https://atout-math.fr/', 'https://atout-math.fr/?code=M2-abc', 'bonjour', null]) {
         assert.equal(courtDansLAdresse(non), '', String(non));
     }
+});
+
+test('SANS INTERNET, UN PARCOURS RÉGLÉ VOYAGE ENTIER DANS SON QR CODE', () => {
+    // Rémy, 22 décembre : « si on est purement en local sans connexion je ne
+    // peux envoyer un lien par QR code d'un parcours avec des modifs sur les
+    // paramètres ». Si : c'est le lien qui porte tout. Son exemple, 15
+    // questions, 2 marches, 3 étapes. (L'ANCIEN lien : le condensé, qui en
+    // porte quinze, a ses épreuves dans codeDense.test.mjs.)
+    const P = () => makeStep('geo-pythagore', { marches: ['1', '3'] }, { nbItems: 15 });
+    const M = () => makeStep('calc-micro-math', { circuit: 'stade', vitesse: 'lente' }, { nbItems: 8 });
+    const S = () => makeStep('calc-sudoku', { taille: 4 }, { nbItems: 2 });
+    for (const etapes of [[P(), M(), S()], [P(), M(), S(), P(), M(), S(), P()]]) {
+        const lien = Shortcodes.shareUrl(makePath('Mon exemple', etapes, defaultPolicy()));
+        assert.ok(qrcode(lien), `${etapes.length} étapes : ${lien.length} caractères, pas de QR`);
+        const relu = Shortcodes.decodePath(Shortcodes.codeDeSeanceLu(lien));
+        assert.deepEqual(relu.steps.map(s => [s.exerciseId, s.nbItems, s.overrides]),
+            etapes.map(s => [s.exerciseId, s.nbItems, s.overrides]));
+    }
+    const src = sansCommentaires(lire('js/ui/partagerParcours.js'));
+    assert.match(src, /imprimerLAffiche\(\{ nom, \.\.\.autonome, consigne: SCANNER_ICI \}\)/,
+        'l\'affiche des tablettes sans internet a disparu : l\'autre porte un lien qu\'elles ne savent pas ouvrir');
 });
 
 test('LA PORTE S\'EFFACE DEVANT UN LIEN COURT COMME DEVANT L\'ANCIEN', () => {

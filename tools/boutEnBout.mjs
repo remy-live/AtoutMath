@@ -21,7 +21,7 @@
 // Usage :  node tools/boutEnBout.mjs           (monte le serveur lui-même)
 //          node tools/boutEnBout.mjs 8460      (sur un serveur déjà monté)
 import { chromium } from 'playwright';
-import { cachesQuiSeVoient } from './sonde.mjs';
+import { attendreVrai, cachesQuiSeVoient } from './sonde.mjs';
 
 import { spawn } from 'node:child_process';
 import { setTimeout as attendre } from 'node:timers/promises';
@@ -183,10 +183,10 @@ ok('rien de ce qui est marqué caché ne se voit, chez l\'élève', !cachesEleve
 // mesuré : un passage sur cinq tombait ici, et toujours à cet endroit.
 //
 // C'est aussi une vérification en soi : la séance doit arriver SANS code dicté.
-const seanceArrivee = await eleve.waitForFunction(async () => {
+const seanceArrivee = !!await attendreVrai(eleve, async () => {
     const { lireSeances } = await import('./js/ui/donnerSeance.js');
     return (await lireSeances()).length > 0;
-}, null, { timeout: 25000 }).then(() => true).catch(() => false);
+}, null, 25000);
 ok('la séance donnée arrive chez l\'élève, sans code dicté', seanceArrivee);
 await eleve.waitForTimeout(900);
 

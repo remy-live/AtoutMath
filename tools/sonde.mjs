@@ -60,6 +60,27 @@ import zlib from 'node:zlib';
 export const LARGEUR_DOIGT = 768;
 
 /**
+ * ATTENDRE QU'UNE QUESTION RÉPONDE VRAI, quand la question est ASYNCHRONE.
+ *
+ * `page.waitForFunction(async () => …)` NE MARCHE PAS : Playwright reçoit une
+ * promesse, la trouve « vraie », et rend la main au premier tour. Mesuré le
+ * 22 décembre : trois vérifications au vert d'une sonde neuve ne mesuraient
+ * rien, et une quatrième disait « rien n'est arrivé » devant une tablette qui
+ * avait tout reçu. Or lire `state` demande un `import()`, donc une promesse.
+ *
+ * @returns la première réponse vraie, ou `null` au bout du délai
+ */
+export async function attendreVrai(page, question, arg, delai = 8000) {
+    const fin = Date.now() + delai;
+    for (;;) {
+        const r = await page.evaluate(question, arg).catch(() => null);
+        if (r) return r;
+        if (Date.now() > fin) return null;
+        await new Promise(ok => setTimeout(ok, 120));
+    }
+}
+
+/**
  * Monte un site d'essai, ouvre un navigateur, rend une sonde prête.
  *
  * @param {object} o

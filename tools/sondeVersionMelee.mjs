@@ -32,7 +32,7 @@
 //
 // Usage :  node tools/sondeVersionMelee.mjs
 
-import { ouvrirSonde } from './sonde.mjs';
+import { attendreVrai, ouvrirSonde } from './sonde.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 
@@ -106,14 +106,14 @@ let verdict = '';
 try {
     // ── 1. AVANT LA MISE À JOUR : deux ouvertures, comme tous les jours ────
     await ouvrir();
-    await s.page.waitForFunction(async () => {
+    await attendreVrai(s.page, async () => {
         if (!navigator.serviceWorker.controller) return false;
         for (const n of await caches.keys()) {
             const c = await caches.open(n);
             if (await c.match(location.origin + '/js/data/geometrie.js')) return true;
         }
         return false;
-    }, null, { timeout: 30000, polling: 500 });
+    }, null, 30000);
     await ouvrir();
     const jour0 = await ceQueLaPageTient(s.page);
     dire('AVANT LA MISE À JOUR      :', JSON.stringify(jour0));

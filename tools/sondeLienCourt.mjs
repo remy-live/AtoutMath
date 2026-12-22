@@ -10,7 +10,7 @@
 // deux.
 
 import { resolve } from 'node:path';
-import { ouvrirSonde } from './sonde.mjs';
+import { attendreVrai, ouvrirSonde } from './sonde.mjs';
 import { cameraBlanche, cameraQr } from './qrEnCamera.mjs';
 
 const L = Number(process.argv[2]) || 1280;
@@ -60,7 +60,7 @@ const boutonLien = s.page.locator('.path-step-gestes button', { hasText: /^Lien$
 dit(await boutonLien.count() === 1, 'l\'étape ouverte porte le geste « Lien »');
 await boutonLien.click();
 const exo = await attendreLeLien();
-dit(court(exo.lien), 'un exercice réglé : quatre lettres', `${exo.lien} (${exo.complet.length} caractères avant)`);
+dit(court(exo.lien), 'un exercice réglé : quatre lettres', `${exo.lien} (sans internet : ${exo.complet.length} caractères)`);
 await s.page.screenshot({ path: `${S}-exercice.png` });
 await fermer();
 
@@ -92,7 +92,7 @@ await s.page.waitForFunction(() => {
 }, null, { timeout: 10000 });
 const boite = await attendreLeLien();
 dit(court(boite.lien), `une boîte de ${vrais.length} jeux : quatre lettres`,
-    `${boite.lien} (${boite.complet.length} caractères avant)`);
+    `${boite.lien} (sans internet : ${boite.complet.length} caractères)`);
 await s.page.screenshot({ path: `${S}-boite.png` });
 // L'ADRESSE DU VRAI SITE EST PLUS LONGUE QUE CELLE D'ESSAI : on la pose dans
 // le champ, avec les lettres les plus larges, et rien ne doit être coupé.
@@ -108,6 +108,18 @@ await s.doitSeVoir('#partage-sans-internet summary', '', { defiler: true });
 await s.page.click('#partage-sans-internet summary');
 await s.doitSeVoir('#partage-lien-complet', '', { defiler: true });
 await s.page.screenshot({ path: `${S}-sans-internet.png` });
+// DEUX AFFICHES, ET CHACUNE LA SIENNE : le lien court en bas, le lien qui porte
+// tout ici. Une seule affiche pour les deux laissait des tablettes sans rien.
+const affiche = async (bouton) => {
+    const [f] = await Promise.all([s.ctx.waitForEvent('page'), s.page.click(bouton)]);
+    const t = await f.evaluate(() => ({ lien: document.querySelector('.lien').textContent, qr: !!document.querySelector('svg'), texte: document.body.innerText }));
+    await f.close();
+    return t;
+};
+const horsLigne = await affiche('#partage-imprimer-complet');
+dit(horsLigne.lien === boite.complet && horsLigne.qr && /Scanner le QR code/.test(horsLigne.texte), 'l\'affiche des tablettes sans internet porte tout le travail');
+const ordinaire = await affiche('#partage-imprimer');
+dit(ordinaire.lien === boite.lien && !/Sans internet/.test(ordinaire.texte), 'l\'affiche ordinaire porte le lien court');
 const deborde = await s.page.evaluate(() => {
     const m = document.querySelector('#partage-lien').closest('.modal-overlay').firstElementChild;
     return m.scrollWidth - m.clientWidth;
@@ -116,11 +128,17 @@ dit(deborde <= 0, 'la fenêtre ne déborde pas en largeur', `${deborde} px`);
 await fermer();
 
 // 3. LE MÊME TRAVAIL REDONNE LE MÊME LIEN, même après un rechargement.
-const bis = await s.page.evaluate(async (complet) => {
-    const code = decodeURIComponent(complet.split('code=')[1]);
+const enLong = await s.page.evaluate(async () => {
+    const { state } = await import('./js/core/state.js');
+    const { Shortcodes } = await import('./js/core/shortcodes.js');
+    const { faireUneBoite } = await import('./js/core/boite.js');
+    const p = state.currentPath;
+    const lien = Shortcodes.shareUrl(faireUneBoite({ nom: p.name,
+        exercices: p.steps.map(x => ({ id: x.exerciseId, overrides: x.overrides, nbItems: x.nbItems })) }));
     const { auServeur } = await import('./js/core/espaceProf.js');
-    return (await auServeur('/teacher/lien', { code })).cle;
-}, boite.complet);
+    return { lien, cle: (await auServeur('/teacher/lien', { code: decodeURIComponent(lien.split('code=')[1]) })).cle };
+});
+const bis = enLong.cle;
 dit(bis === boite.lettres, 'partagé deux fois, le même lien', bis);
 
 // 4. SERVEUR MUET : un lien quand même, et on le dit.
@@ -219,10 +237,10 @@ const sansReseau = await etat();
 dit(/internet/.test(sansReseau), 'sans réseau, on dit « internet » et non « code faux »', sansReseau || '(rien)');
 await c.p.unroute('**/api/lien');
 await taper(seance.lettres.toLowerCase());
-dit(await c.p.waitForFunction(async () => {
+dit(!!await attendreVrai(c.p, async () => {
     const { state } = await import('./js/core/state.js');
     return !!state.studentPath && state.studentPath.steps.length === 2;
-}, null, { timeout: 8000 }).then(() => true, () => false), 'les quatre lettres tapées ouvrent la séance', seance.lettres.toLowerCase());
+}), 'les quatre lettres tapées ouvrent la séance', seance.lettres.toLowerCase());
 await c.ctx.close();
 // L'ADRESSE ENTIÈRE, COLLÉE DANS LA FENÊTRE DU CODE. On écrit par le clavier :
 // `fill` passerait outre une longueur maximale, qui coupait ici à douze signes.
@@ -236,10 +254,10 @@ await k.p.evaluate(() => {
 await k.p.click('#student-code-input');
 await k.p.keyboard.insertText(exo.lien);
 await k.p.click('#btn-submit-code');
-dit(await k.p.waitForFunction(async () => {
+dit(!!await attendreVrai(k.p, async () => {
     const { state } = await import('./js/core/state.js');
     return !!state.studentPath && state.studentPath.steps.length === 1;
-}, null, { timeout: 8000 }).then(() => true, () => false), 'l\'adresse collée dans « Entrer un code » ouvre l\'exercice');
+}), 'l\'adresse collée dans « Entrer un code » ouvre l\'exercice');
 await k.ctx.close();
 // ET DANS LA MAUVAISE CASE, sans identifiant.
 const g = await inconnu();
@@ -248,10 +266,10 @@ await g.p.waitForSelector('#portail-code-eleve', { timeout: 15000 });
 await pret(g.p);
 await g.p.fill('#portail-code-eleve', exo.lettres);
 await g.p.click('#portail-connecter');
-dit(await g.p.waitForFunction(async () => {
+dit(!!await attendreVrai(g.p, async () => {
     const { state } = await import('./js/core/state.js');
     return !!state.studentPath && state.studentPath.steps.length === 1;
-}, null, { timeout: 8000 }).then(() => true, () => false), 'tapées dans la case du billet, elles ouvrent aussi');
+}), 'tapées dans la case du billet, elles ouvrent aussi');
 await g.ctx.close();
 
 // LE QR DE LA FENÊTRE, VISÉ AVEC LE SCANNER DE LA PORTE.
@@ -272,7 +290,7 @@ const rendu = await d.p.waitForFunction(() => /Aucun travail/.test(
 dit(rendu, 'un lien aux lettres fausses rend la porte, et le dit');
 await d.p.screenshot({ path: `${S}-faux.png` });
 // L'ANCIEN LIEN ET LE PETIT CODE s'ouvrent toujours.
-for (const [nom, adresse] of [['l\'ancien lien « ?code= »', boite.complet], ['un exercice tel quel, « /LETTRES »', null]]) {
+for (const [nom, adresse] of [['l\'ancien lien « ?code= »', enLong.lien], ['le lien condensé des tablettes', boite.complet], ['un exercice tel quel, « /LETTRES »', null]]) {
     const e = await inconnu();
     const u = adresse || await s.page.evaluate(async () => {
         const { codeCourt } = await import('./js/core/shortcodes.js');

@@ -156,19 +156,25 @@ export const motDuRefus = (raison) => (raison === 'reseau'
  * LA CLÉ OU LE PETIT CODE PORTÉ PAR UNE ADRESSE DE CE SITE —
  * ce que lit le scanner.
  *
- * L'hôte est exigé : quatre consonnes au bout d'une adresse, l'affiche du
- * couloir en a peut-être aussi.
+ * POUR UNE CLÉ, L'HÔTE EST EXIGÉ : quatre consonnes au bout d'une adresse,
+ * l'affiche du couloir en a peut-être aussi, et une clé d'un autre site
+ * n'ouvrirait rien ici.
+ *
+ * PAS POUR UN PETIT CODE : « LCR-12 » porte tout, et la classe sans internet
+ * n'a pas la même adresse des deux côtés — le professeur prépare sur sa copie
+ * locale, les tablettes gardent celle du site. Sa lettre de contrôle dira si
+ * c'est vraiment un exercice (`scannerUnCodeDeSeance`).
  */
 export function courtDansLAdresse(texte) {
     let u;
     try { u = new URL(String(texte || '').trim()); } catch (e) { return ''; }
     const nu = (h) => h.replace(/^www\./, '');
-    if (nu(u.hostname) !== nu(window.location.hostname)) return '';
+    const chezNous = nu(u.hostname) === nu(window.location.hostname);
     // Les deux places, l'une après l'autre : une messagerie peut avoir collé
     // « ?utm_source=… » derrière « /KXRT ».
     for (const bout of [u.search.slice(1).split('&')[0], u.pathname.split('/').pop()]) {
         const b = String(bout || '').toUpperCase();
-        if (cleDe(b)) return cleDe(b);
+        if (chezNous && cleDe(b)) return cleDe(b);
         if (estUnPetitCode(b)) return b;
     }
     return '';

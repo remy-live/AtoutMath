@@ -38,6 +38,7 @@ import { qrcodeSVG } from '../core/qrcode.js';
 import { faireUneBoite } from '../core/boite.js';
 import { makePath } from '../core/path.js';
 import { adresseCourte, estUnPetitCode, ladresseNueRepond, raccourcir } from '../core/lienCourt.js';
+import { condenser } from '../core/codeDense.js';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -74,7 +75,7 @@ async function copier(texte, champ) {
  * croit voir — la barre du haut, la fenêtre ouverte, le fond gris. Ici on sait
  * exactement ce qui sortira de l'imprimante de la salle des profs.
  */
-function imprimerLAffiche({ nom, code, lien }) {
+function imprimerLAffiche({ nom, code, lien, consigne = '' }) {
     const f = window.open('', '_blank');
     if (!f) {
         showToast("Le navigateur a bloqué la fenêtre d'impression. "
@@ -99,7 +100,8 @@ function imprimerLAffiche({ nom, code, lien }) {
     </style></head><body>
     <p class="rien"><button id="btn-imprimer" type="button">Imprimer</button></p>
     <h1>${esc(nom || 'Parcours')}</h1>
-    ${svg}
+    ${svg || ''}
+    ${consigne ? `<p class="mode">${esc(consigne)}</p>` : ''}
     ${code ? `<p class="mode">ou taper ce code dans « J'ai un code »</p>
               <p class="code">${esc(code)}</p>` : ''}
     <p class="lien">${esc(lien)}</p>
@@ -166,10 +168,19 @@ export function ouvrirPartage(path, options = {}) {
     const nom = options.nom || path.name || 'Parcours';
     const petit = estUnPetitCode(code);
 
-    // LE CODE QUI PORTE TOUT, et son lien : il n'a besoin de personne.
-    const autonome = {
-        lien: Shortcodes.shareUrl(aPartager),
-        code: code.startsWith('M2-') ? '' : code
+    // LE CODE QUI PORTE TOUT, et son lien : il n'a besoin de personne. Condensé
+    // (core/codeDense.js) : quinze exercices réglés tiennent dans un QR code.
+    // Le plus court des deux part — « MHC-MML » n'a rien à gagner à l'être.
+    //
+    // ET L'ON NE DONNE À TAPER QUE CE QU'UN ÉLÈVE TAPERAIT. Regardé : quinze
+    // exercices montraient « LCR-06-00-AAW-MJE-… » sur deux cents signes, sous
+    // le titre « les lettres à taper ». Au-delà de trente, c'est le QR code.
+    const chaine = code.startsWith('M2-') ? '' : code;
+    const autonome = { lien: '', code: chaine.length <= 30 ? chaine : '' };
+    const preparerLAutonome = async () => {
+        const dense = await condenser(Shortcodes.codeComplet(aPartager));
+        autonome.lien = Shortcodes.adresseDuCode(
+            chaine && chaine.length <= dense.length ? chaine : dense);
     };
 
     const contenu = `
@@ -218,10 +229,12 @@ export function ouvrirPartage(path, options = {}) {
             b.onclick = () => copier(champ.value, champ);
             champ.onclick = () => champ.select();
         });
+        const affiche = corps.querySelector('#partage-imprimer-complet');
+        if (affiche) affiche.onclick = () => imprimerLAffiche({ nom, ...autonome, consigne: SCANNER_ICI });
         const encore = corps.querySelector('#partage-reessayer');
         if (encore) encore.onclick = preparer;
         imprimer.disabled = false;
-        imprimer.onclick = () => imprimerLAffiche({ nom, code: lettres, lien });
+        imprimer.onclick = () => imprimerLAffiche({ nom, code: lettres, lien, consigne: erreur ? SCANNER_ICI : '' });
     };
 
     const preparer = async () => {
@@ -229,7 +242,7 @@ export function ouvrirPartage(path, options = {}) {
         corps.innerHTML = '<p style="color:var(--text-muted);padding:80px 0;text-align:center">'
             + 'Je prépare le lien…</p>';
         const [range, nue] = await Promise.all([
-            petit ? { cle: code } : raccourcir(code), ladresseNueRepond()
+            petit ? { cle: code } : raccourcir(code), ladresseNueRepond(), preparerLAutonome()
         ]);
         if (range.cle) montrer({ lien: adresseCourte(range.cle, nue), lettres: range.cle });
         else montrer({ lien: autonome.lien, lettres: autonome.code, erreur: range.erreur });
@@ -290,11 +303,10 @@ const note = (html) => `<p style="font-size:.85rem;color:var(--text-muted);
  * une adresse s'ouvre, un texte nu s'affiche et l'élève doit ensuite le recopier
  * à la main — ce qui annule tout l'intérêt.
  */
-function carreDuQr(lien, nom, cote) {
+function carreDuQr(lien, nom, cote, tropLong = 'Trop long pour tenir dans un QR code : donnez le lien.') {
     const svg = qrcodeSVG(lien, { module: 4, marge: 4, titre: nom });
     if (!svg) {
-        return `<p style="color:var(--text-muted);max-width:${cote}px">Trop long pour tenir
-            dans un QR code : donnez le lien.</p>`;
+        return `<p style="color:var(--text-muted);max-width:${cote}px">${tropLong}</p>`;
     }
     return `<div style="background:#fff;padding:8px;border-radius:10px;
                 border:1px solid var(--border);line-height:0;width:${cote + 16}px;box-sizing:border-box">
@@ -323,20 +335,40 @@ function blocDuLien({ nom, lien, lettres }) {
 }
 
 /**
+ * L'APPAREIL PHOTO DE LA TABLETTE NE CONVIENT PAS HORS LIGNE : il passe
+ * l'adresse à un navigateur qui n'a peut-être rien en réserve, et l'élève voit
+ * une page blanche. Le scanner d'AtoutMath, lui, ouvre ce qu'il lit sur place.
+ */
+const SCANNER_ICI = 'Sans internet : ouvre AtoutMath, puis « Scanner le QR code ».';
+
+/**
  * LES TABLETTES SANS INTERNET ont besoin du lien qui porte tout : le court
  * demande son contenu au serveur la première fois. Replié, parce que c'est le
  * cas d'une classe sur vingt — mais c'est celui de la classe de sa sœur.
+ *
+ * SON AFFICHE À ELLE : « Imprimer l'affiche », en bas, porte le lien court. Un
+ * professeur connecté imprimait donc, pour des tablettes hors ligne, une
+ * affiche qu'aucune ne pouvait ouvrir. Et ce QR-ci est dense (69 carreaux pour
+ * trois étapes réglées) : à 190 px il ne se lit pas du fond de la salle.
  */
 function blocSansInternet({ nom, lien, code, raisons }) {
+    const tientEnQr = !!qrcodeSVG(lien, { module: 4, marge: 4, titre: nom });
+    // « DONNEZ LE LIEN » NE SERT À RIEN À UNE TABLETTE SANS INTERNET. Il faut
+    // une séance énorme pour en arriver là : trente exercices réglés tiennent.
+    const qr = carreDuQr(lien, nom, 190, 'Trop long pour un QR code : '
+        + 'faites-en deux séances plus courtes.');
     return `
         <details id="partage-sans-internet" style="margin:0 0 16px;border:1px solid var(--border);
                  border-radius:10px;padding:10px 12px">
             <summary style="cursor:pointer;font-weight:700;min-height:24px">Des tablettes sans internet ? ▾</summary>
-            ${note('Le lien court demande internet la première fois. Celui-ci est long, mais il '
-        + 'porte tout le travail : il s\'ouvre hors ligne sur une tablette préparée.')}
+            ${note('Le lien court demande internet la première fois. Celui-ci '
+        + 'porte tout le travail : il s\'ouvre hors ligne sur une tablette préparée, avec le bouton '
+        + '« Scanner le QR code » d\'AtoutMath — pas avec l\'appareil photo.')}
             <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;margin-top:12px">
-                <div style="flex:0 0 auto;margin:0 auto">${carreDuQr(lien, nom, 190)}</div>
+                <div style="flex:0 0 auto;margin:0 auto">${qr}</div>
                 <div style="flex:1 1 260px;min-width:240px">
+                    ${tientEnQr ? `<button id="partage-imprimer-complet" type="button" class="btn-toggle glass-btn"
+                        style="margin-bottom:18px">Imprimer cette affiche-là</button>` : ''}
                     ${bloc('Le lien complet', champ('partage-lien-complet', lien, 'le lien complet', 'font-size:.85rem'))}
                     ${code ? bloc('Le code à dicter',
         champ('partage-code-complet', code, 'le code à dicter', 'font-size:1rem;letter-spacing:.06em'))
@@ -356,7 +388,8 @@ function blocSansInternet({ nom, lien, code, raisons }) {
 function panneDuLienCourt(erreur) {
     const mot = window.__visiteGuidee
         ? 'Pendant la visite, le lien reste long. Avec votre compte, il tient en quatre lettres.'
-        : `Pas de lien court pour l'instant. ${erreur} En attendant, celui-ci est long, mais il marche.`;
+        : `Pas de lien en quatre lettres pour l'instant. ${erreur} Ce QR code porte tout le travail : `
+            + 'une tablette le scanne depuis AtoutMath, même sans internet.';
     return `<div id="partage-panne" role="status" style="display:flex;gap:10px;align-items:center;
                 flex-wrap:wrap;padding:10px 12px;margin:0 0 16px;border:1px solid var(--border);
                 border-radius:10px;font-size:.9rem;line-height:1.45">
