@@ -174,8 +174,8 @@ export async function ouvrirDonnerSeance(parcours, onDonne) {
         if (classesIllisibles()) {
             return showAlert('Je n\'ai pas pu lire vos classes : le serveur n\'a pas '
                 + 'répondu. Vos classes ne sont pas perdues — réessayez dans un instant.'
-                + '<br><br>En attendant, le bouton <b>lien</b> vous donne un code à '
-                + 'dicter : il marche sans serveur.');
+                + '<br><br>En attendant, le bouton <b>lien</b> vous donne un lien long, '
+                + 'qui marche sans serveur.');
         }
         // ON NE DEMANDE PAS DE CRÉER UNE CLASSE ICI. Le professeur est en train
         // de donner un travail ; l'envoyer construire ses classes au milieu du
@@ -183,8 +183,8 @@ export async function ouvrirDonnerSeance(parcours, onDonne) {
         // aller, et il revient quand il est prêt.
         return showAlert('Vous n\'avez pas encore de classe. Créez-en une par la porte '
             + '<b>La classe</b>, en haut, puis revenez donner ce parcours.'
-            + '<br><br>En attendant, le bouton <b>lien</b> vous donne un code à dicter : '
-            + 'il marche sans classe.');
+            + '<br><br>En attendant, le bouton <b>lien</b> vous donne quatre lettres à '
+            + 'envoyer ou à dicter : elles marchent sans classe.');
     }
 
     const niveaux = niveauxDe(classes);

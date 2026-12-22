@@ -2483,6 +2483,10 @@ function stepRow(step, index, policy) {
     reglagesEcrits.dataset.geste = 'reglages';
     [apercuEcrit, reglagesEcrits, monter, descendre,
         geste('Dupliquer', ICONS.copy, () => duplicateStep(step.stepId)),
+        // CET EXERCICE SEUL, AVEC SES RÉGLAGES (remarque 250) : quatre lettres
+        // à envoyer, sans fabriquer une séance d'une étape pour cela.
+        geste('Lien', ICONS.share, () => import('./partagerParcours.js').then(
+            m => m.partagerUneEtape(step, exo.title, state.currentPath.policy))),
         geste('Supprimer', ICONS.trash, () => removeStep(step.stepId), 'danger')
     ].forEach(b => gestes.appendChild(b));
 

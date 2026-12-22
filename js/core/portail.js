@@ -133,10 +133,22 @@ export function aUneSeance() {
 export function portailNecessaire() {
     if (state.isTeacherMode) return false;
     if (estRattache() || aUneSeance()) return false;
+    return !demandeDeLAdresse();
+}
+
+/**
+ * CE QUE L'ADRESSE DE LA PAGE DEMANDE D'OUVRIR — une clé, un code, ou rien.
+ *
+ * C'est `index.html` qui lit « /KXRT » et « /?KXRT » (voir core/lienCourt.js),
+ * parce qu'il doit poser son voile avant le premier pixel ; il laisse ce qu'il
+ * a trouvé dans `window.__lienCourt`. L'ancien « ?code=… » s'ouvre toujours :
+ * il y en a dans des cahiers de textes.
+ */
+export function demandeDeLAdresse() {
     try {
-        if (new URLSearchParams(window.location.search).get('code')) return false;
-    } catch (e) { /* pas d'URL lisible : on montre la porte */ }
-    return true;
+        return window.__lienCourt
+            || new URLSearchParams(window.location.search).get('code') || '';
+    } catch (e) { return ''; }   // pas d'URL lisible
 }
 
 /**

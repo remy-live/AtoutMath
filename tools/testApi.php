@@ -2463,7 +2463,7 @@ $tables = array_column(db()->query(
 // en classe. On la met à jour à la main à chaque table neuve, et c'est le prix
 // à payer pour que l'oubli crie ici plutôt que là-bas.
 $attendues = ['assignments', 'cartes', 'classes', 'connexions', 'defi_scores', 'essai_charge', 'events',
-              'jeu_coups', 'jeu_pions', 'jeu_prises',
+              'jeu_coups', 'jeu_pions', 'jeu_prises', 'liens',
               'ligue_classes', 'ligue_duels', 'ligue_joueurs', 'ligue_manches', 'ligue_rappels',
               'ligue_revanches',
               'message_reads', 'messages', 'overrides', 'paths', 'qcm_copies', 'qcms', 'reglages',
@@ -5839,6 +5839,36 @@ verifier('LE TABLEAU LIT LES DEUX VOITURES, ET LEURS PORTIQUES',
     && in_array(5, array_column($c['json']['karts'] ?? [], 'portiques'), true),
     json_encode($c['json']['karts'] ?? null));
 $jeuProf(['jeu' => 'micro', 'secondes' => 0]);
+
+titre('14 octies. Les liens courts : quatre lettres au lieu de mille caractères');
+
+// RÉMY, 22 décembre : « Le lien le plus court sera le mieux. » Ce que seule
+// cette base peut garder : qu'un visiteur SANS COMPTE rouvre exactement ce que
+// le professeur a rangé, et que le contenu — il peut porter un prénom — ne se
+// lise pas en ouvrant le fichier.
+$b64 = fn (array $d) => 'M2-' . rtrim(strtr(base64_encode(json_encode($d, JSON_UNESCAPED_UNICODE)), '+/', '-_'), '=');
+$boite = $b64(['n' => 'Automatismes 6e — Léa', 'c' => 1, 's' => [
+    ['e' => 'calc-sudoku', 'o' => ['taille' => 4]], ['e' => 'calc-add', 'q' => 12]]]);
+$r = json('/teacher/lien', ['code' => $boite], $jetonNotre);
+$cle = (string) ($r['json']['cle'] ?? '');
+verifier('LE PROFESSEUR REÇOIT QUATRE CONSONNES', (bool) preg_match('/^[BCDFGHJKLMNPRSTVWXZ]{4}$/', $cle), json_encode($r['json']));
+verifier('SANS COMPTE, LA CLÉ REND LE TRAVAIL TEL QUEL',
+    (json('/lien', ['cle' => $cle])['json']['code'] ?? '') === $boite);
+verifier('EN MINUSCULES AUSSI', (json('/lien', ['cle' => strtolower($cle)])['json']['code'] ?? '') === $boite);
+verifier('PARTAGER DEUX FOIS LE MÊME TRAVAIL REND LA MÊME CLÉ',
+    (json('/teacher/lien', ['code' => $boite], $jetonNotre)['json']['cle'] ?? '') === $cle);
+$autre = json('/teacher/lien', ['code' => $b64(['n' => 'x', 's' => [['e' => 'calc-add', 'q' => 13]]])], $jetonNotre)['json']['cle'] ?? '';
+verifier('UN AUTRE TRAVAIL, UNE AUTRE CLÉ', $autre !== '' && $autre !== $cle);
+$inconnue = $cle === 'BCDF' ? 'BCDG' : 'BCDF';
+$r = json('/lien', ['cle' => $inconnue]);
+verifier('DES LETTRES FAUSSES : « lien_inconnu », et non un autre travail',
+    $r['code'] === 404 && ($r['json']['error'] ?? '') === 'lien_inconnu', json_encode($r));
+verifier('SANS JETON DE PROFESSEUR, ON NE RANGE RIEN', json('/teacher/lien', ['code' => $boite])['code'] === 401);
+$refus = array_map(fn ($c) => json('/teacher/lien', ['code' => $c], $jetonNotre)['code'],
+    ['', 'bonjour à tous', 'M2-pasdujson', $b64(['n' => 'vide', 's' => []]), 'M2-' . str_repeat('A', 60001)]);
+verifier('CE QUI N\'EST PAS UN TRAVAIL NE SE RANGE PAS', $refus === [400, 400, 400, 400, 400], json_encode($refus));
+$rangee = (string) enBase()->query("SELECT code FROM liens WHERE cle = '$cle'")->fetchColumn();
+verifier('LE CONTENU EST CHIFFRÉ EN BASE', $rangee !== '' && !str_contains($rangee, substr($boite, 3, 40)), substr($rangee, 0, 20));
 
 titre('12 novies bis. La ligue de la classe : cotes, duels, revanche, rappel, mur');
 

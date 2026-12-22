@@ -41,7 +41,7 @@ import { initDebugBar } from './ui/debugBar.js';
 import { presentationMobile } from './core/presentation.js';
 import { initImportExport } from './core/importExport.js';
 import { initProfileUI, ouvrirCarnet } from './ui/profileUI.js';
-import { initStudentCodeUI, applyCode } from './ui/studentCodeUI.js';
+import { initStudentCodeUI, ouvrirUnCode } from './ui/studentCodeUI.js';
 import { initGameFeedbackUI } from './ui/gameFeedbackUI.js';
 import { initApercuTiroir } from './ui/apercuTiroir.js';
 import { initFenetres } from './ui/fenetre.js';
@@ -56,7 +56,7 @@ import { initSeanceDistanteUI } from './ui/seanceDistanteUI.js';
 import { initDefiUI } from './ui/defiUI.js';
 import { initJeuDeClasseUI } from './ui/jeuDeClasseUI.js';
 import { initLigueMancheUI } from './ui/ligueMancheUI.js';
-import { modeLibre, estRattache, adresseApiDeduite } from './core/portail.js';
+import { modeLibre, estRattache, adresseApiDeduite, demandeDeLAdresse } from './core/portail.js';
 import { chargerReglagesSite } from './core/reglagesSite.js';
 import { outilsAuteur, reglerOutilsAuteur, appliquerOutilsAuteur } from './core/outilsAuteur.js';
 import { prenomDuRegistre } from './data/motsGentils.js';
@@ -305,10 +305,12 @@ const demarrerLApplication = async () => {
         return;
     }
 
-    const code = new URLSearchParams(window.location.search).get('code');
-    if (code) {
-        const ouvert = applyCode(code, { autoStart: true });
-        if (!ouvert) {
+    // LE RESTE DU DÉMARRAGE N'ATTEND PAS : une clé de quatre lettres demande
+    // une question au serveur (core/lienCourt.js), et le voile du chargement
+    // est là pour ce temps-là.
+    const code = demandeDeLAdresse();
+    if (code) ouvrirUnCode(code, { autoStart: true }).then(({ ok, mot, raison }) => {
+        if (!ok) {
             document.documentElement.classList.remove('depuis-code', 'parcours-pret');
             // UN LIEN ABÎMÉ EN ROUTE NE DOIT PAS OUVRIR UN ÉCRAN MUET.
             //
@@ -324,7 +326,7 @@ const demarrerLApplication = async () => {
             // le lui remet dans la main : la porte revient, le code est déjà
             // collé dans la bonne case, et la phrase dit quoi faire.
             import('./ui/portailUI.js').then(m => {
-                m.direCodeAbime(code);
+                m.direCodeAbime(code, mot, raison);
             });
         } else {
             // Le voile s'efface quand la couche de jeu est vraiment dessinée :
@@ -355,7 +357,7 @@ const demarrerLApplication = async () => {
             const depart = Date.now();
             requestAnimationFrame(attendre);
         }
-    }
+    });
 
     window.showGameConfigUI = (step, onSave, containerId = 'builder-config-content', opts) => {
         import('./games/configUI.js').then(m => m.renderGameConfigUI(step, onSave, containerId, opts));
@@ -1160,9 +1162,8 @@ function initNavButtons() {
             const { scannerUnCodeDeSeance } = await import('./ui/studentCodeUI.js');
             scannerUnCodeDeSeance({
                 // LE PARCOURS S'OUVRE TOUT SEUL : on ne parle que si ça rate.
-                surEchec: () => import('./ui/modal.js').then(m => m.showToast(
-                    'Ce QR code vient bien d\'AtoutMath, mais son parcours ne '
-                    + 's\'ouvre pas. Montre-le à ton professeur.', 'error'))
+                surEchec: (code, mot) => import('./ui/modal.js')
+                    .then(m => m.showToast(mot, 'error'))
             });
         };
         window.addEventListener('online', revoirLeScan);

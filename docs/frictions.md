@@ -9776,3 +9776,11 @@ deux** — 19 novembre
 - *Ce qui a coûté* — le mandataire répond 403 aux deux hôtes ; il a fallu fabriquer une réponse d'Overpass (`tools/quartierFactice.mjs`) et la servir par `page.route`. La forme est juste, mais un vrai centre-ville (rues courbes, relations, multipolygones) reste non mesuré.
 - *Combien de fois* — I
 - *Ce qui manque* — un jeu de réponses RÉELLES d'Overpass rangé dans le dépôt (deux ou trois quartiers, récupérés une fois par Rémy), pour éprouver la conversion sur de vraies villes.
+
+## Un script d'`index.html` retouché, et la sonde attend vingt secondes une page morte — 22 décembre
+
+L'empreinte de la CSP n'est refaite que par le rituel de version. Entre la retouche et lui, le site d'essai BLOQUE le script neuf (il lit la vraie politique), sans erreur de page : la sonde expire sur un élément qui ne viendra pas. Payé une fois, deux relances. Le geste : `node tools/csp.mjs --ecrire` dès qu'on touche à un `<script>` d'`index.html`. Ce qui le fermerait : que `tools/sonde.mjs` compare les empreintes au départ et le dise.
+
+## Une fenêtre qui se referme pour se rouvrir laisse l'ancienne un instant — 22 décembre
+
+`showModal` anime sa sortie : pendant ce temps, deux fenêtres portent les mêmes identifiants, et `querySelector` rend l'ANCIENNE. La sonde du lien court a lu le lien de la séance sous le nom de la boîte, et a cherché le défaut dans la boîte. Le geste : attendre qu'il n'en reste qu'une (`querySelectorAll(id).length === 1`) avant de lire.

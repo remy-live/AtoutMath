@@ -178,7 +178,7 @@ test('LE LIEN PORTE CE SUJET : thèmes, clefs, graine — et une épreuve notée
 test('LA FENÊTRE DE PARTAGE SAIT TAIRE LA BOÎTE À JEUX ET LES RAISONS DU CODE LONG', () => {
     const src = sansCommentaires(lire('js/ui/partagerParcours.js'));
     assert.match(src, /options\.sansBoite \? 'hidden' : ''/, 'la case « boîte à jeux » n\'est pas cachée');
-    assert.match(src, /options\.sansRaisons \? \[\] : raisons/, 'les raisons du code long ne se taisent pas');
+    assert.match(src, /options\.sansRaisons \? \[\] : Shortcodes\.raisonsDuCodeLong/, 'les raisons du code long ne se taisent pas');
     assert.match(src, /options\.aSavoir \? `[^`]*\$\{esc\(options\.aSavoir\)\}/, 'la phrase « à savoir » doit être ÉCHAPPÉE');
     const prof = sansCommentaires(lire('js/ui/espaceClasses.js'));
     const i = prof.indexOf('partager: (');

@@ -17299,3 +17299,43 @@ Corrigé en regardant les photos : la carte « Arrivée ! » du jeu transparaiss
 - tests/microDeClasse.test.mjs, dix épreuves : ce qui part au serveur, le classement, les fantômes prolongés, les circuits proposés, chacun son calcul, le moteur sans rivaux ni pause, le serveur et le relais, la carte et le suivi du direct, le tableau. Trois ont été vues tomber.
 - L'API : cinq vérifications de plus (la position au pixel près, les portiques, l'arrivée trop rapide ramenée à 24 s, le tableau).
 - Les listes de jeux tenues par six épreuves existantes sont mises à jour.
+
+## 250. Des liens de quatre lettres — 22 décembre
+
+> « J'aimerai que l'on trouve un moyen d'envoyer un lien d'exercice où on a modifié juste qqs paramètres et qui permettrait de ne pas avoir un code à rallonge et donc pouvoir faire des boîtes de jeu ou envoyer un lien mais qui ne fait pas 1000 caractères. Trouve un système et fais-le. Ce n'est pas grave si ça casse le système actuel. Le lien le plus court sera le mieux. »
+
+**Le lien ne porte plus le travail, seulement sa clé** : `https://atout-math.fr/KXRT`. L'exercice réglé, la séance ou la boîte à jeux est rangé au serveur, et quatre lettres suffisent pour l'ouvrir, sans compte.
+
+Mesuré avant, sur l'adresse du site :
+
+| | Avant | Maintenant |
+|---|---|---|
+| Un exercice, un réglage à cases (Pythagore) | 137 caractères | 26 |
+| Une boîte de 3 jeux | 197 | 26 |
+| Une boîte de 10 jeux réglés | 1 350 | 26 |
+
+**Où ça se passe :**
+- La fenêtre « Partager » montre le lien, les lettres à taper et le QR code. Il passe à 25 carreaux de côté : il se lit de bien plus loin.
+- Dans Préparer, une étape ouverte a un nouveau bouton **Lien** : cet exercice seul, avec ses réglages, sans fabriquer une séance pour lui.
+- La case « En faire une boîte à jeux » donne aussi quatre lettres, et la boîte installée sur un téléphone se rouvre par ce lien.
+- Les lettres se tapent dans « J'ai un code », en minuscules si l'on veut, et l'on peut y coller l'adresse entière. La porte d'entrée annonce maintenant « 4 lettres, par exemple KXRT ». Tapées par erreur dans la case du billet, elles ouvrent quand même.
+
+**Les choix, et pourquoi :**
+- **Quatre lettres et pas trois.** Trois signes feraient gagner un caractère, mais une faute de frappe ouvrirait souvent le travail de quelqu'un d'autre. Avec quatre, elle répond presque toujours « lien inconnu ».
+- **Que des consonnes** : tirées au hasard et projetées devant une classe, elles ne forment aucun mot. Quelques sigles sont écartés.
+- **Le même travail redonne le même lien.** Un réglage changé en donne un autre : l'ancien garde ce qu'il avait.
+- **Les liens ne s'effacent pas** : ils vivent sur des affiches et dans des cahiers de textes.
+- **Le contenu est chiffré au serveur**, comme les prénoms : une feuille d'automatismes s'appelle « Automatismes 6e — Léa ».
+- **Un exercice sans réglage n'a pas besoin du serveur** : `atout-math.fr/LCR`, ou `/LCR-12` pour douze questions.
+
+**Ce qui ne casse pas** : les anciens liens et les anciens codes s'ouvrent toujours. Les tablettes sans internet gardent le lien long, qui porte tout : il est replié en bas de la fenêtre, sous « Des tablettes sans internet ? ». Et si le serveur ne répond pas, la fenêtre le dit, donne le lien long et propose de réessayer.
+
+**L'adresse sans « ? »** repose sur une règle du `.htaccess` de la racine, un fichier caché. La fenêtre vérifie qu'elle répond avant de la donner ; sinon elle donne `atout-math.fr/?KXRT`, un caractère de plus, qui marche partout.
+
+Mesuré :
+- **Dans le navigateur** (tools/sondeLienCourt.mjs, à 1280 et à 390 px) : le professeur partage une étape, une séance et une boîte de neuf jeux ; un visiteur sans compte ouvre chaque lien, retrouve les réglages, rouvre la boîte sans serveur, tape les lettres, scanne le QR avec une caméra. Réseau absent et lettres fausses donnent deux phrases différentes. 0 erreur, 0 fenêtre native.
+- **Sur un vrai serveur Apache** avec le `.htaccess` du site : `/KXRT`, `/kxrt` et `/LCR-12` rendent la page ; `/ADIEU` et `/KXRTZZ` rendent 404 ; `/api` et `/img` ne bougent pas.
+
+Corrigé en regardant les photos : au téléphone, le lien perdait ses dernières lettres dans son champ (26 px de trop), et les boutons « Copier », « Imprimer » et « Fermer » n'avaient pas l'air de boutons.
+
+Épreuves : dix dans tests/lienCourt.test.mjs, dont une qui vérifie que la page, le module, Apache et PHP lisent le même alphabet ; cinq défauts remis, cinq vus tomber. Neuf vérifications de plus dans l'API. Reste à voir chez l'hébergeur : la règle du `.htaccess` sur OVH.

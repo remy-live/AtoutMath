@@ -913,8 +913,7 @@ function boutonScannerLeCode() {
     b.onclick = () => scannerUnCodeDeSeance({
         // LE PARCOURS S'OUVRE TOUT SEUL : `applyCode` monte le meneur, et il
         // n'y a rien à dire de plus. On ne parle que quand ça ne marche pas.
-        surEchec: () => showToast('Ce QR code vient bien d\'AtoutMath, mais son '
-            + 'parcours ne s\'ouvre pas. Montre-le à ton professeur.', 'error')
+        surEchec: (code, mot) => showToast(mot, 'error')
     });
     return b;
 }

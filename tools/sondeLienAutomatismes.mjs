@@ -116,7 +116,7 @@ try {
     await s.page.click('[data-epreuve-auto-lien]');
     await s.page.waitForSelector('#partage-lien', { timeout: 8000 });
     let part = await lirePartage();
-    exiger(/\?code=/.test(part.lien), 'la fenêtre de partage donne un lien', part.lien.slice(0, 70) + '…');
+    exiger(/\/\??[A-Z]{4}$/.test(part.lien), 'la fenêtre de partage donne un lien de quatre lettres', part.lien.slice(0, 70) + '…');
     exiger(!part.boiteVisible, 'pas de « boîte à jeux » pour une épreuve notée');
     exiger(/note sur 10/.test(part.aSavoir) && /Voir comment faire/.test(part.aSavoir), 'elle dit ce que l\'élève recevra', part.aSavoir.slice(0, 90));
     exiger(part.qr, 'et un QR code');
@@ -191,11 +191,16 @@ try {
             note: (document.querySelector('#game-layer .au-note') || {}).textContent || '',
             justes: document.querySelectorAll('#game-layer .au-q--juste').length,
             faux: document.querySelectorAll('#game-layer .au-q--faux').length,
+            rangsJustes: [...document.querySelectorAll('#game-layer .au-q--juste')].map(e => Number(e.dataset.q)),
             reponses: [...document.querySelectorAll('#game-layer .au-corrige--faux')].filter(e => /La réponse était/.test(e.textContent)).length,
             methodes: document.querySelectorAll('#game-layer details.au-methode').length,
             ratees: [...document.querySelectorAll('#game-layer .au-q--faux')].map(e => Number(e.dataset.q))
         }));
-        exiger(/^\s*\d+\s*\/\s*10\s*$/.test(rendu.note) && rendu.justes >= 3, 'la copie est NOTÉE sur 10', `${rendu.note.trim()} — ${rendu.justes} justes, ${rendu.faux} fausses`);
+        exiger(/^\s*\d+\s*\/\s*10\s*$/.test(rendu.note) && rendu.justes >= 3, 'la copie est NOTÉE sur 10', `${rendu.note.trim()} — ${rendu.justes} justes, ${rendu.faux} fausses`
+            // LA RÉPONSE DU LOGICIEL REFUSÉE PAR LE LOGICIEL est nommée : sans
+            // elle, on cherchait dans la note ce qui était dans une question.
+            + attendues.map((v, i) => (v && !rendu.rangsJustes.includes(i)
+                ? ` ; refusée : « ${reponses[i].reponse} » (${reponses[i].theme})` : '')).join(''));
         exiger(rendu.faux > 0 && rendu.reponses === rendu.faux, 'et CORRIGÉE : la bonne réponse sous chaque erreur', `${rendu.reponses} / ${rendu.faux}`);
         exiger(rendu.methodes > 0, '« Voir comment faire » sous les erreurs qui ont une méthode', `${rendu.methodes} sur ${rendu.faux}`);
         themesRates = [...new Set(rendu.ratees.map(i => reponses[i].theme))];
@@ -264,7 +269,7 @@ try {
         await s.page.waitForSelector('#partage-lien', { timeout: 8000 });
         part = await lirePartage();
         exiger(part.titre.includes(nomTom) && part.aSavoir.includes(`La feuille de ${nomTom}`), 'le partage porte son prénom', part.titre.trim());
-        exiger(part.lien !== lienClasse && /\?code=/.test(part.lien), 'et c\'est un AUTRE lien que celui de la classe');
+        exiger(part.lien !== lienClasse && /\/\??[A-Z]{4}$/.test(part.lien), 'et c\'est un AUTRE lien que celui de la classe');
         const lienTom = part.lien;
         await s.page.click('#partage-fermer');
         await dormir(300);

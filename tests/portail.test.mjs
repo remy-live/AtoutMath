@@ -129,7 +129,10 @@ test('CHAQUE CASE DIT LA FORME DU CODE QU\'ELLE ATTEND', () => {
     // Les deux portes demandaient « un code », sans jamais dire lequel.
     const src = fs.readFileSync(new URL('../js/ui/portailUI.js', import.meta.url), 'utf8');
     assert.match(src, /4 signes/, 'la case du billet doit annoncer sa forme');
-    assert.match(src, /long, avec des tirets/, 'celle de la séance aussi');
+    // Quatre lettres depuis la remarque 250 : « long, avec des tirets » aurait
+    // fait douter l'élève d'un code juste.
+    assert.match(src, /4 lettres, par exemple KXRT/, 'celle de la séance aussi');
+    assert.doesNotMatch(src, /long, avec des tirets/);
 });
 
 // ─────────────── LA PORTE DU PROFESSEUR EST UNE PORTE ───────────────────────

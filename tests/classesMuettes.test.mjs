@@ -100,6 +100,7 @@ test('L\'AUTRE PORTE DIT LA MÊME CHOSE', () => {
     assert.match(bloc, /if \(classesIllisibles\(\)\)/);
     assert.match(bloc, /Je n.{0,2}ai pas pu lire vos classes/);
     assert.match(bloc, /le serveur n.{0,2}a pas/);
-    // Et il rappelle la sortie qui marche sans serveur : le code à dicter.
-    assert.match(bloc, /code à/);
+    // Et il rappelle la sortie qui marche sans serveur. C'est le lien LONG
+    // depuis la remarque 250 : les quatre lettres, elles, ont besoin de lui.
+    assert.match(bloc, /un lien long, '\s*\+ 'qui marche sans serveur/);
 });

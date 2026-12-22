@@ -17,7 +17,8 @@
 // parce qu'un logiciel ne doit pas avoir de passage secret.
 
 import { joinClass, loginEleve } from '../core/sync.js';
-import { applyCode, scannerUnCodeDeSeance } from './studentCodeUI.js';
+import { ouvrirUnCode, scannerUnCodeDeSeance } from './studentCodeUI.js';
+import { cleDe } from '../core/lienCourt.js';
 import { laCameraEstPossible, scannerEstLeSeulChemin } from './scannerQr.js';
 import { modeLibre, inscriptionLibre, portailNecessaire, aUneSeance, adresseApiDeduite } from '../core/portail.js';
 import { copieDEssai } from '../core/copieDEssai.js';
@@ -121,12 +122,20 @@ if (typeof document !== 'undefined') {
  *
  * @param {string} code le code tel qu'il est arrivé, abîmé
  */
-export function direCodeAbime(code) {
-    try {
-        const url = new URL(window.location.href);
-        url.searchParams.delete('code');
-        window.history.replaceState({}, '', url.toString());
-    } catch (e) { /* adresse illisible : la porte suffira */ }
+export function direCodeAbime(code, mot = '', raison = '') {
+    // L'ADRESSE OUBLIE CE QU'ELLE DEMANDAIT, sinon la porte ne revient pas
+    // (`portailNecessaire`). SAUF QUAND LE RÉSEAU MANQUE : recharger la page
+    // est alors le bon geste, et il faut qu'elle sache encore quoi ouvrir.
+    window.__lienCourt = '';
+    if (raison !== 'reseau') {
+        try {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('code');
+            url.searchParams.delete(String(code));
+            url.searchParams.delete(String(code).toLowerCase());
+            window.history.replaceState({}, '', url.toString());
+        } catch (e) { /* adresse illisible : la porte suffira */ }
+    }
 
     majPortail();
     // Après le dessin : `majPortail` vient peut-être de fabriquer la porte, et
@@ -135,7 +144,7 @@ export function direCodeAbime(code) {
         const champ = document.getElementById('portail-code');
         if (champ) { champ.value = String(code || ''); champ.focus(); champ.select(); }
         dire('portail-etat-code',
-            'Ce lien n\'est pas arrivé entier. Compare-le avec celui que ton '
+            mot || 'Ce lien n\'est pas arrivé entier. Compare-le avec celui que ton '
             + 'professeur a donné, ou demande-lui le code.', true);
     });
 }
@@ -399,14 +408,16 @@ function dessiner() {
 
           <section class="portail-porte">
             <h2>J'ai un code de séance</h2>
-            <p class="portail-aide">Le code que ton professeur vient de dicter,
-               ou le lien qu'il t'a envoyé.</p>
+            <p class="portail-aide">Les lettres que ton professeur a écrites
+               au tableau, ou le lien qu'il t'a envoyé.</p>
             <!-- ICI L'INDICE RESTE : « colle le code ici » est une CONSIGNE,
                  pas un exemple. Personne ne la prend pour un code déjà entré,
                  et elle disparaît au bon moment — quand on colle. -->
-            <label>Code de la séance <span class="portail-forme">long, avec des tirets</span>
+            <label>Code de la séance <span class="portail-forme">4 lettres, par exemple KXRT</span>
               <!-- Le code de séance distingue les majuscules des minuscules :
-                   la majuscule automatique le casserait à coup sûr. -->
+                   la majuscule automatique le casserait à coup sûr. C'est
+                   vrai du code LONG, celui des tablettes sans internet ; les
+                   quatre lettres, elles, passent dans les deux casses. -->
               <input id="portail-code" type="text" autocomplete="off" spellcheck="false"
                      autocapitalize="none" autocorrect="off"
                      placeholder="colle le code ici"></label>
@@ -519,7 +530,7 @@ function dessiner() {
     };
 
     // --- Ouvrir un code de séance
-    const ouvrir = () => {
+    const ouvrir = async () => {
         const code = val('portail-code');
         if (!code) return dire('portail-etat-code', 'Colle le code que ton professeur a donné.', true);
         // ON ESSAIE D'ABORD, ON CONSEILLE ENSUITE.
@@ -534,7 +545,8 @@ function dessiner() {
         //
         // L'ordre juste est celui-ci : le parcours d'abord, le conseil
         // seulement quand il n'y a plus rien à ouvrir.
-        if (applyCode(code, { autoStart: true })) {
+        const { ok, mot, raison } = await ouvrirUnCode(code, { autoStart: true });
+        if (ok) {
             fermerPortail();
             return;
         }
@@ -543,7 +555,11 @@ function dessiner() {
         // et parfaitement inutile, qui l'envoie douter de son billet alors
         // qu'il s'est trompé de case. On DÉPLACE, comme de l'autre côté :
         // c'est nous qui avons mis deux cases côte à côte.
-        if (ressembleAUnBillet(code)) {
+        //
+        // SANS RÉSEAU, ON N'EN SAIT RIEN : quatre consonnes peuvent être un
+        // lien court (core/lienCourt.js) que le serveur n'a pas pu confirmer.
+        // Les déplacer dirait « c'est ton billet » d'un code qui est bon.
+        if (raison !== 'reseau' && ressembleAUnBillet(code)) {
             const champBillet = document.getElementById('portail-code-eleve');
             const champSeance = document.getElementById('portail-code');
             if (champBillet) champBillet.value = code.toUpperCase();
@@ -554,7 +570,8 @@ function dessiner() {
             document.getElementById('portail-login')?.focus();
             return;
         }
-        dire('portail-etat-code', "Ce code ne correspond à aucun parcours. Vérifie-le avec ton professeur.", true);
+        dire('portail-etat-code', mot
+            || 'Ce code ne correspond à aucun parcours. Vérifie-le avec ton professeur.', true);
     };
 
     // --- Scanner le QR code, depuis l'écran d'entrée
@@ -606,6 +623,13 @@ function dessiner() {
     const connecter = async () => {
         const login = val('portail-login');
         const code = val('portail-code-eleve');
+        // LES QUATRE LETTRES DU TABLEAU, TAPÉES DANS LA CASE DU BILLET, et pas
+        // d'identifiant : l'élève n'en a pas, on ne lui a donné qu'un lien.
+        // S'il s'ouvre, il s'ouvre ; sinon c'était bien un billet incomplet.
+        if (!login && cleDe(code) && (await ouvrirUnCode(code, { autoStart: true })).ok) {
+            fermerPortail();
+            return;
+        }
         if (!login || !code) {
             return dire('portail-etat-login', 'Il faut ton identifiant ET ton code.', true);
         }
@@ -651,11 +675,10 @@ function dessiner() {
 
     const scanner = () => scannerUnCodeDeSeance({
         surCodeOuvert: () => fermerPortail(),
-        surEchec: (code) => {
+        surEchec: (code, mot) => {
             const champ = document.getElementById('portail-code');
             if (champ) champ.value = code;
-            dire('portail-etat-code', 'Ce QR code vient bien d\'AtoutMath, mais son '
-                + 'parcours ne s\'ouvre pas. Montre-le à ton professeur.', true);
+            dire('portail-etat-code', mot, true);
         }
     });
 

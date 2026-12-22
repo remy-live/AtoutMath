@@ -26,6 +26,8 @@ declare(strict_types=1);
  *   POST /teacher/signup       lister, créer, retirer un professeur
  *   POST /teacher/override     autoriser le saut d'un exercice, ou le retirer
  *   POST /teacher/signalements ce que les élèves ont signalé
+ *   POST /teacher/lien         ranger un travail, rendre sa clé de 4 lettres
+ *   POST /lien                 ouvrir un travail par sa clé (sans compte)
  *
  * LES CINQ DERNIÈRES ONT ÉTÉ AJOUTÉES POUR L'APPLICATION. Rémy : « j'aimerai
  * ne pas passer par admin et dans atout math sans passer par la zone admin ».
@@ -58,6 +60,8 @@ require_once __DIR__ . '/lib/essaiCharge.php';
 // LA CLÉ DE PARTIE DU RELAIS CLOUDFLARE : voir lib/relais.php.
 require_once __DIR__ . '/lib/relais.php';
 require_once __DIR__ . '/lib/erreursDeLHeure.php';
+// LES LIENS COURTS : quatre lettres pour un exercice réglé ou une boîte.
+require_once __DIR__ . '/lib/liens.php';
 // `lireReglage` / `ecrireReglage` : le magasin clé/valeur du site.
 require_once __DIR__ . '/lib/guichet.php';
 
@@ -142,6 +146,10 @@ switch ($route) {
     // Une fois par tablette et par partie ; sans compte, puisque c'est le
     // relais qui appelle, et la clé ne dit rien d'autre que ce qu'elle porte.
     case '/relais/verifier': respond(verifierUneCleDuRelais((string) ($_GET['jeton'] ?? ''))); break;
+    // UN LIEN DE QUATRE LETTRES (lib/liens.php) : le professeur range, et
+    // n'importe qui ouvre — celui qui reçoit une boîte à jeux n'a pas de compte.
+    case '/lien':            handleLien(); break;
+    case '/teacher/lien':    handleTeacherLien(); break;
     case '/teacher/login':   handleTeacherLogin(); break;
     case '/teacher/classes': handleTeacherClasses(); break;
     case '/teacher/en-ligne': respond(['classes' => elevesEnLigneParClasse(requireTeacher())]); break;

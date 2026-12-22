@@ -1196,6 +1196,15 @@ function lesTablesDuSchema(bool $sqlite): array
         updated_at  $date,
         FOREIGN KEY (teacher_id) REFERENCES teachers(id) ON DELETE CASCADE";
 
+    // LES LIENS COURTS (lib/liens.php). `empreinte` est unique : le même
+    // travail partagé deux fois rend la même clé. Pas de colonne « professeur » :
+    // rien ne la lirait, et un lien doit survivre à celui qui l'a donné.
+    $tables['liens'] = "
+        cle         " . ($sqlite ? 'TEXT NOT NULL PRIMARY KEY' : 'VARCHAR(8) NOT NULL PRIMARY KEY') . ",
+        empreinte   " . ($sqlite ? 'TEXT NOT NULL UNIQUE' : 'CHAR(64) NOT NULL UNIQUE') . ",
+        code        " . ($sqlite ? 'TEXT NOT NULL' : 'MEDIUMTEXT NOT NULL') . ",
+        created_at  $date";
+
     // LA PREMIÈRE COPIE RENDUE, ET ELLE SEULE. Si la correction se redonnait à
     // chaque rendu, une copie bidon rendue d'abord montrerait les bonnes
     // réponses, et la vraie viendrait ensuite. Le serveur garde donc la

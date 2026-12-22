@@ -5,6 +5,7 @@
 // barème, ce qui était impossible avec l'ancien format à 2 lettres par jeu.
 
 import { Shortcodes } from '../core/shortcodes.js';
+import { cleDe, codeDeLaCle, courtDansLAdresse, motDuRefus } from '../core/lienCourt.js';
 import { laCameraEstPossible, ouvrirLeScanner } from './scannerQr.js';
 import { hydratePath } from '../core/path.js';
 import { resolvePolicy } from '../core/policy.js';
@@ -17,11 +18,12 @@ export function initStudentCodeUI() {
     const input = document.getElementById('student-code-input');
     const modal = document.getElementById('code-modal');
 
-    const submit = () => {
+    const submit = async () => {
         const code = (input.value || '').trim();
         if (!code) return;
-        if (!applyCode(code)) {
-            showAlert('Code invalide ou parcours introuvable. Vérifie la saisie avec ton professeur.');
+        const { ok, mot } = await ouvrirUnCode(code);
+        if (!ok) {
+            showAlert(mot || 'Code invalide ou parcours introuvable. Vérifie la saisie avec ton professeur.');
             return;
         }
         input.value = '';
@@ -63,8 +65,7 @@ export function initStudentCodeUI() {
                 if (input) input.value = '';
                 if (modal) modal.style.display = 'none';
             },
-            surEchec: () => showAlert('Ce QR code vient bien d\'AtoutMath, mais son '
-                + 'parcours ne s\'ouvre pas. Montre-le à ton professeur.')
+            surEchec: (code, mot) => showAlert(mot)
         });
     }
 }
@@ -99,21 +100,57 @@ export function initStudentCodeUI() {
  *    ferme QUAND MÊME. Continuer à viser relirait le même QR code dix fois par
  *    seconde sans jamais rien changer, et l'appelant a quelque chose à dire.
  *
+ * ET UN LIEN COURT (« atout-math.fr/KXRT ») SE RECONNAÎT À SON ADRESSE : son
+ * contenu est au serveur, on ne peut pas l'ouvrir pour savoir. L'hôte est donc
+ * exigé, on ferme tout de suite, et la réponse vient une seconde plus tard.
+ *
  * @param {object} [o]
  * @param {(code:string)=>void} [o.surCodeOuvert]
- * @param {(code:string)=>void} [o.surEchec]
+ * @param {(code:string, mot:string)=>void} [o.surEchec] `mot` : quoi dire à
+ *   l'élève — « il faut internet » et « montre-le à ton professeur » ne
+ *   demandent pas le même geste.
  * @returns {{close:Function}|null} null si l'appareil ne peut pas scanner
  */
 export function scannerUnCodeDeSeance({ surCodeOuvert, surEchec } = {}) {
     return ouvrirLeScanner({
         surCode: (texte) => {
-            const code = Shortcodes.codeDeSeanceLu(texte);
+            const code = courtDansLAdresse(texte) || Shortcodes.codeDeSeanceLu(texte);
             if (!code) return false;
-            if (applyCode(code)) { if (surCodeOuvert) surCodeOuvert(code); }
-            else if (surEchec) surEchec(code);
+            ouvrirUnCode(code).then(({ ok, mot }) => {
+                if (ok) { if (surCodeOuvert) surCodeOuvert(code); }
+                else if (surEchec) {
+                    surEchec(code, mot || 'Ce QR code vient bien d\'AtoutMath, mais son '
+                        + 'parcours ne s\'ouvre pas. Montre-le à ton professeur.');
+                }
+            });
             return true;
         }
     });
+}
+
+/**
+ * OUVRIR CE QU'UN ÉLÈVE A TAPÉ, SCANNÉ OU SUIVI : un code, ou une clé.
+ *
+ * LE DÉCODEUR D'ABORD, LE SERVEUR ENSUITE. Un code qui porte tout s'ouvre sans
+ * internet, et une clé n'en est jamais un (quatre lettres, là où les codes
+ * vont par trois) : l'ordre ne coûte rien et garde les tablettes hors ligne.
+ *
+ * L'ADRESSE ENTIÈRE COLLÉE DANS LA CASE S'OUVRE AUSSI : c'est ce qu'on copie
+ * depuis un message.
+ *
+ * @returns {Promise<{ok:boolean, mot?:string, raison?:string}>} `mot` et
+ *   `raison` seulement pour une clé refusée ; sans eux, l'appelant dit ce qu'il
+ *   a toujours dit.
+ */
+export async function ouvrirUnCode(texte, options) {
+    const code = courtDansLAdresse(texte) || Shortcodes.codeDansLeTexte(texte);
+    if (applyCode(code, options)) return { ok: true };
+    const cle = cleDe(code);
+    if (!cle) return { ok: false };
+    const lu = await codeDeLaCle(cle);
+    if (!lu.code) return { ok: false, raison: lu.raison, mot: motDuRefus(lu.raison) };
+    return applyCode(lu.code, options) ? { ok: true }
+        : { ok: false, mot: 'Ce lien existe, mais ses exercices n\'existent plus. Préviens ton professeur.' };
 }
 
 /**

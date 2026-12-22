@@ -36,6 +36,21 @@ declare(strict_types=1);
 
 $chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $racine = dirname(__DIR__);
+
+// LES LIENS COURTS (« /KXRT ») : la règle est LUE dans `.htaccess`, pour la
+// même raison que la politique de sécurité. Sans elle, le serveur intégré
+// rendrait la page d'accueil pour n'importe quelle adresse inconnue, et la
+// sonde passerait au vert sur une règle absente ou fausse.
+if (preg_match('#^/[A-Za-z0-9-]{3,8}$#', $chemin) && !file_exists($racine . $chemin)) {
+    $connue = preg_match('/^\s*RewriteRule \^(.+)\$ index\.html \[NC,L\]/m',
+        (string) @file_get_contents($racine . '/.htaccess'), $regle);
+    if (!$connue || !preg_match('#^/(' . $regle[1] . ')$#i', $chemin)) {
+        http_response_code(404);
+        return true;
+    }
+    $chemin = '/';
+}
+
 $fichier = $racine . ($chemin === '/' ? '/index.html' : $chemin);
 
 // `realpath` d'abord : sans lui, « /../api/config.php » sortirait du dossier.

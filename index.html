@@ -119,12 +119,12 @@
     <!-- Le suffixe ?v= force le navigateur à retélécharger la feuille après
          une modification : une URL jamais vue ne peut pas venir du cache.
          À incrémenter quand on touche au CSS. -->
-    <link rel="stylesheet" href="css/base.css?v=1479">
-    <link rel="stylesheet" href="css/layout.css?v=1479">
-    <link rel="stylesheet" href="css/ui.css?v=1479">
-    <link rel="stylesheet" href="css/games.css?v=1479">
-    <link rel="stylesheet" href="css/components.css?v=1479">
-    <link rel="stylesheet" href="css/modules.css?v=1479">
+    <link rel="stylesheet" href="css/base.css?v=1480">
+    <link rel="stylesheet" href="css/layout.css?v=1480">
+    <link rel="stylesheet" href="css/ui.css?v=1480">
+    <link rel="stylesheet" href="css/games.css?v=1480">
+    <link rel="stylesheet" href="css/components.css?v=1480">
+    <link rel="stylesheet" href="css/modules.css?v=1480">
     <!-- LES BIBLIOTHÈQUES SONT SERVIES AVEC L'APPLICATION, plus depuis un CDN.
          Une classe derrière un filtre d'établissement, un réseau qui tombe, un
          bloqueur de publicité : il suffisait de l'un des trois pour que le
@@ -236,9 +236,31 @@
          et non dans un module chargé plus tard : à partir d'un module, le
          catalogue a déjà eu le temps de s'afficher. -->
     <script>
-        if (/[?&]code=/.test(location.search)) {
-            document.documentElement.classList.add('depuis-code');
-        }
+        (function () {
+            // LE LIEN COURT : « /KXRT » ou « /?KXRT » (js/core/lienCourt.js).
+            // Quatre ou cinq consonnes, la clé d'un travail rangé au serveur ;
+            // ou trois lettres et un nombre, un exercice à lui seul (« LCR-12 »).
+            // On le lit ICI et nulle part ailleurs : le reste de l'application
+            // le trouve dans `window.__lienCourt`.
+            var motif = '([B-DF-HJ-NPR-TV-XZ]{4,5}|[A-HJ-NPR-Z]{3}(?:-?[0-9]{1,2})?)';
+            var m = new RegExp('^[?]' + motif + '=?(?:&|$)', 'i').exec(location.search);
+            if (!m) {
+                m = new RegExp('/' + motif + '$', 'i').exec(location.pathname);
+                // « /KXRT » DEVIENT « /?KXRT » : dix endroits de l'application
+                // fabriquent une adresse avec le chemin de la page, et aucun
+                // n'a à savoir qu'un chemin peut être une clé.
+                if (m) {
+                    try {
+                        history.replaceState(null, '', location.pathname.slice(0, m.index + 1)
+                            + '?' + m[1] + location.search.replace('?', '&') + location.hash);
+                    } catch (e) { /* l'adresse reste, la clé est lue */ }
+                }
+            }
+            if (m) window.__lienCourt = m[1].toUpperCase();
+            if (m || /[?&]code=/.test(location.search)) {
+                document.documentElement.classList.add('depuis-code');
+            }
+        })();
     </script>
     <!-- LA PORTE AVANT L'INTERFACE, ET NON L'INVERSE.
          Rémy : « quand le site se lance, il y a l'interface sur laquelle on
@@ -274,7 +296,7 @@
             var p;
             try { p = new URLSearchParams(location.search); } catch (e) { p = null; }
             // Quatre raisons de ne rien voiler, toutes lisibles tout de suite.
-            if (p && (p.get('code') || p.get('atelier'))) return;  // ont déjà leur règle
+            if (window.__lienCourt || (p && (p.get('code') || p.get('atelier')))) return;  // ont déjà leur règle
             if (lire('atoutmath-mode-libre') === '1') return;      // mode libre sur ce poste
             if (lire('atoutmath-prof')) return;                    // le poste du professeur
             if (lire('atoutmath-porte') === 'non') return;         // la dernière fois : pas de porte
@@ -2001,9 +2023,8 @@
                 </div>
                 <p class="modal-text">Saisis le code donné par ton professeur
                     pour ouvrir son parcours. Les majuscules, les
-                    espaces et les tirets n'ont pas d'importance. Si tu te
-                    trompes d'une lettre, le code sera refusé&nbsp;: il ne
-                    t'ouvrira jamais un autre parcours par erreur.</p>
+                    espaces et les tirets n'ont pas d'importance. Tu peux
+                    aussi coller ici le lien qu'il t'a envoyé.</p>
 
                 <!-- L'EXEMPLE MONTRE LES DEUX FORMES, ET IL EST VRAI : « SUD »
                      ouvre vraiment le Sudoku. Un code d'exercice fait trois
@@ -2014,11 +2035,14 @@
                      Trois lettres suffisent à montrer la forme attendue.
                      `autocapitalize` évite d'avoir à viser la touche Maj, et
                      `autocorrect`/`spellcheck` empêchent le téléphone de
-                     « corriger » un code de trois lettres en un vrai mot. -->
+                     « corriger » un code de trois lettres en un vrai mot.
+                     PAS DE LONGUEUR MAXIMALE : elle était de douze signes, et
+                     coupait un code avec ses réglages (« LCR-08-00-CABK »)
+                     comme l'adresse qu'on colle depuis un message. -->
                 <input type="text" id="student-code-input" placeholder="Ex : SUD"
                     aria-label="Code donné par ton professeur"
                     autocapitalize="characters" autocorrect="off" spellcheck="false"
-                    autocomplete="off" enterkeyhint="go" maxlength="12">
+                    autocomplete="off" enterkeyhint="go">
                 <button id="btn-submit-code" class="btn-toggle active">Lancer</button>
                 <!-- LE SCANNER. Caché par défaut, et montré par `studentCodeUI`
                      SEULEMENT si l'appareil peut vraiment scanner : en http

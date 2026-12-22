@@ -17,23 +17,27 @@
 //
 // TROIS FAÇONS DE DONNER LE MÊME TRAVAIL, parce que la salle n'est pas toujours
 // la même :
-//   · LE CODE, pour le tableau et pour la voix. Court, sans accent, avec ses
-//     lettres de contrôle : mal recopié, il est refusé plutôt que d'ouvrir
-//     autre chose.
-//   · LE LIEN, pour le cahier de textes, l'ENT, un message aux familles.
+//   · LE LIEN, pour le cahier de textes, l'ENT, un message aux familles ;
+//   · LES LETTRES, pour le tableau et pour la voix ;
 //   · LE QR CODE, pour les téléphones — et pour l'affiche qu'on projette au
 //     tableau ou qu'on punaise au fond de la salle.
 //
-// « TU VERROUILLES LA SÉCURITÉ ». C'est fait, et c'est par construction : ce qui
-// voyage est le PARCOURS, rien d'autre. L'adresse est `origine + page + ?code=`,
-// sans jeton, sans identifiant de classe, sans rien qui appartienne au
-// professeur. Celui qui reçoit le lien reçoit le droit de FAIRE ce travail, pas
-// celui d'entrer quelque part. C'est exactement ce que le code dicté donne déjà.
+// QUATRE LETTRES, ET PLUS JAMAIS MILLE CARACTÈRES. Rémy, 22 décembre : « Le lien
+// le plus court sera le mieux. » Le travail est rangé au serveur et le lien n'en
+// porte que la clé (core/lienCourt.js) : « atout-math.fr/KXRT ». Le code qui
+// porte tout existe encore, replié en bas de la fenêtre : c'est le seul qu'une
+// tablette sans internet sache ouvrir.
+//
+// « TU VERROUILLES LA SÉCURITÉ ». Ni jeton, ni identifiant de classe, rien qui
+// appartienne au professeur : celui qui reçoit le lien reçoit le droit de FAIRE
+// ce travail, pas celui d'entrer quelque part.
 
 import { showModal, showToast } from './modal.js';
 import { Shortcodes } from '../core/shortcodes.js';
 import { qrcodeSVG } from '../core/qrcode.js';
 import { faireUneBoite } from '../core/boite.js';
+import { makePath } from '../core/path.js';
+import { adresseCourte, estUnPetitCode, ladresseNueRepond, raccourcir } from '../core/lienCourt.js';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -126,9 +130,10 @@ function imprimerLAffiche({ nom, code, lien }) {
  *   notée dont on ferait une boîte perdrait sa note et son corrigé, c'est-à-dire
  *   tout ce pour quoi on l'envoie. `aSavoir` est une phrase (du TEXTE, échappé
  *   ici) dite en tête de la fenêtre — ce que celui qui reçoit le lien obtiendra.
- *   `sansRaisons` tait la liste de ce qui empêche un code court : pour une
- *   épreuve, elle dit « un de ses réglages ne sait pas s'écrire en lettres »
- *   à quelqu'un qui n'a réglé aucune étape — REGARDÉ, c'est du bruit.
+ *   `sansRaisons` tait, dans « tablettes sans internet », la liste de ce qui
+ *   empêche un code à dicter : pour une épreuve, elle dit « un de ses réglages
+ *   ne sait pas s'écrire en lettres » à quelqu'un qui n'a réglé aucune étape —
+ *   REGARDÉ, c'est du bruit.
  */
 export function ouvrirPartage(path, options = {}) {
     // EN FAIRE UNE BOÎTE À JEUX, OU NON : c'est la même liste d'exercices, et
@@ -158,20 +163,14 @@ export function ouvrirPartage(path, options = {}) {
         showToast('Ce parcours ne peut pas être encodé.', 'error');
         return null;
     }
-    const lien = Shortcodes.shareUrl(aPartager);
-    const dictable = !code.startsWith('M2-');
-    const raisons = dictable ? [] : Shortcodes.raisonsDuCodeLong(aPartager);
     const nom = options.nom || path.name || 'Parcours';
+    const petit = estUnPetitCode(code);
 
-    // LE QR PORTE LE LIEN, PAS LE CODE. Un lecteur de QR ouvre ce qu'il trouve :
-    // une adresse s'ouvre, un texte nu s'affiche et l'élève doit ensuite le
-    // recopier à la main — ce qui annule tout l'intérêt.
-    const svg = qrcodeSVG(lien, { module: 4, marge: 4, titre: nom });
-
-    const bloc = (titre, corps) =>
-        `<div style="margin-bottom:18px"><div style="font-size:.82rem;font-weight:700;
-            text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);
-            margin-bottom:6px">${titre}</div>${corps}</div>`;
+    // LE CODE QUI PORTE TOUT, et son lien : il n'a besoin de personne.
+    const autonome = {
+        lien: Shortcodes.shareUrl(aPartager),
+        code: code.startsWith('M2-') ? '' : code
+    };
 
     const contenu = `
         ${options.aSavoir ? `<p id="partage-a-savoir" style="margin:0 0 16px;line-height:1.5">${esc(options.aSavoir)}</p>` : ''}
@@ -191,89 +190,177 @@ export function ouvrirPartage(path, options = {}) {
                 </span>
             </span>
         </label>
-        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
-            <div style="flex:0 0 auto;margin:0 auto">
-                ${svg
-            ? `<div style="background:#fff;padding:8px;border-radius:10px;
-                       border:1px solid var(--border);line-height:0">
-                       <div style="width:190px;height:190px">${svg.replace(
-                /width="\d+" height="\d+"/, 'width="100%" height="100%"')}</div></div>`
-            : `<p style="color:var(--text-muted);max-width:190px">Ce parcours est
-                   trop long pour tenir dans un QR code : donnez le lien.</p>`}
-            </div>
-            <div style="flex:1 1 260px;min-width:240px">
-                ${dictable ? bloc('Le code à dicter',
-                    `<div style="display:flex;gap:8px;align-items:stretch">
-                        <input id="partage-code" readonly value="${esc(code)}"
-                          style="flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;
-                                 font-size:1.25rem;letter-spacing:.08em;padding:8px 10px;
-                                 border:1px solid var(--border);border-radius:8px;
-                                 background:var(--bg-app);color:var(--text-main)">
-                        <button id="partage-copier-code" class="btn btn-secondary"
-                          style="white-space:nowrap">Copier</button>
-                     </div>
-                     <p style="font-size:.82rem;color:var(--text-muted);margin:6px 0 0">
-                        ${code.replace(/-/g, '').length} caractères, à taper dans
-                        « J'ai un code ». Les tirets sont pour l'œil : le code se tape
-                        aussi bien d'un seul trait.</p>`)
-            : bloc('Pas de code à dicter',
-                `<p style="margin:0 0 6px">Ce parcours ne tient pas en quelques
-                        lettres. Donnez le lien ou le QR code.</p>
-                     <ul style="margin:6px 0 0 1em;padding:0;font-size:.88rem;
-                                color:var(--text-muted)">
-                        ${(options.sansRaisons ? [] : raisons).map(r => `<li>${esc(r)}</li>`).join('')}</ul>`)}
-
-                ${bloc('Le lien',
-                `<div style="display:flex;gap:8px;align-items:stretch">
-                        <input id="partage-lien" readonly value="${esc(lien)}"
-                          style="flex:1;min-width:0;padding:8px 10px;font-size:.88rem;
-                                 border:1px solid var(--border);border-radius:8px;
-                                 background:var(--bg-app);color:var(--text-main)">
-                        <button id="partage-copier-lien" class="btn btn-secondary"
-                          style="white-space:nowrap">Copier</button>
-                     </div>`)}
-            </div>
-        </div>
-        <p style="font-size:.82rem;color:var(--text-muted);margin:4px 0 16px">
-            Le lien ne contient que le parcours : aucun mot de passe, aucun accès à
-            votre classe. Celui qui le reçoit peut faire ce travail, rien d'autre.</p>
+        <div id="partage-corps" aria-live="polite" style="min-height:210px"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
-            <button id="partage-imprimer" class="btn btn-secondary">Imprimer l'affiche</button>
-            <button id="partage-fermer" class="btn btn-primary">Fermer</button>
+            <button id="partage-imprimer" type="button" class="btn-toggle glass-btn" disabled>Imprimer l'affiche</button>
+            <button id="partage-fermer" type="button" class="btn-toggle glass-btn primary active">Fermer</button>
         </div>`;
 
     const fenetre = showModal(
         (enBoite ? `Partager la boîte « ${esc(nom)} »` : `Partager « ${esc(nom)} »`),
         contenu, { width: '640px' });
     const el = fenetre.element;
-    const champCode = el.querySelector('#partage-code');
-    const champLien = el.querySelector('#partage-lien');
+    const corps = el.querySelector('#partage-corps');
+    const imprimer = el.querySelector('#partage-imprimer');
 
-    const brancher = (id, texte, champ) => {
-        const b = el.querySelector(id);
-        if (b) b.onclick = () => copier(texte, champ);
+    const montrer = ({ lien, lettres, erreur = '' }) => {
+        corps.innerHTML = (erreur ? panneDuLienCourt(erreur) : '')
+            + blocDuLien({ nom, lien, lettres })
+            // UN PETIT CODE PORTE DÉJÀ TOUT : « LCR » s'ouvre sans internet, il
+            // n'y a pas de second lien à proposer. Et quand le serveur manque,
+            // c'est le lien autonome qui est montré au-dessus.
+            + (petit || erreur ? '' : blocSansInternet({ nom, ...autonome,
+                raisons: options.sansRaisons ? [] : Shortcodes.raisonsDuCodeLong(aPartager) }));
+        // UN CHAMP EN LECTURE SEULE SE SÉLECTIONNE D'UN CLIC. C'est le geste de
+        // secours quand la copie est refusée, et celui qu'on fait naturellement.
+        corps.querySelectorAll('[data-copier]').forEach(b => {
+            const champ = corps.querySelector(b.dataset.copier);
+            b.onclick = () => copier(champ.value, champ);
+            champ.onclick = () => champ.select();
+        });
+        const encore = corps.querySelector('#partage-reessayer');
+        if (encore) encore.onclick = preparer;
+        imprimer.disabled = false;
+        imprimer.onclick = () => imprimerLAffiche({ nom, code: lettres, lien });
     };
-    brancher('#partage-copier-code', code, champCode);
-    brancher('#partage-copier-lien', lien, champLien);
 
-    // UN CHAMP EN LECTURE SEULE SE SÉLECTIONNE D'UN CLIC. C'est le geste de
-    // secours quand la copie est refusée, et celui qu'on fait naturellement.
-    [champCode, champLien].forEach(c => { if (c) c.onclick = () => c.select(); });
+    const preparer = async () => {
+        imprimer.disabled = true;
+        corps.innerHTML = '<p style="color:var(--text-muted);padding:80px 0;text-align:center">'
+            + 'Je prépare le lien…</p>';
+        const [range, nue] = await Promise.all([
+            petit ? { cle: code } : raccourcir(code), ladresseNueRepond()
+        ]);
+        if (range.cle) montrer({ lien: adresseCourte(range.cle, nue), lettres: range.cle });
+        else montrer({ lien: autonome.lien, lettres: autonome.code, erreur: range.erreur });
+    };
+    preparer();
 
-    // BASCULER REFAIT LA FENÊTRE. Le code, le lien, le QR, l'affiche et la
-    // liste des raisons changent TOUS quand on coche : les rafraîchir un par un
-    // serait cinq occasions d'en oublier un, et une fenêtre qui montre le QR de
-    // la séance sous le lien de la boîte serait pire que pas de bouton.
+    // BASCULER REFAIT LA FENÊTRE. Le lien, les lettres, le QR et l'affiche
+    // changent TOUS quand on coche : les rafraîchir un par un serait cinq
+    // occasions d'en oublier un, et une fenêtre qui montre le QR de la séance
+    // sous le lien de la boîte serait pire que pas de bouton.
     const bascule = el.querySelector('#partage-boite');
     if (bascule) bascule.onchange = () => {
         fenetre.close();
         ouvrirPartage(path, { ...options, boite: bascule.checked });
     };
-
-    const imprimer = el.querySelector('#partage-imprimer');
-    if (imprimer) imprimer.onclick = () => imprimerLAffiche({ nom, code: dictable ? code : '', lien });
-    const fermer = el.querySelector('#partage-fermer');
-    if (fermer) fermer.onclick = fenetre.close;
+    el.querySelector('#partage-fermer').onclick = fenetre.close;
 
     return fenetre;
+}
+
+/**
+ * PARTAGER UNE SEULE ÉTAPE, AVEC SES RÉGLAGES.
+ *
+ * C'est la demande de Rémy mot pour mot — « envoyer un lien d'exercice où on a
+ * modifié juste qqs paramètres » — et il fallait pour cela fabriquer une séance
+ * d'une étape. Le mode de la séance (aides, essais, barème) suit : c'est lui
+ * que le professeur a sous les yeux en réglant l'étape.
+ *
+ * CE QUI NE VEUT RIEN DIRE SEUL RESTE LÀ : une récompense s'ouvre après du
+ * travail, une étape verrouillée attend la clé de la séance. Seules, elles
+ * seraient des liens qui n'ouvrent rien.
+ */
+export function partagerUneEtape(step, titre, policy) {
+    const seule = { ...step, bonus: false, facultatif: false, verrou: null, ouvertureLe: null };
+    return ouvrirPartage(makePath(titre, [seule], policy), { nom: titre });
+}
+
+const champ = (id, valeur, mot, style) => `
+    <div style="display:flex;gap:8px;align-items:stretch;flex-wrap:wrap">
+        <input id="${id}" readonly value="${esc(valeur)}" aria-label="${mot}"
+               style="flex:1 1 120px;min-width:0;padding:8px 10px;border:1px solid var(--border);
+                      border-radius:8px;background:var(--bg-app);color:var(--text-main);
+                      font-family:ui-monospace,Menlo,Consolas,monospace;${style}">
+        <button type="button" class="btn-toggle glass-btn" data-copier="#${id}"
+                aria-label="Copier : ${mot}" style="white-space:nowrap">Copier</button>
+    </div>`;
+
+const bloc = (titre, dedans) => `
+    <div style="margin-bottom:18px"><div style="font-size:.82rem;font-weight:700;
+         text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);
+         margin-bottom:6px">${titre}</div>${dedans}</div>`;
+
+const note = (html) => `<p style="font-size:.85rem;color:var(--text-muted);
+    line-height:1.45;margin:6px 0 0">${html}</p>`;
+
+/**
+ * LE QR PORTE LE LIEN, PAS LES LETTRES. Un lecteur de QR ouvre ce qu'il trouve :
+ * une adresse s'ouvre, un texte nu s'affiche et l'élève doit ensuite le recopier
+ * à la main — ce qui annule tout l'intérêt.
+ */
+function carreDuQr(lien, nom, cote) {
+    const svg = qrcodeSVG(lien, { module: 4, marge: 4, titre: nom });
+    if (!svg) {
+        return `<p style="color:var(--text-muted);max-width:${cote}px">Trop long pour tenir
+            dans un QR code : donnez le lien.</p>`;
+    }
+    return `<div style="background:#fff;padding:8px;border-radius:10px;
+                border:1px solid var(--border);line-height:0;width:${cote + 16}px;box-sizing:border-box">
+                ${svg.replace(/width="\d+" height="\d+"/, 'width="100%" height="100%"')}</div>`;
+}
+
+function blocDuLien({ nom, lien, lettres }) {
+    return `
+        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
+            <div style="flex:0 0 auto;margin:0 auto">${carreDuQr(lien, nom, 190)}</div>
+            <div style="flex:1 1 260px;min-width:240px">
+                ${bloc('Le lien', champ('partage-lien', lien, 'le lien',
+        // PAS DE CHASSE FIXE ICI, ET « COPIER » PASSE DESSOUS au téléphone :
+        // « https://atout-math.fr/KXRT » y perdait ses dernières lettres —
+        // les seules qui comptent (26 px de trop à 390 px).
+        'font-family:inherit;font-weight:700;font-size:1rem;flex-basis:240px'))}
+                ${lettres ? bloc('Ou les lettres à taper',
+        champ('partage-code', lettres, 'les lettres', 'font-size:1.35rem;letter-spacing:.12em')
+        + note('Dans « J\'ai un code », sur la page d\'accueil.')) : ''}
+            </div>
+        </div>
+        <p style="font-size:.85rem;color:var(--text-muted);line-height:1.45;margin:14px 0 16px">
+            Ce lien ouvre ce travail tel qu'il est maintenant, et rien d'autre : ni votre classe,
+            ni votre compte. Si vous changez un réglage, partagez de nouveau : le lien sera
+            différent.</p>`;
+}
+
+/**
+ * LES TABLETTES SANS INTERNET ont besoin du lien qui porte tout : le court
+ * demande son contenu au serveur la première fois. Replié, parce que c'est le
+ * cas d'une classe sur vingt — mais c'est celui de la classe de sa sœur.
+ */
+function blocSansInternet({ nom, lien, code, raisons }) {
+    return `
+        <details id="partage-sans-internet" style="margin:0 0 16px;border:1px solid var(--border);
+                 border-radius:10px;padding:10px 12px">
+            <summary style="cursor:pointer;font-weight:700;min-height:24px">Des tablettes sans internet ? ▾</summary>
+            ${note('Le lien court demande internet la première fois. Celui-ci est long, mais il '
+        + 'porte tout le travail : il s\'ouvre hors ligne sur une tablette préparée.')}
+            <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;margin-top:12px">
+                <div style="flex:0 0 auto;margin:0 auto">${carreDuQr(lien, nom, 190)}</div>
+                <div style="flex:1 1 260px;min-width:240px">
+                    ${bloc('Le lien complet', champ('partage-lien-complet', lien, 'le lien complet', 'font-size:.85rem'))}
+                    ${code ? bloc('Le code à dicter',
+        champ('partage-code-complet', code, 'le code à dicter', 'font-size:1rem;letter-spacing:.06em'))
+        : (raisons.length ? note('Pas de code à dicter ici :') + `<ul style="margin:4px 0 0 1em;
+                        padding:0;font-size:.85rem;color:var(--text-muted)">${raisons
+            .map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '')}
+                </div>
+            </div>
+        </details>`;
+}
+
+/**
+ * LE SERVEUR N'A PAS RÉPONDU : on le dit, et l'on donne quand même un lien qui
+ * marche. Un professeur qui partage la veille au soir ne doit pas rester sans
+ * rien parce que l'hébergeur tousse.
+ */
+function panneDuLienCourt(erreur) {
+    const mot = window.__visiteGuidee
+        ? 'Pendant la visite, le lien reste long. Avec votre compte, il tient en quatre lettres.'
+        : `Pas de lien court pour l'instant. ${erreur} En attendant, celui-ci est long, mais il marche.`;
+    return `<div id="partage-panne" role="status" style="display:flex;gap:10px;align-items:center;
+                flex-wrap:wrap;padding:10px 12px;margin:0 0 16px;border:1px solid var(--border);
+                border-radius:10px;font-size:.9rem;line-height:1.45">
+                <span style="flex:1 1 260px">${esc(mot)}</span>
+                ${window.__visiteGuidee ? '' : `<button id="partage-reessayer" type="button"
+                    class="btn-toggle glass-btn">Réessayer</button>`}</div>`;
 }

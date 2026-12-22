@@ -55,7 +55,7 @@ test('LA LIGNE FERMÉE NE PORTE QUE L\'ŒIL, LA ROUE ET LE CHEVRON', () => {
 
 test('LES GESTES SONT ÉCRITS, SANS REDIRE L\'ŒIL NI LA ROUE DE LA LIGNE — SAUF AU TÉLÉPHONE', () => {
     const mots = [...LIGNE.matchAll(/geste\('([^']+)'/g)].map(m => m[1]);
-    assert.deepEqual(mots, ['Monter', 'Descendre', 'Aperçu', 'Réglages', 'Dupliquer', 'Supprimer']);
+    assert.deepEqual(mots, ['Monter', 'Descendre', 'Aperçu', 'Réglages', 'Dupliquer', 'Lien', 'Supprimer']);
     // « Aperçu » et « Réglages » écrits ne se montrent QUE sous 820 px, là où
     // la ligne cache l'œil et la roue. Retirés des deux côtés le 17 décembre,
     // ils manquaient au téléphone : plus moyen de régler une étape (mesuré le
