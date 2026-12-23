@@ -7,6 +7,7 @@
 import { Shortcodes } from '../core/shortcodes.js';
 import { cleDe, codeDeLaCle, courtDansLAdresse, motDuRefus } from '../core/lienCourt.js';
 import { deplier, estDense, mettreEnReserve } from '../core/codeDense.js';
+import { resultatDansLeTexte } from '../core/resultat.js';
 import { laCameraEstPossible, ouvrirLeScanner } from './scannerQr.js';
 import { hydratePath } from '../core/path.js';
 import { resolvePolicy } from '../core/policy.js';
@@ -118,6 +119,12 @@ export function initStudentCodeUI() {
 export function scannerUnCodeDeSeance({ surCodeOuvert, surEchec } = {}) {
     return ouvrirLeScanner({
         surCode: (texte) => {
+            // UN RÉSULTAT D'ÉLÈVE, VISÉ PAR LE MAUVAIS BOUTON (remarque 254) : ce
+            // n'est pas un parcours, mais c'est bien à nous. On le montre.
+            if (resultatDansLeTexte(texte)) {
+                import('./resultatsRecus.js').then(m => m.montrerUnResultat(texte));
+                return true;
+            }
             // Une clé se vérifie au serveur ; tout le reste se décode ICI, et
             // ce qui ne se décode pas n'est pas à nous : on continue de viser.
             // Un code condensé (« M3- ») n'est qu'à nous, et se déplie juste après.

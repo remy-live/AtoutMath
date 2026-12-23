@@ -256,6 +256,26 @@ const controle = (octets) => {
     return [(e >>> 8) & 255, e & 255];
 };
 
+/**
+ * LA MÊME PRESSE, POUR UN TEXTE COURT — le résultat d'un élève (remarque 254).
+ * Rien ne change aux nombres du dessus : les liens imprimés s'ouvrent toujours.
+ */
+export async function serrer(texte) {
+    const octets = new TextEncoder().encode(String(texte));
+    return enBase64([...controle(octets), ...ecrire(await parieurInstruit(), octets)]);
+}
+
+/** Le texte d'origine, ou la chaîne vide s'il est abîmé. */
+export async function desserrer(code) {
+    let brut;
+    try { brut = deBase64(String(code)); } catch (e) { return ''; }
+    if (brut.length < 3) return '';
+    const octets = lire(await parieurInstruit(), brut.subarray(2));
+    if (!octets) return '';
+    const [a, b] = controle(octets);
+    return a === brut[0] && b === brut[1] ? new TextDecoder().decode(octets) : '';
+}
+
 export const estDense = (code) => String(code || '').startsWith(PREFIXE_DENSE);
 
 /**

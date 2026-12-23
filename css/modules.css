@@ -3361,6 +3361,16 @@ html[data-point="plus"] .pt-croix { display: none; }
     .run-screen-btn--doux:hover { opacity: 1; }
 }
 
+/* ═══ LE COUP DE MAIN (remarque 254) ══════════════════════════════════════════
+   Le bouton dit ce qui va se passer : « le cours, puis 3 questions plus
+   faciles ». Un élève qui vient de rater ne clique pas sur une promesse vague.
+   Les images du cours prennent la largeur de l'écran, pas celle d'une carte. */
+.cdm-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.2; }
+.cdm-btn small { font-size: .82rem; font-weight: 600; opacity: .92; }
+.cdm-ecran { width: 100%; }
+@media (max-width: 480px) { .run-screen.cdm-ecran { padding: 14px 10px; } }
+.cdm-cours { width: min(100%, 760px); }
+
 /* ═══ LA LIGNE QUI S'ÉCRIT, DANS LE PARCOURS ══════════════════════════════════
    Rémy : « c'est hyper vieillot et en fait l'idéal est de pouvoir faire glisser
    en drag drop une ligne de texte entre les exercices et on écrit directement
@@ -4247,11 +4257,13 @@ html[data-point="plus"] .pt-croix { display: none; }
 @media (hover: hover) { .report-cours-btn:hover { border-color: var(--primary); } }
 
 @media (max-width: 420px) {
-    /* DEUX COLONNES, ET « TERMINER » SUR TOUTE LA LARGEUR : trois boutons
-       empilés mangeaient 190 px, le tiers d'un bilan de téléphone. */
+    /* DEUX COLONNES : trois boutons empilés mangeaient 190 px, le tiers d'un
+       bilan de téléphone. */
     .report-actions { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 10px; }
     .report-actions > button { min-width: 0; width: 100%; }
-    .report-actions > .report-close-btn, .report-actions > .report-ameliorer-btn:first-child:nth-last-child(2) { grid-column: 1 / -1; }
+    /* Un nombre pair de boutons remplit les rangées : « Terminer » se range à
+       côté de « Mon résultat ». Impair, il prend la sienne en entier. */
+    .report-actions > .report-close-btn:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* --- Profil : compétences, erreurs, badges ----------------- */
@@ -22804,4 +22816,64 @@ body[data-orientation="paysage"] .vap-cadre[data-appareil="mobile"] { border-wid
     .mpj-scene { flex-direction: column; }
     .mpj-piste { height: 55%; flex: 0 0 55%; }
     .mpj-cote { flex: 1 1 auto; padding-top: 12px; }
+}
+
+/* ═══ LE RÉSULTAT PAR QR CODE (remarque 254) ══════════════════════════════════
+   PRÉFIXE « resq- », vérifié libre par tools/prefixeLibre.mjs. Deux écrans :
+   celui de l'élève (son prénom, son QR code) et la liste du professeur. */
+.resq-eleve, .resq-form { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.resq-label { font-weight: 700; color: var(--text-main); }
+.resq-champ {
+    font: inherit; font-size: 1.1rem; min-height: 46px; padding: 8px 14px; width: 100%; box-sizing: border-box;
+    color: var(--text-main); background: var(--bg-app); border: 1px solid var(--border); border-radius: 10px;
+}
+.resq-champ--vide { border-color: var(--danger); }
+.resq-fort { min-height: 46px; justify-content: center; }
+.resq-mot { margin: 0; color: var(--text-muted); font-size: .92rem; line-height: 1.5; }
+.resq-mot b { color: var(--text-main); }
+.resq-qui { margin: 0; text-align: center; font-size: 1.3rem; color: var(--text-main); }
+/* LE QR CODE EST NOIR SUR BLANC, même la nuit : un lecteur ne lit pas l'inverse. */
+.resq-qr { background: #fff; border-radius: 12px; padding: 8px; margin: 0 auto; width: min(100%, 320px); }
+.resq-qr svg { display: block; width: 100%; height: auto; }
+.resq-lien {
+    font: inherit; font-size: .9rem; font-weight: 700; color: var(--primary-texte); background: none; border: 0;
+    padding: 8px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.resq-partage { margin: 0 0 14px; font-size: .9rem; color: var(--text-muted); line-height: 1.5; }
+
+.resq-prof, .resq-fiche { display: flex; flex-direction: column; gap: 12px; }
+.resq-prof-actions, .resq-barre-outils, .resq-pied-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.resq-coller { display: flex; gap: 8px; flex: 1 1 280px; }
+.resq-coller .resq-champ { font-size: .95rem; min-height: 42px; }
+.resq-h4 { margin: 8px 0 0; font-size: 1rem; color: var(--text-main); }
+.resq-h4 span { font-weight: 500; color: var(--text-muted); font-size: .88rem; margin-left: 6px; }
+.resq-liste, .resq-notions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.resq-ligne { border: 1px solid var(--border); border-radius: 12px; background: var(--bg-app); overflow: hidden; }
+.resq-tete {
+    font: inherit; color: inherit; background: none; border: 0; width: 100%; text-align: left; cursor: pointer;
+    display: grid; grid-template-columns: minmax(90px, 1fr) auto minmax(0, 3fr) auto; gap: 12px; align-items: center;
+    padding: 10px 14px; min-height: 48px;
+}
+.resq-prenom { font-weight: 800; color: var(--text-main); }
+.resq-pct { font-weight: 800; color: var(--text-main); white-space: nowrap; }
+.resq-pct--bien { color: var(--success-texte); }
+.resq-pct--bas { color: var(--danger-texte); }
+.resq-resume, .resq-date { font-size: .86rem; color: var(--text-muted); }
+.resq-resume { overflow-wrap: anywhere; }
+.resq-date { white-space: nowrap; }
+.resq-detail { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); }
+.resq-detail .resq-lien { align-self: flex-start; }
+.resq-notion { display: grid; grid-template-columns: minmax(0, 1fr) 90px 42px; gap: 10px; align-items: center; font-size: .92rem; color: var(--text-main); }
+.resq-notion b { text-align: right; font-variant-numeric: tabular-nums; }
+.resq-barre { height: 8px; border-radius: 6px; background: var(--bg-hover); overflow: hidden; }
+.resq-barre i { display: block; height: 100%; border-radius: 6px; background: var(--success); }
+.resq--afaire .resq-barre i { background: var(--warning); }
+.resq-score { margin: 0; text-align: center; color: var(--text-muted); }
+.resq-score b { font-size: 2.2rem; color: var(--primary-texte); }
+.resq-alerte { margin: 0; padding: 8px 14px; font-size: .9rem; font-weight: 700; color: var(--warning-texte); }
+.resq-vide { margin: 10px 0; color: var(--text-muted); line-height: 1.55; }
+.resq-pied { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
+@media (max-width: 560px) {
+    .resq-tete { grid-template-columns: 1fr auto; row-gap: 4px; }
+    .resq-resume, .resq-date { grid-column: 1 / -1; }
 }

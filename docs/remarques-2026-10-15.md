@@ -17423,3 +17423,35 @@ Mesuré :
 - **tools/sondeFinSansCompte.mjs**, à 1000 et à 390 px, dont une fois réseau coupé pour de bon : 0 erreur, 0 fenêtre native.
 
 Épreuves : douze dans tests/finSansCompte.test.mjs, neuf défauts remis un par un et vus tomber.
+
+## 254. Le résultat par QR code, et un coup de main après une étape ratée — 23 décembre
+
+> « Des idées d amélioration pour ces parcours autonomes », puis, sur les cinq proposées : « Oui 1 et 2 »
+
+**1. Le résultat par QR code.** Pour l'élève sans compte (un parcours ouvert par un lien) :
+- à la fin, un bouton **« Mon résultat »**. Il écrit son prénom et un QR code s'affiche. De chez lui, il envoie le lien ;
+- le professeur touche **« Scanner des résultats »** dans « Mes classes », bloc « Les élèves sans compte ». La fenêtre reste ouverte : toute la classe passe à la file, et chaque prénom s'annonce avec son score ;
+- la liste se range par parcours : score, à travailler, points forts, date, et « pas fini (2 étapes sur 5) ». Elle se copie pour le tableur ;
+- un lien reçu par message s'ouvre tout seul, ou se colle dans la liste. La fenêtre de partage d'un parcours mène aussi à cette liste.
+
+**Rien ne passe par le serveur** : le résultat est entier dans le QR code, et l'adresse le porte après un « # », que le navigateur n'envoie jamais. La liste reste sur l'appareil du professeur ; un résultat scanné sur la tablette n'est donc pas sur l'ordinateur. Un élève qui a un compte n'a pas ce bouton : on voit déjà tout de lui.
+
+**Un élève peut tricher**, et l'écran le dit. Seul le cas simple se voit : le même travail montré sous deux prénoms (« Même travail que Léa »). Une note que le professeur cache ne part pas dans le lien.
+
+**2. Un coup de main après une étape ratée.** L'écran « Presque… » propose d'abord **« Un coup de main »** :
+- le cours en images, ou un exemple résolu quand la notion n'a pas ses images ;
+- trois questions plus faciles : la marche d'en dessous (même non cochée), des nombres deux fois plus petits, ou deux propositions au lieu du clavier ;
+- puis l'étape revient, avec les réglages du professeur.
+
+Ces trois questions ne s'écrivent nulle part : ni la note, ni le bilan, ni le direct ne les comptent. « Réessayer tout de suite » et « M'arrêter là et voir mon bilan » restent. Pas en évaluation, ni quand la séance interdit les indices. Vaut aussi pour les élèves qui ont un compte.
+
+**Deux défauts trouvés en route, corrigés :**
+- **Dans une boîte à jeux, un exercice à questions ne finissait jamais** : « 0 / 3 » après quatre bonnes réponses, et un meilleur score toujours à zéro. La partie finit maintenant, sans bilan et sans rien à atteindre, et le score se garde.
+- **Le bandeau disait « Étape 2 sur 2 »** pendant qu'on refaisait l'étape 1.
+
+Mesuré :
+- les **221 exercices à questions**, un par un : aucun ne casse, 165 ont des questions vraiment plus faciles, 155 ont le cours en images et les 66 autres un exemple. Pour les 56 qu'on ne sait pas baisser, l'écran dit « pour t'échauffer ». Les jeux n'ont pas de coup de main ;
+- **tools/sondeResultatQr.mjs** : l'élève au téléphone, réseau coupé ; le professeur scanne (caméra simulée). Un parcours de quatorze notions fait un lien de 276 signes ;
+- **tools/sondeCoupDeMain.mjs** à 1000 et 390 px, **tools/sondeBoiteFin.mjs** : 0 erreur, 0 fenêtre native.
+
+Épreuves : treize dans tests/coupDeMain.test.mjs, dix défauts remis un par un et vus tomber.

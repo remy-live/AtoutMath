@@ -305,6 +305,20 @@ const demarrerLApplication = async () => {
         return;
     }
 
+    // LE RÉSULTAT D'UN ÉLÈVE, APRÈS UN « # » (core/resultat.js). Le professeur a
+    // visé le QR code avec l'appareil photo de son téléphone, ou ouvert le lien
+    // qu'un élève lui envoie. On l'efface de l'adresse une fois montré : il ne
+    // doit pas revenir au prochain rechargement, ni rester à l'écran d'un
+    // ordinateur de salle. `hashchange` : le site était déjà ouvert.
+    const montrerLeResultat = () => {
+        if (!/^#R1-/.test(window.location.hash)) return;
+        const texte = window.location.hash;
+        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* tant pis */ }
+        import('./ui/resultatsRecus.js').then(m => m.montrerUnResultat(texte));
+    };
+    window.addEventListener('hashchange', montrerLeResultat);
+    montrerLeResultat();
+
     // LE RESTE DU DÉMARRAGE N'ATTEND PAS : une clé de quatre lettres demande
     // une question au serveur (core/lienCourt.js), et le voile du chargement
     // est là pour ce temps-là.

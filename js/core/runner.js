@@ -22,16 +22,17 @@ import { seuilRequis } from './seuilEtape.js';
 import {
     etatRecompenses, prochaineObligatoire, etapesDeTravail, estRecompense
 } from './recompenses.js';
-import { skillsOf } from '../data/catalog.js';
+import { skillsOf, paramSchemaOf } from '../data/catalog.js';
 import { getSkill } from '../data/skills.js';
 import {
-    decouperConsigne, meilleurExemple, peutMontrerUnExemple, phrasePourLEleve
+    decouperConsigne, leconsDe, meilleurExemple, peutMontrerUnExemple, phrasePourLEleve
 } from './aideExercice.js';
 import { hydratePath, estUnMessage } from './path.js';
 import { repriseDeLEtape } from './repriseEtape.js';
 import { messageEnHtml, titreNettoye } from './messageEtape.js';
 import { gradeRun } from './grading.js';
 import { avecLesReglages } from './amelioration.js';
+import { etapeDuCoup, direLesQuestions } from './coupDeMain.js';
 import { computeRuns } from './projections.js';
 import { uuid, shortId, makeRng } from './ids.js';
 import { direQuOnVoit, oublierLEcran } from './ecran.js';
@@ -612,7 +613,8 @@ export class Runner {
     goToStep(index) {
         if (!this.allowStepNavigation) return;
         const target = Math.max(0, Math.min(index, this.steps.length - 1));
-        if (target === this.index && this.step) return;
+        if (target === this.index && this.step && !this.coup) return;
+        this.quitterLeCoup();
         this.index = target;
         this.runStep();
     }
@@ -1239,7 +1241,7 @@ export class Runner {
         const bouton = document.createElement('button');
         bouton.id = 'btn-run-carte';
         bouton.className = 'btn-toggle active run-screen-btn';
-        bouton.textContent = fini ? 'Voir mon bilan'
+        bouton.textContent = fini ? (this.sansBilan ? 'Terminer' : 'Voir mon bilan')
             : (faites.size ? 'Continuer' : 'C\'est parti !');
         bouton.onclick = () => {
             if (fini) return this.finish();
@@ -1295,9 +1297,11 @@ export class Runner {
     async runStep() {
         this.teardownStep();
 
-        if (this.index >= this.steps.length) return this.finish();
+        if (!this.coup && this.index >= this.steps.length) return this.finish();
 
-        const step = this.steps[this.index];
+        // LE COUP DE MAIN PASSE DEVANT (remarque 254) : trois questions plus
+        // faciles, puis l'étape ratée revient à sa place — l'index n'a pas bougé.
+        const step = this.coup ? this.coup.step : this.steps[this.index];
 
         // On retient que l'ordre a été libre au moins une fois : voir
         // revenirSurCeQuiReste, qui en a besoin quand la fenêtre se referme
@@ -1351,6 +1355,8 @@ export class Runner {
         // mais hors du seuil — et l'écran de fin doit dire pourquoi.
         this.itemsParElimination = new Set();
         this.autonomousCounter = 0;
+        // OÙ SONT TOMBÉES LES QUESTIONS RATÉES : le coup de main part de là.
+        if (!this.coup) this.placesRatees = [];
 
         // L'ÉTAPE QU'IL AVAIT QUITTÉE REPREND OÙ IL EN ÉTAIT.
         //
@@ -1469,7 +1475,7 @@ export class Runner {
         // de cours et démonstration du robot proposés à chaque étape. Le
         // chronomètre n'est pas encore lancé : une leçon ne se lit pas contre
         // la montre.
-        if (isApprentissage(this.policy) && !this._skipIntro) {
+        if (isApprentissage(this.policy) && !this._skipIntro && !this.coup) {
             this.showLearningIntro(step);
             return;
         }
@@ -1613,6 +1619,11 @@ export class Runner {
             // la moitié — a besoin de savoir où est la moitié.
             nbItems: step.nbItems
         });
+
+        // SANS TRACE, C'EST LA SESSION QUI PRÉVIENT (remarque 254) : une boîte à
+        // jeux compte ses questions sans rien écrire. PAS L'ESSAI du professeur
+        // qui regarde l'écran d'un élève : lui n'a pas de fin à atteindre.
+        if (this.sansTrace && !this.essai) this.session.on('reponse', (p) => this.onAttempt(p));
 
         // Le compteur suit toute nouvelle question, d'où qu'elle vienne :
         // réponse de l'élève, saut du professeur, retour en arrière.
@@ -2003,6 +2014,9 @@ export class Runner {
         // IL CLIQUE AU HASARD ? Une pause de lecture, puis on continue —
         // la réponse, elle, compte comme toutes les autres (remarque 165).
         this.guetterLeHasard(payload);
+        if (!payload.correct && !this.coup && Array.isArray(payload.place)) {
+            (this.placesRatees = this.placesRatees || []).push(payload.place);
+        }
 
         const key = payload.itemSeed || `auto_${this.autonomousCounter}`;
         const maxTries = this.policy.maxAttemptsPerItem;
@@ -2334,6 +2348,7 @@ export class Runner {
 
     endStep() {
         if (!this.step) return;
+        if (this.coup) return this.finDuCoup();
         const step = this.step;
         this.teardownStep();
         // L'étape est CLOSE. Sans cette ligne, `this.step` restait défini une
@@ -2509,10 +2524,12 @@ export class Runner {
      */
     passerEtape() {
         if (!this.step) return false;
-        const step = this.step;
+        // PENDANT LE COUP DE MAIN, c'est la vraie étape qu'on passe.
+        const step = this.coup ? this.steps[this.index] : this.step;
         const required = seuilRequis(step);
 
         this.teardownStep();
+        this.quitterLeCoup();
         this.step = null;
 
         if (!this.sansTrace) journal.emit(EventTypes.STEP_COMPLETED, {
@@ -2635,7 +2652,7 @@ export class Runner {
      * @returns {boolean} vrai s'il a bougé
      */
     suivreLEnvoi() {
-        if (!this.isStudentPath || this.essai || this.sansTrace) return false;
+        if (!this.isStudentPath || this.essai || (this.sansTrace && !this.coup)) return false;
         const envoi = envoiDuProf();
         if (!envoi) return false;
         const i = this.steps.findIndex(s => s && s.stepId === envoi.stepId);
@@ -2652,6 +2669,7 @@ export class Runner {
         if (this.step && this.step.stepId === envoi.stepId) return false;   // il y est déjà
         const step = this.steps[i];
         this.teardownStep();
+        this.quitterLeCoup();
         this.step = null;
         this.index = i;
         this.runStep();
@@ -2793,7 +2811,8 @@ export class Runner {
         const icon = jeu ? '🎁' : (sansFaute ? '🏆' : (passed ? '🎉' : '💪'));
         const title = jeu ? 'Tu as gagné un jeu !'
             : (sansFaute ? 'Sans faute !'
-                : (toutTrouve ? 'Tout trouvé !' : (passed ? 'Étape validée !' : 'Presque…')));
+                : (toutTrouve ? 'Tout trouvé !'
+                    : (passed ? (this.sansBilan ? 'Partie finie !' : 'Étape validée !') : 'Presque…')));
         const detail = passed
             ? (sansFaute
                 ? `${posees} sur ${posees}. Tout juste, du premier coup — c'est acquis.`
@@ -2815,9 +2834,11 @@ export class Runner {
         // se rejoue sur place : repasser par la carte pour revenir au même
         // endroit ne serait qu'un détour.
         const parLaCarte = passed && !last && this.avecCarte;
+        const coup = !passed && this.coupPossible(step);
         const btnLabel = jeu ? 'Voir ma carte'
-            : (passed ? (last ? 'Voir mon bilan' : (parLaCarte ? 'Voir ma carte' : 'Continuer'))
-                : 'Réessayer');
+            : (passed ? (last ? (this.sansBilan ? 'Terminer' : 'Voir mon bilan')
+                : (parLaCarte ? 'Voir ma carte' : 'Continuer'))
+                : (coup ? 'Réessayer tout de suite' : 'Réessayer'));
 
         // REFAIRE POUR S'AMÉLIORER — le second bouton, et les quatre
         // conditions qui décident s'il paraît.
@@ -2868,7 +2889,9 @@ export class Runner {
                 <p class="run-screen-text">${detail}</p>
                 ${detailJeu}
                 ${passed ? this.filDesEtapes() : ''}
-                <button id="btn-run-next" class="btn-toggle active run-screen-btn">${btnLabel}</button>
+                ${coup ? `<button id="btn-run-coup" type="button" class="btn-toggle active run-screen-btn cdm-btn"
+                    >Un coup de main<small>le cours, puis ${direLesQuestions(this.coupDe(step).plusFacile)}</small></button>` : ''}
+                <button id="btn-run-next" class="btn-toggle ${coup ? 'glass-btn run-screen-btn run-screen-btn--doux' : 'active run-screen-btn'}">${btnLabel}</button>
                 ${peutRefaire ? `<button id="btn-run-refaire" type="button"
                     class="btn-toggle glass-btn run-screen-btn run-screen-btn--doux"
                     >Refaire pour m'améliorer</button>` : ''}
@@ -2883,6 +2906,12 @@ export class Runner {
             // est validée, sinon on la rejoue.
             this.runStep();
         };
+
+        const versLeCoup = document.getElementById('btn-run-coup');
+        if (versLeCoup) versLeCoup.onclick = () => this.montrerLeCours(step, this.coupDe(step));
+        // UN JEU N'A PAS DE QUESTIONS PLUS FACILES À DONNER, mais sa notion a
+        // peut-être ses images : on propose alors le cours seul.
+        if (!passed && !coup) this.proposerLeCoursSeul(step);
 
         const versLeBilan = document.getElementById('btn-run-bilan');
         if (versLeBilan) versLeBilan.onclick = () => this.finish(true, {
@@ -2901,6 +2930,138 @@ export class Runner {
             this.index = rang;
             this.runStep();
         };
+    }
+
+    // --- Le coup de main (remarque 254) --------------------------------------
+    //
+    // RÉMY, sur les idées pour les parcours donnés par un code : « Oui 1 et 2 ».
+    // La seconde : « on lui proposerait d'abord le cours en images, puis trois
+    // questions plus faciles, et enfin de refaire l'étape. Seul chez lui, c'est
+    // là qu'il abandonne ». Ce que « plus facile » veut dire est dans
+    // `core/coupDeMain.js` ; ici, les trois écrans.
+    //
+    // RIEN NE S'ÉCRIT PENDANT LES TROIS QUESTIONS. Ni la note, ni le bilan, ni
+    // le direct du professeur ne doivent compter des questions qu'il n'a pas
+    // données : `sansTrace` s'allume le temps du coup, et se rend après.
+
+    /** Sans trace et hors essai : une boîte à jeux, un aperçu. Pas de bilan. */
+    get sansBilan() { return this.sansTrace && !this.essai; }
+
+    /** Un exercice à questions, en entraînement, dans une séance qui permet l'aide. */
+    coupPossible(step) {
+        if (!this.coursPossible(step)) return false;
+        const activite = getActivity(step.exercise.activityId);
+        return !!(activite && !activite.supports.autonomous && getGenerator(step.exercise.generatorId));
+    }
+
+    coursPossible(step) {
+        return !!(step && step.exercise && !this.sansTrace && !step.bonus
+            && !step.exercise.epreuve && !isEvaluation(this.policy)
+            && this.policy.hints !== false);
+    }
+
+    coupDe(step) {
+        return etapeDuCoup(step, paramSchemaOf(step.exercise), this.placesRatees);
+    }
+
+    async proposerLeCoursSeul(step) {
+        const suite = document.getElementById('btn-run-next');
+        if (!suite || !this.coursPossible(step)) return;
+        const d = await this.diaporamaDe(step);
+        if (!d || !suite.isConnected) return;
+        const b = document.createElement('button');
+        b.id = 'btn-run-cours';
+        b.type = 'button';
+        b.className = 'btn-toggle glass-btn run-screen-btn run-screen-btn--doux';
+        b.textContent = 'Voir le cours';
+        b.onclick = () => this.montrerLeCours(step, null);
+        suite.after(b);
+    }
+
+    async diaporamaDe(step) {
+        try {
+            const { diaporamaPour } = await import('./diaporama.js');
+            return diaporamaPour({ ...step.exercise, params: step.params });
+        } catch (e) { return null; }
+    }
+
+    /**
+     * 1 · LE COURS : les images de la notion, ou un exemple résolu pas à pas.
+     *
+     * @param {object|null} facile l'étape du coup, ou rien pour un jeu
+     */
+    async montrerLeCours(step, facile) {
+        const d = await this.diaporamaDe(step);
+        // L'ÉTAPE RESTE EN MAIN pendant le cours : le robot de l'exemple s'en
+        // sert pour ramener l'élève ICI, et non dans un exercice isolé.
+        this.step = step;
+        this.stepStartedAt = Date.now();
+        const suite = facile ? direLesQuestions(facile.plusFacile) : 'Refaire l\'étape';
+        const continuer = () => {
+            this.teardownStep();
+            this.step = null;
+            if (!facile) return this.runStep();
+            this.coup = { step: facile, sansTrace: this.sansTrace };
+            this.sansTrace = true;
+            this.runStep();
+            try { majFilSeance(); } catch (e) { /* jamais au détriment du jeu */ }
+        };
+        const exo = { ...step.exercise, params: step.params };
+        const lecons = d ? [] : leconsDe(skillsOf(step.exercise).map(id => getSkill(id)), 1);
+        this.canvas.innerHTML = `
+            <div class="run-screen run-screen--learn cdm-ecran">
+                ${d ? '<div class="cdm-cours" id="cdm-cours"></div>' : `
+                <h2 class="run-screen-title">${escapeHtml(step.title)}</h2>
+                ${lecons.map(l => `<div class="learn-lesson">${leconHtml(l)}</div>`).join('')}
+                <div class="learn-exemple" id="learn-exemple"></div>`}
+                <button id="btn-cdm-suite" type="button" class="btn-toggle ${d
+        ? 'glass-btn run-screen-btn run-screen-btn--doux' : 'active run-screen-btn'}">${d
+        ? 'Passer le cours' : escapeHtml(suite)}</button>
+            </div>`;
+        document.getElementById('btn-cdm-suite').onclick = continuer;
+        if (d) {
+            const { monterDiaporama } = await import('../ui/diaporamaUI.js');
+            const boite = document.getElementById('cdm-cours');
+            if (boite) monterDiaporama(boite, d, { fin: continuer, finDit: `${suite} →` });
+        } else {
+            this._exemple = this._exempleDe(exo);
+            this._devoiles = 0;
+            this._exempleJoue = false;
+            this._peindreExemple(exo);
+            this._jouerLExemple(exo);
+        }
+    }
+
+    /** 3 · LES TROIS QUESTIONS SONT FAITES : on revient à l'étape. */
+    finDuCoup() {
+        const vraie = this.steps[this.index];
+        const justes = this.itemsPremierCoup.size;
+        const posees = this.itemsResolved.size;
+        this.teardownStep();
+        this.quitterLeCoup();
+        this.step = null;
+        const bien = justes >= 2;
+        this.canvas.innerHTML = `
+            <div class="run-screen">
+                <div class="run-screen-icon" aria-hidden="true">${bien ? '👍' : '🌱'}</div>
+                <h2 class="run-screen-title ${bien ? 'run-screen-title--ok' : ''}">${bien
+        ? 'C\'est reparti\u00A0!' : 'Encore un peu de cours\u00A0?'}</h2>
+                <p class="run-screen-text">${justes} sur ${posees} du premier coup. ${bien
+        ? 'Maintenant, la vraie étape.'
+        : 'Revois les images, ou tente quand même l\'étape : c\'est toi qui choisis.'}</p>
+                <button id="btn-run-next" type="button" class="btn-toggle active run-screen-btn">Refaire l'étape</button>
+                <button id="btn-cdm-encore" type="button"
+                    class="btn-toggle glass-btn run-screen-btn run-screen-btn--doux">Revoir le cours</button>
+            </div>`;
+        document.getElementById('btn-run-next').onclick = () => this.runStep();
+        document.getElementById('btn-cdm-encore').onclick = () => this.montrerLeCours(vraie, this.coupDe(vraie));
+    }
+
+    /** On rend la trace, quelle que soit la porte par laquelle on en sort. */
+    quitterLeCoup() {
+        if (!this.coup) return;
+        this.sansTrace = this.coup.sansTrace;
+        this.coup = null;
     }
 
     // --- Chronomètre --------------------------------------------------------
@@ -3123,6 +3284,8 @@ export class Runner {
      */
     finish(aborted = false, { bilanQuandMeme = '', arrete = null } = {}) {
         this.teardownStep();
+        // AVANT TOUTE ÉCRITURE : le coup de main avait éteint la trace.
+        this.quitterLeCoup();
         // La séance finie, on ne regarde plus où est l'élève.
         arreterLesSorties();
         // L'ÉCOUTE MEURT AVEC LE PARCOURS. Un runner fini qui écoute encore
@@ -3150,10 +3313,21 @@ export class Runner {
 
         if (aborted && !bilanQuandMeme) return;
 
+        // SANS TRACE, PAS DE BILAN (remarque 254) : il se calcule sur le
+        // journal, où rien n'est écrit. Une boîte à jeux finissait donc sur
+        // « Parcours terminé — 0 % » après un sans-faute. La fenêtre de partage
+        // promet « pas de note, pas de bilan » : on revient à la boîte.
+        if (this.sansBilan) return this.exit();
+
         // Le bilan est recalculé depuis le journal, pas depuis des compteurs
         // internes : c'est exactement ce que verra le professeur.
         const run = computeRuns(journal.all()).find(r => r.runId === this.runId);
         const bilan = avecLesReglages(gradeRun(run, this.policy), this.steps);
+        // OÙ IL EN ÉTAIT, pour le résultat qu'il montrera (remarque 254) : un
+        // élève arrêté à l'étape 2 sur 5 ne doit pas passer pour un élève fini.
+        const faites = this.etapesFaites();
+        const travail = this.travailCompte(faites);
+        bilan.avancement = { faites: travail.filter(s => faites.has(s.stepId)).length, total: travail.length };
 
         document.dispatchEvent(new CustomEvent('sequence_completed', {
             detail: {
@@ -3199,7 +3373,7 @@ export class Runner {
      * seuil est atteint. Rien n'est offert, seulement rien n'est perdu.
      */
     abort() {
-        if (this.step && this.isStudentPath) {
+        if (this.step && this.isStudentPath && !this.coup) {
             const requis = seuilRequis(this.step);
             if (this.itemsSolved.size >= requis) {
                 // AVEC CE QU'IL A FAIT, pas seulement « c'est fait ». Le

@@ -9,6 +9,7 @@
 // information exploitable, ni pour l'élève ni pour le professeur.
 
 import { appreciation, ceQuiVaEtCeQuiReste } from '../core/grading.js';
+import { estRattache } from '../core/portail.js';
 import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 import { nombreLisible } from '../core/reponseLisible.js';
 import { porteHtml as porteDuBac } from './bacASable.js';
@@ -55,6 +56,7 @@ export function showRunReport(bilan, { onClose, enTete = '' } = {}) {
         <div class="modal-actions-center report-actions">
             ${boutonAmeliorer(bilan)}
             ${boutonFeuille(bilan)}
+            ${boutonResultat(bilan)}
             <button id="btn-report-close" class="btn-toggle glass-btn primary active report-close-btn">Terminer</button>
         </div>
     </div>`;
@@ -110,6 +112,11 @@ export function showRunReport(bilan, { onClose, enTete = '' } = {}) {
 
     brancherAmeliorer(modal, bilan, onClose);
     brancherLaFeuille(modal, bilan);
+    const resultat = modal.querySelector('[data-mon-resultat]');
+    if (resultat) resultat.onclick = async (e) => {
+        e.stopPropagation();
+        (await import('./monResultat.js')).ouvrirMonResultat(bilan);
+    };
     poserLesCours(modal, bilan);
     return modal;
 }
@@ -136,6 +143,19 @@ function boutonFeuille(bilan) {
         data-feuille title="Un PDF à imprimer : la règle à retenir, des questions
 sur ce que tu as raté, et le corrigé sur une page à part"
         >Ma feuille <span class="report-ameliorer-quoi">à imprimer</span></button>`;
+}
+
+/**
+ * « MON RÉSULTAT » — remarque 254. Rémy : « Oui 1 et 2 », dont : « à la fin,
+ * l'élève tape son prénom et un QR code s'affiche. Tu le scannes ».
+ *
+ * POUR L'ÉLÈVE SANS COMPTE SEULEMENT : le professeur voit déjà tout des autres.
+ */
+function boutonResultat(bilan) {
+    if (!bilan.totalQuestions || estRattache()) return '';
+    return `<button type="button" class="btn-toggle glass-btn active report-ameliorer-btn"
+        data-mon-resultat title="Un QR code à montrer à ton professeur"
+        >Mon résultat <span class="report-ameliorer-quoi">pour mon prof</span></button>`;
 }
 
 function brancherLaFeuille(root, bilan) {

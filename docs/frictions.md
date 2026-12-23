@@ -9792,3 +9792,7 @@ Playwright reçoit une promesse, la trouve « vraie » et rend la main au premie
 ## Une vérification de la ligue tombe une fois sur plusieurs — 22 décembre
 
 « LES DÉFIS LIBRES RESTENT POSSIBLES PENDANT LA MANCHE » (`tools/testApi.php`) prend le premier adversaire proposé, et la manche tire ses paires au sort. Un échec sur un harnais entier, trois passages verts ensuite sans rien changer. À regarder : quel refus le serveur donne à ce moment-là.
+
+## Les sondes de la boîte à jeux s'arrêtaient à l'ouverture — 23 décembre
+
+Trois sondes ouvraient une boîte, lançaient un jeu et regardaient l'écran ; aucune ne jouait jusqu'au bout. Un exercice à questions n'y finissait jamais (« 0 / 3 » après quatre bonnes réponses) depuis que la boîte joue sans trace, et rien ne le disait. Le geste : une sonde de jeu va jusqu'au score écrit sur la tuile. Fermé pour la boîte par `tools/sondeBoiteFin.mjs`.

@@ -271,6 +271,7 @@ import { getSkill as laCompetence } from '../data/skills.js';
 // tire déjà les questions, et qu'une seconde façon de les tirer dériverait.
 import { VUE, dessinDeLAngle, estUneEstimation } from '../core/anglesDessin.js';
 import { compteEnPoints } from './defiUI.js';
+import { direLaListe, ouvrirLesResultats, resultatsRecus, scannerDesResultats } from './resultatsRecus.js';
 // LA LIGUE DE LA CLASSE : son onglet du direct monte son propre panneau.
 import { monterLaLigueProf, titreDeLOnglet } from './ligueProfUI.js';
 
@@ -940,7 +941,29 @@ function classesHtml() {
     }
 
     return enTeteHtml('Mes classes', esc(sous)) + bonjourDuProfHtml() + messageHtml() + corps
-        + modeLibreHtml() + piedHtml();
+        + sansCompteHtml() + modeLibreHtml() + piedHtml();
+}
+
+/**
+ * LES ÉLÈVES SANS COMPTE — remarque 254. Un parcours donné par un lien ne
+ * remonte rien ; l'élève montre un QR code, et c'est ici qu'on le scanne.
+ *
+ * SOUS LES CLASSES, ET MÊME QUAND LE SERVEUR NE RÉPOND PAS : ces résultats ne
+ * passent pas par lui, ils sont sur cet appareil.
+ */
+function sansCompteHtml() {
+    const n = resultatsRecus().length;
+    return `
+    <section class="ec-bloc ec-bloc--site">
+        <h3 class="ec-h3">Les élèves sans compte</h3>
+        <p class="ec-note ec-note--bloc">Un parcours ouvert par un lien ne vous envoie rien. À la fin,
+           l'élève touche « Mon résultat » et vous montre un QR code : scannez-le pour voir son score,
+           ses points forts et ce qu'il doit travailler.</p>
+        <div class="resq-prof-actions">
+            <button type="button" class="ec-bouton" data-resultats-scanner>📷 Scanner des résultats</button>
+            <button type="button" class="ec-bouton ec-bouton--doux" data-resultats-liste>${direLaListe(n)}</button>
+        </div>
+    </section>`;
 }
 
 /**
@@ -6199,6 +6222,7 @@ async function brancher(e, redessiner) {
     }
 
     const el = e.target.closest('[data-ouvrir], [data-retour], [data-onglet], [data-nouvelle-classe], [data-eleve-test],'
+        + '[data-resultats-scanner], [data-resultats-liste],'
         + '[data-outil-fermer], [data-dir-menu], [data-choisis-rien], [data-choisis-mot], [data-erreur-tableau],'
         // UN CROCHET NEUF DOIT ÊTRE INSCRIT ICI, et l'oublier échoue EN
         // SILENCE : le bouton existe, il a la bonne taille, la bonne
@@ -6247,6 +6271,17 @@ async function brancher(e, redessiner) {
         + '[data-qcm-neutre], [data-qcm-pronote], [data-qcm-reprise], [data-qcm-papier]');
     if (!el) return;
     const d = el.dataset;
+
+    // LES RÉSULTATS DES ÉLÈVES SANS COMPTE (remarque 254) : sur cet appareil,
+    // rien à demander au serveur. Le scanner s'ouvre PAR-DESSUS la liste, qui se
+    // remplit pendant que les élèves passent.
+    if (d.resultatsListe !== undefined) { ouvrirLesResultats(); return; }
+    if (d.resultatsScanner !== undefined) {
+        const f = ouvrirLesResultats();
+        const s = scannerDesResultats(f.rafraichir);
+        if (!s) showToast('Cet appareil n\'a pas de caméra : collez le lien de l\'élève.', 'info');
+        return;
+    }
 
     // CHANGER L'ORDRE NE DEMANDE RIEN AU SERVEUR, ET NE REDESSINE QUE LES RANGS.
     //

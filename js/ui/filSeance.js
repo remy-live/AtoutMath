@@ -167,7 +167,7 @@ function titreEtape(meneur, i) {
 }
 
 function caseHtml(i, av, meneur) {
-    const fait = i < av.faites;
+    const fait = i < av.faites && i !== av.refait;
     const enCours = av.etapeEnCours && i === av.etapeEnCours.rang;
     // UNE ÉTAPE FAITE N'EST PAS FORCÉMENT RÉUSSIE, et le fil le dit. C'est
     // l'élève qui la regarde : lui montrer une case pleine sur une étape ratée
@@ -232,6 +232,8 @@ function caseHtml(i, av, meneur) {
  * une étape, ce qui n'est pas la même chose.
  */
 export function ouEnEstOn(av, meneur) {
+    // L'ÉTAPE QU'IL REFAIT EST CELLE OÙ IL EST (voir `quandIlRefait`).
+    if (!meneur && Number.isInteger(av.refait)) return `Étape ${av.refait + 1} sur ${av.etapes}`;
     const rang = meneur && typeof meneur.index === 'number'
         ? Math.min(meneur.index + 1, av.etapes)
         : Math.min(av.faites + 1, av.etapes);
@@ -239,16 +241,38 @@ export function ouEnEstOn(av, meneur) {
         + `${rang} sur ${av.etapes}`;
 }
 
+/**
+ * L'ÉLÈVE QUI REFAIT UNE ÉTAPE N'EST PAS À LA SUIVANTE — remarque 254.
+ *
+ * VU sur les captures du coup de main : l'étape 1 ratée, « Réessayer », et le
+ * fil annonçait « Étape 2 sur 2 ». Le compte des étapes CLOSES monte même
+ * quand l'étape est ratée ; c'est juste pour le professeur, qui voit la case
+ * orange, et faux pour celui qui est encore dedans. Le meneur, lui, n'a pas
+ * bougé : son index le dit.
+ */
+function quandIlRefait(av) {
+    const r = state.activeSequenceRunner;
+    if (!r || !r.isStudentPath || r.allowStepNavigation || av.etat === 'fini') return av;
+    if (!Number.isInteger(r.index) || r.index >= av.faites || r.index >= av.etapes) return av;
+    const total = r.step ? Number(r.step.nbItems) || 0 : 0;
+    return { ...av, refait: r.index, etapeEnCours: {
+        ...(av.etapeEnCours || {}), rang: r.index, prevues: total,
+        titre: (r.steps[r.index] && r.steps[r.index].title) || '',
+        posees: total && r.itemsResolved ? r.itemsResolved.size : 0
+    } };
+}
+
 /** À rappeler chaque fois que l'avancement a pu bouger. Coût : une projection. */
 export function majFilSeance() {
     const el = fil();
     if (!el) return null;
-    const av = avancementDuMoment();
-    dernier = av;
+    const lu = avancementDuMoment();
+    dernier = lu;
 
     // Rien à dire : pas de parcours, ou une seule étape. « Étape 1 sur 1 » est
     // un renseignement qui n'apprend rien et qui prend une ligne.
-    if (!av || av.etapes < 2) { el.hidden = true; return av; }
+    if (!lu || lu.etapes < 2) { el.hidden = true; return lu; }
+    const av = quandIlRefait(lu);
 
     el.hidden = false;
     const meneur = meneurPilotable();

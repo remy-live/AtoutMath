@@ -252,6 +252,9 @@ export function gradeRun(run, policyOverride = null) {
         // qu'on ne montre pas n'aurait pas de sens.
         afficherCalcul: !!grading && grading.showCalculation !== false && regimeNote === 'affichee',
         runId: run ? run.runId : null,
+        // QUAND IL A FINI, et non quand on rouvre le bilan : le résultat montré
+        // au professeur porte cette date (core/resultat.js).
+        finiLe: (run && run.finishedAt) || null,
         pathId: run ? run.pathId : null,
         pathName: run ? run.pathName : '',
         mode: policy.mode,

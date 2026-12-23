@@ -424,8 +424,12 @@ function jouer(clef) {
 
     const combien = questionsSelonLongueur(
         step.nbItems || questionsConseilleesDe(exoId), longueur);
+    // RIEN À ATTEINDRE DANS UNE BOÎTE, donc zéro et non `null` : `hydratePath`
+    // lit `null` comme « toutes justes ». MESURÉ dès que les questions se sont
+    // mises à compter (remarque 254) : une faute sur trois, et la partie
+    // répondait « Presque… il en faut 3 — Réessayer », sans autre porte.
     const unPas = makeStep(exoId, overrides, {
-        stepId: 'bj', nbItems: combien, threshold: null
+        stepId: 'bj', nbItems: combien, threshold: 0
     });
     const partie = makePath(path.name || 'Mes jeux', [unPas], politiqueDeBoite());
 

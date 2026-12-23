@@ -163,7 +163,7 @@ export class ItemSession {
         // Posé par le meneur quand le quota de questions est atteint : voir
         // `next()`. Tant qu'il est faux, la session sert normalement.
         this.termine = false;
-        this._listeners = { item: [], result: [], finish: [] };
+        this._listeners = { item: [], reponse: [], result: [], finish: [] };
     }
 
     on(event, fn) {
@@ -651,6 +651,21 @@ export class ItemSession {
                 automatisme: (this.item.meta && this.item.meta.automatisme) ? (({ theme, rang, graine, niveau, exercice, rejeu, clef }) =>
                     ({ theme, rang, graine, niveau, exercice, rejeu, clef }))(this.item.meta.automatisme) : null,
                 ...(opts.qcm ? { qcm: opts.qcm, credit: opts.credit } : {})
+            });
+        } else if (this.sansTrace && !this.isDemo) {
+            // SANS TRACE NE VEUT PAS DIRE SANS COMPTE — remarque 254.
+            //
+            // C'est `state.recordAttempt` qui prévenait le meneur. Rien à
+            // écrire au journal, donc rien d'appelé, donc rien de compté :
+            // MESURÉ dans une boîte à jeux, un exercice de trois questions
+            // restait à « 0 / 3 » après quatre bonnes réponses, ne finissait
+            // jamais, et son meilleur score valait toujours zéro. On prévient
+            // donc à part, ICI et pas après : le meneur pose `termine`, que la
+            // fin de cette fonction lit.
+            this._fire('reponse', {
+                correct: verdict.correct, attemptIndex: this.attemptIndex,
+                itemSeed: this.item.seed, definitif: !!opts.copie, parElimination,
+                place: this.place || null
             });
         }
 

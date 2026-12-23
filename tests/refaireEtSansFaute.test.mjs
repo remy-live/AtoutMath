@@ -300,6 +300,9 @@ test('LE BOUTON PRINCIPAL RESTE LE CHEMIN NORMAL', () => {
     assert.match(RUNNER, /id="btn-run-refaire"[\s\S]{0,160}run-screen-btn--doux/);
     const CSS = lire('css/modules.css');
     assert.match(CSS, /\.run-screen-btn--doux \{[^}]*font-size: 1rem;/);
-    // Le principal garde sa classe `active`, qui est ce qui le met en avant.
-    assert.match(RUNNER, /id="btn-run-next" class="btn-toggle active run-screen-btn"/);
+    // Le principal garde sa classe `active`, qui est ce qui le met en avant —
+    // sauf sur une étape RATÉE où « Un coup de main » passe devant (remarque
+    // 254). Validée, il n'y a jamais de coup de main : la règle tient entière.
+    assert.match(RUNNER, /const coup = !passed && this\.coupPossible\(step\);/);
+    assert.match(RUNNER, /id="btn-run-next" class="btn-toggle \$\{coup \? '[^']*--doux' : 'active run-screen-btn'\}"/);
 });

@@ -217,6 +217,11 @@ export function ouvrirPartage(path, options = {}) {
     const montrer = ({ lien, lettres, erreur = '' }) => {
         corps.innerHTML = (erreur ? panneDuLienCourt(erreur) : '')
             + blocDuLien({ nom, lien, lettres })
+            // CE QU'IL EN SAURA (remarque 254). Un parcours donné par un lien ne
+            // remonte rien : on le dit ici, avec la porte pour y remédier.
+            + (enBoite ? '' : `<p class="resq-partage">À la fin, l'élève sans compte peut vous montrer un
+                <b>QR code de résultat</b>. <button type="button" class="resq-lien" id="partage-resultats">Voir les
+                résultats reçus</button></p>`)
             // UN PETIT CODE PORTE DÉJÀ TOUT : « LCR » s'ouvre sans internet, il
             // n'y a pas de second lien à proposer. Et quand le serveur manque,
             // c'est le lien autonome qui est montré au-dessus.
@@ -229,6 +234,8 @@ export function ouvrirPartage(path, options = {}) {
             b.onclick = () => copier(champ.value, champ);
             champ.onclick = () => champ.select();
         });
+        const recus = corps.querySelector('#partage-resultats');
+        if (recus) recus.onclick = () => import('./resultatsRecus.js').then(m => m.ouvrirLesResultats());
         const affiche = corps.querySelector('#partage-imprimer-complet');
         if (affiche) affiche.onclick = () => imprimerLAffiche({ nom, ...autonome, consigne: SCANNER_ICI });
         const encore = corps.querySelector('#partage-reessayer');

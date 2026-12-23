@@ -154,7 +154,7 @@ function phraseDeLErreur(err) {
  * @param {string} [o.titre]
  * @returns {{close:Function}|null} null si l'appareil ne peut pas scanner
  */
-export function ouvrirLeScanner({ surCode, titre = 'Scanner le QR code' } = {}) {
+export function ouvrirLeScanner({ surCode, titre = 'Scanner le QR code', consigne = '' } = {}) {
     if (!laCameraEstPossible()) return null;
 
     const fenetre = showModal(titre, `
@@ -164,7 +164,7 @@ export function ouvrirLeScanner({ surCode, titre = 'Scanner le QR code' } = {}) 
                 <div class="scan-viseur" aria-hidden="true"></div>
             </div>
             <p class="scan-mot" id="scan-mot" role="status" aria-live="polite">
-                Vise le QR code projeté au tableau.</p>
+                ${consigne || 'Vise le QR code projeté au tableau.'}</p>
         </div>`, {
         width: '420px',
         onClose: () => arreter(),
@@ -236,7 +236,7 @@ export function ouvrirLeScanner({ surCode, titre = 'Scanner le QR code' } = {}) 
         // DOUZE SECONDES SANS RIEN TROUVER, ET L'ON AIDE. Un élève qui vise
         // depuis le fond de la salle ne saura pas que c'est la distance.
         minuteurDuConseil = setTimeout(() => {
-            if (!fini) dire('Rien trouvé pour l\'instant — approche-toi du tableau, '
+            if (!fini && !consigne) dire('Rien trouvé pour l\'instant — approche-toi du tableau, '
                 + 'ou tape le code à la main.');
         }, 12000);
 
@@ -259,10 +259,13 @@ export function ouvrirLeScanner({ surCode, titre = 'Scanner le QR code' } = {}) 
                 const lu = jsQR(image.data, image.width, image.height,
                     { inversionAttempts: 'dontInvert' });
                 if (lu && lu.data) {
-                    const bon = !surCode || surCode(lu.data) !== false;
-                    if (bon) { arreter(); fenetre.close(); return; }
+                    const rendu = surCode ? surCode(lu.data) : true;
+                    // « { dire } » : LU, ET L'ON CONTINUE. Le professeur scanne
+                    // toute une classe sans refermer (ui/resultatsRecus.js).
+                    if (rendu && rendu.dire !== undefined) dire(rendu.dire);
+                    else if (rendu !== false) { arreter(); fenetre.close(); return; }
                     // Lu, mais ce n'était pas un code d'AtoutMath.
-                    dire('Ce QR code ne vient pas d\'AtoutMath. Vise celui du tableau.');
+                    else dire('Ce QR code ne vient pas d\'AtoutMath. Vise celui du tableau.');
                 }
             }
             minuteurDeLecture = setTimeout(regarder, PAS);
