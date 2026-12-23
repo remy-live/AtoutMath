@@ -17455,3 +17455,23 @@ Mesuré :
 - **tools/sondeCoupDeMain.mjs** à 1000 et 390 px, **tools/sondeBoiteFin.mjs** : 0 erreur, 0 fenêtre native.
 
 Épreuves : treize dans tests/coupDeMain.test.mjs, dix défauts remis un par un et vus tomber.
+
+## 255. Problèmes en équipe, un jeu à part — 23 décembre
+
+> « Je partage ton avis sur les problèmes en résolution », puis : « Oui c est une bonne idée mais comment faire pour que cela ne soit pas bruyant. Est ce qu on envisage si j ai 15 élèves de faire des groupes de façon automatique et les élèves se parlent mais je sais que si j inclus un chat ça va partir en vrille », puis, devant la maquette : « C est une super idée mais j aimerai que tu me le fasses à part pour voir »
+
+**À part, donc.** Tout est dans le dossier `equipe/` : ses pages, son petit serveur, ses données. Rien dans le logiciel n'y mène, rien du logiciel n'est modifié. L'effacer du site suffit à tout retirer.
+
+**Cinq problèmes type brevet**, quatre questions qui s'enchaînent, des nombres différents pour chaque équipe : la chambre à repeindre, la carte de piscine, la route du lac, la cuve du jardin, l'enquête sur les écrans. Chacun a son document (plan, graphique, diagramme) qui se remplit avec les cartes posées.
+
+**Le jeu.** Chaque élève a des cartes que les autres ne voient pas, dont certaines ne servent à rien. Il pose, demande une nature d'information (« Qui a une longueur ? »), propose un calcul, donne son accord. Celui qui calcule change à chaque question et n'a jamais la carte qu'elle demande. Deux réponses fausses : la valeur est donnée, l'équipe continue.
+
+**Pas de chat, et ce n'est pas qu'une question d'écran** : le serveur refuse tout geste qui n'est pas une carte, un nombre, un calcul en chiffres ou une raison de la liste.
+
+**Le professeur** : un code de quatre lettres et un QR code, les équipes faites toutes seules (15 élèves, 5 équipes de 3 ; 14, deux de 4 et deux de 3), l'échange de deux élèves, la course, une « Vue du tableau » sans aucun prénom, une pause pour tous, un signe à celui dont l'équipe a besoin, un indice à une équipe.
+
+**Mesuré** (`node tools/sondeEquipe.mjs`) : quinze élèves dans quinze onglets et un professeur, par les boutons, jusqu'au classement ; un élève ferme son onglet en route, son équipe continue ; il revient avec le même prénom et retrouve ses cartes. Trente gestes envoyés dans le même instant sont tous rangés. Les cinq problèmes joués seuls jusqu'au bout, de 360 à 1366 px, sans débordement.
+
+**Trouvé en éprouvant les nombres** : une chambre de 6 m sur 3 m a 45 m² de murs, et son VOLUME fait 45 aussi. L'équipe qui multipliait tout avait juste. Les tirages où un raisonnement faux donne la bonne réponse sont écartés (600 tirages par problème dans `tests/equipe.test.mjs`).
+
+**Pas mesuré** : sur son hébergement, et avec de vraies tablettes. Le logiciel ne sait pas non plus qui est assis à côté de qui.

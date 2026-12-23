@@ -9796,3 +9796,11 @@ Playwright reçoit une promesse, la trouve « vraie » et rend la main au premie
 ## Les sondes de la boîte à jeux s'arrêtaient à l'ouverture — 23 décembre
 
 Trois sondes ouvraient une boîte, lançaient un jeu et regardaient l'écran ; aucune ne jouait jusqu'au bout. Un exercice à questions n'y finissait jamais (« 0 / 3 » après quatre bonnes réponses) depuis que la boîte joue sans trace, et rien ne le disait. Le geste : une sonde de jeu va jusqu'au score écrit sur la tuile. Fermé pour la boîte par `tools/sondeBoiteFin.mjs`.
+
+## Un `grep -r` lancé à la racine n'en finit pas — 23 décembre
+
+`tools/tmp` pèse 2,2 Go (2 270 entrées, des bases et des captures de sondes) et `node_modules` s'ajoute : deux recherches parties de `tools` ou de la racine ont dépassé deux minutes. L'outil `Grep` suit `.gitignore` et répond tout de suite. À faire un jour : un ménage de `tools/tmp` par ancienneté.
+
+## Attendre un mot qui peut être écrit à deux endroits — 23 décembre
+
+Une sonde attendait que « a perdu la connexion » disparaisse de l'écran du professeur : l'alerte était bien partie, mais le journal de l'équipe garde la phrase. Quatre passages de la sonde à chercher un défaut du serveur qui n'existait pas. Le geste : attendre dans SON bloc (`.al`), jamais dans `body`.

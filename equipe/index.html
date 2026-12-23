@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Problèmes en équipe</title>
+<!--
+    PROBLÈMES EN ÉQUIPE — un jeu À PART, pour voir.
+
+    Rémy : « C'est une super idée mais j'aimerai que tu me le fasses à part pour
+    voir ». Rien dans le logiciel ne mène ici, et ce dossier ne modifie rien du
+    logiciel : l'effacer du serveur suffit à tout retirer.
+
+    « ?e=1 » ET NON « ?v= » : le service worker du site lit le numéro de version
+    des feuilles de style pour savoir s'il est périmé. Un « ?v=1 » ici lui ferait
+    croire à chaque visite que le logiciel vient de changer.
+    À chaque retouche de ce dossier, on monte ce numéro dans TOUS ses fichiers :
+    le cache du site garde les modules par adresse (tests/equipe.test.mjs y veille).
+-->
+<link rel="stylesheet" href="../vendor/outfit/outfit.css">
+<link rel="stylesheet" href="equipe.css?e=1">
+</head>
+<body>
+<div id="app"><main class="cote"><p>Chargement… Si rien ne vient, ouvrez cette page depuis le site, pas en double-cliquant sur le fichier.</p></main></div>
+<script type="module" src="js/app.js?e=1"></script>
+</body>
+</html>

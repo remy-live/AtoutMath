@@ -19,6 +19,8 @@ api/*.sqlite
 api/*.sqlite-wal
 api/*.sqlite-shm
 api/data/
+# Les parties de « Problèmes en équipe » : des prénoms d'élèves, effacés en douze heures.
+equipe/data/
 # Le témoin de la purge quotidienne : une date, propre à l'installation.
 api/.derniere-purge
 balayage.md
