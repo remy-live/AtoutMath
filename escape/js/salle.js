@@ -1,0 +1,88 @@
+// LA SALLE, DESSINÉE, ET CE QU'ON LIT QUAND ON S'APPROCHE.
+//
+// L'EAU ET LE TRAIT ROUGE SONT AU MÊME NIVEAU sur le grand dessin et sur la vue
+// de près : les deux se calculent depuis l'énigme du groupe. Un élève qui compare
+// ne doit jamais trouver deux aquariums différents.
+
+const g = (id, nom, zone, dessin) => `<g class="ob" data-o="${id}" role="button" tabindex="0" aria-label="${nom}">${dessin}<rect class="zone" x="${zone[0]}" y="${zone[1]}" width="${zone[2]}" height="${zone[3]}" rx="14"/></g>`;
+
+export function scene(e, { tiroir = false, porte = false } = {}) {
+  const Y = cm => 399 - cm * 2.25;                    // la règle fait 50 cm sur le dessin
+  const os = 'stroke="#f3ead6" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const cotes = [0, 1, 2, 3, 4, 5].map(i => `<path d="M311 ${222 + i * 13}q-${30 - i * 2} ${2 + i} -${27 - i * 2.5} ${13}M311 ${222 + i * 13}q${30 - i * 2} ${2 + i} ${27 - i * 2.5} ${13}" ${os} stroke-width="5"/>`).join('');
+  return `<svg class="scene" viewBox="0 0 1200 680" role="group" aria-label="La salle de sciences, le soir">
+  <defs>
+    <linearGradient id="mur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c7a80"/><stop offset="1" stop-color="#28575f"/></linearGradient>
+    <linearGradient id="soir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b4b8a"/><stop offset=".55" stop-color="#d9738a"/><stop offset="1" stop-color="#ffb37a"/></linearGradient>
+    <linearGradient id="bois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98d5b"/><stop offset="1" stop-color="#a86f43"/></linearGradient>
+    <linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe0ea"/><stop offset="1" stop-color="#2ea3bd"/></linearGradient>
+    <linearGradient id="portel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2674f"/><stop offset="1" stop-color="#c44f3b"/></linearGradient>
+    <linearGradient id="dehors" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#ffc988"/></linearGradient>
+  </defs>
+  <rect width="1200" height="510" fill="url(#mur)"/><rect y="392" width="1200" height="118" fill="#214a52"/><rect y="386" width="1200" height="8" fill="#4e9096"/>
+  <rect y="510" width="1200" height="170" fill="#b9a184"/><path d="M0 552H1200M0 608H1200M150 510L20 680M330 510L250 680M510 510L480 680M690 510L710 680M870 510L940 680M1050 510L1170 680" stroke="#a48b6e" stroke-width="3"/><rect y="506" width="1200" height="9" fill="#163840"/>
+  <polygon points="70,510 250,510 470,680 180,680" fill="#ffb37a" opacity=".28"/>
+  <!-- la fenêtre, un vendredi soir -->
+  <rect x="34" y="50" width="206" height="262" rx="6" fill="#f3ead6"/><rect x="46" y="62" width="182" height="238" fill="url(#soir)"/><circle cx="190" cy="104" r="17" fill="#fff3d6"/><path d="M46 252l30-22 26 14 30-34 40 38 26-16 30 20v48H46z" fill="#4a3a63"/><path d="M96 300v-54h34v54M150 300v-38h44v38" fill="#362a4d"/><path d="M104 256h8v9h-8zM118 256h8v9h-8zM160 272h9v9h-9zM176 272h9v9h-9z" fill="#ffd58a"/><path d="M137 62v238M46 180h182" stroke="#f3ead6" stroke-width="9"/><rect x="24" y="306" width="226" height="15" rx="4" fill="#d8ccb2"/>
+  <!-- le squelette, derrière le bureau -->
+  ${g('squelette', 'Le squelette', [252, 108, 118, 300], `<path d="M311 96v18" stroke="#8fa3a6" stroke-width="5"/><path d="M280 142a31 30 0 1 1 62 0c0 14-6 18-9 24v12h-44v-12c-3-6-9-10-9-24z" fill="#f3ead6"/><path d="M289 166h44v12h-44z" fill="#e0d3b8"/><ellipse cx="298" cy="145" rx="8.500" ry="9.500" fill="#28494f"/><ellipse cx="325" cy="145" rx="8.500" ry="9.500" fill="#28494f"/><path d="M311.500 153l-5 9h10z" fill="#28494f"/><path d="M297 166v11M304 166v11M311 166v11M318 166v11M325 166v11" stroke="#28494f" stroke-width="2"/>
+     <path d="M311 184v148" ${os} stroke-width="9" stroke-dasharray="7 5"/><path d="M272 214q39-14 78 0" ${os} stroke-width="7"/>${cotes}<path d="M282 336q29-20 58 0q-4 26-29 24q-25 2-29-24z" fill="#f3ead6"/><circle cx="299" cy="341" r="6" fill="#28494f"/><circle cx="323" cy="341" r="6" fill="#28494f"/>
+     <path d="M271 216l-7 62 9 56M351 216l8 60-10 58" ${os} stroke-width="8"/><path d="M296 362l-4 60M326 362l4 60" ${os} stroke-width="10"/><g transform="rotate(-9 352 316)"><rect x="330" y="300" width="46" height="30" rx="3" fill="#ffe08a"/><path d="M337 310h32M337 319h22" stroke="#8c6d1f" stroke-width="3"/></g>`)}
+  <!-- le tableau -->
+  ${g('tableau', 'Le tableau', [392, 60, 316, 208], `<rect x="392" y="60" width="316" height="200" rx="7" fill="url(#bois)"/><rect x="405" y="73" width="290" height="174" fill="#1f4a3c"/><path d="M405 73h290v30l-290 90z" fill="#fff" opacity=".045"/><text x="432" y="124" font-weight="500" font-size="38" fill="#f4f7ef">Le tiroir</text><path d="M432 136h150" stroke="#f4f7ef" stroke-width="3" stroke-linecap="round"/><path d="M434 164q12-8 22 0t22 0 22 0 22 0 20 0M434 190q12-8 22 0t22 0 22 0 18 0M560 190q10-7 20 0t20 0" stroke="#dfe9dd" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M640 226l18-36 18 36zM600 216a12 12 0 1 0 .1 0" stroke="#ffc6b0" stroke-width="3" fill="none"/><rect x="430" y="256" width="238" height="12" rx="4" fill="#8f5c37"/><rect x="450" y="250" width="26" height="7" rx="2" fill="#fff"/><rect x="484" y="250" width="18" height="7" rx="2" fill="#ffc6b0"/>`)}
+  <!-- l'horloge -->
+  ${g('horloge', 'L\'horloge', [736, 56, 104, 104], `<circle cx="788" cy="108" r="47" fill="#16323a"/><circle cx="788" cy="108" r="39" fill="#fff9ea"/>${Array.from({ length: 12 }, (_, i) => `<path d="M788 73v7" transform="rotate(${i * 30} 788 108)" stroke="#16323a" stroke-width="${i % 3 ? 2.5 : 5}"/>`).join('')}<path d="M788 108V86" transform="rotate(156 788 108)" stroke="#16323a" stroke-width="6" stroke-linecap="round"/><path d="M788 108V79" transform="rotate(72 788 108)" stroke="#16323a" stroke-width="4" stroke-linecap="round"/><circle cx="788" cy="108" r="5" fill="#e2674f"/>`)}
+  <!-- l'affiche -->
+  ${g('affiche', 'L\'affiche', [862, 62, 116, 172], `<g transform="rotate(1.500 920 148)"><rect x="864" y="64" width="112" height="168" fill="#fff9ea"/><path d="M896 130l24-13 24 13v28l-24 13-24-13z" fill="#ffc6b0"/><path d="M896 130l24 13 24-13M920 143v28" stroke="#c44f3b" stroke-width="3" fill="none"/><path d="M896 130l24-13 24 13v28l-24 13-24-13z" fill="none" stroke="#c44f3b" stroke-width="3"/><path d="M882 88h76" stroke="#16323a" stroke-width="8"/><path d="M886 192h68M894 206h52" stroke="#7b8f92" stroke-width="4"/><circle cx="920" cy="70" r="4" fill="#e2674f"/></g>`)}
+  <!-- la porte -->
+  <rect x="1030" y="70" width="130" height="30" rx="5" fill="#1f8a5b"/><text x="1095" y="93" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">SORTIE</text>
+  ${g('porte', 'La porte', [1006, 110, 178, 400], `<rect x="1006" y="110" width="178" height="400" fill="#163840"/>${porte
+    ? `<rect x="1020" y="124" width="150" height="386" fill="url(#dehors)"/><path d="M1020 510l40-70h70l40 70z" fill="#e8a86c"/><polygon points="1020,124 1056,150 1056,532 1020,510" fill="#b9472f"/>`
+    : `<rect x="1020" y="124" width="150" height="386" fill="url(#portel)"/><rect x="1040" y="146" width="110" height="112" rx="5" fill="#2c5b63"/><path d="M1040 200l54-54h24l-78 78z" fill="#fff" opacity=".18"/><rect x="1040" y="382" width="110" height="104" rx="4" fill="none" stroke="#a5402d" stroke-width="4"/><g transform="rotate(-3 1078 306)"><rect x="1044" y="274" width="66" height="68" fill="#fff9ea"/><path d="M1052 290h48M1052 303h44M1052 316h49M1052 329h26" stroke="#4a5f63" stroke-width="3"/><rect x="1064" y="267" width="26" height="12" fill="#ffd58a" opacity=".9"/></g><rect x="1120" y="284" width="38" height="58" rx="6" fill="#16323a"/><rect x="1126" y="290" width="26" height="11" rx="2" fill="#ff6b57"/>${[0, 1, 2].map(r => [0, 1, 2].map(c => `<circle cx="${1130 + c * 9}" cy="${311 + r * 10}" r="3.200" fill="#cfe0e2"/>`).join('')).join('')}<rect x="1122" y="354" width="34" height="9" rx="4.500" fill="#f3d9a0"/>`}`)}
+  <!-- la paillasse, l'aquarium, le robinet, les flocons -->
+  <path d="M520 420h470l14 92H506z" fill="#0f2b32" opacity=".35"/><rect x="536" y="418" width="436" height="104" fill="#e9e0cc"/><path d="M682 418v104M828 418v104" stroke="#cdbf9f" stroke-width="4"/><path d="M660 460v22M696 460v22M806 460v22M842 460v22" stroke="#9b8d6d" stroke-width="6" stroke-linecap="round"/><rect x="522" y="400" width="464" height="21" rx="4" fill="#f7f1e1"/><rect x="522" y="414" width="464" height="7" fill="#cdbf9f"/>
+  ${g('aquarium', 'L\'aquarium', [612, 278, 236, 128], `<rect x="612" y="282" width="232" height="118" rx="3" fill="#d6f3f6" opacity=".38"/><rect x="616" y="${Y(e.eau)}" width="224" height="${400 - Y(e.eau)}" fill="url(#eau)"/><path d="M616 393q30-8 58-2t60-1 52 2 54-1v9H616z" fill="#e6c68f"/><path d="M652 392q-7-12 0-22M660 392q8-10 2-18M800 392q-8-10-1-19" stroke="#2f8f6a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M700 378c8-8 22-8 30 0-8 8-22 8-30 0zM728 378l11-7v14z" fill="#ff8a5c"/><circle cx="708" cy="376" r="1.800" fill="#16323a"/><path d="M764 384c6-6 16-6 22 0-6 6-16 6-22 0zM765 384l-9-5v10z" fill="#ffd24d"/><path d="M616 ${Y(e.trait)}h224" stroke="#e23b2e" stroke-width="4"/><rect x="612" y="282" width="232" height="118" rx="3" fill="none" stroke="#f7ffff" stroke-width="5"/><path d="M632 292v92" stroke="#fff" stroke-width="5" opacity=".45" stroke-linecap="round"/><rect x="826" y="286" width="12" height="112" fill="#fff9ea"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<path d="M838 ${398 - i * 11.2}h-${i % 2 ? 5 : 9}" stroke="#16323a" stroke-width="1.600"/>`).join('')}`)}
+  ${g('robinet', 'Le robinet', [862, 302, 106, 100], `<path d="M922 400v-62q0-22-24-22h-8q-14 0-14 14v8" fill="none" stroke="#c9d6d8" stroke-width="13" stroke-linecap="round"/><path d="M922 400v-62q0-22-24-22" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><rect x="908" y="392" width="28" height="9" rx="3" fill="#9fb2b5"/><path d="M906 356h34" stroke="#e2674f" stroke-width="10" stroke-linecap="round"/><path d="M876 350q-5 8 0 11q5-3 0-11z" fill="#7fe0ea"/><g transform="rotate(5 950 372)"><rect x="938" y="356" width="24" height="32" fill="#fff9ea"/><path d="M942 365h15M942 372h15M942 379h9" stroke="#7b8f92" stroke-width="2.500"/></g>`)}
+  ${g('flocons', 'La boîte de flocons', [540, 326, 60, 78], `<rect x="546" y="342" width="46" height="59" rx="5" fill="#ffb648"/><rect x="543" y="334" width="52" height="13" rx="4" fill="#e2674f"/><path d="M556 372c7-7 18-7 25 0-7 7-18 7-25 0zM580 372l8-5v10z" fill="#fff9ea"/>`)}
+  <!-- le bureau, le microscope, le tiroir -->
+  <ellipse cx="272" cy="628" rx="246" ry="20" fill="#5c4a36" opacity=".45"/><rect x="56" y="432" width="30" height="192" fill="#7d4e2e"/><rect x="456" y="432" width="30" height="192" fill="#7d4e2e"/><rect x="66" y="430" width="410" height="112" fill="#a86f43"/><rect x="40" y="406" width="462" height="28" rx="5" fill="url(#bois)"/><rect x="40" y="428" width="462" height="7" fill="#7d4e2e"/>
+  <g><rect x="352" y="390" width="112" height="16" rx="2" fill="#3f6fae"/><rect x="360" y="376" width="98" height="15" rx="2" fill="#f3ead6"/><rect x="356" y="361" width="92" height="16" rx="2" fill="#d9738a"/><path d="M372 361v16M380 376v15" stroke="#fff" stroke-width="3" opacity=".7"/></g>
+  <path d="M246 406l14-34v-20h18v20l14 34z" fill="#cfeaf0" opacity=".55"/><path d="M250 397l5-13h28l5 13-3 9h-32z" fill="#9b6bd6"/><rect x="257" y="348" width="24" height="6" rx="3" fill="#e9f7fa"/>
+  ${g('microscope', 'Le microscope', [92, 272, 124, 136], `<path d="M112 405h84q0-17-20-17h-44q-20 0-20 17z" fill="#1c3036"/><path d="M178 392q34-46-16-84" fill="none" stroke="#33525a" stroke-width="15" stroke-linecap="round"/><rect x="118" y="362" width="60" height="9" rx="3" fill="#0f2229"/><rect x="136" y="357" width="26" height="6" rx="2" fill="#cfeaf0"/><g transform="rotate(-24 150 316)"><rect x="138" y="284" width="25" height="60" rx="5" fill="#f3ead6"/><rect x="134" y="272" width="33" height="16" rx="5" fill="#1c3036"/><rect x="143" y="343" width="15" height="13" fill="#9fb2b5"/></g><circle cx="180" cy="350" r="9" fill="#9fb2b5"/>`)}
+  ${g('tiroir', 'Le tiroir du bureau', [168, 446, 206, 84], tiroir
+    ? `<rect x="176" y="452" width="190" height="72" fill="#3b2414"/><rect x="164" y="482" width="214" height="78" rx="6" fill="#c08552" stroke="#7d4e2e" stroke-width="5"/><path d="M196 482l12-28 96 5 6 23z" fill="#fff9ea"/><path d="M216 464l70 4M214 474l54 3" stroke="#7b8f92" stroke-width="3"/><path d="M250 524h42" stroke="#f3d9a0" stroke-width="9" stroke-linecap="round"/>`
+    : `<rect x="172" y="450" width="198" height="76" rx="6" fill="#c08552" stroke="#7d4e2e" stroke-width="5"/><path d="M254 474v-9a17 17 0 0 1 34 0v9" fill="none" stroke="#dfe7e8" stroke-width="7"/><rect x="245" y="472" width="52" height="40" rx="7" fill="#f2c04a"/><rect x="253" y="482" width="16" height="19" rx="3" fill="#16323a"/><rect x="273" y="482" width="16" height="19" rx="3" fill="#16323a"/>`)}
+  </svg>`;
+}
+
+
+// ─── Ce qu'on lit de près ────────────────────────────────────────────────────
+
+/** L'aquarium de face. LES DEUX HAUTEURS SE LISENT SUR LA RÈGLE : aucun nombre ne les dit. */
+export function aquarium(e) {
+  const y = cm => 290 - cm * 5;
+  const regle = Array.from({ length: 51 }, (_, i) => `<path d="M66 ${y(i)}h-${i % 5 ? 6 : i % 10 ? 12 : 17}" stroke="#16323a" stroke-width="${i % 5 ? 1 : 2}"/>${i % 10 ? '' : `<text x="34" y="${y(i) + 5}" text-anchor="end" font-size="15" font-weight="600" fill="#16323a">${i}</text>`}`).join('');
+  return `<svg viewBox="0 0 430 350" role="img" aria-label="L'aquarium vu de face, avec sa règle graduée en centimètres"><rect width="430" height="350" fill="#eef7f7"/><rect x="38" y="36" width="30" height="258" fill="#fff9ea" stroke="#c9b98f"/>${regle}<text x="30" y="322" font-size="15" font-weight="600" fill="#16323a">cm</text>
+ <rect class="eau" x="74" y="${y(e.eau)}" width="330" height="${290 - y(e.eau)}" fill="#58c4d6"/><path d="M74 278q42-12 84-3t88-2 78 3 80-3v17H74z" fill="#e6c68f"/><path d="M120 276q-11-20 0-40M132 276q13-16 4-30M362 276q-13-18-2-36" stroke="#2f8f6a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M190 246c13-13 36-13 49 0-13 13-36 13-49 0zM236 246l18-11v22z" fill="#ff8a5c"/><circle cx="203" cy="243" r="3" fill="#16323a"/><path d="M290 258c10-10 26-10 36 0-10 10-26 10-36 0zM292 258l-14-8v16z" fill="#ffd24d"/><circle cx="318" cy="256" r="2.500" fill="#16323a"/>
+ <path class="trait" d="M66 ${y(e.trait)}H404" stroke="#e23b2e" stroke-width="5"/><rect x="74" y="40" width="330" height="250" fill="none" stroke="#6f979c" stroke-width="6"/>
+ <rect x="122" y="302" width="236" height="36" rx="5" fill="#fff" stroke="#16323a" stroke-width="2"/><text class="fond" x="240" y="326" text-anchor="middle" font-size="18" font-weight="700" fill="#16323a">Fond : ${e.L} cm sur ${e.l} cm</text></svg>`;
+}
+
+const CUBE = `<svg viewBox="0 0 300 210" role="img" aria-label="Un cube de 10 cm de côté"><path d="M80 62l70-36 70 36v80l-70 36-70-36z" fill="#ffd9c9" stroke="#c44f3b" stroke-width="5" stroke-linejoin="round"/><path d="M80 62l70 36 70-36M150 98v80" stroke="#c44f3b" stroke-width="5" fill="none"/><g font-size="20" font-weight="700" fill="#16323a"><text x="60" y="108" text-anchor="end">10 cm</text><text x="92" y="190" text-anchor="end">10 cm</text><text x="210" y="190">10 cm</text></g></svg>`;
+const mot = t => `<div class="papier"><p class="grand">${t}</p></div>`;
+
+/** Les dix choses à regarder. `note` est la ligne que garderait le carnet à l'écran. */
+export function indices(e) {
+  return {
+    porte: { nom: 'La porte', h: mot('Vendredi.<br>Nouveau code pour sortir : <b>le nombre de minutes</b> qu\'il faut au robinet pour remplir l\'aquarium jusqu\'au trait rouge.<br>Bon week-end !<br><i>Le gardien</i>'), note: 'Code de la porte : le nombre de minutes pour remplir l\'aquarium jusqu\'au trait rouge.' },
+    aquarium: { nom: 'L\'aquarium', h: aquarium(e), note: `Aquarium : fond de ${e.L} cm sur ${e.l} cm. L'eau est à ${e.eau} cm, le trait rouge à ${e.trait} cm.` },
+    robinet: { nom: 'Le robinet', h: mot('Robinet de l\'aquarium.<br>Il est entartré, il coule <b>très lentement</b>.<br>Son débit est sur la fiche, dans le tiroir du bureau.'), note: 'Robinet : son débit est sur la fiche du tiroir.' },
+    tableau: { nom: 'Le tableau', h: `<div class="ardoise"><p class="grand">Le tiroir du bureau<br>Son code a <b>deux chiffres</b>.<br>C'est un <b>multiple de ${e.diviseur}</b>.</p></div>`, note: `Tiroir : code à deux chiffres, multiple de ${e.diviseur}.` },
+    microscope: { nom: 'Le microscope', h: `<div class="lentille"><p>Code du tiroir :<br>${e.relation}</p></div>`, note: `Tiroir : ${e.relation.replace(/<\/?b>/g, '')}` },
+    affiche: { nom: 'L\'affiche', h: `<div class="papier">${CUBE}<p class="centre"><b>Dans ce cube, il rentre exactement 1 litre.</b></p></div>`, note: 'Affiche : un cube de 10 cm de côté contient 1 litre.' },
+    horloge: { nom: 'L\'horloge', h: '<div class="papier"><p class="centre enorme">17 h 12</p></div>', note: 'Horloge : 17 h 12.' },
+    squelette: { nom: 'Le squelette', h: mot('Je m\'appelle Oscar.<br>J\'ai <b>206 os</b>.<br>Merci de ne pas me serrer la main.'), note: 'Squelette : 206 os.' },
+    flocons: { nom: 'La boîte de flocons', h: mot('Flocons pour poissons, <b>250 g</b>.<br>Donner <b>2 pincées par jour</b> pour 6 poissons.'), note: 'Flocons : 250 g, 2 pincées par jour pour 6 poissons.' },
+    tiroir: { nom: 'La fiche du tiroir', h: mot(`Fiche technique : robinet de l'aquarium.<br>Mesuré ce matin : il verse<br><b>${e.litres} litres en ${e.minutes} minutes</b>.`), note: `Robinet : ${e.litres} litres en ${e.minutes} minutes.` }
+  };
+}

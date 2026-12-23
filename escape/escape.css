@@ -1,0 +1,50 @@
+/* LA SALLE DE SCIENCES — la feuille de style du dossier à part (escape/). */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{min-height:100vh;background:#132d34;color:#f6f1e3;font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}button{font:inherit;cursor:pointer;color:inherit}
+.cote{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.cote>*{max-width:1240px;margin-inline:auto}
+.haut{padding-block:18px 14px;display:grid;gap:4px}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.1;font-weight:800}
+.haut p{max-width:72ch;color:#cfe0de}
+.salle{overflow-x:auto;scrollbar-width:thin;border-radius:18px;background:#214a52}
+.scene{display:block;width:100%;min-width:820px;height:auto;user-select:none}
+.scene text{font-family:Outfit,system-ui,sans-serif}
+.ob{cursor:pointer;outline:none}.zone{fill:transparent;stroke:transparent;stroke-width:4}
+.ob:focus-visible .zone{stroke:#fff}
+@media(hover:hover){.ob:hover .zone{fill:#ffffff1f;stroke:#ffffffb0}}
+.barre{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:14px 8px}
+.barre p{flex:1 1 260px;color:#cfe0de}
+.b{border:1.5px solid #5b8b90;background:#1d434b;border-radius:12px;min-height:46px;padding:9px 18px;font-weight:600}
+.b.p{background:#e2674f;border-color:#e2674f;color:#fff}.b[aria-pressed=true]{background:#f6f1e3;color:#132d34;border-color:#f6f1e3}
+.b:disabled{opacity:.55;cursor:default}
+.b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.carnet{background:#f6f1e3;color:#132d34;border-radius:16px;padding:16px 20px;margin-bottom:12px}.carnet h2{font-size:19px}.carnet ul{margin:8px 0 0;padding-left:20px}
+.pied{padding-block:6px 40px;color:#a9c3c2;font-size:14px}
+.voile{position:fixed;inset:0;background:#081a1fd9;display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
+.vue{width:min(520px,100%);display:grid;gap:14px;justify-items:stretch}
+.vue h2{font-size:22px}
+.vue svg{display:block;width:100%;height:auto;border-radius:12px}
+.papier{background:#fff9ea;color:#16323a;border-radius:6px;padding:26px 28px;font-size:19px}
+.ardoise{background:#1f4a3c;border:12px solid #b87b4c;border-radius:8px;padding:26px 26px;color:#f4f7ef}
+.grand{font-size:clamp(19px,4.8vw,24px);line-height:1.4}
+.lentille{aspect-ratio:1;width:min(400px,100%);justify-self:center;border-radius:50%;border:16px solid #0b1518;background:radial-gradient(circle at 27% 20%,#c3dd8e 0 7%,transparent 7.500%),radial-gradient(circle at 76% 80%,#c3dd8e 0 9%,transparent 9.500%),radial-gradient(circle at 80% 24%,#d5e8ac 0 5%,transparent 5.500%),#eef6da;display:grid;place-items:center;text-align:center;padding:13%;color:#20391f;font-size:clamp(17px,4.6vw,21px);line-height:1.35}
+.centre{text-align:center}.enorme{font-size:58px;font-weight:800;line-height:1.2}
+.serrure{background:#0d2126;border-radius:16px;padding:18px;display:grid;gap:12px}
+.chiffres{display:flex;gap:10px;justify-content:center}.chiffres span{width:58px;height:70px;border-radius:10px;background:#1d434b;display:grid;place-items:center;font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.touches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.touches .b{font-size:22px;min-height:52px;padding:0}
+.dit{min-height:1.5em;text-align:center;font-weight:600;color:#ffc6b0}
+.fin{background:#fff9ea;color:#16323a;border-radius:16px;padding:26px;display:grid;gap:10px}.fin h2{font-size:28px}
+.glisse{display:none}@media(max-width:880px){.glisse{display:inline}}
+@media(max-width:600px){.vue{gap:10px}}
+.porte-entree{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:22px;padding-block:32px;text-align:center}
+.porte-entree p{max-width:46ch;font-size:18px;color:#cfe0de}
+.groupes{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px;width:min(520px,100%)}
+.groupes .b{font-size:26px;font-weight:800;min-height:66px;padding:0}
+.outils{display:flex;flex-wrap:wrap;gap:10px}
+.grp{font-weight:700;color:#fff;white-space:nowrap}
+.pouces{background:#1d434b;border-radius:16px;padding:14px 20px;margin-bottom:12px}.pouces h2{font-size:18px}.pouces ol{margin:6px 0 0;padding-left:22px}.pouces li{margin-bottom:4px}
+.fin dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0;font-size:19px}.fin dt{color:#4a5f63}.fin dd{margin:0;font-weight:700}

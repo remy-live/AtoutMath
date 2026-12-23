@@ -17475,3 +17475,23 @@ Mesuré :
 **Trouvé en éprouvant les nombres** : une chambre de 6 m sur 3 m a 45 m² de murs, et son VOLUME fait 45 aussi. L'équipe qui multipliait tout avait juste. Les tirages où un raisonnement faux donne la bonne réponse sont écartés (600 tirages par problème dans `tests/equipe.test.mjs`).
 
 **Pas mesuré** : sur son hébergement, et avec de vraies tablettes. Le logiciel ne sait pas non plus qui est assis à côté de qui.
+
+## 256. La salle de sciences, un escape game à part — 23 décembre
+
+> Sur les problèmes en équipe : « Je ne sais pas, qqch me chagrine, dans la réactivité, les énigmes ». Puis : « ce serait comme un escape game et les élèves. Note les indices au fur et à mesure ». Devant la maquette d'une pièce : « fais en un seul, je le testerai avec les élèves »
+
+**Ce qui n'allait pas dans les problèmes en équipe**, mesuré : un élève n'avait rien à faire plus de la moitié du temps (56 %, simulation aux durées estimées), et les quatre questions donnaient le chemin. Il n'y avait rien à découvrir.
+
+**Ici, une seule salle, aucune question intermédiaire.** Le gardien a laissé un mot : le code est le nombre de minutes pour remplir l'aquarium jusqu'au trait rouge. Le reste se cherche : dix objets à toucher, dont trois ne servent à rien, un tiroir fermé par deux indices, une règle graduée à lire, une affiche pour passer des cm³ aux litres.
+
+**On note sur une feuille.** Un indice refermé ne reste nulle part. Le carnet à l'écran n'existe que par l'adresse `?carnet`, pour l'élève qui a du mal à écrire.
+
+**Douze groupes, douze jeux de nombres**, écrits et non tirés au sort : le professeur a la liste des codes à la main. Le code du voisin est reconnu, et l'écran le dit.
+
+**Contre les essais au hasard** : après trois codes faux, le cadenas se bloque vingt secondes. **Contre le blocage** : après quatre minutes sans rien ouvrir, « Un coup de pouce » apparaît ; il ne donne jamais un code.
+
+**À part** : le dossier `escape/`, sans serveur, sans prénom. `tools/escapeEnPdf.mjs` fait les deux papiers, la feuille d'enquête et la fiche du professeur, avec les nombres du jeu.
+
+**Mesuré** (`node tools/sondeEscape.mjs`) : les douze groupes sortent, de 360 à 1366 px, par une sonde qui n'importe rien du jeu — elle ouvre les objets, lit les textes et la règle, calcule, tape les codes.
+
+**Pas mesuré** : la durée avec de vrais élèves, et la difficulté. C'est l'objet de l'essai.
