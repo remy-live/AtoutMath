@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { enigmeDe, codesDuTiroir, messageDuCode, coupsDePouce, NOMBRE_DE_GROUPES, HAUT } from '../escape/js/enigme.js';
+import { enigmeDe, codesDuTiroir, messageDuCode, coupsDePouce, lecteurDe, ROLES, NOMBRE_DE_GROUPES, HAUT } from '../escape/js/enigme.js';
 import { indices, scene } from '../escape/js/salle.js';
 
 const RACINE = new URL('..', import.meta.url).pathname;
@@ -82,4 +82,18 @@ test('LE DOSSIER EST À PART, ET SES ADRESSES PORTENT TOUTES LE MÊME NUMÉRO', 
         }
     }
     assert.equal(numeros.size, 1);
+});
+
+test('ÊTRE TROIS SERT À QUELQUE CHOSE : personne ne sort sans les deux autres', () => {
+    // Rémy : « quel intérêt d'être en groupe du coup ? »
+    const INUTILES = ['horloge', 'flocons', 'squelette'];
+    const objets = Object.keys(indices(TOUS[0]));
+    assert.deepEqual(Object.values(ROLES).flat().sort(), [...objets].sort(), 'chaque objet a un lecteur, et un seul');
+    assert.notEqual(lecteurDe('tableau'), lecteurDe('microscope'), 'les deux indices du tiroir sont chez deux élèves');
+    const porte = ['porte', 'aquarium', 'affiche', 'tiroir'];
+    assert.equal(new Set(porte.map(lecteurDe)).size, 3, 'la porte demande les trois');
+    for (const [r, l] of Object.entries(ROLES)) {
+        assert.ok(l.some((o) => ['tableau', 'microscope', ...porte].includes(o)), `élève ${r} : rien d'indispensable`);
+        assert.equal(l.filter((o) => INUTILES.includes(o)).length, 1, `élève ${r} : un objet inutile, pour qu'il ait à trier`);
+    }
 });

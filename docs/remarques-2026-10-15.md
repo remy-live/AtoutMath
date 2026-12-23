@@ -17495,3 +17495,19 @@ Mesuré :
 **Mesuré** (`node tools/sondeEscape.mjs`) : les douze groupes sortent, de 360 à 1366 px, par une sonde qui n'importe rien du jeu — elle ouvre les objets, lit les textes et la règle, calcule, tape les codes.
 
 **Pas mesuré** : la durée avec de vrais élèves, et la difficulté. C'est l'objet de l'essai.
+
+## 257. Être trois dans la salle de sciences sert à quelque chose — 23 décembre
+
+> « quel intérêt d'être en groupe du coup ? », puis : « oui mais comment les élèves communiquent entre eux ? »
+
+**Il avait raison : aucun intérêt.** La première version empêchait de copier, elle ne donnait aucune raison de s'entraider. Un élève seul voyait tout.
+
+**Chacun a maintenant sa tablette et ne peut lire que ses objets.** L'élève 1 : le tableau, l'aquarium. L'élève 2 : le microscope, l'affiche. L'élève 3 : le mot du gardien, la fiche du tiroir. Les deux indices du tiroir sont chez deux élèves, la porte demande les trois. Chacun a aussi un objet inutile, sinon « ce que je lis sert forcément » ferait le tri à sa place. Devant un objet qui n'est pas à lui : « Seul l'élève 2 peut lire ça. »
+
+**Ils communiquent par UNE feuille d'équipe, au milieu de la table.** Trois colonnes, une par élève, puis les calculs et les codes en commun. Les tablettes ne se parlent pas : ni chat, ni serveur, et le professeur garde une trace écrite de qui a apporté quoi.
+
+**À deux**, l'un prend deux numéros. **Trois numéros sont refusés** : ce serait se passer de son équipe. Jouer seul s'ouvre par l'adresse `?seul`, que le professeur donne.
+
+**Mesuré** : dix groupes de trois tablettes, un de deux, un élève seul, sortent tous, chaque indice n'étant lu que chez celui qui peut. Chaque objet se lit chez un élève et un seul.
+
+**Pas mesuré** : le bruit réel à trois autour d'une feuille.

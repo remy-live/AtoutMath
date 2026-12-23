@@ -36,6 +36,26 @@ export const NOMBRE_DE_GROUPES = GROUPES.length;
 /** La hauteur de l'aquarium. Rien ne la dit à part la règle : elle sert de piège. */
 export const HAUT = 50;
 
+/**
+ * QUI PEUT LIRE QUOI. Rémy, devant la première version : « quel intérêt d'être en
+ * groupe du coup ? » Aucun : un élève seul voyait tout. Ici personne ne peut
+ * sortir seul — les deux indices du tiroir sont chez deux élèves différents, et la
+ * porte demande ce que lisent les trois.
+ *
+ * « Comment les élèves communiquent entre eux ? » Par une feuille commune, au
+ * milieu de la table : chacun y écrit ce que lui seul peut lire. Les tablettes ne
+ * se parlent pas, il n'y a donc ni chat ni serveur.
+ *
+ * CHACUN A AUSSI UN OBJET INUTILE, sinon « ce que je lis sert forcément » ferait
+ * le tri à la place de l'élève.
+ */
+export const ROLES = {
+    1: ['tableau', 'aquarium', 'horloge'],
+    2: ['microscope', 'affiche', 'flocons'],
+    3: ['porte', 'tiroir', 'robinet', 'squelette']
+};
+export const lecteurDe = (objet) => Number(Object.keys(ROLES).find((r) => ROLES[r].includes(objet)));
+
 const FOIS = { 2: 'double', 3: 'triple' };
 
 /** « d=2u » → la phrase du microscope, et la règle pour la vérifier. */
