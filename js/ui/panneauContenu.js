@@ -47,7 +47,7 @@ export function monterPanneauContenu(el, { exo, schemaCatalogue, generator, regl
     });
 
     // SANS RÉGLAGE, PAS DE BLOC — et pas de titre « Contenu » posé au-dessus du
-    // vide. Un tangram n'a rien à faire varier ; l'annoncer serait une promesse.
+    // vide. Une feuille qui n'a rien à faire varier ne promet rien.
     let schema = schemaPour();
     el.hidden = !schema.length;
     el.innerHTML = '';

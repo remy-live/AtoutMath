@@ -10,14 +10,22 @@
 // sommet tombe sur un entier. Les sept pièces valent alors 16, 16, 8, 8, 8, 4
 // et 4 : le quart, le quart, le huitième trois fois, le seizième deux fois.
 //
-// LES FIGURES ne sont pas écrites à la main. Elles ont été trouvées par un
-// solveur qui pave chaque silhouette avec les sept pièces, et le test du dépôt
-// revérifie chacune : aucun trou, aucun chevauchement, rien qui dépasse. Une
-// figure fausse ne peut donc pas se glisser dans le jeu.
+// LES FIGURES ne sont pas écrites à la main. On dessine un croquis, un solveur
+// trouve la figure de sept pièces la plus ressemblante (tools/tangram/), et le
+// test du dépôt revérifie chacune : aucun trou, aucun chevauchement, rien qui
+// dépasse. Une figure fausse ne peut donc pas se glisser dans le jeu.
 //
-// Aucune rotation de 45° n'est nécessaire : toutes les figures se montent avec
-// des quarts de tour, plus le retournement du seul parallélogramme — qui est
-// justement la pièce dont l'image miroir n'est pas superposable à elle-même.
+// DES QUARTS DE TOUR SEULEMENT, plus le retournement du seul parallélogramme —
+// qui est justement la pièce dont l'image miroir n'est pas superposable à
+// elle-même. Une maison bien droite demanderait des huitièmes : on ne tourne
+// pas ses pièces, on tourne TOUTE la figure à l'affichage (`tour`), réserve
+// comprise. Les sommets restent des entiers pairs, donc l'aimant et le contrôle
+// se font au compte, sans arrondi.
+
+import { FIGURES } from './tangramFigures.js';
+import { FAMILLES, NIVEAUX } from './tangramFamilles.js';
+
+export { FIGURES, FAMILLES, NIVEAUX };
 
 /** Les sept pièces, dans le carré de référence de côté 8. */
 export const PIECES = [
@@ -56,63 +64,6 @@ export const pieceDe = (id) => PIECES.find(p => p.id === id) || PIECES[0];
 /** Le parallélogramme est la seule pièce que son miroir ne recouvre pas. */
 export const retournable = (id) => pieceDe(id).famille === 'parallelo';
 
-/**
- * Les figures : silhouette + placement des sept pièces.
- * Un placement s'écrit [pièce, quarts de tour, retournée, dx, dy].
- */
-export const FIGURES = [
-    {
-        id: 'carre', nom: 'Le carré', ordre: 1,
-        indice: 'La figure de départ : c\'est le carré d\'origine, celui qu\'on a découpé.',
-        silhouette: [[0, 0], [8, 0], [8, 8], [0, 8]],
-        placements: [
-            ['grand1', 0, 0, 0, 0], ['grand2', 3, 0, 0, 8], ['parallelo', 0, 1, 8, 0],
-            ['petit1', 2, 0, 6, 6], ['carre', 0, 0, 2, 4], ['moyen', 3, 0, 4, 8],
-            ['petit2', 3, 0, 0, 8]
-        ]
-    },
-    {
-        id: 'triangle', nom: 'Le grand triangle', ordre: 2,
-        indice: 'Les deux grands triangles font toute la base ; le reste monte au sommet.',
-        silhouette: [[0, 0], [16, 0], [8, 8]],
-        placements: [
-            ['grand1', 0, 0, 0, 0], ['grand2', 0, 0, 8, 0], ['moyen', 3, 0, 4, 4],
-            ['parallelo', 0, 0, 8, 0], ['petit1', 0, 0, 10, 2], ['petit2', 1, 0, 8, 4],
-            ['carre', 0, 0, 6, 4]
-        ]
-    },
-    {
-        id: 'parallelogramme', nom: 'Le parallélogramme', ordre: 3,
-        indice: 'Un carré poussé de côté : même aire, mais plus rien n\'est droit.',
-        silhouette: [[0, 0], [8, 0], [16, 8], [8, 8]],
-        placements: [
-            ['grand1', 0, 0, 0, 0], ['grand2', 1, 0, 8, 0], ['parallelo', 0, 0, 8, 0],
-            ['petit1', 0, 0, 10, 2], ['moyen', 0, 0, 8, 4], ['carre', 0, 0, 10, 4],
-            ['petit2', 3, 0, 12, 8]
-        ]
-    },
-    {
-        id: 'noeud', nom: 'Le nœud papillon', ordre: 4,
-        indice: 'Deux pointes rentrantes, une de chaque côté : les grands triangles les encadrent.',
-        silhouette: [[0, 0], [12, 0], [8, 4], [12, 8], [0, 8], [4, 4]],
-        placements: [
-            ['grand1', 0, 0, 0, 0], ['moyen', 1, 0, 12, 0], ['parallelo', 0, 1, 8, 0],
-            ['petit1', 2, 0, 6, 6], ['carre', 0, 0, 2, 4], ['grand2', 2, 0, 12, 8],
-            ['petit2', 3, 0, 0, 8]
-        ]
-    },
-    {
-        id: 'bateau', nom: 'Le bateau', ordre: 5,
-        indice: 'La voile est un grand triangle posé sur la pointe ; la coque est un trapèze.',
-        silhouette: [[4, 4], [8, 8], [16, 8], [12, 12], [4, 12], [0, 8]],
-        placements: [
-            ['grand1', 1, 0, 4, 4], ['parallelo', 0, 0, 4, 4], ['petit1', 0, 0, 6, 6],
-            ['grand2', 0, 0, 8, 8], ['moyen', 0, 0, 4, 8], ['carre', 0, 0, 6, 8],
-            ['petit2', 3, 0, 8, 12]
-        ]
-    }
-];
-
 export const figureDe = (id) => FIGURES.find(f => f.id === id) || FIGURES[0];
 
 // --- Géométrie ---------------------------------------------------------------
@@ -147,6 +98,9 @@ export function centre(poly) {
         poly.reduce((s, p) => s + p[1], 0) / poly.length];
 }
 
+/** Dans une figure à plusieurs boucles : un trou est un « dedans » de moins. */
+export const dansFigure = (boucles, x, y) => boucles.reduce((n, l) => n !== dedans(l, x, y), false);
+
 /** Un quart de tour à la fois : (x, y) → (−y, x). */
 export function tourner(poly, quarts) {
     return poly.map(([x, y]) => {
@@ -163,6 +117,17 @@ export function sommetsPlaces(idPiece, quarts, flip, dx, dy) {
     return tourner(flip ? retourner(base) : base, quarts).map(([x, y]) => [x + dx, y + dy]);
 }
 
+/** Tourner l'AFFICHAGE d'un nombre de huitièmes de tour (voir `tour`). */
+export function tournerVue(poly, tour) {
+    if (!tour) return poly.map(p => [...p]);
+    const c = Math.cos(tour * Math.PI / 4), s = Math.sin(tour * Math.PI / 4);
+    return poly.map(([x, y]) => [x * c - y * s, x * s + y * c]);
+}
+/** Ce qu'on MONTRE d'une figure : ses bords et ses pièces, tournés comme il faut. */
+export const contoursVus = (figure) => figure.contours.map(l => tournerVue(l, figure.tour));
+export const piecesVues = (figure) => piecesPlacees(figure)
+    .map(p => ({ id: p.id, sommets: tournerVue(p.sommets, figure.tour) }));
+
 /** Les sept pièces d'une figure, déjà posées. */
 export function piecesPlacees(figure) {
     return figure.placements.map(([id, q, f, dx, dy]) => ({
@@ -176,7 +141,7 @@ export function piecesPlacees(figure) {
  * arête — et on compte les trous, les chevauchements et les débordements.
  */
 export function verifierFigure(figure, pas = 0.1) {
-    return verifierPavage(figure.silhouette, piecesPlacees(figure).map(p => p.sommets), pas);
+    return verifierPavage(figure.contours, piecesPlacees(figure).map(p => p.sommets), pas);
 }
 
 /**
@@ -194,25 +159,79 @@ export function verifierFigure(figure, pas = 0.1) {
  * déborder. C'est cela qu'on mesure ici, et c'est vrai de TOUTES les
  * solutions — y compris celles auxquelles personne n'avait pensé.
  *
- * @param {Array} silhouette  le contour à remplir
+ * @param {Array} silhouette  les boucles du contour à remplir
  * @param {Array} polys       les pièces posées, en coordonnées du monde
  * @param {number} pas        la finesse de l'échantillonnage
  */
 export function verifierPavage(silhouette, polys, pas = 0.1) {
-    const b = boite(silhouette);
+    const b = boite(silhouette.flat());
     let trous = 0, doubles = 0, dehors = 0;
     // Décalé d'un tiers de rien : on ne veut jamais tomber pile sur une arête,
     // où « dedans » n'a pas de réponse franche.
     for (let x = b.x0 - 1; x < b.x1 + 1; x += pas) for (let y = b.y0 - 1; y < b.y1 + 1; y += pas) {
         const px = x + 0.0371, py = y + 0.0613;
-        const dansSilhouette = dedans(silhouette, px, py);
+        const dansSilhouette = dansFigure(silhouette, px, py);
         let n = 0;
         for (const p of polys) if (dedans(p, px, py)) n++;
         if (dansSilhouette && n === 0) trous++;
         if (n > 1) doubles++;
         if (!dansSilhouette && n > 0) dehors++;
     }
-    return { trous, doubles, dehors, aire: aire(silhouette) };
+    return { trous, doubles, dehors };
+}
+
+// --- LES CARREAUX : le même contrôle, mais EXACT --------------------------------
+//
+// Toutes les pièces, tournées par quarts, ont leurs sommets sur des nœuds pairs
+// et leurs côtés à 0, 45 ou 90°. Un carreau de côté 2 coupé par ses deux
+// diagonales donne quatre quarts d'aire 1 : chaque pièce est une réunion de ces
+// quarts, et la figure entière en compte 64. On n'échantillonne donc plus : on
+// compte. C'est ce que le jeu emploie à chaque pièce lâchée.
+const QUARTS = [[1, 1 / 3], [5 / 3, 1], [1, 5 / 3], [1 / 3, 1]];
+
+/** Les quarts de carreau que couvre un polygone (ou les boucles d'une figure). */
+export function carreaux(forme) {
+    const boucles = typeof forme[0][0] === 'number' ? [forme] : forme;
+    const b = boite(boucles.flat()); const out = [];
+    for (let i = Math.round(b.x0 / 2); i < b.x1 / 2; i++) for (let j = Math.round(b.y0 / 2); j < b.y1 / 2; j++) {
+        // Un cheveu d'écart : le centre d'un quart ne tombe jamais sur un côté,
+        // mais il peut être à la hauteur exacte d'un sommet.
+        QUARTS.forEach(([x, y], k) => { if (dansFigure(boucles, 2 * i + x + 0.0011, 2 * j + y + 0.0007)) out.push(`${i},${j},${k}`); });
+    }
+    return out;
+}
+
+/** Deux assemblages dessinent-ils la même figure, à un glissement près ? */
+export function memeFigure(a, b) {
+    if (a.length !== b.length) return false;
+    const cale = (l) => {
+        const t = l.map(c => c.split(',').map(Number));
+        const i0 = Math.min(...t.map(c => c[0])), j0 = Math.min(...t.map(c => c[1]));
+        return new Set(t.map(([i, j, k]) => `${i - i0},${j - j0},${k}`));
+    };
+    const A = cale(a), B = cale(b);
+    return A.size === B.size && [...A].every(c => B.has(c));
+}
+
+/** La longueur de tous les bords : le périmètre, que l'aire ne dit pas. */
+export const perimetre = (figure) => figure.contours.reduce((s, l) => s + l.reduce((t, [x, y], i) => {
+    const [X, Y] = l[(i + 1) % l.length]; return t + Math.hypot(X - x, Y - y);
+}, 0), 0);
+
+/**
+ * LES FIGURES D'UNE ÉTAPE, de la plus facile à la plus difficile. Dans un même
+ * niveau, elles sont mélangées quand on donne un tirage : deux voisins n'ont
+ * alors pas la même sous les yeux. Rien de coché vaut tout : une étape ne doit
+ * jamais être vide.
+ */
+export function figuresPour({ familles, niveaux } = {}, rng = null) {
+    const F = Array.isArray(familles) && familles.length ? familles : FAMILLES.map(f => f.id);
+    const N = NIVEAUX.filter(n => !Array.isArray(niveaux) || !niveaux.length || niveaux.includes(n.id)).map(n => n.rang);
+    let l = FIGURES.filter(f => F.includes(f.famille) && N.includes(f.niveau));
+    if (!l.length) l = FIGURES.filter(f => F.includes(f.famille));
+    if (!l.length) l = FIGURES.slice();
+    if (rng) l = rng.shuffle([...l]);
+    return [...l].sort((a, b) => a.niveau - b.niveau);
 }
 
 // --- Ce que le tangram fait apprendre ----------------------------------------
@@ -264,7 +283,64 @@ export const QUESTIONS = [
         reponse: 'Le parallélogramme',
         explication: 'Toutes les autres pièces se superposent à leur image dans un miroir. '
             + 'Pas le parallélogramme : il en existe deux versions, et une seule convient.'
+    },
+    {
+        id: 'aire-petit-un',
+        texte: 'Si le petit triangle a une aire de 1 cm², quelle est l\'aire de la figure entière ?',
+        choix: ['7 cm²', '8 cm²', '16 cm²', '32 cm²'], reponse: '16 cm²',
+        explication: 'Il faut seize petits triangles pour couvrir la figure. Sept, c\'est le nombre de pièces, pas l\'aire.'
+    },
+    {
+        id: 'carre-parallelo',
+        texte: 'Quelle fraction de la figure le CARRÉ et le PARALLÉLOGRAMME couvrent-ils à eux deux ?',
+        choix: ['1/4', '1/8', '2/7', '1/2'], reponse: '1/4',
+        explication: 'Un huitième chacun, donc 1/8 + 1/8 = 2/8 = 1/4. Autant qu\'un seul grand triangle.'
+    },
+    {
+        id: 'carre-en-petits',
+        texte: 'Avec quelles pièces peut-on recouvrir exactement le CARRÉ ?',
+        choix: ['Les deux petits triangles', 'Le triangle moyen', 'Un grand triangle', 'Le parallélogramme'],
+        reponse: 'Les deux petits triangles',
+        explication: 'Deux petits triangles accolés par leur grand côté font le carré. Le triangle moyen a la '
+            + 'même aire, mais pas la même forme : il dépasserait.'
     }
 ];
 
-export const questionDe = (rng) => rng.pick(QUESTIONS);
+/**
+ * LES DEUX QUESTIONS QUI PARLENT DE LA FIGURE QU'ON VIENT DE MONTER. C'est là
+ * que l'aire et le périmètre se séparent : sept mêmes pièces, donc toujours la
+ * même aire, et un contour qui change à chaque fois.
+ */
+export function questionsSur(figure) {
+    if (!figure || figure.id === 'carre') return [];
+    const p = perimetre(figure), c = 32;
+    const plus = p > c + 0.01, moins = p < c - 0.01;
+    const nom = nomDansLaPhrase(figure);
+    return [
+        {
+            id: 'meme-aire',
+            texte: `Compare ${nom} et le grand carré du tangram : lequel a la plus grande AIRE ?`,
+            choix: ['Ils ont la même aire', 'Le grand carré', 'La figure montée'],
+            reponse: 'Ils ont la même aire',
+            explication: 'Ce sont les mêmes sept pièces, sans trou ni chevauchement : l\'aire n\'a pas changé, seule la forme a changé.'
+        },
+        {
+            id: 'perimetre',
+            texte: `Compare ${nom} et le grand carré du tangram : lequel a le plus grand PÉRIMÈTRE ?`,
+            choix: ['Ils ont le même périmètre', 'Le grand carré', 'La figure montée'],
+            reponse: plus ? 'La figure montée' : moins ? 'Le grand carré' : 'Ils ont le même périmètre',
+            explication: plus
+                ? 'Même aire, mais un contour plus long : il fait plus de détours. L\'aire et le périmètre ne vont pas toujours ensemble.'
+                : moins ? 'Même aire, mais un contour plus court : plus une figure se rapproche d\'un disque, plus son contour est court.'
+                    : 'Même aire, et ici même longueur de contour.'
+        }
+    ];
+}
+
+/** « Le chat » au milieu d'une phrase : « le chat » ; « La lettre R » garde son R. */
+export const nomDansLaPhrase = (figure) => figure.nom[0].toLowerCase() + figure.nom.slice(1);
+
+export const questionDe = (rng, figure = null) => {
+    const propres = questionsSur(figure);
+    return propres.length && rng.next() < 0.4 ? rng.pick(propres) : rng.pick(QUESTIONS);
+};

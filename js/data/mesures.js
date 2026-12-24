@@ -1,4 +1,5 @@
 import { TAGS } from './tags.js';
+import { FAMILLES, NIVEAUX } from '../core/tangramFamilles.js';
 
 // Grandeurs et mesures : deux notions posées avec le pavé numérique, où
 // l'élève produit la réponse au lieu de la reconnaître. Le même générateur
@@ -324,8 +325,38 @@ export const mesuresExercises = [
         sansRevision: true,
         skills: ['geo.aires.tangram'],
         params: {},
+        motsClefs: ['puzzle', 'animaux', 'silhouette', 'convexe', 'pavage', 'aire', 'périmètre'],
+        paramSchema: [
+            {
+                id: 'familles', type: 'multiselect', deroulant: true, tout: 'familles', label: 'Les figures',
+                default: FAMILLES.map(f => f.id),
+                aide: 'Les figures passent de la plus facile à la plus difficile, dans un ordre '
+                    + 'différent d\'un élève à l\'autre. L\'élève peut aussi en choisir une dans la galerie.',
+                options: FAMILLES.map(f => ({ value: f.id, label: f.nom }))
+            },
+            {
+                id: 'niveaux', type: 'multiselect', deroulant: true, tout: 'difficultés', label: 'Difficulté',
+                default: NIVEAUX.map(n => n.id),
+                options: NIVEAUX.map(n => ({ value: n.id, label: n.nom }))
+            },
+            {
+                id: 'aide', type: 'select', label: 'Ce que l\'élève voit', default: 'silhouette',
+                aide: 'Avec les traits, il pose chaque pièce sur son dessin. Avec le petit modèle, il n\'y a '
+                    + 'plus rien à recouvrir : il reproduit la figure à côté, en estimant les longueurs.',
+                options: [
+                    { value: 'traits', label: 'La silhouette et ses traits de découpe (pour débuter)' },
+                    { value: 'silhouette', label: 'La silhouette seule' },
+                    { value: 'modele', label: 'Un petit modèle à reproduire à côté' },
+                    { value: 'progressif', label: 'Un peu moins d\'aide toutes les deux figures' }
+                ]
+            },
+            {
+                id: 'question', type: 'checkbox', label: 'Une question d\'aire après chaque figure', default: true,
+                aide: 'Sans elle, c\'est la figure montée qui compte — sauf si l\'aide en a posé plus de la moitié.'
+            }
+        ],
         tags: { chemin: [TAGS.DOMAINE.GRANDEURS, TAGS.SOUS_DOMAINE.PERIMETRE_AIRE], niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME] },
-        instruction: "Remplis la SILHOUETTE avec les sept pi\u00e8ces, sans trou ni chevauchement. Prends une pi\u00e8ce au doigt, tourne-la avec \u21bb (ou la touche R), et approche-la du bon endroit : elle se cale toute seule. Seul le parall\u00e9logramme se retourne, avec \u21c4. Si tu bloques, \u00ab Aide-moi \u00bb pose une pi\u00e8ce \u2014 mais la figure ne montre jamais o\u00f9 vont les autres. \u00c0 la fin, une question sur les aires : retiens que le carr\u00e9 et le triangle moyen couvrent la m\u00eame surface."
+        instruction: "Remplis la silhouette avec les sept pièces, sans trou ni chevauchement. Prends une pièce au doigt et approche-la : elle se cale toute seule. Pour la tourner, touche-la une seconde fois (ou ↻, ou la touche R) ; seul le parallélogramme se retourne, avec ⇄. Si tu bloques, « Aide-moi » pose une pièce, et « Choisir » montre toutes les figures. À la fin, une question sur les aires : retiens que le carré et le triangle moyen couvrent la même surface."
     },
     // LA PENDULE À AIGUILLES, en un exercice. Lire et placer sont deux gestes
     // différents et le professeur doit pouvoir donner l'un sans l'autre — c'est

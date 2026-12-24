@@ -1400,6 +1400,16 @@ function cadrerTangram(poly, b, marge, commun) {
     };
 }
 
+/**
+ * LA PLACE DU DESSIN DANS SON BLOC. Une silhouette porte son nom dessous, cinq
+ * millimètres. À l'échelle commune, le carré à découper les laisse aussi, vides.
+ *
+ * MESURÉ sur le PDF : il prenait tout le bloc, et ses pièces sortaient 8 % plus
+ * grandes que les silhouettes de la même feuille. Découpées, elles débordaient,
+ * et c'est exactement ce que Rémy avait signalé.
+ */
+const cadreDuTangram = (m, b) => (m.quoi === 'decouper' && !m.commun ? b : { ...b, h: b.h - 5 });
+
 function tangramPreviewHtml(item, slot, k, solution) {
     const m = item.meta;
     const b = slot.boite || { x: slot.x, y: slot.y, w: slot.taille, h: slot.taille };
@@ -1407,18 +1417,30 @@ function tangramPreviewHtml(item, slot, k, solution) {
     const decouper = m.quoi === 'decouper';
     // Le cadrage se fait sur la SILHOUETTE, jamais sur les pièces : elles
     // dépassent parfois d'un cheveu et la figure sauterait d'un bloc à l'autre.
-    const ref = decouper ? m.pieces.flatMap(p => p.sommets) : m.silhouette;
+    const ref = decouper ? m.pieces.flatMap(p => p.sommets) : m.contours.flat();
     // UNE SILHOUETTE PORTE SON NOM DESSOUS : on lui réserve la bande, sinon le
     // carré remplit tout le bloc et son nom s'écrit par-dessus lui.
-    const g = cadrerTangram(ref, decouper ? b : { ...b, h: b.h - 5 }, 2, m.commun);
+    const g = cadrerTangram(ref, cadreDuTangram(m, b), 2, m.commun);
     const T = (v) => (v * k).toFixed(2);
     const chemin = (pts) => pts.map(([x, y]) => `${T(g.px(x))},${T(g.py(y))}`).join(' ');
     let d = '';
 
     // La silhouette : un contour plein, gris clair, SANS ses lignes intérieures.
     if (!decouper) {
-        d += `<polygon points="${chemin(m.silhouette)}" fill="#e6e9f0"
-              stroke="#1a202c" stroke-width="${T(0.7)}" stroke-linejoin="round"/>`;
+        // Plusieurs boucles quand deux pièces ne se touchent que par un point, ou
+        // qu'il y a un trou (la lettre R) : « evenodd » laisse le trou blanc.
+        const trace = m.contours.map(l => 'M' + chemin(l).replace(/ /g, 'L') + 'Z').join('');
+        d += `<path d="${trace}" fill="#e6e9f0" fill-rule="evenodd"/>`;
+        // LES TRAITS DE DÉCOUPE, si le professeur les demande : fins et en
+        // pointillés, pour qu'on ne les prenne pas pour le bord.
+        if (m.traits && !solution) {
+            m.pieces.forEach(p => {
+                d += `<polygon points="${chemin(p.sommets)}" fill="none" stroke="#64748b"
+                      stroke-width="${T(0.3)}" stroke-dasharray="${T(1.4)} ${T(1)}"/>`;
+            });
+        }
+        // Le bord EN DERNIER : les pointillés qui le longent le rongeaient.
+        d += `<path d="${trace}" fill="none" stroke="#1a202c" stroke-width="${T(0.7)}" stroke-linejoin="round"/>`;
     }
     // Les pièces : toujours pour le carré à découper, et sur le corrigé d'une
     // silhouette — c'est la seule correction possible d'un pavage.
@@ -1460,15 +1482,32 @@ function dessinerTangramPdf(doc, item, slot, solution) {
     const b = slot.boite || { x: slot.x, y: slot.y, w: slot.taille, h: slot.taille };
     const couleur = polycopieEnCouleur();
     const decouper = m.quoi === 'decouper';
-    const ref = decouper ? m.pieces.flatMap(p => p.sommets) : m.silhouette;
-    const g = cadrerTangram(ref, decouper ? b : { ...b, h: b.h - 5 }, 2, m.commun);
+    const ref = decouper ? m.pieces.flatMap(p => p.sommets) : m.contours.flat();
+    const g = cadrerTangram(ref, cadreDuTangram(m, b), 2, m.commun);
     const mm = (pts) => pts.map(([x, y]) => [g.px(x), g.py(y)]);
 
     if (!decouper) {
         doc.setFillColor(230, 233, 240);
         doc.setDrawColor(...ENCRE.trait);
         doc.setLineWidth(0.7);
-        tracerPolygone(doc, mm(m.silhouette), 'FD');
+        // LES TROUS APRÈS LES PLEINS : jsPDF ne sait pas évider, on repeint donc
+        // le trou en blanc. Une boucle tournée à l'envers est un trou.
+        const signee = (l) => l.reduce((s, [x, y], i) => { const [X, Y] = l[(i + 1) % l.length]; return s + x * Y - X * y; }, 0);
+        [...m.contours].sort((a, b) => signee(b) - signee(a)).forEach(l => {
+            if (signee(l) > 0) doc.setFillColor(230, 233, 240); else doc.setFillColor(255, 255, 255);
+            tracerPolygone(doc, mm(l), 'FD');
+        });
+        if (m.traits && !solution) {
+            doc.setLineWidth(0.3);
+            doc.setDrawColor(100, 116, 139);
+            doc.setLineDashPattern([1.4, 1], 0);
+            m.pieces.forEach(p => tracerPolygone(doc, mm(p.sommets), 'S'));
+            doc.setLineDashPattern([], 0);
+            // Le bord EN DERNIER : les pointillés qui le longent le rongeaient.
+            doc.setDrawColor(...ENCRE.trait);
+            doc.setLineWidth(0.7);
+            m.contours.forEach(l => tracerPolygone(doc, mm(l), 'S'));
+        }
     }
     if (decouper || solution) {
         doc.setLineWidth(decouper ? 0.5 : 0.35);

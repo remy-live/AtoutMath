@@ -17657,3 +17657,44 @@ Mesuré :
 **Mesuré** : les cinquante pages regardées, la moitié aussi en noir et blanc ; une page s'affiche en moins d'une seconde ; le PDF passe de 4 à 10 Mo.
 
 **Pas mesuré** : de vrais enfants, une vraie imprimante.
+
+## 266. Le tangram : de cinq à soixante-dix-sept figures — 24 décembre
+
+> « Tu peux améliorer et compléter et rajouter les tangram »
+
+**Avant.** Cinq figures, toujours dans le même ordre, aucun réglage.
+
+**Les figures.** 77 : 14 animaux, 8 personnages, 20 objets, 22 chiffres et
+lettres, et les 13 polygones convexes (Wang et Hsiung ont démontré en 1942 qu'il
+n'y en a pas d'autre ; le solveur en retrouve treize). On dessine un croquis dans
+`tools/tangram/croquis.mjs`, le chercheur donne la figure de sept pièces la plus
+ressemblante, on choisit à l'œil sur une planche, et `fabrique.mjs` écrit
+`js/core/tangramFigures.js`. Trois croquis écartés parce qu'on ne les
+reconnaissait pas, et un tee-shirt qui était la lettre T au carreau près.
+
+**Des quarts de tour seulement.** Une maison droite demanderait des huitièmes :
+c'est toute la figure qu'on tourne à l'affichage (`tour`), réserve comprise. Les
+sommets restent des nœuds pairs, donc l'aimant et le contrôle comptent des quarts
+de carreau au lieu d'échantillonner.
+
+**Les réglages.** Familles, difficulté (lue au nombre de coins), ce que l'élève
+voit — les traits de découpe, la silhouette, un petit modèle à reproduire à côté,
+ou un peu moins d'aide toutes les deux figures —, et la question d'aire ou non.
+Sans question, une figure que l'aide a montée à plus de moitié ne compte pas.
+
+**À l'écran.** La réserve passe à côté quand l'écran est large (le plateau faisait
+560 px au plus). Un second appui sur une pièce la tourne. Une galerie montre
+toutes les figures de l'étape. La question d'aire prend la place des boutons : à
+1366 × 768, deux réponses sur quatre tombaient sous l'écran. Trois questions de
+plus, et deux sur la figure montée : même aire que le carré, mais quel périmètre ?
+Deux hexagones font MOINS de tour que le carré, la réponse ne se récite donc pas.
+
+**Deux vieux défauts, trouvés en regardant.** « Aide-moi » ignorait les pièces
+calées à la main et posait par-dessus : la figure ne pouvait plus finir ; elle
+rend maintenant la pièce qui gêne. Et sur la feuille « à la même échelle », le
+carré à découper sortait 8 % plus grand que les silhouettes (il n'avait pas de nom
+dessous) : les pièces débordaient. Une épreuve compare les aires dessinées.
+
+**Vérifié.** Joué au doigt et à la souris à 1366 et 390 px, comme professeur et
+comme élève par sa porte ; feuilles regardées, avec et sans traits, et le corrigé.
+Pas vérifié : la découpe d'une feuille vraiment imprimée.

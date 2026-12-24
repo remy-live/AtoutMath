@@ -9839,3 +9839,10 @@ Une sonde attendait que « a perdu la connexion » disparaisse de l'écran du pr
 - *Ce qui a coûté* : je l'ai écrit hors du dépôt, avec des chemins absolus et le paquet de dessins entier. Il a fallu un script de quarante lignes pour le recopier en réécrivant les chemins, relancé à chaque retouche.
 - *Combien de fois* : I
 - *Ce qui manque* : rien — commencer dans `tools/<nom>/`, sortie dans `tools/tmp/`. C'est fait pour `tools/enigmes/`, et les dessins s'y ajoutent par `icones.mjs`.
+
+## Une épreuve du serveur tombe au hasard d'un tirage — 24 décembre
+
+- *Ce que je voulais faire* : livrer, après un harnais de huit minutes.
+- *Ce qui a coûté* : un échec sur 944 dans la ligue, qui ne revenait pas en relançant. L'épreuve prenait « le premier adversaire proposé », que le tirage des paires rendait parfois interdit (revanche verrouillée).
+- *Combien de fois* : I
+- *Ce qui manque* : rien ici — dans une épreuve, on ne prend pas `[0]` d'une liste qui dépend d'un tirage : on dit quel élément on veut.

@@ -11,43 +11,66 @@
 // de la figure (1/4, 1/8, 1/16), et la figure terminée pose UNE question
 // d'aire. Le tangram sert à voir que deux formes différentes peuvent couvrir
 // la même surface — sans cela, il ne resterait qu'un joli casse-tête.
+//
+// SOIXANTE-DIX-SEPT FIGURES ET TROIS AIDES. Rémy : « tu peux améliorer et
+// compléter et rajouter les tangram ». Il y en avait cinq, toujours dans le même
+// ordre. Le professeur choisit maintenant les familles, la difficulté et ce que
+// l'élève voit : les traits de découpe, la silhouette, ou seulement un petit
+// modèle à reproduire à côté, sans rien à recouvrir.
 
 import { BaseGame } from '../core/BaseGame.js';
 import { makeRng } from '../core/ids.js';
 import { createDemoCursor, createDemoGate, DEMO_SPEED } from '../core/demoPointer.js';
 import { meneurDemo } from '../core/meneurDemo.js';
+import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 import {
-    PIECES, FIGURES, figureDe, pieceDe, retournable, boite, centre, dedans,
-    sommetsPlaces, piecesPlacees, questionDe, verifierPavage
+    PIECES, FIGURES, FAMILLES, pieceDe, retournable, boite, centre, sommetsPlaces, piecesPlacees,
+    questionDe, figuresPour, contoursVus, piecesVues, tournerVue, carreaux, memeFigure, nomDansLaPhrase
 } from '../core/tangram.js';
 
 const COMPETENCE = 'geo.aires.tangram';
-const TOLERANCE = 1.6;      // en unités du monde : le rayon du « clic » d'aimant
+// LE RAYON DU « CLIC » D'AIMANT, en unités du monde. Les sommets des pièces sont
+// sur des nœuds PAIRS : le nœud le plus proche est à 1,41 au pire. On va un peu
+// au-delà pour essayer le voisin quand le plus proche est déjà occupé.
+const TOLERANCE = 2.1;
 const MARGE = 1.2;
+const ECART = 1;            // entre deux pièces de la réserve
 
-/** La signature de forme : les sommets vus depuis le centre, à l'ordre près. */
-function signature(sommets) {
-    const [cx, cy] = centre(sommets);
-    return sommets.map(([x, y]) =>
-        `${Math.round((x - cx) * 100)},${Math.round((y - cy) * 100)}`).sort().join(' ');
+const suite = (poly) => poly.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ');
+const chemin = (boucles) => boucles.map(l => 'M' + l.map(([x, y]) => `${x.toFixed(3)} ${y.toFixed(3)}`).join('L') + 'Z').join('');
+const glisser = (poly, dx, dy) => poly.map(([x, y]) => [x + dx, y + dy]);
+
+/** Une vignette de figure : sa silhouette, et rien de ses pièces. */
+function vignette(figure) {
+    const c = contoursVus(figure), b = boite(c.flat());
+    const cote = Math.max(b.x1 - b.x0, b.y1 - b.y0) + 1;
+    const x = (b.x0 + b.x1 - cote) / 2, y = (b.y0 + b.y1 - cote) / 2;
+    return `<svg viewBox="${x.toFixed(2)} ${y.toFixed(2)} ${cote.toFixed(2)} ${cote.toFixed(2)}" aria-hidden="true">
+        <path d="${chemin(c)}" fill="currentColor" fill-rule="evenodd"></path></svg>`;
 }
 
-/** La réserve : deux rangées de pièces à leur vraie taille, sous la figure. */
-const RESERVE = [
-    ['grand1', 0, 0], ['grand2', 9, 0],
-    ['moyen', 0, 5], ['carre', 5, 5], ['parallelo', 10, 5],
-    ['petit1', 13, 5], ['petit2', 16, 5]
-];
-const RESERVE_L = 18, RESERVE_H = 11;
+/** La réserve, des plus grandes pièces aux plus petites. */
+const RESERVE = ['grand1', 'grand2', 'moyen', 'carre', 'parallelo', 'petit1', 'petit2'];
 
 class Tangram extends BaseGame {
     constructor(container, isDemo, params) {
         super(container, isDemo, params, 'tangram');
         this.rng = makeRng(this.params.seed);
-        this.montrerFractions = false;
+        this.liste = figuresPour(this.params, isDemo ? null : this.rng);
         this.figureCourante = 0;
-        this.reussies = 0;
+        this.montees = new Set();
         this.aides = 0;
+    }
+
+    /**
+     * CE QUE L'ÉLÈVE VOIT de la figure : ses traits de découpe, sa silhouette,
+     * ou un petit modèle à côté. « Un peu moins d'aide à chaque fois » passe de
+     * l'un à l'autre toutes les deux figures.
+     */
+    get vue() {
+        const v = this.params.aide || 'silhouette';
+        if (v !== 'progressif') return ['traits', 'silhouette', 'modele'].includes(v) ? v : 'silhouette';
+        return ['traits', 'silhouette', 'modele'][Math.min(2, Math.floor(this.figureCourante / 2))];
     }
 
     render() {
@@ -75,7 +98,7 @@ class Tangram extends BaseGame {
                     /* « --tg-ratio » (largeur / hauteur du monde) est posé par le
                        jeu : il permet de convertir une contrainte de hauteur en
                        contrainte de largeur, la seule que le SVG suive. */
-                    width: min(100cqw, 560px, 72cqh * var(--tg-ratio, 1)); max-width: 100%;
+                    width: min(100cqw, 980px, 72cqh * var(--tg-ratio, 1)); max-width: 100%;
                     background: var(--bg-panel); border: 2px solid var(--border);
                     border-radius: 14px; padding: 4px; box-sizing: border-box;
                     touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent;
@@ -85,6 +108,15 @@ class Tangram extends BaseGame {
                 /* LA SILHOUETTE : l'ombre qu'il faut remplir. */
                 .tg-ombre { fill: color-mix(in srgb, var(--text-main) 13%, transparent);
                     stroke: var(--text-main); stroke-width: .18; stroke-linejoin: round; }
+                /* LES TRAITS DE DÉCOUPE, pour commencer : on n'a plus qu'à trier. */
+                .tg-trait { fill: none; stroke: color-mix(in srgb, var(--text-main) 55%, transparent);
+                    stroke-width: .1; stroke-dasharray: .45 .3; stroke-linejoin: round; }
+                /* LE MODÈLE À REPRODUIRE : une table vide, et la figure en petit. */
+                .tg-table { fill: color-mix(in srgb, var(--primary, #4f46e5) 7%, transparent);
+                    stroke: color-mix(in srgb, var(--primary, #4f46e5) 45%, transparent);
+                    stroke-width: .12; stroke-dasharray: .8 .5; }
+                .tg-modele { fill: var(--text-main); }
+                .tg-legende { font-size: 1px; font-weight: 800; fill: var(--text-muted); text-anchor: middle; }
                 .tg-tapis { fill: color-mix(in srgb, var(--text-main) 5%, transparent);
                     stroke: color-mix(in srgb, var(--text-main) 18%, transparent);
                     stroke-width: .1; stroke-dasharray: .6 .5; }
@@ -96,9 +128,34 @@ class Tangram extends BaseGame {
                 .tg-piece--choisie { stroke: var(--primary, #4f46e5); stroke-width: .32; }
                 .tg-piece--montre { animation: tg-clignote .9s ease 3; }
                 @keyframes tg-clignote { 50% { filter: brightness(1.6); } }
+                /* LA FIGURE MONTÉE SALUE : elle se resserre et rebondit une fois. */
+                .tg-fini { animation: tg-bravo .9s ease; transform-box: fill-box; transform-origin: 50% 100%; }
+                .tg-fini .tg-piece { stroke: rgba(255,255,255,.75); stroke-width: .1; cursor: default; }
+                @keyframes tg-bravo { 25% { transform: translateY(-.7px) rotate(-3deg); }
+                    50% { transform: none; } 70% { transform: translateY(-.35px) rotate(2deg); } }
+                @media (prefers-reduced-motion: reduce) { .tg-fini, .tg-piece--cale { animation: none; } }
+                /* LA QUESTION PREND LA PLACE DES OUTILS. MESURÉ à 1366 × 768 : deux
+                   réponses sur quatre tombaient sous l'écran. La figure est montée,
+                   il n'y a plus rien à tourner : les boutons s'effacent et l'on
+                   cadre sur elle. */
+                .tg-wrap--question .tg-barre { display: none; }
+                .tg-wrap--question .tg-plateau { width: min(100cqw, 980px, 50cqh * var(--tg-ratio, 1)); }
+                /* LA GALERIE : toutes les figures de l'étape, celles qu'on a montées cochées. */
+                .tg-galerie { position: absolute; inset: 0; z-index: 5; overflow-y: auto; padding: 10px;
+                    box-sizing: border-box; background: var(--bg-panel); }
+                .tg-galerie[hidden] { display: none; }
+                .tg-galerie h4 { margin: 12px 0 6px; font-size: .92rem; }
+                .tg-galerie-tete { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; }
+                .tg-vignettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 7px; }
+                .tg-vignette { position: relative; border: 1px solid var(--border); border-radius: 10px; padding: 6px 4px;
+                    background: transparent; color: var(--text-main); font: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; }
+                .tg-vignette svg { width: 100%; height: 56px; display: block; margin-bottom: 3px; }
+                .tg-vignette--ici { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+                .tg-vignette--faite { color: var(--success, #16a34a); }
+                .tg-vignette--faite::after { content: '✓'; position: absolute; top: 3px; right: 6px; font-size: .9rem; }
                 /* Le calage : la pièce se pose avec un petit rebond. */
                 .tg-piece--cale { animation: tg-cale .32s ease; }
-                @keyframes tg-cale { 40% { transform: scale(1.06); } }
+                @keyframes tg-cale { 40% { filter: brightness(1.35); } }
 
                 .tg-barre { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
                 .tg-btn {
@@ -172,12 +229,14 @@ class Tangram extends BaseGame {
                     <button type="button" class="tg-btn" data-aide>💡 Aide-moi</button>
                     <button type="button" class="tg-btn" data-recommencer>↺ Recommencer</button>
                     <button type="button" class="tg-btn" data-suivante>Autre figure</button>
+                    <button type="button" class="tg-btn" data-galerie-ouvrir>▦ Choisir</button>
                 </div>
                 <div class="tg-question" data-question>
                     <div class="tg-enonce" data-enonce></div>
                     <div class="tg-choix" data-choix></div>
                 </div>
                 <div class="tg-note" data-note></div>
+                <div class="tg-galerie" data-galerie hidden></div>
             </div>`;
         this.plateauEl = this.container.querySelector('[data-plateau]');
         this.noteEl = this.container.querySelector('[data-note]');
@@ -187,6 +246,9 @@ class Tangram extends BaseGame {
         this.container.querySelector('[data-aide]').onclick = () => this.aider();
         this.container.querySelector('[data-recommencer]').onclick = () => this.poser(this.figureCourante);
         this.container.querySelector('[data-suivante]').onclick = () => this.showNext();
+        const choisir = this.container.querySelector('[data-galerie-ouvrir]');
+        choisir.hidden = this.liste.length < 2;
+        choisir.onclick = () => this.ouvrirGalerie();
 
         // Le clavier double les boutons : R pour tourner, F pour retourner.
         this.surTouche = (e) => {
@@ -195,49 +257,113 @@ class Tangram extends BaseGame {
             if (e.key === 'f' || e.key === 'F') { e.preventDefault(); this.retournerChoisie(); }
         };
         document.addEventListener('keydown', this.surTouche);
+
+        // ON TOURNE LA TABLETTE : la réserve passe de dessous à côté. Les pièces
+        // posées restent posées, les autres regagnent leur place.
+        this.guet = new ResizeObserver(() => {
+            if (!this.figure || this.prise || this.finie) return;
+            if (this.meilleurAgencement().cote !== this.cote) { this.agencer(); this.dessiner(); this.choisir(null); }
+        });
+        this.guet.observe(this.container.querySelector('.tg-wrap'));
     }
 
     startGameLoop() { this.poser(0); }
 
     poser(index) {
-        this.figureCourante = ((index % FIGURES.length) + FIGURES.length) % FIGURES.length;
-        this.figure = FIGURES[this.figureCourante];
+        this.figureCourante = ((index % this.liste.length) + this.liste.length) % this.liste.length;
+        this.figure = this.liste[this.figureCourante];
         this.finie = false;
         this.choisie = null;
+        this.aides = 0;
+        this.fermerGalerie();
 
-        // Les emplacements à remplir, avec leur signature de forme : une pièce
-        // se cale dans N'IMPORTE quel emplacement de même forme, ce qui permet
-        // d'échanger les deux grands triangles sans que le jeu s'en offusque.
-        this.slots = piecesPlacees(this.figure).map(p => {
-            const [cx, cy] = centre(p.sommets);
-            return { sig: signature(p.sommets), cx, cy, sommets: p.sommets, pris: false };
-        });
-
-        // Les pièces, posées dans la réserve sous la figure.
-        const b = boite(this.figure.silhouette);
-        this.hFigure = b.y1 - b.y0;
-        this.lFigure = b.x1 - b.x0;
-        // La réserve est plus large que la plupart des figures : c'est elle qui
-        // fixe la largeur du monde, et la figure se centre dedans — sinon un
-        // carré resterait collé à gauche avec le vide à sa droite.
-        this.mondeL = Math.max(this.lFigure, RESERVE_L) + 2 * MARGE;
-        this.decalageFigure = [(this.mondeL - this.lFigure) / 2 - b.x0, MARGE - b.y0];
-        const yReserve = MARGE + this.hFigure + 2.2;
-        this.mondeH = yReserve + RESERVE_H + MARGE;
-        const xReserve = (this.mondeL - RESERVE_L) / 2;
-
-        this.pieces = RESERVE.map(([id, rx, ry]) => ({
-            id, quarts: 0, flip: 0,
-            dx: xReserve + rx, dy: yReserve + ry,
-            posee: false
+        // LES EMPLACEMENTS D'UNE SOLUTION : ils ne servent qu'à « Aide-moi » et
+        // aux traits de découpe. Le jeu, lui, accepte toute solution juste.
+        this.slots = piecesPlacees(this.figure).map(p => ({
+            famille: pieceDe(p.id).famille, quarts: p.quarts, flip: p.flip, nx: p.dx, ny: p.dy,
+            sommets: p.sommets, cases: carreaux(p.sommets)
         }));
+        this.casesFigure = new Set(carreaux(this.figure.contours));
+        this.pieces = RESERVE.map(id => ({ id, quarts: 0, flip: 0, dx: 0, dy: 0, posee: false }));
+        this.agencer();
 
         this.container.querySelector('[data-nom]').textContent = this.figure.nom;
         this.dessiner();
         this.majCompte();
         this.cacherQuestion();
-        this.note(this.figure.indice);
+        this.note(this.vue === 'modele'
+            ? `Pas d'ombre à remplir cette fois : reproduis ${nomDansLaPhrase(this.figure)} dans le cadre vide.`
+            : this.figure.indice);
         return true;
+    }
+
+    // --- La table : où vont la figure et la réserve ----------------------------
+
+    /** Ranger des boîtes en lignes, sans dépasser `largeur`. */
+    ranger(boites, largeur) {
+        let x = 0, y = 0, ligne = 0, L = 0; const places = [];
+        boites.forEach(({ l, h }) => {
+            if (x > 0 && x + l > largeur) { x = 0; y += ligne + ECART; ligne = 0; }
+            places.push([x, y]); x += l + ECART; ligne = Math.max(ligne, h); L = Math.max(L, x - ECART);
+        });
+        return { places, l: L, h: y + ligne };
+    }
+
+    /**
+     * LA RÉSERVE DESSOUS OU À CÔTÉ : on garde ce qui donne les plus grandes
+     * pièces. MESURÉ sur un écran de poste : dessous, le monde est plus haut que
+     * large et la hauteur commande ; à côté, les pièces gagnent un bon tiers.
+     */
+    meilleurAgencement() {
+        const f = this.figure, vus = contoursVus(f), b = boite(vus.flat());
+        const modele = this.vue === 'modele';
+        const zl = b.x1 - b.x0 + (modele ? 7 : 0), zh = b.y1 - b.y0 + (modele ? 5 : 0);
+        const boites = RESERVE.map(id => {
+            const c = boite(tournerVue(pieceDe(id).sommets, f.tour)); return { l: c.x1 - c.x0, h: c.y1 - c.y0 };
+        });
+        // Le modèle prend sa place dans la réserve : on le regarde, on ne le couvre pas.
+        const km = 7 / Math.max(b.x1 - b.x0, b.y1 - b.y0);
+        if (modele) boites.unshift({ l: (b.x1 - b.x0) * km, h: (b.y1 - b.y0) * km + 1.4 });
+        const wrap = this.container.querySelector('.tg-wrap');
+        const large = Math.min(wrap.clientWidth || 360, 980), haut = (wrap.clientHeight || 600) * 0.72;
+        const essais = [['dessous', Math.max(zl, 16)], ['dessous', Math.max(zl, 20)], ['dessous', Math.max(zl, 27)],
+            ['cote', 9], ['cote', 13], ['cote', 18]].map(([cote, lr]) => {
+            const r = this.ranger(boites, lr);
+            const L = cote === 'cote' ? zl + 3.4 + r.l + 2 * MARGE : Math.max(zl, r.l + 1.4) + 2 * MARGE;
+            const H = cote === 'cote' ? Math.max(zh, r.h + 1.4) + 2 * MARGE : zh + 2.4 + r.h + 2 * MARGE;
+            return { cote, r, L, H, zl, zh, b, km, k: Math.min(large / L, haut / H) };
+        });
+        return essais.reduce((m, e) => (e.k > m.k * 1.001 ? e : m));
+    }
+
+    agencer() {
+        const a = this.meilleurAgencement(), modele = this.vue === 'modele';
+        this.cote = a.cote; this.mondeL = a.L; this.mondeH = a.H;
+        const aCote = a.cote === 'cote';
+        // La zone de la figure, puis celle de la réserve.
+        const zx = aCote ? MARGE : (a.L - a.zl) / 2, zy = aCote ? (a.H - a.zh) / 2 : MARGE;
+        this.zone = { x: zx, y: zy, l: a.zl, h: a.zh };
+        const rx = aCote ? a.L - MARGE - 0.7 - a.r.l : (a.L - a.r.l) / 2;
+        const ry = aCote ? (a.H - a.r.h) / 2 : MARGE + a.zh + 2.4 - 0.7;
+        this.tapis = { x: rx - 0.7, y: ry - 0.7, l: a.r.l + 1.4, h: a.r.h + 1.4 };
+        // L'ORIGINE DE LA GRILLE : le point du monde où tombe le nœud (0, 0).
+        this.origine = [zx + a.zl / 2 - (a.b.x0 + a.b.x1) / 2, zy + a.zh / 2 - (a.b.y0 + a.b.y1) / 2];
+        const places = a.r.places.map(([x, y]) => [rx + x, ry + y]);
+        this.modele = modele ? { at: places.shift(), k: a.km, b: a.b } : null;
+        this.pieces.forEach((p, i) => {
+            const c = boite(tournerVue(pieceDe(p.id).sommets, this.figure.tour));
+            p.maison = [places[i][0] - c.x0, places[i][1] - c.y0];
+            if (p.posee) this.surLeNoeud(p, p.nx, p.ny);
+            else { p.quarts = 0; p.flip = 0; [p.dx, p.dy] = p.maison; }
+        });
+    }
+
+    /** Poser une pièce pile sur un nœud de la grille. */
+    surLeNoeud(p, nx, ny) {
+        const [[x, y]] = tournerVue([[nx, ny]], this.figure.tour);
+        p.nx = nx; p.ny = ny; p.dx = this.origine[0] + x; p.dy = this.origine[1] + y;
+        p.cases = carreaux(sommetsPlaces(p.id, p.quarts, p.flip, nx, ny));
+        p.posee = true;
     }
 
     /**
@@ -250,43 +376,41 @@ class Tangram extends BaseGame {
      */
     reprendre(p) {
         if (!p.posee) return;
-        if (p.slot) p.slot.pris = false;
-        p.slot = null;
         p.posee = false;
         this.majPiece(p);
         this.majCompte();
-        this.note('Pièce reprise : replace-la où tu veux.');
     }
 
     // --- Le dessin ------------------------------------------------------------
 
     /** Les sommets d'une pièce, dans le monde du plateau. */
     sommetsDe(p) {
-        return sommetsPlaces(p.id, p.quarts, p.flip, p.dx, p.dy);
-    }
-
-    /** La silhouette et les traits de découpe, décalés dans le monde. */
-    figureDecalee(poly) {
-        const [ox, oy] = this.decalageFigure;
-        return poly.map(([x, y]) => [x + ox, y + oy]);
+        return glisser(tournerVue(sommetsPlaces(p.id, p.quarts, p.flip, 0, 0), this.figure.tour), p.dx, p.dy);
     }
 
     dessiner() {
-        const pts = (poly) => poly.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ');
+        const [ox, oy] = this.origine, t = this.tapis, z = this.zone;
         let svg = `<svg viewBox="0 0 ${this.mondeL.toFixed(2)} ${this.mondeH.toFixed(2)}"
             role="img" aria-label="Tangram : ${this.figure.nom}">`;
 
         // Le tapis de la réserve : on voit d'un coup d'œil ce qui reste à poser.
-        const yR = MARGE + this.hFigure + 1.6;
-        svg += `<rect class="tg-tapis" x="${(this.mondeL - RESERVE_L) / 2 - 1}" y="${yR}"
-            width="${RESERVE_L + 2}" height="${RESERVE_H + 1.2}" rx="1"></rect>`;
-
-        svg += `<polygon class="tg-ombre" points="${pts(this.figureDecalee(this.figure.silhouette))}"></polygon>`;
-
-        for (const p of this.pieces) {
-            svg += this.svgPiece(p);
+        const cadre = (c, r) => `<rect class="${c}" x="${r.x}" y="${r.y}" width="${r.l}" height="${r.h}" rx="1"></rect>`;
+        svg += cadre('tg-tapis', t);
+        const vus = contoursVus(this.figure);
+        if (this.modele) {
+            const { at, k, b } = this.modele;
+            svg += cadre('tg-table', z)
+                + `<path class="tg-modele" fill-rule="evenodd" d="${chemin(vus.map(l => l.map(([x, y]) =>
+                    [at[0] + (x - b.x0) * k, at[1] + 1.4 + (y - b.y0) * k])))}"></path>
+                <text class="tg-legende" x="${at[0] + (b.x1 - b.x0) * k / 2}" y="${at[1] + 0.8}">Le modèle</text>`;
+        } else {
+            svg += `<path class="tg-ombre" fill-rule="evenodd" d="${chemin(vus.map(l => glisser(l, ox, oy)))}"></path>`;
+            if (this.vue === 'traits') {
+                svg += piecesVues(this.figure).map(p =>
+                    `<polygon class="tg-trait" points="${suite(glisser(p.sommets, ox, oy))}"></polygon>`).join('');
+            }
         }
-        svg += '</svg>';
+        svg += `<g data-pieces>${this.pieces.map(p => this.svgPiece(p)).join('')}</g></svg>`;
         // Les proportions du monde changent avec la figure : la feuille de style
         // en a besoin pour borner le plateau en hauteur (voir `--tg-ratio`).
         this.plateauEl.style.setProperty('--tg-ratio', (this.mondeL / this.mondeH).toFixed(4));
@@ -297,8 +421,7 @@ class Tangram extends BaseGame {
 
     svgPiece(p) {
         const def = pieceDe(p.id);
-        const som = this.sommetsDe(p);
-        const pts = som.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' ');
+        const pts = suite(this.sommetsDe(p));
         return `<g data-piece="${p.id}">
             <polygon class="tg-piece${p.posee ? ' tg-piece--posee' : ''}" points="${pts}"
                 fill="${def.couleur}"></polygon>
@@ -308,16 +431,12 @@ class Tangram extends BaseGame {
     majPiece(p) {
         const g = this.svgEl.querySelector(`[data-piece="${p.id}"]`);
         if (!g) return;
-        const som = this.sommetsDe(p);
         const poly = g.querySelector('polygon');
-        poly.setAttribute('points', som.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(' '));
+        poly.setAttribute('points', suite(this.sommetsDe(p)));
         poly.classList.toggle('tg-piece--posee', p.posee);
-        poly.classList.toggle('tg-piece--choisie', this.choisie === p.id && !p.posee);
-        // Une pièce posée passe SOUS les autres : on ne la déplace plus.
-        if (p.posee && g.parentNode.firstElementChild !== g) {
-            const apres = [...g.parentNode.children].find(e => e.tagName !== 'rect' && e.tagName !== 'polygon');
-            g.parentNode.insertBefore(g, apres || null);
-        }
+        poly.classList.toggle('tg-piece--choisie', this.choisie === p.id);
+        // Une pièce posée passe SOUS les autres : celle qu'on tient reste visible.
+        if (p.posee && this.choisie !== p.id && g.parentNode.firstElementChild !== g) g.parentNode.prepend(g);
     }
 
     // --- Le geste -------------------------------------------------------------
@@ -330,44 +449,56 @@ class Tangram extends BaseGame {
     }
 
     brancherGestes() {
-        let prise = null;
+        this.prise = null;
         this.svgEl.onpointerdown = (e) => {
             if (this.isDemo || this.finie) return;
             const g = e.target.closest('[data-piece]');
             if (!g) { this.choisir(null); return; }
             const p = this.pieces.find(x => x.id === g.dataset.piece);
             if (!p) return;
-            // UNE PIÈCE POSÉE SE REPREND. Rémy : « sur le tangram, on ne peut
-            // retirer des pièces posées ». Une pièce calée était définitive :
-            // un élève qui plaçait le grand triangle au mauvais endroit — il
-            // rentre dans deux emplacements de même forme — n'avait plus qu'à
-            // recommencer la figure entière. Or un tangram se fait EN
-            // TÂTONNANT : essayer, voir que ça ne va pas, déplacer.
-            if (p.posee) this.reprendre(p);
             e.preventDefault();
             try { this.svgEl.setPointerCapture(e.pointerId); } catch { /* sans capture */ }
             const [mx, my] = this.versMonde(e);
-            prise = { p, ox: p.dx - mx, oy: p.dy - my, x0: e.clientX, y0: e.clientY, bouge: false };
+            this.prise = { p, ox: p.dx - mx, oy: p.dy - my, x0: e.clientX, y0: e.clientY, bouge: false,
+                deja: this.choisie === p.id };
             g.querySelector('polygon').classList.add('tg-piece--prise');
             this.choisir(p.id);
             // La pièce prise passe au-dessus des autres.
             g.parentNode.appendChild(g);
         };
         this.svgEl.onpointermove = (e) => {
+            const prise = this.prise;
             if (!prise) return;
-            if (Math.hypot(e.clientX - prise.x0, e.clientY - prise.y0) > 4) prise.bouge = true;
+            if (!prise.bouge) {
+                // UN DOIGT TREMBLE : sous quatre pixels, c'est un appui, pas un
+                // déplacement, et une pièce posée ne doit pas se décaler.
+                if (Math.hypot(e.clientX - prise.x0, e.clientY - prise.y0) <= 4) return;
+                prise.bouge = true;
+                // UNE PIÈCE POSÉE SE REPREND. Rémy : « sur le tangram, on ne peut
+                // retirer des pièces posées ». Une pièce calée était définitive :
+                // un élève qui plaçait le grand triangle au mauvais endroit — il
+                // rentre dans deux emplacements de même forme — n'avait plus qu'à
+                // recommencer la figure entière. Or un tangram se fait EN
+                // TÂTONNANT : essayer, voir que ça ne va pas, déplacer.
+                this.reprendre(prise.p);
+            }
             const [mx, my] = this.versMonde(e);
             prise.p.dx = mx + prise.ox;
             prise.p.dy = my + prise.oy;
             this.majPiece(prise.p);
         };
         const lacher = () => {
+            const prise = this.prise;
             if (!prise) return;
-            const { p, bouge } = prise;
-            prise = null;
+            const { p, bouge, deja } = prise;
+            this.prise = null;
             this.svgEl.querySelector(`[data-piece="${p.id}"] polygon`)
                 ?.classList.remove('tg-piece--prise');
             if (bouge) this.deposer(p);
+            // UN SECOND APPUI SUR LA MÊME PIÈCE LA TOURNE : au doigt, aller
+            // chercher le bouton « Tourner » à chaque quart de tour coûtait plus
+            // de gestes que de poser la pièce.
+            else if (deja && !p.posee) this.tourner(p);
             else this.majPiece(p);
         };
         this.svgEl.onpointerup = lacher;
@@ -379,81 +510,84 @@ class Tangram extends BaseGame {
         this.pieces.forEach(p => this.majPiece(p));
         const bouton = this.container.querySelector('[data-retourner]');
         bouton.disabled = !id || !retournable(id);
+        // Chaque pièce annonce sa part : c'est la leçon, dite au moment où l'on
+        // tient la pièce.
+        const d = id && pieceDe(id);
+        if (d && !this.isDemo) this.note(`${d.nom} : ${d.fraction} de la figure.`);
     }
 
     /**
-     * On lâche la pièce : si elle tombe assez près d'un emplacement de MÊME
-     * FORME, elle s'y cale. Sinon elle reste où on l'a posée — un tangram se
-     * joue en essayant, pas en devinant.
+     * On lâche la pièce : si elle peut se caler sur un nœud tout proche, elle s'y
+     * cale. Sinon elle reste où on l'a posée — un tangram se joue en essayant,
+     * pas en devinant.
+     *
+     * L'AIMANT TIENT AU QUADRILLAGE, PAS À UNE SOLUTION. Toutes les pièces ont
+     * leurs sommets sur des nœuds pairs, et les figures aussi : caler sur un nœud
+     * suffit à faire jointer les pièces PROPREMENT, quelle que soit la
+     * disposition. C'est ce qui rend les autres solutions jouables.
      */
     deposer(p) {
-        const [ox, oy] = this.decalageFigure;
-        // L'AIMANT TIENT AU QUADRILLAGE, PAS À UNE SOLUTION.
-        //
-        // Toutes les pièces du tangram ont leurs sommets sur des nœuds
-        // entiers, et les figures du catalogue les posent sur des nœuds
-        // entiers : caler la translation sur le nœud le plus proche suffit
-        // donc à faire jointer les pièces PROPREMENT, quelle que soit la
-        // disposition. C'est ce qui rend les autres solutions jouables.
-        const nx = ox + Math.round(p.dx - ox);
-        const ny = oy + Math.round(p.dy - oy);
-        const ecart = Math.hypot(nx - p.dx, ny - p.dy);
-        const dansLaFigure = this.surLaFigure(p, nx, ny);
-
-        if (ecart <= TOLERANCE && dansLaFigure) {
-            p.dx = nx;
-            p.dy = ny;
-            p.posee = true;
+        const [[x, y]] = tournerVue([[p.dx - this.origine[0], p.dy - this.origine[1]]], -this.figure.tour);
+        const noeuds = [];
+        for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+            const nx = 2 * (Math.round(x / 2) + i), ny = 2 * (Math.round(y / 2) + j);
+            const ecart = Math.hypot(nx - x, ny - y);
+            if (ecart <= TOLERANCE) noeuds.push({ nx, ny, ecart });
+        }
+        noeuds.sort((a, b) => a.ecart - b.ecart);
+        const refus = noeuds.map(n => this.refus(p, n.nx, n.ny));
+        const bon = noeuds[refus.indexOf('')];
+        if (bon) {
+            this.surLeNoeud(p, bon.nx, bon.ny);
             this.choisie = null;
             this.majPiece(p);
             const poly = this.svgEl.querySelector(`[data-piece="${p.id}"] polygon`);
-            poly?.classList.remove('tg-piece--cale');
+            poly?.classList.remove('tg-piece--cale', 'tg-piece--choisie');
             void poly?.getBoundingClientRect();
             poly?.classList.add('tg-piece--cale');
             this.majCompte();
-            if (this.pavageComplet()) return this.gagne();
             this.note('');
+            this.controler();
             return;
         }
         // Rien à cette place : on garde la pièce dans le cadre.
         p.posee = false;
-        p.dx = Math.max(-2, Math.min(this.mondeL + 2, p.dx));
-        p.dy = Math.max(-2, Math.min(this.mondeH + 2, p.dy));
+        const [cx, cy] = centre(this.sommetsDe(p));
+        p.dx += Math.max(0.5, Math.min(this.mondeL - 0.5, cx)) - cx;
+        p.dy += Math.max(0.5, Math.min(this.mondeH - 0.5, cy)) - cy;
         this.majPiece(p);
         this.majCompte();
-        if (ecart <= TOLERANCE && !dansLaFigure) {
-            this.note('Cette pièce dépasse de la figure : elle doit tenir entièrement dedans.');
+        const { x: zx, y: zy, l, h } = this.zone;
+        if (cx > zx && cx < zx + l && cy > zy && cy < zy + h) {
+            this.note(refus.includes('occupe')
+                ? 'Il y a déjà une pièce ici. Pousse-la, ou cherche une autre place.'
+                : this.modele ? 'Rapproche la pièce du milieu du cadre.'
+                    : 'Cette pièce dépasse de la figure : elle doit tenir entièrement dedans.');
         }
     }
 
-    /** La pièce, posée en (nx, ny), tient-elle dans la silhouette ? */
-    surLaFigure(p, nx, ny) {
-        const [ox, oy] = this.decalageFigure;
-        const som = sommetsPlaces(p.id, p.quarts, p.flip, nx - ox, ny - oy);
-        // On teste le centre et un point tiré vers le centre depuis chaque
-        // sommet : un sommet posé PILE sur le bord ne répond ni oui ni non.
-        const [cx, cy] = centre(som);
-        if (!dedans(this.figure.silhouette, cx, cy)) return false;
-        return som.every(([x, y]) =>
-            dedans(this.figure.silhouette, x + (cx - x) * 0.06, y + (cy - y) * 0.06));
+    /** Pourquoi la pièce ne tient pas sur ce nœud : '' quand elle y tient. */
+    refus(p, nx, ny) {
+        const som = sommetsPlaces(p.id, p.quarts, p.flip, nx, ny);
+        const cases = carreaux(som);
+        if (this.modele) {
+            const b = boite(glisser(tournerVue(som, this.figure.tour), ...this.origine)), z = this.zone;
+            if (b.x0 < z.x - 0.5 || b.y0 < z.y - 0.5 || b.x1 > z.x + z.l + 0.5 || b.y1 > z.y + z.h + 0.5) return 'dehors';
+        } else if (!cases.every(c => this.casesFigure.has(c))) return 'dehors';
+        const prises = new Set(this.pieces.filter(o => o !== p && o.posee).flatMap(o => o.cases));
+        return cases.some(c => prises.has(c)) ? 'occupe' : '';
     }
 
     /**
-     * LA FIGURE EST-ELLE MONTÉE ? On ne compare plus à la solution du
-     * catalogue — voir `verifierPavage` : les sept pièces couvrent la
-     * silhouette, sans trou, sans chevauchement, sans déborder. Toute solution
-     * juste est acceptée, y compris celles auxquelles nous n'avions pas pensé.
+     * LA FIGURE EST-ELLE MONTÉE ? On ne compare pas à la solution du catalogue :
+     * sept pièces calées dans la silhouette, sans se recouvrir, la remplissent
+     * forcément — leurs aires font exactement la sienne. Devant le modèle, on
+     * compare ce qui est dessiné, à un glissement près.
      */
-    pavageComplet() {
-        if (!this.pieces.every(x => x.posee)) return false;
-        const [ox, oy] = this.decalageFigure;
-        const polys = this.pieces.map(p =>
-            sommetsPlaces(p.id, p.quarts, p.flip, p.dx - ox, p.dy - oy));
-        // Un pas de 0,2 sur une silhouette de 16 × 8 : quelques milliers de
-        // points, et la moindre pièce mal placée fait plus d'un carreau
-        // d'écart — largement au-dessus du bruit d'échantillonnage.
-        const bilan = verifierPavage(this.figure.silhouette, polys, 0.2);
-        return bilan.trous === 0 && bilan.doubles === 0 && bilan.dehors === 0;
+    controler() {
+        if (!this.pieces.every(x => x.posee)) return;
+        if (!this.modele || memeFigure(this.pieces.flatMap(p => p.cases), [...this.casesFigure])) { this.gagne(); return; }
+        this.note('Les sept pièces sont posées, mais ce n\'est pas encore le modèle. Compare les contours.');
     }
 
     tournerChoisie() {
@@ -499,67 +633,142 @@ class Tangram extends BaseGame {
 
     aider() {
         if (this.isDemo || this.finie) return;
-        const p = this.pieces.find(x => !x.posee);
-        if (!p) return;
+        // OÙ L'ÉLÈVE CONSTRUIT-IL ? Devant le modèle, il a pu commencer n'importe
+        // où dans le cadre : on garde le décalage qui confirme le plus de pièces.
+        const meme = (p, s, i, j) => p.posee && p.cases.length === s.cases.length
+            && s.sommets.every(([x, y]) => sommetsPlaces(p.id, p.quarts, p.flip, p.nx, p.ny)
+                .some(([X, Y]) => X === x + i && Y === y + j));
+        const compte = (i, j) => this.slots.filter(s => this.pieces.some(p => meme(p, s, i, j))).length;
+        let dec = [0, 0], mieux = compte(0, 0);
+        if (this.modele) this.pieces.filter(p => p.posee).forEach(p => this.slots.forEach(s => {
+            const a = boite(sommetsPlaces(p.id, p.quarts, p.flip, p.nx, p.ny)), b = boite(s.sommets);
+            const i = a.x0 - b.x0, j = a.y0 - b.y0, n = compte(i, j);
+            const z = this.zone, v = boite(contoursVus(this.figure).flat());
+            const [[vx, vy]] = tournerVue([[i, j]], this.figure.tour);
+            const tient = this.origine[0] + vx + v.x0 > z.x - 0.5 && this.origine[0] + vx + v.x1 < z.x + z.l + 0.5
+                && this.origine[1] + vy + v.y0 > z.y - 0.5 && this.origine[1] + vy + v.y1 < z.y + z.h + 0.5;
+            if (n > mieux && tient) { mieux = n; dec = [i, j]; }
+        }));
+        const [di, dj] = dec;
+        const libres = this.slots.filter(s => !this.pieces.some(p => meme(p, s, di, dj)));
+        const s = libres[0];
+        if (!s) return;
         this.aides++;
-        // On cherche un emplacement libre que cette pièce peut occuper, puis on
-        // l'y met : l'élève voit le geste au lieu de le deviner.
-        const emplacement = this.slots.find(s => !s.pris
-            && this.orientationsPossibles(p.id).some(o => o.sig === s.sig));
-        if (!emplacement) return;
-        const o = this.orientationsPossibles(p.id).find(x => x.sig === emplacement.sig);
-        p.quarts = o.quarts; p.flip = o.flip;
-        const [cx, cy] = centre(this.sommetsDe(p));
-        const [ox, oy] = this.decalageFigure;
-        p.dx += emplacement.cx + ox - cx;
-        p.dy += emplacement.cy + oy - cy;
-        p.posee = true;
-        p.slot = emplacement;
-        emplacement.pris = true;
+        // ELLE NE POSE JAMAIS PAR-DESSUS. MESURÉ : l'aide ignorait les pièces
+        // calées à la main et en couvrait une, la figure ne pouvait plus finir.
+        // Une pièce qui empêche la solution regagne la réserve, et on le dit.
+        const bon = (p) => this.slots.some(t => meme(p, t, di, dj));
+        const p = this.pieces.find(x => !x.posee && pieceDe(x.id).famille === s.famille)
+            || this.pieces.find(x => pieceDe(x.id).famille === s.famille && !bon(x));
+        p.posee = false; p.quarts = s.quarts; p.flip = s.flip;
+        this.surLeNoeud(p, s.nx + di, s.ny + dj);
+        const prises = new Set(p.cases);
+        const rendues = this.pieces.filter(o => o !== p && o.posee && o.cases.some(c => prises.has(c)));
+        rendues.forEach(o => { o.posee = false; o.quarts = 0; o.flip = 0; [o.dx, o.dy] = o.maison; this.majPiece(o); });
+        this.choisie = null;
         this.majPiece(p);
         this.majCompte();
         const poly = this.svgEl.querySelector(`[data-piece="${p.id}"] polygon`);
         poly?.classList.add('tg-piece--montre');
         setTimeout(() => poly?.classList.remove('tg-piece--montre'), 2800);
-        this.note(`Je place ${pieceDe(p.id).nom.toLowerCase()} : regarde son orientation, `
-            + 'c\'est presque toujours elle qui bloque.');
-        if (this.pavageComplet()) this.gagne();
+        this.note(rendues.length
+            ? 'Je place une pièce, et je rends celle qui prenait sa place : une autre solution existe peut-être, mais pas avec elle ici.'
+            : `Je place ${this.article(p.id)} : regarde son orientation, c'est presque toujours elle qui bloque.`);
+        this.controler();
     }
 
-    /** Les huit poses d'une pièce, avec la forme obtenue. */
-    orientationsPossibles(id) {
-        const out = [];
-        for (const flip of retournable(id) ? [0, 1] : [0]) {
-            for (let q = 0; q < 4; q++) {
-                out.push({ quarts: q, flip, sig: signature(sommetsPlaces(id, q, flip, 0, 0)) });
-            }
-        }
-        return out;
+    /** « un petit triangle », « le carré » : il y a deux grands et deux petits. */
+    article(id) {
+        const d = pieceDe(id);
+        return (['grand', 'petit'].includes(d.famille) ? 'un ' : 'le ') + d.nom.toLowerCase();
+    }
+
+    // --- La galerie ------------------------------------------------------------
+
+    ouvrirGalerie() {
+        if (this.isDemo) return;
+        const el = this.container.querySelector('[data-galerie]');
+        el.innerHTML = `<div class="tg-galerie-tete"><span>Choisis ta figure</span>
+                <button type="button" class="tg-btn" data-galerie-fermer>Fermer</button></div>`
+            + FAMILLES.map(fam => {
+                const l = this.liste.map((f, i) => [f, i]).filter(([f]) => f.famille === fam.id);
+                return !l.length ? '' : `<h4>${fam.nom}</h4><div class="tg-vignettes">` + l.map(([f, i]) =>
+                    `<button type="button" data-figure="${i}" class="tg-vignette${this.montees.has(f.id) ? ' tg-vignette--faite' : ''}${
+                        f === this.figure ? ' tg-vignette--ici' : ''}">${vignette(f)}${f.nom}</button>`).join('') + '</div>';
+            }).join('');
+        el.hidden = false;
+        el.querySelector('[data-galerie-fermer]').onclick = () => this.fermerGalerie();
+        el.querySelectorAll('[data-figure]').forEach(b => { b.onclick = () => this.poser(Number(b.dataset.figure)); });
+        this.container.querySelector('.tg-wrap').scrollTop = 0;
+    }
+
+    fermerGalerie() {
+        const el = this.container.querySelector('[data-galerie]');
+        el.hidden = true;
+        el.innerHTML = '';
     }
 
     majCompte() {
         const posees = this.pieces.filter(p => p.posee).length;
         this.container.querySelector('[data-compte]').textContent =
-            `${posees} / 7 pièces · figure ${this.figureCourante + 1} sur ${FIGURES.length}`;
+            `${posees} sur 7 pièces · figure ${this.figureCourante + 1} sur ${this.liste.length}`;
     }
 
     // --- La question d'aire ----------------------------------------------------
 
     gagne() {
         this.finie = true;
-        this.reussies++;
+        this.montees.add(this.figure.id);
+        this.svgEl.querySelector('[data-pieces]').classList.add('tg-fini');
+        const z = this.zone, l = z.l + 2 * MARGE, h = z.h + 2 * MARGE;
+        this.svgEl.setAttribute('viewBox', `${z.x - MARGE} ${z.y - MARGE} ${l} ${h}`);
+        this.svgEl.querySelector('.tg-tapis')?.remove();
+        this.plateauEl.style.setProperty('--tg-ratio', (l / h).toFixed(4));
+        this.container.querySelector('.tg-wrap').classList.add('tg-wrap--question');
+        if (this.params.question === false) return this.sansQuestion();
         this.note('🎉 La figure est montée ! Une question avant la suivante.', 'ok');
         this.poserQuestion();
     }
 
+    /** Ce que vaut la figure : plus elle est dure, plus elle rapporte ; chaque aide retire un peu. */
+    points() {
+        return Math.max(4, 8 + this.figure.niveau * 4 + (this.modele ? 4 : 0) - 2 * this.aides);
+    }
+
+    /**
+     * UNE FIGURE, UNE RÉUSSITE : la question d'aire quand il y en a une, la figure
+     * montée sinon. Un seul endroit la déclare, pour qu'elle ne compte jamais deux fois.
+     */
+    compter(details) {
+        this.onCorrectAnswer(null, COMPETENCE, { ...details, points: this.points() });
+    }
+
+    /**
+     * SANS QUESTION D'AIRE, c'est la figure qui compte. Mais pas celle que l'aide
+     * a montée : appuyer sept fois sur un bouton n'est pas une réussite, et ce
+     * n'est pas une faute non plus. Elle ne compte pas, c'est tout.
+     */
+    sansQuestion() {
+        if (this.aides > 3) {
+            this.note('L\'aide a posé plus de pièces que toi : cette figure ne compte pas. La suivante est pour toi !');
+        } else {
+            this.note('🎉 Bravo ! La figure est montée.', 'ok');
+            this.compter({
+                questionText: `Monter ${nomDansLaPhrase(this.figure)} avec les sept pièces`,
+                expected: 'figure montée', given: 'figure montée'
+            });
+        }
+        setTimeout(() => { if (this.isRunning && this.finie) this.showNext(); }, 2600);
+    }
+
     poserQuestion() {
-        const q = questionDe(this.rng);
+        const q = questionDe(this.rng, this.figure);
         this.question = q;
         this.questionEl.classList.add('tg-question--vue');
-        this.container.querySelector('[data-enonce]').textContent = q.texte;
+        this.container.querySelector('[data-enonce]').innerHTML = afficherEnColonnes(q.texte);
         const choixEl = this.container.querySelector('[data-choix]');
         choixEl.innerHTML = this.rng.shuffle([...q.choix])
-            .map(c => `<button type="button" data-rep="${c}">${c}</button>`).join('');
+            .map(c => `<button type="button" data-rep="${c}">${afficherEnColonnes(c)}</button>`).join('');
         choixEl.querySelectorAll('[data-rep]').forEach(b => {
             b.onclick = () => this.repondre(b, b.dataset.rep);
         });
@@ -578,30 +787,28 @@ class Tangram extends BaseGame {
         }
         this.note(`${juste ? '✅' : '❌'} ${q.explication}`, juste ? 'ok' : 'ko');
         if (juste) {
-            this.onCorrectAnswer(null, COMPETENCE, {
-                questionText: q.texte, expected: q.reponse, given: valeur,
-                points: 12 + this.figureCourante * 2
-            });
+            this.compter({ questionText: q.texte, expected: q.reponse, given: valeur });
         } else {
             this.onWrongAnswer(null, {
                 concept: COMPETENCE, questionText: q.texte,
                 input: valeur, expected: q.reponse, customMessage: q.explication
             });
         }
-        setTimeout(() => { if (this.isRunning) this.showNext(); }, 3200);
+        setTimeout(() => { if (this.isRunning && this.finie) this.showNext(); }, 3200);
     }
 
     cacherQuestion() {
         this.question = null;
         this.questionEl.classList.remove('tg-question--vue');
+        this.container.querySelector('.tg-wrap').classList.remove('tg-wrap--question');
         this.container.querySelector('[data-choix]').innerHTML = '';
     }
 
     showNext() { return this.poser(this.figureCourante + 1); }
 
-    note(html, ton) {
+    note(texte, ton) {
         if (!this.noteEl) return;
-        this.noteEl.innerHTML = html || '';
+        this.noteEl.innerHTML = afficherEnColonnes(texte || '');
         this.noteEl.className = 'tg-note' + (ton ? ` tg-note--${ton}` : '');
     }
 
@@ -671,6 +878,7 @@ class Tangram extends BaseGame {
     destroy() {
         if (this.surTouche) { document.removeEventListener('keydown', this.surTouche); this.surTouche = null; }
         if (this.demoGate) { this.demoGate.destroy(); this.demoGate = null; }
+        if (this.guet) { this.guet.disconnect(); this.guet = null; }
         super.destroy();
     }
 }
