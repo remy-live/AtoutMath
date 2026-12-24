@@ -69,7 +69,7 @@ const E49 = {
     phrase: 'Le pont est cassé ! Plie la rivière : les deux rives doivent se toucher.',
     dessin() {
         const { y1, y2 } = RIVE, m = (y1 + y2) / 2, X = (i) => 525 + (i - 2.5) * 156, z = 196, L = [...this.reponse].map((c, i) => [c, i]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]);
-        let s = ciel([[0, '#d6eefc'], [.2, '#f3fbff'], [1, '#f3fbff']]) + colline(300, 26, '#cfe8b4', 4) + rr(0, 330, 1050, y1 - 330, 0, '#cfe8b4') + rr(0, y1, 1050, y2 - y1, 0, '#8fd0e6') + rr(0, y2, 1050, 1485 - y2, 0, '#cfe8b4');
+        let s = ciel([[0, '#d6eefc'], [.2, '#f3fbff'], [1, '#f3fbff']]) + colline(300, 26, '#cfe8b4', 4) + rr(0, y1, 1050, y2 - y1, 0, '#8fd0e6') + rr(0, y2, 1050, 1485 - y2, 0, '#cfe8b4');
         s += suite(16, i => p(`M${20 + (i * 137) % 980} ${y1 + 34 + (i % 4) * 48}q13 -8 26 0t26 0`, 'none', '#5fb0cd', 4)).join('') + ico('evergreen-tree', 90, 400, 130) + ico('evergreen-tree', 960, 400, 130) + ico('ewe', 860, 420, 76) + ico('deciduous-tree', 110, 1110, 150) + ico('rabbit', 330, 1130, 96) + ico('deciduous-tree', 940, 1120, 150);
         // le haut des lettres sur une rive, le bas sur l'autre
         s += rogne(cadreD(0, 330, 1050, y1 - 330), L.map(([c, i]) => t(X(i), y1, c, z, '#5b3318', 800)).join('')) + rogne(cadreD(0, y2, 1050, 300), L.map(([c, i]) => t(X(i), y2, c, z, '#5b3318', 800)).join(''));

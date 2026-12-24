@@ -17643,3 +17643,17 @@ Mesuré :
 **Deux épreuves neuves**, vues tomber : tout reste très simple (âge, longueur de la phrase, mot) ; la souris est sur chaque page, et rien ne la recouvre. Les épreuves des énigmes muettes valent aussi pour ce cahier : elles y ont trouvé une page dont les lettres étaient dessinées dans l'ordre du mot.
 
 **Pas mesuré** : de vrais enfants, donc les âges et le temps qu'il faut ; une vraie imprimante.
+
+## 265. Des dessins en relief dans le cahier des petits — 24 décembre
+
+> « Améliore les graphismes de la partie enfant »
+
+**Les cinquante pages, sans changer une seule énigme.** Les dessins passent à la version en relief de la même famille (Fluent Emoji, licence MIT) : lumières, volumes, matières. Ce que j'avais tracé suit : les formes sont éclairées d'en haut et leur contour prend leur couleur au lieu du noir, le ciel a un vrai soleil, le parquet des lames, le papier peint un motif, l'herbe des touffes, les animaux une ombre à leurs pieds. Le ruban de la phrase, les pastilles et le cadenas sont refaits.
+
+**Où c'est écrit** : `tools/enigmes/outils-enfants.mjs` remplace les outils des grands pour ces pages seulement ; les cahiers des collégiens n'ont pas bougé. Les dessins sont peints une fois en images (`tools/enigmes/relief.mjs`, 106 dessins, 808 Ko).
+
+**Ce que la mesure a trouvé** : page 43, imprimée seule, les poids sous le cadenas sortaient vides ; leur dégradé était écrit sur la page suivante. Une épreuve neuve, vue tomber deux fois : chaque page porte ses couleurs et ses dessins.
+
+**Mesuré** : les cinquante pages regardées, la moitié aussi en noir et blanc ; une page s'affiche en moins d'une seconde ; le PDF passe de 4 à 10 Mo.
+
+**Pas mesuré** : de vrais enfants, une vraie imprimante.

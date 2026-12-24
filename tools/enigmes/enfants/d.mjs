@@ -6,7 +6,7 @@ const E16 = {
     n: 16, nom: 'Dans le pré', age: 6, dur: 1, maths: ['compter jusqu\'à 7'], teinte: '#3f7a2c', reponse: '7436', souris: [996, 1186, 46],
     phrase: 'Combien sont-ils dans le pré ?',
     dessin() {
-        let s = ciel([[0, '#d6eefc'], [.3, '#f1faff'], [1, '#f1faff']]) + colline(400, 26, '#cfe8b4', 4) + rr(0, 420, 1050, 1065, 0, '#cfe8b4') + ov(770, 965, 252, 142, '#a9dcee', '#5aa3bd', 6) + suite(5, i => p(`M${600 + i * 70} ${900 + (i % 3) * 66}q12 -7 24 0t24 0`, 'none', '#7cc0d8', 4)).join('') + suite(16, i => ico(['blossom', 'tulip'][i % 2], [60, 190, 400, 600, 640, 980, 330, 540, 200, 560, 60, 340, 880, 600, 960, 760][i], [740, 730, 640, 800, 700, 800, 700, 1010, 930, 1200, 1140, 930, 720, 1130, 1130, 760][i], 44)).join('');
+        let s = ciel([[0, '#d6eefc'], [.3, '#f1faff'], [1, '#f1faff']]) + colline(400, 26, '#cfe8b4', 4) + ov(770, 965, 252, 142, '#a9dcee', '#5aa3bd', 6) + suite(5, i => p(`M${600 + i * 70} ${900 + (i % 3) * 66}q12 -7 24 0t24 0`, 'none', '#7cc0d8', 4)).join('') + suite(16, i => ico(['blossom', 'tulip'][i % 2], [60, 190, 400, 600, 640, 980, 330, 540, 200, 560, 60, 340, 880, 600, 960, 760][i], [740, 730, 640, 800, 700, 800, 700, 1010, 930, 1200, 1140, 930, 720, 1130, 1130, 760][i], 44)).join('');
         s += Object.entries(PRE).map(([n, P]) => P.map(([x, y], i) => ico(n, x, y, TAILLE16[n], n === 'ewe' && i % 2 === 1) + rouge(ro(x + TAILLE16[n] * .36, y - TAILLE16[n] * .36, 17, '#fff', ROUGE, 3.5) + t(x + TAILLE16[n] * .36, y - TAILLE16[n] * .36 + 1, i + 1, 21, ROUGE, 800))).join('')).join('');
         return s + haut(this) + bas(this, { cote: 118, marque: (i, x, y) => ico(Object.keys(PRE)[i], x, y, 58) });
     },

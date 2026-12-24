@@ -46,7 +46,7 @@ const E43 = {
     n: 43, nom: 'Les balançoires', age: 8, dur: 3, maths: ['comparer des masses', 'ranger'], teinte: '#2b6f7a', reponse: 'PLUME', souris: [525, 1216, 42],
     phrase: 'Le plus gros paquet n\'est pas toujours le plus lourd !',
     dessin() {
-        let s = ciel([[0, '#d6eefc'], [.5, '#f3fbff'], [1, '#f3fbff']]) + colline(560, 20, '#d9edc2', 4) + rr(0, 640, 1050, 845, 0, '#cfe8b4');
+        let s = ciel([[0, '#d6eefc'], [.5, '#f3fbff'], [1, '#f3fbff']]) + colline(560, 20, '#cfe8b4', 4);
         s += PESEES.map(([a, b, d], i) => { const x = 270 + (i % 2) * 510, y = 560 + Math.floor(i / 2) * 520, inc = d ? 11 : -11, S = Math.sin(rad(inc)) * 180, C = Math.cos(rad(inc)) * 180; return ov(x, y + 8, 200, 24, '#b6db94') + poly([[x - 46, y], [x + 46, y], [x, y - 92]], '#d9572e', ENC, 5) + `<g transform="rotate(${inc} ${x} ${y - 100})">` + rr(x - 226, y - 110, 452, 20, 8, '#c98d4f', ENC, 5) + '</g>' + paquet(a, x - C * .92, y - 111 - S * .92, inc) + paquet(b, x + C * .92, y - 111 + S * .92, inc); }).join('');
         const poids = (x, y, k) => g(x, y, ro(0, -24, 13, 'none', ENC, 6) + poly([[-22, -14], [22, -14], [32, 26], [-32, 26]], '#5b6579', ENC, 4), k);
         return s + haut(this) + bas(this, { hm: 66, marque: (i, x, y) => poids(x, y + 3, .92 - i * .15) });

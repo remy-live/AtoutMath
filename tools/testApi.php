@@ -6270,7 +6270,13 @@ verifier('LA MANCHE 2 NE REMET ENSEMBLE AUCUNE PAIRE DE LA MANCHE 1',
     json_encode(array_map(fn ($d) => $prenomDe($d['a_id']) . '-' . $prenomDe($d['b_id']), $d2)));
 verifier('ET CELUI QUI ÉTAIT SEUL NE L\'EST PAS DEUX FOIS DE SUITE', $seul2 !== '' && $seul2 !== $seul1,
     $prenomDe($seul1) . ' puis ' . $prenomDe($seul2));
-$libre = $lg($jm[$deM[$d2[0]['a_id']]])['json']['adversaires'][0]['id'] ?? '';
+// PAS LE PREMIER VENU : les paires sont tirées au sort, et le premier camarade
+// proposé est parfois celui qui vient de battre l'élève en manche 1. Le verrou
+// de la revanche refuse alors (403), à raison, et l'épreuve tombait une fois
+// de temps en temps sur un serveur sain.
+$vueLibre = $lg($jm[$deM[$d2[0]['a_id']]])['json'];
+$verrous = array_map(fn ($r) => $r['adversaire']['id'], array_filter($vueLibre['revanches'] ?? [], fn ($r) => !$r['ouverte']));
+$libre = array_values(array_filter($vueLibre['adversaires'] ?? [], fn ($a) => !in_array($a['id'], $verrous, true)))[0]['id'] ?? '';
 verifier('LES DÉFIS LIBRES RESTENT POSSIBLES PENDANT LA MANCHE',
     $lg($jm[$deM[$d2[0]['a_id']]], ['action' => 'defier', 'adversaireId' => $libre])['code'] === 200);
 foreach ($d2 as $d) {

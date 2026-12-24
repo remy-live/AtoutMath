@@ -32,7 +32,7 @@ const E22 = {
     n: 22, nom: 'Les points à relier', age: 7, dur: 2, maths: ['compter jusqu\'à 25', 'dedans, dehors'], teinte: '#1f5f94', reponse: 'PINOCCHIO', souris: [80, 1222, 46],
     phrase: 'Relie les points, de 1 à 25. Qui est dans le ventre de la baleine ?',
     dessin() {
-        let s = ciel([[0, '#e2f3fd'], [1, '#e2f3fd']]) + colline(330, 12, '#c4e6f5', 5) + suite(30, i => p(`M${(i * 217) % 1000} ${390 + (i * 131) % 830}q14 -8 28 0t28 0`, 'none', '#a3d3e8', 4)).join('') + ico('sailboat', 250, 258, 140);
+        let s = ciel([[0, '#e2f3fd'], [1, '#e2f3fd']]) + colline(330, 12, '#c4e6f5', 5) + suite(5, i => poly([[90 + i * 210, 350], [170 + i * 210, 350], [60 + i * 190 - 60, 1290], [-120 + i * 190, 1290]], '#ffffff', '', 0, 'opacity=".13"')).join('') + suite(30, i => p(`M${(i * 217) % 1000} ${390 + (i * 131) % 830}q14 -8 28 0t28 0`, 'none', '#a3d3e8', 4)).join('') + ico('sailboat', 250, 258, 140);
         s += rouge(poly(DOS, '#ffffff66', ROUGE, 6)) + [...VENTRE, ...DEHORS].sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]).map(([L, x, y]) => t(x, y, L, 74, ENC, 800)).join('');
         s += DOS.map(([x, y], i) => { const [mx, my] = [560, 760], d = Math.hypot(x - mx, y - my), [dx, dy] = { 1: [8, -28], 7: [-8, -30], 8: [-26, -16], 9: [-32, 4], 10: [-32, 8], 11: [-6, 32], 12: [-4, -28], 13: [-4, 34], 14: [-28, -10], 15: [-30, -4], 16: [-32, 6], 17: [32, 4], 18: [0, -32] }[i] || [(x - mx) / d * 32, (y - my) / d * 32]; return ro(x, y, 9, ENC) + t(x + dx, y + dy, i + 1, 26, '#1f5f94', 800); }).join('');
         return s + haut(this) + bas(this, { cote: 78, gap: 12 });

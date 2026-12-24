@@ -9,7 +9,7 @@
 import { sansCommentaires } from './helpers.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { charger, dessiner, ROUGE } from '../tools/enigmes/outils.mjs';
 
 const MUETTES = await charger('muettes'), ENFANTS = await charger('enfants'), DECORS = await charger('pages'), SANS_CONSIGNE = [...MUETTES, ...ENFANTS], TOUTES = [...SANS_CONSIGNE, ...DECORS];
@@ -73,6 +73,14 @@ test('LA PETITE SOURIS SE CACHE SUR CHAQUE PAGE, et rien ne la recouvre', () => 
     }
 });
 
+test('CHAQUE PAGE DES PETITS PORTE SES COULEURS ET SES DESSINS : rien n\'est écrit sur la page d\'à côté', () => {
+    // les poids de la page 43 sortaient vides, imprimés seuls : leur dégradé était sur la page 44. Dans le cahier entier, rien ne se voyait.
+    for (const q of ENFANTS) for (const s of [dessiner(q), dessiner(q, true)]) {
+        const ids = new Set([...s.matchAll(/ id="([^"]+)"/g)].map(m => m[1])); for (const [, u] of s.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.has(u), `${nom(q)} : « ${u} » n'est pas sur la page`);
+        const I = [...s.matchAll(/href="file:\/\/([^"]+)"/g)].map(m => m[1]); assert.ok(I.length >= 2, nom(q)); for (const f of new Set(I)) assert.ok(existsSync(f), `${nom(q)} : il manque ${f.split('/').pop()} (node tools/enigmes/relief.mjs)`);
+    }
+});
+
 test('LE PROFESSEUR A DE QUOI AIDER : ce qui est caché, la solution, trois coups de pouce', () => {
     for (const q of MUETTES) { assert.ok(q.voir.length >= 2 && q.solution.length > 20, nom(q)); assert.equal(q.pouces.length, 3, nom(q)); }
     for (const q of DECORS) assert.ok(Array.isArray(q.solution) && q.solution.length >= 3, nom(q) + ' : trois étapes');
@@ -81,5 +89,5 @@ test('LE PROFESSEUR A DE QUOI AIDER : ce qui est caché, la solution, trois coup
 test('LES PAGES SE RELISENT SANS NAVIGATEUR, et leurs dessins sont au dépôt', () => {
     const src = sansCommentaires(readFileSync(new URL('../tools/enigmes/outils.mjs', import.meta.url), 'utf8'));
     assert.doesNotMatch(src, /playwright|\/home\/|\/tmp\//, 'outils.mjs doit tourner sur n\'importe quelle machine');
-    assert.match(readFileSync(new URL('../vendor/fluent-emoji/LICENCE.txt', import.meta.url), 'utf8'), /tools\/enigmes\/icones\.json/, 'la licence des dessins');
+    assert.match(readFileSync(new URL('../vendor/fluent-emoji/LICENCE.txt', import.meta.url), 'utf8'), /tools\/enigmes\/icones\.json[^]*tools\/enigmes\/relief\//, 'la licence des dessins');
 });

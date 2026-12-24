@@ -95,7 +95,8 @@ const taille = await page.evaluate(async ([src, octets, k, n]) => {
     const mod = await import(URL.createObjectURL(blob));
     mod.GlobalWorkerOptions.workerSrc = '';
     const doc = await mod.getDocument({
-        data: new Uint8Array(octets),
+        // en base 64, et non octet par octet : un PDF de dix mégaoctets mettait cinquante secondes à passer
+        data: Uint8Array.from(atob(octets), c => c.charCodeAt(0)),
         useWorkerFetch: false, isEvalSupported: false, useSystemFonts: false,
         standardFontDataUrl: '/polices-standard/'
     }).promise;
@@ -113,7 +114,7 @@ const taille = await page.evaluate(async ([src, octets, k, n]) => {
     ctx.fillRect(0, 0, c.width, c.height);
     await p.render({ canvasContext: ctx, viewport: vue }).promise;
     return { w: c.width, h: c.height, pages: doc.numPages };
-}, [lib, [...pdf], echelle, Number(numero)]);
+}, [lib, pdf.toString('base64'), echelle, Number(numero)]);
 
 if (taille.erreur) {
     console.error(taille.erreur);
