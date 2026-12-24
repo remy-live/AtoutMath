@@ -17611,3 +17611,17 @@ Mesuré :
 **Le fabricant est au dépôt** : `node tools/enigmes/papier-muettes.mjs` et `papier-decors.mjs`. Rien ne change dans le logiciel.
 
 **Pas mesuré** : de vrais élèves, le temps qu'il leur faut, une vraie imprimante.
+
+## 263. Quarante énigmes muettes, de plus en plus dures — 24 décembre
+
+> « Refais moi 40 énigmes muettes c est fantastique et de plus en plus dur avec les solutions »
+
+**Quarante pages, numérotées de 11 à 50**, huit par niveau, de une à cinq étoiles. Toujours une phrase, un dessin, un cadenas. Chacune a son idée : le braille d'une boîte à œufs, une gueule de renard qui se plie, un mot étiré qui se lit la page à ras, le cadran solaire, la multiplication de Venise, le code génétique, les huit dames sous forme de chats jaloux. **La cinquantième se fait en dernier** : ses clés sont sur huit pages d'avant.
+
+**Le livret** : le tableau des quarante avec leurs étoiles, « à savoir », un choix par thème, puis deux énigmes par page, corrigées en rouge, avec ce qui est caché, la solution et trois coups de pouce.
+
+**Mesuré** : chaque page se résout à partir de ce qui est dessiné. Des lecteurs qui n'avaient que l'image les ont toutes trouvées, et leurs critiques ont fait reprendre vingt-huit pages. Trois vraies erreurs sont sorties ainsi, que le solveur ne pouvait pas voir : deux chats contents qui se voyaient en diagonale ; deux planches à six cases pour un cadenas de six chiffres ; une goutte d'eau sur un axe qui faisait lire « quantité » là où il fallait lire « hauteur ». Les quarante ont été regardées en noir et blanc.
+
+**Une épreuve neuve**, vue tomber : de la page 11 à la page 50, les étoiles ne redescendent jamais.
+
+**Pas mesuré** : de vrais élèves, donc le niveau réel des étoiles ; une vraie imprimante.

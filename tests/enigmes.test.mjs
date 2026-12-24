@@ -1,8 +1,9 @@
-// LES ÉNIGMES SUR PAPIER — remarque 262.
+// LES ÉNIGMES SUR PAPIER — remarques 262 et 263.
 //
 // RÉMY : « peux tu en refaire où il n'y a pas de texte, où juste une phrase d'introduction et on cherche les éléments, Le but
 // par exemple, si tu fais du morse c'est d'avoir les infos disponibles sur la pages ». Une page imprimée ne se corrige plus :
 // ici on garde ce qui la rendrait impossible à jouer, ou qui la donnerait. Aucun navigateur : le dessin est du texte.
+// Puis : « Refais moi 40 énigmes muettes c est fantastique et de plus en plus dur avec les solutions ».
 
 import { sansCommentaires } from './helpers.mjs';
 import { test } from 'node:test';
@@ -22,7 +23,7 @@ const enRouge = (s) => (s.match(new RegExp(`<text[^>]*fill="${ROUGE}"`, 'g')) ||
 const lettresSeules = (s) => s.replace(/[^\p{L}]/gu, '');
 
 test('CHAQUE PAGE SE RÉSOUT : le solveur lit le dessin et trouve la réponse du cadenas', () => {
-    assert.ok(MUETTES.length >= 10 && DECORS.length >= 26, `${MUETTES.length} énigmes, ${DECORS.length} jeux`);
+    assert.ok(MUETTES.length >= 50 && DECORS.length >= 26, `${MUETTES.length} énigmes, ${DECORS.length} jeux`);
     for (const q of TOUTES) assert.equal(q.verifier(), q.reponse, nom(q));
     for (const L of [MUETTES, DECORS]) assert.deepEqual(L.map(q => q.n), L.map((_, i) => i + 1), 'numérotées de 1 en 1');
     assert.equal(new Set(TOUTES.map(q => q.reponse)).size, TOUTES.length, 'deux pages ont la même réponse : la première souffle la seconde');
@@ -37,8 +38,9 @@ test('RIEN D\'ILLISIBLE NE S\'IMPRIME : ni « undefined », ni « NaN », et la 
 });
 
 test('UNE ÉNIGME MUETTE N\'A QUE SA PHRASE : aucun autre mot sur la page', () => {
+    const TOUCHE = /^(ABC|DEF|GHI|JKL|MNO|PQRS|TUV|WXYZ)$/; // ce qui est gravé sur les touches d'un vieux téléphone n'est pas un mot
     for (const q of MUETTES) {
-        const T = textes(dessiner(q)), mots = T.filter(x => lettresSeules(x).length > 2).join(' ');
+        const T = textes(dessiner(q)), mots = T.filter(x => lettresSeules(x).length > 2 && !TOUCHE.test(x)).join(' ');
         assert.equal(mots, q.phrase.replace(/[~\s]+/g, ' '), nom(q)); assert.ok(q.phrase.length <= 130, nom(q) + ' : une phrase, pas une consigne');
     }
 });
@@ -48,6 +50,11 @@ test('LA FEUILLE DE L\'ÉLÈVE NE DONNE PAS LA RÉPONSE, et la phrase non plus',
     const AU_CHOIX = ['VIE', 'MAGICIEN'];
     for (const q of TOUTES) if (!AU_CHOIX.includes(q.reponse)) { assert.ok(!seLit(textes(dessiner(q)), q.reponse), nom(q) + ' : la réponse est écrite'); if (/^\p{L}+$/u.test(q.reponse)) assert.ok(seLit(textes(dessiner(q, true)), q.reponse), nom(q) + ' : la solution ne la montre pas'); }
     for (const q of MUETTES) for (const p of q.pouces) assert.ok(!seLit([p], q.reponse), nom(q) + ' : un coup de pouce dit la réponse');
+});
+
+test('DE PLUS EN PLUS DUR : de la page 11 à la page 50, les étoiles ne redescendent jamais', () => {
+    for (const q of MUETTES) assert.ok(q.dur >= 1 && q.dur <= 5, nom(q)); const D = MUETTES.filter(q => q.n > 10).map(q => q.dur);
+    assert.deepEqual(D, [...D].sort()); for (const k of [1, 2, 3, 4, 5]) assert.equal(D.filter(d => d === k).length, 8, `huit énigmes à ${k} étoile(s)`);
 });
 
 test('LE PROFESSEUR A DE QUOI AIDER : ce qui est caché, la solution, trois coups de pouce', () => {

@@ -4,10 +4,10 @@ import { ABC, ENC, cable, ciel, colline, degrade, etat, etoile, etoiles, fil, fl
 const FEN = [['ABCDEFGHI', 0], ['JKLMNOPQR', 1]], CROIX = [['STUV', 0], ['WXYZ', 1]]; // STUV : haut, droite, bas, gauche
 const barres = (L) => { for (const [q, c] of FEN) { const i = q.indexOf(L); if (i >= 0) { const x = i % 3, y = Math.floor(i / 3); return { f: 'grille', h: y > 0, b: y < 2, g: x > 0, d: x < 2, clou: c }; } } for (const [q, c] of CROIX) { const i = q.indexOf(L); if (i >= 0) return { f: 'croix', i, clou: c }; } };
 const FER = '#14161f', OR = '#ffd34d';
-const forge = (L, x, y, a, e = 10, c = FER) => { const B = barres(L); let s = ''; if (B.f === 'grille') s += (B.h ? li(x - a, y - a, x + a, y - a, c, e) : '') + (B.b ? li(x - a, y + a, x + a, y + a, c, e) : '') + (B.g ? li(x - a, y - a, x - a, y + a, c, e) : '') + (B.d ? li(x + a, y - a, x + a, y + a, c, e) : ''); else { const o = [[0, a * .8], [-a * .8, 0], [0, -a * .8], [a * .8, 0]][B.i], v = [[-a, -a * .8], [a * .8, -a], [a, a * .8], [-a * .8, a]][B.i], w = [[a, -a * .8], [a * .8, a], [-a, a * .8], [-a * .8, -a]][B.i]; s += p(`M${x + v[0]} ${y + v[1]}L${x + o[0]} ${y + o[1]}L${x + w[0]} ${y + w[1]}`, 'none', c, e); } return s + (B.clou ? ro(x + (B.f === 'croix' ? [0, a * .3, 0, -a * .3][B.i] : 0), y + (B.f === 'croix' ? [-a * .3, 0, a * .3, 0][B.i] : 0), a * .24, OR, FER, 3) : ''); };
+export const forge = (L, x, y, a, e = 10, c = FER) => { const B = barres(L); let s = ''; if (B.f === 'grille') s += (B.h ? li(x - a, y - a, x + a, y - a, c, e) : '') + (B.b ? li(x - a, y + a, x + a, y + a, c, e) : '') + (B.g ? li(x - a, y - a, x - a, y + a, c, e) : '') + (B.d ? li(x + a, y - a, x + a, y + a, c, e) : ''); else { const o = [[0, a * .8], [-a * .8, 0], [0, -a * .8], [a * .8, 0]][B.i], v = [[-a, -a * .8], [a * .8, -a], [a, a * .8], [-a * .8, a]][B.i], w = [[a, -a * .8], [a * .8, a], [-a, a * .8], [-a * .8, -a]][B.i]; s += p(`M${x + v[0]} ${y + v[1]}L${x + o[0]} ${y + o[1]}L${x + w[0]} ${y + w[1]}`, 'none', c, e); } return s + (B.clou ? ro(x + (B.f === 'croix' ? [0, a * .3, 0, -a * .3][B.i] : 0), y + (B.f === 'croix' ? [-a * .3, 0, a * .3, 0][B.i] : 0), a * .24, OR, FER, 3) : ''); };
 const FANT = 'VAMPIRE', citrouille = (x, y, z) => ico('jack-o-lantern', x, y, z);
 const M6 = {
-    n: 6, nom: 'Le manoir', niveau: 6, maths: ['reconnaître une figure', 'côtés communs'], teinte: '#4b2a63', reponse: FANT,
+    n: 6, nom: 'Le manoir', niveau: 6, dur: 1, maths: ['reconnaître une figure', 'côtés communs'], teinte: '#4b2a63', reponse: FANT,
     phrase: 'Le forgeron du manoir n\'a jamais écrit une seule lettre sur sa grille : il les a toutes forgées.',
     dessin() {
         let s = ciel([[0, '#120f2b'], [.6, '#3a2457'], [1, '#7a3d5e']]) + etoiles(90, 0, 130, 1050, 700, 14) + lune(890, 250, 74) + ico('bat', 780, 210, 78) + ico('bat', 130, 260, 60, true) + ico('bat', 250, 190, 44) + colline(930, 26, '#1d1533', 9);
@@ -43,7 +43,7 @@ const tourne = (x, y, r, s, c = ENC, e = 5) => { const P = (a) => [r * Math.cos(
 const vis = (x, y, k = 1) => g(x, y, ro(0, 0, 8.5, '#c9ced8', ENC, 2) + li(-5, 3, 5, -3, ENC, 2.4), k);
 const TIC = 'TICTAC', AUTRES = 'ROUELS', SENS = [-1, 1, 1, -1, 1, -1]; // −1 : à l'envers d'une montre
 const M7 = {
-    n: 7, nom: 'L\'atelier de l\'horloger', niveau: 5, maths: ['sens de rotation', 'raisonner de proche en proche'], teinte: '#7a4a14', reponse: TIC,
+    n: 7, nom: 'L\'atelier de l\'horloger', niveau: 5, dur: 2, maths: ['sens de rotation', 'raisonner de proche en proche'], teinte: '#7a4a14', reponse: TIC,
     phrase: 'Un seul tour de manivelle, et tout l\'atelier de l\'horloger se met à parler.',
     dessin() {
         let s = rr(0, 0, 1050, 1485, 0, '#d9c19a') + suite(14, i => rr(i * 78, 0, 74, 1080, 0, i % 2 ? '#d3b98f' : '#dcc6a1')).join('') + rr(0, 1072, 1050, 413, 0, '#8a5a34') + rr(0, 1064, 1050, 22, 0, '#6b4423', ENC, 2.5) + suite(6, i => p(`M0 ${1120 + i * 62}q260 -14 520 4t530 -4`, 'none', '#7b4e2b', 3)).join('');

@@ -1,12 +1,12 @@
 import { ABC, ENC, cable, ciel, colline, degrade, etat, etoile, etoiles, fil, fleche, flocons, frac, g, halo, hasard, ico, li, lune, maison, melange, n1, nb, nuage, ov, p, papierPeint, parquet, phrase, pince, poli, poly, rad, rangee, ro, rogne, rouge, rr, sapin, secteur, serrure, signe, soleil, suite, t, ROUGE } from '../outils.mjs';
 
 // ─── M8. LES CORDES DES INCAS — la numération de position, en nœuds ─────────
-const PIERRES8 = [['A', 231], ['O', 40], ['T', 103], ['N', 104], ['C', 213], ['E', 4], ['L', 140], ['D', 31], ['S', 13], ['R', 130], ['I', 14], ['U', 312]], COND = 'CONDOR', val8 = (L) => PIERRES8.find(q => q[0] === L)[1];
+export const PIERRES8 = [['A', 231], ['O', 40], ['T', 103], ['N', 104], ['C', 213], ['E', 4], ['L', 140], ['D', 31], ['S', 13], ['R', 130], ['I', 14], ['U', 312]], COND = 'CONDOR', val8 = (L) => PIERRES8.find(q => q[0] === L)[1];
 const chiffres = (n) => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
 /** Une corde : trois étages de nœuds, à la même hauteur pour toutes ; le bas compte les unités. */
-const corde = (n, x, y, H, c, k = 1, etages = 3) => { const C = chiffres(n).slice(3 - etages), h = H / etages; return p(`M${x} ${y}q5 ${n1(H / 3)} -2 ${n1(H / 2)}t2 ${n1(H / 2 + 14)}`, 'none', ENC, 9 * k) + p(`M${x} ${y}q5 ${n1(H / 3)} -2 ${n1(H / 2)}t2 ${n1(H / 2 + 14)}`, 'none', c, 5.5 * k) + suite(3, i => li(x - 6 + i * 6, y + H + 12, x - 10 + i * 10, y + H + 28, c, 3)).join('') + C.map((v, j) => suite(v, i => { const Y = y + h * (j + .5) + (i - (v - 1) / 2) * 19 * k + 6; return ov(x, Y, 13 * k, 8.5 * k, c, ENC, 2.4) + li(x - 7 * k, Y - 3 * k, x + 7 * k, Y + 3 * k, ENC, 2); }).join('')).join(''); };
+export const corde = (n, x, y, H, c, k = 1, etages = 3) => { const C = chiffres(n).slice(3 - etages), h = H / etages; return p(`M${x} ${y}q5 ${n1(H / 3)} -2 ${n1(H / 2)}t2 ${n1(H / 2 + 14)}`, 'none', ENC, 9 * k) + p(`M${x} ${y}q5 ${n1(H / 3)} -2 ${n1(H / 2)}t2 ${n1(H / 2 + 14)}`, 'none', c, 5.5 * k) + suite(3, i => li(x - 6 + i * 6, y + H + 12, x - 10 + i * 10, y + H + 28, c, 3)).join('') + C.map((v, j) => suite(v, i => { const Y = y + h * (j + .5) + (i - (v - 1) / 2) * 19 * k + 6; return ov(x, Y, 13 * k, 8.5 * k, c, ENC, 2.4) + li(x - 7 * k, Y - 3 * k, x + 7 * k, Y + 3 * k, ENC, 2); }).join('')).join(''); };
 const M8 = {
-    n: 8, nom: 'Les cordes des Incas', niveau: 6, maths: ['numération de position', 'le rôle du zéro'], teinte: '#8a4b12', reponse: COND,
+    n: 8, nom: 'Les cordes des Incas', niveau: 6, dur: 2, maths: ['numération de position', 'le rôle du zéro'], teinte: '#8a4b12', reponse: COND,
     phrase: 'Les Incas n\'écrivaient pas leurs nombres : ils les nouaient.',
     dessin() {
         let s = ciel([[0, '#7cc3ea'], [.35, '#d3edf8'], [.5, '#e8f3e0'], [1, '#c9b48a']]) + soleil(930, 190, 40) + nuage(150, 176, .7);
@@ -35,7 +35,7 @@ const MOB = [[['soleil', 'etoile', 'nuage'], [['nuage', 'nuage', 'nuage'], ['eto
 const jouet = (n, x, y, r = 30) => ({ soleil: () => suite(8, i => poly([[x + (r + 12) * Math.cos(i * Math.PI / 4), y + (r + 12) * Math.sin(i * Math.PI / 4)], [x + r * .95 * Math.cos(i * Math.PI / 4 + .28), y + r * .95 * Math.sin(i * Math.PI / 4 + .28)], [x + r * .95 * Math.cos(i * Math.PI / 4 - .28), y + r * .95 * Math.sin(i * Math.PI / 4 - .28)]], '#f28a2e', ENC, 2)).join('') + ro(x, y, r * .86, '#ffd34d', ENC, 2.8), lune: () => p(`M${n1(x + r * .3)} ${n1(y - r)}A${r} ${r} 0 1 0 ${n1(x + r)} ${n1(y + r * .42)}A${n1(r * .82)} ${n1(r * .82)} 0 0 1 ${n1(x + r * .3)} ${n1(y - r)}Z`, '#cfe0ff', ENC, 2.8), etoile: () => p(etoile(x, y + 2, r * 1.12, r * .5), '#ff8fa3', ENC, 2.8), nuage: () => p(`M${n1(x - r * 1.05)} ${n1(y + r * .55)}a${n1(r * .5)} ${n1(r * .5)} 0 0 1 ${n1(r * .1)} ${n1(-r * .98)}a${n1(r * .72)} ${n1(r * .72)} 0 0 1 ${n1(r * 1.3)} ${n1(-r * .16)}a${n1(r * .55)} ${n1(r * .55)} 0 0 1 ${n1(r * .62)} ${n1(r * 1.14)}Z`, '#ffffff', ENC, 2.8), coeur: () => p(`M${x} ${n1(y + r * .95)}C${n1(x - r * 2)} ${n1(y - r * .3)} ${n1(x - r * .8)} ${n1(y - r * 1.5)} ${x} ${n1(y - r * .35)}C${n1(x + r * .8)} ${n1(y - r * 1.5)} ${n1(x + r * 2)} ${n1(y - r * .3)} ${x} ${n1(y + r * .95)}Z`, '#e4483a', ENC, 2.8) })[n]();
 const ORDRE9 = ['lune', 'nuage', 'soleil', 'etoile', 'coeur'];
 const M9 = {
-    n: 9, nom: 'Le mobile du bébé', niveau: 4, maths: ['équations', 'partager une masse en deux'], teinte: '#2f5f8f', reponse: ORDRE9.map(q => VAL9[q]).join(''),
+    n: 9, nom: 'Le mobile du bébé', niveau: 4, dur: 3, maths: ['équations', 'partager une masse en deux'], teinte: '#2f5f8f', reponse: ORDRE9.map(q => VAL9[q]).join(''),
     phrase: 'Dans la chambre du bébé, rien ne penche : chaque barre du mobile est en parfait équilibre.',
     dessin() {
         let s = papierPeint('#e6eefb', '#dbe6f8', 1130, 70) + suite(40, i => p(etoile((i * 137) % 1050, 140 + (i * 211) % 960, 8, 3.4), '#c4d6f2', '')).join('') + rr(0, 1110, 1050, 375, 0, '#d9b98a') + rr(0, 1098, 1050, 18, 0, '#fff', '#b7c4d9', 2);

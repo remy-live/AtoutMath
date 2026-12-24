@@ -18,7 +18,7 @@ const quart = (T, x, y, a, f = '#eaf4ff', trou = '#8a5a34') => g(x, y, rr(0, -a,
 const ouvert = (T, x, y, a, trou, f = '#ffffff') => g(x, y, rr(-a, -a, 2 * a, 2 * a, 0, f, ENC, 2.5) + T.map(q => [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([sx, sy]) => poly(q.map(([u, v]) => [sx * u * a, sy * v * a]), trou, trou, 1.5)).join('')).join('') + li(0, -a, 0, a, '#9cc3ee', 2, 'stroke-dasharray="5 6"') + li(-a, 0, a, 0, '#9cc3ee', 2, 'stroke-dasharray="5 6"'));
 const bouton = (x, y) => ro(x, y, 7.5, '#e4483a', ENC, 1.8) + ro(x - 2, y - 2, 1.4, '#fff') + ro(x + 2.4, y + 1.6, 1.4, '#fff');
 const M4 = {
-    n: 4, nom: 'Les flocons pliés', niveau: 6, maths: ['symétrie axiale', 'plier, découper'], teinte: '#1f5f8b', reponse: 'RIDEAU',
+    n: 4, nom: 'Les flocons pliés', niveau: 6, dur: 2, maths: ['symétrie axiale', 'plier, découper'], teinte: '#1f5f8b', reponse: 'RIDEAU',
     phrase: 'Six papiers pliés, quelques coups de ciseaux, et la fenêtre de grand-mère s\'est décorée toute seule.',
     dessin() {
         let s = papierPeint('#e9d3b4', '#e3caa7', 1000, 76) + rr(0, 960, 1050, 525, 0, '#9c6a3c');
@@ -47,12 +47,12 @@ const M4 = {
 };
 
 // ─── M5. LE CHÂTEAU AUX BOUGIES ─────────────────────────────────────────────
-const GRILLE = ['ABCDE', 'FGHIJ', 'KLMNO', 'PQRST', 'UVXYZ']; // vingt-cinq cases : sans le W
+export const GRILLE = ['ABCDE', 'FGHIJ', 'KLMNO', 'PQRST', 'UVXYZ']; // vingt-cinq cases : sans le W
 const DON = 'FESTIN', ou = (L) => { const j = GRILLE.findIndex(q => q.includes(L)); return [GRILLE[j].indexOf(L) + 1, j + 1]; };
-const bougie = (x, y, k = 1) => g(x, y, halo(0, -26, 26, '#ffd34d', .8) + rr(-6, -16, 12, 34, 2, '#fff7e0', ENC, 2) + p('M0 -40q9 12 0 20q-9 -8 0 -20z', '#ffb02e', ENC, 1.8), k), torche = (x, y, k = 1) => g(x, y, halo(0, -22, 30, '#ff8a3d', .8) + p('M-5 20L-9 -8H9L5 20Z', '#7a4b22', ENC, 2) + p('M0 -44q17 16 10 32q-10 8 -20 0q-7 -16 10 -32z', '#ff6a2c', ENC, 1.8) + p('M0 -28q7 8 3 16h-7q-3 -8 4 -16z', '#ffd34d', ''), k);
+export const bougie = (x, y, k = 1) => g(x, y, halo(0, -26, 26, '#ffd34d', .8) + rr(-6, -16, 12, 34, 2, '#fff7e0', ENC, 2) + p('M0 -40q9 12 0 20q-9 -8 0 -20z', '#ffb02e', ENC, 1.8), k), torche = (x, y, k = 1) => g(x, y, halo(0, -22, 30, '#ff8a3d', .8) + p('M-5 20L-9 -8H9L5 20Z', '#7a4b22', ENC, 2) + p('M0 -44q17 16 10 32q-10 8 -20 0q-7 -16 10 -32z', '#ff6a2c', ENC, 1.8) + p('M0 -28q7 8 3 16h-7q-3 -8 4 -16z', '#ffd34d', ''), k);
 const bouclier = (x, y, k = 1) => g(x, y, p('M-9 -10H9V1Q9 9 0 13Q-9 9 -9 1Z', '#3f7fe0', ENC, 2) + li(0, -9, 0, 11, '#fff', 2.5) + li(-8, -1, 8, -1, '#fff', 2.5), k);
 const M5 = {
-    n: 5, nom: 'Le château aux bougies', niveau: 6, maths: ['repérage dans un tableau'], teinte: '#6a2436', reponse: DON,
+    n: 5, nom: 'Le château aux bougies', niveau: 6, dur: 1, maths: ['repérage dans un tableau'], teinte: '#6a2436', reponse: DON,
     phrase: 'Au château, une bonne nouvelle passe de fenêtre en fenêtre : on allume des bougies et des torches.',
     dessin() {
         let s = rr(0, 0, 1050, 1485, 0, '#565066') + suite(20, j => suite(9, i => rr(i * 132 - (j % 2 ? 66 : 0), j * 76, 128, 72, 4, ['#5d576e', '#524c61', '#665f78'][(i * 5 + j * 3) % 3])).join('')).join('');

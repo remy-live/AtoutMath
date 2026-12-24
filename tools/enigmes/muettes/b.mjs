@@ -4,7 +4,7 @@ import { ABC, ENC, cable, ciel, colline, degrade, etat, etoile, etoiles, fil, fl
 // Vraie : sur le rayon, le HAUT veut dire « vers le soleil » ; l'angle de la danse est celui du vol, sa longueur la distance.
 const DANSES = [['N', 30, 3], ['E', 90, 1], ['C', 150, 2], ['T', 210, 3], ['A', 270, 2], ['R', 330, 1]], SOLEIL = 90, LEURRE = 'SOIUML', CERCLE = [['P', 120, 1], ['G', 180, 3], ['H', 240, 1], ['D', 300, 2], ['V', 0, 3], ['B', 60, 2]];
 const M2 = {
-    n: 2, nom: 'La danse des abeilles', niveau: 5, maths: ['angles', 'se repérer par un angle et une distance'], teinte: '#b06a00', reponse: 'NECTAR',
+    n: 2, nom: 'La danse des abeilles', niveau: 5, dur: 3, maths: ['angles', 'se repérer par un angle et une distance'], teinte: '#b06a00', reponse: 'NECTAR',
     phrase: 'De retour à la ruche, chaque abeille danse pour dire à ses sœurs où elle a trouvé sa fleur.',
     dessin() {
         const cx = 420, cy = 530, R = [136, 226, 314], P = (a, r) => [cx + R[r - 1] * Math.sin(rad(a)), cy - R[r - 1] * Math.cos(rad(a))];

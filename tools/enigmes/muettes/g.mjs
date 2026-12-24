@@ -6,7 +6,7 @@ const DESSIN = ['.XX....XX.', '.XXX..XXX.', '.XXX..XXX.', '..XX..XX..', '..XXXXX
 const K10 = clefs(lire(DESSIN)), KC = clefs(lire(COEUR)), KL = clefs(lire(LOGIS));
 const etiquettes = (K, x, y, k, z, f = '#fffaf0', b = '#8a5a2b') => K.V.map((L, i) => { const h = L.length * z * 1.12 + 8; return rr(x + i * k + 3, y - h - 6, k - 6, h, 5, f, b, 2) + L.map((v, j) => t(x + (i + .5) * k, y - h - 6 + 4 + (j + .5) * z * 1.12, v, z, ENC, 800)).join(''); }).join('') + K.H.map((L, j) => { const w = L.length * z * 1.05 + 10; return rr(x - w - 6, y + j * k + 3, w, k - 6, 5, f, b, 2) + L.map((v, i) => t(x - w - 6 + 5 + (i + .5) * z * 1.05, y + (j + .5) * k, v, z, ENC, 800)).join(''); }).join('');
 const M10 = {
-    n: 10, nom: 'Le métier à tisser', niveau: 6, maths: ['dénombrer', 'raisonner par élimination'], teinte: '#8f2f4f', reponse: 'LAPIN',
+    n: 10, nom: 'Le métier à tisser', niveau: 6, dur: 2, maths: ['dénombrer', 'raisonner par élimination'], teinte: '#8f2f4f', reponse: 'LAPIN',
     phrase: 'Grand-mère n\'a pas fini son ouvrage ; les étiquettes du métier savent déjà quel animal s\'y cache.',
     dessin() {
         let s = papierPeint('#e3d5ea', '#d9c9e2', 1240, 64) + rr(0, 1230, 1050, 255, 0, '#a9784a') + rr(0, 1218, 1050, 18, 0, '#fff', '#c3b0cf', 2);

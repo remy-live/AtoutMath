@@ -1,11 +1,11 @@
 import { ABC, ENC, cable, ciel, colline, degrade, etat, etoile, etoiles, fil, fleche, g, halo, hasard, ico, li, lune, maison, melange, n1, nuage, ov, p, phrase, poli, poly, rad, rangee, ro, rogne, rouge, rr, sapin, secteur, serrure, signe, soleil, suite, t, ROUGE } from '../outils.mjs';
 
 // ─── M1. LE VIEUX CHÊNE — le morse, et son arbre pour clé ───────────────────
-const MORSE = { E: '.', T: '-', I: '..', A: '.-', N: '-.', M: '--', S: '...', U: '..-', R: '.-.', W: '.--', D: '-..', K: '-.-', G: '--.', O: '---' };
+export const MORSE = { E: '.', T: '-', I: '..', A: '.-', N: '-.', M: '--', S: '...', U: '..-', R: '.-.', W: '.--', D: '-..', K: '-.-', G: '--.', O: '---' };
 const MAIS = [['A', 3], ['N', 1], ['E', 5], ['U', 2], ['G', 4]]; // de gauche à droite : la lettre, et les fleurs devant la porte
 const fleur = (x, y, z = 24) => ico('tulip', x, y, z);
 const M1 = {
-    n: 1, nom: 'Le vieux chêne', niveau: 6, maths: ['arbre', 'code à deux signes'], teinte: '#2d4a7a', reponse: 'NUAGE',
+    n: 1, nom: 'Le vieux chêne', niveau: 6, dur: 1, maths: ['arbre', 'code à deux signes'], teinte: '#2d4a7a', reponse: 'NUAGE',
     phrase: 'Ce soir, les cinq maisons du village bavardent par leurs fenêtres, et seul le vieux chêne les comprend.',
     dessin() {
         let s = ciel([[0, '#0c1636'], [.6, '#23386b'], [1, '#3d5a8f']]) + etoiles(90, 0, 130, 1050, 700, 31) + halo(150, 250, 190, '#fff4c9', .75) + ro(150, 250, 62, '#fff4c9') + nuage(140, 268, 1.75, '#5a6a8c', 1) + nuage(230, 300, 1.2, '#4a5a7c', 1) + nuage(60, 306, 1.1, '#516184', 1) + colline(985, 16, '#1c3a34', 3) + colline(1050, 10, '#244a3f', 8);

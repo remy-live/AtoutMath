@@ -14,7 +14,7 @@ const CLICHES = [['I', 'S'], ['M', 'E'], ['A', 'N'], ['G', 'O'], ['E', 'haut']];
 const MUR3 = [['G', vue('O')], ['T', miroir(vue('S'))], ['E', 'haut'], ['M', vue('E')], ['R', miroir(vue('N'))], ['I', vue('S')], ['A', vue('N')], ['S', 'haut-miroir']];
 const pigeon = (x, y, z = 26) => ico('blackbird', x, y, z);
 const M3 = {
-    n: 3, nom: 'Les photographes', niveau: 5, maths: ['vues d\'un solide', 'se repérer dans l\'espace'], teinte: '#4a3f8c', reponse: 'IMAGE',
+    n: 3, nom: 'Les photographes', niveau: 5, dur: 3, maths: ['vues d\'un solide', 'se repérer dans l\'espace'], teinte: '#4a3f8c', reponse: 'IMAGE',
     phrase: 'Cinq photographes, une seule petite ville… et le vent a mélangé leurs photos sur le fil.',
     dessin() {
         let s = ciel([[0, '#8fd0f5'], [.5, '#dff2fb'], [1, '#e8f4dc']]) + nuage(120, 170, .9) + nuage(900, 160, .8) + rr(0, 450, 1050, 1035, 0, '#cfe3b4') + p('M0 450H1050V490Q525 450 0 494Z', '#bcd79c', '');
