@@ -17625,3 +17625,21 @@ Mesuré :
 **Une épreuve neuve**, vue tomber : de la page 11 à la page 50, les étoiles ne redescendent jamais.
 
 **Pas mesuré** : de vrais élèves, donc le niveau réel des étoiles ; une vraie imprimante.
+
+## 264. Cinquante énigmes très simples, pour des enfants — 24 décembre
+
+> « Tu peux m en faire encore d autres mais des très simples pour enfants tu m en fait 50 »
+
+**Un cahier à part**, numéroté de 1 à 50 : `tools/enigmes/enfants/`, et `node tools/enigmes/papier-enfants.mjs`. Toujours une phrase, un dessin, un cadenas ; mais **un seul truc à trouver par page**, des mots courts sans accent, de grands dessins sur fond clair. Des poupées à ranger, un train à lire depuis sa locomotive, des ficelles emmêlées, des ombres, une pendule, un labyrinthe, un crocodile qui mange du côté du plus grand nombre, un petit sudoku de bêtes.
+
+**Trois âges** : 1 à 20 dès 6 ans, 21 à 35 dès 7 ans, 36 à 50 dès 8 ans. L'âge ne redescend jamais.
+
+**Une petite souris se cache sur chacune des cinquante pages.** Elle ne sert pas à l'énigme : c'est un jeu en plus, pour ceux qui ont fini. Et c'est elle, la réponse de la page 48.
+
+**Le livret** : le tableau des réponses, « à savoir », un choix par thème, puis trois énigmes par page, corrigées en rouge, avec ce qu'il faut voir, la solution et deux coups de pouce.
+
+**Mesuré** : chaque page se résout à partir de ce qui est dessiné. Deux lecteurs qui n'avaient que l'image ont trouvé quarante-huit pages sans hésiter, et leurs critiques en ont fait reprendre vingt-trois. Dix de ces pages ont été relues par un troisième : dix trouvées, sans hésiter. La remarque la plus utile : page 2, les petits wagons dessinés sous le cadenas étaient décalés d'un cran. Le solveur trouvait la bonne réponse, parce qu'il ne regarde pas sous les cases ; l'enfant, si. Les cinquante ont été regardées en noir et blanc.
+
+**Deux épreuves neuves**, vues tomber : tout reste très simple (âge, longueur de la phrase, mot) ; la souris est sur chaque page, et rien ne la recouvre. Les épreuves des énigmes muettes valent aussi pour ce cahier : elles y ont trouvé une page dont les lettres étaient dessinées dans l'ordre du mot.
+
+**Pas mesuré** : de vrais enfants, donc les âges et le temps qu'il faut ; une vraie imprimante.

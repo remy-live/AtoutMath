@@ -4,8 +4,9 @@
 // puis : « peux tu en refaire où il n'y a pas de texte, où juste une phrase d'introduction et on cherche les éléments ».
 //
 //     node tools/enigmes/papier-muettes.mjs     les énigmes sans consigne (muettes/) : un PDF pour les élèves, un pour le professeur
+//     node tools/enigmes/papier-enfants.mjs     les énigmes des petits (enfants/) : les deux PDF
 //     node tools/enigmes/papier-decors.mjs      les jeux en trois étapes (pages/) : les deux PDF
-//     node tools/enigmes/rendre.mjs [--muettes] [--c] [--gris] n…   une image par page, et ce qui sort ou se croise
+//     node tools/enigmes/rendre.mjs [--muettes|--enfants] [--c] [--gris] n…   une image par page, et ce qui sort ou se croise
 //
 // Tout s'écrit dans tools/tmp/enigmes/ (ignoré par git). Chaque page porte son `verifier()` : il RÉSOUT la page à partir de ce
 // qui est dessiné, et l'on ne fabrique rien si la réponse n'est pas celle du cadenas.
@@ -128,7 +129,7 @@ export const TEINTE_SIGNE = ['#e4572e', '#2f9e5b', '#2f6fd0', '#eaa50e', '#c0367
 export const signe = (k, x, y, r = 18, c = TEINTE_SIGNE[k]) => k === 0 ? ro(x, y, r, c, ENC, 2.5) : k === 1 ? poly([[x, y - r * 1.1], [x + r * 1.1, y + r * .85], [x - r * 1.1, y + r * .85]], c, ENC, 2.5) : k === 2 ? rr(x - r * .92, y - r * .92, r * 1.84, r * 1.84, 3, c, ENC, 2.5) : k === 3 ? p(etoile(x, y + 1, r * 1.25, r * .56), c, ENC, 2.5) : k === 4 ? p(`M${n1(x)} ${n1(y + r)}C${n1(x - r * 2)} ${n1(y - r * .3)} ${n1(x - r * .8)} ${n1(y - r * 1.5)} ${n1(x)} ${n1(y - r * .35)}C${n1(x + r * .8)} ${n1(y - r * 1.5)} ${n1(x + r * 2)} ${n1(y - r * .3)} ${n1(x)} ${n1(y + r)}Z`, c, ENC, 2.5) : k === 5 ? poly([[x, y - r * 1.25], [x + r, y], [x, y + r * 1.25], [x - r, y]], c, ENC, 2.5) : p(`M${n1(x - r * .38)} ${n1(y - r)}h${n1(r * .76)}v${n1(r * .62)}h${n1(r * .62)}v${n1(r * .76)}h${n1(-r * .62)}v${n1(r * .62)}h${n1(-r * .76)}v${n1(-r * .62)}h${n1(-r * .62)}v${n1(-r * .76)}h${n1(r * .62)}Z`, c, ENC, 2.5);
 
 // ─── LES ÉNIGMES MUETTES : une phrase en haut, un cadenas sans un mot en bas ─
-export function phrase(P, o = {}) { const x = o.x ?? 60, y = o.y ?? 26, w = o.w ?? 930, z = o.z || 27, q = para(x + 92, 0, w - 130, P.phrase, z, { w: 700 }), h = Math.max(q.h + 34, 78); return rr(x + 4, y + 6, w, h, h / 2, '#000', '', 0, 'opacity=".3"') + rr(x, y, w, h, h / 2, '#fffdf6', P.teinte, 4) + ro(x + h / 2, y + h / 2, h / 2 - 12, P.teinte) + t(x + h / 2, y + h / 2, P.n, 31, '#fff', 800) + g(0, y + h / 2 - q.h / 2, q.s); }
+export function phrase(P, o = {}) { const x = o.x ?? 60, y = o.y ?? 26, w = o.w ?? 930, z = o.z || 27, q = para(x + 92, 0, w - 130, P.phrase, z, { w: 700 }), h = Math.max(q.h + 34, 78); return rr(x + 4, y + 6, w, h, h / 2, '#000', '', 0, 'opacity=".3"') + rr(x, y, w, h, h / 2, '#fffdf6', P.teinte, 4) + ro(x + Math.min(h / 2, 50), y + h / 2, Math.min(h / 2 - 12, 36), P.teinte) + t(x + Math.min(h / 2, 50), y + h / 2, P.n, 31, '#fff', 800) + g(0, y + h / 2 - q.h / 2, q.s); }
 /** `marque(i, x, y)` dessine sous la case i ce qui dit son rang (une fleur, deux fleurs…). */
 export function serrure(P, o = {}) { const R = [...P.reponse], z = o.cote || 82, gap = o.gap || 22, W = R.length * z + (R.length - 1) * gap, hm = o.marque ? (o.hm || 40) : 0, h = z + hm + 34, w = W + 170, x = o.x ?? 525 - w / 2, y = o.y ?? 1485 - 26 - h; return rr(x + 5, y + 7, w, h, 24, '#000', '', 0, 'opacity=".3"') + rr(x, y, w, h, 24, P.teinte, '#fff', 3.5) + ico('locked-with-key', x + 62, y + h / 2, 80) + R.map((L, i) => { const X = x + 130 + i * (z + gap); return rr(X, y + 17, z, z, 12, '#fff', ENC, 2.5) + rouge(t(X + z / 2, y + 17 + z / 2, L, z * .66, ROUGE, 800)) + (o.marque ? (o.bande ? rr(X - 4, y + 17 + z + 5, z + 8, hm + 2, 8, o.bande) : '') + o.marque(i, X + z / 2, y + 17 + z + hm / 2 + 4) : ''); }).join(''); }
 /** n petits signes sur une ligne, centrés : pour compter un rang. */

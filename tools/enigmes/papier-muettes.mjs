@@ -1,7 +1,5 @@
 // node tools/enigmes/papier-muettes.mjs [de] [à] — les pages des élèves, et le livret du professeur. Sans nombre : toutes.
-import { writeFileSync } from 'node:fs'; import { createRequire } from 'node:module';
-import { ENC, charger, dessiner, etoile, feuille, g, n1, p, para, ro, rr, suite, t, large } from './outils.mjs'; import { police, SORTIE } from './rendre.mjs';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { ENC, charger, dessiner, etoile, feuille, g, n1, p, para, ro, rr, suite, t, large } from './outils.mjs'; import { enPdf } from './rendre.mjs';
 const [de = 1, a = 999] = process.argv.slice(2).map(Number), P = (await charger('muettes')).filter(q => q.n >= de && q.n <= a); for (const q of P) if (q.verifier() !== q.reponse) throw Error('page ' + q.n);
 const eleves = P.map(q => dessiner(q)).join(''), tete = rr(0, 0, 1050, 1485, 0, '#fff'), COMBIEN = { 10: 'Dix', 40: 'Quarante', 50: 'Cinquante' }[P.length] || P.length, N = new Set(P.map(q => q.n)), a1 = (...l) => l.filter(n => N.has(n));
 const etoiles = (n, x, y, r = 8, pas = 19) => suite(5, i => p(etoile(x + i * pas, y, r, r * .44), i < n ? '#f0a91c' : '#e6e9f0', '')).join('');
@@ -34,5 +32,4 @@ const themes = (y) => { let s = t(40, y, 'Choisir par thème', 26, ENC, 800, 'st
 let deux = ''; const savoir = (y) => { let s = t(40, y, 'À savoir', 26, ENC, 800, 'start'); y += 26; for (const c of conseils) { const r = para(66, y, 930, c, 19.5, { gras: '#8a4b12' }); s += ro(50, y + 11, 4, ENC) + r.s; y += r.h + 14; } return s + t(40, 1452, 'Dessins : Fluent Emoji (Microsoft, licence MIT) et dessins originaux.', 14, '#5b6579', 600, 'start'); };
 if (y < 840) une += savoir(Math.max(y + 20, 830)); else deux = feuille(tete + savoir(80) + themes(820));
 let prof = feuille(une) + deux; for (let i = 0; i < P.length; i += 2) prof += feuille(tete + fiche(P[i], 22) + (P[i + 1] ? fiche(P[i + 1], 754) : ''));
-const nom = P.length === 10 ? 'dix-enigmes-muettes' : `${P.length}-enigmes-muettes`, html = (t0, s) => '<!doctype html><meta charset=utf8><title>' + t0 + '</title>' + police + s; writeFileSync(SORTIE + 'me.html', html(COMBIEN + ' énigmes muettes', eleves)); writeFileSync(SORTIE + 'mp.html', html(COMBIEN + ' énigmes muettes : pour le professeur', prof));
-const b = await chromium.launch(); await Promise.all([['me', nom], ['mp', nom + '-solutions-et-coups-de-pouce']].map(async ([h, o]) => { const q = await b.newPage(); await q.goto('file://' + SORTIE + h + '.html'); await q.evaluate(() => document.fonts.ready); await q.pdf({ path: SORTIE + o + '.pdf', preferCSSPageSize: true, printBackground: true }); })); await b.close(); console.log('PDF faits,', P.length, 'énigmes');
+const nom = P.length === 10 ? 'dix-enigmes-muettes' : `${P.length}-enigmes-muettes`; await enPdf([[nom, COMBIEN + ' énigmes muettes', eleves], [nom + '-solutions-et-coups-de-pouce', COMBIEN + ' énigmes muettes : pour le professeur', prof]]); console.log('PDF faits,', P.length, 'énigmes');
