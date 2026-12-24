@@ -17591,3 +17591,23 @@ Mesuré :
 **Corrigé** : une boucle ne se creuse plus sous un bloc qui finit (« répéter indéfiniment », « stop tout », « supprimer ce clone »). Une boucle vide garde son creux, comme dans Scratch : elle attend un bloc.
 
 **Mesuré** sur les points de l'écran, les trois blocs posés à la souris : 115 et 117 points blancs sur 216 avant, 0 après (`node tools/sondeStudioScratch.mjs creux`). Une épreuve neuve, vue tomber.
+
+## 262. Des énigmes sans consigne, sur papier — 24 décembre
+
+> « j'adore tes escapes games, pourrais tu en créer 50 nouveaux mais inclus dans un décor, un tableau, ou une guirlande, je te fais confiance j'adore ! en papier »
+>
+> « Tes énigmes sont prodigieuses, peux tu en refaire où il n'y a pas de texte, où juste une phrase d'introduction et on cherche les éléments, Le but par exemple, si tu fais du morse c'est d'avoir les infos disponibles sur la pages (exemple un arbre, qui permet d'avoir le code), tu m'en fais une dizaine pour voir si c'est la bonne direction »
+
+**Dix énigmes muettes.** Une phrase en haut, un cadenas en bas, et aucun autre mot. Tout est dans l'image : le message, la clé pour le lire, l'ordre des lettres. Le vieux chêne porte l'alphabet morse, et les fenêtres des maisons l'écrivent ; les abeilles donnent un angle et une distance ; les Incas nouent des nombres ; six papiers pliés deviennent six flocons.
+
+**L'ordre se lit en comptant** : une, deux, trois tulipes devant les portes, et les mêmes sous les cases du cadenas. Rien ne se lit à la seule couleur : une photocopie en noir et blanc suffit.
+
+**Pour le professeur** : un livret avec la réponse, ce qui est caché, la page remplie en rouge et trois coups de pouce par énigme, du plus léger au plus fort.
+
+**Vingt-six jeux dans un décor**, en trois étapes écrites sur la page, avec leurs solutions : les vingt-six premiers des cinquante. Les vingt-quatre autres attendent son avis : avec ou sans consigne.
+
+**Mesuré** : chaque page se résout à partir de ce qui est dessiné, sinon le PDF ne se fabrique pas. Les dix énigmes ont été données à des lecteurs qui n'avaient que l'image : neuf sur dix trouvées au premier essai, la dixième avait deux réponses possibles. Cinq pages ont été reprises, puis relues : toutes trouvées. Six épreuves neuves, vues tomber ; l'une a vu que les lettres d'une réponse étaient dessinées dans l'ordre, et qu'un copier-coller du PDF les aurait données.
+
+**Le fabricant est au dépôt** : `node tools/enigmes/papier-muettes.mjs` et `papier-decors.mjs`. Rien ne change dans le logiciel.
+
+**Pas mesuré** : de vrais élèves, le temps qu'il leur faut, une vraie imprimante.

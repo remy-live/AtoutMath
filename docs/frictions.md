@@ -9832,3 +9832,10 @@ Une sonde attendait que « a perdu la connexion » disparaisse de l'écran du pr
 - *Ce qui a coûté* : `while (t - t0 >= pas) { … t0 += pas }` s'arrête sur un arrondi quand l'étape teste elle-même `k >= 1`. L'onglet gelait. Vu tout de suite, parce que la sonde passait par là.
 - *Combien de fois* : I
 - *Ce qui manque* : rien — on COMPTE les étapes en retard, on ne compare plus. Écrit dans `scratchBlocs.js`.
+
+## Un fabricant né dans le brouillon se tient en double — 24 décembre
+
+- *Ce que je voulais faire* : dessiner des énigmes sur papier, puis en garder le code au dépôt.
+- *Ce qui a coûté* : je l'ai écrit hors du dépôt, avec des chemins absolus et le paquet de dessins entier. Il a fallu un script de quarante lignes pour le recopier en réécrivant les chemins, relancé à chaque retouche.
+- *Combien de fois* : I
+- *Ce qui manque* : rien — commencer dans `tools/<nom>/`, sortie dans `tools/tmp/`. C'est fait pour `tools/enigmes/`, et les dessins s'y ajoutent par `icones.mjs`.

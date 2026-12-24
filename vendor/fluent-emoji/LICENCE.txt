@@ -1,6 +1,7 @@
 Fluent Emoji — https://github.com/microsoft/fluentui-emoji
 Les dessins de js/core/motSecret/dessins.js en sont extraits (variante « flat »,
 paquet @iconify-json/fluent-emoji-flat 1.2.6), tracés recopiés tels quels.
+Ceux de tools/enigmes/icones.json (les énigmes sur papier) aussi.
 
 MIT License
 
