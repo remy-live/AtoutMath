@@ -236,6 +236,13 @@ test('L\'OMBRE PREND LA PLACE DU BLOC, et un « répéter » vide enveloppe la s
     assert.equal(h({ liste: l, index: 3, bloc: tenu, enveloppe: false }), nu + 48 + 24 + 32);
 });
 
+test('SOUS UN BLOC QUI FINIT, la boucle ne se creuse pas : on y voyait le fond', () => {
+    const creux = (x) => (contour(mesure(x, ctx())).match(/c2 0 3 1 4 2l4 4/g) || []).length, d = (...l) => b('repeter', null, null, l), i = (...l) => b('indefiniment', null, null, l);
+    assert.equal(creux(d()), 2, 'vide, une bouche attend un bloc : son creux et celui du haut'); assert.equal(creux(d(b('avancer'))), 2, 'un bloc ordinaire a une bosse qui remplit le creux');
+    assert.equal(creux(d(i())), 1, '« répéter indéfiniment » n\'a pas de bosse'); assert.equal(creux(d(b('avancer'), b('stop'))), 1, '« stop tout » non plus'); assert.equal(creux(i(i())), 1);
+    assert.equal(creux(b('sinon', null, null, [i()], [b('avancer')])), 2, 'chaque bouche de « si … sinon » pour elle-même'); assert.equal(creux(b('sinon', null, null, [i()], [i()])), 1);
+});
+
 test('AUCUN CONTOUR N\'EST TROUÉ, à aucune taille', () => {
     for (const x of Object.values(BLOCS)) { if (['definition', 'appel'].includes(x.op)) continue; const n = mesure(blocNeuf(x.op), ctx()); assert.doesNotMatch(contour(n), /NaN|undefined|Infinity/, x.texte); assert.ok(n.w >= 48 && n.h >= 40); if (aUneBouche(x.op)) assert.ok(n.h >= 104); }
 });

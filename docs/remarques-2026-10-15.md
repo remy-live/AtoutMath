@@ -17581,3 +17581,13 @@ Mesuré :
 **À savoir** : la page 19 ne sait pas cacher « VACANCES » ; elle garde alors son propre mot.
 
 **Pas mesuré** : une vraie imprimante.
+
+## 261. Studio Scratch : le blanc sous « répéter indéfiniment » — 24 décembre
+
+> « petit bug, tu vois le blanc en dessous » (avec une image : « répéter 10 fois », et dedans deux « répéter indéfiniment » l'un dans l'autre)
+
+**La cause** : « répéter indéfiniment » ne finit jamais, rien ne s'accroche dessous, il n'a donc pas de bosse. La boucle qui le porte se creusait quand même pour la recevoir, et l'on voyait le fond par ce creux.
+
+**Corrigé** : une boucle ne se creuse plus sous un bloc qui finit (« répéter indéfiniment », « stop tout », « supprimer ce clone »). Une boucle vide garde son creux, comme dans Scratch : elle attend un bloc.
+
+**Mesuré** sur les points de l'écran, les trois blocs posés à la souris : 115 et 117 points blancs sur 216 avant, 0 après (`node tools/sondeStudioScratch.mjs creux`). Une épreuve neuve, vue tomber.

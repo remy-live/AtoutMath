@@ -82,14 +82,19 @@ export const hauteur = haut;
 // ── LES CONTOURS ─────────────────────────────────────────────────────────────
 
 const coins = { hd: `a${R} ${R} 0 0 1 ${R} ${R}`, bd: `a${R} ${R} 0 0 1-${R} ${R}`, bg: `a${R} ${R} 0 0 1-${R}-${R}` };
+// UN BLOC QUI FINIT N'A PAS DE BOSSE EN DESSOUS (« répéter indéfiniment », « stop
+// tout »). La boucle qui le porte ne se creuse donc pas sous lui : on voyait le
+// fond par ce creux. Rémy, 24 décembre : « petit bug, tu vois le blanc en dessous ».
+// Une bouche VIDE garde son creux, comme dans Scratch : elle attend un bloc.
+const sansBosse = (l) => l.length > 0 && ['fin', 'cfin'].includes(l[l.length - 1].forme);
 export function contour(n) {
     const { w, h } = n;
     if (n.forme === 'rond') { const r = n.h / 2; return `M${r} 0H${w - r}a${r} ${r} 0 0 1 0 ${h}H${r}a${r} ${r} 0 0 1 0-${h}z`; }
     if (n.forme === 'hexa') { const r = n.h / 2; return `M${r} 0H${w - r}L${w} ${r}L${w - r} ${h}H${r}L0 ${r}z`; }
     const H = n.forme === 'chapeau' ? `M0 0c25-22 71-22 96 0H${w - R}${coins.hd}` : n.forme === 'definir' ? `M0 20a20 20 0 0 1 20-20H${w - 20}a20 20 0 0 1 20 20` : `M0 ${R}a${R} ${R} 0 0 1 ${R}-${R}H${CRAN}${cran}H${w - R}${coins.hd}`;
     let d = H, y = n.haut;
-    const bouche = (hm) => { d += `V${y - R}${coins.bd}H${BOUCHE + CRAN + 36}${narc}H${BOUCHE + R}a${R} ${R} 0 0 0-${R} ${R}V${y + hm - R}a${R} ${R} 0 0 0 ${R} ${R}H${BOUCHE + CRAN}${cran}H${w - R}${coins.hd}`; y += hm + BAS; };
-    if (n.d) bouche(n.hd); if (n.e) bouche(n.he);
+    const bouche = (hm, l) => { d += `V${y - R}${coins.bd}H${BOUCHE + CRAN + 36}${narc}H${BOUCHE + R}a${R} ${R} 0 0 0-${R} ${R}V${y + hm - R}a${R} ${R} 0 0 0 ${R} ${R}${sansBosse(l) ? '' : `H${BOUCHE + CRAN}${cran}`}H${w - R}${coins.hd}`; y += hm + BAS; };
+    if (n.d) bouche(n.hd, n.d); if (n.e) bouche(n.he, n.e);
     return d + `V${h - R}${coins.bd}${['fin', 'cfin'].includes(n.forme) ? '' : `H${CRAN + 36}${narc}`}H${R}${coins.bg}z`;
 }
 

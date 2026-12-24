@@ -148,11 +148,13 @@ test('une voiture qui roule boucle ses tours : la course peut finir', async () =
         const piste = getTrackData(id);
         if (piste.libre) continue;   // la ville n'a pas de tours
         const voiture = createInitialCars(piste, 3, 'classique')[1];
-        for (let f = 0; f < 60 * 60; f++) stepCarPhysics(voiture, computeAiInput(voiture, 0, piste, 1 / 60, false), piste, 1 / 60);
-        // La cour fait deux fois et demie la longueur des autres : un tour
-        // bouclé en une minute (mesuré : tour 2) ; les autres, quatre (tour 5).
-        const attendu = piste.totalLength > 10000 ? 2 : 4;
-        assert.ok(voiture.lap >= attendu, `${id} : tour ${voiture.lap} après une minute`);
+        // LES GRANDS CIRCUITS font deux fois et demie la longueur des autres, et le
+        // pilote change de voie AU HASARD : le premier tour prend de 32 à 64 secondes
+        // (mesuré, 150 courses par circuit). À une minute, l'épreuve échouait donc une
+        // fois sur trente, sans rien avoir trouvé. On leur en laisse une et demie.
+        const long = piste.totalLength > 10000;
+        for (let f = 0; f < 60 * (long ? 90 : 60); f++) stepCarPhysics(voiture, computeAiInput(voiture, 0, piste, 1 / 60, false), piste, 1 / 60);
+        assert.ok(voiture.lap >= (long ? 2 : 4), `${id} : tour ${voiture.lap}`);
     }
 });
 

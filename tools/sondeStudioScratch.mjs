@@ -6,6 +6,7 @@
 //     node tools/sondeStudioScratch.mjs programmes   des programmes sur la vraie scène
 //     node tools/sondeStudioScratch.mjs eleve        dans un parcours, « J'ai fini »
 //     node tools/sondeStudioScratch.mjs robot        l'aperçu du catalogue, et le projet retrouvé
+//     node tools/sondeStudioScratch.mjs creux        aucun blanc sous un « répéter indéfiniment »
 //
 // RÉMY : « qu'il n'y ait aucun bug et que l'on puisse bien serrer les blocs ».
 // La sonde prend les blocs là où un élève les prend et les lâche à côté, exprès.
@@ -105,6 +106,23 @@ async function assembler(s) {
     }
 }
 
+// ── LES CREUX ────────────────────────────────────────────────────────────────
+// RÉMY, 24 décembre : « petit bug, tu vois le blanc en dessous ». Trois boucles
+// l'une dans l'autre, posées à la souris comme il l'a fait, et l'on lit les POINTS
+// de l'écran sous chaque bloc qui finit : du blanc, c'est le fond qu'on voit.
+async function creux(s) {
+    const { page } = s, M = mains(page), Z = DEPART;
+    const dans = async (op, n) => { const q = await M.boite(op, n); return [q.x + 16 * Z + 6, q.y + 48 * Z + 4]; };
+    const D = await M.boite('drapeau'); await M.poser('controle', 'répéter … fois', D.x + 10, D.y + D.h + 6);
+    await M.poser('controle', 'répéter indéfiniment', ...await dans('repeter', 0)); await M.poser('controle', 'répéter indéfiniment', ...await dans('indefiniment', 0));
+    exiger(await M.lire() === 'drapeau repeter(10)[indefiniment[indefiniment[]]]', 'trois boucles emboîtées à la souris', await M.lire());
+    await page.mouse.move(5, 5); await dormir(120); const B = [await M.boite('indefiniment', 0), await M.boite('indefiniment', 1)], R = await M.boite('repeter');
+    const image = (await page.screenshot({ path: 'tools/tmp/studio-creux.png' })).toString('base64');
+    const lus = await page.evaluate(async ([src, B]) => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const k = i.width / innerWidth; return B.map(q => { let blancs = 0; for (let dx = 12; dx < 48; dx++) for (let dy = 2; dy < 8; dy++) { const p = x.getImageData(Math.round((q.x + dx * .72) * k), Math.round((q.y + q.h + dy * .72) * k), 1, 1).data; if (p[0] > 235 && p[1] > 235 && p[2] > 235) blancs++; } return blancs; }); }, [image, B]);
+    exiger(lus.every(n => n === 0), 'aucun point blanc sous « répéter indéfiniment »', `${lus.join(' et ')} points blancs sur 216`);
+    exiger(R.h > 0 && (await page.locator('.st-bloc').count()) >= 4, 'les quatre blocs sont dessinés');
+}
+
 // ── LES OUTILS ───────────────────────────────────────────────────────────────
 async function outils(s) {
     const { page } = s, M = mains(page), B = await M.boite('drapeau'), dialogue = page.locator('.st-dialogue form'), valider = async () => { await page.locator('.st-dialogue button[type="submit"]').click(); await dormir(100); };
@@ -197,7 +215,7 @@ try {
     await s.identifier(); s.page.setDefaultTimeout(6000);
     if (quoi === 'eleve') await eleve(s);
     else if (quoi === 'robot') await robot(s);
-    else { const r = await s.ouvrirExercice('geo-chat-libre', {}, { questions: 1 }); if (r) throw new Error(r); await ouvrirLeStudio(s.page); await (quoi === 'outils' ? outils : quoi === 'programmes' ? programmes : assembler)(s); }
+    else { const r = await s.ouvrirExercice('geo-chat-libre', {}, { questions: 1 }); if (r) throw new Error(r); await ouvrirLeStudio(s.page); await (quoi === 'outils' ? outils : quoi === 'programmes' ? programmes : quoi === 'creux' ? creux : assembler)(s); }
     exiger(!s.erreurs.length && !s.fenetresNatives.length, 'aucune erreur de page, aucune fenêtre native', [...s.erreurs, ...s.fenetresNatives].join(' | '));
 } catch (e) { echecs.push('arrêt'); console.log(`  ✗ ARRÊT : ${e.message.split('\n')[0]}\n${(e.stack || '').split('\n').filter(l => l.includes('sondeStudio')).slice(0, 3).join('\n')}`); await s.page.screenshot({ path: `tools/tmp/studio-arret-${quoi}.png` }).catch(() => { }); if (s.erreurs.length) console.log('  erreurs :', s.erreurs.join(' | ')); } finally { await s.fermer(); }
 console.log(echecs.length ? `STUDIO ${quoi} : ${echecs.length} ÉCHEC(S) — ${echecs.join(' ; ')}` : `STUDIO ${quoi} : TOUT PASSE`); process.exit(echecs.length ? 1 : 0);
