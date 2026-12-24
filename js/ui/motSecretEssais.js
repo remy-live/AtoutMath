@@ -56,6 +56,7 @@ export function ouvrirLesPagesDuMotSecret() {
             <button type="button" data-cacher>Cacher ce mot</button>
             <button type="button" data-remplir>Remplir une ligne</button>
             <button type="button" data-corrige aria-pressed="false">Corrigé</button>
+            <button type="button" data-imprimer>Imprimer</button>
             <button type="button" class="fermer" data-fermer>Fermer</button>
             <span class="dit" role="status"></span>
         </div>
@@ -100,6 +101,14 @@ export function ouvrirLesPagesDuMotSecret() {
         e.currentTarget.setAttribute('aria-pressed', String(!z.hidden));
     };
     q('[data-remplir]').onclick = () => jeu.remplirUneLigne();
+    // LA FEUILLE DE CETTE PAGE-CI, avec le mot qu'on y a caché : la table d'essai se
+    // referme, la fenêtre d'impression est la même que celle des autres exercices.
+    q('[data-imprimer]').onclick = async () => {
+        const [{ getExerciseById }, { ouvrirFicheModal }] = await Promise.all([import('../data/catalog.js'), import('./printSheet.js')]);
+        const P = jeu.pageCourante();
+        fermer();
+        ouvrirFicheModal(getExerciseById('logi-mot-secret'), { page: String(P.c.n), mot: P.mot === P.c.mot ? '' : P.mot });
+    };
     q('[data-fermer]').onclick = fermer;
     // POUR LES SONDES, ET POUR ELLES SEULES.
     hote.jeuMotSecret = { jeu };

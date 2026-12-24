@@ -96,9 +96,19 @@ export function preparerLesPlans(liste, mode) {
         if (!x || typeof x !== 'object' || vus.has(x) || prof > 5) return;
         vus.add(x);
         if (x.meta && x.meta.sceneId) imageDuPlan(x.meta.sceneId, mode);
+        if (x.meta && x.meta.motSecret && !EN_COURS.has('mot-secret')) attendreAussi('mot-secret', import('./motSecret.js').then(m => m.chargerMotSecret()));
         for (const v of Array.isArray(x) ? x : Object.values(x)) fouiller(v, prof + 1);
     };
     fouiller(liste, 0);
+}
+
+/**
+ * AUTRE CHOSE À ATTENDRE AVANT LE PDF : les pages du mot secret chargent leurs
+ * dessins et leur police à la demande. Même file, même attente.
+ */
+export function attendreAussi(cle, promesse) {
+    EN_COURS.set(cle, promesse);
+    promesse.finally(() => EN_COURS.delete(cle)).catch(() => { /* dit par qui attend */ });
 }
 
 /** Attend que toutes les images commandées soient peintes. */

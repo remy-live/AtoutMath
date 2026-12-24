@@ -17548,7 +17548,7 @@ Mesuré :
 
 **Rien ne se perd** : le projet s'enregistre à chaque geste sur l'appareil, trente projets au plus, et se met dans un fichier. Il ne part pas au serveur : sur une autre tablette, il faut le fichier.
 
-**Aucune bibliothèque.** Neuf modules à nous (`js/core/studio/`, `js/games/studioScratch.js`). Le chat est dessiné ici : celui de Scratch est une marque déposée.
+**Aucune bibliothèque.** Dix modules à nous (`js/core/studio/`, `js/games/studioScratch.js`). Le chat est dessiné ici : celui de Scratch est une marque déposée.
 
 **Choix faits sans demander** : la scène fait 480 × 360, avec un décor « Repère » ; stylo posé, « aller à » trace, comme dans Scratch ; le volume du micro n'y est pas ; on ne dessine pas ses propres costumes ; on n'ouvre pas les fichiers `.sb3`.
 
@@ -17559,3 +17559,25 @@ Mesuré :
 **Mesuré** : `node tools/sondeStudioScratch.mjs` (souris, doigt, outils, programmes, élève, robot), `node tools/sondeChatBoucle.mjs` à 1366 et 390 px, `node tools/sondeChatGeometre.mjs` sur les vingt et une figures ; vingt-cinq épreuves, dont chaque bloc exécuté un par un. Soixante clones qui se cognent : plus de vingt images par seconde.
 
 **Pas mesuré** : un vrai iPad et de vrais élèves.
+
+## 260. La fiche PDF du mot secret — 24 décembre
+
+> « au fait la fiche pdf du mot secret n'est pas fait »
+>
+> « tu me donneras le pdf »
+
+**Les cinquante pages s'impriment comme les autres exercices.** Catalogue, « Le mot secret », la fiche : on choisit la page (ou « au hasard » dans un niveau), on tape son propre mot si on veut, et le nombre de feuilles, jusqu'à trente-cinq. Une page A4 entière par feuille, son cadenas en bas.
+
+**Une classe ne peut pas copier** : plusieurs feuilles de la même page portent chacune leurs nombres. Elles sont numérotées (« feuille 3 »), et les corrigés aussi, groupés à plusieurs par page : trente feuilles, moins de dix pages de corrigé.
+
+**Dans un parcours**, la page prend sa place dans le polycopié. Et dans l'Espace d'essais, un bouton « Imprimer » donne la feuille de la page affichée, avec le mot qu'on vient d'y cacher.
+
+**En traits, pas en photo.** Le dessin est recopié tracé par tracé (`js/core/svgVersPdf.js`) : le texte reste net à la photocopie, et soixante-sept pages pèsent 4 Mo au lieu de plus de cent. La police de l'écran est embarquée dans le PDF ; elle ne se charge que pour cette fiche.
+
+**Ce que la mesure a trouvé** : le quadrillage du fond sortait noir, parce qu'il était dessiné vingt et une fois au même endroit ; des points du décor dépassaient de la page dans un polycopié ; un corrigé prenait un quart de feuille à lui seul.
+
+**Mesuré** : les cinquante pages comparées au dessin de l'écran, point par point, en couleur et en noir et blanc ; la fenêtre d'impression à 1366 et 390 px, le mot du professeur, quatre feuilles, les corrigés, le téléchargement, un parcours de trois exercices. Sept épreuves neuves, vues tomber.
+
+**À savoir** : la page 19 ne sait pas cacher « VACANCES » ; elle garde alors son propre mot.
+
+**Pas mesuré** : une vraie imprimante.

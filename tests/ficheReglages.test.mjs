@@ -515,10 +515,12 @@ test('les autres fiches restent sur une seule feuille', () => {
     //     (voir `ui/fiches/donnees.js`). Sans pagination, ce plafond-là
     //     devenait le plafond de la FEUILLE : on demandait douze questions,
     //     on en recevait six, sans un mot.
+    //   · `mot-secret` — une question y EST une page entière (remarque 260) :
+    //     trente feuilles pour trente élèves, chacune avec ses nombres.
     //
     // Y ajouter un nom sans raison écrite, c'est deviner.
     const paginees = Object.entries(RENDUS).filter(([, r]) => r && r.plusieursPages);
-    assert.deepEqual(paginees.map(([k]) => k).sort(), ['memory', 'probabilites']);
+    assert.deepEqual(paginees.map(([k]) => k).sort(), ['memory', 'mot-secret', 'probabilites']);
 });
 
 // LE FILTRE NOIR ET BLANC NE DOIT PLUS FAIRE DE NOIR AVEC DES COULEURS.

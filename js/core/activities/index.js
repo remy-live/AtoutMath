@@ -171,6 +171,7 @@ import { thalesGenerator } from '../generators/thales.js';
 import { hashiFicheGenerator } from '../generators/hashiFiche.js';
 import { tableurFicheGenerator } from '../generators/tableurFiche.js';
 import { chatFicheGenerator } from '../generators/chatFiche.js';
+import { motSecretFicheGenerator } from '../generators/motSecretFiche.js';
 import { echecsFicheGenerator } from '../generators/echecsFiche.js';
 import { matFicheGenerator } from '../generators/matFiche.js';
 import { prioritesFicheGenerator } from '../generators/prioritesFiche.js';
@@ -306,7 +307,7 @@ import {
     puissancesDeuxTempsGenerator,
     thalesGenerator,
     hashiFicheGenerator,
-    tableurFicheGenerator, chatFicheGenerator,
+    tableurFicheGenerator, chatFicheGenerator, motSecretFicheGenerator,
     echecsFicheGenerator, matFicheGenerator, prioritesFicheGenerator,
     prioritesRelatifsGenerator,
     poserFicheGenerator, conversionFicheGenerator, echelleFicheGenerator,

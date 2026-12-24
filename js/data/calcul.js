@@ -14,7 +14,7 @@ import { casesDeNiveau } from '../core/generators/logigramme.js';
 import { MARCHES_PRIORITES, MARCHES_OPPOSE, ANCIEN_NIVEAU } from '../core/priorites.js';
 import { paramMarches } from '../core/progression.js';
 import { MARCHES_SKWEEK, ANCIEN_SKWEEK } from '../core/skweek.js';
-import { PAGES } from '../core/motSecret/liste.js';
+import { CHOIX_DE_PAGE } from '../core/generators/motSecretFiche.js';
 
 // `status` absent = validé. Ne sont marqués que les exercices qui ne le sont
 // pas encore — ici les jeux autonomes, qui n'ont pas été portés sur le contrat
@@ -3887,12 +3887,13 @@ export const calculExercises = [
         // labyrinthes, une table de Pythagore, une bibliothèque, un mot. « Tu
         // m'en fais 50 différentes qui peuvent se résoudre en plusieurs
         // étapes », puis « inclus-le sous la forme d'exercice pour que je
-        // puisse l'inclure dans un parcours pour un élève évidemment […] pour
-        // l'instant, ne le fais que sous la forme d'un jeu ». Donc pas de
-        // feuille ici : les pages imprimées, il les a déjà.
+        // puisse l'inclure dans un parcours pour un élève évidemment ». Et le
+        // soir même : « au fait la fiche pdf du mot secret n'est pas fait » —
+        // elle se fabrique ici comme les autres, une page A4 par feuille.
         id: 'logi-mot-secret', title: 'Le mot secret',
         cree: '2026-12-24',
         activityId: 'mot-secret',
+        printable: 'mot-secret', printGeneratorId: 'logique.mot-secret-fiche',
         sansRevision: true,
         brouillonDansLeJeu: true,
         skills: ['num.logique.mot-secret'],
@@ -3902,10 +3903,7 @@ export const calculExercises = [
                 id: 'page', type: 'select', label: 'Quelle page',
                 aide: 'Trois cadenas font une page. « Au hasard » : chaque élève reçoit la sienne. '
                     + 'Une page choisie est la même pour tous, mais chacun a ses propres nombres.',
-                options: [
-                    ...[6, 5, 4, 3].map(n => ({ value: `niveau-${n}`, label: `Au hasard, niveau ${n}e` })),
-                    ...PAGES.map(p => ({ value: String(p.n), label: `${p.n}. ${p.titre} — ${p.niveau}e : ${p.maths.join(', ')}` }))
-                ],
+                options: CHOIX_DE_PAGE,
                 default: 'niveau-6'
             },
             {
@@ -3913,8 +3911,8 @@ export const calculExercises = [
                 aide: 'De 4 à 8 lettres, sans espace. Il se cache dans la première page ; laissez vide pour garder le sien.',
                 default: ''
             },
-            { id: 'guide', type: 'bool', label: 'Consignes sur la page', aide: 'Trois panneaux numérotés, une phrase sur chacun. Éteint : ni numéro ni consigne, l\'élève cherche lui-même par où commencer.', default: true },
-            { id: 'aide', type: 'bool', label: 'Coup de pouce', aide: 'Un bouton aide l\'élève bloqué, par degrés. Il est toujours absent en évaluation.', default: true }
+            { id: 'guide', type: 'bool', papier: false, label: 'Consignes sur la page', aide: 'Trois panneaux numérotés, une phrase sur chacun. Éteint : ni numéro ni consigne, l\'élève cherche lui-même par où commencer.', default: true },
+            { id: 'aide', type: 'bool', papier: false, label: 'Coup de pouce', aide: 'Un bouton aide l\'élève bloqué, par degrés. Il est toujours absent en évaluation.', default: true }
         ],
         tags: { chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LOGIQUE], niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME] },
         motsClefs: ['escape game', 'énigme', 'enigme', 'mot secret', 'cadenas', 'code', 'mystère', 'mystere', 'labyrinthe'],

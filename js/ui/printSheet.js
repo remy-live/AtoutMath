@@ -162,6 +162,9 @@ import { RENDUS_DONNEES } from './fiches/donnees.js';
 // LES VECTEURS — Rémy, 6 décembre : « Oui fais le » (la version papier). Une
 // famille à part : elle seule pose des flèches au-dessus des lettres.
 import { RENDUS_VECTEURS } from './fiches/vecteurs.js';
+// LE MOT SECRET — une page A4 entière par feuille, son bandeau et son cadenas
+// compris. Rémy, 24 décembre : « la fiche pdf du mot secret n'est pas fait ».
+import { RENDUS_MOT_SECRET } from './fiches/motSecret.js';
 import {
     ENCRE, echapperSheet
 } from './fiches/socle.js';
@@ -185,6 +188,9 @@ function orienterPage(portrait) {
  * Renvoie des millimètres ; l'aperçu multiplie par son échelle, le PDF les
  * utilise tels quels.
  */
+/** L'emplacement d'une page qui prend toute la feuille, bords compris. */
+const slotPleinePage = () => ({ x: 0, y: 0, taille: PAGE.w, titre: { x: 0, y: 0 }, boite: { x: 0, y: 0, w: PAGE.w, h: PAGE.h } });
+
 function calculerFiche(cols, rows, colles = false, proportions = null, serrer = false) {
     // BLOCS COLLÉS : les cartes à découper se touchent par leur bordure.
     //
@@ -320,6 +326,7 @@ export const RENDUS = {
     ...RENDUS_ALGORITHMES,
     ...RENDUS_DONNEES,
     ...RENDUS_VECTEURS,
+    ...RENDUS_MOT_SECRET,
 };
 
 // ON LA DÉPOSE DANS `ficheRendu`, qui ne l'importe plus.
@@ -494,7 +501,12 @@ function construirePdf(jsPDF, rendu, items, cols, rows, titre = null, sansSoluti
     parPage = 0, champsRemplissables = false) {
     // L'ENCRE DU MODE CHOISI EST POSÉE SUR LE DOCUMENT, une fois : les deux
     // cents endroits qui écrivent une couleur n'ont rien à en savoir.
-    const doc = teindreDoc(new jsPDF({ orientation: ficheEnPortrait() ? 'portrait' : 'landscape', unit: 'mm', format: 'a4' }));
+    const doc = teindreDoc(new jsPDF({
+        orientation: ficheEnPortrait() ? 'portrait' : 'landscape', unit: 'mm', format: 'a4',
+        // UNE PAGE DE MILLE TRACÉS PÈSE 260 Ko EN CLAIR, 60 COMPRESSÉE. Les autres
+        // fiches restent en clair : des épreuves y relisent ce qui est écrit.
+        compress: !!rendu.pleinePage
+    }));
     const { slots, traits } = calculerFiche(cols, rows, !!rendu.blocsColles,
         typeof rendu.proportions === 'function' ? rendu.proportions(items) : rendu.proportions,
         !!rendu.serrerColonnes);
@@ -508,6 +520,12 @@ function construirePdf(jsPDF, rendu, items, cols, rows, titre = null, sansSoluti
         { length: Math.max(1, Math.ceil(items.length / parFeuille)) },
         (_, i) => items.slice(i * parFeuille, (i + 1) * parFeuille));
     const page = (solution, lot, iFeuille) => {
+        // UNE PAGE QUI SE DESSINE EN ENTIER — son titre, son bandeau, ses marges
+        // — n'a que faire de l'en-tête commun : il passerait par-dessus.
+        if (rendu.pleinePage) {
+            lot.forEach((item, j) => rendu.pdfGrille(doc, item, slotPleinePage(), false, null, iFeuille * parFeuille + j, items));
+            return;
+        }
         // LA SECONDE PAGE N'EST PAS TOUJOURS UN CORRIGÉ : celle du memory
         // porte les DOS des cartes, et l'appeler « Solutions » ferait croire
         // à une feuille de réponses qu'on garde pour soi.
@@ -568,7 +586,12 @@ function construirePdf(jsPDF, rendu, items, cols, rows, titre = null, sansSoluti
     // UNE PLANCHE COMPOSÉE À LA MAIN N'A PAS DE CORRIGÉ. La page « Solutions »
     // y recopiait la première à l'identique : une feuille de plus à imprimer,
     // et rien de plus à lire dessus.
-    if (!sansSolutions) {
+    if (!sansSolutions && rendu.pagesCorrige) {
+        rendu.pagesCorrige(items).forEach((p) => {
+            doc.addPage('a4', ficheEnPortrait() ? 'portrait' : 'landscape');
+            rendu.pdfPage(doc, p, slotPleinePage());
+        });
+    } else if (!sansSolutions) {
         feuilles.forEach((lot, i) => {
             doc.addPage('a4', ficheEnPortrait() ? 'portrait' : 'landscape');
             page(true, lot, i);
@@ -689,7 +712,7 @@ export function ouvrirFicheModal(exo, params, atelier = null, opts = {}) {
     // ne se recalcule PAS sur le total : deux feuilles de la même fiche
     // doivent se découper du même coup de massicot.
     const parPage = rendu.plusieursPages ? combienDefaut : capaciteMax(dispo);
-    const PAGES_MAX = 6;
+    const PAGES_MAX = rendu.pagesMax || 6;
     const plafond = rendu.plusieursPages ? parPage * PAGES_MAX : capaciteMax(dispo);
     const lireCombien = () =>
         Math.max(1, Math.min(plafond, Math.round(Number(combienEl.value)) || combienDefaut));
@@ -786,7 +809,10 @@ export function ouvrirFicheModal(exo, params, atelier = null, opts = {}) {
         // L'échelle vient de la place disponible : la page garde son format.
         const large = apercu.parentElement.clientWidth || 720;
         const k = large / PAGE.w;
-        const feuilles = enPages(n);
+        // LES CORRIGÉS GROUPÉS n'ont pas une feuille par bloc : le rendu les compte.
+        const feuilles = solutionsVisibles && rendu.pagesCorrige
+            ? rendu.pagesCorrige(items, () => rendre()).map((corrige, i) => ({ debut: i, fin: i + 1, corrige }))
+            : enPages(n);
         const hFeuille = PAGE.h * k;
         // UNE FEUILLE OU PLUSIEURS. À une seule, le cadre EST la page — c'est
         // le cas de presque toutes les fiches, et rien ne bouge. À plusieurs,
@@ -800,6 +826,13 @@ export function ouvrirFicheModal(exo, params, atelier = null, opts = {}) {
         const en = PAGE.marge * k;
         const nomBloc = rendu.nomBloc || 'Grille';
         const pageHtml = (feuille, iFeuille) => {
+        // LA PAGE ENTIÈRE : le rendu dessine tout, l'en-tête commun s'efface —
+        // et « Autre » se pose dans un coin, sinon il couvrirait la feuille.
+        if (feuille.corrige) return rendu.previewPage(feuille.corrige, slotPleinePage(), k);
+        if (rendu.pleinePage) {
+            return items.slice(feuille.debut, feuille.fin).map((item, j) => rendu.previewGrille(item, slotPleinePage(), k, solutionsVisibles, feuille.debut + j, items)
+                + `<button type="button" class="fp-bloc fp-bloc--coin" data-bloc="${feuille.debut + j}" title="Changer cette page"><span>${refaireSvg(14)} Autre</span></button>`).join('');
+        }
         let html = `
             <div class="fp-entete fp-entete--partage" style="left:${en}px; right:${en}px; top:${(PAGE.marge + 1) * k}px;">
                 <b>${titreDe(items)}${solutionsVisibles ? ' — ' + (rendu.nomSolutions || 'Solutions') : ''}${
@@ -976,8 +1009,8 @@ export function ouvrirFicheModal(exo, params, atelier = null, opts = {}) {
     // une page de solutions qui ne viendra pas serait un mensonge d'interface.
     modal.querySelector('#fp-note').textContent = atelier
         ? 'Une page, avec un en-tête Nom / Date. Reviens à l\'atelier pour ajouter ou retirer un damier.'
-        : 'Page 1 : les grilles, avec un en-tête Nom / Date. '
-          + 'Page 2 : les solutions — à garder pour soi ou à donner après.';
+        : rendu.note || ('Page 1 : les grilles, avec un en-tête Nom / Date. '
+          + 'Page 2 : les solutions — à garder pour soi ou à donner après.');
 
     const btnAtelier = modal.querySelector('#fp-atelier');
     btnAtelier.style.display = (!atelier && exo.printable === 'echiquier') ? '' : 'none';
