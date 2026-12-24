@@ -62,13 +62,24 @@
 // POSITION sur le circuit dans `x` et `y` (en milliers de pixels), ses
 // portiques passés dans `nombre`, ses bonnes voies dans `points`, son arrivée
 // dans `temps`. Chacun a son calcul : rien de plus à arbitrer ici.
-const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart', 'star', 'sprint', 'micro', 'lecon'];
+// LE MOT SECRET EST LE NEUVIÈME. Rémy, 24 décembre : « tu peux le rajouter aussi
+// dans le direct pour que je puisse tester ». Un pion par élève : ses cadenas
+// ouverts dans `points` (0 à 3), son avancement en pour cent dans `nombre`, son
+// temps dans `temps`. La seule partie qui dure plus de dix minutes : voir
+// `dureeLaPlusLongue`.
+const JEUX_DE_CLASSE = ['plateau', 'chat', 'ruee', 'pluie', 'kart', 'star', 'sprint', 'micro', 'lecon', 'mot'];
+
+/** Le plus longtemps qu'une partie de ce jeu peut durer, en secondes. */
+function dureeLaPlusLongue(string $type): int
+{
+    return $type === 'mot' ? 3600 : 600;
+}
 
 /** Les jeux qui sont des COURSES : un pion par élève, une arrivée, un classement. */
-const JEUX_DE_COURSE = ['kart', 'sprint', 'micro'];
+const JEUX_DE_COURSE = ['kart', 'sprint', 'micro', 'mot'];
 
 /** Les jeux dont on prend encore l'état cinq minutes après la fin : voir `courseEncoreOuverte`. */
-const JEUX_A_RATTRAPAGE = ['kart', 'star', 'sprint', 'micro'];
+const JEUX_A_RATTRAPAGE = ['kart', 'star', 'sprint', 'micro', 'mot'];
 
 /**
  * COMBIEN DE TEMPS APRÈS LA FIN D'UNE COURSE ON PREND ENCORE UNE ARRIVÉE.
@@ -143,7 +154,7 @@ function lancerLeJeu(array $classe, string $type, int $secondes, array $reglages
     if (!in_array($type, JEUX_DE_CLASSE, true)) {
         return ['ok' => false, 'dit' => 'Ce jeu n\'existe pas.'];
     }
-    $secondes = max(30, min(600, $secondes));
+    $secondes = max(30, min(dureeLaPlusLongue($type), $secondes));
     $debut = time() + 12;
     $fin = $debut + $secondes;
     // LA GRAINE EST TIRÉE ICI, PAS PAR L'ÉCRAN : c'est la seule façon que le

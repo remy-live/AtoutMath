@@ -50,7 +50,9 @@ import { poserLaSortie } from './sortieDuJeu.js';
 // `lancerLeSprint`. Le premier jeu né sur le relais Cloudflare.
 // MICRO MATH EST LE CINQUIÈME. Rémy, 21 décembre : « on peut jouer façon jeu
 // de plateau comme le kart ? » — le fil du Sprint, voir `lancerLeSprint`.
-const EN_RESEAU = ['plateau', 'kart', 'star', 'sprint', 'micro', 'lecon'];
+// LE MOT SECRET EST LE SIXIÈME. Rémy, 24 décembre : « tu peux le rajouter aussi
+// dans le direct pour que je puisse tester » — voir `lancerLeMotSecret`.
+const EN_RESEAU = ['plateau', 'kart', 'star', 'sprint', 'micro', 'lecon', 'mot'];
 
 const NOMS = {
     plateau: 'Le plateau des nombres',
@@ -61,7 +63,8 @@ const NOMS = {
     star: 'Star Multi — la mission de la classe',
     sprint: 'Sprint numérique — la course de la classe',
     micro: 'Micro Math — la course de la classe',
-    lecon: 'Le plateau des nombres — la leçon'
+    lecon: 'Le plateau des nombres — la leçon',
+    mot: 'Le mot secret'
 };
 
 /**
@@ -83,6 +86,7 @@ const AIDES = {
     // savoir pour comprendre que celui de devant n'a pas eu plus facile.
     lecon: 'Avant la partie, on t\'explique comment jouer. Seul, à ton rythme : fais chaque geste qu\'on te demande.',
     sprint: 'Tout le monde a les mêmes calculs. Une touche de 0 à 9 par calcul : juste, tu accélères ; faux, tu freines. Le premier à l\'arrivée gagne.',
+    mot: 'Un mot est caché derrière trois cadenas. Trouve par où commencer, et écris tout ce que tu trouves.',
     // MICRO MATH : comme au kart, « chacun a le sien » est la phrase qui compte.
     micro: 'Ton calcul est écrit en haut — chacun a le sien. Passe dans la voie de son résultat. Les voitures transparentes sont tes camarades.'
 };
@@ -121,7 +125,10 @@ function regarder() {
     if (partie || attente) return;
     if (!EN_RESEAU.includes(j.type)) return;
     if (dejaJoue(j.debut)) return;
-    noter(j.debut);
+    // LE MOT SECRET SE ROUVRE APRÈS UN RECHARGEMENT : la partie dure un quart
+    // d'heure, et ce qui est écrit est gardé. On ne la note jouée que si
+    // l'élève la quitte (`lancerLeMotSecret`).
+    if (j.type !== 'mot') noter(j.debut);
     if (j.avant > 0) attendreLeDepart(j); else lancer(j);
 }
 
@@ -202,6 +209,7 @@ async function lancer(j) {
     if (j.type === 'star') return lancerLEscadron(j);
     if (j.type === 'sprint') return lancerLeSprint(j);
     if (j.type === 'micro') return lancerLeSprint(j, 'micro');
+    if (j.type === 'mot') return lancerLeMotSecret(j);
     const r = j.reglages || {};
     // LE MODULE EST CHARGÉ AU MOMENT OÙ IL SERT, et non au démarrage de la
     // page : un élève qui ne joue aucune partie de l'année ne doit pas
@@ -546,6 +554,55 @@ async function lancerLEscadron(j) {
                 if (monde.jeu.fin) maPartie.finirA(monde.jeu.fin * 1000 - monde.ecartMs);
             }
             maPartie.recevoirLeMonde(monde);
+        }
+    });
+}
+
+/**
+ * LE MOT SECRET, avec toute la classe.
+ *
+ * LE SERVEUR N'APPREND QUE L'AVANCEMENT, et sans se presser : une page dure un
+ * quart d'heure, trente tablettes qui battraient à la seconde n'apprendraient
+ * rien de plus au professeur. Un cadenas qui s'ouvre, lui, part tout de suite.
+ */
+const PAS_DU_MOT_MS = 7000;
+
+async function lancerLeMotSecret(j) {
+    const { ouvrirLeMotSecretDeClasse } = await import('./motSecretDeClasseUI.js');
+    if (partie) return;
+    if (enFond) { enFond.fermer(); enFond = null; }
+    let leFil = null;
+    let finie = false;
+    const clore = () => {
+        if (leFil) leFil.fermer();
+        if (fil === leFil) fil = null;
+        leFil = null;
+    };
+    partie = ouvrirLeMotSecretDeClasse({
+        graine: j.graine, debut: j.debut, reglages: j.reglages || {}, monId: monIdentifiantEleve(),
+        surLaFermeture: () => { noter(j.debut); clore(); fermer(); },
+        surUnPas: () => { if (leFil) leFil.pousser(); }
+    });
+    const maPartie = partie;
+    leFil = fil = ouvrirLeLien({
+        pasMs: PAS_DU_MOT_MS,
+        monEtat: () => ({ ...maPartie.monEtat(), debut: j.debut }),
+        surLeMonde: (monde) => {
+            if (!monde) return;
+            if (partie !== maPartie) { clore(); return; }
+            if (!monde.jeu || Number(monde.jeu.debut) !== Number(j.debut)) {
+                if (!finie) maPartie.terminer();
+                finie = true;
+                noter(j.debut);
+                // UN DERNIER PASSAGE a rangé l'avancement : le serveur le prend
+                // encore cinq minutes (`courseEncoreOuverte`).
+                clore();
+                return;
+            }
+            if (typeof monde.ecartMs === 'number') {
+                maPartie.partirA(monde.jeu.debut * 1000 - monde.ecartMs);
+                maPartie.finirA(monde.jeu.fin * 1000 - monde.ecartMs);
+            }
         }
     });
 }

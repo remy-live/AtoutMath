@@ -185,7 +185,9 @@ test('COMBIEN DE MODULES COMPTENT ENCORE LEURS ESSAIS EUX-MÊMES', () => {
     // calcul, ou rejoué » : l'entonnoir ne peut pas le savoir, puisque ces
     // fautes sont les MORCEAUX d'une autre question. Ce n'est pas un compte
     // d'essais, c'est le seul moyen de dire « pas du premier coup ».
-    assert.ok(comptent <= 4,
+    // ET CINQ DEPUIS LE 24 DÉCEMBRE, pour la même raison : une ligne fausse du
+    // Mot secret est un PAS, que l'entonnoir ne compte pas (js/games/motSecret.js).
+    assert.ok(comptent <= 5,
         `${comptent} modules comptent leurs essais à la main — l'entonnoir est là pour ça`);
 });
 

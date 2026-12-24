@@ -1231,6 +1231,14 @@ const BASE = {
         descriptor: 'Placer des personnages sur un quadrillage à partir d\'indices de position.',
         lesson: "DEUX RÈGLES, ET ELLES NE BOUGENT JAMAIS : un seul personnage par rangée, un seul par colonne. Poser quelqu'un, c'est donc interdire toute une rangée et toute une colonne à tous les autres — c'est là qu'est la force de ce jeu, et c'est la première chose à se dire. Ensuite, le vocabulaire du plan : le nord est en HAUT, le sud en bas, l'ouest à gauche, l'est à droite ; « à côté » veut dire par un côté, jamais en diagonale ; et le nombre de pas se compte en se déplaçant comme dans un couloir — deux cases à droite et une en bas font trois pas, pas un. Enfin la méthode, qui est celle de tous les jeux de déduction : on n'écrit que ce qui est CERTAIN. Devant un indice, on ne cherche pas où quelqu'un est, on cherche où il NE PEUT PAS être, et l'on barre. Quand il ne reste qu'une case pour quelqu'un, ou qu'une personne pour une case, c'est gagné — même si aucun indice ne l'a dit en toutes lettres. Et si rien ne s'impose, ce n'est jamais qu'il faut deviner : c'est qu'un indice n'a pas encore été croisé avec un autre."
     },
+    'num.logique.mot-secret': {
+        label: 'Résoudre une énigme en plusieurs étapes',
+        chemin: [D.NUMERIQUE, SD.LOGIQUE],
+        niveaux: [N.SIXIEME, N.CINQUIEME, N.QUATRIEME, N.TROISIEME],
+        prereqs: [],
+        descriptor: 'Trouver par où commencer, enchaîner des étapes et contrôler son résultat.',
+        lesson: "UNE ÉNIGME EN PLUSIEURS ÉTAPES NE DIT PAS PAR OÙ COMMENCER, et c'est la première question à se poser : qu'est-ce que je peux trouver SANS rien savoir d'autre ? Un panneau où des dessins n'ont pas encore de valeur, mais où tout le reste est écrit, est un bon départ. Un panneau qui emploie ces dessins dans des calculs attend, lui, qu'on les connaisse. Ensuite, on ÉCRIT ce qu'on trouve : la valeur de chaque dessin, puis le résultat de chaque calcul, à côté de sa marque. Garder un nombre de tête pour s'en servir dix minutes plus tard, c'est la façon la plus sûre de se tromper. Enfin, on se CONTRÔLE avant d'avancer. Une seule valeur fausse au début fausse tout ce qui suit : si la dernière étape donne quelque chose d'impossible — un nombre qui n'est dans aucune case, un mot qui ne veut rien dire —, on ne recommence pas tout, on remonte le fil et l'on refait le calcul qui a donné cette lettre-là."
+    },
     'num.logique.logigramme': {
         label: 'Déduire dans un logigramme',
         chemin: [D.NUMERIQUE, SD.LOGIQUE],

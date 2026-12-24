@@ -129,6 +129,14 @@ export function ouvrirLEssaiDeCharge() {
     const f = showModal('🧪 Espace d\'essais', `
         <p class="ech-dit">Ces essais ne touchent à rien d'élève. Faites-les hors cours,
         depuis un poste branché comme ceux de la salle.</p>
+        <!-- RÉMY, 24 décembre : « mets-le dans une zone de debug pour que je
+             puisse tester ». -->
+        <h4 class="ech-titre">Le mot secret : essayer les 50 pages</h4>
+        <p class="ech-dit">Toutes les pages, sans créer de parcours : changer les nombres, y
+        cacher votre mot, voir le corrigé. Rien n'est enregistré.</p>
+        <div class="ech-boutons">
+            <button type="button" class="ech-btn" data-ech-mot-secret>Ouvrir les pages</button>
+        </div>
         <h4 class="ech-titre">Le relais répond-il depuis ce poste ?</h4>
         <p class="ech-dit">Cinq secondes. À faire avant un jeu de classe : si le réseau du
         collège bloque le relais, le jeu marche quand même, mais par OVH, moins fluide.</p>
@@ -162,6 +170,8 @@ export function ouvrirLEssaiDeCharge() {
             <button type="button" class="ech-btn" data-ech-relais>Mesurer le relais</button>
         </div>`, { width: '560px' });
     const racine = f.element;
+    racine.querySelector('[data-ech-mot-secret]').onclick = () => import('./motSecretEssais.js')
+        .then(m => m.ouvrirLesPagesDuMotSecret()).catch(() => showToast('Les pages n\'ont pas pu s\'ouvrir : vérifiez la connexion.', 'error'));
     const tableau = racine.querySelector('[data-ech-tableau]');
     const verdict = racine.querySelector('[data-ech-verdict]');
     const bouton = racine.querySelector('[data-ech-lancer]');

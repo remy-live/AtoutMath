@@ -153,7 +153,9 @@ export function poserOffert(exo) {
  */
 export function reglerBrouillon(exo) {
     poserPermis = poserOffert(exo);
-    document.querySelectorAll('[data-brouillon]').forEach(b => { b.hidden = !exo; });
+    // UN SEUL BROUILLON À L'ÉCRAN : Le mot secret a le sien, qui dure toute la
+    // page (js/games/motSecretEncre.js).
+    document.querySelectorAll('[data-brouillon]').forEach(b => { b.hidden = !exo || !!exo.brouillonDansLeJeu; });
     // ON CHANGE D'EXERCICE : la feuille repart blanche. `oublierLeBrouillon`
     // ne couvre que le passage d'une question à la suivante À L'INTÉRIEUR
     // d'une étape (`signalerNouvelleQuestion`, core/runner.js) ; sans cette

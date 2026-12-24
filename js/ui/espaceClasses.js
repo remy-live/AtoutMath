@@ -277,6 +277,7 @@ import { monterLaLigueProf, titreDeLOnglet } from './ligueProfUI.js';
 
 import { afficherEnColonnes } from '../core/maths/fractionColonne.js';
 import { suiviDuJeu, JEUX_SUIVIS, direQuiMene, direLeResultat } from '../core/suiviDuJeu.js';
+import { PAGES as PAGES_DU_MOT } from '../core/motSecret/liste.js';
 /**
  * LE NOM DE L'EXERCICE, PAS SON IDENTIFIANT.
  *
@@ -4191,6 +4192,10 @@ const JEUX_DE_CLASSE = [
     { outil: 'sprint', nom: 'Sprint numérique', dit: 'Les mêmes calculs pour tous : le premier à l\'arrivée gagne', genre: 'Course', photo: 'calc-sprint-numerique' },
     // MICRO MATH. Rémy : « on peut jouer façon jeu de plateau comme le kart ? ».
     { outil: 'micro', nom: 'Micro Math', dit: 'Petites voitures vues de dessus, chacun son calcul', genre: 'Course', photo: 'calc-micro-math' },
+    // LE MOT SECRET. Rémy : « tu peux le rajouter aussi dans le direct pour que je puisse tester ».
+    // « secret » ET NON « mot » : le bandeau a déjà un panneau `mot` (« ✉ Un mot à
+    // tous »), et le clic y ouvrait ce jeu. Au serveur, le jeu s'appelle bien « mot ».
+    { outil: 'secret', nom: 'Le mot secret', dit: 'Trois cadenas, cinquante pages à énigmes : chacun cherche, à son rythme', genre: 'Énigme', photo: 'logi-mot-secret' },
     { outil: 'vifs', vif: 'chat', nom: 'Le chat perché', dit: 'On n\'est sauvé que sur un bon nombre', genre: 'Jeu vif', photo: 'classe-chat' },
     { outil: 'vifs', vif: 'ruee', nom: 'La ruée', dit: 'On ramasse les bons, on évite les autres', genre: 'Jeu vif', photo: 'classe-ruee' },
     { outil: 'vifs', vif: 'pluie', nom: 'La pluie', dit: 'On attrape les bons qui tombent', genre: 'Jeu vif', photo: 'classe-pluie' },
@@ -4210,6 +4215,7 @@ function jeuQuiTourne(defiCourt) {
     if (jeuDeLaClasse('star')) return 'Star Multi en mission';
     if (jeuDeLaClasse('sprint')) return 'Sprint en course';
     if (jeuDeLaClasse('micro')) return 'Micro Math en course';
+    if (jeuDeLaClasse('mot')) return 'mot secret en jeu';
     return '';
 }
 
@@ -4221,6 +4227,7 @@ function etatDeLaCarte(j, defiCourt) {
     if (j.outil === 'star' && jeuDeLaClasse('star')) return 'en mission';
     if (j.outil === 'sprint' && jeuDeLaClasse('sprint')) return 'en course';
     if (j.outil === 'micro' && jeuDeLaClasse('micro')) return 'en course';
+    if (j.outil === 'secret' && jeuDeLaClasse('mot')) return 'en jeu';
     return '';
 }
 
@@ -4248,7 +4255,7 @@ function outilJeuxDeClasse(info, ch, enCours, defiCourt) {
 
 /** UN JEU OUVERT DEPUIS LA GALERIE : son panneau habituel, et le chemin du retour. */
 function panneauDUnJeu(outil, info, ch, enCours, defiCourt) {
-    const corps = { defi: outilDefi, plateau: outilPlateau, kart: outilKart, star: outilStar, sprint: outilSprint, micro: outilMicro, vifs: outilJeuxVifs, ligue: outilLigue }[outil];
+    const corps = { defi: outilDefi, plateau: outilPlateau, kart: outilKart, star: outilStar, sprint: outilSprint, micro: outilMicro, secret: outilMotSecret, vifs: outilJeuxVifs, ligue: outilLigue }[outil];
     return `<button type="button" class="gjc-retour" data-outil="jeux">← Tous les jeux</button>`
         + (corps ? corps(info, ch, enCours, defiCourt) : '');
 }
@@ -5085,13 +5092,13 @@ function attributsEncourager(x, forme, dit) {
 /** LE SUIVI D'UNE COURSE (MultiKart, Sprint) : le classement vivant, chacun sur sa piste. */
 function courseHtml(j, s) {
     const alerte = s.decroches.length ? `<div class="dsj-alerte" role="status">⚠ <span>${s.decroches.map(x =>
-        `<b>${esc(x.prenom)}</b>`).join(', ')} ${s.decroches.length > 1 ? 'ne courent plus' : 'ne court plus'} : page fermée, onglet quitté ou réseau perdu.</span></div>` : '';
-    const attente = j.avant > 0 ? `<div class="dsj-attente">Départ dans <b>${j.avant} s</b> : chaque coureur apparaît à son premier battement.</div>` : '';
+        `<b>${esc(x.prenom)}</b>`).join(', ')} ${s.mot ? (s.decroches.length > 1 ? 'ne jouent plus' : 'ne joue plus') : s.decroches.length > 1 ? 'ne courent plus' : 'ne court plus'} : page fermée, onglet quitté ou réseau perdu.</span></div>` : '';
+    const attente = j.avant > 0 ? `<div class="dsj-attente">Départ dans <b>${j.avant} s</b> : chaque ${s.mot ? 'élève' : 'coureur'} apparaît à son premier battement.</div>` : '';
     const medaille = (c) => c.arrive && c.rang <= 3 ? ['🥇', '🥈', '🥉'][c.rang - 1] : (c.arrive ? '🏁' : String(c.rang));
     return `${alerte}${attente}<div class="dsj-course">
-        <div class="dsj-course-tete">${s.arrives} arrivé${s.arrives > 1 ? 's' : ''} sur ${s.coureurs.length}</div>
+        <div class="dsj-course-tete">${s.mot ? `${s.arrives} ${s.arrives > 1 ? 'ont' : 'a'} trouvé le mot` : `${s.arrives} arrivé${s.arrives > 1 ? 's' : ''}`} sur ${s.coureurs.length}</div>
         ${s.coureurs.length ? s.coureurs.map(c => `<div class="dsj-cl${c.arrive ? ' dsj-cl--arrive' : ''}${c.decroche ? ' dsj-ligne--decroche' : ''}"
-                ${attributsEncourager(c, 'course', `${c.arrive ? `Arrivé${c.rang <= 3 ? `, ${c.rang}e` : ''} en ${c.mesure}` : `${c.mesure} · ${c.rang}e sur ${s.coureurs.length}`}${c.decroche ? ` · rien depuis ${c.age} s` : ''}.`)}>
+                ${attributsEncourager(c, 'course', `${c.arrive ? `${s.mot ? 'Mot trouvé' : 'Arrivé'}${c.rang <= 3 ? `, ${c.rang}e` : ''} en ${c.mesure}` : `${c.mesure} · ${c.rang}e sur ${s.coureurs.length}`}${c.decroche ? ` · rien depuis ${c.age} s` : ''}.`)}>
             <span class="dsj-cl-r">${medaille(c)}</span>
             <span class="dsj-n">${esc(c.prenom)}</span>
             <span class="dsj-cl-piste" aria-hidden="true"><i style="width:${Math.round(c.part * 100)}%"></i></span>
@@ -5316,6 +5323,41 @@ function outilSprint() {
  * qu'on traverse, et au tableau toute la piste vue d'en haut. Douze calculs
  * sur chaque circuit, comme en étape de parcours.
  */
+function outilMotSecret() {
+    const enJeu = jeuDeLaClasse('mot');
+    return `<span class="ec-pilote-dit">Toute la classe reçoit <b>la même page à énigmes</b>, chacun à son
+               rythme : trouver la valeur des dessins, faire les calculs, lire le mot. Vous voyez les
+               <b>trois cadenas</b> de chacun s'ouvrir. Une page demande un quart d'heure environ. Pour les
+               regarder d'abord : engrenage, « Espace d'essais ».</span>
+            <span class="ec-pilote-cadre" role="group" aria-label="Régler le mot secret">
+                <select class="ec-champ" data-mots-page aria-label="Quelle page">${[6, 5, 4, 3].map(n =>
+        `<optgroup label="${n}e">${PAGES_DU_MOT.filter(p => p.niveau === n).map(p =>
+            `<option value="${p.n}">${p.n}. ${esc(p.titre)} — ${esc(p.maths.join(', '))}</option>`).join('')}</optgroup>`).join('')}
+                </select>
+                <select class="ec-champ ec-champ--mince" data-mots-duree aria-label="Combien de temps">
+                    <option value="20">20 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option>
+                    <option value="30">30 minutes</option><option value="45">45 minutes</option>
+                </select>
+                <select class="ec-champ ec-champ--mince" data-mots-pareils aria-label="Les nombres">
+                    <option value="non">chacun ses nombres</option>
+                    <option value="oui">les mêmes nombres pour tous</option>
+                </select>
+                <input type="text" class="ec-champ ec-champ--mince" data-mots-mot id="ec-mots-mot" maxlength="12" autocomplete="off"
+                       placeholder="votre mot (facultatif)" aria-label="Le mot à cacher, de 4 à 8 lettres">
+                <select class="ec-champ ec-champ--mince" data-mots-noms aria-label="Afficher les prénoms">
+                    <option value="oui">avec les prénoms</option>
+                    <option value="non">sans les prénoms</option>
+                </select>
+                <button type="button" class="ec-pilote-btn ec-pilote-btn--go" data-mots-go
+                        title="Ouvrir la page sur les tablettes de toute la classe, et le suivi au tableau"
+                        >🔒 Lancer le mot secret</button>
+                ${enJeu ? '<button type="button" class="ec-pilote-btn" data-mots-stop>■ Arrêter</button>' : ''}
+                <button type="button" class="ec-pilote-btn" data-mots-projeter
+                        title="Montrer les cadenas de la classe, sur cet écran"
+                        >📽 Projeter le suivi</button>
+            </span>`;
+}
+
 function outilMicro() {
     const enCourse = jeuDeLaClasse('micro');
     return `<span class="ec-pilote-dit">Toute la classe roule sur le même circuit. Le
@@ -6254,6 +6296,7 @@ async function brancher(e, redessiner) {
         + '[data-star-go], [data-star-stop],'
         + '[data-sprint-go], [data-sprint-stop], [data-sprint-projeter],'
         + '[data-micro-go], [data-micro-stop], [data-micro-projeter],'
+        + '[data-mots-go], [data-mots-stop], [data-mots-projeter],'
         + '[data-vif-demo], [data-essai-charge],'
         + '[data-chrono], [data-chrono-off], [data-bac], [data-supprimer-carte],'
         + '[data-annuler-reglage], [data-fiche], [data-saut-eleve], [data-voir-exo],'
@@ -8174,6 +8217,36 @@ async function brancher(e, redessiner) {
             noms: lu('[data-micro-noms]', 'oui') === 'oui'
         }), null, 'Course annoncée : départ dans 16 secondes.');
         if (r) ouvrirMicroProjete(cid);
+        return;
+    }
+
+    // ── LE MOT SECRET ─────────────────────────────────────────────────────
+    if (d.motsProjeter !== undefined) {
+        const { ouvrirLeMotSecretProjete } = await import('./motSecretProjeteUI.js');
+        ouvrirLeMotSecretProjete(cid);
+        return;
+    }
+    if (d.motsGo !== undefined || d.motsStop !== undefined) {
+        if (d.motsStop !== undefined) {
+            await fait(lancerUnJeuDeClasse(cid, 'mot', 0));
+            return;
+        }
+        const zone = el.closest('.ec-pilote') || document;
+        const lu = (sel, defaut) => ((zone.querySelector(sel) || {}).value || defaut);
+        const page = Number(lu('[data-mots-page]', '1')) || 1;
+        const saisi = lu('[data-mots-mot]', '').trim();
+        const { nettoyerMot, fabriquer } = await import('../core/motSecret/pages.js');
+        const mot = nettoyerMot(saisi);
+        // UN MOT REFUSÉ SE DIT AVANT DE LANCER, pas quand trente tablettes
+        // affichent un autre mot que celui qu'il attend.
+        if (saisi && !mot) { showToast('Il faut un mot de 4 à 8 lettres, sans chiffre.', 'error'); return; }
+        const essai = mot && fabriquer(page, 'essai', mot);
+        if (mot && (!essai || essai.mot !== mot)) { showToast(`Cette page ne sait pas cacher « ${mot} » : choisissez-en une autre.`, 'error'); return; }
+        const { ouvrirLeMotSecretProjete } = await import('./motSecretProjeteUI.js');
+        const r = await fait(lancerUnJeuDeClasse(cid, 'mot', (Number(lu('[data-mots-duree]', '20')) || 20) * 60, {
+            page, mot, pareils: lu('[data-mots-pareils]', 'non') === 'oui', noms: lu('[data-mots-noms]', 'oui') === 'oui'
+        }), null, 'Le mot secret s\'ouvre sur les tablettes dans 12 secondes.');
+        if (r) ouvrirLeMotSecretProjete(cid);
         return;
     }
 

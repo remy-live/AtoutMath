@@ -208,6 +208,7 @@ export const CODES_EXERCICES = {
     'logi-slitherlink':           'SL',   // Le Slitherlink
     'logi-futoshiki':             'FU',   // Le Futoshiki
     'logi-enquete':               'EN',   // L'Enquête
+    'logi-mot-secret':            'MY',   // Le mot secret, le MYstère — MS, MO et ME étaient pris
     'logi-pentaminos':            'NS',   // Les Pentaminos
     'logi-transvasements':        'NW',   // Les Transvasements
     'logi-cavaliers':             'CY',   // L'énigme des cavaliers

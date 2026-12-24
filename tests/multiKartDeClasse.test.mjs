@@ -438,7 +438,7 @@ test('LE JEU DE CLASSE CONNAÎT LE KART, ET DIT LA RÈGLE PENDANT L\'ATTENTE', (
     // Star Multi y est entré le 4 décembre, après le kart : voir tests/starMulti.test.mjs.
     // Et le sprint le 16 décembre : voir tests/sprintDeClasse.test.mjs.
     // Et Micro Math le 21 décembre : voir tests/microDeClasse.test.mjs.
-    assert.match(src, /const EN_RESEAU = \['plateau', 'kart'(, 'star')?(, 'sprint')?(, 'micro')?(, 'lecon')?\];/);
+    assert.match(src, /const EN_RESEAU = \['plateau', 'kart'(, 'star')?(, 'sprint')?(, 'micro')?(, 'lecon')?(, 'mot')?\];/);
     assert.match(src, /chacun a le sien/);
     assert.match(src, /if \(j\.type === 'kart'\) return lancerLaCourse\(j\);/);
     assert.match(lire('api/lib/jeu.php'), /const JEUX_DE_CLASSE = \[[^\]]*'kart'[^\]]*\];/);

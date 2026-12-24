@@ -54,7 +54,11 @@ const CONNUS_SAINS = {
         + 'Six questions distinctes, pas une étape et sa somme.',
     'js/games/patrons.js':
         'chaque question porte une `famille` — « reconnaitre » ou « opposees » — '
-        + 'et une seule des deux déclarations part par question.'
+        + 'et une seule des deux déclarations part par question.',
+    'js/games/motSecret.js':
+        'les deux déclarations s\'excluent par le RÉGIME : un cadenas à la fois en '
+        + 'entraînement, les trois lignes à « J\'ai fini » en évaluation. MESURÉ '
+        + '(tools/sondeMotSecret.mjs) : trois lignes au carnet par page, pas quatre.'
 };
 
 /** Les appels à `onCorrectAnswer` d'un fichier, avec leur ligne. */

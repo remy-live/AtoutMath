@@ -14,6 +14,7 @@ import { casesDeNiveau } from '../core/generators/logigramme.js';
 import { MARCHES_PRIORITES, MARCHES_OPPOSE, ANCIEN_NIVEAU } from '../core/priorites.js';
 import { paramMarches } from '../core/progression.js';
 import { MARCHES_SKWEEK, ANCIEN_SKWEEK } from '../core/skweek.js';
+import { PAGES } from '../core/motSecret/liste.js';
 
 // `status` absent = validé. Ne sont marqués que les exercices qui ne le sont
 // pas encore — ici les jeux autonomes, qui n'ont pas été portés sur le contrat
@@ -3880,6 +3881,44 @@ export const calculExercises = [
         motsClefs: ['enquête', 'enquete', 'déduction', 'deduction', 'logique', 'plan',
             'repérage', 'reperage', 'indices', 'coupable', 'suspects', 'murdoku'],
         instruction: "Un objet a disparu au collège. Chaque suspect a une carte qui dit où il était : sur un banc, devant une fenêtre, à côté d'une plante, dans une pièce. Il n'y a qu'une personne par rangée et qu'une par colonne, et l'objet occupe la seule case qui reste. On ne se tient pas sur un meuble, sauf un siège ou un tapis ; « à côté » veut dire par un côté, jamais en diagonale. Touche une carte, puis la case où tu places le suspect ; touche son pion pour le reprendre. Croix et Notes servent de brouillon. Quand tout le monde est placé, l'objet apparaît : qui se trouvait dans sa pièce ?"
+    },
+    {
+        // LE MOT SECRET. Rémy avait fait un escape game sur une feuille : six
+        // labyrinthes, une table de Pythagore, une bibliothèque, un mot. « Tu
+        // m'en fais 50 différentes qui peuvent se résoudre en plusieurs
+        // étapes », puis « inclus-le sous la forme d'exercice pour que je
+        // puisse l'inclure dans un parcours pour un élève évidemment […] pour
+        // l'instant, ne le fais que sous la forme d'un jeu ». Donc pas de
+        // feuille ici : les pages imprimées, il les a déjà.
+        id: 'logi-mot-secret', title: 'Le mot secret',
+        cree: '2026-12-24',
+        activityId: 'mot-secret',
+        sansRevision: true,
+        brouillonDansLeJeu: true,
+        skills: ['num.logique.mot-secret'],
+        params: { page: 'niveau-6', mot: '', guide: true, aide: true },
+        paramSchema: [
+            {
+                id: 'page', type: 'select', label: 'Quelle page',
+                aide: 'Trois cadenas font une page. « Au hasard » : chaque élève reçoit la sienne. '
+                    + 'Une page choisie est la même pour tous, mais chacun a ses propres nombres.',
+                options: [
+                    ...[6, 5, 4, 3].map(n => ({ value: `niveau-${n}`, label: `Au hasard, niveau ${n}e` })),
+                    ...PAGES.map(p => ({ value: String(p.n), label: `${p.n}. ${p.titre} — ${p.niveau}e : ${p.maths.join(', ')}` }))
+                ],
+                default: 'niveau-6'
+            },
+            {
+                id: 'mot', type: 'text', label: 'Votre mot (facultatif)',
+                aide: 'De 4 à 8 lettres, sans espace. Il se cache dans la première page ; laissez vide pour garder le sien.',
+                default: ''
+            },
+            { id: 'guide', type: 'bool', label: 'Consignes sur la page', aide: 'Trois panneaux numérotés, une phrase sur chacun. Éteint : ni numéro ni consigne, l\'élève cherche lui-même par où commencer.', default: true },
+            { id: 'aide', type: 'bool', label: 'Coup de pouce', aide: 'Un bouton aide l\'élève bloqué, par degrés. Il est toujours absent en évaluation.', default: true }
+        ],
+        tags: { chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LOGIQUE], niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME] },
+        motsClefs: ['escape game', 'énigme', 'enigme', 'mot secret', 'cadenas', 'code', 'mystère', 'mystere', 'labyrinthe'],
+        instruction: "Un mot est caché dans la page, derrière trois cadenas. Le premier : trouve la valeur de chaque dessin. Le deuxième : sers-toi de ces valeurs pour faire les calculs, et écris chaque résultat à côté de sa marque. Le troisième : change chaque nombre en lettre. Les trois panneaux sont numérotés, et chacun dit ce qu'il faut faire. Tu peux colorier les cases, relier les points et écrire sur la page. Un cadenas s'ouvre tout seul quand toute sa ligne est juste ; s'il résiste, il y a une erreur à retrouver."
     },
     {
         // LE CARRÉ MAGIQUE. Trente soustractions à trous qui se donnent la

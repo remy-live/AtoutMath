@@ -9804,3 +9804,17 @@ Trois sondes ouvraient une boîte, lançaient un jeu et regardaient l'écran ; a
 ## Attendre un mot qui peut être écrit à deux endroits — 23 décembre
 
 Une sonde attendait que « a perdu la connexion » disparaisse de l'écran du professeur : l'alerte était bien partie, mais le journal de l'équipe garde la phrase. Quatre passages de la sonde à chercher un défaut du serveur qui n'existait pas. Le geste : attendre dans SON bloc (`.al`), jamais dans `body`.
+
+## Un tracé SVG ne s'arrondit pas — 24 décembre
+
+- *Ce que je voulais faire* : alléger 254 dessins vectoriels de 6 %.
+- *Ce qui a coûté* : 36 dessins mutilés, vus seulement en regardant la page à l'écran, puis un second arrondi « plus prudent » tout aussi faux. Une demi-heure.
+- *Combien de fois* : I
+- *Ce qui manque* : rien de plus maintenant — `tests/motSecret.test.mjs` relit chaque commande de chaque tracé. À recopier si un autre jeu de dessins entre au dépôt.
+
+## Un nom d'outil déjà pris dans le direct — 24 décembre
+
+- *Ce que je voulais faire* : ajouter un jeu à la galerie « Jeux de classe ».
+- *Ce qui a coûté* : `data-outil="mot"` existait déjà ; un clic sur « Un mot à tous » ouvrait le jeu. Rien ne jetait : la sonde de classe l'a vu par hasard, parce qu'un voile recouvrait le bouton. Un quart d'heure.
+- *Combien de fois* : II (la même famille que les préfixes de CSS).
+- *Ce qui manque* : rien de plus maintenant — `tests/jeuxDeClasse.test.mjs` refuse un jeu qui porte le nom d'un panneau.

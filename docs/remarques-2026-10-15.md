@@ -17511,3 +17511,27 @@ Mesuré :
 **Mesuré** : dix groupes de trois tablettes, un de deux, un élève seul, sortent tous, chaque indice n'étant lu que chez celui qui peut. Chaque objet se lit chez un élève et un seul.
 
 **Pas mesuré** : le bruit réel à trois autour d'une feuille.
+
+## 258. Le mot secret : cinquante pages à énigmes, jouées à l'écran — 24 décembre
+
+> « Oui je veux bien que tu intègre les jeux mais que tu le mettes dans une zone de D bug pour que je puisse tester et également inclus-le sous la forme d'exercice pour que je puisse l'inclure dans un parcours pour un élève évidemment et tu peux le rajouter aussi dans le direct pour que je puisse tester pour l'instant, ne le fais que sous la forme d'un jeu »
+>
+> Puis, devant la page 1 : « Je ne comprends pas le bateau du capitaine », « revois les énigmes pour être sûr qu'elles aient un sens et un bon déroulement ». Enfin : « Il faut pouvoir écrire dessus en tant qu'élève et un brouillon ».
+
+**Une page, trois cadenas** : la valeur des dessins, les calculs, le mot. Chaque cadenas s'ouvre seul quand sa ligne est juste ; il dit qu'il résiste, jamais où est l'erreur.
+
+**Trois portes.** L'Espace d'essais (l'engrenage) : les cinquante pages, d'autres nombres, votre mot, le corrigé. L'exercice « Le mot secret », sous Logique : une page choisie ou au hasard dans un niveau. Et « Jeux de classe », dans le direct : la même page pour tous, chacun ses nombres, de 10 à 45 minutes, les cadenas de la classe au tableau.
+
+**Les énigmes sont réécrites.** Chaque page a une histoire en trois temps (« Suis ses couloirs, lis sa table, compte ses livres »), trois panneaux numérotés, une consigne sur chacun. Là où il faut trouver une valeur, on lit « perroquet = ▢ ». Les cinquante pages ont été relues à l'écran une par une : deux pages de 6e sortaient des nombres négatifs, des tickets demandaient « son prix » pour un nombre de pièces ; corrigé.
+
+**On écrit sur la page, et il y a un brouillon** : une feuille à carreaux qui s'ouvre sous la page. Trois couleurs, une gomme, « ↶ », et « Aa » pour taper au clavier là où l'on touche — à la souris, tracer un 8 ne va pas. Un doigt écrit, deux doigts font défiler ; dès qu'un stylet s'est montré, la paume n'écrit plus. Ni règle ni compas : on écrit, on ne construit pas.
+
+**Pourquoi pas le brouillon du logiciel** : il s'efface à chaque question, et ici un cadenas ouvert est une question. Celui de la page dure autant qu'elle. Il n'y en a qu'un à l'écran.
+
+**Rien ne se perd** : tout ce qui est écrit est gardé sur l'appareil, et revient après un rechargement, deux jours durant.
+
+**Ce que la sonde a trouvé en jouant** : 36 dessins sur 254 étaient abîmés par un arrondi (l'araignée sans pattes) ; le « 1 » de « 15 » faisait résister le cadenas et partait au carnet comme une erreur ; au téléphone, le clavier cachait la réponse du cadenas ; « Voir le robot le faire » montrait une page immobile ; et le jeu portait le même nom que « ✉ Un mot à tous », qui ouvrait l'un à la place de l'autre. Tout est corrigé et gardé par une épreuve.
+
+**Mesuré** (`node tools/sondeMotSecret.mjs`) : une page entière au clavier à 1366 px, au doigt à 820 et 390 ; un parcours et une évaluation par la porte de l'élève, tablette rechargée au milieu ; le crayon et le brouillon par de vrais gestes à un et deux doigts ; une classe de trois élèves, du lancement au résultat. Et un programme qui ne voit que le dessin résout les cinquante pages, douze tirages chacune.
+
+**Pas mesuré** : le temps qu'il faut à de vrais élèves. « Un quart d'heure » est une estimation.

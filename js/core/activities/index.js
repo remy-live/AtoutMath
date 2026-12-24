@@ -1322,6 +1322,10 @@ const legacy = [
     // juste ; cinq, c'est un quart d'heure de proportionnalité. Ses cases
     // fausses vont au carnet, marquées partielles (voir games/forgeProportions.js).
     ['forge-proportions', 'La Forge des proportions', 'forgeProportions', 'engineForgeProportions', 'commande', 5],
+    // LE MOT SECRET SE COMPTE EN CADENAS, trois par page : les dessins, les
+    // calculs, le mot. Une page demande un quart d'heure ; comptée d'un bloc, le
+    // direct aurait dit « 0 sur 1 » pendant tout ce temps (voir games/motSecret.js).
+    ['mot-secret', 'Le mot secret', 'motSecret', 'engineMotSecret', 'cadenas', 3],
     ['tetris', 'La Chute des Nombres', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],

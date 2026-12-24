@@ -16,18 +16,29 @@ const cartes = [...bloc.matchAll(/outil: '(\w+)'(?:, vif: '(\w+)')?, nom: '([^']
     .map(m => ({ outil: m[1], vif: m[2], nom: m[3], photo: m[4] }));
 
 // HUIT DEPUIS LE 16 DÉCEMBRE : le Sprint numérique de Rémy (remarque 206).
-test('NEUF JEUX DANS LA GALERIE, chacun avec sa photo sur le disque', () => {
+test('DIX JEUX DANS LA GALERIE, chacun avec sa photo sur le disque', () => {
     // Le neuvième est Micro Math (21 décembre) : « on peut jouer façon jeu de
     // plateau comme le kart ? ».
-    assert.equal(cartes.length, 9, cartes.map(c => c.nom).join(', '));
+    // Le dixième est Le mot secret (24 décembre).
+    assert.equal(cartes.length, 10, cartes.map(c => c.nom).join(', '));
     for (const c of cartes) assert.ok(existsSync(`img/jeux/${c.photo}.jpg`), `${c.nom} : img/jeux/${c.photo}.jpg manque`);
 });
 
 test('LES TROIS JEUX VIFS ONT CHACUN SA CARTE, et chaque panneau a son ouvreur', () => {
     assert.deepEqual(cartes.filter(c => c.outil === 'vifs').map(c => c.vif).sort(), ['chat', 'pluie', 'ruee']);
-    for (const o of ['defi', 'plateau', 'kart', 'star', 'sprint', 'micro', 'vifs']) {
+    for (const o of ['defi', 'plateau', 'kart', 'star', 'sprint', 'micro', 'secret', 'vifs']) {
         assert.ok(cartes.some(c => c.outil === o), `aucune carte n'ouvre « ${o} »`);
     }
+});
+
+test('AUCUN JEU NE PORTE LE NOM D\'UN AUTRE PANNEAU DU DIRECT', () => {
+    // Le mot secret s'est d'abord appelé « mot », comme « ✉ Un mot à tous » : le
+    // clic sur l'un ouvrait l'autre. Rien n'était cassé, l'écran était faux.
+    const i = SRC.indexOf('const PANNEAUX_DU_BANDEAU = {'), bandeau = SRC.slice(i, SRC.indexOf('\n};', i));
+    const j = SRC.indexOf('const OUTILS_DE_LHEURE = ['), barre = SRC.slice(j, SRC.indexOf('];', j));
+    const pris = [...[...bandeau.matchAll(/^    (\w+): \{/gm)].map(m => m[1]), ...[...barre.matchAll(/\{ cle: '(\w+)'/g)].map(m => m[1])];
+    assert.ok(pris.includes('mot') && pris.length > 8, `panneaux lus : ${pris.join(', ')}`);
+    for (const c of cartes) assert.ok(!pris.includes(c.outil), `« ${c.nom} » s'ouvre avec « ${c.outil} », déjà pris`);
 });
 
 test('LES CINQ ANCIENS ONGLETS DE JEU NE SONT PLUS DANS LA BARRE', () => {

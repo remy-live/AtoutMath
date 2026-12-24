@@ -15,7 +15,7 @@
 export const JEUX_EN_EQUIPES = ['plateau', 'star'];
 
 /** Les jeux dont le suivi se lit en COURSE : un classement, chacun sur sa piste. */
-export const JEUX_EN_COURSE = ['kart', 'sprint', 'micro'];
+export const JEUX_EN_COURSE = ['kart', 'sprint', 'micro', 'mot'];
 
 /** Les portiques d'une course de Micro Math : douze, quel que soit le circuit. */
 export const PORTIQUES_MICRO = 12;
@@ -40,6 +40,9 @@ export function distanceDuSprint(reglages) {
 /** « 38,4 s » — un temps d'arrivée, en millièmes. */
 export const enSecondes = (ms) => `${(Math.round(Number(ms) / 100) / 10).toFixed(1).replace('.', ',')} s`;
 
+/** « 12 min 05 s » — un temps long, en millièmes : le mot secret se compte en minutes. */
+export const enMinutesSecondes = (ms) => { const s = Math.round(Number(ms) / 1000); return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
+
 /**
  * Le suivi d'une COURSE (MultiKart, Sprint) : les arrivés au temps, les
  * autres à la distance — la règle de l'écran projeté (`classerLesKarts`).
@@ -54,14 +57,17 @@ export function suiviEnCourse(jeu) {
         const metres = (Number(j.x) || 0) * 100;
         // MICRO MATH : l'avancement est le nombre de portiques passés.
         const micro = jeu.type === 'micro';
-        const part = micro ? (Number(j.nombre) || 0) / PORTIQUES_MICRO
+        // LE MOT SECRET : l'avancement en pour cent, et l'on dit ses cadenas.
+        const mot = jeu.type === 'mot', cadenas = Math.min(3, Number(j.points) || 0);
+        const part = mot ? (Number(j.nombre) || 0) / 100 : micro ? (Number(j.nombre) || 0) / PORTIQUES_MICRO
             : sprint ? metres / distance : (Number(j.y) || 0) / ARRIVEE_KART;
         const arrive = temps > 0;
         return {
             id: String(j.id), prenom: String(j.prenom || ''),
             arrive, temps,
             part: arrive ? 1 : Math.max(0, Math.min(1, part)),
-            mesure: arrive ? enSecondes(temps) : (sprint ? `${Math.round(Math.min(metres, distance))} m`
+            mesure: arrive ? (mot ? enMinutesSecondes(temps) : enSecondes(temps))
+                : mot ? `${cadenas} cadenas sur 3` : (sprint ? `${Math.round(Math.min(metres, distance))} m`
                 : micro ? `${Math.min(PORTIQUES_MICRO, Number(j.nombre) || 0)} / ${PORTIQUES_MICRO} portiques`
                 : `${Math.round(Math.max(0, Math.min(1, part)) * 100)} %`),
             // UN ARRIVÉ NE BAT PLUS, ET CE N'EST PAS UN DÉCROCHAGE.
@@ -72,7 +78,7 @@ export function suiviEnCourse(jeu) {
         : (a.arrive ? a.temps - b.temps : b.part - a.part || a.prenom.localeCompare(b.prenom, 'fr')))
         .map((c, i) => ({ ...c, rang: i + 1 }));
     return {
-        forme: 'course', coureurs,
+        forme: 'course', mot: jeu.type === 'mot', coureurs,
         arrives: coureurs.filter(c => c.arrive).length,
         decroches: coureurs.filter(c => c.decroche)
     };
@@ -146,10 +152,11 @@ export function direLeResultat(suivi) {
     if (!suivi) return { titre: 'Partie terminée', meilleurs: '' };
     if (suivi.forme === 'course') {
         const podium = suivi.coureurs.filter(c => c.arrive).slice(0, 3);
+        const dire = suivi.mot ? enMinutesSecondes : enSecondes;
         return {
-            titre: podium.length ? `${podium[0].prenom} gagne la course, en ${podium[0].temps ? enSecondes(podium[0].temps) : '—'}`
-                : 'Course terminée, personne à l\'arrivée',
-            meilleurs: podium.length ? `Podium : ${podium.map((c, i) => `${['🥇', '🥈', '🥉'][i]} ${c.prenom} (${enSecondes(c.temps)})`).join(', ')}` : ''
+            titre: podium.length ? `${podium[0].prenom} ${suivi.mot ? 'a trouvé le mot en premier' : 'gagne la course'}, en ${podium[0].temps ? dire(podium[0].temps) : '—'}`
+                : suivi.mot ? 'Partie terminée, personne n\'a trouvé le mot' : 'Course terminée, personne à l\'arrivée',
+            meilleurs: podium.length ? `Podium : ${podium.map((c, i) => `${['🥇', '🥈', '🥉'][i]} ${c.prenom} (${dire(c.temps)})`).join(', ')}` : ''
         };
     }
     const [a, b] = suivi.equipes;

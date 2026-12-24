@@ -20225,6 +20225,40 @@ body.visite-en-cours .modal-overlay > * {
    racine d'ombre ; ici, la place, le bouton pour sortir et l'écran de fin
    quand le professeur arrête la course. */
 .sdc-voile { position: fixed; inset: 0; z-index: 2147479000; background: #090d16; }
+/* LE MOT SECRET EN CLASSE (motSecretDeClasseUI.js). La sortie et le temps qui
+   reste ont LEUR barre : posés sur la page, ils cachaient le numéro ou un
+   cadenas, et la page défile. */
+.msc-voile { display: flex; flex-direction: column; background: #1d2430; }
+.msc-barre { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 48px;
+    padding: calc(4px + env(safe-area-inset-top, 0px)) 10px 4px; color: #ffffff; }
+.msc-barre .jdc-sortie { position: static; order: -1; }
+.msc-barre .jdc-sortie-btn { padding: 5px 14px; box-shadow: none; }
+.msc-reste { margin-left: auto; font: 800 1.1rem/1 inherit; font-variant-numeric: tabular-nums; }
+.msc-fin { font-size: .95rem; }
+.msc-scene { flex: 1; min-height: 0; }
+/* ET AU TABLEAU (motSecretProjeteUI.js) : lisible du fond de la salle. */
+.msp-voile { overflow: auto; background: #16203a; color: #ffffff; }
+.msp-corps { max-width: 1240px; margin: 0 auto; padding: 64px 24px 32px; }
+.msp-tete { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.msp-tete h2 { margin: 0; font-size: clamp(1.8rem, 4vw, 3rem); }
+.msp-tete p { margin: 4px 0 0; font-size: clamp(1.1rem, 2vw, 1.5rem); }
+.msp-temps { font-size: clamp(2.2rem, 6vw, 4.4rem); line-height: 1; font-variant-numeric: tabular-nums; color: #ffcf3f; }
+.msp-combien { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0; }
+.msp-colonne { background: #26325a; border-radius: 18px; padding: 16px; text-align: center; }
+.msp-colonne span { font-size: clamp(1.8rem, 4vw, 3rem); }
+.msp-colonne b { display: block; font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.1; }
+.msp-colonne small { font-size: .5em; opacity: .85; }
+.msp-colonne i { font-style: normal; font-size: clamp(1rem, 1.8vw, 1.3rem); }
+.msp-colonne--plein { background: #127a63; }
+.msp-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; }
+.msp-liste li { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px; background: #202b4d; font-size: 1.2rem; }
+.msp-liste em { font-style: normal; font-weight: 800; color: #ffcf3f; min-width: 1.1em; }
+.msp-liste em:empty { display: none; }
+.msp-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.msp-mn { font-size: 1rem; white-space: nowrap; }
+.msp-mn:empty { display: none; }
+.msp-fini { background: #127a63 !important; }
+.msp-attente { font-size: 1.3rem; }
 /* LE « FERMER » DE LA VUE PROJETÉE DU PROFESSEUR (sprintProjeteUI.js).
    Retirée par erreur avec le bouton de l'élève (remarque 229), alors que la
    projection s'en sert encore : le bouton restait là, nu, sans place ni

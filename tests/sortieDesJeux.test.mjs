@@ -27,7 +27,7 @@ test('CHAQUE JEU DE CLASSE POSE LA SORTIE : Plateau, tutoriel, MultiKart, Star, 
 
 test('LA PASTILLE SE VOIT : blanche à bord rouge, 44 px au doigt', () => {
     const css = readFileSync(new URL('../css/modules.css', import.meta.url), 'utf8');
-    const i = css.indexOf('.jdc-sortie-btn {');
+    const i = css.indexOf('\n.jdc-sortie-btn {');
     assert.ok(i > 0);
     const regle = css.slice(i, css.indexOf('}', i));
     assert.match(regle, /min-height: 44px/);
