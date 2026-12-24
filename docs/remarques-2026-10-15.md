@@ -17535,3 +17535,27 @@ Mesuré :
 **Mesuré** (`node tools/sondeMotSecret.mjs`) : une page entière au clavier à 1366 px, au doigt à 820 et 390 ; un parcours et une évaluation par la porte de l'élève, tablette rechargée au milieu ; le crayon et le brouillon par de vrais gestes à un et deux doigts ; une classe de trois élèves, du lancement au résultat. Et un programme qui ne voit que le dessin résout les cinquante pages, douze tirages chacune.
 
 **Pas mesuré** : le temps qu'il faut à de vrais élèves. « Un quart d'heure » est une estimation.
+
+## 259. Le studio Scratch, presque comme l'original — 24 décembre
+
+> « J'aimerais que tu vérifies le studio scratch que tu ajoutes les fonctions qui n'y sont pas variables comprise pour que l'on ait presque comme le scratch d'origine et surtout qu'il n'y ait aucun bug et que l'on puisse bien serrer les blocs, il faut que ça ressemble très fort sans utiliser évidemment de bibliothèque externe. Pour l'instant le module fonctionne plutôt bien mais il manque clairement de choses dedans. »
+
+**L'atelier libre avait neuf blocs, le studio en a cent trente et un** : les neuf familles de Scratch 3, les listes et le stylo, avec leurs mots français. Variables et listes (pour tous ou pour un lutin), « si … sinon », « jusqu'à », messages, clones, « demander et attendre », opérateurs, capteurs, « Mes blocs » avec paramètres. Plusieurs lutins, costumes, décors, sons, effets, plein écran.
+
+**Serrer les blocs.** La pièce suit le doigt là où on l'a prise ; une ombre s'ouvre dans la pile AVANT qu'on lâche ; un « répéter » vide enveloppe la suite. L'écart entre deux blocs est nul par construction : la pile est redessinée en entier, aucune position n'est arrondie.
+
+**Les gestes de Scratch** : prendre un bloc emporte ceux du dessous (avec Ctrl, il vient seul) ; ramené sur la palette, il est jeté ; toucher un bloc l'essaie ; clic droit ou appui long pour dupliquer ; lâché sur la carte d'un autre lutin, le script y est copié avec ses variables et ses blocs fabriqués.
+
+**Rien ne se perd** : le projet s'enregistre à chaque geste sur l'appareil, trente projets au plus, et se met dans un fichier. Il ne part pas au serveur : sur une autre tablette, il faut le fichier.
+
+**Aucune bibliothèque.** Neuf modules à nous (`js/core/studio/`, `js/games/studioScratch.js`). Le chat est dessiné ici : celui de Scratch est une marque déposée.
+
+**Choix faits sans demander** : la scène fait 480 × 360, avec un décor « Repère » ; stylo posé, « aller à » trace, comme dans Scratch ; le volume du micro n'y est pas ; on ne dessine pas ses propres costumes ; on n'ouvre pas les fichiers `.sb3`.
+
+**Les vingt et une figures du Chat Géomètre gardent leur écran**, et leurs défauts sont corrigés. Mesurés avant : on cliquait 50, on tapait 80, Entrée, et le bloc gardait 50 ; « 120 » puis Lancer lançait 50 ; « répéter » se posait vide au-dessus de la pile ; rien n'arrêtait le chat, même « Effacer » ; un bloc posé en tête partait à −80 px ; huit blocs sur vingt étaient hors d'atteinte ; au téléphone, la palette ne défilait pas. S'y ajoute « ↶ ».
+
+**Trouvé en jouant** : au téléphone, tirer un bloc faisait défiler la palette ; trois lutins n'avaient pas de dessin ; un bloc qui se rappelle en dernier s'arrêtait après 1605 tours ; « annuler » laissait un bloc sans définition.
+
+**Mesuré** : `node tools/sondeStudioScratch.mjs` (souris, doigt, outils, programmes, élève, robot), `node tools/sondeChatBoucle.mjs` à 1366 et 390 px, `node tools/sondeChatGeometre.mjs` sur les vingt et une figures ; vingt-cinq épreuves, dont chaque bloc exécuté un par un. Soixante clones qui se cognent : plus de vingt images par seconde.
+
+**Pas mesuré** : un vrai iPad et de vrais élèves.

@@ -1022,6 +1022,8 @@
    n'en avait que 124. On n'en garde que ce qu'il faut pour que le cadre ne
    touche pas le bord. */
 .canvas-area:has(.ls-hote), .canvas-area:has(.mc-wrap) { padding: 8px; }
+/* LE STUDIO SCRATCH prend tout : sa barre, sa palette et sa scène sont déjà des bords. */
+.canvas-area:has(.studio-hote) { padding: 0; }
 .numpad-layout { padding: 20px; }
 
 .canvas-area:has(.figure-wrap) .game-question,
@@ -9518,7 +9520,9 @@ html[data-theme="dark"] .ga-signe { color: var(--text-main); }
 }
 .sc-pal-piece {
     background: none; border: none; padding: 0; cursor: grab;
-    touch-action: none; flex-shrink: 0; line-height: 0;
+    /* DE HAUT EN BAS, LA PALETTE DÉFILE ; vers la droite, on prend la pièce. « none » interdisait
+       le premier geste : à 390 px, « répéter » restait sous le cadre. */
+    touch-action: pan-y; flex-shrink: 0; line-height: 0;
 }
 .sc-pal-piece:active { cursor: grabbing; }
 
@@ -9594,6 +9598,12 @@ html[data-theme="dark"] .ga-signe { color: var(--text-main); }
    pouvait pas savoir. */
 @media (pointer: coarse) {
     .sc-outil { width: 44px; height: 44px; }
+}
+/* AU TÉLÉPHONE, L'ATELIER FAIT 185 px : quatre boutons de 44 et « 100% » en demandaient 250, et le « − »
+   sortait du cadre. Le pourcentage s'en va (on voit la taille des blocs), les boutons gardent 40 px. */
+@media (max-width: 520px) {
+    .sc-outil-val { display: none; }
+    .sc-outil { width: 40px; height: 40px; }
 }
 .sc-outil--vider { font-size: .85rem; margin-left: 2px; border-left: 1px solid var(--border); }
 .sc-outil-val {
@@ -9709,6 +9719,8 @@ html[data-theme="dark"] .ga-signe { color: var(--text-main); }
     border: 2px solid var(--border); background: var(--bg-app); color: var(--text-main);
     font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; outline: none;
 }
+.sc-pop-ligne { display: flex; gap: 6px; align-items: center; } .sc-pop-ligne .sc-chip { flex: none; white-space: nowrap; }
+.sc-btn.sc-btn--stop { background: #c2352b; border-color: #a12a22; color: #fff; }
 .sc-pop-chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
 .sc-chip {
     border: 2px solid var(--border); background: var(--bg-app); color: var(--text-main);

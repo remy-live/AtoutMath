@@ -9818,3 +9818,17 @@ Une sonde attendait que « a perdu la connexion » disparaisse de l'écran du pr
 - *Ce qui a coûté* : `data-outil="mot"` existait déjà ; un clic sur « Un mot à tous » ouvrait le jeu. Rien ne jetait : la sonde de classe l'a vu par hasard, parce qu'un voile recouvrait le bouton. Un quart d'heure.
 - *Combien de fois* : II (la même famille que les préfixes de CSS).
 - *Ce qui manque* : rien de plus maintenant — `tests/jeuxDeClasse.test.mjs` refuse un jeu qui porte le nom d'un panneau.
+
+## Chrome avale l'appui qui suit un geste vif — 24 décembre
+
+- *Ce que je voulais faire* : sonder au doigt un bloc tiré de la palette, puis toucher un bouton.
+- *Ce qui a coûté* : le second appui rend `touchstart` et `touchend`, jamais `click`, s'il arrive moins de 200 ms après un glissement rapide. J'ai cherché le défaut dans le code. Un quart d'heure.
+- *Combien de fois* : I
+- *Ce qui manque* : une aide `glisserAuDoigt` dans `tools/sonde.mjs`, qui attend 420 ms après avoir levé le doigt. Elle est écrite deux fois, dans `sondeStudioScratch` et `sondeChatBoucle`.
+
+## Une boucle de rattrapage qui compare l'heure peut ne jamais finir — 24 décembre
+
+- *Ce que je voulais faire* : jouer plusieurs étapes par image pour tenir une durée promise.
+- *Ce qui a coûté* : `while (t - t0 >= pas) { … t0 += pas }` s'arrête sur un arrondi quand l'étape teste elle-même `k >= 1`. L'onglet gelait. Vu tout de suite, parce que la sonde passait par là.
+- *Combien de fois* : I
+- *Ce qui manque* : rien — on COMPTE les étapes en retard, on ne compare plus. Écrit dans `scratchBlocs.js`.

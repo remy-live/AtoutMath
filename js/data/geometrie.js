@@ -1301,23 +1301,37 @@ export const geometrieExercises = [
         instruction: "Programme le chat pour qu'il repasse la figure : pose des blocs « avancer » et « tourner », puis lance. Dix-sept figures, du trait unique à la rosace, sur un quadrillage où un carreau vaut 10 pas (ou 1 pas, au choix du professeur) : on compte les carreaux, et c'est le tracé obtenu qui compte, pas la forme du programme."
     },
     {
-        // La même activité, sans figure à repasser ni correction : l'atelier.
-        // Les douze figures apprennent l'angle, elles n'apprennent pas
-        // l'envie ; c'est en essayant « répéter 36 fois » pour voir ce que ça
-        // donne qu'on découvre le cercle.
-        id: 'geo-chat-libre', title: 'Le Chat Géomètre — atelier libre',
+        // LE STUDIO, QUI A REMPLACÉ L'ATELIER LIBRE le 24 décembre. Rémy : « que
+        // tu ajoutes les fonctions qui n'y sont pas variables comprise pour que
+        // l'on ait presque comme le scratch d'origine ». L'identifiant est resté :
+        // les séances et les liens déjà donnés ouvrent le studio. Les vingt et une
+        // figures du Chat Géomètre, juste au-dessus, n'ont pas bougé.
+        id: 'geo-chat-libre', title: 'Le studio Scratch',
         cree: '2026-08-06',
-        motsClefs: ['scratch', 'algorithmique', 'programmation', 'programmer',
-            'blocs', 'boucle', 'répéter', 'atelier', 'libre', 'rosace'],
-        generatorId: 'geo.scratch', activityId: 'scratch',
-        // Un ATELIER, pas un exercice : rien à régler avant d'entrer (le
-        // panneau demandait un nombre de questions et un niveau de départ pour
-        // quelque chose qui n'a ni l'un ni l'autre), pas de barre de
-        // progression, pas d'indice. On ouvre et on dessine.
-        atelier: true, internalStudentConfig: true,
-        params: { mode: 'libre', saisie: 'auto', nbQuestions: 1 },
-        tags: { chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.ANGLES], niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME] },
-        instruction: "L'atelier libre : toute la palette, aucune figure imposée, rien à valider. Programme le chat et regarde ce qu'il dessine."
+        motsClefs: ['scratch', 'algorithmique', 'programmation', 'programmer', 'variable', 'liste',
+            'blocs', 'boucle', 'répéter', 'atelier', 'libre', 'rosace', 'lutin', 'jeu', 'chat géomètre'],
+        activityId: 'studio-scratch',
+        skills: ['geo.figure.programme'],
+        // On y crée : rien à réviser, rien à noter.
+        sansRevision: true,
+        params: { depart: '' },
+        paramSchema: [
+            {
+                id: 'depart', type: 'select', label: 'Pour commencer',
+                aide: 'Ce que l\'élève trouve en ouvrant. Son propre projet s\'enregistre tout seul sur son appareil, et il le retrouve à la fois suivante.',
+                options: [
+                    { value: '', label: 'Son dernier projet, ou une page vide' },
+                    { value: 'rosace', label: 'Un exemple : la rosace (boucles et stylo)' },
+                    { value: 'polygones', label: 'Un exemple : un bloc « polygone » (blocs fabriqués)' },
+                    { value: 'table', label: 'Un exemple : la table de multiplication (variables, questions)' },
+                    { value: 'moyenne', label: 'Un exemple : la moyenne d\'une liste (listes)' },
+                    { value: 'balle', label: 'Un exemple : le jeu de la balle (conditions, capteurs)' }
+                ],
+                default: ''
+            }
+        ],
+        tags: { chemin: [TAGS.DOMAINE.GEOMETRIQUE, TAGS.SOUS_DOMAINE.ANGLES], niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME] },
+        instruction: "Programme ce que tu veux : fais glisser les blocs, serre-les, et clique sur le drapeau vert. Variables, listes, conditions, messages, clones, stylo : tout y est. Le menu « Projet » a cinq exemples à ouvrir et à modifier. Ton travail s'enregistre tout seul sur cet appareil."
     },
     {
         id: 'geo-galactic', title: 'Galactic : Tir aux Angles',

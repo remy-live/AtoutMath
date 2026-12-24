@@ -133,6 +133,8 @@ export function mount(container, session, opts = {}) {
                             <span class="sc-outil-val" data-zoomval>100%</span>
                             <button type="button" class="btn-carre sc-outil" data-zoom="1"
                                     aria-label="Agrandir les blocs">+</button>
+                            <button type="button" class="btn-carre sc-outil" data-defaire
+                                    aria-label="Annuler le dernier geste" title="Annuler">↶</button>
                             <button type="button" class="btn-carre sc-outil sc-outil--vider" data-vider
                                     aria-label="Tout enlever">🗑</button>
                         </div>
@@ -148,8 +150,9 @@ export function mount(container, session, opts = {}) {
         if (session.isDemo) { runDemo(); return; }
 
         ratesDeSuite = 0;
-        container.querySelector('[data-run]').onclick = () => (item.meta.libre ? lancer() : lancerEtJuger());
+        container.querySelector('[data-run]').onclick = () => (anim ? arreterLeChat() : item.meta.libre ? lancer() : lancerEtJuger());
         container.querySelector('[data-clear]').onclick = () => {
+            arreterLeChat();
             atelier.charger(item.meta.amorce || []);
             traceCourante = []; cheminSansTrait = []; dire(''); dessinerScene();
         };
@@ -180,7 +183,9 @@ export function mount(container, session, opts = {}) {
         container.querySelectorAll('[data-zoom]').forEach(b => {
             b.onclick = () => afficherZoom(atelier.regler(atelier.zoom + 0.15 * Number(b.dataset.zoom)));
         });
+        container.querySelector('[data-defaire]').onclick = () => { arreterLeChat(); atelier.annuler(); };
         container.querySelector('[data-vider]').onclick = () => {
+            arreterLeChat();
             atelier.vider();
             traceCourante = []; cheminSansTrait = []; dire(''); dessinerScene();
         };
@@ -245,14 +250,14 @@ export function mount(container, session, opts = {}) {
         }
 
         item.meta.palette.forEach(type => {
-            palette.appendChild(vignettePalette(modeles[type], (t, e) => {
+            palette.appendChild(vignettePalette(modeles[type], (t, e, dx, dy) => {
                 // La pièce naît SOUS le doigt, dans l'atelier, et le
                 // glissement continue sans rupture : on tire une pièce de la
                 // palette exactement comme dans Scratch.
                 const p = atelier.versAtelier(e);
-                const bloc = atelier.creer(t, p.x - 40, p.y - 18);
+                const bloc = atelier.creer(t, p.x - dx, p.y - dy);
                 atelier.commencerGlisser(bloc, e, { neuf: true });
-            }, k));
+            }, k, (t) => { atelier.ajouterAuProgramme(atelier.creer(t, 0, 0)); atelier.changer(); }));
         });
 
         atelier.charger(item.meta.amorce || []);
@@ -469,8 +474,9 @@ export function mount(container, session, opts = {}) {
         const pop = document.createElement('div');
         pop.className = 'sc-pop';
         pop.innerHTML = `
-            <input type="text" inputmode="numeric" class="sc-pop-champ"
+            <div class="sc-pop-ligne"><input type="text" inputmode="decimal" class="sc-pop-champ"
                    value="${piece.valeurs[champ]}" aria-label="Valeur du bloc">
+                <button type="button" class="sc-chip" data-signe aria-label="Changer le signe">+/−</button></div>
             <div class="sc-pop-chips">${suggestions.map(v =>
             `<button type="button" class="sc-chip" data-v="${v}">${v}</button>`).join('')}</div>
             <button type="button" class="sc-pop-ok">OK</button>`;
@@ -479,26 +485,35 @@ export function mount(container, session, opts = {}) {
 
         const champInput = pop.querySelector('.sc-pop-champ');
         const poser = () => {
-            const n = parseFloat(String(champInput.value).replace(',', '.'));
-            if (Number.isFinite(n)) {
+            const n = parseFloat(String(champInput.value).replace(',', '.').replace('−', '-'));
+            fermerPavé();
+            if (Number.isFinite(n) && atelier) {
                 piece.valeurs[champ] = n;
                 piece.remonterMiseEnForme();
+                atelier.changer();
             }
-            fermerPavé();
         };
+        // QUITTER LE PAVÉ GARDE LE NOMBRE, comme dans Scratch. MESURÉ : « 120 »
+        // tapé puis Lancer, sans passer par OK, et le chat avançait de 50.
+        pop.garder = poser;
+        // Le clavier « numérique » d'un iPhone n'a pas de signe moins : sans ce
+        // bouton, « aller à −40 » ne s'y tapait pas.
+        pop.querySelector('[data-signe]').onclick = () => { const v = champInput.value.trim(); champInput.value = /^[-−]/.test(v) ? v.slice(1) : `-${v}`; champInput.focus({ preventScroll: true }); };
         pop.querySelector('.sc-pop-ok').onclick = poser;
         champInput.onkeydown = (e) => { if (e.key === 'Enter') poser(); if (e.key === 'Escape') fermerPavé(); };
-        pop.querySelectorAll('.sc-chip').forEach(c => {
+        pop.querySelectorAll('[data-v]').forEach(c => {
             c.onclick = () => { champInput.value = c.dataset.v; poser(); };
         });
-        champInput.focus({ preventScroll: true });
-        champInput.select();
+        // LE FOYER SE DONNE UNE FOIS L'APPUI PASSÉ. Donné pendant, le navigateur
+        // le reprenait aussitôt : mesuré, on cliquait 50, on tapait 80, Entrée —
+        // et le bloc gardait 50. « Le nombre ne se change pas » venait de là.
+        regTimeout(() => { if (champInput.isConnected) { champInput.focus({ preventScroll: true }); champInput.select(); } }, 0);
         regTimeout(() => document.addEventListener('pointerdown', fermerSiDehors, true), 0);
     }
 
     function fermerSiDehors(e) {
         const pop = document.querySelector('.sc-pop');
-        if (pop && !pop.contains(e.target)) fermerPavé();
+        if (pop && !pop.contains(e.target)) { if (pop.garder) pop.garder(); else fermerPavé(); }
     }
 
     function fermerPavé() {
@@ -874,6 +889,25 @@ export function mount(container, session, opts = {}) {
 
     // --- Exécution animée ---------------------------------------------------
 
+    /**
+     * ARRÊTER, comme le bouton rouge de Scratch. « Lancer » devient « Arrêter »
+     * pendant que le chat bouge : avant, rien n'arrêtait une boucle trop longue,
+     * et « Effacer » enlevait les blocs pendant que le chat continuait.
+     */
+    let finir = null;
+    function arreterLeChat() {
+        if (!anim) return;
+        cancelAnimationFrame(anim); anim = null;
+        const f = finir; finir = null; direLeBouton();
+        if (f) f(null);
+    }
+    function direLeBouton() {
+        const b = container.querySelector('[data-run]');
+        if (!b) return;
+        b.textContent = anim ? '■ Arrêter' : '⚑ Lancer';
+        b.classList.toggle('sc-btn--stop', !!anim);
+    }
+
     function lancer() {
         if (destroyed || anim || !atelier) return null;
         const script = atelier.versScript();
@@ -889,7 +923,9 @@ export function mount(container, session, opts = {}) {
         // ON NE RECADRE PLUS, ET ON NE REMESURE PLUS RIEN ICI. Les deux lignes
         // qui se trouvaient là faisaient changer le dessin au moment précis où
         // l'élève le regarde — voir `cadrer` et `dimensionner`.
-        return new Promise(resolve => {
+        return new Promise(rendre => {
+            const resolve = (r) => { finir = null; direLeBouton(); rendre(r); };
+            finir = rendre;
             const etapes = resultat.pas;
             if (!etapes.length) { traceCourante = []; dessinerScene(); resolve(resultat); return; }
             const duree = Math.max(700, Math.min(4000, etapes.length * 110));
@@ -903,8 +939,20 @@ export function mount(container, session, opts = {}) {
 
             const image = (t) => {
                 if (destroyed) { anim = null; resolve(resultat); return; }
+                // PLUSIEURS BLOCS PAR IMAGE quand il le faut. Un seul au mieux, et
+                // « répéter 360 » durait douze secondes : les quatre promises ne
+                // tenaient pas.
+                // Leur nombre se COMPTE d'abord : comparer l'heure à chaque tour
+                // tournait sans fin sur un arrondi, et gelait l'onglet.
+                const entiers = Math.min(etapes.length - 1 - i, Math.floor((t - t0) / parEtape));
+                for (let n = 0; n < entiers; n++) { unPas(1, false); t0 += parEtape; }
+                const k = Math.max(0, Math.min(1, (t - t0) / parEtape));
+                unPas(k); if (k >= 1) t0 += parEtape;
+                if (i < etapes.length) anim = requestAnimationFrame(image);
+            };
+            /** La part `k` de l'étape en cours ; à 1, elle est faite et l'on passe à la suivante. */
+            const unPas = (k, dessine = true) => {
                 const e = etapes[i];
-                const k = Math.min(1, (t - t0) / parEtape);
                 const trace = e.bloc.type === 'avancer' && e.stylo;
                 const x = depuis.x + (e.x - depuis.x) * k;
                 const y = depuis.y + (e.y - depuis.y) * k;
@@ -921,25 +969,23 @@ export function mount(container, session, opts = {}) {
                     if (!entameLeve) { cheminSansTrait.push([{ x: depuis.x, y: depuis.y }, { x, y }]); entameLeve = true; }
                     else cheminSansTrait[cheminSansTrait.length - 1][1] = { x, y };
                 }
-                dessinerScene({ x, y, dir: e.dir, stylo: !!e.stylo });
+                if (dessine) dessinerScene({ x, y, dir: e.dir, stylo: !!e.stylo });
                 if (k >= 1) {
                     if (trace && courant) courant[courant.length - 1] = { x: e.x, y: e.y };
                     if (e.bloc.type === 'stylo') nouveauTrait(e);
                     if (e.bloc.type === 'leveStylo') courant = null;
                     if (e.bloc.type === 'allerA') { if (e.stylo) nouveauTrait(e); else courant = null; }
                     depuis = { x: e.x, y: e.y }; entame = false; entameLeve = false;
-                    i++; t0 = t;
+                    i++;
                     if (i >= etapes.length) {
                         anim = null;
                         traceCourante = traceCourante.filter(l => l && l.length > 1);
                         dessinerScene({ x: e.x, y: e.y, dir: e.dir, stylo: !!e.stylo });
                         resolve(resultat);
-                        return;
                     }
                 }
-                anim = requestAnimationFrame(image);
             };
-            anim = requestAnimationFrame(image);
+            anim = requestAnimationFrame(image); direLeBouton();
         });
     }
 
@@ -1031,7 +1077,9 @@ export function mount(container, session, opts = {}) {
         dire('');
         const resultat = await lancer();
         if (destroyed || !resultat || session.locked) return;
-        const { bon, message } = juger(script, resultat);
+        const jugement = juger(script, resultat), bon = jugement.bon;
+        // UNE COUPURE SE DIT : la machine s'arrête à vingt mille blocs, et le tracé inachevé se jugeait sans un mot.
+        const message = resultat.debordement ? 'le programme est trop long : je me suis arrêté avant la fin. Regarde le nombre de tes boucles.' : jugement.message;
         if (bon) {
             dire('✓ C\'est bon : le chat a repassé la figure !', 'bon');
             const res = session.submit(item.answer, {});
@@ -1170,7 +1218,7 @@ export function mount(container, session, opts = {}) {
         // un élève bloc après bloc. Glisser vingt pièces au doigt dans une
         // sonde mesurerait le glisser, pas ce que « Lancer » en fait.
         poserLeProgramme(script) { if (atelier) { atelier.charger(script || []); dire(''); } },
-        pause() { if (anim) { cancelAnimationFrame(anim); anim = null; } },
+        pause() { if (anim) { cancelAnimationFrame(anim); anim = null; direLeBouton(); } },
         destroy() {
             destroyed = true;
             if (anim) { cancelAnimationFrame(anim); anim = null; }

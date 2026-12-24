@@ -367,7 +367,7 @@ test('PLUS DE BOUTON « VALIDER » SUR UNE FIGURE : seul l\'atelier libre garde 
     assert.match(src, /\$\{m\.libre \? '<button type="button" class="sc-btn sc-btn--ok" data-valider>J’ai fini<\/button>' : ''\}/,
         'le bouton « Valider » est revenu sur les figures');
     assert.doesNotMatch(src, /'Valider'/);
-    assert.match(src, /onclick = \(\) => \(item\.meta\.libre \? lancer\(\) : lancerEtJuger\(\)\)/, '« Lancer » doit juger');
+    assert.match(src, /onclick = \(\) => \(anim \? arreterLeChat\(\) : item\.meta\.libre \? lancer\(\) : lancerEtJuger\(\)\)/, '« Lancer » doit juger, et arrêter ce qui tourne');
 });
 
 test('« LANCER » JUGE : le bon parcours part à la session et passe à la figure suivante ; un faux ne compte pas', () => {
@@ -458,4 +458,36 @@ test('SUR UNE PETITE FEUILLE, LA PHRASE TIENT SUR UNE LIGNE, ET UN DOIGT L\'OUVR
     const css = lire('css/modules.css').replace(/\/\*[\s\S]*?\*\//g, '');
     assert.match(css, /\.sc-verdict--court:not\(\.sc-verdict--ouvert\) \.sc-verdict-texte \{\s*white-space: nowrap; overflow: hidden; text-overflow: ellipsis;/);
     assert.doesNotMatch(css.slice(css.indexOf('.sc-verdict {'), css.indexOf('.sc-verdict-texte')), /pointer-events: none/, 'la phrase ne répond plus au doigt');
+});
+
+/* ── « QU'IL N'Y AIT AUCUN BUG ET QUE L'ON PUISSE BIEN SERRER LES BLOCS » ── */
+//
+// Remarque 259. Les gestes se mesurent dans un navigateur
+// (tools/sondeChatBoucle.mjs, à la souris et au doigt) ; ici on garde les
+// mécanismes sans lesquels chacun de ces défauts reviendrait.
+
+test('L\'ATELIER DES FIGURES : le nombre tapé reste, le chat s\'arrête, un geste se défait', () => {
+    const src = ACTIVITE();
+    const editer = src.slice(src.indexOf('    function editerNombre('), src.indexOf('    function fermerSiDehors('));
+    // Le foyer donné pendant l'appui était repris par le navigateur : 80 tapé, 50 gardé.
+    assert.match(editer, /regTimeout\(\(\) => \{ if \(champInput\.isConnected\) \{ champInput\.focus\(/);
+    assert.match(editer, /pop\.garder = poser;/);
+    assert.match(src.slice(src.indexOf('    function fermerSiDehors('), src.indexOf('    function fermerPavé(')), /if \(pop\.garder\) pop\.garder\(\)/, 'quitter le pavé perd de nouveau le nombre');
+    assert.match(editer, /data-signe/, 'le clavier d\'un iPhone n\'a pas de signe moins');
+    // Effacer, vider, défaire : le chat s'arrête d'abord.
+    for (const quoi of ['clear', 'vider', 'defaire']) assert.match(src, new RegExp(`\\[data-${quoi}\\]'\\)\\.onclick = \\(\\) => \\{\\s*arreterLeChat\\(\\);`), quoi);
+    // Le rattrapage se compte d'avance : comparer l'heure à chaque tour a gelé l'onglet.
+    assert.match(src, /const entiers = Math\.min\(etapes\.length - 1 - i, Math\.floor\(/);
+    assert.match(src, /resultat\.debordement \?/, 'une coupure à vingt mille blocs ne se dit plus');
+});
+
+test('L\'ATELIER : une boucle vide enveloppe, rien ne sort du cadre, la palette défile au doigt', () => {
+    const at = sansCommentaires(lire('js/core/activities/scratchAtelier.js'));
+    assert.match(at, /const avale = tenue\.modele\.bouche && !tenue\.child && !tenue\.next;/);
+    const pose = at.slice(at.indexOf('    appliquerAimant(tenue) {'), at.indexOf('    dimensionner() {'));
+    assert.match(pose, /if \(c\.enveloppe\) \{[\s\S]*?tenue\.child = suite; suite\.parent = tenue;/);
+    assert.match(pose, /Math\.max\(racine\.y, racine === this\.chapeau \? racine\.y : cadre\.h \+ 4\)/, 'une pile coiffée tout en haut sort de nouveau du cadre');
+    assert.match(at, /ev\.type === 'pointercancel' && neuf/, 'la palette qui défile poserait un bloc');
+    assert.match(at, /premier\.jetee = true;/, 'annuler rendrait un bloc jeté à moitié');
+    assert.match(lire('css/modules.css'), /touch-action: pan-y; flex-shrink: 0; line-height: 0;/);
 });

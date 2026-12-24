@@ -210,7 +210,10 @@ test('COMBIEN, EXACTEMENT', () => {
     // course, réussie ou à rejouer ; ses calculs vont au carnet un par un.
     // Le cinquante et unième est Micro Math (21 décembre), pour la même
     // raison : une course, et ses portiques au carnet un par un.
-    assert.equal(sans.length, 51, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
+    // Le cinquante-deuxième est le studio Scratch (24 décembre) : l'atelier libre
+    // du Chat Géomètre avait un générateur, donc passait pour notable sans rien
+    // juger ; le studio dit ce qu'il est, un endroit où l'on crée.
+    assert.equal(sans.length, 52, `${sans.length} exercices sans note : ${sans.map(e => e.id).join(', ')}`);
     assert.ok(sans.some(e => e.id === 'calc-micro-defis'), 'Micro-Défis doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-bomber-math'), 'Bomber-Math doit être sans note');
     assert.ok(sans.some(e => e.id === 'calc-divi-bulles'), 'Divi-Bulles doit être sans note');

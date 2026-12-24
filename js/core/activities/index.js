@@ -1326,6 +1326,10 @@ const legacy = [
     // calculs, le mot. Une page demande un quart d'heure ; comptée d'un bloc, le
     // direct aurait dit « 0 sur 1 » pendant tout ce temps (voir games/motSecret.js).
     ['mot-secret', 'Le mot secret', 'motSecret', 'engineMotSecret', 'cadenas', 3],
+    // LE STUDIO SCRATCH NE COMPTE QU'UN PROGRAMME : « J'ai fini » le rend. Rien à
+    // corriger, rien à rater — l'élève programme ce qu'il veut (voir
+    // games/studioScratch.js).
+    ['studio-scratch', 'Le studio Scratch', 'studioScratch', 'engineStudioScratch', 'programme', 1],
     ['tetris', 'La Chute des Nombres', 'tetris', 'engineTetris'],
     ['crush', 'Math Crush', 'math_crush', 'engineMathCrush'],
     ['vault', 'Le Coffre-Fort', 'vault', 'engineVault'],
@@ -1655,6 +1659,8 @@ const SANS_NOTE = [
     // reprend, la commande finit toujours forgée ; seules les commandes
     // forgées font avancer l'étape. En « ratio », tout élève aurait 20.
     'forge-proportions',
+    // LE STUDIO SCRATCH NON PLUS : on y crée, il n'y a pas de bonne réponse.
+    'studio-scratch',
     // ── LES QUATRE JEUX DE CLASSE NE SE NOTENT PAS ────────────────────────
     //
     // Une partie n'est pas une série de questions. On y marque des points en

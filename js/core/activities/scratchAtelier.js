@@ -93,7 +93,7 @@ export class Bloc {
         poserTexte(this.modele.libelle);
         (this.modele.champs || []).forEach((champ, i) => {
             if (i > 0) poserTexte(this.modele.entre || '');
-            const val = String(this.valeurs[champ]);
+            const val = String(this.valeurs[champ]).replace('-', '−');
             const w = largeurChamp(val), h = U.champH;
             const g = document.createElementNS(SVGNS, 'g');
             g.setAttribute('transform', `translate(${cx}, ${milieu - h / 2})`);
@@ -225,11 +225,18 @@ export class Atelier {
         this.base = opts.echelle || 1;
         this.zoom = 1;
         this.k = this.base;
+        // UN PROGRAMME LONG SE FAIT DÉFILER. MESURÉ le 24 décembre : vingt blocs
+        // à 1366 × 768, huit sous le cadre, et ni la molette ni le fond tiré
+        // n'y menaient. `ox` et `oy` sont ce glissement, en pixels d'écran.
+        this.ox = 0; this.oy = 0;
+        // CE QU'ON PEUT DÉFAIRE : l'atelier entier, tel qu'il était avant
+        // chaque changement (voir `changer`).
+        this.histoire = []; this.vu = null;
 
         this.svg = document.createElementNS(SVGNS, 'svg');
         this.svg.classList.add('sc-atelier-svg');
         this.couche = document.createElementNS(SVGNS, 'g');
-        this.couche.setAttribute('transform', `scale(${this.k})`);
+        this.transformer();
         this.svg.appendChild(this.couche);
         hote.appendChild(this.svg);
 
@@ -242,6 +249,7 @@ export class Atelier {
         this.pieces.push(this.chapeau);
 
         this.brancherChamps();
+        this.brancherLeFond();
         if (window.ResizeObserver) {
             this.ro = new ResizeObserver(() => this.dimensionner());
             this.ro.observe(hote);
@@ -251,7 +259,63 @@ export class Atelier {
     /** Coordonnées de la COUCHE (donc à l'échelle des pièces). */
     versAtelier(e) {
         const r = this.svg.getBoundingClientRect();
-        return { x: (e.clientX - r.left) / this.k, y: (e.clientY - r.top) / this.k };
+        return { x: (e.clientX - r.left - this.ox) / this.k, y: (e.clientY - r.top - this.oy) / this.k };
+    }
+
+    transformer() { this.couche.setAttribute('transform', `translate(${this.ox},${this.oy}) scale(${this.k})`); }
+
+    /** Le cadre visible, dans le repère des pièces. */
+    cadre() {
+        const w = parseFloat(this.svg.getAttribute('width')) || 0, h = parseFloat(this.svg.getAttribute('height')) || 0;
+        return { g: -this.ox / this.k, h: -this.oy / this.k, d: w ? (w - this.ox) / this.k : Infinity, b: h ? (h - this.oy) / this.k : Infinity, w, H: h };
+    }
+
+    /**
+     * Fait glisser l'atelier, sans jamais dépasser ce qui est écrit : au repos,
+     * le bloc jaune est en haut ; au bout, il reste de la place sous le dernier.
+     */
+    defiler(dx, dy) {
+        const { w, H } = this.cadre();
+        let droite = 0, bas = 0;
+        for (const p of this.pieces) if (!p.jetee) { const q = this.positionDe(p); droite = Math.max(droite, q.x + p.largeur); bas = Math.max(bas, q.y + p.hauteur); }
+        const mini = (taille, bout, marge) => (taille ? Math.min(0, taille - bout * this.k - marge) : 0);
+        const ox = Math.min(0, Math.max(mini(w, droite, 24), this.ox + dx)), oy = Math.min(0, Math.max(mini(H, bas, 70), this.oy + dy));
+        const bouge = ox !== this.ox || oy !== this.oy;
+        this.ox = ox; this.oy = oy; this.transformer();
+        return bouge;
+    }
+
+    /** Amène une pièce sous les yeux si elle vient de se poser sous le cadre. */
+    montrer(bloc) {
+        const c = this.cadre(), q = this.positionDe(bloc), bas = q.y + bloc.hauteur + 24 / this.k;
+        if (bas > c.b) this.defiler(0, (c.b - bas) * this.k); else if (q.y < c.h) this.defiler(0, (c.h - q.y) * this.k + 10);
+    }
+
+    // --- Défaire ------------------------------------------------------------
+
+    /** Tout l'atelier : le programme, et les piles posées à côté. */
+    etat() {
+        return JSON.stringify({ p: this.versScript(), l: this.pieces.filter(p => p !== this.chapeau && !p.parent && !p.jetee).map(p => ({ x: Math.round(p.x), y: Math.round(p.y), s: this.versScript(p) })) });
+    }
+
+    /** À la fin de chaque geste : si quelque chose a changé, on le retient et on le dit. */
+    changer() {
+        const e = this.etat(), avant = this.vu;
+        this.vu = e;
+        this.defiler(0, 0);
+        if (e === avant) return;
+        if (avant !== null) { this.histoire.push(avant); if (this.histoire.length > 40) this.histoire.shift(); }
+        this.onChange();
+    }
+
+    annuler() {
+        if (!this.histoire.length) return false;
+        const e = this.histoire.pop(), { p, l } = JSON.parse(e);
+        this.pieces.filter(q => q !== this.chapeau && !q.parent).forEach(q => this.supprimer(q));
+        this.accrocher(p);
+        for (const { x, y, s } of l) { const q = this.construire(s); if (q) q.placer(x, y); }
+        this.vu = e; this.defiler(0, 0); this.onChange();
+        return true;
     }
 
     /**
@@ -266,7 +330,7 @@ export class Atelier {
     regler(zoom) {
         this.zoom = Math.max(0.55, Math.min(1.7, Math.round(zoom * 100) / 100));
         this.k = this.base * this.zoom;
-        this.couche.setAttribute('transform', `scale(${this.k})`);
+        this.defiler(0, 0);
         return this.zoom;
     }
 
@@ -278,7 +342,7 @@ export class Atelier {
         this.pieces.filter(p => p !== this.chapeau && !p.parent).forEach(p => this.supprimer(p));
         this.chapeau.dessiner();
         this.chapeau.placer(14, 10);
-        this.onChange();
+        this.changer();
     }
 
     // --- Création et suppression -------------------------------------------
@@ -303,6 +367,9 @@ export class Atelier {
         const centre = { x: premier.x + premier.largeur / 2, y: premier.y + 20 };
         const pile = [];
         for (let b = premier; b; b = b.next) pile.push(b);
+        // JETÉE DÈS MAINTENANT, même si elle met deux dixièmes à disparaître :
+        // sinon l'état retenu pour « annuler » la contenait encore.
+        premier.jetee = true;
         pile.forEach(b => { b.el.style.transformOrigin = `${centre.x}px ${centre.y}px`; });
         const t0 = performance.now();
         const anim = (t) => {
@@ -332,6 +399,12 @@ export class Atelier {
 
     /** Vide l'atelier, chapeau excepté, puis pose un programme. */
     charger(script) {
+        this.accrocher(script);
+        this.changer();
+    }
+
+    /** Pose un programme sous le bloc jaune, à la place de celui qui y était. */
+    accrocher(script) {
         if (this.chapeau.next) this.supprimer(this.chapeau.next);
         this.chapeau.next = null;
         const premier = this.construire(script);
@@ -342,7 +415,6 @@ export class Atelier {
         }
         this.chapeau.dessiner();
         this.chapeau.placer(14, 10);
-        this.onChange();
     }
 
     construire(script) {
@@ -393,7 +465,7 @@ export class Atelier {
         // les rebrancher une à une à chaque redessin serait une source de fuites.
         this.svg.addEventListener('pointerdown', (e) => {
             const champ = e.target.closest('.sc-piece-champ');
-            if (!champ) return;
+            if (!champ || e.button) return;
             const piece = this.pieces.find(p => p.contenu.contains(champ));
             if (!piece || !this.onEditerNombre) return;
             e.stopPropagation();
@@ -401,10 +473,26 @@ export class Atelier {
         }, true);
     }
 
+    /** Le fond se tire, la molette défile : comme dans Scratch. */
+    brancherLeFond() {
+        this.svg.addEventListener('wheel', (e) => {
+            const k = e.deltaMode === 1 ? 24 : 1;
+            if (this.defiler(e.shiftKey ? -e.deltaY * k : -e.deltaX * k, e.shiftKey ? 0 : -e.deltaY * k)) e.preventDefault();
+        }, { passive: false });
+        this.svg.addEventListener('pointerdown', (e) => {
+            if (e.target !== this.svg || e.button) return;
+            const id = e.pointerId; let x = e.clientX, y = e.clientY;
+            const suivre = (ev) => { if (ev.pointerId !== id) return; this.defiler(ev.clientX - x, ev.clientY - y); x = ev.clientX; y = ev.clientY; };
+            const finir = (ev) => { if (ev.pointerId !== id) return; window.removeEventListener('pointermove', suivre); window.removeEventListener('pointerup', finir); window.removeEventListener('pointercancel', finir); };
+            window.addEventListener('pointermove', suivre); window.addEventListener('pointerup', finir); window.addEventListener('pointercancel', finir);
+        });
+    }
+
     brancherPiece(bloc) {
         bloc.el.addEventListener('pointerdown', (e) => {
             if (e.target.closest('.sc-piece-champ')) return;
-            if (bloc.modele.chapeau) return;
+            // LE CLIC DROIT NE PREND RIEN : il emportait la pièce, sans bouton à relâcher.
+            if (bloc.modele.chapeau || e.button) return;
             e.preventDefault();
             // UN APPUI, UNE PIÈCE — remarque 164. Rémy : « le chat géomètre
             // fait planter parfois. En cause, un élève met des blocs dans une
@@ -449,6 +537,7 @@ export class Atelier {
         const racine = bloc.racine();
         racine.empiler(racine, this.couche);
         racine.placer(racine.x, racine.y);
+        this.montrer(bloc);
     }
 
     /** Détache la pièce de son support et la remet à plat dans l'atelier. */
@@ -501,7 +590,11 @@ export class Atelier {
             dx = p0.x - bloc.x; dy = p0.y - bloc.y;
             this.preparerFantome(bloc);
         };
-        if (neuf) armer();   // tirée de la palette, la pièce suit le doigt aussitôt
+        // Tirée de la palette, la pièce suit la souris aussitôt. AU DOIGT, elle
+        // attend de savoir : de haut en bas, c'est la palette qui défile — le
+        // navigateur reprend alors le geste (`pointercancel`) et rien n'est posé.
+        const doigt = e.pointerType === 'touch';
+        if (neuf && !doigt) armer(); else if (neuf) bloc.el.style.display = 'none';
 
         // Les événements sont suivis sur la FENÊTRE, sans capture de pointeur.
         //
@@ -521,9 +614,10 @@ export class Atelier {
         const bouger = (ev) => {
             if (ev.pointerId !== id) return;
             if (!bouge) {
-                if (Math.hypot(ev.clientX - depart.clientX, ev.clientY - depart.clientY) < SEUIL) return;
+                const mx = Math.abs(ev.clientX - depart.clientX), my = Math.abs(ev.clientY - depart.clientY);
+                if (Math.hypot(mx, my) < SEUIL || (neuf && doigt && my > mx)) return;
                 bouge = true;
-                if (!actif) armer();
+                if (!actif) { bloc.el.style.display = ''; armer(); }
             }
             ev.preventDefault();
             const p = this.versAtelier(ev);
@@ -543,6 +637,11 @@ export class Atelier {
             this.palette.classList.remove('sc-palette--corbeille');
             bloc.el.classList.remove('sc-piece--tenue');
             this.hote.classList.remove('sc-atelier--glisse');
+            bloc.el.style.display = '';
+            if (ev.type === 'pointercancel' && neuf) {
+                this.retirerFantome(); this.candidat = null; this.supprimer(bloc);
+                return;
+            }
             if (!bouge) {
                 // Appui sans déplacement : sur une pièce déjà posée, on ne
                 // touche à rien ; sur la palette, la pièce s'ajoute à la fin du
@@ -552,7 +651,8 @@ export class Atelier {
                 this.retirerFantome();
                 this.candidat = null;
                 if (neuf) this.ajouterAuProgramme(bloc);
-                this.onChange();
+                else if (doigt) this.champSousLeDoigt(bloc, ev);
+                this.changer();
                 return;
             }
             // La pile se referme AVANT le raccrochage : c'est la mise en forme
@@ -567,7 +667,7 @@ export class Atelier {
             else this.poserLibre(bloc);
             this.retirerFantome();
             this.candidat = null;
-            this.onChange();
+            this.changer();
         };
 
         window.addEventListener('pointermove', bouger, true);
@@ -583,11 +683,21 @@ export class Atelier {
      * le programme semblait avoir avalé des blocs.
      */
     poserLibre(bloc) {
-        const w = (parseFloat(this.svg.getAttribute('width')) || 0) / this.k;
-        const h = (parseFloat(this.svg.getAttribute('height')) || 0) / this.k;
-        const x = w ? Math.max(4, Math.min(bloc.x, w - 44)) : Math.max(4, bloc.x);
-        const y = h ? Math.max(4, Math.min(bloc.y, h - 22)) : Math.max(4, bloc.y);
-        bloc.placer(x, y);
+        const c = this.cadre();
+        bloc.placer(Math.max(c.g + 4, Math.min(bloc.x, c.d - 44)), Math.max(c.h + 4, Math.min(bloc.y, c.b - 22)));
+    }
+
+    /**
+     * UN DOIGT À CÔTÉ D'UN NOMBRE L'OUVRE QUAND MÊME. Mesuré à 390 px : la case
+     * fait 21 × 16 pixels, trois fois moins qu'un bout de doigt.
+     */
+    champSousLeDoigt(bloc, e) {
+        let mieux = null, d0 = 18;
+        bloc.contenu.querySelectorAll('.sc-piece-champ').forEach((g) => {
+            const r = g.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
+            if (d < d0) { d0 = d; mieux = g; }
+        });
+        if (mieux && this.onEditerNombre) this.onEditerNombre(bloc, mieux.dataset.champ, mieux);
     }
 
     surPalette(e) {
@@ -624,6 +734,7 @@ export class Atelier {
         // renseigne plus sur l'endroit où il va se poser.
         this.couche.insertBefore(g, this.couche.firstChild);
         this.fantome = g;
+        this.boucheFantome = undefined; this.largeurFantome = tenue.modele.bouche ? tenue.largeur : 0;
     }
 
     retirerFantome() {
@@ -636,8 +747,13 @@ export class Atelier {
         this.candidat = null;
     }
 
-    montrerFantome(x, y) {
+    montrerFantome(x, y, bouche = 0) {
         if (!this.fantome) return;
+        // LA BOUCHE DU FANTÔME S'OUVRE à la hauteur de ce qu'il va envelopper.
+        if (this.boucheFantome !== undefined || bouche) {
+            const forme = this.fantome.querySelector('.sc-piece-forme'), largeur = this.largeurFantome;
+            if (this.boucheFantome !== bouche && forme && largeur) { this.boucheFantome = bouche; forme.setAttribute('d', versSvg(silhouette({ genre: 'boucle', largeur, bouche: bouche || BOUCHE_VIDE }))); }
+        }
         this.fantome.setAttribute('transform', `translate(${x},${y})`);
         this.fantome.style.display = 'block';
     }
@@ -661,9 +777,11 @@ export class Atelier {
         if (candidat.genre === 'dessous') for (let b = candidat.cible.next; b; b = b.next) suite.push(b);
         else if (candidat.genre === 'dessus') for (let b = candidat.cible; b; b = b.next) suite.push(b);
         else if (candidat.genre === 'dedans') for (let b = candidat.cible.child; b; b = b.next) suite.push(b);
-        if (!suite.length) return;
+        if (!suite.length || (candidat.enveloppe && candidat.genre === 'dessus')) return;
         this.ecartes = suite;
-        suite.forEach(b => b.el.setAttribute('transform', `translate(${b.x},${b.y + hauteur})`));
+        // Enveloppée, la suite rentre DANS la bouche : un cran à droite, une barre plus bas.
+        const [ex, ey] = candidat.enveloppe ? [RETRAIT, HAUT_LIGNE] : [0, hauteur];
+        suite.forEach(b => b.el.setAttribute('transform', `translate(${b.x + ex},${b.y + ey})`));
     }
 
     refermerEspace() {
@@ -682,6 +800,10 @@ export class Atelier {
     chercherAimant(tenue) {
         this.cacherFantome();
         let meilleure = AIMANT;
+        // UN « RÉPÉTER » VIDE ENVELOPPE LA SUITE, comme dans Scratch. Il se posait
+        // vide AU-DESSUS : mesuré, le carré n'avait plus qu'un côté, et il
+        // fallait démonter la pile pour la remettre dedans.
+        const avale = tenue.modele.bouche && !tenue.child && !tenue.next;
         for (const cible of this.pieces) {
             if (tenue.contient(cible)) continue;      // pas dans sa propre pile
             const pos = this.positionDe(cible);
@@ -694,8 +816,8 @@ export class Atelier {
                 const d = Math.hypot(tenue.x - pos.x, tenue.y - (pos.y + cible.hauteur));
                 if (d < meilleure) {
                     meilleure = d;
-                    this.candidat = { genre: 'dessous', cible };
-                    this.montrerFantome(pos.x, pos.y + cible.hauteur);
+                    this.candidat = { genre: 'dessous', cible, enveloppe: avale && !!cible.next };
+                    this.montrerFantome(pos.x, pos.y + cible.hauteur, this.candidat.enveloppe ? cible.next.hauteurPile() : 0);
                 }
             }
             // En TÊTE de bouche de boucle.
@@ -721,8 +843,8 @@ export class Atelier {
                 const d = dansLaBouche ? 0 : Math.hypot(tenue.x - bx, tenue.y - by);
                 if (d < meilleure || dansLaBouche) {
                     meilleure = d;
-                    this.candidat = { genre: 'dedans', cible };
-                    this.montrerFantome(bx, by);
+                    this.candidat = { genre: 'dedans', cible, enveloppe: avale && !!cible.child };
+                    this.montrerFantome(bx, by, this.candidat.enveloppe ? cible.child.hauteurPile() : 0);
                 }
             }
             // Au-dessus de la TÊTE d'une pile libre : on la coiffe.
@@ -738,6 +860,12 @@ export class Atelier {
                     meilleure = d;
                     this.candidat = { genre: 'dessus', cible };
                     this.montrerFantome(pos.x, pos.y - tenue.hauteurPile());
+                }
+                const de = avale ? Math.hypot(tenue.x + RETRAIT - pos.x, tenue.y + HAUT_LIGNE - pos.y) : Infinity;
+                if (de < meilleure) {
+                    meilleure = de;
+                    this.candidat = { genre: 'dessus', cible, enveloppe: true };
+                    this.montrerFantome(pos.x - RETRAIT, pos.y - HAUT_LIGNE, cible.hauteurPile());
                 }
             }
         }
@@ -782,7 +910,15 @@ export class Atelier {
         let dernier = tenue;
         while (dernier.next) dernier = dernier.next;
 
-        if (c.genre === 'dessous') {
+        if (c.enveloppe) {
+            // La suite entre dans la bouche, et la boucle prend sa place.
+            const suite = c.genre === 'dessous' ? c.cible.next : c.genre === 'dedans' ? c.cible.child : c.cible;
+            tenue.child = suite; suite.parent = tenue;
+            if (c.genre === 'dessous') { c.cible.next = tenue; tenue.parent = c.cible; }
+            else if (c.genre === 'dedans') { c.cible.child = tenue; tenue.parent = c.cible; }
+            else { tenue.parent = null; tenue.placer(c.cible.x - RETRAIT, c.cible.y - HAUT_LIGNE); }
+            tenue.remonterMiseEnForme();
+        } else if (c.genre === 'dessous') {
             // Insertion : ce qui suivait la cible se raccroche SOUS la pile
             // posée. Sans ce raccord, tout ce qui était en dessous du point
             // d'insertion disparaissait du programme sans laisser de trace.
@@ -814,7 +950,10 @@ export class Atelier {
         // depuis la racine, seule à connaître sa position absolue.
         const racine = tenue.racine();
         racine.empiler(racine, this.couche);
-        racine.placer(racine.x, racine.y);
+        // ELLE NE SORT PAS DU CADRE : coiffer une pile posée tout en haut mettait
+        // la nouvelle tête à −80 pixels, invisible, sans moyen d'aller la chercher.
+        const cadre = this.cadre();
+        racine.placer(Math.max(racine.x, racine === this.chapeau ? racine.x : cadre.g + 4), Math.max(racine.y, racine === this.chapeau ? racine.y : cadre.h + 4));
     }
 
     /**
@@ -830,6 +969,7 @@ export class Atelier {
         if (!r.width || !r.height) return;
         this.svg.setAttribute('width', Math.round(r.width));
         this.svg.setAttribute('height', Math.round(r.height));
+        this.defiler(0, 0);
     }
 
     detruire() {
@@ -840,7 +980,7 @@ export class Atelier {
 }
 
 /** Vignette de palette : la même pièce, en petit et sans interaction. */
-export function vignettePalette(modele, onPrendre, k = 1) {
+export function vignettePalette(modele, onPrendre, k = 1, onPoser = null) {
     const enveloppe = document.createElement('button');
     enveloppe.type = 'button';
     enveloppe.className = 'sc-pal-piece';
@@ -854,6 +994,14 @@ export function vignettePalette(modele, onPrendre, k = 1) {
     svg.setAttribute('width', Math.ceil((bloc.largeur + 6) * k));
     svg.setAttribute('height', Math.ceil(((bloc.hauteur || HAUT_LIGNE) + 6) * k));
     enveloppe.appendChild(svg);
-    enveloppe.addEventListener('pointerdown', (e) => { e.preventDefault(); onPrendre(modele.type, e); });
+    enveloppe.addEventListener('pointerdown', (e) => {
+        if (e.button) return;                  // clic droit : rien
+        e.preventDefault();
+        // LÀ OÙ ON L'A PRISE : la pièce sautait toujours au même endroit sous le doigt.
+        const r = svg.getBoundingClientRect();
+        onPrendre(modele.type, e, (e.clientX - r.left) / k - 2, (e.clientY - r.top) / k - 2);
+    });
+    // AU CLAVIER, Entrée ou Espace la pose au bout du programme (`detail` vaut 0 : aucun pointeur).
+    if (onPoser) enveloppe.addEventListener('click', (e) => { if (e.detail === 0) onPoser(modele.type); });
     return enveloppe;
 }
