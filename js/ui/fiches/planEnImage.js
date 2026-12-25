@@ -91,15 +91,17 @@ export function imageDuPlan(sceneId, mode) {
  * dans la liste tout objet qui porte un `meta.sceneId`.
  */
 export function preparerLesPlans(liste, mode) {
-    const vus = new Set();
+    const vus = new Set(), enigmes = [];
     const fouiller = (x, prof) => {
         if (!x || typeof x !== 'object' || vus.has(x) || prof > 5) return;
         vus.add(x);
         if (x.meta && x.meta.sceneId) imageDuPlan(x.meta.sceneId, mode);
         if (x.meta && x.meta.motSecret && !EN_COURS.has('mot-secret')) attendreAussi('mot-secret', import('./motSecret.js').then(m => m.chargerMotSecret()));
+        if (x.meta && x.meta.enigmeFeuille && !enigmes.includes(x)) enigmes.push(x);
         for (const v of Array.isArray(x) ? x : Object.values(x)) fouiller(v, prof + 1);
     };
     fouiller(liste, 0);
+    if (enigmes.length) attendreAussi('enigmes-feuille', import('./enigmeFeuille.js').then(m => m.preparerLesFeuilles(enigmes)));
 }
 
 /**

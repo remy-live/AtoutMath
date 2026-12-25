@@ -15,6 +15,7 @@ import { MARCHES_PRIORITES, MARCHES_OPPOSE, ANCIEN_NIVEAU } from '../core/priori
 import { paramMarches } from '../core/progression.js';
 import { MARCHES_SKWEEK, ANCIEN_SKWEEK } from '../core/skweek.js';
 import { CHOIX_DE_PAGE } from '../core/generators/motSecretFiche.js';
+import { ORDRES } from '../core/generators/enigmeFeuilleFiche.js';
 
 // `status` absent = validé. Ne sont marqués que les exercices qui ne le sont
 // pas encore — ici les jeux autonomes, qui n'ont pas été portés sur le contrat
@@ -3892,7 +3893,7 @@ export const calculExercises = [
         // elle se fabrique ici comme les autres, une page A4 par feuille.
         id: 'logi-mot-secret', title: 'Le mot secret',
         cree: '2026-12-24',
-        activityId: 'mot-secret',
+        activityId: 'mot-secret', nature: 'cadenas',
         printable: 'mot-secret', printGeneratorId: 'logique.mot-secret-fiche',
         sansRevision: true,
         brouillonDansLeJeu: true,
@@ -3903,6 +3904,9 @@ export const calculExercises = [
                 id: 'page', type: 'select', label: 'Quelle page',
                 aide: 'Trois cadenas font une page. « Au hasard » : chaque élève reçoit la sienne. '
                     + 'Une page choisie est la même pour tous, mais chacun a ses propres nombres.',
+                // `galerie` : un bouton sous le menu ouvre les pages en image
+                // (js/ui/choisirMotSecret.js). Rémy : « il n'y a pas d'apercu ».
+                galerie: 'mot-secret',
                 options: CHOIX_DE_PAGE,
                 default: 'niveau-6'
             },
@@ -3917,6 +3921,43 @@ export const calculExercises = [
         tags: { chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LOGIQUE], niveaux: [TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME] },
         motsClefs: ['escape game', 'énigme', 'enigme', 'mot secret', 'cadenas', 'code', 'mystère', 'mystere', 'labyrinthe'],
         instruction: "Un mot est caché dans la page, derrière trois cadenas. Le premier : trouve la valeur de chaque dessin. Le deuxième : sers-toi de ces valeurs pour faire les calculs, et écris chaque résultat à côté de sa marque. Le troisième : change chaque nombre en lettre. Les trois panneaux sont numérotés, et chacun dit ce qu'il faut faire. Tu peux colorier les cases, relier les points et écrire sur la page. Un cadenas s'ouvre tout seul quand toute sa ligne est juste ; s'il résiste, il y a une erreur à retrouver."
+    },
+    {
+        // LES ÉNIGMES SUR FEUILLE. Rémy : « As tu intégré les énigmes dans
+        // atout math, et je peux les choisir dans les réglages où dans
+        // l'apercu, j'ai l'énigme, le déroulé et la solution on et on navigue »,
+        // « l'élève voit la feuille et peut écrire dessus », « on peut les
+        // propopser en parcours ». Un seul exercice, cent vingt-six pages : le
+        // réglage « enigmes » ouvre la fenêtre où on les choisit
+        // (js/ui/choisirEnigmes.js).
+        id: 'logi-enigme-feuille', title: 'Énigmes sur feuille',
+        cree: '2026-12-25',
+        activityId: 'enigme-feuille', nature: 'enigme',
+        printable: 'enigme-feuille', printGeneratorId: 'logique.enigme-feuille-fiche',
+        sansRevision: true,
+        brouillonDansLeJeu: true,
+        skills: ['num.logique.enigme-feuille'],
+        params: { feuilles: 'd1', ordre: 'suite', ecrire: true, aide: true, corrige: false },
+        paramSchema: [
+            {
+                id: 'feuilles', type: 'enigmes', label: 'Les énigmes',
+                aide: '126 énigmes, classées par série, par classe et par ce qu\'elles font travailler. '
+                    + 'Pour chacune : la feuille, le déroulé et la solution.',
+                default: 'd1'
+            },
+            {
+                id: 'ordre', type: 'select', papier: false, label: 'Si vous en choisissez plusieurs',
+                aide: 'À la suite : l\'étape compte autant d\'énigmes que vous en avez choisi. Au hasard : deux voisins n\'ont pas la même feuille.',
+                options: ORDRES,
+                default: 'suite'
+            },
+            { id: 'ecrire', type: 'bool', papier: false, label: 'Écrire sur la feuille', aide: 'Crayon, surligneur, texte au clavier, gomme, et un brouillon à carreaux.', default: true },
+            { id: 'aide', type: 'bool', papier: false, label: 'Coup de pouce', aide: 'Deux ou trois indices par énigme, du plus discret au plus clair. Toujours absents en évaluation.', default: true },
+            { id: 'corrige', type: 'bool', papier: false, label: 'Voir la solution à la fin', aide: 'La feuille remplie en rouge, une fois le cadenas ouvert. Jamais en évaluation.', default: false }
+        ],
+        tags: { chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.LOGIQUE], niveaux: [TAGS.NIVEAU.CM2, TAGS.NIVEAU.SIXIEME, TAGS.NIVEAU.CINQUIEME, TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME] },
+        motsClefs: ['escape game', 'énigme', 'enigme', 'énigmes', 'enigmes', 'feuille', 'cadenas', 'code secret', 'mystère', 'mystere', 'muette', 'décor', 'decor', 'recherche'],
+        instruction: "Une feuille, un cadenas : tout ce qu'il faut pour l'ouvrir est dans l'image. Regarde ce qui se répète, essaie ton idée sur un seul morceau, et écris sur la feuille : entoure, relie, note tes résultats. Le brouillon à carreaux est là pour les calculs. Quand tu as le mot ou le code, écris-le dans les cases du cadenas et appuie sur Ouvrir. S'il résiste, une étape est à relire."
     },
     {
         // LE CARRÉ MAGIQUE. Trente soustractions à trous qui se donnent la

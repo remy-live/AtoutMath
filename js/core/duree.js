@@ -115,6 +115,7 @@ export const MAX_QUESTIONS = 50;
  */
 export function natureDe(exo) {
     if (!exo) return 'notion';
+    if (exo.nature) return exo.nature;
     const activite = getActivity(exo.activityId);
     if (activite && activite.supports && activite.supports.autonomous && !exo.generatorId) return 'jeu';
     const gen = exo.generatorId ? getGenerator(exo.generatorId) : null;

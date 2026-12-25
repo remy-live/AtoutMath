@@ -517,10 +517,12 @@ test('les autres fiches restent sur une seule feuille', () => {
     //     on en recevait six, sans un mot.
     //   · `mot-secret` — une question y EST une page entière (remarque 260) :
     //     trente feuilles pour trente élèves, chacune avec ses nombres.
+    //   · `enigme-feuille` — la même raison (remarque 268) : trois énigmes
+    //     choisies, trois feuilles.
     //
     // Y ajouter un nom sans raison écrite, c'est deviner.
     const paginees = Object.entries(RENDUS).filter(([, r]) => r && r.plusieursPages);
-    assert.deepEqual(paginees.map(([k]) => k).sort(), ['memory', 'mot-secret', 'probabilites']);
+    assert.deepEqual(paginees.map(([k]) => k).sort(), ['enigme-feuille', 'memory', 'mot-secret', 'probabilites']);
 });
 
 // LE FILTRE NOIR ET BLANC NE DOIT PLUS FAIRE DE NOIR AVEC DES COULEURS.

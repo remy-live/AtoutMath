@@ -1239,6 +1239,14 @@ const BASE = {
         descriptor: 'Trouver par où commencer, enchaîner des étapes et contrôler son résultat.',
         lesson: "UNE ÉNIGME EN PLUSIEURS ÉTAPES NE DIT PAS PAR OÙ COMMENCER, et c'est la première question à se poser : qu'est-ce que je peux trouver SANS rien savoir d'autre ? Un panneau où des dessins n'ont pas encore de valeur, mais où tout le reste est écrit, est un bon départ. Un panneau qui emploie ces dessins dans des calculs attend, lui, qu'on les connaisse. Ensuite, on ÉCRIT ce qu'on trouve : la valeur de chaque dessin, puis le résultat de chaque calcul, à côté de sa marque. Garder un nombre de tête pour s'en servir dix minutes plus tard, c'est la façon la plus sûre de se tromper. Enfin, on se CONTRÔLE avant d'avancer. Une seule valeur fausse au début fausse tout ce qui suit : si la dernière étape donne quelque chose d'impossible — un nombre qui n'est dans aucune case, un mot qui ne veut rien dire —, on ne recommence pas tout, on remonte le fil et l'on refait le calcul qui a donné cette lettre-là."
     },
+    'num.logique.enigme-feuille': {
+        label: 'Résoudre une énigme sur une feuille',
+        chemin: [D.NUMERIQUE, SD.LOGIQUE],
+        niveaux: [N.CM2, N.SIXIEME, N.CINQUIEME, N.QUATRIEME, N.TROISIEME],
+        prereqs: [],
+        descriptor: 'Chercher dans une image ce qui sert, faire un essai, garder une trace et vérifier.',
+        lesson: "DEVANT UNE FEUILLE QUI NE DIT PAS TOUT, ON NE CHERCHE PAS LA RÉPONSE : on cherche ce qui se répète. Un signe qu'on voit deux fois, une couleur qu'on retrouve en bas de la page, un exemple déjà fait dans un coin : c'est presque toujours par là qu'on entre. Ensuite, on ÉCRIT sur la feuille. On entoure, on relie, on note un nombre à côté de son dessin ; une idée qu'on garde de tête se perd à la troisième. Puis on ESSAIE sur un seul morceau, le plus simple, avant de tout faire : si l'idée marche pour une lettre, elle marchera pour les autres ; si elle donne n'importe quoi, on n'a perdu qu'une minute. Enfin, on se sert de la réponse pour se contrôler. Un mot à trous qui commence bien, comme « T, R, A, … », dit qu'on est sur la bonne voie ; trois consonnes de suite disent qu'une étape est à relire."
+    },
     'num.logique.logigramme': {
         label: 'Déduire dans un logigramme',
         chemin: [D.NUMERIQUE, SD.LOGIQUE],

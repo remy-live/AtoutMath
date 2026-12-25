@@ -17730,3 +17730,32 @@ l'écran ; celle-ci n'y garde que son icône.
 **À décider avec lui** : les énigmes sur papier deviennent-elles des exercices,
 avec l'énigme, le déroulé et la solution dans l'aperçu, et l'élève qui écrit
 dessus ? « Le mot secret » le fait déjà.
+
+## 268. Les énigmes, en exercice : on les voit, on les choisit, l'élève écrit dessus — 25 décembre
+
+> « As tu intégré les énigmes dans atout math, et je peux les choisir dans les réglages où dans l'apercu, j'ai l'énigme, le
+> déroulé et la solution on et on navigue »
+> « idéalement, l'élève voit la feuille et peut écrire dessus, il faut que ce soit facile »
+> « j'adore tes maquettes, sur ordi, on peut avoir de quoi taper le texte (T) »
+> « on peut les propopser en parcours, li faur bien classer pour pas trop galérer à rechercher, er mettre aussi ce que ca
+> expl;oite (calcul/angle) »
+> puis, devant les réglages du Mot secret : « il n'y a pas d'apercu »
+
+**Un seul exercice, « Énigmes sur feuille », 126 pages.** 26 décors, 50 muettes, 50 pour les petits. Une étape en prend une ou
+plusieurs, à la suite ou une au hasard par élève ; elle compte autant de questions que l'élève a d'énigmes.
+
+**La fenêtre de choix.** Quatre tiroirs qui se croisent (série, classe, ce qu'on y travaille, un mot tapé) ; chaque tiroir dit
+combien il en contient, compte tenu des autres. À droite, la page, avec Énigme, Déroulé, Solution et ‹ ›. « Essayer comme un
+élève » ouvre le vrai écran. **Les 50 pages du Mot secret s'ouvrent dans la même fenêtre** : c'est la réponse à « il n'y a pas
+d'apercu ».
+
+**L'élève.** Couché ou au poste, la feuille à gauche, le carnet à droite ; debout, la feuille prend tout. À la souris le T est
+déjà en main, au doigt le crayon. Deux doigts zooment. Les lettres du cadenas se tapent sans rien toucher d'autre.
+
+**Mesuré** (`tools/sondeEnigmes.mjs`) : au poste, tablette 820 px, téléphone 390 px ; un parcours par la porte de l'élève, page
+rechargée au milieu (lettres et trait encore là) ; l'évaluation ne répond rien ; 126 pages, autant de cases que de lettres.
+
+**Trouvé en regardant :** le crayon bleu disparaissait sur les pages de nuit (liseré blanc) ; Ctrl+Z était pris par le logiciel ;
+au Mot secret le réglage s'appelait « Nombre de questions » alors qu'il compte des cadenas, trois par page.
+
+**Ce que je n'ai pas mesuré :** un vrai iPad avec son stylet ; les durées affichées (« environ 20 min ») sont une estimation.

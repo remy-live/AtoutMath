@@ -1,4 +1,4 @@
-// LES DESSINS EN RELIEF DES PETITS — refait relief/*.webp avec les seuls dessins employés par enfants/.
+// LES DESSINS EN RELIEF DES PETITS — refait enigmes/relief/*.webp avec les seuls dessins employés par enfants/.
 //
 //     npm pack @iconify-json/fluent-emoji   puis   node tools/enigmes/relief.mjs <…/package/icons.json>
 //
@@ -8,7 +8,7 @@
 
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'; import { createRequire } from 'node:module';
 import { charger, dessiner, TAILLES } from './outils-enfants.mjs';
-const ICI = new URL('.', import.meta.url).pathname, source = process.argv[2], D = ICI + 'relief/', { chromium } = createRequire(import.meta.url)('playwright');
+const ICI = new URL('.', import.meta.url).pathname, source = process.argv[2], D = ICI + '../../enigmes/relief/', { chromium } = createRequire(import.meta.url)('playwright');
 if (!source) { console.log('usage : node tools/enigmes/relief.mjs <icons.json du paquet @iconify-json/fluent-emoji>'); process.exit(1); }
 const TOUS = JSON.parse(readFileSync(source, 'utf8')).icons; for (const q of await charger('enfants')) dessiner(q, true);
 const L = Object.entries(TAILLES).map(([n, s]) => { if (!TOUS[n]) throw Error('le paquet n\'a pas : ' + n); return [n, Math.round(Math.min(640, Math.max(128, s * 1.575))), TOUS[n].body]; });

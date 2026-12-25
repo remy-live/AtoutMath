@@ -172,6 +172,7 @@ import { hashiFicheGenerator } from '../generators/hashiFiche.js';
 import { tableurFicheGenerator } from '../generators/tableurFiche.js';
 import { chatFicheGenerator } from '../generators/chatFiche.js';
 import { motSecretFicheGenerator } from '../generators/motSecretFiche.js';
+import { enigmeFeuilleFicheGenerator } from '../generators/enigmeFeuilleFiche.js';
 import { echecsFicheGenerator } from '../generators/echecsFiche.js';
 import { matFicheGenerator } from '../generators/matFiche.js';
 import { prioritesFicheGenerator } from '../generators/prioritesFiche.js';
@@ -307,7 +308,7 @@ import {
     puissancesDeuxTempsGenerator,
     thalesGenerator,
     hashiFicheGenerator,
-    tableurFicheGenerator, chatFicheGenerator, motSecretFicheGenerator,
+    tableurFicheGenerator, chatFicheGenerator, motSecretFicheGenerator, enigmeFeuilleFicheGenerator,
     echecsFicheGenerator, matFicheGenerator, prioritesFicheGenerator,
     prioritesRelatifsGenerator,
     poserFicheGenerator, conversionFicheGenerator, echelleFicheGenerator,
@@ -1327,6 +1328,9 @@ const legacy = [
     // calculs, le mot. Une page demande un quart d'heure ; comptée d'un bloc, le
     // direct aurait dit « 0 sur 1 » pendant tout ce temps (voir games/motSecret.js).
     ['mot-secret', 'Le mot secret', 'motSecret', 'engineMotSecret', 'cadenas', 3],
+    // LES ÉNIGMES SUR FEUILLE SE COMPTENT EN ÉNIGMES : une feuille, un cadenas, une réponse. Ce qui s'écrit avant
+    // est au crayon, et le logiciel ne prétend pas le juger (voir games/enigmeFeuille.js).
+    ['enigme-feuille', 'Énigmes sur feuille', 'enigmeFeuille', 'engineEnigmeFeuille', 'énigme', 1],
     // LE STUDIO SCRATCH NE COMPTE QU'UN PROGRAMME : « J'ai fini » le rend. Rien à
     // corriger, rien à rater — l'élève programme ce qu'il veut (voir
     // games/studioScratch.js).

@@ -59,10 +59,10 @@ function dessin(item, solution, rang) {
 const rangDe = (i, items) => (Array.isArray(items) && items.length > 1 ? i + 1 : 0);
 
 /** La page A4 dans une boîte : à son format, centrée, sans la déformer. */
-const caler = (b) => { const w = Math.min(b.w, b.h * 210 / 297); return { x: b.x + (b.w - w) / 2, y: b.y, w, h: w * 297 / 210 }; };
+export const caler = (b) => { const w = Math.min(b.w, b.h * 210 / 297); return { x: b.x + (b.w - w) / 2, y: b.y, w, h: w * 297 / 210 }; };
 
-const enHtml = (svg, slot, k) => `<div class="fp-mot-secret" style="${place(slot, k)}">${svg.replace('<svg ', '<svg width="100%" height="100%" ')}</div>`;
-const place = (slot, k) => { const c = caler(slot.boite); return `position:absolute;left:${(c.x * k).toFixed(1)}px;top:${(c.y * k).toFixed(1)}px;width:${(c.w * k).toFixed(1)}px;height:${(c.h * k).toFixed(1)}px`; };
+export const enHtml = (svg, slot, k) => `<div class="fp-mot-secret" style="${place(slot, k)}">${svg.replace('<svg ', '<svg width="100%" height="100%" ')}</div>`;
+export const place = (slot, k) => { const c = caler(slot.boite); return `position:absolute;left:${(c.x * k).toFixed(1)}px;top:${(c.y * k).toFixed(1)}px;width:${(c.w * k).toFixed(1)}px;height:${(c.h * k).toFixed(1)}px`; };
 
 function apercu(item, slot, k, solution, i, items) {
     const ou = place(slot, k);

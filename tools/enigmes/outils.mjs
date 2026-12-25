@@ -58,8 +58,8 @@ export const frac = (x, y, a, b, z = 26, f = ENC, w = 700) => { const l = Math.m
 export const lj = (k, z, w = 700) => typeof k !== 'object' ? large(k, z, w) : 'b' in k ? Math.max(large(k.a, z * .86, w), large(k.b, z * .86, w)) + z * .28 : 'e' in k ? large(k.p, z, w) + large(k.e, z * .62, w) + z * .05 : (k.w || 2) * z;
 export const ligne = (x, y, L, z = 26, f = ENC, w = 700, a = 'middle') => { const e = z * .24, W = L.reduce((s, k) => s + lj(k, z, w), 0) + e * (L.length - 1); let X = a === 'start' ? x : a === 'end' ? x - W : x - W / 2, s = ''; for (const k of L) { const l = lj(k, z, w); s += typeof k !== 'object' ? t(X, y, k, z, f, w, 'start') : 'b' in k ? frac(X + l / 2, y, k.a, k.b, z * .86, f, w) : 'e' in k ? t(X, y, k.p, z, f, w, 'start') + t(X + large(k.p, z, w) + z * .05, y - z * .4, k.e, z * .62, f, w, 'start') : vide(X + l / 2, y, l, z * 1.35, k.v, z); X += l + e; } return s; };
 export const largeLigne = (L, z = 26, w = 700) => L.reduce((s, k) => s + lj(k, z, w), 0) + z * .24 * (L.length - 1);
-/** LA CASE À REMPLIR : vide pour l'élève, en rouge dans la solution. */
-export const vide = (x, y, w, h, v = '', z = 24, o = {}) => rr(x - w / 2, y - h / 2, w, h, o.r ?? 7, o.f || '#fff', o.s || '#5b6579', o.e || 2.5) + (etat.corrige && v !== '' ? t(x, y, v, z, ROUGE, 800) : '');
+/** LA CASE À REMPLIR : vide pour l'élève, en rouge dans la solution. Sa classe la fait reconnaître à l'écran, où l'on tape dedans (« n » : un nombre). */
+export const vide = (x, y, w, h, v = '', z = 24, o = {}) => rr(x - w / 2, y - h / 2, w, h, o.r ?? 7, o.f || '#fff', o.s || '#5b6579', o.e || 2.5, `class="case${/^\d+$/.test(v) ? ' n' : ''}"`) + (etat.corrige && v !== '' ? t(x, y, v, z, ROUGE, 800) : '');
 export const rouge = (s) => (etat.corrige ? s : '');
 // ─── Les paragraphes : *en gras de couleur*, coupés à la vraie largeur ───────
 export function para(x, y, w, texte, z = 21, o = {}) {
@@ -71,6 +71,7 @@ export function para(x, y, w, texte, z = 21, o = {}) {
 }
 /** LE PANNEAU NUMÉROTÉ : la même forme sur toutes les pages, on sait où regarder. */
 export function note(n, x, y, w, texte, c, o = {}) {
+  if (etat.notes) etat.notes.push([n, texte]);
   // `cases` : des cases à remplir SOUS le texte, dans le panneau : [{ v, w, l (avant), u (après) }]
   const z = o.z || 21, q = para(x + 46, y + 13, w - 62, texte, z, { gras: o.gras || c, f: ENC }), C = o.cases || [], hc = C.length ? (o.hc || 40) + 8 : 0, h = Math.max(q.h + 27, 50) + (o.plus || 0) + hc;
   let X = x + 46, k = ''; const Y = y + q.h + 17 + (o.hc || 40) / 2; for (const c1 of C) { if (c1.l) { k += t(X, Y, c1.l, z, ENC, 700, 'start'); X += large(c1.l, z) + 7; } const lw = c1.w || 60; k += vide(X + lw / 2, Y, lw, (o.hc || 40) - 4, c1.v, z * 1.05); X += lw + 7; if (c1.u) { k += t(X, Y, c1.u, z, ENC, 700, 'start'); X += large(c1.u, z) + 7; } X += 6; }
@@ -88,7 +89,7 @@ export function cadenas(P, o = {}) {
   let X = x + (o.lib || 300), s = rr(x + 4, y + 6, w, h, 20, '#000', '', 0, 'opacity=".25"') + rr(x, y, w, h, 20, c) + ico('locked-with-key', x + 50, y + h / 2, 62);
   const q = para(x + 92, 0, (o.lib || 300) - 108, P.libelle || 'Le mot du cadenas', o.zl || 23, { f: '#fff', gras: '#fff', w: 700 }); s += g(0, y + h / 2 - q.h / 2, q.s);
   const tot = [...R].reduce((a, k) => a + (k === ' ' ? .45 : 1.12) * z, 0) - .12 * z; X += (w - (o.lib || 300) - 24 - tot) / 2;
-  for (const k of R) { if (k === ' ') { X += .45 * z; continue; } s += rr(X, y + (h - z) / 2, z, z, 10, '#fff') + rouge(t(X + z / 2, y + h / 2, k, z * .66, ROUGE, 800)); X += 1.12 * z; } return s;
+  for (const k of R) { if (k === ' ') { X += .45 * z; continue; } s += rr(X, y + (h - z) / 2, z, z, 10, '#fff', '', 0, 'class="rep"') + rouge(t(X + z / 2, y + h / 2, k, z * .66, ROUGE, 800)); X += 1.12 * z; } return s;
 }
 // ─── Les morceaux de décor ───────────────────────────────────────────────────
 export const ciel = (stops, h = 1485, y = 0) => { const q = degrade(stops); return q.d + rr(0, y, 1050, h, 0, q.u); };
@@ -131,6 +132,6 @@ export const signe = (k, x, y, r = 18, c = TEINTE_SIGNE[k]) => k === 0 ? ro(x, y
 // ─── LES ÉNIGMES MUETTES : une phrase en haut, un cadenas sans un mot en bas ─
 export function phrase(P, o = {}) { const x = o.x ?? 60, y = o.y ?? 26, w = o.w ?? 930, z = o.z || 27, q = para(x + 92, 0, w - 130, P.phrase, z, { w: 700 }), h = Math.max(q.h + 34, 78); return rr(x + 4, y + 6, w, h, h / 2, '#000', '', 0, 'opacity=".3"') + rr(x, y, w, h, h / 2, '#fffdf6', P.teinte, 4) + ro(x + Math.min(h / 2, 50), y + h / 2, Math.min(h / 2 - 12, 36), P.teinte) + t(x + Math.min(h / 2, 50), y + h / 2, P.n, 31, '#fff', 800) + g(0, y + h / 2 - q.h / 2, q.s); }
 /** `marque(i, x, y)` dessine sous la case i ce qui dit son rang (une fleur, deux fleurs…). */
-export function serrure(P, o = {}) { const R = [...P.reponse], z = o.cote || 82, gap = o.gap || 22, W = R.length * z + (R.length - 1) * gap, hm = o.marque ? (o.hm || 40) : 0, h = z + hm + 34, w = W + 170, x = o.x ?? 525 - w / 2, y = o.y ?? 1485 - 26 - h; return rr(x + 5, y + 7, w, h, 24, '#000', '', 0, 'opacity=".3"') + rr(x, y, w, h, 24, P.teinte, '#fff', 3.5) + ico('locked-with-key', x + 62, y + h / 2, 80) + R.map((L, i) => { const X = x + 130 + i * (z + gap); return rr(X, y + 17, z, z, 12, '#fff', ENC, 2.5) + rouge(t(X + z / 2, y + 17 + z / 2, L, z * .66, ROUGE, 800)) + (o.marque ? (o.bande ? rr(X - 4, y + 17 + z + 5, z + 8, hm + 2, 8, o.bande) : '') + o.marque(i, X + z / 2, y + 17 + z + hm / 2 + 4) : ''); }).join(''); }
+export function serrure(P, o = {}) { const R = [...P.reponse], z = o.cote || 82, gap = o.gap || 22, W = R.length * z + (R.length - 1) * gap, hm = o.marque ? (o.hm || 40) : 0, h = z + hm + 34, w = W + 170, x = o.x ?? 525 - w / 2, y = o.y ?? 1485 - 26 - h; return rr(x + 5, y + 7, w, h, 24, '#000', '', 0, 'opacity=".3"') + rr(x, y, w, h, 24, P.teinte, '#fff', 3.5) + ico('locked-with-key', x + 62, y + h / 2, 80) + R.map((L, i) => { const X = x + 130 + i * (z + gap); return rr(X, y + 17, z, z, 12, '#fff', ENC, 2.5, 'class="rep"') + rouge(t(X + z / 2, y + 17 + z / 2, L, z * .66, ROUGE, 800)) + (o.marque ? (o.bande ? rr(X - 4, y + 17 + z + 5, z + 8, hm + 2, 8, o.bande) : '') + o.marque(i, X + z / 2, y + 17 + z + hm / 2 + 4) : ''); }).join(''); }
 /** n petits signes sur une ligne, centrés : pour compter un rang. */
 export const rangee = (n, x, y, e, f) => suite(n, i => f(x + (i - (n - 1) / 2) * e, y)).join('');

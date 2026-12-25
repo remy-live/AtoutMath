@@ -720,7 +720,8 @@ export function ouvrirFicheParcours(chemin) {
         // seize, vingt-quatre), pas par le plafond général de six. Sans ce
         // vœu, la feuille de Rémy sortait quatre paires sur une rangée et deux
         // sur la suivante.
-        const voulu = e.grille && RENDUS[e.grille] && RENDUS[e.grille].parDefaut;
+        const rendu = e.grille && RENDUS[e.grille];
+        const voulu = rendu && (rendu.combien ? rendu.combien(e.params) : rendu.parDefaut);
         quantites[e.stepId] = unExemplaire(e) ? 1
             : (e.grille ? (voulu || Math.min(6, n)) : n);
     });

@@ -165,6 +165,7 @@ import { RENDUS_VECTEURS } from './fiches/vecteurs.js';
 // LE MOT SECRET — une page A4 entière par feuille, son bandeau et son cadenas
 // compris. Rémy, 24 décembre : « la fiche pdf du mot secret n'est pas fait ».
 import { RENDUS_MOT_SECRET } from './fiches/motSecret.js';
+import { RENDUS_ENIGME_FEUILLE } from './fiches/enigmeFeuille.js';
 import {
     ENCRE, echapperSheet
 } from './fiches/socle.js';
@@ -327,6 +328,7 @@ export const RENDUS = {
     ...RENDUS_DONNEES,
     ...RENDUS_VECTEURS,
     ...RENDUS_MOT_SECRET,
+    ...RENDUS_ENIGME_FEUILLE,
 };
 
 // ON LA DÉPOSE DANS `ficheRendu`, qui ne l'importe plus.
@@ -909,7 +911,9 @@ export function ouvrirFicheModal(exo, params, atelier = null, opts = {}) {
         });
     };
 
-    combienEl.value = String(combienDefaut);
+    // UN RENDU PEUT LIRE LE NOMBRE DANS LES RÉGLAGES : trois énigmes choisies, trois feuilles.
+    const combienVoulu = () => Math.min(plafond, rendu.combien ? rendu.combien(reglages) : combienDefaut);
+    combienEl.value = String(combienVoulu());
     combienEl.max = String(plafond);
     // « input » et pas seulement « change » : la feuille suit la frappe, sans
     // qu'il faille sortir du champ pour voir ce qu'on a demandé.
@@ -991,7 +995,7 @@ export function ouvrirFicheModal(exo, params, atelier = null, opts = {}) {
             // Un réglage changé RETIRE les grilles : elles ont été tirées avec
             // l'ancien, et garder un sudoku 6 × 6 sur une fiche réglée en 9 × 9
             // ferait mentir l'aperçu.
-            onChange: () => { items = []; rendre(); }
+            onChange: () => { items = []; if (rendu.combien) combienEl.value = String(combienVoulu()); rendre(); }
         });
     }
 

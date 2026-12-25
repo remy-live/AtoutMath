@@ -13,7 +13,7 @@ import { natureDe } from '../core/duree.js';
 import { mettreEnPageBulle } from '../ui/miseEnPageBulle.js';
 import { estimerEtape, mesuresParExercice, direDuree } from '../core/dureeParcours.js';
 import { state } from '../core/state.js';
-import { getGenerator, generateurDeFiche } from '../core/registry.js';
+import { getGenerator, generateurDeFiche, uniteDe } from '../core/registry.js';
 import { questionsConseillees, MIN_QUESTIONS, MAX_QUESTIONS } from '../core/duree.js';
 import { texteDeChoix } from '../core/apercuChoix.js';
 // LA PART EXIGÉE EST UNE RÈGLE DU NOYAU, et elle n'est écrite qu'une fois :
@@ -68,6 +68,7 @@ import {
 import { apercuAidePythagore, escalierPythagore } from '../core/pythagore.js';
 import { zoneDeMarche } from '../core/progression.js';
 import { lirePlan, resumePlan } from './microMath/quartier.js';
+import { lireChoix, nombreDeFeuilles } from '../core/enigmes/choix.js';
 
 // ── LA FRISE D'UNE MARCHE — remarque 149 ─────────────────────────────────────
 //
@@ -1141,6 +1142,14 @@ export function fieldHtml(param, value, options = {}) {
             control = `<div class="cfg-vignette-bloc">${control}<img class="cfg-vignette" data-apercu-de="${escapeAttr(param.id)}"
                 alt="Aperçu de la présentation choisie" loading="lazy" src="${escapeAttr(src)}"${src ? '' : ' hidden'}></div>`;
         }
+        // UN MENU DONT ON VEUT VOIR LES PAGES. Rémy, devant « Quelle page » du
+        // Mot secret : « il n'y a pas d'apercu ». La vignette de la page choisie,
+        // et un bouton qui les ouvre toutes : énigme, déroulé, solution.
+        if (param.galerie) {
+            control = `<div class="cfg-galerie">${control}<div class="cfg-enigmes">
+                <span class="cfg-enigmes-vues" data-galerie-vue>${vueDeGalerie(value)}</span>
+                <button type="button" class="cfg-liste-btn" data-galerie="${escapeAttr(param.galerie)}">👁 Voir les pages…</button></div></div>`;
+        }
     } else if (param.type === 'checkbox' || param.type === 'bool' || typeof value === 'boolean') {
         // OUI / NON, jamais « true » et « false ».
         //
@@ -1199,6 +1208,18 @@ export function fieldHtml(param, value, options = {}) {
                 <button type="button" class="cfg-liste-btn" data-quartier-choisir="${escapeAttr(param.id)}">${plan ? 'Changer…' : 'Choisir sur la carte…'}</button>
                 <button type="button" class="cfg-liste-btn" data-quartier-retirer="${escapeAttr(param.id)}"${plan ? '' : ' hidden'}>Retirer</button>
             </span>
+        </div>`;
+    } else if (param.type === 'enigmes') {
+        // LES ÉNIGMES CHOISIES. Rémy : « je peux les choisir dans les réglages
+        // où dans l'apercu, j'ai l'énigme, le déroulé et la solution ». Cent
+        // vingt-six pages ne tiennent pas dans une liste : ici leurs vignettes,
+        // et un bouton qui ouvre la fenêtre (ui/choisirEnigmes.js). Le champ
+        // caché porte leurs numéros (« d1,m3 ») jusqu'à `readParams`.
+        const l = lireChoix(value);
+        control = `<div class="cfg-enigmes">
+            <input type="hidden" id="${id}" data-param="${escapeAttr(param.id)}" data-kind="enigmes" value="${l.join(',')}">
+            ${lesEnigmes(l)}
+            <button type="button" class="cfg-liste-btn" data-enigmes-choisir>${l.length ? 'Voir et changer…' : 'Choisir…'}</button>
         </div>`;
     } else {
         control = `<input type="text" id="${id}" class="cfg-input" data-param="${param.id}" data-kind="text" value="${value ?? ''}">`;
@@ -2694,6 +2715,69 @@ function poserLePlan(champ, json) {
     champ.dispatchEvent(new Event('input', { bubbles: true }));
     champ.dispatchEvent(new Event('change', { bubbles: true }));
 }
+// LES PAGES DU MOT SECRET : la vignette suit le menu, le bouton ouvre la galerie.
+const vueDeGalerie = (v) => (/^\d+$/.test(String(v)) ? `<img src="./enigmes/v/s${v}.webp" width="54" height="76" alt="La page choisie">` : '');
+document.addEventListener('change', (e) => {
+    const bloc = e.target.matches && e.target.matches('.cfg-galerie select') && e.target.closest('.cfg-galerie');
+    if (bloc) bloc.querySelector('[data-galerie-vue]').innerHTML = vueDeGalerie(e.target.value);
+});
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-galerie]');
+    if (!btn) return;
+    e.preventDefault();
+    const menu = btn.closest('.cfg-galerie').querySelector('select');
+    import('../ui/choisirMotSecret.js').then(({ choisirMotSecret }) => choisirMotSecret(menu.value)).then((v) => {
+        if (!v || !menu.isConnected) return;
+        menu.value = v;
+        ['input', 'change'].forEach(n => menu.dispatchEvent(new Event(n, { bubbles: true })));
+    });
+});
+// LES ÉNIGMES SUR FEUILLE : même chemin. Les titres arrivent après les
+// vignettes — la liste pèse 90 Ko, et ce panneau s'ouvre pour tout le monde.
+function lesEnigmes(l) {
+    const nommer = (liste) => l.slice(0, 3).map(id => (liste.find(e => e.id === id) || {}).titre).join(', ') + (l.length > 3 ? ` et ${l.length - 3} autre${l.length > 4 ? 's' : ''}` : '');
+    const cle = l.join('-');
+    if (l.length && typeof document !== 'undefined') import('../core/enigmes/liste.js').then(({ ENIGMES }) => {
+        document.querySelectorAll(`[data-enigmes-dit="${cle}"]`).forEach(z => { z.textContent = nommer(ENIGMES); });
+    }).catch(() => { /* hors ligne : les vignettes et le nombre suffisent */ });
+    return `<span class="cfg-enigmes-vues">${l.slice(0, 6).map(id => `<img src="./enigmes/v/${id}.webp" width="54" height="76" alt="">`).join('')}</span>
+            <span class="cfg-enigmes-dit" data-enigmes-dit="${cle}">${l.length ? `${l.length} énigme${l.length > 1 ? 's' : ''}` : 'Aucune énigme choisie'}</span>`;
+}
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-enigmes-choisir]');
+    const champ = btn && btn.closest('.cfg-enigmes').querySelector('input[data-kind="enigmes"]');
+    if (!champ) return;
+    e.preventDefault();
+    let racine = btn.closest('.cfg-enigmes').parentElement;
+    while (racine.parentElement && !racine.querySelector('[data-param="ordre"], #cfg-nbitems')) racine = racine.parentElement;
+    const ordre = racine.querySelector('[data-param="ordre"]');
+    import('../ui/choisirEnigmes.js').then(({ choisirEnigmes }) => choisirEnigmes(champ.value, ordre ? ordre.value : 'suite')).then((r) => {
+        if (!r || !champ.isConnected) return;
+        const prevenir = (el) => ['input', 'change'].forEach(n => el.dispatchEvent(new Event(n, { bubbles: true })));
+        champ.value = r.feuilles;
+        const bloc = champ.closest('.cfg-enigmes');
+        bloc.querySelectorAll('.cfg-enigmes-vues, .cfg-enigmes-dit').forEach(x => x.remove());
+        champ.insertAdjacentHTML('afterend', lesEnigmes(lireChoix(r.feuilles)));
+        bloc.querySelector('[data-enigmes-choisir]').textContent = 'Voir et changer…';
+        if (ordre) ordre.value = r.ordre;
+        prevenir(champ);
+    });
+});
+// TROIS ÉNIGMES À LA SUITE FONT UNE ÉTAPE DE TROIS, une seule tirée au hasard
+// une étape d'une : sans cela l'étape se fermait après la première, ou
+// demandait trois énigmes à qui n'en reçoit qu'une.
+document.addEventListener('change', (e) => {
+    if (!e.target.matches || !e.target.matches('input[data-kind="enigmes"], select[data-param="ordre"]')) return;
+    let racine = e.target.parentElement;
+    while (racine.parentElement && !racine.querySelector('#cfg-nbitems')) racine = racine.parentElement;
+    const champ = racine.querySelector('input[data-kind="enigmes"]'), nb = racine.querySelector('#cfg-nbitems'), ordre = racine.querySelector('select[data-param="ordre"]');
+    if (!champ || !nb) return;
+    const n = String(nombreDeFeuilles({ feuilles: champ.value, ordre: ordre ? ordre.value : 'suite' }));
+    if (nb.value === n) return;
+    nb.value = n;
+    ['input', 'change'].forEach(k => nb.dispatchEvent(new Event(k, { bubbles: true })));
+});
+
 document.addEventListener('click', (e) => {
     const choisir = e.target.closest('[data-quartier-choisir]');
     const retirer = e.target.closest('[data-quartier-retirer]');
@@ -3689,6 +3773,7 @@ export function direLesReglages(overrides, schema, combien = 2) {
         if (cle === 'frisesMarches') return v ? 'Aide réglée marche par marche' : null;
         const nom = p.label || cle;
         if (p.type === 'bool' || typeof v === 'boolean') return v ? nom : `sans ${nom.toLowerCase()}`;
+        if (p.type === 'enigmes') { const n = lireChoix(v).length; return n ? `${n} énigme${n > 1 ? 's' : ''}` : null; }
         if (Array.isArray(v)) return v.length ? `${nom} : ${v.length} choisi${v.length > 1 ? 's' : ''}` : null;
         const opt = (p.options || []).find(x => String(valeurOption(x)) === String(v));
         return `${nom} : ${opt ? libelleOption(opt) : v}`;
@@ -4737,7 +4822,9 @@ export function ouvrirReglagesAvantPartie(exo, onStart, opts = {}) {
         ${apprendre}
         ${champsSchema(libre, valeurDe)}
         ${glissiereNombre({
-        id: 'cfg-nbitems', label: 'Nombre de questions', aide: aideDuree,
+        // « Nombre de questions : 4 » au Mot secret, qui se compte en cadenas,
+        // trois par page (vu sur la capture de Rémy) : on nomme l'unité.
+        id: 'cfg-nbitems', label: `Nombre ${/^[aeiouéèêh]/i.test(uniteDe(exo.activityId, 2)) ? 'd\'' : 'de '}${uniteDe(exo.activityId, 2)}`, aide: aideDuree,
         // LE PLANCHER SUIT L'UNITÉ COMPTÉE. Trois est le minimum d'un exercice à
         // QUESTIONS — au-dessous, l'escalier de l'aide n'a pas le temps de
         // monter. Mais une activité qui compte des ORGANIGRAMMES, des grilles

@@ -35,7 +35,13 @@ export const FOURCHETTES = {
     // minutes pour dix questions, et ceux qui rendent tôt en mettent dix. VU
     // DANS L'ATELIER : comptée comme une « notion », elle s'annonçait « 2 à
     // 5 min », et la séance qui la portait semblait tenir dans l'heure.
-    epreuve: [60, 120]
+    epreuve: [60, 120],
+    // UNE ÉNIGME N'EST PAS UNE MANCHE DE JEU : l'étape de trois énigmes annonçait
+    // « 3 à 7 min », vu dans ses réglages (remarque 268). Une feuille prend de
+    // quatre à vingt minutes selon la page ; un cadenas du Mot secret, trois à sept.
+    // Estimé, pas mesuré : les vraies séances prendront la suite.
+    enigme: [240, 1200],
+    cadenas: [180, 420]
 };
 
 /** Un jeu ne se compte pas en questions : on y joue une manche. */

@@ -209,6 +209,7 @@ export const CODES_EXERCICES = {
     'logi-futoshiki':             'FU',   // Le Futoshiki
     'logi-enquete':               'EN',   // L'Enquête
     'logi-mot-secret':            'MY',   // Le mot secret, le MYstère — MS, MO et ME étaient pris
+    'logi-enigme-feuille':        'NF',   // éNigme sur Feuille — EN et EF étaient pris
     'logi-pentaminos':            'NS',   // Les Pentaminos
     'logi-transvasements':        'NW',   // Les Transvasements
     'logi-cavaliers':             'CY',   // L'énigme des cavaliers

@@ -9846,3 +9846,9 @@ Une sonde attendait que « a perdu la connexion » disparaisse de l'écran du pr
 - *Ce qui a coûté* : un échec sur 944 dans la ligue, qui ne revenait pas en relançant. L'épreuve prenait « le premier adversaire proposé », que le tirage des paires rendait parfois interdit (revanche verrouillée).
 - *Combien de fois* : I
 - *Ce qui manque* : rien ici — dans une épreuve, on ne prend pas `[0]` d'une liste qui dépend d'un tirage : on dit quel élément on veut.
+
+## Entrer dans une séance comme un élève : la même boucle recopiée d'une sonde à l'autre — 25 décembre
+
+`tools/sondeMotSecret.mjs` et `tools/sondeEnigmes.mjs` portent la même fonction (`entrer`) : appuyer sur « C'est parti », « Jouer »
+ou « Reprendre » jusqu'à ce que le jeu soit là. Ma première version cherchait les boutons par leur nom, sans regarder lequel était
+devant : quarante secondes d'attente, aucun message. Sa place est dans `tools/sonde.mjs`, à côté de `faireLaSeance`.
