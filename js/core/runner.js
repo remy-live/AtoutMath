@@ -11,6 +11,7 @@
 //    synchronisable.
 
 import { state } from './state.js';
+import { enonceCourt } from './items.js';
 // La leçon mise en page — voir `ui/leconHtml.js`.
 import { leconHtml } from '../ui/leconHtml.js';
 import { journal, EventTypes } from './journal.js';
@@ -1638,7 +1639,7 @@ export class Runner {
             direQuOnVoit({
                 exerciseId: step.exercise.id,
                 graine: item && item.seed,
-                question: item && item.prompt ? item.prompt.text : null,
+                question: item && item.prompt ? enonceCourt(item) : null,
                 etape: step.exercise.title,
                 fait: this.itemsResolved.size,
                 total: step.sansTotal ? null : step.nbItems,
@@ -2093,7 +2094,12 @@ export class Runner {
             // est un piège, pas un service.
             signalerNouvelleQuestion();
             // « pas de persistance » : la page blanche revient avec la question.
-            oublierLeBrouillon();
+            // SAUF AU MILIEU D'UN PROBLÈME : ses quatre questions parlent de la
+            // même histoire, et le calcul de la première sert à la deuxième.
+            const gen = this.session && this.session.generator;
+            const memeProbleme = !!(gen && typeof gen.continueLaPrecedente === 'function'
+                && gen.continueLaPrecedente(this.itemsResolved.size));
+            if (!memeProbleme) oublierLeBrouillon();
             // Le compte à rebours par question repart avec elle.
             if (this.timerScope === 'question') this.runTimerCycle(this.currentTimeLimit);
         }

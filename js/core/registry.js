@@ -182,6 +182,17 @@ export function generateurDeFiche(exo) {
     return getGenerator(exo.printGeneratorId || exo.generatorId);
 }
 
+/**
+ * COMBIEN DE NUMÉROS SUR LA FEUILLE pour `n` questions à l'écran.
+ *
+ * Presque toujours autant. Mais un problème type brevet se pose à l'écran
+ * question par question, et s'imprime ENTIER : un numéro de la feuille en vaut
+ * quatre à l'écran (`vautAlEcran`, déclaré par le générateur de fiche).
+ * MESURÉ sans cela : vingt problèmes, onze pages.
+ */
+export const vautAlEcran = (gen) => Math.max(1, Math.round(gen && gen.vautAlEcran) || 1);
+export const questionsSurPapier = (gen, n) => (n ? Math.max(1, Math.ceil(n / vautAlEcran(gen))) : n);
+
 /** Cet exercice a-t-il une fiche papier — grille dessinée ou questions écrites ? */
 export function aUneFichePapier(exo) {
     const g = generateurDeFiche(exo);

@@ -73,8 +73,11 @@ export const QUESTIONS_PAR_DEFAUT = 10;
  * voyant le panneau : « de base le nombre de question est 15 ». C'est le
  * second qui compte — vingt tenait la page, mais quinze tient une fin de
  * séance, et c'est là que ces exercices se font.
+ *
+ * HUIT POUR UN PROBLÈME À QUATRE QUESTIONS : deux problèmes entiers. Dix en
+ * auraient coupé un troisième en deux — mesuré en jouant la séance.
  */
-export const DUREES = { reflexe: 15, notion: 10 };
+export const DUREES = { reflexe: 15, notion: 10, probleme: 8 };
 
 /**
  * Le minimum pour que l'escalier de l'AIDE ait le temps de monter : trois

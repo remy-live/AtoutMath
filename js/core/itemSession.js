@@ -9,7 +9,7 @@
 // dans tous les jeux.
 
 import { makeRng, randomSeed } from './ids.js';
-import { evaluate, hintAt, schemaAt, toChoices } from './items.js';
+import { enonceCourt, evaluate, hintAt, schemaAt, toChoices } from './items.js';
 import { state } from './state.js';
 import { getWeakTables } from './stats.js';
 import { defaultPolicy } from './policy.js';
@@ -243,6 +243,9 @@ export class ItemSession {
         // `next()` — même raison que le garde-fou ci-dessus.
         const forcee = !!this.forceSeed;
         let seed = this.forceSeed || randomSeed();
+        // LA GRAINE IMPOSÉE SERT ENCORE UNE FOIS : une question « semblable » à celle
+        // qu'on a ratée doit savoir à laquelle ressembler (`graineAuRang`, plus bas).
+        if (forcee) this.graineModele = this.forceSeed;
         this.forceSeed = null; // le rejeu ne vaut que pour la première question
         const rejeuPose = !!this.rejeu;
         // LE RANG SE CALCULE AVANT D'EMPILER. `history` ne contient pas encore
@@ -251,6 +254,28 @@ export class ItemSession {
         // en dépend, et douze tirages pour la même question doivent tous
         // porter le MÊME rang.
         const rang = this.depuis + this.history.length;
+        // ── DES QUESTIONS QUI S'ENCHAÎNENT ─────────────────────────────────
+        //
+        // Un problème de brevet pose quatre questions sur LA MÊME histoire, avec
+        // les MÊMES nombres. Or chaque question se tirait ici d'une graine neuve :
+        // la deuxième aurait parlé d'une autre chambre. Un générateur peut donc
+        // dire lui-même la graine de la question qui vient, en lisant celle
+        // d'avant (`graineAuRang`, voir generators/problemesEnchaines.js).
+        //
+        // ELLE RESTE UNIQUE PAR QUESTION, et c'est le point à ne pas rater : la
+        // graine est la CLEF d'une question dans le journal, la note et la reprise
+        // (`api/lib/grading.php`). Quatre questions sous une seule graine se
+        // compteraient pour une.
+        const dictee = (!forcee && typeof this.generator.graineAuRang === 'function')
+            ? this.generator.graineAuRang(this.params, {
+                index: this.placeFixe ? this.placeFixe.index : rang,
+                total: this.placeFixe ? this.placeFixe.total : (this.nbItems || null),
+                precedentes: this.placeFixe ? [] : this.history.slice(),
+                modele: this.placeFixe ? (this.graineModele || null) : null,
+                neuve: randomSeed()
+            })
+            : null;
+        if (dictee) seed = String(dictee);
         // LA MARCHE DE CETTE QUESTION, et l'escalier de l'aide qui y recommence
         // — remarque 146, voir `escalierParMarche` dans core/aide.js. À la
         // première question d'une marche assez longue, l'élève repart de deux
@@ -277,14 +302,14 @@ export class ItemSession {
         // garde alors le premier tirage qui n'est pas la question d'avant,
         // plutôt que le douzième venu (ligne B11).
         let pasLaPrecedente = null;
-        for (let tirage = 0; tirage < (forcee ? 1 : TIRAGES_MAX); tirage++) {
+        for (let tirage = 0; tirage < (forcee || dictee ? 1 : TIRAGES_MAX); tirage++) {
             if (tirage) seed = randomSeed();
             item = this._tirer(seed, rang, forcee ? this.rejeu : null);
             const clef = this._clefDe(item);
             // UNE GRAINE IMPOSÉE NE SE REDISCUTE PAS : c'est un retour en
             // arrière (`rewind`), ou la question que le professeur veut voir
             // telle que l'élève l'a eue sous les yeux. La reposer est le but.
-            if (forcee || !clef || !this.dejaPosees.has(clef)) { pasLaPrecedente = null; break; }
+            if (forcee || dictee || !clef || !this.dejaPosees.has(clef)) { pasLaPrecedente = null; break; }
             if (!pasLaPrecedente && clef !== this._derniereClef) pasLaPrecedente = { seed, item };
         }
         if (pasLaPrecedente) ({ seed, item } = pasLaPrecedente);
@@ -295,7 +320,7 @@ export class ItemSession {
         //   · d'abord une graine d'une AUTRE question déjà posée — c'est sûr dès
         //     qu'on en a vu deux ;
         //   · sinon, quelques tirages de plus (2 puissance 32 contre 1).
-        if (!forcee && item && this._clefDe(item) && this._clefDe(item) === this._derniereClef) {
+        if (!forcee && !dictee && item && this._clefDe(item) && this._clefDe(item) === this._derniereClef) {
             const autre = this._autreQueLaPrecedente(rang);
             if (autre) ({ seed, item } = autre);
         }
@@ -471,7 +496,7 @@ export class ItemSession {
             activityId: this.exercise ? this.exercise.activityId : null,
             skillId: item.skillId,
             itemSeed: item.seed,
-            questionText: item.prompt.text,
+            questionText: enonceCourt(item),
             expected: item.answer,
             startedAt: this.startedAt,
             hintsUsed: 0
@@ -622,7 +647,7 @@ export class ItemSession {
                 // le carnet comparerait une phrase à une chaîne de chiffres.
                 given: dire ? dire.given : given,
                 expected: dire ? dire.expected : this.item.answer,
-                questionText: this.item.prompt.text,
+                questionText: enonceCourt(this.item),
                 skillId: this.item.skillId,
                 itemSeed: this.item.seed,
                 generatorId: this.generator.id,

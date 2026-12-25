@@ -2058,6 +2058,17 @@ const BASE = {
         descriptor: 'Fabriquer une donnée intermédiaire absente de l\'énoncé, puis conclure.',
         lesson: "Certains problèmes ne se résolvent pas d'un seul calcul : la donnée dont on a besoin n'est pas écrite, il faut la FABRIQUER. « 3 cahiers à 2 €, payés avec un billet de 10 € » : le prix total n'est nulle part, on le calcule d'abord (3 × 2 = 6 €), et seulement ensuite la monnaie (10 − 6 = 4 €). Écris toujours l'étape 1 avant de chercher la réponse."
     },
+    // LE PROBLÈME DU BREVET : quatre questions sur une seule histoire, où le
+    // résultat de l'une sert à la suivante, et où l'énoncé donne plus de
+    // nombres qu'il n'en faut. Rémy a dit oui à cette piste le 24 décembre.
+    'num.probleme.enchaine': {
+        label: 'Problème à plusieurs questions',
+        chemin: [D.NUMERIQUE, SD.PROBLEMES],
+        niveaux: [N.QUATRIEME, N.TROISIEME],
+        prereqs: ['num.probleme.etapes'],
+        descriptor: 'Trier les données d\'un long énoncé et réinvestir un résultat déjà trouvé.',
+        lesson: "Un long énoncé donne plus de nombres qu'il n'en faut. Lis d'abord la question, puis reviens chercher dans l'histoire ce qui lui sert, et seulement cela. Le résultat d'une question sert souvent à la suivante : garde-le sous les yeux, avec son unité. Et avant de valider, demande-toi si la réponse est possible : un pot de peinture ne se coupe pas, un arbre ne mesure pas 200 m."
+    },
     'geo.espace.programme': {
         label: 'Exécuter un programme de déplacement',
         chemin: [D.GEOMETRIQUE, SD.ESPACE],

@@ -23106,3 +23106,82 @@ body[data-orientation="paysage"] .vap-cadre[data-appareil="mobile"] { border-wid
     .enf-puces--themes { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .enf-puces--themes .enf-puce { flex: none; }
     .enf-pied { position: sticky; bottom: 0; z-index: 2; padding: 8px 14px; }
 }
+
+/* ── LES PROBLÈMES TYPE BREVET (`pbe`) ─────────────────────────────────────
+ *
+ * Quatre questions sur une histoire de quatre à six phrases. Un énoncé de
+ * cette longueur ne se centre pas et ne se lit pas à la taille d'un calcul :
+ * il se lit comme un texte, aligné à gauche. Et comme il reste à l'écran
+ * pendant quatre questions, c'est LA QUESTION qui doit sauter aux yeux, pas
+ * lui. */
+.numpad-context .game-question.pbe {
+    display: flex; flex-direction: column; gap: 10px; width: 100%; min-height: 0;
+    max-width: calc(100cqw - 48px); /* les 26 signes d'un énoncé court le serraient sur 300 px */
+    text-align: left; text-wrap: wrap; font-size: clamp(.95rem, 2.1cqh, 1.2rem);
+    font-weight: 500; line-height: 1.42;
+}
+.pbe p { margin: 0; }
+.pbe-lire { display: flex; flex-direction: column; gap: 7px; padding: 11px 15px; border: 1px solid var(--border); border-radius: 13px; background: var(--bg-panel); }
+.pbe-lire > * { flex: none; }
+.pbe-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 12px; flex-wrap: wrap; }
+.pbe-tete b { font-size: 1.1em; font-weight: 800; }
+.pbe-tete span { color: var(--text-muted); font-size: .86em; font-weight: 600; white-space: nowrap; }
+.pbe-enonce { display: flex; flex-direction: column; gap: 3px; }
+.pbe-enonce b { font-weight: 750; }
+.pbe-su { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding-top: 7px; border-top: 1px dashed var(--border); }
+.pbe-su span { color: var(--text-muted); font-weight: 600; }
+.pbe-su i { font-style: normal; } .pbe-su b { color: var(--success-texte); font-weight: 800; }
+.pbe-question { flex: none; padding: 0 2px; font-size: 1.16em; font-weight: 750; line-height: 1.32; color: var(--text-main); text-wrap: balance; }
+
+/* DEBOUT, LE PAVÉ EST DESSOUS ET NE CÈDE PAS. MESURÉ avant cette règle, à
+   390 × 844 : la question de cinq problèmes sur sept passait SOUS le pavé.
+   La question et le pavé gardent donc leur place, et c'est l'histoire qui
+   plie : elle défile dans son cadre quand le téléphone est trop petit. Une
+   ombre au bord dit qu'il en reste. Les phrases s'y suivent au lieu d'aller
+   chacune à la ligne : deux à trois lignes de gagnées. */
+@container plateau (max-aspect-ratio: 6/5) {
+    .numpad-layout:has(.pbe) { grid-template-rows: minmax(0, max-content) auto; }
+    .numpad-context:has(.pbe) { overflow: hidden; }
+    .pbe-lire {
+        flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+        background:
+            linear-gradient(var(--bg-panel) 40%, transparent) top / 100% 30px no-repeat local,
+            linear-gradient(transparent, var(--bg-panel) 60%) bottom / 100% 30px no-repeat local,
+            linear-gradient(rgba(15, 23, 42, .16), transparent) top / 100% 9px no-repeat scroll,
+            linear-gradient(transparent, rgba(15, 23, 42, .16)) bottom / 100% 9px no-repeat scroll,
+            var(--bg-panel);
+    }
+}
+@container plateau (max-aspect-ratio: 6/5) and (max-width: 599.98px) {
+    .numpad-context .game-question.pbe { gap: 7px; margin-bottom: 4px; }
+    .pbe-lire { padding: 9px 12px; gap: 5px; }
+    .pbe-enonce:not(.pbe-enonce--liste) { display: block; } .pbe-enonce:not(.pbe-enonce--liste) p { display: inline; }
+    .numpad-layout:has(.pbe) .numpad-key { height: 44px; }
+    .numpad-layout:has(.pbe) .numpad-device { padding-block: 9px; }
+}
+/* SUR UN PETIT TÉLÉPHONE, LE PAVÉ SE COUCHE : deux rangées de six touches au
+   lieu de quatre de trois. MESURÉ à 360 × 640 : il ne restait que 90 px pour
+   lire l'histoire, une ligne et demie. Les chiffres se rangent alors dans
+   l'ordre, de 1 à 0. */
+@container plateau (max-aspect-ratio: 6/5) and (max-width: 599.98px) and (max-height: 640px) {
+    .numpad-layout:has(.pbe) .numpad { grid-template-columns: repeat(6, 1fr); width: 100%; }
+    .numpad-layout:has(.pbe) :is([data-key="1"], [data-key="2"], [data-key="3"]) { order: -3; }
+    .numpad-layout:has(.pbe) :is([data-key="4"], [data-key="5"], [data-key="6"]) { order: -2; }
+    .numpad-layout:has(.pbe) :is([data-key="7"], [data-key="8"], [data-key="9"]) { order: -1; }
+    .numpad-layout:has(.pbe) .numpad-key--ok { order: 3; }
+    .numpad-layout:has(.pbe) .numpad-panel { width: 100%; }
+    .pbe-question { font-size: 1.06em; } .pbe-tete b { font-size: 1em; }
+    .numpad-layout:has(.pbe) { gap: 5px; }
+}
+/* CÔTE À CÔTE, LA COLONNE DE L'HISTOIRE PREND LA PLACE LIBRE. Réglée sur son
+   contenu, elle se serrait sur la largeur de la question — trois mots par
+   ligne dans l'aperçu de « Préparer ». */
+@container plateau (min-width: 720px) and (min-aspect-ratio: 6/5) {
+    .numpad-layout:has(.pbe) { width: 100%; grid-template-columns: minmax(0, 620px) minmax(0, 318px); }
+    .numpad-context:has(.pbe) { width: 100%; max-width: 620px; }
+}
+/* À L'ORDINATEUR, l'histoire a une demi-page pour elle : elle grandit. */
+@container plateau (min-width: 900px) and (min-height: 500px) {
+    .numpad-context .game-question.pbe { font-size: clamp(1.02rem, 2.75cqh, 1.4rem); gap: 14px; }
+    .pbe-lire { padding: 16px 20px; gap: 10px; } .pbe-enonce { gap: 6px; }
+}

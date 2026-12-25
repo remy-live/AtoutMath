@@ -71,6 +71,7 @@ import { detourRondGenerator } from '../generators/detourRond.js';
 import { argentGenerator } from '../generators/argent.js';
 import { lireUneFractionGenerator } from '../generators/lireUneFraction.js';
 import { argentProblemesGenerator } from '../generators/argentProblemes.js';
+import { problemesEnchainesGenerator, problemesEnchainesFicheGenerator } from '../generators/problemesEnchaines.js';
 import { pgcdPpcmGenerator } from '../generators/pgcdPpcm.js';
 import { statistiquesGenerator } from '../generators/statistiques.js';
 import { divisionFractionsGenerator } from '../generators/divisionFractions.js';
@@ -250,6 +251,7 @@ import {
     relatifsAdditionGenerator, relatifsProduitGenerator, relatifsMelangeGenerator,
     detourRondGenerator, argentGenerator, lireUneFractionGenerator,
     argentProblemesGenerator, litteralReduireGenerator,
+    problemesEnchainesGenerator, problemesEnchainesFicheGenerator,
     pgcdPpcmGenerator,
     statistiquesGenerator,
     divisionFractionsGenerator,

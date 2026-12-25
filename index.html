@@ -119,12 +119,12 @@
     <!-- Le suffixe ?v= force le navigateur à retélécharger la feuille après
          une modification : une URL jamais vue ne peut pas venir du cache.
          À incrémenter quand on touche au CSS. -->
-    <link rel="stylesheet" href="css/base.css?v=1505">
-    <link rel="stylesheet" href="css/layout.css?v=1505">
-    <link rel="stylesheet" href="css/ui.css?v=1505">
-    <link rel="stylesheet" href="css/games.css?v=1505">
-    <link rel="stylesheet" href="css/components.css?v=1505">
-    <link rel="stylesheet" href="css/modules.css?v=1505">
+    <link rel="stylesheet" href="css/base.css?v=1506">
+    <link rel="stylesheet" href="css/layout.css?v=1506">
+    <link rel="stylesheet" href="css/ui.css?v=1506">
+    <link rel="stylesheet" href="css/games.css?v=1506">
+    <link rel="stylesheet" href="css/components.css?v=1506">
+    <link rel="stylesheet" href="css/modules.css?v=1506">
     <!-- LES BIBLIOTHÈQUES SONT SERVIES AVEC L'APPLICATION, plus depuis un CDN.
          Une classe derrière un filtre d'établissement, un réseau qui tombe, un
          bloqueur de publicité : il suffisait de l'un des trois pour que le
@@ -2248,6 +2248,7 @@
         }, true);
 
         window.__atoutmathPaquet = false;
+        window.__atoutmathCharge = true;   // baissé quand l'application est arrivée, ou a échoué
         const surveiller = () => setTimeout(() => {
             if (window.__atoutmathDemarre) return;
             // LE PAQUET HORS LIGNE PEUT DURER PLUS DE SIX SECONDES, et c'est
@@ -2255,6 +2256,14 @@
             // tablette qu'on prépare affiche « L'application n'a pas démarré »
             // par-dessus le mot d'attente — un faux diagnostic, au pire moment.
             if (window.__atoutmathPaquet) return surveiller();
+            // ET UN RÉSEAU LENT N'EST PAS UNE PANNE. Tant que l'application se
+            // charge, on attend sans rien accuser. (`document.readyState` ne le
+            // dit pas : elle arrive par un `import()`, que la page n'attend
+            // pas pour se dire complète.) MESURÉ (tools/sondeDemarrageLent.mjs) : avec un fichier
+            // retenu neuf secondes, ce message paraissait à six — et il
+            // RESTAIT par-dessus l'application une fois démarrée. Un fichier
+            // vraiment absent, lui, a laissé une erreur : on le dit aussitôt.
+            if (window.__atoutmathCharge && !window.__atoutmathErreurs.length) return surveiller();
             // Le voile d'avant-porte se lève AVANT ce panneau : il masque les
             // barres, et il masquerait aussi bien l'explication de la panne.
             document.documentElement.classList.remove('avant-porte');
@@ -2277,6 +2286,10 @@
                 + '<p style="color:#64748b">Si vous venez de mettre à jour, videz d\'abord '
                 + 'le cache : <b>Ctrl+Maj+R</b> (ou &#8984;+Maj+R).</p>';
             document.body.appendChild(el);
+            // Et si elle démarre quand même, le message s'en va.
+            const guetter = setInterval(() => {
+                if (window.__atoutmathDemarre) { el.remove(); clearInterval(guetter); }
+            }, 500);
         }, 6000);
         surveiller();
     </script>
@@ -2306,7 +2319,7 @@
                 console.warn('[amorce]', e && e.message);
             }
             window.__atoutmathPaquet = false;
-            await import('./js/app.js');
+            try { await import('./js/app.js'); } finally { window.__atoutmathCharge = false; }
         })();
     </script>
     <script>

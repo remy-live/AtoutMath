@@ -10,6 +10,7 @@
 // sont maintenant séparées, et surtout que LA SOMME EST TOUJOURS JUSTE : une
 // question qui tomberait entre deux marches serait une question sans contenu.
 
+import { PAR_PROBLEME } from '../js/core/problemesEnchaines.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -306,7 +307,11 @@ test('TOUT GÉNÉRATEUR À PROGRESSION OFFRE SES CASES, ET ELLES MARCHENT', asyn
 
         const defauts = Object.fromEntries((gen.params || [])
             .filter(p => p.default !== undefined).map(p => [p.id, p.default]));
-        const total = gen.conseil ? gen.conseil(defauts) : 10;
+        // LES PROBLÈMES À QUATRE QUESTIONS N'EN JOUENT QUE DEUX PAR SÉANCE, au
+        // hasard parmi les cochés, et c'est voulu : sept problèmes feraient plus
+        // d'une heure. On leur donne ici de quoi les passer tous.
+        const total = gen.continueLaPrecedente ? param.marches.length * PAR_PROBLEME
+            : (gen.conseil ? gen.conseil(defauts) : 10);
         const marches = new Set();
         for (let i = 0; i < total; i++) {
             const it = gen.generate({ ...defauts }, { rng: makeRng(`${gen.id}${i}`), index: i, total });

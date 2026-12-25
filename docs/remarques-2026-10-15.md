@@ -17942,3 +17942,35 @@ que les images ont résolu toutes les pages. Ce qu'ils ont vu, et qui a changé 
 
 **Pas mesuré** : rien n'a été imprimé, aucun enfant n'a essayé. « Le carrefour » (67) se lit l'œil au ras de la page : je l'ai simulé en écrasant
 l'image, pas fait sur du papier.
+
+## 277. « Problèmes type Brevet » : quatre questions sur une seule histoire — 25 décembre
+
+> « 1 oui » (aux sept problèmes proposés, après « propose des exercices pour le 2 »)
+
+Un exercice neuf, code dicté **BV**, 4ᵉ et 3ᵉ. Sept histoires : la chambre à repeindre, la cuve du jardin, la route du lac, l'enquête sur les
+écrans, la carte de piscine, l'arbre du voisin, le programme de calcul. Les cinq premières viennent du jeu en équipe, réécrites pour un élève seul.
+
+**Ce qui est nouveau pour le logiciel** : une question peut continuer celle d'avant. La graine le porte (« cuve~a8f3~2 » : la cuve, ces
+nombres-là, troisième question), et la session demande au générateur la graine de la suivante (`graineAuRang`). Chaque question garde **sa** graine :
+c'est la clef de la note. Quatre questions sous une seule graine auraient compté pour une.
+
+**Ce que voit l'élève** : l'histoire entière, avec des nombres qui ne servent à rien ; « Ce que tu sais déjà », où s'ajoute chaque résultat, juste
+même s'il s'était trompé ; la question. Le brouillon reste pendant les quatre questions et repart blanc au problème suivant.
+
+**Ce que choisit le professeur** : les problèmes du jour. Cochés en trop pour le nombre de questions, chaque élève en reçoit d'autres. Sur
+la feuille, le problème est entier : deux par page, le corrigé avec les calculs.
+
+**Mesuré** : 300 tirages par problème, le calcul du corrigé refait par la machine ; une séance jouée par la porte de l'élève, deux erreurs faites exprès,
+la question suivante part du bon résultat. À 390 × 844, la question de cinq problèmes sur sept passait **sous** le pavé : elle a maintenant sa place, et
+c'est l'histoire qui défile s'il le faut. À 360 × 640, il ne restait qu'une ligne et demie d'histoire : le pavé s'y met sur deux rangées. L'impression
+préparait vingt problèmes sur onze pages : elle en propose deux.
+
+**Trouvé en chemin** : sur un réseau lent, « L'application n'a pas démarré » paraissait au bout de six secondes et **restait** par-dessus l'application
+démarrée. Avec un fichier retenu neuf secondes (`tools/sondeDemarrageLent.mjs`) : affiché à 8 s et à 17 s avant, jamais après ; un fichier vraiment absent
+se dit toujours.
+
+**Pas mesuré** : aucun élève n'a essayé. La durée annoncée (45 s à 2 min 30 par question) est une estimation.
+
+**Une exception à une règle de Rémy, à lui faire confirmer** : le 26 octobre, « les énoncés doivent être plus court, vraiment sans exception ». Une
+histoire de brevet fait quatre à six phrases, de 350 à 470 signes avec la question. L'épreuve du plafond (160 signes) la mesure donc phrase par phrase, pour ce seul
+exercice, nommé. La méthode, elle, reste dans les indices.

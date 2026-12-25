@@ -180,9 +180,13 @@ test('LE MENEUR OUBLIE LE BROUILLON À CHAQUE QUESTION', () => {
     const runner = lire('js/core/runner.js');
     // Au même endroit que la calculatrice oublie son calcul : « un brouillon
     // qui survit à sa question est un piège, pas un service ».
+    // UNE SEULE EXCEPTION, nommée : au milieu d'un problème à quatre questions,
+    // c'est la même histoire (tests/problemesEnchaines.test.mjs).
     const i = runner.indexOf('signalerNouvelleQuestion();');
     assert.ok(i > 0);
-    assert.match(runner.slice(i, i + 220), /oublierLeBrouillon\(\);/);
+    const suite = runner.slice(i, runner.indexOf("this.timerScope === 'question'", i));
+    assert.match(suite, /if \(!memeProbleme\) oublierLeBrouillon\(\);/);
+    assert.match(suite, /memeProbleme = !!\(gen && typeof gen\.continueLaPrecedente === 'function'/);
     // Et il se règle à chaque étape, puis s'en va avec l'exercice.
     assert.match(runner, /reglerBrouillon\(step\.exercise\);/);
     assert.match(runner, /reglerBrouillon\(null\);/);

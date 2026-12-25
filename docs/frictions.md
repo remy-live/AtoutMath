@@ -9886,3 +9886,14 @@ et `pouces`, **calculer** les lettres et les nombres à partir des données (`CA
 - *Ce qui a coûté* : plus le mot va bien avec le décor, plus on l'écrit sans rien chercher. Les lecteurs l'ont vu sur les trois livres (TRESOR, EQUERRE, MARTEAU, CACAO…), toujours après le dessin, et il a fallu y revenir.
 - *Combien de fois* : III
 - *Ce qui manque* : rien à fabriquer, une habitude à prendre au moment du PLAN — se demander « qu'écrirait quelqu'un qui n'a rien résolu ? », puis mettre ce mot-là dans les fausses pistes et en choisir un autre.
+
+## Une sonde qui lit la page derrière un panneau qui la recouvre — 25 décembre
+
+- *Ce que je voulais faire* : photographier un exercice à quatre tailles d'écran.
+- *Ce qui a coûté* : toutes les mesures disaient « ok » pendant que les photos montraient « L'application n'a pas démarré ». Quatre navigateurs à la fois avaient passé les six secondes du garde-fou, et mes chiffres venaient de l'exercice caché derrière. Vu seulement en ouvrant l'image.
+- *Combien de fois* : I
+- *Ce qui manque* : le garde-fou est réparé (`tools/sondeDemarrageLent.mjs`). Le reste est une habitude : une mesure de place demande aussi `s.vu(sel)`, qui nomme ce qui recouvre.
+
+## ~~Regarder plusieurs photos d'un coup~~ — 25 décembre
+
+- *Fermée par* : `node tools/montage.mjs <sortie.png> <hauteur> <images…>`, qui les met côte à côte (Pillow ne marche pas ici).

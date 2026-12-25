@@ -19,7 +19,7 @@
 //    place chaque item UNE fois pour les deux). Ce qu'on voit à l'écran est ce
 //    qui sort de l'imprimante.
 
-import { generateurDeFiche } from '../core/registry.js';
+import { generateurDeFiche, vautAlEcran } from '../core/registry.js';
 import { replierApercuSiEtroit, showToast } from './modal.js';
 import { crayonSvg, refaireSvg, telechargerSvg } from './icones.js';
 import { equiperFenetre } from './flottant.js';
@@ -468,8 +468,13 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
 
     let questions = [];
 
+    // UN PROBLÈME ENTIER PEUT ÊTRE SEUL SUR SA FEUILLE ; quatre additions, non.
+    const problemesEntiers = vautAlEcran(generator) > 1;
+    const auMoins = problemesEntiers ? 1 : 4;
+    nbEl.min = String(auMoins);
+
     const lire = () => ({
-        nb: Math.max(4, Math.min(80, Number(nbEl.value) || Number(nbEl.defaultValue) || 20)),
+        nb: Math.max(auMoins, Math.min(80, Number(nbEl.value) || Number(nbEl.defaultValue) || 20)),
         avecChoix: choixEl.checked,
         modeSolution: modeSol.value,
         ouSolution: ouSol.value,
@@ -598,7 +603,7 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
     nbEl.onchange = () => { nbEl.value = String(lire().nb); rendre(); };
     modal.querySelectorAll('.fp-pas-btn').forEach(b => {
         b.onclick = () => {
-            nbEl.value = String(Math.max(4, Math.min(80, lire().nb + Number(b.dataset.pas))));
+            nbEl.value = String(Math.max(auMoins, Math.min(80, lire().nb + Number(b.dataset.pas))));
             rendre();
         };
     });
@@ -698,7 +703,7 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
             questions.splice(rang, 1);
             // La modale borne le nombre à quatre : afficher trois ferait
             // revenir une question au rendu suivant, sans qu'on comprenne.
-            nbEl.value = String(Math.max(4, questions.length));
+            nbEl.value = String(Math.max(auMoins, questions.length));
         }
         rendre();
     });
@@ -783,7 +788,9 @@ export function ouvrirFicheQuestions(exo, params, chargerJsPDF, opts = {}) {
     // défait ce que l'ouverture avait arrangé : à trois colonnes on ajoute et
     // l'on retire des questions TROIS par trois.
     const parLigne = Math.max(1, Math.round(exo.colonnesPapier) || 2);
-    nbEl.defaultValue = String(Math.max(parLigne, Math.round(20 / parLigne) * parLigne));
+    // Deux problèmes entiers font une page ; vingt questions courtes aussi.
+    nbEl.defaultValue = problemesEntiers ? '2'
+        : String(Math.max(parLigne, Math.round(20 / parLigne) * parLigne));
     nbEl.value = nbEl.defaultValue;
     modal.querySelectorAll('.fp-pas-btn').forEach(b => {
         const sens = Number(b.dataset.sens) || (Number(b.dataset.pas) < 0 ? -1 : 1);

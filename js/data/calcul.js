@@ -4308,6 +4308,41 @@ export const calculExercises = [
         instruction: "Lis l'histoire, puis la question — ce sont deux lectures différentes, et c'est la question qu'on oublie. Les nombres de l'énoncé sont en gras : ce sont les données. Si tu hésites sur l'opération, appuie sur « Voir le schéma » : il est fait pour ça, il ne coûte rien, et c'est lui qui doit décider — pas le mot « en tout » ni le mot « de plus ». Chaque mauvaise réponse te dit quelle erreur elle correspond."
     },
     {
+        // LES PROBLÈMES TYPE BREVET. Le relevé du catalogue de décembre : trois
+        // cents exercices, et pas un seul qui pose QUATRE questions sur la même
+        // histoire — ce que fait chaque exercice du brevet. Rémy : « propose des
+        // exercices pour le 2 », puis « 1 oui » aux sept problèmes proposés.
+        //
+        // CE QUI CHANGE D'AVEC « HISTOIRES EN PAGAILLE » : l'énoncé donne des
+        // nombres qui ne servent à rien, et chaque résultat sert à la suite. Une
+        // erreur ne gâche pas le problème : la correction donne le bon nombre, et
+        // la question d'après part de lui (core/problemesEnchaines.js).
+        id: 'num-problemes-brevet',
+        title: 'Problèmes type Brevet',
+        cree: '2026-12-25',
+        generatorId: 'num.problemes-enchaines', activityId: 'numpad',
+        // SUR LA FEUILLE, le problème est entier, avec ses quatre questions — et
+        // le corrigé donne les calculs : quatre nombres à la suite ne disent pas
+        // où l'élève s'est trompé.
+        printGeneratorId: 'num.problemes-enchaines-fiche',
+        solutionsPapier: 'detaille',
+        brouillonParProbleme: true,   // ce que dit le bas du brouillon ; le meneur, lui, demande au générateur
+        // La calculatrice est permise au brevet pour ces exercices-là, et l'on
+        // travaille ici le raisonnement, pas la multiplication posée.
+        calculatrice: true,
+        consignePapier: 'Lis tout l’énoncé. Pour chaque question, écris ton calcul, puis une phrase. Calculatrice autorisée.',
+        colonnesPapier: 1,
+        skills: ['num.probleme.enchaine'],
+        motsClefs: ['problème', 'brevet', 'DNB', 'tâche complexe', 'plusieurs questions', 'enchaîner',
+            'peinture', 'cuve', 'vitesse', 'statistiques', 'abonnement', 'Thalès', 'programme de calcul',
+            'quatrième', 'troisième', '4ème', '3ème'],
+        tags: {
+            chemin: [TAGS.DOMAINE.NUMERIQUE, TAGS.SOUS_DOMAINE.PROBLEMES],
+            niveaux: [TAGS.NIVEAU.QUATRIEME, TAGS.NIVEAU.TROISIEME]
+        },
+        instruction: "Une histoire, quatre questions, comme au brevet. L'énoncé reste à l'écran, et il donne plus de nombres qu'il n'en faut : à toi de trier. Lis la question, puis cherche dans l'histoire ce qui lui sert. Chaque résultat s'ajoute sous l'énoncé, parce qu'il sert souvent à la question suivante. Si tu te trompes, on te donne le bon résultat et tu continues avec lui. Le brouillon et la calculatrice sont permis."
+    },
+    {
         // « DANS UN TABLEAU DE PROPORTIONNALITÉ, ON MULTIPLIE TOUJOURS PAR LE
         // MÊME NOMBRE. » Tant que cette phrase n'est pas installée, l'élève
         // complète en AJOUTANT l'écart de la colonne voisine — et ça donne

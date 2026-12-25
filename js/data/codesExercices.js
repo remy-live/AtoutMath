@@ -75,6 +75,8 @@ export const CODES_EXERCICES = {
     // « HA » est le Hashi et « HP » les Histoires en Pagaille : on garde
     // « HG », Histoires d'arGent.
     'num-argent-problemes':       'HG',   // Histoires d'arGent
+    // Tous les codes en P sont pris : BreVet.
+    'num-problemes-brevet':       'BV',   // Problèmes type Brevet
     'num-pgcd-ppcm':              'DP',   // Décomposer, Pgcd et ppcm
     'num-pgcd-ppcm-problemes':    'MP',   // probleMes de Pgcd et ppcm
     'don-statistiques':           'SA',   // StAtistiques

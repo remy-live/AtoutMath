@@ -36,6 +36,9 @@ export const FOURCHETTES = {
     // DANS L'ATELIER : comptée comme une « notion », elle s'annonçait « 2 à
     // 5 min », et la séance qui la portait semblait tenir dans l'heure.
     epreuve: [60, 120],
+    // UNE QUESTION D'UN PROBLÈME TYPE BREVET : on relit l'histoire, on trie, on
+    // calcule. Estimé, pas mesuré : les vraies séances prendront la suite.
+    probleme: [45, 150],
     // UNE ÉNIGME N'EST PAS UNE MANCHE DE JEU : l'étape de trois énigmes annonçait
     // « 3 à 7 min », vu dans ses réglages (remarque 268). Une feuille prend de
     // quatre à vingt minutes selon la page ; un cadenas du Mot secret, trois à sept.

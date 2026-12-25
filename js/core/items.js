@@ -177,6 +177,14 @@ export function makeItem(spec) {
 }
 
 /**
+ * L'ÉNONCÉ TEL QU'ON L'ÉCRIT AU JOURNAL — donc dans le bilan, le carnet et le
+ * direct du professeur. Presque toujours l'énoncé lui-même ; un problème à
+ * longue histoire en donne une version d'une ligne (`prompt.court`), sans quoi
+ * ses quatre questions recopieraient quatre fois la même page.
+ */
+export const enonceCourt = (item) => (item && item.prompt && (item.prompt.court || item.prompt.text)) || '';
+
+/**
  * LA NOTATION DE LA MULTIPLICATION, POSÉE UNE SEULE FOIS POUR TOUT LE DÉPÔT.
  *
  * Rémy : « dans les paramètres d'affichage, propose aussi le x (le signe fois

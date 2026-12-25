@@ -34,6 +34,13 @@ import { consigneDe } from '../js/core/generators/transfoQuadrillage.js';
 /** Ce qu'un énoncé ne doit pas dépasser, en caractères. Voir l'en-tête. */
 const PLAFOND = 160;
 
+// UNE HISTOIRE DE BREVET NE TIENT PAS EN 160 SIGNES, et c'est le sujet même de
+// l'exercice : un énoncé long, avec des nombres à trier (remarque 277). Le
+// plafond s'y applique donc PHRASE PAR PHRASE, question comprise. L'exception
+// est nommée : elle ne vaut pour aucun autre.
+const HISTOIRES = new Set(['num-problemes-brevet']);
+const morceaux = (exo, t) => (HISTOIRES.has(exo.id) ? t.split(/(?<=[.?!])\s+/) : [t]);
+
 const nettoyer = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
 
 test('AUCUN ÉNONCÉ DU CATALOGUE NE DÉPASSE LE PLAFOND', () => {
@@ -52,10 +59,11 @@ test('AUCUN ÉNONCÉ DU CATALOGUE NE DÉPASSE LE PLAFOND', () => {
             // LES DEUX FORMES, et la seconde est la plus serrée : une colonne
             // de fiche fait 78 mm.
             for (const brut of [it.prompt.text, it.prompt.papier]) {
-                const t = nettoyer(brut);
-                if (!t) continue;
-                vus++;
-                if (t.length > PLAFOND) trop.push(`${exo.id} (${t.length}) — ${t.slice(0, 90)}…`);
+                for (const t of morceaux(exo, nettoyer(brut))) {
+                    if (!t) continue;
+                    vus++;
+                    if (t.length > PLAFOND) trop.push(`${exo.id} (${t.length}) — ${t.slice(0, 90)}…`);
+                }
             }
         }
     }

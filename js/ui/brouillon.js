@@ -110,6 +110,7 @@ const vierge = () => ({
 let etat = vierge();
 let outil = 'poser';
 let poserPermis = true;
+let parProbleme = false;   // la feuille reste pendant les questions d'un même problème
 let feuille = null;
 let ouverte = false;
 let enTrain = null;   // le trait qu'on est en train de dessiner
@@ -153,6 +154,7 @@ export function poserOffert(exo) {
  */
 export function reglerBrouillon(exo) {
     poserPermis = poserOffert(exo);
+    parProbleme = !!(exo && exo.brouillonParProbleme);
     // UN SEUL BROUILLON À L'ÉCRAN : Le mot secret a le sien, qui dure toute la
     // page (js/games/motSecretEncre.js).
     document.querySelectorAll('[data-brouillon]').forEach(b => { b.hidden = !exo || !!exo.brouillonDansLeJeu; });
@@ -180,6 +182,9 @@ export function reglerBrouillon(exo) {
  * dit à la calculatrice d'oublier son calcul (`signalerNouvelleQuestion`,
  * core/runner.js) : un brouillon qui survit à sa question est un piège, pas un
  * service — on relit trois lignes qui parlaient d'autre chose.
+ *
+ * (Un problème à quatre questions ne compte que pour une : c'est la même
+ * histoire, et le meneur n'appelle pas ceci entre elles.)
  *
  * FERMER N'EST PAS EFFACER : tant qu'on reste sur la même question, on peut
  * refermer la feuille pour relire l'énoncé et la rouvrir intacte.
@@ -275,7 +280,7 @@ function dessiner() {
         </div>
         <div class="br-corps">${corpsHtml()}</div>
         <p class="br-mot">Ton brouillon ne part nulle part&nbsp;: il n'est ni envoyé, ni
-           corrigé, ni noté — et la page blanche revient à chaque question.</p>`;
+           corrigé, ni noté — et la page blanche revient à chaque ${parProbleme ? 'problème' : 'question'}.</p>`;
     if (outil === 'dessiner') brancherLeCrayon();
     if (outil === 'poser') brancherLeGlisse();
 }

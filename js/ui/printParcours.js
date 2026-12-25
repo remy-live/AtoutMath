@@ -27,7 +27,7 @@ import { preparerLesPlans, attendreLesPlans } from './fiches/planEnImage.js';
 import { hydratePath } from '../core/path.js';
 import { replierApercuSiEtroit, showToast } from './modal.js';
 import { ficheSvg, refaireSvg, telechargerSvg } from './icones.js';
-import { generateurDeFiche } from '../core/registry.js';
+import { generateurDeFiche, questionsSurPapier, vautAlEcran } from '../core/registry.js';
 import { paramSchemaOf } from '../data/catalog.js';
 import { fieldHtml, readParams, wireTips, brancherMarches, valeurDeChamp } from '../games/configUI.js';
 import { makeRng } from '../core/ids.js';
@@ -175,7 +175,7 @@ export function analyserParcours(chemin) {
         // l'écran NE RÈGLE PAS — `operation: '×'`, `miseEnPage: 'empile'` —,
         // qui n'apparaît dans aucun panneau et s'applique donc toujours.
         const params = { ...(s.exercise.printParams || {}), ...(s.params || {}) };
-        if (gen && (gen.ecrit || grille)) papier.push({ ...s, params, generator: gen, grille });
+        if (gen && (gen.ecrit || grille)) papier.push({ ...s, nbItems: questionsSurPapier(gen, s.nbItems), params, generator: gen, grille });
         else ecran.push(s);
     }
     // LE TOTAL COMPTE LES EXERCICES, pas les étapes : le mot du professeur

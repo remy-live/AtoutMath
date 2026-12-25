@@ -24,6 +24,7 @@
 import { getGenerator } from './registry.js';
 import { getExerciseById } from '../data/catalog.js';
 import { makeRng } from './ids.js';
+import { enonceCourt } from './items.js';
 import { valeurLisible, nombreLisible } from './reponseLisible.js';
 
 /** Le texte d'un énoncé, nettoyé de ce qui ne compte pas pour le comparer. */
@@ -77,7 +78,7 @@ function refaireLItem(q, exerciseId) {
         return null;
     }
     if (!item || !item.prompt) return null;
-    if (normaliserEnonce(item.prompt.text) !== normaliserEnonce(q.questionText)) return null;
+    if (normaliserEnonce(enonceCourt(item)) !== normaliserEnonce(q.questionText)) return null;
     return { gen, item };
 }
 
