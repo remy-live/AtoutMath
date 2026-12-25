@@ -17839,3 +17839,18 @@ les cent énigmes, la lettre (113 pages, 39 Mo) ; et celui du professeur, avec �
 
 **Pas mesuré** : aucun élève n'a essayé ces pages, rien n'a été imprimé, aucun compas n'a été posé sur du vrai papier ; les étoiles
 de difficulté sont une estimation.
+
+## 273. « Les dix clés de Mamie Jo » en un seul livre — 25 décembre
+
+> « fais le moi en un livre »
+
+Il avait deux fichiers, les élèves et les solutions. `livre.mjs` en fait un seul de 158 pages (49 Mo) : la couverture, « Ce livre est à »,
+« Avant de partir », le sommaire, les dix lieux, une page « Attends ! », les coups de pouce, les solutions, « Quelle énigme pour quelle
+notion ? », le dos. Les deux fichiers séparés se refont avec `--deux`.
+
+**Les coups de pouce sont à part des solutions** : sur les fiches du professeur ils se touchent, et l'élève venu chercher un indice y
+lisait la réponse. Au bas de chaque énigme, la marge dit à quelle page est son coup de pouce et à quelle page est sa solution. Cette
+marge blanche sert aussi à l'impression : une imprimante de bureau ne va pas jusqu'au bord et coupait le bas des pages pleines.
+
+**Mesuré** : les cent renvois, suivis un par un dans le PDF, mènent à la bonne page ; le nombre de pages est celui que le sommaire
+annonce, sinon la fabrication s'arrête. **Pas mesuré** : rien n'a été imprimé ni relié.

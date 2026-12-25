@@ -9,6 +9,7 @@ import { readdirSync } from 'node:fs';
 import { lesPages, svg } from '../tools/enigmes/lieux/faire.mjs';
 import { LIEUX } from '../tools/enigmes/lieux/lieux.mjs';
 import { etat } from '../tools/enigmes/lieux/kit.mjs';
+import { OU, pageDe, pagePouces, pageSolution } from '../tools/enigmes/lieux/complet.mjs';
 const RACINE = new URL('../tools/enigmes/lieux/', import.meta.url), DOSSIERS = readdirSync(RACINE, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
 const dessin = (q, corrige) => { etat.corrige = corrige; const d = q.dessin(); etat.corrige = false; return d; };
 for (const lieu of DOSSIERS) { const P = await lesPages(lieu), E = P.filter(q => q.n && q.n < 11);
@@ -18,3 +19,5 @@ for (const lieu of DOSSIERS) { const P = await lesPages(lieu), E = P.filter(q =>
     test(`${lieu} : une phrase par page, trois coups de pouce, et de quoi expliquer`, () => { for (const q of E) { assert.equal(q.pouces.length, 3, q.nom); assert.ok(q.solution && q.voir.length && q.materiel && q.maths.length && q.dur >= 1 && q.dur <= 5, q.nom); assert.ok((q.phrase || '').length <= 150, `${q.nom} : ${q.phrase.length} signes`); } });
 }
 test('les neuf clés, écrites en lignes, peuvent s\'aligner sur la dixième : CONFIANCE', () => { const C = LIEUX.at(-1).cle; assert.equal(LIEUX.length, 10); [...C].forEach((k, i) => assert.ok(LIEUX[i].cle.includes(k), `${LIEUX[i].cle} n'a pas de ${k}`)); });
+test('le livre en un seul fichier : chaque partie commence là où finit la précédente', () => { const fin = LIEUX.at(-1); assert.equal(pageDe(LIEUX[0], 0), OU.sommaire + 1);
+    /* la lettre de Mamie Jo est la onzième page des coffres, juste avant la page d'arrêt */ assert.equal(pageDe(fin, 11) + 1, OU.stop); assert.equal(OU.stop + 1, OU.pouces); assert.equal(pagePouces(fin) + 1, OU.solutions); assert.equal(pageSolution(fin, 10) + 1, OU.notions); assert.equal(OU.notions + 1, OU.dos); assert.equal(OU.dos % 2, 0, 'le dos du livre est au verso'); });
