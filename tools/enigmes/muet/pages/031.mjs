@@ -1,0 +1,25 @@
+// LE MARCHAND DE CHAUSSURES — une chaussure par patte : compter, additionner. Le piège : le serpent n’en prend aucune, l’araignée en prend huit et le scarabée six.
+const PATTES = { cat: 4, dog: 4, cow: 4, pig: 4, 'front-facing-baby-chick': 2, bird: 2, rooster: 2, parrot: 2, 'lady-beetle': 6, beetle: 6, spider: 8, snake: 0 };
+const NOM = { cat: 'le chat', dog: 'le chien', cow: 'la vache', 'front-facing-baby-chick': 'le poussin', bird: 'l’oiseau', rooster: 'le coq', 'lady-beetle': 'la coccinelle', beetle: 'le scarabée', spider: 'l’araignée', snake: 'le serpent' };
+const FAMILLES = [['cat', 'front-facing-baby-chick', 'bird'], ['cow', 'beetle'], ['spider', 'dog'], ['beetle', 'lady-beetle'], ['snake', 'cat'], ['rooster', 'spider', 'cow']], EX = ['pig', 'parrot'], total = (F) => F.reduce((a, n) => a + PATTES[n], 0);
+const N = [2, 4, 6, 8, 10, 12, 14, 16], B = [...'AEIBOTSR'];
+// une chaussure de profil, le bout à droite ; (0, 0) sous la semelle, au milieu ; 40 de long
+const chaussure = (K, x, y, k = 1, f = '#fff') => K.g(x, y, K.p('M-19 -4V-20Q-12 -16 -5 -21C0 -12 10 -11 16 -9Q21 -8 20 -4Z', f, K.o(2.6)) + K.r(-20, -5, 41, 5, '#fff', 2, K.o(2.4)) + K.p('M-1 -16l4 -4M4 -12.5l4 -4', 'none', K.o(1.8)), k);
+export default { nom: 'Le marchand de chaussures', reponse: 'BOTTES', dur: 2, maths: ['compter', 'additionner'], h: 588, source: 'enfants 33',
+  intro: 'Jour de soldes : six bandes d’amis attendent. Personne ne veut repartir pieds nus.', pouce: 'Le cochon et le perroquet prennent quatre et deux chaussures : six en tout.',
+  verifier: () => { if (total(EX) !== 6 || FAMILLES.some(f => total(f) === 6)) throw new Error('l’exemple ne doit servir à personne'); return FAMILLES.map(f => { if (N.filter(n => n === total(f)).length !== 1) throw new Error('hors des boîtes'); return B[N.indexOf(total(f))]; }).join(''); }, marque: (K, i) => K.mq(i + 1),
+  decor: (K) => { const w = 34, x0 = -119; return K.ro(66, -214, 72, K.c('jaune'), 'stroke="none"')
+    // la boutique : sa façade, son store, son enseigne
+    + K.r(-108, -210, 216, 210, '#fff', 0, K.o(4)) + K.r(-120, -226, 240, 18, '#fff', 3, K.o(4)) + K.hach([[-104, -206], [104, -206], [104, -196], [-104, -196]], 24, 1.4)
+    + K.suite(7, i => K.p(`M${x0 + 8 + i * 32} -186H${x0 + 40 + i * 32}L${x0 + 34 * i + 34} -142a17 14 0 0 1 -34 0Z`, i % 2 ? '#fff' : K.c('rouge'), K.o(3.4))).join('')
+    + K.r(-92, -112, 118, 84, '#fff', 3, K.o(3.6)) + K.li(-92, -62, 26, -62, 3) + chaussure(K, -62, -64, 1) + chaussure(K, 0, -64, 1, K.c('jaune')) + chaussure(K, -62, -30, 1, K.c('rouge')) + chaussure(K, 0, -30, 1)
+    + K.r(44, -112, 48, 112, '#fff', 3, K.o(3.6)) + K.r(52, -104, 32, 50, '#fff', 2, K.o(2.6)) + K.ro(83, -42, 3.4, K.c('jaune'), K.o(2.2)) + K.p('M60 -66L76 -92M56 -78L66 -94', 'none', K.o(1.8))
+    + K.li(-96, -226, -96, -272, 4) + K.li(-96, -266, -40, -266, 4) + K.li(-68, -266, -68, -258, 2.6) + K.ro(-68, -236, 22, '#fff', K.o(3.4)) + chaussure(K, -68, -228, .8, K.c('rouge')); },
+  dessin: (K) => { const z = 84, ligne = (F, x, y, pas) => F.map((n, i) => K.ico(n, x + (i - (F.length - 1) / 2) * pas, y - z / 2, z, { accent: !['pig', 'bird'].includes(n) })).join('');
+    // l’exemple : deux clients, leurs six chaussures, le nombre
+    let s = K.exemple(52, 6, 536, 110, ligne([EX[0]], 62, 96, 0) + K.suite(4, i => chaussure(K, 132 + i % 2 * 48, 52 + (i >> 1) * 43, 1)).join('') + K.li(222, 24, 222, 88, 1.6, 'stroke-dasharray="1 7"') + ligne([EX[1]], 274, 96, 0) + K.suite(2, i => chaussure(K, 342 + i * 48, 95, 1)).join('') + K.fleche(430, 57, 458, 57, 3, 11) + K.t(496, 58, total(EX), 52, { w: 800 }));
+    // les six bandes d’amis, chacune sur son banc
+    s += FAMILLES.map((F, i) => { const x = i % 2 ? 480 : 160, y = 226 + Math.floor(i / 2) * 112; return K.tache(x + 14, y - 3, F.length * 46, i, 8) + K.li(x - 112, y, x + 140, y, 3.4) + K.hach([[x - 104, y], [x + 134, y], [x + 131, y + 8], [x - 101, y + 8]], 24, 1.3) + ligne(F, x + 14, y - 1, 90) + K.gros(x - 140, y - 26, i + 1) + K.corr(K.t(x + 140, y - 80, total(F), 32, { w: 800, f: K.ROUGE, halo: true })); }).join('');
+    // le rayon : huit boîtes, le nombre sur le couvercle, la lettre dessous
+    return s + K.r(0, 574, 640, 10, '#fff', 3, K.o(3.2)) + N.map((n, i) => { const x = 6 + i * 79; return K.r(x + 4, 516, 67, 58, '#fff', 0, K.o(3)) + K.hach([[x + 56, 516], [x + 71, 516], [x + 71, 574], [x + 56, 574]], 3, 1.2) + K.r(x, 484, 75, 34, '#fff', 3, K.o(3)) + K.t(x + 37.5, 502, n, 27, { w: 600 }) + K.t(x + 31, 547, B[i], 34, { w: 800 }); }).join(''); },
+  etapes: ['Dans l’encadré, le cochon a quatre pattes et le perroquet deux : il leur faut six chaussures. On fait pareil pour chaque bande d’amis.', `La première : ${FAMILLES[0].map(n => `${NOM[n]} (${PATTES[n]})`).join(', ')}, cela fait ${total(FAMILLES[0])} chaussures, la boîte ${B[N.indexOf(total(FAMILLES[0]))]}. Le serpent, lui, n’en prend aucune.`, `Les autres : ${FAMILLES.slice(1).map(f => `${f.map(n => PATTES[n]).join(' + ')} = ${total(f)} (${B[N.indexOf(total(f))]})`).join(', ')}.`] };

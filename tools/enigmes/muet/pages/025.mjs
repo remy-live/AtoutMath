@@ -1,0 +1,30 @@
+// LES COLLIERS — trouver la perle qui manque dans un rythme. Le piège : le rythme change de longueur d’un collier à l’autre (deux, trois ou quatre perles).
+const FORME = ['rond', 'carre', 'triangle', 'etoile', 'coeur', 'losange', 'goutte', 'lune'], BOITE = [['carre', 'A'], ['etoile', 'E'], ['lune', 'S'], ['rond', 'L'], ['goutte', 'P'], ['triangle', 'I'], ['coeur', 'R'], ['losange', 'O']];
+const de = (s) => [...s].map(c => ({ o: 'rond', c: 'carre', t: 'triangle', e: 'etoile', r: 'coeur', l: 'losange', g: 'goutte', u: 'lune' })[c]);
+const COLLIERS = [[de('gcgcgcgcgcg'), 6], [de('eeteeteetee'), 4], [de('orlorlorlor'), 7], [de('ccooccoocco'), 7], [de('teretereter'), 3]]; // les perles, la place de celle qui est tombée
+const TEINTE = ['carre', 'triangle', 'losange', 'carre', 'coeur']; // la seule forme colorée de chaque collier : jamais celle qui manque, et toujours de la même couleur
+const PLACE = [[106, 0], [320, 0], [534, 0], [213, 236], [427, 236]];
+/** Une perle de rayon r, trouée au milieu. */
+const perle = (K, n, x, y, r, e = 3, f = '#fff', o = K.o(e)) => { const q = (a, k) => [x + r * k * Math.sin(a * Math.PI / 180), y - r * k * Math.cos(a * Math.PI / 180)];
+  return n === 'rond' ? K.ro(x, y, r, f, o) : n === 'carre' ? K.r(x - r * .88, y - r * .88, r * 1.76, r * 1.76, f, 2, o) : n === 'triangle' ? K.poly([q(0, 1.2), q(122, 1.18), q(238, 1.18)], f, o) : n === 'losange' ? K.poly([[x, y - r * 1.25], [x + r * .86, y], [x, y + r * 1.25], [x - r * .86, y]], f, o)
+    : n === 'etoile' ? K.poly(K.suite(10, i => q(i * 36, i % 2 ? .62 : 1.24)), f, o) : n === 'coeur' ? K.p(`M${x} ${y + r * 1.08}C${x - r * 1.8} ${y - r * .1} ${x - r * .9} ${y - r * 1.5} ${x} ${y - r * .5}C${x + r * .9} ${y - r * 1.5} ${x + r * 1.8} ${y - r * .1} ${x} ${y + r * 1.08}Z`, f, o)
+    : n === 'goutte' ? K.p(`M${x} ${y - r * 1.4}C${x + r * .5} ${y - r * .7} ${x + r * .92} ${y - r * .2} ${x + r * .92} ${y + r * .3}A${r * .92} ${r * .92} 0 0 1 ${x - r * .92} ${y + r * .3}C${x - r * .92} ${y - r * .2} ${x - r * .5} ${y - r * .7} ${x} ${y - r * 1.4}Z`, f, o) : K.p(`M${x + r * .35} ${y - r * 1.08}A${r * 1.1} ${r * 1.1} 0 1 0 ${x + r * .35} ${y + r * 1.08}A${r * 1.25} ${r * 1.25} 0 0 1 ${x + r * .35} ${y - r * 1.08}Z`, f, o); };
+/** Les formes qui rendent le collier régulier : un même groupe de 2, 3 ou 4 perles, répété. */
+const solutions = ([L, m]) => FORME.filter(v => { const M = L.map((q, i) => i === m ? v : q); return [1, 2, 3, 4, 5].some(p => M.every((q, i) => i < p || M[i - p] === q)); });
+const lettre = (n) => BOITE.find(q => q[0] === n)[1], NOM = { rond: 'le rond', carre: 'le carré', triangle: 'le triangle', etoile: 'l’étoile', coeur: 'le cœur', losange: 'le losange', goutte: 'la goutte', lune: 'la lune' };
+// onze places le long d’un collier pendu : une demi-ellipse, parcourue à pas égaux
+const COURBE = (() => { const P = Array.from({ length: 721 }, (_, i) => { const a = Math.PI * i / 720; return [-78 * Math.cos(a), 34 + 172 * Math.sin(a) ** .92]; }), D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return (u) => { const d = u * D.at(-1), i = D.findIndex(q => q >= d - 1e-9); return P[Math.max(0, i)]; }; })();
+export default { nom: 'Les colliers', reponse: 'PERLE', dur: 2, maths: ['continuer une suite', 'motifs répétés'], h: 590, source: 'enfants 28',
+  intro: 'La bijoutière chante en travaillant. Sa chanson recommence toujours, mais le chat est passé par là.', pouce: 'Lis le premier à voix haute : goutte, carré, goutte, carré…',
+  verifier: () => COLLIERS.map((c, i) => { const S = solutions(c); if (S.length !== 1 || S[0] !== c[0][c[1]]) throw new Error('collier ' + (i + 1) + ' : ' + S); return lettre(S[0]); }).join(''), marque: (K, i) => K.mq(i + 1),
+  decor: (K) => K.ro(10, -190, 96, K.c('jaune'), 'stroke="none"')
+    // un buste de bijoutier
+    + K.p('M-22 -282C-24 -244 -24 -226 -40 -212C-74 -196 -98 -178 -100 -138C-100 -96 -62 -70 -52 -40H52C62 -70 100 -96 100 -138C98 -178 74 -196 40 -212C24 -226 24 -244 22 -282Q0 -292 -22 -282Z', '#fff', K.o(4)) + K.ov(0, -283, 22, 7, '#fff', K.o(3.4)) + K.hach([[64, -196], [96, -170], [98, -120], [66, -70]], 6) + K.r(-56, -40, 112, 12, '#fff', 4, K.o(4)) + K.p('M-12 -28V-14H-46Q-56 -14 -56 0H56Q56 -14 46 -14H12V-28', '#fff', K.o(4))
+    // sa chaîne et son cœur
+    + K.p('M-37 -214C-34 -150 -14 -122 0 -112C14 -122 34 -150 37 -214', 'none', K.o(3)) + K.suite(6, i => { const a = -1 + i * .4; return K.ro(a * 35, -112 - Math.abs(a) ** 1.5 * 94, 4.4, K.c('jaune'), K.o(2.4)); }).join('') + perle(K, 'coeur', 0, -88, 21, 3.4, K.c('rouge')) + K.p('M-9 -94q2 -7 8 -6', 'none', K.o(2.2)),
+  dessin: (K) => COLLIERS.map(([L, m], j) => { const [cx, y] = PLACE[j], q = (i) => { const [a, b] = COURBE((i + .75) / (L.length + .5)); return [cx + a, y + b]; }, T = K.suite(61, i => { const [a, b] = COURBE(i / 60); return [cx + a, y + b]; });
+      // la barre, ses deux crochets, le fil, puis les perles
+      return K.r(cx - 98, y + 10, 196, 9, '#fff', 4, K.o(3)) + [-78, 78].map(a => K.p(`M${cx + a} ${y + 19}v13`, 'none', K.o(3))).join('') + K.p('M' + T.map(p => K.n1(p[0]) + ' ' + K.n1(p[1])).join('L'), 'none', K.o(2.2)) + L.map((n, i) => { const [x, Y] = q(i); return i === m ? K.ro(x, Y, 18, '#fff', K.o(2.8, 'stroke-dasharray="1 7"')) + K.corr(perle(K, n, x, Y, 12.5, 0, K.ROUGE, `stroke="${K.ROUGE}" stroke-width="2"`)) : perle(K, n, x, Y, 13.5, 3, n === TEINTE[j] ? K.c(j % 2 ? 'rouge' : 'jaune') : '#fff'); }).join('') + K.gros(cx, y + 92, j + 1); }).join('')
+    // la boîte à perles
+    + K.r(2, 478, 636, 108, '#fff', 12, K.o(3.6)) + K.suite(7, i => K.li(2 + 79.5 * (i + 1), 478, 2 + 79.5 * (i + 1), 586, 2.4)).join('') + BOITE.map(([n, l], i) => perle(K, n, 41.75 + 79.5 * i, 510, 17, 3.2) + K.t(41.75 + 79.5 * i, 559, l, 34, { w: 800 })).join(''),
+  etapes: ['Sur chaque collier, le même petit groupe de perles revient toujours. Collier 1 : une goutte, un carré, une goutte, un carré… Il manque une goutte, la lettre P.', `Les autres : ${COLLIERS.slice(1).map(([L, m]) => `${NOM[L[m]]} (${lettre(L[m])})`).join(', ')}.`] };

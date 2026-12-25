@@ -9879,3 +9879,10 @@ et `pouces`, **calculer** les lettres et les nombres à partir des données (`CA
 - *Ce qui a coûté* : trois coupures différentes, aucune annoncée. Un `<span>` glissé dans un `<text>` efface la suite de la phrase ; un `foreignObject` trop plein perd sa dernière ligne ; un `<text>` trop long passe sous le numéro de page. On ne les voit qu'en regardant la page.
 - *Combien de fois* : III
 - *Ce qui manque* : c'est fait pour ce livre (`TIENT` dans `livre-couleur.mjs` rapetisse, puis nomme ce qui déborde). À reprendre dans tout nouveau fabricant de pages.
+
+## Un mot qui se devine sans résoudre l'énigme — 25 décembre
+
+- *Ce que je voulais faire* : des énigmes dont la réponse est un mot du même monde que le dessin.
+- *Ce qui a coûté* : plus le mot va bien avec le décor, plus on l'écrit sans rien chercher. Les lecteurs l'ont vu sur les trois livres (TRESOR, EQUERRE, MARTEAU, CACAO…), toujours après le dessin, et il a fallu y revenir.
+- *Combien de fois* : III
+- *Ce qui manque* : rien à fabriquer, une habitude à prendre au moment du PLAN — se demander « qu'écrirait quelqu'un qui n'a rien résolu ? », puis mettre ce mot-là dans les fausses pistes et en choisir un autre.

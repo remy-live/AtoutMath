@@ -17914,3 +17914,31 @@ pomme de terre qui se trompe, son chat sait tout et ne dit rien ; personne n'est
 
 **Pas mesuré** : rien n'a été imprimé, aucun enfant n'a essayé ; « drôle » est mon avis. L'affaire 30 renvoie aux affaires 1, 10 et 12 :
 photocopiée seule, elle ne se résout pas.
+
+## 276. « Cent énigmes muettes » : tout le muet, dans un seul style — 25 décembre
+
+> « peux tu me faire 100 énigmes avec toutes les idées que tu as pu utuiliser en muet dans le style que je t'envoie »
+
+(L'image envoyée est notre style « trait » : bleu nuit sur blanc, une pointe de corail et de jaune.)
+
+`tools/enigmes/muet/` : `kit.mjs` (la page, les cases, l'encadré à l'œil jaune), une page par fichier dans `pages/`, `faire.mjs` pour regarder et
+contrôler, `livre.mjs` pour le livre de 129 pages et, avec `--nb`, une énigme par feuille A4 à photocopier, suivie des solutions. Les idées viennent des cinquante
+énigmes pour enfants, des cinquante muettes et de quelques pages de Mamie Jo ; `PLAN.md` dit laquelle vient d'où.
+
+**Une page ne dit jamais quoi faire.** Un titre, une ou deux phrases d'histoire, un dessin. Quand la règle ne se devine pas, un exemple déjà résolu
+la montre, sous l'œil jaune. En bas, la tête en bas, un coup de pouce. Rien à plier, rien à découper.
+
+**Mesuré** : `verifier()` retrouve les cent mots sur les données dessinées, et compte les solutions des pages de logique. Des lecteurs qui n'avaient
+que les images ont résolu toutes les pages. Ce qu'ils ont vu, et qui a changé :
+
+- des titres qui donnaient tout (« Ceux qui volent », « Un caillou sur deux », « Les chats jaloux ») ;
+- sur « Les crayons », les gommes des petits crayons contredisaient celles des grands ;
+- sur « Les deux phares », 0 et 180 étaient écrits devant les traits de 10 et de 170 : on visait de travers ;
+- « Le perroquet » laissait quatre places sur la planche et six cases en bas, sans rien entre les deux : les cordes descendent maintenant jusqu'aux cases ;
+- **le mot qu'on devine sans chercher**. Une carte de pirate et six cases donnaient TRESOR : ses lettres y sont toujours, mais le compas trouve
+  MOULES. Le maçon de Pythagore donnait EQUERRE : c'est PIERRES, et les pierres fausses écrivent COLONNE. Pareil chez le
+  boulanger (FARINE, c'est CERISE) et à Venise (GONDOLE, c'est PARTAGE). On ne peut plus choisir au flair ;
+- « Les robinets » avaient deux réponses, TULIPE et JASMIN : la phrase dit maintenant quelles fleurs comptent.
+
+**Pas mesuré** : rien n'a été imprimé, aucun enfant n'a essayé. « Le carrefour » (67) se lit l'œil au ras de la page : je l'ai simulé en écrasant
+l'image, pas fait sur du papier.
