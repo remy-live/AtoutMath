@@ -37,7 +37,7 @@ RedirectMatch 404 ^/(.*/)?\.github(/|$)
 RedirectMatch 404 ^/(tests|tools|outils|imports|docs|node_modules|\.claude)(/|$)
 
 # --- Les fichiers de racine qui n'appartiennent pas au site -----------------
-<FilesMatch "^(package(-lock)?\.json|\.deployignore|\.gitignore|\.gitattributes|AtoutMath\.command|.*\.mjs)$">
+<FilesMatch "^(package(-lock)?\.json|\.deployignore|\.gitignore|\.gitattributes|.*\.command|.*\.mjs)$">
     Require all denied
     <IfModule !mod_authz_core.c>
         Order allow,deny

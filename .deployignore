@@ -25,5 +25,6 @@ _jeu.mjs
 package.json
 package-lock.json
 AtoutMath.command
+AtoutMath-classe.command
 .deployignore
 .gitignore

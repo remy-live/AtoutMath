@@ -17759,3 +17759,22 @@ rechargée au milieu (lettres et trait encore là) ; l'évaluation ne répond ri
 au Mot secret le réglage s'appelait « Nombre de questions » alors qu'il compte des cadenas, trois par page.
 
 **Ce que je n'ai pas mesuré :** un vrai iPad avec son stylet ; les durées affichées (« environ 20 min ») sont une estimation.
+
+## 269. AtoutMath en classe, sans Internet, sur le Mac de Rémy — 25 décembre
+
+> « Sinon on cree un réseau wifi sans internet et des tablettes avec accès à ce wifi on peut jouer en réseau ? »
+> « Chez moi Mac au collège pc mais on ne peut rien installer » ; « et on peut pas faire qqch sur le pc du collège ? »
+
+`AtoutMath-classe.command`, à double-cliquer : le Mac devient le serveur de la salle, une page montre l'adresse en grand et son QR
+code. PHP se télécharge une fois, à la maison, et ne se lance que si son empreinte est celle qu'on a relevée. Les données vivent
+hors du dossier du logiciel. Le serveur intégré de PHP ne lit pas `.htaccess` : `tools/classe/routeur.php` refuse ce que
+l'hébergeur refuse, et la page qui porte le mot de passe ne répond qu'au Mac.
+
+**Mesuré ici, sous Linux** : lanceur en entier, PHP téléchargé compris ; professeur et élève entrés par l'adresse du réseau, aucune
+requête vers l'extérieur ; trente tablettes simulées, 249 fichiers chacune, servies en 4 secondes (1,4 Mo par tablette).
+
+**Pas mesuré** : un vrai Mac, une vraie borne, de vraies tablettes ; les jeux qui passent par le relais Cloudflare, qui n'existe
+pas sans Internet (ils ont une retombée sur le serveur, pas essayée dans ce montage).
+
+**Le PC du collège** : un serveur y ouvrirait un port que le pare-feu ferme sans droits d'administrateur, et contourner le réglage
+d'un poste du collège n'est pas à faire. Il sert d'écran : relié au même Wi-Fi, il ouvre l'adresse du Mac.

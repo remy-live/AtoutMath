@@ -133,6 +133,20 @@ efface. C'est ce qui rend une republication sans danger.
 
 ---
 
+## En classe, sans Internet, avec ton Mac
+
+1. **À la maison, une fois**, avec Internet : décompresse AtoutMath sur le Mac et double-clique
+   `AtoutMath-classe.command`. Il va chercher PHP (14 Mo), puis une page s'ouvre avec une adresse et un QR code.
+   Si le Mac refuse d'ouvrir le fichier : Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ».
+2. **En classe** : branche ta borne Wi-Fi, relie le Mac et les tablettes au même Wi-Fi, double-clique le même fichier.
+   Si le Mac demande d'accepter les connexions entrantes, réponds « Autoriser ».
+3. Les tablettes tapent l'adresse affichée. Ton compte de classe est écrit en bas de la page : ce n'est pas celui du site.
+
+Les classes et les séances de ce Mac sont à part de celles du site. Sans Internet, le lecteur de QR code du logiciel
+ne marche pas sur les tablettes (il exige une adresse en https) : c'est leur appareil photo qui lit le QR de l'adresse.
+
+---
+
 ## En cas de pépin
 
 | Ce que tu vois | Ce que ça veut dire |
