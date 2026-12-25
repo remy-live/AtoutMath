@@ -1,0 +1,18 @@
+// L'OUVERTURE — la place, un matin de marché : le soleil vient de la gauche, les façades l'attrapent, les étals sont déjà pleins.
+import * as K from '../kit.mjs'; import * as D from './decor.mjs'; import { lieu } from '../lieux.mjs'; const { p, rr, ov } = K;
+const paysage = () => { let F = K.cielD(640, [[0, '#5fb2df'], [.5, '#b9e0ec'], [.85, '#ffeecb'], [1, '#ffe2ae']]) + K.halo(120, 470, 420, '#fff2c0', .8) + K.nuage(955, 190, .72, { o: .9 }) + K.nuage(900, 74, .5, { o: .8 }) + K.nuage(650, 350, .5, { o: .7 });
+    // le lointain : des toits et des collines bleutées
+    F += p('M0 520Q120 440 260 470T560 440T820 430T1050 460V640H0Z', '#a9c4c4', '', 0, 'opacity=".8"') + p('M0 560Q200 500 420 520T1050 500V640H0Z', '#8fb294', '', 0, 'opacity=".85"');
+    // les façades, du fond vers les bords ; le clocher passe derrière elles
+    const y = 652; F += D.clocher(792, y, 92, 372) + [[-24, 132, 232, '#e9b98f', '#4f7fa8', 2, 2], [112, 118, 196, '#f3dba4', '#5f8f6a', 2, 2], [232, 146, 238, '#e59f86', '#3f6f8f', 2, 2], [382, 112, 204, '#f6e6c0', '#a8523c', 2, 2], [496, 136, 250, '#e8c27a', '#5f7f9f', 2, 2], [634, 112, 214, '#d9b7a6', '#5f8f6a', 2, 2], [848, 118, 226, '#f2d49a', '#8a4f6a', 2, 2], [966, 110, 262, '#e3a184', '#4f7fa8', 2, 2]].map(([x, w, h, c, v, n, m], i) => D.facade(x, y, w, h, { c, v, n, m, fleurs: ['#e23b5e', '#f2a63c', '#d65aa0'][i % 3], rdc: 86, toit: 24 })).join('');
+    // les devantures du fond
+    F += [[-10, 110, D.BLEU], [124, 96, D.OR], [246, 118, D.VERT], [394, 90, D.ROUGE], [508, 112, D.PRUNE], [646, 90, D.BLEU], [858, 98, D.ROUGE], [976, 90, D.VERT]].map(([x, w, c], i) => rr(x + 4, y - 58, w - 8, 58, 2, '#4a3a42', '#2a1d24', 1.4) + rr(x + 10, y - 52, w * .52, 44, 1, '#ffe6a8', '#6b4a2a', 1.6) + rr(x + w * .66, y - 52, w * .24, 52, 1, ['#7a4a2a', '#3f6f5f', '#5b3a5b'][i % 3], '#2a1d24', 1.4) + K.ico(['bouquet', 'bread', 'teapot', 'cheese-wedge', 'thread', 'fish', 'pie', 'potted-plant'][i], x + 10 + w * .26, y - 28, 34, { ombre: false }) + D.auvent(x, y - 78, w, 20, c, { n: 7, hv: 8, ombre: false })).join('');
+    F += K.texture(K.boite(0, 380, 1050, 272), 'grain', .16) + rr(0, y - 5, 1050, 9, 0, '#d8c7a6', '#8f7a5c', 1);
+    F += D.paves(y + 3, 1485, { gr: 4, c: ['#cdbda3', '#bdad95', '#d8cab1', '#ada08b', '#c7b594', '#dccfb9'], joint: '#8a7a66' }) + `<g style="mix-blend-mode:soft-light">${K.halo(300, 720, 520, '#fff3c0', .8)}</g>`;
+    // les guirlandes, du clocher aux maisons
+    F += D.fanions(-10, 372, 500, 396, 34, { k: .72, n: 13 }) + D.fanions(500, 396, 1060, 330, 40, { k: .72, n: 14 });
+    F += D.platane(966, 700, 250, 4) + K.ico('bicycle', 905, 690, 62) + D.fontaine(560, 742, .62) + K.ico('dove', 640, 652, 30) + K.ico('dove', 470, 740, 30, { m: 1 }) + K.ico('dove', 505, 762, 26);
+    F += D.etal(190, 800, 330, D.VERT, ['leafy-green', 'tomato', 'carrot'], { qui: 'woman-farmer' }) + D.etal(872, 812, 336, D.ROUGE, ['lemon', 'red-apple', 'grapes'], { qui: 'man-cook', dx: 20 });
+    F += D.sac(388, 826, 78, 74, 'potato', { gr: 3 }) + D.panier(470, 838, 86, 'egg', { gr: 2 }) + D.tonneau(664, 838, 62, 82) + K.ico('sunflower', 664, 736, 62) + K.ico('sunflower', 640, 748, 46, { a: -14 }) + K.ico('cat', 585, 822, 62, { m: 1 }) + D.cageot(8, 850, 128, 40, 'pear', { gr: 9 });
+    return { fond: F }; };
+export default { ...K.pageOuverture(lieu('marche'), paysage, { f: '#ffffff', fh: '#123048' }), conseils: ['*Matériel de tout le lieu* : un crayon, un crayon jaune (page 2) et un brouillon. Rien à mesurer à la règle.', '*De vrais outils de marché* : le cadran d\'une balance (page 1), le mètre ruban (page 5), la balance à deux plateaux (page 9).'] };

@@ -1,0 +1,35 @@
+// LE MASTERMIND — un vieux coffre, cinq essais, un seul mot possible.
+//
+// LE SOLVEUR NE CHERCHE PAS DANS UN DICTIONNAIRE : il essaie toutes les suites de quatre lettres, lettres répétées comprises (26 × 26 × 26
+// × 26), et CLES est la seule qui rende les cinq mêmes signaux. Un élève qui ne connaît pas un mot n'est donc jamais trompé.
+import * as K from '../kit.mjs'; import * as D from './decor.mjs'; const { t, li, rr, ro, ov, p, f, g, suite, hasard, rouge, ABC, n1 } = K;
+const ESSAIS = ['CUBE', 'CENT', 'DEMI', 'PLUS', 'PONT'], MOT = 'CLES';
+/** [bien placées, mal placées], à la vraie règle du jeu : une lettre ne compte qu'une fois. */
+const signaux = (e, m) => { let b = 0; const A = {}, C = {}; for (let i = 0; i < 4; i++) if (e[i] === m[i]) b++; else { A[e[i]] = (A[e[i]] || 0) + 1; C[m[i]] = (C[m[i]] || 0) + 1; } return [b, Object.keys(A).reduce((s, k) => s + Math.min(A[k], C[k] || 0), 0)]; };
+const VUS = ESSAIS.map(e => signaux(e, MOT)), Y = i => 278 + i * 138, XR = i => 164 + i * 104, XS = i => 580 + i * 62;
+const signe = (plein, x, y, r = 23) => { const [d, u] = K.rdl(plein ? [[0, '#5fd08c'], [.5, '#1f8a52'], [1, '#0c4a2b']] : [[0, '#ffffff'], [1, '#f1ead8']], .38, .32, .8); return f('ombreP', ro(x, y, r + 5, D.LAITON, D.ombre(D.LAITON, .6), 1.6)) + d + ro(x, y, r, u, plein ? '#07331d' : '#1d2a3a', plein ? 2 : 5) + (plein ? ov(x - r * .3, y - r * .4, r * .34, r * .2, '#fff', '', 0, 'opacity=".75"') : ro(x, y, r * .42, '#fffdf4')); };
+export default { n: 3, cle: 'p03', nom: 'Le mastermind', reponse: 'CLES', teinte: '#1f6f74', dur: 3, niveau: '3', geste: 'déduire', materiel: 'un crayon et une gomme',
+  maths: ['raisonnement logique', 'procéder par élimination'],
+  phrase: 'Un seul mot de quatre lettres ouvre ce coffre. Pour chaque essai, les signaux comptent les lettres justes, sans dire lesquelles.',
+  verifier() { const L = []; for (const a of ABC) for (const b of ABC) for (const c of ABC) for (const d of ABC) { const m = a + b + c + d; if (ESSAIS.every((e, i) => { const s = signaux(e, m); return s[0] === VUS[i][0] && s[1] === VUS[i][1]; })) L.push(m); } if (L.length !== 1) throw Error('mots possibles : ' + L.slice(0, 5)); return L[0]; },
+  dessin() { const B = K.billet(this), P = K.planche(this, { cote: 84, gap: 24 }), r = hasard(6), V = '#3b8286', V2 = '#1d5559'; let T = '';
+    // la pièce : un mur clair, un parquet
+    let F = D.DEFS + rr(0, 0, 1050, 1485, 0, '#e9dcc3') + suite(15, i => rr(i * 70, 0, 35, 1180, 0, '#dccba9', '', 0, 'opacity=".7"')).join('') + K.halo(860, 200, 700, '#fff7dc', .7);
+    F += (() => { const [d, u] = K.lin([[0, '#a8703f'], [1, '#d19a62']]); return d + rr(0, 1176, 1050, 309, 0, u); })() + suite(6, i => li(0, 1186 + i * i * 9 + i * 14, 1050, 1186 + i * i * 9 + i * 14 + .1, '#6f4421', 2.4, 'opacity=".6"')).join('') + suite(13, i => li(525 + (i - 6) * 92, 1176, 525 + (i - 6) * 170, 1485, '#6f4421', 2, 'opacity=".45"')).join('') + K.texture(K.boite(0, 1176, 1050, 309), 'bois', .5) + rr(0, 1160, 1050, 18, 0, '#fff7e6', '#b99a6a', 1.6);
+    // le coffre : la caisse peinte, ses filets d'or, ses pieds
+    F += f('flou14', ov(530, 1212, 520, 26, '#2a1406', '', 0, 'opacity=".6"')) + [110, 940].map(x => (() => { const [d, u] = D.metal(D.LAITON); return d + rr(x - 52, 1156, 104, 50, 8, u, D.ombre(D.LAITON, .6), 2); })()).join('');
+    const [Dv, uv] = K.lin([[0, K.clair(V, .3)], [.4, V], [1, V2]], 0, 0, .8, 1), [De, ue] = K.lin([[0, K.clair(V, .18)], [.5, K.mele(V, V2, .35)], [1, V2]], 0, 0, .7, 1); F += f('ombre', Dv + rr(32, 146, 986, 1020, 26, uv, '#0f3438', 3)) + rr(46, 160, 958, 992, 18, 'none', D.LAITON, 3) + rr(54, 168, 942, 976, 14, 'none', '#f3d98a', 1.4) + De + f('ombre', rr(72, 186, 906, 940, 14, ue, '#0f3438', 3)) + K.texture(K.boite(32, 146, 986, 1020), 'taches', .16) + rr(84, 198, 882, 916, 10, 'none', D.LAITON, 2.4) + [[952, 212, 90]].map(([x, y, a]) => g(x, y, p('M0 54Q2 2 54 0M8 38Q10 10 38 8M20 20q18 -4 24 12q-14 6 -24 -12q-4 18 12 24q6 -14 -12 -24', 'none', '#f3d98a', 2.6), .8, a)).join('');
+    // les charnières, le volant, le bouton
+    F += [330, 930].map(y => (() => { const [d, u] = D.metal(D.LAITON, false); return d + rr(20, y - 60, 34, 120, 8, u, D.ombre(D.LAITON, .6), 2) + li(21, y - 20, 53, y - 19.9, D.ombre(D.LAITON, .6), 2) + li(21, y + 20, 53, y + 20.1, D.ombre(D.LAITON, .6), 2); })()).join('');
+    F += D.anneau(852, 420, 104, 86, D.LAITON) + D.disque(852, 420, 86, '#c3cfd8', { s: 3 }) + D.volant(852, 420, 66, 5, -90, D.LAITON) + D.bouton(852, 650, 62, 24) + f('ombreP', ro(852, 800, 36, D.LAITON, D.ombre(D.LAITON, .6), 2)) + D.serrureP(852, 800, 30);
+    // les cinq essais : quatre tambours, puis les signaux
+    ESSAIS.forEach((e, i) => { const y = Y(i); F += f('ombreP', rr(104, y - 62, 632, 124, 14, '#143f43', '#0a2a2d', 2, 'fill-opacity=".55"')) + rr(104, y - 62, 632, 124, 14, 'none', '#f3d98a', 1.4, 'opacity=".8"') + [...e].map((_, k) => D.tambour(XR(k), y, 98, 104)).join('') + D.plaque(642, y, 164, 96, { e: 5 }); [...e].forEach((l, k) => { T += t(XR(k), y, l, 54, K.ENC, 800); });
+      const S = [...suite(VUS[i][0], () => 1), ...suite(VUS[i][1], () => 0)], c = 642; F += S.map((v, k) => signe(v, c + (k - (S.length - 1) / 2) * 64, y)).join(''); if (!S.length) T += t(c, y, 'aucune', 28, '#5b3d0e', 800); });
+    // la règle des signaux, gravée sous les essais
+    F += D.plaque(525, 1036, 846, 112, { e: 7, vis: 1 }) + signe(1, 176, 1036, 20) + signe(0, 550, 1036, 20); T += t(214, 1020, 'une lettre juste,', 24, K.ENC, 700, 'start') + t(214, 1052, 'à la bonne place', 24, '#14693b', 800, 'start') + t(588, 1020, 'une lettre juste,', 24, K.ENC, 700, 'start') + t(588, 1052, 'à une autre place', 24, '#8a3d2c', 800, 'start');
+    // par terre : ce qu'il faut à qui veut ouvrir un coffre
+    F += K.ico('stethoscope', 150, 1270, 118, { a: -10 }) + D.pileLingots(890, 1300, 66, 2) + D.pilePieces(790, 1302, 5, 20, 3) + K.ico('notebook', 266, 1290, 72, { a: 8 }) + K.ico('flashlight', 660, 1290, 84, { a: 12 }) + K.ico('gloves', 400, 1280, 70);
+    return { fond: D.chaud(F) + B.fond + P.fond, trait: T + B.trait + P.trait }; },
+  voir: ['Un signal plein : une lettre juste, bien placée. Un signal creux : une lettre juste, à une autre place.', 'Les signaux ne sont pas dans l\'ordre des lettres.', 'La plus utile des cinq lignes est la dernière : aucune lettre juste.'],
+  solution: 'PONT : pas de P, O, N, T. CENT a deux lettres justes : ce sont donc C et E, l\'une bien placée, l\'autre non. CUBE aussi a deux lettres justes : encore C et E, donc ni U ni B. Dans PLUS, il reste L et S, bien placés : L en 2, S en 4. Le E de CENT est en 2, place prise par L : c\'est donc C qui est bien placé, et E va en 3. DEMI le confirme : le E est juste, mais pas en 2. CLES.',
+  pouces: ['Commence par l\'essai sans aucun signal : barre ces quatre lettres partout.', 'Dans CENT, il ne reste que deux lettres possibles. Dans PLUS, sans le P, cherche ce que tu peux barrer grâce à CUBE.', 'L est en deuxième place et S en dernière. Où peuvent aller C et E ?'] };

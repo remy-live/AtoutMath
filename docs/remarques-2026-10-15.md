@@ -17814,3 +17814,28 @@ rouge, et un grand rapporteur qui porte les lettres.
 **La dixième page** ne se plie plus. La phrase « Prends la carte, pose la baleine sur le phare et lis la ligne de la lune » dit où poser
 un calque dessiné sur la page : c'est une translation, au papier calque ou en comptant les carreaux. Les vingt-trois autres couples
 (une bête, un repère) ne donnent aucun mot. Un lecteur qui n'avait que les images a compris et résolu les deux pages refaites. **La règle vaut pour les neuf autres lieux : on ne plie rien.**
+
+## 272. Les dix clés de Mamie Jo : neuf autres mondes, et le livre — 25 décembre
+
+> « C est génial fais moi 9 autres mondes »
+
+Quatre-vingt-dix énigmes de plus : le grenier (CM2-6e), le marché, la gare, le cirque, la forêt, le sous-marin, le château fort,
+l'observatoire et la salle des coffres (3e). Avec l'île, cela fait dix lieux et cent énigmes. `tools/enigmes/lieux/lieux.mjs` tient la
+liste, l'histoire, les phrases et les clés ; `PLAN.md` dit ce qu'on travaille à chaque page. **Les neuf clés, écrites l'une sous
+l'autre, donnent la dixième** : une épreuve y veille. La dernière page est une lettre de Mamie Jo, sans énigme. Rien ne se plie.
+
+**Chaque page est résolue deux fois** : par son solveur, à partir de ce qui est dessiné ; puis par un lecteur qui n'a que les images.
+Il a tout trouvé dans les dix lieux, et une trentaine de phrases ont changé après lui (`LECTEUR.md` garde sa consigne, `CONSIGNE.md`
+celle du dessin). Ce qu'il a vu et que le solveur ne pouvait pas voir :
+
+- « traverse jusqu'au chêne » donnait la réponse, CHENE ;
+- le drapeau du château était posé sur le cercle : on ouvrait le compas jusqu'à lui, sans les treize mètres ;
+- la colonne des coffres était encadrée d'or : on finissait le livre sans la phrase. Le cadre est parti ;
+- le mot-clé de Vigenère, PORTE, faisait une phrase juste avec « les neuf clés » : on l'écrivait sans décoder. C'est PHOTO ;
+- la Lune était à deux distances différentes d'une page à l'autre de l'observatoire.
+
+`livre.mjs` fait le livre : la couverture (une carte où chaque lieu est un médaillon de sa page d'ouverture), « Avant de partir »,
+les cent énigmes, la lettre (113 pages, 39 Mo) ; et celui du professeur, avec « Quelle énigme pour quelle notion ? » (62 pages, 18 Mo).
+
+**Pas mesuré** : aucun élève n'a essayé ces pages, rien n'a été imprimé, aucun compas n'a été posé sur du vrai papier ; les étoiles
+de difficulté sont une estimation.

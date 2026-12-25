@@ -9858,3 +9858,10 @@ devant : quarante secondes d'attente, aucun message. Sa place est dans `tools/so
 `document.elementFromPoint` saute ce qui est `inert`. Le volet cachait le jeu à l'écran, et la question « qui est au centre ? »
 répondait « le jeu ». Pour savoir ce qui est PEINT, il faut retirer `inert` le temps de pointer : c'est `peint()` dans
 `tools/sondeVolet.mjs`. Sa place est dans `s.vu()` de `tools/sonde.mjs`, si le cas revient.
+
+## Une donnée change, et les coups de pouce parlent encore de l'ancienne — 25 décembre
+
+Le message caché d'une énigme a changé (« La réponse que tu veux est… ») ; le solveur était content, les images aussi, et le livret du
+professeur disait toujours « Écris E, T, H, E ». Rien ne relit les textes à côté des données. Ce qui l'évite : dans `voir`, `solution`
+et `pouces`, **calculer** les lettres et les nombres à partir des données (`CAPSULES[0]`), au lieu de les écrire. Le même jour,
+« la page 9 » d'un lieu désignait autre chose dans un livre qui a ses propres numéros : `enigme()` le corrige pour tous les textes.

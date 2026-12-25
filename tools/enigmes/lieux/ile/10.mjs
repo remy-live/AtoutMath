@@ -16,6 +16,7 @@ const m = ([x, y]) => [MX + x * C, MY + y * C], c = ([x, y]) => [QX + x * C, QY 
 const dessinR = (n, x, y, s) => n === 'phare' ? K.f(s > 50 ? 'ombre' : 'ombreP', K.phare(x, y, s * 1.15)) : K.ico(n, x, y - s * .44, s);
 export default { n: 10, cle: 'p10', nom: 'Le calque de Mamie Jo', reponse: 'CLAIRIERE', teinte: '#8a5a22', dur: 4, niveau: '5', geste: 'glisser', materiel: 'du papier calque, ou un crayon pour compter',
   maths: ['translation', 'repérage sur un quadrillage'],
+  cadre: [45, 130, 960, 640], finale: 'Le calque et la carte ont des carreaux de la même taille. On le glisse jusqu\'à ce que la *baleine* soit sur le *phare*, et l\'on lit les lettres sous la ligne de la *lune*. Sans papier calque, on compte les carreaux de la baleine à chaque point, et l\'on refait le même chemin depuis le phare : c\'est une *translation*.',
   phrase: 'Tes neuf morceaux disent quoi faire du calque de Mamie Jo : décalque-le, ou compte les carreaux.',
   verifier() { const b = BETES['spouting-whale'], f = REPERES.phare, L = LIGNES.find(l => l[0] === 'crescent-moon'); return L[2].map(([x, y]) => SUR.get(cle([x - b[0] + f[0], y - b[1] + f[1]])) || '?').join(''); },
   dessin() { const B = K.billet(this), P = K.planche(this, { cote: 70, gap: 12 }), r = hasard(8); let T = '', F = '';

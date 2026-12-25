@@ -1,0 +1,36 @@
+// LES QUATRE ROUES — « tourne la roue du lion de cinq crans, comme une montre, puis regarde » : un disque à numéros dans une couronne
+// de vingt-quatre lettres. Les trois autres roues donnent un vrai mot aussi : c'est la phrase qui dit laquelle tourner.
+import * as K from '../kit.mjs'; import * as D from './decor.mjs'; const { t, li, rr, ro, ov, p, f, g, suite, hasard, rouge, rad, n1 } = K;
+const N = 24, TOUR = 5, X = [272, 778], Y = [402, 952], R = 232;
+const ROUES = [{ ani: 'tiger-face', mot: 'ACROBATE', o: [0, 2, 5, 9, 11, 14, 19, 22], g: 5, c: '#2f7f5b' }, { ani: 'elephant', mot: 'JONGLEUR', o: [0, 4, 6, 9, 13, 15, 18, 21], g: 9, c: '#2f6fb0', a: 9 }, { ani: 'lion', mot: 'NAUFRAGE', o: [0, 3, 5, 8, 12, 14, 17, 21], g: 25, c: '#c0392b', a: 3 }, { ani: 'bear', mot: 'CHAPEAUX', o: [0, 2, 6, 8, 11, 15, 18, 20], g: 31, c: '#7a4fa4', a: 15 } ];
+// la couronne : le mot est posé cinq crans plus loin que les numéros ; ailleurs, des lettres au hasard
+// la graine du lion a été choisie : avec la précédente, on lisait « DUNAPORT » sans rien tourner, de quoi faire hésiter
+for (const w of ROUES) { const r = hasard(w.g), L = Array(N).fill(null); w.a = w.a || 0; w.o = w.o.map(k => (k + w.a) % N); w.o.forEach((k, i) => { L[(k + TOUR) % N] = w.mot[i]; }); w.L = L.map(k => k || 'ETSOANURLIMCDPGBVFH'[Math.floor(r() * 19)]); }
+const lire = (w, s) => w.o.map(k => w.L[(k + s + N) % N]).join(''), an = (k) => -90 + 360 * k / N, ctr = (i) => [X[i % 2], Y[Math.floor(i / 2)]], pol = ([x, y], q, a) => [x + q * Math.cos(rad(a)), y + q * Math.sin(rad(a))];
+export default { n: 10, cle: 'p10', nom: 'Les quatre roues', reponse: 'NAUFRAGE', teinte: '#a8252a', dur: 3, niveau: '6', geste: 'tourner', materiel: 'du papier calque, ou un crayon pour compter',
+  maths: ['rotation : un sens et un angle', 'compter sur un cercle'],
+  cadre: [X[0] - 250, Y[1] - 250, 500, 500], finale: 'On tourne la roue du *lion* (la couronne de lettres ne bouge pas) de *cinq crans* dans le sens des aiguilles d\'une montre : chaque numéro avance de cinq lettres, et l\'on lit en face des numéros, de 1 à 8. On peut calquer les huit numéros et faire tourner le calque, ou compter cinq lettres à partir de chaque numéro. Un groupe qui trouve ACROBATE, JONGLEUR ou CHAPEAUX s\'est trompé d\'animal.',
+  phrase: 'Chaque roue tourne dans sa couronne de lettres. Tes neuf morceaux disent quoi faire ; lis ensuite en face des numéros.',
+  verifier() { const w = ROUES.find(w => w.ani === 'lion'); if (new Set(ROUES.map(w => [...w.o].join())).size < 4 || ROUES.some(w => new Set(w.o).size < 8)) throw Error('deux numéros au même cran'); for (const v of ROUES) for (let s = 0; s < N; s++) if ((v !== w || s !== TOUR) && lire(v, s) === 'NAUFRAGE') throw Error('deux façons de lire la clé'); return lire(w, TOUR); },
+  dessin() { const B = K.billet(this), P = K.planche(this, { cote: 70, gap: 12 }), r = hasard(8); let T = '';
+    // le grand rideau, la piste, la rampe d'ampoules
+    let F = D.rideau(-10, 0, 1070, 1260, 19, '#a3222a') + K.textureM(K.boite(0, 0, 1050, 1262), 'toile', .35, 'soft-light') + D.faisceau(-30, 120, 52, 1500, 26, '#ffe6b0', .5) + D.faisceau(1080, 120, 128, 1500, 26, '#ffe6b0', .5) + K.halo(525, 690, 560, '#ffcf8a', .3);
+    const sol = 'M0 1246Q525 1216 1050 1246V1485H0Z'; F += f('flou14', ov(525, 1246, 640, 24, '#22060c', '', 0, 'opacity=".7"')) + D.sciure(sol, { c: [[0, '#e9bd7c'], [1, '#b67c40']] });
+    F += D.pente(-20, 118, 1090, 74, 9, '#c2303a') + suite(27, i => D.bulbe(12 + i * 39.500, 1238 - 13 * Math.sin(Math.PI * (12 + i * 39.500) / 1050), 7, { h: 4 })).join('');
+    // les deux mâts dorés qui portent les roues
+    for (const x of X) { const [d, u] = K.lin([[0, '#8a5a14'], [.3, '#ffe39a'], [.6, '#d9a441'], [1, '#6b4310']], 0, 0, 1, 0); F += d + f('ombre', rr(x - 11, 170, 22, 1060, 3, u, '#4a2e0c', 1.2)) + suite(4, i => ro(x, 668 + i * 14, 14 - Math.abs(i - 1.500) * 2, '#e2ad45', '#7d5314', 1.4)).join('') + D.tabouret(x, 1262, 190, 66, '#c0392b'); }
+    ROUES.forEach((w, i) => { const c = ctr(i), [x, y] = c, [E, v] = K.rdl([[0, '#fff0b8'], [.8, '#e2ad45'], [1, '#8a5a14']], .4, .35, .75), [G, h] = K.rdl([[0, K.clair(w.c, .35)], [.6, w.c], [1, K.sombre(w.c, .4)]], .42, .36, .72), [H, z] = K.rdl([[0, '#fffdf4'], [.72, '#fff6df'], [1, '#e8d3a2']]);
+      // la jante et ses ampoules, la couronne, ses vingt-quatre cases
+      F += f('ombre', E + ro(x, y, R + 13, v, '#4a2e0c', 2.5)) + H + ro(x, y, R - 3, z, '#6b4310', 2.5) + suite(N, k => { const [a1, b1] = pol(c, 158, an(k + .5)), [a2, b2] = pol(c, R - 4, an(k + .5)); return li(a1, b1, a2, b2, '#c9a45a', 2) + D.bulbe(...pol(c, R + 5, an(k + .5)), 4.600, { h: 3, o: .55 }); }).join('');
+      // le disque : une étoile de rayons, un cran par lettre, l'animal au milieu
+      F += f('ombre', G + ro(x, y, 157, h, '#3a1408', 3)) + suite(12, k => p(K.secteur(x, y, 150, 30 * k, 30 * k + 15), '#ffffff', '', 0, 'opacity=".1"')).join('') + suite(N, k => { const [a1, b1] = pol(c, 156, an(k)), [a2, b2] = pol(c, 148, an(k)); return li(a1, b1, a2, b2, '#ffe39a', 3); }).join('') + ro(x, y, 110, 'none', '#ffe39a', 2.2, 'opacity=".8"') + f('ombreP', E + ro(x, y, 82, v, '#6b4310', 2) + ro(x, y, 74, '#fff8e6', '#8a5a14', 1.6)) + K.ico(w.ani, x, y, 118);
+      w.L.forEach((L, k) => { const [a, b] = pol(c, 193, an(k)); T += t(a, b, L, 29, K.ENC, 800); });
+      w.o.forEach((k, j) => { const a = an(k), [u1, v1] = pol(c, 130, a), q = (d, e) => pol(c, d, a + e).map(n1).join(' '); F += f('ombreP', p(`M${q(163, 0)}L${q(140, 5.500)}L${q(140, -5.500)}Z`, '#fffdf6', '#3a1408', 1.6) + ro(u1, v1, 16.500, '#fffdf6', '#3a1408', 2)); T += t(u1, v1, j + 1, 21, K.ENC, 800); if (w.ani === 'lion') T += rouge(ro(...pol(c, 193, an(k + TOUR)), 21, 'none', K.ROUGE, 4.500)); });
+      if (w.ani === 'lion') { const [a1, b1] = pol(c, 96, an(w.o[0])), [a2, b2] = pol(c, 96, an(w.o[0] + TOUR)); T += rouge(p(`M${n1(a1)} ${n1(b1)}A96 96 0 0 1 ${n1(a2)} ${n1(b2)}`, 'none', '#ffffff', 9) + p(`M${n1(a1)} ${n1(b1)}A96 96 0 0 1 ${n1(a2)} ${n1(b2)}`, 'none', K.ROUGE, 5) + ro(a2, b2, 8, K.ROUGE, '#fff', 2)); } });
+    // un cran, c'est une lettre
+    F += K.f('ombre', rr(424, 650, 202, 54, 12, '#fff8e2', '#8a5a14', 3) + rr(430, 656, 190, 42, 8, 'none', '#e2ad45', 1.6)); T += t(525, 677, '1 cran = 1 lettre', 21.5, K.ENC, 800);
+    F += D.loyal(58, 1466, .98, -118, -62) + D.ballon(996, 1444, 30, '#2f7fb8') + K.ico('seal', 990, 1372, 104, { m: 1 }) + D.ballon(944, 1302, 17, '#c0392b');
+    return { fond: F + B.fond + P.fond, trait: T + B.trait + P.trait }; },
+  voir: ['Quatre roues, quatre vrais mots : seule celle du lion donne la clé.', 'Une montre tourne vers la droite quand on part du haut : le numéro 1 du lion avance de cinq lettres dans ce sens.', 'Dans l\'autre sens, ou avec quatre ou six crans, on ne lit rien.'],
+  solution: 'La phrase : « Tourne la roue du lion de cinq crans, comme une montre, puis regarde. » Chaque numéro de la roue du lion avance de cinq lettres. En face des numéros 1 à 8, on lit NAUFRAGE : c\'est la clé du lieu suivant, l\'île.',
+  pouces: ['Relis ta phrase : quel animal ? combien de crans ? dans quel sens ?', 'Pose ton doigt en face du numéro 1 du lion, et avance de cinq lettres comme les aiguilles d\'une montre.', 'Fais la même chose avec 2, 3, et ainsi de suite : le premier numéro tombe sur un N.'] };

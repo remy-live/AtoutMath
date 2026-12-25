@@ -12,13 +12,19 @@
 // Tout s'écrit dans tools/tmp/enigmes/lieux/ (hors de git).
 // Chaque page a deux couches : `fond`, peint une fois en image (il a droit aux flous et aux textures),
 // et `trait`, qui reste en vecteurs (lettres, nombres, points de mesure : ils doivent être nets et justes).
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import * as O from '../outils.mjs';
 export * from '../outils.mjs';
-const { n1, hasard, suite, rad, t, para, etat, rouge, p, ro, rr, li, large } = O;
+/** Un dessin qui n'est pas encore dans relief.json se prend dans la réserve de travail (tools/tmp/relief/, hors de git). */
+const dessinDe = (n) => { if (!RELIEF[n]) { const c = ICI + '../../tmp/relief/' + n + '.svg'; if (existsSync(c)) RELIEF[n] = readFileSync(c, 'utf8'); } return RELIEF[n]; };
+const { n1, hasard, suite, rad, t, etat, rouge, p, ro, rr, li, large } = O;
 const ICI = new URL('.', import.meta.url).pathname;
 const RELIEF = JSON.parse(readFileSync(ICI + 'relief.json', 'utf8'));
 export const ENC = '#1d2a3a', PAPIER = '#fbf3dc';
+/** Le paragraphe des outils, une seule ligne de texte par ligne : le navigateur resserre certaines paires de lettres, et des morceaux posés
+ *  l'un après l'autre laissaient un blanc autour des mots en gras. */
+export function para(x, y, w, texte, z = 21, o = {}) { const q = O.para(x, y, w, texte, z, o), L = [], v = (s, a) => s.match(new RegExp(' ' + a + '="([^"]*)"'))[1]; for (const [m, dit] of q.s.matchAll(/<text[^>]*>([^<]*)<\/text>/g)) { const k = v(m, 'y'); if (L.at(-1)?.k !== k) L.push({ k, x: v(m, 'x'), z: v(m, 'font-size'), T: [] }); L.at(-1).T.push(`<tspan font-weight="${v(m, 'font-weight')}" fill="${v(m, 'fill')}">${dit}</tspan>`); }
+  return { ...q, s: L.map(l => `<text x="${l.x}" y="${l.k}" text-anchor="start" font-size="${l.z}">${l.T.join('<tspan> </tspan>')}</text>`).join('') }; }
 let U = 0; export const uid = () => 'k' + (++U);
 /** Avant chaque page : les mêmes identifiants à chaque fois, sinon le fond serait repeint pour rien. */
 export const remise = () => { U = 0; etat.id = 0; };
@@ -52,7 +58,7 @@ export const TOUT = 'M0 0H1050V1485H0Z', boite = (x, y, w, h) => `M${x} ${y}h${w
 export const f = (nom, s, q = '') => `<g filter="url(#${nom})" ${q}>${s}</g>`;
 export const g = (x, y, s, k = 1, a = 0, kx = k) => `<g transform="translate(${n1(x)} ${n1(y)})${a ? ` rotate(${n1(a)})` : ''}${k !== 1 || kx !== k ? ` scale(${+kx.toFixed(4)} ${+k.toFixed(4)})` : ''}">${s}</g>`;
 /** Un dessin en relief (Fluent Emoji) ; `o.ombre` : l'ombre portée. */
-export const ico = (n, x, y, s, o = {}) => { const i = RELIEF[n]; if (!i) throw Error('dessin inconnu : ' + n); const k = s / 32, u = uid(), c = i.replace(/id="([^"]+)"/g, (m, q) => `id="${q}-${u}"`).replace(/url\(#([^)]+)\)/g, (m, q) => `url(#${q}-${u})`).replace(/href="#([^"]+)"/g, (m, q) => `href="#${q}-${u}"`);
+export const ico = (n, x, y, s, o = {}) => { const i = dessinDe(n); if (!i) throw Error('dessin inconnu : ' + n); const k = s / 32, u = uid(), c = i.replace(/id="([^"]+)"/g, (m, q) => `id="${q}-${u}"`).replace(/url\(#([^)]+)\)/g, (m, q) => `url(#${q}-${u})`).replace(/href="#([^"]+)"/g, (m, q) => `href="#${q}-${u}"`);
   const d = `<g transform="translate(${n1(x)} ${n1(y)})${o.a ? ` rotate(${o.a})` : ''} scale(${o.m ? -k : k} ${k}) translate(-16 -16)">${c}</g>`; return o.ombre === false ? d : f(s > 60 ? 'ombre' : 'ombreP', d); };
 /** Le trait doux d'un polygone, ou une courbe qui passe par des points. */
 export const courbe = (P, ferme = true) => { const n = P.length, q = i => P[(i + n) % n]; let d = `M${n1(P[0][0])} ${n1(P[0][1])}`; for (let i = 0; i < (ferme ? n : n - 1); i++) { const a = ferme ? q(i - 1) : P[Math.max(0, i - 1)], b = q(i), c = q(i + 1), e = ferme ? q(i + 2) : P[Math.min(n - 1, i + 2)]; d += `C${n1(b[0] + (c[0] - a[0]) / 6)} ${n1(b[1] + (c[1] - a[1]) / 6)} ${n1(c[0] - (e[0] - b[0]) / 6)} ${n1(c[1] - (e[1] - b[1]) / 6)} ${n1(c[0])} ${n1(c[1])}`; } return d + (ferme ? 'Z' : ''); };
@@ -134,3 +140,20 @@ const halo2 = (x, y, r, c, o) => O.halo(x, y, r, c, o);
 export const textureM = (d, f, o, mode) => { const id = uid(); return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g clip-path="url(#${id})" style="mix-blend-mode:${mode}" opacity="${o}"><rect width="1050" height="1485" filter="url(#${f})"/></g>`; };
 /** Un bord déchiqueté : chaque segment est recoupé avec du hasard. */
 export const dechiquete = (P, gr = 1, amp = 14, pas = 26) => { const r = hasard(gr), Q = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length], n = Math.max(1, Math.round(dist(a, b) / pas)); for (let k = 0; k < n; k++) Q.push([a[0] + (b[0] - a[0]) * k / n + (r() - .5) * amp, a[1] + (b[1] - a[1]) * k / n + (r() - .5) * amp * 1.6]); }); return 'M' + Q.map(q => q.map(n1).join(' ')).join('L') + 'Z'; };
+// ─── L'OUVERTURE D'UN LIEU : le titre, l'histoire, le carnet des neuf morceaux et la clé. Le paysage, lui, est à chaque lieu. ─
+/** `o.f`, `o.fh` : la couleur du titre et celle de l'histoire ; `o.wh` : la largeur de l'histoire ; `o.halo` : la couleur derrière. */
+export const ouverture = (L, paysage, o = {}) => { let F1 = paysage.fond, T = paysage.trait || ''; const c = L.teinte, CX = 118, zt = Math.min(104, 104 * 760 / large(L.titre, 104, 800));
+  F1 += f('flou7', t(200, 118, L.titre, zt, o.halo || sombre(c, .55), 800, 'start')) + f('ombre', ro(CX, 118, 70, '#d9a441', '#7d5314', 3) + ro(CX, 118, 59, c, '#fff3cf', 3)); T += t(CX, 118, L.n, L.n > 9 ? 78 : 96, '#ffffff', 800) + t(200, 112, L.titre, zt, o.f || '#ffffff', 800, 'start');
+  const h = para(70, 214, o.wh || 560, L.histoire, 27, { f: o.fh || '#0c2f4c', gras: o.fh || '#0c2f4c', w: 700 }); if (o.halo && o.haloHistoire !== false) F1 += `<g filter="url(#flou14)" opacity=".5">${rr(56, 200, (o.wh || 560) + 30, h.h + 34, 24, o.halo)}</g>`; T += h.s;
+  const y0 = 866, H = 590; F1 += f('ombre', f('dechire', rr(40, y0, 970, H, 10, '#fbf0d0', '#b99a5d', 3))) + texture(boite(46, y0 + 6, 958, H - 12), 'vieux', .28); const q = para(92, y0 + 30, 866, 'Neuf énigmes, neuf morceaux de phrase. Écris-les ici : ils te diront quoi faire à *l\'énigme 10*.', 25, { w: 700, gras: '#a4452a' }); T += q.s;
+  // les cases, autant de lignes qu'il en faut (quatre au plus), chaque morceau entier
+  const e = 4, sp = 14, ec = 34; let z = 33, R; for (;; z--) { R = [[]]; let X = 0; L.morceaux.forEach((m, i) => { const w = [...m].reduce((a, k) => a + (k === ' ' ? sp : z + e), 0) + 40; if (X + w > 866 && R.at(-1).length) { R.push([]); X = 0; } R.at(-1).push([i, X]); X += w + ec; }); if (R.length <= 4) break; }
+  R.forEach((l, k) => { const y = y0 + 122 + k * (R.length > 3 ? 74 : 92); l.forEach(([i, X0]) => { const X = 92 + X0; F1 += f('ombreP', ro(X + 15, y + z / 2, 17, c, '#fff3cf', 2)); T += t(X + 15, y + z / 2, i + 1, 19, '#fff', 800); let x = X + 40; for (const k1 of L.morceaux[i]) { if (k1 === ' ') { x += sp; continue; } T += rr(x, y - 3, z, z + 6, 5, '#fffdf6', '#6b4310', 2) + rouge(t(x + z / 2, y + z / 2, k1, z * .7, O.ROUGE, 800)); x += z + e; } }); });
+  const yc = y0 + 452, pas = Math.min(55, 495 / L.cle.length), lc = pas - 7; F1 += li(92, yc - 22, 958, yc - 22, '#c9a96a', 2.5, 'stroke-dasharray="3 10"') + ico('old-key', 134, yc + 62, 96, { a: -30 }); T += t(206, yc + 26, 'La clé ' + L.de, Math.min(30, 30 * 250 / large('La clé ' + L.de, 30, 800)), '#a4452a', 800, 'start') + t(206, yc + 60, 'Elle est à l\'énigme 10.', 20, ENC, 700, 'start');
+  [...L.cle].forEach((k, i) => { const x = 470 + i * pas; F1 += f('ombreP', rr(x, yc + 14, lc, 60, 8, '#fffdf6', '#6b4310', 2.5)); T += rouge(t(x + lc / 2, yc + 44, k, 34, O.ROUGE, 800)); }); return { fond: F1, trait: T }; };
+/** Une page d'ouverture : il ne reste qu'à lui donner `paysage()`. */
+export const pageOuverture = (L, paysage, o) => ({ n: 0, cle: 'p00', nom: L.titre, reponse: L.cle, teinte: L.teinte, verifier: () => L.cle, dessin: () => ouverture(L, paysage(), o) });
+/** Une fraction écrite en colonne, partout : « je ne veux que des fractions en colonnes ». */
+export const fraction = (x, y, a, b, z = 26, c = ENC) => O.frac(x, y, a, b, z, c, 800);
+/** Une étiquette de papier. */
+export const etiquette = (x, y, w, h, o = {}) => f('ombreP', rr(x - w / 2, y - h / 2, w, h, o.r ?? 10, o.c || '#fff8e2', o.s || '#7a5226', o.e || 2.5));

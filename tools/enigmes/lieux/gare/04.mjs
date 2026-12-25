@@ -1,0 +1,44 @@
+// LE MÉTRO — partir d'une station dessinée, rouler vers une autre, et compter les arrêts.
+//
+// Les deux dessins d'un trajet sont toujours sur une même ligne, et sur une seule : il n'y a jamais de correspondance à chercher.
+import * as K from '../kit.mjs'; import * as D from './decor.mjs'; const { t, li, rr, ro, ov, p, g, suite, hasard, melange, rouge, lin, n1, sombre, clair, mele } = K;
+const X = i => 140 + 77 * i, Y = j => 224 + 77 * j;
+const LIGNES = [ // la couleur, le motif du filet (le noir et blanc suffit), les stations
+  ['#d4452f', '', [[0, 2], [1, 2], [2, 2], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 2], [9, 2], [10, 2]]],
+  ['#2f6fb0', '1 15', [[5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [5, 7], [5, 8], [5, 9], [5, 10]]],
+  ['#2f8f5b', '20 14', [[0, 8], [1, 7], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1], [8, 0]]],
+  ['#e39a1c', 'plein', [[0, 5], [1, 5], [2, 5], [3, 5], [4, 6], [5, 7], [6, 8], [7, 8], [8, 8], [9, 8], [10, 8]]],
+  ['#7a4fa4', '4 9 18 9', [[10, 5], [9, 5], [8, 5], [7, 5], [6, 6], [5, 7], [4, 8], [3, 9], [2, 10]]]];
+// Les noms des dessins gardent leurs apostrophes : c'est à elles que relief.mjs les reconnaît.
+const DESSINS = { 'castle': [0, 2], 'ferris-wheel': [10, 2], 'fountain': [5, 0], 'evergreen-tree': [5, 10], 'factory': [0, 8], 'church': [8, 0], 'volcano': [0, 5], 'stadium': [10, 8], 'anchor': [10, 5], 'tent': [2, 10], 'bell': [5, 3], 'star': [5, 7] };
+const TRAJETS = [['castle', 'ferris-wheel', 4, 'D'], ['factory', 'church', 3, 'E'], ['anchor', 'tent', 3, 'O'], ['bell', 'evergreen-tree', 5, 'N'], ['stadium', 'volcano', 6, 'Z'], ['star', 'tent', 2, 'E']];
+const c = (q) => q.join(','), DE = new Map(Object.entries(DESSINS).map(([n, q]) => [c(q), n]));
+const va = (a, b, n) => { const L = LIGNES.filter(l => l[2].some(q => c(q) === c(DESSINS[a])) && l[2].some(q => c(q) === c(DESSINS[b]))); if (L.length !== 1) throw Error('deux lignes pour ' + a + ' et ' + b); const P = L[0][2], i = P.findIndex(q => c(q) === c(DESSINS[a])), j = P.findIndex(q => c(q) === c(DESSINS[b])), s = Math.sign(j - i); if (n >= Math.abs(j - i)) throw Error('le trajet dépasse'); return P.slice(...(s > 0 ? [i, i + n + 1] : [i - n, i + 1])).sort((q, w) => s * (P.indexOf(q) - P.indexOf(w))); };
+// les lettres : celles du mot où les trajets s'arrêtent, d'autres ailleurs (jamais une lettre du mot)
+const LET = new Map(); for (const [a, b, n, L] of TRAJETS) { const k = c(va(a, b, n).at(-1)); if (DE.has(k) || LET.has(k) && LET.get(k) !== L) throw Error('station prise'); LET.set(k, L); } { const m = suite(4, i => melange(hasard(31 + i), [...'ABCFGHIJKLMPQRSTUVXY'])).flat(); let i = 0; for (const l of LIGNES) for (const q of l[2]) if (!DE.has(c(q)) && !LET.has(c(q))) LET.set(c(q), m[i++]); }
+export default { n: 4, cle: 'p04', nom: 'Le métro', reponse: 'DE ONZE', teinte: '#2f5f9e', dur: 1, niveau: '6', geste: 'suivre', materiel: 'un crayon',
+  maths: ['se repérer sur un plan', 'compter des étapes'],
+  phrase: 'Pars du premier dessin vers le second et compte les arrêts, cloche et étoile comprises : quelle lettre trouves-tu ?',
+  verifier() { const l = TRAJETS.map(([a, b, n]) => LET.get(c(va(a, b, n).at(-1)))).join(''); return l.slice(0, 2) + ' ' + l.slice(2); },
+  dessin() { const B = K.billet(this), P = K.planche(this, { hm: 106, cote: 84, gap: 32, marque: (i, x, y) => { const [a, b, n] = TRAJETS[i]; return { fond: K.f('ombreP', rr(x - 54, y - 49, 108, 98, 9, '#fff8e2', '#a5834a', 2)) + K.ico(a, x - 31, y - 21, 40, { ombre: false }) + K.ico(b, x + 31, y - 21, 40, { ombre: false }) + li(x - 8, y - 21, x + 6, y - 21, '#c62828', 3.6) + p(`M${n1(x + 1)} ${n1(y - 27)}L${n1(x + 8)} ${n1(y - 21)}L${n1(x + 1)} ${n1(y - 15)}`, 'none', '#c62828', 3.6), trait: t(x, y + 24, n + ' arrêts', 23, K.ENC, 800) }; } }), r = hasard(14); let T = '';
+    // la voûte de faïence, sa frise, le quai
+    let F = D.faience(0, 0, 1050, 1300, { a: 70, b: 35, c: '#f3f4ee' }) + (() => { const [d, u] = lin([[0, '#24364a', .3], [.2, '#24364a', .06], [.4, '#ffffff', 0], [.8, '#24364a', .04], [1, '#24364a', .3]]); return d + rr(0, 0, 1050, 1300, 0, u); })();
+    F += rr(0, 1106, 1050, 42, 0, '#1f6d5a', '#123f35', 2) + suite(26, i => p(`M${i * 42 + 21} 1112l13 15l-13 15l-13 -15z`, i % 2 ? '#e9c67d' : '#f3f4ee', '#123f35', 1.4)).join('') + rr(0, 1112, 1050, 4, 0, '#fff', '', 0, 'opacity=".3"');
+    { const [d, u] = lin([[0, '#8d949e'], [1, '#5a616d']]); F += d + rr(0, 1206, 1050, 284, 0, u) + rr(0, 1200, 1050, 10, 0, '#c9ccd3', '#5a616d', 1) + K.texture(K.boite(0, 1206, 1050, 279), 'grain', .5) + suite(18, i => li(i * 62, 1212, i * 62 + (i - 8.5) * 16, 1485, '#4a515c', 1.6, 'opacity=".5"')).join(''); }
+    // le cadre du plan, éclairé
+    const px = 58, py = 142, pw = 934, ph = 906; F += K.f('ombre', D.cylindre(px - 16, py - 16, pw + 32, ph + 32, '#1f6d5a', { r: 14, s: '#0e3128', e: 3 })) + rr(px - 7, py - 7, pw + 14, ph + 14, 8, 'none', D.LAITON, 4) + [[px - 4, py - 4], [px + pw + 4, py - 4], [px - 4, py + ph + 4], [px + pw + 4, py + ph + 4]].map(([a, b]) => ro(a, b, 8, D.LAITON, '#7d5314', 1.6)).join('');
+    const cad = K.boite(px, py, pw, ph), [d, u] = K.rdl([[0, '#fffdf5'], [.8, '#fbf3df'], [1, '#efe1c0']], .5, .4, .8); let I = d + p(cad, u, '');
+    // la ville pâle sous les lignes : le fleuve, les parcs, les pâtés de maisons
+    I += suite(150, () => { const x = px + r() * pw, y = py + r() * ph; return rr(x, y, 20 + r() * 46, 16 + r() * 34, 3, '#efe3c8'); }).join('') + K.f('main', p('M30 720C180 660 260 900 420 860S640 560 780 640S900 760 1030 690', 'none', '#bfdfea', 66) + p('M30 720C180 660 260 900 420 860S640 560 780 640S900 760 1030 690', 'none', '#d8eef4', 40) + p(K.courbe(K.blob(835, 480, 88, 60, 4, .2)), '#d3e6bf', '') + p(K.courbe(K.blob(170, 960, 90, 70, 6, .2)), '#d3e6bf', '') + p(K.courbe(K.blob(270, 300, 86, 48, 8, .2)), '#d3e6bf', '') + p(K.courbe(K.blob(790, 990, 110, 60, 9, .2)), '#d3e6bf', ''));
+    const chemin = (P0) => { const Q = P0.map(([i, j]) => [X(i), Y(j)]); let s = `M${n1(Q[0][0])} ${n1(Q[0][1])}`; for (let i = 1; i < Q.length - 1; i++) { const [a, b, e] = [Q[i - 1], Q[i], Q[i + 1]], va2 = (m, n) => { const l = Math.hypot(n[0] - m[0], n[1] - m[1]); return [m[0] + (n[0] - m[0]) * 16 / l, m[1] + (n[1] - m[1]) * 16 / l]; }; const v = va2(b, a), w = va2(b, e); s += `L${v.map(n1).join(' ')}Q${b.map(n1).join(' ')} ${w.map(n1).join(' ')}`; } return s + `L${Q.at(-1).map(n1).join(' ')}`; };
+    I += LIGNES.map(([col, m, P0]) => { const q = chemin(P0); return p(q, 'none', '#ffffff', 23) + p(q, 'none', sombre(col, .2), 17) + p(q, 'none', col, 14.5) + (m === '' ? '' : p(q, 'none', '#ffffff', 4.4, m === 'plein' ? '' : `stroke-dasharray="${m}"`)); }).join('');
+    I += p(`M${px} ${py}H${px + 330}L${px + 120} ${py + ph}H${px}Z`, '#fff', '', 0, 'opacity=".12"'); F += K.rogne(cad, I);
+    for (const [k, L] of LET) { const [i, j] = k.split(',').map(Number); F += ro(X(i), Y(j), 23, '#ffffff', '#23262e', 4); T += t(X(i), Y(j), L, 25, K.ENC, 800); }
+    for (const [n, [i, j]] of Object.entries(DESSINS)) F += K.f('ombreP', rr(X(i) - 35, Y(j) - 35, 70, 70, 14, '#fffdf5', '#23262e', 4)) + K.ico(n, X(i), Y(j), 54, { ombre: false });
+    TRAJETS.forEach(([a, b, n], i) => { const R = va(a, b, n), Q = R.map(([m, l]) => [X(m), Y(l)]); T += rouge(Q.slice(1).map((q, k) => { const w = Q[k], l = Math.hypot(q[0] - w[0], q[1] - w[1]), e = [(q[0] - w[0]) / l, (q[1] - w[1]) / l]; return p(`M${n1(w[0] + e[0] * 30 - e[1] * 17)} ${n1(w[1] + e[1] * 30 + e[0] * 17)}L${n1(q[0] - e[0] * 26 - e[1] * 17)} ${n1(q[1] - e[1] * 26 + e[0] * 17)}`, 'none', K.ROUGE, 4); }).join('') + ro(...Q.at(-1), 28, 'none', K.ROUGE, 6)); });
+    // le banc, un musicien parti boire un café
+    F += K.f('flou7', ov(700, 1226, 190, 9, '#23262e', '', 0, 'opacity=".5"') + ov(262, 1226, 150, 9, '#23262e', '', 0, 'opacity=".5"')) + D.banc(690, 1226, 300, '#b5763a') + K.ico('guitar', 846, 1148, 128, { a: 10 }) + K.ico('newspaper', 612, 1142, 62, { a: -6 }) + K.ico('backpack', 712, 1130, 84) + D.valise(256, 1226, 130, 84, '#a3322b') + D.valise(250, 1142, 94, 50, '#d3a24a') + K.ico('potted-plant', 116, 1170, 120) + K.ico('closed-umbrella', 352, 1180, 96, { a: 12 });
+    return { fond: F + B.fond + P.fond, trait: T + B.trait + P.trait }; },
+  voir: ['Au-dessus de chaque case : le départ, la direction, le nombre d\'arrêts.', 'Le départ ne compte pas : le premier arrêt est la station suivante.', 'Chaque ligne a sa couleur et son motif : en noir et blanc, on la suit aussi.'],
+  solution: 'On ne compte pas la station de départ, et les stations à dessin comptent comme les autres. ' + TRAJETS.map(([, , n, L]) => `${n} arrêts : ${L}`).join('. ') + '.',
+  pouces: ['Trouve les deux dessins de la première case : une même ligne passe par les deux.', 'Pars du château vers la grande roue. La station juste après le château compte 1.', 'Aux croisements, reste sur ta ligne : même couleur, même motif.'] };
