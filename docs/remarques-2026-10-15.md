@@ -17854,3 +17854,63 @@ marge blanche sert aussi à l'impression : une imprimante de bureau ne va pas ju
 
 **Mesuré** : les cent renvois, suivis un par un dans le PDF, mènent à la bonne page ; le nombre de pages est celui que le sommaire
 annonce, sinon la fabrication s'arrête. **Pas mesuré** : rien n'a été imprimé ni relié.
+
+## 274. « Les huit clés de Mamie Jo » : quatre-vingts énigmes, un dessin pour deux livres — 25 décembre
+
+> « donc idéalement, avoir 60 pages, ca pourrait faire 120 énigmes imprimée pas en A4 » ; « j'aimerai vendred un livre 10 euros max »
+>
+> « ok, tu me reprends 80 énigmes pour de 8 à 12 ans, 20 pages de solutions expliqués et tu m'améliores encore plus les graphismes, il
+> faut qu'ils soient magnifiques »
+>
+> « Tu me feras un livre en noir et blanc imprimable pour les profs A4 et imprimable donc plusieurs énigmes sur une page »
+>
+> « Serait il choquant de faire des énigmes par style »
+
+`tools/enigmes/huit/` fait les deux. **Une énigme est une fonction `dessin(K)`** ; la trousse `K` l'habille en noir (contours et gris,
+pour la photocopieuse) ou aux couleurs de son lieu. Corriger une énigme la corrige dans les deux livres.
+
+- `livre-couleur.mjs` : 114 pages de 15,24 × 22,86 cm, une énigme par page, vingt pages de solutions expliquées ; `couverture.mjs` : le
+  plat, la tranche (elle dépend du nombre de pages) et le dos.
+- `livre-nb.mjs` : 45 pages A4 — mode d'emploi, tableau des notions et du matériel, passeport, trois feuilles par lieu, solutions.
+
+**Un style par lieu, et non par énigme** : la cabane est en pastel, le grenier en carnet, la gare de nuit, le cirque en super-héros. Il
+avait choisi les styles 5 et 6 sur onze, puis neuf variations ; changer à chaque page aurait fait un catalogue, changer à chaque lieu
+fait un voyage. Ses règles d'avant tiennent : rien à plier, rien à découper, une seule chose à deviner par page, fractions en colonnes,
+aucune réponse qui dépende d'une couleur, et ce qui se trace se trace sur le papier.
+
+**Mesuré** : le solveur retrouve les quatre-vingts réponses dans les données dessinées. Un lecteur qui n'avait que les images les a
+résolues toutes les quatre-vingts. Ce qu'il a vu et que le solveur ne pouvait pas voir :
+
+- la porte du train, dessinée au bord de trois photos de la file, faisait lire trois premiers ;
+- une pyramide avait son arête cachée exactement derrière celle de devant : on comptait six faces au lieu de sept ;
+- « Les pots de miel » donnait DU MIEL dans son titre ; un seul train avait huit arrêts pour huit cases ;
+- toutes les distances à virgule étaient les bonnes : on rangeait les drapeaux sans calculer.
+
+La fabrication dit elle-même ce qui déborde, et ce qui descendrait sous sept points.
+
+**Pas mesuré** : rien n'a été imprimé ni photocopié, aucun enfant n'a essayé, aucun compas n'a été posé sur le vrai papier. Le gabarit de
+couverture d'Amazon n'a pas été confronté au mien.
+
+## 275. « Le carnet du détective Lapatate » : trente feuilles à étapes, pour rire un peu — 25 décembre
+
+> « fais moi aussi 30 énigmes facon carnet avec plusieurs étapes par feuille d'énigmes et un peu d'humour et pour tous âges »
+
+`tools/enigmes/carnet/` : une feuille A4 par affaire, trois ou quatre étapes collées sur du papier quadrillé, un mot qui ferme
+l'affaire, et une **chute** qu'on ne lit qu'à la page des solutions. `livre.mjs` fait le livre de 44 pages : couverture, « Avant
+d'enquêter », registre des mots trouvés, trente affaires, dix pages de solutions, diplôme.
+
+**Chaque étape sert à la suivante** : le résultat (A, B, un mot) est repris plus loin, et le solveur refait l'enchaînement entier sur les
+données dessinées. Sans cela, trois petits jeux posés sur une page auraient été trois petits jeux.
+
+**Pour tous les âges** veut dire : sur la même feuille, une étape se regarde, une se calcule, une se raisonne. Le détective est une
+pomme de terre qui se trompe, son chat sait tout et ne dit rien ; personne n'est la cible d'une plaisanterie.
+
+**Mesuré** : le solveur retrouve les trente mots. Trois lecteurs qui n'avaient que les images ont résolu les trente feuilles, et ont vu :
+
+- la chaussette seule l'était deux fois, par le motif **et** par la couleur : deux réponses justes, une seule attendue ;
+- « la cheminée A » désignait aussi une cheminée qui portait la lettre A ;
+- une lettre du programme du robot n'avait pas son étoile : on obtenait PATTE au lieu de PATATE ;
+- plusieurs questions finales donnaient leur mot avant la première étape. Elles ont changé.
+
+**Pas mesuré** : rien n'a été imprimé, aucun enfant n'a essayé ; « drôle » est mon avis. L'affaire 30 renvoie aux affaires 1, 10 et 12 :
+photocopiée seule, elle ne se résout pas.

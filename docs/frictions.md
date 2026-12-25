@@ -9865,3 +9865,17 @@ Le message caché d'une énigme a changé (« La réponse que tu veux est… »)
 professeur disait toujours « Écris E, T, H, E ». Rien ne relit les textes à côté des données. Ce qui l'évite : dans `voir`, `solution`
 et `pouces`, **calculer** les lettres et les nombres à partir des données (`CAPSULES[0]`), au lieu de les écrire. Le même jour,
 « la page 9 » d'un lieu désignait autre chose dans un livre qui a ses propres numéros : `enigme()` le corrige pour tous les textes.
+
+## Un module qui attend au plus haut niveau, importé par les pages qu'il importe — 25 décembre
+
+- *Ce que je voulais faire* : un fichier qui se lance à la main (`couleur.mjs`) et qui prête aussi ses fonctions aux pages qu'il dessine.
+- *Ce qui a coûté* : le programme s'arrête sans un mot, code 13, parce que chacun attend l'autre. Deux fois dans la même journée.
+- *Combien de fois* : II
+- *Ce qui manque* : rien à fabriquer — ce qui se lance (et attend) va dans un fichier, ce qui se prête va dans un autre (`page.mjs`, `kit.mjs`).
+
+## Un texte coupé en silence dans un dessin SVG — 25 décembre
+
+- *Ce que je voulais faire* : des coups de pouce et des solutions qui tiennent dans leur place.
+- *Ce qui a coûté* : trois coupures différentes, aucune annoncée. Un `<span>` glissé dans un `<text>` efface la suite de la phrase ; un `foreignObject` trop plein perd sa dernière ligne ; un `<text>` trop long passe sous le numéro de page. On ne les voit qu'en regardant la page.
+- *Combien de fois* : III
+- *Ce qui manque* : c'est fait pour ce livre (`TIENT` dans `livre-couleur.mjs` rapetisse, puis nomme ce qui déborde). À reprendre dans tout nouveau fabricant de pages.

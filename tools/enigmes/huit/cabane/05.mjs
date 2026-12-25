@@ -1,0 +1,11 @@
+// LES OMBRES — comparer des silhouettes. Dans chaque fausse ombre, un seul des trois étages est changé, retourné ou échangé.
+const T = [[['chipmunk', 0], ['teapot', 0], ['mushroom', 0]], [['hedgehog', 0], ['pear', 0], ['snail', 0]], [['bird', 0], ['key', 0], ['snowman-without-snow', 0]]];
+const O = [['R', [['chipmunk', 1], ['teapot', 0], ['mushroom', 0]]], ['L', T[0]], ['N', [['chipmunk', 0], ['teapot', 1], ['mushroom', 0]]], ['O', [['chipmunk', 0], ['teapot', 0], ['chestnut', 0]]],
+  ['E', [['hedgehog', 0], ['red-apple', 0], ['snail', 0]]], ['U', [['hedgehog', 1], ['pear', 0], ['snail', 0]]], ['T', [['hedgehog', 0], ['pear', 0], ['snail', 1]]], ['I', T[1]],
+  ['S', T[2]], ['A', [['bird', 0], ['key', 1], ['snowman-without-snow', 0]]], ['D', [['bird', 1], ['key', 0], ['snowman-without-snow', 0]]], ['C', [['duck', 0], ['key', 0], ['snowman-without-snow', 0]]]];
+const egal = (a, b) => a.every(([n, m], i) => n === b[i][0] && m === b[i][1]);
+export default { nom: 'Les ombres', reponse: 'LIS', etoiles: 1, niveau: 'CE2', maths: ['observer', 'droite et gauche'], h: 588,
+  phrase: 'Quelle pile d’ombres est la même que la pile du cadre ? Entoure sa lettre, dans chaque rangée.', pouce: 'Compare étage par étage : de quel côté regarde l’animal ? Est-ce le même objet ?',
+  verifier: () => T.map((t, i) => { const b = O.slice(4 * i, 4 * i + 4).filter(o => egal(o[1], t)); if (b.length !== 1) throw new Error('rangée ' + i); return b[0][0]; }).join(''), marque: (K, i) => K.num(0, 0, i + 1, 18),
+  dessin: (K) => T.map((t, i) => { const y = i * 198, pil = (P, x, o) => P.map(([n, m], j) => K.ico(n, x, y + 39 + j * 55, 54, { miroir: !!m, ombre: o })).join(''); return K.r(4, y + 4, 142, 184, K.c(['jaune', 'cyan', 'rose'][i]), 16, K.o(3)) + K.num(27, y + 27, i + 1, 18) + pil(t, 80, false) + K.li(160, y + 178, 634, y + 178, 3) + O.slice(4 * i, 4 * i + 4).map(([c, P], j) => pil(P, 200 + j * 122, true) + K.jeton(254 + j * 122, y + 148, c, 21) + (egal(P, t) ? K.entoure(254 + j * 122, y + 148, 28) : '')).join(''); }).join(''),
+  etapes: ['On regarde les trois étages, un par un. Rangée 1 : l’écureuil, la théière et le champignon sont dans le même sens seulement sur l’ombre L.', 'Rangée 2 : l’ombre I est la seule où le hérisson, la poire et l’escargot sont à leur place. Rangée 3 : c’est l’ombre S.'] };

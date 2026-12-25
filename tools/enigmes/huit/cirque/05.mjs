@@ -1,0 +1,31 @@
+// D'UN SEUL TRAIT — les parcours d'une figure : on la trace d'un trait quand deux points au plus reçoivent un nombre impair de chemins.
+// Piège : abandonner une bonne figure (C, R) parce qu'on est parti du mauvais point.
+const pol = (R, n, a0 = -90) => Array.from({ length: n }, (_, i) => [R * Math.cos((a0 + 360 * i / n) * Math.PI / 180), R * Math.sin((a0 + 360 * i / n) * Math.PI / 180)]), S = 78, h3 = Math.sqrt(54 * 54 - 29 * 29);
+/** N : les points ; E : les chemins (deux points, et pour un arc : rayon, grand arc, sens) ; k : l'échelle ; d : le décalage vertical. */
+const FIG = [
+  { c: 'T', k: .74, N: [[-S, -S], [S, -S], [S, S], [-S, S], [0, 0]], E: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 2], [1, 4], [4, 3]] },
+  { c: 'C', k: .64, N: [[-66, -30], [66, -30], [66, 90], [-66, 90], [0, -98], [0, 30]], E: [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [4, 1], [0, 5], [5, 2], [1, 5], [5, 3]], d: 4 },
+  { c: 'O', k: .74, N: [[-S, -S], [0, -S], [S, -S], [-S, 0], [0, 0], [S, 0], [-S, S], [0, S], [S, S]], E: [[0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [7, 8], [0, 3], [3, 6], [1, 4], [4, 7], [2, 5], [5, 8]] },
+  { c: 'R', k: .66, N: pol(94, 5), E: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [0, 2], [2, 4], [4, 1], [1, 3], [3, 0]], d: 8 },
+  { c: 'A', k: .58, N: [[-29, -h3], [-29, h3], [29, -h3], [29, h3]], E: [[0, 1, 54, 1, 0], [1, 0, 54, 0, 0], [0, 2, 54, 0, 1], [2, 3, 54, 0, 1], [3, 1, 54, 0, 1], [1, 0, 54, 0, 1], [2, 3, 54, 1, 1], [3, 2, 54, 0, 1]] },
+  { c: 'E', k: .66, N: [[0, -96], [92, 66], [-92, 66], [46, -15], [0, 66], [-46, -15], [0, 12]], E: [[0, 3], [3, 1], [1, 4], [4, 2], [2, 5], [5, 0], [0, 6], [6, 4], [1, 6], [6, 5], [2, 6], [6, 3]], d: 12 },
+  { c: 'N', k: .64, x: 9, N: [[-70, -88], [0, -88], [70, -88], [0, 0], [-70, 88], [0, 88], [70, 88]], E: [[0, 1], [1, 2], [2, 3], [0, 3], [3, 4], [3, 6], [4, 5], [5, 6], [1, 3], [3, 5]] },
+  { c: 'U', k: .7, N: [[-86, -34], [30, -34], [30, 82], [-86, 82], [-30, -86], [86, -86], [86, 30], [-30, 30]], E: [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [0, 4], [1, 5], [2, 6], [6, 7], [7, 4], [3, 7]] },
+  { c: 'I', k: .66, N: [...pol(90, 6, -60), [0, 0]], E: [...pol(1, 6).map((_, i) => [i, (i + 1) % 6, 90, 0, 1]), ...pol(1, 6).map((_, i) => [i, 6])] },
+  { c: 'S', k: .7, N: [[0, -100], [96, 70], [-96, 70], [48, -15], [0, 70], [-48, -15]], E: [[0, 3], [3, 1], [1, 4], [4, 2], [2, 5], [5, 0], [3, 4], [4, 5], [5, 3]], d: 12 }];
+const impairs = F => { const d = F.N.map(() => 0); for (const [a, b] of F.E) { d[a]++; d[b]++; } return d.flatMap((k, i) => k % 2 ? [i] : []); };
+/** « 1, 3 et 6 » : les numéros des figures dont le nombre de points impairs convient. */
+const liste = ok => FIG.flatMap((F, i) => ok(impairs(F).length) ? [i + 1] : []).join(', ').replace(/, (\d+)$/, ' et $1');
+/** On ESSAIE vraiment : de chaque point, tous les chemins, jusqu'à en trouver un qui emploie chaque trait une seule fois. */
+const trajet = F => { const vu = F.E.map(() => false), va = (n, R) => { if (R.length === F.E.length + 1) return R; for (let i = 0; i < F.E.length; i++) { if (vu[i]) continue; const [a, b] = F.E[i]; if (a !== n && b !== n) continue; vu[i] = true; const w = va(a === n ? b : a, [...R, a === n ? b : a]); vu[i] = false; if (w) return w; } return null; }; for (let n = 0; n < F.N.length; n++) { const w = va(n, [n]); if (w) return w; } return null; };
+const LIG = [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9]], POS = LIG.flatMap((l, r) => l.map((_, i) => ({ x: 640 * (i + .5) / l.length, y: 109 + r * 190, w: 640 / l.length - 16, a: [-1.2, .9, -.7, 1, -.9, .8, -1.1, 1, -.8, 1.2][l[i]] })));
+export default { nom: 'D’un seul trait', reponse: 'CRANS', etoiles: 2, niveau: '6e', maths: ['parcours d’une figure', 'pair, impair'], h: 592,
+  phrase: 'Quelles figures peut-on tracer sans lever le crayon ni repasser sur un trait ? Garde leurs lettres, dans l’ordre des numéros.', pouce: 'Tu peux repasser par un point, pas sur un trait. Change de point de départ avant d’abandonner !',
+  verifier: () => FIG.filter(F => { const w = trajet(F); if (!!w !== (impairs(F).length <= 2)) throw new Error('Euler n’est pas d’accord : ' + F.c); return w; }).map(F => F.c).join(''),
+  dessin: (K) => { const haut = K.suite(16, i => 5 + (i * 7 % 5) * 1.5), pl = i => K.p(`M${i * 40} 590V${haut[i] + 11}L${i * 40 + 20} ${haut[i]}L${i * 40 + 40} ${haut[i] + 11}V590Z`, K.nb ? '#fff' : i % 2 ? '#f0cd98' : '#f7dbb0', K.nb ? 'stroke="#777" stroke-width="2.4" stroke-linejoin="round"' : K.o(2.6));
+    return K.suite(16, pl).join('')
+      + FIG.map((F, i) => { const { x, y, w, a } = POS[i], h = 174, q = i % 9, W = w / 2, w1 = trajet(F), P = ([u, v]) => [K.n1(u * F.k + (F.x || 0)), K.n1(v * F.k - 21 + (F.d || 0))], tr = ([p, q, R, g, s]) => `M${P(F.N[p]).join(' ')}` + (R ? `A${K.n1(R * F.k)} ${K.n1(R * F.k)} 0 ${g} ${s} ${P(F.N[q]).join(' ')}` : `L${P(F.N[q]).join(' ')}`), im = impairs(F);
+        return K.g(x, y, K.r(-W, -h / 2, w, h, '#fff', 3, K.o(3)) + K.ro(W - 9, -h / 2 + 9, 2.6, K.encre, '') + K.ro(-W + 9, h / 2 - 9, 2.6, K.encre, '') + K.ro(W - 9, h / 2 - 9, 2.6, K.encre, '') + F.E.map(e => K.p(tr(e), 'none', K.o(8.5))).join('') + F.E.map(e => K.p(tr(e), 'none', `stroke="${K.nb ? '#fff' : K.ci(q)}" stroke-width="4.2" stroke-linecap="round"`)).join('')
+          + F.N.map(n => K.ro(...P(n), 4.6, K.encre, '')).join('') + K.corr(w1 ? K.ro(...P(F.N[w1[0]]), 11, 'none', K.rouge.replace('"6"', '"4.5"')) : im.map(n => K.ro(...P(F.N[n]), 7.5, K.nb ? '#888' : K.ROUGE, K.o(1.6))).join(''))
+          + K.num(-W + 10, -h / 2 + 12, i + 1, 19, q) + K.jeton(0, h / 2 - 23, F.c, 19, K.sol && w1 ? K.surligne : K.c('creme')) + (w1 ? K.entoure(0, h / 2 - 23, 24, 4.5) : K.corr(K.li(-20, h / 2 - 7, 20, h / 2 - 39, 4))), 1, a); }).join(''); },
+  etapes: ['Compte les traits qui arrivent à chaque point. S’il y a plus de deux points avec un nombre impair de traits, c’est impossible.', `Les figures ${liste(n => n === 2)} ont juste deux points impairs : il faut partir de l’un pour arriver à l’autre. Pour la maison, ce sont les deux coins du bas.`, `Les figures ${liste(n => n === 0)} n’ont aucun point impair : on peut partir de n’importe où.`, `Les figures ${liste(n => n > 2)} ont au moins quatre points impairs : personne n’y arrivera. Il reste ${FIG.filter(F => impairs(F).length < 3).map(F => F.c).join(', ')}.`] };

@@ -1,0 +1,18 @@
+// LE REFLET — la symétrie d'axe vertical sur un quadrillage. Les pièges : le poisson glissé sans être retourné (la translation), un carreau d'écart.
+import { MER, grains } from './outils.mjs';
+const NX = 12, NY = 11, M = NX / 2, P = [[1, 1], [4, 3], [0, 5], [3, 7], [2, 9]], MOT = 'PETIT', im = ([x, y]) => [NX - 1 - x, y], LOIN = P.map(p => M - p[0]);
+const G = {}, pose = (x, y, c) => { if (G[[x, y]]) throw new Error('case prise ' + [x, y]); G[[x, y]] = c; }; P.forEach((p, i) => pose(...im(p), MOT[i]));
+// à la même hauteur : le poisson glissé (x + 6) et le voisin du bon carreau ; puis quelques lettres ailleurs, et trois objets
+P.forEach((p, i) => { pose(p[0] + M, p[1], 'RASOL'[i]); const [x, y] = im(p); pose(x + [1, -1, -1, -1, 1][i], y, 'TUEAN'[i]); }); [[7, 0, 'E'], [10, 0, 'I'], [8, 2, 'N'], [11, 4, 'S'], [7, 4, 'D'], [9, 6, 'I'], [6, 8, 'T'], [10, 8, 'M'], [6, 10, 'U'], [11, 10, 'E']].forEach(q => pose(...q));
+const DECOR = [[9, 4, 'crab'], [7, 6, 'spiral-shell'], [8, 10, 'bucket']];
+/** Le poisson d'un carreau, son numéro sur le ventre. */
+const petit = (K, x, y, n, k = 1) => K.g(x, y, K.p('M11 0L22 -11Q19 0 22 11Z', K.c('orange'), K.o(2.2)) + K.p('M-7 -14Q2 -23 10 -13Z', K.c('orange'), K.o(2.2)) + K.p('M-22 1C-16 -22 11 -23 17 0C11 23 -16 23 -22 1Z', K.c('jaune'), K.o(2.4)) + K.ro(-15, -3, 2.2, K.encre, '') + K.t(0, 1, n, 28, { w: 800 }), k);
+export default { nom: 'Le reflet', reponse: 'PETIT', etoiles: 2, niveau: 'CM1', maths: ['symétrie axiale', 'quadrillage'], h: 600,
+  phrase: 'Le bord de l’eau, en trait épais, est un miroir. Sur quelle lettre tombe le reflet de chaque poisson ?', pouce: 'Compte les carreaux du poisson jusqu’au miroir, puis autant de carreaux après le miroir.',
+  verifier: () => P.map(([x, y], i) => { const c = G[[M + LOIN[i] - 1, y]]; if (!c) throw new Error('reflet vide'); if (DECOR.some(q => G[[q[0], q[1]]])) throw new Error('un objet cache une lettre'); return c; }).join(''), marque: (K, i) => petit(K, 0, 1, i + 1, 1.02),
+  dessin: (K) => { const a = 52, x0 = 8, y0 = 14, X = x => x0 + x * a, Y = y => y0 + y * a;
+    return K.r(x0, y0, M * a, NY * a, MER(K), 0, 'stroke="none"') + K.r(x0 + M * a, y0, M * a, NY * a, K.c('sable'), 0, 'stroke="none"') + grains(K, X(M) + 8, y0 + 4, M * a - 12, NY * a - 8, 90, 3) + K.suite(NY, y => K.suite(M, x => (x * 2 + y * 3) % 4 === 0 && !P.some(p => p[0] === x && p[1] === y) ? K.p(`M${X(x) + 12} ${Y(y) + 25}q7 8 14 0q7 8 14 0`, 'none', K.o(1.8, 'opacity=".7"')) : '').join('')).join('')
+      + K.suite(NX + 1, i => K.li(X(i), y0, X(i), Y(NY), 1.6, 'opacity=".6"')).join('') + K.suite(NY + 1, i => K.li(x0, Y(i), X(NX), Y(i), 1.6, 'opacity=".6"')).join('') + K.r(x0, y0, NX * a, NY * a, 'none', 0, K.o(3.4)) + DECOR.map(([x, y, n]) => K.ico(n, X(x + .5), Y(y + .5), 46)).join('')
+      + K.corr(P.map(([x, y]) => K.p(`M${X(x) + 54} ${Y(y + .5)}H${X(NX - 1 - x) - 1}`, 'none', K.rouge.replace('width="6"', 'width="4"') + ' stroke-dasharray="10 9"') + K.r(X(NX - 1 - x), Y(y), a, a, K.surligne, 0, K.o(3))).join(''))
+      + K.li(X(M), y0 - 10, X(M), Y(NY) + 10, 9) + Object.entries(G).map(([k, c]) => { const [x, y] = k.split(',').map(Number); return K.ro(X(x + .5), Y(y + .5), 21, '#fff', K.o(1.8)) + K.t(X(x + .5), Y(y + .5) + 1, c, 32, { w: 800 }); }).join('') + P.map(([x, y], i) => petit(K, X(x + .5), Y(y + .5), i + 1, 1.12)).join(''); },
+  etapes: [`Le poisson 1 est à ${LOIN[0]} carreaux du miroir. Son reflet est sur la même ligne, à ${LOIN[0]} carreaux de l’autre côté : c’est P.`, `Le poisson 2 est à ${LOIN[1]} carreaux du miroir (E), le 3 à ${LOIN[2]} carreaux (T), le 4 à ${LOIN[3]} carreaux (I) et le 5 à ${LOIN[4]} carreaux (T).`, 'Le reflet d’un poisson proche du bord est proche du bord, lui aussi.'] };

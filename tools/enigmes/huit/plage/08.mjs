@@ -1,0 +1,19 @@
+// LE CARRÉ DES COQUILLAGES — la logique d'un sudoku 4 × 4 : ce qui manque dans une ligne, une colonne, un carré. Le piège : oublier le carré épais.
+import { MER, cabine, coquille, crete, grains, mouette } from './outils.mjs';
+const DON = [[0, 0, 3, 4], [3, 0, 2, 0], [2, 0, 0, 0], [0, 0, 0, 0]], CHER = [[1, 2], [3, 2]], LETTRE = [null, 'E', 'O', 'T', 'R'], LEG = [4, 1, 2, 3];
+const libre = (g, x, y, v) => !g.some((l, Y) => l.some((w, X) => w === v && (X !== x || Y !== y) && (X === x || Y === y || (X >> 1 === x >> 1 && Y >> 1 === y >> 1))));
+const toutes = (g) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (!g[y][x]) return [1, 2, 3, 4].filter(v => libre(g, x, y, v)).flatMap(v => toutes(g.map((l, Y) => l.map((w, X) => X === x && Y === y ? v : w)))); return [g]; };
+const SOL = toutes(DON);
+export default { nom: 'Le carré des coquillages', reponse: 'ET', etoiles: 2, niveau: 'CM1', maths: ['logique', 'sudoku'], h: 584,
+  phrase: 'Chaque ligne, chaque colonne et chaque carré au trait épais a les quatre dessins. Lesquels vont en 1 et en 2 ?', pouce: 'Commence par la première ligne : il n’y manque que deux dessins.',
+  verifier: () => { if (SOL.length !== 1) throw new Error(SOL.length + ' solutions'); return CHER.map(([x, y]) => LETTRE[SOL[0][y][x]]).join(''); }, marque: (K, i) => K.num(0, 0, i + 1, 18),
+  dessin: (K) => { const a = 98, x0 = 24, y0 = 166, objet = (v, x, y, z) => v === 2 ? coquille(K, x, y - z * .04, z * .44) : K.ico([null, 'spiral-shell', null, 'star', 'crab'][v], x, y, z);
+    return K.r(0, 0, 640, 584, K.c('sable'), 0, K.o(3)) + K.p(crete(0, 640, 98, 12, 10) + 'V0H0Z', K.nb ? '#fff' : '#eef8fc', K.o(3)) + K.p(`${crete(0, 640, 98, 12, 10)}V58H0Z`, MER(K), K.o(2.4)) + K.p(crete(0, 640, 78, 12, 7), 'none', K.o(1.8)) + K.ico('sailboat', 330, 52, 54) + mouette(K, 400, 24, .7) + mouette(K, 440, 38, .5) + K.ico('sun', 598, 34, 50) + K.ico('kite', 262, 34, 56)
+      + grains(K, 6, 122, 628, 456, 110, 6) + cabine(K, 56, 128, 66, 70, 'rouge') + cabine(K, 138, 128, 66, 70, 'bleu')
+      // le bac à sable : quatre planches autour du carré
+      + K.r(x0 - 18, y0 - 18, 4 * a + 36, 4 * a + 36, K.c('bois'), 2, K.o(3.4)) + [[-18, -18, 0, 0], [4 * a + 18, -18, 4 * a, 0], [-18, 4 * a + 18, 0, 4 * a], [4 * a + 18, 4 * a + 18, 4 * a, 4 * a]].map(([u, v, U, V]) => K.li(x0 + u, y0 + v, x0 + U, y0 + V, 2.4)).join('') + K.r(x0, y0, 4 * a, 4 * a, K.nb ? '#fff' : '#fff4d6', 0, K.o(5))
+      + K.suite(3, i => K.li(x0 + a * (i + 1), y0, x0 + a * (i + 1), y0 + 4 * a, i === 1 ? 7 : 2.2) + K.li(x0, y0 + a * (i + 1), x0 + 4 * a, y0 + a * (i + 1), i === 1 ? 7 : 2.2)).join('')
+      + CHER.map(([x, y]) => K.r(x0 + x * a + 8, y0 + y * a + 8, a - 16, a - 16, K.sol ? K.surligne : '#fff', 8, K.o(2.6, 'stroke-dasharray="8 7"'))).join('') + SOL[0].map((l, y) => l.map((v, x) => { const X = x0 + (x + .5) * a, Y = y0 + (y + .5) * a; return DON[y][x] ? objet(v, X, Y, 72) : K.corr(CHER.some(c => c[0] === x && c[1] === y) ? objet(v, X + 9, Y + 7, 60) : objet(v, X, Y, 48)); }).join('')).join('') + CHER.map(([x, y], i) => K.num(x0 + x * a + 24, y0 + y * a + 24, i + 1, 18)).join('')
+      // la serviette de la légende
+      + K.suite(12, i => K.li(466 + i * 13.4, 148, 466 + i * 13.4, 584 - 10 - 2, 2)).join('') + K.r(458, 158, 164, 406, K.nb ? '#fff' : '#d9eef7', 4, K.o(3.2)) + [170, 552].map(y => K.li(458, y, 622, y, 2)).join('') + LEG.map((v, i) => { const y = 214 + i * 98; return objet(v, 508, y, 72) + K.t(556, y, '=', 32, { w: 600 }) + K.jeton(592, y, LETTRE[v], 23); }).join(''); },
+  etapes: ['Première ligne : il manque la spirale et la coquille. La coquille est interdite dans la première colonne (elle y est déjà) : elle va en deuxième.', 'On complète la ligne 2, puis la dernière colonne : elle a déjà le crabe et la spirale, et la ligne a déjà la coquille. En 2, c’est l’étoile : T.', 'En 1, il ne reste que la spirale : E.'] };

@@ -1,0 +1,41 @@
+# Le carnet du détective Lapatate : trente affaires (presque) sérieuses
+
+Rémy, 25 décembre : « fais moi aussi 30 énigmes facon carnet avec plusieurs étapes par feuille d'énigmes et un peu d'humour et pour tous âges ».
+
+Le détective Lapatate est une pomme de terre à loupe, sûr de lui, qui se trompe souvent. Cornichon, son chat vert, sait presque toujours la vérité et
+ne dit rien. Le livre se joue en famille : sur chaque feuille, une étape pour les petits (regarder, compter, suivre), une étape qui fait calculer, une
+qui fait raisonner. Trois ou quatre étapes par feuille, et **chacune sert à la suite** : le résultat d'une étape (A, B, un mot, un dessin) est
+nécessaire plus loin. Le mot final classe l'affaire ; la **chute** (une ou deux phrases drôles) se lit à la page des solutions.
+
+Pour chaque affaire : le mot final, la chute, puis des idées d'étapes. Les idées se remplacent librement ; le mot, la chute et l'enchaînement restent.
+
+1. **La chaussette orpheline** — PIED. Fait : c'est le modèle.
+2. **Le gâteau évaporé** — MIROIR. Chute : « Le coupable avait de la crème sur la moustache. Lapatate l'a reconnu tout de suite, dans le miroir. » Étapes : l'emploi du temps des quatre suspects (qui était seul à l'heure du goûter ?) ; des traces de pas (pointures à comparer) ; les miettes à compter par paquets ; un message à lire à l'envers, comme dans un miroir.
+3. **Le mot de passe de Mamie** — BISOU. Chute : « Elle l'avait écrit sur un papier, collé sur l'écran. » Étapes : un post-it avec cinq conditions (le mot a cinq lettres, commence comme…), un clavier de téléphone (touches 2 à 9 à lettres), un calendrier familial où lire deux nombres.
+4. **La télécommande en fuite** — FRIGO. Chute : « Elle était à côté du beurre. Personne ne veut en parler. » Étapes : le plan de la maison et un trajet « 3 pas nord, 2 est » ; les ronds de chaise sur le tapis (compter) ; les boutons de la télécommande comme code.
+5. **Le chat qui savait compter** — SIESTE. Chute : « Cornichon miaule deux fois pour dire oui, deux fois pour dire non, et zéro fois quand il dort. Il dort. » Étapes : des miaulements en suite logique, des croquettes à partager, une horloge de chat (12 siestes par jour).
+6. **Le fantôme du grenier** — RIDEAU. Chute : « Lapatate a passé la nuit à lui poser des questions. Le rideau n'a rien avoué. » Étapes : des ombres à reconnaître ; les bruits (toc, hou, crac) notés comme un code ; un labyrinthe de toiles d'araignée.
+7. **Le trésor du voisin** — NAIN. Chute : « C'était un nain de jardin. Il est très bien payé pour garder le secret. » Étapes : une carte au trésor de jardin avec échelle en pas ; des indices de position (à égale distance du puits et du pommier) ; un message effacé par la pluie.
+8. **Le réveil qui boude** — DIMANCHE. Chute : « Il n'a pas sonné parce qu'on était dimanche. Lapatate a réveillé tout l'immeuble pour l'annoncer. » Étapes : des horloges vues dans un miroir ; un calendrier déchiré ; une suite de sonneries.
+9. **La recette illisible** — CREPE. Chute : « La première colle à la poêle, la deuxième au plafond. C'est normal. » Étapes : des quantités pour 4 personnes à passer à 6 ; des œufs cachés ; des taches de confiture sur une opération.
+10. **Le perroquet témoin** — ECHO. Chute : « Il répétait tout ce que disait Lapatate. L'interrogatoire a duré trois heures. » Étapes : phrases à écouter (une lettre sur deux, premier mot de chaque phrase) ; un vrai ou faux ; un code par couleurs de plumes DIT PAR LEUR MOTIF.
+11. **Le grand prix des escargots** — SALADE. Chute : « L'arrivée était une salade. Personne n'a jamais fini la course. » Étapes : vitesses et distances toutes simples ; podium par indices logiques ; un parcours en spirale.
+12. **Le cadenas oublié** — OUVERT. Chute : « Il a cherché la combinaison une semaine. Le cadenas n'était pas fermé. » Étapes : trois essais avec indices (un chiffre bien placé…) ; une somme de dés ; une roue à lettres.
+13. **Le musée à l'envers** — PLAFOND. Chute : « Les tableaux étaient à l'endroit. C'est Lapatate qui faisait le poirier. » Étapes : trois différences entre deux tableaux ; des cadres à tourner ; une symétrie ; un prix en chiffres romains.
+14. **La météo de Tonton Moulu** — PARAPLUIE. Chute : « Il annonce la pluie tous les jours. Il a raison trente fois par an. Il en est très fier. » Étapes : un thermomètre et des relevés ; un graphique de la semaine ; un code de nuages.
+15. **Le père Noël en juillet** — SANDALE. Chute : « Il repérait les cheminées. En short. » Étapes : une liste de cadeaux et des poids ; un calcul de jours jusqu'à Noël (tableau donné) ; des traîneaux à l'ombre.
+16. **L'ascenseur farceur** — ESCALIER. Chute : « Il monte quand on descend et descend quand on monte. Prenez l'escalier. » Étapes : des trajets +3, −5 depuis un étage ; un panneau de boutons ; un immeuble de fenêtres à remplir par indices (qui habite où ?).
+17. **Le poisson rouge suspect** — BOCAL. Chute : « Alibi parfait : il n'a pas quitté son bocal. Il a pourtant l'air coupable. » Étapes : remplir et vider des récipients ; des bulles à compter ; un alibi à vérifier sur un emploi du temps.
+18. **Le robot cuisinier** — PATATE. Chute : « Il a proposé une purée. Lapatate a quitté la pièce. » Étapes : un programme à exécuter pas à pas (si, tant que, tout simples) ; un tapis roulant d'ingrédients ; un code binaire de légumes.
+19. **La lettre sans timbre** — FACTEUR. Chute : « C'était une lettre du facteur au facteur : il aime recevoir du courrier. » Étapes : une adresse en rébus dessiné ; des timbres dont la somme fait 1,20 € ; une tournée la plus courte.
+20. **Le crocodile chez le dentiste** — BROSSE. Chute : « Soixante-quatre dents, une seule brosse. Il est en retard partout. » Étapes : un schéma de dents numérotées (une dent sur trois) ; un temps de brossage ; un rendez-vous dans un agenda.
+21. **L'extraterrestre du jardin** — PASSOIRE. Chute : « C'était le voisin, avec une passoire sur la tête. Il s'entraîne. » Étapes : un alphabet inconnu avec un exemple ; une soucoupe à dessiner en reliant des points donnés par coordonnées ; des chiffres extraterrestres (base 5 toute simple, exemples donnés).
+22. **Le karaoké de la ferme** — COQ. Chute : « Il a gagné, à cinq heures du matin, contre personne. » Étapes : les notes du jury (moyenne ou total) ; un ordre de passage ; une portée avec une clé lettre-note donnée.
+23. **La banque des câlins** — DOUDOU. Chute : « Lapatate a demandé un prêt. Il rembourse par petits bisous. » Étapes : un relevé de compte de câlins (+, −) ; un code de coffre ; des doudous à classer.
+24. **Le train en retard** — VACHE. Chute : « Elle regardait passer les trains. Le train s'est arrêté pour la regarder aussi. » Étapes : des horaires et des durées ; des wagons à remettre en ordre ; un plan de voies.
+25. **La momie frileuse** — ECHARPE. Chute : « Quatre mille ans qu'elle cherche le bout. » Étapes : une bande de hiéroglyphes avec légende ; la longueur d'une bandelette ; un labyrinthe de pyramide.
+26. **Le régime du dragon** — PIMENT. Chute : « Il a arrêté. La forêt le remercie. » Étapes : des calories-flammes à additionner ; un menu à composer sous un total ; des écailles à motif à continuer.
+27. **La photo de classe** — GRIMACE. Chute : « Vingt-trois élèves, vingt-trois grimaces. Le photographe a changé de métier. » Étapes : qui est à côté de qui (logique, trois rangs) ; compter ceux qui…; un code de places.
+28. **Le pirate qui avait le mal de mer** — CANARD. Chute : « Le bateau était dans la baignoire. Le canard était capitaine. » Étapes : une rose des vents ; des nœuds de corde à suivre ; un partage de pièces.
+29. **Le dernier biscuit** — MIETTE. Chute : « Lapatate et Cornichon l'ont partagé en deux. Il reste une miette, sous scellés. » Étapes : le jeu des bâtonnets (celui qui prend le dernier) ; une fraction du paquet ; des traces de doigts.
+30. **La dernière affaire** — TOI. Chute : « Qui a résolu les vingt-neuf autres ? Le détective cherchait encore ses lunettes. Bravo. » Étapes : trois retours en arrière : la lettre n d'un mot trouvé à l'affaire k (choisir trois affaires dans le livre : 1 PIED, 10 ECHO, 17 BOCAL… et dire à celui qui ne les a pas faites où retourner), plus deux vraies étapes nouvelles.

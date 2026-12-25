@@ -1,0 +1,20 @@
+// LES ENCLOS — ranger des figures par périmètre, compté sur le quadrillage. Le piège : compter les carreaux du dedans, qui donnent un autre ordre.
+import { chapiteau, doux } from './outils.mjs';
+const C = 32, Y0 = 8, NX = 20, NY = 18;
+const ENC = [
+  { c: 'O', o: [1, 1], P: [[2, 0], [4, 0], [4, 2], [6, 2], [6, 4], [4, 4], [4, 6], [2, 6], [2, 4], [0, 4], [0, 2], [2, 2]], ani: ['giraffe', 3, 2.95, 62], j: [3, 5], k: [1, 3] },
+  { c: 'N', o: [12, 1], P: [[0, 0], [2, 0], [2, 2], [5, 2], [5, 0], [7, 0], [7, 4], [0, 4]], ani: ['horse', 3.5, 3.02, 56], j: [6, 1], k: [1, 1] },
+  { c: 'U', o: [8, 7], P: [[0, 0], [3, 0], [3, 1], [4, 1], [4, 5], [0, 5]], ani: ['camel', 2, 2, 82], j: [1, 4.05], k: [2.8, 4.05] },
+  { c: 'D', o: [14, 7], P: [[0, 0], [4, 0], [4, 4], [0, 4]], ani: ['tiger', 2, 1.3, 80], j: [1, 3], k: [2.8, 3] },
+  { c: 'L', o: [1, 9], P: [[0, 0], [6, 0], [6, 4], [0, 4]], ani: ['elephant', 2.1, 2, 100], j: [5, 1], k: [5, 2.8] },
+  { c: 'I', o: [11, 13], P: [[0, 0], [4, 0], [4, 2], [7, 2], [7, 4], [2, 4], [2, 2], [0, 2]], ani: ['seal', 3.5, 2.98, 60], j: [6, 3], k: [1, 1] }];
+const cotes = P => P.map((a, i) => [a, P[(i + 1) % P.length]]), tour = P => cotes(P).reduce((s, [a, b]) => s + Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]), 0), aire = P => Math.abs(cotes(P).reduce((s, [a, b]) => s + a[0] * b[1] - a[1] * b[0], 0)) / 2, range = f => [...ENC].sort((a, b) => f(a.P) - f(b.P));
+export default { nom: 'Les enclos', reponse: 'DU LION', etoiles: 2, niveau: '6e', maths: ['périmètre', 'périmètre et aire'], h: 592,
+  phrase: 'Compte les côtés de carreau tout autour de chaque enclos. Range les lettres, de la barrière la plus courte à la plus longue.', pouce: 'Entre deux poteaux, il y a un côté de carreau. Pars d’un coin et fais le tour complet.',
+  verifier: () => { const T = ENC.map(e => tour(e.P)); if (new Set(T).size < 6) throw new Error('deux barrières égales'); const m = range(tour).map(e => e.c).join(''); if (range(aire).map(e => e.c).join('') === m) throw new Error('l’aire donne le même mot'); return m; },
+  marque: (K, i) => { const n = i + 1, l = 8; return K.p(`M${-n * l / 2} 8h${n * l}M${-n * l / 2} -2h${n * l}`, 'none', K.o(3)) + K.suite(n + 1, k => K.li((k - n / 2) * l, -10, (k - n / 2) * l, 15, 3)).join(''); },
+  dessin: (K) => { const X = (e, x) => (e.o[0] + x) * C, Y = (e, y) => Y0 + (e.o[1] + y) * C, herbe = (x, y) => K.p(`M${x - 9} ${y}q-1 -8 -5 -11M${x} ${y}q0 -9 1 -15M${x + 8} ${y}q1 -7 6 -10`, 'none', doux(K, 2.2, '#5f9e4a'));
+    return K.r(0, Y0, NX * C, NY * C, K.nb ? '#fff' : '#d9f0c4', 6, K.o(3.4)) + K.p(K.suite(NX - 1, i => `M${(i + 1) * C} ${Y0}v${NY * C}`).join('') + K.suite(NY - 1, j => `M0 ${Y0 + (j + 1) * C}h${NX * C}`).join(''), 'none', `stroke="${K.nb ? '#b5b5b5' : '#a9cf8a'}" stroke-width="1.4"`) + chapiteau(K, 304, 176, 118, 142) + chapiteau(K, 178, 572, 190, 118, 8) + [[40, 560], [320, 566], [610, 420], [24, 266], [420, 216], [612, 216], [230, 246], [330, 500]].map(q => herbe(...q)).join('')
+      + ENC.map(e => { const Q = e.P.map(([x, y]) => [X(e, x), Y(e, y)]), N = cotes(e.P).flatMap(([a, b]) => { const n = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]); return K.suite(n, k => [X(e, a[0] + (b[0] - a[0]) * k / n), Y(e, a[1] + (b[1] - a[1]) * k / n)]); });
+        return K.poly(Q, K.c('sable'), K.o(9)) + K.poly(Q, 'none', `stroke="${K.nb ? '#fff' : K.c('bois')}" stroke-width="3.6"`) + N.map(([x, y]) => K.ro(x, y, 5.6, K.nb ? '#fff' : K.c('jaune'), K.o(2.6))).join('') + K.ico(e.ani[0], X(e, e.ani[1]), Y(e, e.ani[2]), e.ani[3]) + K.jeton(X(e, e.j[0]), Y(e, e.j[1]), e.c, 21) + K.corr(K.t(X(e, e.k[0]), Y(e, e.k[1]), tour(e.P), 30, { w: 800, f: K.ROUGE })); }).join(''); },
+  etapes: ['On compte les côtés de carreau le long de la barrière, jamais les carreaux du dedans. L’enclos du tigre est un carré : 4 + 4 + 4 + 4 = 16.', `Les six tours, du plus court au plus long : ${range(tour).map(e => `${e.c} ${tour(e.P)}`).join(', ')}.`, `Attention au piège : ${['L', 'O'].map(c => ENC.find(e => e.c === c)).map(e => `l’enclos ${e.c} a ${aire(e.P)} carreaux dedans et un tour de ${tour(e.P)}`).join(', ')}.`] };

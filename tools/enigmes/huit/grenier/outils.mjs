@@ -1,0 +1,20 @@
+// LES OBJETS DU GRENIER — ce que plusieurs pages emploient : le bois et ses veines, la poutre, la toile d'araignée, le tableau à deux rangs.
+import { n1, suite, alea } from '../kit.mjs';
+/** Un trait léger, pour les veines et les ombres : gris sur la photocopie, brun en couleurs. Il ne porte jamais d'information. */
+export const fin = (K, d, e = 2, q = '') => `<path d="${d}" fill="none" stroke="${K.nb ? '#9a9a9a' : '#7a4a24'}" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round" ${K.nb ? '' : 'opacity=".55"'} ${q}/>`;
+/** Les veines d'une planche couchée : des fils qui ondulent, un nœud de temps en temps. */
+export const veines = (K, x, y, w, h, g = 1, noeud = true) => { const r = alea(g), n = Math.max(1, Math.round(h / 15)); let d = ''; for (let i = 0; i < n; i++) { const Y = y + h * (i + .5) / n + r(-2, 2), a = x + r(6, w * .3), l = r(w * .25, w * .55); d += `M${n1(a)} ${n1(Y)}q${n1(l / 4)} ${n1(r(-4, 4))} ${n1(l / 2)} 0t${n1(Math.min(l / 2, x + w - 6 - a - l / 2))} 0`; }
+  if (noeud && w > 130) { const X = x + w * r(.62, .9), Y = y + h / 2; d += `M${n1(X - 9)} ${n1(Y)}a9 5 0 1 0 18 0a9 5 0 1 0 -18 0M${n1(X - 4)} ${n1(Y)}h8`; } return fin(K, d, 1.8); };
+/** Une planche couchée, ses veines, ses deux clous. */
+export const planche = (K, x, y, w, h, g = 1, f = 'bois', o = {}) => K.r(x, y, w, h, K.c(f), o.rx ?? 4, K.o(o.e || 3)) + veines(K, x + 12, y + 3, w - 24, h - 6, g, o.noeud ?? true) + (o.clous === false ? '' : [x + 11, x + w - 11].map(X => K.ro(X, y + h / 2, 2.6, K.encre, '')).join(''));
+/** Une toile d'araignée dans un coin : sx, sy valent 1 ou −1 selon le coin ; elle pend de (x, y) vers l'intérieur. */
+export const toile = (K, x, y, r, sx = 1, sy = 1, araignee = true) => { const A = [0, 24, 46, 68, 90].map(a => a * Math.PI / 180), P = (a, q) => [x + sx * q * Math.cos(a), y + sy * q * Math.sin(a)]; let d = A.map((a, i) => { const [X, Y] = P(a, r * [1, .93, 1.02, .9, 1][i]); return `M${x} ${y}L${n1(X)} ${n1(Y)}`; }).join('');
+  for (const q of [.34, .58, .82]) for (let i = 0; i < 4; i++) { const [a, b] = P(A[i], r * q), [c, e] = P(A[i + 1], r * q), [m, n] = P((A[i] + A[i + 1]) / 2, r * q * .84); d += `M${n1(a)} ${n1(b)}Q${n1(m)} ${n1(n)} ${n1(c)} ${n1(e)}`; }
+  const X = x + sx * r * .62, Y = y + sy * r * 1.12; return K.p(d, 'none', K.o(1.8)) + (araignee ? K.li(X, y + sy * r * .55, X, Y - 9, 1.8) + suite(3, i => K.p(`M${n1(X - 6)} ${n1(Y - 3 + i * 4)}q-7 ${-6 + i * 4} -11 ${2 + i * 3}M${n1(X + 6)} ${n1(Y - 3 + i * 4)}q7 ${-6 + i * 4} 11 ${2 + i * 3}`, 'none', K.o(2))).join('') + K.ro(X, Y, 8, K.encre, '') + K.ro(X - 3, Y + 1, 1.6, '#fff', '') + K.ro(X + 3, Y + 1, 1.6, '#fff', '') : ''); };
+/** Une corde ou un fil tendu qui pend un peu entre deux clous. */
+export const ficelle = (K, x, y, X, Y, creux = 14, e = 3) => K.p(`M${n1(x)} ${n1(y)}Q${n1((x + X) / 2)} ${n1((y + Y) / 2 + creux * 2)} ${n1(X)} ${n1(Y)}`, 'none', K.o(e)) + K.ro(x, y, 4, K.encre, '') + K.ro(X, Y, 4, K.encre, '');
+/** La largeur des lettres d'Outfit (graisse 500, sans crénage), mesurée dans le navigateur : pour poser un mot, et cercler UNE de ses lettres. */
+const LG = { a: .58, b: .58, c: .49, d: .58, e: .53, f: .4, g: .58, h: .55, i: .23, j: .24, k: .51, l: .23, m: .86, n: .55, o: .56, p: .58, q: .58, r: .43, s: .43, t: .38, u: .52, v: .51, w: .75, x: .51, y: .52, z: .45, à: .58, é: .53, è: .53, J: .49, M: .84, O: .79, P: .6, U: .69, '.': .29, ',': .28 };
+export const long = (m, z) => [...m].reduce((a, c) => { if (LG[c] === undefined) throw new Error('largeur de ' + c); return a + LG[c] * z; }, 0);
+/** Une ligne écrite mot à mot, sans ligature (deux t collés ne se comptent pas) ; rend le dessin et le milieu de chaque lettre. */
+export const ecrit = (K, x, y, s, z, blanc = .4) => { const L = []; let X = x; const d = s.split(' ').map(m => { const t = K.t(X, y, m, z, { a: 'start', w: 500, i: true }).replace('<text ', '<text style="font-kerning:none;font-variant-ligatures:none" '); L.push([...m].map((c, k) => X + long(m.slice(0, k), z) + LG[c] * z / 2)); X += long(m, z) + blanc * z; return t; }).join(''); return { d, L }; };

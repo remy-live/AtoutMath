@@ -1,0 +1,21 @@
+// LES PLACES — quatre sièges par rang, seuls les huit premiers sont numérotés : la table de 4 évite de tout compter. Pièges : un rang ou un siège d'écart.
+import { melange } from '../kit.mjs'; import { arbre, doux, sapin, seme, voies } from './outils.mjs';
+const PL = [[14, 'L'], [23, 'A'], [32, 'L'], [37, 'E'], [45, 'T'], [50, 'T'], [55, 'R'], [28, 'E']], RG = 14, N = 4 * RG, VUS = 8;
+// les autres lettres : jamais celle qu'on cherche à un siège ou à un ou deux rangs d'écart, sinon l'erreur ne se verrait pas
+const LET = (() => { for (let g = 1; g < 4000; g++) { const m = melange([...'ABCDEGILMNOPRSTUVABDEILMNOPRSTU', ...'ACEILNORSTUPMGVD'], g), L = {}; PL.forEach(([n, l]) => L[n] = l); let k = 0; for (let n = VUS + 1; n <= N; n++) L[n] ??= m[k++]; if (PL.every(([n, l]) => [1, -1, 4, -4, 8, -8].every(d => L[n + d] !== l))) return L; } throw new Error('pas de wagon'); })();
+const COL = [208.5, 267.5, 366.5, 425.5], Y = r => 41 + r * 39.6, siege = n => [COL[(n - 1) % 4], Y(Math.floor((n - 1) / 4))];
+export default { nom: 'Les places', reponse: 'LA LETTRE', etoiles: 2, niveau: 'CM2', maths: ['multiples de 4', 'division avec un reste'], h: 592,
+  phrase: 'Les numéros des places continuent, rang par rang, jusqu’au bout du wagon. Quelle lettre est sur chaque place demandée ?', pouce: 'Le dernier siège de chaque rang est dans la table de 4. Écris 12, 16, 20…',
+  verifier: () => { const S = Array.from({ length: N }, (_, i) => ({ q: siege(i + 1), l: LET[i + 1] })).sort((a, b) => a.q[1] - b.q[1] || a.q[0] - b.q[0]), s = PL.map(([n]) => S[n - 1].l).join(''); return s.slice(0, 2) + ' ' + s.slice(2); },
+  marque: (K, i) => K.p('M-27 -15H27V-5a6 6 0 0 0 0 12V17H-27V7a6 6 0 0 0 0 -12Z', K.c('jaune'), K.o(2.6)) + K.t(0, 2, PL[i][0], 26, { w: 800 }),
+  dessin: (K) => { const s1 = (n) => { const [x, y] = siege(n), r = PL.findIndex(p => p[0] === n), f = n <= VUS ? K.c('gris') : K.sol && r >= 0 ? K.surligne : K.nb ? '#fff' : K.c('creme'); return K.r(x - 25, y - 17, 50, 34, f, 8, K.o(2.6)) + K.p(`M${x - 25} ${y + 9}q-4 0 -4 -4v-12q0 -4 4 -4M${x + 25} ${y + 9}q4 0 4 -4v-12q0 -4 -4 -4`, 'none', K.o(2.2)) + (n <= VUS ? K.t(x, y + 1, n, 25, { w: 700 }) : K.t(x, y + 1, LET[n], 25, { w: 800 })) + (r >= 0 ? K.corr(K.r(x - 43, y - 27, 33, 24, K.encre, 7, 'stroke="none"') + K.t(x - 26.5, y - 14, n, 22, { w: 800, f: '#fff' })) : ''); };
+    const bord = K.nb ? '#fff' : K.c('sable');
+    return K.r(0, 0, 640, 592, bord, 6, K.o(3)) + K.p('M480 2H634q4 0 4 4V586q0 4 -4 4H480Z', K.nb ? '#fff' : K.c('herbe'), 'stroke="none"')
+      // le quai et sa bande de sécurité, les voyageurs qui attendent
+      + K.li(146, 2, 146, 590, 3) + K.p(K.suite(24, i => `M137 ${12 + i * 24.6}v9`).join(''), 'none', doux(K, 6)) + K.p([110, 226, 342, 458].map(y => `M2 ${y}H124`).join(''), 'none', doux(K, 1.8)) + [['luggage', 104, 82, 44], ['cat', 52, 66, 84], ['dog', 58, 182, 88], ['rabbit', 62, 300, 84], ['backpack', 108, 318, 42], ['teddy-bear', 54, 414, 78], ['luggage', 106, 430, 44], ['duck', 60, 530, 82]].map(([n, x, y, z]) => K.ico(n, x, y, z)).join('')
+      // l'autre voie et le bord des champs
+      + voies(K, ['M548 2V590'], 22, 14, 'butt') + seme(K, 582, 20, 46, 560, 34, 5) + sapin(K, 606, 96, 1) + arbre(K, 604, 210, .9) + sapin(K, 604, 336, .95) + sapin(K, 614, 446, .8) + arbre(K, 604, 560, .9)
+      // le wagon sans son toit : deux murs, les fenêtres, le passage au milieu
+      + K.p('M176 20Q176 5 191 5H443Q458 5 458 20V572Q458 587 443 587H191Q176 587 176 572Z', K.nb ? '#fff' : K.c('ciel'), K.o(7)) + K.r(303, 9, 28, 574, K.nb ? '#f0f0f0' : K.c('rouge'), 0, 'stroke="none"') + K.p('M303 9V583M331 9V583', 'none', doux(K, 2)) + [176, 458].map(x => K.p(K.suite(RG, i => `M${x} ${K.n1(Y(i) - 11)}v22`).join(''), 'none', `stroke="#fff" stroke-width="3" stroke-linecap="butt"`)).join('')
+      + K.suite(N, i => s1(i + 1)).join('') + K.corr(K.suite(RG - 2, i => K.t(496, Y(i + 2) + 1, 4 * (i + 3), 24, { w: 800, f: K.ROUGE, halo: true })).join('')); },
+  etapes: ['Quatre places par rang : les derniers sièges portent 4, 8, 12, 16, 20… On les écrit au bout des rangs.', 'Place 14 : le rang d’avant finit par 12. 13, 14 : c’est le deuxième siège du quatrième rang, L.', `De la même façon : ${PL.slice(1).map(([n, l]) => `${n}, ${l}`).join(' ; ')}. Une place dans la table de 4, comme 32 ou 28, est au bout du rang.`] };

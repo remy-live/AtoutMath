@@ -1,0 +1,23 @@
+// LES ACCESSOIRES DE LA FERME — ce que plusieurs pages dessinent : traits doux, herbe, paille, planches, barrières, étiquettes, bulles.
+/** Un trait de décor : gris sur la photocopie, brun en couleurs. Il ne concurrence jamais ce qu'il faut lire. */
+export const doux = (K, e = 2, c = '#b07a3c') => `stroke="${K.nb ? '#8f8f8f' : c}" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round"`;
+export const VERT = '#5f9e4a';
+/** Une touffe d'herbe, posée sur (x, y). */
+export const touffe = (K, x, y, k = 1) => K.g(x, y, K.p('M-12 0Q-13 -9 -18 -13M-5 0Q-5 -12 -8 -19M3 0Q3 -13 6 -21M10 0Q11 -8 17 -12', 'none', doux(K, 2.6 / k, VERT)), k);
+/** Des brins de paille jetés dans un rectangle. */
+export const brins = (K, x, y, w, h, n, g = 1) => { const q = K.alea(g); let d = ''; for (let i = 0; i < n; i++) { const a = q(-.5, .5) + (i % 2 ? 0 : Math.PI), l = q(9, 17), X = q(x + 12, x + w - 12), Y = q(y + 4, y + h - 4); d += `M${K.n1(X)} ${K.n1(Y)}q${K.n1(l / 2 * Math.cos(a))} ${K.n1(l / 2 * Math.sin(a) - 3)} ${K.n1(l * Math.cos(a))} ${K.n1(l * Math.sin(a))}`; } return K.p(d, 'none', doux(K, 2)); };
+/** Un mur de planches : n planches debout (ou couchées). Pas de nœuds dans le bois : à côté d’un nombre, on les lisait comme des zéros. */
+export const planches = (K, x, y, w, h, n, f = 'bois', couche = false) => K.r(x, y, w, h, K.c(f), 4, K.o(3.4)) + (n > 1 ? K.p(K.suite(n - 1, i => couche ? `M${x} ${K.n1(y + h * (i + 1) / n)}h${w}` : `M${K.n1(x + w * (i + 1) / n)} ${y}v${h}`).join(''), 'none', K.o(2)) : '');
+/** Un toit de bardeaux : trapèze de haut hx→hX, de bas bx→bX. */
+export const toit = (K, hx, hX, y, bx, bX, Y, rangs = 3, f = 'rouge') => { let s = K.poly([[hx, y], [hX, y], [bX, Y], [bx, Y]], K.c(f), K.o(4)), d = ''; for (let r = 1; r <= rangs; r++) { const t = r / (rangs + .35), yy = y + (Y - y) * t, a = hx + (bx - hx) * t, b = hX + (bX - hX) * t, n = Math.round((b - a) / 30), c = (b - a) / n; if (yy > Y - 4) continue; for (let i = 0; i < n; i++) d += `M${K.n1(a + c * i)} ${K.n1(yy)}q${K.n1(c / 2)} 13 ${K.n1(c)} 0`; } return s + K.p(d, 'none', K.o(2)); };
+/** Une barrière vue de face : deux lisses et des piquets pointus, de x à X, posée sur y. */
+export const barriere = (K, x, X, y, h = 60, n = 6) => { const c = (X - x) / n; return [.34, .7].map(t => K.r(x, y - h * (1 - t) - 5, X - x, 11, K.c('bois'), 2, K.o(2.4))).join('') + K.suite(n + 1, i => K.p(`M${K.n1(x + c * i - 7)} ${y}V${y - h + 9}l7 -9l7 9V${y}Z`, K.c('bois'), K.o(2.6))).join(''); };
+/** Une botte de foin ronde, vue de face. */
+export const botte = (K, x, y, r) => K.ro(x, y, r, K.c('paille'), K.o(3.2)) + K.p(`M${x + r * .1} ${y}a${r * .18} ${r * .18} 0 1 0 ${-r * .3} ${r * .12}a${r * .36} ${r * .36} 0 1 0 ${r * .5} ${-r * .34}M${x - r * .62} ${y + r * .3}a${r * .7} ${r * .7} 0 0 0 ${r * 1.2} ${r * .16}M${x + r * .74} ${y - r * .14}a${r * .75} ${r * .75} 0 0 0 ${-r * 1.4} ${-r * .3}`, 'none', doux(K, 2.4));
+/** Une étiquette de carton pendue à sa ficelle : une lettre dessus. (x, y) est le centre du carton. */
+export const carton = (K, x, y, c, z = 32, f = 'creme') => K.p(`M${x} ${y - z * .78}q-7 -13 3 -21`, 'none', K.o(2.2)) + K.p(`M${x - z * .62} ${y - z * .42}L${x - z * .28} ${y - z * .86}H${x + z * .28}L${x + z * .62} ${y - z * .42}V${y + z * .72}H${x - z * .62}Z`, K.c(f), K.o(2.8)) + K.ro(x, y - z * .6, 2.8, K.encre, '') + K.t(x, y + z * .18, c, z, { w: 800 });
+/** Une bulle de paroles : des lignes de texte ; la queue touche le point (qx, qy), dessous, à gauche ou à droite de la bulle. */
+export const bulle = (K, x, y, w, h, L, [qx, qy], z = 24) => { const X = x + w, Y = y + h, r = 14, b = 10, u = Math.max(x + r + b, Math.min(X - r - b, qx)), v = Math.max(y + r + b, Math.min(Y - r - b, qy)), bas = qy > Y, dr = !bas && qx > X, ga = !bas && qx < x;
+  return K.p(`M${x + r} ${y}H${X - r}Q${X} ${y} ${X} ${y + r}` + (dr ? `V${v - b}L${qx} ${qy}L${X} ${v + b}` : '') + `V${Y - r}Q${X} ${Y} ${X - r} ${Y}` + (bas ? `H${u + b}L${qx} ${qy}L${u - b} ${Y}` : '') + `H${x + r}Q${x} ${Y} ${x} ${Y - r}` + (ga ? `V${v + b}L${qx} ${qy}L${x} ${v - b}` : '') + `V${y + r}Q${x} ${y} ${x + r} ${y}Z`, '#fff', K.o(3)) + L.map((s, i) => K.t(x + w / 2, y + h / 2 + (i - (L.length - 1) / 2) * z * 1.18 + 1, s, z, { w: 600 })).join(''); };
+/** Un œuf debout de hauteur 2,2 r. */
+export const oeuf = (K, x, y, r = 15, a = 0, f = 'creme') => K.g(x, y, K.p(`M0 ${-r * 1.2}C${r * .72} ${-r * 1.2} ${r} ${-r * .2} ${r} ${r * .24}A${r} ${r * .86} 0 0 1 ${-r} ${r * .24}C${-r} ${-r * .2} ${-r * .72} ${-r * 1.2} 0 ${-r * 1.2}Z`, K.c(f), K.o(2.6)) + K.p(`M${-r * .52} ${r * .1}q0 ${-r * .5} ${r * .3} ${-r * .8}`, 'none', doux(K, 2)), 1, a);
