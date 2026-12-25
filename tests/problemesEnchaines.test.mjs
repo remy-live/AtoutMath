@@ -9,8 +9,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sansCommentaires } from './helpers.mjs';
 import '../js/core/activities/index.js';
-import { PROBLEMES, PAR_PROBLEME, tirerLesNombres, dejaTrouve } from '../js/core/problemesEnchaines.js';
+import { PROBLEMES, PAR_PROBLEME, tirerLesNombres, dejaTrouve, avecUnite } from '../js/core/problemesEnchaines.js';
 import { problemesEnchainesGenerator as G, problemesEnchainesFicheGenerator as F, lireGraine } from '../js/core/generators/problemesEnchaines.js';
+import { schemaBrevet } from '../js/core/schemasBrevet.js';
 import { ItemSession } from '../js/core/itemSession.js';
 import { getExerciseById } from '../js/data/catalog.js';
 import { SKILLS } from '../js/data/skills.js';
@@ -129,4 +130,26 @@ test('le brouillon reste pendant les quatre questions, et repart blanc au probl�
     assert.deepEqual([1, 2, 3, 4, 5, 8].map(G.continueLaPrecedente), [true, true, true, false, true, false]);
     const meneur = sansCommentaires(readFileSync(new URL('../js/core/runner.js', import.meta.url), 'utf8'));
     assert.match(meneur, /if \(!memeProbleme\) oublierLeBrouillon\(\);/);
+});
+
+test('chaque question a son dessin, et le dessin ne donne pas la réponse', () => {
+    chaque((p, d, Q, i) => {
+        if (i >= 60) return;
+        const histoire = p.enonce(d).join(' ').replace(/\u00a0/g, ' ');
+        Q.forEach((q, k) => {
+            const dit = schemaBrevet(p.id, d, k);
+            assert.match(dit, /^<svg class="pbe-dessin"[^>]*aria-label="[^"]{12,}"/, `${p.id} ${k + 1}`);
+            assert.doesNotMatch(dit, /undefined|NaN|\bid="/, `${p.id} ${k + 1} : un trou, ou un identifiant qui se volerait d'un dessin à l'autre`);
+            assert.ok(dit.includes('>?<') || ['mes.aire.rectangle', 'num.probleme.enchaine', 'num.probleme.division', 'mes.volume.pave', 'mes.volume.contenance',
+                'mes.grandeurs.composees', 'don.stat.lire', 'don.stat.moyenne', 'don.stat.frequence', 'num.probleme.multiplication', 'num.probleme.etapes', 'alg.fonction.affine'].includes(q.skill), `${p.id} ${k + 1} : que cherche-t-on ?`);
+            if (q.choix) return;
+            const textes = [...dit.matchAll(/<text[^>]*>([^<]*)</g)].map((m) => m[1].replace(/\u00a0/g, ' ').trim());
+            const reponse = avecUnite(q.v, q.u).replace(/\u00a0/g, ' ');
+            // Une réponse peut tomber sur un nombre de l'énoncé : celui-là a le droit d'être dessiné.
+            if (!histoire.includes(reponse) && !Q.slice(0, k).some((x) => avecUnite(x.v, x.u).replace(/\u00a0/g, ' ') === reponse)) assert.ok(!textes.includes(reponse), `${p.id} ${k + 1} : le dessin écrit la réponse, ${reponse}`);
+        });
+    });
+    const it = G.generate({}, { rng: makeRng('cuve~abc~0') });
+    assert.equal(it.schemas.length, it.hints.length, 'il s’ouvre dès le premier indice, et reste au second');
+    assert.match(it.prompt.html, /data-schema-ici/, 'et il a sa place dans la carte de l’histoire');
 });

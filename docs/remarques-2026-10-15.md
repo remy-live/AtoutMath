@@ -17974,3 +17974,18 @@ se dit toujours.
 **Une exception à une règle de Rémy, à lui faire confirmer** : le 26 octobre, « les énoncés doivent être plus court, vraiment sans exception ». Une
 histoire de brevet fait quatre à six phrases, de 350 à 470 signes avec la question. L'épreuve du plafond (160 signes) la mesure donc phrase par phrase, pour ce seul
 exercice, nommé. La méthode, elle, reste dans les indices.
+
+## 278. Un dessin pour chaque question des problèmes type brevet — 25 décembre
+
+> « N hésite pas à proposer des schémas pour aider »
+>
+> « Fais des choses jolies quand même »
+
+`js/core/schemasBrevet.js` : vingt-huit petites scènes, aux nombres de l'élève. Le mur déplié et ses pots, la cuve au jardin, les deux robinets, la route
+et ses panneaux, une foule d'élèves rangés par heures d'écran, les tickets de piscine, l'arbre et son ombre, les trois machines du programme.
+« Un indice » l'ouvre ; ensuite il reste **dans la carte de l'histoire**, sous les yeux pendant qu'on calcule.
+
+**Ce qu'un dessin a le droit de montrer** : la situation, et pourquoi l'opération est la bonne. Jamais la réponse ; ce qu'on cherche est un « ? » sur une
+pastille orange. Mon premier jet n'avait que des barres et des cases : justes, et tristes. Ils ont été redessinés après sa seconde phrase.
+
+**Mesuré** : aucune étiquette coupée ni posée sur une autre, sur onze séries de nombres ; à 360, 390, 768 et 1366 px, la question et le pavé ne bougent pas.

@@ -27,6 +27,7 @@ import { paramMarches, marchesCochees, totalDe } from '../progression.js';
 import {
     PROBLEMES, PAR_PROBLEME, problemeDe, tirerLesNombres, dejaTrouve, avecUnite, fr
 } from '../problemesEnchaines.js';
+import { schemaBrevet } from '../schemasBrevet.js';
 
 const SKILL = 'num.probleme.enchaine';
 // LE NIVEAU DANS LE NOM : à sept lignes, le panneau n'affiche pas de groupes.
@@ -86,7 +87,7 @@ const html = ({ pb, d, Q, q, k }) => {
         <div class="pbe-tete"><b>${esc(pb.titre)}</b><span>Question ${k + 1} sur ${Q.length}</span></div>
         <div class="pbe-enonce${liste ? ' pbe-enonce--liste' : ''}">${phrases.map((s) => `<p>${enGras(s)}</p>`).join(' ')}</div>
         ${su.length ? `<div class="pbe-su"><span>Ce que tu sais déjà</span>${su.map((s) => `<i>${esc(s.nom)} : <b>${esc(s.vaut)}</b></i>`).join('')}</div>` : ''}
-        </div><div class="pbe-question">${esc(q.t)}</div></div>`;
+        <div data-schema-ici></div></div><div class="pbe-question">${esc(q.t)}</div></div>`;
 };
 
 /** La correction, comme on l'écrit au brevet : le calcul, puis la phrase. */
@@ -135,7 +136,9 @@ export const problemesEnchainesGenerator = {
                 text: `${pb.titre}. ${pb.enonce(d).join(' ')} ${dejaTrouve(Q, k).map((s) => `On sait déjà — ${s.nom} : ${s.vaut}.`).join(' ')} ${q.t}`.replace(/\s+/g, ' '),
                 html: html(M)
             },
-            hints: q.aides, explanation: corrige(q), difficulty: pb.niveau === '3ème' ? 4 : 3,
+            // LE MÊME DESSIN SOUS LES DEUX INDICES : le premier l'ouvre, et il reste
+            // dans la carte de l'histoire pendant qu'on calcule.
+            hints: q.aides, schemas: q.aides.map(() => schemaBrevet(pb.id, d, k)), explanation: corrige(q), difficulty: pb.niveau === '3ème' ? 4 : 3,
             meta: { probleme: pb.id, question: k, marche: pb.id, unit: q.u, clef: rng.seed }
         };
         if (q.choix) {

@@ -538,7 +538,9 @@ const programme = {
         d.r2 = d.f(d.x2);
         d.but = d.f(d.s);
         return d;
-    }, (d) => d.m !== d.k && d.m !== d.p && d.k !== d.p && d.r2 !== 0 && d.s !== d.x1 && d.r2 < 0),
+    }, (d) => d.m !== d.k && d.m !== d.p && d.k !== d.p && d.s !== d.x1 && d.r2 < 0
+        // « En choisissant −2, on obtient −2 » : l'élève qui recopie aurait juste.
+        && d.r2 !== d.x2 && d.r1 !== d.x1),
     enonce: (d) => [
         'Voici un programme de calcul :',
         '• Choisis un nombre.',

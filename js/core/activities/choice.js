@@ -750,11 +750,16 @@ export function wireHint(container, session) {
             && session.current.meta.schemaPose) || session.schemaIndice;
         if (dessin) {
             const ou = container.querySelector('.game-question');
+            // UN ÉNONCÉ PEUT DIRE OÙ : dans la carte d'un problème type brevet, le
+            // dessin va AVEC l'histoire, qui défile s'il le faut — posé dessous, il
+            // repousserait la question sous le pavé.
+            const place = container.querySelector('[data-schema-ici]');
             let pose = container.querySelector('.hint-schema--pose');
             if (!pose) {
                 pose = document.createElement('div');
                 pose.className = 'hint-schema hint-schema--pose';
-                if (ou) ou.insertAdjacentElement('afterend', pose);
+                if (place) place.append(pose);
+                else if (ou) ou.insertAdjacentElement('afterend', pose);
                 else container.prepend(pose);
             }
             // ON REMPLACE, ON N'EMPILE PAS : un second indice qui dessine aussi
@@ -769,6 +774,7 @@ export function wireHint(container, session) {
                 // descendant. Sans la barrière, taper « 40 » dans une bulle
                 // répondrait AUSSI à la question. Voir `activities/outils.js`.
                 brancherCasesPosees(pose);
+                if (place) pose.scrollIntoView({ block: 'nearest' });
             }
         }
         if (!session.hintsAvailable) { btn.disabled = true; btn.textContent = 'Plus d\'indice'; }
