@@ -437,6 +437,13 @@ body.mobile-view #builder-properties-panel .tiroir-poignee::before {
     }
     body:not(.mobile-view) #builder-center-col { border-right: none; }
 }
+/* UN EXERCICE OUVERT, LE VOLET S'EFFACE.
+   RÉMY, 25 décembre, capture de sa tablette : « Je ne peux replier sur tablette ». Il avait touché « Jouer la séance comme un
+   élève » dans le volet. Sous 1024 px le volet vit au-dessus de tout (100000), donc au-dessus de la couche de jeu (10000) ; et la
+   page derrière un exercice est endormie (coucheDeJeu.js), donc lui aussi : il se dessinait sur la moitié du jeu et son « › » ne
+   répondait plus. Au téléphone, il cachait le jeu ENTIER (tools/sondeVolet.mjs). On le cache, on ne le ferme pas : l'exercice
+   quitté, on le retrouve où on l'avait laissé. */
+#app-body[inert] #builder-properties-panel { visibility: hidden; transition: none; }
 #builder-center-col { min-width: 0; }
 
 /* --- ICONES SVG --- */

@@ -17778,3 +17778,27 @@ pas sans Internet (ils ont une retombée sur le serveur, pas essayée dans ce mo
 
 **Le PC du collège** : un serveur y ouvrirait un port que le pare-feu ferme sans droits d'administrateur, et contourner le réglage
 d'un poste du collège n'est pas à faire. Il sert d'écran : relié au même Wi-Fi, il ouvre l'adresse du Mac.
+
+## 270. Le volet qui ne se repliait plus, et les cent énigmes de Mamie Jo — 25 décembre
+
+> « Je ne peux replier sur tablette » (capture : le volet de « Tester » posé sur la moitié de L'Enquête)
+
+**Reproduit** à 720 × 984, au doigt : « Tester », puis « Jouer la séance comme un élève ». Sous 1024 px le volet passe au-dessus de
+la couche de jeu ; or la page derrière un exercice est endormie, donc lui aussi : dessiné, mais sourd. **Au téléphone il cachait le
+jeu entier.** Il s'efface maintenant tant qu'un exercice est ouvert, et on le retrouve à la même place en sortant.
+`tools/sondeVolet.mjs` touche chaque geste à 390, 720, 1024 et 1366 px : quatre défauts avant, aucun après.
+
+> « j'adore le concept, tu m'en refais 100 nouvelles très progressive avec plein de concepts d'énigmes, de tout ce qui est à tracer,
+> relier, plier (ce sera à part), décripter, avec des chouettes décors détaillés, avec plein de concept mathématique et peut être des
+> mots/bout de phrase » ; « On en discute » ; puis « oui » à : dix lieux, un seul d'abord, l'île.
+
+`tools/enigmes/lieux/` : neuf pages, une ouverture, une carte à plier. Chaque page donne un morceau de phrase, et la phrase dit
+comment plier la carte ; bien pliée, deux îles deviennent une tête de mort et une ligne donne la clé du lieu suivant. Les fonds sont
+peints en image (textures, flous), les lettres et les points de mesure restent en vecteurs. Un lecteur qui n'avait que les images a
+tout résolu ; ses remarques ont changé six phrases, le bras levé du premier marin et la place du pli. **Pas essayé avec des élèves.**
+
+> « je pense que l'idée une page et une énigme pourrait faire l'objet d'un livre » ; « Fais un livre sans le brouillon et mémoire le
+> cadenas en couverture »
+
+`tools/enigmes/livre/` : le plan, le cadenas en 3D et la mise en page du « Livre aux 50 cadenas », rangés ici parce qu'ils ne
+vivaient que dans le brouillon.

@@ -57,3 +57,13 @@ test('en petit, le contour de l\'appareil ; un clic, c\'est « Voir comme l\'él
         assert.match(CSS, new RegExp(`\\.vap-cadre\\[data-appareil="${a}"\\] \\{ border:`), a);
     }
 });
+
+// RÉMY, 25 décembre, capture de sa tablette : « Je ne peux replier sur tablette ». Le volet restait dessiné par-dessus l'exercice,
+// endormi avec la page de derrière : il cachait le jeu et son « › » ne répondait plus (remarque 270, tools/sondeVolet.mjs).
+test('un exercice ouvert, le volet s\'efface : endormi, il ne doit plus se dessiner', () => {
+    const css = readFileSync('css/layout.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), regle = css.match(/#app-body\[inert\] #builder-properties-panel\s*\{([^}]*)\}/);
+    assert.ok(regle, 'la règle a disparu'); assert.match(regle[1], /visibility:\s*hidden/);
+    // l'attribut sur lequel elle s'appuie est bien celui que la couche de jeu pose, et sur le même élément
+    const couche = sansCommentaires(readFileSync('js/ui/coucheDeJeu.js', 'utf8')); assert.match(couche, /DERRIERE = \[[^\]]*'#app-body'/); assert.match(couche, /setAttribute\('inert'/);
+    const page = readFileSync('index.html', 'utf8'), a = page.indexOf('id="app-body"'), v = page.indexOf('id="builder-properties-panel"'); assert.ok(a > 0 && v > a, 'le volet n\'est plus dans #app-body : la règle ne le touche plus');
+});

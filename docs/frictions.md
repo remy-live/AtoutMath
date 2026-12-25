@@ -9852,3 +9852,9 @@ Une sonde attendait que « a perdu la connexion » disparaisse de l'écran du pr
 `tools/sondeMotSecret.mjs` et `tools/sondeEnigmes.mjs` portent la même fonction (`entrer`) : appuyer sur « C'est parti », « Jouer »
 ou « Reprendre » jusqu'à ce que le jeu soit là. Ma première version cherchait les boutons par leur nom, sans regarder lequel était
 devant : quarante secondes d'attente, aucun message. Sa place est dans `tools/sonde.mjs`, à côté de `faireLaSeance`.
+
+## Un élément endormi se dessine encore, et l'outil dit que tout va bien — 25 décembre
+
+`document.elementFromPoint` saute ce qui est `inert`. Le volet cachait le jeu à l'écran, et la question « qui est au centre ? »
+répondait « le jeu ». Pour savoir ce qui est PEINT, il faut retirer `inert` le temps de pointer : c'est `peint()` dans
+`tools/sondeVolet.mjs`. Sa place est dans `s.vu()` de `tools/sonde.mjs`, si le cas revient.
