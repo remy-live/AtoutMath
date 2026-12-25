@@ -17802,3 +17802,15 @@ tout résolu ; ses remarques ont changé six phrases, le bras levé du premier m
 
 `tools/enigmes/livre/` : le plan, le cadenas en 3D et la mise en page du « Livre aux 50 cadenas », rangés ici parce qu'ils ne
 vivaient que dans le brouillon.
+
+## 271. L'île, sans rien à plier, et une page 3 qui se comprend — 25 décembre
+
+> « pas clair la page 3 et je préfère qu'on ne plie pas »
+
+**La page 3** était le vrai alphabet du sémaphore : deux angles par marin, une origine aux pieds, un sens de rotation et un tableau à
+double entrée, soit quatre choses à deviner avant la première lettre. Il en reste une : l'angle entre les deux drapeaux, marqué en
+rouge, et un grand rapporteur qui porte les lettres.
+
+**La dixième page** ne se plie plus. La phrase « Prends la carte, pose la baleine sur le phare et lis la ligne de la lune » dit où poser
+un calque dessiné sur la page : c'est une translation, au papier calque ou en comptant les carreaux. Les vingt-trois autres couples
+(une bête, un repère) ne donnent aucun mot. Un lecteur qui n'avait que les images a compris et résolu les deux pages refaites. **La règle vaut pour les neuf autres lieux : on ne plie rien.**

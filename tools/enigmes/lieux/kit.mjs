@@ -1,12 +1,12 @@
-// LE KIT DES LIEUX — les cent énigmes de Mamie Jo : dix lieux, neuf pages et une feuille à plier par lieu.
+// LE KIT DES LIEUX — les cent énigmes de Mamie Jo : dix lieux, dix pages par lieu.
 //
 // RÉMY, 25 décembre : « j'adore le concept, tu m'en refais 100 nouvelles très progressive avec plein de concepts d'énigmes, de tout
 // ce qui est à tracer, relier, plier (ce sera à part), décripter, avec des chouettes décors détaillés, avec plein de concept
 // mathématique et peut être des mots/bout de phrase ». Un seul lieu d'abord, l'île (ile/) : il l'essaie, puis les neuf autres.
+// Puis, la première version lue : « pas clair la page 3 et je préfère qu'on ne plie pas ». Rien ne se plie donc dans aucun lieu.
 //
 //     node tools/enigmes/lieux/faire.mjs ile [--c] [n…]     une image par page, et ce qui sort ou se croise
-//     node tools/enigmes/lieux/faire.mjs ile --plier        ce que l'on voit une fois la carte pliée
-//     node tools/enigmes/lieux/livret.mjs ile               les trois PDF : élèves, feuille à plier, solutions
+//     node tools/enigmes/lieux/livret.mjs ile               les deux PDF : élèves, solutions
 //     node tools/enigmes/lieux/relief.mjs <icons.json>      refait relief.json (paquet @iconify-json/fluent-emoji)
 //
 // Tout s'écrit dans tools/tmp/enigmes/lieux/ (hors de git).

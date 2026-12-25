@@ -1,47 +1,41 @@
-// LA CARTE À PLIER — un pli en accordéon : la ligne de la baleine posée sur celle du phare cache le milieu, et les deux bords se rejoignent.
-import * as K from '../kit.mjs'; const { t, li, rr, ro, ov, p, g, suite, hasard, melange, rouge, n1 } = K;
-export const X0 = 45, PAS = 60, I1 = 6, I2 = 12, X1 = X0 + I1 * PAS, X2 = X0 + I2 * PAS;
-const REPERES = ['crab', 'sailboat', 'coconut', 'shark', 'anchor', 'spouting-whale', 'turtle', 'octopus', 'tent', 'parrot', 'crown', 'phare', 'hut', 'dolphin', 'palm-tree'];
-const LIGNES = [['sun', 'PYRAMIDES'], ['cloud', 'CHAPITEAU'], ['star', 'BELVEDERE'], ['crescent-moon', 'CLAIRIERE'], ['comet', 'CARREFOUR'], ['snowflake', 'CATACOMBE']];
-const MILIEU = ['ONTASE', 'GERILO', 'TOSANI', 'MANTOU', 'LUNISA', 'RIVOES'];
-const RANGS = LIGNES.map(([, m], i) => [...m.slice(0, I1 - 1), ...MILIEU[i], ...m.slice(I1 - 1)]);
-export default { n: 10, cle: 'p10', nom: 'La carte à plier', reponse: 'CLAIRIERE', plis: [X1, X2], teinte: '#8a5a22', dur: 3, niveau: '5', geste: 'plier', materiel: 'rien : seulement la feuille',
-  maths: ['suivre un programme', 'repérage par lignes et colonnes'], phrase: '',
-  verifier() { const a = REPERES.indexOf('spouting-whale') + 1, b = REPERES.indexOf('phare') + 1, k = LIGNES.findIndex(l => l[0] === 'crescent-moon'); if (a !== I1 || b !== I2) throw Error('repères'); return RANGS[k].filter((c, i) => i + 1 < a || i + 1 >= b).join(''); },
-  dessin() { const r = hasard(77); let T = '', F = '';
-    const [D, u] = K.rdl([[0, '#f9edcb'], [.75, '#f1ddac'], [1, '#d8b678']], .5, .45, .75); F += D + rr(0, 0, 1050, 1485, 0, u) + K.texture(K.TOUT, 'vieux', .4);
-    const cad = K.boite(X0, 104, 960, 836); F += K.mer(cad, { c: [[0, '#1a83a8'], [.5, '#2397b4'], [1, '#35adbd']], k: .45 });
-    // l'île : deux moitiés de crâne, écartées par une jungle qui n'est là que pour les cacher
-    const G = [[X1, 176], [X1 - 90, 184], [X1 - 178, 236], [X1 - 226, 330], [X1 - 230, 430], [X1 - 200, 520], [X1 - 150, 578], [X1 - 132, 640], [X1 - 138, 724], [X1 - 112, 800], [X1 - 50, 826], [X1, 830]], Dr = G.map(([x, y]) => [X2 + X1 - x, y]);
-    // au-delà de chaque pli, une côte quelconque : dépliée, on ne voit que deux îles
-    const ile = K.courbe([...G, [X1 + 52, 822], [X1 + 96, 770], [X1 + 74, 700], [X1 + 112, 610], [X1 + 66, 520], [X1 + 104, 430], [X1 + 58, 345], [X1 + 98, 258], [X1 + 54, 190]]) + K.courbe([...Dr, [X2 - 48, 818], [X2 - 70, 742], [X2 - 118, 676], [X2 - 78, 590], [X2 - 58, 500], [X2 - 110, 400], [X2 - 126, 300], [X2 - 60, 196]]);
-    const dans = K.f('flou14', p(ile, '#6fe6d6', '#6fe6d6', 46, 'opacity=".6"')) + K.f('flou3', p(ile, '#c9fbee', '#c9fbee', 20, 'opacity=".7"')) + p(ile, '#fff', '#ffffff', 9, 'opacity=".9"') + K.plage(ile, { c: [[0, '#fdf6e2'], [1, '#f1e0b8']], r: .2, g: .15 }) + p(ile, 'none', '#c79f5b', 3.5);
-    let I = dans; // un peu d'ombre au bord, pour le volume du crâne
-    I += K.rogne(ile, K.f('flou14', p(ile, 'none', '#c0935a', 34, 'opacity=".45"')));
-    const lac = (x, y, a, b, gr) => { const d = K.courbe(K.blob(x, y, a, b, gr, .06, 12)), [E, v] = K.rdl([[0, '#0d4f78'], [.7, '#12678f'], [1, '#2e97b0']]); return p(d, 'none', '#c79f5b', 9) + E + p(d, v, '#0c4a6e', 2.5) + K.texture(d, 'caustique2', .35) + ov(x - a * .3, y - b * .4, a * .28, b * .14, '#fff', '', 0, 'opacity=".35"'); };
-    I += lac(X1 - 108, 452, 72, 76, 3) + lac(X2 + 108, 452, 72, 76, 3).replace(/^/, ''); // les yeux
-    
-    // le nez, coupé en deux : chaque moitié continue en lagune vers le milieu
-    const [E, v] = K.lin([[0, '#12678f'], [1, '#0d4f78']]); const nz = (s, X) => p(`M${X} 548Q${X - s * 14} 560 ${X - s * 44} 634Q${X - s * 36} 656 ${X - s * 10} 642L${X} 634Q${X + s * 26} 640 ${X + s * 34} 604T${X} 548Z`, v, '#0c4a6e', 3); I += E + nz(1, X1) + nz(-1, X2);
-    // les dents : des blocs de pierre claire, le long de la côte sud
-    const dent = (x, y, w, h) => { const [Q, w1] = K.lin([[0, '#ffffff'], [.7, '#f3ead2'], [1, '#c9b68a']]); return K.f('ombreP', Q + rr(x, y, w, h, 8, w1, '#8a7345', 2.5)); }; for (const [X, s] of [[X1, 1], [X2, -1]]) for (let i = 0; i < 3; i++) for (const [y, h] of [[716, 48], [768, 42]]) I += dent(s > 0 ? X - 38 * (i + 1) + 2 : X + 38 * i + 2, y + i * i * 1.5, 34, h - i * 4);
-    for (const y of [716, 768]) I += dent(X1 + 3, y + 2, 34, 42) + dent(X2 - 37, y, 34, 44); I += dent(X1 + 44, 724, 30, 34);
-    // une fissure : la rivière, sur le front
-    I += p(`M${X1 - 40} 184L${X1 - 58} 232L${X1 - 34} 262L${X1 - 62} 306L${X1 - 46} 336`, 'none', '#c79f5b', 12) + p(`M${X1 - 40} 184L${X1 - 58} 232L${X1 - 34} 262L${X1 - 62} 306L${X1 - 46} 336`, 'none', '#2e97b0', 7);
-    // la jungle du milieu, et quelques arbres ailleurs pour que rien ne saute aux yeux
-    I += K.bosquet(X1 + 56, 300, 26, 40, 9, 5) + K.bosquet(X1 + 62, 456, 26, 26, 8, 9) + K.bosquet(X2 - 78, 330, 30, 42, 11, 12) + K.bosquet(X2 - 60, 676, 30, 24, 8, 14) + K.bosquet(X1 + 66, 660, 26, 22, 7, 16) + K.palmierHaut(X1 + 48, 232, 44, 3) + K.palmierHaut(X2 - 50, 240, 44, 5) + K.palmierHaut(X2 - 62, 470, 42, 6) + K.palmierHaut(X1 + 64, 560, 40, 8) + K.palmierHaut(X1 - 196, 566, 42, 7) + K.palmierHaut(X2 + 200, 560, 42, 9) + K.palmierHaut(X1 - 124, 240, 36, 12) + K.palmierHaut(X2 + 120, 246, 36, 15) + K.bosquet(X1 - 30, 372, 20, 15, 4, 33) + K.bosquet(X2 + 34, 372, 18, 16, 5, 35) + K.ico('hut', X2 - 44, 560, 52) + K.ico('tent', X1 + 34, 372, 48);
-    // le bras de mer du milieu : un pont de corde, un îlot, des bateaux
-    const px = [X1 + 104, 430], pq = [X2 - 108, 398]; I += K.corde(`M${px} Q${X1 + 160} 446 ${pq}`, 5) + K.corde(`M${px[0]} ${px[1] + 26}Q${X1 + 160} 474 ${pq[0]} ${pq[1] + 26}`, 5) + suite(8, i => { const k = (i + .5) / 8, x = px[0] + (pq[0] - px[0]) * k, y = 430 + 4 * k * (1 - k) * 12 - 32 * k; return rr(x - 5, y - 1, 9, 29, 2, '#b88250', '#5b3a1b', 1.4); }).join('') + K.ico('octopus', X1 + 166, 590, 62) + K.ico('sailboat', X1 + 150, 270, 62) + K.ico('turtle', X1 + 160, 830, 44);
-    F += K.rogne(cad, I + K.reflets(30, 60, 130, 1000, 930, 6, .5) + K.barqueHaut(120, 170, 92, 20, '#c0472e') + K.ico('shark', 945, 880, 60, { m: 1 }) + K.ico('jellyfish', 104, 500, 50) + K.ico('tropical-fish', 962, 700, 46, { m: 1 }) + K.ico('fish', 90, 640, 40) + K.ico('compass', 956, 168, 70, { a: 10 }));
-    // les lignes des repères, d'un bord à l'autre
-    REPERES.forEach((n, i) => { const x = X0 + (i + 1) * PAS; if (i + 1 < 16) { F += li(x, 104, x, 940, '#ffffff', 1.8, 'opacity=".5" stroke-dasharray="7 7"') + li(x, 940, x, 1376, '#8a5a22', 1.8, 'opacity=".75"'); for (const y of [62, 1420]) F += K.f('ombreP', ro(x, y, 26, '#fff8e2', '#8a5a22', 2.2)) + (n === 'phare' ? K.phare(x, y + 19, 39) : K.ico(n, x, y, 37, { ombre: false })) + li(x, y < 700 ? 89 : 1376, x, y < 700 ? 104 : 1393, '#8a5a22', 3); } });
-    F += p(cad, 'none', '#5b3a1b', 5) + p(K.boite(X0, 958, 960, 418), 'none', '#5b3a1b', 4);
-    // le rappel du bon pli, dans la mer, là où il se voit encore une fois plié
-    { const x = 58, y = 742, q = (a, b, f, z = 2.2) => p('M' + a.map(k => k.join(' ')).join('L') + (b ? 'Z' : ''), f, '#6b4310', z), A = [x + 14, y + 80], B = [x + 80, y + 66], C = [x + 54, y + 90], E1 = [x + 116, y + 85], h = ([a, b]) => [a + 14, b - 38]; F += K.f('ombreP', rr(x, y, 136, 132, 12, '#fffaea', '#a5834a', 2)) + q([C, E1, h(E1), h(C)], 1, '#cfe8ee') + q([A, B, h(B), h(A)], 1, '#fbe0a8') + q([A, B, C, E1], 0, 'none', 4) + li(...B, ...h(B), '#c62828', 4); T += t(x + 68, y + 113, 'le bon pli', 18, '#a4452a', 800); }
-    // les six lignes de lettres
-    LIGNES.forEach(([n], j) => { const h = 418 / 6, y = 958 + h * (j + .5); F += (j % 2 ? rr(X0 + 2, y - h / 2, 956, h, 0, '#c9a25e', '', 0, 'opacity=".2"') : '') + K.ico(n, X0 + PAS / 2, y, 44, { ombre: false }); RANGS[j].forEach((c, i) => { T += t(X0 + PAS * (i + 1.5), y, c, 36, '#3b2410', 800); }); T += n === 'crescent-moon' ? rouge(rr(X0 + 6, y - h / 2 + 5, PAS * 6 - 10, h - 10, 12, 'none', K.ROUGE, 5) + rr(X2 + 5, y - h / 2 + 5, 1005 - X2 - 10, h - 10, 12, 'none', K.ROUGE, 5)) : ''; });
-    T += rouge([X1, X2].map(x => li(x, 40, x, 1445, K.ROUGE, 6)).join('')) + t(525, 20, 'La carte de Mamie Jo', 17, '#6b4310', 800);
-    return { fond: F, trait: T }; },
-  voir: ['Quinze lignes, chacune avec son dessin en haut et en bas.', 'On pince la ligne de la baleine et on la fait glisser jusqu\'à celle du phare : le milieu disparaît dans le pli.', 'Bien pliée, l\'île devient une tête de mort : on sait qu\'on a réussi.'],
-  solution: 'La phrase : « Plie la carte, pose la baleine sur le phare et lis la ligne de la lune. » La carte reste face à soi, le pli passe derrière. La ligne de la lune donne CLAIRIÈRE : c\'est la clé du lieu suivant, la forêt.',
-  pouces: ['Cherche les deux dessins de la phrase tout en haut de la carte.', 'Pince la ligne de la baleine, et amène-la sur la ligne du phare sans retourner la feuille : le creux du pli tombe sur la tente.', 'Aplatis le pli : tu dois voir une tête de mort. Lis alors la ligne de la lune.'] };
+// LE CALQUE DE MAMIE JO — « pose la baleine sur le phare » : une translation, au calque ou en comptant les carreaux.
+//
+// RÉMY, 25 décembre : « je préfère qu'on ne plie pas ». La page se pliait en accordéon ; la même phrase dit maintenant où poser le
+// calque dessiné en bas : on compte les carreaux de la baleine à chaque point de la ligne, et on refait le même chemin depuis le phare.
+import * as K from '../kit.mjs'; const { t, li, rr, ro, ov, p, g, suite, hasard, melange, rouge, n1, dist } = K;
+const C = 46, MX = 65, MY = 150, MW = 20, MH = 13, QX = 60, QY = 852, QW = 13, QH = 8; // la carte et le calque, en carreaux de même taille
+const REPERES = { phare: [14, 7], hut: [3, 2], volcano: [11, 3], 'palm-tree': [17, 2], 'moai': [5, 10], skull: [18, 11] }, BETES = { 'spouting-whale': [9, 4], crab: [2, 4], turtle: [6, 1], dolphin: [11, 7] };
+const V = [REPERES.phare[0] - BETES['spouting-whale'][0], REPERES.phare[1] - BETES['spouting-whale'][1]]; // (5 ; 3)
+// trois lignes de neuf points : chacune part de son dessin
+const LIGNES = [['sun', 'PYRAMIDES', [[1, 1], [2, 2], [4, 1], [5, 2], [7, 2], [8, 1], [9, 1], [10, 2], [12, 2]], '#e08a1e', '2 8'], ['crescent-moon', 'CLAIRIERE', [[1, 6], [2, 5], [3, 6], [4, 5], [5, 3], [7, 4], [8, 6], [10, 5], [12, 4]], '#5a4fc4'], ['star', 'CHAPITEAU', [[2, 7], [3, 7], [4, 7], [5, 6], [6, 7], [7, 6], [8, 7], [9, 7], [10, 7]], '#c0367c', '13 8']];
+const cle = (q) => q.join(','), SUR = new Map(); for (const [, m, P] of LIGNES) P.forEach((q, i) => SUR.set(cle([q[0] + V[0], q[1] + V[1]]), m[i]));
+const pris = new Set(Object.values(REPERES).map(cle)); for (const k of SUR.keys()) if (pris.has(k)) throw Error('une lettre sous un repère : ' + k);
+// des lettres ailleurs aussi, pour qu'une autre bête posée sur un autre repère ne donne rien de lisible
+{ const r = hasard(41), libres = []; for (let x = 1; x < MW; x++) for (let y = 1; y < MH; y++) { const k = cle([x, y]); if (!SUR.has(k) && !Object.values(REPERES).some(([a, b]) => Math.abs(a - x) <= 1 && b - y <= 2 && b - y >= 0)) libres.push(k); } melange(r, libres).slice(0, 62).forEach((k, i) => SUR.set(k, 'ETSOANURLMCDPGBVFH'[Math.floor(r() * 18)])); }
+const m = ([x, y]) => [MX + x * C, MY + y * C], c = ([x, y]) => [QX + x * C, QY + y * C];
+const dessinR = (n, x, y, s) => n === 'phare' ? K.f(s > 50 ? 'ombre' : 'ombreP', K.phare(x, y, s * 1.15)) : K.ico(n, x, y - s * .44, s);
+export default { n: 10, cle: 'p10', nom: 'Le calque de Mamie Jo', reponse: 'CLAIRIERE', teinte: '#8a5a22', dur: 4, niveau: '5', geste: 'glisser', materiel: 'du papier calque, ou un crayon pour compter',
+  maths: ['translation', 'repérage sur un quadrillage'],
+  phrase: 'Tes neuf morceaux disent quoi faire du calque de Mamie Jo : décalque-le, ou compte les carreaux.',
+  verifier() { const b = BETES['spouting-whale'], f = REPERES.phare, L = LIGNES.find(l => l[0] === 'crescent-moon'); return L[2].map(([x, y]) => SUR.get(cle([x - b[0] + f[0], y - b[1] + f[1]])) || '?').join(''); },
+  dessin() { const B = K.billet(this), P = K.planche(this, { cote: 70, gap: 12 }), r = hasard(8); let T = '', F = '';
+    for (let i = 0; i < 9; i++) F += K.bois(-10, i * 168 - 10, 1070, 166, { c: K.mele('#7a4c28', '#94632f', r()), clous: false, ombre: 'ombreP' });
+    // la carte : la mer, l'île, le quadrillage
+    const W = MW * C, H = MH * C, cad = K.boite(MX, MY, W, H); F += K.f('ombre', K.f('dechire', rr(MX - 20, MY - 20, W + 40, H + 40, 6, '#f6e8c2', '#a5834a', 3))) + K.texture(K.boite(MX - 16, MY - 16, W + 32, H + 32), 'vieux', .3); let I = K.mer(cad, { c: [[0, '#2a9bb8'], [1, '#49bfc6']], k: .3, k2: .1 });
+    const cote = K.courbe([[150, 250], [300, 190], [480, 215], [640, 180], [820, 200], [925, 290], [940, 440], [900, 560], [935, 660], [820, 715], [640, 690], [500, 722], [330, 700], [190, 712], [120, 610], [165, 480], [110, 360]]); const pre = K.courbe([[210, 300], [330, 250], [480, 270], [640, 238], [790, 258], [868, 330], [880, 440], [842, 550], [860, 630], [770, 660], [640, 636], [500, 664], [340, 646], [240, 650], [190, 580], [225, 480], [178, 380]]);
+    I += K.f('flou14', p(cote, '#a6f3e0', '#a6f3e0', 46, 'opacity=".65"')) + p(cote, '#fff', '#fff', 9, 'opacity=".9"') + K.plage(cote, { r: .2, g: .15 }) + p(pre, '#a9d46d', '#7fb04c', 3) + K.texture(pre, 'taches', .18, 'multiply') + K.f('main', p('M560 262C520 340 610 400 580 470S470 560 520 660', 'none', '#46b7cf', 14)) + ov(430, 560, 50, 26, '#46b7cf', '#7fb04c', 3);
+    F += K.rogne(cad, I + K.reflets(18, 70, 160, 980, 740, 4, .4)) + suite(MW + 1, i => li(MX + i * C, MY, MX + i * C, MY + H, '#173a52', 1.5, 'opacity=".5"')).join('') + suite(MH + 1, i => li(MX, MY + i * C, MX + W, MY + i * C, '#173a52', 1.5, 'opacity=".5"')).join('') + p(cad, 'none', '#5b3a1b', 4);
+    for (const [k, L] of SUR) { const [x, y] = m(k.split(',').map(Number)); F += ro(x, y, 15, '#fffdf4', '#6b5a3a', 1.4, 'fill-opacity=".94"'); T += t(x, y, L, 20, K.ENC, 800); }
+    for (const [n, q] of Object.entries(REPERES)) { const [x, y] = m(q); F += dessinR(n, x, y - 3, 74); T += K.pt(x, y, 5.5); }
+    // le calque : une feuille presque transparente, le même quadrillage, des bêtes et trois lignes
+    const w = QW * C, h = QH * C, cq = K.boite(QX - 12, QY - 12, w + 24, h + 24); F += K.f('ombre', p(cq, '#eef6fa', '#b9ccd6', 1.6, 'fill-opacity=".93"')) + K.texture(cq, 'grainclair', .3) + p(`M${QX + w - 26} ${QY - 12}h38v38Z`, '#cfdde5', '#b9ccd6', 1.4) + suite(QW + 1, i => li(QX + i * C, QY, QX + i * C, QY + h, '#7d9bab', 1.4, 'opacity=".75"')).join('') + suite(QH + 1, i => li(QX, QY + i * C, QX + w, QY + i * C, '#7d9bab', 1.4, 'opacity=".75"')).join('');
+    F += K.f('ombreP', p(`M${QX + 210} ${QY - 34}h120l-8 40h-106z`, '#f4d67a', '#c9a640', 1, 'opacity=".85"'));
+    for (const [n, , Pz, col, trait] of LIGNES) { const Q = Pz.map(c); F += Q.slice(1).map((q, i) => li(...Q[i], ...q, col, 3.4, trait ? `stroke-dasharray="${trait}"` : '')).join('') + K.ico(n, Q[0][0] - C * .94, Q[0][1], 40, { ombre: false }); T += Q.map(q => ro(...q, 8.5, '#fff', col, 4)).join(''); }
+    for (const [n, q] of Object.entries(BETES)) { const [x, y] = c(q); F += K.ico(n, x, y - 27, 60); T += K.pt(x, y, 5.5); }
+    // le bureau de la cartographe
+    F += K.ico('compass', 758, 900, 104, { a: 12 }) + K.ico('pencil', 905, 930, 118, { a: 8 }) + K.ico('magnifying-glass-tilted-left', 775, 1075, 126) + K.ico('triangular-ruler', 935, 1100, 128, { a: 10 }) + K.ico('teacup-without-handle', 960, 1235, 74) + K.ico('old-key', 745, 1210, 78, { a: -20 });
+    const but = LIGNES[1][2].map(([x, y]) => m([x + V[0], y + V[1]])); T += rouge(but.slice(1).map((q, i) => li(...but[i], ...q, K.ROUGE, 3.5, 'opacity=".8"')).join('') + but.map(q => ro(...q, 18, 'none', K.ROUGE, 4.5)).join('') + p(K.boite(MX + V[0] * C, MY + V[1] * C, w, h), 'none', K.ROUGE, 4, 'stroke-dasharray="12 9"'));
+    return { fond: F + B.fond + P.fond, trait: T + B.trait + P.trait }; },
+  voir: ['Le calque et la carte ont des carreaux de la même taille.', 'Trois lignes sur le calque : seule celle de la lune donne la clé. Les deux autres donnent PYRAMIDES et CHAPITEAU.', 'Avec une autre bête ou un autre repère, on ne lit rien.'],
+  solution: `La phrase : « Prends la carte, pose la baleine sur le phare et lis la ligne de la lune. » On glisse le calque pour que les deux points rouges se touchent, ou l'on compte les carreaux : chaque point avance de ${V[0]} vers la droite et de ${V[1]} vers le bas. La ligne de la lune donne CLAIRIÈRE : c'est la clé du lieu suivant, la forêt.`,
+  pouces: ['Relis ta phrase, puis cherche la baleine et le phare sur la page.', 'Décalque la baleine et la ligne de la lune, et glisse ta feuille jusqu\'au phare.', 'Sans calque : compte les carreaux de la baleine au premier point de la lune, et refais le même chemin depuis le phare.'] };

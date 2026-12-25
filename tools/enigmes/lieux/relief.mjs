@@ -2,6 +2,7 @@
 //
 //     npm pack @iconify-json/fluent-emoji   puis   node tools/enigmes/lieux/relief.mjs <…/package/icons.json>
 //
+// Un nom se reconnaît à ses apostrophes : une clé d'objet s'écrit donc 'moai', et non moai.
 // Le paquet entier pèse cent mégaoctets. Fluent Emoji (Microsoft), licence MIT : vendor/fluent-emoji.
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 const ICI = new URL('.', import.meta.url).pathname, source = process.argv[2];

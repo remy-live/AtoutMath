@@ -1,7 +1,8 @@
 // LES CENT ÉNIGMES DE MAMIE JO — ce qui rendrait une page impossible à jouer, une fois imprimée (remarque 270).
 //
 // RÉMY, 25 décembre : « tu m'en refais 100 nouvelles très progressive avec plein de concepts d'énigmes, de tout ce qui est à tracer,
-// relier, plier (ce sera à part), décripter ». Un lieu, c'est neuf morceaux de phrase, et la phrase dit comment plier la carte.
+// relier, plier (ce sera à part), décripter », puis « je préfère qu'on ne plie pas ». Un lieu, c'est neuf morceaux de phrase, et la
+// phrase sert à la dixième page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
