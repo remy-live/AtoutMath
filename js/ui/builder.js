@@ -98,6 +98,7 @@ export function initBuilder() {
     initClassesPanel();
     initPortesProf();
     initBoutonDirect();
+    initBoutonBibliotheque();
     initChapitresPanel();
     initHistorique();
     initOutilsMenu();
@@ -293,6 +294,36 @@ function initBoutonDirect() {
         regarder(true);
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     regarder(true);
+}
+
+/**
+ * « BIBLIOTHÈQUE » NE PARAÎT QUE POUR LE COMPTE QUI EN A UNE. On le demande au
+ * serveur UNE fois par identification — pas toutes les quinze secondes : la
+ * réponse ne change pas en cours de séance.
+ */
+function initBoutonBibliotheque() {
+    const bouton = document.getElementById('top-btn-bibliotheque');
+    if (!bouton) return;
+    let pour = null;        // le jeton pour lequel on a la réponse
+    const regarder = async () => {
+        if (document.hidden || !document.body.classList.contains('teacher-mode')) return;
+        const { jetonProf } = await import('../core/verrouProf.js');
+        const j = jetonProf();
+        const jeton = (j && j.token) || '';
+        if (jeton === pour) return;
+        if (!jeton) { pour = ''; bouton.hidden = true; return; }
+        pour = jeton;
+        const { auServeur } = await import('../core/espaceProf.js');
+        const r = await auServeur('/teacher/bibliotheque', { action: 'ouverte' });
+        // Réseau muet : on redemandera au prochain tour, sans rien conclure.
+        if (r.erreur) { pour = null; return; }
+        bouton.hidden = r.ouverte !== true;
+    };
+    bouton.onclick = () => import('./bibliotheque.js').then(m => m.ouvrirLaBibliotheque())
+        .catch(() => showToast('La bibliothèque n\'a pas pu s\'ouvrir : vérifiez la connexion.', 'error'));
+    setInterval(regarder, DIRECT_TOUTES_LES);
+    new MutationObserver(() => regarder()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    regarder();
 }
 
 function initClassesPanel() {

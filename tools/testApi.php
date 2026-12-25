@@ -60,6 +60,7 @@ file_put_contents($CONFIG, "<?php\nreturn " . var_export([
     'data_key'        => bin2hex(random_bytes(32)),
     'allowed_origins' => [],
     'retention_days'  => 30,
+    'bibliotheque'    => ['prof@essai.test'],
 ], true) . ";\n");
 putenv('ATOUTMATH_CONFIG=' . $CONFIG);
 
@@ -6325,6 +6326,68 @@ $jetonAlice = json('/teacher/login',
 verifier('et il se connecte avec son adresse, quelle qu\'en soit la casse', $jetonAlice !== '');
 verifier('le professeur créé commence avec zéro classe',
     json('/teacher/classes', ['action' => 'list'], $jetonAlice)['json']['classes'] === []);
+
+titre('12 decies bis. La bibliothèque, pour un seul professeur');
+
+// Rémy : « une partie bibliothèque activé QUE pour moi », puis « j'aimerai
+// déposer des fichiers ». Elle contient des SOLUTIONS : ce qu'on prouve ici,
+// c'est surtout qui n'entre pas.
+$bib = static function (array $champs, array $fichiers, ?string $jeton): array {
+    global $BASE;
+    foreach ($fichiers as $k => [$chemin, $nom]) $champs[$k] = new CURLFile($chemin, 'application/octet-stream', $nom);
+    $ch = curl_init($BASE . '/teacher/bibliotheque');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $champs, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10,
+        CURLOPT_HTTPHEADER => $jeton ? ['Authorization: Bearer ' . $jeton] : []]);
+    $r = (string) curl_exec($ch); $c = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    return ['code' => $c, 'json' => json_decode($r, true) ?: []];
+};
+$lireLien = static function (string $lien): array {
+    global $BASE;
+    $ch = curl_init($BASE . $lien);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_TIMEOUT => 10]);
+    $r = (string) curl_exec($ch); $n = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE); $c = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    return ['code' => $c, 'entetes' => strtolower(substr($r, 0, $n)), 'corps' => substr($r, $n)];
+};
+$bibListe = static fn (?string $j) => json('/teacher/bibliotheque', ['action' => 'liste'], $j);
+$feuille = $BAC . '/feuille.pdf'; file_put_contents($feuille, "%PDF-1.4\nénigme\n%%EOF");
+$faux = $BAC . '/faux.pdf'; file_put_contents($faux, '<?php echo 1;');
+
+verifier('SANS JETON, PAS DE BIBLIOTHÈQUE', $bibListe(null)['code'] === 401);
+verifier('UN AUTRE PROFESSEUR APPREND QU\'IL N\'EN A PAS, SANS ERREUR',
+    json('/teacher/bibliotheque', ['action' => 'ouverte'], $jetonAlice)['json'] === ['ouverte' => false]);
+verifier('ET IL NE PEUT NI LIRE LA LISTE, NI DÉPOSER',
+    $bibListe($jetonAlice)['code'] === 404 && $bib(['action' => 'deposer'], ['fichier' => [$feuille, 'a.pdf']], $jetonAlice)['code'] === 404);
+verifier('LE BON COMPTE LA VOIT',
+    json('/teacher/bibliotheque', ['action' => 'ouverte'], $jetonNotre)['json'] === ['ouverte' => true]);
+$avantBib = count($bibListe($jetonNotre)['json']['documents'] ?? []);
+$r = $bib(['action' => 'deposer', 'titre' => '  Énigme <b> du lundi ', 'rayon' => 'Énigmes'],
+    ['fichier' => [$feuille, 'Énigme n° 1.pdf'], 'solution' => [$feuille, 'solution.pdf']], $jetonNotre);
+$docs = $bibListe($jetonNotre)['json']['documents'] ?? [];
+$mien = array_values(array_filter($docs, fn ($d) => empty($d['livre'])))[0] ?? [];
+verifier('IL DÉPOSE UNE FEUILLE ET SA SOLUTION', $r['code'] === 200 && count($docs) === $avantBib + 1
+    && ($mien['titre'] ?? '') === 'Énigme <b> du lundi' && count($mien['fichiers'] ?? []) === 2, json_encode($r['json']));
+$lu = $lireLien($mien['fichiers'][0]['lien'] ?? '/');
+verifier('LE LIEN REND LE FICHIER, LISIBLE DANS L\'ONGLET, SANS JETON À ENVOYER', $lu['code'] === 200
+    && $lu['corps'] === file_get_contents($feuille) && str_contains($lu['entetes'], 'content-type: application/pdf')
+    && str_contains($lu['entetes'], 'content-disposition: inline') && str_contains($lu['entetes'], 'nosniff'), $lu['entetes']);
+verifier('UN LIEN RETOUCHÉ OU PÉRIMÉ EST REFUSÉ',
+    $lireLien(preg_replace('/s=[0-9a-f]{4}/', 's=0000', $mien['fichiers'][0]['lien']))['code'] === 403
+    && $lireLien(preg_replace('/fin=\d+/', 'fin=1000', $mien['fichiers'][0]['lien']))['code'] === 403
+    && $lireLien(str_replace($mien['fichiers'][0]['id'], $mien['fichiers'][1]['id'], $mien['fichiers'][0]['lien']))['code'] === 403);
+verifier('UN .php, UN .html, UN FAUX PDF SONT REFUSÉS',
+    $bib(['action' => 'deposer'], ['fichier' => [$faux, 'x.php']], $jetonNotre)['code'] === 415
+    && $bib(['action' => 'deposer'], ['fichier' => [$faux, 'x.html']], $jetonNotre)['code'] === 415
+    && $bib(['action' => 'deposer'], ['fichier' => [$faux, 'x.pdf']], $jetonNotre)['code'] === 415
+    && count($bibListe($jetonNotre)['json']['documents']) === $avantBib + 1);
+verifier('LE FICHIER RANGÉ N\'A NI SON NOM NI SON EXTENSION',
+    !glob($BAC . '/bibliotheque/*.pdf') && is_file($BAC . '/bibliotheque/' . ($mien['fichiers'][0]['id'] ?? 'x')));
+verifier('IL LE RENOMME', json('/teacher/bibliotheque', ['action' => 'modifier', 'id' => $mien['id'], 'titre' => 'Lundi', 'rayon' => '6e'], $jetonNotre)['code'] === 200
+    && in_array(['Lundi', '6e'], array_map(fn ($d) => [$d['titre'], $d['rayon']], $bibListe($jetonNotre)['json']['documents']), true));
+verifier('IL LE SUPPRIME, ET LES FICHIERS PARTENT AVEC', json('/teacher/bibliotheque', ['action' => 'supprimer', 'id' => $mien['id']], $jetonNotre)['code'] === 200
+    && count($bibListe($jetonNotre)['json']['documents']) === $avantBib && clearstatcache() === null && !is_file($BAC . '/bibliotheque/' . $mien['fichiers'][0]['id'])
+    && $lireLien($mien['fichiers'][0]['lien'])['code'] === 404);
+foreach (glob($BAC . '/bibliotheque/{,.}*', GLOB_BRACE) ?: [] as $f) if (is_file($f)) @unlink($f);
+@rmdir($BAC . '/bibliotheque');
 
 titre('12 undecies. Débloquer un exercice, et refermer la porte des professeurs');
 

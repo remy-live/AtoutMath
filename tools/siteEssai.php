@@ -31,7 +31,7 @@ $CONFIG = $BAC . '/config.php';
 file_put_contents($CONFIG, "<?php\nreturn " . var_export([
     'db_driver' => 'sqlite', 'db_file' => $BAC . '/essai.sqlite',
     'app_secret' => bin2hex(random_bytes(32)), 'data_key' => bin2hex(random_bytes(32)),
-    'allowed_origins' => [], 'retention_days' => 30,
+    'allowed_origins' => [], 'retention_days' => 30, 'bibliotheque' => ['remy@essai.test'],
 ], true) . ";\n");
 putenv('ATOUTMATH_CONFIG=' . $CONFIG);
 

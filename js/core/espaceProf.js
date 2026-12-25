@@ -88,6 +88,31 @@ export async function auServeur(route, corps = {}) {
 }
 
 /**
+ * ENVOYER UN FICHIER, AVEC SA PROGRESSION. `fetch` ne dit pas où en est un envoi,
+ * et dix mégaoctets par le wifi d'un collège durent : sans barre, on reclique.
+ * Même contrat que `auServeur` : la réponse, ou `{ erreur }` en français.
+ */
+export function envoyerUnFichier(route, formulaire, progres = () => {}) {
+    const j = jetonProf();
+    if (!j || !j.token) return Promise.resolve({ erreur: "Vous n'êtes pas identifié." });
+    return new Promise(rendre => {
+        const x = new XMLHttpRequest();
+        x.open('POST', adresseApiDeduite() + route);
+        x.setRequestHeader('Authorization', 'Bearer ' + j.token);
+        x.upload.onprogress = (e) => { if (e.lengthComputable) progres(e.loaded / e.total); };
+        x.onerror = () => rendre({ erreur: 'L\'envoi a été coupé. Vérifiez la connexion, puis réessayez.' });
+        x.onload = () => {
+            let d = null;
+            try { d = JSON.parse(x.responseText); } catch (e) { d = null; }
+            if (x.status >= 200 && x.status < 300 && d) return rendre(d);
+            rendre({ erreur: (d && d.message) || (x.status === 413
+                ? 'Fichier trop lourd pour cet hébergement.' : 'Le serveur a refusé (code ' + x.status + ').') });
+        };
+        x.send(formulaire);
+    });
+}
+
+/**
  * LA LISTE DES CLASSES A CHANGÉ — que ceux qui la gardent en mémoire l'oublient.
  *
  * `donnerSeance.js` garde la liste quinze secondes pour ne pas la redemander à

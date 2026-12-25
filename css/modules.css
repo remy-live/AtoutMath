@@ -22923,3 +22923,102 @@ body[data-orientation="paysage"] .vap-cadre[data-appareil="mobile"] { border-wid
     .resq-tete { grid-template-columns: 1fr auto; row-gap: 4px; }
     .resq-resume, .resq-date { grid-column: 1 / -1; }
 }
+
+/* ── LA BIBLIOTHÈQUE DU PROFESSEUR (ui/bibliotheque.js) ──────────────────── */
+/* « hidden » PERD CONTRE `.top-nav-tab { display: inline-flex }` : sans cette
+   ligne, le bouton se voyait chez tous les professeurs. Attrapé par boutEnBout. */
+#top-btn-bibliotheque[hidden] { display: none; }
+/* SUR TÉLÉPHONE, SON ICÔNE SEULE. MESURÉ à 390 px : quatre portes avec leur nom
+   poussaient « En direct » hors de l'écran, et c'est lui qui sert en classe. */
+@media (max-width: 599px) {
+    body.mobile-view .nav-center--prof #top-btn-bibliotheque { flex: 0 0 auto; font-size: 0; gap: 0; padding: 8px 12px; }
+}
+.bib { color: var(--text-main); min-height: 220px; }
+/* LE BAC : on y lâche ses feuilles. Toute la zone se clique, le champ est dedans. */
+.bib-bac { position: relative; display: flex; align-items: center; justify-content: center; gap: 26px; flex-wrap: wrap; cursor: pointer;
+    padding: 16px 20px; margin-bottom: 14px; border-radius: 18px; border: 2.5px dashed color-mix(in srgb, var(--primary) 45%, transparent);
+    background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 60%), color-mix(in srgb, var(--primary) 5%, var(--bg-panel));
+    transition: border-color .2s, background-color .2s, transform .2s; }
+.bib-bac input[type=file] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.bib-bac:focus-within { outline: 3px solid var(--primary); outline-offset: 3px; }
+.bib-dessin { width: 230px; height: 150px; overflow: visible; flex: 0 0 auto; }
+.bib-bac-texte { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; max-width: 360px; }
+.bib-bac-texte b { font-size: 1.3rem; line-height: 1.2; }
+.bib-bac-texte small { color: var(--text-muted); line-height: 1.4; }
+.bib-bac-bouton { background: var(--primary); color: #fff; font-weight: 700; border-radius: 10px; padding: 10px 18px; }
+.bib-f { transition: transform .35s cubic-bezier(.2, 1.5, .4, 1); }
+.bib-tombe { opacity: 0; }
+@media (hover: hover) { .bib-bac:hover .bib-f2 { transform: translateY(-7px); } .bib-bac:hover .bib-f1 { transform: translate(-4px, -4px); } .bib-bac:hover .bib-f3 { transform: translate(4px, -4px); } }
+.bib-bac--survol { border-color: var(--primary); border-style: solid; transform: scale(1.012); background-color: color-mix(in srgb, var(--primary) 16%, var(--bg-panel)); }
+.bib-bac--survol .bib-f1 { transform: translate(-22px, -10px) rotate(-6deg); }
+.bib-bac--survol .bib-f2 { transform: translateY(-20px); }
+.bib-bac--survol .bib-f3 { transform: translate(22px, -10px) rotate(6deg); }
+.bib-bac--tombe .bib-tombe { animation: bib-tombe .6s ease-in; }
+.bib-bac--tombe .bib-dessin { animation: bib-secoue .35s ease .5s; }
+@keyframes bib-tombe { 0% { opacity: 0; transform: translateY(-46px) rotate(-14deg); } 25% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; transform: translateY(96px) rotate(4deg); } }
+@keyframes bib-secoue { 30% { transform: scale(1.06, .92); } 65% { transform: scale(.97, 1.05); } }
+.bib-bac--plein { padding-block: 8px; }
+.bib-bac--plein .bib-dessin { width: 138px; height: 90px; }
+.bib-bac--plein .bib-bac-texte b { font-size: 1.05rem; }
+.bib-bac--plein .bib-bac-texte small { display: none; }
+/* CE QUI ATTEND D'ÊTRE RANGÉ : une étiquette par document. */
+.bib-attente { display: flex; flex-direction: column; gap: 8px; }
+.bib-attente:not(:empty) { margin-bottom: 18px; }
+.bib-ticket { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; background: var(--bg-app); border: 1px solid var(--border); animation: bib-arrive .35s ease; }
+@keyframes bib-arrive { 0% { opacity: 0; transform: translateY(-10px); } }
+.bib-ticket--fait { opacity: 0; transform: translateY(16px); transition: opacity .3s, transform .3s; }
+.bib-ticket input[type=text] { flex: 1 1 180px; min-width: 0; font-weight: 700; }
+.bib-ticket progress { flex: 1 0 100%; height: 6px; }
+.bib-puce { background: #ef4444; color: #fff; font-weight: 800; font-size: .72rem; border-radius: 6px; padding: 5px 8px; }
+.bib-sol { color: var(--success-texte, #15803d); font-weight: 700; font-size: .86rem; }
+.bib-sol button { border: 0; background: none; font-size: 1.2rem; line-height: 1; color: var(--text-muted); cursor: pointer; padding: 6px; }
+.bib-oter { border: 0; background: none; font: inherit; font-size: .84rem; color: var(--text-muted); text-decoration: underline; cursor: pointer; padding: 6px; margin-left: auto; }
+.bib-plus { position: relative; overflow: hidden; border: 1.5px dashed var(--border); border-radius: 9px; padding: 8px 12px; font-size: .86rem; font-weight: 700; color: var(--primary-texte); cursor: pointer; }
+.bib-plus input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.bib-ranger { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; font-size: .9rem; }
+.bib-ranger #bib-nouveau { width: 150px; }
+.bib-ranger .bib-fort { margin-left: auto; }
+.bib-r { border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: .88rem; cursor: pointer; }
+.bib-r[aria-pressed=true] { border-color: var(--primary); color: #fff; background: var(--primary); }
+@media (prefers-reduced-motion: reduce) { .bib-bac *, .bib-ticket { animation: none !important; transition: none !important; } }
+@media (max-width: 599px) {
+    .bib-bac { gap: 8px; padding: 12px; } .bib-bac-texte { align-items: center; text-align: center; } .bib-dessin { width: 180px; height: 118px; }
+    .bib-ranger .bib-fort { margin-left: 0; flex: 1 1 100%; }
+}
+.bib-barre { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.bib-barre input { flex: 1 1 200px; min-width: 0; }
+.bib input, .bib-fiche input[type=text] {
+    font: inherit; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--bg-app); color: var(--text-main); box-sizing: border-box;
+}
+.bib-fort { border: 0; border-radius: 9px; background: var(--primary); color: #fff; font: inherit; font-weight: 700; padding: 10px 16px; min-height: 44px; cursor: pointer; }
+.bib-fort:disabled { opacity: .5; cursor: default; }
+.bib-rayons { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.bib-rayons button { border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
+.bib-rayons button[aria-pressed=true] { border-color: var(--primary); color: var(--primary-texte); box-shadow: 0 0 0 1px var(--primary); }
+.bib-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.bib-carte { display: flex; gap: 12px; border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: var(--bg-panel); min-width: 0; }
+.bib-image { flex: 0 0 92px; align-self: flex-start; }
+.bib-image img { width: 92px; border-radius: 6px; border: 1px solid var(--border); display: block; }
+.bib-genre { display: flex; align-items: center; justify-content: center; width: 92px; height: 124px; border-radius: 6px; box-sizing: border-box;
+    border: 1px solid var(--border); background: var(--bg-app); font-weight: 800; color: var(--text-muted); }
+.bib-corps { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.bib-corps h4 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.bib-corps p { margin: 0; font-size: .85rem; color: var(--text-muted); line-height: 1.4; }
+.bib-corps ul { list-style: none; margin: auto 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.bib-corps li { display: flex; gap: 6px; align-items: stretch; }
+.bib-ouvrir { flex: 1; border-radius: 8px; padding: 8px 10px; font-weight: 700; font-size: .88rem; text-decoration: none; color: var(--primary-texte);
+    background: color-mix(in srgb, var(--primary) 11%, var(--bg-panel)); }
+.bib-garder { border-radius: 8px; padding: 8px; font-size: .78rem; white-space: nowrap; text-decoration: none; color: var(--text-muted); border: 1px solid var(--border); display: flex; align-items: center; }
+.bib-gestes { display: flex; gap: 12px; }
+.bib-gestes button { border: 0; background: none; padding: 4px 0; font: inherit; font-size: .82rem; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+@media (max-width: 599px) { .bib-image, .bib-image img, .bib-genre { width: 70px; flex-basis: 70px; } .bib-genre { height: 94px; } .bib-fort { flex: 1; } }
+.bib-pied { margin: 14px 0 0; }
+.bib-mot, .bib-pied { color: var(--text-muted); font-size: .88rem; }
+.bib-fiche { display: flex; flex-direction: column; gap: 12px; color: var(--text-main); }
+.bib-fiche label { display: flex; flex-direction: column; gap: 5px; font-weight: 700; font-size: .9rem; }
+.bib-fiche input[type=file] { font: inherit; font-weight: 400; max-width: 100%; color: var(--text-main); }
+.bib-fiche progress { width: 100%; }
+.bib-choisi:empty { display: none; }
+.bib-choisi, .bib-avis { margin: 0; font-size: .85rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.bib-avis--ko { color: var(--danger-texte); font-weight: 700; }

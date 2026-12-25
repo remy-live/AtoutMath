@@ -17698,3 +17698,35 @@ dessous) : les pièces débordaient. Une épreuve compare les aires dessinées.
 **Vérifié.** Joué au doigt et à la souris à 1366 et 390 px, comme professeur et
 comme élève par sa porte ; feuilles regardées, avec et sans traits, et le corrigé.
 Pas vérifié : la découpe d'une feuille vraiment imprimée.
+
+## 267. Une bibliothèque, pour un seul compte — 25 décembre
+
+> « tu me donnes l'update d'atout math avec une partie bibliothèque activé QUE
+> pour moi […] où on mettra les énigmes »
+>
+> « en fait j'aimerai déposer des fichiers dans cette bibliothèque »
+
+> « fais un truc beau et sympa pour déposer le fichier comme un gros bac »
+
+Un onglet « Bibliothèque » à côté de « Mes classes ». Huit documents livrés
+(énigmes et solutions, 300 pages environ), et un bac dessiné où l'on lâche les
+siens, plusieurs à la fois : les feuilles se soulèvent à l'approche, tombent
+dedans, et chacune reçoit une étiquette (titre, rayon). « lundi.pdf » et « lundi
+corrigé.pdf » se rangent ensemble ; ce qui a échoué reste dans le bac.
+
+Trouvé en l'essayant : la page entière accepte déjà un parcours qu'on glisse, et
+son message recouvrait le bac. Le dépôt ne sort plus de la fenêtre.
+
+**Qui entre se décide au serveur** : l'empreinte de l'adresse du compte, jamais
+l'adresse, parce que ce code se lit. Les PDF portent des solutions : ils ne sont
+ni dans le dépôt ni atteignables par le web, on les lit par un lien signé qui
+expire au bout de deux heures. Un fichier déposé perd son nom et son extension,
+un `.php` ou un faux PDF est refusé. Les dépôts vivent à côté de la base : une
+mise à jour n'y touche pas.
+
+Mesuré à 390 px : quatre portes avec leur nom poussaient « En direct » hors de
+l'écran ; celle-ci n'y garde que son icône.
+
+**À décider avec lui** : les énigmes sur papier deviennent-elles des exercices,
+avec l'énigme, le déroulé et la solution dans l'aperçu, et l'élève qui écrit
+dessus ? « Le mot secret » le fait déjà.

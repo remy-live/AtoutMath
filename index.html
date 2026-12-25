@@ -119,12 +119,12 @@
     <!-- Le suffixe ?v= force le navigateur à retélécharger la feuille après
          une modification : une URL jamais vue ne peut pas venir du cache.
          À incrémenter quand on touche au CSS. -->
-    <link rel="stylesheet" href="css/base.css?v=1496">
-    <link rel="stylesheet" href="css/layout.css?v=1496">
-    <link rel="stylesheet" href="css/ui.css?v=1496">
-    <link rel="stylesheet" href="css/games.css?v=1496">
-    <link rel="stylesheet" href="css/components.css?v=1496">
-    <link rel="stylesheet" href="css/modules.css?v=1496">
+    <link rel="stylesheet" href="css/base.css?v=1497">
+    <link rel="stylesheet" href="css/layout.css?v=1497">
+    <link rel="stylesheet" href="css/ui.css?v=1497">
+    <link rel="stylesheet" href="css/games.css?v=1497">
+    <link rel="stylesheet" href="css/components.css?v=1497">
+    <link rel="stylesheet" href="css/modules.css?v=1497">
     <!-- LES BIBLIOTHÈQUES SONT SERVIES AVEC L'APPLICATION, plus depuis un CDN.
          Une classe derrière un filtre d'établissement, un réseau qui tombe, un
          bloqueur de publicité : il suffisait de l'un des trois pour que le
@@ -701,6 +701,15 @@
                         <path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
                     </svg>
                     Mes classes
+                </button>
+                <!-- « BIBLIOTHÈQUE » : pour un seul compte. Rémy : « activé QUE pour
+                     moi ». Le serveur dit si elle existe (initBoutonBibliotheque). -->
+                <button class="top-nav-tab" id="top-btn-bibliotheque" aria-label="Bibliothèque" title="Ma bibliothèque" hidden>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 4v16" /><path d="M8 4v16" /><path d="M12 4v16" /><path d="m16 5 4.5 14.5" />
+                    </svg>
+                    Bibliothèque
                 </button>
                 <!-- « LE DIRECT » N'EXISTE QUE QUAND IL Y A QUELQU'UN. Rémy : « dès
                      qu'un élève se connecte, l'interface doit être réactive et

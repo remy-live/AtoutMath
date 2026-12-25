@@ -46,3 +46,8 @@ livraison/
 
 # Les fichiers de travail de wrangler (outil Cloudflare) quand on fait tourner le relais en local.
 relais/cloudflare/.wrangler/
+
+# LES FEUILLES DE LA BIBLIOTHÈQUE (énigmes ET solutions, quarante mégaoctets) :
+# livrées dans l'archive, jamais dans le dépôt. Le catalogue, lui, y est.
+api/lib/bibliotheque/*.pdf
+api/lib/bibliotheque/*.webp

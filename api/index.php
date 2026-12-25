@@ -62,6 +62,7 @@ require_once __DIR__ . '/lib/relais.php';
 require_once __DIR__ . '/lib/erreursDeLHeure.php';
 // LES LIENS COURTS : quatre lettres pour un exercice réglé ou une boîte.
 require_once __DIR__ . '/lib/liens.php';
+require_once __DIR__ . '/lib/bibliotheque.php';
 // `lireReglage` / `ecrireReglage` : le magasin clé/valeur du site.
 require_once __DIR__ . '/lib/guichet.php';
 
@@ -169,6 +170,7 @@ switch ($route) {
     case '/teacher/connexions':  handleTeacherConnexions(); break;
     // LA DURÉE D'UNE QUESTION, MESURÉE SUR SES CLASSES (remarque 163).
     case '/teacher/durees':  handleTeacherDurees(); break;
+    case '/teacher/bibliotheque': handleTeacherBibliotheque(); break;
     // LE QCM DU PROFESSEUR (docs/qcm.md). Le professeur l'écrit et le range
     // par la première route ; l'élève reçoit le sujet SANS la clé et rend sa
     // copie par la seconde, qui corrige.

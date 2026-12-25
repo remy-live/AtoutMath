@@ -1,0 +1,18 @@
+[
+  { "id": "mot-secret", "rayon": "Énigmes", "titre": "Le mot secret", "dit": "50 pages : trois cadenas, un mot à trouver. Le même jeu existe à l'écran.",
+    "fichiers": [{ "nom": "Les énigmes", "fichier": "mot-secret.pdf" }, { "nom": "Les solutions", "fichier": "mot-secret-solutions.pdf" }] },
+  { "id": "decors", "rayon": "Énigmes", "titre": "Énigmes dans un décor", "dit": "26 pages : un sapin, des guirlandes, des tableaux, un vitrail…",
+    "fichiers": [{ "nom": "Les énigmes", "fichier": "enigmes-en-decor.pdf" }, { "nom": "Les solutions", "fichier": "enigmes-en-decor-solutions.pdf" }] },
+  { "id": "enfants", "rayon": "Énigmes", "titre": "Énigmes pour les petits", "dit": "50 pages très simples, en couleur et en relief, presque sans texte.",
+    "fichiers": [{ "nom": "Les énigmes", "fichier": "enigmes-pour-enfants.pdf" }, { "nom": "Les solutions", "fichier": "enigmes-pour-enfants-solutions.pdf" }] },
+  { "id": "muettes-1", "rayon": "Énigmes", "titre": "Énigmes muettes, 1 à 10", "dit": "10 pages sans consigne : tout est dans le dessin.",
+    "fichiers": [{ "nom": "Les énigmes", "fichier": "enigmes-muettes-1-a-10.pdf" }, { "nom": "Solutions et coups de pouce", "fichier": "enigmes-muettes-1-a-10-solutions.pdf" }] },
+  { "id": "muettes-2", "rayon": "Énigmes", "titre": "Énigmes muettes, 11 à 50", "dit": "40 pages sans consigne, de plus en plus dures.",
+    "fichiers": [{ "nom": "Les énigmes", "fichier": "enigmes-muettes-11-a-50.pdf" }, { "nom": "Solutions et coups de pouce", "fichier": "enigmes-muettes-11-a-50-solutions.pdf" }] },
+  { "id": "quatre-pages", "rayon": "Énigmes", "titre": "Quatre pages à mot caché", "dit": "L'île, la banque, le mur, l'apothicaire : en couleur, à imprimer en clair, et le corrigé en dernière page.",
+    "fichiers": [{ "nom": "Les énigmes et le corrigé", "fichier": "quatre-pages-a-mot-cache.pdf" }] },
+  { "id": "porte", "rayon": "Énigmes", "titre": "La porte au mot secret", "dit": "Seul, ou à trois avec une feuille chacun. Corrigé en dernière page.",
+    "fichiers": [{ "nom": "Les énigmes et le corrigé", "fichier": "la-porte-au-mot-secret.pdf" }] },
+  { "id": "salle", "rayon": "Énigmes", "titre": "La salle de sciences", "dit": "L'escape game à l'écran : les feuilles d'équipe à photocopier, et la fiche du professeur.",
+    "fichiers": [{ "nom": "Les feuilles", "fichier": "salle-de-sciences-feuilles.pdf" }, { "nom": "Pour le professeur", "fichier": "salle-de-sciences-professeur.pdf" }] }
+]
