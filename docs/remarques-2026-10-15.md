@@ -18042,3 +18042,18 @@ aussi bon que le bon (COFFRE, dans le poème du grenier), un drakkar qui se lisa
 un pouce qui envoyait au mauvais endroit. Refaites, puis relues. Les soixante pages sont ensuite rangées de la plus facile à la plus difficile.
 
 **Pas mesuré** : aucun élève n'a essayé. La difficulté annoncée est une estimation.
+
+## 281. Les soixante et un autres numéros de *Jeux & Stratégie* : 120 idées pour un troisième livre — 26 décembre
+
+> « Tu as donc fait tous les styles d énigme en y inspirant te jeu et stratégie ? »
+
+Non : dix numéros sur soixante et onze, et treize énigmes sur soixante qui en viennent.
+
+> « oui j'aimerai bien que tu ouvres les 60 numéros »
+
+Fait. Quarante-quatre se feuillettent page par page sur le site, dix-sept n'y sont qu'en fichier complet ; tous ont été ouverts, sauf la plus grande partie du hors-série 2, dont le site
+ne montre que dix pages. 236 relevés, beaucoup en double (le boulier, l'étoile de demi-mots et le code qui avance ont été vus par deux ou trois lecteurs) ; triés, il reste
+**120 idées** dans `tools/enigmes/fil/PLAN3.md`, avec la page où chacune a été vue. Des règles, redites dans nos mots, avec des exemples à nous.
+
+Rémy en a reçu la liste en six pages, à barrer et à entourer ; soixante portent une étoile, celles que je choisirais. **Rien n'est construit** : il n'a pas encore choisi, et l'unicité de chaque page
+restera à prouver par programme.
