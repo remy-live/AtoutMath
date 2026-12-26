@@ -1,0 +1,25 @@
+// LE MOT AVALÉ — le petit mot entre d'un bloc DANS le nom du gourmand : PIE avale RAT, et c'est PIRATE. Le piège : le coller devant ou derrière, et trois images qui ne viennent de
+// personne (le chapeau ressemble au CHÂTEAU, le canard à la CAPE, le parapluie finit comme la PLUIE). verifier() essaie toutes les places, dans tous les gourmands, sur les dix images.
+import { GOURMANDS, caillou, canape, casettes, petitBeurre, pirate, pluie, poubelle, roulotte } from '../outils2-M.mjs';
+const EX = ['PIE', 'RAT', 'PIRATE'], REPAS = [['POULE', 'BEL'], ['CAPE', 'AN'], ['ROUTE', 'LOT'], ['SOUPE', 'COU'], ['CHATEAU', 'PI'], ['CLOU', 'AIL'], ['PIE', 'LU']];
+const IMAGES = [['CANARD', 'R'], ['PLUIE', 'T'], ['SOUCOUPE', 'C'], ['CHAPEAU', 'A'], ['POUBELLE', 'B'], ['CHAPITEAU', 'U'], ['CAILLOU', 'I'], ['PARAPLUIE', 'N'], ['ROULOTTE', 'S'], ['CANAPE', 'I']];
+const DESS = { CANARD: 'duck', SOUCOUPE: 'flying-saucer', CHAPEAU: 'top-hat', CHAPITEAU: 'circus-tent', PARAPLUIE: 'umbrella', PLUIE: pluie, POUBELLE: poubelle, CAILLOU: caillou, ROULOTTE: roulotte, CANAPE: canape };
+/** Où glisser b dans a pour faire c (jamais au bord : il est avalé) ; −1 si c'est impossible. */
+const avale = (a, b, c) => { for (let i = 1; i < a.length; i++) if (a.slice(0, i) + b + a.slice(i) === c) return i; return -1; };
+const festins = () => { const R = REPAS.map(([a, b]) => { const T = IMAGES.flatMap(([c], j) => avale(a, b, c) > 0 ? [j] : []); if (T.length !== 1) throw new Error(`${a} + ${b} : ${T.length} images`); return T[0]; }); if (new Set(R).size !== REPAS.length) throw new Error('une image sert deux fois'); return R; };
+const dit = (m) => ({ CHATEAU: 'CHÂTEAU', CANAPE: 'CANAPÉ' })[m] || m;
+export default { nom: 'Le mot avalé', reponse: 'BISCUIT', dur: 2, maths: ['vocabulaire', 'logique'], mecanisme: 'le petit mot avalé par un autre', h: 590, source: 'nouveau',
+  intro: 'La pie a avalé le petit mot RAT, et la voilà changée en pirate ! Sept autres gourmands ont fait pareil.', pouce: 'Écris le nom du gourmand, puis glisse le petit mot entre deux de ses lettres.',
+  verifier: () => { if (avale(...EX) < 1) throw new Error('l’exemple ment'); return festins().map(j => IMAGES[j][1]).join(''); }, marque: (K, i) => K.mq(i + 1),
+  image: petitBeurre, // rond, il passait pour la lune une fois pendu au fil
+  decor: (K) => { const o = K.o(4), b = '#fff'; // la cloche se soulève, et le plat est vide : tout est déjà avalé. (Des lettres sous la cloche passaient pour un indice.)
+    return K.ro(0, -128, 104, K.c('paille'), 'stroke="none"') + K.g(-6, -96, K.p('M-84 0C-84 -58 -46 -88 0 -88C46 -88 84 -58 84 0Z', b, o) + K.r(-92, -4, 184, 14, b, 7, o) + K.ro(0, -98, 11, K.c('rouge'), o) + K.p('M-64 -16C-62 -44 -44 -62 -24 -70', 'none', K.o(3)) + K.hach([[40, -68], [62, -48], [70, -12], [40, -12]], 5, 1.5), 1, -14)
+      + K.p('M-34 -36q-8 -9 0 -17t0 -15M6 -34q-8 -10 0 -19t0 -17M46 -36q-8 -9 0 -17t0 -20', 'none', K.o(3.4)) + K.p('M-98 -26H98C92 -12 70 -8 50 -8H-50C-70 -8 -92 -12 -98 -26Z', b, o) + K.p('M-70 -4H70', 'none', o)
+      + K.p('M-128 -4V-60M-140 -96V-74Q-140 -62 -128 -62Q-116 -62 -116 -74V-96M-128 -96V-66', 'none', K.o(4.4)) + K.p('M126 -4V-50H140V-84Q138 -104 126 -106Z', b, o); },
+  dessin: (K) => { const R = festins(), im = (n, x, y, z) => typeof DESS[n] === 'string' ? K.ico(DESS[n], x, y, z) : K.g(x, y, DESS[n](K), z / 104);
+    // L'exemple : la pie, son nom, et le nom qui grandit d'un coup.
+    let s = K.exemple(40, 3, 560, 86, K.g(66, 43, GOURMANDS.PIE(K, EX[1]), .84) + casettes(K, 176, 44, 3, { c: 24, h: 32, mot: EX[0], z: 25, e: 2.4 }) + K.fleche(224, 44, 254, 44, 3.6, 11) + casettes(K, 352, 44, 6, { c: 27, h: 36, mot: EX[2], z: 27, e: 2.4, jaune: (i) => i >= avale(...EX) && i < avale(...EX) + 3 }) + K.fleche(448, 44, 474, 44, 3.6, 11) + K.g(516, 43, pirate(K), .76));
+    REPAS.forEach(([a, b], i) => { const haut = i < 4, x = haut ? 82 + i * 159 : 161 + (i - 4) * 159, y = haut ? 145 : 264, j = R[i]; s += K.gros(x - 62, y - 34, i + 1, 32) + K.g(x + 4, y, GOURMANDS[a](K, b), .84) + casettes(K, x + 4, y + 55, a.length, { c: 15, h: 17 }) + K.corr(K.r(x - 60, y + 44, 128, 22, '#fffefb', 4, 'stroke="none"') + K.t(x + 4, y + 55, dit(IMAGES[j][0]), 20, { w: 800, f: K.ROUGE, halo: true })); });
+    IMAGES.forEach(([n, l], j) => { const x = 64 + (j % 5) * 128, y = 397 + ((j / 5) | 0) * 126, i = R.indexOf(j); s += K.r(x - 60, y - 58, 120, 116, '#fff', 12, K.o(3.2)) + im(n, x - (n === 'ROULOTTE' ? 6 : 14), y - (n === 'ROULOTTE' ? 6 : 9), n === 'ROULOTTE' ? 75 : n === 'CAILLOU' ? 66 : 74) + K.t(x + 42, y - 36, l, 30, { w: 800 }) + casettes(K, x, y + 45, n.length, { c: n.length > 8 ? 10 : 11, h: 13, jeu: 1.8, e: 1.6 }) + (i >= 0 ? K.corr(K.r(x - 60, y - 58, 120, 116, 'none', 12, K.rouge) + K.t(x + 42, y + 4, i + 1, 30, { w: 800, f: K.ROUGE, halo: true })) : ''); });
+    return s; },
+  etapes: [REPAS.map(([a, b], i) => { const c = IMAGES[festins()[i]][0], k = avale(a, b, c); return `${a.slice(0, k)}-${b}-${a.slice(k)}`; }).join(', ') + '.', 'Le canard, le chapeau et le parapluie ne servent à rien : personne n’a mangé pour les fabriquer.', 'Les lettres des sept images, dans l’ordre des repas, font BISCUIT.'] };

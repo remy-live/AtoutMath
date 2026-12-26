@@ -18,5 +18,8 @@ export const lefil = (n, avant, o = {}) => { const K = B(o), c = o.nb ? '#111' :
 /** La page. o.avant : les énigmes dont le fil montre la réponse (les deux précédentes, sur une page impaire). */
 // Une règle prend quatre lignes là où une histoire en prend trois : au-delà de 112 signes, l'introduction s'écrit un peu plus petit.
 export const page = (P, o = {}) => base({ ...P, zi: P.intro.length > 112 ? 23.5 : 27 }, o) + lefil(P.n, o.avant || [], o);
-export const lesEnigmes = async (n = null) => { const L = []; for (const f of readdirSync(ICI + 'pages').filter(f => /^\d{3}\.mjs$/.test(f)).sort()) { if (n && !n.includes(+f.slice(0, 3))) continue; const P = (await import(ICI + 'pages/' + f)).default; P.n = +f.slice(0, 3); L.push(P); } return L; };
+// DEUX LIVRES, LE MÊME FIL : « De fil en aiguille » (pages/) et sa suite « À demi-mot » (pages2/), que Rémy a voulue le lendemain — « Oui les mots cachés les jeux on on remplace
+// les chiffres par des lettres les anagrammes les rébus les dingbats ». Les outils prennent la suite avec --tome2.
+export const TOME = process.argv.includes('--tome2') ? 2 : 1, dossier = (tome) => tome === 2 ? 'pages2' : 'pages';
+export const lesEnigmes = async (n = null, tome = TOME) => { const D = dossier(tome), L = []; for (const f of readdirSync(ICI + D).filter(f => /^\d{3}\.mjs$/.test(f)).sort()) { if (n && !n.includes(+f.slice(0, 3))) continue; const P = (await import(ICI + D + '/' + f)).default; P.n = +f.slice(0, 3); L.push(P); } return L; };
 export const avantDe = (L, n) => n % 2 && n > 1 ? L.filter(P => P.n === n - 2 || P.n === n - 1) : [];

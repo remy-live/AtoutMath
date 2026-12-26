@@ -17971,7 +17971,7 @@ se dit toujours.
 
 **Pas mesuré** : aucun élève n'a essayé. La durée annoncée (45 s à 2 min 30 par question) est une estimation.
 
-**Une exception à une règle de Rémy, à lui faire confirmer** : le 26 octobre, « les énoncés doivent être plus court, vraiment sans exception ». Une
+**Une exception à une règle de Rémy, qu'il a confirmée le lendemain** (« Tu les laisses comme au brevet ») : le 26 octobre, « les énoncés doivent être plus court, vraiment sans exception ». Une
 histoire de brevet fait quatre à six phrases, de 350 à 470 signes avec la question. L'épreuve du plafond (160 signes) la mesure donc phrase par phrase, pour ce seul
 exercice, nommé. La méthode, elle, reste dans les indices.
 
@@ -18023,3 +18023,22 @@ bien fausses. **Trouvé à la relecture** : je conseillais de « tester avec 2 �
 le vérificateur refuse toute erreur que ce test-là ne verrait pas.
 
 **Pas mesuré** : aucun élève n'a essayé, ni les énigmes ni les fiches. La difficulté annoncée est la mienne.
+
+## 280. « À demi-mot », la suite : soixante énigmes où l'on joue avec les mots — 26 décembre
+
+> « Oui les mots cachés les jeux on on remplace les chiffres par des lettres les anagrammes les rébus les dingbats . Sur le magazine world of puzzles tu peux trouver plein d idées et sur »
+> [Jeux & Stratégie]
+
+C'était sa réponse à la liste de ce que le premier livre n'avait pas. La suite se fabrique avec les mêmes outils (`--tome2`, pages dans `tools/enigmes/fil/pages2/`) : même objet, même fil qui
+répond. Mots cachés, lettres pour des chiffres et chiffres pour des lettres, anagrammes, mots-valises, rébus, dingbats, et les jeux où l'on déplace, partage ou compte.
+
+**La revue** : dix numéros de *Jeux & Stratégie* (1980 à 1988) feuilletés, une soixantaine de règles relevées, treize employées ici, seize gardées en réserve dans `PLAN2.md`. Des règles seulement : aucune grille, aucun
+texte, aucun dessin n'en vient. *World of Puzzles* n'a pas pu être lu, ses pages étaient hors d'atteinte ; ses genres sont connus par ailleurs.
+
+**Les deux livres se surveillent l'un l'autre** : une réponse, un mécanisme ou un titre qui servirait deux fois fait tomber l'épreuve. Deux dessinateurs avaient choisi, sans se voir, « Coup de vent » et « Le coup de vent ».
+
+**Chaque page est relue par quelqu'un qui n'a rien vu** : un lecteur reçoit l'image, seule, et cherche. Ce que le programme de vérification ne pouvait pas voir, eux l'ont vu : un second mot
+aussi bon que le bon (COFFRE, dans le poème du grenier), un drakkar qui se lisait gondole, un chien aux pattes de tabouret, un objet « impossible » qui ne l'était pas tout à fait,
+un pouce qui envoyait au mauvais endroit. Refaites, puis relues. Les soixante pages sont ensuite rangées de la plus facile à la plus difficile.
+
+**Pas mesuré** : aucun élève n'a essayé. La difficulté annoncée est une estimation.

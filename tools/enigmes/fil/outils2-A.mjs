@@ -1,0 +1,27 @@
+// LES MOTS CACHÉS (famille A de « À demi-mot ») — ce que ses pages partagent : les cartes lettrées, les petites cases sous une image, et quelques dessins que les icônes ne donnaient
+// pas nettement à la taille d'une carte (le lion et le loup viennent de la trousse F du premier livre).
+import { lion, loup } from './outils-F.mjs';
+/** Le mot sans accents, en capitales : c'est ainsi qu'il s'écrit dans une grille. */
+export const nu = (s) => s.replace(/œ/g, 'oe').replace(/Œ/g, 'OE').normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase();
+/** Des dessins faits à la main, dans un carré de 92, centré. */
+const DESS = {
+  LION: (K, x, y, z) => lion(K, x, y, z), LOUP: (K, x, y, z) => loup(K, x, y, z),
+  // le clou : une tige toute lisse (des traits en travers, et on lisait « vis »), une tête plate, une pointe
+  CLOU: (K, x, y, z) => K.g(x, y, K.p('M-6 -30H6V26L0 46L-6 26Z', '#fff', K.o(3.6)) + K.p('M-20 -40H20Q24 -40 24 -35T20 -30H-20Q-24 -30 -24 -35T-20 -40Z', K.c('jaune'), K.o(3.6)), z / 92, 24),
+  // le chien : assis, de face (l'icône semblait avoir un tabouret entre les pattes)
+  CHIEN: (K, x, y, z) => K.g(x, y, K.p('M20 38C38 38 46 22 38 6', 'none', K.o(8)) + K.p('M20 38C38 38 46 22 38 6', 'none', 'stroke="#fff" stroke-width="2.4" stroke-linecap="round"') + K.p('M-15 4C-26 16 -28 32 -25 43H25C28 32 26 16 15 4Z', '#fff', K.o(3.4)) + K.p('M-8 22V40M8 22V40', 'none', K.o(2.8)) + K.p('M-22 44Q-22 35 -13 35T-4 44ZM22 44Q22 35 13 35T4 44Z', '#fff', K.o(3)) + K.p('M0 -43C18 -43 25 -33 25 -20C25 -5 15 4 0 4C-15 4 -25 -5 -25 -20C-25 -33 -18 -43 0 -43Z', '#fff', K.o(3.4))
+    + [-1, 1].map(e => K.p(`M${e * 14} -41C${e * 32} -46 ${e * 41} -24 ${e * 35} -4C${e * 28} 0 ${e * 22} -8 ${e * 21} -20C${e * 20} -30 ${e * 18} -36 ${e * 14} -41Z`, K.encre, K.o(3))).join('') + K.ro(-9, -23, 3.4, K.encre, '') + K.ro(9, -23, 3.4, K.encre, '') + K.p('M-6 -14H6L0 -7Z', K.encre, K.o(3)) + K.p('M0 -7V-4M-8 -5Q-4 0 0 -4Q4 0 8 -5', 'none', K.o(2.6)) + K.p('M-15 5Q0 13 15 5L14 11Q0 19 -14 11Z', K.c('rouge'), K.o(2.6)), z / 96),
+  // le chat : assis, de face, comme le chien, et pour la même raison
+  CHAT: (K, x, y, z) => K.g(x, y, K.p('M18 40C40 44 46 26 38 14C34 8 30 12 33 17', 'none', K.o(8.4)) + K.p('M18 40C40 44 46 26 38 14C34 8 30 12 33 17', 'none', 'stroke="#fff" stroke-width="2.4" stroke-linecap="round"') + K.p('M-13 2C-24 16 -25 32 -22 43H22C25 32 24 16 13 2Z', '#fff', K.o(3.4)) + K.p('M-7 22V40M7 22V40', 'none', K.o(2.8)) + K.p('M-20 44Q-20 35 -11.5 35T-3 44ZM20 44Q20 35 11.5 35T3 44Z', '#fff', K.o(3))
+    + K.p('M-25 -18L-24 -45L-10 -34Q0 -37 10 -34L24 -45L25 -18C27 -4 14 5 0 5C-14 5 -27 -4 -25 -18Z', '#fff', K.o(3.4)) + K.p('M-20 -38l1 10M20 -38l-1 10M-5 -34v8M0 -35v10M5 -34v8', 'none', K.o(2.6)) + K.ro(-10, -17, 3.4, K.encre, '') + K.ro(10, -17, 3.4, K.encre, '') + K.p('M-4 -10H4L0 -5Z', K.c('rouge'), K.o(2.4)) + K.p('M0 -5V-3M-6 -3Q-3 1 0 -3Q3 1 6 -3', 'none', K.o(2.4)) + K.p('M-19 -9L-35 -12M-19 -5L-34 -2M19 -9L35 -12M19 -5L34 -2', 'none', K.o(2)), z / 96),
+  // le canard : un colvert. Tête sombre, collier blanc, bec plat, cou court ; au cou long et tout blanc, on lisait « cygne » ou « oie »
+  CANARD: (K, x, y, z) => K.g(x, y, K.p('M-16 2C-24 10 -32 18 -30 30C-27 42 32 42 40 28C46 18 48 6 50 -6C40 2 30 6 18 6C10 6 4 2 2 -2Z', '#fff', K.o(3.6)) + K.p('M50 -6q-12 -9 -15 2M42 2q-9 -5 -11 3', 'none', K.o(3)) + K.p('M-6 18C8 8 24 10 36 18C28 32 4 34 -6 18Z', K.c('paille'), K.o(3)) + K.p('M6 20Q16 24 26 19', 'none', K.o(2.4))
+    + K.p('M-18 0C-28 -8 -32 -18 -29 -28C-25 -41 -4 -42 1 -29C5 -20 3 -10 3 -4Z', K.encre, K.o(3.4)) + K.p('M-23 -3L3 -9L5 -1L-18 6Z', '#fff', K.o(2.8)) + K.p('M-27 -33C-36 -32 -40 -28 -48 -28C-58 -28 -58 -17 -48 -16C-40 -15 -34 -15 -27 -18Z', K.c('jaune'), K.o(3)) + K.p('M-50 -22H-32', 'none', K.o(2)) + K.ro(-14, -28, 4.6, '#fff', 'stroke="none"') + K.ro(-14.8, -28, 2.2, K.encre, '')
+    + K.p('M-46 40q9 -8 18 0t18 0t18 0t18 0t18 0', 'none', K.o(3.2)), z / 104),
+  TRAIN: (K, x, y, z) => K.g(x, y, K.p('M-46 28V-34H-12V-8H34Q46 -8 46 8V28Z', '#fff', K.o(3.6)) + K.r(-38, -26, 19, 18, K.c('paille'), 3, K.o(3)) + K.r(-51, -42, 44, 9, K.c('rouge'), 4, K.o(3.4)) + K.p('M20 -8L17 -30H35L32 -8Z', K.c('rouge'), K.o(3.4)) + K.ro(37, -40, 5, '#fff', K.o(2.4)) + K.ro(26, -45, 3.5, '#fff', K.o(2.2)) + K.p('M-12 -8V28M-4 8H34', 'none', K.o(3)) + K.p('M46 20L54 34H40', '#fff', K.o(3.2)) + [[-30, 13], [0, 10], [25, 10]].map(([a, r]) => K.ro(a, 42 - r, r, '#fff', K.o(3.4)) + K.ro(a, 42 - r, 2.6, K.encre, '')).join('') + K.p('M-54 43H54', 'none', K.o(3)), z / 108) };
+/** L'image d'un nom : [nom, icône] ; sans icône, le dessin fait main. */
+export const image = (K, m, ic, x, y, z, o = {}) => ic ? K.ico(ic, x, y, z, o) : DESS[m](K, x, y, z);
+/** Une carte : l'image et sa lettre en coin. bon : elle sert (la solution l'encadre). */
+export const carte = (K, x, y, w, h, l, im, bon = false) => K.r(x, y, w, h, '#fff', 12, K.o(3.2)) + im + K.t(x + w - 19, y + 21, l, 27, { w: 800 }) + (bon ? K.corr(K.r(x, y, w, h, 'none', 12, K.rouge)) : '');
+/** De petites cases pour écrire un mot, centrées en (x, y). mot : les lettres à montrer ('' ou une espace : case vide) ; k : la case jaune ; h : leur hauteur. */
+export const cases = (K, x, y, n, u = 22, o = {}) => K.suite(n, i => { const a = x - n * u / 2 + i * u; return K.r(a + 1, y - (o.h || u) / 2, u - 2, o.h || u, i === o.k ? (K.nb ? '#cfcfcf' : K.c('jaune')) : '#fff', 4, K.o(i === o.k ? 3.4 : 2)) + (o.mot?.[i]?.trim() ? K.t(a + u / 2, y + 1, o.mot[i], o.z || u * .92, { w: 800, f: o.f }) : ''); }).join('');

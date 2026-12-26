@@ -1,0 +1,29 @@
+// L'ÉCHANGE — deux noms troquent leur première lettre, et ce sont deux autres noms. La quatrième image est à retrouver parmi dix. Le piège : quatre images ont la bonne
+// initiale ET le bon nombre de lettres (SINGE pour SOUPE, BOTTE pour BÛCHE, DENT pour DUNE, MAISON pour MOUCHE), et PAIN et PAGE se valent jusqu'au bout. L'image la moins facile à nommer est celle qui manque :
+// les lettres la donnent. Aucun échange ne sonne mal : ils sortent d'une liste relue une à une.
+import { cases, dessine, ecrit, petites } from '../outils2-C.mjs';
+const TROCS = [['MOUTON', 'BOUCHE', 'BOUTON'], ['SAPIN', 'LOUPE', 'LAPIN'], ['POUSSIN', 'CAGE', 'COUSSIN'], ['BATEAU', 'RUCHE', 'RATEAU'], ['POISSON', 'BAIN', 'BOISSON'], ['DOUCHE', 'LUNE', 'LOUCHE']], EX = ['MAIN', 'PONT', 'PAIN', 'MONT'];
+const CARTES = [['DUNE', 'R'], ['SINGE', 'I'], ['PAIN', 'O'], ['MOUCHE', 'T'], ['BOTTE', 'A'], ['DENT', 'N'], ['BUCHE', 'S'], ['SOUPE', 'R'], ['MAISON', 'P'], ['PAGE', 'E']];
+/** a et b troquent-ils leur première lettre pour donner c et d (dans un ordre ou dans l'autre) ? */
+const troque = (a, b, c, d) => { const x = b[0] + a.slice(1), y = a[0] + b.slice(1); return a[0] !== b[0] && ((c === x && d === y) || (c === y && d === x)); };
+const choix = () => TROCS.map(([a, b, c]) => { const L = CARTES.map((q, i) => i).filter(i => troque(a, b, c, CARTES[i][0])); if (L.length !== 1) throw new Error(a + '+' + b + ' : ' + L.length + ' cartes'); return L[0]; });
+const minuscule = (m) => ecrit(m).toLowerCase();
+export default { nom: 'L’échange', reponse: 'TRESOR', dur: 3, maths: ['vocabulaire', 'logique'], mecanisme: 'la contrepèterie sage', h: 590, source: 'nouveau',
+  intro: 'À la foire du troc, deux noms échangent leur première lettre, et repartent transformés ! Chaque fois, la quatrième image s’est perdue parmi les dix du bas.', pouce: 'Écris les deux noms de gauche l’un sous l’autre, puis échange leurs débuts.',
+  verifier: () => { const C = choix(); if (new Set(C).size !== C.length) throw new Error('une carte sert deux fois'); return C.map(i => CARTES[i][1]).join(''); }, marque: (K, i) => K.g(0, -1, K.ro(0, 0, 16, K.c('jaune'), K.o(2.4)) + K.t(0, 1, i + 1, 22, { w: 800 })),
+  image: (K) => { const o = K.o(4), J = K.c('jaune'), R = K.c('rouge'); return K.p('M-42 -8V-18C-42 -44 42 -44 42 -18V-8L36 -2H-36Z', R, o) + K.p('M-28 -8V-32M28 -8V-32', 'none', K.o(3)) + K.p('M-40 4Q-34 -14 -22 -10Q-14 -22 0 -14Q12 -24 22 -10Q36 -14 40 4Z', J, o) + K.p('M-18 -2h8M4 -6h9M20 1h7M-6 1h6', 'none', K.o(3)) + K.r(-42, 4, 84, 38, '#fff', 4, o) + K.p('M-28 4V42M28 4V42M-42 22H-28M28 22H42', 'none', K.o(3)) + K.p('M-9 4H9V20Q0 28 -9 20Z', J, o) + K.ro(0, 12, 2.6, K.encre, ''); },
+  decor: (K) => { const o = K.o(4), B = '#fff', R = K.c('rouge'), J = K.c('jaune'); // l'étal du troc, sous son auvent rayé
+    return K.ro(0, -128, 100, K.c('paille'), 'stroke="none"') + K.r(-116, -178, 10, 178, B, 0, o) + K.r(106, -178, 10, 178, B, 0, o) + K.r(-126, -72, 252, 72, B, 4, o) + K.p('M-126 -52H126M-126 -26H126', 'none', K.o(2)) + K.hach([[96, -70], [124, -70], [124, -4], [96, -4]], 5, 1.5)
+      + K.g(0, -36, K.r(-50, -26, 100, 52, B, 6, o) + K.p('M-30 -7H18M-30 -7', 'none', K.o(5)) + K.p('M12 -19L30 -7L12 5Z', R, K.o(3)) + K.p('M30 11H-18', 'none', K.o(5)) + K.p('M-12 23L-30 11L-12 -1Z', J, K.o(3)))
+      + K.g(-66, -72, K.p('M-22 0C-30 -14 -26 -32 0 -32S30 -14 22 0Z', B, o) + K.p('M24 -22C38 -30 40 -8 24 -8M-24 -20L-40 -30L-38 -24L-26 -8', 'none', o) + K.p('M-14 -31Q0 -40 14 -31', R, o) + K.ro(0, -40, 4, J, K.o(3))) + K.g(2, -72, K.r(-19, -44, 38, 44, B, 3, o) + K.r(-12, -37, 24, 26, J, 0, K.o(2.6)) + K.p('M-12 -16L-4 -26L2 -19L6 -23L12 -16', 'none', K.o(2.6))) + K.g(68, -72, K.p('M-16 0H16L22 -30H-22Z', R, o) + K.p('M0 -30V-54M0 -44C-14 -46 -16 -56 -14 -62C-4 -62 0 -54 0 -44M0 -40C14 -42 18 -52 16 -58C6 -58 0 -50 0 -40', B, K.o(3)))
+      + K.suite(7, i => { const x = -140 + i * 40, X = -120 + i * 34.3; return K.p(`M${X} -222H${X + 34.3}L${x + 40} -176A20 14 0 0 1 ${x} -176Z`, i % 2 ? B : R, o); }).join('') + K.r(-124, -230, 248, 11, B, 5, o); },
+  dessin: (K) => { const C = choix(), D = (m, x, y, z) => dessine(K, m, x, y, z); let s = '';
+    /** Les deux flèches qui se croisent : ce qui change de main. */
+    const troc = (x, y, k = 1) => K.g(x, y, K.p('M-15 -9C-4 -9 4 9 13 9M-15 9C-4 9 4 -9 13 -9', 'none', K.o(3.4)) + K.p('M9 -15L18 -9L9 -3ZM9 3L18 9L9 15Z', K.encre, K.o(2)), k);
+    const item = (m, x) => D(m, x, 36, 48) + cases(K, 4, x + 30, 36, 19, 30, { mot: m, jaune: 0, f: K.encre, z: 20.5 });
+    s += K.exemple(4, 5, 632, 70, item('MAIN', 40) + item('PONT', 184) + troc(326, 36, 1.05) + item('PAIN', 374) + item('MONT', 517));
+    TROCS.forEach(([a, b, c], i) => { const x = i % 2 ? 326 : 2, y = 86 + ((i / 2) | 0) * 105, d = CARTES[C[i]][0], yi = y + 41, X = [41, 107, 200, 273].map(v => v + x); s += K.r(x, y, 312, 98, '#fff', 14, K.o(3.2)) + K.ro(x + 4, y + 7, 15, K.c('jaune'), K.o(2.8)) + K.t(x + 4, y + 8, i + 1, 21, { w: 800 });
+      [a, b, c].forEach((m, k) => { s += D(m, X[k], yi, 57) + petites(K, m, X[k], y + 85, 9, 12); }); s += troc(x + 154, yi, .86) + K.r(X[3] - 30, yi - 31, 60, 62, K.nb ? '#fff' : K.c('paille'), 8, K.o(2.6, 'stroke-dasharray="6 6"')) + petites(K, d, X[3], y + 85, 9, 12) + (K.sol ? D(d, X[3], yi, 50) : K.t(X[3], yi + 1, '?', 34, { w: 800 })); });
+    CARTES.forEach(([m, l], i) => { const x = 2 + (i % 5) * 128.5, y = 406 + ((i / 5) | 0) * 94; s += K.r(x, y, 122, 87, '#fff', 12, K.o(3.4)) + D(m, x + 44, y + 38, 62) + petites(K, m, x + 44, y + 77, 9, 11) + K.t(x + 98, y + 43, l, 34, { w: 800 }) + (C.includes(i) ? K.corr(K.r(x, y, 122, 87, 'none', 12, K.rouge)) : ''); });
+    return s; },
+  etapes: [TROCS.map(([a, b, c], i) => `${minuscule(a)} et ${minuscule(b)} deviennent ${minuscule(c)} et ${minuscule(CARTES[choix()[i]][0])}`).join(' ; ').replace(/^./, (q) => q.toUpperCase()) + '.', 'Singe, botte, dent et maison ont la bonne première lettre, mais pas la suite.'] };

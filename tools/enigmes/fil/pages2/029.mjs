@@ -1,0 +1,30 @@
+// LES TIRETTES — six bandes de lettres coulissent derrière deux fenêtres solidaires, à trois rangs l'une de l'autre. Le piège : chercher GIRAFE sans compter les rangs, et lire la rangée d'à côté en bas.
+// verifier() essaie TOUS les réglages des six bandes (celles qui remplissent les deux fenêtres) : un seul écrit GIRAFE en haut, puisque chaque lettre n'est qu'une fois sur sa bande.
+import { girafe } from '../outils2-M.mjs';
+const BANDES = ['AEGCPBR', 'IDEANVE', 'DAFRVAL', 'UALBCSE', 'TVPFBTO', 'EOSNLFT'], DEBUT = [3, 0, 2, 3, 1, 2], HAUT = 3, BAS = 6, NOM = 'GIRAFE';
+const EX = { b: ['OLUS', 'IEAN', 'RTMC'], d: [1, 0, 1], h: 1, w: 3, nom: 'LIT' };
+/** Tous les réglages qui écrivent nom dans la fenêtre du haut ; u[i] : le rang de la première lettre de la bande i. */
+const reglages = (B, h, w, nom) => B.reduce((R, b, i) => R.flatMap(r => [...b].flatMap((c, k) => c === nom[i] && h - k >= 0 && h - k <= h && h - k + b.length > w ? [[...r, h - k]] : [])), [[]]);
+const seul = (B, h, w, nom) => { const R = reglages(B, h, w, nom); if (R.length !== 1) throw new Error(R.length + ' réglages'); return R[0]; };
+const lit = (B, u, y) => B.map((b, i) => b[y - u[i]]).join('');
+export default { nom: 'Les tirettes', reponse: 'BALCON', dur: 3, maths: ['repérage', 'logique'], mecanisme: 'les bandes qui coulissent', h: 590, source: 'nouveau',
+  intro: 'Chaque tirette monte et descend. Quand la fenêtre du haut dit le nom de l’image, celle du bas a, elle aussi, quelque chose à dire…', pouce: 'Ici, la fenêtre du bas est toujours trois rangs sous celle du haut.',
+  verifier: () => { if (lit(EX.b, seul(EX.b, EX.h, EX.w, EX.nom), EX.w) !== 'SAC') throw new Error('l’exemple ment'); if (DEBUT.some((d, i) => d === HAUT - BANDES[i].indexOf(NOM[i]))) throw new Error('une bande est déjà en place'); return lit(BANDES, seul(BANDES, HAUT, BAS, NOM), BAS); },
+  image: (K) => { const o = K.o(3.6); return K.p('M-24 16V-26C-24 -56 24 -56 24 -26V16Z', K.c('jaune'), o) + K.p('M0 -47V16M-24 -18H24', 'none', K.o(3)) + K.r(-46, 34, 92, 9, '#fff', 2, o) + K.p('M-40 43L-32 50H32L40 43Z', K.c('rouge'), K.o(3)) + K.r(-46, 2, 92, 8, '#fff', 3, o) + K.p('M-39 10V34M-26 10V34M-13 10V34M0 10V34M13 10V34M26 10V34M39 10V34', 'none', K.o(3.4)); },
+  decor: (K) => { const o = K.o(4), b = '#fff', J = K.c('jaune'); // un trombone : le plus célèbre des instruments qui coulissent
+    return K.ro(-6, -128, 102, K.c('rose'), 'stroke="none"') + K.g(0, -118, K.p('M-104 -24H86Q104 -24 104 -4Q104 16 86 16H-34', 'none', K.o(15)) + K.p('M-104 -24H86Q104 -24 104 -4Q104 16 86 16H-34', 'none', `stroke="${J}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"`)
+      + K.p('M-18 44H-94Q-122 44 -122 18Q-122 -6 -104 -6H-34', 'none', K.o(15)) + K.p('M-18 44H-94Q-122 44 -122 18Q-122 -6 -104 -6H-34', 'none', `stroke="${J}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"`)
+      + K.p('M-24 37C20 38 50 34 78 8C92 24 92 64 78 80C50 54 20 50 -24 51Z', J, o) + K.ov(80, 44, 12, 37, b, o) + K.r(-120, -32, 16, 16, b, 4, o) + K.r(-44, -32, 10, 40, b, 4, o) + K.r(20, -32, 10, 56, b, 4, o) + K.hach([[30, 34], [62, 22], [62, 66], [30, 54]], 4, 1.6), 1.02, -9)
+      + K.p('M118 -200v26M118 -200q14 4 14 16', 'none', K.o(3.6)) + K.ov(112, -174, 7, 5.4, K.encre, '') + K.p('M-124 -206v22M-124 -206h16v20', 'none', K.o(3.6)) + K.ov(-130, -184, 6.4, 5, K.encre, '') + K.ov(-114, -186, 6.4, 5, K.encre, '') + K.p('M-40 -36L-72 0M-40 -36L-8 0M-40 -36V-78', 'none', K.o(5)); },
+  dessin: (K) => { const V = seul(BANDES, HAUT, BAS, NOM);
+    /** Le jeu de tirettes : bandes, puis les deux fenêtres par-dessus. c : le côté d'une case ; p : le pas entre deux bandes. */
+    const jeu = (x, y, B, u, h, w, c, p, z, o = {}) => { const n = B.length, L = p - (o.g || 12); let s = B.map((b, i) => { const X = x + i * p, Y = y + u[i] * c; return K.p(`M${X + L / 2 - 7} ${Y}V${Y - 5}Q${X + L / 2 - 7} ${Y - 11} ${X + L / 2} ${Y - 11}Q${X + L / 2 + 7} ${Y - 11} ${X + L / 2 + 7} ${Y - 5}V${Y}`, K.c('rouge'), K.o(2.4)) + K.r(X, Y, L, b.length * c, '#fff', 6, K.o(2.8)) + [...b].map((q, k) => (k ? K.p(`M${X + 7} ${Y + k * c}H${X + L - 7}`, 'none', K.o(1.3, 'stroke-dasharray="1 6"')) : '') + (o.sol && (u[i] + k === h || u[i] + k === w) ? '' : K.t(X + L / 2, Y + (k + .5) * c + 1, q, z, { w: 700 }))).join(''); }).join('');
+      for (const r of [h, w]) { const Y = y + r * c, m = o.m || 5; s += K.p(`M${x - 14} ${Y - m}H${x + n * p - (o.g || 12) + 14}V${Y + c + m}H${x - 14}ZM${x - 5} ${Y + 1}V${Y + c - 1}H${x + n * p - (o.g || 12) + 5}V${Y + 1}Z`, K.c('jaune'), K.o(o.e || 2.8)) .replace('<path', '<path fill-rule="evenodd"') + (o.sol ? B.map((b, i) => K.t(x + i * p + L / 2, Y + c / 2 + 1, b[r - u[i]], z * 1.06, { w: 800, f: o.f || K.encre })).join('') : ''); }
+      return s; };
+    // L'exemple : trois tirettes, avant, puis réglées.
+    const c = 28, V2 = seul(EX.b, EX.h, EX.w, EX.nom), lit2 = (x) => K.ico('bed', x, 56, 48); let s = K.exemple(64, 3, 512, 158, lit2(48) + jeu(96, 14, EX.b, EX.d.map((d, i) => V2[i] === 0 ? 1 : 0), EX.h, EX.w, c, 40, 21, { g: 8, m: 3.6, e: 2.2 }) + K.fleche(244, 84, 278, 84, 4, 13) + lit2(322) + jeu(370, 14, EX.b, V2, EX.h, EX.w, c, 40, 21, { g: 8, m: 3.6, e: 2.2, sol: true }));
+    // Les six tirettes, leurs deux fenêtres, l'image et le point d'interrogation.
+    const C = 40, X = 196, Y = 188, P = 73, carte = (y, q) => K.r(18, y - 47, 122, 94, '#fff', 12, K.o(3.4)) + q + K.fleche(144, y, 174, y, 4.6, 13);
+    s += jeu(X, Y, BANDES, K.sol ? V : DEBUT, HAUT, BAS, C, P, 29, { sol: K.sol, f: K.ROUGE }) + carte(Y + (HAUT + .5) * C, K.g(79, Y + (HAUT + .5) * C + 5, girafe(K), .8)) + carte(Y + (BAS + .5) * C, K.t(79, Y + (BAS + .5) * C + 2, '?', 66, { w: 800 }));
+    return s; },
+  etapes: ['L’image est une girafe. Sur chaque tirette, on cherche la lettre de GIRAFE qui lui revient : le G sur la première, le I sur la deuxième…', 'Quand ces six lettres sont dans la fenêtre du haut, la fenêtre du bas montre, sur chaque tirette, la lettre située trois rangs plus bas : B, A, L, C, O, N.'] };

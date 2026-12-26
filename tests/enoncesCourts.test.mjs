@@ -38,6 +38,7 @@ const PLAFOND = 160;
 // l'exercice : un énoncé long, avec des nombres à trier (remarque 277). Le
 // plafond s'y applique donc PHRASE PAR PHRASE, question comprise. L'exception
 // est nommée : elle ne vaut pour aucun autre.
+// Rémy, à qui l'on demandait s'il fallait les raccourcir : « Tu les laisses comme au brevet ».
 const HISTOIRES = new Set(['num-problemes-brevet']);
 const morceaux = (exo, t) => (HISTOIRES.has(exo.id) ? t.split(/(?<=[.?!])\s+/) : [t]);
 

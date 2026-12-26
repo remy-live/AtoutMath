@@ -1,0 +1,31 @@
+// LA PILE DE LIVRES — dernier posé, premier repris. Onze livres arrivent dans l'ordre du tapis ; dix-huit photos de la pile, une après chaque geste, mais les dos sont blancs. Un livre au-dessus de la pile
+// (en pointillé, avec sa flèche et son numéro) vient d'être repris. Le piège : croire que le livre repris est toujours le dernier arrivé, ou le premier.
+// verifier() ne lit que les hauteurs : à chaque photo, on essaie « poser le suivant » et « reprendre celui du dessus » ; une seule suite de gestes donne ces dix-huit hauteurs.
+const TAPIS = [...'MUOCEISSTAN'], HAUTEURS = [1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 3, 4, 3, 2, 3, 4, 5, 4], EX = { tapis: [...'ABC'], hauteurs: [1, 2, 1, 2, 1] };
+/** Toutes les façons de vivre ces hauteurs : la pile à chaque photo, et le livre repris (ou null). */
+const vies = (T, H) => { const S = [], va = (i, n, pile, R) => { if (i === H.length) { S.push(R); return; } if (n < T.length && pile.length + 1 === H[i]) va(i + 1, n + 1, [...pile, T[n]], [...R, [[...pile, T[n]], null]]); if (pile.length && pile.length - 1 === H[i]) va(i + 1, n, pile.slice(0, -1), [...R, [pile.slice(0, -1), pile.at(-1)]]); }; va(0, 0, [], []); return S; };
+const vie = (T, H) => { const S = vies(T, H); if (S.length !== 1) throw new Error(S.length + ' suites de gestes'); return S[0]; };
+/** Un livre à plat, vu du dos : (x, y) est au milieu du bas. */
+const livre = (K, x, y, w, h, l, o = {}) => { const s = o.vide ? 'stroke-dasharray="1 6"' : ''; return K.r(x - w / 2, y - h, w, h, o.vide ? 'none' : '#fff', 5, K.o(o.vide ? 2.4 : 2.6, s)) + (o.vide ? '' : [-1, 1].map(q => K.r(x + q * (w / 2 - 8) - 2.4, y - h + 1.3, 4.8, h - 2.6, o.f || K.c('rouge'), 0, 'stroke="none"')).join('')) + (l ? K.t(x, y - h / 2 + 1, l, h * .95, { w: 800, f: o.c || K.encre }) : ''); };
+export default { nom: 'La pile de livres', reponse: 'COUSSIN', dur: 3, maths: ['ordre', 'algorithmique'], mecanisme: 'la pile : dernier posé, premier repris', h: 590, source: 'nouveau',
+  intro: 'À chaque geste, on pose le livre suivant sur la pile, ou l’on reprend celui du dessus. Voici les photos prises après chaque geste, mais les dos sont restés blancs.',
+  pouce: 'Écris les lettres sur les dos, photo après photo : le dernier posé part le premier.',
+  verifier: () => vie(TAPIS, HAUTEURS).map(q => q[1]).filter(Boolean).join(''), marque: (K, i) => K.mq(i + 1),
+  image: (K) => { const o = K.o(3.8); return K.p('M-38 -30Q0 -20 38 -30Q28 0 38 32Q0 22 -38 32Q-28 0 -38 -30Z', K.c('rouge'), o) + K.p('M-24 -14Q-18 -10 -16 -4M24 16Q18 12 16 6', 'none', K.o(2.6)) + [[-38, -30], [38, -30], [38, 32], [-38, 32]].map(([x, y]) => K.p(`M${x} ${y}l${Math.sign(x) * 11} ${Math.sign(y) * 3}M${x} ${y}l${Math.sign(x) * 9} ${Math.sign(y) * 10}M${x} ${y}l${Math.sign(x) * 2} ${Math.sign(y) * 11}`, 'none', K.o(3.2))).join('') + K.ro(0, 1, 5, K.c('jaune'), K.o(2.8)); },
+  decor: (K) => { const o = K.o(4), b = '#fff', dos = (x, y, w, h, f, a = 0) => K.g(x, y, K.r(-w / 2, -h, w, h, f, 6, o) + K.p(`M${-w / 2 + 16} ${-h}v${h}M${w / 2 - 16} ${-h}v${h}`, 'none', K.o(3)) + K.hach([[w / 2 - 13, -h + 3], [w / 2 - 3, -h + 3], [w / 2 - 3, -3], [w / 2 - 13, -3]], 2, 1.4), 1, a); // une tour qui penche, et la souris qui lit tout en haut
+    return K.ro(4, -128, 108, K.c('paille'), 'stroke="none"') + dos(0, 0, 168, 32, b) + dos(-12, -32, 140, 28, K.c('rouge')) + dos(10, -60, 150, 34, b) + dos(0, -94, 118, 26, K.c('jaune')) + dos(14, -120, 128, 30, b)
+      + K.g(14, -150, K.p('M34 -4C66 -2 62 -34 82 -28', 'none', K.o(4)) + K.p('M-30 0C-34 -40 -16 -58 6 -56C32 -54 40 -24 36 0Z', b, o) + K.ro(20, -78, 14, K.c('rose'), o) + K.p('M-40 -58C-34 -80 -8 -86 8 -76C20 -68 16 -48 0 -44C-18 -40 -32 -48 -40 -58Z', b, o) + K.ro(-2, -80, 14, K.c('rose'), o) + K.ro(-41, -58, 4, K.encre, '') + K.ro(-22, -64, 3, K.encre, '') + K.p('M-30 -50l-14 4M-28 -47l-10 8', 'none', K.o(2))
+        + K.p('M-46 -34L-18 -26L6 -38V-12L-18 0L-46 -8Z', K.c('paille'), o) + K.p('M-18 -26V0', 'none', K.o(3)) + K.ro(8, -24, 6, b, K.o(3.4))); },
+  dessin: (K) => { const V = vie(TAPIS, HAUTEURS), E = vie(EX.tapis, EX.hauteurs), RG = K.nb ? '#111' : '#e8503b'; let s = '';
+    /** Une photo : la pile de h livres, le livre qui s'en va, sa flèche. dit : les lettres, ou rien. */
+    const photo = (x, y, w, h, [pile, pris], n, dit, c) => { const q = pile.map((l, i) => livre(K, x, y - i * h, w, h, dit && l, { c })).join(''), Y = y - pile.length * h - 9; return q + (pris ? livre(K, x, Y, w, h, dit && pris, { vide: 1, c }) + K.p(`M${x + 12} ${Y - h - 3}v-20m-7 8l7 -8l7 8`, 'none', K.o(3.6)) + (n ? K.t(x - 12, Y - h - 14, n, 25, { w: 800, f: RG }) : '') : ''); };
+    const tapis = (x, y, L, p, w, h) => { const l = L.length * p + 6; return K.r(x, y, l, 14, '#fff', 7, K.o(3)) + K.suite(Math.round(l / 34), i => K.ro(x + 9 + i * (l - 18) / (Math.round(l / 34) - 1), y + 7, 3, K.encre, '')).join('') + L.map((c, i) => livre(K, x + 3 + (i + .5) * p, y - 1.5, w, h, c)).join(''); };
+    const table = (x, y, w) => K.p(`M${x} ${y + 1.5}H${x + w}`, 'none', K.o(5)) + K.hach([[x + 6, y + 4], [x + w - 6, y + 4], [x + w - 12, y + 10], [x, y + 10]], Math.round(w / 9), 1.3);
+    // l'exemple : trois livres sur le tapis, cinq photos ; B, puis C, sont repris
+    let c = 0; s += K.exemple(0, 8, 640, 124, K.fleche(40, 59, 18, 59, 4, 12) + tapis(46, 72, EX.tapis, 48, 44, 26) + E.map((q, i) => photo(252 + i * 84, 102, 60, 25, q, q[1] ? ++c : 0, true)).join('') + table(212, 102, 420));
+    // le tapis : le premier livre est à gauche, la flèche dit par où il s'en va
+    s += K.fleche(30, 178, 2, 178, 5.5, 15) + tapis(36, 194, TAPIS, 54.3, 50, 31);
+    // les dix-huit photos, neuf par neuf
+    c = 0; V.forEach((q, i) => { const x = 37 + (i % 9) * 70.75, y = i < 9 ? 390 : 574; s += photo(x, y, 61, 26.5, q, q[1] ? ++c : 0, K.sol, K.ROUGE); });
+    return s + table(0, 390, 640) + table(0, 574, 640); },
+  etapes: (() => { const R = vie(TAPIS, HAUTEURS).map(q => q[1]).filter(Boolean); return ['On écrit la lettre de chaque livre sur son dos, dans l’ordre du tapis. Quand la pile baisse, c’est le livre du dessus qui part : le dernier posé.', `Après M, U, O, C, trois livres partent : ${R.slice(0, 3).join(', ')}. Le livre M reste tout au fond, jusqu’à la fin.`, 'S part à peine posé ; l’autre S part ensuite, et I juste après lui. N part le dernier.']; })() };

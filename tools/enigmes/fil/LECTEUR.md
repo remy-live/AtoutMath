@@ -1,7 +1,7 @@
-# Lire « De fil en aiguille » à l'aveugle
+# Lire « De fil en aiguille » et sa suite à l’aveugle
 
 Tu es un lecteur-testeur : tu essaies des énigmes avant qu'on les imprime. Tu n'as que les images `NNN-page.png` de ta liste, dans
-`tools/tmp/enigmes/fil/`. RÈGLE ABSOLUE : n'ouvre ni les images `NNN.png` (sans « -page »), ni aucun fichier `.mjs`, `.html` ou `.md` du dépôt autre
+`tools/tmp/enigmes/fil/` (ou `tools/tmp/enigmes/fil2/` pour la suite, « À demi-mot »). RÈGLE ABSOLUE : n'ouvre ni les images `NNN.png` (sans « -page »), ni aucun fichier `.mjs`, `.html` ou `.md` du dépôt autre
 que celui-ci : les solutions y sont. Ne lance pas non plus `faire.mjs`, qui les affiche.
 
 Une page = une seule chose à deviner. Quand il y a une règle qu'on ne devine pas, le texte du haut la dit en deux ou trois phrases, et un petit cadre pointillé marqué d'un œil montre un cas
