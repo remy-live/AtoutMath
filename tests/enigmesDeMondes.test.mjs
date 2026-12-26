@@ -36,3 +36,15 @@ test('AUCUN MOT MALHEUREUX dans les lettres écrites', () => {
     for (const P of TOUT) for (const [, l] of source(P).matchAll(/'([A-ZŒ·.]{3,})'/g)) for (const v of [l, l.replace(/[·.]/g, '')]) for (const m of NON) assert.ok(!v.includes(m), `${nom(P)} : « ${m} » dans ${l}`); // à l'endroit seulement : LUCARNE, lue à l'envers, n'a jamais choqué personne
 });
 test('LES PETITS DESSINS SONT AU DÉPÔT : une page se dessine sans rien télécharger', () => { const I = JSON.parse(readFileSync(new URL('../tools/enigmes/mondes/icones.json', import.meta.url), 'utf8')); assert.ok(Object.keys(I).length > 50); });
+
+// RÉMY : « oui », pour deux tomes de 60 énigmes à moins de dix euros. L'imprimeur facture la page et refuse un livre dont le compte ne tombe pas juste avec sa couverture : la tranche en dépend.
+test('DEUX TOMES : chaque énigme dans un seul, 80 pages chacun, et la carte nomme la bonne page', async () => {
+    const { TOMES } = await import('../tools/enigmes/mondes/couverture.mjs'), { carteDuLivre } = await import('../tools/enigmes/cartes.mjs'), vues = [];
+    for (const t of [1, 2]) {
+        const T = TOMES[t], L = TOUT.filter(P => P.n >= T.de && P.n <= T.a), c = await carteDuLivre(`mondes-t${t}`); vues.push(...L.map(P => P.n)); assert.equal(L.length, 60);
+        assert.equal(3 + 60 + 1 + Math.ceil(60 / 4) + Math.ceil(60 / 64), 80, 'la tranche est calculée pour 80 pages'); assert.equal(c.livre, `Une page, un monde, tome ${t}`);
+        c.pages.forEach(([p, n, nomP, f, sol], i) => { assert.equal(p, 3 + i); assert.equal(n, L[i].n); assert.equal(nomP, L[i].nom); assert.match(f, new RegExp(`${String(n).padStart(3, '0')}\\.mjs$`)); assert.equal(sol, 64 + Math.floor(i / 4)); });
+        assert.ok(Math.min(...L.map(P => P.dur)) >= T.dur[0] && Math.max(...L.map(P => P.dur)) <= T.dur[1], `tome ${t} : la couverture annonce une difficulté de ${T.dur.join(' à ')}`); for (const n of T.cartes) assert.ok(L.some(P => P.n === n), `tome ${t} : la page ${n} montrée au dos n’est pas dedans`);
+    }
+    assert.deepEqual(vues, TOUT.map(P => P.n));
+});

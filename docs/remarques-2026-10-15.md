@@ -18099,4 +18099,21 @@ Le dossier `banc/` (servi à atout-math.fr/banc/) et, avec les mêmes fichiers, 
 
 La clé de signature est au dépôt, exprès : elle n'ouvre rien, et la perdre obligerait Rémy à désinstaller, donc à perdre ses avis.
 
-**À ce stade** : la page a été traversée dans un navigateur à quatre tailles d'écran, et le chemin Android avec un faux pont. L'APK est fabriqué et signé ; il n'a pas encore été vu sur une vraie liseuse.
+**À ce stade** : la page a été traversée dans un navigateur à quatre tailles d'écran, et le chemin Android avec un faux pont. L'APK est fabriqué et signé ; il n'a pas encore été vu sur une vraie liseuse. Un Android simulé sur la machine de travail n'a jamais fini de démarrer (plus de deux heures, sans accélération) : c'est la liseuse de Rémy qui dira s'il s'ouvre.
+
+## 284. « Une page, un monde » en deux tomes, prêts pour l'imprimeur — 26 décembre
+
+> « Est ce que ce qu l on a créé existe déjà ? »
+
+> « oui », à la proposition de deux tomes de 60 énigmes avec leurs couvertures complètes
+
+**Pourquoi deux tomes.** Il veut vendre à dix euros au plus. Aux tarifs d'impression affichés par KDP (0,75 € par livre, puis 0,024 € par page en couleur standard et 0,0525 € en couleur premium), 156 pages coûtent 4,49 €
+ou 8,94 € à imprimer ; 80 pages, 2,67 € ou 4,95 €. À 9,99 € TTC et 60 % de redevance, un tome laisse donc 3,01 € en couleur standard et 0,73 € en premium ; le gros livre, 1,19 € ou rien.
+
+- **Tome 1**, énigmes 1 à 60, de très facile à moyen, dès 8 ans ; **tome 2**, énigmes 61 à 120, de moyen à coriace, dès 10 ans (l'âge est une estimation). Les numéros continuent : un rapport qui dit « énigme 85 » ne
+  désigne qu'une page.
+- **L'intérieur** commence par une page de titre : l'imprimeur reçoit la couverture à part, et le livre en aurait eu deux. 80 pages exactement, la tranche en dépend.
+- **La couverture** d'un seul tenant : la même planète faite de pages, un ciel par tome, une lune qui porte le numéro. Rien n'est écrit sur la tranche (4,6 mm : il resterait 1,4 mm pour les lettres).
+- **Une photo absente ne fait pas d'erreur** : Chrome dessine un petit paysage déchiré à la place. La couverture du tome 2, lancée avant les photos, en portait plusieurs. `livre.mjs` et `couverture.mjs` refusent maintenant.
+
+**Pas fait** : le nom de l'auteur et le dépôt légal ne sont écrits nulle part, c'est à Rémy de les donner. **Pas mesuré** : aucun exemplaire imprimé. KDP conseille la couleur premium pour un livre tout en images.

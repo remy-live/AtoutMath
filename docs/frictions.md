@@ -9907,6 +9907,13 @@ Le programme prouvait qu'une seule réponse convenait, mais avec SA règle (« a
 ## Essayer une application Android sans accélération matérielle — 26 décembre
 
 - *Ce que je voulais faire* : voir l'APK du Banc d'essai démarrer avant de l'envoyer.
-- *Ce qui a coûté* : plus d'une heure. L'image complète d'Android 11 met vingt minutes à démarrer sans KVM, puis son chien de garde la relance en boucle ; l'image d'essai en met autant, mais ne tombe pas.
+- *Ce qui a coûté* : plus de deux heures, pour rien. L'image complète d'Android 11 et l'image d'essai font la même chose sans KVM : le système arrive presque au bout, son chien de garde le juge bloqué (60 s) et le relance, en boucle. Un débogueur attaché (`jdb`) devait l'en empêcher ; il n'a pas suffi.
 - *Combien de fois* : I
-- *Ce qui manque* : prendre d'emblée l'image d'essai allégée (`sys-img/aosp_atd`, x86, 30), avec `ANDROID_I_WANT_MY_TCG=yes`, `-qemu -accel tcg,thread=multi`, un écran de 750 × 1000 et rien d'autre qui calcule à côté. Vérifier que `config.ini` dit encore la bonne image : l'émulateur le réécrit. Le lancer AU DÉBUT du chantier, et le mettre en pause (`adb emu avd stop`) pendant le harnais.
+- *Ce qui manque* : une machine avec `/dev/kvm`. Sans elle (`ls /dev/kvm`), NE PAS lancer d'émulateur : éprouver la page avec un faux pont (`tools/sondeBanc.mjs`), relire le Java, et envoyer l'APK en disant qu'il n'a pas été vu tourner.
+
+## Une image absente dans une page photographiée ne fait aucune erreur — 26 décembre
+
+- *Ce que je voulais faire* : la couverture du tome 2, pendant que le livre fabriquait encore ses photos.
+- *Ce qui a coûté* : plusieurs petits paysages déchirés sur une couverture prête pour l'imprimeur, vus seulement parce que je l'ai regardée. Le script attrapait lui-même l'erreur (`decode().catch(() => 0)`).
+- *Combien de fois* : I
+- *Ce qui la remplace* : `CASSEES` (`tools/enigmes/mondes/couverture.mjs`), à demander à la page avant toute photo ; les deux programmes s'arrêtent en nommant le fichier.
