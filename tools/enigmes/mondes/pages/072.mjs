@@ -1,0 +1,45 @@
+// GRENOUILLES ET CRAPAUDS — trois grenouilles vont vers la droite, trois crapauds vers la gauche ; on avance d'une feuille ou l'on saute UN adversaire, jamais en arrière. Quinze coups pour échanger les places.
+// On note à chaque coup la lettre de l'animal qui bouge ; sept coups, reliés aux cases par une tige, donnent le mot. Le piège : coller deux grenouilles au milieu, et tout se bloque.
+// Unicité : verifier() joue toutes les parties possibles ; quand E commence, une seule arrive au bout. Les deux premiers coups sont donnés. La lettre U ne sert pas.
+const DEPART = [...'OSE', null, ...'URT'], VERS_LA_DROITE = new Set([...'OSE']), GARDES = [3, 4, 5, 11, 12, 13, 14], DONNES = 2;
+const parties = (un) => { const S = [], but = [...'URT', null, ...'OSE'].join('.'); const joue = (e, t) => { if (e.join('.') === but) { S.push(t); return; } e.forEach((a, i) => { if (!a || (!t && a !== un)) return; const d = VERS_LA_DROITE.has(a) ? 1 : -1; for (const k of [1, 2]) { const j = i + d * k, m = e[i + d]; if (j < 0 || j > 6 || e[j] || (k === 2 && VERS_LA_DROITE.has(m) === VERS_LA_DROITE.has(a))) continue; const f = [...e]; f[j] = a; f[i] = null; joue(f, t + a); } }); }; joue(DEPART, ''); return S; };
+const partie = () => { const S = parties('E'); if (S.length !== 1 || S[0].length !== 15) throw new Error('parties gagnantes : ' + S.join(' ')); return S[0]; };
+export default { nom: 'Grenouilles et crapauds', reponse: 'RESSORT', dur: 3, maths: ['stratégie', 'ordre des coups'], mecanisme: 'échanger deux files avec une place vide', monde: 'le vitrail d’un étang : plombs noirs, verres verts et bleus', source: 'idée 94',
+  police: 'federo', polices: ['metamorphous'], C: { encre: '#0f1820', plomb: '#0f1820', ciel: '#7cc4cf', ciel2: '#4a9fb3', eau: '#1d6a86', eau2: '#2b8a94', fond: '#16465f', vert: '#3f9a5c', vert2: '#a3cf62', soleil: '#fbe7a1', terre: '#c98d4b', corr: '#c02f4e' }, NB: { plomb: '#ffffff', ciel: '#ffffff', ciel2: '#efefef', eau: '#ffffff', eau2: '#efefef', fond: '#ffffff', vert: '#d6d6d6', vert2: '#ffffff', soleil: '#ffffff', terre: '#c4c4c4' },
+  consigne: 'Échange les deux équipes ! On avance sur la feuille voisine, si elle est libre, ou on saute UN adversaire. Jamais en arrière. Prends six petits papiers, et note chaque fois la lettre qui bouge.', pouce: 'Ne colle jamais deux grenouilles, ni deux crapauds, au milieu de l’étang : ça bloque tout.',
+  verifier: () => { const p = partie(); return GARDES.map(i => p[i - 1]).join(''); },
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, n1 = K.n1, M = 'metamorphous', pl = (e = 7) => K.o(nb ? e * .55 : e), PL = nb ? '#111' : c('plomb');
+    const verre = (i, a, b) => nb ? [a, b][i % 2] : K.mele(a, b, [0, .75, .3, 1, .5, .15][i % 6]);
+    let s = K.fond(c('plomb'));
+    // La fenêtre : un arc en plein cintre. Tout le verre est découpé dedans.
+    const ARC = 'M40 1500V500A485 455 0 0 1 1010 500V1500Z', S = [525, 268], ray = (t, r) => [S[0] + r * Math.cos(t), S[1] + r * Math.sin(t)];
+    let g = K.r(0, 0, 1050, 1575, c('ciel'), 0, '');
+    // Le ciel : des rayons autour du soleil.
+    g += K.suite(26, i => { const a = (i / 26) * 2 * Math.PI, b = ((i + 1) / 26) * 2 * Math.PI; return K.poly([S, ray(a, 900), ray(b, 900)], verre(i * 5 + (i % 3), c('ciel'), c('ciel2')), pl(6)); }).join('') + K.p(`M${ray(0, 372)}A372 372 0 1 1 ${ray(-.001, 372)}`, 'none', pl(6));
+    // L'eau, en vagues de verre, puis le fond.
+    const vague = (y, a, p, f) => { let d = `M-10 ${y}`; for (let x = -10; x < 1060; x += p) d += `q${p / 4} ${-a} ${p / 2} 0t${p / 2} 0`; return `${d}V1600H-10Z`; }, V = [[596, 13, 214], [668, 11, 268], [742, 14, 214], [824, 12, 356], [900, 10, 268]];
+    g += V.map(([y, a, p], i) => K.p(vague(y, a, p), verre(i * 3 + 1, c('eau2'), c('eau')), pl(6)) + K.suite(7, k => { const x = 60 + ((k * 157 + i * 83) % 940); return K.li(x, y + (Math.sin(x / p * 2 * Math.PI) * -a * .5), x + (k % 2 ? 9 : -8), (V[i + 1]?.[0] || 984) + 6, nb ? 3 : 6, ''); }).join('')).join('');
+    g += K.p('M-10 984Q250 962 525 984T1060 984V1600H-10Z', c('fond'), pl(7)) + K.suite(5, i => K.p(vague(1054 + i * 92, 9 + i, 356 - i * 26), verre(i * 2, c('fond'), nb ? '#fff' : '#1b5a72'), pl(5))).join('') + K.suite(12, k => { const x = 40 + k * 88 + (k % 3) * 13; return K.li(x, 990, x + 22, 1600, nb ? 1.6 : 4); }).join('');
+    if (!nb) g += K.grain(.3, '#d9fbe9', { fin: .011 }) + K.grain(.3, '#06202c', { fin: .016, g: 9 });
+    // Le soleil, où le titre est peint.
+    g += K.ro(...S, 268, nb ? '#fff' : K.degrade('soleil', [[0, '#fff6d2'], [.7, '#fbe7a1'], [1, '#f1c968']], 'rond'), pl(8));
+    // Les roseaux, à gauche et à droite.
+    const feuil = (x, y, X, Y, w, f) => K.p(`M${x - w} ${y}Q${(x + X) / 2 - w * 1.6} ${(y + Y) / 2} ${X} ${Y}Q${(x + X) / 2 + w * 1.4} ${(y + Y) / 2} ${x + w} ${y}Z`, f, pl(5)), masse = (x, y, h) => K.li(x, y, x, 700, nb ? 5 : 8, '') + K.r(x - 11, y - h, 22, h, c('terre'), 11, pl(5)) + K.li(x, y - h - 26, x, y - h, 5);
+    g += [[1, 0], [-1, 1050]].map(([k, x0]) => K.g(x0, 0, masse(84, 520, 84) + masse(128, 590, 70) + feuil(66, 720, 52, 360, 15, c('vert')) + feuil(104, 720, 160, 470, 14, c('vert2')) + feuil(150, 720, 214, 560, 12, c('vert')), 1, 0, k)).join('');
+    s += K.dans('arc', `<path d="${ARC}"/>`, g) + K.p(ARC, 'none', K.o(nb ? 5 : 15)) + (nb ? '' : K.p(ARC, 'none', K.o(3, '', '#4d6070')));
+    s += K.t(70, 84, K.n, 56, { F: M, a: 'start', f: nb ? '#111' : c('soleil') }) + K.points(862, 82, { pas: 27, signe: (x, y, p) => K.p(`M${x} ${y - 16}Q${x + 14} ${y + 4} ${x} ${y + 13}Q${x - 14} ${y + 4} ${x} ${y - 16}Z`, p ? (nb ? '#111' : c('vert2')) : 'none', K.o(2.6, '', nb ? '#111' : c('vert2'))) });
+    s += K.t(525, 164, 'Grenouilles', 82) + K.t(525, 236, 'et', 50) + K.t(525, 306, 'crapauds', 96);
+    s += K.p('M118 446H932L948 462V588L932 604H118L102 588V462Z', nb ? '#fff' : '#fdf3cf', pl(8)) + K.consigne(126, 452, 798, 146, { z: 28.5, lh: 1.2, a: 'center', v: 'center' });
+    // Les sept feuilles de nénuphar, en croissant, et les animaux qui se font face.
+    const Q = K.suite(7, i => [525 + (i - 3) * 135, 862 - 84 * ((i - 3) / 3) ** 2]);
+    s += Q.map(([x, y]) => K.p(`M${x} ${y}L${x + 30} ${y + 24}A62 25 0 1 1 ${x + 54} ${y + 14}Z`, c('vert'), pl(6)) + K.p(`M${x} ${y}L${x - 52} ${y - 10}M${x} ${y}L${x - 22} ${y + 23}M${x} ${y}L${x + 18} ${y - 23}`, 'none', pl(3.4))).join('');
+    const grenouille = (d, l) => { const f = d ? c('vert2') : c('terre'), f2 = nb ? (d ? '#fff' : '#a9a9a9') : d ? '#6fb04f' : '#a2642d'; return K.g(0, 0, (d ? K.p('M-50 36C-60 6 -44 -20 -16 -30C-6 -50 20 -54 30 -38C48 -36 62 -24 58 -12C54 -2 42 2 36 6C34 18 38 28 44 36Z', f, pl(6)) : K.p('M-54 36C-68 0 -48 -28 -18 -34C-6 -48 18 -50 30 -36C50 -34 64 -20 60 -8C56 4 46 8 42 12C42 22 44 28 48 36Z', f, pl(6))) + K.p('M-52 38C-64 6 -34 -4 -22 14C-16 26 -22 32 -10 38Z', f2, pl(5)) + K.p('M30 38C28 28 28 20 26 12M22 38H50M-16 38H4', 'none', pl(5)) + K.p('M58 -11Q42 -4 30 -10', 'none', pl(4)) + K.ro(16, -38, 12, '#fff', pl(5)) + K.ro(19, -38, 5, E, '') + (d ? '' : [[-34, -14], [-20, -25], [-44, 0], [38, 4]].map(q => K.ro(...q, 4, f2, K.o(2.2))).join('')), 1.12, 0, d ? 1.12 : -1.12) + K.ro(0, 2, 24, nb ? '#fff' : '#fdf3cf', pl(5)) + K.t(0, 2, l, 38); };
+    s += DEPART.map((l, i) => l ? K.g(Q[i][0], Q[i][1] - 38, grenouille(i < 3, l)) : '').join('');
+    s += K.r(40, 962, 970, 37, c('plomb'), 0, nb ? K.o(3) : '');
+    // Quinze gouttes pour noter les coups ; sept ont une tige qui descend jusqu'à sa case.
+    const X = K.suite(15, i => 525 + (i - 7) * 61), H15 = K.suite(15, i => i % 2 ? 1100 : 1036), CX = K.suite(7, i => 525 + (i - 3) * 128);
+    s += GARDES.map((k, i) => { const x = X[k - 1], d = `M${x} ${H15[k - 1]}L${x} 1128C${x} ${k === 11 ? 1280 : 1215} ${CX[i]} ${k === 11 ? 1236 : 1225} ${CX[i]} 1310`; return K.p(d, 'none', K.o(nb ? 9 : 17)) + K.p(d, 'none', K.o(nb ? 5 : 7, '', nb ? '#fff' : c('vert2'))); }).join('');
+    s += X.map((x, i) => (GARDES.includes(i + 1) ? K.ro(x, H15[i], 38, c('vert2'), pl(5)) : '') + K.ro(x, H15[i], 32, nb ? '#fff' : '#fdf3cf', pl(4.6)) + K.t(x, H15[i] - (i % 2 ? 54 : 52), i + 1, 25, nb ? { f: '#111', halo: '#fff', he: 9 } : { f: '#fdf3cf', halo: E, he: 5 }) + (i < DONNES ? K.t(x, H15[i] + 2, partie()[i], 42) : K.corr(K.t(x, H15[i] + 2, partie()[i], 42, { f: K.ROUGE })))).join('');
+    s += K.p('M414 1146H542L554 1158V1248L542 1260H414L402 1248V1158Z', nb ? '#fff' : '#fdf3cf', pl(6)) + K.txt(402, 1147, 152, 112, 'E avance, puis U saute E. À toi !', { z: 26, lh: 1.14, a: 'center', v: 'center', css: 'text-wrap:balance;' });
+    return s + K.cases(1318, { cote: 104, jeu: 24, z: 76, dessin: (x, y, q) => K.r(x, y, q, q, nb ? '#fff' : '#fdf3cf', 14, pl(8)) }) + K.pied({ z: 19, f: nb ? '#111' : '#fdf3cf' }); },
+  etapes: ['On joue sans jamais laisser deux animaux de la même équipe côte à côte au milieu.', 'Les coups, dans l’ordre : E, U, R, E, S, O, U, R, T, E, S, O, R, T, O. Si E commence, c’est la seule partie qui arrive au bout.', 'Les sept gouttes à tige donnent le mot. Un ressort : voilà pourquoi elles sautent si bien !'] };

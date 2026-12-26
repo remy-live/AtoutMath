@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Banc d’essai</title>
+<!--
+    LE BANC D'ESSAI — une petite application À PART, pour essayer les livres d'énigmes page par page.
+
+    Rémy : « j'aimerai bien qu'on fasse une petit appli à part (et aussi apk) où je peux importer mes fichiers et je peux écrire sur les pages
+    et avoir un brouillon […] et une partie pour mettre des remarques (j'ai une liseuse android) ».
+
+    Rien dans le logiciel ne mène ici et rien ne part au serveur. Effacer ce dossier suffit à tout retirer. Le MÊME dossier est rangé dans
+    l'application Android (tools/banc-apk/construire.sh) : ce qu'on corrige ici est corrigé là-bas.
+-->
+<link rel="manifest" href="banc.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="../vendor/outfit/outfit.css">
+<link rel="stylesheet" href="banc.css">
+</head>
+<body>
+<div id="app"><p class="attendre">Chargement… Si rien ne vient, ouvre cette page depuis le site, pas en double-cliquant sur le fichier.</p></div>
+<div id="attente" role="status" hidden></div>
+<div id="mot" role="status" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

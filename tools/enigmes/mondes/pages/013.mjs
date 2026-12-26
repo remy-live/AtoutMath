@@ -1,0 +1,36 @@
+// TROIS RONDS À LA FOIS — des ronds de pluie se chevauchent, des lettres flottent. On ne garde que celles prises dans trois ronds exactement, et on les lit de haut en bas.
+// Les pièges : s'arrêter à trois sans voir le quatrième rond (T, N, I flottent au milieu, dans quatre), ou se contenter de deux. Unicité : verifier() compte, pour chaque lettre DESSINÉE, les ronds qui l'entourent ; aucune n'est à moins de 29 d'un bord
+// (la lettre fait 42 de haut : on voit toujours de quel côté elle est), et deux lettres gardées sont étagées de 55 au moins. Les ronds et les places viennent d'une recherche au hasard (/tmp/claude-0/mondes-F/g54b.mjs).
+const RONDS = [[616, 1116, 147], [320, 857, 198], [722, 1173, 105], [382, 1008, 204], [267, 1047, 173], [379, 737, 122], [808, 1073, 124], [460, 901, 204], [403, 1144, 139], [557, 995, 104], [173, 1162, 111]];
+const LETTRES = [['R', 370, 774], ['O', 450, 884], ['S', 540, 944], ['E', 240, 1004], ['A', 730, 1114], ['U', 330, 1174], ['T', 310, 934], ['N', 540, 1044], ['I', 390, 974], ['P', 430, 1174], ['D', 180, 1144], ['E', 290, 724], ['M', 650, 1184], ['A', 790, 1164], ['I', 570, 804], ['O', 820, 1024], ['N', 630, 874], ['R', 180, 844]];
+const dans = ([, x, y]) => RONDS.filter(([a, b, r]) => Math.hypot(x - a, y - b) < r).length;
+const EX = [[-29.4, -17, 62], [29.4, -17, 62], [0, 34, 62]]; // l'exemple : A est dans les trois ronds, C dans deux, B dans un seul
+export default { nom: 'Trois ronds à la fois', reponse: 'ROSEAU', dur: 2, maths: ['cercle', 'intersection'], mecanisme: 'les lettres prises dans trois ronds', monde: 'la pluie sur un étang gris-bleu, un héron immobile', source: 'idée 54',
+  police: 'zen-maru-gothic', polices: ['quicksand'], C: { encre: '#22394a', eau: '#c9d9df', loin: '#e9f0ef', rond: '#3c6178', plume: '#7f9aab', plume2: '#4d6b80', bec: '#e08d2f', corr: '#d1431f' }, NB: { eau: '#ffffff', loin: '#ffffff', rond: '#333333', plume: '#e4e4e4', plume2: '#a8a8a8', bec: '#ffffff' },
+  consigne: 'Il pleut des ronds et des lettres. Ne garde que les lettres prises dans trois ronds exactement. Lis-les de haut en bas.', pouce: 'Suis chaque rond du doigt, en entier : la lettre est-elle dedans ou dehors ?',
+  verifier: () => { const G = LETTRES.filter(l => dans(l) === 3).sort((a, b) => a[2] - b[2]); for (const [c, x, y] of LETTRES) for (const [a, b, r] of RONDS) if (Math.abs(Math.hypot(x - a, y - b) - r) < 29) throw new Error(c + ' touche un bord'); G.slice(1).forEach((l, i) => { if (l[2] - G[i][2] < 55) throw new Error('mal étagées'); }); return G.map(l => l[0]).join(''); },
+  feuille(K) { const E = K.encre, nb = K.nb, R = K.c('rond'), q = K.alea(54), B = K.c('plume2'), P = K.c('plume');
+    const rond = (x, y, r, e = 3) => K.ro(x, y, r, nb ? 'none' : 'rgba(255,255,255,.085)', '') + (nb ? '' : K.ro(x, y + 2.2, r, 'none', `stroke="#ffffff" stroke-width="${e}" opacity=".8"`)) + K.ro(x, y, r, 'none', `stroke="${R}" stroke-width="${e}"`);
+    let s = K.fond(nb ? '#fff' : K.degrade('ciel', [[0, '#eef2ee'], [.36, '#d6e2e4'], [.7, '#a9c2cc'], [1, '#86a6b5']])) + K.grain(.07, '#22394a', { fin: .6 });
+    // La pluie : de longs traits très fins, tous dans le même vent.
+    s += K.p(K.suite(52, () => { const x = q(-20, 1080), y = q(-20, x > 680 ? 900 : 480), l = q(40, 110); return `M${K.n1(x)} ${K.n1(y)}l${K.n1(-l * .16)} ${K.n1(l)}`; }).join(''), 'none', `stroke="${nb ? '#ccc' : '#ffffff'}" stroke-width="2" stroke-linecap="round" opacity=".75"`);
+    // Le héron : un S, un fuseau, deux échasses.
+    const heron = K.p('M252 590C250 660 246 690 232 742S224 850 230 905M288 592C296 660 300 700 292 760S276 850 280 912', 'none', `stroke="${E}" stroke-width="8" stroke-linecap="round"`) + K.p('M223 742l18 3M283 756l18 3', 'none', `stroke="${E}" stroke-width="12" stroke-linecap="round"`)
+      + K.p('M96 76C112 52 156 52 172 82C190 120 190 164 170 210C150 256 138 290 152 326C164 354 196 366 236 390C312 428 392 510 446 612C400 604 352 602 306 604C236 604 160 578 126 508C98 446 86 376 98 312C108 262 140 224 144 174C146 142 132 128 100 122Z', nb ? '#fff' : '#f3f6f4', K.o(4.5))
+      + K.p('M206 372C292 400 392 500 446 612C390 600 330 598 286 582C232 560 190 500 180 436C178 404 190 382 206 372Z', P, K.o(4)) + K.p('M262 470C322 500 392 556 446 612C392 602 336 598 292 578C258 558 248 508 262 470Z', B, K.o(4)) + K.p('M292 500C330 524 370 556 404 586M286 524C314 546 344 570 372 590M284 550C302 566 320 580 338 590M206 420C222 440 236 452 250 460M200 452C214 474 230 488 248 496M206 492C220 512 236 524 252 532', 'none', `stroke="${nb ? '#555' : '#e9f0ef'}" stroke-width="3.4" stroke-linecap="round"`)
+      + K.p('M108 420C112 450 118 476 130 498M126 404C130 440 138 470 152 500M146 420C152 452 160 480 176 508', 'none', `stroke="${B}" stroke-width="3.6" stroke-linecap="round"`) + K.p('M122 330C132 300 150 262 162 232M130 352C136 330 142 312 146 300', 'none', `stroke="${B}" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 11"`)
+      + K.p('M106 70C132 52 162 62 178 88C206 86 246 96 284 124C246 114 220 110 196 110C226 120 250 138 268 160C236 144 204 128 176 116C150 96 128 82 106 70Z', E, K.o(2.4)) + K.p('M100 78L-34 118L102 122C110 106 110 92 100 78Z', K.c('bec'), K.o(4)) + K.p('M-20 116L96 101', 'none', K.o(2.6)) + K.ro(124, 96, 8.5, nb ? '#fff' : '#f7d35a', K.o(3.4)) + K.ro(123, 96, 3.6, E, '');
+    s += K.g(642, 62, heron, .885);
+    // Ses pattes dans l'eau, et son reflet haché.
+    s += K.p('M822 866q24 -9 50 0M868 872q22 -9 46 0M806 884h112M838 898h92', 'none', `stroke="${nb ? '#777' : E}" stroke-width="4" stroke-linecap="round" opacity=".55"`);
+    // Le titre, trois lignes qui descendent comme la pluie.
+    s += K.t(74, 86, K.n, 38, { a: 'start', w: 700 }) + K.points(150, 86, { pas: 34, signe: (x, y, p) => K.p(`M${x} ${y - 15}C${x + 5} ${y - 5} ${x + 10} ${y + 1} ${x + 10} ${y + 5}A10 10 0 0 1 ${x - 10} ${y + 5}C${x - 10} ${y + 1} ${x - 5} ${y - 5} ${x} ${y - 15}Z`, p ? E : 'none', K.o(2.6)) });
+    s += K.t(70, 178, 'Trois ronds', 100, { a: 'start', w: 700 }) + K.t(70, 292, 'à la fois', 100, { a: 'start', w: 300 });
+    s += K.consigne(74, 364, 400, 200, { F: 'quicksand', z: 29, w: 600, lh: 1.3 });
+    // L'exemple.
+    s += K.g(590, 446, EX.map(([x, y, r]) => K.ro(x, y, r, nb ? 'none' : 'rgba(255,255,255,.16)', `stroke="${R}" stroke-width="2.6"`)).join('') + K.t(0, 1, 'A', 34, { w: 900 }) + K.t(50, -28, 'B', 30, { w: 500 }) + K.t(-38, 22, 'C', 30, { w: 500 })) + K.t(590, 566, 'On garde A.', 27, { F: 'quicksand', w: 700 });
+    // L'étang.
+    s += RONDS.map(r => rond(...r)).join('') + LETTRES.map(l => (dans(l) === 3 ? K.entoure(l[1], l[2], 31, 6) : '') + K.t(l[1], l[2] + 1, l[0], 43, { w: 700 })).join('');
+    s += K.cases(1352, { cote: 92, jeu: 24, F: 'zen-maru-gothic', dessin: (x, y, c) => K.ro(x + c / 2, y + c / 2, c / 2 + 5, nb ? '#fff' : 'rgba(255,255,255,.62)', `stroke="${E}" stroke-width="3.6"`) });
+    return s + K.pied({ z: 20, F: 'quicksand', w: 700 }); },
+  etapes: ['Pour chaque lettre, on compte les ronds qui l’entourent.', 'Au milieu, un T, un N et un I flottent dans quatre ronds : c’est un de trop. Le D, le P et le M n’en ont que deux.', 'Il reste six lettres dans trois ronds. De haut en bas : R, O, S, E, A, U. C’est là que le héron se cache d’habitude.'] };

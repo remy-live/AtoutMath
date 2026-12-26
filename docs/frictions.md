@@ -9903,3 +9903,10 @@ et `pouces`, **calculer** les lettres et les nombres à partir des données (`CA
 Le programme prouvait qu'une seule réponse convenait, mais avec SA règle (« au moins une phrase d'un menteur est fausse »), pas celle qui est imprimée
 (« trois mentent toujours »). Toutes les épreuves étaient vertes, et l'énigme n'avait aucune solution. Même famille : une règle connue du jeu et tue par la page
 (rangées jumelles d'un binairo). Ce qui l'a trouvé : un lecteur qui ne reçoit que l'image (`tools/enigmes/fil/LECTEUR.md`). À refaire pour tout livre d'énigmes.
+
+## Essayer une application Android sans accélération matérielle — 26 décembre
+
+- *Ce que je voulais faire* : voir l'APK du Banc d'essai démarrer avant de l'envoyer.
+- *Ce qui a coûté* : plus d'une heure. L'image complète d'Android 11 met vingt minutes à démarrer sans KVM, puis son chien de garde la relance en boucle ; l'image d'essai en met autant, mais ne tombe pas.
+- *Combien de fois* : I
+- *Ce qui manque* : prendre d'emblée l'image d'essai allégée (`sys-img/aosp_atd`, x86, 30), avec `ANDROID_I_WANT_MY_TCG=yes`, `-qemu -accel tcg,thread=multi`, un écran de 750 × 1000 et rien d'autre qui calcule à côté. Vérifier que `config.ini` dit encore la bonne image : l'émulateur le réécrit. Le lancer AU DÉBUT du chantier, et le mettre en pause (`adb emu avd stop`) pendant le harnais.

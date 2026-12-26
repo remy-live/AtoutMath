@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LE BANC D'ESSAI SUR ANDROID. AUCUNE PERMISSION N'EST DEMANDÉE, et surtout pas Internet : l'application ne PEUT rien envoyer. Ce qui sort
+     passe par le menu « Partager » de l'appareil, donc par la main de Rémy. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.atoutmath.banc">
+    <application android:label="Banc d’essai" android:icon="@mipmap/icone" android:theme="@style/Banc" android:allowBackup="true" android:supportsRtl="false" android:largeHeap="true">
+        <!-- UNE SEULE FENÊTRE, QUI SE REDESSINE ELLE-MÊME quand on tourne la liseuse : la recréer ferait perdre le trait en cours. -->
+        <activity android:name=".Activite" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+            <intent-filter android:label="Banc d’essai"><action android:name="android.intent.action.SEND" /><action android:name="android.intent.action.SEND_MULTIPLE" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="application/pdf" /><data android:mimeType="image/*" /></intent-filter>
+            <intent-filter android:label="Banc d’essai"><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><data android:scheme="content" android:mimeType="application/pdf" /></intent-filter>
+        </activity>
+        <provider android:name=".Sortie" android:authorities="fr.atoutmath.banc.sortie" android:exported="false" android:grantUriPermissions="true" />
+    </application>
+</manifest>

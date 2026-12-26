@@ -1,0 +1,43 @@
+// L'ENCYCLOPÉDIE EN DÉSORDRE — trois gestes pour ranger huit tomes ; un geste déplace un paquet de livres voisins, d'un seul bloc. L'enfant note l'étagère après chaque geste ; six places dorées, sur les deux étagères du milieu, donnent le mot.
+// Le piège : ranger les livres un par un (il y faudrait plus de trois gestes). Chaque geste doit recoller trois fois à la fois, bouts de l'étagère compris : au départ, un seul geste le fait.
+// L'unicité : seules 90 des 40 320 rangées se rangent en trois gestes d'une seule façon (/tmp/claude-0/mondes-I/89.mjs) ; verifier() essaie les 84 × 84 × 84 suites de gestes et exige les mêmes étagères partout.
+const DEP = [5, 2, 1, 8, 4, 3, 7, 6], LET = { 1: 'E', 2: 'S', 3: 'R', 4: 'O', 5: 'L', 6: 'N', 7: 'A', 8: 'B' }, OR = [[1, 1], [1, 3], [1, 6], [2, 1], [2, 5], [2, 7]];
+const gestes = (p) => { const R = new Map(); for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) for (let k = j + 1; k <= 8; k++) { const q = [...p.slice(0, i), ...p.slice(j, k), ...p.slice(i, j), ...p.slice(k)]; R.set(q.join(''), q); } return [...R.values()]; };
+const suites = () => { const R = [], T = '12345678', presque = new Set(gestes([1, 2, 3, 4, 5, 6, 7, 8]).map(q => q.join(''))); if (gestes(DEP).some(a => presque.has(a.join('')))) throw new Error('deux gestes suffisent'); for (const a of gestes(DEP)) for (const b of gestes(a)) if (presque.has(b.join(''))) R.push([DEP, a, b, [...T].map(Number)]); return R; };
+const lire = (S) => OR.map(([e, i]) => LET[S[e][i]]).join('');
+export default { nom: 'L’encyclopédie en désordre', reponse: 'BLASON', dur: 4, maths: ['ordre', 'permutation', 'algorithme'], mecanisme: 'ranger huit livres en trois gestes', monde: 'la bibliothèque d’un château : chêne, cuir rouge et dorures', source: 'idée 89',
+  police: 'old-standard-tt', polices: ['cinzel'], C: { encre: '#2a160b', chene: '#5d3417', chene2: '#7d4b23', noir: '#24110a', cuir: '#8b1f2b', cuir2: '#5e111b', or: '#e3b44a', parch: '#f6e9c9', corr: '#b01b2c' }, NB: { chene: '#ffffff', chene2: '#ffffff', noir: '#ffffff', cuir: '#ffffff', cuir2: '#d5d5d5', or: '#111111', parch: '#ffffff' },
+  consigne: 'Range les tomes de 1 à 8 en trois gestes. Un geste : tu prends un ou plusieurs livres voisins et tu les glisses ailleurs, d’un bloc. Note chaque étagère, comme en bas. Les losanges font le mot.', pouce: 'Cherche le geste qui recolle trois fois : 4 avec 5, 2 avec 3, et le 1 tout au bout.',
+  verifier: () => { const S = suites(); if (S.length !== 1) throw new Error(S.length + ' façons de ranger'); return lire(S[0]); }, marque: (K, i) => losange(K, 0, 0, i + 1),
+  feuille(K) { const E = K.encre, c = K.c, R = 'cinzel', or = c('or'), S = suites()[0];
+    const veine = (nom, bf) => K.nb ? '' : K.filtre(nom, `<feTurbulence type="fractalNoise" baseFrequency="${bf}" numOctaves="4" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .1  0 0 0 0 .04  0 0 0 0 .01  0 0 0 -4 1.95" result="v"/><feComposite in="v" in2="SourceAlpha" operator="in" result="w"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="w"/></feMerge>`, 0);
+    const debout = veine('debout', '.12 .004'), couche = veine('couche', '.004 .14'), X = i => 70 + i * 100;
+    let s = K.avec(debout, K.fond(c('chene')));
+    // ── La corniche, ses denticules, et le titre gravé ; les lettres de « désordre » ont bougé.
+    s += K.r(-40, -40, 1130, 72, c('chene2'), 0, K.o(4)) + K.suite(24, i => K.r(-20 + i * 46, 32, 26, 16, c('chene2'), 0, K.o(3))).join('') + K.t(66, 106, 'L’encyclopédie', 78, { F: R, w: 700, a: 'start', f: or });
+    s += K.t(78, 196, 'en désordre', 92, { F: R, w: 900, a: 'start', f: K.nb ? E : c('parch'), ls: 3, q: 'rotate="-6 4 0 -7 5 -8 6 -8 8 -5 9" dx="0 0 0 0 5 9 -9 0 3 0 2" dy="0 4 -4 -3 6 -3 4 -5 5 -7 5"' });
+    // L'échelle, qui court tout le long ; le médaillon du numéro y est accroché.
+    const lx = (y, d) => 900 + (1300 - y) * .02 + d; s += K.avec(K.fx.ombre(-6, 8, 6, .5), K.suite(16, i => { const y = 60 + i * 80; return K.r(lx(y, 8), y, 84, 17, c('chene2'), 4, K.o(4)); }).join('') + [0, 88].map(d => K.p(`M${lx(1300, d)} 1300L${lx(-40, d)} -40H${lx(-40, d) + 19}L${lx(1300, d) + 19} 1300Z`, c('chene2'), K.o(4))).join(''));
+    s += K.avec(K.fx.ombre(4, 7, 5, .5), K.ro(916, 132, 66, K.nb ? '#fff' : or, K.o(4))) + K.ro(916, 132, 53, c('parch'), K.o(3)) + K.suite(24, i => { const a = i * Math.PI / 12; return K.ro(916 + Math.cos(a) * 59.5, 132 + Math.sin(a) * 59.5, 2.6, E, ''); }).join('') + K.t(916, 134, K.n, 56, { F: R, w: 700 });
+    s += K.points(870, 226, { pas: 23, signe: (x, y, p) => K.r(x - 8, y - 16, 16, 34, p ? K.nb ? '#111' : or : K.nb ? '#fff' : c('noir'), 2, K.o(2.6, '', K.nb ? '#111' : or)) });
+    // ── Le parchemin : la consigne, et un geste pour l'exemple.
+    const mini = (x, y, n, f = c('parch')) => K.r(x, y, 38, 54, f, 3, K.o(3)) + K.t(x + 19, y + 28, n, 28, { F: R, w: 700 });
+    s += K.avec(K.fx.ombre(4, 8, 6, .5), K.avec(K.fx.rugueux(5, .03), K.r(66, 258, 808, 172, c('parch'), 4, K.o(3)))) + K.consigne(86, 259, 498, 172, { z: 28, lh: 1.16, v: 'center' }) + K.li(598, 280, 598, 408, 2, 'stroke-dasharray="2 8"');
+    s += [3, 4, 1, 2, 5].map((n, i) => mini(618 + i * 48, 280, n, n < 3 ? (K.nb ? '#d8d8d8' : '#eec45c') : '#ffffff')).join('') + [1, 2, 3, 4, 5].map((n, i) => mini(618 + i * 48, 368, n, n < 3 ? (K.nb ? '#d8d8d8' : '#eec45c') : '#ffffff')).join('') + K.p('M756 338Q756 350 740 350H676Q660 350 660 361M653 354L660 364L668 355', 'none', K.o(3.6)) + K.p('M714 338H800', 'none', K.o(4));
+    // ── Une travée : le fond sombre, la planche et son étiquette.
+    const travee = (y, h, txt) => K.r(52, y - 14, 836, h + 14, K.nb ? '#ffffff' : c('noir'), 0, K.o(4)) + K.avec(couche, K.r(40, y + h, 860, 34, c('chene2'), 3, K.o(4))) + K.t(470, y + h + 17, txt, 27, { f: K.nb ? E : c('parch') });
+    // Un tome relié : dos bombé, nerfs dorés, la lettre en haut, le numéro en bas.
+    const dos = K.nb ? '#ffffff' : K.degrade('dos', [[0, '#4d0c15'], [.3, '#a02c38'], [.55, '#8b1f2b'], [1, '#470a12']], 0);
+    const tome = (x, y, n) => K.r(x, y, 94, 236, dos, 7, K.o(4)) + [18, 104, 134, 221].map(d => K.r(x, y + d, 94, 9, or, 0, K.o(1.6))).join('') + K.t(x + 47, y + 66, LET[n], 58, { F: R, w: 700, f: or }) + [-20, 0, 20].map(d => K.ro(x + 47 + d, y + 123.5, d ? 3.5 : 6, or, '')).join('') + K.t(x + 47, y + 183, n, 58, { F: R, w: 700, f: K.nb ? E : c('parch') });
+    s += travee(458, 236, 'au départ') + DEP.map((n, i) => tome(X(i), 458, n)).join('');
+    // Les deux étagères à remplir : des dos blancs, où le crayon marque. Sous le losange, 60 pour la lettre ; sous le pointillé, 54 pour le numéro.
+    const vide = (i, y, h, d, g = -1) => K.r(X(i), y, 94, h, c('parch'), 6, g >= 0 ? K.o(8, '', K.nb ? '#111' : or) : K.o(3)) + K.li(X(i) + 12, y + d, X(i) + 82, y + d, 2.4, 'stroke-dasharray="2 7"');
+    [1, 2].forEach(e => { const y = [0, 750, 966][e]; s += travee(y, 158, ['', 'après le premier geste', 'après le deuxième geste'][e]) + K.suite(8, i => { const g = OR.findIndex(([a, b]) => a === e && b === i); return vide(i, y, 158, 102, g) + K.corr(K.t(X(i) + 47, y + 70, LET[S[e][i]], 50, { F: R, w: 700, f: g >= 0 ? K.ROUGE : E }) + K.t(X(i) + 47, y + 130, S[e][i], 40, { F: R, w: 700, f: g >= 0 ? K.ROUGE : E })) + (g >= 0 ? losange(K, X(i) + 47, y + 8, g + 1) : ''); }).join(''); });
+    // La dernière étagère, déjà remplie : elle montre le but, et ce qu'on écrit au-dessus et au-dessous du pointillé.
+    s += travee(1180, 96, 'après le troisième geste : tout est rangé !') + S[3].map((n, i) => vide(i, 1180, 96, 52) + K.t(X(i) + 47, 1207, LET[n], 40, { F: R, w: 700 }) + K.t(X(i) + 47, 1254, n, 32, { F: R, w: 700 })).join('');
+    // ── La réponse : six ex-libris.
+    s += K.cases(1392, { cote: 92, jeu: 40, F: R, z: 66, marque: 32, dessin: (x, y, k) => K.avec(K.fx.ombre(3, 6, 4, .5), K.r(x - 6, y - 6, k + 12, k + 12, c('parch'), 4, K.o(3))) + K.r(x, y, k, k, 'none', 2, K.o(3, '', K.nb ? E : '#b98a2a')) + [[0, 0], [k, 0], [0, k], [k, k]].map(([a, b]) => K.ro(x + a, y + b, 5, K.nb ? '#fff' : '#b98a2a', K.o(2))).join('') });
+    return s + K.r(-40, 1500, 1130, 120, c('parch'), 0, K.o(3)) + K.pied({ z: 21 }); },
+  etapes: ['Trois gestes, c’est peu : chacun doit recoller trois fois. Au départ, un seul le peut : glisser 5-2 entre 4 et 3. On lit 1 8 4 5 2 3 7 6.', 'Ensuite, 8-4-5 passe entre 7 et 6 : 1 2 3 7 8 4 5 6. Enfin 7-8 va au bout, et tout est rangé.', 'Sous les losanges : B, L, A, puis S, O, N.'] };
+/** Le losange doré d'une place, avec son numéro. */
+function losange(K, x, y, n) { return K.p(`M${x} ${y - 32}L${x + 32} ${y}L${x} ${y + 32}L${x - 32} ${y}Z`, K.nb ? '#ffffff' : K.c('or'), K.o(3)) + K.t(x, y + 1, n, 28, { F: 'cinzel', w: 700, f: K.encre }); }

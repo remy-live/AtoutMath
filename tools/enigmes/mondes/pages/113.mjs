@@ -1,0 +1,34 @@
+// LES JETONS QUI TOURNENT — 198 × 4 = 792, en jetons ronds. On en échange deux, on en retourne un troisième (6 devient 9, 9 devient 6) : l'opération est encore juste. Chaque chiffre est une lettre.
+// Le piège : ne faire que l'un des deux gestes, ou retourner un jeton qu'on vient de déplacer. Sans rien trouver, on lit TOSRNOU : la lettre I n'arrive qu'avec le 6.
+// Unicité : verifier() essaie les 21 échanges, et pour chacun les demi-tours possibles (et même le × couché qui devient +) : une seule opération juste. Une addition à deux chiffres ne marche jamais.
+const A = '198', B = '4', C = '792', TOUR = { 6: '9', 9: '6' }, T = { 0: 'E', 1: 'T', 2: 'U', 3: 'A', 4: 'R', 5: 'L', 6: 'I', 7: 'N', 8: 'S', 9: 'O' };
+const coups = (ch, na, nb) => { const S = new Set(), juste = (e, plus) => { const s = e.join(''), a = s.slice(0, na), b = s.slice(na, na + nb), c = s.slice(na + nb); return ![a, b, c].some(n => n.length > 1 && n[0] === '0') && (plus ? +a + +b : a * b) === +c; }; for (let i = 0; i < ch.length; i++) for (let j = i + 1; j < ch.length; j++) { if (ch[i] === ch[j]) continue; const e = [...ch]; [e[i], e[j]] = [ch[j], ch[i]]; if (juste(e, true)) S.add('+' + e.join('')); for (let k = 0; k < ch.length; k++) if (k !== i && k !== j && TOUR[ch[k]]) { const f = [...e]; f[k] = TOUR[ch[k]]; if (juste(f)) S.add(f.join('')); } } return [...S]; };
+export default { nom: 'Les jetons qui tournent', reponse: 'TOURNIS', dur: 3, maths: ['multiplication', 'essais organisés'], mecanisme: 'un échange, un demi-tour, et c’est encore juste', monde: 'une affiche d’école d’art des années 20 : ronds, barres, rouge, bleu, jaune', source: 'idée 96',
+  police: 'jost', polices: ['syne'], C: { encre: '#161412', papier: '#f2ead9', rouge: '#d63a24', bleu: '#1d4e9e', jaune: '#f2b51d', corr: '#d63a24' }, NB: { papier: '#ffffff', rouge: '#ffffff', bleu: '#ffffff', jaune: '#ffffff' },
+  consigne: 'Cette opération est juste. Échange deux jetons, puis fais-en tourner un troisième : un 6 devient un 9, un 9 devient un 6. Elle est encore juste ! Lis les nouveaux chiffres dans l’ordre.', pouce: 'Le 4 et le 7 ne bougent pas du tout. À toi de t’occuper des autres !',
+  verifier: () => { if (A * B !== +C) throw new Error('opération fausse'); const S = coups(A + B + C, 3, 1); if (S.length !== 1) throw new Error('solutions : ' + S.join(' ')); const M = coups('14798', 2, 1).filter(m => m[0] !== '+'); if (M.length !== 1 || M[0] !== '17468') throw new Error('exemple : ' + M.join(' ')); return [...S[0]].map(c => T[c]).join(''); },
+  // Au-dessus de chaque case, un rond pour noter le nouveau chiffre ; les signes sont entre les ronds.
+  marque: (K, i) => K.ro(0, 0, 29, '#fff', K.o(4)) + (i === 2 ? K.t(61, 0, '×', 50, { w: 600 }) : i === 3 ? K.t(61, 0, '=', 50, { w: 600 }) : '') + K.corr(K.t(0, 1, [...'1924768'][i], 38, { w: 700, f: K.ROUGE })),
+  feuille(K) { const E = K.encre, nb = K.nb, P = K.c('papier'), R = K.c('rouge'), B1 = K.c('bleu'), J = K.c('jaune'), S = 'syne', noir = nb ? '#fff' : E, sur = (f) => nb || f === J ? E : P, trait = nb ? K.o(6) : '';
+    const jeton = (x, y, r, ch, f, a = 0) => K.ro(x, y, r, f, nb ? K.o(r * .075 + 1) : '') + K.g(x, y, K.t(0, r * .03, ch, r * 1.38, { w: 700, f: sur(f) }), 1, a), demi = (x, y, r, f, a) => K.g(x, y, K.p(`M${-r} 0A${r} ${r} 0 0 1 ${r} 0Z`, f, nb ? K.o(4) : ''), 1, a), quart = (x, y, r, f, a) => K.g(x, y, K.p(`M0 0V${-r}A${r} ${r} 0 0 1 ${r} 0Z`, f, nb ? K.o(4) : ''), 1, a);
+    let s = K.fond(P) + K.grain(.1, '#6b5a3a', { fin: .55 });
+    // Le grand bandeau rouge ; le titre monte le long du bandeau, puis il tourne d'un quart de tour.
+    s += K.r(-30, -30, 336, 1046, R, 0, nb ? K.o(4) : '');
+    s += K.g(192, 990, K.t(0, 0, 'les jetons', 172, { a: 'start', w: 700, f: nb ? E : P, ls: 19 }), 1, -90) + K.t(334, 116, 'qui tournent', 105, { a: 'start', w: 700 });
+    s += K.t(336, 200, 'n° ' + K.n, 34, { w: 700, a: 'start' }) + K.r(442, 197, 366, 6, E, 0, '') + K.points(828, 200, { pas: 36, signe: (x, y, p) => K.ro(x, y, 12, p ? E : 'none', K.o(3)) });
+    s += K.consigne(336, 224, 648, 140, { z: 28, w: 500, lh: 1.22 });
+    // L'exemple : 14 × 7 = 98 devient 17 × 4 = 68. L'arc échange, la flèche ronde retourne.
+    const ligne = (x, y, L, F) => L.map((c, i) => /\d/.test(c) ? jeton(x + i * 42, y, 20, c, F[i]) : K.t(x + i * 42, y, c, 38, { w: 600 })).join(''), pt = (x, y, a, k = 9) => K.g(x, y, K.p(`M${-k} ${-k}L0 0L${-k} ${k}`, 'none', K.o(4)), 1, a);
+    s += K.r(336, 372, 648, 104, nb ? '#fff' : '#fbf6ea', 0, K.o(4)) + ligne(367, 435, ['1', '4', '×', '7', '=', '9', '8'], [noir, B1, 0, R, 0, J, noir].map(f => f || P)) + ligne(701, 435, ['1', '7', '×', '4', '=', '6', '8'], [noir, R, 0, B1, 0, J, noir].map(f => f || P));
+    s += K.g(0, 18, K.p('M411 389C418 361 484 361 491 389', 'none', K.o(4)) + pt(410, 392, 102, 7) + pt(492, 392, 78, 7) + K.p('M565 390A13 13 0 1 1 589 389', 'none', K.o(4)) + pt(590, 392, 98, 7) + K.p('M646 417H670', 'none', K.o(5)) + pt(673, 417, 0, 9));
+    // L'opération, posée en colonnes, en très grands jetons.
+    const X = [554, 730, 906], Y = [574, 744, 914], r = 80;
+    // Un quart de rond jaune, et un coin blanc pour poser ses multiplications.
+    s += (nb ? '' : quart(336, 628, 134, J, 0)) + K.r(336, 661, 318, 162, '#fff', 0, K.o(4)) + K.t(350, 682, 'brouillon', 26, { a: 'start', w: 500 });
+    const coul = [E, J, B1, R, B1, J, E].map(f => f === E ? noir : f), nou = coups(A + B + C, 3, 1)[0], place = [[0, 0], [1, 0], [2, 0], [2, 1], [0, 2], [1, 2], [2, 2]];
+    s += [...(A + B + C)].map((c, i) => jeton(X[place[i][0]], Y[place[i][1]], r, c, coul[i])).join('') + K.t(738, 730, '×', 136, { w: 600 }) + K.r(358, 886, 84, 17, E, 0, '') + K.r(358, 920, 84, 17, E, 0, '');
+    s += K.corr([...nou].map((c, i) => c === (A + B + C)[i] ? '' : K.ro(X[place[i][0]] + 58, Y[place[i][1]] - 60, 28, '#fff', K.o(5, '', K.ROUGE)) + K.t(X[place[i][0]] + 58, Y[place[i][1]] - 59, c, 42, { w: 700, f: K.ROUGE })).join(''));
+    // Dix chiffres, dix lettres.
+    const w = 91.8; s += K.r(66, 1066, 918, 128, nb ? '#fff' : '#fbf6ea', 0, K.o(5)) + K.suite(10, i => { const x = 66 + w * (i + .5); return (i ? K.li(x - w / 2, 1066, x - w / 2, 1194, 3) : '') + K.t(x, 1096, i, 36, { w: 500 }) + K.t(x, 1158, T[i], 54, { F: S, w: 800 }); }).join('') + K.li(66, 1122, 984, 1122, 3);
+    return s + K.cases(1334, { cote: 98, jeu: 24, rx: 0, F: S, marque: 50, z: 62, dessin: (x, y, c) => K.r(x, y, c, c, '#fff', 0, K.o(6)) }) + K.r(66, 1462, 918, 6, E, 0, '') + K.pied({ z: 19, w: 500 }); },
+  etapes: ['Quand on échange, le résultat change beaucoup : autant toucher aux petits rangs. On échange les unités, le 8 et le 2 : 192 × 4 = 768.', 'Or il est écrit 798 : il suffit de retourner le 9 du milieu, qui devient un 6. C’est juste !', 'On lit 1, 9, 2, 4, 7, 6, 8. Le tournis, c’est ce qu’on attrape à trop tourner.'] };

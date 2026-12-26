@@ -18057,3 +18057,46 @@ ne montre que dix pages. 236 relevés, beaucoup en double (le boulier, l'étoile
 
 Rémy en a reçu la liste en six pages, à barrer et à entourer ; soixante portent une étoile, celles que je choisirais. **Rien n'est construit** : il n'a pas encore choisi, et l'unicité de chaque page
 restera à prouver par programme.
+
+## 282. « Une page, un monde » : les cent vingt idées, chacune dans son décor — 26 décembre
+
+> « et bien tu me fais un livret avec les 120 idées d'énigmes avec des design différents poru chaque qui s'adapte le mieux »
+
+**Un décor n'est pas un papier peint : il explique la règle.** Le boulier est un boulier, la réussite du renard est une laque, la photo à révéler est dans une chambre noire. Cent vingt pages, cent vingt
+mondes, cent vingt mécanismes, une centaine de polices libres (`tools/enigmes/mondes/`). La trousse commune (`kit.mjs`) ne dessine plus de page type : `feuille(K)` rend la feuille ENTIÈRE.
+
+**Ce que la fabrique vérifie, page par page** (`faire.mjs`) : la réponse recalculée sur les données dessinées, les textes qui se touchent ou sortent, les signes qu'une police n'a pas, le contraste lu sur les
+points de l'image, et une photocopie blanche aux trois quarts.
+
+**Ce qu'elle ne voit pas, des lecteurs l'ont trouvé** — douze lots résolus à l'aveugle, sur la seule image :
+- page « Les quatre cartes » : une deuxième grille respectait toute la règle ÉCRITE (les 576 poses sont maintenant rejouées avec un dictionnaire de 323 000 formes) ;
+- page « Les trois ombres » : la lettre se lisait aussi « d », et DOUDOU convenait mieux que JOUJOU ;
+- page « Le dé taché » : six dés sur huit étaient dessinés en miroir, un enfant qui prend un dé en main ne les aurait jamais retrouvés ;
+- et partout, **des cases trop petites pour un crayon**, ou sur un fond trop sombre pour qu'il s'y voie. C'est devenu une règle de fabrication : une zone où l'on écrit est claire et fait au moins 50 points (7 mm).
+
+Rangées de la plus simple à la plus coriace, sans deux voisines de la même famille ; `PLAN.md` garde les numéros de la liste que Rémy a reçue et dit où chaque idée est passée.
+
+## 283. « Banc d'essai », une petite application à part pour tester les livres — 26 décembre
+
+> « par rapport aux livres que l'on fait, j'aimerai bien qu'on fasse une petit appli à part (et aussi apk) où je peux importer mes fichiers et je peux écrire sur les pages et avoir un brouillion comme cela je
+> peux tester à part et une partie pour mettre des remarques (jai une liseuse android) »
+
+> « j'aurai au moins 200 paegs et il faut que je puisse noter l'énigme dire si on la garde que tu saches le bon fichier si je te fais un rapport »
+
+> « donc tous les pdf seront dans mon drive, je pourrais y accéder depuis mon appli et tout télécharger en hors ligne »
+
+Le dossier `banc/` (servi à atout-math.fr/banc/) et, avec les mêmes fichiers, une application Android (`tools/banc-apk/`, fabriquée sans Android Studio ni Gradle : `construire.sh`).
+
+- **Le bon fichier.** Nos PDF portent maintenant leur CARTE (`tools/enigmes/carte.mjs`, ajoutée à la fin du fichier sans rien réécrire) : page → numéro, titre, fichier source, page de la solution. Le
+  rapport dit donc « p. 34 · n° 31 « … » [mondes/pages/031.mjs] ». D'un PDF venu d'ailleurs, il donne le nom, le poids, l'empreinte et la page.
+- **Noter.** On garde, on enlève, à revoir ; cinq étoiles ; la difficulté ressentie ; trouvé seul ou non ; dix remarques à cocher, parce que taper une phrase sur une liseuse est long ; une remarque au
+  clavier ou à la main. Le temps passé se compte tout seul.
+- **La liseuse.** Noir sur blanc, rien qui bouge, l'état d'un bouton se lit à sa forme. Le trait se pose sans jamais redessiner ce qui est là. Dès que le stylet a touché l'écran, le doigt n'écrit plus et tourne
+  la page. Les boutons de volume aussi.
+- **Le PDF est dessiné par Android** (PdfRenderer), pas par pdf.js, qui décompresse nos photos de cinq millions de points en JavaScript ; pdf.js reste pour l'ordinateur et en secours.
+- **Aucune permission demandée, pas même Internet.** Le Drive passe par le choix de fichiers d'Android : on coche les livres, ils sont recopiés dans l'application.
+- **Les livres en morceaux** (« -partie-2-sur-6.pdf », le chemin vers le Drive refuse plus de 7 Mo) sont recollés : un seul livre sur l'étagère.
+
+La clé de signature est au dépôt, exprès : elle n'ouvre rien, et la perdre obligerait Rémy à désinstaller, donc à perdre ses avis.
+
+**À ce stade** : la page a été traversée dans un navigateur à quatre tailles d'écran, et le chemin Android avec un faux pont. L'APK est fabriqué et signé ; il n'a pas encore été vu sur une vraie liseuse.
