@@ -17989,3 +17989,37 @@ et ses panneaux, une foule d'élèves rangés par heures d'écran, les tickets d
 pastille orange. Mon premier jet n'avait que des barres et des cases : justes, et tristes. Ils ont été redessinés après sa seconde phrase.
 
 **Mesuré** : aucune étiquette coupée ni posée sur une autre, sur onze séries de nombres ; à 360, 390, 768 et 1366 px, la question et le pavé ne bougent pas.
+
+## 279. « De fil en aiguille », cent énigmes ; et le livret « Calcul littéral » — 25 décembre
+
+> « Fais moi une centaine de page avec toutes les idées possibles logigramme murdle murdoku sudoku logique angle. Je veux toutes les possibilités
+> d énigme possibilité avec tous les mécanismes possibles que l on peut trouver ou qui ont été utilisé »
+>
+> « et puis après 20 pages qui permettent d être et de bien comprendre le calcul littéral le développement et la factorisation il faut que ce soit
+> clair et détaillé »
+
+**Le livre** (`tools/enigmes/fil/`) : cent pages, cent mécanismes différents, une épreuve y veille. Grilles, boucles, enquêtes, codes, angles, pesées, nœuds… Les
+mécanismes appartiennent à tout le monde ; les grilles, les personnages et les textes sont écrits ici, et aucun nom de livre ou de jeu du commerce n'y paraît.
+
+**Le fil répond.** Un fil court en haut des pages ; quand on tourne la page, il porte en images les deux réponses précédentes. L'enfant sait seul s'il a juste.
+Les numéros impairs sont donc à gauche (l'énigme 1 est page 4) : une page plus tôt, le fil de droite aurait donné la réponse de gauche.
+
+**Chaque page se résout par programme** à partir de ce qui est dessiné, avec une seule réponse. Puis des lecteurs l'ont résolue à l'aveugle, sur l'image seule.
+Ce que la machine ne voyait pas, eux l'ont vu : un perroquet « toujours menteur » qui disait vrai (86), une grille de binairo à rangées
+jumelles (51), le mot lisible dans les six lettres données (10), une anagramme sans la Lune (25). Refaites, puis relues.
+
+Deux choses vues à la toute fin, et gardées depuis par un contrôle : un mot grossier formé par hasard dans un tableau de lettres (68, 69), et neuf solutions
+rapetissées sous les 7 points sans que rien ne le dise.
+
+> « As tu fait toutes les types d énigmes possibles ? »
+
+Non. Avec le livre muet, on approche de deux cents, mais ni l'un ni l'autre n'a : le taquin, l'embouteillage, les caisses à pousser, Hanoï, le solitaire ; la charade,
+l'anagramme, les mots fléchés, le texte sans voyelles, l'acrostiche ; compter les triangles, partager une figure, les illusions ; Nim, le mat en un coup ; les tuyaux
+à tourner, les dominos cachés, le sudoku à flèches. Une suite lui est proposée, pas commencée.
+
+**Le livret** (`tools/livrets/litteral/`) : vingt fiches (l'idée, un dessin, un exemple ligne après ligne, le piège, à toi), un petit test pour savoir par où
+commencer, le musée des erreurs, un mémo, les corrigés. Ce qui s'écrit entre dollars est composé ET vérifié : 364 égalités vraies, 31 erreurs montrées et
+bien fausses. **Trouvé à la relecture** : je conseillais de « tester avec 2 » ; or 2 cache x + x = x². Le livret dit 3, puis 5, et
+le vérificateur refuse toute erreur que ce test-là ne verrait pas.
+
+**Pas mesuré** : aucun élève n'a essayé, ni les énigmes ni les fiches. La difficulté annoncée est la mienne.

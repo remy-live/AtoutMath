@@ -9897,3 +9897,9 @@ et `pouces`, **calculer** les lettres et les nombres à partir des données (`CA
 ## ~~Regarder plusieurs photos d'un coup~~ — 25 décembre
 
 - *Fermée par* : `node tools/montage.mjs <sortie.png> <hauteur> <images…>`, qui les met côte à côte (Pillow ne marche pas ici).
+
+## Une solution unique, prouvée, sur une règle que la page n'écrit pas — 25 décembre
+
+Le programme prouvait qu'une seule réponse convenait, mais avec SA règle (« au moins une phrase d'un menteur est fausse »), pas celle qui est imprimée
+(« trois mentent toujours »). Toutes les épreuves étaient vertes, et l'énigme n'avait aucune solution. Même famille : une règle connue du jeu et tue par la page
+(rangées jumelles d'un binairo). Ce qui l'a trouvé : un lecteur qui ne reçoit que l'image (`tools/enigmes/fil/LECTEUR.md`). À refaire pour tout livre d'énigmes.

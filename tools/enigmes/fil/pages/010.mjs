@@ -1,0 +1,25 @@
+// LE PATCHWORK — le sudoku de lettres, 6 sur 6. Le mot n'emploie pas toutes les lettres visibles (le R est de trop), et A, E, I, R, S, T en font une foule d'autres de huit cases
+// (TERRASSE, ARTISTES, TARTERIE…) : il faut donc coudre la grille. CARAMEL, le mot du plan, se lisait dans les six lettres.
+import { carre, seule } from '../outils-B.mjs';
+const L = 'AEIRST', G = ['S...IT', '.I...A', '...TER', 'R.E...', 'AS....', '..I.A.'], n = 6;
+const B = [[2, 0], [5, 5], [2, 2], [3, 4], [0, 1], [4, 4], [1, 3], [1, 5]]; // les boutons 1 à 8 : [colonne, rangée]
+const resoudre = () => seule([...G.join('')].map(c => c === '.' ? [...L] : [c]), carre(n, 2, 3));
+const bouton = (K, x, y, s, r = 15) => K.ro(x, y, r, K.c('jaune'), K.o(2.4)) + K.t(x, y + 1, s, r * 1.42, { w: 800 });
+export default { nom: 'Le patchwork', reponse: 'ASSIETTE', dur: 2, maths: ['logique', 'organisation'], mecanisme: 'le sudoku de lettres', h: 590, source: 'nouveau',
+  intro: 'Cette couverture n’a que six lettres différentes. Dans chaque rangée, chaque colonne et chacun des six grands morceaux de tissu, chacune est cousue une seule fois.', pouce: 'A, E, I, R, S et T. Dans la troisième rangée, le I n’a plus qu’une seule place.',
+  verifier: () => { const S = resoudre(); if (B.some(([x, y]) => G[y][x] !== '.')) throw new Error('un bouton sur une lettre déjà cousue'); return B.map(([x, y]) => S[y * n + x]).join(''); }, marque: (K, i) => bouton(K, 0, 2, i + 1, 18),
+  image: (K) => K.ro(0, 2, 34, '#fff', K.o(4.4)) + K.ro(0, 2, 21, K.c('paille'), K.o(3)) + K.p('M-46 44V-6M-46 -40V-18M-52 -40V-24Q-52 -14 -46 -12Q-40 -14 -40 -24V-40', 'none', K.o(3.6)) + K.p('M46 44V2M46 2C54 2 54 -40 46 -42Z', '#fff', K.o(3.6)),
+  decor: (K) => { const o = K.o(4); return K.ro(4, -128, 112, K.c('paille'), 'stroke="none"')
+    // le chat, roulé dans le linge ; la corbeille est devant lui
+    + K.p('M-84 -108C-92 -178 -30 -206 24 -186C66 -172 92 -146 88 -104Z', '#fff', o) + K.p('M-46 -180l8 22M-24 -188l6 22M-2 -190l3 20', 'none', K.o(3.4)) + K.p('M22 -186L20 -224L46 -204Q58 -208 70 -204L94 -224L94 -182C104 -148 86 -128 58 -128C30 -128 12 -148 22 -186Z', '#fff', o) + K.p('M36 -170q8 8 16 0M66 -170q8 8 16 0', 'none', K.o(3.4)) + K.p('M55 -156h8l-4 5Z', K.c('rouge'), K.o(2.4)) + K.p('M59 -151q-7 9 -14 3M59 -151q7 9 14 3', 'none', K.o(2.6)) + K.p('M30 -154l-20 -4M31 -147l-19 4M88 -154l20 -4M87 -147l19 4', 'none', K.o(2))
+    + K.p('M-92 -98L-74 0H74L92 -98Z', '#fff', o) + K.p('M-86 -66H86M-80 -34H80', 'none', K.o(2.4)) + K.suite(3, j => K.suite(8, i => { const w = 84 - j * 6, x = -w + (i + .5 + (j % 2) * .5) * w / 4, y = -96 + j * 32; return x < w - 6 ? K.p(`M${K.n1(x)} ${y + 3}v26`, 'none', K.o(2)) : ''; }).join('')).join('') + K.hach([[62, -96], [90, -96], [73, -2], [50, -2]], 5, 1.4)
+    + K.r(-104, -116, 208, 20, '#fff', 9, o) + K.p('M-66 -118C-40 -122 -30 -120 -14 -118L-20 -54L-32 -62L-44 -52L-56 -62L-68 -56Z', K.c('rouge'), o) + K.p('M-50 -116L-52 -64M-32 -116L-34 -66', 'none', K.o(2.2)) + K.g(-128, 0, K.p('M-7 0L-4 -44Q0 -52 4 -44L7 0L2 0L0 -26L-2 0Z', '#fff', K.o(3)) + K.li(-6, -34, 6, -34, 3), 1, -12) + K.g(104, -2, K.p('M-7 0L-4 -44Q0 -52 4 -44L7 0L2 0L0 -26L-2 0Z', K.c('jaune'), K.o(3)) + K.li(-6, -34, 6, -34, 3), 1, 76); },
+  dessin: (K) => { const u = 80, b = u / 3, X = 80, Y = 68, w = u * n, S = resoudre(); let s = K.p('M-6 18Q320 40 646 18', 'none', K.o(3.4));
+    // le tour : des triangles cousus deux à deux
+    const bord = [...K.suite(20, i => [X - b + i * b, Y - b, i]), ...K.suite(20, i => [X - b + i * b, Y + w, i + 1]), ...K.suite(18, i => [X - b, Y + i * b, i + 1]), ...K.suite(18, i => [X + w, Y + i * b, i])];
+    s += K.r(X - b, Y - b, w + 2 * b, w + 2 * b, '#fff', 0, K.o(4)) + bord.map(([x, y, i]) => K.poly(i % 2 ? [[x, y], [x + b, y], [x, y + b]] : [[x + b, y + b], [x + b, y], [x, y + b]], i % 2 ? K.c('rouge') : K.c('jaune'), K.o(1.6))).join('') + K.r(X, Y, w, w, '#fff', 0, K.o(4));
+    for (let i = 1; i < n; i++) s += K.p(`M${X} ${Y + i * u}H${X + w}`, 'none', i % 2 ? K.o(2, 'stroke-dasharray="7 7"') : K.o(5)) + K.p(`M${X + i * u} ${Y}V${Y + w}`, 'none', i === 3 ? K.o(5) : K.o(2, 'stroke-dasharray="7 7"'));
+    [118, 320, 522].forEach(x => { s += K.g(x, 40, K.r(-7, -28, 14, 44, '#fff', 4, K.o(3)) + K.li(0, -4, 0, 16, 2.4) + K.li(-7, -10, 7, -10, 2.4)); });
+    G.forEach((l, y) => [...l].forEach((c, x) => { const a = X + (x + .5) * u, d = Y + (y + .5) * u; s += c === '.' ? K.corr(K.t(a + 5, d + 5, S[y * n + x], 34, { w: 700, f: K.ROUGE })) : K.t(a, d + 2, c, 46, { w: 800 }); }));
+    return s + B.map(([x, y], i) => bouton(K, X + x * u + 20, Y + y * u + 20, i + 1) + K.corr(K.ro(X + (x + .5) * u + 5, Y + (y + .5) * u + 5, 25, 'none', K.rouge.replace('"6"', '"4.5"')))).join(''); },
+  etapes: ['Les six lettres sont A, E, I, R, S et T. Une lettre déjà cousue interdit sa rangée, sa colonne et son grand morceau. On cherche la case où il ne reste qu’une lettre possible, ou la lettre qui n’a plus qu’une case.', 'Une fois la couverture finie, on lit les lettres des boutons, de 1 à 8 : A, S, S, I, E, T, T, E.'] };
