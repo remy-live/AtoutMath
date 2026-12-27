@@ -34,7 +34,7 @@ export async function ouvrirSource(livre, octets) {
     // UNE COPIE : pdf.js s'approprie le tableau qu'on lui tend et le vide ; les octets rangés doivent rester entiers.
     return parPdfjs(new Uint8Array(octets ? octets.slice(0) : (await M.lire('octets', livre.id)).octets.slice(0)));
 }
-/** Garder les dernières pages dessinées : revenir en arrière ne redessine rien. */
+/** Garder les dernières pages dessinées : revenir en arrière ne redessine rien. `fugace` ne retient pas : cent vignettes vues au passage chasseraient les vraies pages. */
 export function avecMemoire(source, combien = 5) {
-    const m = new Map(); return { pages: source.pages, fermer: () => { m.clear(); source.fermer(); }, dessiner: (n, w) => { const k = `${n}@${Math.round(w)}`; let p = m.get(k); if (p) { m.delete(k); m.set(k, p); return p; } p = source.dessiner(n, w); m.set(k, p); p.catch(() => m.delete(k)); while (m.size > combien) m.delete(m.keys().next().value); return p; } };
+    const m = new Map(); return { pages: source.pages, fermer: () => { m.clear(); source.fermer(); }, fugace: source.dessiner, dessiner: (n, w) => { const k = `${n}@${Math.round(w)}`; let p = m.get(k); if (p) { m.delete(k); m.set(k, p); return p; } p = source.dessiner(n, w); m.set(k, p); p.catch(() => m.delete(k)); while (m.size > combien) m.delete(m.keys().next().value); return p; } };
 }

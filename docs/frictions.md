@@ -9917,3 +9917,10 @@ Le programme prouvait qu'une seule réponse convenait, mais avec SA règle (« a
 - *Ce qui a coûté* : plusieurs petits paysages déchirés sur une couverture prête pour l'imprimeur, vus seulement parce que je l'ai regardée. Le script attrapait lui-même l'erreur (`decode().catch(() => 0)`).
 - *Combien de fois* : I
 - *Ce qui la remplace* : `CASSEES` (`tools/enigmes/mondes/couverture.mjs`), à demander à la page avant toute photo ; les deux programmes s'arrêtent en nommant le fichier.
+
+## Quatre tailles d'écran essayées, et le défaut vivait dans la cinquième — 27 décembre
+
+- *Ce que je voulais faire* : être sûr que le Banc d'essai tient sur la liseuse de Rémy, dont je ne savais pas la taille.
+- *Ce qui a coûté* : son premier essai, une flèche hors de l'écran. Une règle `@media` change la largeur des boutons d'un coup : c'est juste APRÈS le seuil que ça déborde, et aucune des quatre tailles n'y était.
+- *Combien de fois* : I
+- *Ce qui la remplace* : dans `tools/sondeBanc.mjs`, un balayage de 330 à 1300 points par pas de 18 (deux secondes). À reprendre pour tout écran neuf, à la place d'une liste de tailles.

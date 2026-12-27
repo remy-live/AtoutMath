@@ -38,3 +38,14 @@ test('un livre en morceaux se recolle : le nom, ce qui manque, et la page du bon
     assert.deepEqual(N.partieDe('de-fil-en-aiguille-partie-2-sur-6.pdf'), { base: 'de-fil-en-aiguille', i: 2, n: 6 }); assert.deepEqual(N.partieDe('a-demi-mot-partie-1-sur-2 (1).pdf'), { base: 'a-demi-mot', i: 1, n: 2 }); assert.equal(N.partieDe('a-demi-mot.pdf'), null); assert.equal(N.partieDe('x-partie-7-sur-6.pdf'), null);
     const l = { combien: 3, parties: { 1: { pages: 40 }, 3: { pages: 5 } } }; assert.deepEqual(N.manquants(l), [2]); l.parties[2] = { pages: 38 }; assert.deepEqual(N.manquants(l), []); assert.deepEqual(N.ouEst(l, 40), { i: 1, k: 40 }); assert.deepEqual(N.ouEst(l, 41), { i: 2, k: 1 }); assert.deepEqual(N.ouEst(l, 83), { i: 3, k: 5 }); assert.deepEqual(N.manquants({}), []);
 });
+
+// RÉMY : « un bouton qui permet un copier coller de tous les avis selon le nom du fichier car par praticité j'ai tout mis dans un répertoire ».
+test('tous les avis d’un coup : chaque fichier sous son nom, dans l’ordre des noms, et ceux qui n’en ont pas sont dits', () => {
+    const l = (nom, id) => livre({ nom, id }), r = N.tousLesAvis([{ livre: l('10-coffres.pdf', 'c'), avis: new Map([avis(2, { verdict: 'garder' })]) }, { livre: l('vide.pdf', 'v'), avis: new Map([avis(1, { vu: true, secondes: 40 })]) }, { livre: l('2-boulier.pdf', 'b'), avis: new Map([avis(4, { verdict: 'revoir', remarque: 'Trop sombre', dessins: { page: true } }), avis(5, { dessins: { remarque: true } })]) }], new Date(2026, 11, 27));
+    assert.deepEqual([r.fichiers, r.pages, r.main], [2, 3, 1], 'les traits du jeu ne sont pas une remarque écrite à la main'); const i = (t) => { assert.ok(r.texte.includes(t), t); return r.texte.indexOf(t); };
+    assert.ok(i('=== 2-boulier.pdf ===') < i('« Trop sombre »') && i('« Trop sombre »') < i('=== 10-coffres.pdf ===') && i('=== 10-coffres.pdf ===') < i('=== Fichiers sans avis (1) ===\nvide.pdf')); assert.equal(r.texte.match(/BANC D'ESSAI/g).length, 1, 'un seul en-tête'); assert.equal(N.tousLesAvis([{ livre: l('a.pdf', 'a'), avis: new Map() }]).fichiers, 0);
+});
+test('l’étagère : la liste suit les noms, les couvertures montrent d’abord ce qui a été ouvert', () => {
+    const L = [{ nom: 'b10.pdf', ajoute: 1000, ouvert: 1000 }, { nom: 'b2.pdf', ajoute: 1000, ouvert: 1500 }, { nom: 'z.pdf', ajoute: 1000, ouvert: 90000 }]; assert.deepEqual(N.ranger(L, 'liste').map(l => l.nom), ['b2.pdf', 'b10.pdf', 'z.pdf']); assert.deepEqual(N.ranger(L, 'petites').map(l => l.nom), ['z.pdf', 'b2.pdf', 'b10.pdf']); assert.equal(L[0].nom, 'b10.pdf', 'la liste reçue reste comme elle était');
+    const i = lire('banc/js/icones.js'); for (const v of N.VUES) { assert.match(i, new RegExp(`\\b${v.icone}: '`)); assert.match(lire('banc/banc.css'), new RegExp(`\\.${v.id === 'grandes' ? 'etag main' : v.id} `)); }
+});

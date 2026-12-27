@@ -18099,7 +18099,7 @@ Le dossier `banc/` (servi à atout-math.fr/banc/) et, avec les mêmes fichiers, 
 
 La clé de signature est au dépôt, exprès : elle n'ouvre rien, et la perdre obligerait Rémy à désinstaller, donc à perdre ses avis.
 
-**À ce stade** : la page a été traversée dans un navigateur à quatre tailles d'écran, et le chemin Android avec un faux pont. L'APK est fabriqué et signé ; il n'a pas encore été vu sur une vraie liseuse. Un Android simulé sur la machine de travail n'a jamais fini de démarrer (plus de deux heures, sans accélération) : c'est la liseuse de Rémy qui dira s'il s'ouvre.
+**À ce stade** : la page a été traversée dans un navigateur à quatre tailles d'écran, et le chemin Android avec un faux pont. L'APK est fabriqué et signé ; il n'a pas encore été vu sur une vraie liseuse. Un Android simulé sur la machine de travail n'a jamais fini de démarrer (plus de deux heures, sans accélération) : c'est la liseuse de Rémy qui dira s'il s'ouvre. **Le 27 décembre, il s'ouvre** : sa capture montre le livre de 156 pages sur sa tablette.
 
 ## 284. « Une page, un monde » en deux tomes, prêts pour l'imprimeur — 26 décembre
 
@@ -18117,3 +18117,19 @@ ou 8,94 € à imprimer ; 80 pages, 2,67 € ou 4,95 €. À 9,99 € TTC et 60 
 - **Une photo absente ne fait pas d'erreur** : Chrome dessine un petit paysage déchiré à la place. La couverture du tome 2, lancée avant les photos, en portait plusieurs. `livre.mjs` et `couverture.mjs` refusent maintenant.
 
 **Pas fait** : le nom de l'auteur et le dépôt légal ne sont écrits nulle part, c'est à Rémy de les donner. **Pas mesuré** : aucun exemplaire imprimé. KDP conseille la couleur premium pour un livre tout en images.
+
+## 285. Le Banc d'essai sur la vraie tablette : la bande de navigation, les vues de l'étagère, tous les avis d'un coup — 27 décembre
+
+> « La touche droite est invisible rajoute une bande pour la navigation avec sliders et un bouton qui permet d avoir les miniatures des pages et un bouton qui permet un copier coller de tous les avis selon le nom
+> du fichier car par praticitoj ai tt mis dans un répertoire et aussi permettre dans l écran d accueil un arrichage par liste ou miniature plus petite »
+
+**Mesuré avant** : sa tablette fait 719 points de large. À cette largeur, la flèche de droite finissait à 743. Les quatre tailles essayées (390, 536, 750, 1100) tenaient toutes ; le défaut vivait entre deux, là où les
+boutons « On garde », « On enlève », « À revoir » reçoivent leurs mots (à partir de 700).
+
+- **La bande** : flèche, curseur, flèche, « Miniatures ». Pendant que le doigt glisse, une vignette dit où l'on va ; la page ne change qu'au lâcher. Les miniatures existaient déjà, derrière le titre : il ne les avait
+  pas trouvées, et il avait raison, rien ne le disait.
+- **L'étagère** en liste (dans l'ordre des noms de fichiers), en petites couvertures (la vue de départ) ou en grandes.
+- **« Copier tous les avis »** : un seul texte, chaque livre sous une ligne « === nom-du-fichier.pdf === », et la liste des fichiers sans avis. Les remarques écrites à la main ne se copient pas ; le message le dit.
+- Android refuse un presse-papiers trop gros, et ce refus fermait l'application : il donne maintenant un message.
+
+**Mesuré après** : cinq écrans, et 55 largeurs de 330 à 1300 points où aucun bouton ne sort ni n'en recouvre un autre (`tools/sondeBanc.mjs`). **Pas mesuré** : la version 1.1.0 sur la tablette.

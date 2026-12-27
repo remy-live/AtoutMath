@@ -150,7 +150,8 @@ public class Activite extends Activity {
 
         @JavascriptInterface public void lecture(boolean oui) { lecture = oui; }
 
-        @JavascriptInterface public void copier(final String t) { runOnUiThread(() -> { ClipboardManager c = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE); if (c != null) c.setPrimaryClip(ClipData.newPlainText("Rapport du Banc d’essai", t)); }); }
+        /** Android refuse un presse-papiers d'un mégaoctet, et ce refus fermait l'application : « Copier tous les avis » peut y arriver. */
+        @JavascriptInterface public void copier(final String t) { runOnUiThread(() -> { ClipboardManager c = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE); if (c != null) try { c.setPrimaryClip(ClipData.newPlainText("Rapport du Banc d’essai", t)); } catch (RuntimeException e) { recu(objet("erreur", "C’est trop long pour être copié d’un coup : copie le rapport de chaque livre.")); } }); }
 
         /** Un fichier à sortir arrive par morceaux : debut, morceau, morceau… puis partager ou enregistrer. */
         @JavascriptInterface public void debut(String nom) { try { File d = Sortie.dossier(Activite.this); File[] v = d.listFiles(); if (v != null) for (File f : v) f.delete(); sortie = new File(d, new File(nom).getName()); ecrit = new FileOutputStream(sortie); } catch (IOException e) { ecrit = null; } }

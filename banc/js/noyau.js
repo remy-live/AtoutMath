@@ -24,6 +24,11 @@ export const VERDICTS = [
     { id: 'non', mot: 'On enlève', titre: 'ON ENLÈVE' },
     { id: 'garder', mot: 'On garde', titre: 'ON GARDE' },
 ];
+/** Les trois façons de ranger l'étagère. */
+export const VUES = [{ id: 'liste', mot: 'Liste', icone: 'liste' }, { id: 'petites', mot: 'Petites', icone: 'petites' }, { id: 'grandes', mot: 'Grandes', icone: 'pages' }];
+const parNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { numeric: true, sensitivity: 'base' });
+/** La liste suit les noms de fichiers, comme le dossier d'où ils viennent. Les couvertures montrent d'abord ce qu'il a ouvert, puis le reste par nom : tout un dossier ajouté d'un coup arrivait dans le désordre. */
+export const ranger = (livres, vue) => { const lu = (l) => l.ouvert - l.ajoute > 3000 ? l.ouvert : 0; return livres.slice().sort(vue === 'liste' ? parNom : (a, b) => lu(b) - lu(a) || parNom(a, b)); };
 export const DIFFICULTES = ['Facile', 'Moyen', 'Dur', 'Très dur'];
 export const TROUVE = [{ id: 'seul', mot: 'Tout seul' }, { id: 'aide', mot: 'Avec de l’aide' }, { id: 'pas', mot: 'Pas trouvé' }];
 /** Sur une liseuse, taper une phrase est long : les remarques qui reviennent se cochent. */
@@ -96,6 +101,17 @@ export function rapportDe(livre, avis, quand = new Date()) {
     const s = tous.filter(a => !a.verdict); if (s.length) L.push('', `SANS DÉCISION (${s.length})`, ...s.map(a => ligneDe(livre, a)));
     const p = pagesAJuger(livre), reste = p.filter(n => !(avis.get(n) || {}).verdict && !s.some(a => a.page === n)); if (reste.length && reste.length < p.length) L.push('', `Pas encore d’avis : p. ${intervalles(reste)}`);
     return L.join('\n') + '\n';
+}
+/**
+ * Les avis de TOUS les livres, l'un après l'autre, dans l'ordre des noms de fichiers. Chaque livre commence par une ligne à lui : c'est le nom du fichier qui dit de quoi l'on parle.
+ * @param {{ livre: object, avis: Map<number, object> }[]} liste
+ * @returns {{ texte: string, fichiers: number, pages: number, main: number }} main : les pages dont la REMARQUE est écrite à la main, et ne se copie donc pas (les traits du jeu, eux, ne sont pas un avis)
+ */
+export function tousLesAvis(liste, quand = new Date()) {
+    const L = liste.slice().sort((x, y) => parNom(x.livre, y.livre)), avec = L.filter(x => [...x.avis.values()].some(aUnAvis)), sans = L.filter(x => !avec.includes(x)), tous = avec.flatMap(x => [...x.avis.values()].filter(aUnAvis));
+    const texte = [`TOUS LES AVIS DU BANC D'ESSAI — ${quand.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`, `${avec.length} fichier${avec.length > 1 ? 's' : ''} avec des avis, sur ${L.length}`,
+        ...avec.map(x => `\n=== ${x.livre.nom} ===\n` + rapportDe(x.livre, x.avis, quand).split('\n').slice(1).join('\n').trimEnd()), ...(sans.length ? [`\n=== Fichiers sans avis (${sans.length}) ===\n${sans.map(x => x.livre.nom).join('\n')}`] : [])].join('\n') + '\n';
+    return { texte, fichiers: avec.length, pages: tous.length, main: tous.filter(a => (a.dessins || {}).remarque).length };
 }
 /** « 3 à 7, 12, 20 à 41 » */
 export function intervalles(l) {
