@@ -1,0 +1,12 @@
+// LES OUTILS DU LOT 3A (pages 2 à 11 du livre dès 5 ans) : des aplats qui prennent un contour sur la photocopie, une courbe souple qu'on peut mesurer. Le décor reste dans chaque page.
+/** Une courbe souple qui passe par des points (Catmull-Rom). pas : combien de points entre deux. Rend la liste [x, y]. */
+export const lisse = (P, pas = 24) => { const R = []; for (let i = 0; i < P.length - 1; i++) { const a = P[i - 1] || P[i], b = P[i], c = P[i + 1], d = P[i + 2] || c; for (let k = 0; k < pas; k++) { const t = k / pas, f = j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3); R.push([f(0), f(1)]); } } R.push(P[P.length - 1]); return R; };
+const v = (x) => Math.round(x * 10) / 10;
+export const trait = (Q, ferme = false) => 'M' + Q.map(q => v(q[0]) + ' ' + v(q[1])).join('L') + (ferme ? 'Z' : '');
+/** Où une ligne brisée se croise elle-même : [[i, j, x, y]…], i avant j. */
+export const croise = (Q, ecart = 12) => { const R = []; for (let i = 0; i < Q.length - 1; i++) for (let j = i + ecart; j < Q.length - 1; j++) { const [x1, y1] = Q[i], [x2, y2] = Q[i + 1], [x3, y3] = Q[j], [x4, y4] = Q[j + 1], D = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3); if (!D) continue; const t = ((x3 - x1) * (y4 - y3) - (y3 - y1) * (x4 - x3)) / D, u = ((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) / D; if (t >= 0 && t < 1 && u >= 0 && u < 1) R.push([i, j, x1 + t * (x2 - x1), y1 + t * (y2 - y1), Math.abs(D) / Math.hypot(x2 - x1, y2 - y1) / Math.hypot(x4 - x3, y4 - y3)]); } return R; };
+/** Des aplats sans contour ; sur la photocopie, c'est le contour qui les dessine. F : un tracé ; R : un rond ; V : un ovale ; Q : un rectangle ; T : un gros trait ; m(d) : le même tracé, de l'autre côté. */
+export const aplats = (K, e = 3) => { const nb = K.nb, rien = 'stroke="none"', o = (g) => nb ? K.o(g ?? e) : rien; return { rien,
+  F: (d, f, g = '#ffffff', w) => K.p(d, nb ? g : f, o(w)), R: (x, y, r, f, g = '#ffffff', w) => K.ro(x, y, r, nb ? g : f, o(w)), V: (x, y, a, b, f, g = '#ffffff', w) => K.ov(x, y, a, b, nb ? g : f, o(w)), Q: (x, y, w, h, f, rx = 0, g = '#ffffff', z) => K.r(x, y, w, h, nb ? g : f, rx, o(z)),
+  T: (d, w, f, g = '#ffffff') => (nb ? K.p(d, 'none', K.o(w + 5)) : '') + K.p(d, 'none', K.o(w, '', nb ? g : f)), L: (d, w = 4, f = K.encre) => K.p(d, 'none', K.o(w, '', nb ? '#111' : f)), nu: (s) => nb ? '' : s,
+  deux: (s) => s + `<g transform="scale(-1 1)">${s}</g>`, poser: (x, y, a, s, k = 1) => K.g(x, y, s, k, a) }; };

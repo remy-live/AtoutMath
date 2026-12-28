@@ -18261,3 +18261,33 @@ C'était exactement cela. Le tiroir passait de 320 à 0 de large, et le navigate
 | La page à droite | de 320 à 0 | la même chose, au même rythme |
 
 Le tiroir garde sa largeur et sort par le bord gauche ; à l'ouverture, il revient de la même façon. Fermé, la touche Tab ne passe plus dans ses boutons. Au téléphone rien ne change : le catalogue y monte du bas, d'un bloc, depuis longtemps.
+
+## 293. « Premiers pas » : soixante énigmes dès 5 ans — 28 décembre
+
+> « Pourrais tu en faire un encore plus simple avec 60 énigmes, j'adore ce que tu fais »
+
+Un quatrième livre de la famille « Une page, un monde », pour ceux qui connaissent leurs lettres et ne lisent pas encore.
+
+- **Une phrase** de 70 signes au plus, qu'un grand lit. **Trois à cinq lettres** à trouver. Des nombres jusqu'à dix.
+- **« Et c'est quoi ? »** : à cinq ans, on écrit des lettres avant de savoir les lire. Trois petits dessins ronds attendent au bout des cases, l'enfant entoure celui de son mot. Sans eux, il ne saurait pas s'il a gagné.
+- Une page « Pour le grand qui accompagne », trois niveaux au lieu de cinq, et soixante règles, soixante décors, soixante mots qui ne sont dans aucun de nos livres.
+- **Le nom de l'auteur** : « Rémy D., professeur de mathématiques », une seule ligne dans `couverture.mjs`. Les tomes déjà livrés attendent sa relecture.
+
+**Lu à l'aveugle** par trois lecteurs qui n'avaient que les images : soixante mots trouvés sur soixante. Un défaut bloquant (le suricate 14 montrait deux lettres à la fois), une quinzaine de gênants, tous corrigés : une lettre à mi-chemin entre deux objets, une rose qui était une tulipe, « à l'envers » compris comme « la tête en bas ». La page 14 prouve maintenant ses quatre regards par le calcul.
+
+**Pas mesuré** : un vrai enfant de cinq ans, et le livre imprimé.
+
+## 294. Les énigmes en feuilles A4, quatre par feuille — 28 décembre
+
+> « j'adore un monde -premiers voyages. on pourrait en refaire un mais du coup avec un format A4 avec 4 énigmes par feuilles et le prof peut photocopier car là ca va hyper vite de faire une énigme, donc une version couleur et une noire et blanc »
+
+`node tools/enigmes/mondes/quatre.mjs <dossier> --tome 3|4 [--nb]` : une page pour le professeur, les feuilles, les corrigés en image, puis les coups de pouce et les solutions. « Premiers voyages » et « Premiers pas » existent ainsi, en couleurs et en noir et blanc, quinze feuilles chacun.
+
+La page du livre y est ramenée à 63 % : pour « Premiers voyages », la plus petite case fait 5,5 mm et dix-huit phrases passent sous 7,7 points. D'où la suite, dessinée pour ce format :
+
+> « oui fais m'en 120 nouvelles pour ce format A4. Honnêtement c'est génial »
+>
+> « Tu pourrais m'en faire 10 par chapitre de 5ème , angle/priorité/etc.. en un seul bouquin »
+
+Les plans et les règles des deux livres sont au dépôt (`PLAN4.md`, `PLAN5.md`), avec leurs outils : fractions en colonnes, angles, repères (`maths.mjs`), et un contrôle qui refuse tout texte sous 36. Les dix-neuf chapitres de cinquième suivent le texte officiel, lu ligne à ligne : arrêté du 18 février 2026, Bulletin officiel n° 10 du 5 mars 2026.
+

@@ -76,6 +76,38 @@ test('PREMIERS VOYAGES : 80 pages, la carte nomme la bonne page, et le dos ne mo
     assert.deepEqual([Math.min(...FACILE.map(P => P.dur)), Math.max(...FACILE.map(P => P.dur))], T.dur); for (const n of T.cartes) assert.ok(FACILE.some(P => P.n === n));
 });
 
+// RÉMY : « Pourrais tu en faire un encore plus simple avec 60 énigmes, j'adore ce que tu fais ». — remarque 292.
+// À cinq ans on connaît ses lettres, on ne lit pas : une seule phrase, qu'un grand dit ; un mot de trois à cinq lettres ; et trois dessins, pour savoir qu'on a gagné sans savoir lire.
+const PETITS = await lesEnigmes(null, 3), FLUENT = (n) => JSON.parse(readFileSync(new URL('../tools/enigmes/mondes/icones.json', import.meta.url), 'utf8'))[n];
+test('PREMIERS PAS : soixante énigmes, et chacune se résout sur les données dessinées', () => {
+    assert.deepEqual(PETITS.map(P => P.n), Array.from({ length: 60 }, (_, i) => i + 1)); for (const P of PETITS) { assert.equal(nu(P.verifier()), nu(P.reponse), nom(P)); assert.equal(+P.source.match(/^petits (\d+)$/)?.[1], P.n, nom(P)); }
+});
+test('PREMIERS PAS : ni un mot, ni un titre, ni un décor, ni une règle des cent quatre-vingts pages d’avant', async () => {
+    const mots = new Map(); for (const t of [1, 2]) for (const P of await duFil(null, t)) mots.set(nu(P.reponse), `« ${P.nom} », livre ${t}`); const vus = { mecanisme: new Map(), monde: new Map(), nom: new Map() }, clef = (P, q) => q === 'nom' ? nu(P.nom).replace(/^(LES|LE|LA|L|UN|UNE)(?=[A-Z]{4})/, '') : String(P[q] || '').toLowerCase().trim();
+    for (const P of [...TOUT, ...FACILE]) { mots.set(nu(P.reponse), nom(P)); for (const q in vus) vus[q].set(clef(P, q), nom(P)); }
+    for (const P of PETITS) { const m = nu(P.reponse); assert.ok(!mots.has(m), `${nom(P)} : même mot que ${mots.get(m)}`); mots.set(m, nom(P)); for (const q in vus) { const c = clef(P, q); assert.ok(c, `${nom(P)} : pas de ${q}`); assert.ok(!vus[q].has(c), `${nom(P)} : même ${q} que ${vus[q].get(c)}`); vus[q].set(c, nom(P)); }
+        for (const s of [P.nom, P.consigne, P.pouce]) assert.ok(!brut(s).split(/[^\p{L}]+/u).some(v => nu(v) === m), `${nom(P)} : la page écrit sa réponse, « ${s} »`); }
+});
+test('PREMIERS PAS : DÈS 5 ANS — une phrase de 70 signes, trois à cinq lettres, trois niveaux qui montent', () => {
+    let max = 1; for (const P of PETITS) { assert.ok(brut(P.consigne).length <= 70, `${nom(P)} : phrase de ${brut(P.consigne).length} signes`); assert.ok(P.pouce.length <= 80, `${nom(P)} : coup de pouce de ${P.pouce.length} signes`); assert.ok(P.etapes.join(' ').length <= 240, `${nom(P)} : solution trop longue`); assert.ok(P.reponse.length >= 3 && P.reponse.length <= 5, nom(P) + ' : ' + P.reponse); assert.equal(P.sur, 3); assert.ok(P.dur >= max - 1 && P.dur <= 3, `${nom(P)} : ${P.dur} après ${max}`); max = Math.max(max, P.dur); }
+    // Une page plus facile peut se glisser au milieu (le lecteur à l'aveugle a baissé la 39 et la 54) : c'est la moyenne, tiers après tiers, qui doit monter.
+    const tiers = [0, 20, 40].map(d => PETITS.slice(d, d + 20).reduce((t, P) => t + P.dur, 0)); assert.ok(tiers[0] < tiers[1] && tiers[1] < tiers[2], `la difficulté ne monte pas : ${tiers}`);
+    assert.ok(PETITS.filter(P => P.dur === 1).length >= 30, 'la moitié du livre est au premier niveau');
+});
+test('PREMIERS PAS : « et c’est quoi ? » — trois dessins, un seul bon, et la page les montre tous les trois', () => {
+    for (const P of PETITS) { assert.equal(new Set(P.quoi).size, 3, nom(P)); assert.ok(P.quoi.includes(P.quoiBon), nom(P)); for (const d of P.quoi) assert.ok(FLUENT(d), `${nom(P)} : ${d} n’est pas au dépôt`); const s = page(P, { folio: 1, solp: 1 }), g = s.slice(s.indexOf('class="quoi"')); for (const d of P.quoi) assert.ok(g.includes(`data-ico="${d}"`), `${nom(P)} : ${d} n’est pas dessiné`); assert.equal(s.split(`data-ico="${P.quoiBon}"`).length, 2, `${nom(P)} : le dessin du mot est ailleurs dans la page`); }
+    const places = [0, 1, 2].map(i => PETITS.filter(P => P.quoi.indexOf(P.quoiBon) === i).length); for (const k of places) assert.ok(k >= 10, `le bon dessin est trop souvent à la même place : ${places}`);
+});
+test('PREMIERS PAS : la solution montre plus que la page, rien d’indéfini, aucun mot malheureux', () => {
+    const NON = ['CUL', 'PUTE', 'PUTAIN', 'MERDE', 'BITE', 'ANUS', 'NAZI', 'PEDE', 'SALOPE', 'NIQUE', 'CONNE', 'SEXE', 'ZIZI', 'CACA', 'PIPI', 'ETRON', 'FESSE'], source = (P) => readFileSync(new URL(`../tools/enigmes/mondes/pages3/${String(P.n).padStart(3, '0')}.mjs`, import.meta.url), 'utf8');
+    for (const P of PETITS) { const a = page(P, { folio: 1, solp: 1 }), b = page(P, { sol: true, folio: 1, solp: 1 }), c = page(P, { nb: true, folio: 1, solp: 1 }); assert.notEqual(a, b, nom(P)); for (const s of [a, b, c]) assert.doesNotMatch(s, /undefined|NaN/, nom(P)); for (const [, l] of source(P).matchAll(/'([A-ZŒ·.]{3,})'/g)) for (const v of [l, l.replace(/[·.]/g, '')]) for (const m of NON) assert.ok(!v.includes(m), `${nom(P)} : « ${m} » dans ${l}`); }
+});
+test('PREMIERS PAS : 80 pages, la carte nomme la bonne page, et le nom de l’auteur est celui que Rémy a choisi', async () => {
+    const { AUTEUR, TOMES } = await import('../tools/enigmes/mondes/couverture.mjs'), { carteDuLivre } = await import('../tools/enigmes/cartes.mjs'), T = TOMES[4], c = await carteDuLivre('mondes-t4'); assert.equal(T.livre, 3); assert.match(c.livre, /premiers pas/); assert.equal(c.pages.length, 60);
+    c.pages.forEach(([p, n, nomP, f, sol], i) => { assert.equal(p, 3 + i); assert.equal(n, i + 1); assert.equal(nomP, PETITS[i].nom); assert.match(f, new RegExp(`pages3/${String(n).padStart(3, '0')}\\.mjs$`)); assert.equal(sol, 64 + Math.floor(i / 4)); });
+    assert.deepEqual([Math.min(...PETITS.map(P => P.dur)), Math.max(...PETITS.map(P => P.dur))], T.dur); for (const n of T.cartes) assert.ok(PETITS.some(P => P.n === n)); assert.equal(`${AUTEUR.nom}, ${AUTEUR.metier}`, 'Rémy D., professeur de mathématiques');
+});
+
 // RÉMY : « Tu me fais une version aperçu pour que je puisse présenter le projet et donner envie de l acheter ». — remarque 287.
 // L'extrait se plie en deux et se laisse à quelqu'un : une page au mauvais endroit du livret, et c'est la solution qui tombe en face de l'énigme.
 test('L’EXTRAIT : douze énigmes, quatre par livre, chacune son numéro, et la carte nomme la bonne page', async () => {

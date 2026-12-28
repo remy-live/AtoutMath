@@ -1,0 +1,31 @@
+// LES FORMES MAGIQUES — sept grands papiers découpés portent une lettre ; au-dessus de chaque case, la même forme en petit. On retrouve la forme, on recopie sa lettre. C'est la première page du livre : elle apprend le geste de toutes les autres.
+// Le piège : le carré et le losange, le rond et l'ovale se ressemblent. L'unicité : verifier() cherche, pour chaque case, les papiers de cette forme ; il en exige un seul.
+const PAPIERS = [['carre', 'A'], ['etoile', 'O'], ['rond', 'E'], ['losange', 'S'], ['coeur', 'V'], ['triangle', 'L'], ['ovale', 'I']], CASES = ['coeur', 'rond', 'triangle', 'etoile'];
+const FORME = { // chacune dans une boîte de 200 de côté, centrée ; un bord de ciseaux, jamais tout à fait droit
+  rond: 'M3 -98C58 -97 99 -52 97 3C96 58 52 97 -2 96C-57 95 -98 54 -97 -1C-96 -55 -52 -99 3 -98Z', ovale: 'M2 -70C62 -71 108 -40 107 2C106 44 58 71 -3 70C-63 69 -107 40 -106 -2C-105 -43 -58 -69 2 -70Z', carre: 'M-88 -84L86 -90L90 85L-84 90Z', losange: 'M2 -116L98 2L-3 116L-99 -3Z',
+  triangle: 'M3 -104L108 84L-105 88Z', etoile: 'M2 -112L32 -38L112 -34L50 16L72 94L1 50L-68 96L-49 17L-111 -32L-31 -38Z', coeur: 'M0 96C-54 56 -104 18 -103 -34C-102 -76 -70 -96 -42 -94C-20 -92 -6 -78 1 -58C9 -80 24 -94 48 -94C78 -94 104 -72 103 -32C102 20 52 58 0 96Z' };
+export default { nom: 'Les formes magiques', reponse: 'VELO', dur: 1, maths: ['formes'], mecanisme: 'retrouver chaque forme et recopier sa lettre', monde: 'un mur de grands papiers découpés aux ciseaux', source: 'petits 01', quoi: ['tractor', 'bicycle', 'locomotive'], quoiBon: 'bicycle',
+  police: 'fredoka', polices: ['chango'], C: { encre: '#17233f', bleu: '#1f5fbf', ciel: '#7cc4ea', rose: '#f28ba8', rouge: '#e4472f', jaune: '#ffc62e', vert: '#1f8f63', menthe: '#a8dcb5', creme: '#fff7e6', corr: '#d3173f' }, NB: { bleu: '#ffffff', ciel: '#ffffff', rose: '#ffffff', rouge: '#ffffff', jaune: '#ffffff', vert: '#ffffff', menthe: '#ffffff', creme: '#ffffff' },
+  consigne: 'Retrouve chaque forme. Écris sa lettre.', pouce: 'Regarde le petit dessin au-dessus de la case : le même est là, en grand !',
+  verifier: () => CASES.map(f => { const L = PAPIERS.filter(p => p[0] === f); if (L.length !== 1) throw new Error(L.length + ' papiers pour ' + f); return L[0][1]; }).join(''),
+  marque: (K, i) => K.g(0, 0, K.p(FORME[CASES[i]], K.c('jaune'), K.o(9)), .36),
+  feuille(K) { const nb = K.nb, c = K.c, q = K.alea(5), T = 'chango';
+    // Une algue de papier : une tige, des lobes de chaque côté.
+    const algue = (x, y, f, k = 1, a = 0, n = 5) => K.g(x, y, K.p('M-7 0' + K.suite(n, i => { const Y = -26 - i * 46, L = 58 - i * 7; return `C-20 ${Y + 14} ${-L} ${Y + 22} ${-L} ${Y - 6}C${-L} ${Y - 28} -16 ${Y - 18} -8 ${Y - 20}`; }).join('') + `C-14 ${-n * 46 - 20} -10 ${-n * 46 - 52} 0 ${-n * 46 - 54}C10 ${-n * 46 - 52} 14 ${-n * 46 - 20} 8 ${-n * 46 - 20}` + K.suite(n, j => { const i = n - 1 - j, Y = -26 - i * 46, L = 58 - i * 7; return `C16 ${Y - 18} ${L} ${Y - 28} ${L} ${Y - 6}C${L} ${Y + 22} 20 ${Y + 14} 7 ${Y + 12}`; }).join('') + 'L7 0Z', f, nb ? K.o(2.6, '', '#999') : ''), k, a);
+    // Le mur : des rectangles de couleur, posés bord à bord, que la page coupe.
+    const MUR = [[-30, 366, 392, 330, 'bleu'], [362, 366, 330, 330, 'rose'], [692, 366, 388, 330, 'vert'], [-30, 696, 540, 286, 'jaune'], [510, 696, 570, 286, 'ciel'], [-30, 982, 372, 290, 'rouge'], [342, 982, 372, 290, 'menthe'], [714, 982, 366, 290, 'bleu']];
+    let s = K.fond(c('creme')) + MUR.map(([x, y, w, h, f]) => K.r(x, y, w, h, c(f), 0, nb ? K.o(3, '', '#777') : '')).join('') + (nb ? '' : K.grain(.12, '#000000', { b: [-30, 366, 1110, 906] }));
+    s += algue(40, 690, c('ciel'), .92, -8) + algue(346, 700, c('jaune'), .7, 12) + algue(662, 700, c('rouge'), .74, -10) + algue(1002, 692, c('jaune'), .95, 9) + algue(46, 980, c('rouge'), .74, 6) + algue(488, 984, c('bleu'), .86, -10) + algue(556, 984, c('vert'), .7, 14) + algue(1010, 980, c('bleu'), .8, -6) + algue(26, 1270, c('jaune'), .8, 8) + algue(362, 1272, c('vert'), .8, -8) + algue(696, 1272, c('rouge'), .82, 10) + algue(1018, 1272, c('rose'), .9, -8);
+    // Les sept papiers : une ombre franche, le papier crème, et la lettre.
+    const OU = { carre: [186, 532, 1], etoile: [525, 530, 1.14], rond: [838, 530, 1.02], losange: [268, 838, 1.06], coeur: [776, 842, 1.1], triangle: [186, 1132, 1.05], ovale: [528, 1126, 1.08] };
+    s += PAPIERS.map(([f, l]) => { const [x, y, k] = OU[f], a = (q() - .5) * 8; return (nb ? '' : K.g(x + 9, y + 12, K.p(FORME[f], '#17233f', 'opacity=".28"'), k, a)) + K.g(x, y, K.p(FORME[f], c('creme'), nb ? K.o(5) : ''), k, a) + K.t(x, y + (f === 'triangle' ? 30 : f === 'coeur' ? -4 : 4), l, f === 'triangle' ? 96 : 116, { F: T }); }).join('');
+    // Les ciseaux qui ont tout découpé, et les chutes de papier.
+    s += K.g(888, 1128, K.p('M-10 -8L74 -96Q92 -112 88 -88L20 12Z', nb ? '#fff' : '#dfe8f2', K.o(5)) + K.p('M-10 8L74 96Q92 112 88 88L20 -12Z', nb ? '#fff' : '#f4f8fc', K.o(5)) + K.ro(-52, 38, 30, 'none', K.o(17, '', nb ? '#111' : c('jaune'))) + K.ro(-52, -38, 30, 'none', K.o(17, '', nb ? '#111' : c('jaune'))) + K.p('M-26 22L10 -4M-26 -22L10 4', 'none', K.o(17, '', nb ? '#111' : c('jaune'))) + K.ro(14, 0, 7, K.encre, ''), 1.02, 16);
+    // Le titre, en papier lui aussi : chaque lettre sur son morceau.
+    s += K.t(68, 108, 'Les formes', 99, { F: T, a: 'start', f: nb ? '#111' : c('bleu') }) + K.t(68, 222, 'magiques', 115, { F: T, a: 'start', f: nb ? '#111' : c('rouge') });
+    s += K.g(906, 128, K.p(FORME.rond, c('jaune'), nb ? K.o(6) : ''), .78) + K.t(906, 133, K.n, 92, { F: T }) + K.points(850, 252, { pas: 56, signe: (x, y, p) => K.g(x, y, K.p(FORME.etoile, p ? (nb ? '#111' : c('jaune')) : '#fff', K.o(15)), .2) });
+    s += K.consigne(68, 298, 720, 56, { z: 39, w: 600, v: 'center' });
+    // En bas : la feuille blanche où l'on écrit.
+    s += K.p('M-30 1268L240 1262L560 1270L820 1263L1080 1269V1640H-30Z', '#ffffff', nb ? K.o(4) : '') + K.cases(1360, { x: 306, cote: 106, jeu: 20, rx: 14, z: 82, marque: 48, F: T }) + K.p('M600 1414H640M626 1398L642 1414L626 1430', 'none', K.o(8)) + K.quoi(716, 1414, { r: 54, pas: 118 });
+    return s + K.pied({ z: 21, w: 500 }); },
+  etapes: ['Le cœur porte V, le rond E, le triangle L, l’étoile O.', 'Ensemble, ça roule : VÉLO !'] };

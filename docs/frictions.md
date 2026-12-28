@@ -9931,3 +9931,8 @@ Le programme prouvait qu'une seule réponse convenait, mais avec SA règle (« a
 - *Ce qui a coûté* : deux passages de captures. Écrit DANS la page, un SVG pardonne un attribut doublé ; en image (`url(...)`), il devient muet, sans une erreur. Et il ne voit aucune police de la page : la craie s'écrivait en Times.
 - *Combien de fois* : ||
 - *Ce qui manque* : un vérificateur « ce SVG tient-il tout seul ? » (XML valide, polices embarquées). `tools/habits/images.mjs` retire les attributs doublés, `habits2.mjs` embarque la police ; rien ne prévient ailleurs.
+
+## Le harnais ne peut pas tourner pendant que des dessinateurs écrivent — 28 décembre
+
+Six lots d'énigmes en cours, et Rémy signale un détail du tiroir. Le harnais déclare périmé tout verdict dont un fichier a bougé, donc la correction attendait une heure pour rien.
+**Ce qui a marché :** une copie de travail à part (`git worktree add --detach <dossier> HEAD`, un lien vers `node_modules`), la correction et le rituel dedans, le harnais dedans, le commit dedans ; puis, dans le dépôt, `git merge --ff-only <commit>` et le push. Le verdict porte exactement sur ce qui est livré, et personne n'est interrompu. **À outiller** si cela revient : une commande qui monte la copie, y porte les fichiers nommés, lance le harnais et rend le commit.
