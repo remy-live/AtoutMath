@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { sansCommentaires } from './helpers.mjs';
+import { regleCss, sansCommentaires, sansCommentairesCss } from './helpers.mjs';
 import {
     THEMES, STYLES, TEINTES, CLES, ORIGINE, teintesRenforcees, rapportDeContraste, melanger,
     bornerContraste, motDuContraste, gammaDesFigures, lireReglages, lireCouleur
@@ -233,4 +233,16 @@ test('LE DERNIER CHOIX GAGNE, même quand une réponse arrive en retard', async 
     const lecture = c.relire(); ici.setItem(CLES.style, 'geometrie'); await c.garder();
     repondre({ style: 'papier' });
     assert.equal(await lecture, null); assert.equal(ici.m[CLES.style], 'geometrie', 'la réponse partie AVANT le clic l\'aurait effacé');
+});
+
+test('LE TIROIR DE GAUCHE SORT D\'UN BLOC, SANS RECOUPER SON TEXTE', () => {
+    // Rémy : « quand on cache le tiroir de gauche, l'écriture s'écrase va à la ligne ». Un tiroir dont la LARGEUR s'anime recoupe
+    // ses titres à chaque image : une ligne du catalogue passait de 50 à 90 px de haut pendant qu'il se fermait.
+    const MISE = sansCommentairesCss(lire('css/layout.css'));
+    const ouvert = regleCss(MISE, '#sidebar'), ferme = regleCss(MISE, 'body:not(.mobile-view) #sidebar.collapsed');
+    assert.ok(ouvert && ferme, 'le tiroir n\'a plus ses deux règles');
+    for (const [ou, regle] of [['ouvert', ouvert], ['fermé', ferme]]) for (const t of regle.match(/transition:[^;]*/g) || []) assert.doesNotMatch(t, /(^|[\s,:])width\b/, `${ou}, le tiroir anime encore sa largeur`);
+    assert.doesNotMatch(ferme, /(^|[;{\s])width\s*:/, 'fermé, le tiroir ne doit pas changer de largeur');
+    assert.match(ferme, /margin-left:\s*calc\(-1 \* var\(--sidebar-width\)\)/, 'il doit sortir de toute sa largeur');
+    assert.match(ferme, /visibility:\s*hidden/, 'fermé, la touche Tab ne doit plus passer dans ses boutons');
 });

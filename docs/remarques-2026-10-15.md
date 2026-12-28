@@ -18245,3 +18245,19 @@ Cinq essais de plus : Façon Mac, Le tableau noir, Le plan d'architecte, Géomé
 **Corrigé au passage, pour tous les styles** : au téléphone, la croix qui supprime une classe barrait son niveau (« 6e » rayé).
 
 **Pas mesuré** : un vrai Mac, un vidéoprojecteur. **Vu, pas corrigé** : l'exercice « Atelier de Géométrie : Règle, Équerre et Compas » reste sur « Les instruments arrivent… » sur le site d'essai, parce que la protection du site refuse ses scripts. Rien à voir avec les styles.
+
+## 292. Le tiroir de gauche glisse, il ne se tasse plus — 28 décembre
+
+> « en détail sur atout math quand on cache le tiroir de gauche, l'écriture s'écrase va à la ligne, en fait tu ne fais que réduire la largeur. »
+
+C'était exactement cela. Le tiroir passait de 320 à 0 de large, et le navigateur recoupait les titres à chaque image.
+
+**Mesuré pendant la fermeture**, image par image :
+
+| | Avant | Après |
+| --- | --- | --- |
+| Un onglet (« Exercices ») | de 148 à 72 de large, de 33 à 49 de haut | 148 × 33 du début à la fin |
+| Une ligne du catalogue | de 50 à 90 de haut | 50 du début à la fin |
+| La page à droite | de 320 à 0 | la même chose, au même rythme |
+
+Le tiroir garde sa largeur et sort par le bord gauche ; à l'ouverture, il revient de la même façon. Fermé, la touche Tab ne passe plus dans ses boutons. Au téléphone rien ne change : le catalogue y monte du bas, d'un bloc, depuis longtemps.
