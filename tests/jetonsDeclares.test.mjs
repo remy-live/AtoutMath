@@ -23,6 +23,12 @@ const LOCAUX = {
     '--cd-marge': 'la marge de la Chute des Décimaux, réglable par l\'écran qui la monte',
     '--cfg-part': 'la part d\'un palier dans la barre des réglages, posée en ligne par le code',
     '--fb-retard': 'le délai d\'apparition d\'une carte, posé carte par carte',
+    '--fort-text-main': 'une teinte d\'un style foncée par le curseur de contraste, posée par js/ui/affichage.js ; repli sur celle du style',
+    '--fort-text-muted': 'une teinte d\'un style foncée par le curseur de contraste, posée par js/ui/affichage.js ; repli sur celle du style',
+    '--fort-text-sidebar': 'une teinte d\'un style foncée par le curseur de contraste, posée par js/ui/affichage.js ; repli sur celle du style',
+    '--fort-text-sidebar-muted': 'une teinte d\'un style foncée par le curseur de contraste, posée par js/ui/affichage.js ; repli sur celle du style',
+    '--fort-border': 'une teinte d\'un style foncée par le curseur de contraste, posée par js/ui/affichage.js ; repli sur celle du style',
+    '--fort-border-sidebar': 'une teinte d\'un style foncée par le curseur de contraste, posée par js/ui/affichage.js ; repli sur celle du style',
     '--qd-bande': 'la bande des quadrilatères, teinte propre au jeu',
     '--tu-liquide': 'l\'eau des tuyaux, teinte propre au jeu',
     '--vp-haut': 'la hauteur d\'une figure d\'aperçu, posée par l\'écran qui la montre'

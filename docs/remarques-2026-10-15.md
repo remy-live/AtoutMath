@@ -18196,3 +18196,52 @@ Le même jour, il avait dit des livres 3 et 4 (« Cent énigmes muettes », « L
 styles, **pas encore dans le logiciel**.
 
 **Rien n'est changé dans l'application** : elle ne charge pas ces styles. **Pas mesuré** : les contrastes. **Pas habillé** : le direct, les bilans, les fenêtres, les jeux.
+
+## 290. Trois styles au choix, pour le professeur seul — 28 décembre
+
+> « j'aime bcp, mais il faut quecela ne soit pas imposé, ce que je veux dire c'est que ce soit un paramètre mais que tu côté prof, j'aime bien le A,B,C (par contre pour le C il faut que le texte soit aligné à la grille). Est ce que ca cassse bcp le reste ? »
+
+> « et passe aussi en revue les exercices pour voir la cohérence »
+
+- **Où** : la roue « Affichage », en haut à droite, ligne « Style de tes écrans » : Aujourd'hui, Papier et fil, La cabane, Le cahier. **Rien n'est choisi au départ.** Toucher une couleur quitte le style : une couleur ou un style, jamais les deux.
+- **Le professeur seul.** Le style tient au mode professeur, pas au poste : il s'en va en vue élève, à la déconnexion, et sur un poste prêté. Un élève ne télécharge même pas la feuille.
+- **Une feuille à part**, `css/styles/prof.css`, demandée seulement si un style est choisi. Elle passe surtout par les jetons, comme les cinq thèmes : c'est ce qui habille aussi les écrans auxquels on n'a pas pensé.
+- **Une couleur par domaine**, la même dans le catalogue et sur l'étape. Les essais coloraient une étape sur deux, sans rien dire : le liseré d'aujourd'hui, lui, dit le domaine.
+- **Le cahier** : un carreau fait 24 px, et l'on ne trace des carreaux que là où l'écriture tombe dessus. Ailleurs, du papier blanc. Au téléphone aussi : la barre y prend trois rangées, rien ne tomberait sur sa ligne.
+- **Les exercices suivent le style chez le professeur** (« Tester », l'aperçu, « Présenter en grand »). Le vert et le rouge des réponses passent toujours devant. Les jeux projetés à la classe gardent leur décor.
+
+**Est-ce que ça casse le reste ? Mesuré**, style par style, contre le dessin d'aujourd'hui (`node tools/stylesDuProf.mjs`) : textes trop pâles, boutons recouverts, page qui déborde.
+
+- 19 écrans du professeur : cinq défauts trouvés et corrigés, dont « Supprimer la classe » devenu jaune comme les autres.
+- 347 exercices : deux défauts, tous deux dans Le cahier (le chrono et l'unité du pavé, trop pâles), corrigés.
+- L'écriture du cahier : 69 lignes sur 69 à moins de 1,5 px de leur trait.
+- Le réglage lui-même, au clic, et l'élève par sa porte : `node tools/sondeStyles.mjs`.
+
+Corrigé au passage pour les trois styles : dans « Mes classes », les blocs du bas s'alignent enfin. **Pas mesuré** : un vrai vidéoprojecteur, un Mac. **Pas corrigé** : dans le dessin d'aujourd'hui, ces blocs touchent toujours le bord.
+
+## 291. Huit dessins au choix, gardés avec le compte — 28 décembre
+
+> « tu peux me proposes d'autres styles, un style plutôt mac os et trois quatre autres »
+
+Cinq essais de plus : Façon Mac, Le tableau noir, Le plan d'architecte, Géométrie, Tout doux (`tools/habits/habits2.mjs`). Puis, devant les onze :
+
+> « je ne veux pas perdre le style actuel mais à choisir et l'utilisateur décidera (et il faut que ca se sauvegarde), je garde le aujourdh'ui, le A, B,C,E,G,J et un autre G mais sans dégradé »
+
+- **Dans la roue « Affichage »** : Aujourd'hui, Papier et fil, La cabane, Le cahier, **L'épuré**, **Façon Mac**, **Mac uni**, **Géométrie**. « Aujourd'hui » reste le dessin de départ, et se rechoisit comme les autres. Toujours pour le professeur seul.
+- **Mac uni** partage toutes les règles de Façon Mac : seuls changent le fond et ce qui se pose dessus. Une épreuve refuse qu'un dégradé y revienne. Aucun flou d'arrière-plan : derrière une vitre, il ne se verrait pas, et il ralentit un vieux poste.
+- **Façon Mac, presque uni lui aussi.** « je trouve cela curieux ce dégradé au fond » : les taches bleues, roses et vertes sont parties. Reste une teinte très pâle.
+- **Le choix suit le compte.** `/teacher/style` le garde avec l'identifiant du professeur : du Mac de la maison au PC du collège, on le retrouve. Un collègue garde le sien. La page naît quand même avec le style rangé dans le navigateur, sans attendre le serveur.
+- **Sans réseau**, le style se pose, la roue dit que le compte ne l'a pas encore, et il part à l'ouverture suivante. Sur un poste partagé, il ne part jamais sur le compte d'un autre.
+- Sur un Mac, la police est celle du Mac ; ailleurs Inter, servie avec le site.
+
+**Mesuré** (`node tools/stylesDuProf.mjs`, chaque style contre le dessin d'aujourd'hui) :
+
+- **19 écrans du professeur × 7 styles** : rien de cassé, après correction. Le plus gros défaut trouvé : « Jouer la séance comme un élève », blanc sur blanc.
+- Trois écrans au téléphone : rien de cassé.
+- **347 exercices × 7 styles** : deux défauts corrigés. L'unité du pavé (« cm », « € ») était trop pâle ; et le fond coloré de Façon Mac affaiblissait les figures : sous un exercice, il est maintenant presque blanc. Restent trois gros caractères à 4,05, 4,25 et 4,47 au lieu de 4,5 (Poser une opération, le jeu de tir, les grenouilles), qui se lisent.
+- La sonde aussi avait un défaut : elle ne jugeait pas un fond dégradé, et accusait donc les styles de pâleurs déjà là aujourd'hui.
+- Le choix, sa sauvegarde, le deuxième appareil, la coupure de réseau et l'élève par sa porte : `node tools/sondeStyles.mjs`.
+
+**Corrigé au passage, pour tous les styles** : au téléphone, la croix qui supprime une classe barrait son niveau (« 6e » rayé).
+
+**Pas mesuré** : un vrai Mac, un vidéoprojecteur. **Vu, pas corrigé** : l'exercice « Atelier de Géométrie : Règle, Équerre et Compas » reste sur « Les instruments arrivent… » sur le site d'essai, parce que la protection du site refuse ses scripts. Rien à voir avec les styles.

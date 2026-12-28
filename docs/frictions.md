@@ -9924,3 +9924,10 @@ Le programme prouvait qu'une seule réponse convenait, mais avec SA règle (« a
 - *Ce qui a coûté* : son premier essai, une flèche hors de l'écran. Une règle `@media` change la largeur des boutons d'un coup : c'est juste APRÈS le seuil que ça déborde, et aucune des quatre tailles n'y était.
 - *Combien de fois* : I
 - *Ce qui la remplace* : dans `tools/sondeBanc.mjs`, un balayage de 330 à 1300 points par pas de 18 (deux secondes). À reprendre pour tout écran neuf, à la place d'une liste de tailles.
+
+## Un dessin qui s'affiche dans la page et disparaît en fond d'écran — 28 décembre
+
+- *Ce que je voulais faire* : reprendre les dessins des livres comme images de fond des styles.
+- *Ce qui a coûté* : deux passages de captures. Écrit DANS la page, un SVG pardonne un attribut doublé ; en image (`url(...)`), il devient muet, sans une erreur. Et il ne voit aucune police de la page : la craie s'écrivait en Times.
+- *Combien de fois* : ||
+- *Ce qui manque* : un vérificateur « ce SVG tient-il tout seul ? » (XML valide, polices embarquées). `tools/habits/images.mjs` retire les attributs doublés, `habits2.mjs` embarque la police ; rien ne prévient ailleurs.

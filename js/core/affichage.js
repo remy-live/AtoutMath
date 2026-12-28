@@ -35,10 +35,43 @@ export const THEMES = [
     { id: 'sunset', nom: 'Couchant', sombre: false }
 ];
 
+/**
+ * LES STYLES DU PROFESSEUR — sept dessins de plus, pour LUI SEUL.
+ *
+ * Rémy, devant six essais (remarque 289) : « j'aime bcp, mais il faut que cela
+ * ne soit pas imposé, ce que je veux dire c'est que ce soit un paramètre mais
+ * que du côté prof, j'aime bien le A, B, C ». Puis, devant onze : « je ne veux
+ * pas perdre le style actuel, mais à choisir et l'utilisateur décidera […] je
+ * garde le aujourd'hui, le A, B, C, E, G, J et un autre G mais sans dégradé ».
+ * Rien n'est choisi au départ, « Aujourd'hui » reste toujours dans la liste, et
+ * l'élève n'en voit rien : la feuille ne se pose, et ne se télécharge, qu'en
+ * mode professeur (voir `ui/affichage.js`).
+ *
+ * `teintes` : CE QUE LE CURSEUR DE CONTRASTE DOIT CONNAÎTRE. Les autres thèmes
+ * le disent par `:root`, que le navigateur sait relire. Un style, lui, se pose
+ * plus bas, et sa feuille n'est peut-être pas encore arrivée : on l'écrit donc
+ * ici, et `tests/affichage.test.mjs` vérifie que la feuille dit la même chose.
+ */
+export const STYLES = [
+    { id: 'papier', nom: 'Papier et fil', teintes: { '--text-main': '#1b2440', '--text-sidebar': '#1b2440', '--text-muted': '#566081', '--text-sidebar-muted': '#566081', '--border': '#c3c8d6', '--border-sidebar': '#1b2440' } },
+    { id: 'cabane', nom: 'La cabane', teintes: { '--text-main': '#23305c', '--text-sidebar': '#23305c', '--text-muted': '#4c5880', '--text-sidebar-muted': '#4c5880', '--border': '#b4c1de', '--border-sidebar': '#23305c' } },
+    { id: 'cahier', nom: 'Le cahier', teintes: { '--text-main': '#1c2745', '--text-sidebar': '#1c2745', '--text-muted': '#525c84', '--text-sidebar-muted': '#525c84', '--border': '#c3cbe4', '--border-sidebar': '#d3ccb4' } },
+    { id: 'epure', nom: "L'épuré", teintes: { '--text-main': '#0c0c0d', '--text-sidebar': '#0c0c0d', '--text-muted': '#5f5f66', '--text-sidebar-muted': '#5f5f66', '--border': '#dedee2', '--border-sidebar': '#dedee2' } },
+    { id: 'mac', nom: 'Façon Mac', teintes: { '--text-main': '#1d1d1f', '--text-sidebar': '#1d1d1f', '--text-muted': '#464a56', '--text-sidebar-muted': '#464a56', '--border': '#ced3df', '--border-sidebar': '#ced3df' } },
+    { id: 'mac-uni', nom: 'Mac uni', teintes: { '--text-main': '#1d1d1f', '--text-sidebar': '#1d1d1f', '--text-muted': '#4e4e55', '--text-sidebar-muted': '#4e4e55', '--border': '#d0d0d6', '--border-sidebar': '#d0d0d6' } },
+    { id: 'geometrie', nom: 'Géométrie', teintes: { '--text-main': '#141414', '--text-sidebar': '#141414', '--text-muted': '#505056', '--text-sidebar-muted': '#505056', '--border': '#c9c9c6', '--border-sidebar': '#c9c9c6' } }
+];
+
+/** Le style rangé, ou `null` : le dessin d'aujourd'hui. */
+export function styleConnu(id) {
+    return STYLES.find(t => t.id === id) || null;
+}
+
 /** Où chaque réglage se range dans le navigateur. Le thème et le texte aéré
  *  gardent leurs clés d'avant : un élève qui les avait réglés les retrouve. */
 export const CLES = {
     theme: 'mathbox-theme',
+    style: 'atoutmath-style-prof',
     aere: 'atoutmath-aere',
     contraste: 'atoutmath-contraste',
     figures: 'atoutmath-figures-fortes',
@@ -173,6 +206,7 @@ export function lireReglages(stockage) {
     };
     return {
         theme: themeConnu(lire(CLES.theme)).id,
+        style: (styleConnu(lire(CLES.style)) || { id: '' }).id,
         aere: lire(CLES.aere) === '1',
         contraste: bornerContraste(lire(CLES.contraste) || 0),
         figures: lire(CLES.figures) === '1'
@@ -180,4 +214,4 @@ export function lireReglages(stockage) {
 }
 
 /** Les réglages d'origine — ce que « Remettre comme avant » rétablit. */
-export const ORIGINE = Object.freeze({ theme: 'light', aere: false, contraste: 0, figures: false });
+export const ORIGINE = Object.freeze({ theme: 'light', style: '', aere: false, contraste: 0, figures: false });

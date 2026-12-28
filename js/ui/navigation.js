@@ -762,6 +762,10 @@ export function renderDrilldown() {
 
     getNodeSubKeys(filtered, path).forEach(key => {
         const b = document.createElement('button'); b.className = 'drill-item'; b.innerHTML = `<span>${key}</span><span>›</span>`;
+        // LE DOMAINE SE DIT, comme sur les étapes de « Préparer » (`data-domaine`) :
+        // les styles du professeur donnent la même couleur aux deux. Un chapitre
+        // ou un sous-domaine n'en est pas un : aucune règle ne le vise.
+        b.dataset.domaine = key;
         b.onclick = () => { state.navStack.push(key); renderDrilldown(); syncGridToSidebar(); };
         // LE DOSSIER SE GLISSE ICI AUSSI. C'est même la vue par défaut — celle
         // où l'on tombe en ouvrant l'application. N'avoir rendu déplaçables

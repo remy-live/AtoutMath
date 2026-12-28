@@ -102,7 +102,8 @@ test('toute variable CSS employée par un module est déclarée quelque part', (
     // simplement la page du dessous à travers, et il faut une capture d'écran
     // pour s'en apercevoir. Un nom mal orthographié doit tomber ici.
     const declarees = new Set();
-    readdirSync(join(RACINE, 'css')).forEach(f => {
+    // `css/` a un sous-dossier : les styles du professeur (css/styles).
+    readdirSync(join(RACINE, 'css'), { recursive: true }).filter(f => f.endsWith('.css')).forEach(f => {
         for (const m of lire(`css/${f}`).matchAll(/(--[\w-]+)\s*:/g)) declarees.add(m[1]);
     });
     // Les modules déclarent aussi les leurs, en ligne (`--dm-cote`, …).

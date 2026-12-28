@@ -5697,6 +5697,9 @@ body.classe-ouverte #bottom-nav { display: none !important; }
    visible, sinon elle n'existe pas du tout sur la tablette du professeur. */
 @media (hover: none) {
     .ec-carte-jeter { opacity: .5; }
+    /* Et elle ne barre plus le niveau de la classe : posée sur « 6e », elle le
+       rayait. Vu en comparant les styles au téléphone (remarque 291). */
+    .ec-carte-haut { padding-right: 28px; }
 }
 
 /* ─────────────────────── LES SÉANCES D'UNE CLASSE ─────────────────────────

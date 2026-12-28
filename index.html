@@ -119,12 +119,12 @@
     <!-- Le suffixe ?v= force le navigateur à retélécharger la feuille après
          une modification : une URL jamais vue ne peut pas venir du cache.
          À incrémenter quand on touche au CSS. -->
-    <link rel="stylesheet" href="css/base.css?v=1517">
-    <link rel="stylesheet" href="css/layout.css?v=1517">
-    <link rel="stylesheet" href="css/ui.css?v=1517">
-    <link rel="stylesheet" href="css/games.css?v=1517">
-    <link rel="stylesheet" href="css/components.css?v=1517">
-    <link rel="stylesheet" href="css/modules.css?v=1517">
+    <link rel="stylesheet" href="css/base.css?v=1518">
+    <link rel="stylesheet" href="css/layout.css?v=1518">
+    <link rel="stylesheet" href="css/ui.css?v=1518">
+    <link rel="stylesheet" href="css/games.css?v=1518">
+    <link rel="stylesheet" href="css/components.css?v=1518">
+    <link rel="stylesheet" href="css/modules.css?v=1518">
     <!-- LES BIBLIOTHÈQUES SONT SERVIES AVEC L'APPLICATION, plus depuis un CDN.
          Une classe derrière un filtre d'établissement, un réseau qui tombe, un
          bloqueur de publicité : il suffisait de l'un des trois pour que le
@@ -2326,6 +2326,20 @@
         // Init theme immediately to prevent flash
         const savedTheme = localStorage.getItem('mathbox-theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
+
+        // LE STYLE DU PROFESSEUR (remarque 290) : on DEMANDE sa feuille ici, on ne
+        // la pose pas. Seul `js/ui/affichage.js` sait si l'on est bien en mode
+        // professeur ; sur un poste prêté, un élève verrait sinon passer le style
+        // de son professeur. Demandée maintenant, elle est là quand il décide.
+        try {
+            if (localStorage.getItem('atoutmath-style-prof') && localStorage.getItem('atoutmath-prof')) {
+                const base = document.querySelector('link[href*="css/base.css"]').getAttribute('href');
+                const l = document.createElement('link');
+                l.id = 'feuille-styles'; l.rel = 'stylesheet';
+                l.href = base.replace('css/base.css', 'css/styles/prof.css');
+                document.head.appendChild(l);
+            }
+        } catch (e) { /* navigation privée : `affichage.js` la demandera */ }
 
         // LE TEXTE AÉRÉ SE POSE ICI AUSSI, ET POUR LA MÊME RAISON QUE LE THÈME :
         // s'il attendait que `app.js` démarre, l'élève verrait d'abord la page

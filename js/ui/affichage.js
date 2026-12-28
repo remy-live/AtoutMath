@@ -18,9 +18,10 @@
 // tablette de la maison.
 
 import {
-    THEMES, CLES, ORIGINE, TEINTES, lireReglages, teintesRenforcees,
-    gammaDesFigures, motDuContraste, bornerContraste, themeConnu
+    THEMES, STYLES, CLES, ORIGINE, TEINTES, lireReglages, teintesRenforcees,
+    gammaDesFigures, motDuContraste, bornerContraste, themeConnu, styleConnu
 } from '../core/affichage.js';
+import { styleDuCompte } from '../core/styleDuCompte.js';
 
 const racine = () => document.documentElement;
 
@@ -50,6 +51,35 @@ function filtreDesFigures(gamma) {
 }
 
 /**
+ * LES STYLES DU PROFESSEUR (remarque 290) — et la limite qu'ils ne passent pas.
+ *
+ * Rémy : « il faut que cela ne soit pas imposé […] que ce soit un paramètre mais
+ * que du côté prof ». Un style ne vaut donc QU'EN MODE PROFESSEUR. On ne s'en
+ * remet pas à `role_change` : la déconnexion, le changement de classe et la
+ * visite guidée retirent `teacher-mode` sans l'annoncer. C'est la classe
+ * elle-même qu'on regarde — elle seule décide de ce qui s'affiche.
+ */
+const enModeProf = () => !!document.body && document.body.classList.contains('teacher-mode');
+const styleEnVigueur = (r) => (enModeProf() ? styleConnu(r.style) : null);
+
+/**
+ * LA FEUILLE NE SE CHARGE QUE SI ON L'A CHOISIE : 0 octet pour les élèves, et
+ * pour le professeur qui garde le dessin d'aujourd'hui. Son numéro de version
+ * est celui des autres feuilles, LU dans la page : une septième occurrence de
+ * `?v=` serait une de plus à tenir à la main (voir `tools/version.mjs`).
+ */
+function chargerLesStyles() {
+    if (document.getElementById('feuille-styles')) return;
+    const modele = document.querySelector('link[rel="stylesheet"][href*="css/base.css"]');
+    const version = ((modele && modele.getAttribute('href')) || '').split('?v=')[1];
+    const l = document.createElement('link');
+    l.id = 'feuille-styles';
+    l.rel = 'stylesheet';
+    l.href = `css/styles/prof.css${version ? `?v=${version}` : ''}`;
+    document.head.appendChild(l);
+}
+
+/**
  * POSER LES RÉGLAGES SUR LA PAGE.
  *
  * ON RELIT LE THÈME SANS RÉGLAGE AVANT DE LE FONCER. Les teintes de base sont
@@ -59,8 +89,14 @@ function filtreDesFigures(gamma) {
  */
 export function appliquerAffichage(r = lireReglages(window.localStorage)) {
     const el = racine();
-    const theme = themeConnu(r.theme);
+    // UN STYLE EST UNE COULEUR DE PLUS, PAS UNE COUCHE PAR-DESSUS : posé sur le
+    // thème sombre, il aurait des panneaux clairs et des restes de nuit. On
+    // revient donc au clair, sans toucher au thème RANGÉ : il se retrouve dès
+    // qu'on quitte le style, ou le mode professeur.
+    const style = styleEnVigueur(r);
+    const theme = themeConnu(style ? 'light' : r.theme);
     el.setAttribute('data-theme', theme.id);
+    if (style) { chargerLesStyles(); el.setAttribute('data-style', style.id); } else el.removeAttribute('data-style');
     if (r.aere) el.setAttribute('data-aere', '1'); else el.removeAttribute('data-aere');
 
     const jetons = Object.keys(TEINTES.clair);
@@ -69,10 +105,20 @@ export function appliquerAffichage(r = lireReglages(window.localStorage)) {
     const bases = Object.fromEntries(jetons.map(j => [j, calcule.getPropertyValue(j).trim()]));
     const posees = teintesRenforcees(bases, r.contraste, theme.sombre);
     for (const [j, v] of Object.entries(posees)) el.style.setProperty(j, v);
+    // LE CURSEUR AGIT AUSSI SUR UN STYLE. Le style redonne ses teintes sous la
+    // racine, où celles qu'on vient de poser n'arrivent plus : on lui passe les
+    // siennes, foncées, sous un nom à part (`--fort-border`…) qu'il lit d'abord.
+    const fortes = style ? teintesRenforcees(style.teintes, r.contraste) : {};
+    jetons.forEach(j => {
+        const nom = j.replace('--', '--fort-');
+        if (fortes[j]) el.style.setProperty(nom, fortes[j]); else el.style.removeProperty(nom);
+    });
     if (r.contraste) el.setAttribute('data-contraste', String(r.contraste));
     else el.removeAttribute('data-contraste');
     // Pour l'amorce de `index.html` : la page suivante naît déjà foncée.
-    ecrire(CLES.encre, JSON.stringify({ theme: theme.id, vars: posees }));
+    // Pas depuis un style : ces teintes seraient celles du clair, sous un thème
+    // rangé qui ne l'est peut-être pas.
+    if (!style) ecrire(CLES.encre, JSON.stringify({ theme: theme.id, vars: posees }));
 
     // LES FIGURES NE FONCENT PAS EN THÈME SOMBRE. La courbe garde le blanc
     // blanc et fonce le reste : sur un fond sombre, c'est le trait clair
@@ -91,13 +137,29 @@ function panneauHtml(r) {
     // d'ici. Pendant un exercice, la roue de l'en-tête ne la propose pas : on
     // n'ouvre pas une fenêtre de réglages par-dessus une question posée.
     const avecLesReglages = !!bouton && bouton.id === 'btn-affichage';
-    const theme = themeConnu(r.theme);
+    const style = styleEnVigueur(r);
+    const theme = themeConnu(style ? 'light' : r.theme);
+    const prise = (t) => !style && t.id === theme.id;
     const pastilles = THEMES.map(t => `
-        <button type="button" class="aff-pastille${t.id === theme.id ? ' aff-pastille--choisie' : ''}"
-                data-aff-theme="${t.id}" aria-pressed="${t.id === theme.id}">
+        <button type="button" class="aff-pastille${prise(t) ? ' aff-pastille--choisie' : ''}"
+                data-aff-theme="${t.id}" aria-pressed="${prise(t)}">
             <span class="aff-pastille-rond aff-pastille-rond--${t.id}" aria-hidden="true"></span>
             <span class="aff-pastille-nom">${t.nom}</span>
         </button>`).join('');
+    // LES STYLES, AU PROFESSEUR SEUL, et depuis la barre du haut : pendant un
+    // exercice, la roue ne garde que ce qui aide à lire la question.
+    const styles = !(enModeProf() && avecLesReglages) ? '' : `
+        <div class="aff-bloc">
+            <span class="aff-etiquette">Style de tes écrans</span>
+            <div class="aff-styles" role="group" aria-label="Style de tes écrans">
+                ${[{ id: '', nom: "Aujourd'hui" }, ...STYLES].map(t => { const ici = (style ? style.id : '') === t.id; return `
+                <button type="button" class="aff-pastille${ici ? ' aff-pastille--choisie' : ''}" data-aff-style="${t.id}" aria-pressed="${ici}">
+                    <span class="aff-style-vue aff-style-vue--${t.id || 'actuel'}" aria-hidden="true"><i></i><i></i></span>
+                    <span class="aff-pastille-nom">${t.nom}</span>
+                </button>`; }).join('')}
+            </div>
+            <span class="aff-note" data-aff-compte>${motDuCompte}</span>
+        </div>`;
     return `
         <div class="aff-tete">
             <h2 class="aff-titre" id="aff-titre">Affichage</h2>
@@ -115,7 +177,8 @@ function panneauHtml(r) {
         <div class="aff-bloc">
             <span class="aff-etiquette">Couleurs</span>
             <div class="aff-pastilles" role="group" aria-label="Couleurs">${pastilles}</div>
-        </div>
+            ${style ? '<span class="aff-note">Toucher une couleur quitte le style.</span>' : ''}
+        </div>${styles}
         <label class="aff-case">
             <input type="checkbox" id="aff-figures" ${r.figures ? 'checked' : ''}>
             <span><span class="aff-etiquette">Foncer aussi les figures</span>
@@ -132,6 +195,40 @@ function panneauHtml(r) {
             ${avecLesReglages ? '<button type="button" class="aff-remettre aff-autres" data-aff-reglages>Points, signe × : autres réglages…</button>' : ''}
             <button type="button" class="aff-remettre" data-aff-remettre>Remettre comme avant</button>
         </div>`;
+}
+
+/**
+ * OÙ LE STYLE EST GARDÉ — dit sous les vignettes, et vrai à chaque instant. Rémy :
+ * « il faut que ça se sauvegarde ». L'en-tête du panneau dit « sur cet appareil »,
+ * ce qui reste juste pour tout le reste ; le style, lui, suit le compte.
+ */
+const COMPTE = {
+    oui: 'Pour toi seulement, et gardé avec ton compte.',
+    attente: 'Pour toi seulement. Le serveur ne répond pas : ton compte le recevra à la prochaine ouverture.',
+    sans: 'Pour toi seulement, sur cet appareil.'
+};
+let motDuCompte = '';
+let compte = null;
+
+function direLeCompte(mot) {
+    motDuCompte = mot;
+    const n = panneau && panneau.querySelector('[data-aff-compte]');
+    if (n) n.textContent = mot;
+}
+
+/** Le professeur vient de choisir : on l'envoie à son compte, et l'on dit la suite. */
+async function garderLeStyle() {
+    if (!compte.connecte()) { direLeCompte(COMPTE.sans); return; }
+    direLeCompte(await compte.garder() ? COMPTE.oui : COMPTE.attente);
+}
+
+/** Un autre style, choisi sur un autre appareil ? On le pose. */
+async function relireLeStyle() {
+    if (!enModeProf()) return;
+    motDuCompte = compte.connecte() ? COMPTE.oui : COMPTE.sans;
+    if (await compte.relire() === null) return;
+    appliquerAffichage();
+    if (panneau && !panneau.hidden) panneau.innerHTML = panneauHtml(lireReglages(window.localStorage));
 }
 
 let panneau = null;
@@ -180,7 +277,18 @@ function changer(cle, valeur) {
 }
 
 export function initAffichage() {
+    compte = styleDuCompte({ rangement: window.localStorage });
     appliquerAffichage();
+    relireLeStyle();
+    // LE MODE CHANGE, LE STYLE SUIT. On ne recalcule qu'au passage d'un mode à
+    // l'autre : `body` change de classe à chaque écran ouvert.
+    let prof = enModeProf();
+    new MutationObserver(() => {
+        if (enModeProf() === prof) return;
+        prof = !prof;
+        appliquerAffichage();
+        relireLeStyle();
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     const roues = [...document.querySelectorAll('[data-affichage]')];
     if (!roues.length) return;
     bouton = roues[0];
@@ -211,7 +319,19 @@ export function initAffichage() {
     });
     panneau.addEventListener('click', (e) => {
         const p = e.target.closest('[data-aff-theme]');
+        const st = e.target.closest('[data-aff-style]');
+        if (st) {
+            changer(CLES.style, st.dataset.affStyle);
+            garderLeStyle();
+            panneau.innerHTML = panneauHtml(lireReglages(window.localStorage));
+            const la = panneau.querySelector(`[data-aff-style="${st.dataset.affStyle}"]`);
+            if (la) la.focus();
+            return;
+        }
         if (p) {
+            // Une couleur, ou un style : jamais les deux. Garder le style aurait
+            // fait un bouton « Océan » qui ne change rien.
+            if (enModeProf() && styleConnu(lireReglages(window.localStorage).style)) { ecrire(CLES.style, ''); garderLeStyle(); }
             changer(CLES.theme, p.dataset.affTheme);
             // Redessiné pour que la pastille choisie et la note du thème sombre
             // suivent — en gardant le focus sur la pastille touchée.
@@ -227,6 +347,8 @@ export function initAffichage() {
         }
         if (e.target.closest('[data-aff-remettre]')) {
             ecrire(CLES.theme, ORIGINE.theme);
+            ecrire(CLES.style, ORIGINE.style);
+            if (enModeProf()) garderLeStyle();
             ecrire(CLES.aere, '0');
             ecrire(CLES.contraste, '0');
             ecrire(CLES.figures, '0');

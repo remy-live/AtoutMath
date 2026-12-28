@@ -1,8 +1,10 @@
 // Pose chaque habit sur le vrai logiciel et photographie les mêmes écrans. node poser.mjs [lettres] [écrans]
 import { ouvrirSonde } from '../sonde.mjs';
 import { readFileSync, mkdirSync, existsSync } from 'fs';
-import { HABITS } from './habits.mjs';
-const D = 'tools/tmp/habits/vues/', POL = 'tools/tmp/enigmes/polices/', seuls = process.argv[2] || '0ABCDEF', ecrans = process.argv[3] || '12345', L = HABITS.filter(h => seuls.includes(h.id)); mkdirSync(D, { recursive: true });
+import { HABITS as PREMIERS } from './habits.mjs';
+import { HABITS2 } from './habits2.mjs';
+const HABITS = [...PREMIERS, ...HABITS2];
+const D = 'tools/tmp/habits/vues/', POL = 'tools/tmp/enigmes/polices/', seuls = process.argv[2] || '0ABCDEFGHIJK', ecrans = process.argv[3] || '123456', L = HABITS.filter(h => seuls.includes(h.id)); mkdirSync(D, { recursive: true });
 const t0 = Date.now(), dit = (m) => console.log(((Date.now() - t0) / 1000).toFixed(0) + ' s', m);
 const polices = [...new Map(L.flatMap(h => h.P.flatMap(([d, n, ...w]) => w.map(k => [d + k, [n, k, readFileSync(`${POL}${d}/files/${d}-latin-${k}-normal.woff2`).toString('base64')]])))).values()];
 const preparer = (p) => p.evaluate(async (P) => { await Promise.all(P.map(async ([n, k, b]) => { const f = new FontFace(n, Uint8Array.from(atob(b), c => c.charCodeAt(0)), { weight: String(k) }); document.fonts.add(await f.load()); })); window.__h = new CSSStyleSheet(); document.adoptedStyleSheets = [...document.adoptedStyleSheets, window.__h]; const q = document.querySelector('.ec-qui'); if (q) q.textContent = 'Rémy'; }, polices);

@@ -625,6 +625,33 @@ html.volet-atelier .modal-overlay .glass-panel {
 .aff-pastille-rond--forest { background: linear-gradient(135deg, #f0fdf4 50%, #15803d 50%); }
 .aff-pastille-rond--sunset { background: linear-gradient(135deg, #fffbeb 50%, #c2410c 50%); }
 .aff-pastille-nom { font-size: .74rem; }
+/* Les styles du professeur (remarque 290) : chaque vignette est l'écran en tout
+   petit — un fond, une barre, un bouton — aux couleurs de css/styles/prof.css. */
+.aff-styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.aff-style-vue { position: relative; width: 58px; height: 38px; border-radius: 7px; border: 1px solid var(--border); overflow: hidden; background: #f8fafc; }
+.aff-style-vue i { position: absolute; }
+.aff-style-vue i:first-child { inset: 0 0 auto; height: 10px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+.aff-style-vue i:last-child { left: 8px; top: 18px; width: 28px; height: 12px; border-radius: 4px; background: #4f46e5; }
+.aff-style-vue--papier { background: #fffefb; }
+.aff-style-vue--papier i:first-child { background: #fffefb; border-bottom: 2px solid #1b2440; }
+.aff-style-vue--papier i:last-child { background: #ffd23f; border: 1.5px solid #1b2440; }
+.aff-style-vue--cabane { background: #e3f3fb; }
+.aff-style-vue--cabane i:first-child { background: #fffdf7; border-bottom: 2px solid #23305c; }
+.aff-style-vue--cabane i:last-child { background: #ff9d8a; border: 1.5px solid #23305c; box-shadow: 0 2px 0 #23305c; }
+.aff-style-vue--cahier { background: repeating-linear-gradient(0deg, transparent 0 6px, #c9d1ee 6px 7px), #fff; }
+.aff-style-vue--cahier i:first-child { background: #24346f; border-bottom: 0; }
+.aff-style-vue--cahier i:last-child { background: #1f3a93; }
+.aff-style-vue--epure { background: #fff; }
+.aff-style-vue--epure i:first-child { border-bottom: 1px solid #0c0c0d; }
+.aff-style-vue--epure i:last-child { background: #0c0c0d; border-radius: 99px; box-shadow: 13px -14px 0 -4.5px #ff4a1c; }
+.aff-style-vue--mac { background: linear-gradient(165deg, #dbe7fb, #ece8f9); }
+.aff-style-vue--mac i:first-child { background: rgba(255, 255, 255, .7); border-bottom: 0; }
+.aff-style-vue--mac i:last-child, .aff-style-vue--mac-uni i:last-child { background: #0060d6; border-radius: 5px; }
+.aff-style-vue--mac-uni { background: #f1f1f4; }
+.aff-style-vue--mac-uni i:first-child { background: #dcdce2; border-bottom: 0; }
+.aff-style-vue--geometrie { background: linear-gradient(135deg, transparent 50%, #1746a2 50%) 100% 100% / 14px 14px no-repeat, #fff; border-radius: 0; }
+.aff-style-vue--geometrie i:first-child { background: #f7b916; border-bottom: 2px solid #141414; }
+.aff-style-vue--geometrie i:last-child { background: #d2281a; border: 1.5px solid #141414; border-radius: 0; }
 .aff-case { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .aff-case input { width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--primary); }
 /* DEUX BOUTONS AU PIED : « autres réglages » à gauche, « remettre » à droite.

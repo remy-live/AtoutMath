@@ -9,24 +9,24 @@
 // Les polices sont celles des livres : tools/enigmes/mondes/preparer.mjs les télécharge.
 import { readFileSync } from 'fs';
 const I = JSON.parse(readFileSync(new URL('../tmp/habits/images.json', import.meta.url), 'utf8'));
-const url = (s) => `url("data:image/svg+xml,${encodeURIComponent(s)}")`, im = (k) => url(I[k]);
+export const url = (s) => `url("data:image/svg+xml,${encodeURIComponent(s)}")`, im = (k) => url(I[k]);
 // Cinq petites icônes au trait pour les cinq domaines (dans l'ordre du catalogue).
-const DOM = ['<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7L20 3M16.5 6.5l3 3M14 9l2 2"/>', '<path d="M4 20L12 4l8 16z"/><path d="M8.3 20a5 5 0 0 0-1.6-5.2"/>', '<path d="M3 15.5L15.5 3 21 8.5 8.5 21z"/><path d="M7 11.5l2 2M10 8.5l3 3M13 5.5l2 2"/>', '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7.5h8M8 12h2M14 12h2M8 16.5h2M14 16.5h2"/>', '<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>'];
-const ico = (i, c, e = 2) => url(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round">${DOM[i]}</svg>`);
+export const DOM = ['<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7L20 3M16.5 6.5l3 3M14 9l2 2"/>', '<path d="M4 20L12 4l8 16z"/><path d="M8.3 20a5 5 0 0 0-1.6-5.2"/>', '<path d="M3 15.5L15.5 3 21 8.5 8.5 21z"/><path d="M7 11.5l2 2M10 8.5l3 3M13 5.5l2 2"/>', '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 7.5h8M8 12h2M14 12h2M8 16.5h2M14 16.5h2"/>', '<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>'];
+export const ico = (i, c, e = 2) => url(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${e}" stroke-linecap="round" stroke-linejoin="round">${DOM[i]}</svg>`);
 const T = (o) => `:root,:root[data-theme],body,body.teacher-mode{${Object.entries(o).map(([k, v]) => `--${k}:${v}!important`).join(';')}}`;
-const tousTitres = '#path-name-input,.ec-titre,.path-section-title,.bonjour-eleve-salut,.volet-h,.ec-h3,.ec-carte-nom,.bonjour-prof-salut,#game-title,.title,.game-question';
+export const TITRES = '#path-name-input,.ec-titre,.path-section-title,.bonjour-eleve-salut,.volet-h,.ec-h3,.ec-carte-nom,.bonjour-prof-salut,#game-title,.title,.game-question';
 // Ce que les six partagent : le nom du logiciel en couleur pleine, et « Mes classes » enfin alignée sur la même marge.
-const COMMUN = `.title,#btn-accueil{background:none!important;-webkit-text-fill-color:currentColor!important}
+export const COMMUN = `.title,#btn-accueil{background:none!important;-webkit-text-fill-color:currentColor!important}
 .ec-bloc--site{margin:0 26px 16px!important;width:auto!important}
 *{animation:none!important;transition:none!important}`;
-const corps = (f) => `:where(body *:not(svg):not(svg *):not(.ec-code)){font-family:${f}!important}:is(${tousTitres}) *{font-family:inherit!important}`;
+export const corps = (f) => `:where(body *:not(svg):not(svg *):not(.ec-code)){font-family:${f}!important}:is(${TITRES}) *{font-family:inherit!important}`;
 const domaines = (f) => DOM.map((_, i) => `.drill-item:nth-child(${i + 1}){${f(i)}}`).join('');
 
 // ─── A. PAPIER ET FIL — le livre « Cent énigmes muettes ».
 const A = (() => { const N = '#1b2440', J = '#ffd23f', R = '#ff6b57', F = '#fffefb', b = `2px solid ${N}`;
   return T({ 'bg-app': F, 'bg-panel': '#fff', 'bg-hover': '#fff6d6', 'bg-plateau': F, 'bg-verre': F, 'bg-sidebar': F, 'text-main': N, 'text-muted': '#566081', 'text-sidebar': N, 'border': '#d9dbe4', 'border-sidebar': N, primary: N, 'primary-hover': '#0f1630', 'primary-texte': N, accent: J, 'accent-texte': N }) + `
 ${corps("'DM Sans'")}body,button,input,select{font-family:'DM Sans'!important;color:${N}}
-${tousTitres}{font-family:'DM Sans'!important;font-weight:800!important;letter-spacing:-.035em!important;color:${N}!important}
+${TITRES}{font-family:'DM Sans'!important;font-weight:800!important;letter-spacing:-.035em!important;color:${N}!important}
 .title{font-size:23px!important}
 #top-navbar{background:${F}!important;border-bottom:2.5px solid ${N}!important;backdrop-filter:none!important;overflow:visible}
 .nav-center{background:none!important;gap:4px}
@@ -78,7 +78,7 @@ main>header{background:none!important;border:0!important;backdrop-filter:none!im
 const B = (() => { const N = '#23305c', C = ['#ffd3c9', '#cfe5fb', '#ffedb8', '#cfeeda', '#e4d8f8'], V = ['#ff9d8a', '#8fc7f5', '#ffd977', '#9fdcb4', '#cdb2f0'], b = `2.5px solid ${N}`, o = (n = 4) => `0 ${n}px 0 ${N}`;
   return T({ 'bg-app': '#e3f3fb', 'bg-panel': '#fffdf7', 'bg-hover': '#fff3d1', 'bg-plateau': '#e3f3fb', 'bg-verre': '#fffdf7', 'bg-sidebar': '#fffdf7', 'text-main': N, 'text-muted': '#55618c', 'text-sidebar': N, border: '#c9d3ea', 'border-sidebar': N, primary: N, 'primary-hover': '#17224a', 'primary-texte': N, accent: V[2], 'accent-texte': N }) + `
 ${corps("'DM Sans'")}body,button,input,select{font-family:'DM Sans'!important}
-${tousTitres}{font-family:'Baloo 2'!important;font-weight:800!important;letter-spacing:-.01em!important;color:${N}!important}
+${TITRES}{font-family:'Baloo 2'!important;font-weight:800!important;letter-spacing:-.01em!important;color:${N}!important}
 .title{font-size:26px!important}
 body,#app-container,#main-area,#zone-classe,.ec{background-color:#e3f3fb!important}
 #top-navbar{background:#fffdf7!important;border-bottom:${b}!important;backdrop-filter:none!important}
@@ -135,7 +135,7 @@ const C = (() => { const E = '#1f3a93', N = '#1c2745', R = '#d8344a', J = '#fff0
   const sansMarge = seyes.slice(seyes.indexOf('repeating')), surl = `linear-gradient(transparent 52%,${J} 52% 92%,transparent 92%)`;
   return T({ 'bg-app': '#fff', 'bg-panel': '#fff', 'bg-hover': '#fffbd6', 'bg-plateau': '#fff', 'bg-verre': '#fff', 'bg-sidebar': '#f3f0e6', 'text-main': N, 'text-muted': '#56608a', 'text-sidebar': N, border: '#c8cfe6', 'border-sidebar': '#d8d2bd', primary: E, 'primary-hover': '#16296b', 'primary-texte': E, accent: J, 'accent-texte': E }) + `
 ${corps("Nunito")}body,button,input,select{font-family:Nunito!important}
-${tousTitres}{font-family:'Playwrite FR Moderne'!important;font-weight:400!important;letter-spacing:0!important;color:${E}!important}
+${TITRES}{font-family:'Playwrite FR Moderne'!important;font-weight:400!important;letter-spacing:0!important;color:${E}!important}
 .title{font-size:20px!important;color:${R}!important}
 #top-navbar{background:#24346f!important;border:0!important;backdrop-filter:none!important}#top-navbar .title{color:#fff!important}#top-navbar .btn-icon{color:#fff!important}
 .nav-center{background:none!important;align-self:flex-end;gap:4px;padding:0!important;height:48px!important;align-items:flex-end!important}
@@ -182,7 +182,7 @@ body:not(.teacher-mode) #main-area{background:${seyes}!important}#view-path,#vie
 const D = (() => { const O = '#f6c95a', T1 = '#f5efe0', G = '#aeb9e4', b = '1px solid rgba(174,185,228,.28)', P = 'rgba(255,255,255,.065)', ciel = 'radial-gradient(120% 90% at 50% 100%,#33407f 0,#1b2559 45%,#0d1433 100%)';
   return T({ 'bg-app': '#111a40', 'bg-panel': '#1c2656', 'bg-hover': '#2a3570', 'bg-plateau': '#1b2559', 'bg-verre': '#111a40', 'bg-sidebar': '#131c45', 'text-main': T1, 'text-muted': G, 'text-sidebar': T1, 'text-sidebar-muted': G, border: 'rgba(174,185,228,.28)', 'border-sidebar': 'rgba(174,185,228,.28)', primary: O, 'primary-hover': '#ffdc7e', 'primary-texte': O, accent: O, 'accent-texte': O, 'success-texte': '#8fe3b4', 'warning-texte': O, 'danger-texte': '#ff9d9d' }) + `
 ${corps("'DM Sans'")}body,button,input,select{font-family:'DM Sans'!important;color:${T1}}
-${tousTitres}{font-family:Fraunces!important;font-weight:800!important;letter-spacing:-.02em!important;color:${T1}!important}
+${TITRES}{font-family:Fraunces!important;font-weight:800!important;letter-spacing:-.02em!important;color:${T1}!important}
 .title{font-size:23px!important;color:${O}!important}
 body,#app-container{background:${ciel} fixed!important}#main-area,#zone-classe,#builder-view,#builder-center-col{background:none!important}
 #app-container{isolation:isolate}#app-container::before{content:'';position:absolute;inset:0;z-index:-1;background:${im('etoiles')} 0 0/1366px;pointer-events:none}
@@ -234,7 +234,7 @@ main>header{background:none!important;border:0!important;backdrop-filter:none!im
 const E = (() => { const N = '#0c0c0d', R = '#ff4a1c', G = '#6a6a70', L = '#e4e4e6';
   return T({ 'bg-app': '#fff', 'bg-panel': '#fff', 'bg-hover': '#f4f4f5', 'bg-plateau': '#fff', 'bg-verre': '#fff', 'bg-sidebar': '#fff', 'text-main': N, 'text-muted': G, 'text-sidebar': N, border: L, 'border-sidebar': L, primary: N, 'primary-hover': '#333', 'primary-texte': N, accent: R, 'accent-texte': '#c8330c' }) + `
 ${corps("Inter")}body,button,input,select{font-family:Inter!important}
-${tousTitres}{font-family:'Inter Display',Inter!important;font-weight:700!important;letter-spacing:-.045em!important;color:${N}!important}
+${TITRES}{font-family:'Inter Display',Inter!important;font-weight:700!important;letter-spacing:-.045em!important;color:${N}!important}
 .title{font-size:22px!important}
 #top-navbar{background:#fff!important;border-bottom:1px solid ${N}!important;backdrop-filter:none!important}
 .nav-center{background:none!important;gap:14px}
@@ -277,7 +277,7 @@ main>header{display:none!important}
 // ─── F. LES GRANDS APLATS — une couleur franche par domaine et par classe, la police d'aujourd'hui.
 const F = (() => { const C = ['#6a3df0', '#ff7a33', '#00a37a', '#f0408a', '#1f7bff'], N = '#17142b', X = '#c9f24d';
   return T({ 'bg-app': '#f4f1ff', 'bg-panel': '#fff', 'bg-hover': '#ece6ff', 'bg-plateau': '#f4f1ff', 'bg-verre': '#fff', 'bg-sidebar': '#fff', 'text-main': N, 'text-muted': '#5d5878', 'text-sidebar': N, border: '#ddd6f3', 'border-sidebar': '#ddd6f3', primary: C[0], 'primary-hover': '#5228d0', 'primary-texte': '#5a2fe0', accent: X, 'accent-texte': N }) + `
-${tousTitres}{font-weight:800!important;letter-spacing:-.025em!important}
+${TITRES}{font-weight:800!important;letter-spacing:-.025em!important}
 #top-navbar{background:${C[0]}!important;border:0!important;backdrop-filter:none!important}#top-navbar .title{color:#fff!important}#top-navbar .btn-icon{color:#fff!important;background:none!important;border:0!important}
 .nav-center--prof{background:rgba(255,255,255,.14)!important}.top-nav-tab{color:#fff!important;background:none!important;border:0!important;box-shadow:none!important}.top-nav-tab.active{background:${X}!important;color:${N}!important}
 .top-nav-tab.tdir:not(.tdir--calme){background:#fff!important;color:${N}!important}
@@ -316,8 +316,8 @@ main>header{background:none!important;border:0!important;backdrop-filter:none!im
 @media(max-width:767px){.bonjour-eleve{padding:20px 20px!important}.bonjour-eleve::after{right:-190px;top:-70px;opacity:.95}.bonjour-eleve-salut{font-size:34px!important}.bonjour-eleve-phrase{font-size:15px!important;max-width:78%}.path-section-title{font-size:25px!important}.game-question{font-size:58px!important}}`; })();
 
 // ─── SUITE : le pavé, la taille des questions, et des décors qui ne passent jamais derrière un bouton.
-const pave = (fond, bord, touche, texte, ok, okTexte, ecran, ecranTexte, R, omb = 'none') => `.numpad-device{background:${fond}!important;border:${bord}!important;border-radius:${R + 8}px!important;box-shadow:none!important}.numpad-key{background:${touche}!important;border:${bord}!important;border-radius:${R}px!important;color:${texte}!important;box-shadow:${omb}!important;text-shadow:none!important}.numpad-key--ok{background:${ok}!important;color:${okTexte}!important}.numpad-screen{background:${ecran}!important;border-radius:${R}px!important;box-shadow:none!important}.numpad-value,.numpad-unit{color:${ecranTexte}!important}.numpad-caret{background:${ecranTexte}!important}`;
-const q = (z, t) => `.game-question{font-size:${z}px!important;line-height:1.15!important}@media(max-width:767px){.game-question{font-size:${t}px!important}}`, tel = (c) => `@media(max-width:767px){${c}}`;
+export const pave = (fond, bord, touche, texte, ok, okTexte, ecran, ecranTexte, R, omb = 'none') => `.numpad-device{background:${fond}!important;border:${bord}!important;border-radius:${R + 8}px!important;box-shadow:none!important}.numpad-key{background:${touche}!important;border:${bord}!important;border-radius:${R}px!important;color:${texte}!important;box-shadow:${omb}!important;text-shadow:none!important}.numpad-key--ok{background:${ok}!important;color:${okTexte}!important}.numpad-screen{background:${ecran}!important;border-radius:${R}px!important;box-shadow:none!important}.numpad-value,.numpad-unit{color:${ecranTexte}!important}.numpad-caret{background:${ecranTexte}!important}`;
+export const q = (z, t) => `.game-question{font-size:${z}px!important;line-height:1.15!important}@media(max-width:767px){.game-question{font-size:${t}px!important}}`, tel = (c) => `@media(max-width:767px){${c}}`;
 const SUITE = {
   A: q(40, 27) + pave('#fff', '2px solid #1b2440', '#fff', '#1b2440', '#ffd23f', '#1b2440', '#1b2440', '#fff', 12) + `#game-board{background:${im('sol')} repeat-x 0 calc(100% - 16px)/170px 19px,${im('m3')} no-repeat calc(100% - 6px) calc(100% - 17px)/auto 116px,${im('m4')} no-repeat 26px calc(100% - 17px)/auto 96px,#fffefb!important}` + tel(`#game-board{background:#fffefb!important}`),
   B: q(42, 28) + pave('#fffdf7', '2.5px solid #23305c', '#fff', '#23305c', '#ff9d8a', '#23305c', '#23305c', '#fff', 14, '0 3px 0 #23305c') + `#game-board{background:${im('nuage')} no-repeat 1.5% 40px/130px,${im('nuage')} no-repeat 98.5% 70px/110px,${im('pre')} no-repeat 50% 100%/100% auto,#e3f3fb!important}` + `@media(min-width:768px){.bonjour-eleve{background:${im('vitrine')} no-repeat 100% 100%/auto 100%,#ffd977!important;padding:34px 34px 42px!important}.bonjour-eleve-salut{font-size:52px!important}body:not(.teacher-mode) #main-area{background:${im('nuage')} no-repeat 90% 300px/150px,${im('nuage')} no-repeat 68% 340px/96px,${im('pre')} no-repeat 50% calc(100% + 24px)/100% auto,#e3f3fb!important}}` + tel(`#game-board{background:${im('pre')} no-repeat 0 100%/900px auto,#e3f3fb!important}body:not(.teacher-mode) #main-area{background:${im('paysage')} no-repeat 92% 100%/640px auto,#e3f3fb!important}`),

@@ -142,6 +142,15 @@ textes qui sortent du cadre ou se recouvrent :
 node tools/planchesDiaporamas.mjs [id …]     # → tools/tmp/planche-<id>.png
 ```
 
+Et quand on touche au CSS commun — un jeton, une carte, un bouton —, les **sept
+styles** que Rémy peut choisir pour ses écrans (`css/styles/prof.css`) suivent,
+ou cassent. La sonde les compare au dessin d'aujourd'hui, écran par écran :
+
+```sh
+node tools/stylesDuProf.mjs --ecrans=preparer,classes,direct   # ou --exercices=<id,…>
+node tools/sondeStyles.mjs                                     # le choix, et sa sauvegarde
+```
+
 Et pour mesurer ce qui passe par la **caméra** — le scanner de QR code —, une
 caméra de papier : un fichier que Chromium sert à la place de l'appareil.
 

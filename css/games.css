@@ -667,12 +667,15 @@
 }
 /* … et la COULEUR commune, au repos. */
 :root:not([data-boutons="classique"]) :is(.bubble, .prio-btn, .choice-carte, .np-choix-btn, .sprint-tuile, .pb-carte-rep):not(.demo-target) {
-    background: color-mix(in srgb, var(--primary) 8%, var(--bg-panel)) !important;
+    /* `--fond-reponse` et `--ombre-reponse` : un style du professeur (remarque
+       290) les pose ; sans lui, c'est la teinte du thème. Un jeton plutôt qu'une
+       règle de plus : le vert et le rouge, écrits plus bas, passent toujours. */
+    background: var(--fond-reponse, color-mix(in srgb, var(--primary) 8%, var(--bg-panel))) !important;
     border-color: var(--primary) !important;
     color: var(--text-main) !important;
     font-weight: 800 !important;
-    box-shadow: 0 4px 0 color-mix(in srgb, var(--primary) 45%, transparent),
-        0 8px 18px color-mix(in srgb, var(--primary) 14%, transparent) !important;
+    box-shadow: var(--ombre-reponse, 0 4px 0 color-mix(in srgb, var(--primary) 45%, transparent),
+        0 8px 18px color-mix(in srgb, var(--primary) 14%, transparent)) !important;
     transition: transform .1s ease, box-shadow .1s ease !important;
 }
 @media (hover: hover) and (pointer: fine) {

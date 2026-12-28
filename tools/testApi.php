@@ -3505,6 +3505,32 @@ verifier('SANS JETON DE PROFESSEUR, LE DESSIN NE CHANGE PAS',
 
 
 
+// ─────────────── LE STYLE DES ÉCRANS, GARDÉ AVEC LE COMPTE ───────────────────
+//
+// Rémy : « l'utilisateur décidera (et il faut que ça se sauvegarde) ».
+$style = fn (array $corps, ?string $jeton = null) => json('/teacher/style', $corps, $jeton);
+verifier('SANS CHOIX, LE COMPTE NE PORTE AUCUN STYLE',
+    ($style([], $jetonNotre)['json']['style'] ?? null) === '');
+$style(['style' => 'mac-uni'], $jetonNotre);
+verifier('LE STYLE CHOISI SE RELIT DEPUIS UN AUTRE APPAREIL (une demande neuve, le même compte)',
+    ($style([], $jetonNotre)['json']['style'] ?? null) === 'mac-uni');
+verifier('LE COLLÈGUE GARDE LE SIEN : le choix est à un compte, pas au site',
+    ($style([], $jetonAutre)['json']['style'] ?? null) === '');
+verifier('LES ÉLÈVES N\'EN SAVENT RIEN : la page publique des réglages n\'en dit pas un mot',
+    !str_contains(json_encode(json('/reglages', [])['json']) ?: '', 'mac-uni'));
+$style(['style' => ['cabane']], $jetonNotre);
+verifier('UN STYLE INCONNU RAMÈNE LE DESSIN D\'ORIGINE PLUTÔT QUE DE S\'INSTALLER',
+    ($style([], $jetonNotre)['json']['style'] ?? null) === ''
+        && ($style(['style' => 'arc-en-ciel'], $jetonNotre)['json']['style'] ?? null) === '');
+$style(['style' => 'cabane'], $jetonNotre);
+$refus = $style(['style' => 'papier']);
+verifier('SANS JETON DE PROFESSEUR, ON N\'ÉCRIT PAS',
+    $refus['code'] === 401 && ($style([], $jetonNotre)['json']['style'] ?? null) === 'cabane',
+    'code ' . $refus['code']);
+$style(['style' => ''], $jetonNotre);
+verifier('« Aujourd\'hui » SE GARDE AUSSI : on revient au dessin d\'origine partout',
+    ($style([], $jetonNotre)['json']['style'] ?? null) === '');
+
 // ─── LA CORBEILLE : JETER, RESTAURER, VIDER ────────────────────────────────
 //
 // Rémy : « supprimer en bloc, mettre dans la corbeille ».

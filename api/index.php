@@ -182,6 +182,7 @@ switch ($route) {
     // professeur.
     case '/reglages':         handleReglages(); break;
     case '/teacher/reglages': handleTeacherReglages(); break;
+    case '/teacher/style':    handleTeacherStyle(); break;
     case '/health':          respond(['ok' => true]); break;
     default:                 fail(404, 'not_found', 'Route inconnue : ' . $route);
 }
@@ -3784,6 +3785,33 @@ function handleTeacherReglages(): void
         'ecranDeLEleve' => lireReglage('site.ecranDeLEleve', '') ?: '',
         'boutonsReponse' => lireReglage('site.boutonsReponse', '') ?: '',
     ]]);
+}
+
+/**
+ * LE STYLE DES ÉCRANS DU PROFESSEUR, GARDÉ AVEC SON COMPTE.
+ *
+ * Rémy : « l'utilisateur décidera (et il faut que ça se sauvegarde) ». Rangé
+ * dans le navigateur, le choix ne passait pas de son Mac au PC du collège.
+ *
+ * CE N'EST PAS UN RÉGLAGE DE SITE, et c'est pourquoi il a sa route : la clé
+ * porte l'identifiant du professeur, un collègue garde donc le sien. Et la page
+ * publique `/reglages` n'en dit rien : les élèves n'ont pas de style.
+ *
+ * Sans `style` dans la demande, on lit ; avec, on écrit. Un nom inconnu — un
+ * style retiré depuis — ramène le dessin d'origine, comme pour les boutons de
+ * réponse. La liste est celle de `STYLES` (js/core/affichage.js) ;
+ * `tests/affichage.test.mjs` vérifie que les deux disent la même chose.
+ */
+function handleTeacherStyle(): void
+{
+    $connus = ['papier', 'cabane', 'cahier', 'epure', 'mac', 'mac-uni', 'geometrie'];
+    $cle = 'prof.' . requireTeacher()['id'] . '.style';
+    $body = jsonBody();
+    if (array_key_exists('style', $body)) {
+        $s = is_string($body['style']) ? $body['style'] : '';
+        ecrireReglage($cle, in_array($s, $connus, true) ? $s : '');
+    }
+    respond(['style' => lireReglage($cle, '') ?: '']);
 }
 
 function handleTeacherOverride(): void
