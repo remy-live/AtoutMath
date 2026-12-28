@@ -18291,3 +18291,12 @@ La page du livre y est ramenée à 63 % : pour « Premiers voyages », la plus p
 
 Les plans et les règles des deux livres sont au dépôt (`PLAN4.md`, `PLAN5.md`), avec leurs outils : fractions en colonnes, angles, repères (`maths.mjs`), et un contrôle qui refuse tout texte sous 36. Les dix-neuf chapitres de cinquième suivent le texte officiel, lu ligne à ligne : arrêté du 18 février 2026, Bulletin officiel n° 10 du 5 mars 2026.
 
+## 295. Le tiroir de droite glisse aussi — 28 décembre
+
+> « tu peux aussi rendre le tiroir de droite refermable progressivement »
+
+**Mesuré avant, image par image** : sur ordinateur, l'aperçu disparaissait en UNE image et la liste du parcours sautait de 380 px. Sur tablette il glissait déjà, mais vide : son contenu partait à la première image, et c'est un panneau blanc qui s'en allait.
+
+**Après** : dix-neuf positions au lieu de deux, le contenu reste jusqu'au bout, et la liste prend la place au même rythme. À l'ouverture aussi. Le jeu de l'aperçu s'arrête une fois le tiroir rentré. Trois clics coup sur coup ne le coincent pas.
+
+`node tools/sondeTiroirs.mjs [largeur]` relève les deux tiroirs image par image : une capture ne voit pas un défaut qui dure 300 ms.

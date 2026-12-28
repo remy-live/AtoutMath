@@ -4186,7 +4186,6 @@ html[data-point="plus"] .pt-croix { display: none; }
 /* Même cause, même effet dans le panneau de propriétés du constructeur :
    la dernière ligne d'aide était rognée au lieu de faire défiler. */
 #builder-properties-panel > * { flex-shrink: 0; }
-#builder-properties-panel { width: 330px; }
 
 /* --- Détail du calcul de la note ---------------------------- */
 
@@ -22516,7 +22515,7 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
    séance) et « L'étape » (celle qu'on vient d'ouvrir). Il vit dans le volet de
    droite qui existait déjà : il pousse sur grand écran, glisse sur tablette,
    couvre au téléphone — voir css/layout.css. */
-#builder-properties-panel[data-pour="apercu"] { gap: 10px; }
+#builder-properties-panel:is([data-pour="apercu"], [data-pour=""][data-part="apercu"]) { gap: 10px; }
 /* LA TÊTE DU VOLET, COMME LA MAQUETTE : deux étiquettes, l'active en indigo
    pâle, et « › » dans un petit carré bordé tout à droite, sur la même ligne. */
 .volet-entete { display: flex; align-items: center; gap: 4px; }
@@ -22739,7 +22738,8 @@ body:has([data-accueil-seance]) #infobulle-couche { display: none; }
 
 /* LE VOLET : une colonne de 380 px, comme la maquette. */
 @media (min-width: 1024px) {
-    body:not(.mobile-view) #builder-properties-panel[data-pour="apercu"].mob-open { width: 380px; }
+    /* `data-part` : il s'en va, et garde sa largeur même une fois rentré. */
+    body:not(.mobile-view) #builder-properties-panel:is([data-pour="apercu"], [data-pour=""][data-part="apercu"]) { --volet: 380px; }
 }
 .volet-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .volet-tete .volet-appareils { flex: 0 1 auto; gap: 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }

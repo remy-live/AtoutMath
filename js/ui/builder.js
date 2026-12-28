@@ -1518,6 +1518,9 @@ function arreterLApercuDuVolet() {
     if (h && typeof h.destroy === 'function') { try { h.destroy(); } catch (e) { /* déjà démonté */ } }
 }
 
+/** Le volet est parti : le jeu qui tournait dedans s'arrête, et rien ne s'en souvient. */
+function oublierLApercu() { arreterLApercuDuVolet(); apercuVolet.cle = null; }
+
 /** QCM 2, QCM 4, Clavier : le nom d'une forme, comme dans l'onglet Aperçu des réglages. */
 const nomDeLaForme = (cle) => (cle === 'k' ? 'Clavier' : (cle === 't' ? 'Toutes' : `QCM ${cle}`));
 
@@ -1659,7 +1662,7 @@ function initVoletApercu() {
     if (!bouton || !panel) return;
     bouton.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (voletOuvert()) { fermerProprietes(); arreterLApercuDuVolet(); apercuVolet.cle = null; bouton.setAttribute('aria-expanded', 'false'); retenirLeRepli(true); return; }
+        if (voletOuvert()) { fermerProprietes(oublierLApercu); bouton.setAttribute('aria-expanded', 'false'); retenirLeRepli(true); return; }
         retenirLeRepli(false);
         dessinerLeVolet();
     });
@@ -1678,7 +1681,7 @@ function initVoletApercu() {
             return;
         }
         if (d.voletOnglet) { ongletDuVolet = d.voletOnglet; dessinerLeVolet(); return; }
-        if (d.voletFermer !== undefined) { fermerProprietes(); arreterLApercuDuVolet(); apercuVolet.cle = null; bouton.setAttribute('aria-expanded', 'false'); retenirLeRepli(true); return; }
+        if (d.voletFermer !== undefined) { fermerProprietes(oublierLApercu); bouton.setAttribute('aria-expanded', 'false'); retenirLeRepli(true); return; }
         // LES GESTES DU VOLET SONT CEUX DE LA BARRE : on clique le bouton
         // d'origine, qui garde sa logique (parcours vide, avertissements…).
         if (d.voletClic) { const b = document.getElementById(d.voletClic); if (b) b.click(); return; }
@@ -2535,6 +2538,11 @@ function stepRow(step, index, policy) {
 
 // --- Sélection et propriétés ------------------------------------------------
 
+/** Le trajet du volet, en millisecondes : celui de css/layout.css, et un peu de marge. */
+const DUREE_DU_VOLET = 340;
+let departDuVolet = 0;
+let suiteDuVolet = null;
+
 /**
  * LES PARAMÈTRES NE SERVENT PAS TOUT LE TEMPS — ILS NE PRENNENT DONC PAS LA
  * PLACE TOUT LE TEMPS.
@@ -2549,18 +2557,41 @@ function stepRow(step, index, policy) {
  * dès qu'on le referme — le même mécanisme qu'en tablette, où il coulissait
  * déjà, mais sans recouvrir : sur grand écran, il pousse.
  */
-export function fermerProprietes() {
+export function fermerProprietes(ensuite) {
     // Les réglages d'étape vivent maintenant dans une fenêtre ; le volet reste
     // pour « à qui ce parcours est donné ». On ferme les deux, parce que les
     // appelants de cette fonction veulent dire « range ce qui est ouvert ».
     fermerReglagesEtape();
     const panel = document.getElementById('builder-properties-panel');
     if (!panel) return;
+    const ouvert = panel.classList.contains('mob-open'), usage = panel.dataset.pour || '';
     panel.classList.remove('mob-open');
     panel.dataset.pour = '';
+    if (typeof ensuite === 'function') suiteDuVolet = ensuite;
     // On vide : un panneau qui ressurgit avec les réglages de l'étape
     // précédente le temps d'une image donne l'impression d'avoir cliqué à côté.
-    panel.innerHTML = '';
+    //
+    // MAIS UNE FOIS PARTI. Rémy : « rendre le tiroir de droite refermable
+    // progressivement ». Vidé tout de suite, c'est un panneau blanc qui glissait
+    // (mesuré sur tablette : contenu ôté à la première image, trajet de 300 ms).
+    // `data-part` lui garde son habit et sa largeur, même une fois rentré : les
+    // changer à l'arrivée refaisait bouger la page de 50 px. Ses boutons, eux,
+    // ne répondent déjà plus (`data-pour` est vide).
+    const vider = () => {
+        departDuVolet = 0;
+        const suite = suiteDuVolet;
+        suiteDuVolet = null;
+        // ROUVERT EN ROUTE, il a déjà un contenu neuf : on n'y touche pas. Le jeu
+        // de l'aperçu ne s'arrête que si le volet sert maintenant à autre chose.
+        const rouvert = panel.classList.contains('mob-open');
+        if (!rouvert) panel.innerHTML = '';
+        if (suite && !(rouvert && panel.dataset.pour === 'apercu')) suite();
+    };
+    const enRoute = departDuVolet;
+    clearTimeout(departDuVolet);
+    if (!ouvert && !enRoute) { vider(); return; }
+    if (ouvert) panel.dataset.part = usage;
+    departDuVolet = setTimeout(vider, DUREE_DU_VOLET);
 }
 
 /** Refermer le volet des étapes, et lui seul, quand plus rien n'est choisi. */

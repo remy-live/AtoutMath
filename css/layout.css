@@ -390,7 +390,7 @@ body.mobile-view #builder-properties-panel .tiroir-poignee::before {
     content: ''; width: 42px; height: 4px; border-radius: 999px;
     background: var(--border);
 }
-#builder-properties-panel { width: 300px; display: flex; flex-direction: column; padding: 20px; background: var(--bg-panel); overflow-y: auto; border-left: 1px solid var(--border); }
+#builder-properties-panel { --volet: 330px; width: var(--volet); display: flex; flex-direction: column; padding: 20px; background: var(--bg-panel); overflow-y: auto; border-left: 1px solid var(--border); }
 
 /* --- LE VOLET DES PARAMÈTRES, SUR GRAND ÉCRAN ---
    Rémy : « les paramètres ne servent pas tout le temps », « on pourrait voir
@@ -407,9 +407,21 @@ body.mobile-view #builder-properties-panel .tiroir-poignee::before {
    RECOUVRE (il n'y a pas la place pour deux). La croix, elle, existe dans les
    deux cas : c'est le geste qui rend l'espace. */
 @media (min-width: 1024px) {
-    body:not(.mobile-view) #builder-properties-panel { display: none; }
+    /* IL GLISSE, COMME LE TIROIR DE GAUCHE. Rémy : « tu peux aussi rendre le
+       tiroir de droite refermable progressivement ». Il passait de `flex` à
+       `none` : MESURÉ, 380 px de moins en UNE image, et la liste du parcours
+       qui saute d'autant. Il garde maintenant sa largeur et sort par le bord
+       droit, pendant que le parcours prend la place. `visibility` attend la
+       fin du trajet : fermé, il n'est plus dessiné et Tab n'y passe plus. */
+    #builder-view { overflow-x: clip; }
+    body:not(.mobile-view) #builder-properties-panel {
+        flex: 0 0 auto; position: relative; padding-top: 20px;
+        margin-right: calc(-1 * var(--volet)); visibility: hidden;
+        transition: margin-right 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.3s;
+    }
     body:not(.mobile-view) #builder-properties-panel.mob-open {
-        display: flex; position: relative; padding-top: 20px;
+        margin-right: 0; visibility: visible;
+        transition: margin-right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
     body:not(.mobile-view) #builder-properties-panel .props-close {
         display: flex; align-items: center; justify-content: center;
