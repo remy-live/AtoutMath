@@ -1,0 +1,88 @@
+<title>Six habits pour AtoutMath</title>
+<meta name="claude:search" content="Comparateur de styles pour le logiciel AtoutMath : six allures différentes posées sur les vrais écrans (préparer, mes classes, accueil de l'élève, exercice, téléphone). On choisit un style et un écran, et on glisse un curseur pour comparer avec le design actuel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=DM+Sans:wght@800&family=Fraunces:wght@900&family=Inter:wght@700&family=Outfit:wght@400;600;700;800&family=Playwrite+FR+Moderne&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171d);--ink:light-dark(#14161c,#f1f1ee);--doux:light-dark(#5a5f6c,#a9aebb);--trait:light-dark(#d9dbe1,#343843);--plan:light-dark(#f2f2ef,#1f222a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.b{max-width:1320px;margin:auto;padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}h2{font-size:clamp(23px,2.6vw,31px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:0 0 14px}
+p{margin:0 0 10px;max-width:68ch}.d{color:var(--doux)}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #3b6cff;outline-offset:3px}
+.styles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:22px 0 12px}
+.styles button{border:0;border-radius:12px;padding:12px 10px 10px;text-align:left;font-size:17px;line-height:1.15;height:74px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--trait)}
+.styles button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.styles i{position:absolute;left:0;right:0;bottom:0;height:14px;display:flex}.styles i b{flex:1}
+.ecrans{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.ecrans button{border:1px solid var(--trait);background:none;border-radius:99px;padding:6px 16px;font-weight:600}.ecrans button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vue{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--trait);aspect-ratio:1366/820;background:var(--plan)}
+.vue img{position:absolute;inset:0;width:100%;height:100%;display:block}.vue hr{position:absolute;top:0;bottom:0;width:3px;margin:0;border:0;background:#ff3d7f;transform:translateX(-50%);pointer-events:none}
+.tel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,300px));justify-content:center;gap:22px;background:var(--plan);border-radius:12px;padding:24px}.tel img{width:100%;border-radius:22px;border:6px solid #16181f;display:block}.tel figcaption{text-align:center;font-size:14px;margin-top:8px}.tel figure{margin:0}
+.cmp{display:flex;align-items:center;gap:14px;margin:12px 0 0;font-size:15px}.cmp input{flex:1;accent-color:#ff3d7f;height:44px;font-size:16px}
+.dit{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:clamp(16px,3vw,40px);margin-top:20px}.dit h3{margin:0 0 6px;font-size:17px;font-weight:700}
+.fond{background:var(--plan)}
+.tout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.tout button{border:0;background:none;padding:0;text-align:left;font-weight:700}.tout img{width:100%;border-radius:10px;border:1px solid var(--trait);display:block;margin-bottom:6px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.duo figure{margin:0}.duo img{width:100%;border-radius:12px;border:1px solid var(--trait);display:block}.duo figcaption{font-size:15px;margin-top:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px)}ul{margin:0;padding-left:20px}li{margin-bottom:7px}
+@media(max-width:900px){.styles{grid-template-columns:repeat(4,minmax(0,1fr))}.dit{grid-template-columns:1fr 1fr}.dit>:first-child{grid-column:1/-1}.tout{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.styles{grid-template-columns:1fr 1fr}.styles button{height:64px}.dit,.duo,.cols{grid-template-columns:1fr}.tel{grid-template-columns:1fr 1fr;gap:10px;padding:12px}.tel img{border-width:3px;border-radius:14px}.tout{gap:12px}.cmp{font-size:14px;gap:8px}}
+</style>
+<div class="b">
+  <h1>Six habits pour AtoutMath</h1>
+  <p class="d">Ce sont de vraies captures du logiciel. Les boutons et les mots restent les mêmes, à leur place : seule l'allure change. Choisis un style, puis un écran.</p>
+  <div class="styles" id="styles" role="group" aria-label="Style"></div>
+  <div class="ecrans" id="ecrans" role="group" aria-label="Écran"></div>
+  <div id="scene"></div>
+  <div class="cmp" id="cmp"><label for="curseur">Aujourd'hui</label><input type="range" id="curseur" min="0" max="100" value="0" aria-label="Glisser pour comparer avec le design d'aujourd'hui"><span id="nomcmp"></span></div>
+  <div class="dit" id="dit"></div>
+</div>
+<div class="fond"><div class="b">
+  <h2>Le même écran dans les six styles</h2>
+  <div class="tout" id="tout"></div>
+</div></div>
+<div class="b">
+  <h2>Mon conseil : « Papier et fil » pour toi, « La cabane » pour les élèves</h2>
+  <p>Ce sont les styles des deux livres que tu préfères. Ils vont ensemble : le même trait bleu nuit, du jaune et du corail dans les deux. Toi, tu travailles sur un écran calme. L'élève arrive dans un endroit où il a envie de rester.</p>
+  <div class="duo"><figure><img src="v/A-1.webp" alt="Préparer, en Papier et fil" loading="lazy"><figcaption>Côté professeur : Papier et fil</figcaption></figure><figure><img src="v/B-3.webp" alt="Accueil de l'élève, en La cabane" loading="lazy"><figcaption>Côté élève : La cabane</figcaption></figure></div>
+  <div class="cols"><div><h2>Le design d'aujourd'hui</h2><ul>
+    <li><b>Ce qui marche :</b> c'est clair, lisible, et chaque chose garde sa place.</li>
+    <li><b>Tout est du même violet.</b> C'est la couleur de beaucoup de logiciels : on ne reconnaît pas AtoutMath.</li>
+    <li><b>Beaucoup de petites boîtes grises.</b> L'œil ne sait pas par où commencer.</li>
+    <li><b>L'accueil de l'élève est vide.</b> Aucun dessin, rien qui donne envie.</li>
+    <li><b>La question est petite</b> au milieu d'un grand blanc.</li>
+    <li><b>« Mes classes » n'est pas alignée :</b> les blocs du bas touchent le bord de l'écran. C'est corrigé dans les six styles.</li></ul></div>
+  <div><h2>Ce qu'il faut savoir</h2><ul>
+    <li>Rien n'est changé dans le logiciel. Ce sont des essais.</li>
+    <li>J'ai habillé quatre écrans, dont deux aussi sur téléphone. Il restera Le direct, les bilans, les fenêtres et les jeux, à reprendre un par un.</li>
+    <li>On peut garder plusieurs styles et laisser choisir, comme pour les thèmes actuels.</li>
+    <li>On peut mélanger : dis-moi par exemple « le A avec les couleurs du B ».</li></ul></div></div>
+</div>
+<script>
+{
+const S=[
+{id:'0',n:"Aujourd'hui",f:'Outfit',w:700,bg:'#fff',c:'#4f46e5',p:['#4f46e5','#e2e8f0','#0f172a'],t:"Le design actuel, pour comparer.",plus:"Net et sans surprise.",moins:"Il ressemble à beaucoup d'autres logiciels."},
+{id:'A',n:'Papier et fil',f:'DM Sans',w:800,bg:'#fffefb',c:'#1b2440',p:['#1b2440','#ffd23f','#ff6b57'],t:"Le style de « Cent énigmes muettes ». Du papier blanc, un trait bleu nuit, une touche de jaune et de corail, de petits dessins posés sur leur sol.",plus:"Très lisible, élégant, il ne ressemble à aucun autre. Le bouton jaune se voit tout de suite.",moins:"Moins « jeu » pour un élève de sixième."},
+{id:'B',n:'La cabane',f:'Baloo 2',w:800,bg:'#e3f3fb',c:'#23305c',p:['#ff9d8a','#ffd977','#9fdcb4','#cdb2f0'],t:"Le style des « Huit clés de Mamie Jo ». Un ciel, des collines, la cabane, l'écureuil et la chouette. Les boutons ont l'air de s'enfoncer.",plus:"Le plus accueillant. Chaque classe et chaque domaine a sa couleur.",moins:"Un peu enfantin pour des troisièmes, et chargé pour préparer un cours."},
+{id:'C',n:'Le cahier',f:'Playwrite FR Moderne',w:400,bg:'#fff',c:'#1f3a93',p:['#24346f','#fff07a','#d8344a'],t:"Les grands carreaux, la marge rouge, l'écriture de l'école, le surligneur et les intercalaires de couleur.",plus:"L'élève est chez lui tout de suite. C'est le plus « école ».",moins:"Les carreaux passent derrière les petits textes : c'est plus fatigant à lire longtemps."},
+{id:'D',n:'Ciel de nuit',f:'Fraunces',w:900,bg:'#1b2559',c:'#f6c95a',p:['#111a40','#f6c95a','#f4ead2'],t:"Les couvertures d'« Une page, un monde ». Un ciel étoilé, la lune, des titres dorés.",plus:"Le plus spectaculaire. Doux pour les yeux le soir.",moins:"Au vidéoprojecteur, dans une salle claire, un fond sombre se voit mal."},
+{id:'E',n:"L'épuré",f:'Inter',w:700,bg:'#fff',c:'#0c0c0d',p:['#0c0c0d','#ff4a1c','#f4f4f5'],t:"De très grandes lettres, du noir, du blanc, une seule couleur. Presque plus de cadres.",plus:"On voit l'essentiel de loin. Parfait au tableau.",moins:"Un peu froid pour un enfant."},
+{id:'F',n:'Les aplats',f:'Outfit',w:800,bg:'#6a3df0',c:'#fff',p:['#c9f24d','#f0408a','#ff7a33','#007f5f'],t:"Des couleurs franches en grands blocs, une par domaine et une par classe. La police reste celle d'aujourd'hui.",plus:"Vif et jeune. On repère un domaine à sa couleur.",moins:"Fatigant sur une journée entière. Il fait « application de quiz »."}];
+const E=[['3',"L'accueil de l'élève"],['4','Un exercice'],['1','Préparer'],['2','Mes classes'],['5','Sur téléphone']];
+let s='A',e='3';const $=i=>document.getElementById(i),de=i=>S.find(x=>x.id===i);
+try{const m=location.hash.slice(1).match(/^([0A-F])-([1-5])$/);if(m){s=m[1];e=m[2]}}catch(x){}
+$('styles').innerHTML=S.map(x=>`<button id="st-${x.id}" data-s="${x.id}" style="background:${x.bg};color:${x.c};font-family:'${x.f}',Outfit,sans-serif;font-weight:${x.w}${x.id==='C'?';font-size:14px':''}">${x.id==='0'?'':x.id+'. '}${x.n}<i>${x.p.map(c=>`<b style="background:${c}"></b>`).join('')}</i></button>`).join('');
+$('ecrans').innerHTML=E.map(([i,n])=>`<button id="ec-${i}" data-e="${i}">${n}</button>`).join('');
+function couper(){const v=+$('curseur').value,i=$('avant'),h=$('ligne');if(i){i.style.clipPath=`inset(0 ${100-v}% 0 0)`;h.style.left=v+'%';h.hidden=v===0}}
+function montrer(){const x=de(s),n=E.find(q=>q[0]===e)[1];
+document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));document.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===e));
+const tel=e==='5';$('scene').innerHTML=tel?`<div class="tel">${['5','6'].map((k,i)=>`<figure><img src="v/${s}-${k}.webp" alt="${x.n}, ${i?'un exercice':"l'accueil"} sur téléphone"><figcaption>${i?'Un exercice':"L'accueil de l'élève"}</figcaption></figure>`).join('')}</div>`:`<div class="vue"><img src="v/${s}-${e}.webp" alt="${n}, style ${x.n}"><img id="avant" src="v/0-${e}.webp" alt="" aria-hidden="true"><hr id="ligne"></div>`;
+$('cmp').hidden=tel||s==='0';$('cmp').style.display=$('cmp').hidden?'none':'';$('nomcmp').textContent=x.n;couper();
+$('dit').innerHTML=`<div><h3>${x.n}</h3><p>${x.t}</p></div><div><h3>Pour</h3><p>${x.plus}</p></div><div><h3>Contre</h3><p>${x.moins}</p></div>`;
+const k=tel?'3':e;$('tout').innerHTML=S.slice(1).map(q=>`<button data-v="${q.id}"><img src="v/${q.id}-${k}.webp" alt="${q.n}" loading="lazy">${q.id==='0'?'':q.id+'. '}${q.n}</button>`).join('')}
+$('styles').onclick=v=>{const b=v.target.closest('[data-s]');if(b){s=b.dataset.s;montrer()}};
+$('ecrans').onclick=v=>{const b=v.target.closest('[data-e]');if(b){e=b.dataset.e;montrer()}};
+$('tout').onclick=v=>{const b=v.target.closest('[data-v]');if(b){s=b.dataset.v;montrer();$('styles').scrollIntoView({block:'start'})}};
+$('curseur').oninput=couper;montrer();
+}
+</script>

@@ -18180,3 +18180,19 @@ Il avait raison : onze dossiers, et des livres coupés en deux à huit morceaux,
 - Ces fichiers sont faits pour lire et essayer, **pas pour l'imprimeur** : les originaux restent ceux qu'il a reçus ici.
 
 **Pas mesuré** : la vitesse sur sa tablette. Une page demande un tiers de seconde ici.
+
+## 289. Six styles pour le logiciel, à choisir — 28 décembre
+
+> « Est ce que tu peux re regarder le design d'Atout Math et me proposer des design alternative, plutôt dans la forme que dans le fond »
+
+Le même jour, il avait dit des livres 3 et 4 (« Cent énigmes muettes », « Les huit clés de Mamie Jo ») : « j'aime bcp de le 3 et 4 ». Deux des six styles viennent donc de là, avec leurs vrais dessins.
+
+- **A. Papier et fil** (livre 3), **B. La cabane** (livre 4), **C. Le cahier**, **D. Ciel de nuit** (couvertures d'« Une page, un monde »), **E. L'épuré**, **F. Les aplats**.
+- **Posés sur le vrai logiciel**, pas redessinés à côté : une feuille de style par-dessus les vrais écrans (`tools/habits/`), photographiés par la sonde. Quatre écrans, et deux vues de téléphone, dans les six styles et dans celui d'aujourd'hui.
+- **Présentés dans une page de comparaison** : on choisit un style, un écran, et l'on glisse un curseur entre aujourd'hui et le style.
+- **Conseil donné** : A pour le professeur, B pour les élèves. Même trait bleu nuit, même famille de couleurs.
+
+**Vu en regardant l'écran d'aujourd'hui** : tout est du même violet ; l'accueil de l'élève n'a aucun dessin ; dans « Mes classes », les blocs du bas touchent le bord de l'écran alors que le reste est à 26 px. Ce dernier défaut est corrigé dans les six
+styles, **pas encore dans le logiciel**.
+
+**Rien n'est changé dans l'application** : elle ne charge pas ces styles. **Pas mesuré** : les contrastes. **Pas habillé** : le direct, les bilans, les fenêtres, les jeux.
