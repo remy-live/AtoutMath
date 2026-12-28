@@ -18165,3 +18165,18 @@ pliées en deux font un livret qu'on laisse à quelqu'un.
 
 **Ce style existe-t-il ?** Trois recherches de plus, aucun livre trouvé où chaque page change à la fois de dessin et de règle. Le plus proche : la collection américaine « Puzzletopia » (dès 5 ans, puis 8 à 12 ans), dont on n'a pas pu lire les pages. Une
 recherche sans résultat n'est pas une preuve.
+
+## 288. Les livres entiers dans un seul dossier du Drive — 28 décembre
+
+> « Et peux tu mettre les livres au complet dans un répertoire de mon drive car là je trouve que tu as mis trop de répertoire »
+
+Il avait raison : onze dossiers, et des livres coupés en deux à huit morceaux, qu'il avait déjà recopiés à la main dans un dossier « Tout ». La cause : le chemin vers le Drive refuse un fichier de plus de sept mégaoctets, et nos livres en pèsent vingt à cent.
+
+- **Un dossier, « LIVRES COMPLETS »** : dix livres en onze fichiers (« Les dix clés de Mamie Jo » en fait deux, énigmes et solutions), et l’extrait en deux versions.
+- **`tools/enigmes/complet.mjs`** met un livre entier sous la limite : les pages en JPEG 2000 à mille points de large, toutes à la même qualité, la meilleure qui tienne. À poids égal, les lettres restent nettes là où le JPEG les
+  salissait (74 Ko au lieu de 190 pour une page d'essai).
+- **Mesuré** : chaque fichier ouvert et regardé avec PDFium, le moteur d'Android et de Chrome ; le tome 1 traversé en entier dans le Banc d'essai (avis, traits, rapport). L'essai a trouvé un message d'erreur sans effet quand on ferme les
+  miniatures pendant qu'elles se dessinent ; il est corrigé pour l'ordinateur, la tablette n'est pas concernée.
+- Ces fichiers sont faits pour lire et essayer, **pas pour l'imprimeur** : les originaux restent ceux qu'il a reçus ici.
+
+**Pas mesuré** : la vitesse sur sa tablette. Une page demande un tiers de seconde ici.

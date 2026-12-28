@@ -175,7 +175,7 @@ async function toutesLesPages(id) {
 /** Les vignettes se dessinent quand on arrive dessus, une à la fois, et se gardent. */
 async function vignettes(l) {
     if (veille) veille.arret(); const file = []; let vit = true, source = null, tourne = false; const deja = new Map((await M.duLivre('vignettes', l.id)).map(v => [v.cle, v.url])), poser = (e, u) => { e.innerHTML = `<img src="${u}" alt="">`; };
-    const boucle = async () => { if (tourne) return; tourne = true; try { while (vit && file.length) { const e = file.shift(), n = +e.dataset.n; if (!source) source = await ouvrirSource(l); const u = reduire(await source.dessiner(n, 260), 200, .72); if (vit) poser(e, u); M.poser('vignettes', { cle: `${l.id}/${n}`, url: u }).catch(() => 0); } } catch (e) { console.error(e); } tourne = false; };
+    const boucle = async () => { if (tourne) return; tourne = true; try { while (vit && file.length) { const e = file.shift(), n = +e.dataset.n; if (!source) source = await ouvrirSource(l); const u = reduire(await source.dessiner(n, 260), 200, .72); if (vit) poser(e, u); M.poser('vignettes', { cle: `${l.id}/${n}`, url: u }).catch(() => 0); } } catch (e) { if (vit) console.error(e); } tourne = false; }; // fermer les miniatures coupe le dessin en cours : ce n'est pas une panne
     const io = new IntersectionObserver(L => { for (const x of L) if (x.isIntersecting) { io.unobserve(x.target); const u = deja.get(`${l.id}/${x.target.dataset.n}`); if (u) poser(x.target, u); else file.push(x.target); } boucle(); }, { rootMargin: '300px' });
     veille = { arret: () => { vit = false; io.disconnect(); if (source) source.fermer(); veille = null; } }; $$('.im', app).forEach(e => io.observe(e));
 }
