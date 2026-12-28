@@ -18151,3 +18151,17 @@ connaît, un exemple déjà fait dès que la règle demande plus qu'un regard, d
   refaits de toute façon quand Rémy donnera le nom de l'auteur.
 
 **Pas mesuré** : aucun enfant de sept ans n'a ouvert le livre, et l'âge reste une estimation. Aucun exemplaire imprimé. **Pas fait** : le nom de l'auteur.
+
+## 287. Un extrait pour présenter la collection — 28 décembre
+
+> « Tu me fais une version aperçu pour que je puisse présenter le projet et donner envie de l acheter. Combien d énigmes suggères tu? Est ce que ce style de livre existe ? Comment pourrait on améliorer encore »
+
+**Douze énigmes, vingt pages** (`tools/enigmes/mondes/decouverte.mjs`). Quatre par livre : assez pour qu'on voie que rien ne revient, et 168 sur 180 restent à découvrir. De la plus simple à la plus coriace. Vingt pages parce que cinq feuilles A4
+pliées en deux font un livret qu'on laisse à quelqu'un.
+
+- L'idée en trois points (un décor, une façon de chercher, un mot), les douze énigmes, les trois livres, une double page avec les 180 pages en vignettes, les solutions, le dos.
+- **Deux fichiers** : l'un se lit ou s'envoie (6,3 Mo), l'autre s'imprime recto verso et se plie. Une épreuve vérifie l'ordre des pages du livret : une page déplacée, et la solution tombe en face de l'énigme.
+- **Rien n'y dit où acheter ni qui a écrit** : c'est à Rémy de le donner.
+
+**Ce style existe-t-il ?** Trois recherches de plus, aucun livre trouvé où chaque page change à la fois de dessin et de règle. Le plus proche : la collection américaine « Puzzletopia » (dès 5 ans, puis 8 à 12 ans), dont on n'a pas pu lire les pages. Une
+recherche sans résultat n'est pas une preuve.

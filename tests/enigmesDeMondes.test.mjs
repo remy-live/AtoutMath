@@ -75,3 +75,16 @@ test('PREMIERS VOYAGES : 80 pages, la carte nomme la bonne page, et le dos ne mo
     c.pages.forEach(([p, n, nomP, f, sol], i) => { assert.equal(p, 3 + i); assert.equal(n, i + 1); assert.equal(nomP, FACILE[i].nom); assert.match(f, new RegExp(`pages2/${String(n).padStart(3, '0')}\\.mjs$`)); assert.equal(sol, 64 + Math.floor(i / 4)); });
     assert.deepEqual([Math.min(...FACILE.map(P => P.dur)), Math.max(...FACILE.map(P => P.dur))], T.dur); for (const n of T.cartes) assert.ok(FACILE.some(P => P.n === n));
 });
+
+// RÉMY : « Tu me fais une version aperçu pour que je puisse présenter le projet et donner envie de l acheter ». — remarque 287.
+// L'extrait se plie en deux et se laisse à quelqu'un : une page au mauvais endroit du livret, et c'est la solution qui tombe en face de l'énigme.
+test('L’EXTRAIT : douze énigmes, quatre par livre, chacune son numéro, et la carte nomme la bonne page', async () => {
+    const { CHOIX, PAGES, PAR, PREMIERE, SOLUTIONS, lesDouze } = await import('../tools/enigmes/mondes/choix.mjs'), { carteDuLivre } = await import('../tools/enigmes/cartes.mjs'), L = await lesDouze(), c = await carteDuLivre('mondes-extrait');
+    assert.equal(L.length, 12); for (const t of [1, 2, 3]) assert.equal(CHOIX.filter(q => q[0] === t).length, 4, `livre ${t}`); assert.equal(new Set(CHOIX.map(q => q[1])).size, 12, 'deux énigmes au même numéro');
+    L.forEach(({ t, P }, i) => { assert.ok(P, CHOIX[i].join(', ') + ' : page introuvable'); assert.ok(t === 3 || (P.n <= 60) === (t === 1), nom(P) + ' : pas dans ce tome'); assert.equal(nu(P.verifier()), nu(P.reponse)); if (i) assert.ok(P.dur >= L[i - 1].P.dur - 1, nom(P) + ' : la difficulté retombe'); const [p, n, nomP, f, sol] = c.pages[i]; assert.equal(p, PREMIERE + i); assert.equal(n, P.n); assert.equal(nomP, P.nom); assert.match(f, new RegExp(`pages${t === 3 ? '2' : ''}/${String(P.n).padStart(3, '0')}\\.mjs$`)); assert.equal(sol, SOLUTIONS + Math.floor(i / PAR)); });
+    assert.ok(PREMIERE + 12 <= SOLUTIONS && SOLUTIONS + 12 / PAR <= PAGES);
+});
+test('LE LIVRET : vingt pages sur cinq feuilles, chacune une fois, et le verso de la page 1 est la page 2', async () => {
+    const { PAGES, livret } = await import('../tools/enigmes/mondes/choix.mjs'), F = livret(PAGES); assert.equal(PAGES % 4, 0); assert.equal(F.length, PAGES / 2); assert.deepEqual(F.flat().sort((a, b) => a - b), Array.from({ length: PAGES }, (_, i) => i + 1));
+    F.forEach(([g, d], i) => { assert.equal(g + d, PAGES + 1); assert.equal(d % 2, 1, 'une page impaire est toujours à droite'); if (i % 2) assert.equal(g, F[i - 1][1] + 1, 'retournée sur le petit côté, la gauche du verso est derrière la droite du recto'); });
+});
