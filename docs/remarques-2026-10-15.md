@@ -18133,3 +18133,21 @@ boutons « On garde », « On enlève », « À revoir » reçoivent leurs mots 
 - Android refuse un presse-papiers trop gros, et ce refus fermait l'application : il donne maintenant un message.
 
 **Mesuré après** : cinq écrans, et 55 largeurs de 330 à 1300 points où aucun bouton ne sort ni n'en recouvre un autre (`tools/sondeBanc.mjs`). **Pas mesuré** : la version 1.1.0 sur la tablette.
+
+## 286. « Une page, un monde : premiers voyages », le même livre en plus facile — 28 décembre
+
+> « j'adore le bouquin une page un monde, peux tu me refaire le même mais un peu plus facile avec d'autres énigmes mais en t'inspirant quand même »
+
+**Ce qu'on a compris de « plus facile »**, et qui s'écrit dans des épreuves plutôt que dans une intention : une consigne de 140 signes au plus (200 dans le premier livre), un mot de cinq à huit lettres qu'un enfant de sept ans
+connaît, un exemple déjà fait dès que la règle demande plus qu'un regard, des nombres jusqu'à 30, trois niveaux au lieu de cinq et qui ne redescendent jamais. 28 énigmes très faciles, 26 faciles, 6 moyennes.
+
+**« D'autres énigmes »** : soixante pages neuves (`pages2/`). Aucun mot, aucun titre, aucun décor, aucune règle du premier livre ne revient, une épreuve y veille.
+
+- **Soixante et non cent vingt** : 80 pages, le format qui se vend à moins de dix euros (remarque 284). Soixante autres sont possibles si le livre plaît.
+- **Résolu à l'aveugle** : cinq lecteurs ont reçu les pages, sans solution. Soixante mots trouvés sur soixante, une seule réponse à chaque fois. Dix-sept pages, les plus retouchées, ont été relues par un sixième : dix-sept sur dix-sept.
+- **Une cinquantaine de retouches** pourtant, car trouver le mot ne dit pas que la page est claire : l'exemple de la chorale barrait la poule qu'il fallait garder ; le coup de pouce du manège n'était vrai qu'au premier ticket (la règle a
+  changé, chaque ticket repart du dessin) ; la petite aiguille de l'horloger était aussi longue que la grande ; deux moufles se mariaient à tort et donnaient quand même cinq moufles seules. La liste de ce qui revenait est dans `CONSIGNE2.md`.
+- **Les licences des polices** : la dernière page des livres disait « cent polices libres (licence SIL Open Font) ». Sept sont sous licence Apache 2.0. La phrase est corrigée ; les deux tomes déjà envoyés la portent encore, ils seront
+  refaits de toute façon quand Rémy donnera le nom de l'auteur.
+
+**Pas mesuré** : aucun enfant de sept ans n'a ouvert le livre, et l'âge reste une estimation. Aucun exemplaire imprimé. **Pas fait** : le nom de l'auteur.

@@ -48,3 +48,30 @@ test('DEUX TOMES : chaque énigme dans un seul, 80 pages chacun, et la carte nom
     }
     assert.deepEqual(vues, TOUT.map(P => P.n));
 });
+
+// RÉMY : « j'adore le bouquin une page un monde, peux tu me refaire le même mais un peu plus facile avec d'autres énigmes mais en t'inspirant quand même ». — remarque 286.
+// « Plus facile » se mesure : la consigne qu'un enfant de sept ans lit seul, le mot court, trois niveaux au lieu de cinq. « D'autres énigmes » aussi : rien du premier livre ne revient.
+const FACILE = await lesEnigmes(null, 2), brut = (s) => s.replace(/<[^>]+>/g, ''), sourceFacile = (P) => readFileSync(new URL(`../tools/enigmes/mondes/pages2/${String(P.n).padStart(3, '0')}.mjs`, import.meta.url), 'utf8');
+test('PREMIERS VOYAGES : soixante énigmes, et chacune se résout sur les données dessinées', () => {
+    assert.deepEqual(FACILE.map(P => P.n), Array.from({ length: 60 }, (_, i) => i + 1)); for (const P of FACILE) { assert.equal(nu(P.verifier()), nu(P.reponse), nom(P)); assert.equal(+P.source.match(/^facile (\d+)$/)?.[1], P.n, nom(P)); }
+});
+test('PREMIERS VOYAGES : D’AUTRES énigmes — ni un mot, ni un titre, ni un décor, ni une règle des livres d’avant', async () => {
+    const mots = new Map(); for (const t of [1, 2]) for (const P of await duFil(null, t)) mots.set(nu(P.reponse), `« ${P.nom} », livre ${t}`); for (const P of TOUT) mots.set(nu(P.reponse), `« ${P.nom} », premier livre`);
+    const vus = { mecanisme: new Map(), monde: new Map(), nom: new Map() }, clef = (P, q) => q === 'nom' ? nu(P.nom).replace(/^(LES|LE|LA|L|UN|UNE)(?=[A-Z]{4})/, '') : String(P[q] || '').toLowerCase().trim(); for (const P of TOUT) for (const q in vus) vus[q].set(clef(P, q), 'le premier livre, ' + nom(P));
+    for (const P of FACILE) { const m = nu(P.reponse); assert.ok(!mots.has(m), `${nom(P)} : même mot que ${mots.get(m)}`); mots.set(m, nom(P)); for (const q in vus) { const c = clef(P, q); assert.ok(c, `${nom(P)} : pas de ${q}`); assert.ok(!vus[q].has(c), `${nom(P)} : même ${q} que ${vus[q].get(c)}`); vus[q].set(c, nom(P)); }
+        for (const s of [P.nom, P.consigne, P.pouce]) assert.ok(!brut(s).split(/[^\p{L}]+/u).some(v => nu(v) === m), `${nom(P)} : la page écrit sa réponse, « ${s} »`); }
+});
+test('PREMIERS VOYAGES : PLUS FACILE — consignes de 140 signes, mots de cinq à huit lettres, trois niveaux qui montent sans jamais redescendre', () => {
+    let max = 1; for (const P of FACILE) { assert.ok(brut(P.consigne).length <= 140, `${nom(P)} : consigne de ${brut(P.consigne).length} signes`); assert.ok(P.pouce.length <= 96, `${nom(P)} : coup de pouce de ${P.pouce.length} signes`); assert.ok(P.etapes.join(' ').length <= 440, `${nom(P)} : solution trop longue`); assert.ok(P.reponse.length >= 5 && P.reponse.length <= 8, nom(P) + ' : ' + P.reponse); assert.ok(P.dur >= max && P.dur <= 3, `${nom(P)} : ${P.dur} après ${max}`); max = P.dur;
+        for (const s of [P.consigne, P.pouce, ...P.etapes]) { assert.doesNotMatch(s, /\d\s*\/\s*\d/, nom(P) + ' : fraction à plat'); assert.doesNotMatch(s, /\d - \d/, nom(P) + ' : un tiret pour un signe moins'); assert.doesNotMatch(s, /\b(plie|pliez|découpe|découpez) (la|le|ta|cette|sur) (page|feuille|bande|pointillé)/i, nom(P)); } }
+    assert.ok(FACILE.filter(P => P.dur === 1).length >= 25, 'presque la moitié du livre est au premier niveau');
+});
+test('PREMIERS VOYAGES : la solution montre plus que la page, rien d’indéfini, aucun mot malheureux', () => {
+    const NON = ['CUL', 'PUTE', 'PUTAIN', 'MERDE', 'BITE', 'ANUS', 'NAZI', 'PEDE', 'SALOPE', 'NIQUE', 'CONNE', 'SEXE', 'ZIZI', 'CACA', 'PIPI', 'ETRON', 'FESSE'];
+    for (const P of FACILE) { const a = page(P, { folio: 1, solp: 1 }), b = page(P, { sol: true, folio: 1, solp: 1 }), c = page(P, { nb: true, folio: 1, solp: 1 }); assert.notEqual(a, b, nom(P)); for (const s of [a, b, c]) assert.doesNotMatch(s, /undefined|NaN/, nom(P)); for (const [, l] of sourceFacile(P).matchAll(/'([A-ZŒ·.]{3,})'/g)) for (const v of [l, l.replace(/[·.]/g, '')]) for (const m of NON) assert.ok(!v.includes(m), `${nom(P)} : « ${m} » dans ${l}`); }
+});
+test('PREMIERS VOYAGES : 80 pages, la carte nomme la bonne page, et le dos ne montre que des pages du livre', async () => {
+    const { TOMES } = await import('../tools/enigmes/mondes/couverture.mjs'), { carteDuLivre } = await import('../tools/enigmes/cartes.mjs'), T = TOMES[3], c = await carteDuLivre('mondes-t3'); assert.equal(T.livre, 2); assert.equal(T.a - T.de + 1, 60); assert.match(c.livre, /premiers voyages/); assert.equal(c.pages.length, 60);
+    c.pages.forEach(([p, n, nomP, f, sol], i) => { assert.equal(p, 3 + i); assert.equal(n, i + 1); assert.equal(nomP, FACILE[i].nom); assert.match(f, new RegExp(`pages2/${String(n).padStart(3, '0')}\\.mjs$`)); assert.equal(sol, 64 + Math.floor(i / 4)); });
+    assert.deepEqual([Math.min(...FACILE.map(P => P.dur)), Math.max(...FACILE.map(P => P.dur))], T.dur); for (const n of T.cartes) assert.ok(FACILE.some(P => P.n === n));
+});

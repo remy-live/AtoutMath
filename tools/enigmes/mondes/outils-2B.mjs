@@ -1,0 +1,14 @@
+// LES OUTILS DU LOT 2-B (pages 2, 8, 14 … 56 du livre plus facile) : des fils qu'on suit, une matière, deux ou trois formes. Le décor reste dans chaque page.
+import { alea, n1 } from './kit.mjs';
+export { alea, n1 };
+/** Une courbe douce qui passe par des points, en points serrés (Catmull-Rom). */
+export const lisse = (P, pas = 16) => { const C = []; for (let i = 0; i < P.length - 1; i++) { const a = P[i - 1] || P[i], b = P[i], c = P[i + 1], d = P[i + 2] || c; for (let k = 0; k < pas; k++) { const t = k / pas; C.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3))); } } C.push(P.at(-1)); return C; };
+export const trace = (P) => 'M' + P.map(p => n1(p[0]) + ' ' + n1(p[1])).join('L');
+/** Où deux fils se croisent, et sous quel angle (en degrés). */
+export const croisements = (A, B) => { const R = []; for (let i = 1; i < A.length; i++) for (let j = 1; j < B.length; j++) { const [a, b, c, d] = [A[i - 1], A[i], B[j - 1], B[j]], u = [b[0] - a[0], b[1] - a[1]], v = [d[0] - c[0], d[1] - c[1]], D = u[0] * v[1] - u[1] * v[0]; if (Math.abs(D) < 1e-9) continue; const t = ((c[0] - a[0]) * v[1] - (c[1] - a[1]) * v[0]) / D, s = ((c[0] - a[0]) * u[1] - (c[1] - a[1]) * u[0]) / D; if (t >= 0 && t < 1 && s >= 0 && s < 1) { let g = Math.abs(Math.atan2(D, u[0] * v[0] + u[1] * v[1])) * 180 / Math.PI; if (g > 90) g = 180 - g; R.push([a[0] + t * u[0], a[1] + t * u[1], g]); } } return R; };
+/** Deux fils qui se frôlent sans se croiser : la plus petite distance, loin de tout croisement (rayon r). */
+export const frole = (A, B, r = 60) => { const X = croisements(A, B); let m = 1e9; for (const a of A) { if (X.some(x => Math.hypot(x[0] - a[0], x[1] - a[1]) < r)) continue; for (const b of B) m = Math.min(m, Math.hypot(a[0] - b[0], a[1] - b[1])); } return m; };
+/** Une grappe de ronds d'un seul contour (de la mousse, un nuage, un buisson) : les ronds cernés d'abord, puis les mêmes, pleins, par-dessus. */
+export const grappe = (K, R, f, e = 4, t = K.encre, reflet = null) => R.map(([x, y, r]) => K.ro(x, y, r, f, K.o(e * 2, '', t))).join('') + R.map(([x, y, r]) => K.ro(x, y, r, f, '')).join('') + (reflet ? R.filter(([, , r]) => r > 12).map(([x, y, r]) => K.p(`M${n1(x - r * .62)} ${n1(y - r * .05)}A${n1(r * .62)} ${n1(r * .62)} 0 0 1 ${n1(x - r * .12)} ${n1(y - r * .6)}`, 'none', K.o(Math.max(2, r * .13), '', reflet))).join('') : '');
+/** Une roue dentée : n dents, r le rayon au milieu des dents, h leur demi-hauteur, a l'angle de la première (en radians). Rend le contour. */
+export const roue = (n, r, h = 9, a = 0) => { const P = [], p = 2 * Math.PI / n; for (let i = 0; i < n; i++) { const t = a + i * p; for (const [u, k] of [[-.3, -h], [-.17, h], [.17, h], [.3, -h]]) P.push([(r + k) * Math.cos(t + u * p), (r + k) * Math.sin(t + u * p)]); } return trace(P) + 'Z'; };
