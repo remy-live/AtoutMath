@@ -1,0 +1,37 @@
+// LES LETTRES SEULES — six valises sur le tapis de l'aéroport ; dans chacune, toutes les lettres vont par deux, sauf une. On barre les paires, on garde celle qui reste.
+// Le piège : E et F, O et D se ressemblent, et l'on barre trop vite. Chaque valise a trois paires et une lettre seule, à une place différente.
+// L'unicité : verifier() compte les lettres DESSINÉES dans chaque valise et exige une seule lettre en nombre impair, toutes les autres deux fois.
+import { pinceau } from '../outils-4C.mjs';
+// Chaque valise : ses sept lettres dans l'ordre des places (trois en haut, deux au milieu, deux en bas, ou l'inverse), sa couleur.
+const VALISES = [['APRSASR', '#ef6351'], ['BTOBOTI', '#2a9d8f'], ['CUELUEC', '#f29f3d'], ['NSDSDON', '#7a62c9'], ['AHETAHE', '#3f86c4'], ['FLRELFR', '#d94f7a']];
+const PLACES = [[-80, -58], [0, -64], [80, -56], [-42, 4], [44, 0], [-78, 62], [10, 66]];
+const seule = (v) => { const N = {}; for (const l of v) N[l] = (N[l] || 0) + 1; const S = Object.keys(N).filter(l => N[l] % 2), D = Object.values(N).filter(n => n === 2).length; if (v.length !== PLACES.length || S.length !== 1 || N[S[0]] !== 1 || D !== 3) throw new Error('valise ' + v); return S[0]; };
+export default { nom: 'Les lettres seules', reponse: 'PILOTE', dur: 1, maths: ['grouper par deux', 'attention visuelle'], mecanisme: 'barrer les lettres qui vont par deux', monde: 'un tapis à bagages d’aéroport, des valises pleines de lettres', source: 'classe 36',
+  police: 'space-grotesk', polices: ['archivo-black', 'dm-sans'], C: { encre: '#15233f', mur: '#dbe7f3', nuit: '#17305c', jaune: '#ffc81f', tapis: '#3a4358', acier: '#a9b7c9', creme: '#fffdf6', corr: '#c2185b' }, NB: { mur: '#ffffff', nuit: '#ffffff', jaune: '#ffffff', tapis: '#e0e0e0', acier: '#ffffff', creme: '#ffffff' },
+  consigne: 'Dans chaque valise, barre les lettres pareilles, deux par deux. Écris celle qui reste.', pouce: 'Prends une lettre, cherche sa jumelle, barre les deux. Puis recommence.',
+  verifier: () => VALISES.map(v => seule(v[0])).join(''),
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, G = 'archivo-black', T = K.o(4.4), sans = 'stroke="none"', { F, R, V, Q, L, D, S } = pinceau(K, 4, K.o(4)), JA = c('jaune'), CR = c('creme'), AC = c('acier');
+    let s = K.fond(nb ? '#fff' : c('mur'));
+    // ── La grande vitre, un avion qui décolle derrière. ──
+    s += (nb ? '' : K.r(-30, -30, 1110, 400, K.degrade('ciel', [[0, '#8fc3ea'], [1, '#e8f3fb']]), 0, sans)) + [[180, 60, .9], [820, 300, .8], [90, 330, .6]].map(([x, y, k]) => K.g(x, y, nb ? '' : K.p('M-70 20C-100 20 -100 -16 -66 -16C-62 -50 -14 -54 0 -30C20 -46 54 -34 52 -8C84 -8 84 20 58 20Z', '#ffffff', sans), k)).join('');
+    // ── Le tableau des départs : le titre en volets. ──
+    s += (nb ? '' : K.r(56, 46, 946, 226, '#0d1b38', 12, 'stroke="none" opacity=".3"')) + Q(48, 36, 954, 226, nb ? '#fff' : '#17305c', 12) + [170, 880].map(x => K.r(x - 9, -30, 18, 66, AC, 0, T)).join('');
+    const volet = (l, x, y, w, h) => K.r(x, y, w, h, nb ? '#fff' : '#0d1b38', 7, K.o(3.4, '', nb ? '#111' : '#060d1e')) + (nb ? '' : K.r(x + 2, y + 2, w - 4, h / 2 - 3, '#1b2c52', 5, sans)) + (l === ' ' ? '' : K.t(x + w / 2, y + h / 2 + 1, l, h * .8, { F: G, f: nb ? '#111' : '#ffc81f' })) + K.p(`M${x} ${y + h / 2}H${x + w}`, 'none', K.o(nb ? 1.6 : 3, '', nb ? '#999' : '#060d1e')), ligne = (t, x, y) => [...t].map((l, i) => volet(l, x + i * 81, y, 75, 88)).join('');
+    s += ligne('LES LETTRES', 82, 54) + ligne('SEULES', 82, 154) + K.p('M604 170H956V228H604Z', nb ? '#fff' : JA, K.o(3.6)) + K.g(648, 199, K.p('M-26 4L-20 0L-6 2L-18 -20H-10L10 0L22 -2Q32 0 30 5Q28 9 18 9L-4 10L-16 22H-22L-16 9L-24 10Z', E, sans), 1.1, -6) + K.t(760, 200, 'n° ' + K.n, 46, { w: 700 }) + K.points(864, 199, { pas: 34, signe: (x, y, p) => K.ro(x, y, 12, p ? E : '#fff', K.o(3.6)) });
+    // ── La consigne. ──
+    s += K.consigne(66, 268, 918, 114, { z: 43, w: 700, lh: 1.16, a: 'center', v: 'center', ls: -.8 });
+    // ── Une valise ouverte aux rayons : le cadre, la poignée, les coins, et ses sept lettres. ──
+    const W = 288, H = 256, valise = (v, f, i) => { const x0 = -W / 2, b = [K.mele(f, '#000000', .22), K.mele(f, '#ffffff', .4)]; let r = nb ? '' : K.ov(4, H / 2 + 14, W / 2, 12, '#0d1b38', 'stroke="none" opacity=".35"');
+      r += K.p(`M-46 ${-H / 2 + 4}V${-H / 2 - 24}Q-46 ${-H / 2 - 38} -32 ${-H / 2 - 38}H32Q46 ${-H / 2 - 38} 46 ${-H / 2 - 24}V${-H / 2 + 4}`, 'none', K.o(19)) + K.p(`M-46 ${-H / 2 + 4}V${-H / 2 - 24}Q-46 ${-H / 2 - 38} -32 ${-H / 2 - 38}H32Q46 ${-H / 2 - 38} 46 ${-H / 2 - 24}V${-H / 2 + 4}`, 'none', K.o(10.5, '', nb ? '#fff' : b[0]));
+      r += [-88, 88].map(x => K.r(x - 16, H / 2 - 6, 32, 20, nb ? '#777' : '#15233f', 6, T)).join('') + K.r(x0, -H / 2, W, H, nb ? '#fff' : f, 26, T) + K.r(x0 + 15, -H / 2 + 15, W - 30, H - 30, CR, 16, T);
+      r += [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, d]) => K.g(a * W / 2, d * H / 2, K.p('M0 -46V-26Q0 0 -26 0H-46Q-44 -20 -28 -26L-26 -28Q-20 -44 0 -46Z', nb ? '#ddd' : b[1], K.o(3.4)), d === 1 ? 1 : -1, 0, a === 1 ? 1 : -1)).join('');
+      r += [...v].map((l, j) => { const m = i % 2 ? -1 : 1, g = i % 3 === 1 ? -1 : 1, [x, y] = [PLACES[j][0] * m, PLACES[j][1] * g]; return K.g(x, y, K.t(0, 1, l, 64, { w: 800, F: 'dm-sans' }), 1, [-12, 8, 13, -7, 10, 6, -11][(j + i) % 7]) + (l === seule(v) ? K.entoure(x, y, 38, 7) : K.corr(K.p(`M${x - 25} ${y + 25}L${x + 25} ${y - 25}`, 'none', K.o(6, 'opacity=".8"', K.ROUGE)))); }).join(''); return r; };
+    // Le tapis roulant, deux fois.
+    const tapis = (y) => K.r(-40, y, 1130, 52, c('tapis'), 0, T) + (nb ? '' : K.suite(16, i => K.p(`M${-30 + i * 72} ${y + 8}l22 36`, 'none', K.o(5, '', '#556079'))).join('')) + K.r(-40, y + 52, 1130, 20, AC, 0, T) + K.suite(8, i => K.ro(62 + i * 132, y + 62, 4, nb ? '#fff' : '#ffffff', K.o(2.4))).join('');
+    const X = (i) => 212 + (i % 3) * 313, Y = (i) => i < 3 ? 574 : 978, etiq = (x, y, n) => K.p(`M${x - 18} ${y - 42}Q${x + 2} ${y - 58} ${x + 4} ${y - 30}`, 'none', K.o(4, '', nb ? '#111' : '#15233f')) + K.p(`M${x - 34} ${y - 12}L${x - 16} ${y - 34}H${x + 16}L${x + 34} ${y - 12}V${y + 34}H${x - 34}Z`, JA, T) + K.ro(x, y - 22, 4.5, '#fff', K.o(2.6)) + K.t(x, y + 11, n, 42, { w: 700 });
+    s += tapis(704) + tapis(1108);
+    s += VALISES.map(([v, f], i) => K.g(X(i), Y(i), valise(v, f, i))).join('') + VALISES.map((_, i) => etiq(X(i) + 98, Y(i) - 146, i + 1)).join('');
+    // ── Le comptoir, et six étiquettes de bagage à remplir. ──
+    s += K.r(-40, 1206, 1130, 440, nb ? '#fff' : c('nuit'), 0, T) + (nb ? '' : K.r(-40, 1210, 1130, 14, '#ffc81f', 0, sans));
+    return s + K.cases(1358, { cote: 108, jeu: 46, z: 78, dessin: (x, y, q, i) => K.p(`M${x + q / 2} ${y - 72}C${x + q / 2 - 34} ${y - 118} ${x + q / 2 + 44} ${y - 116} ${x + q / 2 + 8} ${y - 82}`, 'none', K.o(4.5, '', nb ? '#111' : '#a9b7c9')) + K.p(`M${x - 14} ${y - 30}L${x + 18} ${y - 82}H${x + q - 18}L${x + q + 14} ${y - 30}V${y + q + 6}Q${x + q + 14} ${y + q + 14} ${x + q + 6} ${y + q + 14}H${x - 6}Q${x - 14} ${y + q + 14} ${x - 14} ${y + q + 6}Z`, JA, T) + K.ro(x + q / 2, y - 68, 6, nb ? '#fff' : '#17305c', K.o(3)) + K.t(x + q / 2, y - 32, i + 1, 44, { w: 700 }) + K.r(x, y, q, q, '#fff', 8, K.o(3.4)) }) + K.pied({ z: 20, w: 500, f: nb ? '#111' : '#dbe7f3' }); },
+  etapes: ['On barre deux A, deux R, deux S : il reste P. On fait pareil dans chaque valise. Attention aux sosies : F ressemble à E, D ressemble à O !', 'P, I, L, O, T, E : les bagages sont prêts, les passagers aussi… il ne manque plus que le PILOTE !'] };

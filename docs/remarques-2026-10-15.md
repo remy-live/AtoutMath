@@ -18300,3 +18300,13 @@ Les plans et les règles des deux livres sont au dépôt (`PLAN4.md`, `PLAN5.md`
 **Après** : dix-neuf positions au lieu de deux, le contenu reste jusqu'au bout, et la liste prend la place au même rythme. À l'ouverture aussi. Le jeu de l'aperçu s'arrête une fois le tiroir rentré. Trois clics coup sur coup ne le coincent pas.
 
 `node tools/sondeTiroirs.mjs [largeur]` relève les deux tiroirs image par image : une capture ne voit pas un défaut qui dure 300 ms.
+
+## 296. Les deux livres de classe : ce qui est fini, et un chapitre à la fois — 29 décembre
+
+> « Relance »
+
+Une première partie des deux livres est au dépôt : 84 énigmes de « Nouveaux voyages » sur 120, et cinq chapitres de « En cinquième » sur dix-neuf (les priorités, les relatifs, les fractions, le calcul littéral, les angles). Chaque page est résolue par un lecteur qui ne connaît pas la réponse, puis corrigée.
+
+**Un chapitre à la fois** : `node tools/enigmes/mondes/quatre.mjs <dossier> --tome 6 --chapitres 4,5` ne sort que ces chapitres. Un professeur qui commence les fractions n'imprime pas les dix-huit autres.
+
+**Vu en relisant l'avant-première** : les pages portaient les numéros 41 à 50, le sommaire et les solutions disaient 1 à 10 : partout le numéro écrit sur l'énigme. Et dans les solutions, « 2 : » se perdait entre deux fractions, et une ligne commençait par un point : le numéro est en gras, et la ponctuation reste collée à sa fraction. « 4 : 4 + 4 : 4 », au chapitre 1, est une division : un numéro n'est reconnu que s'il suit le précédent.

@@ -1,0 +1,37 @@
+// LES ÉLASTIQUES — sept élastiques tendus sur une planche à clous. On compte les côtés de chacun ; sous « 6 côtés » on écrit la lettre de celui qui en a 6.
+// Le piège : l'élastique en équerre et la flèche ont des coins rentrants, qu'on oublie ; et un élastique (12 côtés) ne sert à rien. Aucun nombre de côtés n'est porté par deux élastiques.
+// L'unicité : verifier() compte les coins DESSINÉS (sans coin plat : un point aligné avec ses voisins serait refusé) et exige un seul élastique par étiquette.
+import { bois, pinceau } from '../outils-4C.mjs';
+const FORMES = [ // [lettre, coins (sur les clous), place de la lettre, couleur]
+  ['E', [[0, 4], [2, 0], [5, 3]], [2.3, 2.5], 'citron'],
+  ['C', [[0, 0], [2, 0], [2, 2], [5, 2], [5, 4], [0, 4]], [1.1, 2.9], 'rose'], ['S', [[1, 0], [4, 0], [4, 1], [5, 1], [5, 3], [4, 3], [4, 4], [1, 4], [1, 3], [0, 3], [0, 1], [1, 1]], [2.5, 2], 'cyan'], ['L', [[0, 1], [4, 0], [5, 4], [1, 3]], [2.5, 2], 'vert'],
+  ['E', [[0, 1], [3, 1], [3, 0], [5, 2], [3, 4], [3, 3], [0, 3]], [2.2, 2], 'orange'], ['C', [[2, 0], [5, 1], [4, 4], [1, 4], [0, 2]], [2.5, 2.2], 'violet'], ['R', [[0, 0], [2, 0], [2, 2], [3, 2], [3, 0], [5, 0], [5, 4], [0, 4]], [2.5, 3], 'jaune']];
+const ETIQUETTES = [6, 3, 8, 5, 4, 7];
+const cotes = (P) => { P.forEach((b, i) => { const a = P[(i + P.length - 1) % P.length], d = P[(i + 1) % P.length]; if ((b[0] - a[0]) * (d[1] - b[1]) === (b[1] - a[1]) * (d[0] - b[0])) throw new Error('coin plat'); }); return P.length; };
+export default { nom: 'Les élastiques', reponse: 'CERCLE', dur: 1, maths: ['polygones', 'compter les côtés'], mecanisme: 'compter les côtés d’un élastique tendu', monde: 'une planche à clous en bois sombre, des élastiques fluo', source: 'classe 26',
+  police: 'quicksand', polices: ['monoton'], C: { encre: '#1f1216', bois: '#3d2620', rose: '#ff4f9a', citron: '#c9f03a', cyan: '#35e0f5', orange: '#ff8d2e', violet: '#b98aff', jaune: '#ffdf3b', vert: '#45e594', papier: '#fff7e2', clou: '#d9c7a8', corr: '#d3124f' }, NB: { bois: '#ffffff', papier: '#ffffff', clou: '#ffffff', encre: '#111111' },
+  consigne: 'Compte les côtés de chaque élastique. Écris sa lettre sous le bon nombre. Un seul ne sert pas !', pouce: 'Pose ton doigt sur un coin et fais tout le tour : un côté va d’un coin au coin suivant.',
+  verifier: () => ETIQUETTES.map(n => { const L = FORMES.filter(f => cotes(f[1]) === n); if (L.length !== 1) throw new Error(n + ' côtés : ' + L.length); return L[0][0]; }).join(''),
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, M = 'monoton', p = 54, sans = 'stroke="none"', { R, S } = pinceau(K); const PA = c('papier');
+    let s = K.fond(nb ? '#fff' : c('bois')) + K.suite(6, i => bois(K, -30, -30 + i * 270, 1110, 270, ['#472c25', '#3c251f', '#442a22', '#3a231e', '#432922', '#38221d'][i], '#1c0e0c', .52, 'h', 3 + i)).join('');
+    s += K.suite(5, i => K.p(`M-30 ${240 + i * 270}H1080`, 'none', K.o(nb ? 2.4 : 6, '', nb ? '#ccc' : '#1c0f0d')) + (nb ? '' : K.p(`M-30 ${245 + i * 270}H1080`, 'none', K.o(2, 'opacity=".35"', '#8a5a48')))).join('');
+    // Un élastique : l'ombre, la bande, son reflet ; creux sur la photocopie. D : le chemin fermé.
+    const bande = (D, f, z = 13) => nb ? K.p(D, 'none', K.o(z + 1)) + K.p(D, 'none', K.o(z - 5.5, '', '#fff')) : K.g(5, 8, K.p(D, 'none', K.o(z, 'opacity=".5"', '#12070a'))) + K.p(D, 'none', K.o(z, '', f)) + K.p(D, 'none', K.o(z * .26, 'opacity=".75"', '#ffffff'));
+    const clou = (x, y, r = 6.5) => nb ? K.ro(x, y, r * .8, '#fff', K.o(2, '', '#999')) : K.ro(x + 2, y + 3, r, '#140a0a', 'stroke="none" opacity=".55"') + K.ro(x, y, r, '#a88f70', sans) + K.ro(x - r * .25, y - r * .3, r * .5, '#efe0c2', sans), tete = (x, y) => nb ? K.ro(x, y, 9.5, '#fff', K.o(3.4)) : K.ro(x, y, 11, '#6b5138', sans) + K.ro(x, y, 9, '#e9d6b0', sans) + K.ro(x - 3, y - 3, 3.4, '#ffffff', sans);
+    // ── Le titre, en tubes tendus entre deux clous ; le numéro sur une bobine. ──
+    s += K.avec(K.fx.lueur(7, '#ff2f86'), K.t(68, 84, 'LES', 50, { F: M, a: 'start', f: nb ? '#111' : '#ffd3e6' }) + K.t(66, 186, 'ÉLASTIQUES', 104, { F: M, a: 'start', f: nb ? '#111' : '#ffd3e6' }));
+    s += [0, 1, 2].map(i => { const x = 640 + i * 66, plein = i < K.dur; return nb ? K.ov(x, 86, 22, 17, 'none', K.o(plein ? 13 : 9)) + (plein ? '' : K.ov(x, 86, 22, 17, 'none', K.o(4, '', '#fff'))) : K.ov(x, 86, 22, 17, 'none', K.o(plein ? 11 : 5, plein ? '' : 'opacity=".55"', plein ? c('citron') : '#d9c7a8')); }).join('');
+    s += K.ro(914, 96, 50, nb ? '#fff' : c('citron'), K.o(4)) + K.ro(914, 96, 39, nb ? '#fff' : PA, K.o(3)) + K.t(914, 98, K.n, 48, { w: 700 });
+    // ── La planche : ses clous, ses élastiques. Le mot d'emploi prend la place de deux élastiques. ──
+    const X0 = 66, Y0 = 274, CO = 6, LI = 5.4, or = (i) => { const k = i ? i + 1 : 2, r = i ? 1 + Math.floor((i - 1) / 3) : 0, q = i ? (i - 1) % 3 : 2; return [X0 + q * CO * p, Y0 + r * LI * p]; };
+    const occupe = new Set(); FORMES.forEach(([, P], i) => { const [x, y] = or(i); P.forEach(([a, b]) => occupe.add(`${Math.round(x + a * p)},${Math.round(y + b * p)}`)); });
+    for (let r = 0; r < 3; r++) for (let j = 0; j < 5; j++) for (let i = 0; i < 18; i++) { const x = X0 + i * p, y = Y0 + r * LI * p + j * p; if (x > 990 || (r === 0 && i < 11.5) || occupe.has(`${Math.round(x)},${Math.round(y)}`)) continue; s += clou(x, y); }
+    FORMES.forEach(([l, P, [lx, ly], f], i) => { const [x, y] = or(i), D = 'M' + P.map(([a, b]) => `${x + a * p} ${y + b * p}`).join('L') + 'Z'; s += (nb ? '' : K.p(D, c(f), 'stroke="none" opacity=".2"')) + bande(D, c(f), 14) + P.map(([a, b]) => tete(x + a * p, y + b * p)).join('') + K.ro(x + lx * p, y + ly * p, 40, '#fff', nb ? K.o(3) : sans) + K.t(x + lx * p, y + ly * p + 2, l, 58, { w: 700 });
+      s += K.corr(P.map((a, j) => { const b = P[(j + 1) % P.length], q = P.length <= 8; return q ? K.ro(x + (a[0] + b[0]) / 2 * p, y + (a[1] + b[1]) / 2 * p, 12, K.ROUGE, K.o(4, '', '#fff')) : ''; }).join('') + K.ro(x + lx * p, y + ly * p, 40, 'none', K.o(P.length > 8 ? 0 : 6, '', K.ROUGE))); });
+    s += K.g(66, 252, K.avec(K.fx.ombre(4, 9, 6, .5), K.p('M0 6L602 0L608 226L6 234Z', PA, nb ? K.o(4) : sans)) + [[17, 24], [586, 17], [592, 209], [22, 217]].map(([x, y]) => tete(x, y)).join('')) + K.consigne(106, 262, 548, 214, { z: 42, w: 700, lh: 1.13, v: 'center' });
+    // ── Les étiquettes, et leurs cases cerclées d'un élastique. ──
+    const cote = 112, jeu = 40, x0 = 525 - (6 * cote + 5 * jeu) / 2;
+    s += ETIQUETTES.map((n, i) => { const x = x0 + i * (cote + jeu) + cote / 2; return K.g(x, 1176, K.p('M-62 4L58 0L62 104L-60 108Z', PA, nb ? K.o(3.4) : sans), 1, i % 2 ? 1.6 : -1.6) + K.t(x, 1207, n, 60, { w: 700 }) + K.t(x, 1255, 'côtés', 38, { w: 700 }); }).join('');
+    s += K.cases(1320, { cote, jeu, z: 80, dessin: (x, y, q) => bande(`M${x + 6} ${y - 6}H${x + q - 6}Q${x + q + 6} ${y - 6} ${x + q + 6} ${y + 6}V${y + q - 6}Q${x + q + 6} ${y + q + 6} ${x + q - 6} ${y + q + 6}H${x + 6}Q${x - 6} ${y + q + 6} ${x - 6} ${y + q - 6}V${y + 6}Q${x - 6} ${y - 6} ${x + 6} ${y - 6}Z`, '#d9b58c', 13) + K.r(x, y, q, q, '#fff', 14, nb ? K.o(3) : sans) });
+    return s + K.pied({ z: 20, w: 600, f: nb ? '#111' : '#f2dfc4' }); },
+  etapes: ['On suit chaque élastique du doigt, d’un coin à l’autre, sans oublier les coins qui rentrent. L’équerre a 6 côtés : C. Le triangle, 3 : E.', 'L’élastique S en a 12, il ne sert pas. Le mot est CERCLE : la seule forme qu’un élastique et des clous ne sauront jamais faire !'] };

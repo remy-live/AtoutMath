@@ -1,0 +1,20 @@
+// LES OUTILS DU LOT 4G (pages de classe 73 à 84) : des cases posées où l'on veut, des yeux, un titre lettre à lettre. Les décors et les personnages restent dans chaque page.
+import { alea, famille, n1 } from './kit.mjs';
+export { boucle, boules, caillou, doux, oval, rect } from './outils-2F.mjs';
+export { coeur, etoile } from './outils-3D.mjs';
+/** Le pinceau d'une page. e : le trait de la photocopie ; enc : le trait des couleurs (0 : aplats sans contour).
+ *  F un tracé, R un rond, V un ovale, Q un rectangle : (…, couleur, gris de la photocopie, attributs). L : un trait épais, cerné sur la photocopie. D : un détail au trait. S : une ombre, un reflet, absents de la photocopie. */
+export const pinceau = (K, { e = 3.4, enc = 0 } = {}) => { const nb = K.nb, t = nb ? K.o(e) : enc ? K.o(enc) : 'stroke="none"', f = (h, g) => nb ? g || (K.lum(h) < .16 ? '#111111' : '#ffffff') : h;
+  return { F: (d, h, g, q = '') => K.p(d, f(h, g), t + ' ' + q), R: (x, y, r, h, g, q = '') => K.ro(x, y, r, f(h, g), (nb && r < 5 ? 'stroke="none" ' : t + ' ') + q), V: (x, y, a, b, h, g, q = '') => K.ov(x, y, a, b, f(h, g), t + ' ' + q), Q: (x, y, w, H, h, rx = 0, g, q = '') => K.r(x, y, w, H, f(h, g), rx, t + ' ' + q),
+    L: (d, z, h, g) => (nb || enc ? K.p(d, 'none', K.o(z + 2 * (nb ? e : enc))) : '') + K.p(d, 'none', K.o(z, '', f(h, g))), D: (d, z, h, g, q = '') => K.p(d, 'none', K.o(nb ? Math.min(z, 3.4) : z, q, nb ? g || '#111111' : h)), S: (d, h, q = '') => nb ? '' : K.p(d, h, 'stroke="none" ' + q), SR: (x, y, r, h, q = '') => nb ? '' : K.ro(x, y, r, h, 'stroke="none" ' + q), SV: (x, y, a, b, h, q = '') => nb ? '' : K.ov(x, y, a, b, h, 'stroke="none" ' + q) }; };
+/** Un éclat à n branches (réclame, soleil, bing) : rayons R et r. */
+export const eclat = (R, r, n = 12, g = 0) => { const q = alea(g || 1); return 'M' + Array.from({ length: n * 2 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / n, k = (i % 2 ? r : R) * (g ? 1 + q(-.1, .1) : 1); return `${n1(k * Math.cos(a))} ${n1(k * Math.sin(a))}`; }).join('L') + 'Z'; };
+/** Des cases ailleurs qu'en rang : L = [[x, y], …], le coin haut gauche de chacune, dans l'ordre du mot. o : { z, F, dessin(x, y, c, i) } */
+export const casesA = (K, L, c, o = {}) => `<g class="cases">${L.map(([x, y], i) => (o.dessin ? o.dessin(x, y, c, i) : K.r(x, y, c, c, '#fff', o.rx ?? 10, K.o(4))) + K.corr(K.t(x + c / 2, y + c / 2 + 1, K.P.reponse[i], o.z || c * .68, { F: o.F, w: 700, f: K.ROUGE }))).join('')}</g>`;
+/** Un titre lettre à lettre, d'un seul tenant pour qui lit la page. L = [[lettre, x, y, angle, corps, couleur], …] (x, y : le pied gauche de la lettre) ; o : { F, w, f, ombre, dx, dy, halo, he, g: la couleur en photocopie } : l'ombre, puis le liseré, puis la lettre. */
+export const lettres = (K, L, o = {}) => { const fam = famille(o.F || K.P.police), un = (f, dx, dy, q, cl = '') => `<text ${cl} font-family="'${fam}'" font-weight="${o.w || 400}" text-anchor="start" font-size="${Math.min(...L.map(l => l[4]))}" ${q}>${L.map(([s, x, y, a, z, h]) => `<tspan x="${n1(x + dx)}" y="${n1(y + dy)}" rotate="${a}" font-size="${z}" fill="${f || (K.nb ? o.g || '#fff' : h || o.f)}">${s}</tspan>`).join('')}</text>`, l = (c, e) => `stroke="${c}" stroke-width="${e}" stroke-linejoin="round" paint-order="stroke"`;
+  return (o.ombre && !K.nb ? `<g class="decor">${un(o.ombre, o.dx ?? 6, o.dy ?? 7, l(o.ombre, o.he || 16))}</g>` : '') + un('', 0, 0, o.halo ? l(K.nb ? '#111' : o.halo, K.nb ? 7 : o.he || 16) : ''); };
+/** Un œil rond qui regarde vers (dx, dy). */
+export const oeil = (K, x, y, r = 12, dx = 0, dy = 0, o = {}) => K.ro(x, y, r, '#fff', K.o(o.e || 3.4)) + K.ro(x + dx * r * .36, y + dy * r * .36, r * (o.p || .5), K.encre, 'stroke="none"') + K.ro(x + dx * r * .36 + r * .16, y + dy * r * .36 - r * .18, r * .17, '#fff', 'stroke="none"');
+/** Des petits traits d'herbe, de blé, de poil : n brins dans une boîte. dess(x, y, q) rend le tracé d'un brin. */
+export const brins = (n, x, y, w, h, g, dess) => { const q = alea(g); return Array.from({ length: n }, () => dess(q(x, x + w), q(y, y + h), q)).join(''); };

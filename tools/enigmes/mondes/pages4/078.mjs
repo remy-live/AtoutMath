@@ -1,0 +1,48 @@
+// LES PROJECTEURS — deux lampes, deux ronds de lumière sur le plancher. On ne garde que les lettres prises dans LES DEUX ronds à la fois, et on les lit de gauche à droite.
+// Le piège : garder tout ce qui est éclairé. Trois lettres ne sont que dans le rond de gauche, trois que dans celui de droite, trois restent dans le noir.
+// L'unicité : verifier() pose chaque jeton DESSINÉ sur les deux ovales DESSINÉS, bord compris : il doit être franchement dedans ou franchement dehors, et deux lettres gardées ne sont jamais l'une au-dessus de l'autre.
+import { etoile, oeil, pinceau } from '../outils-4G.mjs';
+const G = { x: 436, y: 866, a: 372, b: 246, l: [150, 452] }, D0 = { x: 614, y: 866, a: 372, b: 246, l: [900, 452] }, RJ = 40;
+const JETONS = [['G', 304, 868], ['R', 379, 782], ['I', 453, 944], ['M', 525, 826], ['A', 599, 968], ['C', 672, 786], ['E', 746, 880], ['O', 226, 738], ['T', 136, 868], ['S', 222, 1002], ['N', 822, 734], ['L', 914, 862], ['U', 832, 996], ['P', 116, 1136], ['B', 312, 1166], ['F', 930, 1136]];
+/** 1 : le jeton est tout entier dans l'ovale ; 0 : tout entier dehors ; sinon la page est mal dessinée. */
+const dans = (e, x, y) => { const L = Array.from({ length: 48 }, (_, i) => { const t = i * Math.PI / 24; return ((x + (RJ + 8) * Math.cos(t) - e.x) / e.a) ** 2 + ((y + (RJ + 8) * Math.sin(t) - e.y) / e.b) ** 2; }); if (L.every(v => v < 1)) return 1; if (L.every(v => v > 1)) return 0; throw new Error(`jeton à cheval en ${x},${y}`); };
+export default { nom: 'Les projecteurs', reponse: 'GRIMACE', dur: 2, maths: ['intersection de deux figures', 'se repérer'], mecanisme: 'dans les deux ronds à la fois', monde: 'un plateau de cinéma muet, sa lune en carton et sa pellicule', source: 'classe 78',
+  police: 'old-standard-tt', polices: ['limelight'], C: { encre: '#1c1410', nuit: '#2a1f18', planche: '#4a3626', sepia: '#8d6b45', creme: '#fbf0d6', or: '#e0b04d', corr: '#c2182b' }, NB: { nuit: '#ffffff', planche: '#ffffff', sepia: '#dddddd', creme: '#ffffff', or: '#dddddd' },
+  consigne: 'Écris, de gauche à droite, les lettres éclairées par les deux lampes à la fois.', pouce: 'Suis avec le doigt le bord de chaque rond de lumière. Où sont-ils l’un sur l’autre ?',
+  verifier: () => { const L = JETONS.map(([l, x, y]) => ({ l, x, n: dans(G, x, y) + dans(D0, x, y) })), B = L.filter(j => j.n === 2).sort((a, b) => a.x - b.x); if (B.some((j, i) => i && j.x - B[i - 1].x < 60)) throw new Error('ordre douteux'); return B.map(j => j.l).join(''); },
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, n1 = K.n1, { F, R, V, Q, L, D, S, SR, SV } = pinceau(K, { e: 3.4, enc: 3.4 }), T = 'limelight', CR = c('creme'), OR = c('or'), SE = c('sepia'), rien = 'stroke="none"';
+    let s = K.fond(nb ? '#fff' : c('nuit'));
+    // Le plateau : le mur du fond, le plancher en perspective.
+    s += (nb ? '' : K.r(-40, 330, 1130, 320, K.degrade('mur', [[0, '#1c1410'], [1, '#3a2b20']]), 0, rien)) + K.r(-40, 640, 1130, 640, nb ? '#fff' : K.degrade('sol', [[0, '#3b2a1d'], [1, '#5c4430']]), 0, nb ? K.o(3.4) : rien) + K.suite(15, i => { const x = -700 + i * 175; return K.p(`M${n1(525 + (x - 0) * .34)} 640L${n1(525 + x * 1.15)} 1262`, 'none', K.o(nb ? 2 : 4, '', nb ? '#dcdcdc' : '#33241a')); }).join('');
+    // La toile peinte : une lune en carton pendue à deux fils, des étoiles découpées.
+    s += [[300, 400, 26, 8], [388, 520, 18, -12], [668, 516, 20, 10], [752, 404, 24, -8]].map(([x, y, r, a]) => K.li(x, 330, x, y - r + 4, 2.4).replace(/stroke="[^"]*"/, `stroke="${nb ? '#999' : '#8d6b45'}"`) + K.g(x, y, K.p(etoile(r, r * .45), nb ? '#fff' : '#d9b777', K.o(3)), 1, a)).join('') + [476, 574].map(x => K.li(x, 330, x, 400, 2.4).replace(/stroke="[^"]*"/, `stroke="${nb ? '#999' : '#8d6b45'}"`)).join('');
+    s += K.g(525, 478, (nb ? '' : K.avec(K.filtre('halolune', '<feGaussianBlur stdDeviation="16"/>', 60), K.ro(0, 0, 96, '#f3dba2', 'stroke="none" opacity=".35"'))) + K.ro(0, 0, 94, nb ? '#fff' : '#efdcae', K.o(4)) + (nb ? '' : K.p('M40 -85A94 94 0 0 1 40 85A110 110 0 0 0 40 -85Z', '#c9a86b', rien)) + [[-58, -40, 12], [58, 44, 13], [-44, 56, 9], [66, -30, 8]].map(([x, y, r]) => K.ro(x, y, r, nb ? '#eee' : '#dcbf85', K.o(2.6))).join('')
+      + oeil(K, -26, -16, 15, .4, .5) + oeil(K, 30, -16, 15, -.4, .5) + K.p('M-46 -40Q-26 -52 -8 -38M12 -38Q30 -52 50 -40', 'none', K.o(4)) + K.p('M2 -8Q16 12 4 20Q-2 22 -6 18', 'none', K.o(3.6)) + K.p('M-34 34Q2 64 38 32Q30 62 2 64Q-24 62 -34 34Z', nb ? '#fff' : '#7a2b20', K.o(3.6)));
+    // ── Les deux faisceaux, puis les deux ronds de lumière. ──
+    const tg = (e) => { const p = [(e.l[0] - e.x) / e.a, (e.l[1] - e.y) / e.b], d = p[0] ** 2 + p[1] ** 2, k = Math.sqrt(d - 1) / d; return [1, -1].map(g => [e.x + e.a * (p[0] / d - g * p[1] * k), e.y + e.b * (p[1] / d + g * p[0] * k)]); };
+    const cone = (e, f) => { const [p, q] = tg(e); return nb ? K.p(`M${e.l.join(' ')}L${n1(p[0])} ${n1(p[1])}M${e.l.join(' ')}L${n1(q[0])} ${n1(q[1])}`, 'none', K.o(2.6, 'stroke-dasharray="10 10"', '#999')) : K.p(`M${e.l.join(' ')}L${n1(p[0])} ${n1(p[1])}L${n1(q[0])} ${n1(q[1])}Z`, f, 'stroke="none" opacity=".2"'); };
+    s += cone(G, '#ffe3a0') + cone(D0, '#ffe3a0');
+    const rond = (e, f, a, nom) => nb ? K.ov(e.x, e.y, e.a, e.b, K.hachures(nom, '#c4c4c4', { pas: 15, e: 2.4, a }), rien) : K.ov(e.x, e.y, e.a, e.b, f, 'stroke="none" opacity=".62"');
+    s += rond(G, '#f0b95a', 45, 'hg') + rond(D0, '#d99a7c', -45, 'hd');
+    if (!nb) s += K.dans('lent', `<ellipse cx="${G.x}" cy="${G.y}" rx="${G.a}" ry="${G.b}"/>`, K.ov(D0.x, D0.y, D0.a, D0.b, '#fff3cf', rien));
+    s += [G, D0].map((e, i) => K.ov(e.x, e.y, e.a, e.b, 'none', K.o(nb ? 5 : 6, '', nb ? '#111' : i ? '#ffd9c4' : '#ffe3a0'))).join('');
+    // La poussière qui danse dans la lumière.
+    if (!nb) s += K.suite(60, i => { const q = K.alea(i + 40); return K.ro(q(120, 930), q(480, 1080), q(1.4, 3.6), '#fff6dc', `stroke="none" opacity="${n1(q(.3, .8))}"`); }).join('');
+    // Les lampes à volets, sur leurs pieds de fonte.
+    const lampe = (x, y, g) => K.g(x, y, K.p('M-20 -46V-126', 'none', K.o(12)) + K.p('M-20 -46V-126', 'none', K.o(5, '', SE)) + K.g(0, 0, F('M-62 -44H20Q30 -44 30 -34V34Q30 44 20 44H-62Q-78 44 -78 0T-62 -44Z', nb ? '#fff' : '#6d5237', '#ffffff') + D('M-58 -26V26M-44 -30V30M-30 -30V30', 4, '#3b2a1d', '#777') + F('M30 -40L62 -66V-18L30 -12Z', nb ? '#ddd' : '#4a3626', '#dddddd') + F('M30 40L62 66V18L30 12Z', nb ? '#ddd' : '#4a3626', '#dddddd') + V(34, 0, 13, 34, nb ? '#fff' : '#fff6dc') + R(-20, -52, 10, OR), 1, 42), 1, 0, g);
+    s += lampe(150, 446, 1) + lampe(900, 446, -1);
+    // ── Les jetons. ──
+    s += JETONS.map(([l, x, y]) => (nb ? '' : K.ov(x + 4, y + 9, RJ, RJ - 2, '#1c1410', 'stroke="none" opacity=".4"')) + K.ro(x, y, RJ, nb ? '#fff' : '#fffdf6', K.o(5)) + K.ro(x, y, RJ - 7, 'none', K.o(2, '', nb ? '#aaa' : '#c99a3d')) + K.t(x, y + 2, l, 56, { w: 700 })).join('');
+    s += K.corr(JETONS.filter(([, x, y]) => dans(G, x, y) && dans(D0, x, y)).sort((a, b) => a[1] - b[1]).map(([, x, y]) => K.ro(x, y, RJ + 6, 'none', K.o(7, '', K.ROUGE))).join(''));
+    // ── Le carton du film muet : le titre et la phrase. ──
+    s += (nb ? '' : K.r(-40, -40, 1130, 384, '#1c1410', 0, rien)) + K.r(62, 44, 926, 286, nb ? '#fff' : '#1c1410', 0, K.o(5, '', nb ? '#111' : CR)) + K.r(74, 56, 902, 262, 'none', 0, K.o(2.4, '', nb ? '#111' : OR));
+    s += [[62, 44, 1, 1], [988, 44, -1, 1], [62, 330, 1, -1], [988, 330, -1, -1]].map(([x, y, a, b]) => `<g transform="translate(${x} ${y}) scale(${a} ${b})">${K.p('M-6 -6H52L38 8H8V38L-6 52Z', nb ? '#111' : OR, rien)}${K.p('M18 60C18 34 34 18 60 18C52 30 44 32 38 38C32 44 30 52 18 60Z', nb ? '#fff' : OR, nb ? K.o(3) : rien)}</g>`).join('');
+    s += K.t(525, 126, 'Les projecteurs', 98, { F: T, f: nb ? '#111' : CR }) + K.p('M300 199H470M580 199H750', 'none', K.o(3.4, '', nb ? '#111' : OR)) + K.points(497, 199, { pas: 28, signe: (x, y, p) => K.p(etoile(13, 5.6), p ? (nb ? '#111' : OR) : 'none', K.o(2.4, '', nb ? '#111' : OR)).replace('<path', `<path transform="translate(${x} ${y})"`) });
+    s += K.consigne(104, 212, 842, 104, { z: 44, w: 700, lh: 1.12, a: 'center', v: 'center', f: nb ? '#111' : CR });
+    // Le clap, au bord de la scène, avec le numéro.
+    s += K.g(640, 1200, (nb ? '' : K.r(-104, -30, 220, 104, '#1c1410', 6, 'stroke="none" opacity=".45"')) + K.g(-108, -40, F('M0 -30H214V0H0Z', nb ? '#fff' : CR) + K.suite(5, i => K.p(`M${8 + i * 44} 0L${26 + i * 44} -30H${48 + i * 44}L${30 + i * 44} 0Z`, E, rien)).join('') + K.r(0, -30, 214, 30, 'none', 3, K.o(3.6)), 1, -9) + K.r(-108, -40, 214, 106, nb ? '#fff' : '#33271e', 5, K.o(4, '', nb ? '#111' : CR)) + K.suite(4, i => K.p(`M${-98 + i * 46} -14L${-80 + i * 46} -38H${-56 + i * 46}L${-74 + i * 46} -14Z`, nb ? '#111' : CR, rien)).join('') + K.t(-2, 28, K.n, 62, { F: T, f: nb ? '#111' : CR }), .84);
+    // ── La pellicule : sept images vides, à remplir. ──
+    s += K.r(-40, 1262, 1130, 206, nb ? '#fff' : '#120c09', 0, K.o(4, '', nb ? '#111' : '#120c09')) + [1276, 1438].map(y => K.suite(21, i => K.r(-14 + i * 53, y, 28, 18, nb ? '#fff' : CR, 5, nb ? K.o(2.6) : rien)).join('')).join('');
+    s += K.r(-40, 1470, 1130, 160, nb ? '#fff' : c('nuit'), 0, rien);
+    return s + K.cases(1308, { cote: 114, jeu: 13, z: 84, dessin: (x, y, k) => K.r(x - 4, y - 4, k + 8, k + 8, nb ? '#fff' : SE, 7, nb ? K.o(2.4, '', '#aaa') : rien) + K.r(x, y, k, k, nb ? '#fff' : '#fffdf6', 5, K.o(4)) }) + K.pied({ z: 21, w: 700, f: nb ? '#111' : CR }); },
+  etapes: ['Les deux ronds de lumière se chevauchent au milieu du plancher : sept lettres y sont. De gauche à droite : G, R, I, M, A, C, E.', 'Au cinéma muet, on ne parle pas. Alors, pour faire rire, il reste la GRIMACE.'] };

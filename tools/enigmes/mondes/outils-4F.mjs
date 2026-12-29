@@ -1,0 +1,18 @@
+// LES OUTILS DU LOT F des pages de classe (61 à 72) : un pinceau, et trois ou quatre tracés que plusieurs pages emploient. Le décor et les personnages restent dans chaque page.
+import { alea, n1, suite } from './kit.mjs';
+export { alea, n1, suite }; export { boucle, boules, caillou, doux, oval, piste, rect } from './outils-2F.mjs';
+export const RIEN = 'stroke="none"';
+/** Le pinceau d'une page. e : le trait des couleurs (0 : des aplats sans contour) ; en : celui de la photocopie. Une couleur est un nom de P.C, un #code ou une url ; g, son gris sur la photocopie (blanc d'office, noir pour ce qui est presque noir).
+ *  F un tracé, R un rond, V un ovale, Q un rectangle : cernés. S un aplat sans contour, absent de la photocopie si g manque. T un tube (un trait épais, cerné). L un trait. */
+export const pinceau = (K, { e = 4, en = 3.6 } = {}) => { const nb = K.nb, c = (f) => /^(#|url|none)/.test(f) ? f : (K.P.C[f] || K.c(f)), sombre = (h) => h[0] === '#' && K.lum(h) < .17, f = (h, g) => { h = c(h); return h === 'none' ? h : nb ? g || (sombre(h) ? '#111111' : '#ffffff') : h; }, t = (k) => nb ? K.o(k === undefined ? en : Math.min(k, en)) : (k ?? e) ? K.o(k ?? e) : RIEN;
+  return { f, F: (d, h, g, k) => K.p(d, f(h, g), t(k)), R: (x, y, r, h, g, k) => K.ro(x, y, r, f(h, g), t(k)), V: (x, y, a, b, h, g, k) => K.ov(x, y, a, b, f(h, g), t(k)), Q: (x, y, w, H, h, rx = 0, g, k) => K.r(x, y, w, H, f(h, g), rx, t(k)),
+    S: (d, h, g, q = '') => nb && !g ? '' : K.p(d, nb ? g : c(h), `${RIEN} ${q}`), SR: (x, y, r, h, g, q = '') => nb && !g ? '' : K.ro(x, y, r, nb ? g : c(h), `${RIEN} ${q}`), SV: (x, y, a, b, h, g, q = '') => nb && !g ? '' : K.ov(x, y, a, b, nb ? g : c(h), `${RIEN} ${q}`),
+    T: (d, z, h, g, k = nb ? en : e) => (k ? K.p(d, 'none', K.o(z + 2 * k)) : '') + K.p(d, 'none', K.o(z, '', f(h, g))), L: (d, z = e, h = K.encre, g = '#111111', q = '') => nb && !g ? '' : K.p(d, 'none', K.o(nb ? Math.min(z, Math.max(en, 3)) : z, q, nb ? g : c(h))) }; };
+/** Une étoile à n branches, centrée sur (x, y). */
+export const etoile = (x, y, R, r = R * .45, n = 5, a = -90) => 'M' + suite(2 * n, i => { const q = i % 2 ? r : R, t = (a + i * 180 / n) * Math.PI / 180; return `${n1(x + q * Math.cos(t))} ${n1(y + q * Math.sin(t))}`; }).join('L') + 'Z';
+/** Le bord festonné d'une boîte : des bosses rondes, d'environ p de large, tout autour. */
+export const festons = (x, y, w, h, p = 40, k = .42) => { const nx = Math.round(w / p), ny = Math.round(h / p), a = w / nx, b = h / ny; return `M${n1(x)} ${n1(y)}` + suite(nx, () => `q${n1(a / 2)} ${n1(-a * k * 1.6)} ${n1(a)} 0`).join('') + suite(ny, () => `q${n1(b * k * 1.6)} ${n1(b / 2)} 0 ${n1(b)}`).join('') + suite(nx, () => `q${n1(-a / 2)} ${n1(a * k * 1.6)} ${n1(-a)} 0`).join('') + suite(ny, () => `q${n1(-b * k * 1.6)} ${n1(-b / 2)} 0 ${n1(-b)}`).join('') + 'Z'; };
+/** Un titre posé sur une courbe, en un seul texte. nom : unique dans la page ; o : comme K.t. */
+export const surCourbe = (K, nom, d, s, z, o = {}) => { const id = K.def('co' + nom, i => `<path id="${i}" d="${d}"/>`); return K.t(0, 0, '@', z, o).replace(/ x="0" y="0"/, '').replace(' dominant-baseline="central"', '').replace('>@<', `><textPath href="#${id}" startOffset="${o.de ?? '50%'}">${s}</textPath><`); };
+/** Des points semés dans une boîte, à d au moins les uns des autres : [x, y, hasard]. loin : des boîtes [x, y, w, h] à éviter. */
+export const semis = (n, x, y, w, h, d, g = 1, loin = []) => { const q = alea(g), L = []; for (let k = 0; k < n * 40 && L.length < n; k++) { const a = q(x, x + w), b = q(y, y + h); if (L.every(p => Math.hypot(p[0] - a, p[1] - b) > d) && loin.every(([X, Y, W, H]) => a < X || a > X + W || b < Y || b > Y + H)) L.push([a, b, q()]); } return L; };

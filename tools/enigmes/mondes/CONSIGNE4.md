@@ -34,5 +34,5 @@ Moins : « − » (U+2212). Virgule. « × » et « : ». **Une fraction ne s'é
 
 ## 5. Ce que rend chaque page
 `export default { nom, reponse, dur, maths: […], mecanisme, monde, source: 'classe NN', police, polices, C, NB, consigne, pouce, verifier(), marque, feuille(K), etapes: […] }`. `pouce` : 96 signes, une vraie aide. `etapes` : deux ou trois phrases, 300 signes, avec le sourire. `mecanisme` : 40 signes, différent des autres.
-Tu travailles à côté de dix autres dessinateurs : une page à la fois, un seul navigateur ; tu n'écris que TES pages et `outils-<ton lot>.mjs`. Pas touche au kit, aux plans, à git, au harnais ; n'installe rien.
+Tu travailles à côté de dix autres dessinateurs : une page à la fois, un seul navigateur ; tu n'écris que TES pages et `outils-<ton lot>.mjs`. Pas touche au kit, aux plans, à git, au harnais ; n'installe rien. N'importe pas les outils d'un autre lot en cours (`outils-4…`, `outils-5-…`) : ils changent sous tes pieds et font tomber tes pages. Recopie chez toi la fonction qu'il te faut.
 Avant de rendre une page, joue-la avec la seule image. À la fin, une ligne par page (numéro, titre, mot, ✓) et ce qui te paraît fragile. Rien de plus.

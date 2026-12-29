@@ -20,7 +20,7 @@ Les élèves ont douze ans : le dessin peut être drôle, jamais bébé.
 2. **Les fausses lettres sont les vraies erreurs des élèves** : 3 + 4 × 2 = 14 est écrit quelque part, et porte une lettre. Fais en sorte que ces fausses lettres ne forment aucun mot : l'élève voit qu'il s'est trompé.
 3. **Les nombres sont choisis** : calculables de tête ou sur trois lignes de brouillon, sans calculatrice. Aucun résultat laid par accident.
 4. **Le vocabulaire du collège français, exact** : abscisse, ordonnée, opposé, facteur, terme, côtés opposés, angles correspondants, effectif, fréquence, issue… et les notations : (AB) la droite, [AB] le segment, AB la longueur, l'angle avec son chapeau. Multiplier : « × », jamais « x ». Diviser : « : » ou une fraction. Virgule décimale. Vrai signe « − ». L'inconnue en italique.
-5. **Aucune fraction à plat, nulle part**, pas même dans `pouce` ou `etapes` : `FR(3, 4)` (consigne, étapes) et `frac(K, …)` (dessin), dans `maths.mjs`. Rémy l'a demandé quatre fois. `faire.mjs` refuse un « 3/4 ». Avec `FR` dans un paragraphe, interligne 2.1.
+5. **Aucune fraction à plat, nulle part**, pas même dans `etapes` : `FR(3, 4)` (consigne, étapes) et `frac(K, …)` (dessin), dans `maths.mjs`. Rémy l'a demandé quatre fois. `faire.mjs` refuse un « 3/4 ». Avec `FR` dans un paragraphe, interligne 2.1. Seule exception, `pouce` : il s'écrit dans un dessin, sans balise ; une fraction s'y dit en toutes lettres (« un quart »). Les limites de longueur se comptent sans les balises.
 6. **Une figure dit vrai** : si elle porte des mesures, elle est tracée à ces mesures (calcule les coordonnées), et `verifier()` les relit sur le dessin (`mesure(A, S, B)`). Sinon, elle le dit : « Les figures ne sont pas en vraie grandeur. » Le codage (angle droit, longueurs égales, parallèles) est toujours là quand l'énigme en a besoin ; rien ne se « voit à l'œil ».
 7. **La ligne rouge de Rémy** : « Rien ne remplace le geste. » Sur le papier, au contraire, on trace pour de bon, à la règle, à l'équerre, au compas : quand le plan le dit, prévois un fond clair, des points francs, des écarts d'au moins 5 mm sur la carte (55 unités) entre deux réponses possibles. La feuille est réduite et photocopiée : jamais de longueur en centimètres à mesurer, seulement des longueurs égales, des carreaux, ou des angles (qui, eux, ne changent pas).
 8. Tableaux, axes, repères : `axe` et `repere` de `maths.mjs`. Un axe a son nom et son unité.
@@ -29,5 +29,14 @@ Les élèves ont douze ans : le dessin peut être drôle, jamais bébé.
 
 ## 3. Dix mondes, un chapitre
 Les dix pages d'un chapitre se côtoient. Dix décors, dix palettes, dix compositions ; le monde sert l'idée (l'accordéon s'ouvre comme on développe). `source: '5e, chapitre N'`.
+
+## 4. Ce que les premiers lecteurs ont trouvé (28 décembre), et qu'on ne veut pas revoir
+- **Un livre pour le collège** : ni bière, ni cigarette, même par hasard (un thermomètre blanc au bout rouge dans la gueule d'un dragon), ni arme, ni pari d'argent.
+- **Un nombre, un trait, une lettre dessous** : cela se lit comme une fraction. La lettre va dans une pastille.
+- **Un signe « − » collé au bord** d'une étiquette passe pour un tiret d'attache : de l'air autour.
+- **Des boîtes-réponses de couleur** qui reprennent les couleurs des objets, dans un autre ordre : un faux indice. Boîtes neutres, et l'ordre dit dans la phrase.
+- **La consigne nomme les choses par leur nom** : « le fil » quand l'élève a tracé un trait, « cadran » pour un tableau.
+- **Une lettre à mi-chemin entre deux objets**, une étiquette qui frôle l'objet voisin.
+- **En noir et blanc**, les petits signes de difficulté qui deviennent tous noirs, un trou blanc de grille qui passe pour une case.
 
 À la fin : une ligne par page (numéro, titre, réponse, ✓), et ce qui te paraît fragile, surtout en maths. Rien de plus.

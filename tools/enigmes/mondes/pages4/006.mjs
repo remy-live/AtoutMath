@@ -1,0 +1,63 @@
+// LA PARADE DES DRAPEAUX — six phrases, huit drapeaux : « un rond dans un carré », « un carré dans un rond »… Chaque phrase désigne un seul drapeau, dont la fourmi porte la lettre.
+// Le piège : les drapeaux vont par deux, presque pareils (dans, au-dessus, entre) ; celui qui lit trop vite écrit A pour G, S pour I ou U pour E.
+// L'unicité : un drapeau est une donnée ([ce qu'on y voit]) dont on tire à la fois le dessin et sa phrase ; verifier() compare chaque phrase à celles des huit drapeaux DESSINÉS et n'en veut qu'une.
+import { etoile, feuille, pinceau, souple } from '../outils-4A.mjs';
+// [lettre, relation, premier, second]. dans : le premier est dans le second ; sur : au-dessus ; entre : un au milieu de deux ; et : une étoile et deux bandes.
+const DRAPEAUX = [['U', 'entre', 'triangle', 'rond'], ['R', 'et', 1, 2], ['A', 'dans', 'carré', 'rond'], ['I', 'sur', 'triangle', 'rond'], ['N', 'et', 2, 1], ['G', 'dans', 'rond', 'carré'], ['E', 'entre', 'rond', 'triangle'], ['S', 'sur', 'rond', 'triangle']];
+const dit = ([, r, a, b]) => r === 'dans' ? `un ${a} dans un ${b}` : r === 'sur' ? `un ${a} au-dessus d’un ${b}` : r === 'entre' ? `un ${a} entre deux ${b}s` : a === 1 ? 'une étoile et deux bandes' : 'deux étoiles et une bande';
+const PHRASES = ['un rond dans un carré', 'une étoile et deux bandes', 'un carré dans un rond', 'un triangle au-dessus d’un rond', 'deux étoiles et une bande', 'un rond entre deux triangles'];
+const qui = (p) => { const L = DRAPEAUX.filter(d => dit(d) === p); if (L.length !== 1) throw new Error(`« ${p} » : ${L.length} drapeaux`); return L[0][0]; };
+export default { nom: 'La parade des drapeaux', reponse: 'GRAINE', dur: 1, maths: ['figures planes', 'vocabulaire de position'], mecanisme: 'une phrase désigne un drapeau', monde: 'un défilé de fourmis porte-drapeaux dans les hautes herbes', source: 'classe 6',
+  police: 'nunito', polices: ['chewy'], C: { encre: '#17402a', fond: '#d8ec7c', herbe: '#5fb14a', herbe2: '#2e8143', nuit: '#17573a', terre: '#a9622f', creme: '#fffbe8', jaune: '#ffcb3d', corail: '#f2563c', ciel: '#8edbe0', corr: '#d4145a' },
+  NB: { fond: '#ffffff', herbe: '#ffffff', herbe2: '#f1f1f1', nuit: '#ffffff', terre: '#ffffff', creme: '#ffffff', jaune: '#ffffff', corail: '#cccccc', ciel: '#ffffff' },
+  consigne: 'Trouve le drapeau de chaque phrase. Écris sa lettre dans la case du même numéro.', pouce: 'Dessine la phrase sur un brouillon, puis cherche ton dessin dans la parade.',
+  verifier: () => { if (new Set(DRAPEAUX.map(dit)).size !== DRAPEAUX.length) throw new Error('deux drapeaux pareils'); return PHRASES.map(qui).join(''); },
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, G = 'chewy', n1 = K.n1, { F, R, V, Q, L, D, S, SR, SV } = pinceau(K, { e: 3.4 }), CR = c('creme'), JA = c('jaune'), CO = c('corail'), N = nb ? '#111' : '#3b1d16';
+    let s = K.fond(nb ? '#fff' : K.degrade('pre', [[0, '#f6f3a6'], [.35, '#d3ea78'], [.75, '#8fcb58'], [1, '#4c9f46']]));
+    // ── Les herbes : trois rideaux de lames, du plus clair au plus sombre. ──
+    const q = K.alea(61), lame = (x, y, h, w, dx, f, g) => K.p(`M${n1(x - w)} ${y}C${n1(x - w * .8)} ${n1(y - h * .5)} ${n1(x + dx * .35 - w * .4)} ${n1(y - h * .8)} ${n1(x + dx)} ${n1(y - h)}C${n1(x + dx * .4 + w * .7)} ${n1(y - h * .74)} ${n1(x + w * 1.1)} ${n1(y - h * .45)} ${n1(x + w)} ${y}Z`, nb ? '#fff' : f, nb ? K.o(2.4, '', g) : '');
+    const rideau = (g) => nb ? K.dans('rid', '<rect x="-30" y="728" width="1110" height="880"/>', g) : g;
+    s += rideau(K.suite(17, i => lame(-30 + i * 68 + q(-14, 14), 1300, q(760, 1240), q(18, 32), q(-150, 150), '#b9dd63', '#cfcfcf')).join('') + K.suite(12, i => lame(-20 + i * 98 + q(-20, 20), 1300, q(420, 760), q(16, 26), q(-110, 110), '#8ccb52', '#c2c2c2')).join(''));
+    // Une pâquerette et un champignon, hauts comme des arbres.
+    const fleur = (x, y, k, h) => L(`M${x} ${y}C${x + 12} ${y + h * .4} ${x - 14} ${y + h * .7} ${x} ${y + h}`, 9, '#5fb14a') + K.g(x, y, K.suite(12, i => K.g(0, 0, V(0, -46, 13, 27, '#ffffff'), 1, i * 30)).join('') + R(0, 0, 25, '#ffcb3d') + (nb ? '' : K.suite(9, i => K.ro(13 * Math.cos(i * 2.4) * (i % 3) / 1.6, 13 * Math.sin(i * 2.4) * (i % 3) / 1.6, 2.6, '#e39a1a', '')).join('')), k);
+    s += fleur(1010, 250, 1.05, 760) + fleur(30, 620, .8, 500);
+    // ── Le titre, comme deux banderoles tendues entre les herbes. ──
+    const gros = (x, y, t, z, f, a) => K.g(x, y, K.decor(K.t(5, 9, t, z, { F: G, a: 'start', f: nb ? '#bbb' : '#2e8143', q: `stroke="${nb ? '#bbb' : '#2e8143'}" stroke-width="13" stroke-linejoin="round"` })) + K.t(0, 0, t, z, { F: G, a: 'start', f, q: `stroke="${E}" stroke-width="13" stroke-linejoin="round" paint-order="stroke"` }), 1, a);
+    s += gros(76, 111.5, 'La parade', 90, nb ? '#fff' : '#fffbe8', -2) + gros(196, 197, 'des drapeaux', 90, nb ? '#fff' : JA, -2);
+    s += K.ro(850, 96, 44, CR, K.o(5)) + K.t(850, 98, K.n, 58, { F: G });
+    s += K.points(806, 178, { pas: 46, signe: (x, y, p) => K.p(`M${x - 13} ${y + 24}V${y - 22}M${x - 13} ${y - 22}L${x + 18} ${y - 12}L${x - 13} ${y}Z`, p ? (nb ? '#111' : CO) : CR, K.o(4.4)) });
+    s += K.consigne(70, 254, 840, 102, { z: 42, lh: 1.14, w: 800, v: 'center' });
+    // ── Le programme : une grande feuille de papier piquée sur deux brindilles. ──
+    s += L('M112 358L104 760M702 352L712 770', 13, '#a9622f') + S('M74 376L738 366L752 716L82 726Z', '#17402a', 'opacity=".28"') + K.p('M62 366L730 356L740 704L70 716Z', CR, K.o(5));
+    s += PHRASES.map((p, i) => { const y = 394 + i * 54.5; return K.ro(108, y, 24.5, nb ? '#fff' : JA, K.o(3.6)) + K.t(108, y + 1, i + 1, 36, { w: 900 }) + K.t(144, y + 1, p, 38, { a: 'start', w: 700 }); }).join('');
+    // ── Le tambour-major : une fourmi debout, son shako, sa canne. ──
+    s += K.g(884, 716, major(K, { F, R, V, L, D, S, SV, Q, N, CO, JA, CR }), 1);
+    // ── La branche, puis la terre : deux rangs de porte-drapeaux. ──
+    s += K.p('M-40 962C200 938 520 974 760 950C900 938 1000 952 1090 942L1090 976C980 986 880 972 760 984C520 1006 220 972 -40 1000Z', nb ? '#fff' : c('terre'), K.o(nb ? 3.6 : 5)) + D('M20 984C200 966 420 992 600 984M700 974C820 960 900 966 1040 962', 3, '#7c4320', '#999') + K.g(1002, 952, F(feuille(70, 22), '#5fb14a') + D('M0 -6V-54', 3, '#2e8143', '#999'), 1, 48) + K.g(38, 966, F(feuille(64, 20), '#5fb14a') + D('M0 -6V-50', 3, '#2e8143', '#999'), 1, -58);
+    s += K.p('M-40 1262C160 1240 380 1254 560 1244C760 1234 900 1254 1090 1242V1640H-40Z', nb ? '#fff' : '#8b4d26', K.o(nb ? 3.6 : 5)) + (nb ? '' : K.p('M-40 1284C160 1262 380 1276 560 1266C760 1256 900 1276 1090 1264V1640H-40Z', '#6e3a1e', '') + K.suite(40, i => K.ov(q(-10, 1060), q(1290, 1560), q(3, 9), q(2, 6), i % 2 ? '#8b4d26' : '#57290f', '')).join(''));
+    // Un drapeau : 172 × 116, son drap un peu gonflé, ses figures franches.
+    const TIS = ['#fffbe8', '#8edbe0', '#ffcb3d', '#fffbe8', '#f2563c', '#8edbe0', '#ffcb3d', '#fffbe8'], FG = ['#f2563c', '#f2563c', '#17573a', '#17573a', '#fffbe8', '#fffbe8', '#f2563c', '#f2563c'], F2 = ['#17573a', '#fffbe8', '#fffbe8', '#ffb02e', '#ffcb3d', '#f2563c', '#17573a', '#17573a'];
+    const forme = { rond: (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`, 'carré': (x, y, r) => `M${n1(x - r * .9)} ${n1(y - r * .9)}h${n1(r * 1.8)}v${n1(r * 1.8)}h${n1(-r * 1.8)}Z`, triangle: (x, y, r) => `M${x} ${n1(y - r)}L${n1(x + r * 1.05)} ${n1(y + r * .84)}H${n1(x - r * 1.05)}Z` };
+    const drapeau = ([, r, a, b], i) => { const D_ = 'M0 0C50 -10 110 10 172 0V116C110 126 50 106 0 116Z', gb = r === 'et', f1 = nb ? gb ? '#c4c4c4' : '#ffffff' : FG[i], f2 = nb ? gb ? '#ffffff' : '#c4c4c4' : F2[i], t = K.o(3.6), X = 86, Y = 58; const A = r === 'dans' ? K.p(forme[b](X, Y, b === 'rond' ? 47 : 46), f2, t) + K.p(forme[a](X, Y, a === 'rond' ? 25 : 27), f1, t) : r === 'sur' ? K.p(forme[a](X, a === 'rond' ? 31 : 32, 22), f1, t) + K.p(forme[b](X, b === 'rond' ? 83 : 86, 22), f2, t) : r === 'entre' ? K.p(forme[a](X, a === 'triangle' ? Y + 2 : Y, 24), f1, t) + [34, 138].map(x => K.p(forme[b](x, b === 'triangle' ? Y + 2 : Y, 23), f2, t)).join('') : a === 1 ? [16, 78].map(y => K.r(-6, y, 190, 22, f1, 0, t)).join('').replace('y="16"', 'y="8"').replace('y="78"', 'y="86"') + K.g(X, 59, K.p(etoile(25, 11), f2, t)) : K.r(-6, 47, 190, 22, f1, 0, t) + K.g(X - 38, 24, K.p(etoile(20, 8.8), f2, K.o(3))) + K.g(X + 38, 94, K.p(etoile(20, 8.8), f2, K.o(3)));
+      return K.p(D_, nb ? '#fff' : TIS[i], '') + K.dans('dr' + i, `<path d="${D_}"/>`, A) + K.p(D_, 'none', K.o(4.6)); };
+    // Une fourmi qui marche vers la gauche, la hampe devant elle ; la lettre est sur son dos rond.
+    const patte = (d) => K.p(d, 'none', K.o(6.4, '', N));
+    const fourmi = (d, i) => { const g = (K.sol && PHRASES.map(qui).includes(d[0])); return SV(10, 3, 92, 8, '#17402a', 'opacity=".28"') + K.p('M-84 6V-250', 'none', K.o(10)) + K.p('M-84 4V-248', 'none', K.o(4.4, '', nb ? '#fff' : '#d99a4e')) + K.ro(-84, -254, 9, JA, K.o(4)) + K.g(-80, -238, drapeau(d, i))
+      + patte('M-14 -38L-34 -14L-30 2M-2 -36L-6 -12L2 2M12 -38L34 -20L44 2M-10 -44L-38 -60L-34 -30') + patte('M-22 -48L-54 -40L-80 -58M-22 -52L-58 -66L-82 -84') + K.ov(50, -50, 49, 38, nb ? '#fff' : N, nb ? K.o(4.4) : '') + S('M14 -66C24 -88 60 -92 82 -76C60 -80 34 -78 14 -66Z', '#8a4a34') + K.ov(-8, -46, 21, 17, nb ? '#fff' : N, nb ? K.o(4.4) : '')
+      + K.p('M-52 -94C-60 -112 -74 -118 -78 -106M-38 -96C-38 -116 -50 -128 -58 -120', 'none', K.o(4.6, '', N)) + K.ro(-45, -72, 26, nb ? '#fff' : N, nb ? K.o(4.4) : '') + S('M-64 -80C-60 -94 -44 -98 -32 -92C-44 -90 -56 -86 -64 -80Z', '#8a4a34') + K.ro(-54, -74, 8.6, '#fff', nb ? K.o(3) : '') + K.ro(-56, -73, 4.2, '#111', '') + K.p('M-60 -56Q-52 -50 -44 -55', 'none', K.o(3.4, '', nb ? '#111' : '#ffd9b0'))
+      + K.ro(52, -48, 31, '#fff', K.o(4)) + K.t(52, -46, d[0], 46, { w: 900 }) + (g ? K.corr(K.ro(52, -48, 37, 'none', K.o(7, '', K.ROUGE)) + K.ro(84, -92, 25, '#fff', K.o(4, '', K.ROUGE)) + K.t(84, -91, PHRASES.findIndex(p => qui(p) === d[0]) + 1, 38, { w: 900, f: K.ROUGE })) : ''); };
+    const X = [168, 406, 644, 882];
+    s += DRAPEAUX.map((d, i) => K.g(X[i % 4], i > 3 ? 1246 : 954, fourmi(d, i), .97)).join('');
+    // Les brins du premier plan, sur les bords.
+    s += [[-16, 520, 24, 70], [22, 330, 18, -30], [1066, 460, 26, -60], [1034, 280, 16, 26]].map(([x, h, w, dx]) => lame(x, 1600, h, w, dx, '#2e8143', '#777')).join('');
+    // ── Les cases : six mottes numérotées. ──
+    s += PHRASES.map((_, i) => K.ro(150 + i * 150, 1304, 31, nb ? '#fff' : JA, K.o(3.6)) + K.t(150 + i * 150, 1305, i + 1, 40, { w: 900 })).join('');
+    return s + K.cases(1346, { cote: 114, jeu: 36, rx: 16, fond: CR, dessin: (x, y, k) => K.r(x, y, k, k, CR, 16, K.o(4.6)) }) + K.pied({ z: 20, w: 700, f: nb ? '#111' : '#fff6d8' }); },
+  etapes: ['« Un rond dans un carré » : le carré est dehors, le rond dedans, c’est G. À l’envers, c’est A.', 'Et qui est au bout du défilé, porté par vingt fourmis ? Une graine. Ça valait bien une fanfare.'] };
+/** Le tambour-major : debout, de face, ses pieds en (0, 0), haut de 340. */
+function major(K, { F, R, V, L, D, S, SV, Q, N, CO, JA, CR }) { const nb = K.nb, o = (e = 4.4) => K.o(e), pat = (d) => K.p(d, 'none', K.o(8, '', N)), corps = (x, y, a, b) => K.ov(x, y, a, b, nb ? '#fff' : N, nb ? o() : '');
+  return SV(0, 4, 74, 10, '#17402a', 'opacity=".3"') + pat('M-20 -70L-34 -30L-30 0H-46M20 -70L34 -30L30 0H46') + pat('M34 -150L74 -130L66 -96M-34 -150L-66 -186L-84 -236')
+    + K.p('M-96 -330L-76 -160', 'none', K.o(11)) + K.p('M-96 -330L-76 -160', 'none', K.o(5, '', nb ? '#fff' : '#d99a4e')) + K.ro(-98, -338, 15, JA, o(4)) + K.ro(-84, -238, 9, nb ? '#fff' : N, nb ? o(3) : '')
+    + corps(0, -92, 44, 52) + K.p('M-38 -178C-46 -140 -44 -116 -34 -98H34C44 -116 46 -140 38 -178Z', CO, o()) + [-164, -144, -124].map(y => K.p(`M-24 ${y}H24`, 'none', K.o(6, '', nb ? '#111' : JA)) + K.ro(-24, y, 5, JA, o(2.4)) + K.ro(24, y, 5, JA, o(2.4))).join('') + K.p('M-38 -100H38V-86H-38Z', nb ? '#fff' : '#fffbe8', o(4))
+    + corps(0, -214, 44, 39) + S('M-34 -230C-26 -250 6 -256 24 -246C4 -246 -18 -240 -34 -230Z', '#8a4a34') + [-17, 17].map(x => K.ro(x, -218, 13, '#fff', nb ? o(3) : '') + K.ro(x - 3, -217, 6.4, '#111', '')).join('') + K.p('M-16 -194Q0 -180 16 -194', 'none', K.o(4.4, '', nb ? '#111' : '#ffd9b0'))
+    + K.p('M-34 -250C-52 -268 -66 -262 -64 -248M34 -250C52 -268 66 -262 64 -248', 'none', K.o(5, '', N)) + K.p('M-34 -246L-40 -314H40L34 -246Q0 -258 -34 -246Z', nb ? '#fff' : '#17573a', o()) + K.p('M-42 -240Q0 -262 42 -240L36 -230Q0 -248 -36 -230Z', JA, o(4)) + K.ro(0, -284, 11, JA, o(3.4)) + K.p('M0 -316C-16 -344 -8 -372 8 -376C24 -360 20 -334 6 -316Z', CO, o(4)); }

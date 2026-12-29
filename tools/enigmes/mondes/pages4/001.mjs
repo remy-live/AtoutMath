@@ -1,0 +1,51 @@
+// STRIKE ! — dix quilles par piste ; on voit celles qui restent debout, on cherche combien sont tombées. Ce nombre se change en lettre au tableau des scores. Une piste est faite en exemple.
+// Le piège : lire au tableau le nombre de quilles debout. Il donne E I S O R A : on voit tout de suite que ça ne va pas. Personne ne tombe sur 5, où les deux nombres se confondent.
+// L'unicité : verifier() compte les quilles DESSINÉES (les places de QUILLES), retire de 10, lit la lettre ; les six nombres sont différents.
+import { eclat, etoile, coeur, pinceau } from '../outils-4A.mjs';
+// Les dix places du triangle, du fond vers nous : 0 1 2 3 / 4 5 6 / 7 8 / 9.
+const PLACES = [[-93, 0], [-31, 0], [31, 0], [93, 0], [-62, 31], [0, 31], [62, 31], [-31, 62], [31, 62], [0, 93]];
+const PISTES = [[0, 1, 3, 4, 6, 7, 9], [1, 3, 4, 8], [0, 1, 2, 3, 4, 5, 6, 8, 9], [0, 5, 6], [0, 2, 3, 4, 7, 8], [2, 7]], EXEMPLE = [0, 1, 2, 4, 5, 6, 7, 9];
+const TABLEAU = { 1: 'T', 2: 'A', 3: 'O', 4: 'I', 5: 'N', 6: 'R', 7: 'E', 8: 'L', 9: 'S' };
+const BOULES = ['raies', 'pois', 'etoile', 'damier', 'eclair', 'coeur'];
+export default { nom: 'Strike !', reponse: 'ORTEIL', dur: 1, maths: ['compléments à 10'], mecanisme: 'debout, tombées : dix en tout', monde: 'un bowling des années soixante, néons roses et pistes en fuite', source: 'classe 1',
+  police: 'jost', polices: ['monoton', 'righteous'], C: { encre: '#2a0f45', nuit: '#3a1561', rose: '#ff4f9e', bleu: '#33cfd0', creme: '#fff4dd', bois: '#f3bd74', orange: '#ffa62b', corr: '#c4005e' },
+  NB: { nuit: '#ffffff', rose: '#d9d9d9', bleu: '#eeeeee', creme: '#ffffff', bois: '#ffffff', orange: '#dddddd' },
+  consigne: 'Il y avait 10 quilles par piste. Combien sont tombées ? Écris la lettre de ce nombre sous la même boule.', pouce: 'Compte les quilles debout. Combien en manque-t-il pour faire 10 ?',
+  verifier: () => { const N = PISTES.map(L => 10 - new Set(L).size); if (new Set(N).size !== N.length) throw new Error('deux pistes pareilles'); if (PISTES.some(L => L.length === 5)) throw new Error('5 et 5'); if (N.includes(10 - EXEMPLE.length)) throw new Error('l’exemple donne une lettre'); return N.map(n => TABLEAU[n]).join(''); },
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, G = 'righteous', n1 = K.n1, { F, R, V, Q, L, D, S, SR, SV } = pinceau(K, { e: 3.6, enc: 4 }), RO = c('rose'), BL = c('bleu'), CR = c('creme'), BO = c('bois'), OR = c('orange');
+    const neon = (d, f, e = 7) => nb ? K.p(d, 'none', K.o(3)) : K.avec(K.fx.lueur(7, f), K.p(d, 'none', K.o(e, '', K.mele(f, '#ffffff', .55))));
+    // Le mur : la nuit violette, un grand soleil de réclame derrière l'enseigne.
+    let s = K.fond(nb ? '#fff' : K.degrade('mur', [[0, '#240a40'], [.3, '#4b1a78'], [.62, '#6b2488'], [1, '#3a1561']]));
+    s += K.suite(20, i => K.p(`M0 0L-34 -900H34Z`, nb ? '#f3f3f3' : i % 2 ? '#ff4f9e' : '#33cfd0', nb ? '' : 'opacity=".13"').replace('<path', `<path transform="translate(560 150) rotate(${i * 18})"`)).join('');
+    // Les atomes et les boomerangs des années soixante.
+    const atome = (x, y, r, a, f) => K.g(x, y, K.suite(4, i => K.li(-r * Math.cos(i * Math.PI / 4), -r * Math.sin(i * Math.PI / 4), r * Math.cos(i * Math.PI / 4), r * Math.sin(i * Math.PI / 4), 3.4).replace(new RegExp(E, 'g'), nb ? '#111' : CR)).join('') + K.suite(8, i => K.ro(r * Math.cos(i * Math.PI / 4), r * Math.sin(i * Math.PI / 4), i % 2 ? 5 : 8, nb ? '#fff' : i % 2 ? CR : f, nb ? K.o(3) : '')).join(''), 1, a);
+    s += atome(1030, 300, 38, 20, BL) + atome(20, 236, 30, 8, OR);
+    // Une quille ; son pied en (0, 0), haute de 122.
+    const quille = (k = 1) => K.g(0, 0, F('M-15 0C-20 -14 -26 -30 -25 -46C-24 -64 -11 -70 -10 -84C-9 -92 -15 -96 -15 -106C-15 -117 -8 -123 0 -123C8 -123 15 -117 15 -106C15 -96 9 -92 10 -84C11 -70 24 -64 25 -46C26 -30 20 -14 15 0Q0 5 -15 0Z', CR) + S('M4 -120C12 -118 15 -112 15 -106C15 -96 9 -92 10 -84C11 -70 24 -64 25 -46C26 -30 20 -14 15 0Q10 3 4 3C16 -24 14 -50 4 -70C0 -84 8 -94 4 -120Z', '#e9cfae') + K.p('M-11.4 -90Q0 -86 11.4 -90L10 -82Q0 -78 -10 -82ZM-10.5 -77Q0 -73 10.5 -77L13 -70Q0 -65 -13 -70Z', nb ? '#111' : RO, '') + K.p('M-15 0C-20 -14 -26 -30 -25 -46C-24 -64 -11 -70 -10 -84C-9 -92 -15 -96 -15 -106C-15 -117 -8 -123 0 -123C8 -123 15 -117 15 -106C15 -96 9 -92 10 -84C11 -70 24 -64 25 -46C26 -30 20 -14 15 0Q0 5 -15 0Z', 'none', K.o(nb ? 3.4 : 3.6)), k);
+    // Une boule à motif : le même signe sur la piste et sur la case.
+    const boule = (x, y, r, m) => { const k = r / 36, P = nb ? '#111' : CR, corps = { raies: K.p('M-60 -22H60V-8H-60ZM-60 8H60V22H-60Z', P, ''), pois: [[-16, -14], [14, -18], [0, 6], [-24, 14], [24, 10], [6, 27]].map(([a, b]) => K.ro(a, b, 6.4, P, '')).join(''), etoile: K.g(0, 1, K.p(etoile(27, 12), P, '')), damier: K.suite(36, i => (i % 6 + Math.floor(i / 6)) % 2 ? '' : K.r(-36 + i % 6 * 12, -36 + Math.floor(i / 6) * 12, 12, 12, P, 0, '')).join(''), eclair: K.p('M8 -34L-20 6H-3L-10 34L20 -8H3Z', P, ''), coeur: K.g(0, 3, K.p(coeur, P, ''), .6) }[m];
+      return K.g(x, y, K.dans('b' + m + n1(x) + n1(y), `<circle r="${36}"/>`, K.ro(0, 0, 36, nb ? '#fff' : { raies: '#ff4f9e', pois: '#17a7b5', etoile: '#8a3fd1', damier: '#2a0f45', eclair: '#f0701f', coeur: '#e02f6b' }[m], '') + corps + S('M-30 -22Q-14 -40 8 -34Q-14 -26 -22 -8Z', '#ffffff', 'opacity=".5"')) + K.ro(0, 0, 36, 'none', K.o(4 / k)), k); };
+    // ── L'enseigne : STRIKE ! au néon, la boule qui arrive et les quilles qui volent. ──
+    s += (nb ? '' : K.decor(K.t(392, 155, 'STRIKE !', 134, { F: 'monoton', f: '#1b0733', a: 'middle' }))) + K.avec(K.fx.lueur(9, '#ff2f8d'), K.t(386, 147, 'STRIKE !', 134, { F: 'monoton', f: nb ? '#111' : '#ffd3e6' }));
+    s += neon('M70 236H560q24 0 34 -16l8 -14', '#33cfd0') + K.g(866, 170, K.g(-6, 7, S(eclat(132, 80, 11), '#1b0733', 'opacity=".6"')) + F(eclat(132, 80, 11), OR, '#e6e6e6') + F(eclat(96, 60, 11), '#ffe07a', '#ffffff'), 1, 8);
+    s += K.g(790, 220, quille(), .92, -48) + K.g(956, 146, quille(), .92, 38) + K.g(866, 128, quille(), .8, -8) + K.ro(868, 188, 58, nb ? '#fff' : '#8a3fd1', K.o(5)) + S('M824 160Q846 128 880 140Q848 152 838 180Z', '#ffffff', 'opacity=".5"') + K.ro(868, 190, 38, nb ? '#fff' : CR, K.o(4)) + K.t(868, 192, K.n, 52, { F: G });
+    s += K.points(640, 238, { pas: 38, signe: (x, y, p) => K.g(x, y + 17, K.p('M-7 0C-9 -7 -12 -13 -11 -20C-10 -28 -4 -31 -4 -37C-8 -42 -7 -53 0 -53C7 -53 8 -42 4 -37C4 -31 10 -28 11 -20C12 -13 9 -7 7 0Z', p ? (nb ? '#111' : CR) : 'none', K.o(3, '', nb ? '#111' : CR)), .92) });
+    // ── La carte de la consigne, et le numéro de la page. ──
+    s += F('M66 262H610Q634 262 634 286V436Q634 460 610 460H66Q44 460 44 438V284Q44 262 66 262Z', CR) + S('M46 438V284Q46 264 66 264H72V458H66Q46 458 46 438Z', RO) + K.consigne(88, 264, 542, 194, { z: 42, lh: 1.08, w: 500, v: 'center' });
+    // La piste : la fosse noire, les quilles, le bois qui vient vers nous, les flèches. trous : l'exemple montre en pointillé celles qui sont tombées.
+    const piste = (x, y, L_, nom, trous = 0) => K.g(x, y, S('M-142 -90Q-142 -112 -122 -112H132Q152 -112 152 -92V120L168 172H-146Z', '#1b0733', 'opacity=".6"') + Q(-142, -118, 284, 244, nb ? '#fff' : '#1b0733', 18) + K.dans('fo' + nom, '<path d="M-139 -98Q-139 -115 -122 -115H122Q139 -115 139 -98V121H-139Z"/>', (nb ? K.r(-140, -116, 280, 116, K.hachures('fosse', '#b9b9b9', { pas: 10, e: 1.6 }), 0, '') : K.r(-140, -116, 280, 240, K.degrade('fosse', [[0, '#12041f'], [1, '#4b1a78']]), 0, '')) + K.r(-140, 0, 280, 130, nb ? '#fff' : '#f9d398', 0, '') + (nb ? K.li(-140, 0, 140, 0, 3) : K.suite(9, i => K.p(`M${-128 + i * 32} 0L${-140 + i * 35} 126`, 'none', K.o(2, '', '#e0a862'))).join('')))
+      + F('M-142 116H142L157 164H-157Z', BO) + [-88, -44, 0, 44, 88].map(a => K.p(`M${a * 1.05 - 10} 150L${a} 130L${a * 1.05 + 10} 150Z`, nb ? '#fff' : '#b9672b', nb ? K.o(2.6) : '')).join('')
+      + PLACES.map(([a, b], i) => L_.includes(i) ? K.g(a, b + 12, SV(0, 1, 23, 7, '#a86a2e', 'opacity=".55"') + quille()) : trous ? K.g(a, b + 12, K.p('M-15 0C-20 -14 -26 -30 -25 -46C-24 -64 -11 -70 -10 -84C-9 -92 -15 -96 -15 -106C-15 -117 -8 -123 0 -123C8 -123 15 -117 15 -106C15 -96 9 -92 10 -84C11 -70 24 -64 25 -46C26 -30 20 -14 15 0Q0 5 -15 0Z', nb ? '#ffffff' : '#7a4aa8', K.o(5, 'stroke-dasharray="7 9"', nb ? '#111' : '#7ff0ee'))) : '').join(''));
+    s += K.g(744, 356, piste(0, 0, EXEMPLE, 'ex', 1), .62) + K.t(914, 362, '2', 92, { F: G, f: nb ? '#111' : '#8ff3f0' }) + K.t(914, 428, 'tombées', 36, { f: nb ? '#111' : CR, w: 600 });
+    // ── Les six pistes, chacune avec sa boule. ──
+    const X = [205, 525, 845], Y = [600, 894];
+    s += PISTES.map((L_, i) => piste(X[i % 3], Y[i > 2 ? 1 : 0], L_, 'p' + i) + boule(X[i % 3] - 116, Y[i > 2 ? 1 : 0] + 138, 38, BOULES[i])).join('');
+    s += PISTES.map((L_, i) => K.corr(K.ro(X[i % 3] + 112, Y[i > 2 ? 1 : 0] + 130, 34, '#fff', K.o(5, '', K.ROUGE)) + K.t(X[i % 3] + 112, Y[i > 2 ? 1 : 0] + 132, 10 - L_.length, 48, { F: G, f: K.ROUGE }))).join('');
+    // ── Le tableau des scores. ──
+    const TY = 1092, w = 100;
+    s += (nb ? '' : K.avec(K.fx.lueur(8, '#ff2f8d'), K.r(64, TY - 8, 922, 142, 'none', 20, K.o(6, '', '#ffa3cb')))) + Q(70, TY - 2, 910, 130, CR, 15) + S(`M72 ${TY + 58}V${TY + 14}Q72 ${TY} 86 ${TY}H964Q978 ${TY} 978 ${TY + 14}V${TY + 58}Z`, '#3bd3d3') + K.li(70, TY + 59, 980, TY + 59, 4) + K.suite(8, i => K.li(171 + i * 101.2, TY - 2, 171 + i * 101.2, TY + 128, 3)).join('');
+    s += Object.entries(TABLEAU).map(([n, l], i) => K.t(121 + i * 101.2, TY + 29, n, 46, { F: G }) + K.t(121 + i * 101.2, TY + 94, l, 54, { w: 700 })).join('') + PISTES.map(L_ => 9 - L_.length).map(i => K.corr(K.ro(121 + i * 101.2, TY + 94, 31, 'none', K.o(6, '', K.ROUGE)))).join('');
+    // ── Le retour des boules : chacune sur sa case. ──
+    s += (nb ? K.li(-30, 1286, 1080, 1286, 3.4) : K.r(-30, 1280, 1110, 14, '#ff8fc0', 0, '') + K.r(-30, 1294, 1110, 330, '#1f0a38', 0, '')) + BOULES.map((m, i) => boule(161 + i * 145.6, 1280, 40, m)).join('');
+    return s + K.cases(1336, { cote: 112, jeu: 33.6, F: 'righteous', fond: nb ? '#fff' : CR, rx: 14 }) + K.pied({ z: 20, w: 500, f: nb ? '#111' : CR }); },
+  etapes: ['On compte les quilles debout, puis on complète à 10. Première piste : 7 debout, donc 3 tombées, et 3 donne O.', 'Et le mot ? C’est là qu’elle tombe, la boule, quand on la lâche trop tôt. Aïe !'] };
