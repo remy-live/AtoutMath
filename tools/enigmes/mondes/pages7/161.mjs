@@ -3,7 +3,7 @@
 // Les girafes sont dessinées à leur taille, toutes à la même échelle (32 pour un mètre). Unicité : verifier() range chaque série et cherche le seul ticket qui porte sa médiane.
 import { RIEN, crayon, dit, etoile, exige, lire, lit, mediane, note, pastille, rangee, signes, suite, titre } from '../outils-7-17.mjs';
 const PHOTOS = [['4,6', '3,9', '5,2', '4,1', '2,8'], ['4,2', '4,9', '2,9', '3,4'], ['4,8', '3,3', '2,5', '5,0', '3,6'], ['4,3', '5,4', '3,7', '5,1', '3,0', '4,7'], ['5,3', '4,8', '3,1', '5,5', '4,4']];
-const TICKETS = [['2,5', 'I'], ['3,1', 'F'], ['3,6', 'B'], ['3,8', 'A'], ['3,9', 'N'], ['4,1', 'C'], ['4,2', 'O'], ['4,4', 'U'], ['4,5', 'L'], ['4,7', 'G'], ['4,8', 'E'], ['5,2', 'D']], EX = ['2', '3', '4', '7'], M = 32;
+const TICKETS = [['2,5', 'F'], ['3,1', 'R'], ['3,6', 'B'], ['3,8', 'A'], ['3,9', 'G'], ['4,1', 'C'], ['4,2', 'D'], ['4,4', 'H'], ['4,5', 'L'], ['4,7', 'U'], ['4,8', 'E'], ['5,2', 'I']], EX = ['2', '3', '4', '7'], M = 32;
 export default { nom: 'Ne bougeons plus !', reponse: 'CABLE', dur: 1, maths: ['médiane d’une série : ranger d’abord, effectif impair ou pair'], mecanisme: 'ranger, puis prendre le milieu', monde: 'une planche de photos de famille, des girafes qui ne tiennent pas en place et un hérisson photographe', source: '4e, chapitre 17',
   police: 'overpass', polices: ['bowlby-one'], C: { encre: '#2b1a2e', ciel: '#ffb45e', soleil: '#ffd98a', terre: '#c9482f', film: '#34233b', creme: '#fff7e6', jaune: '#ffcf57', tache: '#b0562a', bleu: '#8fd6d2', rose: '#ffc2a8', vert: '#cfe08a', corr: '#c4003a' },
   NB: { ciel: '#ffffff', soleil: '#ffffff', terre: '#ffffff', film: '#ffffff', creme: '#ffffff', jaune: '#ffffff', tache: '#cfcfcf', bleu: '#ffffff', rose: '#ffffff', vert: '#ffffff' },
@@ -13,7 +13,7 @@ export default { nom: 'Ne bougeons plus !', reponse: 'CABLE', dur: 1, maths: ['m
   marque: (K, i) => pastille(K, 0, 0, i + 1, 27, { f: K.c('jaune'), z: 38 }),
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, cr = crayon(K, 3.4), { A, F, Fr, Fv, Fq, T, D, O, C } = cr;
     let s = K.fond(c('ciel')) + C(K.ro(870, 250, 250, c('soleil'), RIEN) + K.ro(870, 250, 175, '#ffe9b5', RIEN));
-    s += titre(K, 66, 98, 'Ne bougeons plus !', 57, { F: 'bowlby-one', a: 'start', f: c('creme'), bord: E, be: 17, ombre: c('terre'), dx: 6, dy: 8 });
+    s += titre(K, 66, 98, 'Ne bougeons plus !', 54, { F: 'bowlby-one', a: 'start', f: c('creme'), bord: E, be: 17, ombre: c('terre'), dx: 6, dy: 8 });
     s += K.consigne(66, 152, 650, 212, { z: 42, w: 600, lh: 1.17, v: 'center' });
     // ── La pellicule, ses perforations, six vues. ──
     s += Fq(-40, 376, 1130, 760, c('film'), 0) + [392, 1096].map(y => suite(17, i => Fq(14 + i * 63, y, 34, 24, '#ffe2ae', 6, '#ffffff', 2.4)).join('')).join('');
@@ -30,13 +30,13 @@ export default { nom: 'Ne bougeons plus !', reponse: 'CABLE', dur: 1, maths: ['m
     s += K.g(888, 376, photographe(), .94);
     return s + K.pied({ w: 600, z: 20, f: nb ? '#111' : '#ffffff' });
     /** Une vue : son numéro, ses girafes à l'échelle sur le sol, et leurs tailles dessous. */
-    function vue(p, i, x, y) { const sol = y + 158, n = p.length, pas = (W0 - 38) / n, T0 = rangee(p), mid = n % 2 ? [T0[(n - 1) / 2]] : [T0[n / 2 - 1], T0[n / 2]];
+    function vue(p, i, x, y) { const sol = y + 158, n = p.length, pas = (W0 - 54) / n, T0 = rangee(p), mid = n % 2 ? [T0[(n - 1) / 2]] : [T0[n / 2 - 1], T0[n / 2]];
       let g = Fq(x, y, W0, H0, c('creme'), 6), d = K.r(x + 8, y + 8, W0 - 16, 150, nb ? '#ffffff' : c(['bleu', 'rose', 'vert', 'bleu', 'rose'][i]), 0, RIEN) + C(K.ov(x + W0 / 2, sol + 14, W0 * .62, 30, '#ffffff', `${RIEN} opacity=".55"`));
-      d += p.map((t, k) => girafe(x + 28 + pas * (k + .5), sol + 34, lire(t) / 1000 * M, i * 7 + k * 3, k)).join('');
+      d += p.map((t, k) => girafe(x + 44 + pas * (k + .5), sol + 34, lire(t) / 1000 * M, i * 7 + k * 3, k)).join('');
       g += K.dans('v' + i, `<rect x="${x + 8}" y="${y + 8}" width="${W0 - 16}" height="150"/>`, d) + K.r(x + 8, y + 8, W0 - 16, 150, 'none', 0, K.o(3.4));
-      g += p.map((t, k) => { const X = x + 28 + pas * (k + .5); return K.t(X, y + 186, t, 40, { w: 700 }) + (mid.includes(t) ? K.corr(K.r(X - 34, y + 163, 68, 44, 'none', 12, K.o(5.5, '', K.ROUGE))) : ''); }).join('');
-      if (n % 2 === 0) g += note(K, x + 28 + pas * (p.indexOf(T0[0]) + .5), y + 44, dit(mediane(p)), 46);
-      return g + pastille(K, x + 22, y + 20, i + 1, 27, { f: c('jaune'), z: 38 }); }
+      g += p.map((t, k) => { const X = x + 44 + pas * (k + .5); return K.t(X, y + 186, t, 40, { w: 700 }) + (mid.includes(t) ? K.corr(K.r(X - 33, y + 163, 66, 44, 'none', 12, K.o(5.5, '', K.ROUGE))) : ''); }).join('');
+      if (n % 2 === 0) g += note(K, x + 44 + pas * (p.indexOf(T0[0]) + .5), y + 44, dit(mediane(p)), 46);
+      return g + pastille(K, x + 17, y + 16, i + 1, 27, { f: c('jaune'), z: 38 }); }
     /** L'exemple : un effectif pair, deux de chaque côté. */
     function exemple(x, y) { return F(`M${x} ${y}h${W0}v${H0 - 34}l-34 34h${34 - W0}z`, c('jaune')) + F(`M${x + W0} ${y + H0 - 34}h-34v34z`, c('creme')) + K.t(x + 24, y + 40, 'Exemple', 40, { w: 800, a: 'start' }) + [0, 1, 2, 3].map(k => K.t(x + [70, 150, 296, 376][k], y + 100, EX[k], 54, { w: 700 })).join('') + K.t(x + 110, y + 100, ';', 50) + K.t(x + 336, y + 100, ';', 50) + D(`M${x + 223} ${y + 62}v76`, 5, c('terre'), '#111111', 'stroke-dasharray="10 9"') + K.t(x + 24, y + 172, 'médiane', 38, { w: 700, a: 'start' }) + Fq(x + 184, y + 142, 78, 56, '#ffffff', 12) + K.t(x + 223, y + 172, dit(mediane(EX)), 44, { w: 800 }); }
     /** Une girafe de face : les sabots en (x, y) sous le cadre, h de haut jusqu'au bout des cornes. Sa mine et ses taches changent ; sa taille est vraie. */
@@ -60,5 +60,5 @@ export default { nom: 'Ne bougeons plus !', reponse: 'CABLE', dur: 1, maths: ['m
       // L'appareil devant l'autre œil, son flash, les deux pattes.
       g += Fq(-86, -236, 78, 52, c('film'), 7, '#dddddd') + Fq(-70, -248, 30, 14, c('film'), 3, '#dddddd') + Fr(-52, -209, 20, c('bleu')) + Fr(-52, -209, 10, '#ffffff', '#ffffff', 3) + Fr(-20, -224, 5, c('jaune'), '#ffffff', 2.4);
       g += T('M-8 -160Q-30 -156 -34 -178', 15, bei) + T('M36 -164Q20 -146 -8 -176', 15, bei) + D('M-40 -128h-16M14 -124h-18', 6, bei, '#ffffff');
-      g += F(etoile(-128, -238, 40, 9, .45, -80), nb ? '#ffffff' : '#fffbe0') + D('M-26 -122Q-34 -130 -46 -122M30 -122Q20 -132 6 -122', 4); return g; } },
+      g += F(etoile(-122, -232, 33, 9, .45, -80), nb ? '#ffffff' : '#fffbe0') + D('M-26 -122Q-34 -130 -46 -122M30 -122Q20 -132 6 -122', 4); return g; } },
   etapes: ['Photo 1 : 2,8 ; 3,9 ; 4,1 ; 4,6 ; 5,2. Au milieu, 4,1 (C). Photo 2 : 2,9 ; 3,4 ; 4,2 ; 4,9. Deux au milieu, donc (3,4 + 4,2) : 2 = 3,8 (A). Photo 3 : 2,5 ; 3,3 ; 3,6 ; 4,8 ; 5,0. Au milieu, 3,6 (B). Photo 4 : 3,0 ; 3,7 ; 4,3 ; 4,7 ; 5,1 ; 5,4. Au milieu, (4,3 + 4,7) : 2 = 4,5 (L). Photo 5 : 3,1 ; 4,4 ; 4,8 ; 5,3 ; 5,5. Au milieu, 4,8 (E).', 'Le mot : CÂBLE.'] };

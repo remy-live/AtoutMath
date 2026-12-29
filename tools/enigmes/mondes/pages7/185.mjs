@@ -1,9 +1,9 @@
 // SMASH SAUTERELLE — la hauteur d'un ballon en fonction du temps : deux coups, deux arcs de parabole tracés par le calcul (10 − (t − 3)² puis 5 − (t − 8)²), qui passent par les croisements du quadrillage.
 // Les pièges : répondre un temps quand on demande une hauteur (3 pour 10), donner la fin d'un intervalle pour sa durée (5 s pour 4 s), prendre le 2e sommet au 1er. Chaque erreur est sur un ballon.
 // Unicité : verifier() mesure la courbe tous les centièmes de seconde. L'ordre des questions évite que quatre ballons voisins épellent la fin du mot. 648 suites d'erreurs passées au dictionnaire : aucun autre mot.
-import { RIEN, cerne, crayon, exige, note, ombre, part, pastille, repere, seul, signes, suite, titre, trace } from '../outils-7-19.mjs';
+import { RIEN, cerne, crayon, exige, note, part, repere, seul, signes, suite, titre, trace } from '../outils-7-19.mjs';
 const h = (t) => t <= 6 ? 10 - (t - 3) ** 2 : 5 - (t - 8) ** 2, T = suite(1001, i => i / 100);
-const BALLONS = [...'ARVNROEUTCP'];
+const BALLONS = [...'IRBNROETGUP'];
 const max = (a, b) => { const L = T.filter(t => t >= a && t <= b), M = Math.max(...L.map(h)), Q = L.filter(t => h(t) === M); exige(Q.length === 1, 'un seul sommet'); return [Q[0], M]; };
 const QUESTIONS = [['Hauteur maximale, en m ?', () => max(0, 10)[1]], ['À quelle seconde a lieu le 2e coup ?', () => seul(T.filter(t => t > 0 && t < 10), t => h(t) < h(t - .01) && h(t) < h(t + .01), 'creux')], ['Combien de secondes à plus de 6 m ?', () => { const L = T.filter(t => h(t) > 6 + 1e-9); return Math.round((L.at(-1) - L[0]) * 100 + 2) / 100; }], ['Hauteur du ballon au 1er coup, en m ?', () => h(0)], ['Après le 2e coup, hauteur maximale, en m ?', () => max(6, 10)[1]], ['À quelle seconde le ballon est-il au plus haut ?', () => max(0, 10)[0]]];
 export default { nom: 'Smash sauterelle', reponse: 'PERRON', dur: 2, maths: ['lire un graphique : maximum, moment où il est atteint, durée au-dessus d’une valeur'], mecanisme: 'maximum, durée, moment : six lectures', monde: 'un match de volley-ball dans les herbes, au couchant, et une sauterelle qui saute beaucoup trop haut', source: '4e, chapitre 19',
@@ -11,10 +11,10 @@ export default { nom: 'Smash sauterelle', reponse: 'PERRON', dur: 2, maths: ['li
   consigne: 'Voici la hauteur du ballon en fonction du temps. Réponds aux six questions : chaque réponse est sur un ballon. Écris sa lettre.', pouce: 'On te demande une hauteur ou un temps ? Une durée, c’est la fin moins le début.',
   verifier: () => QUESTIONS.map(([q, f]) => { const v = f(); exige(Math.abs(v - Math.round(v)) < 1e-9 && v >= 0 && v <= 10, q + ' ' + v); return BALLONS[Math.round(v)]; }).join(''),
   feuille(K) { const c = K.c, nb = K.nb, E = K.encre, BF = 'bagel-fat-one', { F, Fr, Fv, Fq, A, D, C, O, T: Tb, oeil } = crayon(K, 4.6); let s = K.fond(c('ciel')) + C(K.ro(850, 330, 330, c('ciel2'), RIEN) + K.ro(850, 330, 200, c('soleil'), RIEN));
-    s += K.g(858, 236, sauterelle());
-    s += titre(K, 70, 98, 'Smash', 80, { F: BF, a: 'start', f: c('violet'), bord: '#ffffff', be: 15, ombre: E }) + titre(K, 70, 168, 'sauterelle', 76, { F: BF, a: 'start', f: c('vert3'), bord: '#ffffff', be: 15, ombre: E });
-    s += K.g(562, 150, ballon(54)) + K.ro(562, 150, 42, '#ffffff', K.o(4)) + K.t(562, 152, K.n, 40, { w: 700 }) + signes(K, 366, 96, 52, p => p ? K.g(0, 0, ballon(20)) : Fr(0, 0, 20, '#ffffff', '#ffffff', 4));
-    s += K.consigne(66, 214, 620, 236, { z: 42, w: 500, lh: 1.1 });
+    s += K.g(846, 262, sauterelle());
+    s += titre(K, 70, 95, 'Smash', 74, { F: BF, a: 'start', f: c('violet'), bord: '#ffffff', be: 15, ombre: E }) + titre(K, 70, 159, 'sauterelle', 70, { F: BF, a: 'start', f: c('vert3'), bord: '#ffffff', be: 15, ombre: E });
+    s += K.g(556, 134, ballon(54)) + K.ro(556, 134, 42, '#ffffff', K.o(4)) + K.t(556, 136, K.n, 40, { w: 700 }) + signes(K, 346, 92, 52, p => p ? K.g(0, 0, ballon(20)) : Fr(0, 0, 20, '#ffffff', '#ffffff', 4));
+    s += K.consigne(66, 214, 590, 236, { z: 42, w: 500, lh: 1.1 });
     // ── Le filet devenu tableau d'affichage : la courbe. ──
     s += F('M-40 1330V946Q240 922 525 940T1090 934V1700H-40Z', c('sable'), '#ffffff', 4.6);
     s += [20, 1006].map(x => Fq(x, 440, 24, 560, c('violet'), 8, '#dddddd', 5)).join('') + Fq(42, 450, 966, 506, c('papier'), 6, '#ffffff', 5) + A('M44 452H1006V470H44Z', c('violet2'), '#ffffff');
@@ -31,12 +31,14 @@ export default { nom: 'Smash sauterelle', reponse: 'PERRON', dur: 2, maths: ['li
     return s + K.pied({ w: 500, z: 20 });
     /** Un ballon à trois couleurs, tourné de a. */
     function ballon(r, a = 20) { return ['jaune', 'violet2', 'papier', 'jaune', 'bleu', 'papier'].map((f, i) => F(part(0, 0, r, a + i * 60, a + i * 60 + 60), c(f), ['#ffffff', '#cccccc', '#ffffff', '#ffffff', '#dddddd', '#ffffff'][i], 3)).join('') + K.ro(0, 0, r, 'none', K.o(4.4)); }
-    /** La championne : bandeau, genouillères, et des pattes arrière qui expliquent tout. */
-    function sauterelle() { const V = c('vert'), V2 = c('vert2'), V3 = c('vert3'); let g = '';
-      g += [-1, 1].map(q => Tb(`M${q * 30} 116L${q * 112} 4`, 30, V, '#dddddd') + Tb(`M${q * 116} -2L${q * 96} 158`, 13, V3, '#aaaaaa') + Tb(`M${q * 96} 158L${q * 126} 176`, 11, V3, '#aaaaaa') + Fr(q * 113, 2, 18, '#ffffff', '#ffffff', 4.6)).join('');
-      g += Tb('M-30 30Q-84 0 -72 -64', 14, V3, '#aaaaaa') + Tb('M30 30Q84 0 66 -66', 14, V3, '#aaaaaa') + [-1, 1].map(q => D(`M${q * 70 - q} -64L${q * 84} -84M${q * 70 - q} -64L${q * 68} -90M${q * 70 - q} -64L${q * 52} -82`, 7, c('vert3'), '#111')).join('');
-      g += F('M-36 16C-50 70 -44 142 0 146C44 142 50 70 36 16Z', c('violet2'), '#eeeeee', 5) + F('M-37 12H37C46 48 46 84 44 108H-44C-46 84 -46 48 -37 12Z', c('violet'), '#cccccc', 5) + D('M-37 34Q0 46 37 34', 6, c('jaune'), '#ffffff');
-      g += D('M-20 -88Q-40 -150 -92 -156M20 -88Q46 -148 98 -142', 5) + F('M-50 -52C-52 -98 52 -98 50 -52C48 -10 28 22 0 24C-28 22 -48 -10 -50 -52Z', V, '#dddddd', 5) + F('M-24 -8Q0 -18 24 -8Q18 18 0 18Q-18 18 -24 -8Z', V2, '#ffffff', 4) + D('M-13 2Q0 11 13 2', 4.4);
-      g += [-1, 1].map(q => K.ov(q * 36, -46, 21, 27, '#ffffff', K.o(4.6)) + K.ro(q * 32, -54, 11, E, RIEN) + K.ro(q * 32 + 4, -59, 3.6, '#ffffff', RIEN)).join('') + F('M-46 -76Q0 -96 46 -76L42 -60Q0 -78 -42 -60Z', c('jaune'), '#ffffff', 4.4);
-      return g + K.g(6, -152, ballon(50, 10)); } },
-  etapes: ['1. Le sommet de la courbe est à 10 m (P). 2. Elle repart vers le haut à 6 s (E). 3. Le ballon passe 6 m à 1 s, puis redescend à 6 m à 5 s ; 5 − 1 = 4, il est au-dessus pendant 4 s (R).', '4. À 0 s, la courbe part de 1 m (R). 5. Le deuxième sommet est à 5 m (O). 6. Le premier sommet est atteint à 3 s (N). Le mot est PERRON. « Combien de mètres ? » se lit à gauche, « combien de secondes ? » se lit en bas.'] };
+    /** La championne, de profil, en plein saut : la tête en haut à gauche, les pattes arrière encore tendues par la détente. */
+    function sauterelle() { const V = c('vert'), V2 = c('vert2'), V3 = c('vert3'), J = c('violet'); let g = '';
+      g += Tb('M30 -8L104 -62L176 34', 14, V3, '#aaaaaa') + F('M8 6C20 -26 74 -76 112 -72Q122 -58 108 -44C80 -10 40 20 16 22Z', V3, '#aaaaaa', 5) + Tb('M176 34L206 38', 10, V3, '#aaaaaa');
+      g += Tb('M-34 22Q-60 62 -96 56', 12, V3, '#aaaaaa') + F('M20 -26C70 -40 130 -20 168 8C140 26 70 34 18 26Z', V, '#dddddd', 5) + D('M66 -28Q60 0 66 28M100 -22Q94 0 100 25M132 -11Q128 6 132 18', 4.4) + F('M-6 -34C50 -66 130 -46 186 -6C130 -2 60 -6 -2 -12Z', V2, '#ffffff', 4.6) + D('M20 -30Q90 -40 150 -14', 3.4, V3, '#999999');
+      g += F('M-66 -30Q-22 -44 26 -30Q34 0 24 30Q-20 42 -62 28Q-76 0 -66 -30Z', J, '#cccccc', 5) + D('M-30 -37Q-40 0 -28 35', 8, c('jaune'), '#ffffff');
+      g += Tb('M6 18L76 96L188 122', 16, V, '#dddddd') + F('M-14 12C10 -4 66 48 90 90Q90 106 74 106C40 92 -8 58 -14 12Z', V, '#dddddd', 5) + Fr(80, 98, 15, '#ffffff', '#ffffff', 4.6) + Tb('M188 122L216 116', 11, V, '#dddddd');
+      g += D('M-96 -48C-90 -120 -20 -148 60 -120M-108 -46C-116 -112 -60 -166 14 -166', 5) + F('M-70 -34C-88 -70 -132 -62 -140 -20C-146 16 -140 44 -122 52C-96 54 -72 30 -66 6Z', V, '#dddddd', 5) + F('M-138 18Q-120 20 -112 34Q-114 48 -124 52C-138 46 -142 34 -138 18Z', V2, '#ffffff', 4) + D('M-128 38L-114 34', 4);
+      g += K.ov(-108, -22, 21, 26, '#ffffff', K.o(4.6)) + K.ro(-116, -28, 11, E, RIEN) + K.ro(-112, -33, 3.6, '#ffffff', RIEN) + F('M-78 -54L-62 -34Q-92 -48 -136 -36L-138 -54Q-104 -68 -78 -54Z', c('jaune'), '#ffffff', 4.4) + D('M-66 -36L-40 -50M-66 -34L-44 -30', 6, c('jaune'), '#111');
+      g += Tb('M-52 16Q-160 66 -170 -40', 14, V, '#dddddd') + D('M-170 -44L-190 -62M-170 -44L-170 -70M-170 -44L-150 -60', 7, V, '#111');
+      return `<g transform="rotate(24)">${g}</g>` + K.g(-142, -172, ballon(50, 10)); } },
+  etapes: ['1 : la courbe monte jusqu’à 10 m (P). 2 : au 2e coup, elle repart vers le haut, à 6 s (E). 3 : le ballon est à plus de 6 m de 1 s à 5 s, donc pendant 5 − 1 = 4 s (R).', '4 : à 0 s, la courbe part de 1 m (R). 5 : le deuxième sommet est à 5 m (O). 6 : le point le plus haut est atteint à 3 s (N). Le mot est PERRON. Une hauteur se lit à gauche, un temps se lit en bas.'] };

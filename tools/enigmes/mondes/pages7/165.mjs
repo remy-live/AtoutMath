@@ -1,23 +1,23 @@
-// QUEL ARCHER CHOISIR ? — cinq elfes, quatre flèches chacun. La moyenne donne la ligne, l'étendue la colonne : une lettre. Puis on choisit : la meilleure moyenne (trois elfes ont 7), et à égalité la plus petite étendue. Le choisi est le n° 1.
-// Les pièges : prendre l'étendue pour le meilleur tir (la colonne 8 pour l'elfe 1), choisir l'elfe 3, aussi régulier mais moins bon (moyenne 5), ou choisir l'elfe 2 et ses deux « dix ». Aucun mélange de ces erreurs ne fait un mot.
+// QUELLE ARCHÈRE CHOISIR ? — cinq autruches, quatre flèches chacune. La moyenne donne la ligne, l'étendue la colonne : une lettre. Puis on choisit : la meilleure moyenne (trois ont 7), et à égalité la plus petite étendue. La choisie est la n° 5, et sa lettre va dans la PREMIÈRE case : placée à la fin, le mot se complétait sans choisir.
+// Les pièges : prendre l'étendue pour le meilleur tir (la colonne 8 pour la n° 5), choisir la n° 2, aussi régulière mais moins bonne (moyenne 5), ou la n° 1 et ses deux « dix ». Aucun mélange de ces erreurs ne fait un mot.
 // Chaque impact est posé par le code au milieu de sa couronne. Unicité : verifier() relit les points SUR le dessin (la distance au centre), calcule, et exige un seul élu.
-import { RIEN, crayon, dit, etendue, etoile, exige, moyenne, note, pastille, seul, signes, suite, titre, vers } from '../outils-7-17.mjs';
-const U = 22, TIRS = [[8, 6, 8, 6], [10, 2, 10, 6], [4, 6, 4, 6], [10, 4, 8, 6], [6, 8, 4, 6]], DIRS = [[35, 150, 215, 305], [200, 330, 20, 118], [60, 330, 190, 145], [300, 35, 130, 215], [20, 290, 110, 205]];
-/** Les quatre impacts d'un elfe, autour de (0, 0) : le milieu de la couronne qui vaut p points. */
+import { RIEN, boules, crayon, dit, etendue, etoile, exige, moyenne, note, pastille, seul, signes, suite, titre, vers } from '../outils-7-17.mjs';
+const U = 22, TIRS = [[10, 2, 10, 6], [4, 6, 4, 6], [10, 4, 8, 6], [6, 8, 4, 6], [8, 6, 8, 6]], DIRS = [[200, 330, 20, 118], [60, 330, 190, 145], [300, 35, 130, 215], [20, 290, 110, 205], [35, 150, 215, 305]];
+/** Les quatre impacts d'une autruche, autour de (0, 0) : le milieu de la couronne qui vaut p points. */
 const impacts = (i) => TIRS[i].map((p, k) => vers([0, 0], DIRS[i][k], p === 10 ? 11 : U * (5 - p / 2 + .5))), points = ([x, y]) => 10 - 2 * Math.floor(Math.hypot(x, y) / U);
-const MO = [5, 6, 7], ET = [2, 4, 6, 8], GRILLE = ['DAOS', 'UVCT', 'EPIN'];
+const MO = [5, 6, 7], ET = [2, 4, 6, 8], GRILLE = ['DMRG', 'BVAL', 'EOIN'];
 const LUS = TIRS.map((_, i) => impacts(i).map(points)), M = LUS.map(L => moyenne(L)), D4 = LUS.map(L => etendue(L)), lettre = (i) => GRILLE[MO.indexOf(M[i] / 1000)][ET.indexOf(D4[i] / 1000)];
-const ELU = (() => { const m = Math.max(...M), B = [0, 1, 2, 3, 4].filter(i => M[i] === m); return seul(B, i => D4[i] === Math.min(...B.map(j => D4[j])), 'élu'); })();
-export default { nom: 'Quel archer choisir ?', reponse: 'ENDIVE', dur: 2, maths: ['comparer des séries : même moyenne, étendues différentes'], mecanisme: 'croiser moyenne et étendue, puis choisir', monde: 'un tournoi d’elfes maladroits à la lisière d’un bois, la nuit, et une archère clouée à son arbre par le bonnet', source: '4e, chapitre 17',
+const ELU = (() => { const m = Math.max(...M), B = [0, 1, 2, 3, 4].filter(i => M[i] === m); return seul(B, i => D4[i] === Math.min(...B.map(j => D4[j])), 'choisie'); })();
+export default { nom: 'Quelle archère choisir ?', reponse: 'ENDIVE', dur: 2, maths: ['comparer des séries : même moyenne, étendues différentes'], mecanisme: 'croiser moyenne et étendue, puis choisir', monde: 'un tournoi d’autruches à l’arc, la nuit, et une championne qui tire les yeux fermés et cloue sa propre écharpe', source: '4e, chapitre 17',
   police: 'nunito', polices: ['uncial-antiqua'], C: { encre: '#10201f', nuit: '#14524d', nuit2: '#0f403d', mousse: '#2f8a63', or: '#f5bb45', rouge: '#dd5140', creme: '#fdf4de', ecorce: '#8f5d3e', ecorce2: '#6f452e', peau: '#f7cda6', corr: '#c4005a' },
   NB: { nuit: '#ffffff', nuit2: '#ffffff', mousse: '#ffffff', or: '#ffffff', rouge: '#c9c9c9', creme: '#ffffff', ecorce: '#ffffff', ecorce2: '#dddddd', peau: '#ffffff' },
-  consigne: 'Calcule la moyenne et l’étendue des quatre tirs de chaque elfe : le tableau donne sa lettre. En case 6, récris la lettre de l’archer choisi.',
-  pouce: 'À moyenne égale, lequel te surprendra le moins au prochain tir ?',
-  verifier: () => { TIRS.forEach((t, i) => exige(String(t) === String(LUS[i]), 'les impacts de l’elfe ' + (i + 1))); exige(M.filter(m => m === M[ELU]).length === 3, 'trois elfes à égalité'); return [0, 1, 2, 3, 4, ELU].map(lettre).join(''); },
-  marque: (K, i) => pastille(K, 0, 0, i + 1, 27, { f: K.c('or'), z: 38, w: 800 }),
+  consigne: 'Calcule la moyenne et l’étendue de chaque cible (la pointe noire compte) et lis sa lettre dans le tableau. La case étoile : l’archère choisie.',
+  pouce: 'À moyenne égale, laquelle te surprendra le moins au prochain tir ?',
+  verifier: () => { TIRS.forEach((t, i) => exige(String(t) === String(LUS[i]), 'les impacts de l’autruche ' + (i + 1))); exige(M.filter(m => m === M[ELU]).length === 3, 'trois autruches à égalité'); return [ELU, 0, 1, 2, 3, 4].map(lettre).join(''); },
+  marque: (K, i) => i ? pastille(K, 0, 0, i, 27, { f: K.c('or'), z: 38, w: 800 }) : K.p(etoile(0, 2, 29), K.c('or'), K.o(4)),
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, cr = crayon(K, 4), { A, F, Fr, Fv, Fq, T, D, O, C } = cr, clair = nb ? '#111111' : '#fdf4de';
-    let s = K.fond(c('nuit')) + C(suite(9, i => { const x = -20 + i * 136, h = 250 + (i * 97) % 170; return K.p(`M${x} 420L${x + 74} ${420 - h}L${x + 148} 420Z`, c('nuit2'), RIEN); }).join('') + [[668, 40], [716, 74], [768, 34], [890, 46], [836, 52]].map(([x, y], i) => K.p(etoile(x, y, 7 + i % 3 * 2, 4, .35), '#d8efe2', RIEN)).join(''));
-    s += titre(K, 66, 104, 'Quel archer', 84, { F: 'uncial-antiqua', a: 'start', f: c('or'), bord: E, be: 18 }) + titre(K, 66, 190, 'choisir ?', 84, { F: 'uncial-antiqua', a: 'start', f: c('or'), bord: E, be: 18 });
+    let s = K.fond(c('nuit')) + C(suite(9, i => { const x = -20 + i * 136, h = 250 + (i * 97) % 170; return K.p(`M${x} 420L${x + 74} ${420 - h}L${x + 148} 420Z`, c('nuit2'), RIEN); }).join('') + [[668, 40], [768, 34], [890, 46], [836, 52]].map(([x, y], i) => K.p(etoile(x, y, 7 + i % 3 * 2, 4, .35), '#d8efe2', RIEN)).join(''));
+    s += titre(K, 66, 104, 'Quelle archère', 80, { F: 'uncial-antiqua', a: 'start', f: c('or'), bord: E, be: 18 }) + titre(K, 66, 190, 'choisir ?', 80, { F: 'uncial-antiqua', a: 'start', f: c('or'), bord: E, be: 18 });
     s += K.g(560, 188, F('M-52 -40H52V6Q52 40 0 58Q-52 40 -52 6Z', c('rouge'), '#ffffff') + K.t(0, 2, K.n, 48, { w: 900, f: nb ? '#111' : '#ffffff' })) + signes(K, 650, 170, 42, (p) => D('M-10 26L8 -18', 4, clair) + F('M12 -28L-2 -14L14 -8Z', p ? c('or') : '#ffffff', p ? '#444444' : '#ffffff', 3));
     s += K.consigne(66, 244, 640, 252, { z: 42, w: 700, lh: 1.16, v: 'center', f: clair });
     s += archere();
@@ -30,22 +30,23 @@ export default { nom: 'Quel archer choisir ?', reponse: 'ENDIVE', dur: 2, maths:
     // ── Le tableau, la règle du choix. ──
     { const x0 = 66, y0 = 1062, wl = 206, w = 76, h = 50; s += Fq(x0, y0, wl + 4 * w, 4 * h - 4 + 4, c('creme'), 10); s += suite(3, j => D(`M${x0} ${y0 + h * (j + 1)}h${wl + 4 * w}`, 3)).join('') + suite(4, i => D(`M${x0 + wl + w * i} ${y0}v${h * 4}`, 3)).join('') + K.t(x0 + 103, y0 + 27, 'étendue', 36, { w: 700 }) + ET.map((e, i) => K.t(x0 + wl + w * (i + .5), y0 + 27, e, 38, { w: 800 })).join('') + MO.map((m, j) => K.t(x0 + 103, y0 + h * (j + 1) + 27, `moyenne ${m}`, 36, { w: 700 })).join('');
       s += MO.map((m, j) => ET.map((e, i) => { const l = GRILLE[j][i], X = x0 + wl + w * (i + .5), Y = y0 + h * (j + 1.5), bon = [0, 1, 2, 3, 4].some(k => M[k] === m * 1000 && D4[k] === e * 1000); return K.t(X, Y + 2, l, 42, { w: 900, f: nb ? '#111' : c('rouge') }) + (bon ? K.corr(K.ro(X, Y, 23, 'none', K.o(5, '', K.ROUGE))) : ''); }).join('')).join(''); }
-    s += Fq(594, 1062, 390, 200, c('or'), 14) + K.txt(612, 1066, 366, 192, '<b>L’archer choisi :</b> la meilleure moyenne.<br>À égalité, la plus petite étendue.', { z: 36, w: 700, lh: 1.18, v: 'center' });
+    s += Fq(594, 1062, 390, 200, c('or'), 14) + K.txt(612, 1066, 366, 192, '<b>L’archère choisie :</b><br>meilleure moyenne.<br>À égalité, la plus petite étendue.', { z: 36, w: 700, lh: 1.18, v: 'center' }) + K.p(etoile(944, 1218, 29), c('or'), K.o(4));
     s += A('M-40 1284H1090V1640H-40Z', c('nuit2'), '#ffffff') + D('M-40 1284H1090', 4);
     s += K.cases(1358, { cote: 112, jeu: 44, rx: 12, marque: 30, z: 84 });
     return s + K.pied({ w: 600, z: 21, f: clair });
     /** Une flèche plantée, vue de face : l'impact est la pointe noire, l'empennage part vers le bord de la cible, pour ne rien cacher. */
     function fleche(x, y, a) { return K.g(x, y, D('M0 0h22', 6.5, E) + D('M2 0h20', 2.6, '#ffffff', '#ffffff') + F('M17 -5h15l-4 5l4 5h-15z', nb ? '#ffffff' : '#bfe3ff', '#ffffff', 2.2) + K.ro(0, 0, 7.5, E, K.o(2.2, '', '#ffffff')), 1, a.toFixed(1)); }
-    /** L'arbre, et l'archère que sa propre flèche a clouée au tronc par le bonnet. */
-    function archere() { let g = F('M916 -40C908 120 920 260 896 500H1090V-40Z', c('ecorce')) + D('M960 -20C950 80 968 150 954 240M1004 40C996 160 1012 260 998 380M940 300C934 360 944 420 930 480M1030 200v170', 4, c('ecorce2'), '#999999') + Fv(976, 330, 16, 26, c('ecorce2'));
-      const p = c('peau');
-      // Les jambes, la tunique, les bras écartés (« oups »), l'arc.
-      g += D('M806 452V492M846 452V492', 22, E) + D('M806 452V492M846 452V492', 14, '#f3e3c3', '#ffffff') + F('M786 500q-2 -20 20 -20h14v20zM832 500v-20h14q22 0 20 20z', c('ecorce2')) + F('M786 356C772 400 768 430 766 464L788 452L806 468L826 452L846 468L864 452L886 464C884 430 880 400 866 356Z', '#5aa84f') + D('M776 422H876', 12, E) + D('M776 422H876', 6, c('or'), '#ffffff');
-      g += D('M744 262C700 300 700 380 740 420M744 262L752 340L740 420', 5, E) + T('M790 366Q756 374 750 344', 18, '#5aa84f') + Fr(750, 336, 13, p) + T('M862 366Q898 380 900 346', 18, '#5aa84f') + F('M888 342q-6 -22 2 -22q6 0 6 10q2 -14 8 -12q6 2 2 14q8 -6 11 0q2 6 -12 16z', p);
-      // La tête, les longues oreilles, les lunettes, la natte.
-      g += F('M780 296L728 276Q738 310 784 316ZM872 296L924 276Q914 310 868 316Z', p) + F('M776 300C774 256 796 240 826 240S878 256 876 300C876 340 852 358 826 358S776 340 776 300Z', p) + F('M774 300C770 262 792 236 826 236S882 262 878 300C868 286 862 276 856 266C836 276 800 280 790 272C786 282 780 290 774 300Z', '#e8963c', '#dddddd');
-      g += [-1, 1].map(m => Fr(826 + m * 21, 306, 17, '#ffffff') + K.ro(826 + m * 21 + 4, 304, 6.5, E, RIEN)).join('') + D('M824 306h4', 4) + D('M790 282q10 -8 22 -3M840 279q12 -5 22 3', 4) + D('M814 336q12 -8 24 0', 4) + C(K.ro(794, 328, 7, '#f0997c', RIEN) + K.ro(858, 328, 7, '#f0997c', RIEN)) + D('M824 318q4 4 7 0', 3);
-      // Le bonnet étiré jusqu'au tronc, la flèche qui le cloue.
-      g += F('M780 268C782 226 820 206 852 190L936 142Q950 146 944 162C912 206 890 236 872 268Q826 246 780 268Z', '#5aa84f') + F('M776 274Q826 246 876 274L880 256Q826 226 772 256Z', c('or')) + D('M858 236L870 216M830 222L850 196', 3.4);
-      g += D('M932 158L862 104', 9, E) + D('M932 158L862 104', 4, '#ffffff', '#ffffff') + F('M870 122L846 106L834 86L860 92L882 108Z', c('rouge')) + D('M846 96L870 112', 3); return g; } },
-  etapes: ['Elfe 1 : 28 : 4 = 7, étendue 8 − 6 = 2 (E). Elfe 2 : 28 : 4 = 7, étendue 10 − 2 = 8 (N). Elfe 3 : 20 : 4 = 5, étendue 6 − 4 = 2 (D). Elfe 4 : 28 : 4 = 7, étendue 10 − 4 = 6 (I). Elfe 5 : 24 : 4 = 6, étendue 8 − 4 = 4 (V).', 'Les elfes 1, 2 et 4 ont la meilleure moyenne. Le plus régulier des trois est l’elfe 1 : on récrit E. Le mot : ENDIVE.'] };
+    /** L'arbre, et l'autruche archère : elle tire les yeux fermés, et sa flèche a cloué sa propre écharpe au tronc. */
+    function archere() { let g = F('M916 -40C908 120 920 260 896 500H1090V-40Z', c('ecorce')) + D('M960 -20C950 80 968 150 954 240M1004 40C996 160 1012 260 998 380M944 330C938 380 944 430 932 480M1030 200v170', 4, c('ecorce2'), '#999999') + Fv(984, 330, 16, 26, c('ecorce2'));
+      const gris = '#d3dbe3', plume = '#b98a63', N = (d, f, h = '#ffffff') => K.p(d, 'none', K.o(8)) + K.p(d, nb ? h : f, RIEN);
+      // Les pattes, la queue blanche, le corps ébouriffé.
+      g += D('M786 420L780 456L790 492M826 420L834 456L826 492', 15, E) + D('M786 420L780 456L790 492M826 420L834 456L826 492', 8, gris, '#ffffff') + F('M796 498H762q-2 -10 12 -12h18q8 4 4 12zM832 498H798q-2 -10 12 -12h18q8 4 4 12z', gris);
+      g += N(boules([[874, 330, 20], [890, 352, 19], [882, 376, 18], [860, 350, 22]]), '#ffffff') + N(boules([[768, 372, 36], [800, 352, 42], [838, 356, 40], [856, 384, 32], [830, 404, 34], [792, 406, 36]]), plume, '#e2e2e2') + D('M846 372q14 2 20 14M834 398q14 0 22 8M800 412q10 6 20 4', 4, '#8c6242', '#999999');
+      // Le cou, l'écharpe tendue jusqu'à la flèche.
+      g += F('M758 366C750 320 764 290 770 252C774 232 772 220 772 208L806 208C806 230 806 244 802 262C796 296 798 324 806 352Z', gris) + F('M764 292L804 296C840 288 880 262 916 246L922 272C884 296 846 318 802 324L760 318Z', c('rouge'), '#bdbdbd') + D('M836 294l8 20M862 281l9 20M888 268l10 20', 6, c('creme'), '#ffffff');
+      g += D('M872 186L926 264', 9, E) + D('M872 186L926 264', 4, '#ffffff', '#ffffff') + F('M880 198L864 194L848 170L866 172L872 154L890 182Z', '#bfe3ff');
+      // La tête : le bec, les yeux fermés très fort, trois cheveux, un bandeau.
+      g += F('M756 196C756 168 774 156 794 156S832 170 832 196S812 232 792 232S756 220 756 196Z', gris) + F('M770 196C748 194 726 200 718 212C730 224 756 224 772 216Z', c('or'), '#dddddd') + D('M722 212Q746 208 768 208', 3.4) + D('M772 188l16 6l-15 7M822 188l-14 6l13 7', 5) + D('M770 178L788 184M824 178L810 184', 5) + F('M758 180Q794 160 830 180L828 168Q794 146 762 168Z', c('rouge'), '#bdbdbd') + D('M784 152Q776 136 780 126M794 150Q794 132 800 122M804 152Q812 138 820 134', 5, gris, '#111111');
+      // L'arc, grand et clair, tenu par l'aile.
+      g += D('M756 250C704 290 704 400 756 440', 15, E) + D('M756 250C704 290 704 400 756 440', 8, '#ffcf87', '#ffffff') + D('M756 250V440', 3.4, clair) + F('M812 366C790 352 756 344 734 330Q722 332 724 344Q716 346 722 356Q718 364 730 366C752 380 786 392 806 390Z', '#ffffff'); return g; } },
+  etapes: ['Cible 1 : (10 + 10 + 6 + 2) : 4 = 7, étendue 10 − 2 = 8 (N). Cible 2 : (6 + 6 + 4 + 4) : 4 = 5, étendue 6 − 4 = 2 (D). Cible 3 : (10 + 8 + 6 + 4) : 4 = 7, étendue 10 − 4 = 6 (I). Cible 4 : (8 + 6 + 6 + 4) : 4 = 6, étendue 8 − 4 = 4 (V). Cible 5 : (8 + 8 + 6 + 6) : 4 = 7, étendue 8 − 6 = 2 (E).', 'Les archères 1, 3 et 5 ont la meilleure moyenne. La plus régulière des trois est la 5 : E dans la case étoile. Le mot : ENDIVE.'] };

@@ -1,9 +1,9 @@
 // LE MENTALISTE — « choisissez un nombre… » : on suit cinq tours avec la lettre x et l'on réduit. Le résultat, toujours le même calcul (ou toujours 2 !), est déjà écrit sur une carte.
 // Les pièges : ne multiplier (ou ne diviser) que le premier terme, 3(x + 2) = 3x + 2 ; chaque erreur a sa carte. Quand on enlève le nombre choisi, le résultat ne dépend plus de lui.
 // Unicité : verifier() déroule chaque tour pour x = −3, 0, 2, 5 et 7 : une seule carte donne partout le même nombre. Les 72 suites d'erreurs ont été passées au dictionnaire : aucun autre mot.
-import { RIEN, crayon, exige, ex, formule, m, memes, note, ombre, pastille, seul, signes, suite, titre, trace, vers } from '../outils-7-19.mjs';
-const TOURS = [['+ 2', '× 3', '− 6'], ['× 2', '+ 10', ': 2'], ['− 1', '× 4', '+ 4'], ['+ 4', '× 2', '− x'], ['× 3', '+ 6', ': 3', '− x']];
-const CARTES = [['x + 10', 'P'], ['4x', 'G'], ['2', 'E'], ['x + 4', 'H'], ['3x', 'O'], ['4x + 3', 'M'], ['x + 5', 'N'], ['6', 'V'], ['x + 8', 'L'], ['3x − 4', 'R']];
+import { crayon, ex, exige, formule, m, memes, mh, note, pastille, RIEN, seul, signes, suite, titre, trace, vers } from '../outils-7-19.mjs';
+const TOURS = [['+ 2', '× 3', '− 6'], ['× 3', '+ 6', ': 3', '− x'], ['× 2', '+ 10', ': 2'], ['− 1', '× 4', '+ 4'], ['+ 4', '× 2', '− x']];
+const CARTES = [['x + 10', 'B'], ['4x', 'L'], ['2', 'N'], ['x + 4', 'R'], ['3x', 'O'], ['4x + 3', 'M'], ['x + 5', 'G'], ['6', 'F'], ['x + 8', 'E'], ['3x − 4', 'I']];
 const pas = (v, o, x) => { const [s, n] = o.split(' '), k = n === 'x' ? x : +n; return s === '+' ? v + k : s === '−' ? v - k : s === '×' ? v * k : v / k; }, suit = (T, x) => T.reduce((v, o) => pas(v, o, x), x), juste = (T) => seul(CARTES, ([e]) => [-3, 0, 2, 5, 7].every(x => Math.abs(formule(e)(x) - suit(T, x)) < 1e-9), 'carte pour ' + T);
 export default { nom: 'Le mentaliste', reponse: 'ONGLE', dur: 2, maths: ['programme de calcul appliqué à x : distributivité, réduire une expression'], mecanisme: 'suivre un programme avec une lettre', monde: 'un numéro d’hypnose, une spirale qui tourne, et un lémurien à la montre de gousset', source: '4e, chapitre 19',
   police: 'poppins', polices: ['shrikhand'], C: { encre: '#1d1320', orange: '#ff7a33', orange2: '#ff9450', creme: '#fff3dc', prune: '#4a1f45', prune2: '#5d2b57', or: '#ffc93a', poil: '#b9b2c6', poil2: '#ffffff', tache: '#574c6b', iris: '#ffb11f', rouge: '#d93b4a', corr: '#c4123b' }, NB: { orange: '#ffffff', orange2: '#e4e4e4', creme: '#ffffff', prune: '#ffffff', prune2: '#ffffff', or: '#ffffff', poil: '#dddddd', poil2: '#ffffff', tache: '#888888', iris: '#ffffff', rouge: '#cccccc' },
@@ -19,10 +19,10 @@ export default { nom: 'Le mentaliste', reponse: 'ONGLE', dur: 2, maths: ['progra
     s += Fq(56, 164, 566, 326, c('creme'), 18, '#ffffff', 5) + K.consigne(76, 170, 540, 314, { z: 42, w: 500, lh: 1.14, v: 'center', css: 'letter-spacing:-1px;' }) + spirales;
     // ── La scène : cinq tours. ──
     s += Fq(-40, 508, 1130, 1200, c('prune'), 0, '#ffffff', 5) + C(suite(12, i => K.r(-20 + i * 92, 511, 40, 1200, c('prune2'), 0, RIEN)).join(''));
-    s += TOURS.map((T, i) => { const y = 528 + i * 120, my = y + 54; let g = Fq(56, y, 938, 108, c('creme'), 16, '#ffffff', 4.6) + pastille(K, 92, my, i + 1, 25, { f: c('or'), z: 36, w: 700 }) + ex(K, 152, my, 'x', 54, { w: 700 });
+    s += TOURS.map((T, i) => { const y = 528 + i * 120, my = y + 54; let g = Fq(56, y, 816, 108, c('creme'), 16, '#ffffff', 4.6) + pastille(K, 92, my, i + 1, 25, { f: c('or'), z: 36, w: 700 }) + ex(K, 152, my, 'x', 54, { w: 700 });
       g += T.map((o, k) => { const X = 230 + k * 128; return fleche(X - 56, my, 24) + K.r(X - 28, my - 34, 100, 68, '#ffffff', 12, K.o(4)) + ex(K, X + 22, my + 2, o, 44, { w: 600 }); }).join(''); const X = 230 + T.length * 128;
-      g += fleche(X - 54, my, 726 - X + 54) + K.r(732, my - 38, 142, 76, '#ffffff', 10, K.o(4, 'stroke-dasharray="11 9"')) + note(K, 803, my + 2, juste(T)[0], 46); return g; }).join('');
-    s += `<g class="cases">${TOURS.map((T, i) => { const y = 532 + i * 120; return K.r(884, y, 100, 100, '#ffffff', 12, K.o(5)) + K.corr(K.t(934, y + 52, K.P.reponse[i], 78, { w: 700, f: K.ROUGE })); }).join('')}</g>`;
+      g += fleche(X - 54, my, 708 - X + 54) + K.r(714, my - 38, 144, 76, '#ffffff', 10, K.o(4, 'stroke-dasharray="11 9"')) + note(K, 786, my + 2, juste(T)[0], 46); return g; }).join('');
+    s += `<g class="cases">${TOURS.map((T, i) => { const y = 530 + i * 120; return K.r(882, y, 104, 104, '#ffffff', 12, K.o(5)) + K.corr(K.t(934, y + 54, K.P.reponse[i], 78, { w: 700, f: K.ROUGE })); }).join('')}</g>`;
     // ── Dix prédictions. ──
     s += CARTES.map(([e, l], i) => { const x = 158 + (i % 5) * 183.5, y = 1146 + (i > 4) * 172, a = [-2, 1.5, -1, 2, -1.5, 1.5, -2, 2, -1, 1][i]; return K.g(x, y + 78, F('M-80 -66Q-80 -76 -70 -76H70Q80 -76 80 -66V66Q80 76 70 76H-70Q-80 76 -80 66Z', '#ffffff', '#ffffff', 4.6) + ex(K, 0, -38, e, 45, { w: 600 }) + pastille(K, 0, 32, l, 34, { f: c('or'), z: 50, w: 700, dy: 2 }), 1, a); }).join('');
     return s + K.pied({ w: 500, z: 20, f: nb ? '#111' : c('creme') });
@@ -36,4 +36,4 @@ export default { nom: 'Le mentaliste', reponse: 'ONGLE', dur: 2, maths: ['progra
       // La patte, la chaîne, la montre.
       g += Tb('M-116 266Q-196 200 -176 60', 30, E, '#bbbbbb') + D('M-172 34Q-160 90 -158 142', 7) + D('M-172 34Q-160 90 -158 142', 3, c('or'), '#ffffff') + F('M-198 58H-154V76H-198Z', W, '#ffffff', 4.4) + F('M-197 54C-206 20 -194 6 -176 6S-146 20 -154 54Z', P, '#dddddd', 4.6) + D('M-186 8V26M-172 7V26', 3.6) + Fq(-168, 138, 20, 14, c('or'), 4, '#ffffff', 4.4) + Fr(-158, 204, 54, c('or'), '#ffffff', 5) + K.ro(-158, 204, 43, '#ffffff', K.o(4)) + K.t(-158, 206, K.n, 42, { w: 700 });
       return g; } },
-  etapes: ['1. 3(x + 2) − 6 = 3x + 6 − 6 = 3x (O). 2. 2x + 10, puis la moitié de tout, c’est x + 5 (N). 3. 4(x − 1) + 4 = 4x − 4 + 4 = 4x (G). 4. 2(x + 4) − x = 2x + 8 − x = x + 8 (L).', '5. 3x + 6, puis le tiers de tout, c’est x + 2. On enlève le nombre choisi : il reste 2, toujours 2 (E). Le mot est ONGLE. Le piège : ne multiplier que x, et pas toute la parenthèse.'] };
+  etapes: ['1 : 3(x + 2) − 6 = 3x + 6 − 6 = 3x (O). 2 : 3x + 6, puis on divise tout par 3, c’est x + 2. On enlève le nombre choisi : il reste 2, toujours 2 (N).', '3 : 2x + 10, puis on divise tout par 2, c’est x + 5 (G). 4 : 4(x − 1) + 4 = 4x − 4 + 4 = 4x (L). 5 : 2(x + 4) − x = 2x + 8 − x = x + 8 (E). Le mot est ONGLE. Le piège : ne multiplier, ou ne diviser, que le premier terme, et pas tout.'].map(mh) };

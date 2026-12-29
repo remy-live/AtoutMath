@@ -14,7 +14,7 @@ export default { nom: 'Mettre ou ajouter ?', reponse: 'TRONC', dur: 1, maths: ['
   police: 'fredoka', polices: ['bagel-fat-one', 'overpass'], C: { encre: '#242038', mur: '#ffdc57', mur2: '#ffe683', tuyau: '#6fc6c1', tuyau2: '#4aa8a4', acier: '#5a5f86', tapis: '#363a5c', rouge: '#ef5b4c', rose: '#f79ab4', bleu: '#6fb1ec', vert: '#8fd07b', violet: '#ad8ce6', orange: '#f7934a', creme: '#fffaf0', corr: '#d1106a' },
   NB: { mur: '#ffffff', mur2: '#ffffff', tuyau: '#ffffff', tuyau2: '#d8d8d8', acier: '#d8d8d8', tapis: '#8a8a8a', rouge: '#ffffff', rose: '#ffffff', bleu: '#ffffff', vert: '#ffffff', violet: '#ffffff', orange: '#ffffff', creme: '#ffffff' },
   consigne: 'Chaque commande repart du modèle : 2 yeux, 3 pieds. Exécute ses deux blocs. Quelle peluche sort de l’usine ? Écris sa lettre.',
-  pouce: '« Mettre yeux à 3 » : 3 yeux en tout. « Ajouter 3 à yeux » : 3 yeux de plus.',
+  pouce: '« Mettre yeux à 3 », c’est 3 yeux en tout. « Ajouter 3 à yeux », c’est 3 de plus.',
   verifier: () => { exige(new Set(PELUCHES.map(p => p[0] + '-' + p[1])).size === 10, 'deux peluches pareilles'); return COMMANDES.map(P => PELUCHES[sort(P)][2]).join(''); },
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, T = 'bagel-fat-one', { F, Fr, Fv, Fq, C, D, T: Tb, oeil } = crayon(K, 4.4);
     let s = K.fond(c('mur'));
@@ -42,4 +42,4 @@ export default { nom: 'Mettre ou ajouter ?', reponse: 'TRONC', dur: 1, maths: ['
       g += D('M0 -178v14M-5 -174h10M-5 -167h10', 2.8) + (l ? Fr(0, -74, 28, '#ffffff') + K.t(0, -72, l, 42, { w: 700 }) : Fr(0, -74, 24, '#ffffff'));
       const R = { 1: 20, 2: 17, 3: 15, 4: 13.4, 5: 12.6 }[y], O = { 1: [[0, -138]], 2: [[-22, -138], [22, -138]], 3: [[-34, -136], [0, -143], [34, -136]], 4: [[-43, -132], [-15, -143], [15, -143], [43, -132]], 5: [[-31, -128], [0, -133], [31, -128], [-16, -157], [16, -157]] }[y];
       g += O.map(([a, b], i) => oeil(a, b, R, i % 2 ? .5 : -.3, .3)).join('') + D('M-14 -112Q0 -101 14 -112', 4) + F('M-7 -109h9v8h-9Z', '#ffffff', '#ffffff', 2.4); return g; } },
-  etapes: ['On part toujours de 2 yeux et 3 pieds. « Mettre à » remplace le nombre, « ajouter » en ajoute.', 'Commande 1 : 3 yeux, puis 3 + 1 = 4 pieds (T). Commande 2 : 2 + 3 = 5 yeux et 1 pied (R). Commande 3 : 2 + 1 = 3 yeux et 2 pieds (O). Commande 4 : 1 œil, puis 3 + 2 = 5 pieds (N). Commande 5 : 4 yeux ; ajouter −1, c’est en enlever un, donc 2 pieds (C). Le mot : TRONC.'] };
+  etapes: ['On part toujours de 2 yeux et 3 pieds. « Mettre à » remplace le nombre, « ajouter » part de lui.', 'Commande 1 : 3 yeux, puis 3 + 1 = 4 pieds (T). Commande 2 : 2 + 3 = 5 yeux et 1 pied (R). Commande 3 : 2 + 1 = 3 yeux et 2 pieds (O). Commande 4 : 1 œil, puis 3 + 2 = 5 pieds (N). Commande 5 : 4 yeux ; ajouter −1, c’est enlever 1, donc 3 − 1 = 2 pieds (C). Le mot : TRONC.'] };

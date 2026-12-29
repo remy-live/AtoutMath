@@ -8,14 +8,14 @@ const fais = (x, o) => { const [s, n] = o.split(' '); return s === '×' ? x * n 
 const depart = ([O, y]) => [...O].reverse().reduce(defais, y), ecrit = (n) => String(n).replace('-', '−');
 export default { nom: 'À contre-courant', reponse: 'COLZA', dur: 1, maths: ['programme de calcul : retrouver le nombre de départ'], mecanisme: 'remonter les étapes d’un programme', monde: 'un barrage, son échelle à saumons, et cinq nageurs qui auraient préféré l’ascenseur', source: '4e, chapitre 19',
   police: 'nunito', polices: ['lilita-one'], C: { encre: '#0f2e3d', ciel: '#ffd9a0', ciel2: '#ffc27d', beton: '#e9e0cd', beton2: '#cdbfa5', eau: '#2ea3b7', eau2: '#6fcbd3', ecume: '#f3fdfb', nuit: '#12566b', saumon: '#ff7f63', saumon2: '#ffd2bd', dos: '#d9503f', jaune: '#ffd23f', corr: '#c4123b' }, NB: { ciel: '#ffffff', ciel2: '#ffffff', beton: '#ffffff', beton2: '#dddddd', eau: '#ffffff', eau2: '#ffffff', ecume: '#ffffff', nuit: '#ffffff', saumon: '#dddddd', saumon2: '#ffffff', dos: '#bbbbbb', jaune: '#ffffff' },
-  consigne: 'L’eau descend et fait les calculs. Remonte chaque échelle : retrouve le nombre de départ, puis sa lettre dans la rivière. Écris-les en haut.', pouce: 'Le saumon rencontre d’abord la dernière opération. Comment la défaire ?',
+  consigne: 'Chaque colonne est une échelle : l’eau y descend en calculant. Remonte-la, écris en haut le nombre de départ, puis sa lettre, lue dans la rivière.', pouce: 'Le saumon rencontre d’abord la dernière opération. Comment la défaire ?',
   verifier: () => ECHELLES.map((e) => { const [x, l] = seul(RIVIERE, ([x]) => e[0].reduce(fais, x) === e[1], 'départ pour ' + e[1]); exige(depart(e) === x, 'la remontée'); const faux = e[0].reduce(defais, e[1]); exige(faux !== x && RIVIERE.some(r => r[0] === faux), 'le piège ' + faux); return l; }).join(''),
   feuille(K) { const c = K.c, nb = K.nb, E = K.encre, LO = 'lilita-one', { F, Fr, Fv, Fq, D, C, O } = crayon(K, 4.6), CX = suite(5, i => 151 + i * 187); let s = K.fond(c('ciel')) + C(K.ro(890, 210, 250, c('ciel2'), RIEN));
     // ── La panne d'ascenseur, au bord du barrage. ──
     s += K.g(842, 236, panne());
-    s += titre(K, 68, 94, 'À contre-', 86, { F: LO, a: 'start', f: c('saumon'), bord: '#ffffff', be: 14, ombre: E }) + titre(K, 68, 176, 'courant', 86, { F: LO, a: 'start', f: c('nuit'), bord: '#ffffff', be: 14, ombre: E });
-    s += pastille(K, 420, 176, K.n, 42, { f: c('jaune'), z: 44, w: 800 }) + signes(K, 506, 98, 58, p => F('M-24 0Q-4 -20 14 -2L26 -13V13L14 2Q-4 20 -24 0Z', p ? c('saumon') : '#ffffff', p ? '#111' : '#ffffff', 3.6));
-    s += K.consigne(66, 220, 650, 232, { z: 42, w: 700, lh: 1.09 });
+    s += titre(K, 68, 90, 'À contre-', 78, { F: LO, a: 'start', f: c('saumon'), bord: '#ffffff', be: 14, ombre: E }) + titre(K, 68, 164, 'courant', 78, { F: LO, a: 'start', f: c('nuit'), bord: '#ffffff', be: 14, ombre: E });
+    s += pastille(K, 412, 168, K.n, 42, { f: c('jaune'), z: 41, w: 800 }) + signes(K, 490, 94, 58, p => F('M-24 0Q-4 -20 14 -2L26 -13V13L14 2Q-4 20 -24 0Z', p ? c('saumon') : '#ffffff', p ? '#111' : '#ffffff', 3.6));
+    s += K.consigne(66, 222, 650, 232, { z: 42, w: 700, lh: 1.09 });
     // ── Le barrage : cinq couloirs d'eau entre des murs. ──
     s += Fq(-40, 458, 1130, 1200, c('beton'), 0, '#ffffff', 5) + Fq(-40, 458, 1130, 22, c('beton2'), 0, '#dddddd', 5);
     s += CX.map((x, i) => couloir(x, i)).join('');
@@ -40,9 +40,9 @@ export default { nom: 'À contre-courant', reponse: 'COLZA', dur: 1, maths: ['pr
     /** Le plus gros saumon, sac au dos, devant l'ascenseur. */
     function panne() { let g = '';
       g += Fq(-6, -168, 156, 392, c('beton'), 8, '#ffffff', 5) + Fq(14, -90, 116, 314, c('beton2'), 0, '#dddddd', 4.6) + D('M72 -90V224', 4.4) + K.decor(Fq(-26, -160, 196, 60, c('jaune'), 6, '#ffffff', 5) + K.t(72, -129, 'EN PANNE', 38, { F: LO }));
-      const S = c('saumon'), V = c('saumon2'), B = c('dos'); g += F('M10 -76Q50 -72 54 -26Q40 -22 24 -30Z', B, '#bbbbbb', 5) + F('M-44 174L-92 214Q-46 226 -14 214L18 222Q14 196 -18 170Z', B, '#bbbbbb', 5) + F('M-104 74Q-136 96 -124 122L-92 104Z', B, '#bbbbbb', 5);
-      g += F('M-52 -92C-112 -72 -122 60 -58 184Q-34 196 -10 182C36 80 30 -60 -10 -96Q-28 -120 -52 -92Z', S, '#dddddd', 5) + O('M-54 -40C-108 20 -88 110 -54 178C-34 170 -60 60 -54 -40Z', V) + D('M-104 -4Q-60 14 -14 -14', 4.4);
-      g += F('M-86 -48C-104 -46 -110 -30 -92 -26L-60 -28', S, '#dddddd', 5) + D('M-94 -28Q-80 -20 -66 -24', 4.4) + Fr(-46, -58, 17, '#ffffff', '#ffffff', 4.4) + Fr(-42, -64, 7, E, '#111', 1) + D('M-66 -82Q-50 -92 -30 -80', 5);
+      const S = c('saumon'), V = c('saumon2'), B = c('dos'); g += F('M-20 -88Q30 -84 42 -28Q26 -20 0 -34Z', B, '#bbbbbb', 5) + F('M-44 174L-92 214Q-46 226 -14 214L18 222Q14 196 -18 170Z', B, '#bbbbbb', 5) + F('M-104 74Q-136 96 -124 122L-92 104Z', B, '#bbbbbb', 5);
+      g += F('M-112 -58Q-92 -100 -44 -112C6 -108 40 60 -10 182Q-34 196 -58 184C-98 104 -110 40 -100 -14Q-84 -20 -70 -20Q-96 -30 -112 -34Q-122 -46 -112 -58Z', S, '#dddddd', 5) + O('M-82 -14C-96 40 -84 110 -54 178C-34 170 -58 60 -66 -18Z', V) + D('M-26 -98Q-2 -50 -26 6', 4.4);
+      g += D('M-98 -56l-4 -5', 5) + Fr(-56, -68, 16, '#ffffff', '#ffffff', 4.4) + Fr(-52, -74, 7, E, '#111', 1) + D('M-72 -92Q-58 -100 -40 -92', 4.6);
       g += D('M10 76L-16 84M8 100L-14 104', 4, B, '#777777') + Fq(6, 8, 62, 92, c('nuit'), 14, '#ffffff', 5) + Fq(16, 52, 42, 36, c('eau2'), 6, '#dddddd', 4) + D('M6 20Q-40 26 -40 70Q-30 96 6 90', 6, nb ? '#111' : c('nuit')) + F('M-58 96Q-84 112 -78 138Q-54 140 -40 112Z', B, '#bbbbbb', 5);
       return g; } },
-  etapes: ['On remonte : la dernière opération se défait en premier, par son contraire. De gauche à droite : 16 − 6 = 10 et 10 : 2 = 5 (C) ; 30 : 3 = 10 et 10 − 6 = 4 (O) ; 20 + 8 = 28 et 28 : 4 = 7 (L) ;', '6 : 2 = 3 et 3 − 8 = −5 (Z) ; 3 + 5 = 8 et 8 × 2 = 16 (A). Le mot est COLZA. On contrôle en redescendant avec l’eau : 5 × 2 + 6 = 16. Défaire dans le mauvais ordre donne M, H, T, B, R.'] };
+  etapes: ['On remonte : la dernière opération se défait en premier, par son contraire. De gauche à droite, 16 − 6 = 10 et 10 : 2 = 5 (C) ; 30 : 3 = 10 et 10 − 6 = 4 (O) ; 20 + 8 = 28 et 28 : 4 = 7 (L) ;', '6 : 2 = 3 et 3 − 8 = −5 (Z) ; 3 + 5 = 8 et 8 × 2 = 16 (A). Le mot est COLZA. En redescendant avec l’eau, on contrôle que 5 × 2 + 6 = 16. Défaire dans le mauvais ordre donne M, H, T, B, R.'] };

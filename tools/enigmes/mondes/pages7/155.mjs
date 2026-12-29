@@ -1,11 +1,11 @@
 // L'AGENCE DU SPHINX — la vitrine d'une agence immobilière du désert : cinq pyramides à vendre, trois volumes annoncés pour chacune, un seul est juste. (aire de la base × hauteur) : 3.
-// Les pièges : oublier de diviser par 3 (A, H, S, R, F) ; prendre la hauteur d'une face (5 m) pour celle de la pyramide ; oublier la moitié dans l'aire d'une base triangulaire ; diviser par 6 ; multiplier le côté, et non l'aire. Les 242 fausses suites ont été passées au dictionnaire : aucun mot.
+// Les pièges : oublier de diviser par 3 (A, L, S, R, F) ; prendre la hauteur d'une face (5 m) pour celle de la pyramide ; oublier la moitié dans l'aire d'une base triangulaire ; diviser par 6 ; multiplier le côté, et non l'aire. Les 242 fausses suites ont été passées au dictionnaire : aucun mot.
 // Unicité : verifier() calcule chaque volume à partir des longueurs DESSINÉES et cotées (les pyramides sont tracées à ces longueurs), et cherche les réponses justes parmi les trois : une seule. La hauteur de face de l'annonce 1 est contrôlée par 3² + 4² = 5².
 import { M, RIEN, casesA, cav, cerne, crayon, egal, exige, n1, pastille, pyramide, regulier, rond, seul, signes, solide, suite, tiers, titre } from '../outils-7-16.mjs';
 const rectB = (a, b) => [[0, 0], [a, 0], [a, b], [0, b]];
 const ANNONCES = [
   { titre: 'Idéal momie seule', B: rectB(6, 6), aire: 36, h: 4, u: 25, choix: [[144, 'A'], [48, 'P'], [60, 'C']] },
-  { titre: 'Voisins très calmes', B: rectB(6, 5), aire: 30, h: 7, u: 22.6, choix: [[35, 'B'], [210, 'H'], [70, 'I']] },
+  { titre: 'Voisins très calmes', B: rectB(6, 5), aire: 30, h: 7, u: 22.6, choix: [[35, 'B'], [210, 'L'], [70, 'I']] },
   { titre: 'Sans vis-à-vis', B: [[0, 0], [6, 0], [6, 4]], aire: 12, h: 5, u: 27, choix: [[60, 'S'], [20, 'V'], [40, 'G']] },
   { titre: 'Jamais de fuite d’eau', B: regulier(6, 3.04, 10), aire: 24, h: 10, u: 16.4, choix: [[240, 'R'], [80, 'O'], [40, 'U']] },
   { titre: 'Cave très fraîche', B: rectB(9, 9), aire: 81, h: 10, u: 14.6, choix: [[30, 'M'], [810, 'F'], [270, 'T']] }];
@@ -35,8 +35,8 @@ export default { nom: 'L’agence du Sphinx', reponse: 'PIVOT', dur: 2, maths: [
       if (i !== 3) g += lab((P([0, 0, 0])[0] + P([a.B[1][0], 0, 0])[0]) / 2, O[1] + 31, a.B[1][0]); else g += lab(x + 160, y + 279, `base : ${a.aire} m²`);
       if (i === 0) { const m = P([6, 0, 3]); g += K.p(`M${M(t)}L${M(m)}`, 'none', K.o(4)) + K.p((() => { const q = P([6, 0, 0]), u = [(q[0] - m[0]), (q[1] - m[1])], v = [t[0] - m[0], t[1] - m[1]], l = (z) => { const k = Math.hypot(...z); return [z[0] / k * 15, z[1] / k * 15]; }, a1 = l(u), b1 = l(v); return `M${M([m[0] + a1[0], m[1] + a1[1]])}l${M(b1)}L${M([m[0] + b1[0], m[1] + b1[1]])}`; })(), 'none', K.o(3)) + K.ro((t[0] + m[0]) / 2, (t[1] + m[1]) / 2, 5, E, RIEN) + K.p(`M${M([(t[0] + m[0]) / 2, (t[1] + m[1]) / 2])}L${M([m[0] + 4, m[1] - 72])}`, 'none', K.o(2.6)) + lab(m[0] + 9, m[1] - 80, '5', { a: 'start' }) + lab(m[0] + 9, m[1] + 24, '6', { a: 'start' }); }
       if (i === 1 || i === 4) { const m = P([a.B[1][0], 0, a.B[2][1] / 2]); g += i === 1 ? lab(m[0] + 8, m[1] + 22, '5', { a: 'start' }) : ''; if (i === 4) g += egal(K, P([0, 0, 0]), P([9, 0, 0]), 1, { h: 9, e: 3.6 }) + egal(K, P([9, 0, 0]), P([9, 0, 9]), 1, { h: 9, e: 3.6 }); }
-      if (i !== 2 && i !== 3) { const p = P([0, 0, 0]), q1 = P([25 / a.u, 0, 0]), q2 = P([0, 0, 52 / a.u]); g += K.p(`M${M(q1)}l${M([q2[0] - p[0], q2[1] - p[1]])}L${M(q2)}`, 'none', K.o(3.8)); }
-      if (i === 2) { const p = P([6, 0, 0]), q1 = P([5, 0, 0]), q2 = P([6, 0, 1.95]); g += K.p(`M${M(q1)}l${M([q2[0] - p[0], q2[1] - p[1]])}L${M(q2)}`, 'none', K.o(3.8)) + lab(P([6, 0, 2])[0] + 9, P([6, 0, 2])[1] + 24, '4', { a: 'start' }); }
+      if (i !== 2 && i !== 3) { const p = P([0, 0, 0]), q1 = P([25 / a.u, 0, 0]), q2 = P([0, 0, 52 / a.u]); g += carre(p, q1, q2); }
+      if (i === 2) { const p = P([6, 0, 0]), q1 = P([4.85, 0, 0]), q2 = P([6, 0, 2.2]); g += carre(p, q1, q2) + K.p(`M${M(P([6, 0, 0]))}L${M(t)}`, 'none', K.o(4)) + lab(P([6, 0, 2])[0] + 9, P([6, 0, 2])[1] + 24, '4', { a: 'start' }); }
       { const X0 = x + (i === 3 || i === 4 ? 70 : 60), fl = (Y, k) => `M${X0 - 7} ${n1(Y + 10 * k)}L${X0} ${n1(Y)}L${X0 + 7} ${n1(Y + 10 * k)}`; g += K.p(`M${X0} ${n1(t[1])}V${n1(o[1])}${fl(t[1], 1)}${fl(o[1], -1)}`, 'none', K.o(3.4)) + K.p(`M${X0 + 14} ${n1(t[1])}H${n1(t[0] - 10)}`, 'none', K.o(2.4, 'stroke-dasharray="2 8"')) + lab(X0 - 12, (t[1] + o[1]) / 2 + 2, a.h, { a: 'end' }); }
       // Les trois volumes.
       g += D(`M${x + W0 - 158} ${y + 68}V${y + H0 - 12}`, 3, c('sable2'), '#999999') + a.choix.map(([w, l], j) => { const Y = y + 104 + j * 78, bon = w === v; return K.t(x + W0 - 68, Y + 2, String(w).replace(/^1(?=\d{3})/, '1\u202f'), 38, { w: 700, a: 'end' }) + pastille(K, x + W0 - 34, Y, l, 25, { f: c('or'), z: 36, e: 3.4 }) + (bon ? cerne(K, rond(x + W0 - 34, Y, 28), 6) : ''); }).join('');
@@ -45,6 +45,8 @@ export default { nom: 'L’agence du Sphinx', reponse: 'PIVOT', dur: 2, maths: [
     s += A('M-40 1326H1090V1640H-40Z', nb ? '#fff' : c('vert2')) + D('M-40 1326H1090', 5);
     const xs = suite(5, i => 82 + i * 180); s += xs.map((x, i) => Fr(x + 22, 1408, 29, c('creme')) + K.t(x + 22, 1411, i + 1, 38, { w: 700 })).join('') + casesA(K, xs.map(x => [x + 58, 1352]), { cote: 112, rx: 8, z: 86, e: 5 });
     return s + K.pied({ w: 500, z: 19, f: clair });
+    /** L'angle droit de la base, vu en perspective : rempli, pour qu'on le voie encore sur une carte réduite. */
+    function carre(p, a, b) { const m = [a[0] + b[0] - p[0], a[1] + b[1] - p[1]]; return K.p(`M${M(p)}L${M(a)}L${M(m)}L${M(b)}Z`, nb ? '#cfcfcf' : '#ffffff', K.o(3.8)); }
     /** L'agent : un chat sphinx, sans un poil et très sûr de lui. (x, y) : le bas du buste. */
     function sphinx(x, y) { const P = c('chat'); let g = '';
       g += F('M-128 0C-130 -70 -92 -96 -50 -100H50C92 -96 130 -70 128 0Z', nb ? '#ffffff' : '#2b4a7f') + F('M-34 -100L0 -26L34 -100Z', '#ffffff') + F('M-9 -84H9L14 -34L0 -14L-14 -34Z', c('store'), '#cfcfcf', 3.4) + F('M-14 -98H14L8 -82H-8Z', c('store'), '#cfcfcf', 3.4) + F('M-50 -100L-66 -48L-34 -56L0 -8L-30 -100ZM50 -100L66 -48L34 -56L0 -8L30 -100Z', nb ? '#ffffff' : '#3b5f9c');

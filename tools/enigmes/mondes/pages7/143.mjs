@@ -1,9 +1,9 @@
 // QUI TRANSFORME A EN B ? — quinze sous-marins en tutu, tous pareils, le hublot posé sur un nœud du quadrillage. La translation qui transforme A en B transforme C en… lequel ? Cinq fois.
-// Le piège est le SENS : dans l'autre sens (B vers A), on tombe chaque fois sur un autre sous-marin. Ces cinq lettres-là, à la suite, donnent HITKN : rien.
+// Le piège est le SENS : dans l'autre sens (B vers A), on tombe chaque fois sur un autre sous-marin. Ces cinq lettres-là, à la suite, donnent HJTKN : rien. Pas de I près de C, H et E : un doigt qui remontait le bord droit y lisait un gros mot.
 // Unicité : verifier() compte le glissement en carreaux et cherche le seul hublot au bon nœud. Toutes les suites avec une ou plusieurs erreurs de sens ont été passées au dictionnaire : aucun autre mot.
 import { RIEN, alea, crayon, de, doux, exige, fleche, glisse, mil, ombre, oppose, pareil, pastille, quadrille, rect, seul, signes, titre } from '../outils-7-15.mjs';
-const SM = { C: [6, 9], D: [2, 15], F: [1, 4], O: [3, 2], A: [5, 12], H: [8, 8], N: [7, 15], G: [4, 10], B: [3, 13], L: [1, 9], K: [5, 7], E: [9, 1], I: [9, 5], R: [5, 3], T: [7, 4] }; // colonne, rangée (vers le bas)
-const DEMANDES = ['ABC', 'ERK', 'ITR', 'IHG', 'GRH'], X0 = 354, Y0 = 462, Q = 63, px = ([a, b]) => [X0 + a * Q, Y0 + b * Q];
+const SM = { C: [6, 9], D: [2, 15], F: [1, 4], O: [3, 2], A: [5, 12], H: [8, 8], N: [7, 15], G: [4, 10], B: [3, 13], L: [1, 9], K: [5, 7], E: [9, 1], J: [9, 5], R: [5, 3], T: [7, 4] }; // colonne, rangée (vers le bas)
+const DEMANDES = ['ABC', 'ERK', 'JTR', 'JHG', 'GRH'], X0 = 354, Y0 = 462, Q = 63, px = ([a, b]) => [X0 + a * Q, Y0 + b * Q];
 const qui = (P, quoi) => seul(Object.keys(SM), l => pareil(SM[l], P), quoi);
 const image = ([a, b, z]) => qui(glisse(SM[z], de(SM[a], SM[b])), `${a} en ${b}, ${z}`);
 export default { nom: 'Qui transforme A en B ?', reponse: 'GLOBE', dur: 1, maths: ['trouver l’image d’un point par la translation qui transforme A en B'], mecanisme: 'le même glissement, d’un autre départ', monde: 'un théâtre sous la mer, quinze sous-marins de poche en tutu et un hippocampe maître de ballet', source: '4e, chapitre 15',
@@ -12,7 +12,7 @@ export default { nom: 'Qui transforme A en B ?', reponse: 'GLOBE', dur: 1, maths
   verifier: () => DEMANDES.map((d, i) => { const r = image(d), v = de(SM[d[0]], SM[d[1]]); exige(!d.includes(r), 'la réponse est un autre sous-marin'); exige(qui(glisse(SM[d[2]], oppose(v)), 'le sens contraire') !== r, 'le piège ' + (i + 1)); return r; }).join(''),
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, L = 'limelight', { F, Fr, Fv, Fq, C, D, T, oeil } = crayon(K, 4.2);
     let s = K.fond(nb ? '#ffffff' : K.degrade('mer', [[0, c('fond')], [1, c('fond2')]])) + C([[180, -20], [470, 14], [760, 30]].map(([x, a]) => `<g transform="translate(${x} -40) rotate(${a})">${K.p('M-20 0H20L170 640H-170Z', c('rayon'), `${RIEN} opacity=".34"`)}</g>`).join(''));
-    { const q = alea(3); s += C(Array.from({ length: 26 }, () => K.ro(q(20, 1030), q(420, 1500), q(5, 13), 'none', K.o(2.6, 'opacity=".5"', '#7db4e0'))).join('')); }
+    { const q = alea(3); s += C(Array.from({ length: 14 }, (_, i) => K.ro(i % 2 ? q(14, 46) : q(1008, 1036), q(470, 1480), q(5, 13), 'none', K.o(2.6, 'opacity=".5"', '#7db4e0'))).join('')); }
     // ── Le rideau de scène. ──
     s += F('M-40 -40H1090V30' + Array.from({ length: 9 }, () => 'q-63 62 -126 0').join('') + 'Z', c('rideau'), '#ffffff', 5) + D('M-40 18H1090', 7, c('or'), '#ffffff');
     s += [66, 192, 318, 444, 570, 696, 822, 948].map(x => D(`M${x} -30Q${x + 10} 8 ${x - 2} 32`, 4, c('rideau2'), '#999999')).join('');
@@ -43,4 +43,4 @@ export default { nom: 'Qui transforme A en B ?', reponse: 'GLOBE', dur: 1, maths
       g += D(`M${x - 32} ${y + 14}Q${x - 14} ${y + 20} ${x + 2} ${y + 14}M${x - 33} ${y + 36}Q${x - 12} ${y + 42} ${x + 6} ${y + 34}M${x - 20} ${y + 60}Q${x - 6} ${y + 64} ${x + 8} ${y + 58}`, 4) + F(`M${x - 10} ${y - 78}L${x - 4} ${y - 102}L${x + 8} ${y - 84}L${x + 20} ${y - 102}L${x + 24} ${y - 76}`, P2, '#dddddd');
       g += oeil(x - 6, y - 52, 12, -.8, .5) + D(`M${x - 24} ${y - 68}L${x + 8} ${y - 62}`, 5) + F(`M${x - 6} ${y - 16}L${x - 34} ${y - 30}V${y}ZM${x - 6} ${y - 16}L${x + 22} ${y - 30}V${y}Z`, c('rideau'), '#cccccc') + Fr(x - 6, y - 16, 7, c('rideau2'), '#cccccc');
       return g + T(`M${x + 14} ${y + 6}C${x + 34} ${y + 16} ${x + 56} ${y + 12} ${x + 70} ${y - 2}`, 13, P); } },
-  etapes: ['On compte le glissement de la 1<sup>re</sup> ligne, puis on le refait depuis l’autre lettre. Numéro 1, de A à B, « 2 à gauche, 1 vers le bas » : C arrive en G. Numéro 2, de E à R, « 4 à gauche, 2 vers le bas » : K arrive en L.', 'Numéro 3, « 2 à gauche, 1 vers le haut » : R arrive en O. Numéro 4, « 1 à gauche, 3 vers le bas » : G arrive en B. Numéro 5, « 1 à droite, 7 vers le haut » : H arrive en E. Le mot est GLOBE.'] };
+  etapes: ['On compte le glissement de la 1<sup>re</sup> ligne, puis on le refait depuis l’autre lettre. Numéro 1, de A à B, « 2 à gauche, 1 vers le bas » : C arrive en G. Numéro 2, de E à R, « 4 à gauche, 2 vers le bas » : K arrive en L.', 'Numéro 3, de J à T, « 2 à gauche, 1 vers le haut » : R arrive en O. Numéro 4, de J à H, « 1 à gauche, 3 vers le bas » : G arrive en B. Numéro 5, de G à R, « 1 à droite, 7 vers le haut » : H arrive en E. Le mot est GLOBE.'] };

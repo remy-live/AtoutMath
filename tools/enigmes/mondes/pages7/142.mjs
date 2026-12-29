@@ -4,7 +4,7 @@
 import { RIEN, cerne, crayon, doux, exige, fleche, ombre, pastille, rect, signes, titre } from '../outils-7-15.mjs';
 const I = [1, 1], V = [-1, 1], H = [1, -1], O = [-1, -1]; // comment un surfeur est posé : [sens gauche-droite, sens haut-bas]
 // Un couple : deux surfeurs [x, y, pose], autour du milieu de la vague.
-const COUPLES = [[[-70, 32, I], [70, -32, I]], [[-70, -16, I], [70, 16, O]], [[0, -68, I], [0, 68, H]], [[-14, -68, I], [14, 68, O]], [[-71, 0, I], [71, 0, V]], [[-34, -67, I], [34, 67, I]]];
+const COUPLES = [[[-70, 34, I], [70, -34, I]], [[-73, -22, I], [73, 22, O]], [[0, -71, I], [0, 71, H]], [[-18, -70, I], [18, 70, O]], [[-75, 0, I], [75, 0, V]], [[-34, -67, I], [34, 67, I]]];
 const LIGNES = [['translation', 'AULEMT'], ['symétrie axiale', 'BHORAS'], ['demi-tour', 'UVSCEN']];
 /** Ce qui transforme le premier en le second : même pose, une translation ; un seul sens inversé (et les milieux alignés avec le pli), une symétrie axiale ; les deux, un demi-tour. */
 const quoi = ([[x, y, a], [X, Y, b]]) => { const k = [a[0] * b[0], a[1] * b[1]]; if (k[0] > 0 && k[1] > 0) return 0; if (k[0] < 0 && k[1] < 0) return 2; exige(k[0] < 0 ? y === Y : x === X, 'le pli est droit'); return 1; };
@@ -23,7 +23,7 @@ export default { nom: 'Glissé, plié ou tourné ?', reponse: 'AVOCAT', dur: 1, 
     s += tortue(868, 214);
     // ── Les six vagues. ──
     COUPLES.forEach((q, i) => { const x = 66 + (i % 3) * 311 + 148, y = 588 + Math.floor(i / 3) * 308; s += ombre(K, rect(x - 148, y - 148, 296, 296, 34), 5, 7, .2) + K.dans('v' + i, `<path d="${rect(x - 148, y - 148, 296, 296, 34)}"/>`, K.p(rect(x - 150, y - 150, 300, 300), c('vague'), RIEN) + [-104, -34, 36, 106].map((d, j) => K.p(`M${x - 190 + (j % 2) * 30} ${y + d}` + 'q20 -16 40 0t40 0'.repeat(5), 'none', K.o(3.4, '', c('trait')))).join('')) + K.p(rect(x - 148, y - 148, 296, 296, 34), 'none', K.o(4.6));
-      s += q.map(([a, b, [k, l]]) => `<g transform="translate(${x + a} ${y + b}) scale(${k} ${l})">${surfeur()}</g>`).join('');
+      s += q.map(([a, b, [k, l]]) => `<g transform="translate(${x + a} ${y + b}) scale(${k * .93} ${l * .93})">${surfeur()}</g>`).join('');
       s += pastille(K, x - 146 + 20, y - 146 + 18, i + 1, 27, { f: E, t: '#ffffff', z: 42, w: 700, dy: 1 }); 
       // Le corrigé : une flèche pour la translation, le pli en tirets, le centre du demi-tour.
       const R = nb ? '#555' : K.ROUGE, t = quoi(q), [[a, b], [A, B]] = q; s += K.corr(t === 0 ? fleche(K, [x + a, y + b], [x + A, y + B], { f: R, e: 7, cerne: '#ffffff', ce: 8 }) : t === 1 ? [['#ffffff', 13], [R, 6]].map(([f, e]) => K.p(a === A ? `M${x - 128} ${y}H${x + 128}` : `M${x} ${y - 128}V${y + 128}`, 'none', K.o(e, e < 10 ? 'stroke-dasharray="20 13"' : '', f))).join('') : K.ro(x, y, 13, R, K.o(6, '', '#ffffff')) + K.p(`M${x + 34} ${y - 26}A43 43 0 0 1 ${x + 20} ${y + 38}`, 'none', K.o(13, '', '#ffffff')) + K.p(`M${x + 34} ${y - 26}A43 43 0 0 1 ${x + 20} ${y + 38}m14 2l-14 -2l4 -14`, 'none', K.o(6, '', R))); });

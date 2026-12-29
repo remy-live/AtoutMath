@@ -34,7 +34,7 @@ export const lis = (texte) => { const L = texte.split('\n').filter(l => l.trim()
   const bloc = (n) => { const R = []; while (i < L.length && L[i].n === n) { const { t } = L[i]; if (t === 'sinon') break; i++; let m; const e = lisExpr;
       if (/^quand drapeau$/.test(t)) R.push({ k: 'quand' }); else if (t === 'stop tout') R.push({ k: 'stop' });
       else if (m = t.match(/^demander «(.+)»$/)) R.push({ k: 'demander', t: m[1].trim() });
-      else if (m = t.match(/^mettre ([\p{L}\d_]+) à (.+)$/u)) R.push({ k: 'mettre', x: m[1], v: e(m[2]) }); else if (m = t.match(/^ajouter (.+) à ([\p{L}\d_]+)$/u)) R.push({ k: 'ajouter', x: m[2], v: e(m[1]) });
+      else if (m = t.match(/^mettre ([\p{L}\d_]+) à (.+)$/u)) R.push({ k: 'mettre', x: m[1], v: m[2] === '?' ? { trou: '?', hexa: false } : e(m[2]) }); /* un trou de nombre est rond, un trou de condition est pointu */ else if (m = t.match(/^ajouter (.+) à ([\p{L}\d_]+)$/u)) R.push({ k: 'ajouter', x: m[2], v: e(m[1]) });
       else if (m = t.match(/^dire (.+)$/)) R.push({ k: 'dire', v: e(m[1]) }); else if (m = t.match(/^répéter (.+) fois$/)) R.push({ k: 'repeter', v: e(m[1]), corps: bloc(n + 2) }); else if (m = t.match(/^répéter jusqu’à ce que (.+)$/)) R.push({ k: 'jusqua', c: e(m[1]), corps: bloc(n + 2) });
       else if (m = t.match(/^si (.+) alors$/)) { const b = { k: 'si', c: e(m[1]), corps: bloc(n + 2) }; if (L[i]?.n === n && L[i].t === 'sinon') { i++; b.sinon = bloc(n + 2); } R.push(b); } else exige(false, 'bloc inconnu : ' + t); } exige(i >= L.length || L[i].n < n || L[i].t === 'sinon' && L[i].n === n, 'décalage : ' + L[i]?.t); return R; };
   const R = bloc(d0); exige(i === L.length, 'programme illisible'); return R; };

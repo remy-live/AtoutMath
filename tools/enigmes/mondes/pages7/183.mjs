@@ -1,7 +1,7 @@
 // LA MARMOTTE RONFLE — un sismographe a enregistré la nuit d'une marmotte. On lit la courbe dans les deux sens : du temps à la hauteur, et de la hauteur au temps (4 mm est atteint DEUX fois).
 // Les pièges : partir du mauvais axe (à 4 s, l'aiguille est à 6 mm), perdre le signe, prendre « 3 s » pour « 3 mm » : la bande a deux zones, une par unité, et chaque erreur y a sa lettre.
 // Unicité : la courbe passe exactement par ses points et ne dépasse jamais entre deux points voisins ; verifier() cherche sur le tracé tous les instants où elle vaut 4 et −5. Les 324 suites d'erreurs ont été passées au dictionnaire : aucun autre mot.
-import { RIEN, antecedents, boucle, cerne, crayon, exige, lisse, m, nb as ecrit, note, pastille, repere, seul, signes, suite, titre } from '../outils-7-19.mjs';
+import { RIEN, antecedents, cerne, crayon, exige, lisse, nb as ecrit, note, pastille, repere, seul, signes, titre } from '../outils-7-19.mjs';
 const COURBE = [[0, 0], [1, 1], [2, 3], [3, 4], [4, 6], [5, 4], [6, 1], [7, -2], [8, -5], [9, -4], [10, -1], [11, 2], [12, 0]];
 const MM = [[-5, 'D'], [-4, 'E'], [-1, 'I'], [1, 'P'], [3, 'O'], [4, 'G'], [6, 'B']], S = [[3, 'U'], [4, 'S'], [5, 'T'], [8, 'L'], [11, 'N']];
 const f = lisse(COURBE, (x, y) => [x, y]).f, quand = (v) => antecedents(f, v, 0, 12).map(q => { exige(q.length === 1 && Math.abs(q[0] - Math.round(q[0])) < 1e-6, 'un instant net pour ' + v); return Math.round(q[0]); });
@@ -37,4 +37,4 @@ export default { nom: 'La marmotte ronfle', reponse: 'OUTIL', dur: 1, maths: ['l
       g += F('M-168 240V134Q-168 108 -140 106Q0 92 140 106Q168 108 168 134V240Z', c('lit'), '#dddddd', 5.4) + F('M-168 160V132Q-168 106 -140 104Q0 90 140 104Q168 106 168 132V160Q0 136 -168 160Z', c('lit2'), '#ffffff', 5) + [-1, 1].map(q => Fv(q * 58, 116, 27, 19, P, '#dddddd', 5) + D(`M${q * 50} 126V114M${q * 64} 126V114`, 3.6)).join('');
       g += D('M-60 4Q-120 20 -126 80T-158 170V240M60 4Q130 10 140 80T158 240', 4.4, nb ? '#111' : c('lune')) + [-1, 1].map(q => Fr(q * 58, 3, 11, c('rouge'), '#ffffff', 4)).join('');
       return g; } },
-  etapes: ['À 2 s, on monte jusqu’à la courbe, puis on va à gauche : 3 mm (O). Pour 4 mm, on part de l’axe vertical : la courbe est à cette hauteur deux fois, à 3 s (U) et à 5 s (T).', 'À 10 s, l’aiguille est à −1 mm, sous le zéro (I). −5 mm, c’est le creux de la courbe, à 8 s (L). Le mot est OUTIL. Attention aux unités : 3 mm et 3 s n’ont pas la même lettre.'] };
+  etapes: ['À 2 s, on monte jusqu’à la courbe, puis on va à gauche et on lit 3 mm (O). Pour 4 mm, on part de l’axe vertical : la courbe est à cette hauteur deux fois, à 3 s (U) et à 5 s (T).', 'À 10 s, l’aiguille est à −1 mm, sous le zéro (I). −5 mm, c’est le creux de la courbe, à 8 s (L). Le mot est OUTIL. Attention aux unités : 3 mm et 3 s n’ont pas la même lettre.'] };

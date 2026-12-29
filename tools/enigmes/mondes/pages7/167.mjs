@@ -4,7 +4,7 @@
 import { RIEN, crayon, dit, exige, lit, mediane, moyenne, note, pastille, signes, suite, titre } from '../outils-7-17.mjs';
 const FEUILLE = { A: ['jour', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.'], B: ['fax', '13', '6', '18', '9', '4'], C: ['cafés', '7', '4', '16', '2', '11'] };
 const FORMULES = ['=MEDIANE(B2:B6)', '=MAX(C2:C6)-MIN(C2:C6)', '=MOYENNE(C2:C6)', '=MOYENNE(B3:B5)', '=MEDIANE(C2:C5)'];
-const LISTING = [['4,5', 'F'], ['5,5', 'E'], ['7', 'G'], ['7,5', 'L'], ['8', 'R'], ['8,5', 'U'], ['9', 'C'], ['10', 'M'], ['11', 'D'], ['14', 'O'], ['16', 'I'], ['18', 'A']];
+const LISTING = [['4,5', 'F'], ['5,5', 'E'], ['7', 'H'], ['7,5', 'I'], ['8', 'R'], ['8,5', 'V'], ['9', 'C'], ['10', 'G'], ['11', 'D'], ['14', 'O'], ['16', 'N'], ['18', 'A']];
 const plage = (s) => { const [, a, i, b, j] = s.match(/^([BC])(\d):([BC])(\d)$/); exige(a === b, 'une seule colonne'); return FEUILLE[a].slice(i - 1, +j); }, FN = { MOYENNE: moyenne, MEDIANE: mediane, MAX: (L) => Math.max(...L.map(x => x * 1000)), MIN: (L) => Math.min(...L.map(x => x * 1000)) };
 const affiche = (f) => { const T = [...f.matchAll(/([-=])([A-Z]+)\(([^)]+)\)/g)]; exige(T.map(t => t[0]).join('') === f, 'formule illisible : ' + f); return T.reduce((s, [, g, n, p]) => s + (g === '-' ? -1 : 1) * FN[n](plage(p)), 0); };
 export default { nom: 'Le tableur bavard', reponse: 'CORDE', dur: 2, maths: ['tableur : MOYENNE, MEDIANE, MAX et MIN sur une plage de cellules'], mecanisme: 'lire une formule, prévoir son résultat', monde: 'un bureau des années 90, un écran bombé qui parle trop et un pélican qui range ses stylos dans son bec', source: '4e, chapitre 17',
@@ -50,4 +50,4 @@ export default { nom: 'Le tableur bavard', reponse: 'CORDE', dur: 2, maths: ['ta
       g += Fr(840, 482, 25, '#ffffff', '#ffffff', 5) + K.ro(834, 486, 9, E, RIEN) + K.p('M815 478A25 25 0 0 1 865 478Z', bl, K.o(4)) + D('M865 480L886 476M815 484L804 486', 5) + D('M820 446q18 -10 38 0', 4);
       // La tasse, sur le bureau.
       g += D('M986 772q18 0 18 14t-18 14', 6) + F('M940 756H990V796Q990 806 980 806H950Q940 806 940 796Z', c('jaune')) + D('M956 742q-8 -10 0 -20t0 -18M976 742q-8 -10 0 -20', 4, clair, '#999999'); return g; } },
-  etapes: ['1 : colonne B rangée, 4 ; 6 ; 9 ; 13 ; 18, milieu 9 (C). 2 : 16 − 2 = 14, c’est l’étendue de C (O). 3 : 7 + 4 + 16 + 2 + 11 = 40, et 40 : 5 = 8 (R).', '4 : de B3 à B5 il y a TROIS cellules, 6 + 18 + 9 = 33, et 33 : 3 = 11 (D). 5 : quatre valeurs, 2 ; 4 ; 7 ; 16, donc (4 + 7) : 2 = 5,5 (E).', 'Le mot : CORDE.'] };
+  etapes: ['1 : colonne B rangée, 4 ; 6 ; 9 ; 13 ; 18, milieu 9 (C). 2 : 16 − 2 = 14, c’est l’étendue de la colonne C (O). 3 : 7 + 4 + 16 + 2 + 11 = 40, et 40 : 5 = 8 (R).', '4 : de B3 à B5 il y a TROIS cellules, 6 + 18 + 9 = 33, et 33 : 3 = 11 (D). 5 : quatre valeurs, 2 ; 4 ; 7 ; 16, donc (4 + 7) : 2 = 5,5 (E).', 'Le mot : CORDE.'] };

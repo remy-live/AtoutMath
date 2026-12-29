@@ -3,7 +3,7 @@
 // Unicité : verifier() refait les cinq moyennes à partir des notes et des coefficients DESSINÉS et cherche le seul macaron qui les porte.
 import { RIEN, crayon, dit, etoile, exige, lit, moyenne, note, pastille, signes, suite, titre } from '../outils-7-17.mjs';
 const CRITERES = [['goût', 3], ['décor', 2], ['solidité', 1]], NOTES = [[7, 10, 1], [10, 1, 4], [3, 6, 9], [10, 7, 4], [4, 1, 10]], COEF = CRITERES.map(q => q[1]);
-const MACARONS = [['3', 'A'], ['4', 'E'], ['5', 'C'], ['6', 'I'], ['7', 'F'], ['8', 'H'], ['9', 'N'], ['10', 'T'], ['12', 'S'], ['14', 'O']];
+const MACARONS = [['9', 'A'], ['4', 'E'], ['14', 'O'], ['7', 'F'], ['3', 'B'], ['8', 'H'], ['12', 'G'], ['5', 'C'], ['10', 'L'], ['6', 'I']];
 export default { nom: 'Le goût compte triple', reponse: 'FICHE', dur: 1, maths: ['moyenne pondérée : des notes et leurs coefficients'], mecanisme: 'des notes qui comptent plusieurs fois', monde: 'un concours de gâteaux de travers, jugé par une blaireaute à la toque trop haute', source: '4e, chapitre 17',
   police: 'quicksand', polices: ['lobster'], C: { encre: '#3a1626', menthe: '#bfe9d5', menthe2: '#a6dcc3', framb: '#d1325f', framb2: '#a81f49', creme: '#fff8ea', choco: '#7b4630', rose: '#ffb3c7', jaune: '#ffd166', gris: '#9aa3b5', corr: '#1b4fd0' },
   NB: { menthe: '#ffffff', menthe2: '#ffffff', framb: '#ffffff', framb2: '#dddddd', creme: '#ffffff', choco: '#bdbdbd', rose: '#ffffff', jaune: '#ffffff', gris: '#cfcfcf' },

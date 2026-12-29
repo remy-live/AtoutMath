@@ -110,7 +110,7 @@ test('PREMIERS PAS : 80 pages, la carte nomme la bonne page, et le nom de l’au
 
 // RÉMY : « oui fais m'en 120 nouvelles pour ce format A4. Honnêtement c'est génial », puis « Tu pourrais m'en faire 10 par chapitre de 5ème , angle/priorité/etc.. en un seul bouquin ». — remarques 294 et 296.
 // Réduite à quatre par feuille, la page perd plus du tiers : un texte trop petit se voit au contrôle de faire.mjs. Ici, ce qu'aucune image ne dit : un mot qui revient d'un livre à l'autre, une fraction à plat, un chapitre où il manque une carte.
-const { egalites, enClair } = await import('../tools/enigmes/mondes/maths.mjs'), CLASSES = [['NOUVEAUX VOYAGES', await lesEnigmes(null, 4), 120, 4, 140], ['EN CINQUIÈME', await lesEnigmes(null, 5), 190, 5, 170], ['EN SIXIÈME', await lesEnigmes(null, 6), 200, 6, 170]], ANNEE = { 5: '5e', 6: '6e', 7: '4e' }, nomC = (P, t) => `${t}, ${nom(P)}`;
+const { egalites, enClair } = await import('../tools/enigmes/mondes/maths.mjs'), CLASSES = [['NOUVEAUX VOYAGES', await lesEnigmes(null, 4), 120, 4, 140], ['EN CINQUIÈME', await lesEnigmes(null, 5), 190, 5, 170], ['EN SIXIÈME', await lesEnigmes(null, 6), 200, 6, 170], ['EN QUATRIÈME', await lesEnigmes(null, 7), 200, 7, 170]], ANNEE = { 5: '5e', 6: '6e', 7: '4e' }, nomC = (P, t) => `${t}, ${nom(P)}`;
 for (const [titre, L, combien, livre, long] of CLASSES) {
     test(`${titre} : ${combien} énigmes, et chacune se résout sur les données dessinées`, () => {
         assert.deepEqual(L.map(P => P.n), Array.from({ length: combien }, (_, i) => i + 1)); for (const P of L) { assert.equal(nu(P.verifier()), nu(P.reponse), nom(P)); assert.equal(P.source, livre > 4 ? `${ANNEE[livre]}, chapitre ${Math.ceil(P.n / 10)}` : `classe ${P.n}`, nom(P)); }

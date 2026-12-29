@@ -3,19 +3,19 @@
 // Tout est tracé à l'échelle par le code. Unicité : verifier() relit les séries dessinées ; une seule case de la frise porte chaque étendue. Aucun mélange d'erreurs ne fait un mot.
 import { RIEN, boucle, crayon, deplie, dit, echelle, etendue, etoile, exige, lit, note, pastille, signes, suite, titre } from '../outils-7-17.mjs';
 const AGES = [['14', 3], ['25', 9], ['38', 5], ['64', 2]], AIR = ['−7', '2', '−12', '0', '−3'], CHALEUR = [20, 50, 80, 70, 40, 50, 60], BAIN = [['Aino', 40], ['Olli', 90], ['Ilta', 20], ['Eero', 60]], NOTES = [4, 5, 5, 6, 8, 8, 8, 9];
-const FRISE = [['5', 'F'], ['7', 'P'], ['9', 'A'], ['10', 'E'], ['14', 'O'], ['40', 'N'], ['50', 'M'], ['60', 'T'], ['64', 'U'], ['70', 'I'], ['80', 'S'], ['90', 'L']];
+const FRISE = [['5', 'F'], ['7', 'Z'], ['9', 'L'], ['10', 'B'], ['14', 'O'], ['40', 'A'], ['50', 'M'], ['60', 'T'], ['64', 'R'], ['70', 'I'], ['80', 'U'], ['90', 'D']];
 const SERIES = [deplie(AGES), AIR, CHALEUR, BAIN.map(b => b[1]), NOTES], E5 = SERIES.map(etendue);
 export default { nom: 'Le grand écart', reponse: 'MOTIF', dur: 1, maths: ['étendue d’une série lue dans une liste, un tableau, un diagramme'], mecanisme: 'du plus petit au plus grand, cinq fois', monde: 'un sauna finlandais, son bain glacé, et un élan en maillot rayé qui voudrait être aux deux à la fois', source: '4e, chapitre 17',
   police: 'jost', polices: ['lilita-one'], C: { encre: '#26203f', bois: '#f2a65a', bois2: '#e2893f', glace: '#bfe7f5', glace2: '#93d0e8', rouge: '#e2483f', creme: '#fffaf0', poil: '#a0664a', poil2: '#c99273', ramure: '#f3d9ab', bleu: '#3f7fc4', nuit: '#2f2a55', corr: '#c0003c' },
   NB: { bois: '#ffffff', bois2: '#ffffff', glace: '#ffffff', glace2: '#e8e8e8', rouge: '#bdbdbd', creme: '#ffffff', poil: '#ffffff', poil2: '#ffffff', ramure: '#ffffff', bleu: '#cfcfcf', nuit: '#ffffff' },
-  consigne: 'L’étendue d’une série, c’est la plus grande valeur moins la plus petite. Calcule celle des cinq séries et écris leurs lettres.',
+  consigne: 'L’étendue d’une série, c’est la plus grande valeur moins la plus petite. Calcule celle de chaque série et écris sa lettre.',
   pouce: 'Où sont la plus petite et la plus grande valeur ? Pas l’effectif : l’âge, la note, la durée…',
   verifier: () => { exige(new Set(E5).size === 5, 'cinq étendues différentes'); return E5.map(e => lit(FRISE, e)).join(''); },
   marque: (K, i) => pastille(K, 0, 0, i + 1, 26, { f: K.c('rouge'), t: '#ffffff', z: 38 }),
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, cr = crayon(K, 4), { A, F, Fr, Fv, Fq, T, D, O, C } = cr;
     // Le chaud à gauche, le froid à droite.
     let s = K.fond(c('bois')) + C(suite(27, i => K.p(`M-40 ${i * 62}H526`, 'none', K.o(3.4, 'opacity=".55"', c('bois2')))).join('') + suite(14, i => K.p(`M${40 + (i * 197) % 460} ${i * 124}v62M${150 + (i * 131) % 350} ${62 + i * 124}v62`, 'none', K.o(3.4, 'opacity=".55"', c('bois2')))).join(''));
-    s += K.r(525, -40, 600, 1700, c('glace'), 0, RIEN) + C(K.p('M525 -40H1090V640L900 560L760 640L640 540L525 620Z', '#dbf2fa', RIEN) + suite(13, i => K.p(etoile(560 + (i * 173) % 440, 40 + i * 121, 13, 6, .3), '#ffffff', RIEN)).join('')) + D('M525 -40V1640', 4, E, '#999999');
+    s += K.r(525, -40, 600, 1700, c('glace'), 0, RIEN) + C(K.p('M525 -40H1090V640L900 560L760 640L640 540L525 620Z', '#dbf2fa', RIEN) + suite(13, i => K.p(etoile(560 + (i * 173) % 440, 40 + i * 121, 13, 6, .3), '#ffffff', RIEN)).join('')) + D('M525 -40V1488', 4, E, '#999999');
     s += titre(K, 66, 104, 'Le grand', 100, { F: 'lilita-one', a: 'start', f: c('creme'), bord: E, be: 20, ombre: c('rouge'), dx: 6, dy: 8 }) + titre(K, 548, 104, 'écart', 100, { F: 'lilita-one', a: 'start', f: c('glace'), bord: E, be: 20, ombre: c('bleu'), dx: 6, dy: 8 });
     s += K.g(922, 102, Fr(0, 0, 54, c('creme')) + K.t(0, 3, K.n, 48, { w: 800 }));
     s += signes(K, 822, 78, 0, () => '') + [0, 1, 2].map(i => K.g(826, 62 + i * 40, F('M0 -19C8 -8 14 -2 14 6A14 14 0 0 1 -14 6C-14 -2 -8 -8 0 -19Z', i < K.dur ? c('bleu') : '#ffffff', i < K.dur ? '#555555' : '#ffffff', 3))).join('');
@@ -36,14 +36,14 @@ export default { nom: 'Le grand écart', reponse: 'MOTIF', dur: 1, maths: ['éte
     { const y = 1076, h = 128, Y = y + 80, px = (v) => 150 + v * 75; s += carte(66, y, 918, h, 5, 'Notes, sur 10') + D(`M118 ${Y}H942M930 ${Y - 9}l12 9l-12 9`, 4) + suite(11, v => D(`M${px(v)} ${Y - 8}v16`, 4) + K.t(px(v), Y + 29, v, 36)).join(''); const n = {}; s += NOTES.map(v => { n[v] = (n[v] || 0) + 1; return K.ro(px(v), Y - 4 - 22 * n[v] + 5, 9.5, nb ? '#111' : c('rouge'), K.o(2)); }).join('') + [4, 9].map(v => K.corr(K.ro(px(v), Y - 21, 17, 'none', K.o(5.5, '', K.ROUGE)))).join('') + rep(984, y, 4); }
     // ── La frise, les cases. ──
     const w = 918 / 6; s += Fq(66, 1214, 918, 116, c('creme'), 10) + D('M66 1272H984', 3, E, '#777777'); s += FRISE.map(([n, l], i) => { const x = 66 + w * (i % 6 + .5), y = 1243 + 58 * Math.floor(i / 6); return (i % 6 ? D(`M${x - w / 2} ${y - 29}v58`, 3, E, '#777777') : '') + K.t(x - 32, y + 2, n, 42, { w: 600 }) + K.t(x + 34, y + 2, l, 46, { w: 800, f: nb ? '#111' : c('rouge') }) + (E5.some(e => dit(e) === n) ? K.corr(K.r(x - w / 2 + 6, y - 25, w - 12, 50, 'none', 11, K.o(5.5, '', K.ROUGE))) : ''); }).join('');
-    s += K.cases(1374, { cote: 106, jeu: 68, rx: 12, marque: -53, z: 80, x: 555, dessin: (x, y, k) => K.r(x, y, k, k, '#ffffff', 12, K.o(4.4)) }).replace(/<g transform="translate\((\S+) (\S+)\) rotate\(0\) scale\(1 1\)">/g, (t, x, y) => `<g transform="translate(${+x - 86} ${y}) rotate(0) scale(1 1)">`);
+    s += K.cases(1374, { cote: 106, jeu: 68, rx: 12, marque: -53, z: 80, x: 555, dessin: (x, y, k) => K.r(x, y, k, k, '#ffffff', 12, K.o(4.4)) }).replace(/<g transform="translate\((\S+) (\S+)\) rotate\(0\) scale\(1 1\)">/g, (t, x, y) => `<g transform="translate(${+x - 83} ${y}) rotate(0) scale(1 1)">`);
     return s + K.pied({ w: 500, z: 20, f: E });
     function rep(x, y, i) { return note(K, x - 44, y + 32, dit(E5[i]), 44); }
     /** L'élan fait le grand écart, un sabot sur le poêle brûlant, l'autre sur la glace. */
     function elan() { const p = c('poil'), q = c('poil2'), r = c('ramure'); let g = '', y = 548;
       // Le poêle et ses pierres ; le trou dans la glace.
-      g += Fq(74, 546, 150, 60, c('nuit'), 6, '#dddddd') + [[96, 540, 22], [134, 534, 24], [172, 538, 23], [204, 542, 18]].map(([x, yy, k]) => Fv(x, yy, k, k * .62, '#8d879e', '#dddddd')).join('') + D('M92 508q-12 -18 2 -34t0 -34M206 508q-12 -18 2 -34t0 -34', 5, c('creme'), '#aaaaaa');
-      g += F('M800 566L826 536L872 544L912 528L964 540L990 566V600H800Z', '#ffffff') + O('M826 536L840 566H990L964 540L930 556L872 544Z', c('glace2')) + D('M846 556l22 -4M918 548l26 6', 3.4, c('glace2'), '#aaaaaa');
+      g += Fq(74, 546, 150, 42, c('nuit'), 6, '#dddddd') + [[96, 540, 22], [134, 534, 24], [172, 538, 23], [204, 542, 18]].map(([x, yy, k]) => Fv(x, yy, k, k * .62, '#8d879e', '#dddddd')).join('') + D('M92 508q-12 -18 2 -34t0 -34M206 508q-12 -18 2 -34t0 -34', 5, c('creme'), '#aaaaaa');
+      g += F('M812 558L836 530L874 538L912 522L954 534L974 558V588H812Z', '#ffffff') + O('M836 530L848 558H974L954 534L926 548L874 538Z', c('glace2')) + D('M856 548l20 -4M918 540l22 6', 3.4, c('glace2'), '#aaaaaa');
       // Les deux jambes, à l'horizontale ; les sabots.
       g += T('M470 548Q330 566 172 512', 38, p) + T('M580 548Q720 566 878 512', 38, p) + F('M186 494L150 482Q126 486 128 512L176 530Z', E, '#777777') + F('M864 494L900 482Q924 486 922 512L874 530Z', E, '#777777') + D('M132 504L170 512M918 504L880 512', 3, '#ffffff', '#ffffff');
       g += D('M392 548q10 7 22 4M336 541q10 7 22 5M658 548q-10 7 -22 4M714 541q-10 7 -22 5M262 524q8 8 20 7M788 524q-8 8 -20 7', 3.4);

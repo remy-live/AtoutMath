@@ -6,7 +6,7 @@ const PROG = lis(`mettre n à 1
 répéter 5 fois
   mettre n à (n * 2)
   ajouter 1 à n`), TOURS = joue(PROG).tours.map(V => V.n);
-const MONTURES = [[63, 'U'], [16, 'G'], [10, 'F'], [1, 'H'], [31, 'A'], [3, 'P'], [7, 'R'], [4, 'D'], [22, 'O'], [8, 'C'], [32, 'I'], [15, 'E']];
+const MONTURES = [[63, 'U'], [16, 'M'], [10, 'N'], [1, 'B'], [31, 'A'], [3, 'P'], [7, 'R'], [4, 'L'], [22, 'F'], [8, 'G'], [32, 'T'], [15, 'E']];
 export default { nom: 'Encore un tour !', reponse: 'PREAU', dur: 2, maths: ['suivre une variable dans une boucle', 'table de suivi'], mecanisme: 'une table de suivi, un nombre par tour', monde: 'un manège à deux étages au crépuscule, et un vrai poney qui a le mal de manège', source: '4e, chapitre 20',
   police: 'baloo-2', polices: ['chango', 'overpass'], C: { encre: '#2b1a3d', ciel: '#6a3d8f', ciel2: '#e0709a', ciel3: '#ffc59a', or: '#ffc94d', rose: '#ef4f7f', creme: '#fff5e3', menthe: '#8fd9c4', bleu: '#79b7ee', lilas: '#c9a5ee', brun: '#b5764a', brun2: '#7a4a2c', vert: '#b9d98a', corr: '#c40d50' },
   NB: { ciel: '#ffffff', ciel2: '#ffffff', ciel3: '#ffffff', or: '#ffffff', rose: '#cfcfcf', creme: '#ffffff', menthe: '#ffffff', bleu: '#ffffff', lilas: '#ffffff', brun: '#ffffff', brun2: '#8d8d8d', vert: '#ffffff' },
@@ -24,12 +24,12 @@ export default { nom: 'Encore un tour !', reponse: 'PREAU', dur: 2, maths: ['sui
     s += K.g(536, 356, K.r(-117, -28, 234, 54, nb ? '#fff' : '#ffe58a', 6, K.o(3.4)) + signe(K, '*', -95, 0, 42) + K.t(-1, 2, 'veut dire', 36, { F: 'overpass', w: 700 }) + K.t(96, 3, '×', 48, { F: 'overpass', w: 700 }), 1, 2);
     s += poney(778, 622);
     // ── La frise du manège : la table de suivi. ──
-    const y1 = 622, X = (i) => 172 + i * 136;
+    const y1 = 622, X = (i) => 172 + i * 141.33;
     s += C(K.r(40, y1 + 20, 986, 640, '#2b1a3d', 18, `${RIEN} opacity=".22"`)) + Fq(28, y1 + 100, 994, 530, nb ? '#ffffff' : '#ffe3c2', 0) + C(suite(8, i => K.r(30 + i * 124, y1 + 104, 62, 524, '#ffd0ae', 0, RIEN)).join(''));
     s += suite(14, i => F(`M${18 + i * 72.43} ${y1 + 150}h72.43v24a36.2 26 0 0 1 -72.43 0Z`, c(i % 2 ? 'creme' : 'rose'), i % 2 ? '#ffffff' : '#cfcfcf')).join('') + Fq(16, y1, 1018, 158, c('rose'), 14);
-    s += K.r(30, y1 + 14, 990, 128, '#ffffff', 8, K.o(4)) + K.p(`M30 ${y1 + 74}V${y1 + 22}q0 -8 8 -8H1012q8 0 8 8V${y1 + 74}Z`, nb ? '#e6e6e6' : '#ffe6a6', K.o(3)) + suite(6, i => D(`M${X(i)} ${y1 + 14}v128`, i ? 3 : 4)).join('');
-    s += K.t(104, y1 + 46, 'tour', 38, { F: 'overpass', w: 700 }) + K.t(104, y1 + 110, 'n', 48, { F: 'overpass', w: 700 }) + ['départ', 1, 2, 3, 4, 5].map((t, i) => K.t(X(i) + 69 + (i === 5 ? 6 : 0), y1 + 46, t, i ? 42 : 36, { F: 'overpass', w: 700 })).join('') + K.t(X(0) + 69, y1 + 110, joue(PROG).pas[0].V.n, 46, { F: 'overpass', w: 700 });
-    s += TOURS.map((v, i) => K.corr(K.t(X(i + 1) + 68 + (i === 4 ? 6 : 0), y1 + 111, v, 48, { F: 'overpass', w: 700, f: K.ROUGE }))).join('');
+    s += K.r(30, y1 + 14, 990, 128, '#ffffff', 8, K.o(4)) + K.p(`M30 ${y1 + 74}V${y1 + 22}q0 -8 8 -8H1012q8 0 8 8V${y1 + 74}Z`, nb ? '#e6e6e6' : '#ffe6a6', K.o(3)) + suite(6, i => D(`M${n1(X(i))} ${y1 + 14}v128`, i ? 3 : 4)).join('');
+    s += K.t(104, y1 + 46, 'tour', 38, { F: 'overpass', w: 700 }) + K.t(104, y1 + 110, 'n', 48, { F: 'overpass', w: 700 }) + ['départ', 1, 2, 3, 4, 5].map((t, i) => K.t(X(i) + 70.7, y1 + 46, t, i ? 42 : 36, { F: 'overpass', w: 700 })).join('') + K.t(X(0) + 70.7, y1 + 110, joue(PROG).pas[0].V.n, 46, { F: 'overpass', w: 700 });
+    s += TOURS.map((v, i) => K.corr(K.t(X(i + 1) + 70, y1 + 111, v, 48, { F: 'overpass', w: 700, f: K.ROUGE }))).join('');
     // ── Deux étages de montures. ──
     const rail = (y) => Fq(14, y, 1022, 20, OR, 10) + suite(16, i => K.ro(45 + i * 64, y + 10, 5.4, nb ? '#fff' : '#fff8dc', K.o(2.4))).join('');
     const GENRE = ['cheval', 'cochon', 'coq', 'cheval', 'coq', 'cochon', 'coq', 'cheval', 'cochon', 'coq', 'cheval', 'cochon'], TON = ['menthe', 'bleu', 'lilas', 'creme', 'bleu', 'menthe', 'creme', 'lilas', 'menthe', 'bleu', 'creme', 'lilas'];
@@ -49,10 +49,13 @@ export default { nom: 'Encore un tour !', reponse: 'PREAU', dur: 2, maths: ['sui
     /** Un vrai poney, assis, tout pâle. (x, y) : le milieu du sol. */
     function poney(x, y) { const P = c('brun'), P2 = c('brun2'), V = c('vert'); let g = '';
       const spire = (a, b, r) => K.ro(a, b, r, '#ffffff', K.o(3.6)) + K.p(`M${a} ${b}` + suite(26, i => { const t = i * .62, q = r * .8 * i / 25; return `L${n1(a + q * Math.cos(t))} ${n1(b + q * Math.sin(t))}`; }).join(''), 'none', K.o(3.4));
-      g += F('M92 -40C142 -60 156 -20 146 10C128 6 104 0 88 -8Z', P2) + F('M-86 8C-112 -60 -84 -140 -30 -150H30C84 -140 112 -60 86 8Z', P) + F('M-40 8C-52 -50 -34 -96 0 -100C34 -96 52 -50 40 8Z', '#e2b083', '#ffffff', 3);
-      g += [-1, 1].map(k => Tb(`M${k * 58} -116C${k * 88} -92 ${k * 80} -66 ${k * 44} -70`, 22, P) + Fv(k * 34, -72, 17, 14, P2) + F(`M${k * 28} 10C${k * 24} -30 ${k * 96} -34 ${k * 112} 10Z`, P) + F(`M${k * 82} 12v-20h${k * 32}q${k * 8} 10 ${k * 6} 20Z`, P2)).join('');
-      g += [-1, 1].map(k => F(`M${k * 26} -262C${k * 30} -296 ${k * 52} -300 ${k * 58} -288C${k * 62} -270 ${k * 54} -250 ${k * 44} -244Z`, P)).join('') + F('M-54 -232C-58 -284 58 -284 54 -232C54 -196 46 -176 42 -156C36 -128 -36 -128 -42 -156C-46 -176 -54 -196 -54 -232Z', P) + F('M-41 -158C-44 -186 44 -186 41 -158C36 -126 -36 -126 -41 -158Z', V, '#ffffff', 3.4) + [-1, 1].map(k => Fv(k * 17, -166, 5.6, 4.6, E, '#111', 1)).join('') + D('M-20 -147q7 -7 13 0q7 7 14 0q6 -6 13 0', 4) + F('M4 -143C6 -118 24 -118 22 -146Z', c('rose'), '#cfcfcf', 3.2);
-      g += spire(-27, -216, 21) + spire(27, -216, 21) + F('M-44 -254C-40 -290 -10 -300 4 -288C22 -300 44 -284 44 -252C34 -262 26 -250 20 -240C14 -252 4 -250 -4 -236C-12 -250 -30 -256 -44 -254Z', P2);
-      g += [[-108, -226, 12], [118, -262, 16], [-92, -292, 9], [96, -206, 9]].map(([a, b, r]) => K.p(etoile(a, b, r), OR, K.o(3))).join('') + D('M-112 -212C-60 -190 60 -190 104 -226', 3.4, nb ? '#111' : '#ffffff', '#777777', 'stroke-dasharray="2 13"');
+      // Les étoiles tournent derrière la tête, au-dessus des yeux.
+      g += K.p('M-112 -262C-112 -292 104 -292 104 -262C104 -232 -112 -232 -112 -262Z', 'none', K.o(3.4, 'stroke-dasharray="2 13"', nb ? '#777' : '#ffffff')) + [[-104, -246, 12], [106, -258, 15], [74, -290, 9]].map(([a, b, r]) => K.p(etoile(a, b, r), OR, K.o(3))).join('');
+      // Assis de trois quarts, la croupe à droite .
+      g += F('M112 -30C158 -46 170 -10 160 10C140 8 120 6 106 0Z', P2) + F('M-62 -160C-78 -110 -78 -50 -64 8H112C140 0 138 -52 118 -88C98 -124 54 -140 34 -164Z', P) + D('M20 8C12 -46 58 -84 106 -58', 4) + F('M-20 10C-22 -12 0 -20 26 -16L30 10Z', P) + F('M-40 10q-2 -20 14 -22l8 0l2 22Z', P2);
+      g += D('M-30 -78C-38 -54 -40 -32 -40 -8', 4) + F('M-78 10q-2 -18 8 -22h28q8 6 6 22Z', P2);
+      g += K.g(-22, 4, [-1, 1].map(k => F(`M${k * 26} -262C${k * 30} -296 ${k * 52} -300 ${k * 58} -288C${k * 62} -270 ${k * 54} -250 ${k * 44} -244Z`, P)).join('') + F('M-54 -232C-58 -284 58 -284 54 -232C54 -196 46 -176 42 -156C36 -128 -36 -128 -42 -156C-46 -176 -54 -196 -54 -232Z', P) + F('M-41 -158C-46 -188 46 -188 41 -158C36 -126 -36 -126 -41 -158Z', V, '#dcdcdc', 3.4) + [-1, 1].map(k => Fv(k * 17, -170, 5.6, 4.6, E, '#111', 1)).join('') + spire(-27, -216, 21) + spire(27, -216, 21) + F('M-44 -254C-40 -290 -10 -300 4 -288C22 -300 44 -284 44 -252C34 -262 26 -250 20 -240C14 -252 4 -250 -4 -236C-12 -250 -30 -256 -44 -254Z', P2));
+      // La poche de glace, posée sur le front, et la petite moue de celui qui n'aurait pas dû.
+      g += K.g(-22, 4, D('M-20 -147q7 -7 13 0q7 7 14 0q6 -6 13 0', 4)) + K.g(-24, -282, F('M-34 14C-46 -2 -36 -24 -12 -24L-8 -32L-16 -42H16L8 -32L12 -24C36 -24 46 -2 34 14C20 24 -20 24 -34 14Z', '#9fdcf2', '#ffffff', 4) + F('M-14 -26h28v7h-28Z', c('rose'), '#cfcfcf', 3) + D('M-22 -6q4 -8 12 -8M8 4q8 0 12 -6', 3, '#ffffff', '#999999'), .86, -6);
       return K.g(x, y, g, .98); } },
   etapes: ['À chaque tour, on multiplie par 2, PUIS on ajoute 1. Le tour suivant repart du nombre trouvé.', 'Départ : 1. Tour 1 : 1 × 2 + 1 = 3 (P). Tour 2 : 3 × 2 + 1 = 7 (R). Tour 3 : 7 × 2 + 1 = 15 (E). Tour 4 : 15 × 2 + 1 = 31 (A). Tour 5 : 31 × 2 + 1 = 63 (U). Le mot : PRÉAU. Et si l’on ajoutait 1 AVANT de multiplier ? On lirait 4, 10, 22…'] };

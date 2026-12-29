@@ -4,7 +4,7 @@
 import { RIEN, apres, crayon, dit, nb, pastille, seul, signes, suite, taux, titre } from '../outils-7-11.mjs';
 const nombre = (v) => nb(v).replace('\u202f', '\u00a0');
 const LIGNES = [['lapins', 1000, '+10 %'], ['carottes', 2000, '−10 %']];
-const TERRIERS = [[1100, 'V'], [1200, 'N'], [1210, 'I'], [1300, 'R'], [1310, 'S'], [1331, 'A'], [1400, 'E'], [1440, 'G'], [1458, 'C'], [1600, 'M'], [1620, 'U'], [1800, 'D']];
+const TERRIERS = [[1100, 'V'], [1200, 'N'], [1210, 'I'], [1300, 'R'], [1310, 'S'], [1331, 'A'], [1400, 'E'], [1440, 'L'], [1458, 'C'], [1600, 'M'], [1620, 'U'], [1800, 'D']];
 const VALEURS = LIGNES.map(([, d, e]) => [1, 2, 3].map(n => apres(d, ...Array(n).fill(e)))), terrier = (v) => seul(TERRIERS, ([t]) => t === v, 'terrier de ' + v);
 export default { nom: 'Une île pleine à craquer', reponse: 'VIADUC', dur: 2, maths: ['appliquer plusieurs années de suite la même évolution en pourcentage'], mecanisme: 'un tableau de population et des terriers', monde: 'une île en coupe, ses terriers, et des lapins de plus en plus serrés sur la plage', source: '4e, chapitre 11',
   police: 'fredoka', polices: ['pacifico'], C: { encre: '#3a1d3f', ciel: '#ffb59e', ciel2: '#ffd8b5', soleil: '#fff0c9', mer: '#0f8b98', mer2: '#0a6f7d', terre: '#9c4f3c', terre2: '#823d30', herbe: '#7bbf4e', trou: '#fff3d9', prune: '#6b2a63', or: '#ffcb45', corr: '#d1005b' },

@@ -3,7 +3,7 @@
 // Unicité : verifier() lit les coefficients et les évolutions ÉCRITS, et exige une seule ligne par jour.
 import { RIEN, boite, coef, crayon, ditCoef, exige, lireCoef, seul, signes, suite, titre } from '../outils-7-11.mjs';
 const JOURS = [['lun.', '1,2'], ['mar.', '0,88'], ['mer.', '2'], ['jeu.', '0,8'], ['ven.', '1,02'], ['sam.', '0,5']];
-const LIGNES = [['+200 %', 'GVLUEF'], ['+100 %', 'EATRSO'], ['+20 %', 'PNUATE'], ['+2 %', 'FEVLOM'], ['−12 %', 'RYAIDL'], ['−20 %', 'SCPHAV'], ['−50 %', 'UOBEIN'], ['−80 %', 'TFIVBA'], ['−88 %', 'DBSONI']];
+const LIGNES = [['+200 %', 'GVLUEF'], ['+100 %', 'EATRSO'], ['+20 %', 'PNUATE'], ['+2 %', 'FEGLOM'], ['−12 %', 'RYAIDL'], ['−20 %', 'SCPHAV'], ['−50 %', 'UOBEIN'], ['−80 %', 'TFIVBA'], ['−88 %', 'DBSONI']];
 const rang = ([, c]) => { exige(LIGNES.every(([e], i) => !i || coef(e) < coef(LIGNES[i - 1][0])), 'les lignes descendent'); exige(ditCoef(lireCoef(c)) === c, 'coefficient mal écrit : ' + c); return LIGNES.indexOf(seul(LIGNES, ([e]) => coef(e) === lireCoef(c), 'ligne de × ' + c)); };
 export default { nom: 'Hausse ou baisse ?', reponse: 'PYTHON', dur: 1, maths: ['lire un coefficient multiplicateur : hausse ou baisse, et de combien pour cent'], mecanisme: 'une courbe de Bourse à tracer', monde: 'la Bourse de la miette un jour de panique, des fourmis en veston qui crient toutes ensemble', source: '4e, chapitre 11',
   police: 'overpass', polices: ['bowlby-one'], C: { encre: '#1f1a2b', fond: '#1d7a55', fond2: '#176647', papier: '#fffaea', haut: '#dff3df', bas: '#ffe3d8', fourmi: '#f0713a', bois: '#6d2440', bois2: '#8b3153', or: '#ffc83d', grille: '#9fb7a6', corr: '#1546d6' },

@@ -18401,3 +18401,17 @@ Un tiers du poids d'une page d'enfants ne servait à rien (389 dégradés défin
 **L'oreille suit du doigt.** Les rangées, les colonnes et les biais ne suffisaient pas : les lecteurs lisaient encore, une fois par chapitre, un mot qui TOURNE dans un tableau de lettres (page 154 : C et O sur la rangée du bas, N juste au-dessus). `cheminer` va de chaque lettre à sa plus proche voisine dans les huit directions, en n'allant que vers la droite. Sans cette dernière règle, trente-huit pages sur deux cents sonnaient ; avec elle, douze, dont cinq vraies. `faire.mjs` le dit dès le dessin (« ♪ de proche en proche »). L'épreuve a été vue tomber.
 
 **Ce que les relecteurs attrapent et que rien ne calcule** : un codage qui se confond avec le trait qu'il code (136), des écrans dessinés plus larges que le meuble où ils doivent tenir (118), un mot qui se complète tout seul avant la question la plus riche (89, 139, 165), un personnage trop proche d'un héros connu (165), le nom d'un artiste dont les ayants droit sont stricts (148).
+
+## 301. « En quatrième » terminé, 200 énigmes — 29 décembre
+
+> « tu termines le fichier 4ème mais tu ne me fais pas les odt. PDF c'est parfait »
+
+**On ne fabrique plus d'ODT.** Ceux des livres précédents étaient partis quelques minutes plus tôt ; les outils restent (`vectoriel.mjs`, `capter.mjs`), « En quatrième » n'existe qu'en PDF, en couleurs et en noir et blanc.
+
+**Le livre** : vingt chapitres du nouveau programme (BO n° 10 du 5 mars 2026, rentrée 2027), dix énigmes chacun, quatre par feuille A4 et deux défis en grand. La page du professeur dit ce qui ne sert pas encore dans le programme actuel : le chapitre 14, et trois points vus en troisième (coefficient multiplicateur, étendue, deux épreuves au hasard).
+
+**Comment il a été vérifié.** Chaque page a été résolue par un lecteur qui n'avait que l'image, puis, corrigée, par un second. Les constructions (149, 150) ont été refaites par le calcul : le leurre le plus proche est à 7 mm du bon point sur la feuille A4, une erreur de 2 à 3 mm ne trompe pas. Les programmes du chapitre 20 ont été exécutés par le lecteur. Les deux cents solutions ont été relues à côté des pages résolues : aucune réponse fausse, un argument faux (172 : « un seul 6 oublie le double 6 », alors qu'avec un seul 6 il y a déjà au moins un 6).
+
+**Ce que l'épreuve a trouvé quand la quatrième y est entrée** : deux titres déjà pris (« Les poupées gigognes », « Tête en bas »), devenus « Poupées à recoller » et « Lire à l'envers ». Les classes de `CLASSES` valent pour les quatre livres.
+
+**Ce que la seconde lecture a encore attrapé** : quatre lettres « départ » alignées qui écrivaient un mot (197), une noisette dessinée en gland (198), une seule erreur qui donnait un autre vrai mot (167 : MORDE et CORME au lieu de CORDE), des numéros qui ne suivaient pas l'ordre de lecture du tableau (170), et un tableau qui ne disait plus que y est un prix (190).

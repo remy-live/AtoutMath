@@ -6,7 +6,7 @@ const DEPART = ['3', '5'];
 // [le nombre du journal, sa lettre, le nombre dont il annonce l'inverse, l'air de la lectrice]
 const JOURNAUX = [['2', 'C', ['−1', '6'], 'lunettes'], ['−4', 'I', '0,1', 'casque'], [['5', '3'], 'N', '4', 'noeud'], [['1', '2'], 'L', ['3', '5'], 'endormie'], [['2', '7'], 'A', '0,1', 'bigoudis'], ['−6', 'T', ['7', '2'], 'monocle'], ['10', 'R', null, 'lunettes'], [['−3', '5'], 'S', ['7', '2'], 'noeud'], [['1', '4'], 'E', '0,5', 'casque']];
 const chaine = () => { let n = DEPART, m = [], k = 0; while (n) { const v = inverse(lu(n)), L = JOURNAUX.filter(j => pareil(lu(j[0]), v)); exige(L.length === 1, 'aucun journal, ou deux, pour cet inverse'); m.push(JOURNAUX.indexOf(L[0])); n = L[0][2]; exige(++k < 10, 'la chaîne tourne en rond'); } return m; };
-export default { nom: 'Tête en bas', reponse: 'NECTAR', dur: 1, maths: ['inverse d’un nombre (à ne pas confondre avec son opposé)'], mecanisme: 'une chaîne de journaux, d’inverse en inverse', monde: 'une grotte au petit matin, neuf chauves-souris pendues qui lisent leur journal', source: '4e, chapitre 4',
+export default { nom: 'Lire à l’envers', reponse: 'NECTAR', dur: 1, maths: ['inverse d’un nombre (à ne pas confondre avec son opposé)'], mecanisme: 'une chaîne de journaux, d’inverse en inverse', monde: 'une grotte au petit matin, neuf chauves-souris pendues qui lisent leur journal', source: '4e, chapitre 4',
   police: 'barlow-condensed', polices: ['luckiest-guy'], C: { encre: '#141a3a', roche: '#27315f', roche2: '#35427c', bord: '#5768ad', orange: '#ff9a3d', papier: '#fff7e4', lilas: '#d3b2ea', lilas2: '#a27fc4', rose: '#ff9fb0', corr: '#d4145f' },
   NB: { roche: '#ffffff', roche2: '#ffffff', bord: '#dddddd', orange: '#ffffff', papier: '#ffffff', lilas: '#ffffff', lilas2: '#d9d9d9', rose: '#eeeeee' },
   consigne: 'Pars de l’écriteau. Quel journal porte ce nombre, à gauche ? Écris sa lettre, puis cherche le nombre annoncé à droite… jusqu’à la fin.',
@@ -18,7 +18,7 @@ export default { nom: 'Tête en bas', reponse: 'NECTAR', dur: 1, maths: ['invers
     // La grotte : des nappes de roche, des gouttes, des cristaux dans les coins.
     s += C(K.p('M-30 640C200 560 360 700 560 640S900 560 1090 660V1010C900 930 700 1050 500 980S160 900 -30 1000Z', c('roche2'), RIEN) + suite(26, i => { const x = (i * 379) % 1050, y = 420 + (i * 217) % 880; return K.ro(x, y, 3 + i % 4, c('bord'), `${RIEN} opacity=".5"`); }).join(''));
     // ── Le titre, à l'endroit puis la tête en bas. ──
-    s += titre(K, 74, 118, 'Tête', 106, { F: T, a: 'start', f: c('orange'), bord: E, be: 14, ombre: E, dx: 4, dy: 7 }) + K.g(500, 106, titre(K, 0, 8, 'en bas', 102, { F: T, f: c('papier'), bord: E, be: 14, ombre: E, dx: -4, dy: -7 }), 1, 180);
+    s += titre(K, 74, 118, 'Lire', 100, { F: T, a: 'start', f: c('orange'), bord: E, be: 14, ombre: E, dx: 4, dy: 7 }) + K.g(480, 106, titre(K, 0, 8, 'à l’envers', 80, { F: T, f: c('papier'), bord: E, be: 14, ombre: E, dx: -4, dy: -7 }), 1, 180);
     s += K.g(930, 98, F('M-54 -34L-30 -48L40 -44L56 -8L38 40L-34 46L-58 10Z', nb ? '#fff' : c('bord')) + K.t(0, 4, K.n, 60, { F: T, f: CL }));
     s += signes(K, 744, 100, 40, (p) => K.p('M-13 -26H13L5 2L0 26L-5 2Z', p ? (nb ? '#111' : c('orange')) : 'none', K.o(3.4, '', nb ? '#111' : c('orange'))));
     s += K.consigne(66, 192, 610, 206, { z: 42, w: 600, lh: 1.14, v: 'top', f: CL });

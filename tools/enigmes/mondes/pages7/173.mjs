@@ -6,9 +6,9 @@ import { FR, P, RIEN, casesA, couronne, crayon, egale, exige, frac, n1, pastille
 const val = (v) => Array.isArray(v) ? P(...v) : /%/.test(v) ? P(parseInt(v), 100) : P(Math.round(parseFloat(v.replace(',', '.')) * 100), 100), moins = (v) => { const p = val(v); return P(p.b - p.a, p.b); };
 /** Les poissons : la queue, la tête, la lettre, la couleur, le sens (1 : il regarde à droite), sa place. */
 const ROI = { q: [7, 10], h: [3, 8], f: 'jaune', s: 1, x: 213, y: 520 };
-const POISSONS = [{ q: '55 %', h: [1, 6], l: 'N', f: 'corail', s: 1, x: 213, y: 713 }, { q: '0,2', h: [4, 7], l: 'U', f: 'creme', s: -1, x: 525, y: 701 }, { q: [3, 5], h: '15 %', l: 'R', f: 'jaune', s: 1, x: 838, y: 717 },
-  { q: '0,92', h: [3, 10], l: 'E', f: 'creme', s: -1, x: 213, y: 899 }, { q: '0,75', h: [2, 9], l: 'I', f: 'corail', s: 1, x: 525, y: 891 }, { q: [5, 8], h: '0,35', l: 'S', f: 'vert', s: -1, x: 838, y: 905 },
-  { q: [1, 6], h: '0,6', l: 'A', f: 'vert', s: 1, x: 213, y: 1083 }, { q: '0,65', h: '45 %', l: 'O', f: 'jaune', s: -1, x: 525, y: 1077 }, { q: [5, 6], h: '0,08', l: 'D', f: 'corail', s: 1, x: 838, y: 1091 }];
+const POISSONS = [{ q: '0,65', h: '45 %', l: 'O', f: 'corail', s: 1, x: 213, y: 713 }, { q: [1, 6], h: '0,6', l: 'M', f: 'creme', s: -1, x: 525, y: 701 }, { q: '0,75', h: [2, 9], l: 'B', f: 'jaune', s: 1, x: 838, y: 717 },
+  { q: [5, 8], h: '0,35', l: 'S', f: 'creme', s: -1, x: 213, y: 899 }, { q: '55 %', h: [1, 6], l: 'N', f: 'corail', s: 1, x: 525, y: 891 }, { q: '0,92', h: [3, 10], l: 'E', f: 'vert', s: -1, x: 838, y: 905 },
+  { q: [5, 6], h: '0,08', l: 'D', f: 'vert', s: 1, x: 213, y: 1083 }, { q: [3, 5], h: '15 %', l: 'A', f: 'jaune', s: -1, x: 525, y: 1077 }, { q: '0,2', h: [4, 7], l: 'I', f: 'corail', s: 1, x: 838, y: 1091 }];
 const suivant = (p) => seul([ROI, ...POISSONS], q => egale(val(q.q), moins(p.h)), 'après ' + (p.l || 'le roi')), chemin = () => { const L = []; let p = suivant(ROI); while (p !== ROI) { exige(L.length < 9, 'une boucle'); L.push(p); p = suivant(p); } return L; };
 export default { nom: 'Un moins', reponse: 'SONDE', dur: 1, maths: ['probabilité de l’évènement contraire : 1 − p'], mecanisme: 'sauter de la tête à la queue qui fait 1', monde: 'la pêche à la ligne d’une kermesse, des poissons de bois peint, un chat forain bien déçu', source: '4e, chapitre 18',
   police: 'baloo-2', polices: ['chango'], C: { encre: '#17324a', eau: '#4cc3c8', eau2: '#79d8d8', toile: '#e8433f', creme: '#fff4dc', bois: '#c9854a', jaune: '#ffd257', corail: '#ff9478', vert: '#b5e08a', chat: '#8d93b0', corr: '#c4004f' },
@@ -24,22 +24,22 @@ export default { nom: 'Un moins', reponse: 'SONDE', dur: 1, maths: ['probabilit�
     s += suite(11, i => F(`M${-50 + i * 105} -40h105v78q-52 46 -105 0Z`, i % 2 ? c('creme') : c('toile'), i % 2 ? '#ffffff' : '#cccccc', 4)).join('');
     s += titre(K, 66, 146, 'Un moins', 92, { F: 'chango', a: 'start', f: c('toile'), bord: c('creme'), be: 12, ombre: E, dx: 4, dy: 6 });
     s += Fr(912, 146, 60, c('toile'), '#cccccc', 5) + (nb ? '' : [0, 1, 2, 3].map(i => K.p(`M912 146L${n1(912 + 60 * Math.cos(i * 1.571 - .3))} ${n1(146 + 60 * Math.sin(i * 1.571 - .3))}A60 60 0 0 1 ${n1(912 + 60 * Math.cos(i * 1.571 + .3))} ${n1(146 + 60 * Math.sin(i * 1.571 + .3))}Z`, c('creme'), K.o(3))).join('')) + Fr(912, 146, 60, 'none', 'none', 5) + Fr(912, 146, 42, c('creme'), '#ffffff', 4.4) + K.t(912, 149, K.n, 44, { w: 800 });
-    s += signes(K, 706, 160, 54, (p) => F('M-22 0C-10 -16 8 -16 16 -2L26 -12V12L16 2C8 16 -10 16 -22 0Z', p ? c('toile') : '#ffffff', p ? '#666' : '#ffffff', 3.4) + K.ro(-11, -2, 2.4, p && !nb ? '#ffffff' : E, RIEN));
+    s += signes(K, 688, 160, 50, (p) => F('M-22 0C-10 -16 8 -16 16 -2L26 -12V12L16 2C8 16 -10 16 -22 0Z', p ? c('toile') : '#ffffff', p ? '#666' : '#ffffff', 3.4) + K.ro(-11, -2, 2.4, p && !nb ? '#ffffff' : E, RIEN));
     s += K.consigne(66, 210, 918, 206, { z: 43, w: 600, lh: 1.14, css: 'letter-spacing:-.3px' });
     // ── Le chat forain, accoudé au bassin, et le bouchon qui n'a rien pris. ──
     s += chat(800, 612);
     s += poisson(ROI) + POISSONS.map(poisson).join('') + solution();
     // ── Le comptoir et les cases. ──
     s += Fq(-60, 1192, 1180, 470, c('bois'), 0) + Fq(-60, 1192, 1180, 34, nb ? '#ffffff' : '#e0a566', 0) + C([1272, 1350, 1428].map(y => D(`M-40 ${y}H1090`, 3, '#a86a35')).join('')) + Fq(110, 1254, 830, 222, c('creme'), 20);
-    s += casesA(K, suite(5, i => [166 + i * 150, 1332]), { cote: 116, rx: 14, z: 88, e: 5 }) + ['1er', '2e', '3e', '4e', '5e'].map((t, i) => K.t(224 + i * 150, 1296, `${t} saut`, 37, { w: 700 })).join('');
+    s += casesA(K, suite(5, i => [166 + i * 150, 1332]), { cote: 116, rx: 14, z: 88, e: 5 }) + ['1er', '2e', '3e', '4e', '5e'].map((t, i) => K.t(224 + i * 150, 1298, `${t[0]}<tspan font-size="25" dy="-12">${t.slice(1)}</tspan><tspan dy="12"> saut</tspan>`, 38, { w: 700 })).join('');
     return s + Fq(60, 1494, 930, 60, c('creme'), 12, '#ffffff', 3) + K.pied({ w: 600, z: 21 });
-    function poisson(p) { const f = c(p.f), u = p.s, X = (v) => u * v, V = (v, x, y) => Array.isArray(v) ? frac(K, x, y, v[0], v[1], 42, B8) : K.t(x, y + 3, v.replace(' ', '\u202f'), 40, { ...B8, ls: -.5 }); const m = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (t, a, b) => `${n1(u * a)} ${b}`);
+    function poisson(p) { const f = c(p.f), u = p.s, X = (v) => u * v, V = (v, x, y) => Array.isArray(v) ? frac(K, x, y, v[0], v[1], 42, B8) : K.t(x + (x > 0 ? 6 : 0), y + 3, v.replace(' ', '\u202f'), 40, { ...B8, ls: x > 0 ? -1.4 : -.5 }); const m = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (t, a, b) => `${n1(u * a)} ${b}`);
       let g = p === ROI ? '' : C(K.p(m('M-150 78 Q0 104 146 74 Q60 120 -20 112 Q-110 108 -150 78 Z'), '#2aa0a8', `${RIEN} opacity=".5"`));
       g += D(m('M8 -76 L8 -88'), 5) + K.ro(X(8), -97, 10, 'none', K.o(5, '', nb ? '#111' : '#7a4a22'));
-      g += F(m('M-58 -20 C-80 -44 -120 -72 -160 -64 Q-140 0 -160 64 C-120 72 -80 44 -58 20 Z'), f) + F(m('M-66 0 C-50 -58 0 -78 56 -76 C110 -74 148 -34 152 -4 C148 34 110 74 56 76 C0 78 -50 58 -66 0 Z'), f);
+      g += F(m('M-58 -20 C-80 -44 -122 -72 -164 -64 Q-160 0 -164 64 C-122 72 -80 44 -58 20 Z'), f) + F(m('M-66 0 C-50 -58 0 -78 56 -76 C110 -74 148 -34 152 -4 C148 34 110 74 56 76 C0 78 -50 58 -66 0 Z'), f);
       g += D(m('M42 -72 Q64 0 42 72'), 3.6) + D(m('M144 34 Q132 42 122 36'), 4) + (nb ? '' : K.ro(X(-28), -40, 7, '#ffffff', RIEN) + K.ro(X(-4), -56, 6, '#ffffff', RIEN) + K.ro(X(-30), 40, 7, '#ffffff', RIEN) + K.ro(X(-6), 56, 6, '#ffffff', RIEN));
       g += Fr(X(104), -48, 11, '#ffffff', '#ffffff', 3) + K.ro(X(106), -48, 5, E, RIEN);
-      g += V(p.q, X(Array.isArray(p.q) ? -112 : -107), 0) + V(p.h, X(95), 8) + (p.l ? pastille(K, X(-8), 0, p.l, 33, { f: '#ffffff', z: 48, w: 800 }) : F(couronne(X(-8), 24, 58, 44), nb ? '#cccccc' : c('toile'), '#cccccc', 4) + [-1, 0, 1].map(k => K.ro(X(-8) + k * 17, 12, 4, '#ffffff', RIEN)).join(''));
+      g += V(p.q, X(-115), 0) + V(p.h, X(95), 8) + (p.l ? pastille(K, X(-8), 0, p.l, 33, { f: '#ffffff', z: 48, w: 800 }) : F(couronne(X(-8), 24, 58, 44), nb ? '#cccccc' : c('toile'), '#cccccc', 4) + [-1, 0, 1].map(k => K.ro(X(-8) + k * 17, 12, 4, '#ffffff', RIEN)).join(''));
       return K.g(p.x, p.y, g, .91); }
     /** Le corrigé : le même numéro sur une tête et sur la queue qui la complète. */
     function solution() { const L = [ROI, ...chemin(), ROI], n = (x, y, i) => K.ro(x, y, 23, '#ffffff', K.o(5, '', nb ? '#555' : K.ROUGE)) + K.t(x, y + 2, i < 5 ? i + 1 : 6, 36, { w: 800, f: nb ? '#111' : K.ROUGE }); return K.corr(L.slice(0, -1).map((p, i) => n(p.x + p.s * 134, p.y - 44, i) + n(L[i + 1].x - L[i + 1].s * 104, L[i + 1].y - 66, i)).join('')); }
