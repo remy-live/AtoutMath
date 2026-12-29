@@ -3,11 +3,11 @@
 // L'unicité : chaque devinette n'a qu'une réponse de ce nombre de lettres ; verifier() compte les boules dessinées et lit les initiales.
 import { alea, boules, pinceau, suite } from '../outils-4F.mjs';
 // [la devinette, la réponse, le nombre de boules après la case]
-const DEV = [['Je brille et je chauffe la Terre.', 'SOLEIL', 5], ['Lente, je porte ma carapace.', 'TORTUE', 5], ['J’ai huit pattes et je tisse ma toile.', 'ARAIGNEE', 7], ['Rouge, je finis en ketchup.', 'TOMATE', 5], ['Je suis le nombre juste après zéro.', 'UN', 1], ['Ma trompe me sert de douche.', 'ELEPHANT', 7]];
-const Y0 = 494, PAS = 164, CO = 112, CX = 84;
+const DEV = [['Je brille et je chauffe la Terre.', 'SOLEIL', 5], ['Lente, je porte ma carapace.', 'TORTUE', 5], ['J’ai huit pattes et je tisse ma toile.', 'ARAIGNEE', 7], ['Rouge, je finis en ketchup.', 'TOMATE', 5], ['Le nombre après zéro, en lettres.', 'UN', 1], ['Ma trompe me sert de douche.', 'ELEPHANT', 7]];
+const Y0 = 488, PAS = 163, CO = 112, CX = 82;
 export default { nom: 'Les devinettes du sphinx', reponse: 'STATUE', dur: 2, maths: ['lire et déduire', 'première lettre d’un mot'], mecanisme: 'les initiales de six devinettes', monde: 'un jardin public tout en buis taillé, gardé par un sphinx de feuilles', source: 'classe 68',
   police: 'stix-two-text', polices: ['cinzel-decorative'], C: { encre: '#17331f', ciel: '#e9f3c8', pelouse: '#a9d36b', pelouse2: '#98c65a', buis: '#2f7a42', buis2: '#1f5a31', buis3: '#57a457', pierre: '#f4ecd6', pierre2: '#d8caa4', gravier: '#ead9ab', corr: '#c23a1c' }, NB: { ciel: '#ffffff', pelouse: '#ffffff', buis: '#dadada', pierre: '#ffffff', gravier: '#ffffff' },
-  consigne: 'Écris seulement la première lettre de chaque réponse, de haut en bas.', pouce: 'Compte la case et les boules : la première réponse a six lettres. On la voit le jour.',
+  consigne: 'N’écris que la première lettre de chaque réponse. Une boule = une lettre.', pouce: 'La case et cinq boules : la première réponse a six lettres. On la voit le jour.',
   verifier: () => DEV.map(([, r, n]) => { if (r.length !== n + 1) throw new Error(r); return r[0]; }).join(''),
   feuille(K) { const nb = K.nb, E = K.encre, { F, R, V, Q, S, SR, SV, T, L } = pinceau(K), G = 'cinzel-decorative';
     // ── Un matin de printemps au jardin public : ciel de tilleul, haies au loin, pelouse tondue en rayures. ──
@@ -15,7 +15,7 @@ export default { nom: 'Les devinettes du sphinx', reponse: 'STATUE', dur: 2, mat
     s += S('M-40 312V216Q40 170 90 190T220 176T360 190T520 170T690 190T850 172T1090 190V312Z', '#a8cf8f') + suite(7, i => S(`M${40 + i * 165} 306V120Q${40 + i * 165} 84 ${56 + i * 165} 84T${72 + i * 165} 120V306Z`, '#8dbd7c', undefined, 'opacity=".7"')).join('');
     s += nb ? K.p('M-40 304H1090', 'none', K.o(4)) : K.r(-40, 304, 1130, 1340, '#f5e8c0', 0, '') + K.r(-40, 304, 1130, 1340, K.trame('gr', '#cdb77c', { pas: 23, r: 1.8, a: 27 }), 0, 'opacity=".8"') + K.p('M-40 304H1090V520Q525 440 -40 520Z', '#a9d36b', '') + suite(12, i => K.p(`M${-40 + i * 95} 520L${20 + i * 85} 304H${62 + i * 85}L${8 + i * 95} 520Z`, '#98c65a', 'opacity=".6"')).join('') + K.p('M-40 520Q525 440 1090 520V530Q525 452 -40 530Z', '#d8c48a', '') + K.p('M-40 700Q30 900 18 1100T34 1640H-40ZM1090 640Q1016 900 1036 1120T1010 1640H1090Z', '#a9d36b', '');
     // Le titre, à gauche ; le numéro sur un médaillon ; la difficulté en petits cônes de buis.
-    s += K.t(68, 160, 'Les devinettes', 58, { F: G, w: 900, a: 'start', f: nb ? '#111' : '#1f5a31', halo: nb ? '#fff' : '#fbf8dc', he: 14 }) + K.t(68, 244, 'du sphinx', 78, { F: G, w: 900, a: 'start', f: nb ? '#111' : '#1f5a31', halo: nb ? '#fff' : '#fbf8dc', he: 14 });
+    s += K.t(68, 160, 'Les devinettes', 58, { F: G, w: 900, a: 'start', f: nb ? '#111' : '#1f5a31', halo: nb ? '#fff' : '#fbf8dc', he: 14 }) + K.t(68, 240, 'du sphinx', 68, { F: G, w: 900, a: 'start', f: nb ? '#111' : '#1f5a31', halo: nb ? '#fff' : '#fbf8dc', he: 14 });
     s += K.g(116, 78, F('M-48 -38H48V22L0 46L-48 22Z', 'pierre', '#fff', 5) + K.t(0, -2, K.n, 52, { w: 700 })) + K.points(212, 72, { pas: 46, signe: (x, y, p) => F(`M${x} ${y - 28}L${x + 17} ${y + 12}H${x - 17}Z`, p ? 'buis' : '#ffffff', p ? '#111' : '#fff', 3.4) + F(`M${x - 10} ${y + 15}H${x + 10}L${x + 7} ${y + 28}H${x - 7}Z`, '#c8793e', '#fff', 3) });
     s += K.g(794 - 806 * 1.2, 312 - 258 * 1.2, sphinx(K), 1.2);
     // Le socle : la consigne y est gravée.
@@ -38,14 +38,13 @@ function sphinx(K) { const nb = K.nb, E = K.encre, { F, R, V, Q, S, SR, SV, T, L
 /** Six haies : la case de pierre, l'écriteau, les boules de buis ; un arbre taillé au bout de chacune. */
 function haies(K) { const nb = K.nb, E = K.encre, { F, R, V, Q, S, SR, SV, T, L } = pinceau(K); let s = '';
   const TOP = [() => 'M0 -128L40 -14H-40Z', () => boules([[0, -108, 20], [0, -72, 27], [0, -30, 34]]), () => 'M0 -20C-60 -66 -40 -122 -6 -98Q-2 -94 0 -86Q2 -94 6 -98C40 -122 60 -66 0 -20Z', () => 'M-36 -14V-70H36V-14ZM-26 -92a26 24 0 1 1 52 0a26 24 0 1 1 -52 0Z', () => 'M-10 -14V-58C-54 -54 -50 -116 0 -118C50 -116 54 -54 10 -58V-14Z', () => 'M0 -130L26 -92H14L36 -54H20L42 -14H-42L-20 -54H-36L-14 -92H-26Z'];
-  s += DEV.map(([t, r, n], i) => { const y = Y0 + i * PAS; let g = (nb ? '' : K.r(60, y + 12, 814, 146, '#17331f', 26, 'opacity=".28"')) + buis(K, 'h' + i, `M80 ${y}H838Q866 ${y} 866 ${y + 26}V${y + 120}Q866 ${y + 146} 838 ${y + 146}H80Q54 ${y + 146} 54 ${y + 120}V${y + 26}Q54 ${y} 80 ${y}Z`);
-    g += Q(216, y + 17, 634, CO, 'pierre', 8, '#fff', 4) + K.t(236, y + 48, t, 39, { a: 'start', w: 600 });
-    // Une boule par lettre qui suit la première.
-    g += suite(n, k => { const x = 256 + k * 52; return boule(K, x, y + 98) + K.corr(K.t(x, y + 99, r[k + 1], 30, { w: 700, f: '#fff', halo: K.ROUGE, he: 9 }).replace('<text', '<text class="decor"')); }).join('');
-    g += K.g(930, y + 126, buis(K, 't' + i, TOP[i](), '#3a8a4b') + L('M0 -16V2', 9, '#7a4a26', '#111') + F('M-30 0H30L23 26H-23Z', '#c8793e', '#fff', 4) + Q(-34, -5, 68, 11, '#d98c50', 3, '#fff', 3.6));
+  s += DEV.map(([t, r, n], i) => { const y = Y0 + i * PAS; let g = (nb ? '' : K.r(60, y + 10, 814, 148, '#17331f', 26, 'opacity=".28"')) + buis(K, 'h' + i, `M80 ${y}H838Q866 ${y} 866 ${y + 26}V${y + 124}Q866 ${y + 150} 838 ${y + 150}H80Q54 ${y + 150} 54 ${y + 124}V${y + 26}Q54 ${y} 80 ${y}Z`);
+    // L'écriteau : la case, et sur sa ligne une boule par lettre qui suit, collées comme dans l'exemple CHAT ; la devinette au-dessus des boules.
+    g += Q(68, y + 9, 784, 132, 'pierre', 10, '#fff', 4) + K.t(CX + CO + 16, y + 40, t, 40, { a: 'start', w: 600 });
+    g += suite(n, k => { const x = CX + CO + 30 + k * 53; return K.g(x, y + 99, boule(K, 0, 0), 1.12) + K.corr(K.t(x, y + 100, r[k + 1], 36, { w: 700, f: '#fff', halo: K.ROUGE, he: 9 })); }).join('');
+    g += K.g(930, y + 130, buis(K, 't' + i, TOP[i](), '#3a8a4b') + L('M0 -16V2', 9, '#7a4a26', '#111') + F('M-30 0H30L23 26H-23Z', '#c8793e', '#fff', 4) + Q(-34, -5, 68, 11, '#d98c50', 3, '#fff', 3.6));
     return g; }).join('');
-  s += `<g class="cases">${DEV.map(([, r], i) => { const y = Y0 + i * PAS + 17; return Q(CX - 5, y + 2, CO + 10, CO + 4, 'pierre2', 8, '#bbb', 4) + K.r(CX, y, CO, CO, '#fff', 6, K.o(4)) + K.corr(K.t(CX + CO / 2, y + CO / 2 + 2, r[0], 84, { w: 700, f: K.ROUGE })); }).join('')}</g>`;
-  s += suite(5, i => { const y = Y0 + i * PAS + 154; return F(`M${CX + CO / 2 - 13} ${y - 5}H${CX + CO / 2 + 13}L${CX + CO / 2} ${y + 11}Z`, '#ffffff', '#111', 3); }).join('');
+  s += `<g class="cases">${DEV.map(([, r], i) => { const y = Y0 + i * PAS + 19; return K.r(CX, y, CO, CO, '#fff', 6, K.o(5)) + K.corr(K.t(CX + CO / 2, y + CO / 2 + 2, r[0], 78, { w: 700, f: K.ROUGE })); }).join('')}</g>`;
   return s + S('M-40 1498H1090V1640H-40Z', '#e2cd96') + K.pied({ z: 20, w: 600 }); }
 /** Une boule de buis : une lettre qu'on n'écrit pas. */
 function boule(K, x, y) { const nb = K.nb; return K.avec(K.fx.rugueux(4, .09), K.ro(x, y, 20, nb ? '#c9c9c9' : '#3f8f4d', K.o(3.8))) + (nb ? '' : K.p(`M${x - 9} ${y - 5}q5 -7 10 -1M${x - 2} ${y + 6}q6 -5 10 -1`, 'none', K.o(2.4, '', '#7fc873'))); }

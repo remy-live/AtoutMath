@@ -46,7 +46,7 @@ export default { nom: 'L’éventail', reponse: 'JASMIN', dur: 2, maths: ['la bi
       const dit = (q) => q === veut ? '?' : Math.round(angleDe(i, q)) + '°', partie = donne === 'tout' ? veut : donne, [u, v] = partie === 'moitié' ? [90, d1] : [d0, C[1]], p = vers(P, (u + v) / 2, 92);
       t += arc(R0 + 13, d0, d1, 3.4) + [[d0, -1], [d1, 1]].map(([w, sg]) => { const q = vers(P, w, R0 + 13), h = vers([0, 0], w - 90 * sg, 1); return `<path d="M${M([q[0] + h[0] * 11 + h[1] * 7, q[1] + h[1] * 11 - h[0] * 7])}L${M(q)}L${M([q[0] + h[0] * 11 - h[1] * 7, q[1] + h[1] * 11 + h[0] * 7])}" fill="none" ${K.o(3.4)}/>`; }).join('');
       const tx = dit('tout'), px = dit(partie); t += K.t(P[0] + (tx === '?' ? 134 : 142), P[1] - (tx === '?' ? 92 : 106), tx, tx === '?' ? 48 : 42, { w: 700 });
-      t += K.ro(...p, px === '?' ? 28 : 34, '#fff', K.o(3.4)) + K.t(p[0] + (px === '?' ? 0 : 2), p[1] + 1, px, 36, { w: 700, ls: px === '?' ? 0 : -2.6 });
+      t += K.ro(...p, px === '?' ? 28 : 34, '#fff', K.o(3.4)) + K.t(p[0] - (px === '?' ? 0 : 1), p[1] + 1, px, 36, { w: 700, ls: px === '?' ? 0 : -2.6 });
       return t + K.ro(90, P[1] - 112, 24, nb ? '#fff' : f, K.o(3.6)) + K.t(90, P[1] - 111, i + 1, 38, { w: 700, f: nb ? '#111' : f === '#e3a52f' || f === '#7f9a4c' || f === '#c8577a' ? E : '#fff' }); }).join('');
     // ── Les lettres, sur des galets. ──
     s += LETTRES.map(([l, x, y]) => D(K.ov(x + 3, y + 7, 33, 30, '#c9cfa0', RIEN)) + K.ro(x, y, 31, '#fff', K.o(4)) + K.t(x, y + 1, l, 43, { F: 'dm-sans', w: 800 })).join('');

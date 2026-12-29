@@ -7,11 +7,11 @@ const rec = (L, H) => [[-L / 2, -H / 2], [L / 2, -H / 2], [L / 2, H / 2], [-L / 
 const ENCLOS = [
   { l: 'R', y: 467, q: rec(206, 104), c: ['a', '3', 'a', '3'], vu: [0, 1], r: 1, o: [-40, 0] },
   { l: 'O', y: 483, q: rec(128, 128), c: ['a', 'a', 'a', 'a'], vu: [0], t: [1, 1, 1, 1], r: 1, o: [0, 0] },
-  { l: 'N', y: 618, q: [[-104, 52], [0, -56], [104, 52]], c: ['b', 'b', 'a'], vu: [0, 2], t: [2, 2, 0], o: [0, 14] },
+  { l: 'N', y: 616, q: [[-104, 52], [0, -56], [104, 52]], c: ['b', 'b', 'a'], vu: [0, 2], t: [2, 2, 0], o: [0, 9] },
   { l: 'S', y: 643, q: [[-112, 58], [46, -62], [104, 58]], c: ['b', '3', 'a'], vu: [0, 1, 2], o: [22, 10] },
-  { l: 'E', y: 826, q: [[-78, 62], [0, 62 - 156 * Math.sqrt(3) / 2], [78, 62]], c: ['a', 'a', 'a'], vu: [2], t: [1, 1, 1], o: [0, 8] },
+  { l: 'E', y: 825, q: [[-88, 62], [0, 62 - 176 * Math.sqrt(3) / 2], [88, 62]], c: ['a', 'a', 'a'], vu: [2], t: [1, 1, 1], o: [0, 11] },
   { l: 'C', y: 841, q: rec(206, 116), c: ['a', 'b', 'a', 'b'], vu: [2, 1], r: 1, o: [-44, 0] },
-  { l: 'U', y: 1043, q: [[-62, 64], [0, -74], [62, 64]], c: ['a', 'a', 'b'], vu: [0, 2], t: [1, 1, 0], o: [0, 24] },
+  { l: 'U', y: 1049, q: [[-70, 64], [0, -88], [70, 64]], c: ['a', 'a', 'b'], vu: [0, 2], t: [1, 1, 0], o: [0, 19] },
   { l: 'L', y: 1041, q: rec(176, 118), c: ['a', '4', 'a', '4'], vu: [2, 1], r: 1, o: [36, 0] }].map(e => ({ ...e, q: e.q.map(p => p.map(v => v * .92)), o: e.o.map(v => v * .92) }));
 const PANCARTES = ['2a + 2b', '4a', '2a + b', '2a + 6', 'a + b + 3', '3a'], long = (A, B) => Math.hypot(A[0] - B[0], A[1] - B[1]);
 const bons = PANCARTES.map(p => ENCLOS.filter(e => pareil(p, e.c.join(' + '), 'ab')));
@@ -34,11 +34,12 @@ export default { nom: 'Les enclos', reponse: 'COURSE', dur: 2, maths: ['exprimer
     const CX = [206, 540];
     ENCLOS.forEach((e, i) => { const x = CX[i % 2], y = e.y, Q = e.q.map(([a, b]) => [x + a, y + b]), n = Q.length, d = 'M' + Q.map(p => p.map(n1).join(' ')).join('L') + 'Z', m = [Q.reduce((a, p) => a + p[0], 0) / n, Q.reduce((a, p) => a + p[1], 0) / n];
       s += P.C(K.p(d, '#b8692f', `${RIEN} opacity=".45" transform="translate(9 11)"`)) + K.p(d, c('clair'), K.o(15)) + K.p(d, 'none', K.o(8, '', c('blanc')));
+      s += { R: petite(x + 26, y + 40, .56), C: petite(x + 48, y + 44, .67, -1), L: petite(x - 30, y + 45, .62, 1) }[e.l] || '';
+      s += P.Fr(x + e.o[0], y + e.o[1], 24.5, c('blanc'), '#ffffff', 3.2) + K.t(x + e.o[0], y + e.o[1] + 1, e.l, 44, { w: 800 }) + (bons.some(B => B[0] === e) ? K.corr(K.ro(x + e.o[0], y + e.o[1], 27, 'none', K.o(7, '', K.ROUGE))) : '');
+      // Les codages en dernier : rien ne passe par-dessus un angle droit ou un trait d'égalité.
       if (e.r) s += Q.map((p, j) => angle(K, Q[(j + n - 1) % n], p, Q[(j + 1) % n], { r: 47, droit: true, e: 3 })).join('');
-      s += { R: petite(x + 42, y + 40, .6), C: petite(x + 48, y + 44, .67, -1), L: petite(x - 39, y + 45, .69, 1) }[e.l] || '';
-      s += Q.map(p => P.Fr(p[0], p[1], 9, c('blanc'), '#ffffff', 3.6)).join('') + (e.t ? e.t.map((k, j) => k ? egal(K, Q[j], Q[(j + 1) % n], k, { h: 13, e: 4.6, pas: 12 }) : '').join('') : '');
-      s += e.vu.map(j => { const A = Q[j], B = Q[(j + 1) % n], p = e.t?.[j] ? .32 : .5, M = [A[0] + (B[0] - A[0]) * p, A[1] + (B[1] - A[1]) * p], u = [B[1] - A[1], A[0] - B[0]], l = Math.hypot(...u), g = (M[0] - m[0]) * u[0] + (M[1] - m[1]) * u[1] > 0 ? 1 : -1, k = /\d/.test(e.c[j]) ? 30 : 28; return ex(K, M[0] + g * u[0] / l * k, M[1] + g * u[1] / l * k, e.c[j], 46, { w: 700 }); }).join('');
-      s += P.Fr(x + e.o[0], y + e.o[1], 27, c('blanc'), '#ffffff', 3.6) + K.t(x + e.o[0], y + e.o[1] + 1, e.l, 46, { w: 800 }) + (bons.some(B => B[0] === e) ? K.corr(K.ro(x + e.o[0], y + e.o[1], 34, 'none', K.o(8, '', K.ROUGE))) : ''); });
+      s += Q.map(p => P.Fr(p[0], p[1], 9, c('blanc'), '#ffffff', 3.6)).join('') + (e.t ? e.t.map((k, j) => k ? egal(K, Q[j], Q[(j + 1) % n], k, { h: 12, e: 4.6, pas: 12 }) : '').join('') : '');
+      s += e.vu.map(j => { const A = Q[j], B = Q[(j + 1) % n], p = e.t?.[j] ? .32 : .5, M = [A[0] + (B[0] - A[0]) * p, A[1] + (B[1] - A[1]) * p], u = [B[1] - A[1], A[0] - B[0]], l = Math.hypot(...u), g = (M[0] - m[0]) * u[0] + (M[1] - m[1]) * u[1] > 0 ? 1 : -1, k = /\d/.test(e.c[j]) ? 30 : 28; return ex(K, M[0] + g * u[0] / l * k, M[1] + g * u[1] / l * k, e.c[j], 46, { w: 700 }); }).join(''); });
     // ── La grande autruche, qui surveille tout le monde.
     s += P.C(K.ov(872, 1186, 130, 16, '#b8692f', 'stroke="none" opacity=".5"'));
     const patte = (d, X) => P.T(d, 17, c('rose')) + P.F(`M${X - 16} 1166C${X - 46} 1168 ${X - 60} 1186 ${X - 50} 1190H${X + 22}C${X + 28} 1178 ${X + 16} 1164 ${X + 8} 1164Z`, c('rose'), '#ffffff', 4) + P.D(`M${X - 28} 1190Q${X - 22} 1180 ${X - 10} 1178`, 3);
@@ -56,7 +57,7 @@ export default { nom: 'Les enclos', reponse: 'COURSE', dur: 2, maths: ['exprimer
     s += P.F('M54 214L706 206L712 364L60 370Z', c('blanc'), '#ffffff', 4.5) + [[72, 228], [692, 222], [696, 350], [76, 356]].map(([x, y]) => K.ro(x, y, 5, nb ? '#fff' : '#ffc84a', K.o(2.6))).join('') + K.consigne(94, 210, 582, 158, { z: 45, w: 600, lh: 1.06, a: 'center', v: 'center' });
     // ── Les pancartes sur leur poteau, et sous chacune sa case.
     s += P.F('M-40 1216Q260 1200 525 1214T1090 1208V1640H-40Z', '#b5552f', '#ffffff', 4.5);
-    const pas = 151, x0 = 525 - 2.5 * pas; s += K.t(66, 1186, 'Enclos dessinés à main levée, pas en vraie grandeur.', 36, { a: 'start', w: 600 });
+    const pas = 151, x0 = 525 - 2.5 * pas; s += K.t(66, 1183, 'Les longueurs ne sont pas respectées.', 36, { a: 'start', w: 600 });
     s += PANCARTES.map((p, i) => { const x = x0 + i * pas; return P.F(`M${x - 8} 1290h16v46h-16z`, '#8a5a2c', '#ffffff', 3.4) + K.g(x, 1266, P.F('M-72 -32H72V30H-72Z', c('clair'), '#ffffff', 4) + K.ro(-62, -22, 3, E, RIEN) + K.ro(62, -22, 3, E, RIEN) + ex(K, 0, 0, p, p.length > 7 ? 39 : 46, { w: 700 }), 1, [-1.6, 1.2, -.8, 1.4, -.6, 1][i]); }).join('');
     s += K.points(744, 60, { pas: 38, signe: (x, y, p) => K.g(x, y, K.p('M0 22C-18 4 -14 -22 2 -24C16 -20 16 4 0 22ZM0 26V-10', p ? (nb ? '#111' : c('plume')) : c('blanc'), K.o(3.2)), 1, 14) });
     return s + K.cases(1330, { cote: 118, jeu: pas - 118, F: 'barlow-condensed', z: 92, rx: 6 }) + K.pied({ z: 22, f: nb ? '#111' : c('blanc'), w: 600 }); },

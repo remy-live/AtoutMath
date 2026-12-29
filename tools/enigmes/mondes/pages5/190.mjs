@@ -1,0 +1,63 @@
+// LA PISTE DE DANSE — le bouquet final du livre : un programme avec une boucle DANS une boucle, sur un repère. À chaque « Hop ! », une position, une lettre ; huit poses, huit lettres.
+// Les pièges portent des lettres : faire d'abord tous les tours de la petite boucle, puis le reste ; abscisse et ordonnée échangées ; noter la position entre deux « ajouter », quand le mouton n'a rien dit.
+// Unicité : verifier() exécute le programme dessiné et relève la position à chaque « dire » ; chaque pose a une lettre et une seule, aucune n'est sur un axe, et aucune, retournée, ne tombe sur une autre bonne pose.
+import { nb as dit, repere } from '../maths.mjs'; import { RIEN, ajX, ajY, aller, aplats, boules, cadre, dire, etoile, joue, programme, repeter, suite } from '../outils-5-19.mjs';
+const PROG = [aller(-5, -3), repeter(2, repeter(2, ajX(3), dire('Hop !')), ajY(2), dire('Hop !')), repeter(2, ajX(-5), ajY(1), dire('Hop !'))];
+const PISTE = { T: [-2, -3], R: [1, -3], I: [1, -1], O: [4, -1], M: [7, -1], P: [7, 1], H: [2, 2], E: [-3, 3], S: [4, -3], A: [7, -3], L: [-1, 1], N: [-3, -2], C: [2, 1], V: [3, -3], U: [-3, 1], B: [-3, 2], G: [5, 3], D: [-5, -1] };
+const POSES = joue(PROG).dits.map(d => [d.x, d.y]), lettre = ([x, y]) => { const L = Object.entries(PISTE).filter(([, p]) => p[0] === x && p[1] === y); if (L.length !== 1) throw new Error(`${L.length} lettres en (${x} ; ${y})`); return L[0][0]; };
+export default { nom: 'La piste de danse', reponse: 'TRIOMPHE', dur: 3, maths: ['une boucle dans une boucle, coordonnées'], mecanisme: 'une lettre à chaque « Hop ! »', monde: 'une piste de danse des années disco, une boule à facettes et un mouton à pattes d’éléphant', source: '5e, chapitre 19',
+  police: 'poppins', polices: ['fascinate-inline', 'overpass'], C: { encre: '#2c0b1e', nuit: '#5a1233', nuit2: '#741a3e', orange: '#ff8232', or: '#ffc93c', corail: '#ff5a6e', turquoise: '#2bb5b0', creme: '#fff4dd', corr: '#b3005e' }, NB: { nuit: '#ffffff', nuit2: '#ffffff', orange: '#ffffff', or: '#ffffff', corail: '#ffffff', turquoise: '#cccccc', creme: '#ffffff' },
+  consigne: 'Suis le programme du mouton. À chaque « Hop ! », note sa position et écris la lettre de ce point. Attention, il y a une boucle dans une boucle !', pouce: 'La petite boucle fait ses 2 tours, puis on finit la grande, et on repart d’où l’on est.',
+  verifier: () => { const S = new Set(POSES.map(String)); if (S.size !== 8) throw new Error('deux poses au même endroit'); POSES.forEach(([x, y]) => { if (!x || !y) throw new Error('une pose sur un axe'); if (x !== y && S.has(String([y, x]))) throw new Error('une pose retournée est une bonne pose'); }); return POSES.map(lettre).join(''); },
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, n1 = K.n1, { F, R, V, Q, T, L, D } = aplats(K, { trait: 4 }), FI = 'fascinate-inline', CR = c('creme'), BX = 874, BY = 172;
+    // ── La salle : des rayons qui partent de la boule. ──
+    let s = K.fond(c('nuit')) + D(K.dans('page', '<rect x="-30" y="-30" width="1110" height="1640"/>', suite(20, i => { const a = i * Math.PI / 10, b = a + Math.PI / 20; return K.p(`M${BX} ${BY}L${n1(BX + 2200 * Math.cos(a))} ${n1(BY + 2200 * Math.sin(a))}L${n1(BX + 2200 * Math.cos(b))} ${n1(BY + 2200 * Math.sin(b))}Z`, c('nuit2'), RIEN); }).join('')));
+    { const q = K.alea(190); s += D(suite(80, i => { const x = q(-20, 1070), y = q(-20, 1560), a = q(-30, 30); return K.g(x, y, K.r(-7, -5, 14, 10, ['#ffc93c', '#ff8232', '#ffe9b8', '#ff5a6e'][i % 4], 2, 'stroke="none" opacity=".75"'), q(.7, 1.3), a); }).join('')); }
+    // ── La boule à facettes. ──
+    s += K.li(BX, -30, BX, BY - 112, 6, '').replace(E, nb ? '#111' : c('or')) + Q(BX - 24, BY - 124, 48, 22, c('or'), 5, '#dddddd', 4) + boule(K, BX, BY, 106);
+    s += [[-128, -70, 26], [130, 42, 20], [-112, 92, 16]].map(([x, y, r]) => K.p(`M${BX + x} ${BY + y - r}Q${BX + x} ${BY + y} ${BX + x + r} ${BY + y}Q${BX + x} ${BY + y} ${BX + x} ${BY + y + r}Q${BX + x} ${BY + y} ${BX + x - r} ${BY + y}Q${BX + x} ${BY + y} ${BX + x} ${BY + y - r}Z`, nb ? '#fff' : '#fff6d8', nb ? K.o(3) : RIEN)).join('');
+    // ── Le titre. ──
+    s += nb ? '' : K.decor(K.t(75, 99, 'La piste', 78, { F: FI, a: 'start', f: c('corail') }) + K.t(151, 169, 'de danse', 78, { F: FI, a: 'start', f: c('corail') }));
+    s += K.t(70, 94, 'La piste', 78, { F: FI, a: 'start', f: nb ? '#111' : c('or') }) + K.t(146, 164, 'de danse', 78, { F: FI, a: 'start', f: nb ? '#111' : c('or') });
+    s += K.p(etoile(624, 96, 58, 10, .8), nb ? '#fff' : c('orange'), K.o(4)) + K.t(624, 99, K.n, 40, { w: 800 }) + K.points(584, 176, { pas: 40, signe: (x, y, p) => K.p(etoile(x, y, 19, 5, .48), p ? (nb ? '#111' : c('or')) : CR, K.o(3.4)) });
+    s += Q(56, 208, 646, 158, CR, 14, '#fff', 4) + K.consigne(76, 210, 610, 154, { z: 32, lh: 1.13, w: 600, v: 'center' });
+    // ── Le programme, le carnet, le danseur. ──
+    const z = 28, y0 = 380, hp = cadre(PROG, z).h + 24; s += Q(56, y0, 330, hp, nb ? '#fff' : '#fff9ec', 14, '#fff', 4) + programme(K, PROG, 72, y0 + 12, z).svg;
+    const X = 400, w = 302, r0 = 50, hr = (hp - r0) / 8, xa = X + 44, xb = X + 142, xc = X + 248; s += Q(X, y0, w, hp, '#ffffff', 14, '#fff', 4) + D(K.p(`M${X + 2} ${y0 + 14}q0 -12 12 -12h${w - 28}q12 0 12 12v${r0 - 15}h${-(w - 4)}z`, '#ffe2a3', RIEN)) + K.r(X, y0, w, hp, 'none', 14, K.o(4)) + K.t(xb, y0 + 26, 'x', 36, { w: 700, i: 1 }) + K.t(xc, y0 + 26, 'y', 36, { w: 700, i: 1 }) + K.t(xa, y0 + 27, 'Hop', 28, { w: 700 }) + K.p(`M${X + 88} ${y0}v${hp}M${X + 195} ${y0}v${hp}` + suite(8, i => `M${X} ${n1(y0 + r0 + i * hr)}h${w}`).join(''), 'none', K.o(2.6));
+    s += POSES.map(([x, y], i) => { const Y = y0 + r0 + (i + .5) * hr; return K.ro(xa, Y, 22, nb ? '#111' : c('nuit'), RIEN) + K.t(xa, Y + 2, i + 1, 30, { w: 700, f: '#ffffff' }) + K.corr(K.t(xb, Y + 2, dit(x), 34, { w: 700, f: K.ROUGE }) + K.t(xc, Y + 2, dit(y), 34, { w: 700, f: K.ROUGE })); }).join('');
+    s += K.g(852, y0 + hp + 2, mouton(K, { F, R, V, Q, T, L, D }), 1.06);
+    // ── La piste : un repère sur des dalles allumées. ──
+    const fy = y0 + hp + 12, u = 58, HF = 6 * u + 74, OX = 527, OY = fy + 38 + 3 * u; s += K.avec(nb ? '' : K.fx.lueur(9, '#ffc93c'), Q(56, fy, 938, HF, nb ? '#fff' : E, 16, '#fff', 5)) + Q(66, fy + 10, 918, HF - 20, nb ? '#fff' : '#fffaf0', 8, '#fff', 3);
+    const TE = ['#ffd9c2', '#fff0bd', '#ffd3da', '#cdeeea']; s += D(suite(14 * 6, i => { const a = i % 14 - 7, b = i / 14 | 0, x = OX + a * u, y = OY - 3 * u + b * u; return K.r(x + 2, y + 2, u - 4, u - 4, TE[(a * 3 + b * 5 + 77) % 4], 4, RIEN); }).join(''));
+    const G = repere(K, OX, OY, u, [-7, 7], [-3, 3], { z: 29, F: 'overpass', dit: [1, 1], q: nb ? '#aaaaaa' : '#ffffff', eq: nb ? 2 : 4, e: 4.4 }); s += G.svg.replace(/<text[^>]*>0<\/text>/, '') + K.t(OX + 17, OY + 21, '0', 29, { F: 'overpass' }) + K.t(OX + 6.4 * u, OY - 20, 'x', 32, { w: 700, i: 1 }) + K.t(OX + 22, OY - 2.45 * u, 'y', 34, { w: 700, i: 1 });
+    s += K.corr(`<path d="M${[[-5, -3], ...POSES].map(p => G.p(...p)).join('L')}" fill="none" stroke="${K.ROUGE}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 13"/>`);
+    s += Object.entries(PISTE).map(([lt, p]) => { const [x, y] = G.p(...p), k = POSES.findIndex(t => t[0] === p[0] && t[1] === p[1]); return K.ro(x, y, 20, '#ffffff', K.o(3.6)) + K.t(x, y + 2, lt, 32, { w: 700, F: 'overpass' }) + (k >= 0 ? K.corr(K.ro(x, y, 24, 'none', K.o(7, '', K.ROUGE))) : ''); }).join('');
+    // ── Les huit cases, sur leurs podiums. ──
+    s += K.cases(1410, { cote: 80, jeu: 34, z: 64, dessin: (x, y, k, i) => K.r(x, y, k, k, '#fff', 8, K.o(4.4)) + K.ro(x - 3, y - 2, 20, nb ? '#111' : c('or'), nb ? RIEN : K.o(3.4)) + K.t(x - 3, y, i + 1, 28, { w: 700, f: nb ? '#ffffff' : E }) });
+    return s + K.p('M-40 1500H1090V1640H-40Z', nb ? '#fff' : '#3d0a22', RIEN) + K.li(-40, 1500, 1090, 1500, 4) + K.pied({ z: 20, w: 500, f: nb ? '#111' : '#fff4dd' }); },
+  etapes: ['Départ (−5 ; −3). La petite boucle : (−2 ; −3) T, (1 ; −3) R ; puis on monte de 2 : (1 ; −1) I.', 'La grande boucle recommence tout : (4 ; −1) O, (7 ; −1) M, puis (7 ; 1) P.', 'Dernière boucle : 5 à gauche, 1 vers le haut : (2 ; 2) H, (−3 ; 3) E.', '2 × 3 + 2 = 8 fois « Hop ! ». Rideau !'] };
+/** La boule à facettes : des parallèles et des méridiens, chaque facette sa lumière. */
+function boule(K, x, y, r) { const nb = K.nb, q = K.alea(77), n1 = K.n1, N = 9; let s = K.ro(x, y, r, nb ? '#fff' : '#d9c7d6', K.o(5)); const lig = []; for (let j = 0; j < N; j++) { const a = -Math.PI / 2 + j * Math.PI / N, b = a + Math.PI / N, m = Math.max(4, Math.round(13 * Math.cos((a + b) / 2))); for (let i = 0; i < m; i++) { const u = -1 + 2 * i / m, v = -1 + 2 * (i + 1) / m, P = (t, w) => `${n1(x + r * Math.cos(t) * Math.sin(w * Math.PI / 2))} ${n1(y + r * Math.sin(t))}`, l = q() * .5 + (.5 - (u + v) / 4 - (a + b) / 5) * .55; lig.push(`<path d="M${P(a, u)}L${P(a, v)}L${P(b, v)}L${P(b, u)}Z" fill="${nb ? (l > .5 ? '#ffffff' : l > .34 ? '#dddddd' : '#aaaaaa') : l > .72 ? '#ffffff' : l > .55 ? '#ffe6b0' : l > .42 ? '#f2b6c4' : l > .3 ? '#b98aa8' : '#7f5678'}" stroke="${nb ? '#111' : '#54243f'}" stroke-width="2.2"/>`); } } return s + lig.join('') + K.ro(x, y, r, 'none', K.o(5)); }
+/** Le mouton danseur : un sabot au plafond, l'autre sur la hanche, pantalon à pattes d'éléphant. Ses semelles en (0, 0), haut de 450. */
+function mouton(K, { F, R, V, Q, T, L, D }) { const nb = K.nb, c = K.c, E = K.encre, LA = '#fff7ea', FA = '#f7cdb4', SA = '#7a4152', TU = c('turquoise'), OR = c('or'), OG = c('orange'), CO = '#e8b04a';
+  const laine = (B, e = 7) => F(boules(B), LA, '#ffffff', e) + K.p(boules(B), nb ? '#fff' : LA, '');
+  let s = D(K.ov(-10, 0, 116, 12, '#3d0a22', 'stroke="none" opacity=".6"'));
+  // Les jambes : pattes d'éléphant et semelles compensées.
+  s += F('M-34 -196H44C40 -150 46 -110 62 -40L6 -34C8 -80 4 -110 2 -130C-10 -100 -34 -70 -58 -34L-108 -66C-76 -100 -44 -140 -34 -196Z', TU, '#cccccc', 4.4) + D(K.p('M-22 -180C-30 -140 -50 -110 -80 -74', 'none', K.o(6, 'opacity=".45"', '#b9f1ee')));
+  s += F('M-2 -36L66 -42L76 -14H0Z', OG, '#ffffff', 4) + Q(-4, -16, 84, 16, E, 4, '#111', 0) + F('M-116 -70L-54 -32L-66 -12L-128 -46Z', OG, '#ffffff', 4) + K.g(-96, -26, K.r(-40, -8, 80, 16, E, 4, RIEN), 1, 31);
+  // Le bras levé, en laine, et son sabot fendu.
+  const sabot = (x, y, a) => K.g(x, y, F('M-15 6C-18 -12 -14 -26 -9 -28L-2 -8L2 -8L9 -28C14 -26 18 -12 15 6Z', SA, '#888888', 4), 1, a);
+  s += sabot(116, -372, 14) + laine([[62, -268, 24], [84, -292, 22], [100, -320, 21], [110, -348, 19]]);
+  // Le corps de laine, le gilet ouvert, la ceinture, le médaillon.
+  s += laine([[-34, -214, 26], [40, -214, 26], [-46, -246, 28], [50, -246, 28], [-36, -276, 26], [40, -276, 26], [0, -240, 46], [4, -272, 40]]);
+  s += F('M-60 -290C-76 -250 -70 -214 -58 -192L-20 -188C-34 -220 -34 -262 -24 -290ZM66 -290C80 -250 76 -214 66 -192L28 -188C40 -220 40 -262 30 -290Z', OG, '#e4e4e4', 4) + Q(-42, -200, 92, 18, E, 4, '#111', 0) + Q(-10, -203, 28, 24, OR, 5, '#fff', 3.6) + L('M-22 -286Q4 -236 28 -286', 5, OR, '#111') + K.p(etoile(3, -246, 14, 5, .46), nb ? '#fff' : OR, K.o(3));
+  // Le bras sur la hanche.
+  s += laine([[-74, -266, 22], [-92, -244, 21], [-92, -220, 19]]) + sabot(-70, -204, 118);
+  // La tête : les oreilles qui tombent, les cornes en colimaçon, le toupet, le museau.
+  s += F('M-34 -350C-58 -366 -96 -352 -98 -330C-84 -318 -54 -322 -34 -336ZM36 -350C60 -366 98 -352 100 -330C86 -318 56 -322 36 -336Z', FA, '#ffffff', 4) + D(K.p('M-46 -346C-62 -350 -82 -342 -86 -332C-74 -328 -58 -332 -46 -338ZM48 -346C64 -350 84 -342 88 -332C76 -328 60 -332 48 -338Z', '#e79a8f', RIEN));
+  s += F('M-40 -372C-40 -400 42 -400 42 -372C42 -346 34 -330 32 -312C30 -288 18 -278 1 -278C-16 -278 -28 -288 -30 -312C-32 -330 -40 -346 -40 -372Z', FA, '#ffffff', 4.4) + D(K.p('M-27 -312C-14 -300 16 -300 29 -312C28 -290 18 -281 1 -281C-16 -281 -26 -290 -27 -312Z', '#f1b49c', RIEN));
+  s += laine([[-40, -390, 22], [-18, -408, 26], [14, -412, 27], [40, -392, 22], [0, -388, 24]]) + L('M-30 -408q8 -10 17 -2M8 -420q10 -8 17 2M30 -396q8 -8 14 0', 3, '#cdb9a6', '#999');
+  s += [-1, 1].map(m => { const d = 'M34 -384C62 -408 98 -384 90 -354C84 -332 56 -334 58 -354C60 -366 74 -364 73 -354'; return K.g(1, 0, K.p(d, 'none', K.o(22)) + K.p(d, 'none', K.o(14, '', nb ? '#fff' : CO)) + L('M52 -400l5 12M74 -396l-5 12M92 -378l-13 4', 3), 1, 0, m); }).join('');
+  s += [-18, 20].map(x => K.p(etoile(x, -350, 25, 5, .55), nb ? '#333333' : c('corail'), K.o(4))).join('') + L('M-3 -352h8', 4) + D(L('M-25 -358l8 -6M13 -358l8 -6', 4, '#ffd0d8'));
+  s += L('M-9 -304l4 5M12 -304l-4 5M1 -298v8M-13 -294q14 10 28 0', 3.8, E, '#111');
+  return s; }

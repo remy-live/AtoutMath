@@ -4,12 +4,12 @@
 import { boucle, boules, doux, pinceau, suite } from '../outils-4F.mjs';
 // Chaque phrase va avec sa règle : p donne la place de chacun (0, 1, 2, de gauche à droite).
 const HISTOIRES = [{ qui: [['chat', 'I'], ['lapin', 'M'], ['poule', 'A']], ou: ['carton', 'sac', 'armoire'], dit: [['Le chat n’est ni dans le carton ni dans le sac.', p => p.chat !== 0 && p.chat !== 1], ['Le lapin n’est pas dans le sac.', p => p.lapin !== 1]] },
-  { qui: [['canard', 'O'], ['tortue', 'S'], ['chien', 'N']], ou: ['coffre', 'panier', 'tapis'], dit: [['Le canard n’est pas dans le coffre.', p => p.canard !== 0], ['Sa cachette est à gauche du chien.', p => p.canard < p.chien]] }];
+  { qui: [['canard', 'O'], ['tortue', 'S'], ['chien', 'N']], ou: ['coffre', 'panier', 'tapis'], dit: [['Le canard n’est pas dans le coffre.', p => p.canard !== 0], ['Sa cachette est à gauche de celle du chien.', p => p.canard < p.chien]] }];
 const places = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]], range = (h) => { const L = places.filter(q => h.dit.every(([, f]) => f(Object.fromEntries(h.qui.map(([n], i) => [n, q[i]]))))); if (L.length !== 1) throw new Error(L.length + ' rangements'); return [0, 1, 2].map(k => h.qui[L[0].indexOf(k)]); };
-const PX = [58, 535], W = 457, cx = (i, k) => PX[i] + 82 + k * 146.5, YA = 456, YP = 556, YC = 958, YK = 1148;
+const PX = [58, 535], W = 457, cx = (i, k) => PX[i] + 82 + k * 146.5, YA = 494, YP = 588, YC = 978, YK = 1168;
 export default { nom: 'Qui est dans quoi ?', reponse: 'MAISON', dur: 2, maths: ['déduire', 'comprendre « ni… ni… »'], mecanisme: 'des phrases qui disent non', monde: 'un camion de déménagement vu de derrière, portes ouvertes, plein de cachettes', source: 'classe 71',
   police: 'dm-sans', polices: ['luckiest-guy'], C: { encre: '#3b2417', moutarde: '#f0b429', moutarde2: '#c98a12', creme: '#fff6dc', ciel: '#d9d2ee', rue: '#8d86a8', brique: '#d9603f', bleu: '#4f8fbf', vert: '#6aa84f', carton: '#d6a263', corr: '#c4163f' }, NB: { moutarde: '#ffffff', creme: '#ffffff', ciel: '#ffffff', rue: '#ffffff', brique: '#ffffff', bleu: '#ffffff', vert: '#ffffff', carton: '#ffffff' },
-  consigne: 'Un animal par cachette ! Lis les phrases, puis écris sous chaque cachette la lettre de son animal.', pouce: 'Barre les cachettes où l’animal n’est pas. S’il n’en reste qu’une, tu l’as trouvé !',
+  consigne: 'Chaque porte est une histoire : trois animaux, trois cachettes. Écris sous chaque cachette la lettre de son animal.', pouce: 'Barre les cachettes où l’animal n’est pas. S’il n’en reste qu’une, tu l’as trouvé !',
   verifier: () => HISTOIRES.flatMap(range).map(q => q[1]).join(''),
   feuille(K) { const nb = K.nb, E = K.encre, { F, R, V, Q, S, SR, SV, T, L } = pinceau(K), G = 'luckiest-guy';
     // ── La rue, un matin mauve ; deux façades, le trottoir. ──
@@ -19,16 +19,17 @@ export default { nom: 'Qui est dans quoi ?', reponse: 'MAISON', dur: 2, maths: [
     s += SV(525, 1444, 500, 20, '#5b5478', undefined, 'opacity=".5"') + [150, 900].map(x => Q(x - 62, 1300, 124, 142, 'encre', 22, '#fff', 5) + L(suite(4, i => `M${x - 50} ${1348 + i * 24}L${x} ${1360 + i * 24}L${x + 50} ${1348 + i * 24}`).join(''), 5, '#6b5040', '#111')).join('');
     s += Q(34, 146, 982, 1144, 'moutarde2', 18, '#fff', 5) + F('M30 154Q30 24 84 24H966Q1020 24 1020 154Z', 'moutarde', '#fff', 5) + S('M44 140Q48 36 90 36H960Q1000 36 1006 140Q1000 62 950 60H100Q52 62 44 140Z', '#ffd566');
     s += K.t(526, 98, 'Qui est dans quoi ?', 90, { F: G, f: nb ? '#fff' : '#fff6dc', halo: E, he: 16, ls: 1 });
-    s += Q(66, 162, 918, 138, 'creme', 8, '#fff', 5) + K.consigne(78, 156, 894, 150, { z: 42, lh: 1.06, w: 600, a: 'center', v: 'center' });
+    s += Q(66, 160, 918, 144, 'creme', 8, '#fff', 5) + K.consigne(78, 154, 894, 150, { z: 42, lh: 1.06, w: 600, a: 'center', v: 'center' });
     return s + HISTOIRES.map((h, i) => porte(K, h, i)).join('') + arriere(K, G) + S('M-40 1502H1090V1640H-40Z', '#6f688e') + K.pied({ z: 20, w: 600, f: nb ? '#111' : '#fff6dc' }); },
-  etapes: ['Le chat n’a plus que l’armoire. Le lapin n’est pas dans le sac : il est dans le carton. Le sac est donc pour la poule.', 'Le canard est à gauche du chien, mais pas dans le coffre : il est dans le panier. Tout le monde est trouvé, en route pour la nouvelle maison !'] };
+  etapes: ['Le chat n’a plus que l’armoire. Le lapin n’est pas dans le sac : il est dans le carton. Le sac est donc pour la poule.', 'Le canard est à gauche du chien, mais pas dans le coffre : il est dans le panier. Le chien est donc dans le tapis, et la tortue dans le coffre. Tout le monde est trouvé, en route pour la nouvelle maison !'] };
 /** Une porte du camion : trois animaux, les phrases sur un papier, trois cachettes, trois cases. */
-function porte(K, h, i) { const nb = K.nb, E = K.encre, { F, R, V, Q, S, SR, SV, T, L } = pinceau(K), x = PX[i]; let s = Q(x, 312, W, 942, 'moutarde', 14, '#fff', 5) + (nb ? '' : K.r(x + 12, 324, W - 24, 918, '#ffcf5a', 8, '')) + [340, 560, 1010, 1200].map(y => Q(i ? x + W - 10 : x - 14, y, 24, 46, '#8a8398', 6, '#ddd', 4)).join('');
+function porte(K, h, i) { const nb = K.nb, E = K.encre, { F, R, V, Q, S, SR, SV, T, L } = pinceau(K), x = PX[i]; let s = Q(x, 312, W, 942, 'moutarde', 14, '#fff', 5) + (nb ? '' : K.r(x + 12, 324, W - 24, 918, i ? '#ffb765' : '#ffd766', 8, '')) + [340, 560, 1010, 1200].map(y => Q(i ? x + W - 10 : x - 14, y, 24, 46, '#8a8398', 6, '#ddd', 4)).join('');
+  s += F(`M${x + W / 2 - 112} 312H${x + W / 2 + 112}V356Q${x + W / 2 + 112} 368 ${x + W / 2 + 100} 368H${x + W / 2 - 100}Q${x + W / 2 - 112} 368 ${x + W / 2 - 112} 356Z`, 'encre', '#fff', 5) + K.t(x + W / 2, 341, 'Porte ' + (i + 1), 44, { w: 800, f: nb ? '#111' : '#fff6dc' });
   // Les animaux, chacun son médaillon et sa lettre.
   s += h.qui.map(([n, l], k) => K.g(cx(i, k), YA - 12, tete(K, n)) + K.ro(cx(i, k) + 45, YA + 44, 28, '#fff', K.o(4)) + K.t(cx(i, k) + 45, YA + 46, l, 45, { w: 800 })).join('');
   // Le papier et ses phrases.
-  const P = doux([[x + 18, YP], [x + W - 20, YP - 4], [x + W - 16, YP + 268], [x + 22, YP + 272]], 6); s += (nb ? '' : K.p(P, '#8a5a08', 'opacity=".35" transform="translate(5 8)"')) + F(P, '#ffffff', '#fff', 4) + K.g(x + W / 2, YP - 2, K.p('M-44 -11L42 -15L46 11L-40 15Z', nb ? '#fff' : '#f5dfa0', K.o(2.6, nb ? '' : 'opacity=".9"')));
-  s += K.txt(x + 34, YP + 14, W - 66, 254, h.dit.map(([t]) => `<div style="margin:0 0 .3em">${t}</div>`).join(''), { z: 40, lh: 1.12, w: 600, v: 'center' });
+  const P = doux([[x + 18, YP], [x + W - 20, YP - 4], [x + W - 16, YP + 260], [x + 22, YP + 264]], 6); s += (nb ? '' : K.p(P, '#8a5a08', 'opacity=".35" transform="translate(5 8)"')) + F(P, '#ffffff', '#fff', 4) + K.g(x + W / 2, YP - 2, K.p('M-44 -11L42 -15L46 11L-40 15Z', nb ? '#fff' : '#f5dfa0', K.o(2.6, nb ? '' : 'opacity=".9"')));
+  s += K.txt(x + 34, YP + 10, W - 62, 250, h.dit.map(([t]) => `<div style="margin:0 0 .3em">${t}</div>`).join(''), { z: 40, lh: 1.12, w: 600, v: 'center' });
   // Les cachettes : un nom, deux yeux dans le noir ; puis les cases.
   s += h.ou.map((n, k) => K.g(cx(i, k), YC + 60, cachette(K, n)) + K.t(cx(i, k), YC + 90, n, 36, { w: 700 })).join('');
   const bon = range(h); s += `<g class="cases">${bon.map(([n, l], k) => { const X = cx(i, k) - 57, Y = YK - 58; return L(`M${X + 57} ${Y - 18}V${Y - 6}`, 4) + (nb ? '' : K.r(X + 4, Y + 7, 114, 114, '#8a5a08', 12, 'opacity=".35"')) + K.r(X, Y, 114, 114, '#fff', 12, K.o(4.6)) + K.corr(K.t(X + 57, Y + 59, l, 82, { F: 'luckiest-guy', f: K.ROUGE })); }).join('')}</g>`;

@@ -1,0 +1,42 @@
+// LES BOCAUX À MÉDUSES — on pêche une méduse au hasard. Chaque fiche donne la probabilité qu'elle soit rayée, et un seul autre nombre : le total, les rayées ou les unies. À l'élève de retrouver le bocal.
+// Les pièges sont des bocaux : 3 rayées et 9 unies (un tiers… des autres), 3 et 6 au lieu de 6 et 3 (le contraire), 2 et 8 (un quart des autres), 2 et 4 (un tiers aussi, mais pas le bon nombre).
+// Unicité : verifier() recompte les méduses dessinées et exige qu'un seul bocal aille avec chaque fiche.
+import { frac } from '../maths.mjs';
+import { alea, boules, crayon, egale, P, RIEN, semis, seul } from '../outils-5-16.mjs';
+// Un bocal : rayées, unies, lettre. Une fiche : la probabilité, puis l'indice : t en tout, r rayées ou u unies.
+const BOCAUX = [[3, 6, 'A'], [2, 4, 'T'], [3, 9, 'E'], [5, 5, 'G'], [2, 6, 'U'], [6, 3, 'N'], [4, 8, 'L'], [2, 8, 'O']];
+const FICHES = [[[1, 3], 12, 't'], [[1, 3], 3, 'r'], [[1, 2], 5, 'u'], [[1, 4], 2, 'r'], [[2, 3], 9, 't'], [[1, 4], 9, 'u']], DIT = { t: 'en tout', r: 'rayées', u: 'non rayées' };
+const bon = ([[a, b], n, q]) => seul(BOCAUX, ([r, u]) => egale(P(r, r + u), P(a, b)) && { t: r + u, r, u }[q] === n, 'bocal');
+export default { nom: 'Les bocaux à méduses', reponse: 'LAGUNE', dur: 2, maths: ['de la probabilité à l’effectif'], mecanisme: 'une fiche, un seul bocal possible', monde: 'la réserve d’un aquarium la nuit, des méduses qui luisent en bocal', source: '5e, chapitre 16',
+  police: 'jost', polices: ['rampart-one'], C: { encre: '#130b3a', nuit: '#1a1150', violet: '#5a2fa8', rose: '#ff7fc4', cyan: '#7ff0ee', eau: '#2f7fd0', fiche: '#f3f0ff', corr: '#d01668' }, NB: { nuit: '#ffffff', violet: '#ffffff', rose: '#ffffff', cyan: '#ffffff', eau: '#ffffff', fiche: '#ffffff' },
+  consigne: 'Dans un bocal, on pêche une méduse au hasard. La fiche dit la probabilité qu’elle soit rayée. Trouve le bocal, écris sa lettre.', pouce: 'Un tiers de 12, c’est 4. Et si un tiers, c’est 3, combien en tout ?',
+  verifier: () => FICHES.map(f => bon(f)[2]).join(''),
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, { A, F, Fr, Fv, Fq, T, D, O, C } = crayon(K, 3.8), n1 = K.n1, q = alea(157), G = 'rampart-one', clair = nb ? '#111' : '#f6f2ff';
+    let s = K.fond(nb ? '#fff' : K.degrade('nuit', [[0, '#3a1c86'], [.35, '#1f1460'], [1, '#0e1a4a']]));
+    if (!nb) s += K.ro(525, 90, 640, K.degrade('lune', [[0, '#ff8fd0', .55], [.5, '#a64fd6', .28], [1, '#a64fd6', 0]], 'rond'), RIEN) + semis(70, 0, 240, 1050, 1250, 60, 3).map(([x, y, z]) => K.ro(x, y, 2 + z * 5, '#9fe9ff', `stroke="none" opacity="${n1(.12 + z * .3)}"`)).join('');
+    // ── La méduse géante : la coupole porte le titre, les filaments descendent derrière les étagères. ──
+    const fil = (x, y, L, a, k) => { let d = `M${x} ${y}`; for (let i = 0; i < L; i++) d += `q${(i % 2 ? -1 : 1) * a} ${k / 2} 0 ${k}`; return d; };
+    s += [[110, 11, 26], [196, 13, 20], [300, 12, 28], [410, 13, 18], [525, 13, 26], [640, 13, 18], [750, 12, 28], [854, 13, 20], [940, 11, 26]].map(([x, L, a], i) => nb ? K.p(fil(x, 190, 3, a, 70), 'none', K.o(3, '', '#bbb')) : K.p(fil(x, 190, L, a, 70), 'none', K.o(i % 2 ? 7 : 12, `opacity="${i % 2 ? .5 : .3}"`, i % 2 ? '#ff9fd6' : '#c06be8'))).join('');
+    const cloche = 'M-30 204C-50 40 200 -84 525 -84C850 -84 1100 40 1080 204Q1026 242 970 206Q912 244 858 206Q802 246 746 208Q692 248 636 208Q580 250 525 210Q470 250 414 208Q358 248 304 208Q248 246 192 206Q138 244 80 206Q24 242 -30 204Z';
+    s += K.p(cloche, nb ? '#fff' : K.degrade('cloche', [[0, '#ffc1e6'], [.55, '#f06fbd'], [1, '#a93fc0']]), K.o(5)) + C(K.p('M40 150C70 40 260 -30 500 -36C300 -10 150 60 110 170Q74 172 40 150Z', '#ffffff', 'stroke="none" opacity=".32"')) + D('M80 186C120 90 200 30 280 4M970 186C930 90 850 30 770 4M304 188C330 110 360 60 400 20M746 188C720 110 690 60 650 20', 3.4, '#c04aa8', '#cfcfcf');
+    s += K.decor(nb ? '' : K.t(533, 107, 'Les bocaux à méduses', 71, { F: G, f: '#5b1480', q: 'stroke="#5b1480" stroke-width="13" stroke-linejoin="round"' })) + K.t(530, 102, 'Les bocaux à méduses', 71, { F: G, f: nb ? '#111' : '#ffffff', q: nb ? '' : 'stroke="#ffffff" stroke-width="1.6"' });
+    // Le numéro dans une bulle ; la difficulté, trois petites méduses.
+    s += K.ro(112, 180, 36, nb ? '#fff' : '#fff6fd', K.o(4)) + K.t(112, 182, K.n, 38, { w: 700 });
+    s += K.points(806, 186, { pas: 54, signe: (x, y, p) => K.g(x, y, D('M-10 8q-4 8 0 14M0 8q4 8 0 14M10 8q-4 8 0 14', 3) + F('M-19 8C-21 -14 -10 -20 0 -20C10 -20 21 -14 19 8Q10 13 0 8Q-10 13 -19 8Z', p ? nb ? '#111' : c('cyan') : nb ? '#fff' : '#8a35ac', p ? '#111' : '#fff')) });
+    s += K.consigne(68, 226, 914, 164, { z: 42, lh: 1.08, w: 600, a: 'center', v: 'center', f: clair });
+    // ── Les huit bocaux, sur leurs deux planches. ──
+    const meduse = (x, y, r, raye, i) => { const id = 'm' + i, B = 'M-26 6C-29 -22 -15 -31 0 -31C15 -31 29 -22 26 6Q19 12 13 6Q6 12 0 6Q-6 12 -13 6Q-19 12 -26 6Z'; return K.g(x, y, K.p('M-17 8q-6 6 0 11t0 9M-6 9q-6 6 0 11t0 9M6 9q6 6 0 11t0 9M17 8q6 6 0 11t0 9', 'none', K.o(3, '', nb ? '#111' : raye ? '#fff' : '#ffb7dd')) + K.p(B, nb ? '#fff' : raye ? '#ffffff' : c('rose'), K.o(3)) + (raye ? K.dans(id, `<path d="${B}"/>`, K.p('M-25 14L-14 -36H-7L-15 14ZM-4.6 14L-3.6 -36H3.6L4.6 14ZM15 14L7 -36H14L25 14Z', nb ? '#111' : E, RIEN)) + K.p(B, 'none', K.o(3)) : K.p('M-17 -8Q-14 -21 -4 -23', 'none', K.o(4.4, '', nb ? '#bbb' : '#ffe0f2'))), 1, r); };
+    const X0 = 66, PAS = 232, L = 222; [402, 746].forEach((y) => { s += K.r(-40, y + 316, 1130, 20, nb ? '#fff' : '#6d49c9', 0, K.o(4)) + C(K.r(-40, y + 330, 1130, 14, '#0c0736', 0, 'stroke="none" opacity=".45"')); });
+    s += BOCAUX.map(([r, u, l], i) => { const x = X0 + (i % 4) * PAS + L / 2, y = i < 4 ? 402 : 746, n = r + u, li = n > 9 ? 4 : n > 6 ? 3 : 2, W = L / 2, qq = alea(31 + i * 7);
+      let g = C(K.ro(x, y + 190, 170, K.degrade('hal', [[0, '#58e6f0', .5], [1, '#58e6f0', 0]], 'rond'), RIEN));
+      const V = `M${x - W + 22} ${y + 40}H${x + W - 22}Q${x + W} ${y + 52} ${x + W} ${y + 82}V${y + 292}Q${x + W} ${y + 316} ${x + W - 24} ${y + 316}H${x - W + 24}Q${x - W} ${y + 316} ${x - W} ${y + 292}V${y + 82}Q${x - W} ${y + 52} ${x - W + 22} ${y + 40}Z`;
+      g += K.p(V, nb ? '#fff' : K.degrade('eau', [[0, '#2f6fd6'], [.5, '#2b9fdc'], [1, '#1d4fb0']]), K.o(4.4)) + C(K.p(`M${x - W + 9} ${y + 84}V${y + 280}`, 'none', K.o(7, 'opacity=".5"', '#d8fbff')));
+      // Les places : des rangs décalés ; les rayées sont semées au hasard.
+      const rang = { 6: [3, 3], 8: [3, 2, 3], 9: [3, 3, 3], 10: [3, 2, 3, 2], 12: [3, 3, 3, 3] }[n], hr = rang.length > 3 ? 60 : 74, y0 = y + 178 - (rang.length - 1) * hr / 2 + (rang.length > 3 ? 7 : 8), places = rang.flatMap((m, j) => K.suite(m, k => [x + (k - (m - 1) / 2) * 67 + qq(-3, 3), y0 + j * hr + (k % 2 ? 6 : -4) + qq(-2, 2)])), R = new Set(K.melange(places.map((_, k) => k), 5 + i * 3).slice(0, r));
+      g += places.map(([a, b], k) => meduse(a, b, qq(-9, 9), R.has(k), i * 20 + k)).join('');
+      const ok = K.sol && FICHES.some(f => bon(f)[2] === l);
+      return g + K.r(x - 78, y - 3, 156, 48, nb ? '#fff' : '#ffc85a', 9, K.o(4)) + D(`M${x - 66} ${y + 8}v26M${x + 66} ${y + 8}v26M${x - 54} ${y + 8}v26M${x + 54} ${y + 8}v26`, 3) + K.ro(x, y + 19, 34, '#fff', K.o(4)) + K.t(x, y + 20, l, 46, { w: 700 }) + (ok ? K.entoure(x, y + 19, 38, 9) : ''); }).join('');
+    // ── Les fiches, et sous chacune sa case. ──
+    s += FICHES.map(([[a, b], n, k], i) => { const x = X0 + i * 153.6 + 75, y = 1106; return K.r(x - 70, y, 140, 392, nb ? '#fff' : c('fiche'), 14, K.o(4)) + K.ro(x, y + 14, 5, nb ? '#fff' : '#1a1150', K.o(3)) + frac(K, x, y + 73, a, b, 46, { w: 700 }) + K.li(x - 54, y + 131, x + 54, y + 131, 2.6, 'stroke-dasharray="2 9"') + K.t(x, y + (k === 'u' ? 160 : 167), n, k === 'u' ? 50 : 54, { w: 700 }) + (k === 'u' ? K.t(x, y + 205, 'non', 37, { w: 600 }) + K.t(x, y + 239, 'rayées', 37, { w: 600 }) : K.t(x, y + 222, DIT[k], 37, { w: 600 })); }).join('');
+    return s + K.cases(1378, { cote: 106, jeu: 47.6, z: 82, dessin: (x, y, k) => K.r(x, y, k, k, '#fff', 12, K.o(4.4)) }) + K.pied({ z: 20, w: 600, f: clair }); },
+  etapes: ['1 : un tiers de 12, 4 rayées et 8 autres, L. 2 : 3 rayées, c’est un tiers, donc 9 en tout, A. 3 : la moitié ne sont pas rayées, 5 et 5, G.', '4 : 2 rayées font un quart, donc 8 en tout, U. 5 : deux tiers de 9, c’est 6 rayées et 3 autres, N.', '6 : si un quart sont rayées, les 9 autres sont les trois quarts ; un quart, c’est 3, E. LAGUNE.'] };

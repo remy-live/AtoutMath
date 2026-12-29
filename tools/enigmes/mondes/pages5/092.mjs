@@ -1,0 +1,55 @@
+// LES VOILES — six chars à voile ; à chaque voile il manque un coin, arraché par le vent. Deux angles sont écrits : le troisième (180° moins leur somme) désigne le morceau tombé sur le sable, et sa lettre.
+// Les pièges, tous sur le sable : la somme des deux angles donnée pour le troisième (130°, 82°), l'angle droit codé qu'on oublie (145°), la retenue ratée (48°).
+// Unicité : verifier() relit chaque angle écrit sur les sommets TRACÉS, calcule le troisième avec les seuls nombres montrés, et exige un seul morceau à cette mesure. Les morceaux aussi sont tracés à leur angle.
+import { RIEN, angle, crayon, dansAngle, dist, marqueAngle, mesure, milieu, trace, vers } from '../outils-5-10.mjs';
+// Chaque voile : les angles au pied du mât (a), au bout de la bôme (b), en haut (c) ; le coin perdu ; le mât penché de r degrés ; B à droite ou à gauche ; la longueur du mât.
+const VOILES = [{ a: 70, b: 60, c: 50, perdu: 'c', r: 9, d: 1, H: 226 }, { a: 90, b: 55, c: 35, perdu: 'b', r: 3, d: 1, H: 222 }, { a: 60, b: 48, c: 72, perdu: 'a', r: 12, d: 1, H: 206 }, { a: 110, b: 40, c: 30, perdu: 'b', r: -9, d: -1, H: 236 }, { a: 84, b: 38, c: 58, perdu: 'b', r: 5, d: -1, H: 184 }, { a: 48, b: 98, c: 34, perdu: 'b', r: -7, d: -1, H: 288 }];
+const MORCEAUX = [[130, 'O'], [55, 'A'], [98, 'E'], [48, 'T'], [60, 'F'], [38, 'L'], [82, 'U'], [50, 'R'], [145, 'I'], [40, 'A']], PIED = -52;
+const sommets = ({ a, b, c, r, d, H }) => { const A = [0, PIED], C = vers(A, -90 + d * r, H), B = vers(A, -90 + d * (r + a), H * Math.sin(c * Math.PI / 180) / Math.sin(b * Math.PI / 180)); return { a: A, b: B, c: C }; };
+const manque = (v) => { const S = sommets(v), k = Object.keys(S), autres = k.filter(q => q !== v.perdu); for (const q of k) { const [x, y] = k.filter(z => z !== q); if (Math.abs(mesure(S[x], S[q], S[y]) - v[q]) > .1) throw new Error('voile mal tracée'); } return 180 - v[autres[0]] - v[autres[1]]; };
+const morceau = (v) => { const L = MORCEAUX.filter(m => m[0] === manque(v)); if (L.length !== 1) throw new Error(L.length + ' morceaux à ' + manque(v)); return L[0]; };
+export default { nom: 'Les voiles', reponse: 'RAFALE', dur: 1, maths: ['somme des angles d’un triangle'], mecanisme: 'le coin perdu de chaque voile', monde: 'une course de chars à voile sur le sable mouillé, pilotée par des mouettes', source: '5e, chapitre 10',
+  police: 'jost', polices: ['faster-one'], C: { encre: '#16324a', ciel: '#bfe6e2', mer: '#2b7f8f', sable: '#f1d3a3', mouille: '#dcb788', corail: '#ee5a48', jaune: '#f7b733', voile: '#fffaf0', corr: '#b3106b' },
+  NB: { ciel: '#ffffff', mer: '#e4e4e4', sable: '#ffffff', mouille: '#ffffff', corail: '#dddddd', jaune: '#ffffff', voile: '#ffffff' },
+  consigne: 'Le vent a arraché un coin de chaque voile. Calcule l’angle perdu, retrouve le bon morceau sur le sable, et écris sa lettre.',
+  pouce: 'Additionne d’abord les deux angles de la voile. Que manque-t-il pour faire 180° ?',
+  verifier: () => VOILES.map(v => morceau(v)[1]).join(''),
+  marque: (K, i) => K.p('M-26 -27H27L17 0L27 27H-26Z', K.nb ? '#fff' : '#fffaf0', K.o(3.4)) + K.t(-4, 1, i + 1, 36, { w: 800 }),
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, n1 = K.n1, S = 'faster-one', P = crayon(K, 3.6), q = K.alea(92), VIF = ['#ee5a48', '#f7b733', '#3fa7ad'];
+    // Le ciel de vent, la mer au loin, le sable qui sèche en bandes.
+    let s = K.fond(nb ? '#fff' : K.degrade('ciel', [[0, '#8fd0d6'], [.2, '#cdeee4'], [.34, '#fff1d2']]));
+    s += nb ? '' : [[-20, 60, 760], [420, 196, 700], [-60, 340, 420], [700, 372, 400]].map(([x, y, w], i) => K.p(`M${x} ${y}q${w * .3} ${-26} ${w * .62} -8q${w * .24} 10 ${w * .38} -6q${-w * .1} 30 ${-w * .42} 26q${-w * .34} -6 ${-w * .58} -12Z`, '#ffffff', `${RIEN} opacity="${i % 2 ? .5 : .65}"`)).join('');
+    s += P.A('M-40 446H1090V520H-40Z', '#2b7f8f', '#ffffff') + P.O('M-40 476Q200 466 420 478T1090 472V520H-40Z', '#4aa3ad') + (nb ? '' : K.p('M60 462h90M300 458h60M640 460h120M880 464h70', 'none', K.o(3, 'opacity=".7"', '#bfe6e2')));
+    s += P.A('M-40 500Q260 486 540 502T1090 494V1640H-40Z', '#efcf9f', '#ffffff') + P.O('M-40 508Q300 520 620 506T1090 520V640Q700 600 400 640T-40 620Z', '#d9b88d', 'opacity=".75"') + P.O('M-40 790Q300 740 660 800T1090 780V900Q760 950 420 900T-40 940Z', '#dcbc92', 'opacity=".7"');
+    s += nb ? '' : K.p(K.suite(70, () => { const x = q(-40, 1060), y = q(540, 1490); return `M${n1(x)} ${n1(y)}q14 -7 28 0t28 0`; }).join(''), 'none', K.o(2.6, 'opacity=".5"', '#c29a69'));
+    // Le titre file avec le vent.
+    s += K.g(96, 106, K.decor(K.t(7, 8, 'Les voiles', 168, { F: S, a: 'start', f: nb ? '#ccc' : '#ee5a48' })) + K.t(0, 0, 'Les voiles', 168, { F: S, a: 'start', f: nb ? '#111' : E, q: `stroke="#fff" stroke-width="${nb ? 10 : 0}" paint-order="stroke"` }), .69);
+    s += K.g(898, 94, K.li(-62, -52, -62, 110, 8) + P.F('M-58 -52C-20 -72 14 -34 74 -52V44C14 62 -20 24 -58 44Z', '#fffaf0', '#ffffff', 4.5) + K.t(8, -2, K.n, 66, { w: 900 })) + K.points(790, 200, { pas: 0, signe: () => '' }) + K.suite(3, i => K.g(868 + i * 44, 164, K.p('M-15 16L-4 -20Q18 -4 15 16Z', i < K.dur ? (nb ? '#111' : '#ee5a48') : '#fffaf0', K.o(3.2)))).join('');
+    // La consigne : la grande banderole de la course.
+    s += (nb ? '' : K.p('M74 194L988 186L984 344L66 350Z', '#16324a', `${RIEN} opacity=".22" transform="translate(6 9)"`)) + K.p('M66 192L984 184L980 342L70 348Z', c('voile'), K.o(4.5)) + [[70, 192, 1], [984, 184, -1]].map(([x, y, d]) => P.F(`M${x} ${y}h${d * 22}V${y + 154}h${-d * 20}Z`, '#ee5a48', '#dddddd', 4)).join('') + K.consigne(100, 184, 850, 162, { z: 44, w: 600, lh: 1.06, a: 'center', v: 'center', ls: -.6 });
+    // Les six chars.
+    const char = (v, i) => { const Q = sommets(v), { a: A, b: B, c: C } = Q, d = v.d, p = v.perdu, X = Q[p], [k1, k2] = Object.keys(Q).filter(z => z !== p), U = Q[k1], V = Q[k2], t = Math.min(52, dist(X, U) * .3), t1 = milieu(X, U, t / dist(X, U)), t2 = milieu(X, V, t / dist(X, V)), f = VIF[i % 3];
+      const nx = -(t2[1] - t1[1]) / dist(t1, t2), ny = (t2[0] - t1[0]) / dist(t1, t2), dents = K.suite(7, j => { const m = milieu(t1, t2, (j + 1) / 8), h = (j % 2 ? 7 : -7) * (nx * (X[0] - m[0]) + ny * (X[1] - m[1]) > 0 ? 1 : -1); return [m[0] + nx * h, m[1] + ny * h]; }), forme = [t1, ...dents, t2, V, U], T = trace(forme);
+      let g = nb ? '' : K.ov(d * 34, 52, 128, 13, '#a9804f', `${RIEN} opacity=".45"`);
+      // Le mât, derrière la voile ; la voile, ses coutures, sa bande de couleur.
+      const mt = milieu(A, C, 1.06), pb = [0, 6]; g += K.p(trace([pb, mt], false), 'none', K.o(15)) + K.p(trace([pb, mt], false), 'none', K.o(8, '', nb ? '#fff' : '#d58a45'));
+      g += (nb ? '' : K.p(T, '#16324a', `${RIEN} opacity=".18" transform="translate(6 8)"`)) + K.p(T, c('voile'), RIEN) + K.dans('v' + i, `<path d="${T}"/>`, K.p(trace([A, C], false), 'none', K.o(24, '', nb ? '#e2e2e2' : f)) + [.3, .52, .74].map(z => K.p(trace([milieu(A, C, z), milieu(A, B, z * 1.02)], false), 'none', K.o(2.6, nb ? '' : 'opacity=".55"', nb ? '#ccc' : f))).join('')) + K.p(T, 'none', K.o(4.6)) + K.p(trace([t1, X, t2], false), 'none', K.o(3.4, 'stroke-dasharray="2 10"')) ;
+      for (const z of [k1, k2]) { const [o1, o2] = Object.keys(Q).filter(w => w !== z).map(w => Q[w]); g += v[z] === 90 ? angle(K, o1, Q[z], o2, { droit: true, r: 52, e: 4 }) : marqueAngle(K, o1, Q[z], o2, v[z] + '°', { z: 38, r: v[z] < 36 ? 64 : v[z] > 80 ? 24 : v[z] > 55 ? 27 : 40, e: 4, m: 2, kw: .5, w: 700, libre: v[z] > 55, halo: c('voile'), he: 7 }); }
+      // Le coin perdu.
+      const m = vers(X, Math.atan2(X[1] - (U[1] + V[1]) / 2, X[0] - (U[0] + V[0]) / 2) * 180 / Math.PI, 4); if (p === 'a') m[0] = X[0] - d * 34, m[1] = X[1] - 10; g += K.t(m[0], m[1] + (p === 'c' ? 22 : 0), '?', 42, { w: 800, f: nb ? '#111' : '#c23a2a', halo: nb ? '#fff' : '#fff7e6', he: 8 });
+      // Le char : la coque, les roues, et la mouette qui pilote.
+      g += K.g(d * 34, 0, mouette(K, P, i), 1, 0, d) + P.F(`M${-d * 66} 14L${d * 6} 0L${d * 96} 2Q${d * 120} 4 ${d * 124} -16L${d * 136} -14Q${d * 136} 26 ${d * 100} 28H${-d * 60}Z`, f, '#ffffff', 4) + [[-d * 62, 34, 19], [d * 88, 32, 24]].map(([x, y, r]) => K.ro(x, y, r, nb ? '#555' : E, K.o(3)) + K.ro(x, y, r * .5, '#fffaf0', K.o(2.6)) + K.ro(x, y, 3.4, E, RIEN)).join('');
+      // Son numéro, sur la coque.
+      g += K.ro(d * 16, 14, 26, '#fff', K.o(3.4)) + K.t(d * 16, 15, i + 1, 36, { w: 800 }); return g; };
+    const X = [116, 424, 712, 270, 588, 868], Y = [634, 634, 634, 944, 944, 944];
+    s += VOILES.map((v, i) => K.g(X[i], Y[i], char(v, i), i === 0 ? 1 : 1)).join('');
+    // Les dix morceaux sur le sable, la pointe à gauche : deux bords nets, tracés à leur angle, et la déchirure.
+    const bout = ([a, l], i) => { const x = 76 + (i % 5) * 183, y = 1062 + Math.floor(i / 5) * 136, L = 112, w = Math.min(54, L * Math.tan(a * Math.PI / 360)), h = w / Math.tan(a * Math.PI / 360), D = [[0, 0], [h, -w]]; if (h < L - 12) D.push([h + (L - h) * .5, -w - 4]); for (let j = 0; j <= 7; j++) D.push([L + (j % 2 ? 7 : -5), -w + 2 * w * j / 7]); if (h < L - 12) D.push([h + (L - h) * .5, w + 4]); D.push([h, w]);
+      const bords = `M0 0L${n1(h)} ${n1(-w)}M0 0L${n1(h)} ${n1(w)}`, bon = VOILES.map(manque).indexOf(a), N = String(a).length, X = Math.max(L - 14 - N * 10 - 14, 20 / Math.tan(a * Math.PI / 360) + N * 9 + 4);
+      let g = (nb ? '' : K.p(trace(D), '#7a5327', `${RIEN} opacity=".3" transform="translate(5 7)"`)) + K.p(trace(D), c('voile'), K.o(4)) + (nb ? '' : K.p(bords, 'none', K.o(9, '', '#c9a56f')) + K.p(bords, 'none', K.o(3.4))) + angle(K, [h, -w], [0, 0], [h, w], { r: a > 90 ? 15 : 26, e: 3.4 }) + K.t(Math.min(X, L - 36) + (a > 99 ? 7 : 0), 1, a + '°', 38, { w: 700 });
+      return K.g(x, y, g) + K.ro(x + 142, y, 27, '#fffaf0', K.o(3.6)) + K.t(x + 142, y + 1, l, 46, { w: 700 }) + (bon < 0 ? '' : K.corr(K.ro(x + 142, y, 34, 'none', K.o(8, '', K.ROUGE)) + K.ro(x + 14, y - 40, 22, '#fff', K.o(3.4, '', K.ROUGE)) + K.t(x + 14, y - 39, bon + 1, 36, { w: 700, f: K.ROUGE }))); };
+    s += MORCEAUX.map(bout).join('');
+    return s + K.cases(1348, { cote: 106, jeu: 34, z: 78, marque: 36, dessin: (x, y, w) => (nb ? '' : K.r(x + 5, y + 8, w, w, '#a9804f', 10, `${RIEN} opacity=".5"`)) + K.r(x, y, w, w, '#ffffff', 10, K.o(4.5)) }) + K.pied({ z: 20, w: 600 }); },
+  etapes: ['Les trois angles d’un triangle font 180° en tout. Voile 1 : 180 − (70 + 60) = 50, lettre R.', 'Voile 2 : le petit carré vaut 90°, donc 180 − (90 + 35) = 55. Voile 3 : 60. Voile 4 : 40. Voile 5 : 38. Voile 6 : 98.', '145° ne vient que si l’on oublie l’angle droit. Et qui a tout arraché ? Une RAFALE.'] };
+/** Une mouette casquée, assise, tournée vers la droite ; elle dépasse de la coque. */
+function mouette(K, P, i) { const nb = K.nb; return P.F('M6 6C0 -20 14 -36 34 -34C58 -32 74 -14 86 4Z', '#ffffff') + P.F('M34 -8C46 -22 66 -14 84 2C66 8 44 8 34 -8Z', '#b9cbd3', '#e4e4e4', 3) + P.Fr(18, -36, 17, '#ffffff') + P.F('M-1 -34L-20 -27L0 -26Z', '#f7b733', '#ffffff', 3) + P.F('M1 -40Q4 -57 20 -56Q37 -54 36 -38Z', ['#16324a', '#ee5a48', '#f7b733'][i % 3], '#cccccc', 3) + K.ro(9, -36, 5.4, nb ? '#fff' : '#fffaf0', K.o(2.6)) + K.ro(8, -36, 2.2, K.encre, RIEN); }

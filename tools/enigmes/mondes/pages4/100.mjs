@@ -1,0 +1,42 @@
+// LA ROUE DES SECRETS — deux alphabets sur deux roues ; la petite a tourné de trois crans. On cherche la lettre du code sur la grande, on écrit celle qui la touche sur la petite.
+// Le piège : lire dans l'autre sens (de la petite vers la grande) : on écrirait HGTJOZ, qui ne veut rien dire. Un exemple est encadré sur la roue même : M touche J.
+// Unicité : le code est calculé à partir des deux roues telles qu'elles sont DESSINÉES (même décalage) ; chaque lettre de la grande n'en touche qu'une.
+import { RIEN, doux, pinceau, titre } from '../outils-4I.mjs';
+const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', CRANS = 3, petite = (i) => AZ[(i - CRANS + 26) % 26], CODE = 'EDQGLW', EXEMPLE = 'M', lis = (l) => petite(AZ.indexOf(l));
+export default { nom: 'La roue des secrets', reponse: 'BANDIT', dur: 3, maths: ['correspondance', 'rotation'], mecanisme: 'deux alphabets décalés de trois crans', monde: 'la porte ronde d’un coffre-fort art déco, bleu nuit et cuivre, deux mains gantées', source: 'classe 100',
+  police: 'jost', polices: ['fascinate-inline'], C: { encre: '#0c1a33', nuit: '#14294f', nuit2: '#1f3f73', cuivre: '#d98a4e', or: '#f6cd84', or2: '#eebb67', creme: '#fff6e3', creme2: '#f7e4c1', corr: '#c8102e' }, NB: { nuit: '#ffffff', nuit2: '#ffffff', cuivre: '#d6d6d6', or: '#e9e9e9', or2: '#ffffff', creme: '#ffffff', creme2: '#ffffff' },
+  consigne: 'Cherche chaque lettre du code sur la grande roue. Écris la lettre qui la touche, sur la petite.',
+  pouce: 'De la grande roue vers la petite, jamais l’inverse. Dans l’exemple, M touche J.',
+  verifier: () => { if (CODE.includes(EXEMPLE) || CODE.includes(lis(EXEMPLE))) throw new Error('l’exemple donne une lettre du code'); return [...CODE].map(lis).join(''); },
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, n1 = K.n1, S = 'fascinate-inline', P = pinceau(K, { e: 4 }), CX = 525, CY = 762, R = [432, 344, 256], pt = (r, a) => [CX + r * Math.sin(a), CY - r * Math.cos(a)], p = (r, a) => pt(r, a).map(n1).join(' '), pas = 2 * Math.PI / 26, or = (e, q = '') => K.o(e, q, nb ? '#111' : c('or'));
+    const secteur = (r, q, a, b) => `M${p(r, a)}A${r} ${r} 0 0 1 ${p(r, b)}L${p(q, b)}A${q} ${q} 0 0 0 ${p(q, a)}Z`;
+    // La porte blindée : des éventails dans l'acier, un cadre à gradins, des rivets de cuivre.
+    let s = K.fond(nb ? '#fff' : K.degrade('acier', [[0, '#0f2145'], [.45, '#1a3563'], [1, '#0d1c3b']]));
+    s += K.r(-30, -30, 1110, 1640, K.motif('ev', 120, 60, [[60, 60], [0, 30], [120, 30], [0, 90], [120, 90]].map(([x, y]) => [56, 42, 28, 14].map(r => K.ro(x, y, r, nb ? '#fff' : '#1a3563', K.o(2, '', nb ? '#e4e4e4' : '#2a4f8a'))).join('')).join('')), 0, RIEN + (nb ? '' : ' opacity=".55"'));
+    s += [[26, 34, 998, 1452, 5], [38, 46, 974, 1428, 2.4]].map(([x, y, w, h, e]) => K.p(`M${x + 46} ${y}H${x + w - 46}V${y + 23}H${x + w - 23}V${y + 46}H${x + w}V${y + h - 46}H${x + w - 23}V${y + h - 23}H${x + w - 46}V${y + h}H${x + 46}V${y + h - 23}H${x + 23}V${y + h - 46}H${x}V${y + 46}H${x + 23}V${y + 23}H${x + 46}Z`, 'none', or(e))).join('');
+    // Les charnières et les verrous, de chaque côté.
+    s += [[-30, 540], [-30, 860], [990, 540], [990, 860]].map(([x, y]) => P.Q(x, y, 90, 116, 'cuivre', 14, '#dddddd') + [30, 58, 86].map(d => P.L(`M${x + 6} ${y + d}H${x + 84}`, 3.4, '#8a4d22', '#777')).join('')).join('');
+    // La roue : l'ombre, le cerclage à dents, puis les deux alphabets.
+    s += (nb ? '' : K.ro(CX, CY + 16, R[0] + 26, '#060e1f', RIEN + ' opacity=".6"')) + K.p(K.suite(52, i => { const a = (i + .5) * Math.PI / 26, w = .034; return `M${p(R[0] + 8, a - w)}L${p(R[0] + 26, a - w * .7)}L${p(R[0] + 26, a + w * .7)}L${p(R[0] + 8, a + w)}Z`; }).join(''), nb ? '#ddd' : c('cuivre'), K.o(3)) + K.ro(CX, CY, R[0] + 13, nb ? '#fff' : c('cuivre'), K.o(4.5));
+    s += K.suite(26, i => { const a = (i - .5) * pas, b = (i + .5) * pas; return K.p(secteur(R[0], R[1], a, b), i % 2 ? c('or') : c('or2'), K.o(3)) + K.p(secteur(R[1], R[2], a, b), i % 2 ? '#ffffff' : c('creme2'), K.o(3)); }).join('') + K.ro(CX, CY, R[1], 'none', K.o(6.5));
+    // L'exemple, cerclé de fort sur la roue.
+    const ex = AZ.indexOf(EXEMPLE); s += K.suite(26, i => { const [x, y] = pt((R[0] + R[1]) / 2, i * pas), [X, Y] = pt((R[1] + R[2]) / 2 + 1, i * pas), l = petite(i); return K.t(x, y + 1, AZ[i], 56, { w: 700 }) + K.t(X, Y + 1, l, 50, { w: 500 }) + (CODE.includes(AZ[i]) ? K.corr(K.p(secteur(R[0], R[2], (i - .5) * pas, (i + .5) * pas), 'none', K.o(8, '', K.ROUGE))) : ''); }).join('');
+    s += K.p(secteur(R[0] + 2, R[2] - 2, (ex - .5) * pas, (ex + .5) * pas), 'none', K.o(10));
+    // Le cœur : un soleil de métal, et la molette à cinq poignées.
+    const r = R[2] - 8; s += K.ro(CX, CY, R[2], nb ? '#fff' : c('nuit'), K.o(5)) + K.suite(20, i => { const a = i * Math.PI / 10, w = Math.PI / 20; return K.p(`M${p(66, a)}L${p(r, a - w * .62)}A${r} ${r} 0 0 1 ${p(r, a + w * .62)}Z`, nb ? (i % 2 ? '#fff' : '#eee') : i % 2 ? '#2a5190' : '#1f3f73', nb ? K.o(2, '', '#aaa') : or(2, 'opacity=".9"')); }).join('');
+    s += K.suite(5, i => K.g(CX, CY, P.F('M-13 -40L-17 -168H17L13 -40Z', 'cuivre', '#ffffff') + P.S('M3 -44L6 -164H12L9 -44Z', '#f0b27c') + P.R(0, -190, 33, 'or', '#eeeeee') + (nb ? '' : K.ov(-10, -201, 9, 6, '#fff', RIEN + ' opacity=".85"')), 1, i * 72)).join('');
+    s += K.ro(CX, CY, 92, nb ? '#fff' : c('cuivre'), K.o(4.5)) + K.ro(CX, CY, 74, nb ? '#eee' : c('or'), K.o(3.4)) + K.suite(8, i => { const [x, y] = pt(83, i * Math.PI / 4 + .39); return K.ro(x, y, 4.6, nb ? '#fff' : '#fff6e3', K.o(2.4)); }).join('') + K.p(`M${CX} ${CY - 42}a24 24 0 0 1 11 45l9 42h-40l9 -42a24 24 0 0 1 11 -45Z`, nb ? '#111' : c('encre'), K.o(3));
+    // Le titre et la consigne, gravés sur leur plaque.
+    s += titre(K, 525, 116, 'La roue des secrets', 84, { F: S, f: c('or'), om: '#060e1f', fnb: '#111' }) + K.p('M66 178H984', 'none', or(4)) + K.p('M66 187H984', 'none', or(2));
+    s += K.consigne(72, 192, 906, 112, { z: 43, w: 500, lh: 1.22, a: 'center', v: 'center', f: nb ? '#111' : '#fff6e3' });
+    // Aux coins de la roue : l'exemple à gauche, le numéro et ses trois clés à droite.
+    s += K.r(66, 338, 176, 84, nb ? '#fff' : c('creme'), 10, K.o(4)) + K.t(101, 381, EXEMPLE, 52, { w: 700 }) + K.p('M136 380H164M153 368L166 380L153 392', 'none', K.o(5.5)) + K.t(202, 381, lis(EXEMPLE), 50, { w: 500 });
+    s += K.r(836, 332, 148, 78, nb ? '#fff' : c('or'), 10, K.o(4)) + K.t(910, 373, K.n, 58, { w: 700 }) + K.points(894, 438, { pas: 38, signe: (x, y, q) => K.g(x, y, K.p('M-5 6V38H5V32H14V24H5V6Z', q ? (nb ? '#111' : c('or')) : 'none', K.o(2.6, '', nb ? '#111' : c('or'))) + K.ro(0, 0, 11, q ? (nb ? '#111' : c('or')) : 'none', K.o(2.6, '', nb ? '#111' : c('or'))) + K.ro(0, 0, 4, nb ? '#fff' : c('nuit'), RIEN), .86) });
+    // Deux mains gantées tiennent la roue par le bord.
+    s += K.g(106, 1114, main(K, P), 1, 0) + K.g(944, 1114, main(K, P), 1, 0, -1);
+    // Le code, sur ses touches de cuivre, et les cases dessous.
+    s += K.cases(1330, { cote: 108, jeu: 28, z: 78, dessin: (x, y, k, i) => K.r(x - 8, 1228, k + 16, k + 118, nb ? '#fff' : c('cuivre'), 12, K.o(4)) + K.r(x, 1236, k, 72, nb ? '#eee' : c('or'), 8, K.o(3.4)) + K.t(x + k / 2, 1273, CODE[i], 60, { w: 700 }) + K.p(`M${x + k / 2 - 12} 1314h24l-12 11Z`, E, K.o(2)) + K.r(x, y, k, k, '#fff', 8, K.o(4)) });
+    return s + K.r(-40, 1500, 1130, 120, nb ? '#fff' : '#0c1a33', 0, RIEN) + K.pied({ z: 20, w: 500, f: nb ? '#111' : '#fff6e3' }); },
+  etapes: ['On cherche E sur la grande roue : elle touche B. Puis D touche A, Q touche N, G touche D, L touche I et W touche T.', 'La petite roue a tourné de trois crans : chaque lettre recule de trois dans l’alphabet.', 'Clic, clac… Dans le coffre, pas un sou : juste un BANDIT, enfermé depuis lundi.'] };
+/** Une main gantée de blanc qui serre le bord de la roue, le bras vient d'en bas à gauche. */
+function main(K, P) { return P.F('M-190 90L-70 6L-26 62L-150 190H-190Z', '#0c1a33', '#999999') + P.F('M-86 0L-58 -22L2 48L-24 74Z', 'creme', '#ffffff') + P.R(-42, 26, 6, 'or', '#fff', 3) + P.F('M-58 -22C-66 -64 -40 -98 -6 -104C22 -110 60 -112 72 -98C80 -88 70 -78 52 -78L26 -76C48 -78 84 -78 90 -62C94 -50 82 -44 64 -46L36 -48C58 -48 88 -42 88 -28C88 -14 70 -14 54 -18L32 -24C50 -18 70 -8 66 6C62 18 44 14 30 8C26 34 18 46 2 48Z', '#ffffff', '#ffffff') + P.L('M26 -76H8M36 -48H14M32 -24H16', 3.4) + P.F('M-40 -62C-34 -92 -20 -116 2 -128C16 -134 26 -122 18 -108C8 -92 2 -78 -2 -58Z', '#ffffff', '#ffffff') + P.L('M-30 -30Q-18 -8 -2 4M-20 -40Q-8 -18 8 -8', 3, '#9aa7bd', '#aaa'); }

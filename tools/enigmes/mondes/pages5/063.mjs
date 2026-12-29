@@ -9,7 +9,7 @@ const motif = (g, n) => { const M = []; if (g === 1) { for (let i = 0; i < n; i+
 const bonnes = [0, 1, 2].map(g => BOITES.filter(([f]) => suite(9, i => motif(g, i + 1).length === val(f, { n: i + 1 })).every(Boolean)));
 export default { nom: 'Les allumettes', reponse: 'POTAGE', dur: 2, maths: ['produire une formule qui marche pour tout n'], mecanisme: 'des motifs en allumettes', monde: 'un coin de cheminée, des allumettes géantes et des cendres bleues', source: '5e, chapitre 7',
   police: 'quicksand', polices: ['spicy-rice'], C: { encre: '#171a3d', nuit: '#262c63', pierre: '#8fa9d6', cendre: '#e3ecfa', cendre2: '#b9cbea', feu: '#ff8426', jaune: '#ffd25a', rouge: '#dd3b2f', bois: '#f4d29a', corr: '#c01260' }, NB: { nuit: '#ffffff', pierre: '#ffffff', cendre: '#ffffff', cendre2: '#e2e2e2', feu: '#dddddd', jaune: '#ffffff', rouge: '#777777', bois: '#ffffff' },
-  consigne: 'Quelle formule compte les allumettes de chaque motif, pour <b>tous</b> les nombres <i>n</i> ? Écris les deux lettres de sa boîte.',
+  consigne: '<i>n</i> est le numéro du dessin. Pour chaque motif, quelle formule compte toujours les allumettes ? Écris les deux lettres de sa boîte.',
   pouce: 'Combien d’allumettes en plus à chaque étape ? Essaie ta formule avec n = 3.',
   verifier: () => bonnes.map((B, g) => { if (B.length !== 1) throw new Error(`motif ${g + 1} : ${B.length} boîtes`); return B[0][1]; }).join(''),
   feuille(K) { const { nb, c } = K, E = K.encre, P = pinceau(K, 3.8), q = alea(63), T = 'spicy-rice';
@@ -28,7 +28,7 @@ export default { nom: 'Les allumettes', reponse: 'POTAGE', dur: 2, maths: ['prod
     // ── Les trois motifs.
     const U = [98, 106, 90], CX = [164, 430, 802], BAS = [640, 780, 908];
     s += [1, 2, 3].map((n, i) => ex(K, CX[i], 430, `n = ${n}`, 42, { w: 700 })).join('');
-    s += [0, 1, 2].map(g => [1, 2, 3].map((n, i) => { const x = CX[i] - U[g] * (g === 1 ? (n + 1) / 2 : n) / 2; return motif(g, n).map(([a, b, A, B]) => allu(x + a * U[g], BAS[g] + b * U[g], x + A * U[g], BAS[g] + B * U[g])).join(''); }).join('')).join('');
+    s += [0, 1, 2].map(g => [1, 2, 3].map((n, i) => { const x = CX[i] - U[g] * (g === 1 ? (n + 1) / 2 : n) / 2; return motif(g, n).map(([a, b, A, B]) => { const toit = b < -1 || B < -1 ? 8 : 0; return allu(x + a * U[g], BAS[g] + b * U[g] + toit, x + A * U[g], BAS[g] + B * U[g] + toit); }).join(''); }).join('')).join('');
     s += [664, 800].map(y => P.D(`M84 ${y}H966`, 3.4, '#7f97c9', '#999999', 'stroke-dasharray="2 12"')).join('');
     // ── Le linteau porte la consigne ; la tablette porte le titre, la pendule et trois petites flammes.
     s += P.F('M-40 200H1090V236H-40Z', '#6f8ac0', '#eeeeee', 5) + P.F('M66 246H984V392H66Z', c('cendre'), '#ffffff', 4) + K.consigne(76, 246, 898, 146, { z: 42, w: 700, lh: 1.06, a: 'center', v: 'center', css: 'letter-spacing:-1px' });
@@ -45,4 +45,4 @@ export default { nom: 'Les allumettes', reponse: 'POTAGE', dur: 2, maths: ['prod
     const cote = 112, jeu = 30, x0 = 525 - (6 * cote + 5 * jeu) / 2, mini = [[[-20, 26, -20, -6], [20, 26, 20, -6], [-20, 26, 20, 26], [-20, -6, 0, -34], [0, -34, 20, -6]], [[-24, 24, 24, 24], [-24, 24, 0, -17], [0, -17, 24, 24]], [[-20, 22, 20, 22], [-20, -18, 20, -18], [-20, 22, -20, -18], [20, 22, 20, -18]]];
     s += suite(3, g => { const x = x0 + g * 2 * (cote + jeu); return P.Fq(x - 13, 1262, 2 * cote + jeu + 26, 222, c('cendre2'), 18, '#ffffff', 4.5) + K.g(x + cote + jeu / 2, 1310, K.p('M' + mini[g].map(m => `${m[0]} ${m[1]}L${m[2]} ${m[3]}`).join('M'), 'none', K.o(7))) + P.D(`M${x + 34} 1348V1310H${x + cote + jeu / 2 - 44}M${x + 2 * cote + jeu - 34} 1348V1310H${x + cote + jeu / 2 + 44}`, 5); }).join('');
     return s + K.cases(1360, { cote, jeu, F: 'quicksand', z: 86, rx: 10 }) + K.pied({ z: 20, f: nb ? '#111' : c('cendre'), w: 700 }); },
-  etapes: ['Maisons : 5, puis 9, puis 13 allumettes. On en ajoute 4 par maison, plus le tout premier mur : 4n + 1. (5n donnerait 10 pour n = 2.)', 'Triangles : 3, 5, 7. On en ajoute 2 : 2n + 1. Carrés : 4, 7, 10. On en ajoute 3 : 3n + 1.', 'Boîtes PO, TA, GE. Vérifie avec n = 3 : 4 × 3 + 1 = 13, 2 × 3 + 1 = 7, 3 × 3 + 1 = 10.'] };
+  etapes: ['Maisons : 5, puis 9, puis 13 allumettes. On en ajoute 4 par maison, plus le tout premier mur : 4n + 1. (5n donnerait 10 pour n = 2.)', 'Triangles : 3, 5, 7. On en ajoute 2, donc 2n + 1. Carrés : 4, 7, 10. On en ajoute 3, donc 3n + 1.', 'Boîtes PO, TA, GE. Vérifie avec n = 3, on a 4 × 3 + 1 = 13, 2 × 3 + 1 = 7, 3 × 3 + 1 = 10.'] };

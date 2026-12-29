@@ -1,0 +1,59 @@
+// LES CARTES TÊTUES — douze cartes ; lesquelles sont exactement les mêmes après un demi-tour ? Leurs lettres, rangée par rangée, font le mot.
+// Les pièges : un cœur, un pique ou un trèfle seul au milieu se retrouve la tête en bas (le carreau, lui, ne bouge pas) ; le roi est « plié » (symétrie axiale : son sceptre reste à gauche) alors que la dame est vraiment tournée.
+// Unicité : chaque carte est une liste de signes posés (forme, place, sens). verifier() fait tourner la liste DESSINÉE de 180° autour du centre et la compare à elle-même ; un carreau tourné reste un carreau, les autres formes changent de sens.
+import { RIEN, coeur, crayon, demi, signes } from '../outils-5-12.mjs';
+const LARG = 158, HAUT = 222, h = (x, y) => [x, y, 1], b = (x, y) => [x, y, -1]; // un signe droit, un signe la tête en bas
+const G = 30, L4 = [h(-G, -58), h(G, -58)], M4 = [b(-G, 58), b(G, 58)];
+// [lettre, rang, enseigne, signes] ; pour les deux têtes, « tourne » ou « plie » : comment la moitié du bas vient de celle du haut.
+const CARTES = [
+  ['A', '3', 'coeur', [h(0, -62), h(0, 0), b(0, 62)]], ['T', '4', 'trefle', [...L4, ...M4]], ['R', '3', 'carreau', [h(0, -62), h(0, 0), b(0, 62)]], ['S', '6', 'pique', [...L4, h(-G, 0), h(G, 0), ...M4]],
+  ['I', '2', 'pique', [h(0, -58), b(0, 58)]], ['N', '5', 'trefle', [...L4, h(0, 0), ...M4]], ['C', '', 'coeur', 'dame'], ['O', '7', 'carreau', [...L4, h(0, -29), h(-G, 0), h(G, 0), ...M4]],
+  ['U', '', 'pique', 'roi'], ['H', '10', 'coeur', [h(-24, -58), h(24, -58), h(0, -39), h(-24, -19), h(24, -19), b(-24, 19), b(24, 19), b(0, 39), b(-24, 58), b(24, 58)]], ['L', '1', 'trefle', [h(0, 0)]], ['E', '5', 'carreau', [...L4, h(0, 0), ...M4]]];
+/** La moitié du bas des deux têtes : la dame est tournée, le roi est plié. */
+const BAS = { dame: { a: 180, m: 1 }, roi: { a: 0, m: -1 } };
+const tetue = ([, , f, S]) => { if (typeof S === 'string') return BAS[S].a === 180 && BAS[S].m === 1; const dit = ([x, y, s]) => [Math.round(x), Math.round(y), f === 'carreau' ? 1 : s].map(v => v + 0 === 0 ? 0 : v).join(), T = S.map(([x, y, s]) => dit([...demi([x, y]), -s])).sort().join('|'); return T === S.map(dit).sort().join('|'); };
+const SIGNE = { coeur, carreau: 'M0 -47Q13 -20 35 0Q13 20 0 47Q-13 20 -35 0Q-13 -20 0 -47Z', pique: 'M0 -46C24 -20 45 -8 45 14C45 34 20 38 7 21C8 32 12 40 18 45H-18C-12 40 -8 32 -7 21C-20 38 -45 34 -45 14C-45 -8 -24 -20 0 -46Z', trefle: 'M7 14C8 30 12 39 19 45H-19C-12 39 -8 30 -7 14C-18 32 -46 27 -46 5C-46 -14 -27 -20 -16 -13C-27 -26 -18 -46 0 -46C18 -46 27 -26 16 -13C27 -20 46 -14 46 5C46 27 18 32 7 14Z' };
+export default { nom: 'Les cartes têtues', reponse: 'TRICHE', dur: 1, maths: ['le demi-tour : reconnaître un centre de symétrie'], mecanisme: 'ces cartes changent-elles, tournées ?', monde: 'une réussite du soir sur un tapis framboise, et le chat roux qui dort dessus', source: '5e, chapitre 12',
+  police: 'fraunces', polices: ['elsie-swash-caps', 'nunito'], C: { encre: '#33101f', tapis: '#a32a4e', creme: '#fff7e6', rouge: '#d5304a', or: '#f3b843', roux: '#ee8b3a', menthe: '#8fd3c1', corr: '#0a7d6c' }, NB: { tapis: '#ffffff', creme: '#ffffff', or: '#ffffff', menthe: '#ffffff' },
+  consigne: 'Quelles cartes restent exactement les mêmes après un demi-tour ? Écris leurs lettres, rangée par rangée, de gauche à droite.', pouce: 'Regarde le signe du milieu : une fois la carte tournée, a-t-il la tête en bas ?',
+  verifier: () => CARTES.filter(tetue).map(c => c[0]).join(''),
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, P = crayon(K, 4), T = 'elsie-swash-caps', noir = nb ? '#111' : E, coul = (f) => f === 'coeur' || f === 'carreau' ? nb ? '#cfcfcf' : c('rouge') : noir;
+    const signe = (f, x, y, z, s = 1) => K.g(x, y, K.p(SIGNE[f], coul(f), nb ? K.o(6) : RIEN), z / 92, s < 0 ? 180 : 0);
+    // Le tapis, son semis de petits losanges, son galon.
+    let s = K.fond(nb ? '#fff' : K.degrade('tapis', [[0, '#b9355b'], [.7, '#9a2649'], [1, '#7c1b3a']], 'rond'));
+    s += nb ? '' : K.r(-30, -30, 1110, 1640, K.motif('semis', 46, 46, `<path d="M23 15L29 23L23 31L17 23Z" fill="#c74a6c" opacity=".55"/><circle cx="0" cy="0" r="2.6" fill="#f3b843" opacity=".5"/><circle cx="46" cy="0" r="2.6" fill="#f3b843" opacity=".5"/><circle cx="0" cy="46" r="2.6" fill="#f3b843" opacity=".5"/><circle cx="46" cy="46" r="2.6" fill="#f3b843" opacity=".5"/>`), 0, RIEN) + K.grain(.16, '#4a0c22');
+    s += K.r(22, 22, 1006, 1470, 'none', 26, K.o(5, '', nb ? '#111' : c('or'))) + K.r(34, 34, 982, 1446, 'none', 18, K.o(2, '', nb ? '#111' : c('or')));
+    // Le titre, deux cartes qui portent le numéro et la difficulté.
+    s += K.t(66, 112, 'Les cartes têtues', 96, { F: T, w: 900, a: 'start', f: nb ? '#fff' : c('creme'), halo: nb ? '#111' : '#6a1431', he: nb ? 8 : 13, ls: -1 });
+    s += K.g(910, 110, K.g(-8, 4, P.Fq(-55, -56, 110, 122, '#8fd3c1', 14), 1, -11) + P.Fq(-60, -62, 120, 124, '#fff7e6', 14) + K.t(0, -20, K.n, 56, { w: 800, F: 'nunito' }) + signes(K, -34, 34, 34, (p, i) => K.p(SIGNE.carreau, p ? nb ? '#111' : c('rouge') : '#fff', K.o(8))).replace(/translate\(([-\d.]+) ([-\d.]+)\) rotate\(0\) scale\(1 1\)/g, 'translate($1 $2) scale(.36)'), 1, 5);
+    s += K.p('M66 192Q525 178 984 192V330Q525 344 66 330Z', c('creme'), K.o(4)) + K.consigne(84, 188, 882, 146, { z: 42, w: 600, lh: 1.1, a: 'center', v: 'center', ls: -.7 });
+    // Une tête couronnée, du ventre (0, 0) vers le haut.
+    const tete = (q) => { const R = q === 'roi'; return P.F('M-50 0C-50 -26 -36 -36 0 -36C36 -36 50 -26 50 0Z', R ? '#3f6f9e' : '#e2557a', '#e2e2e2', 3.2) + K.p(R ? 'M-14 -34L0 -14L14 -34' : 'M-16 -35Q0 -14 16 -35', c('creme'), K.o(3))
+      + (R ? P.F('M-27 -52C-34 -78 -20 -84 0 -84C20 -84 34 -78 27 -52C24 -30 10 -26 0 -26C-10 -26 -24 -30 -27 -52Z', '#c98a57', '#ffffff', 3) + P.F('M-25 -76C-44 -76 -42 -46 -30 -42C-25 -50 -24 -62 -25 -76ZM25 -76C44 -76 42 -46 30 -42C25 -50 24 -62 25 -76Z', '#8d5530', '#cccccc', 3) + P.Fv(0, -42, 16, 12, '#fff7e6', '#ffffff', 2.6) + K.ov(0, -48, 6.5, 4.6, E, RIEN) + K.p('M0 -44V-39M0 -39Q-5 -34 -9 -39M0 -39Q5 -34 9 -39', 'none', K.o(2.4)) + [-12, 12].map(x => K.ro(x, -62, 3.8, E, RIEN)).join('') + P.F('M-22 -82L-26 -104L-11 -94L0 -108L11 -94L26 -104L22 -82Z', '#f3b843', '#ffffff', 3)
+        : P.Fr(-25, -76, 15, '#b9b3c9', '#dddddd', 3) + P.Fr(25, -76, 15, '#b9b3c9', '#dddddd', 3) + K.ro(-25, -76, 7, nb ? '#fff' : '#f4a9b8', RIEN) + K.ro(25, -76, 7, nb ? '#fff' : '#f4a9b8', RIEN) + P.F('M-24 -60C-24 -78 -12 -82 0 -82C12 -82 24 -78 24 -60C24 -42 10 -30 0 -30C-10 -30 -24 -42 -24 -60Z', '#cfcadb', '#ffffff', 3) + K.ov(0, -36, 5.5, 4.5, nb ? '#111' : '#d5304a', RIEN) + [-10, 10].map(x => K.ro(x, -56, 3.8, E, RIEN)).join('') + K.p('M-8 -40L-28 -44M-8 -37L-28 -36M8 -40L28 -44M8 -37L28 -36', 'none', K.o(1.8)) + P.F('M-15 -80L-19 -100L-7 -91L0 -104L7 -91L19 -100L15 -80Z', '#f3b843', '#ffffff', 3))
+      + (R ? K.p('M-42 -4V-66', 'none', K.o(9)) + K.p('M-42 -4V-66', 'none', K.o(3.6, '', nb ? '#fff' : c('or'))) + P.F('M-42 -92L-31 -76L-42 -60L-53 -76Z', '#f3b843', '#ffffff', 3) : K.p('M42 -4Q45 -30 38 -54', 'none', K.o(5, '', nb ? '#111' : '#2f8a5b')) + [0, 72, 144, 216, 288].map(a => K.g(38, -64, P.Fv(0, -11, 7, 9, '#fff7e6', '#ffffff', 2.6), 1, a)).join('') + K.ro(38, -64, 6, nb ? '#fff' : c('or'), K.o(2.6)))
+      + P.Fr(R ? -41 : 42, -20, 9, R ? '#c98a57' : '#cfcadb', '#ffffff', 3); };
+    const carte = ([l, r, f, S], i) => { const x = 74 + (i % 4) * 235, y = 356 + Math.floor(i / 4) * 236, a = [-1.4, 1, -.6, 1.6, .8, -1.5, 1.2, -.8, -1, 1.4, -1.2, .7][i], coin = r ? K.t(r === '10' ? -57 : -61, -88, r, 36, { F: 'nunito', w: 900, f: nb ? '#111' : coul(f) === noir ? noir : '#c42546', ls: r === '10' ? -4 : 0 }) : signe(f, -60, -90, 26);
+      let g = (nb ? '' : K.r(-LARG / 2 + 5, -HAUT / 2 + 8, LARG, HAUT, '#4a0c22', 16, `${RIEN} opacity=".45"`)) + K.r(-LARG / 2, -HAUT / 2, LARG, HAUT, c('creme'), 16, K.o(4));
+      if (typeof S === 'string') { const B = BAS[S]; g += K.r(-52, -98, 104, 196, nb ? '#fff' : S === 'roi' ? '#d9ecf2' : '#fde0d8', 8, K.o(2.6)) + K.g(0, 0, tete(S), .86) + K.g(0, 0, tete(S), .86 * B.m, B.a, .86) + K.li(-51, 0, 51, 0, 3); } else g += S.map(([X, Y, q]) => signe(f, X, Y, r === '1' ? 88 : r === '10' ? 27 : S.length > 3 ? 38 : 48, q)).join('');
+      return K.g(x + LARG / 2, y + HAUT / 2, g + coin + K.g(0, 0, coin, 1, 180), 1, a) + K.ro(x + 176, y + 111, 31, nb ? '#fff' : c('or'), K.o(4)) + K.t(x + 176, y + 112, l, 44, { F: 'nunito', w: 900 }) + (tetue(CARTES[i]) ? K.corr(K.ro(x + 176, y + 111, 37, 'none', K.o(8, '', nb ? '#555' : '#7df0d6'))) : ''); };
+    s += CARTES.map(carte).join('');
+    // Le chat, couché de tout son long sur le talon.
+    const dos = (x, y, a) => K.g(x, y, P.Fq(-72, -50, 144, 100, '#8fd3c1', 12) + K.r(-62, -40, 124, 80, nb ? '#fff' : K.trame('dos', '#2b8073', { pas: 15, r: 3 }), 6, K.o(2.4, '', nb ? '#999' : '#2b8073')), 1, a);
+    s += dos(262, 1236, -13) + dos(330, 1262, 7) + dos(836, 1262, 9) + dos(776, 1272, -6) + K.g(540, 1300, chat(K, P), 1.06);
+    return s + K.cases(1352, { cote: 104, jeu: 40, z: 78, F: 'nunito', dessin: (x, y, k, i) => (nb ? '' : K.r(x + 5, y + 7, k, k, '#4a0c22', 14, `${RIEN} opacity=".5"`)) + K.r(x, y, k, k, '#ffffff', 14, K.o(4.6)) }) + K.pied({ z: 20, w: 600, F: 'nunito', f: nb ? '#111' : c('creme') }); },
+  etapes: ['Après un demi-tour, chaque signe passe de l’autre côté du centre, la tête en bas. Un cœur, un pique ou un trèfle seul au milieu se renverse : le 3 de cœur change. Un carreau, non !', 'Restent les mêmes : le 4 de trèfle, le 3 de carreau, le 2 de pique, la dame, le 10 de cœur et le 5 de carreau.', 'Le roi est plié, pas tourné : son sceptre reste à gauche. Quant au chat, il a fermé les yeux sur la TRICHE.'] };
+/** Un gros chat roux qui dort, la tête à gauche ; (0, 0) est le milieu de sa base. */
+function chat(K, P) { const nb = K.nb, R = '#ee8b3a', F = '#c9621f', B = '#fff1dc';
+  return (nb ? '' : K.ov(10, 2, 330, 18, '#4a0c22', `${RIEN} opacity=".4"`))
+    + P.F('M232 -30C300 -34 330 -70 322 -110C318 -132 346 -140 354 -116C370 -58 326 2 240 4Z', R) + K.p('M318 -72L345 -66M322 -100L352 -100M298 -46L318 -26', 'none', K.o(7, '', nb ? '#999' : F))
+    + P.F('M-190 0C-206 -60 -160 -128 -60 -152C60 -182 200 -160 244 -84C268 -40 262 -8 236 2C100 12 -100 10 -190 0Z', R)
+    + P.F('M120 4C84 -10 90 -84 150 -94C214 -102 262 -52 246 -8C244 0 238 4 232 4Z', R) + K.p('M176 -90L170 -62M208 -82L196 -56', 'none', K.o(7, '', nb ? '#999' : F))
+    + K.p('M-46 -152L-34 -116M4 -164L12 -122M56 -168L58 -128M106 -162L100 -128', 'none', K.o(9, '', nb ? '#999' : F))
+    + P.F('M-110 4C-112 -20 -92 -30 -60 -30H36C62 -30 62 4 36 5Z', R) + P.F('M8 -29H36C62 -30 62 4 36 5H12Q0 -12 8 -29Z', B) + K.p('M32 -14V3M46 -12V1', 'none', K.o(3))
+    + P.F('M-268 -132L-262 -184Q-228 -172 -212 -146ZM-120 -146L-88 -184Q-72 -156 -78 -120Z', R) + P.O('M-256 -142L-252 -168Q-236 -160 -226 -146ZM-112 -146L-92 -168Q-86 -152 -90 -134Z', '#f7b7a0')
+    + P.F('M-172 -154C-108 -156 -66 -118 -66 -70C-66 -18 -112 6 -172 6C-234 6 -282 -18 -282 -70C-282 -118 -236 -156 -172 -154Z', R)
+    + K.p('M-172 -152V-116M-198 -150L-192 -122M-146 -150L-152 -122M-280 -66L-254 -62M-276 -46L-252 -46M-68 -66L-92 -62M-72 -46L-94 -46', 'none', K.o(7, '', nb ? '#999' : F))
+    + P.F('M-172 -54C-150 -66 -118 -54 -120 -28C-122 -4 -152 2 -172 2C-192 2 -222 -4 -224 -28C-226 -54 -194 -66 -172 -54Z', B, '#ffffff', 3) + P.F('M-184 -54Q-172 -62 -160 -54Q-164 -42 -172 -40Q-180 -42 -184 -54Z', '#d5304a', '#bbbbbb', 3) + K.p('M-172 -40V-30M-172 -30Q-184 -18 -194 -28M-172 -30Q-160 -18 -150 -28', 'none', K.o(3.6))
+    + K.p('M-240 -78Q-222 -62 -204 -78M-140 -78Q-122 -62 -104 -78', 'none', K.o(6)) + K.p('M-226 -30L-296 -40M-226 -20L-294 -14M-118 -30L-50 -42M-118 -20L-52 -16', 'none', K.o(2.6))
+    + K.decor([[-52, -178, 30], [-20, -206, 42]].map(([x, y, z]) => K.t(x, y, 'z', z, { F: 'elsie-swash-caps', w: 900, f: nb ? '#111' : '#fff7e6' })).join('')); }

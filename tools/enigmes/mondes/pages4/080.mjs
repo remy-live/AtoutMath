@@ -6,10 +6,11 @@ import { brins, oeil, pinceau } from '../outils-4G.mjs';
 const ROCS = [['SAPIN', [2]], ['RENARD', [1, 5]], ['BALLON', [1, 3, 4]]], LARG = { S: .461, A: .485, P: .472, I: .227, N: .498, R: .477, E: .412, D: .493, B: .479, L: .397, O: .486 };
 export default { nom: 'La moitié noyée', reponse: 'PEDALO', dur: 2, maths: ['compléter une figure', 'lire un mot en entier'], mecanisme: 'le haut des lettres seulement', monde: 'un lac de montagne au petit matin, lettres de pierre et canetons, à l’aquarelle', source: 'classe 80',
   police: 'overpass', polices: ['anton', 'amatic-sc'], C: { encre: '#2c3850', ciel: '#ffdcc6', rose: '#f3aeb0', lavande: '#b4b2d8', eau: '#cfe5ea', roc: '#4a5a74', canard: '#ffcd45', jonc: '#7d9f68', corr: '#c2185b' }, NB: { ciel: '#ffffff', rose: '#ffffff', lavande: '#eeeeee', eau: '#ffffff', roc: '#ffffff', canard: '#ffffff', jonc: '#dddddd' },
-  consigne: 'Trois mots dépassent de l’eau. Écris les lettres où un caneton s’est assis.', pouce: 'Un arbre, un animal roux, un jouet rond. Avec ton crayon, dessine le bas des lettres.',
+  consigne: 'Le bas des trois mots est caché sous l’eau. Écris les lettres où un caneton est assis.', pouce: 'Un arbre, un animal roux, un jouet rond. Avec ton crayon, dessine le bas des lettres.',
   verifier: () => { if (ROCS.some(([m, L]) => L.some((v, i) => i && v <= L[i - 1] || !m[v]))) throw new Error('canetons en désordre'); return ROCS.map(([m, L]) => L.map(i => m[i]).join('')).join(''); },
   feuille(K) { const E = K.encre, nb = K.nb, c = K.c, n1 = K.n1, { F, R, V, Q, L, D, S, SR, SV } = pinceau(K, { e: 3.4 }), T = 'amatic-sc', rien = 'stroke="none"';
-    const Z = 252, CAP = Z * .859, HAUT = CAP * .55, JEU = 16, yw = (i) => 668 + i * 242;
+    // SAPIN sort un peu plus de l'eau que les deux autres : coupé à mi-hauteur, son P avait l'air d'un D.
+    const Z = 252, CAP = Z * .859, HAUTS = [.68, .56, .56].map(k => k * CAP), JEU = 16, yw = (i) => [692, 924, 1156][i];
     let s = K.fond(nb ? '#fff' : K.degrade('ciel', [[0, '#ffc7a6'], [.1, '#ffdcc6'], [.21, '#fdeee4'], [.3, '#e6eef3'], [1, '#a9cbd8']]));
     // Le soleil qui se lève porte le numéro.
     s += (nb ? '' : K.avec(K.filtre('halo', '<feGaussianBlur stdDeviation="22"/>', 60), K.ro(882, 124, 82, '#fff3cf', rien))) + R(882, 124, 60, '#ffb347') + K.t(882, 128, K.n, 78, { F: T, w: 700, f: nb ? '#111' : '#5a2a2a' });
@@ -34,7 +35,7 @@ export default { nom: 'La moitié noyée', reponse: 'PEDALO', dur: 2, maths: ['c
     const place = (m) => { let x = 74; return [...m].map(l => { const a = x; x += LARG[l] * Z + JEU; return a; }); };
     const glyphe = (l, x, y, f, q = '') => `<text x="${n1(x)}" y="${n1(y)}" font-family="'Anton'" font-size="${Z}" fill="${f}" ${q}>${l}</text>`;
     const caneton = (x, y, g) => K.g(x, y, F('M-30 -22C-44 -34 -42 -44 -36 -46C-32 -36 -22 -34 -10 -36H12C32 -36 34 -4 6 0H-12C-28 0 -36 -8 -30 -22Z', '#ffcd45') + R(14, -46, 21, '#ffcd45') + S('M-30 -14C-26 -2 -14 0 -8 0H6C20 -2 26 -10 26 -18C10 -6 -14 -4 -30 -14Z', '#eda928') + F('M32 -50L52 -44L33 -36Q28 -42 32 -50Z', '#ff8a3c') + F('M-16 -22C-10 -30 6 -28 8 -18C2 -8 -12 -10 -16 -22Z', '#f3b22f', '#ffffff') + K.ro(20, -51, 3.8, E, rien) + D('M10 -66Q12 -74 18 -76M14 -66Q18 -74 24 -74', 3.4, '#c98a1c') + (nb ? '' : K.ro(9, -42, 4.6, '#ff9d7a', 'stroke="none" opacity=".8"')), 1.04, 0, g * 1.04);
-    s += ROCS.map(([m, ou], i) => { const y = yw(i), X = place(m), bas = y - HAUT + CAP, fin = X.at(-1) + LARG[m.at(-1)] * Z;
+    s += ROCS.map(([m, ou], i) => { const HAUT = HAUTS[i], y = yw(i), X = place(m), bas = y - HAUT + CAP, fin = X.at(-1) + LARG[m.at(-1)] * Z;
       const mot = (f, q, dx = 0, dy = 0) => [...m].map((l, k) => glyphe(l, X[k] + dx, bas + dy, f, q)).join('');
       let o = K.decor(K.dans('haut' + i, `<rect x="0" y="${y - 260}" width="1050" height="260"/>`, nb ? K.p('M0 0', 'none') + mot('#fff', 'stroke="#111" stroke-width="7.5" stroke-linejoin="round" paint-order="stroke"') : K.avec(K.fx.rugueux(6, .035, 3), mot('#2f3c54', 'stroke="#2f3c54" stroke-width="5" stroke-linejoin="round"', 0, 2) + mot(K.degrade('roc', [[0, '#8b9ab2'], [.35, '#5f708c'], [1, '#3f4e69']]), ''))
         + K.dans('fiss' + i, [...m].map((l, k) => glyphe(l, X[k], bas, '#000')).join(''), brins(26, 74, y - 104, fin - 74, 90, i + 5, (a, b, q) => K.p(`M${n1(a)} ${n1(b)}l${n1(q(-12, 12))} ${n1(q(8, 22))}l${n1(q(-8, 8))} ${n1(q(6, 16))}`, 'none', K.o(2.6, 'opacity=".55"', q() < .5 ? '#2c3850' : '#a9b6ca'))) + K.r(60, y - 9, fin, 12, '#7d9f68', 0, 'stroke="none" opacity=".9"'))));

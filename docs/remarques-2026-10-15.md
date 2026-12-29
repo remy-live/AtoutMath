@@ -18310,3 +18310,23 @@ Une première partie des deux livres est au dépôt : 84 énigmes de « Nouveaux
 **Un chapitre à la fois** : `node tools/enigmes/mondes/quatre.mjs <dossier> --tome 6 --chapitres 4,5` ne sort que ces chapitres. Un professeur qui commence les fractions n'imprime pas les dix-huit autres.
 
 **Vu en relisant l'avant-première** : les pages portaient les numéros 41 à 50, le sommaire et les solutions disaient 1 à 10 : partout le numéro écrit sur l'énigme. Et dans les solutions, « 2 : » se perdait entre deux fractions, et une ligne commençait par un point : le numéro est en gras, et la ponctuation reste collée à sa fraction. « 4 : 4 + 4 : 4 », au chapitre 1, est une division : un numéro n'est reconnu que s'il suit le précédent.
+
+## 297. « En cinquième » et « Nouveaux voyages » : les deux livres de classe sont finis — 29 décembre
+
+> « Tu pourrais m'en faire 10 par chapitre de 5ème , angle/priorité/etc.. en un seul bouquin »
+>
+> « oui fais m'en 120 nouvelles pour ce format A4. Honnêtement c'est génial »
+
+- **« En cinquième »** : 19 chapitres, 190 énigmes, 57 feuilles A4 et leurs corrigés en image, puis les solutions expliquées. En couleurs (135 pages, 81 Mo) et en noir et blanc (134 pages, 70 Mo).
+- **« Nouveaux voyages »** : 120 énigmes, 30 feuilles. Renvoyé corrigé.
+- **Imprimer un seul chapitre** : 135 pages, c'est trop pour chercher les trois qu'on veut. La page du professeur donne les numéros à taper dans la fenêtre d'impression, l'élève puis le corrigé. Ils sont calculés : le début du livre est imprimé une première fois pour compter ses pages.
+
+**Lu à l'aveugle**, chapitre par chapitre, par des lecteurs qui n'avaient que les images : 190 réponses trouvées sur 190. Ce qu'ils ont fait changer, le plus souvent : une consigne qui oubliait le dernier geste, une énigme qui ne marchait qu'avec le coup de pouce (il n'est pas sur la carte de l'élève), un dessin qui aurait fait ricaner la classe.
+
+**Ce que personne ne relisait : les solutions écrites.** Une page est corrigée, une lettre change de place, et le texte du professeur parle encore de l'ancienne. Relues une à une à côté de leur page résolue : 310 réponses justes, mais **trois raisonnements faux** (58 de cinquième, 102 et 110 des voyages) et une trentaine de phrases trompeuses. La plus fréquente : « on ajoute 5³ = 125 : 225 petits cubes », qui se lit 125 divisé par 225.
+
+Deux gardes en restent. `egalites()` refait chaque calcul écrit dans les solutions des cinq livres (474 égalités, toutes justes), et une épreuve refuse le « : » qui passe pour une division. La consigne du relecteur est au dépôt (`LECTEUR-SOLUTIONS.md`).
+
+**Pas mesuré** : une vraie classe, une vraie photocopieuse.
+
+**La suite** : « tu me feras cela aussi pour le programme de 6ème et 4ème en math ». Le plan de la sixième est écrit (`PLAN6.md`, 20 chapitres, d'après le Bulletin officiel n° 16 du 17 avril 2025). Le nouveau programme de quatrième, lui, ne s'applique qu'à la rentrée 2027.

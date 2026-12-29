@@ -108,6 +108,48 @@ test('PREMIERS PAS : 80 pages, la carte nomme la bonne page, et le nom de l’au
     assert.deepEqual([Math.min(...PETITS.map(P => P.dur)), Math.max(...PETITS.map(P => P.dur))], T.dur); for (const n of T.cartes) assert.ok(PETITS.some(P => P.n === n)); assert.equal(`${AUTEUR.nom}, ${AUTEUR.metier}`, 'Rémy D., professeur de mathématiques');
 });
 
+// RÉMY : « oui fais m'en 120 nouvelles pour ce format A4. Honnêtement c'est génial », puis « Tu pourrais m'en faire 10 par chapitre de 5ème , angle/priorité/etc.. en un seul bouquin ». — remarques 294 et 296.
+// Réduite à quatre par feuille, la page perd plus du tiers : un texte trop petit se voit au contrôle de faire.mjs. Ici, ce qu'aucune image ne dit : un mot qui revient d'un livre à l'autre, une fraction à plat, un chapitre où il manque une carte.
+const { egalites, enClair } = await import('../tools/enigmes/mondes/maths.mjs'), CLASSES = [['NOUVEAUX VOYAGES', await lesEnigmes(null, 4), 120, 4, 140], ['EN CINQUIÈME', await lesEnigmes(null, 5), 190, 5, 170]], nomC = (P, t) => `${t}, ${nom(P)}`;
+for (const [titre, L, combien, livre, long] of CLASSES) {
+    test(`${titre} : ${combien} énigmes, et chacune se résout sur les données dessinées`, () => {
+        assert.deepEqual(L.map(P => P.n), Array.from({ length: combien }, (_, i) => i + 1)); for (const P of L) { assert.equal(nu(P.verifier()), nu(P.reponse), nom(P)); assert.equal(P.source, livre === 5 ? `5e, chapitre ${Math.ceil(P.n / 10)}` : `classe ${P.n}`, nom(P)); }
+    });
+    test(`${titre} : ${livre === 5 ? 'quatre à huit lettres, ou un code' : 'cinq à huit lettres'}, une consigne courte, trois niveaux, et aucune fraction à plat`, () => {
+        for (const P of L) { const code = /^\d+$/.test(P.reponse), l = P.reponse.length, max = P.carte === 'grande' ? 260 : long; assert.equal(P.reponse, nu(P.reponse), nom(P)); assert.ok(l <= 8 && l >= (livre === 4 ? 5 : code ? 3 : 4), `${nom(P)} : ${P.reponse}`); assert.ok(livre === 5 || !code, `${nom(P)} : un code dans un livre de mots`);
+            assert.ok(brut(P.consigne).length <= max, `${nom(P)} : consigne de ${brut(P.consigne).length} signes`); assert.ok(P.pouce.length <= 96, `${nom(P)} : coup de pouce de ${P.pouce.length} signes`); assert.ok(brut(P.etapes.join(' ')).length <= 440, `${nom(P)} : solution trop longue`); assert.ok(P.dur >= 1 && P.dur <= 3 && P.sur === 3, nom(P)); assert.ok(P.maths.length && P.maths.every(m => m.trim()), `${nom(P)} : que travaille-t-on ?`);
+            assert.doesNotMatch(P.pouce, /</, `${nom(P)} : une balise dans le coup de pouce`); assert.doesNotMatch([P.consigne, P.pouce, ...P.etapes].join(' ').replace(/<[^>]*>/g, ' '), /\d ?\/ ?\d/, `${nom(P)} : une fraction à plat`); }
+    });
+    test(`${titre} : la solution montre plus que la page, rien d’indéfini, aucun mot malheureux`, () => {
+        const NON = ['CUL', 'PUTE', 'PUTAIN', 'MERDE', 'BITE', 'ANUS', 'NAZI', 'PEDE', 'SALOPE', 'NIQUE', 'CONNE', 'SEXE', 'ZIZI', 'CACA', 'PIPI', 'ETRON', 'FESSE'], source = (P) => readFileSync(new URL(`../tools/enigmes/mondes/pages${livre}/${String(P.n).padStart(3, '0')}.mjs`, import.meta.url), 'utf8');
+        for (const P of L) { const o = { folio: 1, solp: 1 }, a = page(P, o), b = page(P, { ...o, sol: true }), c = page(P, { ...o, nb: true }); assert.notEqual(a, b, nom(P)); for (const s of [a, b, c]) assert.doesNotMatch(s, /undefined|NaN/, nom(P)); for (const [, l] of source(P).matchAll(/'([A-ZŒ·.]{3,})'/g)) for (const v of [l, l.replace(/[·.]/g, '')]) for (const m of NON) assert.ok(!v.includes(m), `${nom(P)} : « ${m} » dans ${l}`); }
+    });
+}
+test('LES DEUX LIVRES DE CLASSE : ni un mot, ni un titre, ni une règle, ni un décor déjà pris, chez l’autre ou chez les livres d’avant', async () => {
+    const mots = new Map(); for (const t of [1, 2]) for (const P of await duFil(null, t)) mots.set(nu(P.reponse), `« ${P.nom} », livre ${t}`); const vus = { mecanisme: new Map(), monde: new Map(), nom: new Map() }, clef = (P, q) => q === 'nom' ? nu(P.nom).replace(/^(LES|LE|LA|L|UN|UNE)(?=[A-Z]{4})/, '') : String(P[q] || '').toLowerCase().trim();
+    for (const P of [...TOUT, ...FACILE, ...PETITS]) { mots.set(nu(P.reponse), nom(P)); for (const q in vus) vus[q].set(clef(P, q), nom(P)); }
+    const mal = []; for (const [titre, L] of CLASSES) for (const P of L) { const m = nu(P.reponse); if (mots.has(m)) mal.push(`${nomC(P, titre)} : même réponse que ${mots.get(m)}, ${m}`); mots.set(m, nomC(P, titre)); for (const q in vus) { const c = clef(P, q); if (!c) mal.push(`${nomC(P, titre)} : pas de ${q}`); if (vus[q].has(c)) mal.push(`${nomC(P, titre)} : même ${q} que ${vus[q].get(c)}`); vus[q].set(c, nomC(P, titre)); }
+        for (const s of [P.nom, P.consigne, P.pouce]) if (brut(s).split(/[^\p{L}\d]+/u).some(v => nu(v) === m)) mal.push(`${nomC(P, titre)} : la page écrit sa réponse, « ${s} »`); }
+    assert.deepEqual(mal, []);
+});
+test('EN CINQUIÈME : dix-neuf chapitres de dix, deux défis en grand à la fin de chacun, et des codes qui restent l’exception', async () => {
+    const { TOMES } = await import('../tools/enigmes/mondes/couverture.mjs'), T = TOMES[6], L = CLASSES[1][1]; assert.equal(T.livre, 5); assert.equal(T.chapitres.length, 19); assert.equal(new Set(T.chapitres.map(c => c.nom)).size, 19);
+    T.chapitres.forEach((c, i) => { const q = L.filter(P => Math.ceil(P.n / 10) === i + 1); assert.equal(q.length, 10, c.nom); assert.deepEqual(q.map(P => P.carte), [...Array(8).fill('petite'), 'grande', 'grande'], c.nom); assert.ok(q.filter(P => /^\d+$/.test(P.reponse)).length <= 3, `${c.nom} : trop de codes`); assert.ok(q.slice(0, 4).reduce((t, P) => t + P.dur, 0) < q.slice(6).reduce((t, P) => t + P.dur, 0), `${c.nom} : la difficulté ne monte pas`); });
+});
+test('LES SOLUTIONS IMPRIMÉES : le numéro d’une question est en gras, une division ne l’est pas, et la ponctuation suit sa fraction', () => {
+    assert.match(enClair('1 : 5 + 3 = 8. 2 : 4 + 4 = 8.'), /^<b class="nq">1\.<\/b> 5 .* <b class="nq">2\.<\/b> 4/); assert.match(enClair('Bloc 1 : 3 × 3 = 9. B : 4 sacs.'), /^<b class="nq">Bloc 1\.<\/b> 3 .* <b class="nq">B\.<\/b> 4/);
+    // « 5³ = 125 : 225 cubes » se lit « 125 divisé par 225 » : vu trente fois par les relecteurs, dans les solutions de cinquième.
+    for (const [titre, L] of CLASSES) for (const P of L) for (const m of enClair(P.etapes.join(' ')).replace(/<[^>]+>/g, '').matchAll(/= ?[\d\u00a0\u202f]*\d[ \u00a0]: \d+(?!\d|[^.;=]*[=×+−])/g)) assert.fail(`${nomC(P, titre)} : « ${m[0]} » se lit comme une division`);
+    assert.doesNotMatch(enClair('On cherche. 24 : 6 × 2 se lit de gauche à droite. 4 : 4 + 4 : 4 = 2.'), /nq/);
+});
+
+// Les pages sont corrigées après leur lecture, les solutions sont réécrites à la main : une lettre bouge, un nombre reste. Aucun lecteur ne refait cinq cents calculs.
+test('LES SOLUTIONS ÉCRITES : chaque égalité de calcul, refaite, tombe juste', () => {
+    assert.deepEqual(egalites('8 × 3 = 24, puis 24 + 1 = 26. 2 : 4 + 3 = 7. 6 × x = 42.'), { justes: 2, fausses: ['24 + 1 = 26'] }); let justes = 0; const mal = [], EXPRES = ['4 + 4 = 18']; // les allumettes du premier livre
+    for (const [titre, L] of [['MONDES', TOUT], ['PREMIERS VOYAGES', FACILE], ['PREMIERS PAS', PETITS], ...CLASSES]) for (const P of L) for (const t of [...P.etapes, P.pouce]) { const r = egalites(t); justes += r.justes; for (const f of r.fausses) if (!EXPRES.includes(f)) mal.push(`${titre}, ${nom(P)} : ${f}`); }
+    assert.deepEqual(mal, []); assert.ok(justes > 450, `${justes} égalités lues`);
+});
+
 // RÉMY : « Tu me fais une version aperçu pour que je puisse présenter le projet et donner envie de l acheter ». — remarque 287.
 // L'extrait se plie en deux et se laisse à quelqu'un : une page au mauvais endroit du livret, et c'est la solution qui tombe en face de l'énigme.
 test('L’EXTRAIT : douze énigmes, quatre par livre, chacune son numéro, et la carte nomme la bonne page', async () => {

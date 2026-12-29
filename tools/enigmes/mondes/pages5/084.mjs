@@ -5,7 +5,7 @@
 import { mesure } from '../maths.mjs';
 import { aplats, croise, M, RIEN, secteur, vers } from '../outils-5-09.mjs';
 // [lettre, inclinaison de la première trace, les deux angles : [sens sur la trace, sens sur la route, mesure, où s'écrit le nombre], décalage de la route, hauteur des deux traces]
-const FIGURES = [['C', 5, [[1, -1, 62], [-1, 1, 62]], 16, 78, 184], ['L', 3, [[1, 1, 71], [1, 1, 67]], 0, 82, 186], ['H', 4, [[1, 1, 118, .3, 88], [1, 1, 118, .32, 84]], 4, 90, 190], ['U', 3, [[1, -1, 108, .24, 100], [1, 1, 72, .3, 98]], -20, 74, 200], ['G', 9, [[1, -1, 95, .3, 96], [1, 1, 95, .3, 96]], -24, 74, 198], ['M', 6, [[-1, -1, 123, .34, 88], [1, 1, 127, .42, 78]], 4, 82, 194], ['T', 5, [[1, 1, 57], [-1, -1, 57, .4, 88]], 10, 86, 168], ['V', 2, [[1, 1, 65], [-1, 1, 125]], 14, 82, 186], ['E', 4, [[1, 1, 125, .26, 94], [1, -1, 55, .5, 80]], 6, 88, 168]];
+const FIGURES = [['C', 5, [[1, -1, 62], [-1, 1, 62]], 16, 78, 184], ['L', 3, [[1, 1, 71], [1, 1, 67]], 0, 82, 186], ['H', 4, [[1, 1, 118, .3, 88], [1, 1, 118, .32, 84]], 4, 90, 190], ['U', 3, [[1, -1, 108, .24, 100], [1, 1, 72, .3, 98]], -20, 74, 200], ['G', 9, [[1, -1, 95, .36, 92], [1, 1, 95, .2, 98]], -24, 70, 200], ['M', 6, [[-1, -1, 123, .34, 88], [1, 1, 127, .42, 78]], 4, 82, 194], ['T', 5, [[1, 1, 57], [-1, -1, 57, .4, 88]], 10, 86, 168], ['V', 2, [[1, 1, 65], [-1, 1, 125]], 2, 82, 186], ['E', 4, [[1, 1, 125, .26, 94], [1, -1, 55, .5, 80]], 6, 88, 168]];
 /** La mesure ramenée au même coin de la route. */
 const coin = ([s, u, v]) => s * u > 0 ? v : 180 - v;
 /** La figure tracée : deux droites TOUJOURS parallèles, la sécante (inclinée de la moyenne des deux mesures), les deux sommets, les deux angles (sommet, côté, côté). */
@@ -53,7 +53,7 @@ export default { nom: 'Vraiment parallèles ?', reponse: 'CHUTE', dur: 2, maths:
     s += K.g(188, 1492, elan(K, { F, R, V, L, T }), 1.02);
     s += K.p('M392 1254H940Q966 1254 966 1280V1318Q966 1344 940 1344H392Q366 1344 366 1322L322 1318L366 1290V1280Q366 1254 392 1254Z', '#fff', K.o(4.4)) + K.t(666, 1280, 'Figures pas en vraie grandeur :', 37, { w: 800, ls: -.7 }) + K.t(666, 1320, 'fie-toi aux nombres !', 39, { w: 800 });
     return s + K.cases(1374, { x: 672, cote: 102, jeu: 22, z: 72, dessin: (x, y, k) => D(K.r(x + 4, y + 7, k, k, '#8db6d8', 16, RIEN)) + K.r(x, y, k, k, '#fff', 16, K.o(5)) }) + K.pied({ z: 20, w: 700 }); },
-  etapes: ['Parallèles : 62 et 62 (Z), 118 et 118 (F), 57 et 57 (l’opposé de l’un fait un F avec l’autre), puis 108 et 72, 125 et 55 : 180 − 108 = 72, 180 − 125 = 55.', 'À barrer : 71 et 67, 123 et 127, presque égaux ; 65 et 125, car 180 − 125 = 55.', 'Et 95 et 95 ? Du même côté, entre les traces : il faudrait une somme de 180. Barrée !'] };
+  etapes: ['Parallèles : 62 et 62 (Z), 118 et 118 (F), 57 et 57 (l’opposé de l’un fait un F avec l’autre), puis 108 et 72, 125 et 55, car 180 − 108 = 72 et 180 − 125 = 55.', 'À barrer : 71 et 67, 123 et 127, presque égaux ; 65 et 125, car 180 − 125 = 55.', 'Et 95 et 95 ? Du même côté, entre les traces : il faudrait une somme de 180. Barrée !'] };
 /** L'élan au bonnet, de face, qui lève un sourcil ; le bas de la fourrure en (0, 0). */
 function elan(K, { F, R, V, L, T }) { const nb = K.nb, E = K.encre, br = '#8a5a3c', cl = '#c79a72', o = (d, f, g = '#ffffff') => K.p(d, nb ? g : f, K.o(4.4));
   const bois = (g) => K.g(0, 0, o('M44 -176C70 -186 76 -204 74 -226C86 -224 90 -212 90 -204C98 -222 98 -236 92 -254C108 -250 112 -234 110 -220C120 -230 124 -244 120 -258C138 -244 138 -214 124 -192C112 -172 80 -154 50 -152Z', '#e8cfa6'), 1, 0, g);

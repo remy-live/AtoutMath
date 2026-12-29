@@ -4,7 +4,7 @@
 import { mesure } from '../maths.mjs';
 import { aplats, M, RIEN, secteur, vers } from '../outils-5-09.mjs';
 // [x et y du sommet, côté de l'eau (1 : vers la droite), mesure, longueur de la glissière, longueur utile de la surface, baigneur]
-const TOB = [[92, 660, 1, 25, 470, 470, 'grenouille'], [956, 660, -1, 40, 404, 440, 'cochon'], [122, 1006, 1, 65, 342, 470, 'ours'], [764, 1006, -1, 115, 342, 470, 'chat'], [590, 1200, 1, 155, 394, 394, 'hippo']];
+const TOB = [[92, 660, 1, 25, 470, 470, 'grenouille'], [956, 660, -1, 40, 404, 440, 'cochon'], [122, 1006, 1, 65, 332, 470, 'ours'], [764, 1006, -1, 115, 332, 470, 'chat'], [590, 1200, 1, 155, 394, 394, 'hippo']];
 const pts = ([x, y, g, a, l, b]) => { const S = [x, y], d = g > 0 ? a : 180 - a; return { S, d, A: [x + g * b, y], E: vers(S, d, l) }; };
 const TABLE = [[25, 'L'], [40, 'U'], [65, 'P'], [80, 'S'], [100, 'A'], [115, 'F'], [140, 'E'], [155, 'O']], ORDRE = [2, 0, 4, 1, 3];
 const lettre = (t) => { const { S, A, E } = pts(t), m = mesure(A, S, E), L = TABLE.filter(([v]) => Math.abs(v - m) < 1); if (L.length !== 1) throw new Error('pas de mesure dans le tableau pour ' + m); if (TABLE.some(([v]) => v !== L[0][0] && Math.abs(v - m) < 14)) throw new Error('deux mesures trop proches'); if (Math.min(t[4], t[5]) < 328) throw new Error('un côté trop court'); return L[0][1]; };
@@ -36,7 +36,7 @@ export default { nom: 'Le toboggan', reponse: 'PLOUF', dur: 2, maths: ['mesurer 
     // Les gerbes d'eau, au pied, hors de l'angle.
     s += TOB.map(t => { const [x, y, g] = t, b = t[3] > 90 ? 0 : -g; return b ? [[-1.2, 34], [-.7, 46], [-.2, 40]].map(([k, h], i) => K.p(`M${x + b * 26} ${y - 2}q${n1(b * 10)} ${-h * .7} ${n1(b * (16 + i * 13))} ${-h + i * 9}q${n1(-b * 1)} ${n1(h * .5)} ${n1(-b * (2 + i * 6))} ${n1(h - i * 9)}Z`, nb ? '#fff' : '#7fd6d2', K.o(3))).join('') : ''; }).join('');
     // Les baigneurs, en haut, et le numéro du toboggan.
-    s += TOB.map(t => { const { S, d, E: Z } = pts(t), n = t[2] > 0 ? d + 90 : d - 90, obt = t[3] > 90, rec = { grenouille: -128, cochon: -92, ours: -112, chat: -112, hippo: -166 }[t[6]], p = obt ? vers(vers(Z, d, rec), n, -4) : vers(vers(Z, d, rec), n, 46), inc = obt ? t[2] * (180 - t[3]) : -t[2] * t[3]; return K.g(p[0], p[1], baigneur(K, t[6]), .92, Math.max(-38, Math.min(38, inc))); }).join('');
+    s += TOB.map(t => { const { S, d, E: Z } = pts(t), n = t[2] > 0 ? d + 90 : d - 90, obt = t[3] > 90, rec = { grenouille: -164, cochon: -92, ours: -112, chat: -112, hippo: -166 }[t[6]], p = obt ? vers(vers(Z, d, rec), n, -4) : vers(vers(Z, d, rec), n, 46), inc = obt ? t[2] * (180 - t[3]) : -t[2] * t[3]; return K.g(p[0], p[1], baigneur(K, t[6]), .92, Math.max(-38, Math.min(38, inc))); }).join('');
     s += TOB.map(t => { const { S, E: Z } = pts(t); return K.p(`M${M(Z)}L${M(S)}`, 'none', K.o(4.6)); }).join('');
     s += TOB.map(t => { const { S, d } = pts(t), n = t[2] > 0 ? d + 90 : d - 90, p = vers(vers(S, d, t[4] * (t[3] > 90 ? .46 : .38)), n, 50), k = numero(t); return K.ro(...p, 29, nb ? '#fff' : c('jaune'), K.o(4.4)) + K.t(p[0], p[1] - 1, k, 42, { w: 700 }); }).join('');
     s += K.corr(TOB.map(t => { const { S, d } = pts(t), a = t[2] > 0 ? d / 2 : (d + 180) / 2, p = vers(S, a, t[3] < 30 ? 205 : t[3] < 50 ? 150 : 116); return K.r(p[0] - 58, p[1] - 27, 116, 54, '#fff', 12, K.o(4.4, '', K.ROUGE)) + K.t(p[0] + 4, p[1], t[3] + '°', 40, { w: 700, f: K.ROUGE }); }).join(''));

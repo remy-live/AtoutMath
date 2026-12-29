@@ -39,7 +39,7 @@ export default { nom: 'Jumeaux du miroir', reponse: 'VISAGE', dur: 1, maths: ['d
     s += K.points(824, 142, { pas: 46, signe: (x, y, p) => K.p(`M${x} ${y - 25}C${x + 17} ${y - 25} ${x + 20} ${y - 4} ${x + 9} ${y + 8}V${y + 14}H${x - 9}V${y + 8}C${x - 20} ${y - 4} ${x - 17} ${y - 25} ${x} ${y - 25}Z`, p ? (nb ? '#111' : JA) : '#fff', K.o(3.6)) + K.r(x - 8, y + 14, 16, 11, nb ? '#ddd' : '#8f8f98', 3, K.o(3)) });
     s += Q(-30, 1488, 1110, 130, '#1b1a1e', 0, '#ffffff', 4);
     return s + K.cases(1360, { cote: 108, jeu: 44, z: 78, marque: 37, dessin: (x, y, k) => K.r(x - 9, y - 9, k + 18, k + 18, nb ? '#ddd' : RO, 14, K.o(4.4)) + K.r(x, y, k, k, '#fff', 8, K.o(4)) }) + K.pied({ z: 19, w: 500, f: nb ? '#111' : '#ffd21f' }); },
-  etapes: ['Deux fois 7 : 14, le ballon V. La moitié de 16 : 8, le ballon I. Puis 18, 10, 12 et 6.', 'Le mime sourit : dans la glace, il a enfin reconnu son visage. Enfin… il croit.'] };
+  etapes: ['Deux fois 7, c’est 14, le ballon V. La moitié de 16, c’est 8, le ballon I. Puis 18, 10, 12 et 6.', 'Le mime sourit : dans la glace, il a enfin reconnu son visage. Enfin… il croit.'] };
 /** Un mime de face, 205 de haut, les pieds en (0, 0) ; les mains au bord d'un carton posé devant lui. */
 function mimes(K, { F, R, V, Q, T, L, D }) { const nb = K.nb, E = K.encre, sans = 'stroke="none"', RO = '#ef3e4a', noir = nb ? '#777777' : '#1b1a1e';
   return (i, reflet) => { const id = 'm' + i + (reflet ? 'r' : ''), torse = 'M-34 -46C-38 -88 -32 -116 -16 -120H16C32 -116 38 -88 34 -46Z';

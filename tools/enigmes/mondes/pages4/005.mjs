@@ -51,4 +51,4 @@ export default { nom: 'La marelle', reponse: 'BASKET', dur: 1, maths: ['addition
     // ── Les cases : six carrés de craie blanche, sous leur semelle. ──
     s += SEMELLES.map((m, i) => K.g(150 + i * 150, 1282, K.g(0, 0, pied(0, 0, m, 0, .94, 90, 'c' + i)))).join('');
     return s + K.cases(1322, { cote: 114, jeu: 36, F: 'nunito', dessin: (x, y, k) => K.avec(K.fx.rugueux(4, .06), K.r(x, y, k, k, nb ? '#fff' : '#fbf7ec', 4, nb ? K.o(4) : K.o(5, '', '#ffffff'))) }) + K.pied({ z: 22, f: CR }); },
-  etapes: ['Les semelles rayées sont sur 4 et sur 7 : 4 + 7 = 11, et 11 donne B. Les étoiles : 1 + 6 = 7, c’est A.', 'Le mot, on l’a aux pieds depuis le début. On fait un double nœud, et on saute !'] };
+  etapes: ['Les semelles rayées sont sur 4 et sur 7, et 4 + 7 = 11 donne B. Les étoiles : 1 + 6 = 7, c’est A.', 'Le mot, on l’a aux pieds depuis le début. On fait un double nœud, et on saute !'] };

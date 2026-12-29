@@ -45,7 +45,7 @@ export default { nom: 'La marchande d’œufs', reponse: 'POULET', dur: 1, maths
     const XC = (i) => 150 + i * 150;
     s += DEMANDES.map((n, i) => K.g(XC(i) - 4, 1310, CLIENTS[i](K, { F, R, V, L, D, S, SR, fleurette })) + K.g(XC(i) + 12, 1172, K.p('M-44 -34H44Q58 -34 58 -20V16Q58 30 44 30H-16L-30 43L-32 30H-44Q-58 30 -58 16V-20Q-58 -34 -44 -34Z', '#fff', K.o(4.2)) + K.t(0, -1, n, 54, { w: 900 }))).join('');
     return s + K.cases(1330, { cote: 116, jeu: 34, dessin: (x, y, k) => K.r(x, y, k, k, nb ? '#fff' : '#fffaf0', 12, K.o(5)) }) + K.pied({ z: 20, w: 700, f: nb ? '#111' : '#fff3dc' }); },
-  etapes: ['24, c’est 2 boîtes et 4 œufs. Attention : 42, c’est 4 boîtes et 2 œufs, un autre stand !', 'Pour 40, quatre boîtes et aucun œuf seul. Et toutes ces lettres font… poulet ! Les poules rouges n’ont pas trouvé ça drôle.'] };
+  etapes: ['24, c’est 2 boîtes et 4 œufs. Attention : 42, c’est 4 boîtes et 2 œufs, un autre stand !', 'Pour 40, quatre boîtes et aucun œuf seul. Et toutes ces lettres font… poulet ! La poule rouge n’a pas trouvé ça drôle.'] };
 /** Les six clients : une tête et un foulard, le bas du cou en (0, 0). */
 const CLIENTS = [
   // l'ours en chapka

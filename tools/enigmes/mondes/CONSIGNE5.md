@@ -38,5 +38,16 @@ Les dix pages d'un chapitre se côtoient. Dix décors, dix palettes, dix composi
 - **La consigne nomme les choses par leur nom** : « le fil » quand l'élève a tracé un trait, « cadran » pour un tableau.
 - **Une lettre à mi-chemin entre deux objets**, une étiquette qui frôle l'objet voisin.
 - **En noir et blanc**, les petits signes de difficulté qui deviennent tous noirs, un trou blanc de grille qui passe pour une case.
+- **Une lettre n'est jamais l'initiale de la chose qu'elle compte.** « p » pour les poules se lit « 2p, deux poules » : c'est l'erreur que le chapitre combat. Prendre x, y, n, a, b.
+- **Une figure tracée à la règle n'est pas « à main levée ».** Écrire « Les longueurs ne sont pas respectées. »
+- **« Son », « sa », « l'angle entre… » : un seul sens.** « Le carré d'un nombre est égal à son double » : le double de quoi ? « L'angle entre la droite et l'eau » : lequel des deux ? Nommer (« ce nombre », « l'angle marqué »).
+- **Rien ne passe par-dessus une figure** : un secteur d'angle blanc efface la droite, une pastille cache un codage ou un angle droit. On dessine les droites et les codages EN DERNIER.
+- **La lettre à recopier est SUR sa pièce**, ou plus près d'elle que de toute autre.
+- **Le coup de pouce n'est PAS sur la carte de l'élève** (il est chez le professeur). Par où commencer, « pour la première fois », « le premier colis » : tout ce qui décide de la réponse est écrit ou dessiné dans la page.
+- **Relis à voix haute toute suite de lettres** (bande, axe, tableau) : P et D côte à côte, et une classe de cinquième ne parle plus que de ça.
+- **Les solutions restent au programme** : en 5e on résout ax = c et x + b = c. Un problème à deux étapes commence par un calcul (50 − 22 = 28), puis 4x = 28.
+- **Dans une solution, « : » est une division.** « On ajoute 5³ = 125 : 225 petits cubes » se lit 125 divisé par 225. Vu trente fois. Entre deux nombres, écrire « donc », « soit », « c'est ». « Bloc 1 : », « 2 : », « B : » au début d'une phrase sont permis : l'imprimé les met en gras.
+- **La solution se relit APRÈS chaque retouche de la page**, à côté de l'image résolue. Deux solutions du livre des 120 parlaient d'une page qui avait changé.
+- **L'image résolue porte TOUT ce que la consigne demande d'écrire**, pas seulement le mot : résultats intermédiaires, tableaux, points placés.
 
 À la fin : une ligne par page (numéro, titre, réponse, ✓), et ce qui te paraît fragile, surtout en maths. Rien de plus.

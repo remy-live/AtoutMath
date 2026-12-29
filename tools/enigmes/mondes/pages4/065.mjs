@@ -6,10 +6,10 @@ import { doux, pinceau, semis, suite, surCourbe } from '../outils-4F.mjs';
 const DRAPS = [[null, '+', 5, 12], [8, '+', null, 17], [15, '−', null, 11], [null, '−', 6, 8], [null, '+', 9, 20], [20, '−', null, 8]];
 const FENETRES = [[2, 'R'], [4, 'A'], [7, 'C'], [9, 'H'], [11, 'N'], [12, 'E'], [14, 'I'], [17, 'O'], [25, 'S']];
 const cache = ([a, s, b, t]) => { const L = suite(41, x => x).filter(x => { const p = a ?? x, q = b ?? x; return (s === '+' ? p + q : p - q) === t; }); if (L.length !== 1) throw new Error('calcul'); return L[0]; }, fenetre = (n) => { const L = FENETRES.map((f, i) => i).filter(i => FENETRES[i][0] === n); if (L.length !== 1) throw new Error('fenêtre ' + n); return L[0]; };
-const RANG = ['1er', '2e', '3e', '4e', '5e', '6e'], FX = (i) => 158 + (i < 5 ? i : i - 5 + (i > 6 ? 1 : 0)) * 183.5, FY = (i) => i < 5 ? 494 : 662;
+const RANG = suite(6, i => `${i + 1}<tspan font-size="25" dy="-11">${i ? 'e' : 'er'}</tspan>`), FX = (i) => 158 + (i < 5 ? i : i - 5 + (i > 6 ? 1 : 0)) * 183.5, FY = (i) => i < 5 ? 494 : 662;
 export default { nom: 'Nombres fantômes', reponse: 'CHAINE', dur: 2, maths: ['nombre manquant', 'additions et soustractions'], mecanisme: 'un nombre caché dans chaque calcul', monde: 'un manoir hanté en plein soleil, ses draps qui sèchent dans l’herbe', source: 'classe 65',
   police: 'quicksand', polices: ['griffy'], C: { encre: '#2b2050', ciel: '#8fdcf2', herbe: '#86cb52', herbe2: '#5fae3c', mur: '#c9b3ea', mur2: '#a98fd6', toit: '#5a4490', soleil: '#ffd84a', creme: '#fffdf3', rose: '#ffc9d6', corr: '#d3204c' }, NB: { ciel: '#ffffff', herbe: '#ffffff', mur: '#ffffff', toit: '#e2e2e2', soleil: '#ffffff', creme: '#ffffff', rose: '#ffffff' },
-  consigne: 'Un fantôme cache un nombre dans chaque calcul. Trouve-le : c’est le numéro d’une fenêtre. Écris la lettre de la fenêtre.', pouce: 'Essaie un nombre à la place du fantôme. Trop petit ? Prends-en un plus grand.',
+  consigne: 'Un fantôme cache un nombre dans chaque calcul. Trouve-le : c’est le numéro d’une fenêtre. Écris la lettre de la fenêtre.', pouce: 'Essaie un nombre à la place du fantôme. Le calcul n’est pas juste ? Change-le.',
   verifier: () => DRAPS.map(d => FENETRES[fenetre(cache(d))][1]).join(''),
   marque: (K, i) => K.t(0, 0, RANG[i], 38, { w: 700, f: K.nb ? '#111' : '#1f4d1c' }),
   feuille(K) { const nb = K.nb, E = K.encre, { F, R, V, Q, S, SR, SV, T, L } = pinceau(K), G = 'griffy';

@@ -7,7 +7,7 @@ const TRAINS = [['giraffe', ['GI', 'RA', 'FE'], 0], ['banana', ['BA', 'NA', 'NE'
 // [la syllabe, le rang de la lettre entourée]
 const PERDUS = [['MA', 1], ['SE', 1], ['PO', 0], ['GI', 0], ['RI', 0], ['MI', 1], ['NA', 1], ['GOU', 0]], perdu = ([, s, k]) => { const L = PERDUS.map((_, i) => i).filter(i => PERDUS[i][0] === s[k]); if (L.length !== 1) throw new Error(s.join('-')); return L[0]; };
 const BC = 'barlow-condensed';
-const TX = (i) => 66 + (i % 2) * 462, TY = (i) => 512 + Math.floor(i / 2) * 222, WL = 101;
+const TX = (i) => 68 + (i % 2) * 468, TY = (i) => 512 + Math.floor(i / 2) * 222, WL = 98;
 export default { nom: 'Les wagons perdus', reponse: 'GARAGE', dur: 2, maths: ['syllabes écrites', 'compléter un mot'], mecanisme: 'une syllabe manque à chaque train', monde: 'un petit train de montagne rouge, ses viaducs de pierre sous la neige', source: 'classe 72',
   police: 'jost', polices: ['oleo-script', 'barlow-condensed'], C: { encre: '#2a1a2e', ciel: '#cfe6f3', rouge: '#d8232f', rouge2: '#a3141f', neige: '#ffffff', mont: '#a9c4de', mont2: '#86a6c8', pierre: '#e3d6c4', pierre2: '#bba98f', creme: '#fff8ea', or: '#f6c445', sapin: '#2f6b55', corr: '#1457a8' }, NB: { ciel: '#ffffff', rouge: '#ffffff', pierre: '#ffffff', creme: '#ffffff', or: '#ffffff', mont: '#ffffff' },
   consigne: 'Un wagon manque à chaque mot. Trouve-le sur la voie du bas et écris sa lettre entourée.', pouce: 'Dis le mot tout haut, en frappant les syllabes. Laquelle n’a pas de wagon ?',
@@ -36,7 +36,7 @@ function viaduc(K, y, r) { const nb = K.nb, { F, Q, S, L } = pinceau(K), p = 113
 function wagon(K, x, y, s, o = {}) { const nb = K.nb, E = K.encre, { F, R, V, Q, S, SR, T, L } = pinceau(K), w = o.haut ? 108 : WL - 5; let t = L(`M${x - 6} ${y - 24}H${x + 4}`, 6) + [22, w - 22].map(d => R(x + d, y - 11, 10, 'encre', '#fff', 4)).join('');
   if (o.vide) return t + Q(x, y - 30, w, 10, '#8a8398', 3, '#ddd', 4) + K.r(x + 2, y - 118, w - 4, 84, nb ? '#fff' : '#ffffff', 8, K.o(4, 'stroke-dasharray="9 8"', nb ? '#555' : '#d8232f'));
   t += F(`M${x} ${y - 20}V${y - 104}Q${x} ${y - 118} ${x + 12} ${y - 118}H${x + w - 12}Q${x + w} ${y - 118} ${x + w} ${y - 104}V${y - 20}Z`, 'rouge', '#e2e2e2') + Q(x + 3, y - 126, w - 6, 10, '#6b6480', 4, '#fff', 3.6) + (o.haut ? Q(x + 5, y - 110, w - 10, 78, 'creme', 6, '#fff', 3.6) : Q(x + 5, y - 102, w - 10, 62, 'creme', 6, '#fff', 3.6));
-  return t + K.t(x + w / 2, y - 69, s, s.length > 2 ? 54 : 62, { F: BC, w: 700 }); }
+  return t + K.t(x + w / 2, y - 69, s, s.length > 2 ? 52 : 60, { F: BC, w: 700 }); }
 /** Un train entier : la motrice et son image, trois wagons. */
 function train(K, [ic, sy, k], i) { const nb = K.nb, E = K.encre, { F, R, V, Q, S, SR, T, L } = pinceau(K), x = TX(i), y = TY(i), W = 146; let s = L(`M${x + 58} ${y - 128}L${x + 82} ${y - 148}L${x + 58} ${y - 162}M${x + 44} ${y - 163}H${x + 76}`, 4) + [30, 62, W - 24].map(d => R(x + d, y - 11, 10, 'encre', '#fff', 4)).join('');
   s += F(`M${x + 4} ${y - 20}L${x} ${y - 52}Q${x + 4} ${y - 96} ${x + 24} ${y - 122}Q${x + 28} ${y - 128} ${x + 38} ${y - 128}H${x + W - 10}Q${x + W} ${y - 128} ${x + W} ${y - 118}V${y - 20}Z`, 'rouge', '#e2e2e2', 4.6) + S(`M${x + 2} ${y - 44}H${x + W - 3}V${y - 34}H${x + 3}Z`, '#fff8ea', '#fff') + Q(x + 30, y - 135, W - 40, 9, '#6b6480', 4, '#fff', 3.6);

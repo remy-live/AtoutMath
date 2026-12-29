@@ -1,7 +1,7 @@
 // DEUX CALCULATRICES — six manches ; à chaque calcul, deux robots impriment chacun un résultat, un seul respecte les priorités, et ce n'est pas toujours le même. On garde la lettre de celui qui a raison.
 // Les fausses réponses : tout de gauche à droite (16, 3), les parenthèses oubliées (4 × 9 − 6 = 30), « l'addition d'abord » (20 − 10 = 10 ; 7 × 5 = 35), « la multiplication d'abord » (12 : 6 = 2).
 // Unicité : verifier() refait chaque calcul DESSINÉ et exige qu'un robot, et un seul, ait raison ; chacun gagne trois manches. Croire toujours le même donne SOUNGL ou REIATE ; parmi les 64 mélanges, un seul est au dictionnaire.
-import { RIEN, calcule, etoile, gros, pinceau } from '../outils-5-01.mjs';
+import { RIEN, calcule, ecrit, etoile, pinceau } from '../outils-5-01.mjs';
 const MANCHES = [['3 + 5 × 2', [16, 'S'], [13, 'R']], ['20 − 8 + 2', [14, 'O'], [10, 'E']], ['4 × (9 − 6)', [12, 'U'], [30, 'I']], ['16 − 10 : 2', [3, 'N'], [11, 'A']], ['12 : 2 × 3', [18, 'G'], [2, 'T']], ['7 × 2 + 3', [35, 'L'], [17, 'E']]];
 const gagnant = ([t, a, b]) => { const v = calcule(t), L = [a, b].map((r, i) => r[0] === v ? i : -1).filter(i => i >= 0); if (L.length !== 1) throw new Error(`${t} : ${L.length} robots ont raison`); return L[0]; };
 export default { nom: 'Deux calculatrices', reponse: 'ROUAGE', dur: 1, maths: ['priorités opératoires : repérer un résultat faux'], mecanisme: 'un seul robot a raison', monde: 'un concours de robots de fer-blanc, jugé par trois vis', source: '5e, chapitre 1',
@@ -21,7 +21,7 @@ export default { nom: 'Deux calculatrices', reponse: 'ROUAGE', dur: 1, maths: ['
     // Le tableau des manches.
     s += (nb ? '' : K.r(330, 650, 408, 612, '#1d2444', 18, 'stroke="none" opacity=".25"')) + P.Fq(322, 640, 406, 610, '#f4b52e', 20, '#e6e6e6', 5) + K.suite(6, i => K.r(336, Y(i) - 44, 378, 88, papier, 12, K.o(3.6))).join('');
     const vis = (x, y, n, k = 1) => K.g(x, y, P.F('M' + K.suite(6, i => `${n1(33 * Math.cos(i * Math.PI / 3))} ${n1(33 * Math.sin(i * Math.PI / 3))}`).join('L') + 'Z', '#c9d6dd', '#dddddd', 4) + K.ro(0, 0, 26, '#ffffff', K.o(3)) + K.t(0, 2, n, 37, { w: 700 }), k);
-    s += MANCHES.map(([t, a, b], i) => { const y = Y(i), g = gagnant(MANCHES[i]); return vis(374, y, i + 1) + K.t(560, y + 3, gros(t, 1.25), 46, { w: 700 }) + [[196, a], [854, b]].map(([x, [v, l]], k) => K.t(x - 48, y + 3, v, 56, { w: 700 }) + K.ro(x + 50, y, 32, nb ? '#fff' : '#ffe08a', K.o(4)) + K.t(x + 50, y + 3, l, 48, { w: 800 }) + (k === g ? K.corr(K.r(x - 97, y - 42, 190, 84, 'none', 40, K.o(8, '', K.ROUGE))) : '')).join(''); }).join('');
+    s += MANCHES.map(([t, a, b], i) => { const y = Y(i), g = gagnant(MANCHES[i]); return vis(374, y, i + 1) + ecrit(K, 560, y, t, 47, { w: 700, c: .56, e: .98, s: .2, dy: 3 }) + [[196, a], [854, b]].map(([x, [v, l]], k) => K.t(x - 48, y + 3, v, 56, { w: 700 }) + K.ro(x + 50, y, 32, nb ? '#fff' : '#ffe08a', K.o(4)) + K.t(x + 50, y + 3, l, 48, { w: 800 }) + (k === g ? K.corr(K.r(x - 97, y - 42, 190, 84, 'none', 40, K.o(8, '', K.ROUGE))) : '')).join(''); }).join('');
     // Le jury : trois vis, très sérieuses.
     s += K.g(525, 632, jury(K, P));
     // Le titre, sa plaque de fer-blanc.

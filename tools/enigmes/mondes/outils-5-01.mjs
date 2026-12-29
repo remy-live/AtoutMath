@@ -14,6 +14,8 @@ const libres = (G) => [...G.v.flatMap(v => v.v ? libres(v) : []), ...G.o.flatMap
 export const enPremier = (t) => libres(groupe(morceaux(t))).map(([, , r]) => r);
 /** Le résultat juste. Une fraction rend { n, d } ; un entier rend un nombre. */
 export const calcule = (t) => { const G = groupe(morceaux(t)), plat = (g) => { g.v = g.v.map(v => v.v ? (plat(v), v.v.length === 1 ? v.v[0] : v) : v); }; for (let k = 0; k < 40; k++) { plat(G); if (G.v.length === 1 && !G.v[0].v) break; const [g, i] = libres(G)[0]; g.v.splice(i, 2, OP[g.o[i][0]](g.v[i], g.v[i + 1])); g.o.splice(i, 1); } const r = G.v[0]; return r.d === 1 ? r.n : r; };
+/** Ce que trouve un élève qui oublie une règle : tout de gauche à droite, puis les parenthèses oubliées. */
+export const etourderies = (t) => { const L = morceaux(t).filter(m => !/[()]/.test(m)); let a = Q(+L[0]); for (let i = 1; i < L.length; i += 2) a = OP[L[i]](a, Q(+L[i + 1])); return [a.d === 1 ? a.n : a, calcule(L.join(' '))]; };
 export const egaux = (a, b) => (a.n ?? a) * (b.d ?? 1) === (b.n ?? b) * (a.d ?? 1);
 
 /** Les cases de la réponse où l'on veut : P = [[x, y], …], leur coin haut gauche. dessin(x, y, c, i) : la case à ta façon. */
@@ -22,8 +24,6 @@ export const casesEn = (K, P, cote, o = {}) => `<g class="cases">${[...K.P.repon
 export const tourne = (a, x, y, s) => `<g transform="rotate(${n1(a)} ${n1(x)} ${n1(y)})">${s}</g>`;
 /** Un signe d'opération tracé, bien gros : dans beaucoup d'écritures le « × » et le « : » sont minuscules à côté des chiffres. r : sa demi-largeur. */
 export const signe = (K, x, y, o, r = 16, f = K.encre, e = r * .44) => { const t = K.o(e, '', f), k = r * .74; return o === ':' ? [-1, 1].map(d => K.ro(x, y + d * r * .58, e * .72, f, 'stroke="none"')).join('') : K.p({ '+': `M${n1(x - r)} ${n1(y)}H${n1(x + r)}M${n1(x)} ${n1(y - r)}V${n1(y + r)}`, '−': `M${n1(x - r)} ${n1(y)}H${n1(x + r)}`, '×': `M${n1(x - k)} ${n1(y - k)}L${n1(x + k)} ${n1(y + k)}M${n1(x + k)} ${n1(y - k)}L${n1(x - k)} ${n1(y + k)}` }[o], 'none', t); };
-/** Le même calcul, le « × » et le « : » agrandis (k), pour les écritures où ils sont trop petits. À donner à K.t. */
-export const gros = (t, k = 1.32) => t.replace(/[×:]/g, m => `<tspan font-size="${k}em">${m}</tspan>`);
 
 // ── Peindre. Ces quatre-là ressemblent à ceux du lot 4E ; ils sont recopiés parce que ce lot-là se dessine en même temps, et qu'un nom retiré chez lui cassait mes pages. ──
 export const RIEN = 'stroke="none"';

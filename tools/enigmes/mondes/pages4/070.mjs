@@ -2,7 +2,7 @@
 // Les pièges : confondre est et ouest (la cabane S au lieu de la cabane I), ou s'arrêter au premier moulin venu.
 // L'unicité : verifier() lit les coordonnées DESSINÉES ; « au nord de » veut dire plus haut sur la feuille, si peu que ce soit : même ainsi, un seul lieu de chaque sorte convient.
 import { alea, boules, boucle, doux, pinceau, suite } from '../outils-4F.mjs';
-const LIEUX = [['cabane', 186, 432, 'S'], ['moulin', 326, 560, 'N'], ['moulin', 140, 748, 'L'], ['tour', 486, 448, 'P'], ['tour', 506, 796, 'E'], ['cabane', 672, 636, 'I'], ['grotte', 690, 438, 'O'], ['grotte', 838, 762, 'A']], REPERES = { lac: [314, 742], pont: [492, 622], volcan: [846, 566] };
+const LIEUX = [['cabane', 186, 432, 'S'], ['moulin', 326, 560, 'N'], ['moulin', 140, 748, 'L'], ['tour', 486, 448, 'P'], ['tour', 520, 800, 'E'], ['cabane', 672, 636, 'I'], ['grotte', 690, 438, 'O'], ['grotte', 838, 762, 'A']], REPERES = { lac: [314, 742], pont: [492, 622], volcan: [846, 566] };
 const ORDRES = [['tour', 'nord', 'pont'], ['moulin', 'ouest', 'lac'], ['grotte', 'sud', 'volcan'], ['cabane', 'est', 'pont'], ['moulin', 'nord', 'lac'], ['tour', 'sud', 'pont']];
 const lieu = ([t, d, r]) => { const [a, b] = REPERES[r], L = LIEUX.filter(([q, x, y]) => q === t && { nord: y < b, sud: y > b, est: x > a, ouest: x < a }[d]); if (L.length !== 1) throw new Error(`${t} ${d} ${r} : ${L.length}`); const [, x, y] = L[0], v = /nord|sud/.test(d); if (v !== Math.abs(y - b) > Math.abs(x - a) * 2.2 && v !== Math.abs(x - a) * 2.2 < Math.abs(y - b)) throw new Error('de travers'); return L[0]; };
 const dit = ([t, d, r]) => `${t} ${{ nord: 'au nord', sud: 'au sud', est: 'à l’est', ouest: 'à l’ouest' }[d]} du ${r}`;
@@ -19,14 +19,14 @@ export default { nom: 'Le pays d’Ici-Là', reponse: 'PLAINE', dur: 2, maths: [
     const COTE = boucle([[76, 372], [210, 338], [360, 356], [470, 344], [600, 366], [720, 346], [860, 372], [960, 420], [976, 540], [958, 660], [980, 760], [930, 852], [800, 868], [690, 838], [600, 884], [470, 896], [380, 850], [250, 872], [120, 846], [66, 760], [86, 640], [58, 520]]);
     s += (nb ? '' : K.p(COTE, 'none', K.o(46, 'opacity=".35"', '#b98a4a')) + K.p(COTE, 'none', K.o(26, 'opacity=".5"', '#a8743a'))) + F(COTE, 'terre', '#fff', 5.5) + K.dans('ile', `<path d="${COTE}"/>`, S(boucle([[560, 330], [1000, 340], [1010, 720], [820, 700], [700, 560], [560, 470]]), '#e4cf94', undefined, 'opacity=".75"') + S(boucle([[60, 620], [240, 650], [430, 720], [620, 760], [720, 900], [60, 900]]), '#a9c26a', undefined, 'opacity=".55"') + (nb ? '' : K.p(COTE, 'none', K.o(20, 'opacity=".35"', '#7c9a45'))));
     // La rivière descend des montagnes, passe sous le pont, remplit le lac et file à la mer.
-    const RIV = 'M590 392C560 452 610 520 560 570C530 600 470 640 430 660C390 680 372 700 352 720M300 782C290 820 316 850 306 890';
-    s += K.p(RIV, 'none', K.o(27)) + K.p(RIV, 'none', K.o(19, '', nb ? '#e6e6e6' : K.c('eau')));
+    const RIV = 'M590 392C572 462 604 516 548 548C506 572 492 588 492 622C492 672 470 696 424 708C400 714 384 720 366 730M300 782C290 820 316 850 304 930';
+    s += K.dans('riv', `<path d="${COTE}"/>`, K.p(RIV, 'none', K.o(29)) + K.p(RIV, 'none', K.o(21, '', nb ? '#e6e6e6' : K.c('eau')))) + K.p(COTE, 'none', K.o(5.5));
     // Les montagnes et les arbres, à la plume.
     const mont = (x, y, k) => K.g(x, y, F('M-46 30L-8 -38L4 -22L16 -40L52 30Z', 'roche', '#fff', 4) + S('M16 -40L52 30H12L18 -4L10 -14Z', 'roche2', '#d2d2d2') + L('M16 -40L10 -14L18 -4L12 30M-8 -38L-14 -14L-8 -4', 3.2), k), arbre = (x, y, k = 1) => K.g(x, y, L('M0 2V16', 5) + F(boules([[-9, -4, 10], [9, -4, 10], [0, -15, 12]]), 'terre2', '#fff', 6) + F(boules([[-9, -4, 9], [9, -4, 9], [0, -15, 11]]), '#8fb055', '#e4e4e4', 0), k);
     s += [[562, 402, .8], [622, 388, .62], [776, 420, .8], [846, 432, 1], [912, 462, .8], [928, 640, .72], [760, 690, .6]].map(a => mont(...a)).join('') + [[288, 408], [326, 396], [360, 414], [392, 392], [120, 560], [156, 586], [104, 602], [196, 610], [420, 800], [384, 780], [620, 770], [652, 796], [690, 772], [600, 560], [396, 520], [420, 546], [250, 846], [220, 822], [900, 830]].map(([x, y]) => arbre(x, y, 1.02)).join('');
     s += lieux(K) + entete(K, G) + bas(K);
     return s + K.pied({ z: 21, f: nb ? '#111' : '#4a2a12' }); },
-  etapes: ['On part du repère, puis on suit la rose des vents. Au nord du pont se dresse la tour P. À l’ouest du lac tourne le moulin L.', 'Attention aux deux cabanes : celle de l’est est à droite du pont. Et entre toutes ces montagnes se cachait une plaine.'] };
+  etapes: ['On part du repère, puis on suit la rose des vents. Au nord du pont se dresse la tour P. À l’ouest du lac tourne le moulin L.', 'Attention aux deux cabanes : la bonne est à droite du pont, donc à l’est. Et entre toutes ces montagnes se cachait une plaine.'] };
 /** Les sept symboles de la carte, centrés, dans 100 × 100 environ. */
 function symbole(K, n) { const nb = K.nb, { F, R, V, Q, S, SR, SV, T, L } = pinceau(K); return {
   moulin: () => F('M-22 46L-15 -14H15L22 46Z', 'creme', '#fff') + F('M-19 -12Q0 -42 19 -12Z', 'rouge', '#d0d0d0') + F('M-7 46V28Q0 18 7 28V46Z', 'encre', '#111', 2) + suite(4, i => K.g(0, -14, F('M-2 -6L-3 -48H12L8 -6Z', '#f7e2b0', '#fff', 3.4) + L('M3 -46V-8M-2 -36H11M-2 -24H10', 2.6), 1, 45 + i * 90)).join('') + R(0, -14, 6, 'encre', '#111', 2),
@@ -37,7 +37,7 @@ function symbole(K, n) { const nb = K.nb, { F, R, V, Q, S, SR, SV, T, L } = pinc
   lac: () => F(boucle([[-58, 0], [-34, -26], [8, -30], [48, -20], [60, 6], [34, 28], [-8, 32], [-44, 24]]), 'eau', '#e6e6e6', 4.4) + L('M-34 -4q8 -8 16 0t16 0M4 12q8 -8 16 0t16 0M-28 16q7 -7 14 0', 3.4, '#e9fbf7', '#777') + F('M14 -6L38 -8Q34 4 20 2ZM24 -8V-26L38 -12Z', 'creme', '#fff', 3),
   volcan: () => S(boules([[4, -62, 14], [20, -72, 17], [40, -66, 13]]), '#8d7360', '#cfcfcf', 'opacity=".85"') + F('M-60 48C-36 20 -28 -16 -20 -38H20C28 -16 38 20 62 48Z', 'roche2', '#e0e0e0', 4.4) + F('M-20 -38H20C22 -26 26 -14 20 -10C14 -6 14 -18 8 -16C2 -14 6 6 -2 6C-10 6 -6 -14 -12 -14C-18 -14 -18 -6 -22 -14Z', 'rouge', '#fff') + V(0, -38, 20, 6, '#ffb03a', '#999', 3.6) + L('M-34 30L-26 14M36 32L28 16', 3.4) }[n](); }
 function lieux(K) { const nb = K.nb, { F, R } = pinceau(K); let s = '';
-  s += Object.entries(REPERES).map(([n, [x, y]]) => K.g(x, y, symbole(K, n), n === 'lac' ? 1.3 : 1.12, n === 'pont' ? 34 : 0)).join('');
+  s += Object.entries(REPERES).map(([n, [x, y]]) => K.g(x, y, symbole(K, n), n === 'lac' ? 1.3 : n === 'pont' ? 1.24 : 1.12)).join('');
   s += LIEUX.map(([n, x, y, l]) => K.g(x, y, symbole(K, n), 1.04) + K.ro(x + 50, y + 34, 27, '#fff', K.o(4)) + K.t(x + 50, y + 35, l, 44, { F: 'fraunces', w: 800 })).join('');
   return s + K.corr(ORDRES.map((o, i) => { const [, x, y] = lieu(o), [a, b] = REPERES[o[2]], d = Math.hypot(x - a, y - b), u = [(x - a) / d, (y - b) / d]; return K.p(`M${K.n1(a + u[0] * 48)} ${K.n1(b + u[1] * 48)}L${K.n1(x - u[0] * 56)} ${K.n1(y - u[1] * 56)}`, 'none', K.o(8, 'stroke-dasharray="4 14"', K.ROUGE)) + K.ro(x + 50, y + 34, 31, 'none', K.o(8, '', K.ROUGE)); }).join('')); }
 /** Le titre sur son ruban, la consigne, la rose des vents, le serpent de mer. */

@@ -1,0 +1,38 @@
+// LES OUTILS DU CHAPITRE 10 du livre de cinquième, « Les triangles » (pages 91 à 100) : poser un triangle à ses vraies mesures, le coder, et le relire. Le décor reste dans chaque page.
+import { n1, suite } from './kit.mjs'; import { angle, egal, mesure } from './maths.mjs';
+export { boucle, boules, caillou, doux, oval, rect } from './outils-2F.mjs'; export { etoile, semis } from './outils-3D.mjs';
+const RAD = Math.PI / 180;
+export const RIEN = 'stroke="none"', dist = (A, B) => Math.hypot(A[0] - B[0], A[1] - B[1]), milieu = (A, B, k = .5) => [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k];
+/** Un tour de a degrés autour de O, dans le sens des aiguilles d'une montre à l'écran. */
+export const tourne = (P, a, O = [0, 0]) => { const c = Math.cos(a * RAD), s = Math.sin(a * RAD), x = P[0] - O[0], y = P[1] - O[1]; return [O[0] + x * c - y * s, O[1] + x * s + y * c]; };
+/** Le point à la distance l de O, dans la direction a (0 : la droite, 90 : le bas). */
+export const vers = (O, a, l) => [O[0] + l * Math.cos(a * RAD), O[1] + l * Math.sin(a * RAD)];
+/** Le triangle ABC de base [AB] = l, d'angles a en A et b en B, C au-dessus ; tourné de t. Rend [A, B, C], la boîte centrée sur (0, 0). */
+export const tri = (a, b, l, t = 0) => { const c = l * Math.sin(b * RAD) / Math.sin((a + b) * RAD), Q = [[0, 0], [l, 0], [c * Math.cos(a * RAD), -c * Math.sin(a * RAD)]].map(p => tourne(p, t)); return centre(Q); };
+export const centre = (Q, x = 0, y = 0) => { const X = Q.map(q => q[0]), Y = Q.map(q => q[1]), cx = (Math.min(...X) + Math.max(...X)) / 2, cy = (Math.min(...Y) + Math.max(...Y)) / 2; return Q.map(([a, b]) => [a - cx + x, b - cy + y]); };
+export const plus = (Q, x, y, k = 1) => Q.map(([a, b]) => [a * k + x, b * k + y]);
+export const trace = (Q, ferme = true) => 'M' + Q.map(q => n1(q[0]) + ' ' + n1(q[1])).join('L') + (ferme ? 'Z' : '');
+/** Les codages d'un triangle [A, B, C]. cotes : le nombre de petits traits sur [AB], [BC], [CA] ; droit : le rang du sommet de l'angle droit. */
+export const codes = (K, Q, { cotes = [0, 0, 0], droit = null, e = 4.5, h = 13, f, r = 40 } = {}) => cotes.map((n, i) => n ? egal(K, Q[i], Q[(i + 1) % 3], n, { e, h, f, pas: 12 }) : '').join('') + (droit === null ? '' : angle(K, Q[(droit + 1) % 3], Q[droit], Q[(droit + 2) % 3], { droit: true, r, e, f }));
+/** Ce que DIT le codage, et rien d'autre. */
+export const nature = ({ cotes = [0, 0, 0], droit = null }) => { const n = Math.max(...[1, 2, 3].map(k => cotes.filter(c => c === k).length)), D = droit !== null; return n === 3 ? 'équilatéral' : n === 2 ? D ? 'rectangle isocèle' : 'isocèle' : D ? 'rectangle' : 'quelconque'; };
+/** La figure et son codage disent-ils la même chose ? Même code : mêmes longueurs ; sinon, au moins 4 % d'écart ; angle droit codé : 90° ; sinon, au moins 5° d'écart. */
+export const honnete = (Q, { cotes = [0, 0, 0], droit = null }) => { const L = [0, 1, 2].map(i => dist(Q[i], Q[(i + 1) % 3])), A = [0, 1, 2].map(i => mesure(Q[(i + 1) % 3], Q[i], Q[(i + 2) % 3])); for (const [i, j] of [[0, 1], [1, 2], [0, 2]]) { const q = Math.abs(L[i] / L[j] - 1), meme = cotes[i] && cotes[i] === cotes[j]; if (meme ? q > .004 : q < .04) throw new Error(`côtés ${i} et ${j} : le dessin contredit le codage (${L.map(n1)})`); } A.forEach((a, i) => { if (i === droit ? Math.abs(a - 90) > .2 : Math.abs(a - 90) < 5) throw new Error('angle ' + i + ' : ' + n1(a)); }); return true; };
+/** Où poser un texte de w × h dans l'angle ASB pour qu'il ne touche aucun des deux côtés (marge m), ni l'arc de rayon r0 : on s'éloigne du sommet jusqu'à ce que la boîte tienne. */
+export const dansAngle = (A, S, B, w, h, m = 6, r0 = 0) => { const u = vers([0, 0], Math.atan2(A[1] - S[1], A[0] - S[0]) / RAD, 1), v = vers([0, 0], Math.atan2(B[1] - S[1], B[0] - S[0]) / RAD, 1), l = Math.hypot(u[0] + v[0], u[1] + v[1]) || 1, b = [(u[0] + v[0]) / l, (u[1] + v[1]) / l], loin = (d, p) => { const [x, y] = [p[0] - S[0], p[1] - S[1]], s = Math.sign(d[0] * b[1] - d[1] * b[0]); return s * (d[0] * y - d[1] * x); }; for (let d = 12; d < 900; d += 2) { const c = [S[0] + b[0] * d, S[1] + b[1] * d], K = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [c[0] + i * w / 2, c[1] + j * h / 2]); if (K.every(k => loin(u, k) > m && loin(v, k) > m) && Math.hypot(Math.max(0, Math.abs(c[0] - S[0]) - w / 2), Math.max(0, Math.abs(c[1] - S[1]) - h / 2)) >= r0) return c; } return S; };
+/** La mesure écrite dans son angle, avec son arc. o : { z, r, F, w, f, ft, plein, e, libre: l'arc reste entier, le texte se met au-delà } */
+export const marqueAngle = (K, A, S, B, t, o = {}) => { const z = o.z || 38, w = String(t).length * z * (o.kw || .56), p = dansAngle(A, S, B, w, z * .78, o.m ?? 5, o.libre ? (o.r || 50) + (o.he || 4) + 3 : 0); return (o.arc === false ? '' : angle(K, A, S, B, { r: o.r || 50, e: o.e || 4, f: o.f, plein: o.plein, n: o.n })) + K.t(p[0], p[1], t, z, { F: o.F, w: o.w || 700, f: o.ft, halo: o.halo, he: o.he }); };
+/** Le centre du cercle circonscrit ; la distance d'un point à la droite (AB) ; le pied de la hauteur issue de A sur (BC). */
+export const circonscrit = ([a, b, c]) => { const D = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1])), q = (p) => p[0] ** 2 + p[1] ** 2; return [(q(a) * (b[1] - c[1]) + q(b) * (c[1] - a[1]) + q(c) * (a[1] - b[1])) / D, (q(a) * (c[0] - b[0]) + q(b) * (a[0] - c[0]) + q(c) * (b[0] - a[0])) / D]; };
+export const ecart = (P, A, B) => Math.abs((B[0] - A[0]) * (A[1] - P[1]) - (A[0] - P[0]) * (B[1] - A[1])) / dist(A, B);
+export const pied = (A, B, C) => { const t = ((A[0] - B[0]) * (C[0] - B[0]) + (A[1] - B[1]) * (C[1] - B[1])) / dist(B, C) ** 2; return milieu(B, C, t); };
+/** Des vagues fines et régulières : le fond d'un billet, d'un passeport. */
+export const guilloche = (K, x, y, w, h, f, o = {}) => K.p(suite(o.n || 9, i => { const Y = y + (i + .5) * h / (o.n || 9); return `M${n1(x)} ${n1(Y)}` + suite(Math.round(w / 26), j => `q6.5 ${(i + j) % 2 ? -(o.a || 9) : o.a || 9} 13 0t13 0`).join(''); }).join(''), 'none', K.o(o.e || 1.6, '', f));
+/** Le crayon d'une page. A… : un aplat, qui ne prend un contour qu'en photocopie ; F… : la forme et son contour, toujours ; T : un trait épais et cerné (un bras, un tuyau) ; D : un détail au trait ; O : rien sur la photocopie. g : le gris de la photocopie. */
+export const crayon = (K, e = 3.6) => { const nb = K.nb, t = (q = '') => nb ? K.o(e) : `${RIEN} ${q}`; return {
+  A: (d, f, g = '#ffffff', q) => K.p(d, nb ? g : f, t(q)), Ar: (x, y, r, f, g = '#ffffff', q) => K.ro(x, y, r, nb ? g : f, t(q)), Av: (x, y, a, b, f, g = '#ffffff', q) => K.ov(x, y, a, b, nb ? g : f, t(q)), Aq: (x, y, w, h, f, rx = 0, g = '#ffffff', q) => K.r(x, y, w, h, nb ? g : f, rx, t(q)),
+  F: (d, f, g = '#ffffff', k = e) => K.p(d, nb ? g : f, K.o(k)), Fr: (x, y, r, f, g = '#ffffff', k = e) => K.ro(x, y, r, nb ? g : f, K.o(k)), Fv: (x, y, a, b, f, g = '#ffffff', k = e) => K.ov(x, y, a, b, nb ? g : f, K.o(k)), Fq: (x, y, w, h, f, rx = 0, g = '#ffffff', k = e) => K.r(x, y, w, h, nb ? g : f, rx, K.o(k)),
+  T: (d, z, f, g = '#ffffff', k = e) => K.p(d, 'none', K.o(z + 2 * k)) + K.p(d, 'none', K.o(z, '', nb ? g : f)), D: (d, z, f, g = '#111111', q = '') => K.p(d, 'none', K.o(z, q, nb ? g : f)), O: (d, f, q = '') => nb ? '' : K.p(d, f, `${RIEN} ${q}`),
+  /** Un œil : le blanc, la prunelle qui regarde vers (u, v), l'éclat. */
+  oeil: (x, y, r, u = 0, v = 0, f = K.encre) => K.ro(x, y, r, '#ffffff', K.o(3)) + K.ro(x + u * r * .34, y + v * r * .34, r * .58, f, RIEN) + K.ro(x + u * r * .34 + r * .2, y + v * r * .34 - r * .22, r * .2, '#ffffff', RIEN) }; };
+export { angle, egal, mesure };

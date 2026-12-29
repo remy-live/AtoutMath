@@ -92,7 +92,7 @@ Le titre est à toi si tu trouves mieux. Le geste, lui, ne change pas sans une b
 **65. Les déménageurs** ●● — 3x + 5 + 2x − 1 : les x dans un carton, les nombres dans l'autre. Relier à la forme réduite. *Un déménagement au cinquième étage, piano suspendu.*
 **66. Le peintre aux rectangles** ●● — Un rectangle coupé en deux : son aire est k(a + b) ou ka + kb. À chaque tableau, ses deux étiquettes. *Une galerie de tableaux à lignes noires, gardien-chat.*
 **67. L'accordéon** ●● — Fermé, 3(x + 4) ; ouvert, 3x + 12. Relier chaque accordéon fermé à son ouvert. *Un bal musette, trois accordéons, affiche peinte.*
-**68. L'aiguilleur** ●● — 3x + 1 = x + 7 est-elle vraie pour x = 3 ? pour x = 2 ? Vraie, à gauche ; fausse, à droite. *Une écluse, péniches fleuries.*
+**68. L'éclusier** ●● — 3x + 1 = x + 7 est-elle vraie pour x = 3 ? pour x = 2 ? Vraie, à gauche ; fausse, à droite. *Une écluse, péniches fleuries.*
 **69. Le tour qui marche toujours** ●●● — « Pense un nombre, ajoute 3, double, enlève 6 » : on trouve toujours le double. Écrire chaque tour avec x, réduire, relier au résultat. Cinq tours. *Une scène de mentaliste, lapin sceptique.*
 **70. Au tribunal des phrases** ●●● — « Le double d'un nombre est toujours plus grand que lui » : cinq phrases, certaines fausses ; pour chacune des fausses, un seul des nombres-témoins est un contre-exemple : sa lettre. Phrases vraies à démontrer : leur lettre à part. *Une cour d'assises de pies.*
 

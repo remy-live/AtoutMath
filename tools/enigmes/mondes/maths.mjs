@@ -2,7 +2,7 @@
 // Chaque fonction prend K (la trousse de la page) en premier et rend du svg, sauf FR et nb, qui rendent du texte.
 //
 // RÉMY, quatre fois : « je ne veux que des fractions en colonnes ». Une fraction ne s'écrit donc jamais « 2/3 » sur une page : c'est FR dans un paragraphe (K.txt, K.consigne), frac dans un dessin.
-import { n1, suite } from './kit.mjs';
+import { n1, propre, suite } from './kit.mjs';
 
 /** Un nombre à la française : virgule, vrai signe moins, espace fine entre les milliers. nb(-3.5) → « −3,5 » ; nb(3, true) → « +3 ». */
 export const nb = (x, signe = false) => { const [e, d] = String(Math.abs(+(+x).toFixed(6))).split('.'); return (x < 0 ? '\u2212' : signe && x > 0 ? '+' : '') + e.replace(/\B(?=(\d{3})+$)/g, '\u202f') + (d ? ',' + d : ''); };
@@ -31,3 +31,16 @@ export const repere = (K, x, y, c, [a, b], [d, h], o = {}) => { const p = (X, Y)
   for (let X = a; X <= b; X++) if (X && X % nx === 0) s += K.t(p(X, 0)[0], y + z * .72, nb(X), z, { F: o.F, f: o.f }); for (let Y = d; Y <= h; Y++) if (Y && Y % ny === 0) s += K.t(x - z * .42, p(0, Y)[1], nb(Y), z, { F: o.F, f: o.f, a: 'end' }); if (a < 0 || d < 0) s += K.t(x - z * .42, y + z * .72, '0', z, { F: o.F, f: o.f, a: 'end' }); return { svg: s, p }; };
 /** Un empilement de cubes en perspective cavalière. cubes(K, x, y, c, H, o) : H[rang][colonne] = la hauteur de chaque pile, rang 0 au FOND ; (x, y) est le coin bas gauche de la face avant. o : { f: face, d: dessus, c: côté, e } : trois tons de ta palette. */
 export const cubes = (K, x, y, c, H, o = {}) => { const k = .42 * c, tr = K.o(o.e || 3), R = H.length; let s = ''; for (let r = 0; r < R; r++) for (let i = 0; i < H[r].length; i++) for (let z = 0; z < H[r][i]; z++) { const p = R - 1 - r, X = x + i * c + p * k, Y = y - (z + 1) * c - p * k; s += `<path d="M${n1(X)} ${n1(Y)}h${n1(c)}v${n1(c)}h${n1(-c)}z" fill="${o.f || '#fff'}" ${tr}/><path d="M${n1(X)} ${n1(Y)}l${n1(k)} ${n1(-k)}h${n1(c)}l${n1(-k)} ${n1(k)}z" fill="${o.d || '#eee'}" ${tr}/><path d="M${n1(X + c)} ${n1(Y)}l${n1(k)} ${n1(-k)}v${n1(c)}l${n1(-k)} ${n1(k)}z" fill="${o.c || '#ccc'}" ${tr}/>`; } return s; };
+/** Une solution : le numéro de la question en gras (« 2 : » se perdait entre deux fractions, vu sur le chapitre 5), et jamais une ligne qui commence par la ponctuation d'une fraction. */
+/** Dans le chapitre 1, « 4 : 4 + 4 : 4 » est une division : un numéro n'est reconnu que s'il suit le précédent (1 puis 2, un saut d'un cran permis). */
+export const enClair = (s) => { let d = 0; return propre(s).replace(/(^|[.;!?…)][ \u00a0])((?:\p{Lu}\p{Ll}+[ \u00a0](?:x[ \u00a0]=[ \u00a0])?|Q)\d{1,2}|[A-F]|[IV]{1,3})\u00a0: /gu, (t, a, n) => `${a}<b class="nq">${n}.</b> `).replace(/(^|[.;!?][ \u00a0])(\d{1,2})\u00a0: /g, (t, a, n) => +n > d && +n <= d + 2 ? (d = +n, `${a}<b class="nq">${n}.</b> `) : t).replace(/(<span style="display:inline-flex[^>]*>(?:<span[^>]*>[^<]*<\/span>){2}<\/span>)([ \u00a0]?[.,;:!?)]+)/g, '<span style="white-space:nowrap">$1$2</span>'); };
+
+// UNE SOLUTION FAUSSE EST PIRE QU'UNE ÉNIGME FAUSSE : c'est elle que le professeur a en main. `egalites(texte)` relit chaque « a × b = c » d'une solution et la refait, fractions en colonnes et puissances comprises.
+// Elle rend { justes, fausses }. Ce qu'elle ne sait pas lire (une lettre au milieu, « t − 9 = 6 », « 45 % de 120 = 54 »), elle le laisse : c'est l'affaire du lecteur.
+const NB = '\\d+(?:[ \u00a0\u202f]\\d{3})*(?:,\\d+)?', SIGNES = '[\\d\\s,²³()+×÷:−–]*', LIRE = (t) => String(t).replace(/<span style="display:inline-flex[^>]*><span[^>]*>([^<]*)<\/span><span[^>]*>([^<]*)<\/span><\/span>/g, '($1÷$2)').replace(/<span style="font-size:\.68em[^>]*>([23])<\/span>/g, (x, e) => e === '2' ? '²' : '³').replace(/<[^>]+>/g, '').replace(/, (?=\d)/g, ' ; ');
+const REFAIRE = (e) => { const s = e.trim().replace(/[\s,:;+×−(]+$/, '').replace(/(\d)[ \u00a0\u202f](?=\d{3}(?!\d))/g, '$1').replace(/,/g, '.').replace(/×/g, '*').replace(/[:÷]/g, '/').replace(/[−–]/g, '-').replace(/²/g, '**2').replace(/³/g, '**3'); if (!/^[\d\s.+\-*/()]+$/.test(s)) return null; try { return Function(`return (${s})`)(); } catch { return null; } };
+export const egalites = (texte) => { const t = LIRE(texte), r = { justes: 0, fausses: [] }, bon = (e) => { const v = e.split('=').map(REFAIRE); return v.includes(null) ? null : v.every(x => Math.abs(x - v[0]) < 1e-6); };
+    for (const m of t.matchAll(new RegExp(`(?:[(−]|${NB})${SIGNES}(?:=\\s*[(−]?${NB}${SIGNES})+`, 'g'))) {
+        const avant = t.slice(0, m.index); if (/[\p{L}?…%][)²³]*\s*[+×:−–(]*\s*$/u.test(avant) && (/^[−(]/.test(m[0]) || /(?:[+×:−–?…(]|% de)\s*$/.test(avant))) continue;
+        const e = m[0].trim(), essais = [e, e.replace(/^\d+[\s]*:\s+/, ''), e.replace(/\s*:\s*\d*$/, ''), e.replace(/^\d+\s*:\s+/, '').replace(/\s*:\s*\d*$/, '')].map(bon); if (essais.includes(true)) r.justes++; else if (essais.includes(false)) r.fausses.push(e); }
+    return r; };

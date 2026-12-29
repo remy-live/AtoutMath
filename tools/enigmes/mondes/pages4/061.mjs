@@ -34,7 +34,7 @@ export default { nom: 'La table grignotée', reponse: 'MAITRE', dur: 2, maths: [
       // Le morceau : un carré de biscuit, ses dents sur trois côtés, le bord mangé en haut à gauche.
       t += K.g(x + 156, y + 54, F('M-56 -18Q-44 -20 -43 -32Q-30 -30 -28 -42Q-18 -34 -8 -44Q4 -36 14 -44Q26 -36 36 -44Q48 -38 55 -42Q50 -30 58 -20Q50 -8 58 2Q50 12 57 24Q50 34 55 44Q44 40 34 46Q24 38 12 46Q0 38 -10 46Q-22 38 -32 46Q-42 40 -56 43Q-52 32 -58 22Q-50 10 -57 0Q-52 -8 -56 -18Z', 'biscuit') + S('M-50 30Q0 42 50 30L52 42Q0 40 -50 40Z', 'biscuit2') + K.t(1, 3, n, 60, { w: 800 }), 1, i % 2 ? 4 : -4);
       // Les pattes, puis le pupitre.
-      t += V(x + 98, y + 84, 11, 9, POIL[i], '#fff', 3) + Q(x, y + 104, 216, 50, i % 2 ? '#e4553f' : '#f0c04a', 5) + (nb ? '' : K.r(x + 4, y + 108, 208, 8, '#fff', 3, 'opacity=".35"')) + Q(x + 8, y + 120, 40, 26, '#7a4a34', 3, '#ddd', 2.6) + Q(x + 168, y + 120, 40, 26, '#7a4a34', 3, '#ddd', 2.6) + V(x + 108, y + 128, 50, 32, 'creme', '#fff') + K.t(x + 108, y + 130, l, 48, { w: 800 }); return t; };
+      t += V(x + 98, y + 84, 11, 9, POIL[i], '#fff', 3) + Q(x, y + 104, 216, 50, i % 2 ? '#e4553f' : '#f0c04a', 5) + (nb ? '' : K.r(x + 4, y + 108, 208, 8, '#fff', 3, 'opacity=".35"')) + Q(x + 8, y + 120, 40, 26, '#7a4a34', 3, '#ddd', 2.6) + Q(x + 168, y + 120, 40, 26, '#7a4a34', 3, '#ddd', 2.6) + V(x + 108, y + 126, 54, 28, 'creme', '#fff') + K.t(x + 108, y + 128, l, 45, { w: 800 }); return t; };
     s += suite(8, poste).join('');
     s += K.corr(SOURIS.map(([n], i) => TROUS.some(t => t[0] * t[1] === n) ? K.r(68 + (i % 4) * 230, (i < 4 ? 404 : 567) - 2, 224, 160, 'none', 16, K.o(7, '', K.ROUGE)) : '').join(''));
     // ── Le tableau : un biscuit géant, ses dents, ses trous de piqûre, sa bande de chocolat. ──
