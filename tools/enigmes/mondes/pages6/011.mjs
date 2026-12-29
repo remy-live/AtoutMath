@@ -11,7 +11,7 @@ export default { nom: 'Le bar à jus', reponse: 'GOYAVE', dur: 1, maths: ['lire 
   police: 'fredoka', polices: ['shrikhand'], C: { encre: '#3b1631', mangue: '#ffb73d', corail: '#ff6b52', framb: '#d8286b', lime: '#b9d84a', creme: '#fff6e3', bois: '#c9703c', verre: '#fffdf8', corr: '#0a7d8c' },
   NB: { mangue: '#ffffff', corail: '#ffffff', framb: '#ffffff', lime: '#ffffff', creme: '#ffffff', bois: '#ffffff', verre: '#ffffff' },
   consigne: 'Chaque cobaye commande du jus. Quelle éprouvette contient juste cette quantité ? Écris sa lettre.',
-  pouce: 'Entre 0 et 1 litre, combien d’intervalles ? Que vaut alors un petit trait ?',
+  pouce: 'Entre 0 et 1 litre, combien d’intervalles ? Que vaut alors un intervalle ?',
   verifier: () => { distincts(TUBES.map(t => contenu(t[1])), 'niveaux'); return COMMANDES.map(c => unique(TUBES, t => contenu(t[1]), dm(c), 'commande')[0]).join(''); },
   feuille(K) { const nb = K.nb, E = K.encre, c = K.c, { A, Ar, F, Fr, Fv, Fq, T, D, O, C } = crayon(K, 4), n1 = K.n1;
     const JUS = ['#ff8f3a', '#d8286b', '#b9d84a', '#ff6b52', '#8d4aa3', '#f6c02c', '#d8286b', '#ff8f3a'];
@@ -48,7 +48,7 @@ export default { nom: 'Le bar à jus', reponse: 'GOYAVE', dur: 1, maths: ['lire 
     s += tranche(K, 908, 108, 66, nb ? '#fff' : '#ff8f3a', nb ? '#fff' : '#fff1cf', nb ? '#ddd' : '#ffb347', true) + K.ro(908, 108, 37, nb ? '#fff' : c('creme'), K.o(4)) + K.t(908, 110, K.n, 48, { w: 700 });
     s += K.points(844, 331, { pas: 58, signe: (x, y, p) => p ? tranche(K, x, y, 23, nb ? '#111' : '#ff8f3a', nb ? '#fff' : '#fff1cf', nb ? '#999' : '#ffb347', true) : K.ro(x, y, 23, nb ? '#fff' : '#fff6e3', K.o(3.4)) });
     return s + K.cases(1366, { cote: 108, jeu: 52, z: 82, marque: 0, dessin: (x, y, k) => K.r(x - 6, y - 6, k + 12, k + 12, nb ? '#fff' : c('mangue'), 16, K.o(4)) + K.r(x, y, k, k, '#ffffff', 11, K.o(4)) }) + K.p('M-40 1500H1090V1640H-40Z', nb ? '#fff' : '#a81a50', RIEN) + K.pied({ z: 21, w: 600, f: nb ? '#111' : '#fff6e3' }); },
-  etapes: ['De 0 à 1 litre, il y a dix intervalles : un petit trait vaut un dixième de litre, 0,1 L.', '1,3 L, c’est 1 litre et 3 petits traits de plus : l’éprouvette G. 0,8 L, c’est 8 petits traits au-dessus de 0, donc O. De même, 1,7 L donne Y, 0,4 L donne A, 1,1 L donne V et 0,7 L donne E.', 'I (1,2 L) et T (0,3 L) attendent encore leur cobaye.', 'Le parfum du jour rime avec cobaye : GOYAVE !'] };
+  etapes: ['De 0 à 1 litre, il y a dix intervalles : chacun vaut un dixième de litre, 0,1 L.', '1,3 L, c’est 1 litre et 3 intervalles de plus : l’éprouvette G. 0,8 L, c’est 8 intervalles au-dessus de 0, donc O. De même, 1,7 L donne Y, 0,4 L donne A, 1,1 L donne V et 0,7 L donne E.', 'I (1,2 L) et T (0,3 L) attendent encore leur cobaye.', 'Le parfum du jour : GOYAVE !'] };
 /** Une rondelle d'agrume : la peau, le blanc, les quartiers. */
 function tranche(K, x, y, r, peau, blanc, chair, trait) { const o = trait ? K.o(Math.max(2.4, Math.min(4, r * .07))) : RIEN; return K.ro(x, y, r, peau, o) + K.ro(x, y, r * .86, blanc, RIEN) + K.suite(8, i => K.p(part(x, y, r * .78, i * 45 + 4, i * 45 + 41, r * .1), chair, RIEN)).join(''); }
 /** Un cobaye en blouse, (0, 0) au milieu de la tête. */

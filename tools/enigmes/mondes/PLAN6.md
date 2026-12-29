@@ -80,7 +80,7 @@ Le titre est à toi si tu trouves mieux. Le geste, lui, ne change pas sans une b
 **56. Partager ou ranger ?** ●● — Six histoires avec 24 et 6 : « la valeur d'une part » ou « le nombre de parts » ? Trier, puis lire. *Une étagère de fioles d'un apothicaire-crapaud.*
 **57. Le zéro du milieu** ●● — 612 : 6 ; 1 020 : 5 ; 4 032 : 4 : le quotient a-t-il deux, trois ou quatre chiffres ? L'ordre de grandeur tranche. *Une piste de quilles à la campagne, taupes arbitres.*
 **58. L'horloge des restes** ●● — Dans 100 heures, quelle heure sera-t-il ? 100 = 4 × 24 + 4. Les restes ont un sens. *Une tour d'horloge où niche un hibou insomniaque.*
-**59. Les perles de Babylone** ●●● — Des secondes à convertir en heures, minutes, secondes par divisions successives par 60, sur des tablettes d'argile. *Une école de scribes au bord de l'Euphrate.*
+**59. Les clous de Babylone** ●●● — Des secondes à convertir en heures, minutes, secondes par divisions successives par 60, sur des tablettes d'argile. *Une école de scribes au bord de l'Euphrate.*
 **60. Le voyage scolaire** ●●● — Cars, chambres, pique-niques, prix par élève : quatre divisions différentes (reste, arrondi, décimale), un code. *Un car orange devant un volcan, élèves-lamas.*
 
 ## 7. Les fractions, des nombres (61 à 70)

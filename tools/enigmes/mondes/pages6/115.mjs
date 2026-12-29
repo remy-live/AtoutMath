@@ -2,8 +2,8 @@
 // Les pièges, trois par étage : le bon nombre avec l'autre unité ; l'autre grandeur ; le demi-périmètre (7 m, 8 m).
 // Unicité : verifier() ne lit que le travail écrit et les deux longueurs, calcule, et exige une seule noisette juste (nombre ET unité). Se tromper partout de la même façon ne donne aucun mot, une seule faute non plus.
 import { RIEN, boules, cote, crayon, enseigne, exige, seul, suite } from '../outils-6-12.mjs';
-const TRAVAUX = [{ mots: ['la moquette', 'du salon'], sol: 'dessus', L: 5, l: 3, N: [['16 m', 'K'], ['15 m²', 'D'], ['15 m', 'H'], ['16 m²', 'G']] }, { mots: ['la guirlande', 'tout autour', 'du toit'], sol: 'autour', L: 4, l: 3, N: [['14 m²', 'U'], ['7 m', 'E'], ['12 m²', 'O'], ['14 m', 'I']] },
-  { mots: ['la peinture', 'd’un mur'], sol: 'dessus', L: 4, l: 2, N: [['8 m²', 'V'], ['12 m²', 'J'], ['8 m', 'P'], ['12 m', 'G']] }, { mots: ['la barrière', 'tout autour', 'du potager'], sol: 'autour', L: 6, l: 2, N: [['12 m²', 'E'], ['8 m', 'U'], ['16 m', 'A'], ['16 m²', 'O']] }, { mots: ['le vernis', 'du parquet'], sol: 'dessus', L: 3, l: 3, N: [['9 m', 'T'], ['12 m', 'L'], ['9 m²', 'N'], ['12 m²', 'B']] }];
+const TRAVAUX = [{ mots: ['la moquette', 'du salon'], sol: 'dessus', L: 5, l: 3, N: [['16 m', 'K'], ['15 m²', 'D'], ['15 m', 'H'], ['16 m²', 'J']] }, { mots: ['la guirlande', 'tout autour', 'du toit'], sol: 'autour', L: 4, l: 3, N: [['14 m²', 'U'], ['7 m', 'E'], ['12 m²', 'O'], ['14 m', 'I']] },
+  { mots: ['la peinture', 'd’un mur'], sol: 'dessus', L: 4, l: 2, N: [['8 m²', 'V'], ['12 m²', 'S'], ['8 m', 'K'], ['12 m', 'L']] }, { mots: ['la barrière', 'tout autour', 'du potager'], sol: 'autour', L: 6, l: 2, N: [['12 m²', 'E'], ['8 m', 'U'], ['16 m', 'A'], ['16 m²', 'O']] }, { mots: ['le vernis', 'du parquet'], sol: 'dessus', L: 3, l: 3, N: [['9 m', 'F'], ['12 m', 'K'], ['9 m²', 'N'], ['12 m²', 'B']] }];
 const juste = (t) => { exige((t.sol === 'autour') === t.mots.join(' ').includes('autour'), 'travail mal décrit'); return t.sol === 'autour' ? `${2 * (t.L + t.l)} m` : `${t.L * t.l} m²`; };
 export default { nom: 'Mètres ou mètres carrés ?', reponse: 'DIVAN', dur: 2, maths: ['choisir entre périmètre et aire, et l’unité qui va avec'], mecanisme: 'une noisette juste par étage', monde: 'un arbre creux en automne, cinq étages à aménager et un écureuil au mètre pliant', source: '6e, chapitre 12',
   police: 'overpass', polices: ['oleo-script', 'barlow-condensed'], C: { encre: '#3b1d12', ciel: '#ffe9bf', feuille: '#c9481f', feuille2: '#e8772e', tronc: '#8f5a37', creme: '#fff8e8', mousse: '#5f8a3c', corr: '#0b6e8a' }, NB: { ciel: '#ffffff', feuille: '#ffffff', feuille2: '#ffffff', tronc: '#e8e8e8', creme: '#ffffff', mousse: '#ffffff' },
@@ -20,17 +20,17 @@ export default { nom: 'Mètres ou mètres carrés ?', reponse: 'DIVAN', dur: 2, 
     s += P.S(K.p('M52 500q-6 90 2 180M536 520q6 90 -2 170M46 900q-8 90 -2 190M538 930q2 80 8 150M20 1262q30 -20 44 -60M580 1270q-24 -20 -34 -50', 'none', K.o(5, 'opacity=".5"', '#5d3520')));
     s += P.F('M-40 1296Q120 1276 330 1290T700 1284T1090 1290V1640H-40Z', '#5f8a3c', '#ffffff', 4.4);
     // ── La ramure : le titre et la consigne dans les feuilles. ──
-    const F1 = boules([[-10, 270, 90], [90, 322, 72], [220, 334, 74], [360, 338, 72], [500, 334, 74], [630, 312, 80], [738, 250, 70], [780, 160, 70], [690, 160, 76], [760, 60, 90], [-20, 120, 90]]);
+    const F1 = boules([[-10, 270, 90], [70, 322, 70], [130, 330, 68], [200, 334, 70], [270, 332, 70], [340, 336, 70], [410, 334, 70], [480, 332, 72], [550, 326, 74], [646, 308, 84], [738, 250, 70], [780, 160, 70], [690, 160, 76], [760, 60, 90], [-20, 120, 90]]);
     s += K.p(F1, 'none', K.o(10)) + K.p(F1 + '', nb ? '#fff' : c('feuille'), RIEN) + K.r(-40, -40, 730, 370, nb ? '#fff' : c('feuille'), 0, RIEN);
     s += P.S([[34, 70], [250, 26], [560, 40], [700, 60], [728, 160], [30, 210], [742, 262], [22, 330]].map(([x, y], i) => K.g(x, y, K.p('M0 -20C16 -14 18 8 0 24C-18 8 -16 -14 0 -20ZM0 -14V24', i % 2 ? '#e8772e' : '#f29b3f', K.o(2.4, 'opacity=".8"', '#8f2d12')), 1, i * 47)).join(''));
     s += enseigne(K, 66, 106, 'Mètres ou', 92, { F: T, w: 700, a: 'start', f: '#ffd86b', bord: '#3b1d12', be: 14, ombre: '#7a230d', nb: '#111' }) + enseigne(K, 66, 188, 'mètres carrés ?', 84, { F: T, w: 700, a: 'start', f: '#fff8e8', bord: '#3b1d12', be: 14, ombre: '#7a230d', nb: '#111' });
     s += K.consigne(66, 230, 670, 150, { z: 42, w: 700, lh: 1.12, v: 'center', ls: -.8, f: nb ? '#111' : '#fff8e8' });
     // ── Cinq étages : la pièce éclairée, le travail, le plan coté ; puis la branche et ses quatre noisettes. ──
-    s += TRAVAUX.map((t, i) => { const y = H0 + 24 + i * PAS, bon = juste(t), u = 24, w = t.L * u, h = t.l * u, X = 356 - w / 2, Y = y + 57 - h / 2; let g = '';
+    s += TRAVAUX.map((t, i) => { const y = H0 + 24 + i * PAS, bon = juste(t), u = 24, w = t.L * u, h = t.l * u, X = 356 - w / 2, Y = y + (w < 80 ? 48 : 57) - h / 2; let g = '';
       g += K.p(`M540 ${y - 4}C680 ${y - 14} 860 ${y + 4} 1090 ${y - 16}V${y - 4}C860 ${y + 14} 680 ${y + 8} 540 ${y + 26}Z`, nb ? '#e6e6e6' : c('tronc'), K.o(4.4));
       g += K.r(70, y - 6, 446, 158, nb ? '#fff' : '#5d3520', 34, K.o(4.6)) + K.r(80, y + 3, 426, 140, nb ? '#fff' : c('creme'), 27, K.o(3.4));
       g += t.mots.map((m, j) => K.t(100, y + 75 + (j - (t.mots.length - 1) / 2) * 42, m, 40, { w: 600, a: 'start', F: 'barlow-condensed' })).join('');
-      g += plan(K, P, i, X, Y, w, h) + cote(K, [X, Y + h], [X + w, Y + h], `${t.L} m`, { d: 23, z: 40, rappel: false, h: 9, w: 700, F: 'barlow-condensed', vide: 60, trait: w > 80 }) + K.t(X + w + 13, Y + h / 2 + 2, `${t.l} m`, 40, { w: 700, a: 'start', F: 'barlow-condensed' });
+      g += plan(K, P, i, X, Y, w, h) + cote(K, [X, Y + h], [X + w, Y + h], `${t.L} m`, { d: w < 80 ? 11 : 23, z: 40, rappel: false, h: 9, w: 700, F: 'barlow-condensed', ...(w < 80 ? { vide: 0, dt: [0, 21] } : { vide: 60 }) }) + K.t(X + w + 13, Y + h / 2 + 2, `${t.l} m`, 40, { w: 700, a: 'start', F: 'barlow-condensed' });
       g += t.N.map(([n, l], j) => K.g(604 + j * 108, y + 88, noisette(K, P, n, l, n === bon))).join('');
       return g + numero(K, 78, y + 2, i + 1); }).join('');
     // ── L'écureuil, et sa souche au numéro. ──

@@ -29,7 +29,7 @@ export default { nom: 'La pendulerie', reponse: 'PIVERT', dur: 1, maths: ['lire 
     s += K.cases(1370, { cote: 104, jeu: 48, z: 82, F: 'rubik', marque: 34, dessin: (x, y, k) => K.r(x - 8, y - 8, k + 16, k + 16, c('clair'), 12, K.o(4)) + K.r(x, y, k, k, '#fff', 6, K.o(3.6)) });
     return s + K.pied({ z: 20, w: 700, f: nb ? '#111' : '#fff8e6' }); },
   marque: (K, i) => K.p('M0 -34V-16', 'none', K.o(5, '', K.nb ? '#111' : '#f6b13c')) + jeton(K, 0, 0, i + 1, 26, { z: 38, F: 'rubik', fond: K.nb ? '#fff' : '#f6b13c' }),
-  etapes: ['L’après-midi et le soir, on ajoute 12 aux heures du cadran. Coucou 1 : 2 h 50, donc 14:50, lettre P. Coucou 5 : 8 h 10, donc 20:10, lettre R. Coucou 6 : 7 h 20, donc 19:20, lettre T.', 'Le matin, on ne change rien. Coucou 2 : 10:25, lettre I. Coucou 4 : 04:05, lettre E.', 'Coucou 3 : vingt minutes après minuit, le nouveau jour commence. C’est 00:20, lettre V.', 'Parmi les coucous se cachait un PIVERT.'] };
+  etapes: ['L’après-midi et le soir, on ajoute 12 aux heures du cadran. Coucou 1 : 2 h 50, donc 14:50, lettre P. Coucou 5 : 8 h 10, donc 20:10, lettre R. Coucou 6 : 7 h 20, donc 19:20, lettre T.', 'Le matin, on ne change rien. Coucou 2 : 10:25, lettre I. Coucou 4 : 04:05, lettre E.', 'Coucou 3 : c’est la nuit, vingt minutes après minuit, un nouveau jour a commencé. Il est 00:20, lettre V.', 'Parmi les coucous se cachait un PIVERT.'] };
 /** Une pomme de pin : la difficulté. */
 function pomme(K, p) { const nb = K.nb, f = p ? (nb ? '#111' : '#8a4b26') : '#ffffff', t = K.o(2.4, '', p ? (nb ? '#fff' : '#eec48a') : K.encre); return K.p('M0 -20C16 -14 18 8 0 22C-18 8 -16 -14 0 -20Z', f, K.o(3)) + K.p('M-12 -4Q0 6 12 -4M-12 7Q0 16 12 7M-8 -13Q0 -6 8 -13', 'none', t); }
 /** Un coucou de la Forêt-Noire ; le centre du cadran en (0, 0). */
@@ -50,7 +50,7 @@ function coucou(K, t, cri, i) { const nb = K.nb, c = K.c, E = K.encre, { F, Fr, 
   s += F('M44 -128L74 -138L52 -119Z', c('bec'), '#ffffff', 3) + F('M44 -114L68 -102L48 -121Z', c('bec'), '#ffffff', 3) + K.ro(29, -127, 7.6, '#ffffff', K.o(2.6)) + K.ro(31.5, -127, 3.6, E, RIEN) + F('M-6 -84Q4 -100 22 -88Q14 -72 -6 -84Z', nb ? '#ddd' : '#357a8d', '#dddddd', 3);
   s += F('M-32 -78H32V-68H-32Z', c('clair'), '#ffffff', 3.4);
   // Le cadran.
-  s += K.ro(0, 6, 88, c('clair'), K.o(4)) + cadran(K, 0, 6, 79, t, { fond: nb ? '#ffffff' : '#fffdf5', eb: 3.4, z: 36, w: 700, libre: true, k: .74, fn: nb ? '#666' : '#86471f', ep: 10, eg: 5.6, axe: 7.5 });
+  s += K.ro(0, 6, 88, c('clair'), K.o(4)) + cadran(K, 0, 6, 79, t, { fond: nb ? '#ffffff' : '#fffdf5', eb: 3.4, z: 36, w: 700, libre: true, lp: .41, k: .74, fn: nb ? '#666' : '#86471f', ep: 10, eg: 5.6, axe: 7.5 });
   // Ce qu'il crie.
   const w = { soir: 98, matin: 126, nuit: 98, 'après-midi': 200 }[cri];
   const x = 60, X = x + w, y = -212, Y = -156;

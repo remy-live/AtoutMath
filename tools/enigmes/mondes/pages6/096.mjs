@@ -35,7 +35,7 @@ export default { nom: 'L’agrandisseur', reponse: 'METAL', dur: 2, maths: ['agr
     // ── Le bas : la colle, les cases. ──
     s += Fq(-40, 1286, 1130, 20, '#b79b62', 0, '#dddddd');
     return s + K.cases(1382, { cote: 104, jeu: 48, z: 78, marque: 36, dessin: (x, y, k) => K.r(x, y, k, k, '#fff', 6, K.o(5)) }) + K.pied({ z: 21, w: 500, f: cl }); },
-  etapes: ['2 carreaux deviennent 3. Or 4, c’est 2 fois 2 : il devient 6. De même, 6 devient 9 et 8 devient 12.', 'Tête : 4 sur 4 donne 6 sur 6 (M). Corps : 8 sur 4 donne 12 sur 6 (E). Bras : 2 sur 6 donne 3 sur 9 (T).', 'Jambe : 2 sur 4 donne 3 sur 6 (A). Pied : 4 sur 2 donne 6 sur 3 (L).', 'Ajouter 1 carreau partout déforme le robot, qui est en MÉTAL.'] };
+  etapes: ['2 carreaux deviennent 3. Or 4, c’est 2 fois 2 : il devient 6. De même, 6 devient 9 et 8 devient 12.', 'Tête : 4 carreaux par 4 deviennent 6 par 6 (M). Corps : 8 par 4, puis 12 par 6 (E). Bras : 2 par 6, puis 3 par 9 (T).', 'Jambe : 2 par 4, puis 3 par 6 (A). Pied : 4 par 2, puis 6 par 3 (L).', 'Ajouter 1 carreau partout déforme le robot, qui est en MÉTAL.'] };
 /** n carreaux côte à côte, de 42. */
 function carreaux(K, n) { return suite(n, i => K.r(i * 36, 3, 36, 36, '#ffffff', 0, K.o(4))).join(''); }
 /** Un morceau du robot, étiré à w sur h carreaux, avec son quadrillage : on compte les carreaux. */

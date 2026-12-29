@@ -1,5 +1,6 @@
 // LES LAMPIONS DÉPLIÉS — six patrons de pavé à qui il manque une face ; trois places en pointillés, une seule ferme la boîte. Les carreaux disent les longueurs : on plie dans sa tête.
 // Les pièges : la place du même côté que la face déjà là (elle la recouvrirait, et l'autre côté resterait ouvert), et la place où le bord n'a pas la même longueur : la languette dépasse.
+// Les lettres des mauvaises places sont choisies pour qu'aucune suite d'erreurs ne donne un mot (729 essais au dictionnaire : BOUTON, BOULON, MOUTON en sortaient).
 // Unicité : plier() fait vraiment pivoter chaque face d'un quart de tour ; des trois places, une seule donne un pavé fermé, et chacune ne touche qu'une face.
 import { RIEN, cav, crayon, doux, exige, pave, plier, seul, signes, solide } from '../outils-6-18.mjs';
 // [les cinq faces, les trois places] en carreaux : [x, y, largeur, hauteur]
@@ -8,11 +9,11 @@ const LAMPIONS = [
   [[[0, 2, 2, 1], [2, 2, 1, 1], [3, 2, 2, 1], [5, 2, 1, 1], [3, 1, 2, 1]], { I: [0, 1, 2, 1], A: [3, 0, 2, 1], O: [3, 3, 2, 1] }],
   [[[0, 1, 2, 3], [2, 1, 1, 3], [3, 1, 2, 3], [5, 1, 1, 3], [3, 4, 2, 1]], { U: [0, 0, 2, 1], N: [0, 4, 1, 2], R: [3, 5, 2, 1] }],
   [[[2, 0, 2, 2], [2, 2, 2, 1], [2, 3, 2, 2], [2, 5, 2, 1], [1, 3, 1, 2]], { T: [0, 3, 1, 2], L: [4, 1, 2, 1], C: [4, 3, 1, 2] }],
-  [[[0, 2, 1, 2], [1, 2, 2, 2], [3, 2, 1, 2], [3, 4, 1, 2], [4, 4, 2, 2]], { A: [0, 0, 1, 2], E: [3, 1, 2, 1], O: [0, 4, 1, 2] }],
-  [[[2, 0, 2, 1], [2, 1, 2, 1], [2, 2, 2, 1], [2, 3, 2, 1], [1, 1, 1, 1]], { R: [0, 1, 1, 1], S: [1, 3, 1, 1], N: [4, 3, 1, 1] }]];
+  [[[0, 2, 1, 2], [1, 2, 2, 2], [3, 2, 1, 2], [3, 4, 1, 2], [4, 4, 2, 2]], { A: [0, 0, 1, 2], E: [3, 1, 2, 1], U: [0, 4, 1, 2] }],
+  [[[2, 0, 2, 1], [2, 1, 2, 1], [2, 2, 2, 1], [2, 3, 2, 1], [1, 1, 1, 1]], { D: [0, 1, 1, 1], M: [1, 3, 1, 1], N: [4, 3, 1, 1] }]];
 const touche = ([a, b, c, d], [x, y, l, h]) => { const u = Math.min(a + c, x + l) - Math.max(a, x), v = Math.min(b + d, y + h) - Math.max(b, y); return u === 0 && v > 0 || v === 0 && u > 0; };
 const bonne = ([F, P], i) => seul(Object.keys(P), l => plier([...F, P[l]]), 'place du lampion ' + (i + 1));
-export default { nom: 'Les lampions dépliés', reponse: 'BOUCAN', dur: 2, maths: ['patron d’un pavé droit'], mecanisme: 'où coller la sixième face ?', monde: 'l’atelier de lampions d’un buffle à lunettes, la nuit du Nouvel An', source: '6e, chapitre 18',
+export default { nom: 'Les lampions dépliés', reponse: 'BOUCAN', dur: 2, maths: ['patron d’un pavé droit'], mecanisme: 'où coller la sixième face ?', monde: 'l’atelier de lampions d’un buffle à lunettes, un soir de fête', source: '6e, chapitre 18',
   police: 'zen-maru-gothic', polices: ['fascinate-inline', 'rubik'], C: { encre: '#2a1338', nuit: '#34205f', table: '#fdeac6', rouge: '#dd4433', rouge2: '#b32d2a', or: '#f7c04a', jade: '#3f9c86', creme: '#fff8e8', corr: '#1455a8' }, NB: { nuit: '#ffffff', table: '#ffffff', rouge: '#ffffff', rouge2: '#dcdcdc', or: '#ffffff', jade: '#ffffff', creme: '#ffffff' },
   consigne: 'Il manque une face à chaque lampion. À quelle place la coller pour que la boîte se ferme ? Écris la lettre de cette place.', pouce: 'Une fois la boîte fermée, laquelle des cinq faces sera juste en face d’elle ?',
   verifier: () => { LAMPIONS.forEach(([F, P], i) => { exige(F.length === 5 && Object.keys(P).length === 3, 'lampion ' + i); Object.values(P).forEach(p => exige(F.filter(f => touche(f, p)).length === 1, 'une place touche deux faces')); }); return LAMPIONS.map(bonne).join(''); },
@@ -27,7 +28,7 @@ export default { nom: 'Les lampions dépliés', reponse: 'BOUCAN', dur: 2, maths
     // ── Six patrons, et leurs trois places. ──
     const OU = [[66, 598], [348, 598], [680, 514], [66, 868], [390, 868], [732, 918]]; s += LAMPIONS.map((q, i) => patron(q, ...OU[i], i)).join('');
     // ── Les cases. ──
-    s += A('M-40 1230H1090V1640H-40Z', c('rouge')) + D('M-40 1230H1090', 5) + C(K.r(-40, 1236, 1130, 26, K.motif('grecque', 52, 26, '<path d="M4 22V6H40V18H18V12" fill="none" stroke="#f7c04a" stroke-width="4"/>'), 0, 'opacity=".75"') + K.p('M-40 1494H1090', 'none', K.o(3, '', '#f7c04a')));
+    s += A('M-40 1230H1090V1640H-40Z', c('rouge')) + D('M-40 1230H1090', 5) + C(K.suite(24, i => K.p(`M${-24 + i * 46} 1233h38l-19 25Z`, i % 2 ? '#f7c04a' : '#ff9d6b', RIEN)).join('') + K.p('M-40 1494H1090', 'none', K.o(3, '', '#f7c04a')));
     return s + K.cases(1340, { cote: 112, jeu: 34, marque: 38, z: 86, F: 'rubik', dessin: (x, y, k) => K.r(x, y, k, k, '#fff', 6, K.o(5)) }) + K.pied({ z: 20, w: 700, f: nb ? '#111' : c('creme') });
     /** Un patron : cinq faces de papier rouge, quadrillées, et trois places en pointillés avec leur lettre. (x, y) : l'origine de ses carreaux. */
     function patron([Q, P], x, y, i) { const b = bonne([Q, P], i), R = ([a, d, w, h], f, o) => K.r(x + a * u, y + d * u, w * u, h * u, f, 0, o); let g = '';
@@ -36,15 +37,15 @@ export default { nom: 'Les lampions dépliés', reponse: 'BOUCAN', dur: 2, maths
       const m = Q[[1, 2, 2, 0, 1, 2][i]]; g += K.ro(x + (m[0] + m[2] / 2) * u, y + (m[1] + m[3] / 2) * u, 27, c('or'), K.o(3.6)) + K.t(x + (m[0] + m[2] / 2) * u, y + (m[1] + m[3] / 2) * u + 1, i + 1, 37, { w: 600, F: 'rubik' });
       return g + K.corr(R(P[b], 'none', K.o(7, '', K.ROUGE))); }
     /** Un lampion fermé, allumé, pendu à son fil. (x, y) : le crochet. */
-    function lampion(x, y, w, h, m) { const V = cav(x - w / 2 - w * .2, y + 34 + h + w * .3, 1, { k: .42 * Math.SQRT2 }); return C(K.ro(x, y + 44 + h / 2, 66, '#ffb347', 'opacity=".22"')) + D(`M${x} ${y}V${y + 40}`, 4) + D(`M${x - 8} ${y + h + 44}v26M${x + 2} ${y + h + 44}v34M${x + 12} ${y + h + 40}v24`, 4, '#f7c04a', '#111111') + solide(K, pave(w, h, w), V, { e: 4, cache: false, f: (n) => nb ? (n[0] > .2 ? '#dcdcdc' : '#fff') : n[1] > .8 ? '#ffd98a' : n[0] > .2 ? '#c93a2c' : '#ff7a4d' }); }
-    /** Le buffle, fabricant de lampions : ses lunettes, sa veste de jade, un pinceau à colle. (x, y) : le bord de la table. */
+    function lampion(x, y, w, h, m) { const V = cav(x - w / 2 - w * .2, y + 34 + h + w * .3, 1, { k: .42 * Math.SQRT2 }); return C(K.ro(x, y + 44 + h / 2, 66, '#ffb347', 'opacity=".22"')) + D(`M${x} ${y}V${y + 40}`, 4) + solide(K, pave(w, h, w), V, { e: 4, cache: false, f: (n) => nb ? (n[0] > .2 ? '#dcdcdc' : '#fff') : n[1] > .8 ? '#ffd98a' : n[0] > .2 ? '#c93a2c' : '#ff7a4d' }); }
+    /** Le buffle, fabricant de lampions : ses lunettes, son tablier, un pinceau à colle. (x, y) : le bord de la table. */
     function buffle(x, y) { const P = '#c4946b', L = '#f0d2b4'; let g = '';
-      g += F('M-116 4C-120 -62 -76 -92 0 -92C76 -92 120 -62 116 4Z', c('jade'), '#ffffff', 4.4) + D('M0 -84V2', 4) + [-62, -34, -8].map(v => D(`M-20 ${v}H20`, 5, '#f7c04a', '#111111') + Fr(0, v, 6, c('or'), '#ffffff', 3)).join('');
+      g += F('M-116 4C-120 -62 -76 -92 0 -92C76 -92 120 -62 116 4Z', '#4d86b8', '#ffffff', 4.4) + F('M-54 4V-54Q0 -38 54 -54V4Z', c('creme'), '#ffffff', 4.4) + D('M-54 -54L-34 -88M54 -54L34 -88', 6) + F('M-24 -22H24V4H-24Z', '#f3dcae', '#ffffff', 3.4) + D('M-10 -22L-14 -40M8 -22L14 -44', 5, '#9a5a34') + Fr(15, -46, 5, c('rouge'), '#ffffff', 2.6);
       g += [-1, 1].map(m => K.g(0, 0, F('M40 -246C84 -236 116 -258 118 -308C146 -262 124 -200 52 -204Z', '#fff1d6', '#ffffff', 4.4) + D('M66 -240L74 -210M90 -244L102 -218', 3, '#c9ab84', '#999999') + F('M58 -190C84 -208 116 -200 126 -186C112 -166 84 -164 60 -170Z', P, '#ffffff', 4) + O('M74 -184C88 -194 104 -192 112 -185C102 -176 88 -174 76 -176Z', '#e8a392'), 1, 0, m)).join('');
       g += F('M0 -256C46 -256 68 -228 66 -190C64 -156 62 -122 46 -96C34 -80 -34 -80 -46 -96C-62 -122 -64 -156 -66 -190C-68 -228 -46 -256 0 -256Z', P, '#ffffff', 4.4) + F('M-30 -254C-26 -222 -12 -214 0 -198C12 -214 26 -222 30 -254C14 -268 -14 -268 -30 -254Z', '#8f6242', '#e4e4e4', 3.6);
       g += F('M0 -142C36 -142 58 -128 58 -106C58 -82 34 -70 0 -70C-34 -70 -58 -82 -58 -106C-58 -128 -36 -142 0 -142Z', L, '#ffffff', 4) + D('M-26 -116q6 -10 14 -2M26 -116q-6 -10 -14 -2', 5) + D('M-20 -90Q0 -78 20 -90', 3.8);
       g += oeil(-28, -176, 15, .3, .5) + oeil(28, -176, 15, -.3, .5) + [-28, 28].map(v => K.ro(v, -176, 24, 'none', K.o(5, '', nb ? '#111' : '#f7c04a'))).join('') + D('M-6 -180Q0 -186 6 -180', 5, '#f7c04a', '#111111');
-      g += T('M92 -40Q132 -70 128 -100', 22, c('jade')) + D('M126 -92L112 -170', 7, '#9a5a34') + F('M104 -168L108 -196Q118 -204 122 -190L122 -170Z', '#fff8e8', '#ffffff', 3.4) + Fr(128, -100, 15, L, '#ffffff', 3.8);
-      return D('M664 -20Q836 44 1080 4', 4, '#ffe9b0', '#111111') + lampion(722, 0, 40, 60) + lampion(962, 10, 40, 48) + K.g(x, y, g, 1); }
+      g += T('M92 -40Q132 -70 128 -100', 22, '#4d86b8') + D('M126 -92L112 -170', 7, '#9a5a34') + F('M104 -168L108 -196Q118 -204 122 -190L122 -170Z', '#fff8e8', '#ffffff', 3.4) + Fr(128, -100, 15, L, '#ffffff', 3.8);
+      return D('M664 -20Q836 44 1080 4', 4, '#ffe9b0', '#111111') + [[780, 18], [828, 22], [876, 22], [1016, 14]].map(([u, v], i) => F(`M${u - 13} ${v}H${u + 13}L${u} ${v + 26}Z`, [c('or'), '#ff8a6b', c('jade'), c('or')][i], '#ffffff', 3)).join('') + lampion(722, 0, 40, 60) + lampion(962, 10, 40, 48) + K.g(x, y, g, 1); }
   },
   etapes: ['Je cherche la face d’en face. 1 : le petit carré B ferme le haut, en face du petit carré du bas. 2 : même idée, O en bas, face à celle du haut. 3 : U en haut ; N a un bord trop court.', '4 : C à droite, en face de la bande de gauche ; L a un bord trop court. 5 : A en haut, en face de la bande du bas. 6 : N à droite, en face du petit carré de gauche.', 'Les lampions sont prêts : place au BOUCAN !'] };

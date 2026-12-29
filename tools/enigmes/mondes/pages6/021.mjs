@@ -9,7 +9,7 @@ export default { nom: 'Le podium', reponse: 'SABLE', dur: 1, maths: ['ranger des
   police: 'fredoka', polices: ['shrikhand'], C: { encre: '#2b1a24', ciel: '#bfe6ea', piste: '#e8703a', piste2: '#f08a4b', sable: '#ffe2a0', jaune: '#ffc52e', creme: '#fff8e6', herbe: '#4f9d56', nuit: '#2f3f8f', corr: '#d01f4e' },
   NB: { ciel: '#ffffff', piste: '#ffffff', piste2: '#ffffff', sable: '#ffffff', jaune: '#ffffff', creme: '#ffffff', herbe: '#ffffff', nuit: '#ffffff' },
   consigne: 'Range les sauts, du plus long au plus court. Écris la lettre de chaque puce sur sa marche.',
-  pouce: 'Compare d’abord les unités, puis les dixièmes. Combien de dixièmes dans 23,12 ?',
+  pouce: 'Compare les parties entières, puis les chiffres des dixièmes. Quel est celui de 23,12 ?',
   verifier: () => range(PUCES, p => p[0]).reverse().map(p => p[1]).join(''),
   feuille(K) { const E = K.encre, nb = K.nb, c = K.c, { F, Fr, Fv, Fq, A, Ar, Av, Aq, T, D, O, C } = crayon(K, 4), S = 'shrikhand';
     let s = K.fond(nb ? '#fff' : c('ciel'));

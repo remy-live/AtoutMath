@@ -37,7 +37,7 @@ export default { nom: 'La course des marées', reponse: '1732', dur: 3, maths: [
     const vide = (x, y, t) => K.r(x, y - 30, 146, 60, '#ffffff', 8, K.o(3.4)) + (K.sol ? '' : K.t(x + 73, y + 2, 'h', 36, { F: B, w: 500, f: nb ? '#777' : '#6a7076' })) + K.corr(K.t(x + 73, y + 2, horaire(t, true), 44, { F: B, w: 700, f: K.ROUGE }));
     s += Fq(36, 924, 690, 278, c('sable'), 12) + K.t(66, 953, `Passage sec : de ${duree(MARGE)} avant`, 38, { F: B, w: 700, a: 'start' }) + K.t(66, 993, `à ${duree(MARGE)} après la basse mer.`, 38, { F: B, w: 700, a: 'start' });
     s += K.t(66, 1052, 'Dimanche, 2e basse mer', 36, { F: B, w: 600, a: 'start' }) + vide(394, 1050, SEC[0]) + K.t(555, 1052, 'à', 37, { F: B, w: 600 }) + vide(570, 1050, SEC[1]);
-    s += K.t(66, 1109, `Avec sa théière, le dernier met ${duree(TRAJET)}.`, 38, { F: B, w: 700, a: 'start' }) + K.t(66, 1163, 'Il part au plus tard à', 37, { F: B, w: 600, a: 'start' }) + vide(394, 1161, DEPART);
+    s += K.t(66, 1109, `Le dernier met ${duree(TRAJET)} pour traverser.`, 38, { F: B, w: 700, a: 'start' }) + K.t(66, 1163, 'Il part au plus tard à', 37, { F: B, w: 600, a: 'start' }) + vide(394, 1161, DEPART);
     s += F('M746 930Q880 920 1010 928L1014 1198Q880 1206 742 1200Z', '#ffffff') + K.t(764, 956, 'brouillon', 30, { F: B, w: 500, a: 'start', f: nb ? '#777' : '#5f6d76' });
     s += K.corr([['23 h 11 + 6 h 12 min', '= 29 h 23, donc 5 h 23'], ['17 h 47 + 1 h 30 min', '= 18 h 77 min = 19 h 17'], ['19 h 17 = 18 h 77 min', '18 h 77 min − 1 h 45 min', '= 17 h 32']].flat().map((t, i) => K.t(753, 990 + i * 30, t, 28, { F: B, w: 600, a: 'start', f: K.ROUGE })).join(''));
     // ── Le cadenas du portillon. ──
@@ -45,7 +45,7 @@ export default { nom: 'La course des marées', reponse: '1732', dur: 3, maths: [
     s += casesA(K, [252, 362, 588, 698].map(x => [x, 1310]), { cote: 100, z: 78, F: B, dessin: (x, y, k) => K.r(x, y, k, k, '#ffffff', 10, K.o(4.6)) }) + K.t(525, 1362, 'h', 66, { F: B, w: 700 }) + K.t(525, 1448, `Somme des quatre chiffres : ${SOMME}`, 38, { F: B, w: 700 });
     s += K.g(118, 1424, bernard(K, 'spirale'), 1, -6, -1) + K.g(934, 1424, etoileMer(K));
     return s + Fq(-40, 1496, 1130, 130, nb ? '#fff' : '#14344a') + K.pied({ z: 20, w: 500, f: nb ? '#111' : '#ffffff' }); },
-  etapes: ['On ajoute 6 h 12 min à chaque marée. Samedi : 4 h 35, 10 h 47, 16 h 59 (c’est bon !), 23 h 11. On passe minuit. Dimanche : 5 h 23, 11 h 35, 17 h 47, 23 h 59.', 'Deuxième basse mer de dimanche, 17 h 47 : le passage est sec de 16 h 17 à 19 h 17.', 'On recule de 1 h 45 min depuis 19 h 17 : 1 h en arrière, 18 h 17, puis 45 min, 17 h 32.', 'Le code est 1732, et 1 + 7 + 3 + 2 = 13. Bon courage à la théière !'] };
+  etapes: ['On ajoute 6 h 12 min à chaque marée. Samedi : 4 h 35, 10 h 47, 16 h 59 (c’est bon !), 23 h 11. On passe minuit. Dimanche : 5 h 23, 11 h 35, 17 h 47, 23 h 59.', 'Deuxième basse mer de dimanche, 17 h 47 : le passage est sec de 16 h 17 à 19 h 17.', 'Le dernier met 1 h 45 min pour traverser. On recule depuis 19 h 17. D’abord 1 h, 18 h 17, puis 45 min, 17 h 32.', 'Le code est 1732, et 1 + 7 + 3 + 2 = 13. Bon courage à la théière !'] };
 /** L'île, au bout du passage : une colline, un village. */
 function ile(K) { const nb = K.nb, c = K.c, { F, Fr, Fq, D, C } = crayon(K, 4), mur = nb ? '#fff' : '#fff8ea', toit = nb ? '#ddd' : '#4a6fa5';
   let s = F('M812 500C826 428 880 400 930 396C990 392 1040 420 1090 430V540H812Z', c('vert'));

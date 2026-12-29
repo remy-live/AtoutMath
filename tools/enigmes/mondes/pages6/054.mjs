@@ -41,7 +41,7 @@ export default { nom: 'La division trouée', reponse: 'FEMUR', dur: 2, maths: ['
     const L = suite(5, i => [140 + i * 166, 1370]);
     s += casesA(K, L, { cote: 108, z: 84, dessin: (x, y, k, i) => K.r(x, y, k, k, '#fff', 12, K.o(4)) }) + L.map(([x, y], i) => K.ro(x, y + 4, 25, nb ? '#fff' : c('mur2'), K.o(3.4)) + K.g(x, y + 4, signe(K, i, 13))).join('');
     return s + K.pied({ z: 21, w: 500, f: nb ? '#111' : '#fffaf0' }); },
-  etapes: ['Le diviseur : 2 × ? = 8, c’est 4 (M). Le quotient : 4 × ? = 12, c’est 3 (F).', 'Le chiffre abaissé, 7, vient du dividende 937 (U). Puis 4 × 4 = 16 (R) et 17 − 16 = 1 (E).', 'On vérifie : 937 = 4 × 234 + 1. Et le professeur est content de retrouver son FEMUR.'] };
+  etapes: ['Le diviseur : 2 × ? = 8, c’est 4 (M). Le quotient : 4 × ? = 12, c’est 3 (F).', 'Le chiffre abaissé, 7, vient du dividende 937 (U). Puis 4 × 4 = 16 : il manque le 6 (R), et 17 − 16 = 1 (E).', 'On vérifie : 937 = 4 × 234 + 1. Et le professeur est content de retrouver son FEMUR.'] };
 /** Les cinq signes : étoile, rond, triangle, carré, losange ; r : leur rayon. */
 function signe(K, i, r) { const f = K.encre, o = K.o(1.5); return i === 0 ? K.p(etoile(0, 1, r * 1.25), f, o) : i === 1 ? K.ro(0, 0, r, f, o) : i === 2 ? K.p(`M0 ${-r * 1.1}L${r * 1.15} ${r * .9}H${-r * 1.15}Z`, f, o) : i === 3 ? K.r(-r * .9, -r * .9, r * 1.8, r * 1.8, f, 0, o) : K.p(`M0 ${-r * 1.3}L${r} 0L0 ${r * 1.3}L${-r} 0Z`, f, o); }
 /** Un os, de A à B : une tige et quatre boules. */

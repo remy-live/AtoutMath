@@ -12,7 +12,7 @@ export default { nom: 'Le tisserand', reponse: 'INDIGO', dur: 3, maths: ['aire d
   police: 'dm-sans', polices: ['ribeye-marrow'], C: { encre: '#1d1638', bleu: '#3450b4', bleu2: '#2a4199', terre: '#cf6a41', rouille: '#bd4a2e', ocre: '#eeae44', creme: '#fdf1da', menthe: '#8cc7ad', corr: '#0c8a5c' },
   NB: { bleu: '#ffffff', bleu2: '#eeeeee', terre: '#ffffff', rouille: '#777777', ocre: '#dddddd', creme: '#ffffff', menthe: '#c4c4c4' },
   consigne: 'Un seul de ces trois tapis coûte 150 €. Pour chaque bande, calcule l’aire, puis le prix. Les trois prix du bon tapis, de haut en bas, donnent trois pelotes : écris leurs lettres.',
-  pouce: 'Chaque bande est un rectangle : la largeur du tapis × sa hauteur.',
+  pouce: 'Chaque bande est un rectangle : la largeur du tapis × la hauteur de la bande.',
   verifier: () => { TAPIS.forEach(t => { if (t[1].some(b => Math.abs(val(b[1]) * U * val(t[0]) * U / U / U - val(aire(t, b))) > 1e-9)) throw new Error('la bande n\'est pas à l\'échelle'); }); const t = vendu(); return t[1].map(b => pelote(prix(t, b))[1]).join(''); },
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, RM = 'ribeye-marrow', { A, F, Fr, Fv, Fq, T, D, C } = crayon(K, 4), n1 = K.n1, CL = nb ? '#111' : c('creme');
     // ── Le mur bleu, une porte en fer à cheval, un soubassement de zelliges. ──

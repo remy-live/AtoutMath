@@ -1,0 +1,51 @@
+// LA MESURE PERDUE — le carton perforé d'un piano mécanique : un tableau de seize nombres rationnels où les quatre lignes et les quatre colonnes ont la même somme. Une seule ligne est entière : elle donne la somme commune, la case à l'étoile, qui est aussi la première lettre. (Une étoile, pas un « S » : la pastille passait pour la lettre à écrire.) Puis chaque trou se déduit d'une ligne ou d'une colonne où il est seul.
+// L'enchaînement : somme 1/3 ; 2 et 5 par leur colonne, puis 1, 3, 4 et 6. La dernière colonne et la dernière ligne donnent le même nombre 6 : c'est la vérification. Les pièges sur la bande : perdre le signe (4/3, −1/6, 7/12), oublier de retirer (5/6, 5/12).
+// Unicité : les six trous forment un arbre entre lignes et colonnes ; verifier() remplit de proche en proche, contrôle les huit sommes, et chaque valeur a une étiquette et une seule. Les erreurs combinées ne font aucun mot.
+import { FR, FRS, RIEN, casesA, crayon, etoile, exige, moins, n1, pareil, plus, signee, suite, vers } from '../outils-7-03.mjs';
+const CARTON = [[1, [1, 2], 2, [1, 2]], [3, [-2, 3], [-1, 3], 4], [[5, 6], [-1, 4], [1, 2], [-3, 4]], [[2, 3], 5, [-1, 2], 6]];
+const BANDE = [[[1, 6], 'P'], [[4, 3], 'N'], [[-7, 12], 'E'], [[1, 3], 'V'], [[5, 6], 'C'], [[2, 3], 'M'], [[3, 4], 'R'], [[-1, 6], 'G'], [[-4, 3], 'A'], [[7, 12], 'H'], [[7, 6], 'I'], [[5, 12], 'F']];
+const remplir = () => { const G = CARTON.map(r => r.map(v => Array.isArray(v) ? v : null)), rangs = [...suite(4, i => suite(4, j => [i, j])), ...suite(4, j => suite(4, i => [i, j]))], pleins = rangs.filter(R => R.every(([i, j]) => G[i][j])); exige(pleins.length === 1, 'une seule ligne entière'); const S = plus(...pleins[0].map(([i, j]) => G[i][j])); let bouge = true; while (bouge) { bouge = false; for (const R of rangs) { const T = R.filter(([i, j]) => !G[i][j]); if (T.length === 1) { const [[i, j]] = T; G[i][j] = moins(S, plus(...R.filter(([a, b]) => G[a][b]).map(([a, b]) => G[a][b]))); bouge = true; } } } exige(G.flat().every(Boolean) && rangs.every(R => pareil(plus(...R.map(([i, j]) => G[i][j])), S)), 'le carton est faux'); return { G, S }; };
+const reponses = () => { const { G, S } = remplir(); return suite(7, k => { if (!k) return S; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (CARTON[i][j] === k) return G[i][j]; throw new Error('trou ' + k); }); };
+export default { nom: 'La mesure perdue', reponse: 'VAMPIRE', dur: 3, maths: ['additionner et soustraire des fractions positives et négatives, en chaîne'], mecanisme: 'un carré à sommes égales, à compléter', monde: 'un piano mécanique de saloon, ouvert, et le hamster qui le fait tourner', source: '4e, chapitre 3',
+  police: 'jost', polices: ['rye'], C: { encre: '#2a120e', bois: '#8b3f2b', bois2: '#6a2c1e', laiton: '#e3b04b', papier: '#f8ebcd', feutre: '#1f5e50', ivoire: '#fffaf0', corr: '#c0005e' },
+  NB: { bois: '#ffffff', bois2: '#ffffff', laiton: '#ffffff', papier: '#ffffff', feutre: '#ffffff', ivoire: '#ffffff' },
+  consigne: 'Sur ce carton, les quatre lignes et les quatre colonnes ont toutes la même somme. Trouve-la (case étoile), puis les nombres effacés (cases 1 à 6). La bande change chaque nombre en lettre : écris les sept lettres en bas.',
+  pouce: 'Quelle ligne est entière ? Ensuite, cherche une colonne où il ne manque qu’un nombre.',
+  verifier: () => reponses().map(v => { const L = BANDE.filter(([f]) => pareil(f, v)); exige(L.length === 1, 'étiquette de ' + v); return L[0][1]; }).join(''),
+  feuille(K) { const nb = K.nb, c = K.c, T = 'rye', { F, Fr, Fq, C, D } = crayon(K, 4), E = K.encre, R = reponses(), Lt = nb ? '#ffffff' : c('laiton');
+    let s = K.fond(nb ? '#fff' : c('bois2'));
+    // La caisse du piano : le fil du bois, les deux montants, la corniche.
+    s += C(suite(30, i => K.p(`M-30 ${20 + i * 54}q280 ${i % 2 ? 16 : -14} 560 0t560 0`, 'none', K.o(3, 'opacity=".35"', '#4d1d13'))).join('')) + Fq(28, 30, 994, 1660, c('bois'), 14) + C(suite(28, i => K.p(`M34 ${70 + i * 55}q240 ${i % 3 ? 12 : -12} 490 0t490 0`, 'none', K.o(2.6, 'opacity=".28"', '#5a2115'))).join('')) + Fq(8, 14, 1034, 34, c('bois2'), 10);
+    s += Fq(56, 64, 938, 108, c('feutre'), 12) + K.r(66, 74, 918, 88, 'none', 7, K.o(2.6, '', nb ? '#111' : c('laiton'))) + K.t(90, 120, 'La mesure perdue', 62, { F: T, a: 'start', f: nb ? '#111' : c('laiton') });
+    s += Fr(800, 118, 33, Lt) + K.t(800, 120, K.n, 38, { w: 700, f: '#2a120e' }) + suite(3, i => K.g(862 + i * 42, 122, note(K, i < K.dur))).join('');
+    s += Fq(56, 184, 938, 172, c('papier'), 10) + K.consigne(76, 190, 900, 162, { z: 33, w: 600, lh: 1.2, v: 'center' });
+    // ── Le carton : seize cases, une bande de trous de chaque côté, deux rouleaux. ──
+    const W = 126, H = 103, X = 92, Y = 386, x = (j) => X + j * W, y = (i) => Y + i * H, { G } = remplir();
+    s += Fq(56, 372, 576, 440, nb ? '#fff' : '#2a120e', 8) + Fq(64, 378, 560, 428, c('papier'), 0) + suite(17, i => [74, 608].map(u => Fq(u, 387 + i * 25, 9, 13, nb ? '#fff' : '#2a120e', 2, '#ffffff', 2.4)).join('')).join('');
+    CARTON.forEach((r, i) => r.forEach((v, j) => { const m = x(j) + W / 2, q = y(i) + H / 2; s += Fq(x(j), y(i), W, H, Array.isArray(v) ? c('papier') : '#ffffff', 0, '#ffffff', 3) + (Array.isArray(v) ? signee(K, m, q, v, 38, { w: 600 }) : Fr(x(j) + 26, y(i) + 26, 23, Lt, '#ffffff', 3) + K.t(x(j) + 26, y(i) + 27, v, 30, { w: 700, f: '#2a120e' }) + K.corr(signee(K, m + (G[i][j][1] > 9 ? 25 : 23), q + 3, G[i][j], G[i][j][1] > 9 ? 28 : 30, { w: 600, f: K.ROUGE }))); }));
+    s += K.r(X, Y, 4 * W, 4 * H, 'none', 0, K.o(5));
+    // ── La lucarne du moteur, et la somme à noter. ──
+    s += K.g(818, 520, moteur(K));
+    s += Fq(664, 698, 312, 114, c('papier'), 10) + K.txt(674, 704, 150, 102, 'la somme de chaque ligne', { z: 28, w: 600, lh: 1.12, a: 'center', v: 'center' }) + Fq(836, 706, 130, 98, '#ffffff', 6, '#ffffff', 3.4) + Fr(862, 732, 23, Lt, '#ffffff', 3) + K.p(etoile(862, 733, 16), '#2a120e', RIEN) + K.corr(signee(K, 918, 757, R[0], 33, { w: 600, f: K.ROUGE }));
+    // ── La bande perforée : douze nombres, douze lettres. ──
+    s += Fq(44, 834, 962, 156, nb ? '#fff' : '#2a120e', 8) + suite(2, k => suite(25, i => Fq(56 + i * 38.2, k ? 976 : 839, 20, 8, c('papier'), 2, '#ffffff', 2)).join('')).join('');
+    let u = 57; BANDE.forEach(([f, l]) => { const w = f[0] < 0 && f[1] > 9 ? 100 : 76, m = u + w / 2; s += Fq(u, 853, w, 118, c('papier'), 0, '#ffffff', 3) + signee(K, m + (f[0] < 0 ? 0 : 1), 889, f, 29, { w: 600, ec: .58, k: .94 }) + K.t(m, 948, l, 40, { w: 700 }); if (R.some(v => pareil(v, f))) s += K.corr(K.r(u + 4, 857, w - 8, 110, 'none', 6, K.o(5, '', K.ROUGE))); u += w; });
+    // ── Le clavier, dont personne ne joue. ──
+    s += Fq(28, 1006, 994, 74, nb ? '#fff' : '#2a120e', 6) + suite(29, i => Fq(38 + i * 33.6, 1012, 33.6, 62, c('ivoire'), 3, '#ffffff', 2.4)).join('') + suite(28, i => [0, 1, 3, 4, 5].includes(i % 7) ? Fq(38 + i * 33.6 + 24, 1012, 19, 38, nb ? '#fff' : '#2a120e', 2, '#cccccc', 2.4) : '').join('');
+    // ── Le brouillon, les cases. ──
+    s += Fq(56, 1100, 938, 218, nb ? '#fff' : c('ivoire'), 10) + K.t(76, 1126, 'brouillon', 28, { w: 500, a: 'start', f: nb ? '#777' : '#8a6a52' });
+    s += suite(7, i => Fr(110 + i * 138.5, 1352, 25, Lt, '#ffffff', 3.4) + (i ? K.t(110 + i * 138.5, 1353, i, 32, { w: 700, f: '#2a120e' }) : K.p(etoile(110, 1353, 17.5), '#2a120e', RIEN))).join('') + casesA(K, suite(7, i => [62 + i * 138.5, 1382]), { cote: 96, rx: 8, z: 74, e: 4.5 });
+    return s + K.pied({ z: 20, w: 500, f: nb ? '#111' : c('ivoire') }); },
+  etapes: [`Étoile : la 3e ligne est entière, ${FR(5, 6)} − ${FR(1, 4)} + ${FR(1, 2)} − ${FR(3, 4)} = ${FR(1, 3)} (V). On retire ensuite de ${FR(1, 3)} les trois nombres connus.`, `3e colonne, le 2 vaut ${FR(2, 3)} (M). 1re ligne, le 1 vaut ${FRS(-4, 3)} (A). 1re colonne, le 3 vaut ${FR(1, 6)} (P). 2e ligne, le 4 vaut ${FR(7, 6)} (I). 2e colonne, le 5 vaut ${FR(3, 4)} (R). 4e ligne, le 6 vaut ${FRS(-7, 12)} (E).`, `La 4e colonne donne aussi ${FRS(-7, 12)} : c’est juste. Le mot est VAMPIRE.`] };
+/** Une croche, pour la difficulté. */
+function note(K, p) { const f = p ? (K.nb ? '#111' : K.c('laiton')) : K.nb ? '#ffffff' : K.c('feutre'), o = K.o(3, '', K.nb ? '#111' : K.c('laiton')); return K.p('M9 12V-22C12 -10 24 -10 20 6', 'none', o) + K.g(0, 13, K.ov(0, 0, 11, 8, f, o), 1, -18); }
+/** Le moteur du piano : un hamster dans sa roue, une courroie vers le rouleau ; centré, de rayon 138. */
+function moteur(K) { const nb = K.nb, { F, Fr, Fv, Fq, D, C } = crayon(K, 4), P = '#f0b26a', V = '#fff3dc'; let s = '';
+  s += Fr(0, 0, 146, K.c('laiton')) + Fr(0, 0, 132, nb ? '#fff' : '#3b1a14') + suite(8, i => K.ro(...vers([0, 0], 22 + i * 45, 139), 4, K.encre, RIEN)).join('');
+  // La courroie, qui sort par la gauche, et la roue.
+  s += K.dans('lucarne', '<circle cx="0" cy="0" r="130"/>', D('M0 -12H-190M0 12H-190', 6, nb ? '#999' : '#b9835a') + K.ro(0, 0, 112, nb ? '#ffffff' : '#5b2a20', K.o(4, '', K.encre)) + K.ro(0, 0, 112, 'none', K.o(13, '', K.encre)) + K.ro(0, 0, 112, 'none', K.o(6, '', nb ? '#ffffff' : '#e3b04b')) + suite(18, i => { const a = vers([0, 0], i * 20 + 6, 105), b = vers([0, 0], i * 20 + 6, 119); return D(`M${a.map(n1).join(' ')}L${b.map(n1).join(' ')}`, 5, K.encre); }).join(''));
+  s += D('M0 0L-78 -70M0 0L78 -70', 5, nb ? '#bbb' : '#a8743a') + Fr(0, 0, 11, K.c('laiton'));
+  // Le hamster court vers la droite.
+  s += D('M-44 74L-66 88M34 76L58 84', 13, K.encre) + D('M-44 74L-66 88M34 76L58 84', 6, '#f4b8a4', '#ffffff') + F('M-70 40C-76 -6 -36 -26 0 -24C16 -44 64 -42 76 -8C92 0 92 22 78 28C74 62 40 84 0 84C-40 84 -66 70 -70 40Z', P) + (nb ? '' : K.p('M-30 80C-10 50 40 50 66 44C54 70 30 82 0 82C-12 82 -22 82 -30 80Z', V, RIEN)) + D('M-20 80L-34 98M10 82L24 100', 13, K.encre) + D('M-20 80L-34 98M10 82L24 100', 6, '#f4b8a4', '#ffffff');
+  s += Fr(28, -34, 15, P) + Fr(28, -34, 7, '#f4b8a4', '#eeeeee', 2.6) + K.ro(58, -2, 7, K.encre, RIEN) + K.ro(60.5, -4.6, 2.4, '#fff', RIEN) + F('M84 4Q94 4 92 12Q86 16 80 11Z', '#e2796f', '#cccccc', 2.8) + D('M80 18Q72 26 64 20', 3.2) + D('M70 14l-22 -4M70 19l-22 4', 2.2, '#7b4a28', '#888888') + (nb ? '' : K.ro(48, 16, 8, '#f4937f', 'stroke="none" opacity=".6"')) + Fv(-66, 34, 8, 7, V, '#ffffff', 3);
+  return s; }

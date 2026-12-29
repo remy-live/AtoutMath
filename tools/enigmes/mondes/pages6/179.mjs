@@ -6,7 +6,7 @@ const DECORS = [{ H: [[3, 2, 1], [2, 0, 1], [1, 1, 0]], L: ['OSA', 'TNR', 'ELM']
 const EXEMPLE = [[2, 1], [1, 0]], plan = (d) => { const S = parVues(photos(d.H)); exige(S.length === 1, S.length + ' empilements possibles'); return S[0]; }, lettres = (d, v) => plan(d).flatMap((l, r) => l.flatMap((h, x) => h === v ? [d.L[r][x]] : []));
 export default { nom: 'Les trois photographes', reponse: 'OUISTITI', dur: 3, maths: ['reconstituer un assemblage de cubes à partir de trois vues'], mecanisme: 'trois photos, un plan de hauteurs', monde: 'un plateau de cinéma jaune, un grand clap et trois singes photographes', source: '6e, chapitre 18',
   police: 'overpass', polices: ['alfa-slab-one'], C: { encre: '#231f2b', jaune: '#f9c94a', jaune2: '#f3b62e', noir: '#2b2735', corail: '#e8503f', creme: '#fff8e4', teal: '#2f9c93', poil: '#c9803f', corr: '#0f5bb5' }, NB: { jaune: '#ffffff', jaune2: '#ffffff', noir: '#ffffff', corail: '#111111', creme: '#ffffff', teal: '#ffffff', poil: '#ffffff' },
-  consigne: 'Chaque décor a trois photos. Écris sur son plan la hauteur de chaque tour, en cubes. Puis écris les lettres des tours de 3 cubes (plans A, B, C), et celles des tours de 2 cubes, dans l’ordre où on lit un texte.', pouce: 'Où la photo de face et la photo de côté montrent-elles, toutes les deux, 3 cubes ?',
+  consigne: 'Chaque décor a trois photos. Écris sur son plan la hauteur de chaque tour, en cubes ; commence par la tour de 3. Puis écris les lettres des tours de 3 cubes (plans A, B, C), et celles des tours de 2 cubes, dans l’ordre où on lit un texte.', pouce: 'Où la photo de face et la photo de côté montrent-elles, toutes les deux, 3 cubes ?',
   verifier: () => { exige(parVues(photos(EXEMPLE), 2).length === 1, 'exemple'); return [3, 2].flatMap(v => DECORS.flatMap(d => lettres(d, v))).join(''); },
   feuille(K) { const E = K.encre, nb = K.nb, c = K.c, n1 = K.n1, G = 'alfa-slab-one', { A, F, Fr, Fv, Fq, T, D, O, C, oeil } = crayon(K, 4), RD = c('corail');
     // Le studio jaune, ses faisceaux ; le grand clap et son titre.
@@ -14,7 +14,7 @@ export default { nom: 'Les trois photographes', reponse: 'OUISTITI', dur: 3, mat
     s += A('M-40 -40H1090V186H-40Z', c('noir')) + D('M-40 186H1090', 5) + K.r(-40, -40, 1130, 82, '#ffffff', 0, RIEN) + K.suite(11, i => K.p(`M${-60 + i * 110} 42L${-6 + i * 110} -40H${52 + i * 110}L${-2 + i * 110} 42Z`, nb ? '#555555' : E, RIEN)).join('') + D('M-40 42H1090', 5);
     s += K.t(66, 118, 'Les trois photographes', 63, { F: G, a: 'start', f: nb ? '#111' : c('creme') });
     s += K.ro(934, 98, 40, c('jaune'), K.o(4)) + K.t(934, 101, K.n, 38, { w: 800 }) + signes(K, 902, 160, 32, (p) => Fq(-11, -11, 22, 22, p ? c('jaune') : c('noir'), 3, p ? '#111111' : '#ffffff', 3).replace(E, nb ? '#111' : '#f9c94a'));
-    s += K.consigne(66, 200, 918, 172, { z: 34, w: 700, lh: 1.22, v: 'center' });
+    s += K.consigne(66, 190, 918, 196, { z: 33, w: 700, lh: 1.15, v: 'center' });
     s += exemple(66, 386);
     // ── Trois décors : leurs photos, leur plan. ──
     s += DECORS.map((d, i) => decor(d, 66 + i * 311, 758, i)).join('');
@@ -50,4 +50,4 @@ export default { nom: 'Les trois photographes', reponse: 'OUISTITI', dur: 3, mat
       g += F(doux([[-34, -52], [34, -52], [34, -12], [-34, -12]], 7), nb ? '#fff' : '#3c3647', '#ffffff', 4) + F('M-22 -52V-60H-4V-52Z', nb ? '#fff' : '#3c3647', '#ffffff', 3.4) + Fr(6, -32, 15, '#cfe9ee', '#dcdcdc', 4) + Fr(6, -32, 7, '#4f8f9f', '#ffffff', 3) + Fr(26, -44, 3.6, RD, '#ffffff', 2) + Fr(-36, -30, 10, V, '#ffffff', 3.6) + Fr(38, -30, 10, V, '#ffffff', 3.6);
       return K.g(x, y, g, k, 0, m ? -k : k); }
   },
-  etapes: ['Une rangée qui ne monte qu’à 1 ne porte que des 1. Là où la photo de face et celle de côté montrent 3 cubes, il y a une tour de 3 : O en A, U en B, I en C.', 'Le reste vient tout seul. En A : 3, 2, 1, puis 2, 0, 1, puis 1, 1, 0. En B : 1, 0, 1, puis 2, 3, 0, puis 0, 1, 0. En C : 0, 1, 2, puis 2, 0, 3, puis 0, 1, 0.', 'Tours de 2 : S, T, puis I, puis T, I. Pour la photo, les singes ne disent pas « cheese », mais OUISTITI !'] };
+  etapes: ['Une rangée qui ne monte qu’à 1 ne porte que des tours de 1. Là où la photo de face et celle de côté montrent 3 cubes, il y a une tour de 3 : O en A, U en B, I en C.', 'Le reste vient tout seul. En A : 3, 2, 1, puis 2, 0, 1, puis 1, 1, 0. En B : 1, 0, 1, puis 2, 3, 0, puis 0, 1, 0. En C : 0, 1, 2, puis 2, 0, 3, puis 0, 1, 0.', 'Tours de 2 : S, T, puis I, puis T, I. Pour la photo, les singes ne disent pas « cheese », mais OUISTITI !'] };

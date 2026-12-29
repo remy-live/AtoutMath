@@ -34,7 +34,7 @@ export default { nom: 'Fraction ou virgule ?', reponse: 'GIVRE', dur: 1, maths: 
     s += K.t(800, 243, K.n, 56, { F: G, f: nb ? '#111' : '#ffffff' }) + K.points(766, 291, { pas: 34, signe: (x, y, p) => K.ro(x, y + (x === 800 ? -4 : 0), 10, p ? (nb ? '#111' : c('rouge')) : '#fff', K.o(3.4)) });
     s += K.cases(1318, { cote: 116, jeu: 68, z: 86, dessin: (x, y, k) => K.r(x - 8, y - 8, k + 16, k + 16, nb ? '#fff' : c('bleu'), 18, K.o(4)) + K.r(x, y, k, k, '#fff', 11, K.o(4)) });
     return s + K.pied({ z: 19, w: 600 }); },
-  etapes: [`Une fraction est une division. ${FR(1, 2)} = 1 : 2 = 0,5 (G) ; ${FR(3, 2)} = 3 : 2 = 1,5 (I) ; ${FR(3, 4)} = 3 : 4 = 0,75 (V) ; ${FR(1, 4)} = 1 : 4 = 0,25 (R) ; ${FR(5, 2)} = 5 : 2 = 2,5 (E).`, `Les cibles 3,4 et 1,2 attendent les étourdis : la barre de fraction n’est pas une virgule.`, `Le morse balaie, balaie… sa moustache est couverte de GIVRE.`] };
+  etapes: [`Une fraction est le résultat d’une division. ${FR(1, 2)} = 1 : 2 = 0,5 (G) ; ${FR(3, 2)} = 3 : 2 = 1,5 (I) ; ${FR(3, 4)} = 3 : 4 = 0,75 (V) ; ${FR(1, 4)} = 1 : 4 = 0,25 (R) ; ${FR(5, 2)} = 5 : 2 = 2,5 (E).`, `Les cibles 3,4 et 1,2 attendent les étourdis : la barre de fraction n’est pas une virgule.`, `Le morse balaie, balaie… sa moustache est couverte de GIVRE.`] };
 /** Le morse balayeur, de face ; le bas de ses brosses en (0, 0), haut de 330. Sa moustache est faite de deux balais. */
 function morse(K, X, Y) { const nb = K.nb, c = K.c, { F, Fr, Fv, D, C } = crayon(K, 4), P = c('morse'), P2 = nb ? '#ffffff' : '#d9a184', R = nb ? '#ffffff' : '#dc3a2e', J = c('jaune');
   // Le corps, les nageoires sur les hanches.

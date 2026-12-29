@@ -8,7 +8,7 @@ const CART = [['laal|baa', 'V'], ['aada', 'R'], ['abacbcb|cabbab', 'L'], ['bclbb
 const total = (S) => [...S].reduce((s, q) => s + (VAUT[q] || 0), 0), nombre = (n) => ecrit(n).replace(/\u202f/g, ' ');
 export default { nom: 'Les comptes du pharaon', reponse: 'LIEVRE', dur: 2, maths: ['numération égyptienne ; ranger des nombres'], mecanisme: 'lire des hiéroglyphes et les ranger', monde: 'la paroi peinte d’un tombeau égyptien, une momie et sa lampe à huile', source: '6e, chapitre 1',
   police: 'overpass', polices: ['caesar-dressing', 'rubik', 'josefin-sans'], C: { encre: '#2b1a12', paroi: '#ecbd66', lapis: '#1f4e8c', turq: '#2fa7a0', brique: '#b5442c', creme: '#fff4d9', corr: '#a3164e' }, NB: { paroi: '#ffffff', lapis: '#ffffff', turq: '#dddddd', brique: '#ffffff', creme: '#ffffff' },
-  consigne: 'Additionne les signes. Range les six nombres du plus petit au plus grand, et écris leurs lettres.', pouce: 'Compte d’abord les signes qui valent le plus. Treize petits bâtons ne font pas un lotus !',
+  consigne: 'Additionne les signes. Range les six nombres du plus petit au plus grand, et écris leurs lettres.', pouce: 'Compte d’abord les signes qui valent le plus. Treize petits signes ne font pas un lotus !',
   verifier: () => { const L = CART.map(([s, l]) => [total(s), l]).sort((a, b) => a[0] - b[0]); if (new Set(L.map(x => x[0])).size !== 6) throw new Error('deux nombres égaux'); return L.map(x => x[1]).join(''); },
   feuille(K) { const E = K.encre, nb = K.nb, c = K.c, { A, F, Fr, Fv, Fq, T, D, C } = crayon(K, 3.8), V = 'caesar-dressing';
     // La paroi, dorée autour de la lampe, brune dans les coins ; quelques éclats dans l'enduit.

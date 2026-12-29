@@ -9936,3 +9936,32 @@ Le programme prouvait qu'une seule réponse convenait, mais avec SA règle (« a
 
 Six lots d'énigmes en cours, et Rémy signale un détail du tiroir. Le harnais déclare périmé tout verdict dont un fichier a bougé, donc la correction attendait une heure pour rien.
 **Ce qui a marché :** une copie de travail à part (`git worktree add --detach <dossier> HEAD`, un lien vers `node_modules`), la correction et le rituel dedans, le harnais dedans, le commit dedans ; puis, dans le dépôt, `git merge --ff-only <commit>` et le push. Le verdict porte exactement sur ce qui est livré, et personne n'est interrompu. **À outiller** si cela revient : une commande qui monte la copie, y porte les fichiers nommés, lance le harnais et rend le commit.
+
+## « --seulement 3 pages » efface la liste des 80 — 29 décembre
+
+- *Ce que je voulais faire* : essayer une retouche du convertisseur ODT sur trois pages d'un livre déjà converti.
+- *Ce qui a coûté* : l'essai récrit `X.pdf.pages.json` avec trois pages ; il faut refaire les quatre-vingts (3 min) avant de recomposer le livre, et l'on ne s'en aperçoit qu'au document trop court.
+- *Combien de fois* : ||
+- *Ce qui manque* : `capter.mjs` devrait FUSIONNER les pages refaites dans la liste existante quand le livre est lancé avec `--seulement`.
+
+## Un tiers du poids d'un dessin ne sert à rien — 29 décembre
+
+- *Ce que je voulais faire* : rendre les livres en ODT rapides à ouvrir.
+- *Ce qui a coûté* : une heure de mesures au hasard avant de compter ce que la page CONTIENT (389 dégradés définis, 74 employés ; une couverture de 23 Mo à cause des motifs de ses vignettes).
+- *Combien de fois* : |
+- *Ce qui manque* : un « de quoi est faite cette page ? » qui compte les éléments, les définitions inutiles et le temps de LibreOffice, avant toute retouche.
+
+## Un mot malheureux par chapitre, trouvé un par un par les lecteurs — 29 décembre
+
+- *Ce que je voulais faire* : dix énigmes par chapitre, dont aucune rangée de lettres ne fasse rire une classe pour de mauvaises raisons.
+- *Ce qui a coûté* : un aller-retour dessinateur, lecteur, dessinateur à presque chaque chapitre de sixième et de quatrième, et des pages déjà envoyées où une rangée se lit mal (énigme 37 des nouveaux voyages).
+- *Combien de fois* : |||||||
+- *Ce qui la remplace* : `node tools/enigmes/mondes/oreille.mjs --quatrieme`, seize secondes pour cent vingt pages, et `faire.mjs` le dit à chaque page (« ♪ à l'oreille »).
+
+## Un livre converti « presque pareil » à qui il manque un fond — 29 décembre
+
+- *Ce que je voulais faire* : envoyer vingt livres en ODT après en avoir regardé quelques pages.
+- *Ce qui a coûté* : rien n'aurait prévenu que la bibliothèque du tome 2 sortait sur fond blanc, ni que ses grenouilles perdaient leur lune, celle-ci seulement dans le livre ENTIER : la page seule, ou un extrait de huit pages, était juste.
+- *Combien de fois* : |||
+- *Ce qui la remplace* : `tools/tmp/pageParPage.cjs` compare chaque page à l'original et montre les sept pires. À ranger dans `tools/` : il a trouvé en une minute ce que l'œil avait laissé passer.
+

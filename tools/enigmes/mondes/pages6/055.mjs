@@ -36,7 +36,7 @@ export default { nom: 'Le ruban à couper', reponse: 'BATON', dur: 2, maths: ['d
     const XL = suite(5, i => [106 + i * 174, 1390]);
     s += XL.map(([x], i) => K.t(x + 71, 1364, `${RUBANS[i][0]} m`, 40, { w: 800, f: CL })).join('') + casesA(K, XL.map(([x, y]) => [x + 20, y]), { cote: 102, z: 80, dessin: (x, y, k) => K.r(x, y, k, k, '#fff', 14, K.o(4)) });
     return s + K.pied({ z: 21, w: 700, f: CL }); },
-  etapes: ['Cinq coups de ciseaux font six morceaux ! 7,2 : 6 = 1,2 (B).', '9 : 4 = 2,25 (A). L’unité qui reste devient 10 dixièmes, puis les 2 dixièmes qui restent deviennent 20 centièmes.', '2,4 : 8 = 0,3 (T). 7,5 : 5 = 1,5 (N).', '6,3 : 6 = 1,05 (O). Dans 3 dixièmes, il y a 0 fois 6 : on écrit le zéro.', 'La cheffe peut enfin lancer son BATON.'] };
+  etapes: ['Cinq coups de ciseaux font six morceaux ! 7,2 : 6 = 1,2 (B).', '9 : 4 = 2,25 (A). L’unité qui reste devient 10 dixièmes, puis les 2 dixièmes qui restent deviennent 20 centièmes.', '2,4 : 8 = 0,3 (T). 6,3 : 6 = 1,05 (O) : dans 3 dixièmes, il y a 0 fois 6, on écrit le zéro.', '7,5 : 5 = 1,5 (N).', 'La cheffe peut enfin lancer son BATON.'] };
 /** Des ciseaux ouverts, pointe en bas, l'axe en (0, 0) ; 150 de haut. */
 function ciseaux(K) { const g = K.nb ? '#fff' : '#dfe8f5', R = K.nb ? '#ccc' : K.c('rouge'), o = K.o(6); return K.p('M-6 0L-26 74L10 6Z', g, o) + K.p('M6 0L26 74L-10 6Z', g, o) + K.p('M-4 6L26 -34M4 6L-26 -34', 'none', K.o(20)) + K.p('M-4 6L26 -34M4 6L-26 -34', 'none', K.o(9, '', R)) + [-1, 1].map(s => K.ov(s * 34, -54, 22, 27, 'none', K.o(22)) + K.ov(s * 34, -54, 22, 27, 'none', K.o(11, '', R))).join('') + K.ro(0, 2, 5, K.encre, RIEN); }
 /** Un petit nœud, large de 50. */

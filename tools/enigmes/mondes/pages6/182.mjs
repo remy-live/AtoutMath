@@ -2,8 +2,8 @@
 // Les pièges : une graduation comptée pour 1 (23 au lieu de 35, 42 au lieu de 50) ou pour 10 (30 au lieu de 15 ou de 25, 20 au lieu de 10) ; ces quatre nombres-là sont tricotés sur les pulls en trop.
 // Unicité : verifier() relit la HAUTEUR DESSINÉE de chaque barre et exige un seul pull de ce nombre. Les erreurs mêlées n'écrivent aucun autre mot (essayées au dictionnaire).
 import { RIEN, crayon, etoile, exige, oeil, pastille, semis, seul, signes, suite, titre, unique } from '../outils-6-19.mjs';
-const X0 = 172, Y0 = 872, U = 7.4, VENTES = [35, 15, 50, 25, 45, 10], haut = (v) => Y0 - v * U, XB = (i) => X0 + 18 + i * 95;
-const PULLS = [[50, 'N'], [23, 'O'], [10, 'E'], [35, 'C'], [42, 'U'], [30, 'A'], [45, 'R'], [15, 'I'], [20, 'L'], [25, 'T']];
+const X0 = 172, Y0 = 872, U = 7.4, VENTES = [35, 15, 50, 25, 45, 10], haut = (v) => Y0 - v * U, XB = (i) => X0 + 16 + i * 92;
+const PULLS = [[50, 'N'], [23, 'O'], [10, 'E'], [42, 'U'], [35, 'C'], [30, 'A'], [45, 'R'], [15, 'I'], [20, 'L'], [25, 'T']];
 /** Ce qu'on lit : la graduation que touche le haut de la barre. L'axe porte un trait tous les 5. */
 const lu = (v) => { const g = (Y0 - haut(v)) / (5 * U); exige(Math.abs(g - Math.round(g)) < 1e-6, 'une barre entre deux graduations'); return Math.round(g) * 5; };
 const lettre = (v) => seul(PULLS, p => p[0] === lu(v), 'le pull')[1];
@@ -30,13 +30,13 @@ export default { nom: 'La foire aux pulls', reponse: 'CINTRE', dur: 1, maths: ['
     s += VENTES.map((v, i) => { const x = XB(i), y = haut(v), w = 70, m = K.motif('maille', 14, 20, `<path d="M0 0L7 8L14 0V7L7 15L0 7Z" fill="${nb ? '#ffffff' : '#a88bdc'}"/>`); return K.r(x, y, w, Y0 - y, nb ? '#cfcfcf' : '#7a57b8', 0, RIEN) + K.r(x, y, w, Y0 - y, m, 0, RIEN) + K.p(`M${x} ${Y0}V${y}H${x + w}V${Y0}`, 'none', K.o(4.6)) + K.g(x + w / 2, Y0 + 36, this.marque(K, i)) + K.corr(K.r(x + w / 2 - 30, y - 46, 60, 42, '#fff', 9, K.o(3.4, '', K.ROUGE)) + K.t(x + w / 2, y - 23, v, 36, { w: 700, f: K.ROUGE })); }).join('');
     s += K.p(`M${X0} ${Y0}V${h60 - 28}m-10 14l10 -14l10 14`, 'none', K.o(5)) + K.p(`M${X0} ${Y0}H742`, 'none', K.o(6)) + K.t(120, Y0 + 38, 'stand', 36, { w: 600 });
     // ── Le yéti. ──
-    s += C(K.p('M700 960Q880 916 1090 944V1000H700Z', '#dcebf7', RIEN)) + K.g(888, 942, yeti(K, P));
+    s += C(K.p('M700 960Q880 916 1090 944V1000H700Z', '#dcebf7', RIEN)) + K.g(892, 942, yeti(K, P), .97);
     // ── La neige, l'étendage et ses dix pulls. ──
     s += A('M-40 952Q240 934 525 952T1090 944V1640H-40Z', c('neige'), '#ffffff') + D('M-40 952Q240 934 525 952T1090 944', 4);
     s += [974, 1146].map((y, r) => D(`M-30 ${y - 6}Q525 ${y + 14} 1080 ${y - 6}`, 4.4) + suite(5, j => { const i = r * 5 + j, [n, l] = PULLS[i], x = 156 + j * 184.5, bon = VENTES.some(v => lettre(v) === l); return K.g(x, y + 4 + 6 * Math.sin((x / 1050) * Math.PI), pull(K, P, i, n, l, tons) + (bon ? K.corr(K.ro(0, 130, 32, 'none', K.o(8, '', nb ? '#555' : K.ROUGE))) : '')); }).join('')).join('');
     s += K.cases(1376, { cote: 108, jeu: 42, z: 82, marque: 30, dessin: (x, y, k) => K.r(x, y, k, k, '#fff', 16, K.o(5)) });
     return s + K.pied({ z: 21, w: 600 }); },
-  etapes: ['De 0 à 20, il y a quatre intervalles : 20 : 4 = 5. Une graduation vaut 5 pulls, pas 1 !', 'Stand 1 : 20 + 3 × 5 = 35, C. Stand 2 : 3 × 5 = 15, I. Stand 3 : 40 + 2 × 5 = 50, N.', 'Stand 4 : 20 + 5 = 25, T. Stand 5 : 40 + 5 = 45, R. Stand 6 : 2 × 5 = 10, E.', 'Un pull aussi moche se garde bien au chaud, au fond de l’armoire, sur un CINTRE.'] };
+  etapes: ['De 0 à 20, il y a quatre intervalles, et 20 : 4 = 5. Une graduation vaut 5 pulls, pas 1 !', 'Stand 1 : 20 + 3 × 5 = 35, C. Stand 2 : 3 × 5 = 15, I. Stand 3 : 40 + 2 × 5 = 50, N.', 'Stand 4 : 20 + 5 = 25, T. Stand 5 : 40 + 5 = 45, R. Stand 6 : 2 × 5 = 10, E.', 'Un pull aussi moche se garde bien au chaud, au fond de l’armoire, sur un CINTRE.'] };
 /** La difficulté : un flocon, blanc ou plein. */
 const flocon = (K, plein) => K.ro(0, 0, 18, plein ? (K.nb ? '#111' : '#d93a3f') : '#fff', K.o(3.4)) + K.p('M0 -10V10M-8.7 -5L8.7 5M-8.7 5L8.7 -5', 'none', K.o(3, '', plein ? '#fff' : K.encre));
 /** Un pull pendu à son fil : (0, 0) au milieu de l'encolure. Le nombre est tricoté sur le ventre, la lettre pend à l'étiquette. */

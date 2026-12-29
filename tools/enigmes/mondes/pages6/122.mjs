@@ -37,7 +37,7 @@ export default { nom: 'Les dragons du temps', reponse: 'LUEUR', dur: 1, maths: [
     // ── La salle : le public, de dos. ──
     s += Fq(-40, 1364, 1130, 20, c('or')) + Fq(-40, 1384, 1130, 240, nb ? '#fff' : '#5a0f1a') + public_(K) + Fq(-40, 1494, 1130, 140, nb ? '#fff' : '#2d1220');
     return s + K.pied({ z: 20, w: 500, f: nb ? '#111' : '#ffe39a' }); },
-  etapes: [`Mets tout en minutes. Dragon 1 : ${FR(1, 2)} h = 0,5 h = 30 min, mais 0,30 h font 18 min : L. Dragon 2 : ${FR(3, 4)} h = 0,75 h = 45 min, et non 75 min : U.`, `Dragon 3 : ${FR(1, 4)} h = 0,25 h = 15 min, mais 0,15 h font 9 min : E. Dragon 4 : 1,5 h = 1 h 30 min = 90 min, et non 1 h 50 min : U.`, `Dragon 5 : ${FR(1, 10)} h = 0,1 h = 6 min, et non 10 min : R.`, 'Sans une LUEUR, pas d’ombres !'] };
+  etapes: [`Mets tout en minutes. Dragon 1 : ${FR(1, 2)} h = 0,5 h = 30 min, mais 0,30 h fait 18 min : L. Dragon 2 : ${FR(3, 4)} h = 0,75 h = 45 min, et non 75 min : U.`, `Dragon 3 : ${FR(1, 4)} h = 0,25 h = 15 min, mais 0,15 h fait 9 min : E. Dragon 4 : 1,5 h = 1 h 30 min = 90 min, et non 1 h 50 min : U.`, `Dragon 5 : ${FR(1, 10)} h = 0,1 h = 6 min, et non 10 min : R.`, 'Sans une LUEUR, pas d’ombres !'] };
 /** Un sablier : la difficulté. */
 function sablier(K, p) { const nb = K.nb, o = nb ? '#111' : '#f0b543'; return K.p('M-13 -22H13C13 -6 3 -4 3 0S13 6 13 22H-13C-13 6 -3 4 -3 0S-13 -6 -13 -22Z', p ? o : 'none', K.o(3.4, '', o)) + K.p('M-18 -24H18M-18 24H18', 'none', K.o(5, '', o)); }
 /** Ce qui est écrit dans une écaille, centré en (x, y). */

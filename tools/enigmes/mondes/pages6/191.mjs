@@ -23,19 +23,19 @@ export default { nom: 'Le motif suivant', reponse: 'BERET', dur: 1, maths: ['tro
   police: 'jost', polices: ['abril-fatface'], C: { encre: '#1d1418', fond: '#ffe9a6', blanc: '#fffdf6', rouge: '#f2503b', soleil: '#ffc62e', menthe: '#69cfb0', rose: '#ff9fbd', ciel: '#7cc4ee', lilas: '#cdb6ee', corr: '#7a1fd0' }, NB: { fond: '#ffffff', blanc: '#ffffff', rouge: '#ffffff', soleil: '#ffffff', menthe: '#ffffff', rose: '#ffffff', ciel: '#ffffff', lilas: '#ffffff' },
   consigne: 'Sur chaque ligne, les pois suivent un motif. Quelle carapace est l’étape 4 ? Écris sa lettre.', pouce: 'Qu’est-ce qui a été ajouté entre l’étape 2 et l’étape 3 ? Est-ce la même chose qu’avant ?',
   verifier: () => REGLES.map((f, i) => seul(CHOIX[i], ([, q]) => clef(q) === clef(f(4)), 'ligne ' + (i + 1))[0]).join(''),
-  feuille(K) { const nb = K.nb, c = K.c, E = K.encre, P = crayon(K, 4), A = 'abril-fatface', Y = (i) => 558 + i * 166, XE = [178, 324, 470], XC = [628, 768, 908];
+  feuille(K) { const nb = K.nb, c = K.c, E = K.encre, P = crayon(K, 4), A = 'abril-fatface', Y = (i) => 558 + i * 166, XE = [178, 324, 470], XC = [624, 763, 902];
     let s = K.fond(c('fond')) + (nb ? '' : K.fond(K.trame('pois', '#ffd772', { pas: 46, r: 8, a: 45 })));
     // Le titre du magazine, et la vedette qui passe devant.
     s += K.t(68, 114, 'Le motif', 104, { F: A, a: 'start', f: nb ? '#fff' : c('rouge'), halo: nb ? '#111' : '#fffdf6', he: nb ? 8 : 14 }) + K.t(68, 208, 'suivant', 104, { F: A, a: 'start', f: nb ? '#fff' : c('rouge'), halo: nb ? '#111' : '#fffdf6', he: nb ? 8 : 14 });
-    s += K.consigne(68, 272, 640, 156, { z: 42, w: 600, lh: 1.2, v: 'center' }) + vedette(K, P, 856, 270);
+    s += K.consigne(68, 272, 640, 156, { z: 42, w: 600, lh: 1.2, v: 'center' }) + vedette(K, P, 856, 246);
     // Le podium : un long tapis blanc, la colonne des cintres à droite.
     s += K.r(-40, 452, 1130, 854, nb ? '#fff' : c('blanc'), 0, K.o(5)) + (nb ? K.li(556, 452, 556, 1306, 4) : K.r(556, 454, 530, 850, '#ffe1e6', 0, RIEN)) + suite(4, i => K.p(`M-40 ${Y(i) + 82}H1090`, 'none', K.o(3))).join('');
     REGLES.forEach((f, i) => { const y = Y(i), F = c(FOND[i]);
       s += XE.map((x, j) => coccinelle(K, P, x, y + 6, F, f(j + 1), RAYON[i], i)).join('');
       s += pastille(K, 86, y - 40, i + 1, 27, 40, { f: E, ft: '#ffffff' });
-      s += CHOIX[i].map(([l, q], j) => cintre(K, P, XC[j], y + 6, F, q, RAYON[i]) + pastille(K, XC[j] + 54, y + 60, l, 27, 36) + (clef(q) === clef(f(4)) ? K.corr(K.ro(XC[j] + 54, y + 60, 31, 'none', K.o(6, '', K.ROUGE))) : '')).join(''); });
+      s += CHOIX[i].map(([l, q], j) => cintre(K, P, XC[j], y - 4, F, q, RAYON[i]) + pastille(K, XC[j] + 59, y + 54, l, 26, 36) + (clef(q) === clef(f(4)) ? K.corr(K.ro(XC[j] + 59, y + 54, 30, 'none', K.o(6, '', K.ROUGE))) : '')).join(''); });
     // Les étiquettes des colonnes, au bord du tapis.
-    const et = (x, t, w) => K.r(x - w / 2, 428, w, 48, E, 24, K.o(4)) + K.t(x, 453, t, 36, { w: 700, f: '#ffffff' }); s += XE.map((x, i) => et(x, 'étape ' + (i + 1), 138)).join('') + et(698, 'étape 4 ?', 176);
+    const et = (x, t, w) => K.r(x - w / 2, 428, w, 48, E, 24, K.o(4)) + K.t(x, 453, t, 36, { w: 700, f: '#ffffff' }); s += XE.map((x, i) => et(x, 'étape ' + (i + 1), 138)).join('') + et(765, 'étape 4 ?', 412);
     // Les cases ; le numéro du magazine et son prix en coccinelles.
     s += K.cases(1358, { cote: 104, jeu: 28, z: 78, dessin: (x, y, k, i) => K.r(x, y, k, k, '#ffffff', 6, K.o(5)) + pastille(K, x + 4, y + 2, i + 1, 24, 36, { f: E, ft: '#ffffff' }) });
     s += K.t(66, 1412, 'n° ' + K.n, 42, { F: A, a: 'start' }) + signes(K, 896, 1412, 36, p => K.ro(0, 3, 15, p ? nb ? '#111' : c('rouge') : '#fff', K.o(3.6)) + K.p('M-9 -10A9 9 0 0 1 9 -10Z', E, K.o(2)) + K.li(0, -11, 0, 17, 3, p && nb ? 'style="stroke:#fff"' : ''));
@@ -50,7 +50,7 @@ function coccinelle(K, P, x, y, f, q, r, k) { const nb = K.nb, E = K.encre, T = 
   s += [() => P.F('M0 -68L-18 -78V-58ZM0 -68L18 -78V-58Z', K.c('soleil'), '#fff', 3), () => K.r(-20, -72, 17, 11, E, 4, RIEN) + K.r(3, -72, 17, 11, E, 4, RIEN) + K.li(-6, -68, 6, -68, 3), () => suite(5, i => P.Fr(15 + 7 * Math.cos(i * 1.2566), -72 + 7 * Math.sin(i * 1.2566), 5, K.c('rose'), '#fff', 2.4)).join('') + P.Fr(15, -72, 4, K.c('soleil'), '#fff', 2), () => P.F('M-15 -66V-82L-7 -75L0 -85L7 -75L15 -82V-66Z', K.c('soleil'), '#fff', 3), () => P.F('M-27 -58Q0 -68 27 -58V-48Q0 -58 -27 -48Z', K.c('rouge'), '#ddd', 3)][k]();
   return K.g(x, y, s); }
 /** Une carapace sur son cintre. */
-function cintre(K, P, x, y, f, q, r) { return K.g(x, y, K.p('M0 -60V-66C0 -70 8 -70 8 -76C8 -83 -5 -84 -7 -77', 'none', K.o(4.4)) + K.g(0, 0, K.ro(0, 0, 62, f, K.o(4.8)) + K.p('M0 62V52', 'none', K.o(4)) + pois(K, q, r), .92)); }
+function cintre(K, P, x, y, f, q, r) { return K.g(x, y, K.p('M0 -53V-59C0 -63 8 -63 8 -68C8 -75 -5 -76 -7 -69', 'none', K.o(4.4)) + K.g(0, 0, K.ro(0, 0, 62, f, K.o(4.8)) + K.p('M0 62V52', 'none', K.o(4)) + pois(K, q, r), .87)); }
 /** La vedette de la couverture : debout, une main sur la hanche, des lunettes et un foulard (pas de chapeau, qui soufflerait le mot). */
 function vedette(K, P, x, y) { const nb = K.nb, E = K.encre, c = K.c, V = c('lilas'); let s = '';
   // Les jambes, les bottines.

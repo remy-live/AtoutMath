@@ -34,7 +34,7 @@ export default { nom: 'Le chiffre dans la foule', reponse: 'CRAMPE', dur: 1, mat
     const L = FICHES.map((_, i) => [(i % 2 ? 535 : 58) + 344, 1062 + (i >> 1) * 143 + 11]);
     s += pigeon(K, 980, 1022);
     return s + C(K.grain(.08, '#1d2340')) + casesA(K, L, { cote: 104, z: 80, F: 'rubik', rx: 8 }) + K.pied({ z: 21, w: 600, f: nb ? '#111' : '#ffffff' }); },
-  etapes: ['Je coupe chaque dossard en deux tranches : à gauche les mille, à droite les unités simples. Dans chaque tranche : centaines, dizaines, unités.', '1 : 572 384, C. 2 : 237 485, R. 3 : 843 257, A. 4 : 547 328, M. 5 : 245 387, P. 6 : 782 543, E.', 'Au rang voisin (7 dizaines, 354 278), c’est le mauvais coureur. Aïe, une CRAMPE !'] };
+  etapes: ['Je coupe chaque dossard en deux tranches : à gauche les mille, à droite les unités simples. Dans chaque tranche : centaines, dizaines, unités.', '1 : 572 384, C. 2 : 237 485, R. 3 : 843 257, A. 4 : 547 328, M. 5 : 245 387, P. 6 : 782 543, E.', 'Dans 354 278, 7 est le chiffre des dizaines, pas celui des dizaines de mille : mauvaise tranche ! Aïe, une CRAMPE !'] };
 /** Un coureur vu d'en haut, le dossard au milieu en (0, 6) ; la casquette et sa lettre au-dessus. g : quelle jambe est devant. */
 function coureur(K, [num, lettre, peau, cap, maillot, mine], g) { const nb = K.nb, E = K.encre, { F, Fr, Fv, Fq, T, D, C, A } = crayon(K, 3.8), P = (d) => T(d, 20, peau, '#ffffff', 3.6), k = g ? 1 : -1; let s = C(K.ov(26, 112, 78, 24, '#1d2340', 'stroke="none" opacity=".16"'));
   // Les jambes : l'une vers nous, sa semelle ; l'autre derrière.

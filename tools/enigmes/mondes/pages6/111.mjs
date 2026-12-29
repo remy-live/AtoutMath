@@ -25,8 +25,8 @@ export default { nom: 'Les morceaux qui bougent', reponse: 'JUPON', dur: 1, math
     // ── Le titre, et le foulard coupé en quatre, les ciseaux dedans. ──
     s += enseigne(K, 66, 104, 'Les morceaux', 100, { F: T, a: 'start', f: c('creme'), bord: '#b03a45', be: 14, ombre: '#8a2c3a', nb: '#111' }) + enseigne(K, 106, 200, 'qui bougent', 100, { F: T, a: 'start', f: c('creme'), bord: '#b03a45', be: 14, ombre: '#8a2c3a', nb: '#111' });
     // Le foulard est dessiné à la MÊME échelle que les créations : plus grand, il n'aurait la même aire qu'aucune d'elles.
-    const u = 54, F0 = [768, 176];
-    s += P.S(K.r(F0[0] - 52, F0[1] - 88, 226, 254, '#8a2c3a', 16, `${RIEN} opacity=".3"`)) + K.r(F0[0] - 59, F0[1] - 97, 226, 254, nb ? '#fff' : c('creme'), 16, K.o(4.4)) + K.t(F0[0] + 54, F0[1] - 52, 'le foulard', 40, { w: 700 });
+    const u = 49, F0 = [773, 182];
+    s += P.S(K.r(F0[0] - 52, F0[1] - 88, 226, 254, '#8a2c3a', 16, `${RIEN} opacity=".3"`)) + K.r(F0[0] - 59, F0[1] - 97, 226, 254, nb ? '#fff' : c('creme'), 16, K.o(4.4)) + K.t(F0[0] + 49, F0[1] - 52, 'le foulard', 40, { w: 700 });
     s += K.g(F0[0], F0[1], FOULARD.map(m => piece(m, u)).join(''));
     s += K.g(F0[0] + 168, F0[1] + 68, ciseaux(K, P), .82, -104);
     // ── La consigne, sur le tissu. ──
@@ -35,13 +35,13 @@ export default { nom: 'Les morceaux qui bougent', reponse: 'JUPON', dur: 1, math
     s += CREATIONS.map(([l, nom, M], i) => { const x = 66 + (i % 3) * 309, y = 446 + ((i / 3) | 0) * 262, w = 300, h = 250, S = M.map(sommets).flat(), L = Math.max(...S.map(p => p[0])), H = Math.max(...S.map(p => p[1])), X = x + (w - L * u) / 2 + (L > 4 ? 0 : 22), Y = y + (h - H * u) / 2 + (L > 4 ? 30 : L > 3 ? 20 : 0), bon = mesure(M) === 4;
       return P.S(K.r(x + 6, y + 8, w, h, '#8a2c3a', 18, `${RIEN} opacity=".25"`)) + K.r(x, y, w, h, nb ? '#fff' : c('creme'), 18, K.o(4)) + P.S(K.r(x + 9, y + 9, w - 18, h - 18, 'none', 12, K.o(2.6, 'stroke-dasharray="11 9"', '#f29a95')))
         + K.g(X, Y, M.map(m => piece(m, u)).join('')) + K.ro(x + 44, y + 44, 33, nb ? '#fff' : c('menthe'), K.o(4)) + K.t(x + 44, y + 46, l, 48, { w: 700 }) + K.corr(bon ? K.ro(x + 44, y + 44, 37, 'none', K.o(9, '', K.ROUGE)) : '') + K.corr(K.t(x + 46, y + h - 34, String(mesure(M)).replace('.', ','), 38, { w: 700, f: bon ? K.ROUGE : nb ? '#777' : '#8c7a80' })); }).join('');
-    s += K.corr(K.t(F0[0] + 54, F0[1] + 134, '4 carrés', 36, { w: 700, f: K.ROUGE }));
+    s += K.corr(K.t(F0[0] + 49, F0[1] + 134, '4 carrés', 36, { w: 700, f: K.ROUGE }));
     // ── La couturière se penche au coin de la table. ──
     s += K.g(868, 1330, herissonne(K, P));
     s += P.F('M-40 1494H1090V1640H-40Z', '#e8a868', '#ffffff', 4.4) + P.S(K.p(suite(56, i => `M${-30 + i * 20} 1494v${i % 5 ? 9 : 16}`).join(''), 'none', K.o(2.4, 'opacity=".6"')));
     s += [0, 1, 2].map(i => epingle(K, P, 80 + i * 40, 1282, i < K.dur ? (nb ? '#111' : '#b03a45') : '#ffffff')).join('');
     return s + K.cases(1348, { x: 380, cote: 108, jeu: 18, z: 82, dessin: (x, y, k) => P.S(K.r(x + 5, y + 7, k, k, '#8a2c3a', 16, `${RIEN} opacity=".35"`)) + K.r(x, y, k, k, '#ffffff', 16, K.o(4.6)) + K.p(`M${x + 12} ${y + 24}V${y + 12}H${x + 24}M${x + k - 24} ${y + 12}H${x + k - 12}V${y + 24}`, 'none', K.o(2.6, '', nb ? '#999' : '#f29a95')) }) + K.pied({ z: 20, w: 600 }); },
-  etapes: ['Je compte tout en carrés : un rectangle vaut 2 carrés, et deux triangles valent 1 carré. Le foulard : 2 + 1 + 1 = 4 carrés.', 'Même aire : le bateau J, le papillon U, la longue bande P, la fusée O et le chat N. Aucun morceau perdu, aucun ajouté : l’aire ne change pas.', 'La maison I vaut 5 carrés, la botte S 4,5, le canard A 3,5 et le bonbon T 3.', 'Avec un foulard, on peut donc coudre un JUPON.'] };
+  etapes: ['Je compte tout en carrés : un rectangle vaut 2 carrés, et deux triangles valent 1 carré. Le foulard : 2 + 1 + 1 = 4 carrés.', 'Même aire : le bateau J, le papillon U, la longue bande P, la fusée O et le chat N. On peut recouper un morceau : si rien n’est perdu ni ajouté, l’aire ne change pas.', 'La maison I vaut 5 carrés, la botte S 4,5, le canard A 3,5 et le trapèze T 3.', 'Avec un foulard, on peut donc coudre un JUPON.'] };
 /** Une épingle à tête ronde, plantée de biais. */
 function epingle(K, P, x, y, f) { return K.p(`M${x} ${y}L${x + 14} ${y + 44}`, 'none', K.o(4.4)) + K.ro(x, y, 13, f, K.o(3.8)); }
 /** De grands ciseaux ouverts, la pointe vers la droite. */

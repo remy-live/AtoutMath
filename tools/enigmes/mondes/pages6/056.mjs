@@ -16,7 +16,7 @@ const juste = (p) => p[2] === ':', valeur = (p) => juste(p) && p[3] === p[4], no
 export default { nom: 'Partager ou ranger ?', reponse: 'BAUME', dur: 2, maths: ['les deux sens de la division'], mecanisme: 'trier des histoires, chasser deux intrus', monde: 'la boutique d’un crapaud apothicaire, ses pots de faïence bleue sur un mur de terre cuite', source: '6e, chapitre 6',
   police: 'patrick-hand', polices: ['almendra'], C: { encre: '#1b2450', mur: '#ee9468', mur2: '#f4ab84', faience: '#fdfcf4', bleu: '#2a5cc0', bois: '#7a4128', bois2: '#99583a', crapaud: '#8aa644', creme: '#fff0d2', corr: '#c2185b' },
   NB: { mur: '#ffffff', mur2: '#eeeeee', faience: '#ffffff', bleu: '#d6d6d6', bois: '#ffffff', bois2: '#eeeeee', crapaud: '#cfcfcf', creme: '#ffffff' },
-  consigne: '24 : 6 = 4. Range les pots sur les étagères, ligne par ligne : écris leurs lettres. Laisse les deux pots où l’on calcule autre chose.',
+  consigne: 'Cherche-t-on la valeur d’une part ou le nombre de parts ? Écris la lettre du pot dans le bon casier du bas, ligne par ligne. Deux pots sont en trop.',
   pouce: 'Dis la réponse en entier : « 4 … ». Quel mot viens-tu d’ajouter ?',
   verifier: () => { if (euclide(24, 6).q !== 4 || euclide(24, 6).r) throw new Error('24 : 6'); POTS.forEach(p => { const N = p[1].match(/\d+/g).map(Number).sort((a, b) => a - b); if (N.join() !== '6,24') throw new Error('les nombres de ' + p[1]); }); const J = POTS.slice(1); if (J.filter(p => !juste(p)).length !== 2 || !valeur(POTS[0])) throw new Error('deux intrus, et un exemple à gauche'); return [...J.filter(valeur), ...J.filter(nombre)].map(p => p[0]).join(''); },
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, AL = 'almendra', { F, Fr, Fv, Fq, C, D } = crayon(K, 4), B = c('bleu');
@@ -30,15 +30,15 @@ export default { nom: 'Partager ou ranger ?', reponse: 'BAUME', dur: 2, maths: [
     s += K.points(880, 112, { pas: 38, signe: (x, y, p) => fiole(K, x, y, p) });
     // La question que l'apothicaire se pose à chaque pot : elle est dans la page, pas seulement dans le coup de pouce.
     s += F('M420 242H966Q984 242 984 260V290Q984 308 966 308H420Q402 308 402 292L352 300L402 272V260Q402 242 420 242Z', '#ffffff') + K.t(693, 276, '4 quoi ? La même chose que les 24 ?', 40);
-    s += K.consigne(404, 312, 582, 186, { z: 42, lh: 1.03, v: 'center' });
+    s += K.consigne(404, 305, 582, 186, { z: 42, lh: 1.03, v: 'center' });
     // ── Les huit pots, sur deux étagères ; le premier est l'exemple. ──
     const X = (i) => 180.7 + (i % 4) * 229.5, YP = [500, 822], HP = 300;
     s += YP.map(y => C(K.r(-40, y + HP + 16, 1130, 18, '#c9693f', 0, RIEN)) + Fq(-40, y + HP, 1130, 20, c('bois2'), 0)).join('');
     POTS.forEach((p, i) => { const x = X(i), y = YP[i >> 2]; s += K.g(x, y, pot(K, i ? null : nb ? '#eeeeee' : '#ffe9b0'));
       s += i ? K.ro(x, y + 28, 33, '#ffffff', K.o(4)) + K.t(x, y + 29, p[0], 46) : K.r(x - 74, y - 2, 148, 56, '#ffffff', 10, K.o(3.6)) + K.t(x, y + 26, 'exemple', 38);
-      s += K.txt(x - 101, y + (i ? 82 : 78), 202, i ? 206 : 170, p[1], { z: 37, lh: 1.05, a: 'center', v: 'center' }) + (i ? '' : K.t(x, y + 266, '4 noix', 44, { f: nb ? '#111' : '#b3261e' }));
+      s += K.txt(x - 101, y + (i ? 82 : 78), 202, i ? 206 : 170, p[1], { z: 37, lh: 1.05, a: 'center', v: 'center' }) + (i ? '' : K.t(x, y + 266, '24 : 6 = 4 noix', 37, { f: nb ? '#111' : '#b3261e' }));
       if (i) s += K.corr(juste(p) ? K.r(x - 112, y + 72, 224, 226, 'none', 12, K.o(8, valeur(p) ? '' : 'stroke-dasharray="4 16"', K.ROUGE)) : K.p(`M${x - 84} ${y + 110}L${x + 84} ${y + 274}M${x + 84} ${y + 110}L${x - 84} ${y + 274}`, 'none', K.o(8, 'opacity=".7"', nb ? '#777' : K.ROUGE))); });
-    // ── Les deux étagères : l'exemple y est déjà, les cases attendent les autres. ──
+    // ── Les deux casiers du bas : l'exemple y est déjà, les cases attendent les autres. La consigne les nomme : les pots sont DÉJÀ sur des étagères. ──
     s += Fq(-40, 1168, 1130, 460, nb ? '#fff' : c('bois'), 0) + C(K.r(-40, 1168, 1130, 12, c('bois2'), 0, RIEN));
     const bocal = (x, y, k, f) => K.p(`M${x + 32} ${y - 14}h${k - 64}v14h${64 - k}z`, B, K.o(3.4)) + K.r(x, y, k, k, f, 16, K.o(4)), L = [];
     s += [[60, 540, 'la valeur d’une part'], [618, 372, 'le nombre de parts']].map(([x, w, t], k) => { const n = k ? 2 : 4, d = (w - n * 120 - (n - 1) * 10) / 2; suite(n, i => { if (k || i) L.push([x + d + i * 130, 1296]); }); return Fq(x, 1196, w, 246, nb ? '#fff' : c('creme'), 10) + K.t(x + w / 2, 1236, t, 46) + Fq(x - 8, 1442, w + 16, 20, c('bois2'), 4) + (k ? '' : bocal(x + d, 1296, 120, nb ? '#eeeeee' : '#ffe9b0') + K.t(x + d + 60, 1357, '4 noix', 40, { f: nb ? '#111' : '#b3261e' })); }).join('');

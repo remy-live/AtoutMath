@@ -1,0 +1,30 @@
+// LES OUTILS DU CHAPITRE 16 DU LIVRE DE QUATRIÈME, « Pyramides et cônes » (pages 151 à 160) : le cône et le cylindre en perspective (les génératrices sont de vraies tangentes à l'ellipse de la base), les volumes en nombres entiers, et le contrôle d'un patron : se plie-t-il pour de bon ?
+// Un volume est un entier ou un multiple entier de π : jamais 150,796. La page dessine et la preuve calcule à partir des mêmes nombres. Le décor et les personnages restent dans chaque page.
+import { n1, suite } from './kit.mjs'; import { exige } from './outils-7-13.mjs';
+export { alea, angle, boucle, boules, caillou, casesA, centre, cerne, chemin, code, courbe, crayon, dehors, deTrois, dist, dit, doux, droit, egal, etoile, exige, lum, mele, melange, mesure, mil, n1, ombre, oval, part, pastille, rect, RIEN, rond, semis, seul, signes, suite, titre, vers } from './outils-7-13.mjs';
+export { aretes, cav, compte, cote, debout, pave, poly, pyramide, regulier, solide, vues } from './outils-5-14.mjs';
+export { PI, enPi, pi } from './outils-5-13.mjs'; export { FR, frac } from './maths.mjs';
+
+/** L'aire de la base × la hauteur : 3, en entiers ; refuse ce qui ne tombe pas juste. Pour un cône : tiers(r * r, h), et le résultat est un nombre de π. */
+export const tiers = (B, h) => { exige(B > 0 && h > 0 && B * h % 3 === 0, `(${B} × ${h}) : 3 n'est pas un entier`); return B * h / 3; };
+/** Une seule liste de lettres écrit le bon mot : toutes les autres combinaisons d'erreurs (choix[i] : les lettres possibles à la case i, la bonne en premier) sont rendues, à passer au dictionnaire. */
+export const fautes = (choix) => choix.reduce((R, c) => R.flatMap(s => c.map(l => s + l)), ['']).slice(1);
+
+const tourne = ([x, y], a) => { const t = a * Math.PI / 180; return [x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t)]; };
+/** Un cône en perspective. O : le centre de la base ; rx, ry : les demi-axes de l'ellipse ; h : la hauteur dessinée ; o.a : sa rotation sur la page (0 : la pointe en haut ; 180 : en bas) ; o.voit : la base est tournée vers nous (un cornet, un entonnoir), donc entière en trait plein ;
+ *  o.f, o.fb : le côté, la base ; o.e, o.ec : les traits. Rend { svg, S : le sommet, O, g : les deux points de tangence, au(t) : le point du bord de la base à l'angle t, d : le contour, dedans(svg) : le contenu glissé sous les traits }. */
+export const cone = (K, O, rx, ry, h, o = {}) => { const a = o.a || 0, P = (p) => { const q = tourne(p, a); return [O[0] + q[0], O[1] + q[1]]; }, k = ry / h, tx = rx * Math.sqrt(1 - k * k), ty = -ry * k; exige(ry < h, 'le sommet sort de la base'); const S = P([0, -h]), G = P([-tx, ty]), D = P([tx, ty]), e = o.e || 4, M = (p) => p.map(n1).join(' '), arc = (A, B, g, s) => `A${n1(rx)} ${n1(ry)} ${a} ${g} ${s} ${M(B)}`, avant = `M${M(G)}${arc(G, D, 1, 0)}`, arriere = `M${M(G)}${arc(G, D, 0, 1)}`, d = `M${M(S)}L${M(G)}${arc(G, D, 1, 0)}Z`, base = `M${M(P([-rx, 0]))}${arc(0, P([rx, 0]), 0, 1)}${arc(0, P([-rx, 0]), 0, 1)}Z`;
+  const svg = K.p(d, o.f || '#ffffff', 'stroke="none"') + (o.voit ? K.p(base, o.fb || '#ffffff', 'stroke="none"') : '') + (o.dedans || '') + (o.voit ? K.p(base, 'none', K.o(e, '', o.t)) : K.p(arriere, 'none', K.o(o.ec || e * .75, `stroke-dasharray="${o.tirets || '3 10'}"`, o.t)) + K.p(avant, 'none', K.o(e, '', o.t))) + K.p(`M${M(G)}L${M(S)}L${M(D)}`, 'none', K.o(e, '', o.t));
+  return { svg, S, O, g: [G, D], d, base, au: (t) => P([rx * Math.cos(t * Math.PI / 180), ry * Math.sin(t * Math.PI / 180)]), axe: (k2) => P([0, -h * k2]) }; };
+/** Un cylindre debout. O : le centre de la base du bas. Rend { svg, d, haut : le centre du haut }. */
+export const cylindre = (K, O, rx, ry, h, o = {}) => { const [x, y] = O, e = o.e || 4, d = `M${n1(x - rx)} ${n1(y - h)}V${n1(y)}A${n1(rx)} ${n1(ry)} 0 0 0 ${n1(x + rx)} ${n1(y)}V${n1(y - h)}Z`; return { d, haut: [x, y - h], svg: K.p(d, o.f || '#ffffff', 'stroke="none"') + (o.dedans || '') + K.ov(x, y - h, rx, ry, o.fb || '#ffffff', 'stroke="none"') + K.p(`M${n1(x - rx)} ${n1(y)}A${n1(rx)} ${n1(ry)} 0 0 1 ${n1(x + rx)} ${n1(y)}`, 'none', K.o(o.ec || e * .75, `stroke-dasharray="${o.tirets || '3 10'}"`, o.t)) + K.p(d.replace('Z', ''), 'none', K.o(e, '', o.t)) + K.ov(x, y - h, rx, ry, 'none', K.o(e, '', o.t)) }; };
+/** Les génératrices touchent l'ellipse sans la couper : à vérifier sur les points rendus par cone(). */
+export const tangente = (S, G, O, rx, ry) => { const n = [(G[0] - O[0]) / rx ** 2, (G[1] - O[1]) / ry ** 2], u = [S[0] - G[0], S[1] - G[1]]; return Math.abs(n[0] * u[0] + n[1] * u[1]) / (Math.hypot(...n) * Math.hypot(...u)) < 1e-6; };
+
+// ─── Les patrons ───
+const L = (A, B) => Math.hypot(A[0] - B[0], A[1] - B[1]), pres = (a, b, e = 1e-6) => Math.abs(a - b) < e * Math.max(1, Math.abs(a));
+/** Un patron de pyramide régulière : { base : le polygone, T : [[p, q, s], …] les triangles, s leur pointe }. Rend { ferme, pourquoi }. Il se referme si la base est régulière, s'il y a un triangle par côté, si chaque triangle a le côté de la base pour base et si les arêtes qui se recollent sont égales et assez longues pour se rejoindre AU-DESSUS du centre. */
+export const refermePyramide = ({ base, T }) => { const n = base.length, c = L(base[0], base[1]), O = [0, 1].map(i => base.reduce((s, p) => s + p[i], 0) / n), R = L(base[0], O); if (!base.every((p, i) => pres(L(p, base[(i + 1) % n]), c) && pres(L(p, O), R))) return { ferme: false, pourquoi: 'la base n\'est pas régulière' };
+  if (T.length !== n) return { ferme: false, pourquoi: `${T.length} triangles pour ${n} côtés` }; const l = L(T[0][0], T[0][2]); if (!T.every(([p, q, s]) => pres(L(p, q), c) && pres(L(p, s), l) && pres(L(q, s), l))) return { ferme: false, pourquoi: 'des arêtes ne se recollent pas' }; if (l <= R * 1.02) return { ferme: false, pourquoi: 'les pointes ne se rejoignent pas' }; return { ferme: true, h: Math.sqrt(l * l - R * R) }; };
+/** Un patron de cône : un secteur de rayon R et d'angle a (en degrés), un disque de rayon r. L'arc du secteur fait exactement le tour du disque. */
+export const refermeCone = ({ R, a, r }) => a > 0 && a < 360 && pres(R * a / 360, r);

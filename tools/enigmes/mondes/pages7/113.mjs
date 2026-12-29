@@ -1,0 +1,47 @@
+// LES CHATAMARANS — cinq voiles rectangles, et dix égalités : une seule est vraie pour chaque voile. Trois voiles s'appellent ABC, deux MNP : c'est la PLACE de l'angle droit qui dit quel côté est l'hypoténuse.
+// Les pièges : oublier les carrés (NP = MN + MP), élever la somme au carré, prendre l'égalité d'un angle droit placé ailleurs. Une bonne égalité est écrite en soustraction : un petit côté s'obtient ainsi.
+// Unicité : verifier() mesure les côtés SUR LE DESSIN, remplace dans les dix égalités écrites, et exige qu'une seule soit vraie pour chaque voile. Toutes les suites d'égalités du même triangle ont été passées au dictionnaire : aucun autre mot.
+import { RIEN, alea, carres, cerne, chemin, code, crayon, dist, droit, exige, mil, ombre, pastille, seul, signes, titre } from '../outils-7-12.mjs';
+// Une voile : [nom, sommets], le premier sommet porte l'angle droit ; ils sont donnés dans le repère du bateau (le mât est l'axe x = 0), puis penchés avec lui. m : le bateau est retourné (sans retourner les lettres).
+const V = [
+  { x: 156, y: 634, a: -7, S: { B: [16, -104], A: [16, -290], C: [160, -104] }, d: 'B', ch: 0 },
+  { x: 486, y: 640, a: 9, S: { A: [16, -290], C: [166, -290], B: [16, -104] }, d: 'A', ch: 1 },
+  { x: 884, y: 634, a: 6, m: 1, S: { N: [16, -290], M: [16, -92], P: [0, 0] }, d: 'P', ch: 2 },
+  { x: 264, y: 962, a: 8, S: { C: [16, -104], B: [16, -272], A: [216, -104] }, d: 'C', ch: 3 },
+  { x: 780, y: 962, a: -9, m: 1, S: { M: [16, -290], P: [16, -104], N: [168, -290] }, d: 'M', ch: 4 }];
+// La voile 3 a son mât pour hypoténuse : son angle droit est au large, posé par le calcul (les côtés font 3 pour 4).
+{ const S = V[2].S, h = S.M[1] - S.N[1], a = h * .6, b = h * .8, X = a * b / h; S.P = [16 + X, S.N[1] + a * a / h]; }
+const EG = [['AC = AB + BC', 'U'], ['MN² = MP² + NP²', 'I'], ['BC² = AB² + AC²', 'S'], ['MP² = MN² + NP²', 'T'], ['BC² = AB² − AC²', 'E'], ['NP² = MN² + MP²', 'R'], ['BC² = (AB + AC)²', 'L'], ['AC² = AB² + BC²', 'O'], ['NP = MN + MP', 'A'], ['BC = AB² + AC²', 'N']];
+const place = (v, [x, y]) => { const t = v.a * Math.PI / 180, X = v.m ? -x : x; return [v.x + X * Math.cos(t) - y * Math.sin(t), v.y + X * Math.sin(t) + y * Math.cos(t)]; };
+const sommets = (v) => Object.fromEntries(Object.entries(v.S).map(([n, p]) => [n, place(v, p)]));
+/** Une égalité écrite, avec les longueurs du dessin : les deux membres, à un millième près. */
+const vraie = (e, P) => { const L = (e.match(/[A-Z]{2}/g) || []); if (!L.every(([a, b]) => P[a] && P[b])) return false; const f = (s) => Function(`return ${s.replace(/([A-Z])([A-Z])/g, (t, a, b) => `(${dist(P[a], P[b])})`).replace(/²/g, '**2').replace(/−/g, '-')}`)(); const [g, d] = e.split('=').map(f), m = Math.max(...L.map(([a, b]) => dist(P[a], P[b]))); return Math.abs(g - d) < (e.includes('²') ? m * m : m) * .001; };
+export default { nom: 'Les chatamarans', reponse: 'OSIER', dur: 1, maths: ['écrire l’égalité de Pythagore qui va avec un triangle rectangle'], mecanisme: 'chaque triangle a son égalité', monde: 'une régate de chats qui détestent l’eau, cinq catamarans penchés sur une mer turquoise', source: '4e, chapitre 12',
+  police: 'overpass', polices: ['bagel-fat-one'], C: { encre: '#13294b', ciel: '#fff0c9', soleil: '#ffd24d', mer: '#2fc4c0', mer2: '#149aa6', mer3: '#0f6f8c', creme: '#fffaf0', rouge: '#dd3a2a', jaune: '#ffc83d', gilet: '#ff8a2a', corr: '#d3123f' }, NB: { ciel: '#ffffff', soleil: '#ffffff', mer: '#ffffff', mer2: '#ffffff', mer3: '#ffffff', creme: '#ffffff', rouge: '#d0d0d0', jaune: '#ffffff', gilet: '#cccccc' },
+  consigne: 'Pour chaque voile, une seule égalité est vraie. Trouve-la d’après la place de l’angle droit et écris sa lettre.', pouce: 'Quel côté est en face de l’angle droit ? Son carré est la somme des deux autres.',
+  verifier: () => V.map((v, i) => { const P = sommets(v), [a, b] = Object.keys(P).filter(n => n !== v.d); exige(droit(P[a], P[v.d], P[b]) && Math.abs(dist(P[a], P[v.d]) - dist(P[b], P[v.d])) > 25, 'la voile ' + (i + 1)); return seul(EG, ([e]) => vraie(e, P), 'voile ' + (i + 1))[1]; }).join(''),
+  feuille(K) { const nb = K.nb, c = K.c, E = K.encre, BF = 'bagel-fat-one', { F, Fr, Fv, Fq, C, D, oeil } = crayon(K, 4.6);
+    let s = K.fond(c('ciel')) + C(K.ro(905, 170, 120, c('soleil'), RIEN) + K.ro(905, 170, 165, c('soleil'), `${RIEN} opacity=".3"`));
+    s += titre(K, 66, 98, 'Les chatamarans', 80, { F: BF, a: 'start', f: c('rouge'), bord: c('creme'), be: 15, ombre: E, dx: 5, dy: 7 });
+    s += K.consigne(66, 148, 770, 150, { z: 42, w: 700, lh: 1.16 });
+    s += Fr(906, 172, 46, c('creme'), '#ffffff', 5) + K.t(906, 176, K.n, 46, { w: 800 }) + signes(K, 858, 258, 48, (p) => K.p('M-18 0C-6 -14 8 -12 14 0L22 -10V10L14 0C8 12 -6 14 -18 0Z', p ? (nb ? '#111' : c('rouge')) : nb ? '#fff' : c('creme'), K.o(3.8)));
+    // ── La mer, vague après vague, et la flotte entre les vagues. ──
+    s += vague(606, 34, 0, c('mer')) + V.slice(0, 3).map(bateau).join('') + vague(676, 34, 30, c('mer2')) + V.slice(3).map((v, i) => bateau(v, i + 3)).join('') + vague(972, 34, 12, c('mer3')) + poisson(974, 800);
+    s += V.map((v) => { const Y = Object.values(v.S).filter(p => p[0] === 16).map(p => p[1]); return Object.entries(v.S).map(([m, [x, y]]) => K.t(...place(v, x !== 16 ? [x + 28, y] : y === Math.min(...Y) ? [x + 20, y - 27] : [x + 18, y + 30]), m, 42, { w: 800, f: E, halo: nb ? '#ffffff' : v.y < 800 ? c('ciel') : x === 16 && y === Math.min(...Y) ? c('mer') : c('mer2'), he: 8 })).join(''); }).join('');
+    // ── Le tableau des égalités. ──
+    s += F('M50 1030Q50 1012 70 1012H980Q1000 1012 1000 1030V1336Q1000 1354 980 1354H70Q50 1354 50 1336Z', c('creme'), '#ffffff', 5) + EG.map(([e, l], i) => { const x = 74 + (i % 2) * 464, y = 1048 + Math.floor(i / 2) * 67; const g = V.findIndex(v => vraie(e, sommets(v))); return (g >= 0 ? cerne(K, `M${x - 6} ${y - 31}H${x + 440}V${y + 31}H${x - 6}Z`, 6) : '') + pastille(K, x + 34, y, l, 28, { f: c('jaune'), z: 42, w: 800, dy: 4 }) + K.t(x + 80, y + 4, carres(e, 42), 42, { a: 'start', w: 700 }) + (g >= 0 ? K.corr(pastille(K, x + 432, y, g + 1, 24, { f: K.ROUGE, t: '#ffffff', z: 36, w: 800, dy: 3 })) : ''); }).join('');
+    s += K.cases(1384, { cote: 100, jeu: 64, x: 551, z: 78, rx: 14, dessin: (x, y, q, i) => K.r(x, y, q, q, '#fff', 14, K.o(5)) + pastille(K, x - 24, y + 50, i + 1, 27, { f: c('rouge'), t: '#ffffff', z: 40, w: 800, dy: 3 }) });
+    return s + K.pied({ w: 600, z: 20, f: nb ? '#111' : c('creme') });
+    function vague(y, h, dx, f) { let d = `M-60 ${y + h}`; for (let x = -60 - dx; x < 1100; x += 110) d += `Q${x + 55} ${y - h * .5} ${x + 110} ${y + h}`; return F(d.replace(/^M-60 [\d.]+/, `M${-60 - dx} ${y + h}`) + `V1640H${-60 - dx}Z`, f, '#ffffff', 5); }
+    /** Un catamaran : deux flotteurs, un pont, le mât, la voile ; et son chat, qui regrette. */
+    function bateau(v, i) { const P = sommets(v), q = Object.keys(P), T = q.map(n => P[n]), [a, b] = q.filter(n => n !== v.d), k = v.m ? -1 : 1; let g = '';
+      g += F('M-138 -34C-140 0 -120 22 -92 22S-44 0 -46 -34ZM46 -34C44 0 64 22 92 22S140 0 138 -34Z', c('rouge')) + F('M-142 -46H142V-26H-142Z', c('creme')) + F('M-6 -330H6V-46H-6Z', '#c98b4e', '#ffffff') + Fr(0, -334, 9, c('jaune')) + K.g(-88 , -46, chat(v.ch, k));
+      let t = K.g(v.x, v.y, g, 1, v.a, v.m ? -1 : 1).replace('rotate(', 'rotate('); const f = ['#ffffff', '#ffe08a', '#ffc7b8', '#ffffff', '#bfe9ff'][i];
+      return t + ombre(K, chemin(T), 7, 8, .16) + K.p(chemin(T), nb ? '#fff' : f, K.o(6)) + code(K, P[a], P[v.d], P[b], 27, { e: 5 }) + pastille(K, ...[0, 1].map(k => i === 2 ? P.P[k] * .345 + P.N[k] * .3 + P.M[k] * .355 : (T[0][k] + T[1][k] + T[2][k]) / 3), i + 1, i === 2 ? 23 : 29, { f: c('rouge'), t: '#ffffff', z: i === 2 ? 36 : 42, w: 800, dy: 3 }); }
+    /** Le chat en gilet de sauvetage, assis, agrippé au pont. */
+    function chat(n, k) { const f = ['#f3a14c', '#cfd3de', '#fff3de', '#e0b48a', '#b9a4d6'][n]; let g = F('M-30 0C-34 -34 -22 -48 0 -48S34 -34 30 0Z', c('gilet'), '#dddddd') + D('M0 -46V0', 4) + F('M-34 -66L-36 -100L-16 -86Q0 -92 16 -86L36 -100L34 -66C38 -44 20 -34 0 -34S-38 -44 -34 -66Z', f);
+      g += [() => oeil(-14, -64, 11, 0, 1) + oeil(14, -64, 11, 0, 1), () => D('M-22 -68l12 6l-12 6M22 -68l-12 6l12 6', 4.4), () => oeil(-14, -64, 11, -1, .4) + oeil(14, -64, 11, -1, .4), () => D('M-23 -66H-7M7 -66H23', 5), () => oeil(-14, -64, 12, 1, 1) + oeil(14, -64, 12, 1, 1)][n]();
+      g += K.p('M-5 -52H5L0 -46Z', E, RIEN) + D(n === 3 ? 'M-9 -40h18' : 'M-10 -39q5 -5 10 0t10 0', 3.6) + D('M-28 -54l-16 -3M-28 -48l-15 4M28 -54l16 -3M28 -48l15 4', 2.6) + [-1, 1].map(q => Fv(q * 22, -2, 12, 9, f)).join(''); return g; }
+    /** Un poisson volant, tout content : lui, il aime l'eau. */
+    function poisson(x, y) { const J = c('jaune'), O = c('gilet'); return K.g(x, y, F('M34 0L72 -30Q62 0 72 30Z', O, '#cccccc') + F('M-8 -26Q16 -66 44 -52Q34 -30 26 -18Z', O, '#cccccc') + F('M-58 2C-46 -34 20 -44 44 0C20 42 -44 38 -58 2Z', J) + D('M6 -28Q18 0 6 27M22 -20Q32 0 22 19', 4) + F('M-10 8Q8 8 14 26Q-6 28 -10 8Z', O, '#cccccc', 4) + oeil(-30, -8, 11, -.6, .4) + D('M-52 12Q-42 22 -30 16', 4), 1, 24); } },
+  etapes: ['L’hypoténuse est en face de l’angle droit. Voile 1, angle droit en B : AC² = AB² + BC² (O). Voile 2, angle droit en A : BC² = AB² + AC² (S). Voile 3, angle droit en P : MN² = MP² + NP² (I).', 'Voile 4, angle droit en C : AB² = AC² + BC², qui s’écrit aussi BC² = AB² − AC² (E). Voile 5, angle droit en M : NP² = MN² + MP² (R). Le mot est OSIER.'] };

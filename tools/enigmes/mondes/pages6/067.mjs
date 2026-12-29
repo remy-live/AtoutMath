@@ -32,7 +32,7 @@ export default { nom: 'L’auberge de l’Entre-deux', reponse: 'EDREDON', dur: 
     s += cas + C(K.p('M-40 1440Q200 1424 520 1436T1090 1430V1640H-40Z', '#ffffff', RIEN)) + (nb ? D('M-40 1440Q200 1424 520 1436T1090 1430', 3) : '');
     s += K.pied({ z: 20, w: 700, f: E });
     return s; },
-  etapes: [`Combien d’unités dans ${FR(17, 5)} ? Dans ${FR(15, 5)}, il y en a 3, et il reste ${FR(2, 5)} : entre 3 et 4, lettre E.`, `De même : ${FR(5, 6)} entre 0 et 1, E ; ${FR(9, 5)} entre 1 et 2, D ; ${FR(7, 3)} entre 2 et 3, R ; ${FR(9, 2)} entre 4 et 5, D ; ${FR(21, 4)} entre 5 et 6, O ; ${FR(20, 3)} entre 6 et 7, N.`, `${FR(15, 2)} et ${FR(26, 3)} dépassent 7 : la vache et le sanglier dorment dehors, sans EDREDON.`] };
+  etapes: [`Combien d’unités dans ${FR(17, 5)} ? Dans ${FR(15, 5)}, il y en a 3, et il reste ${FR(2, 5)} : entre 3 et 4, lettre E.`, `De même : ${FR(5, 6)} entre 0 et 1, E ; ${FR(9, 5)} entre 1 et 2, D ; ${FR(7, 3)} entre 2 et 3, R ; ${FR(9, 2)} entre 4 et 5, D ; ${FR(21, 4)} entre 5 et 6, O ; ${FR(20, 3)} entre 6 et 7, N.`, `${FR(15, 2)} et ${FR(26, 3)} dépassent 7 : la vache et le sanglier dorment dehors, sans ÉDREDON.`] };
 /** Le bonnet de nuit, posé sur une tête centrée en (0, -112). */
 function bonnet(K, f, i) { const { F, Fr, D } = crayon(K, 3.6), g = i % 2 ? -1 : 1, d = 'M-38 12C-34 -22 -6 -46 26 -42C58 -38 74 -8 78 34C66 10 52 -6 36 12Q0 -4 -38 12Z'; return K.g(0, -160, F(d, f, f) + K.dans('bn' + i, `<path d="${d}"/>`, [-22, 0, 22].map(x => D(`M${x - 6} 14Q${x - 4} -14 ${x + 16} -46`, 7, '#fff6df', '#ffffff')).join('') + D('M50 -14Q62 -22 74 -20M58 6Q70 0 82 4', 7, '#fff6df', '#ffffff')) + K.p(d, 'none', K.o(3.6)) + Fr(79, 38, 9, '#ffffff'), 1, 0, g); }
 /** Un sapin de l'auberge, le pied en (0, 0). */

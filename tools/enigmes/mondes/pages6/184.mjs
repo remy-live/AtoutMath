@@ -1,19 +1,19 @@
-// MÉTÉO DES DUNES — la courbe d'une journée est la crête d'une dune, onze drapeaux y sont plantés. Chaque phrase (une heure, un maximum, « 14 °C et ça baisse ») désigne un point : on écrit la lettre de son drapeau.
+// MÉTÉO DES DUNES — la courbe d'une journée est la crête d'une dune, onze points y portent une lettre. Chaque phrase (une heure, un maximum, « 14 °C et ça baisse ») désigne un point : on écrit sa lettre.
 // Les pièges : lire 20 °C quand on demande 20 h (S) ou 14 h quand on demande 14 °C (O) ; prendre la température quand elle monte alors que la phrase dit qu'elle baisse (N, L) ; un interlignage de 2 °C.
-// Unicité : verifier() cherche parmi les treize points de la courbe DESSINÉE ceux qui satisfont la phrase, et en exige un seul, avec son drapeau. Les erreurs mêlées n'écrivent aucun mot (essayées au dictionnaire).
+// Unicité : verifier() cherche parmi les treize points de la courbe DESSINÉE ceux qui satisfont la phrase, et en exige un seul, avec sa lettre. Les erreurs mêlées n'écrivent aucun mot (essayées au dictionnaire).
 import { RIEN, boules, crayon, deux, doux, exige, n1, oeil, pastille, seul, signes, suite, titre } from '../outils-6-19.mjs';
-const T2 = [16, 14, 12, 14, 18, 22, 26, 28, 30, 26, 22, 20, 18], DRAPEAUX = [, 'R', 'M', 'N', 'A', 'B', 'L', 'O', 'E', 'U', 'D', 'S'];
+const T2 = [16, 14, 12, 14, 18, 22, 26, 28, 30, 26, 22, 20, 18], LETTRES = [, 'R', 'M', 'N', 'A', 'B', 'L', 'O', 'E', 'U', 'D', 'S'];
 const X0 = 152, PX = 67, Y0 = 816, PY = 19.8, X = (h) => X0 + h / 2 * PX, Y = (t) => Y0 - (t - 10) * PY, I = '\u00a0';
 const PHRASES = [[`Il est 10${I}h : au bain${I}!`, p => p.h === 10], ['Température maximale.', p => p.t === Math.max(...T2)], [`Il fait 14${I}°C et ça baisse.`, p => p.t === 14 && p.pente < 0], ['Température minimale.', p => p.t === Math.min(...T2)], [`Il fait 26${I}°C et ça baisse.`, p => p.t === 26 && p.pente < 0], [`Il est 20${I}h : une glace${I}!`, p => p.h === 20], [`Il fait 18${I}°C et ça monte.`, p => p.t === 18 && p.pente > 0]];
 /** Les treize points de la courbe ; la pente est celle du segment qui arrive et de celui qui repart. */
-const POINTS = T2.map((t, i) => ({ i, h: 2 * i, t, l: DRAPEAUX[i], pente: Math.sign((T2[i + 1] ?? t) - (T2[i - 1] ?? t)) })), point = ([, f]) => seul(POINTS, f, 'le point de la courbe');
+const POINTS = T2.map((t, i) => ({ i, h: 2 * i, t, l: LETTRES[i], pente: Math.sign((T2[i + 1] ?? t) - (T2[i - 1] ?? t)) })), point = ([, f]) => seul(POINTS, f, 'le point de la courbe');
 /** La crête de la dune : une courbe qui passe par les points sans jamais les dépasser (tangentes de Fritsch et Carlson) : le sommet est bien à 16 h, le creux à 4 h. */
 const crete = () => { const d = T2.slice(1).map((t, i) => t - T2[i]), m = T2.map((_, i) => i === 0 ? d[0] : i === 12 ? d[11] : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i])); return T2.map((t, i) => i ? `C${n1(X(2 * i - 2) + PX / 3)} ${n1(Y(T2[i - 1] + m[i - 1] / 3))} ${n1(X(2 * i) - PX / 3)} ${n1(Y(t - m[i] / 3))} ${n1(X(2 * i))} ${n1(Y(t))}` : `M${X(0)} ${n1(Y(t))}`).join(''); };
-export default { nom: 'Météo des dunes', reponse: 'BERMUDA', dur: 2, maths: ['lire une courbe : une heure, une température, un maximum'], mecanisme: 'une phrase, un drapeau sur la courbe', monde: 'une plage, une dune qui est une courbe, un ours polaire en vacances qui fait la météo', source: '6e, chapitre 19',
+export default { nom: 'Météo des dunes', reponse: 'BERMUDA', dur: 2, maths: ['lire une courbe : une heure, une température, un maximum'], mecanisme: 'une phrase, un point de la courbe', monde: 'une plage, une dune qui est une courbe, un ours polaire en vacances qui fait la météo', source: '6e, chapitre 19',
   police: 'quicksand', polices: ['shrikhand', 'rubik'], C: { encre: '#12315a', ciel: '#7fd6d8', dune: '#f0b45f', sable: '#fbe3ad', corail: '#ff6b57', blanc: '#ffffff', mer: '#2aa3b5', jaune: '#ffd34f', corr: '#c4127a' },
   NB: { ciel: '#ffffff', dune: '#e6e6e6', sable: '#ffffff', corail: '#c4c4c4', mer: '#ffffff', jaune: '#ffffff' },
-  consigne: 'La courbe donne la température d’une journée. Trouve le drapeau de chaque phrase, écris sa lettre.', pouce: 'Les heures sont en bas, les degrés à gauche. Entre 10 et 20, combien d’intervalles ?',
-  verifier: () => { exige(POINTS.every(p => p.t % 2 === 0), 'un point hors du quadrillage'); return PHRASES.map(p => { const q = point(p); exige(q.l, 'un point sans drapeau'); return q.l; }).join(''); },
+  consigne: 'La courbe donne la température d’une journée. Trouve le point de chaque phrase, écris sa lettre.', pouce: 'Les heures sont en bas, les degrés à gauche. Entre 10 et 20, combien d’intervalles ?',
+  verifier: () => { exige(POINTS.every(p => p.t % 2 === 0), 'un point hors du quadrillage'); return PHRASES.map(p => { const q = point(p); exige(q.l, 'un point sans lettre'); return q.l; }).join(''); },
   marque: (K, i) => K.ro(0, 0, 25, K.c('corail'), K.o(3.6)) + K.t(0, 1, i + 1, 36, { w: 700, F: 'rubik' }),
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, G = 'shrikhand', P = crayon(K, 4), { A, F, Fr, Fv, Fq, T, D, O, C } = P;
     let s = K.fond(nb ? '#fff' : K.degrade('ciel', [[0, '#58c6cf'], [.32, '#a9e5dc'], [.52, '#f3f7df']]));
@@ -32,7 +32,7 @@ export default { nom: 'Météo des dunes', reponse: 'BERMUDA', dur: 2, maths: ['
     // ── La plage, le bord de l'eau, le quai des phrases. ──
     s += (nb ? K.r(-40, Y0 + 4, 1130, 800, '#ffffff', 0, RIEN) : A(`M-40 ${Y0 + 8}H1090V1640H-40Z`, c('sable'))) + K.p(`M${X0} ${Y0}H${X(24) + 30}m-14 -10l14 10l-14 10`, 'none', K.o(5)) + suite(13, i => K.p(`M${X(2 * i)} ${Y0}v${i % 2 ? 8 : 14}`, 'none', K.o(i % 2 ? 3 : 4.4))).join('');
     s += [10, 20, 30].map(v => K.t(X0 - 20, Y(v) + 1, v, 40, { a: 'end', w: 700, F: 'rubik' })).join('') + suite(7, i => K.t(X(4 * i) - (i === 6 ? 12 : 0), Y0 + 38, `${4 * i}${I}h`, 38, { w: 700, F: 'rubik' })).join('') + K.t(X0 + 16, haut - 8, 'température, en °C', 36, { a: 'start', w: 700 });
-    // ── Les drapeaux : la hampe sur le point, la lettre en haut. ──
+    // ── Les lettres : une tige sur le point, la lettre en haut. ──
     s += POINTS.filter(p => p.l).map(p => { const x = X(p.h), y = Y(p.t); return K.p(`M${x} ${n1(y)}v-34`, 'none', K.o(5)) + K.ro(x, y, 8.5, c('corail'), K.o(3.6)) + pastille(K, x, y - 54, p.l, 24.5, { F: 'rubik', z: 44 }) + (PHRASES.some(q => point(q) === p) ? K.corr(K.ro(x, y - 54, 31, 'none', K.o(7, '', nb ? '#555' : K.ROUGE))) : ''); }).join('');
     // ── Sept phrases sur une longue serviette ; l'ours, dans sa chaise longue. ──
     const hy = 906, hl = 58; s += C(K.p(`M78 ${hy - 14}H620V${hy + 7 * hl + 22}H78Z`, '#d9b36c', 'stroke="none" opacity=".6"')) + F(`M66 ${hy - 24}H610V${hy + 7 * hl + 10}H66Z`, '#ffffff') + suite(7, i => i % 2 ? '' : A(`M68 ${hy - 6 + i * hl}H608V${hy - 6 + (i + 1) * hl}H68Z`, '#d6f1ee', '#f0f0f0', K.nb ? '' : '')).join('') + K.p(`M66 ${hy - 6}H610M66 ${hy - 6 + 7 * hl}H610`, 'none', K.o(3)) + suite(18, i => D(`M${82 + i * 30} ${hy + 7 * hl + 10}v11`, 4)).join('');

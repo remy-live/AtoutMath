@@ -45,7 +45,7 @@ export default { nom: 'Le bon morceau', reponse: 'GRUYERE', dur: 1, maths: ['pre
     s += suite(3, i => { const x = 84, y = 1366 + i * 46, p = i < K.dur; return K.ro(x, y, 18, p ? (nb ? '#111' : c('safran')) : nb ? '#fff' : '#fff6e4', K.o(3.4)) + [[-5, -5], [5, -5], [-5, 5], [5, 5]].map(([u, v]) => K.ro(x + u, y + v, 2.4, p && nb ? '#fff' : E, RIEN)).join(''); }).join('');
     s += K.cases(1366, { x: 554, cote: 102, jeu: 20, z: 80, marque: 27, dessin: (x, y, k) => K.r(x, y, k, k, '#ffffff', 10, K.o(4.6)) });
     return s + K.pied({ z: 20, w: 700, f: nb ? '#111' : '#fff6e4' }); },
-  etapes: [`Pour ${FR(3, 4)} de 24 €, une part vaut 24 : 4 = 6 €. J’en prends trois, donc 3 × 6 €.`, `Une part de chaque étiquette, de 1 à 7 : 6 €, 8 €, 4 €, 3 €, 4 €, 10 €, 5 €.`, `Je relie alors à 3 × 6, 2 × 8, 5 × 4, 3 × 3, 2 × 4, 3 × 10 et 5 × 5.`, 'Personne ne veut de 3 × 4 € ni de 2 × 3 €. Et ce pull est devenu un vrai GRUYERE.'] };
+  etapes: [`Pour ${FR(3, 4)} de 24 €, une part vaut 24 : 4 = 6 €. J’en prends trois, donc 3 × 6 €.`, `Valeur d’une part, étiquette après étiquette : 6 €, 8 €, 4 €, 3 €, 4 €, 10 €, 5 €.`, `Je relie alors à 3 × 6, 2 × 8, 5 × 4, 3 × 3, 2 × 4, 3 × 10 et 5 × 5.`, 'Personne ne veut de 3 × 4 € ni de 2 × 3 €. Et ce pull est devenu un vrai GRUYÈRE.'] };
 /** Une mite assise sur la tringle (y = 72), tournée vers la droite. q : 0 au monocle, 1 au nœud papillon. */
 function mite(K, f, q) { const nb = K.nb, E = K.encre, { F, Fr, D, oeil } = crayon(K, 3.6), g = q ? '#d9a94b' : '#8c74bd';
   let s = F('M-10 -8C-52 -44 -92 -30 -86 16C-82 52 -46 74 -14 58Z', nb ? '#ddd' : g, '#dddddd') + F('M-12 6C-36 -14 -60 -6 -58 18C-56 38 -34 48 -14 40Z', f, '#ffffff', 3) + Fr(-52, 24, 7, nb ? '#fff' : g, '#ffffff', 2.6);

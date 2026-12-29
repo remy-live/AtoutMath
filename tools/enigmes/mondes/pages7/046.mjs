@@ -1,0 +1,41 @@
+// CHACUN SON BINÔME — onze clients, trois binômes : deux clients vont ensemble si leur produit est une puissance de 10. On barre les binômes ; les cinq qui restent écrivent le mot, dans l'ordre des tables. Un binôme déjà barré sert d'exemple (2² × 5² = 100).
+// La clé : même exposant, et des nombres dont le produit est 10 ou 100 (2⁴ × 5⁴ = 10⁴ ; 20³ × 5³ = 100³). Les pièges : un même exposant sans produit rond (8³ et 5³, 6⁴ et 5⁴, 3⁵ et 2⁵), ou 2 et 5 sans le même exposant (2⁶ et 5⁵, 2⁴ et 5³).
+// Unicité : verifier() essaie toutes les paires en entiers exacts ; chacun a un partenaire, ou aucun. Les 462 façons de garder cinq lettres sur onze ont été passées au dictionnaire : aucun autre mot, quoi qu'on barre.
+import { RIEN, crayon, ecrit, ecritH, exige, signes, suite, titre, vaut } from '../outils-7-05.mjs';
+// [nombre, lettre, sorte, couleur, bouche] : ni la sorte, ni la couleur, ni la bouche ne disent qui reste.
+const TABLES = [[['2^4', 'T', 0, 0, 1], ['8^3', 'E', 2, 1, 0], ['5^3', 'G', 1, 2, 2], ['3^4', 'C', 3, 0, 2]], [['5^5', 'S', 2, 0, 0], ['2^6', 'R', 1, 1, 1], ['20^3', 'P', 3, 2, 0]], [['2^5', 'L', 1, 0, 2], ['3^5', 'O', 0, 1, 0], ['5^4', 'J', 3, 1, 1], ['6^4', 'U', 2, 2, 2]]], CLIENTS = TABLES.flat(), EXEMPLE = ['2^2', '5^2'];
+const ronde = (v) => /^10+$/.test(String(v)), amis = (c) => CLIENTS.filter(d => d !== c && ronde(vaut(c[0]) * vaut(d[0]))), seuls = () => { exige(vaut(EXEMPLE.join(' × ')) === 100n, 'l’exemple'); for (const c of CLIENTS) exige(amis(c).length < 2, c[0] + ' hésite'); const S = CLIENTS.filter(c => !amis(c).length); exige(S.length === CLIENTS.length - 6, 'il faut trois binômes'); return S; };
+export default { nom: 'Chacun son binôme', reponse: 'ECROU', dur: 2, maths: ['puissances de même exposant : calculer astucieusement un produit'], mecanisme: 'barrer les binômes, lire ceux qui restent', monde: 'un café rose bonbon à l’heure du goûter, des tasses et des gâteaux un peu nerveux', source: '4e, chapitre 5',
+  police: 'baloo-2', polices: ['pacifico'], C: { encre: '#3b1530', mur: '#ffd3d9', mur2: '#ffbfc9', vin: '#a3214f', menthe: '#a5e3d0', creme: '#fff7ec', jaune: '#ffd36b', choco: '#c98f64', nappe: '#ffffff', corr: '#c4002f' },
+  NB: { mur: '#ffffff', mur2: '#ffffff', vin: '#ffffff', menthe: '#ffffff', creme: '#ffffff', jaune: '#ffffff', choco: '#dddddd', nappe: '#ffffff' },
+  consigne: 'Deux clients font un binôme si leur produit est une puissance de 10. Barre les trois binômes, puis écris dans l’ordre les lettres qui restent.',
+  pouce: '2 × 2 × 2 × 5 × 5 × 5 : dans quel ordre multiplier pour aller vite ?',
+  verifier: () => seuls().map(c => c[1]).join(''),
+  feuille(K) { const nb = K.nb, c = K.c, E = K.encre, cr = crayon(K, 4), { F, Fr, Fq, D, C } = cr, S = seuls();
+    let s = K.fond(c('mur')) + C(suite(13, i => K.r(-30 + i * 88, -30, 44, 1400, c('mur2'), 0, `${RIEN} opacity=".55"`)).join(''));
+    // L'enseigne, la consigne, l'ardoise de l'exemple.
+    s += titre(K, 66, 112, 'Chacun son binôme', 78, { F: 'pacifico', a: 'start', f: '#fff7ec', bord: '#a3214f', be: 20, ombre: E, dx: 4, dy: 7 });
+    s += K.g(926, 96, F('M-52 -34H52V34H-52Z', c('jaune'), '#ffffff', 4) + K.t(0, 5, K.n, 54, { w: 800 }), 1, 5);
+    s += K.consigne(66, 186, 918, 156, { z: 42, w: 600, lh: 1.15 });
+    const carte = (x, v) => Fq(x - 47, 351, 94, 82, '#ffffff', 10) + ecrit(K, x, 393, v, 46, { w: 800 }) + K.p(`M${x - 38} 364L${x + 38} 420`, 'none', K.o(5, '', nb ? '#777' : c('vin')));
+    s += K.t(66, 392, 'Exemple :', 42, { a: 'start', w: 700 }) + carte(330, EXEMPLE[0]) + carte(440, EXEMPLE[1]) + ecrit(K, 512, 392, '4 × 25 = 100 = 10^2', 44, { a: 'start', w: 600 });
+    s += signes(K, 846, 164, 50, (p) => F('M-17 -7L0 -17L17 -7V9L0 19L-17 9Z', p ? c('jaune') : '#ffffff', p ? '#666666' : '#ffffff', 3.6) + D('M-17 -7L0 3L17 -7M0 3V19', 3.2, E, p ? '#ffffff' : '#111111'));
+    // ── Trois tables, onze clients, chacun son étiquette. ──
+    const paires = []; for (const a of CLIENTS) for (const b of amis(a)) if (CLIENTS.indexOf(a) < CLIENTS.indexOf(b)) paires.push([a, b]);
+    TABLES.forEach((T, r) => { const y = 640 + r * 260, pas = T.length === 3 ? 292 : 234, x0 = 525 - (T.length - 1) * pas / 2;
+      s += Fq(38, y - 4, 974, 26, c('choco'), 8, '#dddddd') + F(`M52 ${y + 22}H998V${y + 72}${suite(11, i => `q-43 26 -86 0`).join('')}Z`, c('nappe')) + C(K.p(`M54 ${y + 34}H996`, 'none', K.o(4, 'stroke-dasharray="2 14"', c('vin'))));
+      T.forEach((q, i) => { const x = x0 + i * pas, n = paires.findIndex(p => p.includes(q)); s += K.g(x, y - 4, client(K, cr, q, r * 4 + i), .88) + Fq(x - 36, y + 9, 72, 66, '#ffffff', 10) + K.t(x, y + 44, q[1], 48, { w: 800, f: nb ? '#111' : c('vin') });
+        s += K.corr(n < 0 ? K.r(x - 45, y + 1, 90, 80, 'none', 14, K.o(8, '', nb ? '#555' : K.ROUGE)) : K.p(`M${x - 62} ${y - 146}L${x + 62} ${y + 58}`, 'none', K.o(16, '', '#ffffff')) + K.p(`M${x - 62} ${y - 146}L${x + 62} ${y + 58}`, 'none', K.o(8, '', nb ? '#777' : K.ROUGE)) + K.ro(x - 62, y - 150, 25, '#ffffff', K.o(5, '', nb ? '#555' : K.ROUGE)) + K.t(x - 62, y - 147, n + 1, 38, { w: 800, f: nb ? '#111' : K.ROUGE })); }); });
+    s += Fq(-40, 1284, 1130, 420, c('vin'), 0) + C(K.r(-40, 1284, 1130, 12, '#c93a6b', 0, RIEN));
+    s += K.cases(1342, { cote: 116, jeu: 44, rx: 58, z: 84, dessin: (x, y, k) => C(K.ov(x + k / 2, y + k / 2 + 10, k / 2 + 24, k / 2 + 20, '#7d1239', RIEN)) + K.ro(x + k / 2, y + k / 2, k / 2 + 14, nb ? '#fff' : c('menthe'), K.o(4)) + K.ro(x + k / 2, y + k / 2, k / 2 + 2, '#ffffff', nb ? RIEN : K.o(3)) });
+    return s + K.pied({ w: 600, z: 22, f: nb ? '#111' : c('creme') }); },
+  etapes: ['Avec un même exposant, on regroupe les facteurs deux par deux : 2 × 5 quatre fois, c’est 10 quatre fois.', ecritH('Binôme 1 : 2^4 × 5^4 = 10^4. Binôme 2 : 5^3 × 20^3 = 100^3, un million. Binôme 3 : 5^5 × 2^5 = 10^5.'), ecritH('Les autres restent seuls : il faut des 2 et des 5, en même nombre. Pour 2^6, il aurait fallu 5^6 ; pour 8^3, qui vaut 2^9, il aurait fallu 5^9. Dans l’ordre des tables : ECROU.')] };
+/** Pas de bouche en trait droit : à côté de l'exposant, elle se lisait « 2⁻⁴ » (relecture du 29 décembre). */
+/** Un client, posé en (0, 0), 185 de haut : 0 une tasse, 1 un cupcake, 2 un gobelet à paille, 3 une théière. Son nombre sur le ventre. */
+function client(K, { F, Fr, Fv, Fq, D, C, T }, [v, , sorte, t, b], i) { const c = K.c, u = [1, -1, 0, 1, -1][i % 5], teinte = ['menthe', 'jaune', 'creme'][t]; let s = '';
+  const mine = (y, k = 1) => [-1, 1].map(g => K.ro(g * 19 * k, y, 10 * k, '#ffffff', K.o(3)) + K.ro(g * 19 * k + u * 4, y + (i % 3 ? 0 : -3), 5 * k, K.encre, RIEN)).join('') + (b === 1 ? K.p(`M-8 ${y + 13}H8Q7 ${y + 23} 0 ${y + 23}T-8 ${y + 13}Z`, K.nb ? '#444444' : '#a3214f', K.o(2.6)) : D([`M-9 ${y + 15}q9 8 18 0`, '', `M-8 ${y + 18}q4 -6 8 0t8 0`][b], 3.4)) + C(K.ro(-38 * k, y + 13, 7, '#ff8fa3', `${RIEN} opacity=".75"`) + K.ro(38 * k, y + 13, 7, '#ff8fa3', `${RIEN} opacity=".75"`)), dit = (y, z) => ecrit(K, 2, y, v, z, { w: 800 });
+  if (sorte === 0) s += D('M-22 -152q-10 -12 0 -24M10 -152q-10 -12 0 -24', 4, '#ffffff', '#999999') + F('M62 -112C104 -120 104 -52 52 -48L56 -66C80 -70 80 -98 60 -94Z', c(teinte)) + Fv(0, -6, 78, 12, c('creme')) + F('M-70 -136H70C72 -70 60 -8 30 -8H-30C-60 -8 -72 -70 -70 -136Z', c(teinte)) + mine(-114) + dit(-46, 62);
+  if (sorte === 1) s += F('M-72 -82C-90 -104 -72 -126 -52 -124C-52 -150 -22 -162 0 -156C24 -164 52 -150 52 -124C74 -126 90 -104 72 -82Z', K.nb ? '#ffffff' : '#ffa9b9') + Fr(4, -166, 13, '#e23a5f', '#bbbbbb') + F('M-68 -84H68L54 -2H-54Z', c(teinte)) + D('M-58 -84l6 82M58 -84l-6 82', 3, K.encre, '#999999') + mine(-122) + dit(-42, 60);
+  if (sorte === 2) s += D('M16 -150L26 -172L44 -174', 9) + D('M16 -150L26 -172L44 -174', 4, '#e23a5f', '#ffffff') + F('M-56 -138C-54 -168 54 -168 56 -138Z', '#ffffff') + F('M-62 -138H62L48 -2H-48Z', c(teinte)) + mine(-115) + dit(-44, 62);
+  if (sorte === 3) s += F('M58 -84C86 -84 78 -130 98 -138L108 -122C98 -110 104 -58 62 -44Z', c(teinte)) + F('M-60 -112C-102 -122 -102 -40 -56 -40L-60 -56C-84 -60 -82 -100 -62 -94Z', c(teinte)) + Fr(0, -160, 10, '#e23a5f', '#bbbbbb') + F('M-40 -138C-36 -156 36 -156 40 -138Z', c(teinte)) + Fv(0, -72, 72, 68, c(teinte)) + mine(-111, .95) + dit(-42, 60);
+  return s; }

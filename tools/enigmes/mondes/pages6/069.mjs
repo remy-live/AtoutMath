@@ -40,7 +40,7 @@ export default { nom: 'La clef de voûte', reponse: 'ELEPHANT', dur: 3, maths: [
       return K.g(x, y, g, 1, t); }).join('');
     s += Fq(66, 1392, 918, 96, nb ? '#fff' : '#b9793f', 10) + Fq(78, 1402, 894, 76, '#ffffff', 4, '#ffffff', 3) + K.t(94, 1424, 'brouillon', 28, { a: 'start', i: true, f: nb ? '#777' : '#8a7050' });
     return s + K.pied({ z: 20, w: 500, Ff: G }); },
-  etapes: [`Avant 1, je pose ${FR(1, 2)} (E), puis ${FR(3, 4)} (L). Entre 1 et 2, je pose ${FR(5, 4)} = 1 + ${FR(1, 4)} (E), puis 1 + ${FR(2, 3)} (P).`, `Entre 2 et 3, je pose 2 + ${FR(1, 3)} (H), puis ${FR(5, 2)} = 2 + ${FR(1, 2)} (A). Après 3, je pose ${FR(10, 3)} = 3 + ${FR(1, 3)} (N), puis ${FR(15, 4)} = 3 + ${FR(3, 4)} (T).`, `En trop : ${FR(8, 4)} = 2 et ${FR(9, 3)} = 3. Le pont est fini : le premier à passer sera un ELEPHANT !`] };
+  etapes: [`Avant 1, je pose ${FR(1, 2)} (E), puis ${FR(3, 4)} (L). Entre 1 et 2, je pose ${FR(5, 4)} = 1 + ${FR(1, 4)} (E), puis 1 + ${FR(2, 3)} (P).`, `Entre 2 et 3, je pose 2 + ${FR(1, 3)} (H), puis ${FR(5, 2)} = 2 + ${FR(1, 2)} (A). Après 3, je pose ${FR(10, 3)} = 3 + ${FR(1, 3)} (N), puis ${FR(15, 4)} = 3 + ${FR(3, 4)} (T).`, `En trop : ${FR(8, 4)} = 2 et ${FR(9, 3)} = 3. Le pont est fini : le premier à passer sera un ÉLÉPHANT !`] };
 /** Le numéro de la page comme on l'écrivait au Capitole. */
 const romain = (n) => [[100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((s, [v, l]) => { while (n >= v) { s += l; n -= v; } return s; }, '');
 /** Une oie du Capitole, tournée vers la droite, les pattes en (0, 0), haute de 240 avec son casque. chef : l'architecte sur son radeau, son plan à l'aile ; sinon une ouvrière. */

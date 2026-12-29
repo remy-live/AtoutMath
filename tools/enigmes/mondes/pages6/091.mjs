@@ -35,7 +35,7 @@ export default { nom: 'Deux fois plus', reponse: 'BUTIN', dur: 1, maths: ['propo
     // ── Le comptoir, le nid et les cases. ──
     s += Fq(-40, 1290, 1130, 400, c('bleu'), 0, '#ffffff') + Fq(-40, 1284, 1130, 16, '#c98336', 0, '#dddddd');
     return s + K.cases(1374, { cote: 104, jeu: 46, z: 80, marque: 40, dessin: (x, y, k) => K.r(x, y, k, k, '#fff', 14, K.o(5)) }) + K.pied({ z: 21, w: 500, f: nb ? '#111' : '#ffffff' }); },
-  etapes: ['L’affiche : 3 stylos coûtent 4 €. 1 : 6 stylos, c’est 2 fois plus, donc 8 € (B). 2 : 9 stylos, 3 fois plus, 12 € (U).', '3 : 15 stylos, 5 fois plus, 20 € (T). 4 : 12 stylos, 4 fois plus, 16 € (I). 5 : 30 stylos, 10 fois plus, 40 € (N).', 'Ajouter ne marche pas : 3 stylos de plus coûtent 4 € de plus, pas 3 €.', 'Au fond du nid des pies : leur BUTIN.'] };
+  etapes: ['L’affiche : 3 stylos coûtent 4 €. 1 : 6 stylos, c’est 2 fois plus, donc 8 € (B). 2 : 9 stylos, 3 fois plus, 12 € (U).', '3 : 15 stylos, 5 fois plus, 20 € (T). 4 : 12 stylos, 4 fois plus, 16 € (I). 5 : 30 stylos, 10 fois plus, 40 € (N).', 'Ajouter 3 des deux côtés ne marche pas : 3 stylos de plus coûtent 4 € de plus, pas 3 €.', 'Au fond du nid des pies : leur BUTIN.'] };
 /** Un stylo debout, haut de 90. */
 function stylo(K, f) { const { F, Fq } = crayon(K, 3.4); return F('M-9 26L0 48L9 26Z', '#ffffff') + Fq(-9, -40, 18, 68, f, 4) + Fq(-9, -40, 18, 24, '#ffffff', 4) + K.p('M12 -36V-10', 'none', K.o(4)); }
 /** Un sac de papier fermé : on ne voit pas ce qu'il y a dedans, le nombre est écrit dessus. */

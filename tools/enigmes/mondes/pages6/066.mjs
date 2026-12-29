@@ -29,7 +29,7 @@ export default { nom: 'Le guide-âne', reponse: 'CRAIE', dur: 2, maths: ['partag
     s += TRAITS.map((t, i) => { const x = 157 + i * 184; return Fq(x - 80, 1184, 160, 116, '#ffffff', 12) + ico(t[0], x - 38, 1242, 68) + frac(K, x + 38, 1242, t[4], t[3], 46, { w: 700 }); }).join('');
     s += C(K.grain(.06, '#7a4a00')) + K.cases(1330, { cote: 112, jeu: 72, z: 86, dessin: (x, y, k) => K.r(x - 8, y - 8, k + 16, k + 16, c('rouge'), 10, K.o(4)) + K.r(x, y, k, k, '#fff', 4, K.o(4)) });
     return s + K.pied({ z: 18, w: 700 }); },
-  etapes: [`Je compte les intervalles, pas les lignes. La carotte en traverse 5 : au bout de 2, j’ai fait ${FR(2, 5)} du trait ; lettre C.`, `La cloche en traverse 7, je m’arrête à 3 ; R. La pomme 4, à 3 ; A. Le champignon 6, à 5 ; I. Le trèfle 3, à 2 ; E.`, `Les anciens appelaient ce réseau un guide-âne. Le maître, lui, ne quitte jamais sa CRAIE.`] };
+  etapes: [`Je compte les intervalles, pas les lignes. La carotte en traverse 5 : au bout de 2, j’ai fait ${FR(2, 5)} du trait ; lettre C.`, `La cloche en traverse 7, je m’arrête à 3 (R). La pomme 4, je m’arrête à 3 (A). Le champignon 6, je m’arrête à 5 (I). Le trèfle 3, je m’arrête à 2 (E).`, `Les anciens appelaient ce réseau un guide-âne. Le maître, lui, ne quitte jamais sa CRAIE.`] };
 /** Le maître : le haut de la feuille en (0, 0), haut de 420. Lunettes, robe noire, rabat blanc, et l'exemple sur son ardoise. */
 function ane(K, X, Y) { const nb = K.nb, c = K.c, E = K.encre, { F, Fr, Fv, Fq, D, T } = crayon(K, 4), P = c('ane'), M = c('museau'), O = nb ? '#ffffff' : '#e9b7a4';
   // Les oreilles, dont une se penche.

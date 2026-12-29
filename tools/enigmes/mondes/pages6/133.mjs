@@ -1,20 +1,20 @@
 // LE BAL DES TOUPIES — six toupies vues de dessus : la toupie est un disque, son bord un cercle, son bouton est au centre. Sur chacune, trois traits et leurs lettres ; un seul porte le nom écrit dessous (un rayon, un diamètre, une corde).
 // Les pièges : la corde qui frôle le centre (2, 5), le trait qui part du centre et s'arrête avant le bord (1, 6), la corde aussi longue qu'un rayon (4), le trait qui n'atteint pas le bord ou le dépasse (3, 5).
-// Les dix-huit lettres sont choisies pour qu'ORBITE soit le seul mot parmi les 729 suites possibles (cherché au dictionnaire).
+// Les dix-huit lettres sont choisies pour que VRILLE soit le seul mot parmi les 729 suites possibles, et qu'aucune ne contienne un gros mot, même au milieu : le premier mot de cette page finissait mal, et l'épreuve du dépôt l'a refusé.
 // Unicité : verifier() relit les bouts DESSINÉS de chaque trait (au centre, sur le cercle, ailleurs), en déduit son nom et exige un seul trait de ce nom par toupie ; un diamètre étant aussi une corde, il n'y en a jamais là où l'on cherche une corde.
 import { RIEN, crayon, dist, jeton, n1, seul, signes, suite, vers } from '../outils-6-14.mjs';
 const R = 141, X = [219, 525, 831], Y = [618, 1032];
 // Un trait : sa lettre, ses deux bouts [distance au centre en fraction du rayon, direction], et où poser la lettre (0 : au premier bout, 1 : au second).
 const TOUPIES = [
-  { nom: 'rayon', t: [['O', [0, 0], [1, -52], .56], ['A', [1, 100], [1, 212], .5], ['U', [0, 0], [.7, 22], .62]] },
-  { nom: 'diamètre', t: [['R', [1, -112], [1, 68], .13], ['S', [1, 200], [1, 350], .8], ['A', [0, 0], [1, 116], .62]] },
-  { nom: 'corde', t: [['I', [0, 0], [1, -30], .56], ['B', [1, 82], [1, 190], .5], ['L', [1, -100], [.62, 176], .4]] },
-  { nom: 'rayon', t: [['M', [1, -130], [1, 50], .8], ['T', [1, -80], [1, -20], .5], ['I', [0, 0], [1, 168], .57]] },
-  { nom: 'diamètre', t: [['D', [1, -32], [1, 179], .8], ['T', [1, -68], [1, 112], .79], ['P', [.42, 24], [1.25, 50], .4]] },
-  { nom: 'corde', t: [['N', [0, 0], [.74, -76], .64], ['E', [1, 160], [1, 24], .5], ['C', [0, 0], [1, 210], .62]] }];
+  { nom: 'rayon', t: [['V', [0, 0], [1, -52], .56], ['M', [1, 100], [1, 212], .5], ['C', [0, 0], [.7, 22], .62]] },
+  { nom: 'diamètre', t: [['R', [1, -112], [1, 68], .13], ['S', [1, 200], [1, 350], .8], ['L', [0, 0], [1, 116], .62]] },
+  { nom: 'corde', t: [['A', [0, 0], [1, -30], .56], ['I', [1, 82], [1, 190], .5], ['N', [1, -100], [.62, 176], .4]] },
+  { nom: 'rayon', t: [['C', [1, -132], [1, 14], .8], ['T', [1, -80], [1, -20], .5], ['L', [0, 0], [1, 168], .57]] },
+  { nom: 'diamètre', t: [['A', [1, -32], [1, 179], .8], ['L', [1, -68], [1, 112], .79], ['T', [.42, 24], [1.25, 50], .4]] },
+  { nom: 'corde', t: [['N', [0, 0], [.74, -76], .64], ['E', [1, 160], [1, 24], .5], ['S', [0, 0], [1, 210], .62]] }];
 const bout = ([k, a], O) => vers(O, a, k * R);
 const nomme = ([, p, q], O = [0, 0]) => { const P = bout(p, O), Q = bout(q, O), sur = (M) => Math.abs(dist(M, O) - R) < .2, cent = (M) => dist(M, O) < .2; for (const M of [P, Q]) if (!sur(M) && !cent(M) && Math.abs(dist(M, O) - R) < 25) throw new Error('un bout trop près du bord'); if (sur(P) && sur(Q)) { const m = dist([(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], O); if (m > .2 && m < 34) throw new Error('une corde touche le bouton : ' + n1(m)); return m < .2 ? 'diamètre' : 'corde'; } return (cent(P) && sur(Q)) || (cent(Q) && sur(P)) ? 'rayon' : ''; };
-export default { nom: 'Le bal des toupies', reponse: 'ORBITE', dur: 1, maths: ['cercle : rayon, diamètre, corde'], mecanisme: 'trois traits, un nom', monde: 'un carrelage bleu, six toupies vues de dessus et un hamster jongleur', source: '6e, chapitre 14',
+export default { nom: 'Le bal des toupies', reponse: 'VRILLE', dur: 1, maths: ['cercle : rayon, diamètre, corde'], mecanisme: 'trois traits, un nom', monde: 'un carrelage bleu, six toupies vues de dessus et un hamster jongleur', source: '6e, chapitre 14',
   police: 'quicksand', polices: ['yeseva-one'], C: { encre: '#14254a', bleu: '#1f57a8', bleu2: '#17427f', turq: '#35b3b5', tomate: '#dc4a31', creme: '#fff8ea', camel: '#e0a24e', poil: '#f0b26c', corr: '#d9301a' },
   NB: { bleu: '#ffffff', bleu2: '#ffffff', turq: '#ffffff', tomate: '#cfcfcf', creme: '#ffffff', camel: '#d6d6d6', poil: '#ffffff' },
   consigne: 'Voici six toupies vues de dessus : le bouton est au centre. Quel trait porte le nom écrit dessous ? Écris sa lettre.', pouce: 'Suis le trait d’un bout à l’autre : touche-t-il le bord ? Passe-t-il par le centre ?',
@@ -39,7 +39,7 @@ export default { nom: 'Le bal des toupies', reponse: 'ORBITE', dur: 1, maths: ['
     s += signes(K, 482, 96, 46, p => K.p('M0 -17V-8', 'none', K.o(5)) + K.p('M-18 -8Q0 -14 18 -8Q12 6 0 18Q-12 6 -18 -8Z', p ? nb ? '#111' : c('camel') : '#ffffff', K.o(3.6)));
     s += (nb ? '' : K.r(-40, 1496, 1130, 120, '#0f2f62', 0, RIEN));
     return s + K.cases(1368, { cote: 104, jeu: 40, z: 78, dessin: (x, y, k, i) => K.r(x - 8, y - 8, k + 16, k + 16, c('turq'), 16, K.o(3.6)) + K.r(x, y, k, k, '#ffffff', 10, K.o(4.4)) + K.ro(x + k / 2, y - 24, 25, nb ? '#111' : c('tomate'), K.o(3)) + K.t(x + k / 2, y - 23, i + 1, 37, { w: 700, f: '#ffffff' }) }) + K.pied({ z: 20, w: 600, f: cr }); },
-  etapes: ['Un rayon va du centre au bord. Une corde va d’un point du cercle à un autre. Un diamètre est une corde qui passe par le centre.', '1 : O ; U s’arrête trop tôt. 2 : R ; S passe près du centre, pas dessus. 3 : B. 4 : I ; T est aussi long qu’un rayon, mais ne part pas du centre. 5 : T ; P sort de la toupie. 6 : E.', 'Tout ce petit monde tourne autour d’un centre, comme une planète sur son ORBITE.'] };
+  etapes: ['Un rayon va du centre au bord. Une corde va d’un point du cercle à un autre. Un diamètre est une corde qui passe par le centre.', '1 : V ; C s’arrête trop tôt. 2 : R ; S passe près du centre, pas dessus. 3 : I. 4 : L ; T est aussi long qu’un rayon, mais ne part pas du centre. 5 : L ; T sort de la toupie. 6 : E.', 'À force de tourner, tout le carrelage part en VRILLE.'] };
 /** Un hamster assis, une toupie en équilibre sur la patte levée ; (0, 0) sous lui. */
 function hamster(K, P) { const nb = K.nb, E = K.encre, po = '#f0b26c', fo = '#d98c40', cr = '#fff8ea', ro = '#f3a3a0', g = '#e6e6e6';
   let s = nb ? '' : K.ov(0, 0, 92, 9, '#e9dcc3', RIEN);

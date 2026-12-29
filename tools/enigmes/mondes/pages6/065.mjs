@@ -31,7 +31,7 @@ export default { nom: 'Le mètre des Lilliputiens', reponse: 'NOMBRIL', dur: 2, 
     s += C(K.grain(.1, '#7a5a20'));
     s += K.cases(1344, { cote: 104, jeu: 28, z: 78, F: PF, marque: 84, dessin: (x, y, k) => K.r(x - 7, y - 7, k + 14, k + 14, nb ? '#fff' : c('papier'), 4, K.o(3)) + K.r(x, y, k, k, '#fff', 2, K.o(4)) });
     return s + K.pied({ z: 22, Ff: PF }); },
-  etapes: [`Le dénominateur choisit le ruban : quatre parts de 0 à 1, ce sont des quarts. Le numérateur compte les parts à partir de 0.`, `Ruban du haut, les sixièmes : ${FR(7, 6)} (N), ${FR(5, 6)} (R). Ruban du milieu, les quarts : ${FR(3, 4)} (O), ${FR(7, 4)} (B), ${FR(5, 4)} (L). Ruban du bas, les cinquièmes : ${FR(7, 5)} (M), ${FR(9, 5)} (I).`, `Pas de panique : les arpenteurs sont tombés dans son NOMBRIL !`] };
+  etapes: [`Le dénominateur choisit le ruban : quatre parts de 0 à 1, ce sont des quarts. Le numérateur compte les parts à partir de 0.`, `Ruban du haut, les sixièmes : ${FR(7, 6)} (N), ${FR(5, 6)} (R). Ruban du milieu, les quarts : ${FR(3, 4)} (O), ${FR(7, 4)} (B), ${FR(5, 4)} (L). Ruban du bas, les cinquièmes : ${FR(7, 5)} (M), ${FR(9, 5)} (I).`, `Pas de panique : les arpenteurs sont tombés dans le NOMBRIL du géant !`] };
 /** Le géant endormi, couché sur le dos ; le sable en y = 0, la tête à gauche ; mille de long. */
 function geant(K, H, H2) { const nb = K.nb, c = K.c, E = K.encre, { F, Fr, D, T } = crayon(K, 3.4), P = c('peau'), g = (n, d, f, o = {}) => grave(K, n, d, f, { h: H, dx: 10, dy: 12, e: 3.4, ...o });
   // Les cheveux étalés sur le sable, la tête.

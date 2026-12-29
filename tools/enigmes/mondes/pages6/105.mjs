@@ -8,7 +8,7 @@ const TRACES = ['157', '94,2', '219,8', '125,6', '188,4'], cm = (t) => +t.replac
 const roue = (t) => { const L = ROUES.filter(w => Math.abs(3.14 * 2 * w.r / U - cm(t)) < .01); exige(L.length === 1, L.length + ' roues pour ' + t + ' cm'); return L[0]; };
 export default { nom: 'La roue coupable', reponse: 'FURET', dur: 2, maths: ['le périmètre d’un disque : 3,14 × diamètre'], mecanisme: 'quelle roue a déroulé cette trace ?', monde: 'un atelier de vélos vert menthe, un chat mécanicien et de la peinture par terre', source: '6e, chapitre 11',
   police: 'baloo-2', polices: ['shrikhand', 'nunito'], C: { encre: '#22252e', menthe: '#bfe3cf', sol: '#f4ecdc', rouge: '#d8432f', bleu: '#2f6fb7', or: '#f2b63c', corr: '#b5179e' }, NB: { menthe: '#ffffff', sol: '#ffffff', rouge: '#ffffff', bleu: '#9a9a9a', or: '#ffffff' },
-  consigne: 'Un tour de roue mesure environ 3,14 × diamètre. Chaque trace, c’est un tour : quelle roue l’a laissée ? Écris sa lettre.', pouce: 'Range les roues, puis les traces. Une roue de 10 cm laisse 31,4 cm. Et une roue de 20 cm ?',
+  consigne: 'Un tour de roue mesure environ 3,14 × diamètre. Chaque trace, c’est un tour : quelle roue l’a laissée ? Écris sa lettre.', pouce: 'Une roue de 10 cm laisse 31,4 cm. Et une roue de 20 cm ? Et une de 30 cm ?',
   verifier: () => { distincts(ROUES.map(w => w.l), 'lettres'); distincts(ROUES.map(w => w.d), 'roues'); return TRACES.map(t => roue(t).l).join(''); },
   feuille(K) { const nb = K.nb, E = K.encre, c = K.c, o = K.o, q = crayon(K, 3.8), { A, F, Fr, Fq, D, S, O } = q, n1 = K.n1, N = 'nunito';
     // ── Le mur à trous, vert menthe ; le sol de ciment clair. ──
@@ -34,7 +34,7 @@ export default { nom: 'La roue coupable', reponse: 'FURET', dur: 2, maths: ['le 
     // ── Le mécanicien. ──
     s += K.g(882, 918, chat(K, q));
     return s + S(K.p('M-40 1500H1090V1620H-40Z', '#d9ccb2', RIEN)) + K.pied({ z: 20, w: 600 }); },
-  etapes: ['Je calcule 3,14 × diamètre. Roue de 50 cm : 3,14 × 50 = 157 cm, trace 1, F. Roue de 30 cm : 3,14 × 30 = 94,2 cm, trace 2, U.', '3,14 × 70 = 219,8, trace 3, R. 3,14 × 40 = 125,6, trace 4, E. 3,14 × 60 = 188,4, trace 5, T.', 'Je contrôle à l’œil : la trace mesure un peu plus de trois fois la largeur de la roue. Le chat est innocent, c’est le FURET !'] };
+  etapes: ['Je calcule 3,14 × diamètre. La roue de 50 cm fait 3,14 × 50 = 157 cm, trace 1, F. Celle de 30 cm fait 3,14 × 30 = 94,2 cm, trace 2, U.', '3,14 × 70 = 219,8, trace 3, R. 3,14 × 40 = 125,6, trace 4, E. 3,14 × 60 = 188,4, trace 5, T.', 'Je contrôle à l’œil : la trace mesure un peu plus de trois fois la largeur de la roue. Le chat est innocent, c’est le FURET !'] };
 /** Le mécanicien : un chat noir et blanc debout, salopette rouge, clé à la patte. (0, 0) : le sol entre ses pieds ; haut de 580. */
 function chat(K, { F, Fr, Fv, Fq, D, T, S, O, oeil }) { const nb = K.nb, o = K.o, E = K.encre, f = '#4a5068', g = '#d9d9d9', b = '#fffaf2', r = '#d8432f';
   let s = T('M56 -120C112 -130 116 -200 88 -240C74 -262 92 -286 108 -276', 22, f, g, 4);

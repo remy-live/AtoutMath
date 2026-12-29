@@ -18352,3 +18352,40 @@ Deux gardes en restent. `egalites()` refait chaque calcul écrit dans les soluti
 **Une étiquette de trop, vue en relisant ces pages.** « Puis 35 : 7 = 5 » s'imprimait « Puis 35. 7 = 5 » (énigme 130 de cinquième, 29 des voyages) : un mot de liaison passait pour un numéro de question. Une épreuve y veille, et les PDF sont refaits.
 
 **« En sixième »** : dix-huit chapitres dessinés sur vingt, quinze lus à l'aveugle et corrigés. Ce que les lecteurs ont fait changer le plus souvent : un mot que le décor ou les lettres sans intrus donnaient sans calcul, un costume ou une tête sombre qui aurait fait caricature, un début de mot malheureux. La règle est écrite dans `CONSIGNE6.md`. Le plan de la quatrième est prêt (`PLAN7.md`).
+
+## 299. « En sixième », 200 énigmes, et les livres modifiables enfin rapides — 29 décembre
+
+> « tu me feras cela aussi pour le programme de 6ème et 4ème en math »
+>
+> « Ok et tu me fais cela pour tous les livres pdf que l'on a fait ensemble »
+>
+> « tu peux tout reprendre »
+
+**« En sixième » est complet** : vingt chapitres du programme en vigueur (BO n° 16 du 17 avril 2025), dix énigmes chacun, quatre par feuille A4 et deux défis en grand. Chaque page a été résolue par un lecteur qui n'avait que l'image ; les plus retouchées l'ont été deux fois ; les deux cents solutions écrites ont été relues à côté de leur page résolue. Aucune réponse fausse. Ce que les lecteurs ont fait changer :
+
+- **une erreur ordinaire qui écrit un autre vrai mot** : PORTE au lieu de POSTE, BOUTON au lieu de BOUCAN. L'élève croit avoir juste ;
+- **un début de mot malheureux** : « NIC… » (NICHE), « CUL… » (deux erreurs sur la 161), SALAU (la 186) ; et ORBITE, que l'épreuve du dépôt a refusé ;
+- **un mot que le décor donne** : SAFARI avec une girafe, OURSIN sur une jetée, BRIQUE sur un mur ;
+- **un dé impossible** (2 et 5 côte à côte), et des consignes qui nomment une chose absente (« trouve le drapeau »).
+
+La liste est dans `CONSIGNE6.md`, pour la quatrième, dont dix-sept chapitres sur vingt sont dessinés ou commencés. Les épreuves des livres de classe valent maintenant pour les trois : mots, titres, décors et règles jamais repris d'un livre à l'autre.
+
+**Les livres en ODT : trois causes trouvées, une par une.**
+
+| Ce qu'on voyait | Ce que c'était | Avant → après |
+| --- | --- | --- |
+| une page à pois mettait plus de 40 s | un motif répété, que LibreOffice redessine carreau par carreau : il s'écrit en un seul tracé | > 40 s → moins d'une seconde |
+| un voile gris sur l'ours, le ballon, le nuage | un liseré de lumière qui commence loin du centre : LibreOffice oublie ce départ. On l'écrit | voile disparu |
+| les arbres du fond de la forêt et les maisons derrière la vitrine absents des « dix clés » | un groupe à peine flou, que l'on retirait avec les ombres : on le garde net et pâli | de retour |
+| les monstres du tome 1 sans leur bord blanc | un liseré d'autocollant, fait d'un flou durci : on glisse dessous une copie blanche au contour épaissi | de retour |
+| la bibliothèque du tome 2 sur fond blanc | un bois fait de bruit, que LibreOffice ne dessine pas : on garde sa couleur moyenne | de retour |
+| les grenouilles du tome 2 sans leur lune, dans le livre entier seulement | un grand dégradé que LibreOffice saute loin dans un long document : une doublure unie dessous | doublure posée, livre à reconvertir |
+| un parquet qui passe sous le texte des solutions | un dessin posé dans un autre n'est pas coupé à son cadre | coupé |
+
+Un tiers du poids d'une page d'enfants ne servait à rien (389 dégradés définis, 74 employés) : on ne garde que ce qui sert.
+
+**L'oreille.** Les lecteurs trouvaient un mot malheureux par chapitre dans les rangées de lettres, un par un. `node tools/enigmes/mondes/oreille.mjs --quatrieme` lit chaque rangée, colonne, biais et quinconce d'une page, dans les deux sens ; `faire.mjs` le dit à chaque page (« ♪ à l'oreille »). Sur les cinq premiers chapitres de quatrième, lus deux fois, il en a trouvé un de plus. Sur les livres déjà envoyés, deux pages des nouveaux voyages sont à reprendre (37 et 111).
+
+**Le contrôle des solutions lit tous les exposants et les racines** : « 10⁴ » se lisait « 104 », et « √25 = 5 » se lisait « 25 = 5 ». Sur les sept livres, il refait plus de 1 200 égalités ; la seule fausse est un jeu d'allumettes, qui l'est exprès.
+
+**Une majuscule après un numéro** : « Manche 1 : toutes les parts » s'imprimait « Manche 1. toutes ». Corrigé dans `enClair`, épreuve vue tomber ; une inconnue (« 1 : x = 5 ») garde sa minuscule.

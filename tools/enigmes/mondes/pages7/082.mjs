@@ -1,0 +1,48 @@
+// QUI EST X ? — trois histoires, chacune filmée deux fois : le total est le même, mais l'inconnue a changé. L'équation d'un clap ne convient qu'à UN personnage ; la page demande lequel joue x. Rien à résoudre : il faut traduire.
+// Le piège : prendre pour x le premier nommé de l'histoire (D, I, L) ou celui de la prise d'avant. Les 728 autres suites de lettres ont été passées au dictionnaire : aucun mot.
+// Unicité : verifier() calcule les trois quantités de l'histoire, puis cherche le seul personnage dont la quantité, mise à la place de x, rend un à un les trois termes de l'équation.
+import { crayon, cerne, exige, lis, m, resous, RIEN, seul, signes, titre } from '../outils-7-09.mjs';
+const HISTOIRES = [
+  { texte: 'Ida a 3 ans de plus que Max. Léo a 3 ans de moins que Max. À eux trois, ils ont 45 ans.', dit: 'x est l’âge de…', total: 45, qui: [['Ida', 'D', [1, 3], 'fox'], ['Max', 'R', [1, 0], 'koala'], ['Léo', 'G', [1, -3], 'frog']], prises: ['x + (x + 3) + (x + 6) = 45', 'x + (x + 3) + (x − 3) = 45'] },
+  { texte: 'La cape coûte le double de la canne. Le béret coûte 10 € de plus que la canne. Le tout coûte 90 €.', dit: 'x est le prix de…', total: 90, qui: [['cape', 'I', [2, 0], 'cape'], ['canne', 'E', [1, 0], 'canne'], ['béret', 'N', [1, 10], 'beret']], prises: ['x + 2x + (x + 10) = 90', 'x + (x − 10) + 2(x − 10) = 90'] },
+  { texte: 'L’âne mange le triple du lapin. Le lapin mange 8 carottes de plus que la tortue. En tout, 92 carottes.', dit: 'x est la part de…', total: 92, qui: [['âne', 'L', [3, 24], 'donkey'], ['lapin', 'A', [1, 8], 'rabbit-face'], ['tortue', 'T', [1, 0], 'turtle']], prises: ['x + 3x + (x − 8) = 92', 'x + (x + 8) + 3(x + 8) = 92'] }];
+const parts = (h) => { const a = h.qui.reduce((s, q) => s + q[2][0], 0), b = h.qui.reduce((s, q) => s + q[2][1], 0), x = (h.total - b) / a; exige(Number.isInteger(x) && x > 0, 'le compte de l’histoire'); return h.qui.map(q => q[2][0] * x + q[2][1]); };
+const termes = (e) => e.split('=')[0].split(/ \+ (?![^(]*\))/).map(s => s.trim());
+const role = (h, e) => { const V = parts(h), [n, d] = resous(e); exige(d === 1, 'solution entière'); return seul(h.qui, (q, i) => V[i] === n && termes(e).map(lis).map(([a, b]) => a * V[i] + b).sort((p, r) => p - r).join() === [...V].sort((p, r) => p - r).join(), e); };
+export default { nom: 'Qui est x ?', reponse: 'GRENAT', dur: 1, maths: ['reconnaître et choisir l’inconnue d’un problème'], mecanisme: 'même histoire, autre inconnue', monde: 'le plateau d’une lama réalisatrice, ses claps, ses projecteurs et ses acteurs en bouton', source: '4e, chapitre 9',
+  police: 'barlow-condensed', polices: ['fascinate-inline'], C: { encre: '#231a22', corail: '#ff6f52', corail2: '#e2503a', lune: '#ffe08a', creme: '#fff6e4', ardoise: '#2c3442', menthe: '#9fe0d2', laine: '#fffaf0', museau: '#e9cdb1', prune: '#7a3568', corr: '#c8102e' },
+  NB: { corail: '#ffffff', corail2: '#dddddd', lune: '#ffffff', creme: '#ffffff', ardoise: '#ffffff', menthe: '#eeeeee', laine: '#ffffff', museau: '#eeeeee', prune: '#cccccc' },
+  consigne: 'Chaque histoire est filmée deux fois. À chaque prise, qui joue le rôle de <i>x</i> dans l’équation ? Écris sa lettre au bout du clap.', pouce: 'Suppose que x est l’âge de Max. Comment écrirais-tu celui d’Ida ? Et celui de Léo ?',
+  verifier: () => HISTOIRES.flatMap(h => h.prises.map(e => role(h, e)[1])).join(''),
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, { A, F, Fr, Fv, Fq, D, C, T } = crayon(K, 4);
+    let s = K.fond(c('corail')) + C(K.p('M850 -40L-40 780V1640H1090V-40Z', '#ff8263', RIEN) + K.p('M1090 150L380 1640H1090Z', '#ff9a78', `${RIEN} opacity=".55"`));
+    s += Fr(842, 222, 196, c('lune')) + lama();
+    s += titre(K, 70, 116, 'Qui est x ?', 98, { F: 'fascinate-inline', a: 'start', f: '#ffffff', bord: E, be: 16, ombre: E, dx: 6, dy: 8 });
+    s += K.consigne(66, 188, 548, 206, { z: 44, w: 600, lh: 1.13, v: 'center' });
+    HISTOIRES.forEach((h, i) => { const y = 408 + i * 361;
+      s += Fq(56, y, 938, 350, c('creme'), 20) + K.txt(82, y + 12, 886, 98, h.texte, { z: 42, w: 600, lh: 1.12, css: 'text-wrap:balance' });
+      // Les trois acteurs, leur bouton et leur lettre.
+      s += K.t(818, y + 136, h.dit.replace('x', '<tspan font-style="italic">x</tspan>'), 40, { w: 700, f: nb ? '#111' : c('prune') });
+      h.qui.forEach(([nom, l, , d], j) => { const x = 716 + j * 102, bons = h.prises.filter(e => role(h, e)[1] === l); s += Fq(x - 46, y + 168, 92, 170, '#ffffff', 14) + K.g(x, y + 211, dessin(d), d === 'donkey' ? .84 : 1) + K.t(x, y + 264, nom, 37, { w: 600 }) + K.p(`M${x - 46} ${y + 286}H${x + 46}`, 'none', K.o(3)) + K.t(x, y + 314, l, 46, { w: 800 }) + (bons.length ? K.corr(K.ro(x, y + 312, 25, 'none', K.o(5, '', K.ROUGE)) + K.t(x + 34, y + 186, `<tspan>${i * 2 + 1 + h.prises.indexOf(bons[0])}</tspan>`, 38, { w: 800, f: K.ROUGE, halo: '#fff' })) : ''); });
+      // Deux claps, deux équations : la case est au bout de l'ardoise.
+      h.prises.forEach((e, j) => { const Y = y + 119 + j * 112; s += clap(Y, i * 2 + j + 1, e); }); });
+    s += `<g class="cases">${HISTOIRES.flatMap((h, i) => h.prises.map((e, j) => { const Y = 408 + i * 361 + 119 + j * 112; return Fq(541, Y + 3, 100, 100, '#ffffff', 10, '#ffffff', 4.4) + K.corr(K.t(591, Y + 55, K.P.reponse[i * 2 + j], 76, { w: 800, f: K.ROUGE })); })).join('')}</g>`;
+    s += signes(K, 962, 158, 54, (p) => K.g(0, 0, Fq(-20, -8, 40, 26, p ? E : '#ffffff', 4, p ? '#111111' : '#ffffff', 3.4) + F('M-20 -10L18 -22L21 -13L-17 -1Z', p ? E : '#ffffff', p ? '#111111' : '#ffffff', 3.4)), true);
+    s += Fr(948, 74, 42, '#ffffff') + K.t(948, 77, K.n, 46, { w: 800 });
+    return s + K.pied({ w: 600, z: 22, f: E });
+    function clap(Y, n, e) { const id = K.motif('rayures', 44, 44, `<rect width="44" height="44" fill="#ffffff"/><rect width="22" height="44" fill="${nb ? '#999' : c('ardoise')}"/>`, 35); return Fq(76, Y - 3, 574, 112, nb ? '#ffffff' : c('ardoise'), 12) + K.p(`M88 ${Y - 3}H114V${Y + 109}H88Q76 ${Y + 109} 76 ${Y + 97}V${Y + 9}Q76 ${Y - 3} 88 ${Y - 3}Z`, id, K.o(4)) + K.t(128, Y + 28, 'prise ' + n, 42, { w: 700, a: 'start', f: nb ? '#111' : c('lune') }) + K.t(329, Y + 76, m(e), 42, { w: 700, f: nb ? '#111' : '#ffffff', ls: -.4 }); }
+    /** Les petits portraits, 76 de haut. */
+    function dessin(d) { if (d === 'cape') return F('M-10 -34H10L34 30Q0 42 -34 30Z', c('corail2')) + D('M-6 -20L-14 32M6 -20L14 32', 3) + Fr(0, -32, 6, c('lune'), '#ffffff', 3); if (d === 'canne') return T('M-12 36L8 -20Q14 -36 -2 -34Q-14 -32 -12 -20', 7, c('prune'), '#cccccc'); if (d === 'beret') return F('M-36 6C-36 -18 -12 -24 4 -24C30 -24 42 -8 34 6C30 16 -30 20 -36 6Z', c('prune')) + F('M-26 10Q0 22 26 8L25 16Q0 30 -25 18Z', E, '#111111', 3) + D('M2 -24q2 -8 8 -9', 5); if (d === 'donkey') return F('M-14 -12C-34 -22 -36 -40 -30 -44C-18 -40 -8 -28 -4 -14Z', '#a7a2ad', '#dddddd') + F('M14 -12C34 -22 36 -40 30 -44C18 -40 8 -28 4 -14Z', '#a7a2ad', '#dddddd') + F('M-20 -10C-20 -24 20 -24 20 -10L17 14H-17Z', '#a7a2ad', '#dddddd') + F('M-21 20C-21 4 21 4 21 20C21 38 -21 38 -21 20Z', '#fff6e4') + F('M-8 -18Q0 -36 8 -18L3 -8H-3Z', E, '#111111', 2) + K.ro(-10, -3, 4, E, RIEN) + K.ro(10, -3, 4, E, RIEN) + K.ro(-8, 16, 2.6, E, RIEN) + K.ro(8, 16, 2.6, E, RIEN) + D('M-8 25q8 6 16 0', 3); return K.ico(d, 0, 0, 80, { cerne: E, ce: 2.6 }); }
+    /** La réalisatrice : laine blanche, lunettes noires, écharpe, porte-voix. */
+    function lama() { const L = c('laine'); let g = '';
+      g += F('M706 430C694 372 730 330 770 322C758 280 756 226 768 186H902C914 226 914 280 902 322C944 332 976 372 966 430Z', L);
+      g += D('M744 372q10 -14 22 -2M778 398q10 -14 22 -2M900 372q10 -14 22 -2M868 398q10 -14 22 -2', 3.4, '#cdbfae', '#999999');
+      g += F('M756 296C800 326 872 326 914 296L922 336C878 368 794 368 750 336Z', c('corail2')) + F('M772 344L754 424L800 428L806 354Z', c('corail2')) + D('M762 392l42 5M758 408l42 5', 4, '#ffffff', '#111111');
+      g += F('M784 116C762 84 764 44 782 26C804 44 812 80 808 110Z', L) + F('M886 116C908 84 906 44 888 26C866 44 858 80 862 110Z', L) + F('M788 92C778 76 780 58 786 48C796 60 800 78 799 94Z', c('museau'), '#eeeeee', 3) + F('M882 92C892 76 890 58 884 48C874 60 870 78 871 94Z', c('museau'), '#eeeeee', 3);
+      g += F('M766 190C760 136 790 102 835 102S910 136 904 190C902 250 878 290 835 290S768 250 766 190Z', L) + F('M784 118C776 88 802 74 816 86C824 66 850 66 856 86C872 74 896 90 886 118C872 134 858 124 850 130C842 138 828 138 820 130C810 126 796 132 784 118Z', L);
+      g += F('M796 228C796 198 814 190 835 190S874 198 874 228C874 262 858 276 835 276S796 262 796 228Z', c('museau')) + F('M822 212Q835 206 848 212Q844 226 835 226T822 212Z', E, '#111111', 2) + D('M835 226v12q-14 12 -24 2M835 238q14 12 24 2', 4);
+      g += F('M770 150H900Q902 194 872 194Q844 194 840 166H830Q826 194 798 194Q768 194 770 150Z', E, '#111111') + D('M784 162l14 18M850 162l14 18', 5, '#ffffff', '#ffffff');
+      // Le porte-voix, tenu par une main de laine.
+      g += F('M600 226L686 262V304L600 340Q584 284 600 226Z', c('lune')) + F('M686 262L726 268V298L686 304Z', E, '#444444') + Fv(600, 283, 17, 57, '#ffffff') + F('M724 366C700 356 688 326 700 304Q712 292 726 300C742 316 744 340 746 356Z', L);
+      return K.g(126, 44, K.g(0, 0, g, .82)); } },
+  etapes: ['On garde le total, et l’on dit tout avec <i>x</i>. Prise 1 : les deux autres ont 3 et 6 ans de plus que <i>x</i>, donc <i>x</i> est l’âge du plus jeune, Léo (G). Prise 2 : un de plus, un de moins, c’est Max (R).', 'Prise 3 : « 2<i>x</i> » est la cape, « <i>x</i> + 10 » le béret, donc <i>x</i> est la canne (E). Prise 4 : le béret (N).', 'Prise 5 : 3<i>x</i> est l’âne, <i>x</i> − 8 la tortue, donc le lapin (A). Prise 6 : la tortue (T). Le mot est GRENAT.'] };

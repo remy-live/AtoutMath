@@ -3,9 +3,9 @@
 // Unicité : verifier() fait passer les nombres DESSINÉS dans les boutons, et pour chaque sortie connue essaie toutes les entrées de 0 à 200 : une seule convient.
 import { RIEN, crayon, n1, pastille, seul, signes, suite } from '../outils-6-20.mjs';
 const MACHINES = [{ b: [['×', 3], ['+', 2]], entre: 4, sort: 20 }, { b: [['+', 2], ['×', 3]], entre: 4, sort: 27 }, { b: [['×', 5], ['−', 4]], entre: 3, sort: 36 }];
-const BOCAUX = { 6: 'R', 7: 'N', 8: 'E', 9: 'T', 11: 'G', 12: 'U', 14: 'O', 15: 'I', 18: 'A', 40: 'L' };
+const BOCAUX = { 6: 'A', 7: 'I', 8: 'E', 9: 'T', 11: 'C', 12: 'O', 14: 'M', 15: 'R', 18: 'L', 40: 'U' };
 const bouton = (x, [s, n]) => s === '×' ? x * n : s === '+' ? x + n : x - n, passe = (m, x) => m.b.reduce(bouton, x), NOMBRES = MACHINES.flatMap(m => [passe(m, m.entre), seul(suite(201, i => i), x => passe(m, x) === m.sort, 'entrée')]);
-export default { nom: 'La machine à deux boutons', reponse: 'ORANGE', dur: 2, maths: ['programme de calcul : trouver la sortie, retrouver l’entrée'], mecanisme: 'remonter la machine à l’envers', monde: 'une usine de berlingots vert menthe, ses gros tuyaux et ses singes mécaniciens', source: '6e, chapitre 20',
+export default { nom: 'La machine à deux boutons', reponse: 'MALICE', dur: 2, maths: ['programme de calcul : trouver la sortie, retrouver l’entrée'], mecanisme: 'remonter la machine à l’envers', monde: 'une usine de berlingots vert menthe, ses gros tuyaux et ses singes mécaniciens', source: '6e, chapitre 20',
   police: 'rubik', polices: ['shrikhand'], C: { encre: '#26203f', menthe: '#c3efe2', menthe2: '#aee5d5', corail: '#ff7f6e', soleil: '#ffcb47', ciel: '#7cc0ee', creme: '#fffaf0', rose: '#ff9fc0', poil: '#c98a56', face: '#ffe0bd', metal: '#d3dbe6', corr: '#b80f5e' }, NB: { menthe: '#ffffff', menthe2: '#ffffff', corail: '#ffffff', soleil: '#ffffff', ciel: '#ffffff', creme: '#ffffff', rose: '#ffffff', poil: '#dddddd', face: '#ffffff', metal: '#ffffff' },
   consigne: 'Chaque nombre entre à gauche et sort à droite, après les deux boutons. Trouve les six qui manquent et écris leurs lettres.', pouce: 'Pour retrouver une entrée, pars de la sortie. Quel bouton défais-tu d’abord ?',
   verifier: () => NOMBRES.map(v => { if (!BOCAUX[v]) throw new Error('pas de bocal ' + v); return BOCAUX[v]; }).join(''),
@@ -15,7 +15,7 @@ export default { nom: 'La machine à deux boutons', reponse: 'ORANGE', dur: 2, m
     s += K.t(70, 104, 'La machine', 82, { F: T, a: 'start', f: nb ? '#fff' : c('corail'), halo: E, he: nb ? 8 : 15 }) + K.t(70, 190, 'à deux boutons', 82, { F: T, a: 'start', f: nb ? '#fff' : c('corail'), halo: E, he: nb ? 8 : 15 });
     // ── Les trois machines. ──
     const Y = (i) => 574 + i * 214, BX = 296, BW = 458;
-    const etq = (x, t) => K.r(x - 80, 430, 160, 46, E, 23, RIEN) + K.t(x, 454, t, 36, { w: 600, f: '#ffffff' });
+    const etq = (x, t) => K.r(x - 80, 418, 160, 46, E, 23, RIEN) + K.t(x, 442, t, 36, { w: 600, f: '#ffffff' });
     s += MACHINES.map((m, i) => { const y = Y(i), f = c(TON[i]), v = NOMBRES.slice(2 * i, 2 * i + 2); let g = '';
       // Les tuyaux, avec leur flèche.
       g += [-48, 48].map(d => P.T(`M200 ${y + d}H${BX + 10}`, 34, c('metal'), '#fff', 4) + P.T(`M${BX + BW - 10} ${y + d}H850`, 34, c('metal'), '#fff', 4) + [262, 794].map(X => K.p(`M${X - 13} ${y + d}H${X + 13}M${X + 3} ${y + d - 10}L${X + 14} ${y + d}L${X + 3} ${y + d + 10}`, 'none', K.o(5))).join('')).join('');
@@ -34,7 +34,7 @@ export default { nom: 'La machine à deux boutons', reponse: 'ORANGE', dur: 2, m
     s += K.g(114, 1422, papillote(K, P, c('soleil')) + K.t(0, 2, K.n, 40, { w: 700 }), .9, -6);
     s += suite(3, i => K.g(952, 1378 + i * 44, papillote(K, P, i < K.dur ? c('corail') : '#ffffff', i < K.dur ? '#111111' : '#ffffff'), .42)).join('');
     return s + (nb ? '' : K.p('M-40 1502H1090V1640H-40Z', '#fff0f5', RIEN)) + K.pied({ z: 20, w: 500 }); },
-  etapes: ['On suit les boutons dans l’ordre. Machine 1 : 4 × 3 = 12, puis 12 + 2 = 14, O. Machine 2 : 4 + 2 = 6, puis 6 × 3 = 18, A. L’ordre compte !', 'Pour remonter, on défait le dernier bouton d’abord. Machine 1 : 20 − 2 = 18, puis 18 : 3 = 6, R. Machine 2 : 27 : 3 = 9, puis 9 − 2 = 7, N.', 'Machine 3 : 3 × 5 − 4 = 11, G ; (36 + 4) : 5 = 8, E.', 'Parfum du jour : ORANGE. Les singes voulaient banane.'] };
+  etapes: ['On suit les boutons dans l’ordre. Pour remonter, on défait le dernier bouton d’abord.', 'Machine 1 : 4 × 3 = 12, puis 12 + 2 = 14, M. À l’envers, 20 − 2 = 18, puis 18 : 3 = 6, A.', 'Machine 2 : 4 + 2 = 6, puis 6 × 3 = 18, L : l’ordre compte ! À l’envers, 27 : 3 = 9, puis 9 − 2 = 7, I.', 'Machine 3 : 3 × 5 − 4 = 11, C ; (36 + 4) : 5 = 8, E.', 'Un des berlingots est au poivre : pure MALICE de singe.'] };
 /** Un berlingot : un petit coussin rayé, une étiquette blanche ; v : son nombre, ou une place vide qui porte le numéro r. */
 function berlingot(K, P, x, y, v, r, sol) { const c = K.c, d = 'M-74 -36Q0 -52 74 -36Q62 0 74 36Q0 52 -74 36Q-62 0 -74 -36Z'; let s = r ? K.p(d, '#ffffff', K.o(5)) : K.p(d, c('rose'), K.o(4.6)) + (K.nb ? '' : K.dans('bl', `<path d="${d}"/>`, [-62, 62].map(a => K.p(`M${a} -60L${a + 10} 60`, 'none', K.o(9, '', '#ffffff'))).join(''))) + K.p(d, 'none', K.o(4.6)) + K.r(-42, -31, 84, 62, '#ffffff', 14, K.o(3)) + K.t(0, 2, v, 50, { w: 700 });
   return K.g(x, y, s + (r ? K.corr(K.t(8, 2, sol, 54, { w: 700, f: K.ROUGE })) + pastille(K, -56, -30, r, 24, 36, { f: K.encre, ft: '#ffffff', w: 700 }) : '')); }
@@ -48,7 +48,7 @@ function singe(K, P, x, y) { const c = K.c, nb = K.nb, E = K.encre, F = c('poil'
   s += P.F('M0 -132C8 -144 44 -146 44 -118C44 -108 40 -104 38 -98C44 -78 26 -66 0 -66C-26 -66 -44 -78 -38 -98C-40 -104 -44 -108 -44 -118C-44 -146 -8 -144 0 -132Z', V, '#fff', 4) + [-1, 1].map(m => K.ro(m * 18, -118, 7, E, RIEN) + K.ro(m * 18 + 2.500, -121, 2.4, '#ffffff', RIEN) + K.p(`M${m * 10} -136Q${m * 20} -142 ${m * 30} -134`, 'none', K.o(3.4))).join('') + K.p('M-5 -99L-2 -96M5 -99L2 -96', 'none', K.o(4)) + K.p('M-20 -86Q0 -70 20 -86', 'none', K.o(4.4));
   // La casquette de l'usine, un berlingot brodé dessus.
   s += P.F('M-52 -146C-50 -186 50 -186 52 -146Q0 -160 -52 -146Z', c('corail'), '#fff', 4.6) + P.F('M-54 -148Q0 -164 54 -148Q66 -140 58 -134Q0 -152 -58 -134Q-66 -140 -54 -148Z', '#e05c4c', '#ddd', 4) + K.p('M-12 -172Q0 -176 12 -172Q10 -166 12 -160Q0 -164 -12 -160Q-10 -166 -12 -172Z', '#ffffff', K.o(3));
-  // Les bras : une main posée, l'autre tient la clé.
-  s += P.T('M-54 -44C-84 -32 -88 -14 -76 -4', 20, F, '#fff', 4) + P.F('M-94 6C-94 -10 -60 -12 -56 4Q-56 12 -66 12H-84Q-94 12 -94 6Z', V, '#fff', 4);
-  s += K.g(-112, -98, P.F('M-9 58V-20C-24 -28 -26 -48 -12 -58V-36H12V-58C26 -48 24 -28 9 -20V58Q0 68 -9 58Z', c('metal'), '#fff', 4.4), .92, -18);
+  // Le bras levé, la clé à molette dans la main ; l'autre main est posée sur le panneau.
+  s += K.g(-104, -112, P.F('M-9 62V-20C-24 -28 -26 -48 -12 -58V-36H12V-58C26 -48 24 -28 9 -20V62Q0 72 -9 62Z', c('metal'), '#fff', 4.4), .86, -10) + P.T('M-52 -40C-72 -22 -92 -30 -95 -56', 20, F, '#fff', 4) + P.F('M-112 -66C-114 -80 -102 -84 -94 -82C-82 -82 -78 -74 -80 -64C-82 -54 -90 -50 -98 -51C-106 -52 -110 -58 -112 -66Z', V, '#fff', 4) + K.p('M-110 -70H-94M-109 -61H-95', 'none', K.o(2.8));
+  s += P.F('M34 6C34 -10 68 -12 72 4Q72 12 62 12H44Q34 12 34 6Z', V, '#fff', 4);
   return K.g(x, y, s); }

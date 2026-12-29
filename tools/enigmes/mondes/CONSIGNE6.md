@@ -14,7 +14,7 @@ Rémy, professeur de maths au collège, devant le livre de cinquième : « **tu 
 | Tes outils à toi | `outils-6-NN.mjs` (NN : le chapitre) | `outils-7-NN.mjs` |
 | `source` | `'6e, chapitre N'` | `'4e, chapitre N'` |
 
-**Regarde avant de commencer** six pages de cinquième que Rémy a aimées : `tools/tmp/enigmes/mondes5/` `032`, `044`, `048`, `113`, `151`, `168` (`-page.png`). Même niveau de dessin, d'autres décors : la liste des 550 décors déjà pris est dans `tools/tmp/mondes-pris.txt`. Un animal ou un lieu peut revenir, jamais la même scène.
+**Regarde avant de commencer** six pages de cinquième que Rémy a aimées : `tools/tmp/enigmes/mondes5/` `032`, `044`, `048`, `113`, `151`, `168` (`-page.png`). Même niveau de dessin, d'autres décors : la liste des 750 décors déjà pris est dans `tools/tmp/mondes-pris.txt`. Un animal ou un lieu peut revenir, jamais la même scène.
 
 **Ne redessine pas ce qui existe** : `maths.mjs` d'abord, puis les outils de cinquième, que tu peux IMPORTER sans les modifier : `outils-5-05` (fractions), `outils-5-09`, `-10`, `-11` (angles, triangles, codages), `outils-5-12` (symétries), `outils-5-13` (aires cotées), `outils-5-14` (solides, cubes, patrons), `outils-5-15` (diagrammes), `outils-5-16` (dés, roues), `outils-5-17`, `-18` (tableaux, courbes), `outils-5-19` (blocs de Scratch).
 
@@ -38,3 +38,14 @@ Rémy, professeur de maths au collège, devant le livre de cinquième : « **tu 
 - Les premières lettres d'une réponse, écrites une à une, donnaient un mot malheureux.
 - Une étiquette rouge du corrigé cachait ce qu'elle corrigeait, ou une case à remplir restait vide.
 - **Relis ta solution écrite à côté de ton image résolue, la dernière chose que tu fais.**
+
+## Ce que les relecteurs de sixième ont trouvé le plus souvent (29 décembre)
+- **Autant de lettres que de cases, sans intrus** : le mot se trouve par anagramme, sans un calcul. Au moins deux leurres crédibles, ou un contrôle écrit (« la somme fait 61 »).
+- **Le décor souffle le mot** (une plage pour OURSIN, un mur de briques pour BRIQUE). Choisis un mot qui n'a rien à voir avec la scène.
+- **Une erreur ordinaire écrit un autre vrai mot** (PORTE au lieu de POSTE, BOUTON au lieu de BOUCAN) : l'élève croit avoir juste. Passe TOUTES les combinaisons d'une et deux erreurs au dictionnaire.
+- **La consigne nomme une chose qui n'est pas dessinée** (« trouve le drapeau » devant des ronds), ou deux fois la même (« range sur les étagères » : lesquelles ?).
+- **L'aide demande l'impossible** : « trouve d'abord les côtés sans nombre », quand seule leur somme se déduit.
+- **Un objet impossible** : un dé qui montre 2 et 5 autour d'un même coin (les faces opposées font 7), une ombre penchée quand les autres sont droites.
+- **Les cartes sont imprimées en réduction** : une longueur écrite se lit, elle ne se mesure pas ; le dire si l'élève risque de sortir sa règle.
+- **Trop de calculs** : huit soustractions avec retenue, c'est sept minutes. Une petite carte, c'est quatre à six calculs simples.
+- Deux lettres par ligne et un X ou un Y très voyant : le mot se lit sans les phrases.
