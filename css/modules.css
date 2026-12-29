@@ -22480,12 +22480,22 @@ body.ldm-actif .ligue-voile { padding-top: calc(var(--ldm-bulle, 132px) + 8px); 
     font: inherit; font-size: .88rem; font-weight: 700; white-space: nowrap;
 }
 .prep-texte { line-height: 1; }
-.donner-hote { position: relative; display: inline-flex; margin-left: -8px; }
-#btn-donner-classe.prep-libelle { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.toolbar-icon-btn.donner-fleche {
-    width: 32px; border-top-left-radius: 0; border-bottom-left-radius: 0;
-    border-left: 1px solid rgba(255, 255, 255, .35); font-size: .9rem;
+/* UN SEUL BOUTON, COUPÉ PAR UN TRAIT (remarque 302). Rémy : « c'est bizarre le
+   bouton donner à une classe avec la flèche et le bouton qui s'arrête d'un
+   coup, non ? ». MESURÉ : 2 px de vide entre les moitiés dans les huit styles,
+   et dans cinq d'entre eux la flèche arrondie des DEUX côtés — leur règle
+   ([data-style] .toolbar-icon-btn) l'emportait sur la nôtre. D'où les
+   identifiants : la jointure ne dépend plus du style choisi, seuls les coins
+   du dehors en viennent. */
+.donner-duo { display: inline-flex; flex: none; }
+.donner-hote { position: relative; display: inline-flex; }
+#btn-donner-classe.prep-libelle { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: 0; }
+#btn-donner-plus.donner-fleche {
+    width: 34px; border-top-left-radius: 0; border-bottom-left-radius: 0;
+    border-left: 1px solid color-mix(in srgb, currentColor 40%, transparent); font-size: .9rem;
 }
+/* Une moitié qui se soulève seule au survol recasserait le bouton en deux. */
+.donner-duo > #btn-donner-classe, .donner-hote > #btn-donner-plus { transform: none; }
 .donner-menu {
     position: absolute; z-index: 40; top: calc(100% + 6px); right: 0;
     display: flex; flex-direction: column; gap: 2px; min-width: 220px; padding: 6px;

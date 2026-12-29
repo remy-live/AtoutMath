@@ -96,3 +96,11 @@ test('plus de fausse miniature : l\'exercice tourne pour de vrai dans le volet',
     assert.ok(!/class="volet-ecran">\s*<span class="volet-ecran-titre"/.test(v));
     assert.match(v, /<div class="vap-vivant" data-vap-cle=/);
 });
+
+test('« DONNER » ET SA FLÈCHE : un seul bouton, quel que soit le style (remarque 302)', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), css = readFileSync(new URL('../css/modules.css', import.meta.url), 'utf8');
+    const i = html.indexOf('class="donner-duo"'), a = html.indexOf('id="btn-donner-classe"'), b = html.indexOf('id="btn-donner-plus"');
+    assert.ok(i > 0 && i < a && a < b && !/<\/span>\s*<\/span>/.test(html.slice(a, b)), 'les deux moitiés sont dans la même boîte');
+    // Un identifiant, sinon la règle d'un style ([data-style] .toolbar-icon-btn) arrondit la jointure.
+    assert.match(css, /#btn-donner-plus\.donner-fleche \{[^}]*border-top-left-radius: 0; border-bottom-left-radius: 0/);
+});

@@ -18415,3 +18415,9 @@ Un tiers du poids d'une page d'enfants ne servait à rien (389 dégradés défin
 **Ce que l'épreuve a trouvé quand la quatrième y est entrée** : deux titres déjà pris (« Les poupées gigognes », « Tête en bas »), devenus « Poupées à recoller » et « Lire à l'envers ». Les classes de `CLASSES` valent pour les quatre livres.
 
 **Ce que la seconde lecture a encore attrapé** : quatre lettres « départ » alignées qui écrivaient un mot (197), une noisette dessinée en gland (198), une seule erreur qui donnait un autre vrai mot (167 : MORDE et CORME au lieu de CORDE), des numéros qui ne suivaient pas l'ordre de lecture du tableau (170), et un tableau qui ne disait plus que y est un prix (190).
+
+## 302. « Donner à une classe » et sa flèche : un seul bouton — 29 décembre
+
+> « c'est bizarre le bouton donner à une classe avec la flèche et le bouton qui s'arrête d'un coup, non ? »
+
+Mesuré : 2 px de vide entre les deux moitiés dans les huit styles, la flèche arrondie des deux côtés dans cinq d'entre eux (la règle du style l'emportait sur la nôtre), et à 390 px la flèche passait seule à la ligne. Les deux moitiés vivent maintenant dans une même boîte (`.donner-duo`) : 0 px de vide partout, un trait fin entre elles, et elles restent ensemble au téléphone. Une épreuve y veille, vue tomber.
