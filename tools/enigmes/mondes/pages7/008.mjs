@@ -27,7 +27,7 @@ export default { nom: 'Le menteur des puissances', reponse: 'ETANG', dur: 2, mat
     s += K.cases(1246, { cote: 122, jeu: 44, z: 92, marque: 40, dessin: (x, y, k) => K.r(x - 12, y - 6, k + 24, k + 12, c('violet2'), 4, K.o(4)) + C(K.r(x - 7, y - 1, k + 14, k + 2, 'none', 2, K.o(2, '', '#6b4a9e'))) + K.r(x, y, k, k, '#ffffff', 4, K.o(3)) });
     s += C(suite(3, i => K.p(ondes(70, 980, 1410 + i * 13, 7, 91, i * 2.1), 'none', K.o(3, '', ['#1f6b4f', '#6b4a9e', '#e2ad3c'][i]))).join(''));
     return s + C(K.r(-30, 1493, 1110, 120, '#fbf5e3', 0, RIEN)) + K.pied({ z: 22, w: 600 }); },
-  etapes: [ecritH('(−5)^2 = (−5) × (−5) = 25 (E). Mais −5^2 est l’opposé de 5^2 : −25 (T).'), ecritH('(−2)^3 = (−2) × (−2) × (−2) = −8 (A). (−1)^10 : dix facteurs négatifs, nombre pair, donc 1 (N).'), ecritH('−2^4 est l’opposé de 2 × 2 × 2 × 2, donc −16 (G).'), 'Sans parenthèses, la puissance ignore le signe moins. Les faux billets finissent dans un ETANG.'] };
+  etapes: [ecritH('(−5)^2 = (−5) × (−5) = 25 (E). Mais −5^2 est l’opposé de 5^2, donc −25 (T).'), ecritH('(−2)^3 = (−2) × (−2) × (−2) = −8 (A). (−1)^10 : dix facteurs négatifs, nombre pair, donc 1 (N).'), ecritH('−2^4 est l’opposé de 2 × 2 × 2 × 2, donc −16 (G).'), 'Sans parenthèses, la puissance ignore le signe moins. Les faux billets finissent dans un ÉTANG.'] };
 /** Une onde de papier-monnaie. */
 function ondes(x0, x1, y, a, p, d) { return `M${x0} ${n1(y + a * Math.sin(d))}` + suite(Math.round((x1 - x0) / 13), i => { const x = x0 + (i + 1) * 13; return `L${x} ${n1(y + a * Math.sin(x / p * 2 * Math.PI + d))}`; }).join(''); }
 /** Une rosace de graveur : trois courbes fermées décalées. */

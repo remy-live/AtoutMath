@@ -7,12 +7,12 @@ const autre = (P, o) => centre(P, o);
 const T = [
   { P: rectangleEn(228, 172, 143, -1, [206, 520]), L: 'NUO', d: 0, n: [104, 476] },
   { P: autre([[0, 0], [238, 26], [97.4, 218.7]], [528, 520]), L: 'PIL', arcs: [1, 2], n: [412, 596] },
-  { P: rectangleEn(196, 176, 222, -1, [860, 526]), L: 'AFG', d: 0, n: [936, 440] },
+  { P: rectangleEn(186, 168, 222, -1, [864, 540]), L: 'AKG', d: 0, n: [940, 456] },
   { P: autre([[0, 0], [72, 150], [252, 124]], [194, 770]), L: 'BUG', n: [82, 862] },
   { P: rectangleEn(192, 192, -52, -1, [520, 772]), L: 'CDL', d: 0, n: [404, 826] },
-  { P: rectangleEn(152, 244, 100, 1, [846, 788]), L: 'RPS', d: 0, n: [764, 842] },
+  { P: rectangleEn(152, 244, 100, 1, [846, 796]), L: 'RPS', d: 0, n: [764, 850] },
   { P: rectangleEn(230, 150, 84, 1, [186, 1036]), L: 'EHT', d: 0, n: [94, 1106] },
-  { P: autre([[0, 34], [222, 0], [128, 200]], [868, 1044]), L: 'MOV', n: [950, 1116] }];
+  { P: autre([[0, 34], [222, 0], [128, 200]], [868, 1044]), L: 'MUV', n: [950, 1116] }];
 const cotes = (P) => [[P[1], P[2]], [P[0], P[2]], [P[0], P[1]]];
 const milieu = (P) => [0, 1].map(k => (P[0][k] + P[1][k] + P[2][k]) / 3);
 const hypo = ({ P, L, d, arcs }) => { exige(!arcs || Math.abs(mesure(P[2], P[1], P[0]) - mesure(P[1], P[2], P[0])) < .2, 'deux angles égaux'); [0, 1, 2].forEach(i => exige(i === d || Math.abs(mesure(P[(i + 1) % 3], P[i], P[(i + 2) % 3]) - 90) > 13, 'un angle presque droit')); const D = [0, 1, 2].filter(i => droit(P[(i + 1) % 3], P[i], P[(i + 2) % 3])); exige(D.length < 2 && (D.length ? D[0] === d : d === undefined), 'codage des angles droits'); if (!D.length) return null; const l = cotes(P).map(c => dist(...c)); exige(l[d] === Math.max(...l), 'l\'hypoténuse est le plus grand côté'); return L[d]; };
@@ -52,4 +52,4 @@ export default { nom: 'L’hypoténuse se cache', reponse: 'NACRE', dur: 1, math
       g += D('M430 1072Q470 1112 525 1112T620 1072', 5) + [-1, 1].map(q => F(`M${525 + q * 34} 1110v24q0 6 ${q * 6} 6h${q * 12}q${q * 6} 0 ${q * 6} -6v-29Z`, '#ffffff', '#ffffff', 3.8)).join('');
       g += C([-1, 1].map(q => K.ov(525 + q * 106, 1064, 17, 11, R, `${RIEN} opacity=".7"`)).join(''));
       return g; } },
-  etapes: ['L’hypoténuse est le côté opposé à l’angle droit, celui que le petit carré ne touche pas. Triangle 1 : N. Triangle 3 : A. Triangle 5 : C. Triangle 6 : R. Triangle 7 : E.', 'Les triangles 2, 4 et 8 n’ont pas d’angle droit codé. Ils ont bien un plus grand côté, mais ce n’est pas une hypoténuse. Le mot est NACRE.'] };
+  etapes: ['L’hypoténuse est le côté opposé à l’angle droit, celui que le petit carré ne touche pas. Triangle 1, N ; triangle 3, A ; triangle 5, C ; triangle 6, R ; triangle 7, E.', 'Les triangles 2, 4 et 8 n’ont pas d’angle droit. Le 4 et le 8 ont bien un plus grand côté, mais ce n’est pas une hypoténuse. Le mot est NACRE.'] };

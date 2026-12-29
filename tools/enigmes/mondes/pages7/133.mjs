@@ -3,20 +3,20 @@
 // Unicité : verifier() cherche sur le dessin les côtés qui passent par O (au centième), exige quatre diamètres en tout, et un seul au plus par triangle ; il remesure l'angle droit.
 import { RIEN, boules, chemin, crayon, croix, dist, droit, ecart, exige, mil, ombre, pastille, signes, suite, titre, vers } from '../outils-7-14.mjs';
 const O = [378, 722], R = 266, POINTS = { N: 10, L: 52, A: 75, H: 100, E: 140, F: 190, I: 206, B: 232, T: 280, S: 301, C: 320 }, P = (l, r = R) => vers(O, POINTS[l], r);
-const TRI = ['ELB', 'TNF', 'CAE', 'NHI', 'HTI', 'LBN'];
+const TRI = ['ELB', 'NTF', 'CAE', 'NHI', 'HTI', 'LBN'];
 const NOMS = Object.keys(POINTS), DIAM = NOMS.flatMap((a, i) => NOMS.slice(i + 1).map(b => [a, b])).filter(([a, b]) => ecart(O, P(a), P(b)) < .01);
 const sommet = (t) => { const S = [...t].filter(s => DIAM.some(d => d.every(p => t.includes(p) && p !== s))); exige(S.length < 2, t); [...t].forEach(s => { const [a, b] = [...t].filter(x => x !== s); exige(droit(P(a), P(s), P(b)) === (s === S[0]), 'angle droit de ' + t); exige(S[0] === s || ecart(O, P(a), P(b)) > 30, `[${a}${b}] passe trop près de O`); }); return S[0]; };
 export default { nom: 'Le disque rayé', reponse: 'ETAIN', dur: 1, maths: ['triangle inscrit dans un demi-cercle : il est rectangle'], mecanisme: 'tracer les diamètres, lire l’angle droit', monde: 'une discothèque orange des années soixante-dix, un caniche rose aux platines', source: '4e, chapitre 14',
   police: 'fredoka', polices: ['righteous'], C: { encre: '#2b1038', fond: '#ff8b3d', r1: '#ffa94d', r2: '#ffc65c', r3: '#f2643d', platine: '#5b2a86', platine2: '#7a3fae', disque: '#fffaf0', sillon: '#efd9b8', etiq: '#ffd23f', rose: '#ff9ec4', rose2: '#ffc4da', menthe: '#6fe3c4', corr: '#d3123f' }, NB: { fond: '#ffffff', r1: '#ffffff', r2: '#ffffff', r3: '#ffffff', platine: '#ffffff', platine2: '#ffffff', disque: '#ffffff', sillon: '#dddddd', etiq: '#ffffff', rose: '#ffffff', rose2: '#ffffff', menthe: '#cccccc' },
-  consigne: 'Trace les quatre diamètres : ils passent par O, le trou du disque. Pour chaque triangle, écris la lettre du sommet de l’angle droit. Raye le triangle qui n’en a pas.', pouce: 'Dans ce triangle, un côté est-il un diamètre ? L’angle droit est en face de lui.',
+  consigne: 'Quatre diamètres joignent deux des points : trace-les (O est le centre). Pour chaque triangle, écris la lettre du sommet de l’angle droit. Raye celui qui n’en a pas.', pouce: 'Dans ce triangle, un côté est-il un diamètre ? L’angle droit est en face de lui.',
   verifier: () => { exige(DIAM.length === 4, DIAM.length + ' diamètres'); const S = TRI.map(sommet); exige(S.filter(s => !s).length === 1, 'un seul triangle rayé'); return S.filter(Boolean).join(''); },
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, RI = 'righteous', cr = crayon(K, 4.6), { F, Fr, Fv, Fq, D, C, T: Tb } = cr, CL = nb ? '#111' : c('disque');
     // ── Les rayures de la salle : trois arcs qui montent du coin. ──
     let s = K.fond(c('fond')) + C([['r3', 1040], ['r1', 940], ['r2', 840], ['r3', 740]].map(([f, r]) => K.ro(1130, 1180, r, c(f), RIEN)).join('') + K.ro(1130, 1180, 640, c('fond'), RIEN));
     s += titre(K, 69, 108, 'Le disque rayé', 88, { F: RI, a: 'start', f: c('disque'), bord: E, be: 16, ombre: c('platine'), dx: 6, dy: 8 });
-    s += Fr(934, 108, 48, c('etiq'), '#ffffff', 5) + K.t(934, 111, K.n, 46, { w: 700 });
+    s += Fr(934, 108, 48, c('etiq'), '#ffffff', 5) + K.t(934, 110, K.n, 39, { w: 700 });
     s += signes(K, 732, 108, 56, (p) => Fr(0, 0, 23, p ? E : c('disque'), p ? '#111' : '#ffffff', 4) + Fr(0, 0, 8, p ? c('etiq') : c('disque'), '#ffffff', p ? 2 : 3));
-    s += K.consigne(66, 162, 918, 200, { z: 42, w: 500, lh: 1.15 });
+    s += K.consigne(66, 172, 918, 200, { z: 42, w: 500, lh: 1.15 });
     // ── La platine, son bras ; le DJ, derrière sa table. ──
     s += K.g(868, 1004, caniche());
     s += ombre(K, 'M40 386H704V1046H40Z', 10, 12) + Fq(40, 382, 676, 662, c('platine'), 30, '#ffffff', 6) + K.g(868, 1004, bras());
@@ -43,4 +43,4 @@ export default { nom: 'Le disque rayé', reponse: 'ETAIN', dur: 1, maths: ['tria
       g += [-1, 1].map(q => F(`M${q * 10} -300H${q * 62}L${q * 56} -262Q${q * 34} -248 ${q * 16} -264Z`, nb ? '#111111' : c('platine'), '#111111') + D(`M${q * 26} -290l${-6} 18`, 4, '#ffffff', '#ffffff')).join('') + D('M-12 -296H12', 6);
       g += F('M-34 -222C-34 -246 34 -246 34 -222C34 -196 14 -186 0 -186S-34 -196 -34 -222Z', '#ffffff', '#ffffff', 4) + F('M-16 -244H16Q14 -226 0 -224Q-14 -226 -16 -244Z', E, '#111', 3) + D('M0 -224V-214M-18 -212Q-8 -202 0 -214Q8 -202 18 -212', 4);
       return g; } },
-  etapes: ['Les quatre diamètres sont [LB], [NF], [EC] et [HT] : ils passent par O. Un triangle inscrit dans le cercle et dont un côté est un diamètre est rectangle au sommet opposé.', 'ELB : E. TNF : T. CAE : A. HTI : I. LBN : N. Dans NHI, aucun côté n’est un diamètre ([NI] passe à côté de O) : pas d’angle droit, on le raye. Le mot est ETAIN.'] };
+  etapes: ['Les quatre diamètres sont [LB], [NF], [EC] et [HT] : ils passent par O. Un triangle inscrit dans le cercle et dont un côté est un diamètre est rectangle au sommet opposé.', 'L’angle droit est en E dans ELB, en T dans NTF, en A dans CAE, en I dans HTI et en N dans LBN. Dans NHI, aucun côté n’est un diamètre ([NI] passe à côté de O) : pas d’angle droit, on le raye. Le mot est ETAIN.'] };

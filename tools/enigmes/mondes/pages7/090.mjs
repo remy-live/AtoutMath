@@ -1,15 +1,15 @@
 // L'ÉPITAPHE DE DIOPHANTE — un défi : l'énigme de l'Anthologie grecque, vers l'an 500. x est l'âge du mort ; un sixième, un douzième, un septième de x, 5 ans, la moitié de x et 4 ans, bout à bout, refont x. Puis on remonte la frise : chaque étape de la vie est un âge, et chaque âge une lettre.
 // Les pièges : écrire une durée au lieu d'un âge (7 ans, 12 ans), repartir de zéro après la barbe (26), oublier que le fils meurt avant son père (76, 42), s'arrêter à la somme des fractions (75). Les 647 fausses suites possibles ont été passées au dictionnaire : aucun mot.
 // Unicité : verifier() relit les étapes gravées, additionne les fractions en entiers (dénominateur commun 84), résout, puis essaie tous les âges de 1 à 200 : un seul convient.
-import { FR, crayon, casesA, cerne, exige, pastille, RIEN, seul, signes, suite, titre } from '../outils-7-09.mjs';
+import { FR, crayon, casesA, cerne, exige, pastille, phrase, RIEN, seul, signes, suite, titre } from '../outils-7-09.mjs';
 /** Les étapes, dans l'ordre : [numérateur, dénominateur] de la vie, ou un nombre d'années. */
-const ETAPES = [[1, 6], [1, 12], [1, 7], 5, [1, 2], 4], TABLE = [[7, 'E'], [12, 'O'], [14, 'C'], [21, 'A'], [26, 'S'], [33, 'M'], [38, 'P'], [42, 'I'], [46, 'R'], [47, 'T'], [75, 'U'], [76, 'L'], [80, 'N'], [84, 'G']];
+const ETAPES = [[1, 6], [1, 12], [1, 7], 5, [1, 2], 4], TABLE = [[80, 'N'], [26, 'S'], [14, 'C'], [47, 'T'], [7, 'E'], [84, 'G'], [38, 'P'], [75, 'U'], [21, 'A'], [12, 'O'], [42, 'I'], [76, 'L'], [33, 'M'], [46, 'R']]; // en désordre : rangés, les âges écrivaient C-A-M-P-I-N-G de gauche à droite
 const vie = () => { const D = 84, f = ETAPES.filter(Array.isArray).reduce((s, [a, b]) => { exige(D % b === 0, 'dénominateur commun'); return s + a * D / b; }, 0), n = ETAPES.filter(e => !Array.isArray(e)).reduce((a, b) => a + b, 0), x = n * D / (D - f); const dure = (x, e) => Array.isArray(e) ? e[0] * x / e[1] : e, bons = suite(200, i => i + 1).filter(v => ETAPES.reduce((s, e) => s + dure(v, e), 0) === v); exige(bons.length === 1 && bons[0] === x, 'un seul âge'); const d = ETAPES.map(e => dure(x, e)), cumul = d.map((_, i) => d.slice(0, i + 1).reduce((a, b) => a + b, 0)); return { x, f, ages: [cumul[0], cumul[1], cumul[2], cumul[3], d[4], cumul[4], cumul[5]] }; };
 const FRISE = ['fin de l’enfance', 'première barbe', 'mariage', 'naissance du fils', 'âge du fils quand il meurt', 'âge du père ce jour-là', 'mort du père'];
 export default { nom: 'L’épitaphe de Diophante', reponse: 'CAMPING', dur: 3, maths: ['mettre en équation un problème avec des fractions'], mecanisme: 'une vie entière en équation', monde: 'une stèle de marbre au bord de la mer Égée, un olivier, et une chèvre qui n’a de respect pour rien', source: '4e, chapitre 9',
   police: 'stix-two-text', polices: ['metamorphous'], C: { encre: '#17264f', mer: '#2456b0', ciel: '#3f7bd6', marbre: '#fbfaf4', marbre2: '#d8e0ee', soleil: '#ffd95a', olive: '#8fa85c', olive2: '#6b8447', tronc: '#8a6a4c', terre: '#e08a55', poil: '#fff3dc', corr: '#c8102e' },
   NB: { mer: '#ffffff', ciel: '#ffffff', marbre: '#ffffff', marbre2: '#eeeeee', soleil: '#ffffff', olive: '#dddddd', olive2: '#cccccc', tronc: '#dddddd', terre: '#ffffff', poil: '#ffffff' },
-  consigne: 'Un problème vieux de 1 500 ans ! Appelle <i>x</i> l’âge de Diophante à sa mort : bout à bout, les étapes de sa vie font <i>x</i>. Résous l’équation. Écris les sept nombres sous la frise, puis, tout en bas, leurs lettres.', pouce: 'Mets les fractions de x sur 84. Quelle fraction de la vie reste-t-il pour 5 ans et 4 ans ?',
+  consigne: 'Un problème vieux de 1 500 ans ! Appelle <i>x</i> l’âge de Diophante à sa mort : bout à bout, les étapes de sa vie font <i>x</i>. Résous l’équation. Écris les sept âges sous la frise, puis, tout en bas, leurs lettres.', pouce: 'Quel dénominateur commun pour 6, 12, 7 et 2 ? Quelle fraction de la vie reste-t-il alors ?',
   verifier: () => vie().ages.map(a => seul(TABLE, t => t[0] === a, 'âge ' + a)[1]).join(''),
   feuille(K) { const E = K.encre, nb = K.nb, c = K.c, { A, F, Fr, Fv, Fq, D, C, T } = crayon(K, 4), V = vie(), clair = nb ? '#111' : '#ffffff';
     let s = K.fond(nb ? '#fff' : K.degrade('egee', [[0, '#2250a8'], [.26, '#3870c6'], [.43, '#7fb4ea'], [1, '#7fb4ea']], 90));
@@ -18,7 +18,7 @@ export default { nom: 'L’épitaphe de Diophante', reponse: 'CAMPING', dur: 3, 
     // L'olivier, derrière la stèle.
     s += olivier(930, 470);
     s += titre(K, 72, 94, 'L’épitaphe', 68, { F: 'metamorphous', a: 'start', f: c('soleil'), bord: E, be: 14, ombre: E, dx: 4, dy: 6 }) + titre(K, 72, 168, 'de Diophante', 68, { F: 'metamorphous', a: 'start', f: '#ffffff', bord: E, be: 14, ombre: E, dx: 4, dy: 6 });
-    s += K.consigne(66, 226, 700, 176, { z: 32, w: 600, lh: 1.1, f: clair });
+    s += phrase(K, 66, 224, 636, 178, { z: 32, w: 600, lh: 1.1, f: clair });
     s += Fr(928, 82, 48, c('soleil')) + K.t(928, 85, K.n, 48, { w: 700 }) + signes(K, 742, 82, 52, (p) => F('M0 -24C16 -18 18 12 0 24C-18 12 -16 -18 0 -24Z', p ? c('olive') : '#ffffff', p ? '#111111' : '#ffffff', 3.4) + D('M0 -24q4 -8 12 -8', 3.4, nb ? '#111' : '#ffffff'));
     // ── La stèle gravée. ──
     s += F('M40 470L360 408L680 470V492H40Z', c('marbre')) + D('M96 470L360 420L624 470', 3, '#9fb0cc', '#999999') + K.t(360, 462, 'Diophante', 34, { F: 'metamorphous' }) + Fq(62, 492, 596, 430, c('marbre'), 0) + C(K.p('M644 494H656V900H644Z', '#d8e0ee', RIEN)) + Fq(34, 902, 652, 28, c('marbre'), 3) + D('M62 846l14 16l-8 18l16 22M658 560l-16 14l6 16', 3, '#9fb0cc', '#aaaaaa');

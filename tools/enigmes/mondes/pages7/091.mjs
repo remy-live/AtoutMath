@@ -13,7 +13,7 @@ export default { nom: 'Le mélange du peintre', reponse: 'CIBLE', dur: 1, maths:
   marque: (K, i) => pastille(K, 0, 0, i + 1, 25, { f: K.c('acier2'), t: '#ffffff', z: 36, w: 800, dy: 3 }),
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, cr = crayon(K, 4.4), { F, Fr, Fv, Fq, D, C, T } = cr, TI = 'luckiest-guy', PL = 124;
     // ── Le mur : la jungle peinte en haut, le plâtre et le dessin au fusain en bas. ──
-    const bord = 'M-40 -40H1090V640C1040 652 1020 612 984 618C962 622 966 694 948 694C930 694 936 628 906 622C860 612 840 640 806 626C780 616 786 560 742 536C690 508 640 500 560 486C540 482 540 540 524 540C508 540 512 480 480 474C360 456 250 474 180 462C160 458 162 500 146 500C130 500 134 456 100 452C50 446 0 462 -40 452Z';
+    const bord = 'M-40 -40H1090V640C1040 652 1020 612 984 618C962 622 966 694 948 694C930 694 936 628 906 622C860 612 840 640 806 626C780 616 786 560 742 536C690 508 640 500 560 486C530 480 512 478 480 474C360 456 250 474 180 462C160 458 162 500 146 500C130 500 134 456 100 452C50 446 0 462 -40 452Z';
     const feuille = (x, y, k, a, f) => K.g(x, y, K.p('M0 0C-70 -60 -90 -170 0 -260C90 -170 70 -60 0 0Z', f, RIEN) + K.p('M0 0V-230M0 -40L-44 -84M0 -40L44 -84M0 -90L-54 -140M0 -90L54 -140M0 -140L-46 -186M0 -140L46 -186', 'none', K.o(5, '', c('vert'))), k, a);
     let s = K.fond(c('platre')) + C([[820, 1180, .9, -30], [930, 1200, 1.05, 18], [1010, 1120, .8, 52]].map(([x, y, k, a]) => K.g(x, y, K.p('M0 0C-70 -60 -90 -170 0 -260C90 -170 70 -60 0 0ZM0 0V-230M0 -40L-44 -84M0 -40L44 -84M0 -90L-54 -140M0 -90L54 -140M0 -140L-46 -186M0 -140L46 -186', 'none', K.o(4, 'opacity=".55"', '#a98a62')), k, a)).join(''));
     s += (nb ? K.p(bord, '#ffffff', K.o(4.4)) : K.p(bord, c('vert'), RIEN)) + C(K.dans('mur', `<path d="${bord}"/>`, [[40, 470, 1.2, -18], [250, 520, 1.1, 14], [470, 540, 1.3, -10], [700, 560, 1.2, 20], [905, 640, 1.5, -12], [1050, 600, 1.3, -40], [640, 130, 1.1, 150], [980, 60, 1.1, 200], [330, 40, .9, 170]].map(([x, y, k, a], i) => feuille(x, y, k, a, i % 2 ? '#217347' : '#2c8a56')).join('')));
@@ -24,7 +24,7 @@ export default { nom: 'Le mélange du peintre', reponse: 'CIBLE', dur: 1, maths:
     s += K.consigne(66, 256, 640, 206, { z: 42, w: 600, lh: 1.14, f: nb ? '#111' : '#ffffff' });
     // ── L'échafaudage : cinq planches, les pots, les nombres. ──
     const y = (i) => 656 + i * PL;
-    s += [84, 668].map(x => Fq(x - 9, 508, 18, 680, c('acier'), 4)).join('') + Fq(668, 768, 440, 20, c('acier'), 6);
+    s += [84, 668].map(x => Fq(x - 9, 508, 18, 672, c('acier'), 4)).join('') + Fq(668, 768, 440, 20, c('acier'), 6);
     s += [[254, 'bleu'], [416, 'jaune'], [576, 'en tout']].map(([x, t]) => K.t(x, 532, t, 40, { w: 800, halo: nb ? '#fff' : c('platre'), he: 12 })).join('');
     ETAGES.forEach((e, i) => { const Y = y(i); s += Fq(58, Y, 636, 18, c('bois'), 3) + pot(254, Y, e[0], c('bleu'), i) + pot(416, Y, e[1], c('jaune'), i) + pot(576, Y, e[2] || '', c('vert2'), i);
       s += pastille(K, 142, Y - 46, i + 1, 32, { f: c('acier2'), t: '#ffffff', z: 46, w: 800, dy: 3 }); });
@@ -32,11 +32,11 @@ export default { nom: 'Le mélange du peintre', reponse: 'CIBLE', dur: 1, maths:
     const cam = (a, b, g, h) => K.g(840, 640, cameleon(K, cr, a, b, g, h), .98);
     s += cam(c('platre2'), c('creme'), '#ffffff', '#ffffff') + K.dans('moitie', `<path d="${bord}"/>`, cam(c('cam'), c('cam2'), '#cfcfcf', '#eeeeee'));
     // ── Le nuancier, les cases. ──
-    s += NUANCIER.map(([n, l], i) => { const x = 58 + i * 94, bon = ETAGES.some(e => fiche(e)[1] === l); return Fq(x, 1190, 88, 122, '#ffffff', 10) + (nb ? D(`M${x} 1250H${x + 88}`, 3) : K.p(`M${x + 2} 1200q0 -8 8 -8h68q8 0 8 8v50h-84Z`, i % 2 ? '#8fd19a' : '#b7e3a0', RIEN)) + K.t(x + 44, 1223, n, 42, { w: 700 }) + K.t(x + 44, 1284, l, 48, { w: 800 }) + (bon ? cerne(K, `M${x} 1200q0 -10 10 -10h68q10 0 10 10v102q0 10 -10 10h-68q-10 0 -10 -10Z`, 6) : ''); }).join('');
+    s += NUANCIER.map(([n, l], i) => { const x = 58 + i * 94, bon = ETAGES.some(e => fiche(e)[1] === l); return Fq(x, 1196, 88, 122, '#ffffff', 10) + (nb ? D(`M${x} 1256H${x + 88}`, 3) : K.p(`M${x + 2} 1206q0 -8 8 -8h68q8 0 8 8v50h-84Z`, i % 2 ? '#8fd19a' : '#b7e3a0', RIEN)) + K.t(x + 44, 1229, n, 42, { w: 700 }) + K.t(x + 44, 1290, l, 48, { w: 800 }) + (bon ? cerne(K, `M${x} 1206q0 -10 10 -10h68q10 0 10 10v102q0 10 -10 10h-68q-10 0 -10 -10Z`, 6) : ''); }).join('');
     s += K.cases(1390, { cote: 102, jeu: 46, rx: 12, z: 78, marque: 34 });
     return s + K.pied({ w: 600, z: 20, f: E });
     /** Un pot de peinture posé sur la planche, et son nombre s'il est connu ou demandé. */
-    function pot(x, Y, v, f, i) { const R = ETAGES[i], q = v === '?' ? K.corr(K.t(x, Y - 41, manque(R), 50, { w: 800, f: K.ROUGE })) : '', texte = v === '?' ? (K.sol ? q : K.t(x, Y - 41, '?', 60, { w: 800 })) : K.t(x, Y - 41, v, 50, { w: 800 });
+    function pot(x, Y, v, f, i) { const R = ETAGES[i], q = v === '?' ? K.corr(K.t(x, Y - 41, manque(R), 50, { w: 800, f: K.ROUGE })) : '', texte = v === '?' ? (K.sol ? q : K.t(x, Y - 35, '?', 56, { w: 800 })) : K.t(x, Y - 41, v, 50, { w: 800 });
       return F(`M${x - 54} ${Y - 86}H${x + 54}L${x + 49} ${Y}H${x - 49}Z`, f) + Fq(x - 59, Y - 94, 118, 16, f, 6) + C(K.r(x - 53, Y - 90, 106, 5, '#ffffff', 2, `${RIEN} opacity=".5"`)) + (v === '' ? (i === 4 ? K.corr(Fq(x - 40, Y - 68, 80, 54, '#ffffff', 6, '#ffffff', 3.6) + K.t(x, Y - 41, partage(R[2], '2 : 3')[1], 50, { w: 800, f: K.ROUGE })) : '') : Fq(x - 40, Y - 68, 80, 54, '#ffffff', 6, '#ffffff', 3.6) + texte); } },
   etapes: ['Le ratio 2 : 3 veut dire : autant de fois 2 pots de bleu que de fois 3 pots de jaune. 1 : 4 = 2 × 2, donc 2 × 3 = 6 (C). 2 : 12 = 4 × 3, donc 4 × 2 = 8 (I). 3 : 10 = 5 × 2, donc 5 × 3 = 15 (B). 4 : 21 = 7 × 3, donc 7 × 2 = 14 (L).', '5 : 2 + 3 = 5 pots par mélange, et 45 = 9 × 5. Il y a 9 mélanges, donc 9 × 2 = 18 pots de bleu (E). Le mot est CIBLE.'] };
 /** Un caméléon de profil, la patte sur le tube, 330 de large ; a, b : sa peau et son ventre ; g, h : leurs gris. */

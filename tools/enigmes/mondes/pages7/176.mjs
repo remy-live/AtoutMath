@@ -1,0 +1,39 @@
+// TRENTE-SIX CHOCOLATS — la table des deux dés devient une boîte de 6 × 6 : un chocolat là où l'évènement se réalise. Cinq commandes, huit boîtes ; chaque évènement dessine un motif (une diagonale, une équerre, un damier).
+// Les pièges, chacun sa boîte : oublier la moitié des couples (5 et 3, mais aussi 3 et 5) pour l'écart et pour le produit ; oublier le double 6. Contrôle écrit : 37 chocolats en tout.
+// Unicité : verifier() range les 36 issues, compare chaque évènement à chaque boîte DESSINÉE case par case : une seule boîte par commande. Les suites d'erreurs ont été passées au dictionnaire : aucun autre mot.
+import { DEUX_DES, FACES, RIEN, casesA, crayon, ditFrac, exige, FR, n1, pastille, seul, signes, suite, titre } from '../outils-7-18.mjs';
+/** Une boîte est la liste des issues (rouge, bleu) qui portent un chocolat. */
+const remplir = (f) => DEUX_DES.filter(([r, b]) => f(r, b)), clef = (L) => L.map(i => i.join('')).sort().join(' ');
+const EVT = [{ t: 'la somme<br>vaut 8', f: (r, b) => r + b === 8 }, { t: 'l’écart<br>vaut 2', f: (r, b) => Math.abs(r - b) === 2 }, { t: 'le produit<br>vaut 12', f: (r, b) => r * b === 12 }, { t: 'au moins<br>un 6', f: (r, b) => r === 6 || b === 6 }, { t: 'le produit<br>est impair', f: (r, b) => r * b % 2 === 1 }];
+const BOITES = [{ l: 'U', L: remplir((r, b) => Math.abs(r - b) === 2) }, { l: 'N', L: remplir((r, b) => (r === 6) !== (b === 6)) }, { l: 'R', L: remplir((r, b) => r + b === 8) }, { l: 'B', L: remplir((r, b) => Math.max(r, b) === 6) },
+  { l: 'Y', L: remplir((r, b) => r % 2 === 1 && b % 2 === 1) }, { l: 'E', L: remplir((r, b) => r - b === 2) }, { l: 'O', L: remplir((r, b) => r * b === 12 && r > b) }, { l: 'G', L: remplir((r, b) => r * b === 12) }];
+const boiteDe = (e) => seul(BOITES, b => clef(b.L) === clef(remplir(e.f)), e.t), EN_TOUT = 37;
+export default { nom: 'Trente-six chocolats', reponse: 'RUGBY', dur: 2, maths: ['deux dés : lire un évènement dans la table des 36 issues'], mecanisme: 'reconnaître le motif d’un évènement', monde: 'la vitrine rose d’une chocolaterie, des boîtes de six sur six, un koala en toque qui a goûté', source: '4e, chapitre 18',
+  police: 'dm-sans', polices: ['lobster'], C: { encre: '#3b1220', rose: '#ffc2cf', rose2: '#ffd4dd', prune: '#8c1f4b', creme: '#fff6ec', choc: '#6d3320', choc2: '#a55a38', papier: '#f1dcc6', or: '#f0b544', bleu: '#3f7fd0', gris: '#b9bfd0', corr: '#d3002f' },
+  NB: { rose: '#ffffff', rose2: '#ffffff', prune: '#ffffff', creme: '#ffffff', choc: '#333333', choc2: '#777777', papier: '#ffffff', or: '#ffffff', bleu: '#ffffff', gris: '#dddddd' },
+  consigne: 'On lance deux dés. Dans une boîte, un chocolat marque chaque issue favorable. Trouve la boîte de chaque commande, et écris sa lettre.',
+  pouce: 'Un 5 rouge et un 3 bleu, ou bien un 3 rouge et un 5 bleu : ce sont deux places.',
+  verifier: () => { const B = EVT.map(boiteDe); exige(B.reduce((s, b) => s + b.L.length, 0) === EN_TOUT, 'le contrôle des 37 chocolats'); exige(new Set(BOITES.map(b => clef(b.L))).size === 8, 'huit boîtes différentes'); return B.map(b => b.l).join(''); },
+  feuille(K) { const nb = K.nb, c = K.c, E = K.encre, { A, F, Fr, Fv, Fq, C, D, T } = crayon(K, 4.2);
+    let s = K.fond(c('rose')) + C(suite(16, i => K.r(-30 + i * 72, -40, 36, 1700, c('rose2'), 0, RIEN)).join(''));
+    s += titre(K, 66, 100, 'Trente-six chocolats', 82, { F: 'lobster', a: 'start', f: c('prune'), bord: c('creme'), be: 14 });
+    s += F(suite(24, i => { const a = i * Math.PI / 12, r = i % 2 ? 52 : 60; return `${i ? 'L' : 'M'}${n1(912 + r * Math.cos(a))} ${n1(90 + r * Math.sin(a))}`; }).join('') + 'Z', c('or')) + K.t(912, 93, K.n, 42, { w: 800 });
+    s += K.consigne(66, 172, 552, 330, { z: 43, w: 600, lh: 1.2, css: 'letter-spacing:-.6px' });
+    // ── La boîte modèle, avec les deux dés sur ses bords. ──
+    const q = 40, X = 728, Y = 254; s += Fq(X - 14, Y - 14, 6 * q + 28, 6 * q + 28, c('prune'), 14) + grille(X, Y, q, [[4, 1]]);
+    s += FACES.map(n => K.t(X + (n - .5) * q, Y - 38, n, 36, { w: 700 }) + K.t(X - 38, Y + (n - .5) * q + 2, n, 36, { w: 700 })).join('');
+    s += K.t(X + 120, Y - 80, 'dé rouge', 37, { w: 700, f: nb ? '#111' : '#c8102e' }) + K.g(X - 78, Y + 120, K.t(0, 0, 'dé bleu', 37, { w: 700, f: nb ? '#111' : '#2458b8' }), 1, -90);
+    s += signes(K, 728, 104, 44, (p) => K.r(-15, -15, 30, 30, p ? c('choc') : '#ffffff', 7, K.o(3)) + (p ? K.p('M-7 -6h14M-7 2h9', 'none', K.o(3, '', c('choc2'))) : ''));
+    // ── Les huit boîtes. ──
+    s += BOITES.map((b, i) => { const x = 66 + (i % 4) * 234, y = 534 + Math.floor(i / 4) * 262, g = 33; return Fq(x, y, 216, 216, i % 2 ? c('or') : c('prune'), 12) + grille(x + 9, y + 9, g, b.L) + pastille(K, x + 108, y + 233, b.l, 26, { f: '#ffffff', z: 38, w: 800 }); }).join('');
+    // ── Les commandes, leurs cases, et le koala qui compte. ──
+    s += Fq(-60, 1068, 1180, 640, c('prune'), 0, '#ffffff', 5);
+    s += EVT.map((e, i) => { const x = i % 2 ? 532 : 66, y = 1082 + Math.floor(i / 2) * 134; return Fq(x, y, 452, 124, c('creme'), 14) + pastille(K, x + 42, y + 62, i + 1, 29, { f: c('or'), z: 40, w: 800 }) + K.txt(x + 80, y + 2, 200, 120, e.t, { z: 40, w: 600, lh: 1.12, v: 'center', css: 'letter-spacing:-.4px' }) + ditFrac(K, x + 304, y + 61, boiteDe(e).L.length, 36, 36); }).join('') + casesA(K, EVT.map((e, i) => [(i % 2 ? 532 : 66) + 336, 1082 + Math.floor(i / 2) * 134 + 10]), { cote: 104, rx: 10, z: 78, e: 4.6 });
+    s += F('M546 1350H794Q808 1350 808 1364V1398L832 1406L808 1420V1460Q808 1474 794 1474H546Q532 1474 532 1460V1364Q532 1350 546 1350Z', c('creme')) + K.txt(540, 1352, 262, 120, 'Tes 5 boîtes :<br>37 chocolats<br>en tout.', { z: 36, w: 600, lh: 1.06, a: 'center', v: 'center', css: 'letter-spacing:-.4px' }) + koala(908, 1482);
+    return s + K.pied({ w: 600, z: 19, f: nb ? '#111' : c('creme') });
+    /** Le koala chocolatier : sa toque, et la preuve qu'il a goûté. */
+    function koala(x, y) { const P = c('gris'), V = '#ffffff'; let g = F('M-62 6C-66 -26 -36 -40 0 -40S66 -26 62 6Z', V) + [-1, 1].map(u => F(`M${u * 34} -92C${u * 40} -128 ${u * 92} -126 ${u * 88} -86C${u * 90} -60 ${u * 58} -50 ${u * 40} -62Z`, P, '#dddddd') + F(`M${u * 48} -92C${u * 54} -110 ${u * 78} -106 ${u * 76} -86C${u * 76} -72 ${u * 60} -68 ${u * 50} -74Z`, nb ? V : '#ffd4dd', V, 3)).join('');
+      g += F('M-54 -76C-54 -112 -32 -124 0 -124S54 -112 54 -76C54 -40 32 -26 0 -26S-54 -40 -54 -76Z', P, '#ffffff') + [-27, 27].map(u => K.ro(u, -84, 10, V, K.o(3)) + K.ro(u - 3, -83, 5, E, RIEN)).join('') + F('M-12 -84C-12 -98 12 -98 12 -84C14 -66 8 -58 0 -58S-14 -66 -12 -84Z', '#4b4157', '#777777', 3.4) + D('M-16 -46Q0 -36 16 -46', 3.6) + C(K.p('M12 -42q10 -8 18 -2q2 10 -8 10q-10 0 -10 -8ZM-24 -50q-6 -2 -8 4q4 6 10 2Z', c('choc'), RIEN));
+      return K.g(x, y, g + F('M-38 -112C-66 -122 -58 -156 -32 -152C-24 -172 24 -172 32 -152C58 -156 66 -122 38 -112V-104Q0 -112 -38 -104Z', V) + D('M-14 -120V-134M14 -120V-134', 3), .84); }
+    function grille(x, y, g, L) { let r = Fq(x, y, 6 * g, 6 * g, c('creme'), 5, '#ffffff', 3); for (const [a, b] of DEUX_DES) { const X = x + (a - .5) * g, Y = y + (b - .5) * g, p = L.some(i => i[0] === a && i[1] === b); r += p ? K.r(X - g * .4, Y - g * .4, g * .8, g * .8, c('choc'), g * .2, K.o(2)) + K.p(`M${n1(X - g * .2)} ${n1(Y - g * .18)}h${n1(g * .4)}M${n1(X - g * .2)} ${n1(Y + g * .06)}h${n1(g * .28)}`, 'none', K.o(3, '', c('choc2'))) : K.ro(X, Y, g * .3, c('papier'), K.o(1.6, '', nb ? '#aaaaaa' : '#cfae8f')); } return r; } },
+  etapes: [`Une issue, c’est deux nombres dans l’ordre : 5 et 3, puis 3 et 5, font deux places. Somme égale à 8 : ${FR(5, 36)}, R. Écart de 2 : deux lignes de quatre, ${FR(8, 36)}, U. Produit égal à 12 : 2 × 6, 6 × 2, 3 × 4, 4 × 3, donc ${FR(4, 36)}, G.`, `Au moins un 6 : une colonne et une ligne qui se croisent, 6 + 6 − 1 = 11, donc ${FR(11, 36)}, B. Produit impair : deux nombres impairs, 3 × 3 = 9, donc ${FR(9, 36)}, Y. En tout 5 + 8 + 4 + 11 + 9 = 37 chocolats. Le mot est RUGBY.`] };

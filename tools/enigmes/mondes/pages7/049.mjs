@@ -10,7 +10,7 @@ export default { nom: 'L’échiquier de Sissa', reponse: 'GEYSER', dur: 3, math
   police: 'nunito', polices: ['elsie-swash-caps'], C: { encre: '#1b1440', ciel: '#ff9e6b', ciel2: '#ffd9a0', prune: '#4b2a7a', or: '#ffc940', creme: '#fff8e8', case2: '#ffe2a6', paon: '#1f8fae', paon2: '#2cbfa6', rose: '#e9507a', corr: '#c4002f' },
   NB: { ciel: '#ffffff', ciel2: '#ffffff', prune: '#ffffff', or: '#ffffff', creme: '#ffffff', case2: '#eeeeee', paon: '#cccccc', paon2: '#ffffff', rose: '#ffffff' },
   consigne: 'La légende raconte que Sissa, inventeur des échecs, demanda au roi 1 grain de riz sur la case 1, 2 sur la case 2, 4 sur la case 3… et toujours le double sur la suivante. Trouve les six cases décrites en bas, et écris leurs lettres.',
-  pouce: 'Case 5 : 16 grains, donc 2 puissance 4. Compare l’exposant et le numéro.',
+  pouce: 'La case 5 porte 16 grains, donc 2 puissance 4. Compare l’exposant et le numéro.',
   verifier: () => PHRASES.map(p => ECHIQUIER[laCase(p) - 1]).join(''),
   marque: (K, i) => K.ro(0, 0, 21, K.nb ? '#fff' : K.c('or'), K.o(3.4)) + K.t(0, -1, 'abcdef'[i], 32, { w: 800 }),
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, cr = crayon(K, 4), { F, Fr, Fv, Fq, D, C } = cr, L = 73, X0 = 66, Y0 = 356;
@@ -35,7 +35,7 @@ export default { nom: 'L’échiquier de Sissa', reponse: 'GEYSER', dur: 3, math
     s += Fq(672, 1308, 312, 162, c('creme'), 10) + K.t(690, 1330, 'brouillon', 28, { a: 'start', w: 600, f: nb ? '#777' : '#8a6a7a' });
     s += signes(K, 694, 364, 42, (p) => F('M-17 20H17L11 8Q5 0 7 -8H-7Q-5 0 -11 8Z', p ? c('prune') : '#ffffff', p ? '#444444' : '#ffffff', 3.4) + Fr(0, -14, 9.5, p ? c('prune') : '#ffffff', p ? '#444444' : '#ffffff', 3.4));
     return s + K.pied({ w: 600, z: 19, f: nb ? '#111' : c('creme') }); },
-  etapes: [ecritH('Case 2 : 2^1. Case 3 : 2^2. L’exposant a toujours un de moins que le numéro.'), ecritH('Cases : 1 024 = 2^10, donc la 11 (G). 2^40, donc la 41 (E). La moitié, c’est la case d’avant, la 63 (Y). 2^7 × 2^12 = 2^19, donc la 20 (S).'), ecritH('Total : 1, 3, 7, 15, 31, toujours un grain de moins que la case suivante. 4 095 + 1 = 2^12, qui est sur la 13 : on s’arrête à la 12 (E). Les cases 1 à 8, plus un grain : la 9 (R).')] };
+  etapes: [ecritH('La case 2 porte 2^1 grains, la case 3 en porte 2^2 : l’exposant vaut toujours un de moins que le numéro.'), ecritH('Cases : 1 024 = 2^10, donc la 11 (G). 2^40, donc la 41 (E). La moitié, c’est la case d’avant, la 63 (Y). 2^7 × 2^12 = 2^19, donc la 20 (S).'), ecritH('Total : 1, 3, 7, 15, 31, toujours un grain de moins que la case suivante. 4 095 + 1 = 2^12, qui est sur la 13 : on s’arrête à la 12 (E). Les cases 1 à 8, plus un grain : la 9 (R).')] };
 /** Le roi paon derrière sa montagne de riz, et la souris Sissa au sommet ; le sol en (0, 0), 330 de large, 300 de haut. */
 function roi(K, { F, Fr, Fv, D, C }) { const c = K.c, nb = K.nb; let s = '';
   s += suite(11, i => { const a = (-168 + i * 15.6) * Math.PI / 180, x = Math.cos(a), y = Math.sin(a), X = 40 + x * 150, Y = -108 + y * 148; return K.p(`M40 -90L${K.n1(X - y * 19)} ${K.n1(Y + x * 19)}A19 19 0 0 1 ${K.n1(X + y * 19)} ${K.n1(Y - x * 19)}Z`, i % 2 ? c('paon2') : nb ? '#eeeeee' : '#59d3b4', K.o(3.4)) + K.ro(X, Y, 11, c('or'), K.o(2.6)) + K.ro(X, Y, 4.5, c('paon'), K.o(2)); }).join('');

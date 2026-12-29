@@ -173,3 +173,10 @@ test('L’OREILLE : une rangée, une colonne ou un quinconce de lettres qui sonn
     // Page 45 de quatrième : deux rangées de vases décalées d'une demi-largeur. Chaque rangée est innocente, et deux lecteurs l'ont laissée passer ; l'œil, lui, les lit en zigzag.
     const vases = [...suite('VBTNOR', 100, 0), ...suite('SIEMA', 100, 0, 50, 130)]; assert.deepEqual(ecouter(vases).map(([, q, ou]) => [q[0], ou]), [['BITE', 'zigzag']]); assert.deepEqual(ecouter([...suite('NTRVOE', 100, 0), ...suite('ISBMA', 100, 0, 50, 130)]), [], 'les mêmes lettres, dans l’ordre retenu'); assert.equal(ecouter(suite('PUT', 0, 90))[0][2], 'colonne');
 });
+test('L’OREILLE SUIT DU DOIGT : un mot qui tourne dans un tableau de lettres se repère, un retour en arrière non', async () => {
+    const { cheminer } = await import('../tools/enigmes/mondes/oreille.mjs'), tableau = (...R) => R.flatMap((r, j) => [...r].map((c, i) => ({ c, x: 370 + i * 184, y: 1143 + j * 88, h: 44 })));
+    // Page 154 de quatrième, telle qu'un lecteur l'a trouvée : C et O sur la rangée du bas, N juste au-dessus. Aucune rangée, aucune colonne, aucun biais ne la montre.
+    assert.deepEqual(cheminer(tableau('SATNP', 'ICOHB')).map(([m]) => m), ['CON']); assert.deepEqual(cheminer(tableau('SATNP', 'IGOHB')), [], 'le C changé, plus rien');
+    // Le doigt n'ira pas de droite à gauche : le même mot à l'envers ne sonne pas, et sans cette règle une page sur cinq serait signalée.
+    assert.deepEqual(cheminer(tableau('PNTAS', 'HHOCI')), []); assert.deepEqual(cheminer([...tableau('C'), { c: 'O', x: 900, y: 1143, h: 44 }, { c: 'N', x: 1040, y: 1143, h: 44 }]), [], 'une lettre trop loin n’est pas une voisine');
+});

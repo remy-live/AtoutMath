@@ -3,12 +3,12 @@
 // Unicité : verifier() calcule chaque olive DESSINÉE ; une seule bouteille porte ce nombre, écrit sous sa forme irréductible. Toutes les suites d'erreurs ont été passées au dictionnaire : aucun autre mot.
 import { FR, RIEN, casesA, cherche, crayon, exige, ligne, lu, membre, pareil, pastille, reduite, signes, suite, titre, vaut } from '../outils-7-04.mjs';
 const OLIVES = [[[14, 15], '×', [5, 7]], [[9, 16], '×', [4, 27]], [[8, 21], '×', [7, 12]], [[25, 36], '×', [18, 35]], [[33, 40], '×', [10, 11]]];
-const FLACONS = [['12', 'T'], [[5, 14], 'O'], [[1, 3], 'R'], [[2, 3], 'G'], [[1, 7], 'E'], [[3, 4], 'N'], [[2, 9], 'Z'], [[4, 3], 'D'], [[1, 12], 'A'], [[5, 9], 'I']];
+const FLACONS = [['12', 'T'], [[5, 14], 'O'], [[1, 3], 'R'], [[2, 3], 'G'], [[4, 3], 'D'], [[3, 4], 'N'], [[2, 9], 'Z'], [[1, 7], 'E'], [[1, 12], 'A'], [[5, 9], 'I']];
 export default { nom: 'Pressé de simplifier', reponse: 'GAZON', dur: 1, maths: ['produit de deux fractions : simplifier avant de multiplier'], mecanisme: 'barrer les facteurs, trouver la bouteille', monde: 'un pressoir à olives où l’on presse… avec un éléphant assis dessus', source: '4e, chapitre 4',
   police: 'nunito', polices: ['oleo-script'], C: { encre: '#2b2a14', mur: '#fbeec9', mur2: '#f3dfa9', olive: '#d3df86', olive2: '#93a93c', feuille: '#5f7d32', bois: '#c98549', bois2: '#a4622f', terre: '#c74f2b', bleu: '#a9b9d2', bleu2: '#8c9ebc', rose: '#f3b0a8', huile: '#f0bd2f', corr: '#c9184a' },
   NB: { mur: '#ffffff', mur2: '#ffffff', olive: '#ffffff', olive2: '#dddddd', feuille: '#cccccc', bois: '#ffffff', bois2: '#dddddd', terre: '#ffffff', bleu: '#ffffff', bleu2: '#e4e4e4', rose: '#eeeeee', huile: '#dddddd' },
   consigne: 'Avant de multiplier, barre les facteurs communs. Le résultat de chaque olive est sur une bouteille : écris sa lettre.',
-  pouce: 'Dans l’olive 1 : 14 et 7 sont dans la même table. Et 15 avec 5 ?',
+  pouce: 'Dans l’olive 1, les nombres 14 et 7 sont dans la même table. Et 15 avec 5 ?',
   verifier: () => { exige(FLACONS.every(([f]) => !Array.isArray(f) || reduite(f)), 'une bouteille se simplifie encore'); return OLIVES.map(L => cherche(FLACONS, vaut(L))).join(''); },
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, T = 'oleo-script', { F, Fr, Fv, Fq, C, D, T: Tb } = crayon(K, 4.4);
     let s = K.fond(nb ? '#fff' : c('mur'));
@@ -51,4 +51,4 @@ export default { nom: 'Pressé de simplifier', reponse: 'GAZON', dur: 1, maths: 
       const t = membre([[0, -338], [0, -288], [24, -238], [78, -220], [124, -254], [142, -318], [164, -372], [204, -392]], 50, 32); g += K.p(t.fond, P, RIEN) + K.p(t.bord, 'none', K.o(5)) + suite(9, i => D(t.pli(.1 + i * .09, -1, i % 2 ? .1 : .35), 3.4, P2, '#888888')).join('') + D(t.pli(.95, -.9, .9), 3.4);
       g += D('M204 -390C222 -404 230 -424 226 -448', 5) + F('M224 -430C204 -434 194 -450 194 -464C210 -462 222 -450 224 -430ZM228 -426C246 -434 254 -450 252 -466C236 -460 226 -446 228 -426Z', c('feuille'), '#cccccc', 3.4) + Fv(212, -412, 9, 12, c('olive2'), '#dddddd', 3.2);
       return g; } },
-  etapes: [`On barre, puis on multiplie ce qui reste. 1 : ${FR(14, 15)} × ${FR(5, 7)} = ${FR(2, 3)} (G). 2 : ${FR(1, 12)} (A) ; quand tout est barré en haut, il reste 1, pas rien ! 3 : ${FR(2, 9)} (Z). 4 : ${FR(5, 14)} (O). 5 : ${FR(3, 4)} (N).`, `Par exemple, dans l’olive 3 : 8 et 12 se divisent par 4, 7 et 21 par 7 ; il reste ${FR(2, 3)} × ${FR(1, 3)}. Le mot est GAZON.`] };
+  etapes: [`On barre, puis on multiplie ce qui reste. 1 : ${FR(14, 15)} × ${FR(5, 7)} = ${FR(2, 3)} (G). 2 : ${FR(1, 12)} (A) ; quand tout est barré en haut, il reste 1, pas rien ! 3 : ${FR(2, 9)} (Z). 4 : ${FR(5, 14)} (O). 5 : ${FR(3, 4)} (N).`, `Par exemple, dans l’olive 3, on divise 8 et 12 par 4, puis 7 et 21 par 7 ; il reste ${FR(2, 3)} × ${FR(1, 3)}. Le mot est GAZON.`] };

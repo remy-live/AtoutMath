@@ -1,0 +1,50 @@
+// LE CHANTIER DES CRABES — cinq colonnes : en haut un cône ou une pyramide plein de sable, en bas un cylindre ou un prisme de même base. Combien de fois faut-il vider le premier pour remplir le second ? On raisonne en « tiers », sans calculer une seule aire.
+// Les pièges : oublier le tiers (1, 2, 3 au lieu de 3, 6, 9 : les lettres S, D, T), soustraire les hauteurs (2, 5, 6, 8 sont dans le tableau), croire qu'il faut toujours plusieurs voyages (colonne 3 : un seul). Les fausses suites ont été passées au dictionnaire : aucun mot.
+// Unicité : verifier() compare les volumes en entiers (hauteur du bas × 3 : hauteur du haut), les récipients sont dessinés à l'échelle de leurs hauteurs, et chaque nombre trouvé a une seule lettre.
+import { RIEN, casesA, cav, cerne, cone, cylindre, crayon, debout, exige, n1, regulier, seul, signes, solide, suite, titre } from '../outils-7-16.mjs';
+/** n : le nombre de côtés de la base (0 : un disque) ; h : la hauteur en haut ; H : la hauteur en bas (en cm). */
+const COL = [{ n: 0, h: 8, H: 8 }, { n: 4, h: 5, H: 10 }, { n: 0, h: 9, H: 3 }, { n: 3, h: 4, H: 12 }, { n: 0, h: 6, H: 8 }], TABLE = [[1, 'S'], [2, 'D'], [3, 'T'], [4, 'N'], [5, 'G'], [6, 'I'], [8, 'U'], [9, 'O'], [10, 'E'], [12, 'A']];
+const fois = ({ h, H }) => { exige(3 * H % h === 0, 'un nombre entier de voyages'); return 3 * H / h; }, lettre = (q) => seul(TABLE, t => t[0] === fois(q), 'nombre')[1];
+export default { nom: 'Le chantier des crabes', reponse: 'TISON', dur: 2, maths: ['volume d’une pyramide ou d’un cône : le tiers du prisme ou du cylindre'], mecanisme: 'combien de voyages de sable', monde: 'un chantier de château de sable, sa grue jaune et des crabes casqués très sérieux', source: '4e, chapitre 16',
+  police: 'overpass', polices: ['bowlby-one'], C: { encre: '#16334a', ciel: '#8fdbe3', mer: '#38a9bd', sable: '#f8d88f', sable2: '#e8bd68', jaune: '#ffc52e', crabe: '#f2603f', verre: '#e4f7fa', creme: '#fffaec', corr: '#b3124f' },
+  NB: { ciel: '#ffffff', mer: '#ffffff', sable: '#ffffff', sable2: '#d9d9d9', jaune: '#ffffff', crabe: '#ffffff', verre: '#ffffff', creme: '#ffffff' },
+  consigne: 'Dans chaque colonne, les deux récipients ont la même base. Combien de fois faut-il vider celui du haut pour remplir celui du bas ? Écris la lettre de ce nombre.', pouce: 'À même base et même hauteur, combien de cônes pour remplir un cylindre ?',
+  verifier: () => COL.map(lettre).join(''),
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, { A, F, Fr, Fv, Fq, D, C, T } = crayon(K, 4), X = suite(5, i => 140 + i * 182), U = 16.5, RX = 50;
+    let s = K.fond(nb ? '#fff' : K.degrade('ciel', [[0, '#7fd3dd'], [.5, '#c4eef0'], [1, '#c4eef0']], 90)) + C([[900, 420, .9], [420, 372, .7]].map(([x, y, k]) => K.g(x, y, K.p('M-150 30H150C176 30 176 -8 144 -8C140 -44 92 -52 72 -28C52 -72 -20 -70 -34 -26C-64 -50 -104 -30 -102 -4C-150 -14 -176 30 -150 30Z', '#ffffff', `${RIEN} opacity=".7"`), k)).join(''));
+    s += A('M-40 640H1090V740H-40Z', c('mer')) + C(K.p('M-40 662q30 -12 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0', 'none', K.o(4, '', '#8fdbe3')));
+    s += F('M-40 694C260 680 700 684 1090 696V1640H-40Z', c('sable')) + C([[300, 1180, 90], [140, 1400, 80]].map(([x, y, w]) => K.p(`M${x} ${y}q${w / 2} -12 ${w} 0`, 'none', K.o(4, '', c('sable2')))).join(''));
+    s += titre(K, 66, 92, 'Le chantier des crabes', 56, { F: 'bowlby-one', a: 'start', f: c('jaune'), bord: E, be: 14, ombre: E, dx: 4, dy: 6 });
+    s += Fr(938, 90, 46, c('creme')) + K.t(938, 94, K.n, 42, { w: 800 });
+    s += K.consigne(66, 142, 918, 206, { z: 42, w: 700, lh: 1.18 });
+    // ── La grue : le mât à gauche, la flèche en haut, cinq crochets. ──
+    const treillis = (x, y, w, h, n) => h > w ? D(`M${x} ${y}V${y + h}M${x + w} ${y}V${y + h}`, 7, c('jaune'), '#111111') + suite(n, i => D(`M${x} ${n1(y + i * h / n)}L${x + w} ${n1(y + (i + 1) * h / n)}M${x + w} ${n1(y + i * h / n)}L${x} ${n1(y + (i + 1) * h / n)}`, 3.4)).join('') : suite(n, i => D(`M${n1(x + i * w / n)} ${y + h}L${n1(x + (i + .5) * w / n)} ${y}L${n1(x + (i + 1) * w / n)} ${y + h}`, 3.4)).join('') + Fq(x, y - 5, w, 10, c('jaune'), 2) + Fq(x, y + h - 5, w, 10, c('jaune'), 2);
+    s += F('M6 392H54V900H6Z', nb ? '#fff' : '#ffe08a') + suite(9, i => D(`M6 ${392 + i * 56}L54 ${448 + i * 56}M54 ${392 + i * 56}L6 ${448 + i * 56}`, 3.4)).join('') + D('M6 392V900M54 392V900', 8, E) + treillis(-20, 366, 1090, 30, 26);
+    s += Fq(-2, 396, 66, 66, c('jaune'), 6) + K.g(56, 436, crabe(1), .36) + D('M-2 462H64', 5);
+    s += K.t(X[2] + 6, 752, 'hauteurs', 38, { w: 700, i: true }) + K.t(X[2] + 6, 794, 'en cm', 38, { w: 700, i: true });
+    // ── Les cinq colonnes. ──
+    const HAUT = 484, BAS = 916, cotes = (x, y0, y1, t, plus = 0) => { const X0 = x + RX + 14 + plus, fl = (y, d) => `M${X0 - 7} ${y + 10 * d}L${X0} ${y}L${X0 + 7} ${y + 10 * d}`; return D(`M${X0} ${n1(y0)}V${n1(y1)}${fl(y0, 1)}${fl(y1, -1)}`, 3.4) + K.t(X0 + 11, (y0 + y1) / 2 + 2, t, 42, { w: 800, a: 'start' }); };
+    s += COL.map((q, i) => { const x = X[i], h = q.h * U, H = q.H * U; let g = '', hy, Hy;
+      const P = (y0) => cav(x, y0, RX, { k: .5, a: 36 }), base = q.n === 4 ? [[-.78, -.62], [.78, -.62], [.78, .94], [-.78, .94]] : regulier(3, 1.02, -82);
+      // L'anse et le crochet.
+      { const B3 = q.n ? base.map(([a, b]) => P(HAUT)([a, 0, b])) : [[x - RX + 6, HAUT - 4], [x + RX - 6, HAUT - 4]], [a, b] = [B3.reduce((p, v) => v[0] < p[0] ? v : p), B3.reduce((p, v) => v[0] > p[0] ? v : p)]; g += D(`M${x} 396V430`, 5) + D(`M${n1(a[0])} ${n1(a[1])}Q${n1(a[0] + 6)} ${HAUT - 46} ${x} ${HAUT - 50}Q${n1(b[0] - 6)} ${HAUT - 46} ${n1(b[0])} ${n1(b[1])}`, 4) + Fr(x, 432, 8, c('jaune')); }
+      if (!q.n) { const k = cone(K, [x, HAUT], RX, 15, h, { a: 180, voit: true, f: nb ? '#ffffff' : '#ffe9b8', fb: c('sable2'), e: 4 }); g += k.svg + cylindre(K, [x, BAS], RX, 15, H, { f: c('verre'), fb: nb ? '#ffffff' : '#f6fdfe', e: 4, ec: 3, tirets: '2 9' }).svg; hy = HAUT + h; Hy = BAS - H; }
+      else { const n = q.n, V = base.map(([a, b]) => [a, 0, b]), S = { V: [...V, [0, -h / RX, V.reduce((t, v) => t + v[2], 0) / n]], F: [suite(n, j => j), ...suite(n, j => [j, (j + 1) % n, n])] }; g += solide(K, S, P(HAUT), { f: (v) => v[1] > .9 ? c('sable2') : nb ? '#ffffff' : v[0] > .3 ? '#efcf8e' : '#ffe9b8', e: 4, ec: 3, tirets: '2 9' }) + solide(K, debout(base, H / RX), P(BAS), { f: (v) => v[1] > .9 ? (nb ? '#ffffff' : '#f6fdfe') : v[0] > .3 ? (nb ? '#ffffff' : '#c8e8ee') : c('verre'), e: 4, ec: 3, tirets: '2 9' }); hy = HAUT + h; Hy = BAS - H; }
+      return g + cotes(x, HAUT, hy, q.h, q.n === 4 ? 12 : 0) + cotes(x, Hy, BAS, q.H, q.n === 4 ? 12 : 0); }).join('');
+    // ── Les cases, puis le tableau des nombres. ──
+    s += casesA(K, X.map(x => [x - 54, 958]), { cote: 108, rx: 8, z: 82, e: 5 }) + K.corr(COL.map((q, i) => K.t(X[i] + 98, 1012, fois(q), 40, { w: 800, f: K.ROUGE, halo: '#ffffff', he: 12 })).join(''));
+    const w = 183.6, V = COL.map(fois); s += Fq(66, 1096, 918, 176, c('creme'), 12, '#ffffff', 5) + D('M66 1184H984' + suite(4, i => `M${n1(66 + (i + 1) * w)} 1096V1272`).join(''), 3.4) + TABLE.map(([v, l], i) => { const x = 66 + (i % 5) * w, y = 1096 + Math.floor(i / 5) * 88; return K.t(x + 58, y + 47, v, 44, { w: 600 }) + Fq(x + 96, y + 14, 62, 60, c('jaune'), 10, '#ffffff', 3.4) + K.t(x + 127, y + 47, l, 46, { w: 800 }) + (V.includes(v) ? cerne(K, `M${n1(x + 91)} ${y + 9}h72v70h-72Z`, 6) : ''); }).join('');
+    // ── L'équipe au travail. ──
+    s += K.g(196, 1410, crabe(1), 1.02) + K.g(866, 1404, D('M-108 40V-84', 9, '#8a5a3c') + F('M-128 34H-88V68C-88 88 -128 88 -128 68Z', '#4d8fd6', '#ffffff') + D('M-122 -86H-94', 9, '#8a5a3c') + crabe(-1), 1.02) + chateau(530, 1476);
+    s += signes(K, 470, 1306, 60, (p) => F('M-22 10C-22 -22 22 -22 22 10Z', p ? c('jaune') : c('creme'), p ? '#111111' : '#ffffff', 3.6) + D('M-28 10H28', 5));
+    return s + K.pied({ w: 700, z: 19 });
+    /** Un crabe de chantier : le casque, les yeux au bout de leurs tiges, deux grosses pinces. */
+    function crabe(d) { const R = c('crabe'); let g = [-1, 1].flatMap(q => [0, 1, 2, 3].map(k => [q, k])).map(([q, k]) => T(`M${q * 64} ${-4 + k * 13}L${q * (110 - k * 6)} ${-4 + k * 18}L${q * (124 - k * 13)} ${26 + k * 13}`, 7.5, R)).join('');
+      g += T(`M-66 -14Q-108 -24 -112 -58`, 14, R) + T(`M66 -14Q108 -24 112 -58`, 14, R) + [-1, 1].map(q => F(`M${q * 112} -54C${q * 78} -66 ${q * 76} -108 ${q * 104} -124L${q * 110} -92L${q * 130} -122C${q * 154} -104 ${q * 146} -64 ${q * 112} -54Z`, R)).join('');
+      g += T('M-24 -34V-62', 8, R) + T('M24 -34V-62', 8, R) + F('M-84 0C-84 -36 -44 -46 0 -46S84 -36 84 0C84 36 44 50 0 50S-84 36 -84 0Z', R) + C(K.ov(0, 24, 52, 15, '#ff9176', RIEN));
+      g += F('M-52 -40C-52 -92 52 -92 52 -40Z', c('jaune')) + F(`M${d > 0 ? -58 : -72} -44H${d > 0 ? 72 : 58}V-34H${d > 0 ? -58 : -72}Z`, c('jaune')) + D('M-14 -76V-46M14 -76V-46', 3.4);
+      g += [-26, 26].map(q => K.ro(q, -14, 15, '#ffffff', K.o(3.4)) + K.ro(q + d * 5, -11, 6.4, E, RIEN)).join('') + D('M-40 -34L-14 -28M40 -34L14 -28', 5) + D('M-14 22Q0 14 14 22', 4.4);
+      return g; }
+    /** Le château : des tours à créneaux, une porte, un drapeau. */
+    function chateau(x, y) { const tour = (a, w, h) => F(`M${a} 0V${-h}h${w * .24}v-16h${w * .18}v16h${n1(w * .16)}v-16h${w * .18}v16h${n1(w * .24)}V0Z`, c('sable2'), '#ffffff'); return K.g(x, y, tour(-118, 70, 84) + tour(48, 70, 84) + F('M-60 0V-58H60V0Z', c('sable'), '#ffffff') + F('M-22 0V-22C-22 -44 22 -44 22 0Z', E, '#cfcfcf') + D('M-83 -100V-132', 4) + F('M-83 -134l34 11l-34 11Z', c('crabe'), '#ffffff', 3.4) + D('M-100 -40h16M66 -52h18M84 -26h16M-50 -30h14', 3)); } },
+  etapes: ['Même base, même hauteur : il faut 3 cônes pour un cylindre, 3 pyramides pour un prisme. Colonne 1 : 3 fois, T. Colonne 2 : le prisme est 2 fois plus haut, 2 × 3 = 6, I.', 'Colonne 3 : le cylindre est 3 fois moins haut que le cône, une seule fois suffit, S. Colonne 4 : 3 fois plus haut, 3 × 3 = 9, O.', 'Colonne 5 : un cône de 6 cm vaut un cylindre de 2 cm. Pour 8 cm, il en faut 4, N. Le mot est TISON.'] };

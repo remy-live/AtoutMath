@@ -1,11 +1,11 @@
 // QUI EST X ? — trois histoires, chacune filmée deux fois : le total est le même, mais l'inconnue a changé. L'équation d'un clap ne convient qu'à UN personnage ; la page demande lequel joue x. Rien à résoudre : il faut traduire.
 // Le piège : prendre pour x le premier nommé de l'histoire (D, I, L) ou celui de la prise d'avant. Les 728 autres suites de lettres ont été passées au dictionnaire : aucun mot.
 // Unicité : verifier() calcule les trois quantités de l'histoire, puis cherche le seul personnage dont la quantité, mise à la place de x, rend un à un les trois termes de l'équation.
-import { crayon, cerne, exige, lis, m, resous, RIEN, seul, signes, titre } from '../outils-7-09.mjs';
+import { air, crayon, cerne, exige, lis, m, phrase, resous, RIEN, seul, signes, titre } from '../outils-7-09.mjs';
 const HISTOIRES = [
   { texte: 'Ida a 3 ans de plus que Max. Léo a 3 ans de moins que Max. À eux trois, ils ont 45 ans.', dit: 'x est l’âge de…', total: 45, qui: [['Ida', 'D', [1, 3], 'fox'], ['Max', 'R', [1, 0], 'koala'], ['Léo', 'G', [1, -3], 'frog']], prises: ['x + (x + 3) + (x + 6) = 45', 'x + (x + 3) + (x − 3) = 45'] },
   { texte: 'La cape coûte le double de la canne. Le béret coûte 10 € de plus que la canne. Le tout coûte 90 €.', dit: 'x est le prix de…', total: 90, qui: [['cape', 'I', [2, 0], 'cape'], ['canne', 'E', [1, 0], 'canne'], ['béret', 'N', [1, 10], 'beret']], prises: ['x + 2x + (x + 10) = 90', 'x + (x − 10) + 2(x − 10) = 90'] },
-  { texte: 'L’âne mange le triple du lapin. Le lapin mange 8 carottes de plus que la tortue. En tout, 92 carottes.', dit: 'x est la part de…', total: 92, qui: [['âne', 'L', [3, 24], 'donkey'], ['lapin', 'A', [1, 8], 'rabbit-face'], ['tortue', 'T', [1, 0], 'turtle']], prises: ['x + 3x + (x − 8) = 92', 'x + (x + 8) + 3(x + 8) = 92'] }];
+  { texte: 'L’âne mange trois fois plus de carottes que le lapin. Le lapin en mange 8 de plus que la tortue. En tout, 92 carottes.', dit: 'x est la part de…', total: 92, qui: [['âne', 'L', [3, 24], 'donkey'], ['lapin', 'A', [1, 8], 'rabbit-face'], ['tortue', 'T', [1, 0], 'turtle']], prises: ['x + 3x + (x − 8) = 92', 'x + (x + 8) + 3(x + 8) = 92'] }];
 const parts = (h) => { const a = h.qui.reduce((s, q) => s + q[2][0], 0), b = h.qui.reduce((s, q) => s + q[2][1], 0), x = (h.total - b) / a; exige(Number.isInteger(x) && x > 0, 'le compte de l’histoire'); return h.qui.map(q => q[2][0] * x + q[2][1]); };
 const termes = (e) => e.split('=')[0].split(/ \+ (?![^(]*\))/).map(s => s.trim());
 const role = (h, e) => { const V = parts(h), [n, d] = resous(e); exige(d === 1, 'solution entière'); return seul(h.qui, (q, i) => V[i] === n && termes(e).map(lis).map(([a, b]) => a * V[i] + b).sort((p, r) => p - r).join() === [...V].sort((p, r) => p - r).join(), e); };
@@ -18,12 +18,12 @@ export default { nom: 'Qui est x ?', reponse: 'GRENAT', dur: 1, maths: ['reconna
     let s = K.fond(c('corail')) + C(K.p('M850 -40L-40 780V1640H1090V-40Z', '#ff8263', RIEN) + K.p('M1090 150L380 1640H1090Z', '#ff9a78', `${RIEN} opacity=".55"`));
     s += Fr(842, 222, 196, c('lune')) + lama();
     s += titre(K, 70, 116, 'Qui est x ?', 98, { F: 'fascinate-inline', a: 'start', f: '#ffffff', bord: E, be: 16, ombre: E, dx: 6, dy: 8 });
-    s += K.consigne(66, 188, 548, 206, { z: 44, w: 600, lh: 1.13, v: 'center' });
+    s += phrase(K, 66, 188, 532, 206, { z: 44, w: 600, lh: 1.13, v: 'center' });
     HISTOIRES.forEach((h, i) => { const y = 408 + i * 361;
-      s += Fq(56, y, 938, 350, c('creme'), 20) + K.txt(82, y + 12, 886, 98, h.texte, { z: 42, w: 600, lh: 1.12, css: 'text-wrap:balance' });
+      s += Fq(56, y, 938, 350, c('creme'), 20) + K.txt(82, y + 12, 892, 98, h.texte, { z: 41, w: 600, lh: 1.14, css: 'text-wrap:balance;letter-spacing:-.2px' });
       // Les trois acteurs, leur bouton et leur lettre.
-      s += K.t(818, y + 136, h.dit.replace('x', '<tspan font-style="italic">x</tspan>'), 40, { w: 700, f: nb ? '#111' : c('prune') });
-      h.qui.forEach(([nom, l, , d], j) => { const x = 716 + j * 102, bons = h.prises.filter(e => role(h, e)[1] === l); s += Fq(x - 46, y + 168, 92, 170, '#ffffff', 14) + K.g(x, y + 211, dessin(d), d === 'donkey' ? .84 : 1) + K.t(x, y + 264, nom, 37, { w: 600 }) + K.p(`M${x - 46} ${y + 286}H${x + 46}`, 'none', K.o(3)) + K.t(x, y + 314, l, 46, { w: 800 }) + (bons.length ? K.corr(K.ro(x, y + 312, 25, 'none', K.o(5, '', K.ROUGE)) + K.t(x + 34, y + 186, `<tspan>${i * 2 + 1 + h.prises.indexOf(bons[0])}</tspan>`, 38, { w: 800, f: K.ROUGE, halo: '#fff' })) : ''); });
+      s += air(K.t(818, y + 136, h.dit.replace('x', '<tspan font-style="italic">x</tspan>'), 40, { w: 700, f: nb ? '#111' : c('prune') }));
+      h.qui.forEach(([nom, l, , d], j) => { const x = 716 + j * 102, bons = h.prises.filter(e => role(h, e)[1] === l); s += Fq(x - 46, y + 168, 92, 170, '#ffffff', 14) + K.g(x, y + 211, dessin(d), { donkey: .84, canne: .8 }[d] || 1) + K.t(x, y + 264, nom, 37, { w: 600 }) + K.p(`M${x - 46} ${y + 286}H${x + 46}`, 'none', K.o(3)) + K.t(x, y + 314, l, 46, { w: 800 }) + (bons.length ? K.corr(K.ro(x, y + 312, 25, 'none', K.o(5, '', K.ROUGE)) + K.t(x + 34, y + 186, `<tspan>${i * 2 + 1 + h.prises.indexOf(bons[0])}</tspan>`, 38, { w: 800, f: K.ROUGE, halo: '#fff' })) : ''); });
       // Deux claps, deux équations : la case est au bout de l'ardoise.
       h.prises.forEach((e, j) => { const Y = y + 119 + j * 112; s += clap(Y, i * 2 + j + 1, e); }); });
     s += `<g class="cases">${HISTOIRES.flatMap((h, i) => h.prises.map((e, j) => { const Y = 408 + i * 361 + 119 + j * 112; return Fq(541, Y + 3, 100, 100, '#ffffff', 10, '#ffffff', 4.4) + K.corr(K.t(591, Y + 55, K.P.reponse[i * 2 + j], 76, { w: 800, f: K.ROUGE })); })).join('')}</g>`;
@@ -45,4 +45,4 @@ export default { nom: 'Qui est x ?', reponse: 'GRENAT', dur: 1, maths: ['reconna
       // Le porte-voix, tenu par une main de laine.
       g += F('M600 226L686 262V304L600 340Q584 284 600 226Z', c('lune')) + F('M686 262L726 268V298L686 304Z', E, '#444444') + Fv(600, 283, 17, 57, '#ffffff') + F('M724 366C700 356 688 326 700 304Q712 292 726 300C742 316 744 340 746 356Z', L);
       return K.g(126, 44, K.g(0, 0, g, .82)); } },
-  etapes: ['On garde le total, et l’on dit tout avec <i>x</i>. Prise 1 : les deux autres ont 3 et 6 ans de plus que <i>x</i>, donc <i>x</i> est l’âge du plus jeune, Léo (G). Prise 2 : un de plus, un de moins, c’est Max (R).', 'Prise 3 : « 2<i>x</i> » est la cape, « <i>x</i> + 10 » le béret, donc <i>x</i> est la canne (E). Prise 4 : le béret (N).', 'Prise 5 : 3<i>x</i> est l’âne, <i>x</i> − 8 la tortue, donc le lapin (A). Prise 6 : la tortue (T). Le mot est GRENAT.'] };
+  etapes: ['On garde le total, et l’on dit tout avec <i>x</i>. Prise 1 : les deux autres ont 3 et 6 ans de plus que <i>x</i>, donc <i>x</i> est l’âge du plus jeune, Léo (G). Prise 2 : l’une a 3 ans de plus que x, l’autre 3 ans de moins ; x est l’âge de Max (R).', 'Prise 3 : « 2<i>x</i> » est la cape, « <i>x</i> + 10 » le béret, donc <i>x</i> est la canne (E). Prise 4 : le béret (N).', 'Prise 5 : 3<i>x</i> est l’âne, <i>x</i> − 8 la tortue, donc le lapin (A). Prise 6 : la tortue (T). Le mot est GRENAT.'] };

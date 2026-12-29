@@ -3,7 +3,7 @@
 // Unicité : verifier() applique en fractions exactes les étiquettes DESSINÉES et exige une seule touche. Les 243 suites faites avec ces erreurs, et toute touche prise pour une autre, au dictionnaire : aucun autre mot.
 import { RIEN, apres, boite, crayon, dit, exige, pastille, seul, signes, suite, taux, titre } from '../outils-7-11.mjs';
 const PAIRES = [[80, '−30 %'], [60, '−10 %'], [50, '−20 %'], [120, '−25 %'], [200, '−40 %']];
-const TOUCHES = [[6, 'B'], [10, 'S'], [24, 'U'], [30, 'F'], [40, 'G'], [50, 'E'], [54, 'A'], [56, 'W'], [80, 'R'], [90, 'O'], [120, 'N'], [160, 'I']];
+const TOUCHES = [[6, 'V'], [10, 'T'], [24, 'D'], [30, 'M'], [40, 'G'], [50, 'U'], [54, 'A'], [56, 'W'], [80, 'S'], [90, 'O'], [120, 'N'], [160, 'B']];
 const touche = ([p, e]) => { exige(taux(e) < 0, 'ce sont des soldes'); return seul(TOUCHES, ([v]) => v === apres(p, e), `touche de ${p} € ${e}`); };
 export default { nom: 'Les soldes express', reponse: 'WAGON', dur: 1, maths: ['appliquer une diminution en pourcentage avec un coefficient multiplicateur'], mecanisme: 'des étiquettes de soldes à refaire', monde: 'une boutique jaune et noire, une mille-pattes à capeline qui essaie tout le magasin', source: '4e, chapitre 11',
   police: 'dm-sans', polices: ['shrikhand'], C: { encre: '#1b1a22', mur: '#ffd64a', mur2: '#ffe07a', noir: '#1b1a22', rouge: '#e63946', eau: '#35c4b5', eau2: '#23a296', creme: '#fffaf0', rose: '#ff9fb6', violet: '#7b5bd6', corr: '#c4103a' },
@@ -36,7 +36,7 @@ export default { nom: 'Les soldes express', reponse: 'WAGON', dur: 1, maths: ['a
       // Les pieds de derrière, en chaussettes rayées.
       g += suite(5, i => { const x = 57 + i * 187, k = i % 2; return Tb(`M${x} 540Q${x + 5} 560 ${x - 2} 584`, 13, V2, '#e2e2e2', 4) + F(`M${x - 12} 578h22v24c4 10 24 8 26 22h-48Z`, k ? c('rose') : c('violet'), '#ffffff', 4) + D(`M${x - 11} 594h20`, 4, '#fff', '#999999'); }).join('');
       // Les cinq coussins, les chaussures, les jambes.
-      PAIRES.forEach((p, i) => { const x = X(i); g += F(`M${x - 78} 736Q${x} 718 ${x + 78} 736Q${x + 88} 748 ${x + 80} 762H${x - 80}Q${x - 88} 748 ${x - 78} 736Z`, nb ? '#eeeeee' : c('violet')) + Tb(`M${x} 540V${[640, 610, 640, 640, 606][i]}`, 19, V) + soulier(i, x, 636) + pastille(K, x - 74, 690, i + 1, 27, { f: '#ffffff', z: 40, dy: 2 }); });
+      PAIRES.forEach((p, i) => { const x = X(i); g += F(`M${x - 78} 736Q${x} 718 ${x + 78} 736Q${x + 88} 748 ${x + 80} 762H${x - 80}Q${x - 88} 748 ${x - 78} 736Z`, nb ? '#eeeeee' : c('violet')) + Tb(`M${x} 490V${[676, 620, 668, 676, 616][i]}`, 19, V) + soulier(i, x, 636) + pastille(K, x - 74, 690, i + 1, 27, { f: '#ffffff', z: 40, dy: 2 }); });
       g += P.map(([x, y], i) => Fr(x, y, 50, i % 2 ? V : V2) + C(K.p(`M${x - 30} ${y - 18}Q${x - 14} ${y - 38} ${x + 10} ${y - 37}`, 'none', K.o(5, 'opacity=".55"', '#ffffff')))).join('');
       // La tête : antennes en boucle, capeline, face-à-main.
       const x = 862, y = 298; g += suite(7, i => { const a = (20 + i * 23) * Math.PI / 180; return Fr(x + 16 + 72 * Math.cos(a), y + 34 + 54 * Math.sin(a), 11, '#ffffff', '#ffffff', 3.4); }).join('');

@@ -7,7 +7,7 @@ const VITESSES = (() => { let v = DEPART; return [0, 1, 2, 3, 4].map(i => { cons
 export default { nom: 'Le grand huit des unités', reponse: 'ATOLL', dur: 2, maths: ['convertir des km/h en m/s, et des m/s en km/h'], mecanisme: 'une piste en huit, une unité par boucle', monde: 'une soufflerie jaune, une piste en huit et un escargot cycliste très aérodynamique', source: '4e, chapitre 10',
   police: 'dm-sans', polices: ['archivo-black'], C: { encre: '#221546', jaune: '#ffd63f', jaune2: '#ffe681', violet: '#5a3bd1', violet2: '#8c74ea', blanc: '#ffffff', corail: '#ff6b4a', acier: '#dfe4f2', escargot: '#bfeadd', coquille: '#ff6b4a', vert: '#138f74', corr: '#d1104a' },
   NB: { jaune: '#ffffff', jaune2: '#ffffff', violet: '#d9d9d9', violet2: '#eeeeee', blanc: '#ffffff', corail: '#cccccc', acier: '#ffffff', escargot: '#ffffff', coquille: '#cfcfcf', vert: '#dddddd' },
-  consigne: 'Pars à 18 km/h et suis les flèches. Un ventilateur t’accélère ; au croisement, convertis ta vitesse. Écris ces cinq vitesses et leurs lettres.',
+  consigne: 'Pars à 18 km/h, suis les flèches. Chaque ventilateur te fait accélérer. Au croisement, convertis. Écris tes vitesses et leurs lettres.',
   pouce: '1 m/s, c’est 3 600 m en une heure, donc 3,6 km/h. Faut-il multiplier ou diviser ?',
   verifier: () => { exige(VITESSES.length === 5 && new Set(VITESSES).size === 5, 'cinq vitesses différentes'); return VITESSES.map(lettre).join(''); },
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, cr = crayon(K, 4.4), { F, Fr, Fv, Fq, D, C } = cr, G = [285, 746], Dr = [765, 746], R = 184, b = Math.acos(R / 240), P = (O, a, r = R) => `${n1(O[0] + r * Math.cos(a))} ${n1(O[1] + r * Math.sin(a))}`;
@@ -16,7 +16,7 @@ export default { nom: 'Le grand huit des unités', reponse: 'ATOLL', dur: 2, mat
     s += titre(K, 66, 94, 'Le grand huit', 78, { F: 'archivo-black', a: 'start', f: c('violet'), bord: '#ffffff', be: 15, i: true }) + titre(K, 66, 178, 'des unités', 78, { F: 'archivo-black', a: 'start', f: c('violet'), bord: '#ffffff', be: 15, i: true });
     s += K.g(894, 104, F('M-72 -46H84L70 46H-86Z', '#ffffff', '#ffffff', 5) + K.t(0, 2, K.n, 66, { F: 'archivo-black', i: true }));
     s += signes(K, 610, 182, 58, (p) => Fr(0, 0, 21, '#ffffff', '#ffffff', 4) + (p ? K.ro(0, 0, 12, nb ? '#111' : c('corail'), RIEN) : '') + D('M0 -21V21M-21 0H21', 2.4));
-    s += K.consigne(66, 226, 918, 156, { z: 42, w: 500, lh: 1.17, css: 'letter-spacing:-.9px' });
+    s += K.consigne(66, 226, 918, 156, { z: 42, w: 500, lh: 1.17, css: 'letter-spacing:-1px' });
     // ── La piste : un huit, son sens, deux ventilateurs. ──
     const huit = `M${P(G, -b)}L${P(Dr, Math.PI - b)}A${R} ${R} 0 1 0 ${P(Dr, Math.PI + b)}L${P(G, b)}A${R} ${R} 0 1 1 ${P(G, -b)}Z`;
     s += K.p(huit, 'none', K.o(64)) + K.p(huit, 'none', K.o(55, '', c('violet'))) + K.p(huit, 'none', nb ? K.o(3, 'stroke-dasharray="4 16"', '#777') : K.o(4, 'stroke-dasharray="4 18"', c('violet2')));
@@ -25,12 +25,14 @@ export default { nom: 'Le grand huit des unités', reponse: 'ATOLL', dur: 2, mat
     const fleche = (x, y, a) => K.g(x, y, K.p('M-10 -17L9 0L-10 17M-28 -17L-9 0L-28 17', 'none', K.o(7, '', nb ? '#111' : '#ffffff')), 1, a), tour = (O, a, sens) => fleche(O[0] + R * Math.cos(a * Math.PI / 180), O[1] + R * Math.sin(a * Math.PI / 180), a + 90 * sens);
     s += tour(G, -58, 1) + tour(G, 78, 1) + tour(G, 215, 1) + tour(Dr, 102, -1) + tour(Dr, -35, -1) + tour(Dr, -122, -1);
     s += ventilateur(G, `+ ${VENT.g} km/h`, 12, -1) + ventilateur(Dr, `+ ${VENT.d} m/s`, 40, 1);
-    // Le croisement : une porte qui change l'unité.
-    s += Fr(525, 746, 74, '#ffffff', '#ffffff', 6) + K.t(525, 722, 'km/h', 38, { w: 800 }) + K.t(525, 774, 'm/s', 38, { w: 800 }) + D('M492 748H558M502 740l-11 8l11 8M548 740l11 8l-11 8', 4.4, nb ? '#111' : c('corail'));
-    s += Fq(382, 494, 304, 64, '#ffffff', 12) + K.t(534, 527, '1 m/s = 3,6 km/h', 37, { w: 700, ls: -1.2 });
+    // Le croisement : on va TOUT DROIT, un pont le montre. Un seul rond blanc cachait lequel des deux brins on prenait. À la sortie de chacun, la plaque dit dans quelle unité on repart.
+    const brin = `M${P(G, -b)}L${P(Dr, Math.PI - b)}`; s += K.p(brin, 'none', K.o(64)).replace('stroke-linecap="round"', 'stroke-linecap="butt"') + K.p(brin, 'none', K.o(55, '', c('violet'))) + K.p(brin, 'none', nb ? K.o(3, 'stroke-dasharray="4 16"', '#777') : K.o(4, 'stroke-dasharray="4 18"', c('violet2')));
+    s += fleche(478, 689, 50.4) + fleche(536, 759, 50.4) + fleche(589, 668, 129.6);
+    s += [[437, 'en km/h'], [613, 'en m/s']].map(([x, t]) => Fq(x - 81, 826, 162, 60, '#ffffff', 12, '#ffffff', 5) + K.t(x, 857, t, 37, { w: 800, ls: -1 })).join('');
+    s += Fq(377, 474, 316, 64, '#ffffff', 12) + K.t(535, 507, '1 m/s = 3,6 km/h', 37, { w: 700, ls: -.8 });
     // ── Le départ, le coureur. ──
-    s += K.g(306, 534, coureur(K, cr, c('coquille'), c('vert')), .84) + K.t(66, 462, 'départ', 40, { w: 800, a: 'start' }) + K.t(66, 508, `${DEPART} km/h`, 40, { w: 800, a: 'start', ls: -1 });
-    s += K.g(762, 534, coureur(K, cr, c('violet2'), c('corail')), .84, 0, -.84);
+    s += K.g(290, 534, coureur(K, cr, c('coquille'), c('vert')), .78) + K.t(66, 462, 'départ', 40, { w: 800, a: 'start' }) + K.t(66, 508, `${DEPART} km/h`, 40, { w: 800, a: 'start', ls: -1 });
+    s += K.g(780, 534, coureur(K, cr, c('violet2'), c('corail')), .78, 0, -.78);
     // ── Le tableau des lettres. ──
     s += Fq(56, 986, 938, 118, '#ffffff', 14) + TABLEAU.map(([n, l], i) => { const x = 56 + i * 93.8, bon = VITESSES.some(v => pareil(v, n)); return (i ? D(`M${n1(x)} 988V1102`, 3.4) : '') + K.t(x + 47, 1019, n, 40, { w: 600, ls: -1 }) + K.t(x + 47, 1072, l, 44, { w: 800 }) + (bon ? cerne(K, `M${n1(x + 4)} 992H${n1(x + 90)}V1098H${n1(x + 4)}Z`, 6) : ''); }).join('') + D('M58 1045H992', 3.4);
     // ── Cinq passages : la vitesse, puis la lettre. ──

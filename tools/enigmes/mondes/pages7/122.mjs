@@ -1,7 +1,7 @@
 // ALLER-RETOUR ? — cinq phrases « si… alors… », toutes vraies. Si la réciproque l'est aussi, la phrase fait l'aller-retour ; sinon, c'est un aller simple. L'exemple est résolu, contre-exemple compris (un pigeon vexé).
 // Les pièges : croire qu'une phrase vraie se retourne toujours ; oublier que (−3)² = 9. La quatrième phrase est le cœur du chapitre : le théorème de Pythagore a une réciproque vraie.
 // Unicité : chaque phrase porte son test, que verifier() fait tourner : soit un contre-exemple calculé (15, −3…), soit l'équivalence essayée sur des centaines de cas. Les 32 suites de billets ont été passées au dictionnaire : aucun autre mot.
-import { RIEN, alea, boucle, carresH, cerne, crayon, doux, exige, ombre, pastille, signes, suite, titre } from '../outils-7-13.mjs';
+import { RIEN, alea, carresH, cerne, crayon, doux, exige, ombre, pastille, signes, suite } from '../outils-7-13.mjs';
 /** Une phrase : son texte, les cas qu'on essaie, l'hypothèse, la conclusion, les lettres « aller simple » et « aller-retour ». */
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'], N = suite(40, i => i), TR = suite(12, a => suite(12, b => suite(18, c => [a + 1, b + 1, c + 1]))).flat(2).filter(([a, b, c]) => a + b > c && a + c > b && b + c > a);
 const PH = [
@@ -33,8 +33,8 @@ export default { nom: 'Aller-retour ?', reponse: 'CEDRE', dur: 1, maths: ['logiq
     s += exemple(ln(0)) + PH.map((p, i) => ligne(p, i, ln(i + 1) + 2)).join('');
     // ── Le quai : trois logiciens, un pigeon. ──
     s += F('M-40 1288H1090V1640H-40Z', c('quai')) + Fq(-40, 1284, 1130, 18, c('bord'), 0, '#dddddd') + C(suite(6, i => K.ov(90 + i * 180, 1316 + (i % 2) * 8, 60, 6, '#c5d0ec', `${RIEN} opacity=".7"`)).join(''));
-    s += canard(150, 1312, 0) + canard(366, 1314, 1) + canard(560, 1312, 2) + pigeon(738, 1312);
-    s += F(doux([[806, 1146], [990, 1146], [990, 1246], [832, 1246], [790, 1268], [806, 1226]], 14), '#ffffff', '#ffffff', 4.4) + K.t(898, 1174, 'Et moi,', 42, { w: 700 }) + K.t(898, 1218, 'alors ?', 42, { w: 700 });
+    s += canard(150, 1312, 0) + canard(366, 1314, 1) + canard(560, 1312, 2) + pigeon(720, 1312);
+    s += F(doux([[816, 1146], [990, 1146], [990, 1246], [842, 1246], [800, 1268], [816, 1226]], 14), '#ffffff', '#ffffff', 4.4) + K.t(903, 1174, 'Et moi,', 42, { w: 700 }) + K.t(903, 1218, 'alors ?', 42, { w: 700 });
     s += K.cases(1356, { cote: 108, jeu: 72, rx: 10, z: 88, x: 551, dessin: (x, y, q, i) => K.r(x, y, q, q, '#fff', 10, K.o(5)) + pastille(K, x - 26, y + 54, i + 1, 27, { f: c('bord'), z: 42, w: 800, dy: 1 }) });
     return s + K.pied({ w: 600, z: 21, f: E });
     /** Un logicien : col, cravate, chapeau melon, parapluie. Les palmes en (x, y) ; i : le blanc, le colvert, le petit jaune. */
@@ -54,7 +54,7 @@ export default { nom: 'Aller-retour ?', reponse: 'CEDRE', dur: 1, maths: ['logiq
       g += F('M-12 -84C-14 -108 -10 -132 16 -134C42 -134 46 -108 38 -88C28 -76 0 -76 -12 -84Z', nb ? '#ffffff' : '#7fb9a6') + Fr(16, -124, 25, P) + F('M38 -128L62 -119L38 -112Z', c('bec'), '#cccccc', 3.6) + oeil(24, -130, 8.5, .5, 0) + D('M14 -144L34 -138', 4.8);
       return K.g(x, y, g, 1.12); }
     function billet(x, y, l, on) { const d = `M${x - 46} ${y - 38}H${x + 46}V${y - 11}A11 11 0 0 0 ${x + 46} ${y + 11}V${y + 38}H${x - 46}V${y + 11}A11 11 0 0 0 ${x - 46} ${y - 11}Z`; return F(d, '#ffffff', '#ffffff', 4) + (l ? K.t(x, y + 2, l, 56, { w: 800 }) : '') + (on ? cerne(K, d, 8) : ''); }
-    function ligne(p, i, y) { const r = retour(p); return Fq(64, y, 660, 90, c('creme'), 10) + pastille(K, 104, y + 45, i + 1, 27, { f: c('bord'), z: 42, w: 800, dy: 1 }) + `<g>${K.txt(144, y - 1, 574, 90, carresH(p.t), { z: 41, w: 600, lh: 1.02, v: 'center' })}</g>` + [0, 1].map(j => billet(X[j], y + 45, p.L[j], r === j)).join(''); }
+    function ligne(p, i, y) { const r = retour(p); return Fq(64, y, 660, 90, c('creme'), 10) + pastille(K, 104, y + 45, i + 1, 27, { f: c('bord'), z: 42, w: 800, dy: 1 }) + `<g>${K.txt(144, y - 2, 574, 90, carresH(p.t), { z: 39, w: 600, lh: 1.04, v: 'center' })}</g>` + [0, 1].map(j => billet(X[j], y + 45, p.L[j], r === j)).join(''); }
     /** L'exemple : le billet est déjà coché, et le pigeon dit pourquoi. */
-    function exemple(y) { return Fq(64, y, 660, 90, nb ? '#ffffff' : '#a9e0d4', 10) + K.t(104, y + 45, 'ex.', 38, { w: 700 }) + K.txt(144, y - 1, 574, 90, 'Si c’est un canard,<br>alors c’est un oiseau.', { z: 41, w: 600, lh: 1.02, v: 'center' }) + billet(X[0], y + 45, '') + D(`M${X[0] - 20} ${y + 45}l14 16l28 -34`, 9) + billet(X[1], y + 45, ''); } },
-  etapes: ['La réciproque échange les deux bouts de la phrase. Elle est vraie pour la 1 (C), et pour la 4 (R) : c’est la réciproque du théorème de Pythagore.', 'Un seul contre-exemple suffit pour dire non. Phrase 2 : 15 est divisible par 5, et finit par 5 (E). Phrase 3 : (−3)² = 9 aussi (D). Phrase 5 : un train à Lille est en France (E). Le mot est CEDRE.'] };
+    function exemple(y) { return Fq(64, y, 660, 90, nb ? '#ffffff' : '#a9e0d4', 10) + K.t(104, y + 45, 'ex.', 38, { w: 700 }) + K.txt(144, y - 2, 574, 90, 'Si c’est un canard,<br>alors c’est un oiseau.', { z: 39, w: 600, lh: 1.04, v: 'center' }) + billet(X[0], y + 45, '') + D(`M${X[0] - 20} ${y + 45}l14 16l28 -34`, 9) + billet(X[1], y + 45, ''); } },
+  etapes: ['La réciproque échange les deux bouts de la phrase. Elle est vraie pour la 1 (C), et pour la 4 (R) : c’est la réciproque du théorème de Pythagore.', 'Un seul contre-exemple suffit pour dire non. Phrase 2 : le nombre 15 est divisible par 5, mais finit par 5 (E). Phrase 3 : on a aussi (−3)² = 9 (D). Phrase 5 : un train à Lille est en France (E). Le mot est CEDRE.'] };

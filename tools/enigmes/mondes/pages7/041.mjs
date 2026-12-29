@@ -8,7 +8,7 @@ export default { nom: 'La rumeur', reponse: 'AMBRE', dur: 1, maths: ['une puissa
   police: 'baloo-2', polices: ['chango'], C: { encre: '#2c1a45', ciel: '#ffd694', pre: '#8ccf8a', pre2: '#5fae74', rouge: '#ea4b4f', bleu: '#3f6fd1', rose: '#ff9db5', creme: '#fffaf0', carton: '#b9a3c9', carton2: '#9a83ae', bec: '#ffb02e', corr: '#c4123f' },
   NB: { ciel: '#ffffff', pre: '#ffffff', pre2: '#dddddd', rouge: '#bbbbbb', bleu: '#dddddd', rose: '#ffffff', creme: '#ffffff', carton: '#eeeeee', carton2: '#dddddd', bec: '#dddddd' },
   consigne: 'Chaque poule qui vient d’apprendre la rumeur la répète à des voisines qui l’ignorent. Combien l’apprennent au tour affiché ? Écris la lettre de l’œuf.',
-  pouce: 'Au 2e tour, neuf poules l’apprennent. Et au 3e, chacune la répète encore à trois autres…',
+  pouce: 'Au deuxième tour, neuf poules l’apprennent. Et chacune la répète à trois autres…',
   verifier: () => MAISONS.map(m => oeuf(m)[1]).join(''),
   feuille(K) { const nbl = K.nb, c = K.c, E = K.encre, cr = crayon(K, 4), { F, Fr, Fq, Fv, D, C, A } = cr;
     let s = K.fond(c('ciel')) + C(K.ro(900, 260, 330, '#ffe6b5', RIEN) + K.ro(900, 260, 235, '#fff3d6', RIEN));

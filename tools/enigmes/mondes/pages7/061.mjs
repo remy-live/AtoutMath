@@ -32,7 +32,7 @@ export default { nom: 'Coup de vent', reponse: 'DELTA', dur: 1, maths: ['dévelo
     s += K.cases(1356, { cote: 108, jeu: 36, x: 525, marque: 34, rx: 14, z: 84, dessin: (x, y, k) => K.r(x, y, k, k, '#ffffff', 14, K.o(4.4)) });
     s += Fr(108, 1410, 40, c('ambre')) + K.t(108, 1412, K.n, 46, { w: 900 }) + signes(K, 940, 1370, 42, (p) => K.p('M0 -20C12 -2 14 6 14 10A14 14 0 0 1 -14 10C-14 6 -12 -2 0 -20Z', p ? (nb ? '#111' : c('ambre')) : 'none', K.o(3.4, '', nb ? '#111' : '#fff6e3')), true); void Fq;
     return s + K.pied({ w: 700, z: 19, f: nb ? '#111' : '#ffffff' }); },
-  etapes: ['On multiplie les deux termes de la parenthèse, chacun avec son signe.', '−2(x − 3) = −2x + 6 : −2 fois −3 donne +6 (D). 4(2x + 5) = 8x + 20 (E). −3(x + 4) = −3x − 12 (L). −5(2x − 1) = −10x + 5 (T). 3(x − 2) = 3x − 6 (A).', '8x + 5 vient d’un vent trop faible : le 4 n’a multiplié que 2x. Le mot est DELTA.'].map(pench) };
+  etapes: ['On multiplie les deux termes de la parenthèse, chacun avec son signe.', '−2(x − 3) = −2x + 6 (D), car −2 fois −3 donne +6. 4(2x + 5) = 8x + 20 (E). −3(x + 4) = −3x − 12 (L). −5(2x − 1) = −10x + 5 (T). 3(x − 2) = 3x − 6 (A).', '8x + 5 vient d’un vent trop faible : le 4 n’a multiplié que 2x. Le mot est DELTA.'].map(pench) };
 /** Une oie en ciré jaune, tirée par son parapluie retourné ; autour de (0, 0), 300 de large. */
 function oie(K, { F, Fr, D }) { const nb = K.nb, c = K.c, bl = '#ffffff', y = c('ambre');
   let s = '';

@@ -1,9 +1,9 @@
 // LE RALLYE — un carnet de route à compléter : une durée, une distance, une vitesse manquent, une par étape ; puis toute la route, distance, durée, vitesse moyenne ; puis la même en comptant la pause.
 // Le piège, crié par la copilote : la moyenne des trois vitesses (54 km/h). Le col est court mais il prend presque la moitié du temps : la vraie vitesse moyenne est 240 : 5 = 48 km/h. Autres pièges : 1,5 h pris pour 1 h 50 min ; 2 h 15 min pris pour 2,15 h (43 km), 1 h 15 min pour 1,15 h (78 km/h).
-// Unicité : verifier() remplit le carnet dessiné en secondes et en mètres entiers, et cherche chaque résultat dans sa bande (durées, distances, vitesses). Toutes les suites d'erreurs ont été passées au dictionnaire : aucun autre mot.
+// Unicité : verifier() remplit le carnet dessiné en secondes et en mètres entiers, et cherche chaque résultat dans sa bande (durées, distances, vitesses). Les lettres pièges ont été choisies en suivant chaque erreur TOUT DU LONG (les minutes lues comme des dixièmes : V S D E N) : les 288 suites et leurs 3, 4 et 5 premières lettres ne disent rien de fâcheux.
 import { RIEN, crayon, cerne, dit, exige, lire, pareil, pastille, secondes, seul, signes, titre } from '../outils-7-10.mjs';
 const ETAPES = [['la plaine', '105', '?', '70'], ['le col', '?', '2 h 15 min', '20'], ['la descente', '90', '1 h 15 min', '?']], PAUSE = '1 h';
-const BANDES = [['durées', '', [['1 h 30 min', 'B'], ['1 h 50 min', 'P'], ['5 h', 'O'], ['5 h 20 min', 'N']]], ['distances (km)', 'km', [['43', 'U'], ['45', 'R'], ['238', 'A'], ['240', 'C']]], ['vitesses (km/h)', 'km/h', [['40', 'I'], ['48', 'L'], ['54', 'S'], ['60', 'E'], ['72', 'O'], ['78', 'T']]]];
+const BANDES = [['durées', '', [['1 h 30 min', 'B'], ['1 h 50 min', 'V'], ['5 h', 'O'], ['5 h 20 min', 'N']]], ['distances (km)', 'km', [['43', 'S'], ['45', 'R'], ['238', 'E'], ['240', 'C']]], ['vitesses (km/h)', 'km/h', [['40', 'I'], ['48', 'L'], ['54', 'T'], ['60', 'U'], ['72', 'O'], ['78', 'D']]]];
 /** Un trajet complet : [mètres, secondes, millièmes de km/h] ; ce qui manque se calcule. */
 const trajet = ([, d, t, v]) => { const D = d === '?' ? lire(v) * secondes(t) / 3600 : lire(d), T = t === '?' ? D * 3600 / lire(v) : secondes(t), V = v === '?' ? D * 3600 / T : lire(v); exige([D, T, V].every(Number.isInteger) && Math.abs(D * 3600 - V * T) < 1e-6, 'un compte rond'); return [D, T, V]; };
 const duree = (s) => [[Math.floor(s / 3600), 'h'], [s % 3600 / 60, 'min']].filter(q => q[0]).map(q => q.join(' ')).join(' ');
@@ -28,21 +28,21 @@ export default { nom: 'Le rallye', reponse: 'BROCOLI', dur: 3, maths: ['vitesse 
     s += signes(K, 600, 108, 56, (p) => Fr(0, 0, 22, p ? E : '#ffffff', p ? '#333333' : '#ffffff', 4) + K.ro(0, 0, 9, p ? c('or') : 'none', K.o(3, '', p ? (nb ? '#ffffff' : E) : E)));
     s += K.consigne(66, 178, 520, 176, { z: 36, w: 600, lh: 1.16 });
     s += K.g(714, 530, berline(K, cr), 1);
-    s += bulle(66, 372, 312, 92, 'Je fais la moyenne<br>des trois vitesses !', 'M372 390L554 302L372 426Z') + bulle(806, 172, 178, 60, 'Surtout pas !', 'M826 226L812 270L864 226Z');
-    // ── Le carnet de route. ──
-    const X = [52, 330, 552, 774, 998], Y = [586, 636, 702, 768, 834, 900, 966], R = RESULTATS, milieu = (j) => (X[j] + X[j + 1]) / 2;
-    s += (nb ? '' : K.r(60, 596, 946, 380, '#000000', 14, `${RIEN} opacity=".2"`)) + Fq(52, 586, 946, 380, '#ffffff', 14, '#ffffff', 5) + K.p('M54 636V600q0 -12 12 -12H984q12 0 12 12V636Z', c('auto'), nb ? K.o(3) : RIEN).replace(/fill="[^"]*"/, nb ? 'fill="#ffffff"' : '$&') + C(K.p('M54 836H996V954q0 10 -10 10H64q-10 0 -10 -10Z', c('creme'), RIEN));
-    s += [635, 702, 768, 834, 900].map((y, i) => D(`M54 ${y}H996`, i === 3 ? 5 : 3)).join('') + X.slice(1, 4).map(x => D(`M${x} 588V${x > 700 ? 964 : 900}`, 3)).join('');
-    s += ['étape', 'distance', 'durée', 'vitesse moyenne'].map((t, j) => K.t(milieu(j), 613, t, 32, { w: 700, f: nb ? '#111' : '#ffffff' })).join('');
-    const mot = (y, t, z = 36) => K.t(72, y, t, z, { w: 600, a: 'start' }), val = (j, y, t) => K.t(milieu(j), y, t, 40, { w: 600 }), trou = (j, y, n, u) => pastille(K, X[j] + 32, y, n, 23, { f: c('or'), z: 33, w: 700, dy: 1 }) + (u ? K.t(X[j + 1] - 14, y + 2, u, 32, { w: 600, a: 'end' }) : '') + K.corr(K.t(milieu(j) + (u ? -8 : 20), y + 1, R[n - 1][1], R[n - 1][1].length > 6 ? 35 : 42, { w: 700, f: K.ROUGE }));
-    ETAPES.forEach((e, i) => { const y = Y[i + 1] + 34; s += mot(y, `${i + 1}. ${e[0]}`) + [1, 2, 3].map(j => e[j] === '?' ? trou(j, y, [2, 1, 3][j - 1], ['km', '', 'km/h'][j - 1]) : val(j, y, e[j] + ['\u00a0km', '', '\u00a0km/h'][j - 1])).join(''); });
-    s += mot(867, 'toute la route') + trou(1, 867, 4, 'km') + trou(2, 867, 5, '') + trou(3, 867, 6, 'km/h');
-    s += K.t(72, 933, `toute la route, en comptant ${PAUSE} de pause au col`, 36, { w: 600, a: 'start' }) + trou(3, 933, 7, 'km/h');
+    s += bulle(66, 372, 312, 92, 'Je fais la moyenne<br>des trois vitesses !', 'M322 376L588 296L376 398Z') + bulle(806, 172, 178, 60, 'Surtout pas !', 'M850 226L874 286L900 226Z');
+    // ── Le carnet de route : la colonne des durées est la plus large, on y écrit « 1 h 30 min ». ──
+    const X = [52, 270, 480, 752, 998], T0 = 566, L0 = 614, H = 60, YL = (k) => L0 + k * H, R = RESULTATS, milieu = (j) => (X[j] + X[j + 1]) / 2;
+    s += (nb ? '' : K.r(60, T0 + 10, 946, YL(5) - T0, '#000000', 14, `${RIEN} opacity=".2"`)) + Fq(52, T0, 946, YL(5) - T0, '#ffffff', 14, '#ffffff', 5) + (nb ? '' : K.p(`M54 ${L0}V${T0 + 14}q0 -12 12 -12H984q12 0 12 12V${L0}Z`, c('auto'), RIEN) + K.p(`M54 ${YL(3)}H996V${YL(5) - 12}q0 10 -10 10H64q-10 0 -10 -10Z`, c('creme'), RIEN));
+    s += [0, 1, 2, 3, 4].map(k => D(`M54 ${YL(k)}H996`, k === 3 ? 5 : 3)).join('') + X.slice(1, 4).map((x, i) => D(`M${x} ${T0 + 2}V${YL(i === 2 ? 5 : 4) - 2}`, 3)).join('');
+    s += ['étape', 'distance', 'durée', 'vitesse moyenne'].map((t, j) => K.t(milieu(j), 592, t, 32, { w: 700, f: nb ? '#111' : '#ffffff' })).join('');
+    const mot = (y, t, z = 36) => K.t(72, y, t, z, { w: 600, a: 'start' }), val = (j, y, t) => K.t(milieu(j), y, t, 40, { w: 600 }), trou = (j, y, n, u) => pastille(K, X[j] + 32, y, n, 23, { f: c('or'), z: 33, w: 700, dy: 1 }) + (u ? K.t(X[j + 1] - 14, y + 2, u, 32, { w: 600, a: 'end' }) : '') + K.corr(K.t(milieu(j) + (u === 'km' ? 4 : u ? -8 : 20), y + 1, R[n - 1][1], R[n - 1][1].length > 6 ? 35 : 42, { w: 700, f: K.ROUGE }));
+    ETAPES.forEach((e, i) => { const y = YL(i) + 31; s += mot(y, `${i + 1}. ${e[0]}`) + [1, 2, 3].map(j => e[j] === '?' ? trou(j, y, [2, 1, 3][j - 1], ['km', '', 'km/h'][j - 1]) : val(j, y, e[j] + ['\u00a0km', '', '\u00a0km/h'][j - 1])).join(''); });
+    s += mot(YL(3) + 31, 'toute la route') + trou(1, YL(3) + 31, 4, 'km') + trou(2, YL(3) + 31, 5, '') + trou(3, YL(3) + 31, 6, 'km/h');
+    s += K.t(72, YL(4) + 31, `toute la route, en comptant ${PAUSE} de pause au col`, 36, { w: 600, a: 'start' }) + trou(3, YL(4) + 31, 7, 'km/h');
     // ── Trois bandes pour changer un résultat en lettre. ──
-    let y0 = 988; const cel = (x, w, y, n, l, bon) => Fq(x, y, w, 58, '#ffffff', 8, '#ffffff', 3.4) + K.t(x + (w - 46) / 2 + 2, y + 31, n, n.length > 6 ? 31 : 36, { w: 600, ls: n.length > 6 ? -.3 : 0 }) + Fr(x + w - 28, y + 29, 21, c('or'), '#ffffff', 3) + K.t(x + w - 28, y + 30, l, 31, { w: 700 }) + (bon ? cerne(K, `M${x.toFixed(1)} ${y + 8}q0 -8 8 -8h${(w - 16).toFixed(1)}q8 0 8 8v42q0 8 -8 8h${(16 - w).toFixed(1)}q-8 0 -8 -8Z`, 6) : '');
-    BANDES.forEach(([t, , L], b) => { const x0 = 274, w = b === 2 ? 113.3 : 173, y = y0 + b * 68; s += K.t(66, y + 31, t, 32, { w: 700, a: 'start' }) + L.map(([n, l], i) => cel(x0 + i * (w + 6), w, y, n, l, R.some(r => r[0] === b && lettre(r) === l))).join(''); });
+    const y0 = 934; const cel = (x, w, y, n, l, bon) => Fq(x, y, w, 58, '#ffffff', 8, '#ffffff', 3.4) + K.t(x + (w - 46) / 2 + 2, y + 31, n, n.length > 6 ? 33 : 36, { w: 600 }) + Fr(x + w - 28, y + 29, 21, c('or'), '#ffffff', 3) + K.t(x + w - 28, y + 30, l, 31, { w: 700 }) + (bon ? cerne(K, `M${x.toFixed(1)} ${y + 8}q0 -8 8 -8h${(w - 16).toFixed(1)}q8 0 8 8v42q0 8 -8 8h${(16 - w).toFixed(1)}q-8 0 -8 -8Z`, 6) : '');
+    BANDES.forEach(([t, , L], b) => { const x0 = b ? 274 : 190, w = b === 2 ? 113.3 : b ? 173 : 194, y = y0 + b * 64; s += K.t(66, y + 31, t, 32, { w: 700, a: 'start' }) + L.map(([n, l], i) => cel(x0 + i * (w + 6), w, y, n, l, R.some(r => r[0] === b && lettre(r) === l))).join(''); });
     // ── Le brouillon, les cases. ──
-    s += Fq(66, 1206, 918, 134, c('creme'), 12, '#ffffff', 3.4) + K.t(84, 1232, 'brouillon', 30, { a: 'start', w: 500, f: nb ? '#777' : '#8a6a4a' });
+    s += Fq(66, 1138, 918, 200, c('creme'), 12, '#ffffff', 3.4) + K.t(84, 1164, 'brouillon', 30, { a: 'start', w: 500, f: nb ? '#777' : '#8a6a4a' });
     s += K.cases(1392, { cote: 88, jeu: 38, rx: 12, z: 66, marque: 24 });
     return s + K.pied({ w: 600, z: 21 });
     function bulle(x, y, w, h, t, q) { return F(q, '#ffffff', '#ffffff', 4) + Fq(x, y, w, h, '#ffffff', 18, '#ffffff', 4) + K.p(q, '#ffffff', RIEN) + K.txt(x + 8, y, w - 16, h, t, { z: 33, w: 600, a: 'center', v: 'center', lh: 1.12 }); } },

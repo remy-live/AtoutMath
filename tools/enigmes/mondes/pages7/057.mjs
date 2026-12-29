@@ -2,7 +2,7 @@
 // Les pièges : doubler au lieu de prendre le carré (11, 15 et 21 tombent juste au milieu de 10 et 12, 14 et 16, 20 et 22), et les nombres qui frôlent un carré parfait : 24, 37, 48, 65, 99, 122.
 // Unicité : verifier() garde les pépites DESSINÉES dont le nombre est entre les deux carrés, en exige deux par tamis, et les range. Tous les tris faits avec ces erreurs ont été passés au dictionnaire : aucun autre mot.
 import { RIEN, alea, caillou, crayon, exige, doux, pastille, signes, suite, titre } from '../outils-7-06.mjs';
-const PEPITES = [[62, 'A'], [24, 'V'], [102, 'R'], [15, 'E'], [37, 'L'], [99, 'G'], [35, 'O'], [48, 'C'], [11, 'S'], [118, 'D'], [27, 'M'], [65, 'N'], [21, 'I'], [122, 'U'], [50, 'T']];
+const PEPITES = [[62, 'A'], [24, 'V'], [102, 'R'], [15, 'E'], [37, 'L'], [99, 'G'], [35, 'O'], [48, 'C'], [11, 'S'], [118, 'D'], [27, 'M'], [65, 'N'], [21, 'I'], [122, 'H'], [50, 'T']];
 const TAMIS = [[5, 6], [7, 8], [10, 11]];
 const reste = ([a, b]) => { const L = PEPITES.filter(([n]) => a * a < n && n < b * b).sort((p, q) => p[0] - q[0]); exige(L.length === 2, `${L.length} pépites entre ${a} et ${b}`); return L; };
 export default { nom: 'Le tamis de l’ours', reponse: 'MOTARD', dur: 2, maths: ['trouver les nombres dont la racine carrée est entre deux entiers donnés'], mecanisme: 'trier des nombres par leur racine', monde: 'une rivière d’automne, un ours orpailleur et le saumon perché sur son chapeau', source: '4e, chapitre 6',
@@ -48,4 +48,4 @@ export default { nom: 'Le tamis de l’ours', reponse: 'MOTARD', dur: 2, maths: 
       g += K.dans('maille', '<ellipse cx="830" cy="484" rx="118" ry="29"/>', K.p(suite(13, k => `M${686 + k * 24} 450L${638 + k * 24} 518M${670 + k * 24} 450L${718 + k * 24} 518`).join(''), 'none', K.o(3, '', nb ? '#777777' : '#8a5a33'))) + [[800, 480, 8], [846, 492, 6], [872, 476, 5]].map(([a, b, r]) => K.ro(a, b, r, c('or'), K.o(3))).join('');
       g += [-1, 1].map(k => F(`M${830 + k * 140 - 20} 482q0 -18 20 -18t20 18v20h-40Z`, P)).join('');
       return g; } },
-  etapes: ['Si la racine est entre 7 et 8, le nombre est entre leurs carrés, 49 et 64. Premier tamis, de 25 à 36 : il garde 27 et 35 (M, O) ; 24 et 37 passent juste à côté. Deuxième, de 49 à 64 : 50 et 62 (T, A). Troisième, de 100 à 121 : 102 et 118 (R, D).', '11, 15 et 21 sont des doubles (de 5,5 ; 7,5 ; 10,5), pas des carrés : ils tombent. Le mot est MOTARD.'] };
+  etapes: ['Si la racine est entre 7 et 8, le nombre est entre leurs carrés, 49 et 64. Premier tamis, de 25 à 36 : il garde 27 et 35 (M, O) ; 24 et 37 passent juste à côté. Deuxième, de 49 à 64 : 50 et 62 (T, A). Troisième, de 100 à 121 : 102 et 118 (R, D).', '11, 15 et 21 piègent ceux qui doublent au lieu de prendre le carré (2 × 5,5 ; 2 × 7,5 ; 2 × 10,5) : ils tombent. Le mot est MOTARD.'] };

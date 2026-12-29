@@ -23,16 +23,17 @@ export default { nom: 'La ficelle du jardinier', reponse: '21748', dur: 3, maths
     let s = K.fond(nb ? '#fff' : K.degrade('hiver', [[0, '#a9bfec'], [.16, '#dbe6fb'], [.3, '#f4f8ff'], [1, '#e6eefc']]));
     // ── Le ciel, le clocher, les toits blancs. ──
     s += C(suite(70, () => K.ro(q(0, 1050), q(0, 560), q(1.8, 4.6), '#ffffff', RIEN)).join(''));
-    s += C(K.p('M-30 372C200 330 420 372 640 340S940 330 1090 352V1620H-30Z', '#f3f7ff', RIEN)) + F('M838 142V96H1010V142Z', '#d9c7b2') + F('M826 98L852 66H996L1022 98Z', c('neige')) + F('M860 142V52H912V142Z', '#e8d8c4') + F('M852 54L886 2L920 54Z', c('bleu'), '#dddddd') + D('M886 2v-22', 4) + F('M876 78a10 10 0 0 1 20 0v20h-20Z', E, '#777777', 3) + F('M960 142v-24a12 12 0 0 1 24 0v24Z', '#8a5a3a', '#777777', 3);
+    s += C(K.p('M-30 372C200 330 420 372 640 340S940 330 1090 352V1620H-30Z', '#f3f7ff', RIEN)) + K.g(924, 142, K.g(-924, -142, F('M838 142V96H1010V142Z', '#d9c7b2') + F('M826 98L852 66H996L1022 98Z', c('neige')) + F('M860 142V52H912V142Z', '#e8d8c4') + F('M852 54L886 2L920 54Z', c('bleu'), '#dddddd') + F('M876 78a10 10 0 0 1 20 0v20h-20Z', E, '#777777', 3) + F('M960 142v-24a12 12 0 0 1 24 0v24Z', '#8a5a3a', '#777777', 3)), .72);
     s += titre(K, 70, 96, 'La ficelle du jardinier', 71, { F: T, a: 'start', f: c('rouge'), bord: '#ffffff', be: 14, ombre: E, dx: 4, dy: 5 });
     s += K.consigne(66, 154, 918, 212, { z: 33, w: 500, lh: 1.25, v: 'center' });
     // ── La taupe et son raisonnement. ──
-    s += Fq(250, 376, 734, 166, '#ffffff', 22, '#ffffff', 4) + K.p('M256 466L206 494L256 510Z', '#ffffff', RIEN) + D('M250 469L206 494L250 508', 4);
+    // Le raisonnement dans une bulle, la conclusion dans une autre : elle n'appartient à aucune étape.
+    s += Fq(250, 376, 520, 166, '#ffffff', 22, '#ffffff', 4) + K.p('M256 456L234 474L256 490Z', '#ffffff', RIEN) + D('M250 460L234 474L250 487', 4) + Fq(796, 390, 188, 138, c('creme'), 34, '#ffffff', 4) + K.p('M764 446H802V474H764Z', '#ffffff', RIEN) + D('M770 446H797M770 474H797', 4) + ['« 10 m de', 'ficelle', 'suffisent ! »'].map((t, i) => K.t(890, 422 + i * 38, t, 30, { w: 600 })).join('');
     const etape = (i, x, y) => pastille(K, x, y, i + 1, 22, { f: c('or'), z: 30, w: 600, dy: 1 });
     // Une étape : un mot de liaison, un calcul, « = », un calcul.
-    const dit = (y, i, mot, [g, d]) => { let x = 324; let r = etape(i, 288, y); if (mot) { r += K.t(x, y + 2, mot, 34, { w: 500, a: 'start' }); x += mot.length * 17.5 + 14; } const u = calcul(K, x, y, g, 34, { a: 'start', w: 500, k: 1.04 }); x += u.w + 24; r += u.svg + egal(x, y); const v = calcul(K, x + 24, y, d, 34, { a: 'start', w: 500, k: 1.04 }); return [r + v.svg, x + 24 + v.w]; };
-    s += dit(408, 0, '', TAUPE[0])[0] + dit(460, 1, 'donc', TAUPE[1])[0]; { const [r, x] = dit(512, 2, 'et', TAUPE[2]); s += r + K.t(x + 34, 514, '« 10 m de ficelle suffisent ! »', 29, { w: 600, a: 'start' }); }
-    s += K.corr(K.ro(288, 460, 27, 'none', K.o(7, '', K.ROUGE))) + K.g(146, 542, taupe());
+    const dit = (y, i, mot, [g, d]) => { let x = 324; let r = etape(i, 288, y); if (mot) { r += K.t(x, y + 2, mot, 32, { w: 500, a: 'start' }); x += mot.length * 16.5 + 16; } const u = calcul(K, x, y, g, 32, { a: 'start', w: 500, k: 1.04 }); x += u.w + 20; r += u.svg + egal(x, y); const v = calcul(K, x + 20, y, d, 32, { a: 'start', w: 500, k: 1.04 }); return r + v.svg; };
+    s += TAUPE.map((t, i) => dit(408 + i * 52, i, ['', 'donc', 'et'][i], t)).join('');
+    s += K.corr(K.ro(288, 460, 27, 'none', K.o(7, '', K.ROUGE))) + K.g(130, 542, taupe());
     // ── Les trois potagers, à l'échelle : 1 mètre fait 40,5. ──
     const m = 40.5, X = 84, Y = 890, Co = AIRES.map(Math.sqrt), P = ([a, b]) => `${(X + a * m).toFixed(1)} ${(Y - b * m).toFixed(1)}`, tr = 'M' + contour(Co).map(P).join('L') + 'Z';
     s += C(K.p(tr, '#b9c9ea', `stroke="#b9c9ea" stroke-width="34" stroke-linejoin="round" transform="translate(8 10)"`));
@@ -59,9 +60,15 @@ export default { nom: 'La ficelle du jardinier', reponse: '21748', dur: 3, maths
     function fleche(x, y, a, b) { return D(`M${x} ${y}L${a} ${b}M${a - 13} ${b - 10}L${a} ${b}L${a + 4} ${b - 16}`, 4); }
     /** Un chou, un poireau, une carotte : vus de dessus, saupoudrés. */
     function legume(i) { return i === 0 ? suite(5, k => K.g(0, 0, F('M0 0C-16 -8 -16 -28 0 -30C16 -28 16 -8 0 0Z', '#7fc29b', '#ffffff', 3), 1, k * 72)).join('') + Fr(0, 0, 9, '#cfeed9', '#ffffff', 3) : i === 1 ? [-34, 0, 34].map(a => K.g(0, 0, F('M0 8C-9 -8 -8 -26 0 -36C8 -26 9 -8 0 8Z', c('vert'), '#dddddd', 3), 1, a)).join('') + Fr(0, 6, 8, '#ffffff', '#ffffff', 3) : [-26, 26].map(a => K.g(0, -2, D('M0 0V-26M0 -12l-7 -7M0 -12l7 -7', 4, '#4b8f5a', '#111'), 1, a)).join('') + F('M-9 -2Q0 -8 9 -2L0 26Z', c('roux'), '#ffffff', 3); }
-    /** La taupe sort de sa butte, les deux pattes posées sur le bord. Le bas de la butte en (0, 0). */
-    function taupe() { let g = C(K.ov(0, 0, 96, 10, '#b9c9ea', RIEN)); g += F('M-34 -30C-48 -100 -30 -148 6 -148C42 -148 54 -104 42 -30Z', nb ? '#ffffff' : '#7886a8') + Fv(22, -108, 22, 15, '#f3c9c0') + Fr(42, -110, 9, '#f0788a', '#999999', 3) + [[2, -124], [30, -130]].map(([x, y]) => K.ro(x, y, 11, '#ffffff', K.o(3.4)) + K.ro(x + 2, y, 3.4, E, RIEN)).join('') + D('M13 -127h6', 3) + D('M18 -96q8 5 16 0', 3) + D('M10 -112l-22 -6M10 -106l-22 4', 2.4);
-      return g + F('M-92 0C-80 -30 -58 -54 -30 -48C-14 -62 22 -62 36 -48C62 -54 82 -28 92 0Z', '#8a6247', '#ffffff') + C(K.p('M-62 -28C-52 -50 -38 -50 -30 -48C-14 -62 22 -62 36 -48C52 -50 62 -40 68 -30C50 -40 36 -28 18 -36C0 -44 -20 -26 -34 -34S-54 -34 -62 -28Z', '#ffffff', RIEN)) + [-30, 34].map(x => F(`M${x - 15} -46C${x - 17} -64 ${x + 17} -64 ${x + 15} -46Q${x + 14} -34 ${x + 8} -36Q${x + 4} -30 ${x} -35Q${x - 4} -30 ${x - 8} -36Q${x - 14} -34 ${x - 15} -46Z`, '#f3c9c0', '#ffffff', 3.4) + D(`M${x - 5} -38v-8M${x + 5} -38v-8`, 2.6)).join(''); }
+    /** La taupe professeure : un corps large, une tête à part au long museau, des lunettes, une toque, une écharpe, et deux pelles griffues écartées sur la butte. Le bas de la butte en (0, 0). */
+    function taupe() { const P = nb ? '#ffffff' : '#7886a8', R = '#f3c9c0'; let g = C(K.ov(0, 0, 94, 10, '#b9c9ea', RIEN)); const griffes = (k) => F(`M${k * 44} -46C${k * 60} -64 ${k * 84} -52 ${k * 80} -36C${k * 76} -24 ${k * 54} -24 ${k * 46} -32Z`, R, '#ffffff', 3.4) + [[80, -44, 96, -44], [79, -36, 93, -30], [72, -30, 82, -18]].map(([a, b, u, v]) => D(`M${k * a} ${b}L${k * u} ${v}`, 4.6)).join('');
+      g += F('M-92 0C-82 -30 -54 -40 0 -40S82 -30 92 0Z', '#8a6247', '#ffffff') + C(K.p('M-70 -24C-54 -36 -30 -39 0 -39S54 -36 70 -24C52 -26 44 -16 26 -22S-8 -14 -26 -20S-52 -26 -70 -24Z', '#ffffff', RIEN));
+      g += F('M-60 -30C-64 -70 -42 -88 0 -88S64 -70 60 -30Q0 -16 -60 -30Z', P) + F('M-30 -26C-30 -56 -18 -66 2 -66S34 -56 34 -26Q0 -18 -30 -26Z', R, '#ffffff', 3.2);
+      g += F('M-34 -110C-34 -138 -14 -150 8 -150C26 -150 36 -142 44 -130C56 -120 70 -112 78 -108C82 -100 78 -94 68 -92C50 -88 34 -82 8 -82C-20 -82 -34 -92 -34 -110Z', P) + F('M42 -100C56 -98 66 -98 74 -96C62 -90 48 -87 34 -85C32 -94 34 -98 42 -100Z', R, '#ffffff', 3) + Fr(79, -104, 8.5, '#f0788a', '#999999', 3.4) + D('M46 -90q10 3 18 -4', 2.8);
+      g += F('M-34 -92Q4 -72 42 -88L44 -76Q4 -58 -36 -78Z', c('rouge'), '#cccccc', 3.4) + F('M-30 -80L-44 -52L-28 -46L-16 -72Z', c('rouge'), '#cccccc', 3.4);
+      g += Fr(6, -118, 13, '#ffffff', '#ffffff', 4) + Fr(36, -119, 11.5, '#ffffff', '#ffffff', 4) + D('M19 -119h6M-7 -120L-30 -124', 3.6) + K.ro(9, -117, 4.2, E, RIEN) + K.ro(39, -118, 4.2, E, RIEN);
+      g += F('M-14 -144C-10 -152 20 -152 26 -146L26 -136C16 -142 -4 -142 -14 -134Z', c('vert'), '#dddddd', 3.4) + F('M-40 -152L8 -166L54 -152L8 -139Z', c('vert'), '#dddddd', 3.4) + D('M8 -152L-32 -148V-130', 3, c('or'), '#111') + K.ro(-32, -128, 4.4, c('or'), K.o(2.4));
+      return g + griffes(-1) + griffes(1); }
     /** Le renard jardinier et sa pelote. Les pieds en (0, 0), haut de 330. */
     function renard() { const R = c('roux'), W = '#ffffff', M = nb ? '#ffffff' : c('vert'); let g = C(K.ov(0, 0, 92, 11, '#b9c9ea', RIEN));
       g += F('M44 -60C100 -50 112 -120 82 -170C74 -120 60 -100 36 -96Z', R) + F('M82 -170C92 -150 98 -128 95 -110C84 -116 76 -116 70 -122C78 -140 82 -156 82 -170Z', W, '#ffffff', 3.4);

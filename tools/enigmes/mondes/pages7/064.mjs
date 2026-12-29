@@ -1,4 +1,4 @@
-// L'APPARTEMENT BAVARD — cinq tatamis coupés en deux ou trois morceaux ; dans chaque pièce, trois voix donnent l'aire du tatami : un produit (longueur × largeur), une somme (morceau par morceau), et une troisième qui se trompe.
+// L'APPARTEMENT BAVARD — cinq pièces, deux ou trois tatamis dans chacune ; trois voix donnent leur aire totale : un produit (longueur × largeur), une somme (morceau par morceau), et une troisième qui se trompe.
 // Les pièges sont les erreurs du chapitre : 3(x + 2) = 3x + 2, x(x + 4) = x² + 4, x + x = x². Tous les tatamis sont à la même échelle : x a partout la même longueur.
 // Deux voix justes sont déjà cochées, pour alléger : treize écritures à contrôler au lieu de quinze. Unicité : verifier() développe l'aire lue sur les cotes dessinées et exige une seule voix fausse par pièce. Les 242 autres suites de lettres ont été passées au dictionnaire : aucun mot.
 import { RIEN, cerne, crayon, etoile, ex, exige, pareil, pench, seul, signes, suite, titre } from '../outils-7-07.mjs';
@@ -7,8 +7,8 @@ const aire = (p) => `(${p.l.join(' + ')})(${p.h.join(' + ')})`, menteur = (p) =>
 export default { nom: 'L’appartement bavard', reponse: 'LASER', dur: 2, maths: ['deux écritures d’une même aire : produit et somme'], mecanisme: 'la voix qui se trompe d’aire', monde: 'le plan d’un petit appartement japonais, ses tatamis, ses paravents et un chat qui voudrait dormir', source: '4e, chapitre 7',
   police: 'zen-maru-gothic', polices: ['shippori-mincho'], C: { encre: '#1b2440', indigo: '#2c4a86', papier: '#f7f0de', tatami: '#bccf86', bord: '#33691e', bois: '#eac793', mur: '#5b3524', rouge: '#e0452f', chat: '#f3a953', corr: '#d1003f' },
   NB: { indigo: '#ffffff', papier: '#ffffff', tatami: '#ffffff', bord: '#bbbbbb', bois: '#ffffff', mur: '#a8a8a8', rouge: '#ffffff', chat: '#ffffff' },
-  consigne: 'Dans chaque pièce, trois voix donnent l’aire du tatami. Une seule se trompe : écris sa lettre. Une voix cochée a raison.',
-  pouce: 'Calcule l’aire morceau par morceau : combien de rectangles dans ce tatami ?',
+  consigne: 'Dans chaque pièce, trois voix donnent l’aire totale des tatamis. Une seule se trompe : écris sa lettre. Une voix cochée a raison.',
+  pouce: 'Calcule l’aire de chaque tatami de la pièce, puis ajoute.',
   verifier: () => { exige(PIECES.every(p => p.l.length * p.h.length > 1), 'un tatami d’un seul morceau'); exige(PIECES.every(p => p.dit.every(([e, , ok]) => !ok || pareil(e, aire(p)))), 'une voix cochée se trompe'); return PIECES.map(p => menteur(p)[1]).join(''); },
   marque: (K, i) => K.ro(0, 0, 25, K.nb ? '#fff' : K.c('rouge'), K.o(3.8)) + K.t(0, 0, i + 1, 40, { w: 900, f: K.nb ? '#111' : '#ffffff' }),
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, cr = crayon(K, 4), { F, Fq, Fr, D, C } = cr;
@@ -33,7 +33,7 @@ export default { nom: 'L’appartement bavard', reponse: 'LASER', dur: 2, maths:
     s += Fq(44, 1282, 962, 216, c('papier'), 0, '#ffffff', 5) + K.cases(1362, { cote: 112, jeu: 34, x: 470, marque: 36, rx: 8, z: 84, dessin: (x, y, k) => K.r(x, y, k, k, '#ffffff', 8, K.o(4.4)) });
     s += signes(K, 906, 1350, 58, (p) => K.p(etoile(0, 0, 22, 5, .62), 'none', K.o(11, '', E)) + K.p(etoile(0, 0, 22, 5, .62), p ? (nb ? '#111' : c('rouge')) : '#ffffff', K.o(5, '', p ? (nb ? '#111' : c('rouge')) : '#ffffff')) + K.ro(0, 0, 5, p ? '#ffffff' : E, RIEN), true).replace(/translate\(906/g, 'translate(918');
     return s + (nb ? '' : K.r(150, 1504, 750, 32, c('indigo'), 0, RIEN) + K.r(60, 1504, 50, 32, c('indigo'), 0, RIEN) + K.r(915, 1504, 74, 32, c('indigo'), 0, RIEN)) + K.pied({ w: 700, z: 19, f: nb ? '#111' : '#ffffff' }); },
-  etapes: ['On découpe chaque tatami en morceaux et on ajoute leurs aires.', '1 : on trouve x × x + 4 × x = x² + 4x, pas x² + 4 (L). 2 : on trouve 3 × x + 3 × 2 = 3x + 6, pas 3x + 2 (A). 3 : on trouve x² + x² + x = 2x² + x ; or 2x(x + 1) = 2x² + 2x (S).', '4 : on trouve 5x + 5, pas 5x + 1 (E). 5 : on trouve xy + 2x ; or y(x + 2) = xy + 2y (R). Le mot est LASER.'].map(pench) };
+  etapes: ['Dans chaque pièce, on ajoute les aires des tatamis.', '1 : on trouve x × x + 4 × x = x² + 4x, pas x² + 4 (L). 2 : on trouve 3 × x + 3 × 2 = 3x + 6, pas 3x + 2 (A). 3 : on trouve x² + x² + x = 2x² + x ; or 2x(x + 1) = 2x² + 2x (S).', '4 : on trouve 5x + 5, pas 5x + 1 (E). 5 : on trouve xy + 2x ; or y(x + 2) = xy + 2y (R). Le mot est LASER.'].map(pench) };
 /** Un chat roulé sur son coussin, un œil ouvert, les oreilles qui traînent ; centré, 330 de large. */
 function chat(K, { F, Fr, Fv, D }) { const nb = K.nb, c = K.c, o = c('chat');
   let s = F('M-160 -60Q0 -84 160 -60Q176 14 160 84Q0 104 -160 84Q-176 14 -160 -60Z', c('rouge')) + D('M-150 -50Q0 -72 150 -50Q164 14 150 74Q0 92 -150 74Q-164 14 -150 -50Z', 3, '#ffd9b0', '#999999', 'stroke-dasharray="10 9"');

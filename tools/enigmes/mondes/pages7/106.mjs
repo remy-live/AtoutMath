@@ -3,12 +3,12 @@
 // Unicité : verifier() divise en entiers exacts les masses DESSINÉES et exige une seule ligne du registre. Toutes les suites faites avec ces erreurs, au dictionnaire : STUDIO est le seul mot.
 import { RIEN, boite, crayon, dit, evolue, exige, pastille, seul, signes, suite, titre } from '../outils-7-11.mjs';
 const COURGES = [[40, 50, 40], [20, 40, 20], [50, 60, 45]], MOIS = ['juin', 'juillet', 'août'];
-const REGISTRE = [[-100, 'L'], [-50, 'D'], [-25, 'O'], [-20, 'T'], [-15, 'M'], [-10, 'F'], [10, 'N'], [20, 'I'], [25, 'S'], [50, 'G'], [100, 'U'], [200, 'B']];
+const REGISTRE = [[-100, 'L'], [-50, 'D'], [-25, 'O'], [-20, 'T'], [-15, 'F'], [-10, 'M'], [10, 'N'], [20, 'I'], [25, 'S'], [50, 'G'], [100, 'U'], [200, 'B']];
 const FLECHES = COURGES.flatMap(([a, b, d]) => [[a, b], [b, d]]), ligne = ([a, b]) => { exige(new Set(REGISTRE.map(r => r[0])).size === 12, 'douze lignes différentes'); return seul(REGISTRE, ([v]) => v === evolue(a, b), `de ${a} à ${b}`); };
 export default { nom: 'De combien pour cent ?', reponse: 'STUDIO', dur: 2, maths: ['calculer une évolution en pourcentage, par rapport à la valeur de départ'], mecanisme: 'des courges qui grossissent, puis maigrissent', monde: 'un concours de courges à la foire du village, un notaire-limace qui goûte les concurrentes', source: '4e, chapitre 11',
   police: 'quicksand', polices: ['bagel-fat-one'], C: { encre: '#2a1a3d', ciel: '#bfe9dd', ciel2: '#d5f3ea', orange: '#ff8a2b', rouge: '#e5502f', vert: '#7fa38f', feuille: '#3f9a57', chair: '#ffd98a', creme: '#fff9ea', lilas: '#b49be8', nappe: '#e23d5b', or: '#ffc93c', corr: '#1b4fd1' },
   NB: { ciel: '#ffffff', ciel2: '#ffffff', orange: '#ffffff', rouge: '#e3e3e3', vert: '#cfcfcf', feuille: '#bbbbbb', chair: '#ffffff', creme: '#ffffff', lilas: '#ffffff', nappe: '#ffffff', or: '#ffffff' },
-  consigne: 'Sur chaque flèche, écris l’évolution de la masse en pourcentage, puis en bas sa lettre du registre.',
+  consigne: 'Sur chaque flèche, écris l’évolution en pourcentage. Cherche sa lettre dans le registre, puis écris-la en bas.',
   pouce: 'La courge a pris 10 kg. 10 kg, c’est quelle part de sa masse de départ ?',
   verifier: () => FLECHES.map(f => ligne(f)[1]).join(''),
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, T = 'bagel-fat-one', { F, Fr, Fv, Fq, C, D, T: Tb, oeil } = crayon(K, 4.6), X = [164, 525, 886], Y = [592, 792, 992];
@@ -26,7 +26,7 @@ export default { nom: 'De combien pour cent ?', reponse: 'STUDIO', dur: 2, maths
     // ── La nappe vichy, et le registre ouvert dessus. ──
     s += Fq(-40, 1150, 1130, 500, c('nappe'), 0) + C(`<rect x="-30" y="1153" width="1110" height="460" fill="${K.vichy('nappe', '#ffffff', 54, .22)}"/>`);
     s += C(K.p('M50 1110H1000V1352H50Z', '#5d0f22', `${RIEN} opacity=".4" transform="translate(8 9)"`)) + F('M44 1108H1006V1346H44Z', nb ? '#dddddd' : '#6a3fa0') + F('M56 1330V1104Q290 1084 525 1108Q760 1084 994 1104V1330Q760 1314 525 1336Q290 1314 56 1330Z', c('creme')) + D('M525 1108V1336', 4);
-    REGISTRE.forEach(([v, l], i) => { const p = Math.floor(i / 6), q = i % 6, x = 84 + p * 470 + (q % 2) * 216, y = 1150 + Math.floor(q / 2) * 68, k = FLECHES.findIndex(f => ligne(f)[1] === l); s += K.t(x + 122, y + 3, dit(v), 38, { w: 700, a: 'end' }) + pastille(K, x + 162, y, l, 28, { z: 42, dy: 2 }); if (k >= 0) s += K.corr(K.ro(x + 162, y, 29, 'none', K.o(8, '', K.ROUGE))); });
+    REGISTRE.forEach(([v, l], i) => { const p = Math.floor(i / 6), q = i % 6, x = 84 + p * 470 + (q % 2) * 226, y = 1150 + Math.floor(q / 2) * 68, k = FLECHES.findIndex(f => ligne(f)[1] === l); s += K.t(x + 122, y + 3, dit(v), 38, { w: 700, a: 'end' }) + pastille(K, x + 162, y, l, 28, { z: 42, dy: 2 }); if (k >= 0) s += K.corr(K.ro(x + 162, y, 29, 'none', K.o(8, '', K.ROUGE))); });
     // ── Les cases. ──
     s += K.cases(1378, { cote: 104, jeu: 31, x: 470, z: 78, rx: 12, marque: 0, dessin: (x, y, q, i) => K.r(x, y, q, q, '#fff', 12, K.o(5)) + pastille(K, x + 2, y + 2, i + 1, 25, { f: c('or'), z: 38, dy: 2 }) });
     s += Fq(-40, 1500, 1130, 130, nb ? '#ffffff' : '#a51d3b', 0, '#ffffff', 0) + signes(K, 898, 1420, 39, (p) => cocarde(p));
@@ -53,4 +53,4 @@ export default { nom: 'De combien pour cent ?', reponse: 'STUDIO', dur: 2, maths
       // Le chapeau, entre les deux cornes ; il porte le numéro.
       g += F(`M${x - 50} ${y - 232}L${x - 44} ${y - 330}Q${x - 4} ${y - 342} ${x + 34} ${y - 330}L${x + 40} ${y - 232}Q${x - 4} ${y - 218} ${x - 50} ${y - 232}Z`, nb ? '#ffffff' : '#2f2350') + F(`M${x - 74} ${y - 236}Q${x - 6} ${y - 208} ${x + 64} ${y - 236}Q${x - 6} ${y - 186} ${x - 74} ${y - 236}Z`, nb ? '#cccccc' : '#2f2350') + K.t(x - 5, y - 280, K.n, 44, { F: T, f: nb ? '#111' : c('or') });
       return g; } },
-  etapes: ['On divise l’écart par la masse de départ. 1 : 10 kg sur 40 kg, c’est un quart, donc +25 % (S). 2 : 10 kg sur 50 kg, un cinquième, donc −20 % (T). 3 : 20 kg de plus sur 20 kg, le double, donc +100 % (U). 4 : 20 kg sur 40 kg, la moitié, donc −50 % (D). 5 : 10 kg sur 50 kg, donc +20 % (I). 6 : 15 kg sur 60 kg, un quart, donc −25 % (O).', 'Même écart, départ différent : le pourcentage change. Le mot est STUDIO.'] };
+  etapes: ['On divise l’écart par la masse de départ. 1 : 10 kg sur 40 kg, c’est un quart, donc +25 % (S). 2 : 10 kg sur 50 kg, un cinquième, donc −20 % (T). 3 : 20 kg sur 20 kg, c’est toute la masse de départ, donc +100 % (U). 4 : 20 kg sur 40 kg, la moitié, donc −50 % (D). 5 : 10 kg sur 50 kg, donc +20 % (I). 6 : 15 kg sur 60 kg, un quart, donc −25 % (O).', 'Même écart, départ différent : le pourcentage change. Le mot est STUDIO.'] };

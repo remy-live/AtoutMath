@@ -25,7 +25,7 @@ export default { nom: 'Rien à simplifier ?', reponse: 'FORET', dur: 2, maths: [
     s += Fq(-40, 1331, 1130, 311, nb ? '#fff' : c('petrole'), 0);
     s += casesA(K, suite(5, i => [155 + i * 158, 1368]), { cote: 108, rx: 12, z: 84, e: 5 });
     return s + K.pied({ z: 21, w: 600, f: nb ? '#111' : '#ffffff' }); },
-  etapes: ['On peut barrer un facteur commun, quand il multiplie tout le numérateur et tout le dénominateur : valises 1, 3, 4, 6 et 8. Dans la 8, il reste 1 en haut, puisque 7 = 7 × 1.', `Valise 2 : le 3 barré est un terme, pas un facteur ; la fraction vaut ${FR(8, 11)}. Valise 5 : le 2 multiplie 3, mais pas 5 ; elle vaut ${FR(11, 14)}. Valise 7 : on a barré un chiffre ; ${FR(25, 35)} = ${FR(5, 7)}.`, 'Le mot est FORET. Les ciseaux, eux, restent à la douane.'] };
+  etapes: ['On peut barrer un facteur commun, quand il multiplie tout le numérateur et tout le dénominateur : valises 1, 3, 4, 6 et 8. Dans la 8, il reste 1 en haut, puisque 7 = 7 × 1.', `Valise 2 : le 3 barré est un terme, pas un facteur ; la fraction vaut ${FR(8, 11)}. Valise 5 : le 2 multiplie 3, mais pas 5 ; elle vaut ${FR(11, 14)}. Valise 7 : on a barré un chiffre ; ${FR(25, 35)} = ${FR(5, 7)}.`, 'Le mot est FORÊT. Les ciseaux, eux, restent à la douane.'] };
 /** Une paire de ciseaux ouverte, pour la difficulté. */
 function ciseaux(K, p) { const f = p ? (K.nb ? '#555' : K.c('corail')) : '#ffffff'; return K.p('M-12 -22L8 8M12 -22L-8 8', 'none', K.o(6)) + K.ro(-11, 15, 8, f, K.o(4)) + K.ro(11, 15, 8, f, K.o(4)); }
 /** Une valise de 444 sur 166, la poignée dégagée du tapis d'au-dessus, sa fenêtre aux rayons X, son étiquette. */

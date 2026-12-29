@@ -8,7 +8,7 @@ export default { nom: 'Fausse monnaie', reponse: 'VISON', dur: 2, maths: ['égal
   police: 'poppins', polices: ['ultra'], C: { encre: '#2b1a12', ciel: '#bfe6ea', herbe: '#7fb241', terre: '#8a5230', terre2: '#6f3f25', argile: '#b9673a', or: '#ffcf45', or2: '#eda41e', creme: '#fff6dc', kiwi: '#a9714a', corr: '#c4003c' },
   NB: { ciel: '#ffffff', herbe: '#ffffff', terre: '#ffffff', terre2: '#ffffff', argile: '#ffffff', or: '#ffffff', or2: '#dddddd', creme: '#ffffff', kiwi: '#ffffff' },
   consigne: 'Pour <i>x</i> = 2, toutes ces égalités sont vraies. Mais une vraie pièce porte une égalité vraie pour TOUS les nombres\u00a0<i>x</i>. Écris, dans l’ordre, les lettres des vraies pièces.',
-  pouce: 'Développe, réduis… ou cherche un x qui casse l’égalité : essaie 0, 1 ou 10.',
+  pouce: 'Développe, réduis… ou cherche un x qui casse l’égalité : essaie 1 ou 10.',
   verifier: () => { exige(PIECES.every(([a, b]) => vaut(a, { x: 2 }) === vaut(b, { x: 2 })), 'une égalité ne marche pas pour 2'); exige(PIECES.filter(p => !vraie(p)).length === 3, 'trois fausses'); return PIECES.filter(vraie).map(p => p[2]).join(''); },
   feuille(K) { const nb = K.nb, c = K.c, cr = crayon(K, 4), { F, Fq, Fr, D, C, O } = cr;
     let s = K.fond(nb ? '#fff' : K.degrade('ciel', [[0, '#9fd8e6'], [.34, '#fdf0cf']]));
@@ -16,7 +16,7 @@ export default { nom: 'Fausse monnaie', reponse: 'VISON', dur: 2, maths: ['égal
     s += titre(K, 64, 104, 'Fausse monnaie', 78, { F: 'ultra', a: 'start', f: c('or'), bord: '#2b1a12', be: 14, ombre: '#2b1a12', dx: 5, dy: 6 });
     s += Fr(926, 100, 42, c('creme')) + K.t(926, 103, K.n, 48, { w: 800 }) + K.consigne(66, 162, 918, 262, { z: 42, w: 600, lh: 1.2 });
     // ── La terre, en coupe. ──
-    s += F('M-40 566Q200 536 470 560T1090 548V1640H-40Z', c('terre'), '#ffffff', 5) + O('M-40 566Q200 536 470 560T1090 548V600Q760 628 480 606T-40 616Z', '#5d3420') + O('M-40 800Q300 760 620 806T1090 780V1000Q800 1030 480 990T-40 1010Z', '#a35f36') + O('M-40 1010Q240 970 480 990T1090 1000V1640H-40Z', '#6f3f25') + O('M-40 1200Q300 1170 620 1206T1090 1190V1640H-40Z', '#4b2917');
+    s += F('M-40 588Q200 578 470 582T1090 586V1640H-40Z', c('terre'), '#ffffff', 5) + O('M-40 588Q200 578 470 582T1090 586V604Q760 630 480 608T-40 618Z', '#5d3420') + O('M-40 800Q300 760 620 806T1090 780V1000Q800 1030 480 990T-40 1010Z', '#a35f36') + O('M-40 1010Q240 970 480 990T1090 1000V1640H-40Z', '#6f3f25') + O('M-40 1200Q300 1170 620 1206T1090 1190V1640H-40Z', '#4b2917');
     s += F(`M-40 548${suite(38, i => `L${-26 + i * 30} ${556 - 14 * Math.sin((i * 30) / 170) - 24 - (i * 7) % 9}L${-10 + i * 30} ${566 - 14 * Math.sin((i * 30) / 170)}`).join('')}V590Q760 606 480 584T-40 594Z`, c('herbe'), '#ffffff', 4);
     s += C(semis(46, 0, 640, 1050, 640, 60, 7).map(([x, y, q]) => K.ov(x, y, 5 + q * 11, 4 + q * 7, q > .5 ? '#3f2212' : '#c98a55', `${RIEN} opacity=".55"`)).join(''));
     s += K.g(66, 912, ver(K, cr)) + K.g(980, 890, ver(K, cr), .8, -70);

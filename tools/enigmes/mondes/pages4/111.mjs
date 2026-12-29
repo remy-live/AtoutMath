@@ -2,7 +2,7 @@
 // Le piège : compter 6, 12, 18… comme si l'on partait de zéro (on lit alors une suite de lettres sans queue ni tête), ou garder un jour où un seul arrose.
 // Unicité : verifier() fait marcher les deux arroseurs jour après jour depuis le 1er, avec les nombres DESSINÉS dans leurs bulles, et relève les carreaux communs.
 import { RIEN, alea, pinceau } from '../outils-4J.mjs';
-const PIC = 2, LILI = 3, JOURS = [...'DAOUNLEITPBUSCAORMEGNIALRVOSPUT'], DEJA = { pic: [1, 3, 5], lili: [1, 4] };
+const PIC = 2, LILI = 3, JOURS = [...'DAOUNLEITPBUSCAORMEGNIALRVOSPOT'], DEJA = { pic: [1, 3, 5], lili: [1, 4] };
 const marche = (p) => { const J = []; for (let j = 1; j <= JOURS.length; j += p) J.push(j); return J; }, ENSEMBLE = marche(PIC).filter(j => marche(LILI).includes(j));
 export default { nom: 'Les arrosages', reponse: 'DESERT', dur: 3, maths: ['multiples', 'suites de nombres'], mecanisme: 'deux rythmes sur un calendrier', monde: 'un balcon de cactus, un calendrier de carreaux peints', source: 'classe 111',
   police: 'baloo-2', polices: ['spicy-rice'], C: { encre: '#1e3b2f', mur: '#a5dcb6', clair: '#c9ecd2', terre: '#d9643a', brique: '#b24724', creme: '#fff8e8', soleil: '#f8c640', vert: '#2f8a57', tendre: '#5bb575', rose: '#f0708f', eau: '#2f7fc4', corr: '#c2185b' }, NB: { mur: '#ffffff', clair: '#ffffff', terre: '#e0e0e0', brique: '#c9c9c9', creme: '#ffffff', soleil: '#ffffff', vert: '#d2d2d2', tendre: '#ffffff', rose: '#ffffff', eau: '#111111' },

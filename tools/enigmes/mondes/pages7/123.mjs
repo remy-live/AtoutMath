@@ -1,7 +1,7 @@
 // LE FAUSSAIRE — cinq paires de toiles. Dans chacune, un triangle rectangle et un presque rectangle : l'angle de la copie vaut entre 88,9° et 91,5°, l'œil ne voit rien. On compare les carrés.
 // Un seul test par paire suffit : si la première toile est fausse, l'autre est vraie. Les pièges : « 170, c'est presque 169 » ; mettre au carré la mauvaise longueur ; oublier les carrés.
 // Unicité : chaque triangle est tracé d'après ses trois longueurs ; verifier() les relit sur le dessin, refait le test en entiers et exige un seul triangle rectangle par paire. Les 32 suites d'originaux et de copies ont été passées au dictionnaire : aucun autre mot.
-import { RIEN, aLEchelle, boucle, cerne, chemin, crayon, deTrois, dehors, doux, exige, mesure, oval, pastille, seul, signes, suite, test, titre } from '../outils-7-13.mjs';
+import { RIEN, aLEchelle, boucle, cerne, chemin, crayon, deTrois, dehors, exige, mesure, oval, pastille, seul, signes, suite, test, titre } from '../outils-7-13.mjs';
 /** Une toile : trois longueurs (les deux courtes, puis la longue), sa lettre, la direction du premier côté, le retournement, l'inclinaison du cadre. */
 const PAIRES = [
   [{ L: [6, 8, 10], l: 'T', t: 24, s: 1, a: -3 }, { L: [7, 11, 13], l: 'L', t: 18, s: 1, a: 2 }],

@@ -3,7 +3,7 @@
 // L'unicité : verifier() écrit en mots le nombre de CHAQUE bouée dessinée et exige que chaque chèque n'en trouve qu'une seule. Un sceau, jamais un numéro, relie le chèque à sa case.
 import { famille, n1 } from '../kit.mjs'; import { arc, bras, pinceau } from '../outils-4D.mjs';
 const CHEQUES = [['quarante-sept', 'noir:anchor'], ['soixante-douze', 'noir:crab'], ['quatre-vingt-cinq', 'noir:sailboat'], ['cent six', 'noir:spiral-shell'], ['trente et un', 'noir:turtle'], ['quatre-vingt-dix', 'noir:fish']];
-const BOUEES = [[74, 'E'], [31, 'I'], [47, 'C'], [160, 'U'], [90, 'L'], [106, 'A'], [62, 'M'], [85, 'R'], [407, 'P'], [72, 'O']];
+const BOUEES = [[74, 'E'], [31, 'I'], [47, 'C'], [160, 'S'] /* U y écrivait un gros mot dans la rangée du haut (oreille.mjs) */, [90, 'L'], [106, 'A'], [62, 'M'], [85, 'R'], [407, 'P'], [72, 'O']];
 const U = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf'], D = { 2: 'vingt', 3: 'trente', 4: 'quarante', 5: 'cinquante', 6: 'soixante', 7: 'soixante', 8: 'quatre-vingt', 9: 'quatre-vingt' };
 const enMots = (n) => { if (n >= 100) { const c = Math.floor(n / 100), r = n % 100; return (c > 1 ? U[c] + ' ' : '') + 'cent' + (r ? ' ' + enMots(r) : c > 1 ? 's' : ''); } if (n < 20) return U[n]; const d = Math.floor(n / 10), r = d === 7 || d === 9 ? n % 10 + 10 : n % 10; return D[d] + (r === 0 ? (d === 8 ? 's' : '') : (r === 1 || r === 11) && d < 8 ? ' et ' + U[r] : '-' + U[r]); };
 const cherche = (m) => { const L = BOUEES.filter(([n]) => enMots(n) === m); if (L.length !== 1) throw new Error(`${m} : ${L.length} bouées`); return L[0]; };

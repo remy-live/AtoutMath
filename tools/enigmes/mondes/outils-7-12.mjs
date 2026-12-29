@@ -12,7 +12,6 @@ export const carreDe = (l) => typeof l === 'object' ? l.r : l * l;
 export const hypotenuse = (a, b) => racineDe(carreDe(a) + carreDe(b));
 export const petitCote = (h, a) => { exige(carreDe(h) > carreDe(a), 'l\'hypoténuse est le plus grand côté'); return racineDe(carreDe(h) - carreDe(a)); };
 export const vraie = (l) => Math.sqrt(carreDe(l));
-export const memes = (a, b) => carreDe(a) === carreDe(b);
 /** Un triangle [R, A, B] rectangle en R : RA = a et RB = b (en pixels), RA dans la direction t (degrés, 0 : la droite, 90 : le bas) ; s = 1, B est à 90° de plus, s = −1, de moins. o : [x, y], le centre de sa boîte. */
 export const rectangleEn = (a, b, t, s, [x, y]) => { const u = t * Math.PI / 180, R = [0, 0], A = [a * Math.cos(u), a * Math.sin(u)], B = [-s * b * Math.sin(u), s * b * Math.cos(u)]; return centre([R, A, B], [x, y]); };
 /** Déplacer une figure pour que le centre de sa boîte tombe en (x, y). */
@@ -39,7 +38,5 @@ export const cerne = (K, d, e = 7) => K.corr(K.p(d, 'none', K.o(e + 7, '', '#fff
 export const rond = (x, y, r) => `M${n1(x - r)} ${n1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 /** Un mot du corrigé, lisible sur tout fond. */
 export const dit = (K, x, y, s, z = 38, o = {}) => K.corr(K.t(x, y, s, z, { w: 800, f: K.ROUGE, halo: '#ffffff', he: z * .32, ...o }));
-/** Un point nommé, à la manière d'une figure : la lettre dehors, à d du sommet S, à l'opposé du point G. */
-export const nomme = (K, S, G, s, z = 40, d = 34, o = {}) => { const l = dist(S, G), u = [(S[0] - G[0]) / l, (S[1] - G[1]) / l]; return K.t(S[0] + u[0] * d, S[1] + u[1] * d, s, z, { w: 700, ...o }); };
 /** Une égalité DANS UN DESSIN, avec de vrais exposants qu'on lit de loin : carres('BC² = AB² + AC²', 40). */
 export const carres = (s, z) => String(s).replace(/²(.?)/g, (t, c) => `<tspan font-size="${n1(z * .7)}" dy="${n1(-z * .3)}">2</tspan><tspan dy="${n1(z * .3)}">${c || '\u200b'}</tspan>`);

@@ -26,3 +26,8 @@ export const cerne = (K, d, e = 7) => K.corr(K.p(d, 'none', K.o(e + 7, '', '#fff
 export const rond = (x, y, r) => `M${n1(x - r)} ${n1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 /** « 1er », « 2e », dans un dessin, au corps z. */
 export const rang = (n, z) => `${n}<tspan font-size="${n1(z * .62)}" dy="${n1(-z * .3)}">${n === 1 ? 'er' : 'e'}</tspan>`;
+/** De l'air après l'inconnue. Une lettre penchée mange l'espace qui la suit : « x dans » se lisait « xdans » (relecture du 29 décembre). air(svg) l'élargit, dans un paragraphe comme dans un dessin ; phrase(K, …) est K.consigne avec cet air. */
+export const air = (s) => s.replace(/<i>x<\/i>(?=[ \u00a0])/g, '<i style="margin-right:.16em">x</i>').replace(/(<tspan font-style="italic">x<\/tspan>) (?=\p{L})/gu, '$1<tspan dx=".16em"> </tspan>');
+export const phrase = (K, ...a) => air(K.consigne(...a));
+/** Ce qui est déjà fait sur la page (un premier cas résolu) : écrit à la main, au feutre. Rien d'autre n'emploie cette écriture dans la page. */
+export const feutre = (K, x, y, s, z, o = {}) => K.t(x, y, s, z, { F: 'kalam', w: 700, ...o, f: K.nb ? '#111111' : o.f || '#1f5fb0' });

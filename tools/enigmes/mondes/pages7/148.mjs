@@ -1,0 +1,40 @@
+// LE VOL DES OIES — un pavage par translation : chaque oie est l'image de toutes les autres. La translation qui transforme 1 en 2, on la refait depuis l'oie à l'étoile ; deux fois sur cinq, c'est l'étoile qui est l'ARRIVÉE, et l'on doit remonter.
+// Le piège : ne pas voir que la flèche arrive sur l'étoile (on lirait ONSLF), ou tout glisser à l'envers (BRSAF).
+// Unicité : les oies sont posées aux nœuds d'un réseau ; verifier() y compte le glissement et cherche la seule oie étiquetée au bon nœud. Toutes les suites avec erreurs ont été passées au dictionnaire : aucun autre mot.
+import { RIEN, arete, crayon, de, exige, fleche, glisse, lum, ombre, oppose, pareil, pastille, piece, rect, seul, signes, titre, etoile } from '../outils-7-15.mjs';
+const U = [208, 0], V = [32, -126]; // les deux glissements du pavage, en pixels
+const NUM = { 1: [1, 3], 2: [2, 1], 3: [3, 3], 4: [3, 1] }, STAR = [2, 2], LET = { C: [0, 4], B: [1, 4], A: [2, 4], N: [3, 4], E: [1, 2], F: [3, 2], R: [1, 0], L: [2, 0], O: [3, 0], S: [4, 0] }; // [suivant U, suivant V]
+const DEMANDES = [[1, 2, 1], [2, 3, 1], [1, 4, -1], [3, 4, 1], [2, 4, -1]]; // de, à, et le sens : 1, l'étoile part ; −1, l'étoile est l'arrivée
+const but = ([a, b, s]) => { const v = de(NUM[a], NUM[b]), r = seul(Object.keys(LET), l => pareil(LET[l], glisse(STAR, s > 0 ? v : oppose(v))), `${a} en ${b}`); exige(Object.keys(LET).some(l => pareil(LET[l], glisse(STAR, s > 0 ? oppose(v) : v))), 'le piège du sens'); return r; };
+// L'oie, dessinée dans la boîte de U et V : l'arête du bas (l'aile de l'oie d'en dessous y entre), l'arête de gauche (la tête de l'oie de derrière y entre).
+const kx = U[0] / 224, ky = V[1] / -124, P = (L) => arete(L.map(r => r.map(([x, y]) => [x * kx + (y / -124) * (V[0] - 34 * kx), y * ky])));
+const OIE = piece(P([[[0, 0], [40, 4], [90, 2], [128, -10], [152, -32], [164, -70]], [[164, -70], [180, -46], [194, -20], [206, -6], [224, 0]]]), P([[[0, 0], [20, -10], [32, -32], [42, -58], [60, -74], [84, -79]], [[84, -79], [120, -81]], [[120, -81], [101, -97], [82, -106], [62, -103], [46, -107], [34, -124]]]), U, V);
+export default { nom: 'Le vol des oies', reponse: 'ONCLE', dur: 2, maths: ['trouver l’image, ou le point de départ, par une translation dans un pavage'], mecanisme: 'dans un pavage, refaire le vol 1 vers 2', monde: 'un coucher de soleil pavé d’oies de trois couleurs qui volent toutes du même côté, sauf une', source: '4e, chapitre 15',
+  police: 'fraunces', polices: ['abril-fatface', 'dm-sans'], C: { encre: '#17203f', ciel: '#ffd98a', ciel2: '#ff9f7c', ciel3: '#b8568a', nuit2: '#2a2354', creme: '#fffaf0', blanc: '#fffdf6', bleu: '#7fc4cf', marine: '#2f5f8a', bec: '#ff8b2b', etoile: '#ffce3d', soleil: '#fff3c4', corr: '#d3123f' }, NB: { ciel: '#ffffff', ciel2: '#ffffff', ciel3: '#ffffff', nuit2: '#ffffff', creme: '#ffffff', blanc: '#ffffff', bleu: '#ffffff', marine: '#ffffff', bec: '#cccccc', etoile: '#bdbdbd', soleil: '#ffffff' },
+  consigne: 'La translation qui transforme l’oie 1 en oie 2 transforme l’oie à l’étoile en quelle oie ? Écris sa lettre. Suis bien le sens des flèches !', pouce: 'Pose un doigt sur 1 et un sur 2. Garde l’écart, et déplace les deux doigts ensemble.',
+  verifier: () => DEMANDES.map(but).join(''),
+  feuille(K) { const nb = K.nb, c = K.c, E = K.encre, AF = 'abril-fatface', { F, Fr, Fv, Fq, C, D, T, oeil } = crayon(K, 4.2);
+    const O = [-90, 1010], pose = ([i, j]) => [O[0] + i * U[0] + j * V[0], O[1] + j * V[1]], coeur = (p) => glisse(pose(p), [193, -84]);
+    let s = K.fond(nb ? '#ffffff' : K.degrade('ciel', [[0, c('ciel2')], [.24, c('ciel')], [.66, c('ciel2')], [1, c('ciel3')]], 90)) + C(K.ro(525, 1010, 210, c('soleil'), RIEN));
+    // ── Le pavage : d'abord toutes les oies, puis les étiquettes. ──
+    const tout = []; for (let j = 4; j >= 0; j--) for (let i = -2; i < 6; i++) tout.push([i, j]);
+    s += tout.map((p) => { const [x, y] = pose(p), st = pareil(p, STAR), f = c(st ? 'etoile' : ['blanc', 'bleu', 'marine'][(p[0] + p[1] + 30) % 3]); return K.g(x, y, oie(f, !st && !nb && lum(f) < .5)); }).join('');
+    const R = nb ? '#555' : K.ROUGE; s += Object.entries(LET).map(([l, p]) => pastille(K, ...coeur(p), l, 27, { z: 42, w: 700, dy: 0 }) + (K.P.reponse.includes(l) ? K.corr(K.ro(...coeur(p), 34, 'none', K.o(8, '', R))) : '')).join('');
+    s += Object.entries(NUM).map(([n, p]) => { const [x, y] = coeur(p); return K.r(x - 26, y - 27, 52, 54, nb ? '#ffffff' : E, 9, K.o(4.4, '', nb ? E : '#ffffff')) + K.t(x, y + 1, n, 44, { F: 'dm-sans', w: 800, f: nb ? E : '#ffffff' }); }).join('') + astre(...coeur(STAR), 29);
+    // ── Le panneau du haut. ──
+    s += ombre(K, rect(46, 48, 958, 276, 26), 6, 8, .3) + F(rect(46, 48, 958, 276, 26), c('creme'), '#ffffff', 5);
+    s += titre(K, 70, 110, 'Le vol des oies', 88, { F: AF, a: 'start', f: nb ? '#111' : c('marine') });
+    s += signes(K, 742, 116, 50, (p) => K.p('M-21 -9Q-8 -20 0 -4Q8 -20 21 -9Q9 -7 0 13Q-9 -7 -21 -9Z', p ? (nb ? '#111' : c('bec')) : '#ffffff', K.o(4))) + Fr(938, 112, 45, nb ? '#ffffff' : c('marine')) + K.t(938, 113, K.n, 45, { F: 'dm-sans', w: 800, f: nb ? E : c('creme') });
+    s += K.consigne(72, 164, 906, 148, { z: 42, w: 600, lh: 1.14 });
+    // ── Les cinq demandes, et l'oie perdue. ──
+    const B = []; DEMANDES.forEach(([a, b, k], i) => { const x = 66 + (i % 3) * 312, y = 1046 + Math.floor(i / 3) * 218, w = 294; s += ombre(K, rect(x, y, w, 204, 20), 5, 7, .3) + F(rect(x, y, w, 204, 20), c('creme'), '#ffffff', 4.6);
+      const m = x + w / 2 + 8, n = (X, v) => K.r(X - 25, y + 20, 50, 52, nb ? '#ffffff' : E, 9, K.o(4)) + K.t(X, y + 47, v, 42, { F: 'dm-sans', w: 800, f: nb ? E : '#ffffff' }); s += n(m - 66, a) + fleche(K, [m - 30, y + 46], [m + 30, y + 46], { e: 7, q: 25 }) + n(m + 66, b);
+      const q = y + 140; B.push([k > 0 ? m + 18 : m - 118, q - 50]); s += astre(m - k * 74, q, 29) + fleche(K, [m - 38 * k - (k < 0 ? 46 : 0), q].map((v, t) => t ? v : k > 0 ? m - 38 : m - 10), [k > 0 ? m + 10 : m + 38, q], { e: 7, q: 25 }) + pastille(K, x + 22, y + 22, i + 1, 27, { f: c('bec'), z: 40, w: 800, dy: 1, F: 'dm-sans' }); });
+    s += `<g class="cases">${B.map(([x, y], i) => K.r(x, y, 100, 100, '#fff', 12, K.o(4.6)) + K.corr(K.t(x + 50, y + 49, K.P.reponse[i], 76, { w: 700, f: K.ROUGE }))).join('')}</g>`;
+    s += F('M-40 1492H1090V1640H-40Z', c('nuit2'), '#ffffff', 5) + `<g transform="translate(978 1464) scale(-.7 .7)">${oie(nb ? '#ffffff' : c('blanc'), false)}</g>` + K.p('M706 1262Q690 1262 690 1278V1312Q690 1328 706 1328H738L752 1354L768 1328H864Q880 1328 880 1312V1278Q880 1262 864 1262Z', '#ffffff', K.o(4)) + K.t(785, 1294, 'Le sud ?', 41, { w: 700 });
+    return s + K.pied({ w: 600, z: 19, f: nb ? '#111' : c('creme') });
+    function astre(x, y, r) { return K.ro(x, y, r, '#ffffff', K.o(4)) + K.p(etoile(x, y + 1.5, r * .8, 5, .46), nb ? '#111111' : c('etoile'), K.o(3.4)); }
+    /** Une oie, dans sa boîte. Le même tour pour toutes : c'est lui qui pave. */
+    function oie(f, sombre) { const q = sombre ? '#8fa6d8' : nb ? '#999999' : '#8d9cc0', d = (z, e = 3.2) => K.p(z, 'none', K.o(e, '', q)), w = (v) => v.map(([x, y]) => `${(x * kx).toFixed(1)} ${(y * ky).toFixed(1)}`).join('L');
+      return K.p(OIE, f, K.o(4.4)) + K.p(`M${w([[318, -94], [343, -81], [312, -79.5]])}Z`, nb ? '#c6c6c6' : c('bec'), K.o(3)) + K.ro(301 * kx, -93 * ky, 5, sombre ? '#ffffff' : E, RIEN) + (sombre ? K.ro(302 * kx, -93 * ky, 2.6, E, RIEN) : '') + d(`M${w([[196, -170], [184, -140]])}M${w([[204, -164], [200, -132]])}M${w([[212, -152], [214, -128]])}M${w([[28, -8], [66, -26], [104, -34]])}M${w([[60, -4], [96, -16], [128, -24]])}M${w([[66, -40], [98, -52], [128, -56]])}M${w([[56, -114], [90, -112]])}`); } },
+  etapes: ['On compte de 1 à 2 combien d’oies on saute, et dans quel sens, puis on refait ce vol depuis l’étoile. Numéro 1 : O. Numéro 2, de 2 à 3 : N. Numéro 4, de 3 à 4, deux rangées plus bas : L.', 'Aux numéros 3 et 5, l’étoile est l’arrivée : on cherche d’où l’on part, donc on remonte la flèche. Numéro 3, le vol de 1 à 4 à l’envers : C. Numéro 5, le vol de 2 à 4 à l’envers, une oie en arrière : E. Le mot est ONCLE.'] };

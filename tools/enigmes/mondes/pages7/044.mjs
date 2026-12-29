@@ -30,7 +30,7 @@ export default { nom: 'L’échelle des dix', reponse: 'CYPRES', dur: 2, maths: 
     s += K.cases(1380, { cote: 104, jeu: 52, x: 525, rx: 12, marque: 32, z: 80, dessin: (x, y, k) => K.r(x, y, k, k, '#ffffff', 12, K.o(4)) });
     s += signes(K, 484, 96, 50, (p) => K.ro(0, 0, 14, p ? (nb ? '#444' : c('corail')) : nb ? '#fff' : '#2b2478', K.o(3.2, '', CL)) + K.p('M-21 5Q0 15 21 -5', 'none', K.o(3.2, '', CL)));
     return s + K.pied({ w: 600, z: 19, f: CL }); },
-  etapes: ['On compte les facteurs 10 : quand on multiplie, les exposants s’ajoutent.', ecritH('10^2 × 10^4 = 10^6 (C). 10 × 10^4 = 10^5 (Y) : 10 tout seul compte pour un facteur. Un million, c’est 10^6, donc 10^9 (P).'), ecritH('100 = 10^2, donc 10^7 (R). 10^3 × 10^5 = 10^8 (E). 10^6 × 10^6 = 10^12 (S). Le mot est CYPRES.')] };
+  etapes: ['On compte les facteurs 10 : quand on multiplie, les exposants s’ajoutent.', ecritH('10^2 × 10^4 = 10^6 (C). 10 × 10^4 = 10^5 (Y), car 10 tout seul compte pour un facteur. Un million, c’est 10^6, donc 10^9 (P).'), ecritH('100 = 10^2, donc 10^7 (R). 10^3 × 10^5 = 10^8 (E). 10^6 × 10^6 = 10^12 (S). Le mot est CYPRES.')] };
 /** Un rat de bibliothèque en scaphandre, plongé dans un livre ; flotte autour de (0, 0), 460 de large. */
 function rat(K, { F, Fr, Fv, Fq, D, C, T }) { const nb = K.nb, c = K.c, B = '#f4f1ff', R = c('rat');
   let s = D('M150 30C200 40 210 80 236 60S262 6 240 -6', 8, '#e79aa0', '#111111');

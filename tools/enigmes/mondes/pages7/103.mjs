@@ -3,12 +3,12 @@
 // Unicité : verifier() lit les coefficients et les évolutions ÉCRITS, et exige une seule ligne par jour.
 import { RIEN, boite, coef, crayon, ditCoef, exige, lireCoef, seul, signes, suite, titre } from '../outils-7-11.mjs';
 const JOURS = [['lun.', '1,2'], ['mar.', '0,88'], ['mer.', '2'], ['jeu.', '0,8'], ['ven.', '1,02'], ['sam.', '0,5']];
-const LIGNES = [['+200 %', 'OUINSL'], ['+100 %', 'ICTEUO'], ['+20 %', 'PGEATS'], ['+2 %', 'FBLCOR'], ['−12 %', 'CYOLFT'], ['−20 %', 'MASHGI'], ['−50 %', 'DECPLN'], ['−80 %', 'SRPBEU'], ['−88 %', 'TFAGIB']];
+const LIGNES = [['+200 %', 'GVLUEF'], ['+100 %', 'EATRSO'], ['+20 %', 'PNUATE'], ['+2 %', 'FEVLOM'], ['−12 %', 'RYAIDL'], ['−20 %', 'SCPHAV'], ['−50 %', 'UOBEIN'], ['−80 %', 'TFIVBA'], ['−88 %', 'DBSONI']];
 const rang = ([, c]) => { exige(LIGNES.every(([e], i) => !i || coef(e) < coef(LIGNES[i - 1][0])), 'les lignes descendent'); exige(ditCoef(lireCoef(c)) === c, 'coefficient mal écrit : ' + c); return LIGNES.indexOf(seul(LIGNES, ([e]) => coef(e) === lireCoef(c), 'ligne de × ' + c)); };
 export default { nom: 'Hausse ou baisse ?', reponse: 'PYTHON', dur: 1, maths: ['lire un coefficient multiplicateur : hausse ou baisse, et de combien pour cent'], mecanisme: 'une courbe de Bourse à tracer', monde: 'la Bourse de la miette un jour de panique, des fourmis en veston qui crient toutes ensemble', source: '4e, chapitre 11',
   police: 'overpass', polices: ['bowlby-one'], C: { encre: '#1f1a2b', fond: '#1d7a55', fond2: '#176647', papier: '#fffaea', haut: '#dff3df', bas: '#ffe3d8', fourmi: '#f0713a', bois: '#6d2440', bois2: '#8b3153', or: '#ffc83d', grille: '#9fb7a6', corr: '#1546d6' },
   NB: { fond: '#ffffff', fond2: '#ffffff', papier: '#ffffff', haut: '#ffffff', bas: '#ffffff', fourmi: '#ffffff', bois: '#ffffff', bois2: '#e4e4e4', or: '#ffffff', grille: '#aaaaaa' },
-  consigne: 'Chaque jour, le prix de la miette est multiplié par un nombre. Dans sa colonne, entoure la lettre de la bonne évolution. Relie les six points, puis écris les lettres.',
+  consigne: 'Chaque jour, le prix de la miette est multiplié par un nombre. Dans sa colonne, entoure la lettre de la bonne évolution. Relie les six lettres, puis écris-les en bas.',
   pouce: 'Multiplier par 1, cela ne change rien. Et par un peu plus que 1 ? Et par un peu moins ?',
   verifier: () => JOURS.map((j, i) => LIGNES[rang(j)][1][i]).join(''),
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, T = 'bowlby-one', { F, Fr, Fv, Fq, C, D, T: Tb, oeil } = crayon(K, 4.6), X = (i) => 282 + i * 126, Y = (r) => 542 + r * 72 + (r > 3 ? 18 : 0), CL = nb ? '#111' : c('papier');
@@ -19,8 +19,8 @@ export default { nom: 'Hausse ou baisse ?', reponse: 'PYTHON', dur: 1, maths: ['
     // ── Le grand tableau : une colonne par jour, une ligne par évolution. ──
     s += C(K.p(boite(44, 366, 976, 852, 16), '#0a3524', `${RIEN} opacity=".5"`)) + Fq(36, 358, 978, 852, c('papier'), 16);
     s += C(K.r(39, 500, 972, Y(3) + 45 - 500, c('haut'), 0, RIEN) + K.p(`M39 ${Y(3) + 45}H1011V1194Q1011 1207 998 1207H52Q39 1207 39 1194Z`, c('bas'), RIEN));
-    s += F(`M36 500V374Q36 358 52 358H998Q1014 358 1014 374V500Z`, c('bois')) + K.t(140, 406, 'cours de', 36, { w: 700, f: CL }) + K.t(140, 450, 'la miette', 36, { w: 700, f: CL });
-    JOURS.forEach(([j, v], i) => { const x = X(i); s += K.p(`M${x} 500V1186`, 'none', K.o(3, '', c('grille'))) + K.t(x, 392, j, 38, { w: 600, f: CL }) + Fq(x - 59, 420, 118, 64, '#ffffff', 10, '#ffffff', 4) + K.t(x, 455, '×' + v, 37, { w: 800 }); });
+    s += F(`M36 500V374Q36 358 52 358H998Q1014 358 1014 374V500Z`, c('bois')) + K.t(140, 406, 'multiplié', 36, { w: 700, f: CL }) + K.t(140, 450, 'par', 36, { w: 700, f: CL });
+    JOURS.forEach(([j, v], i) => { const x = X(i); s += K.p(`M${x} 500V1186`, 'none', K.o(3, '', c('grille'))) + K.t(x, 392, j, 38, { w: 600, f: CL }) + Fq(x - 59, 420, 118, 64, '#ffffff', 10, '#ffffff', 4) + K.t(x, 455, v, 42, { w: 800 }); });
     LIGNES.forEach(([e], r) => { const y = Y(r); s += K.p(`M220 ${y}H990`, 'none', K.o(3, '', c('grille'))) + K.t(214, y + 3, e, 40, { w: 700, a: 'end' }); });
     s += K.p(`M40 ${Y(3) + 45}H1010`, 'none', K.o(5, 'stroke-dasharray="16 12"'));
     if (K.sol) { const P = JOURS.map((j, i) => [X(i), Y(rang(j))]); s += K.p('M' + P.map(p => p.join(' ')).join('L'), 'none', K.o(10, '', nb ? '#777' : K.ROUGE)); }

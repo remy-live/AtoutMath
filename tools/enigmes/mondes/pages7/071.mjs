@@ -6,7 +6,7 @@ import { RIEN, alea, boucle, crayon, dit, exige, lit, memes, note, pastille, rec
 const PAQUETS = [['× 3', '+ 5', '20'], ['− 3', '× 4', '24'], ['× 4', '− 6', '22'], ['+ 5', '× 3', '6'], [': 2', '+ 7', '10']];
 const FRISE = [[-3, 'L'], [2, 'D'], [3, 'B'], [4, 'S'], [5, 'O'], [6, 'E'], [7, 'A'], [9, 'P'], [15, 'H'], [28, 'C']];
 const trouve = ([p, q, r]) => solution(`(x ${p}) ${q} = ${r}`), envers = ([p, q, r]) => trouve([q, p, r]);
-export default { nom: 'Emballer, déballer', reponse: 'OPALE', dur: 1, maths: ['résoudre ax + b = c en défaisant les opérations dans l’ordre inverse'], mecanisme: 'déballer deux papiers, du dehors au dedans', monde: 'un atelier de papier cadeau, trois lutins en grève et des nœuds partout', source: '4e, chapitre 8',
+export default { nom: 'Emballer, déballer', reponse: 'OPALE', dur: 1, maths: ['résoudre ax + b = c en défaisant les opérations dans l’ordre inverse'], mecanisme: 'déballer deux papiers, du dehors au dedans', monde: 'un atelier de papier cadeau, trois lutins en grève et du ruban partout', source: '4e, chapitre 8',
   police: 'nunito', polices: ['chewy'], C: { encre: '#2a2140', ciel: '#bfe3f2', ciel2: '#a9d5e9', rouge: '#e4483d', vert: '#2f9e6e', jaune: '#ffc93c', rose: '#ff9fb5', bleu: '#3d6fc9', creme: '#fff8e8', bois: '#c98a55', bois2: '#a56a3a', peau: '#f8cfa8', corr: '#c4003a' },
   NB: { ciel: '#ffffff', ciel2: '#ffffff', rouge: '#ffffff', vert: '#ffffff', jaune: '#ffffff', rose: '#ffffff', bleu: '#ffffff', creme: '#ffffff', bois: '#e6e6e6', bois2: '#cccccc', peau: '#ffffff' },
   consigne: 'On emballe un nombre <i>x</i> dans un petit papier, puis dans un grand. L’étiquette donne le résultat. Déballe, trouve <i style="margin-right:.08em">x</i> et écris sa lettre.',
@@ -21,7 +21,7 @@ export default { nom: 'Emballer, déballer', reponse: 'OPALE', dur: 1, maths: ['
     s += signes(K, 480, 224, 58, (p) => F('M0 0C-16 -26 -34 -18 -26 0C-34 18 -16 26 0 0ZM0 0C16 -26 34 -18 26 0C34 18 16 26 0 0Z', p ? c('rouge') : '#ffffff', p ? '#444444' : '#ffffff', 3.4) + Fr(0, 0, 7, p ? c('jaune') : '#ffffff', '#ffffff', 3));
     s += K.consigne(66, 280, 566, 250, { z: 42, w: 700, lh: 1.13 });
     // ── La manifestation : deux lutins, deux pancartes. ──
-    s += lutin(708, 400, .92, 'vert', 1, pancarte(714, 114, 'MOINS DE', 'NŒUDS !', 2, 364)) + lutin(900, 396, .98, 'rouge', -1, pancarte(892, 170, 'PLUS DE', 'GOÛTERS !', -2, 306));
+    s += lutin(708, 400, .92, 'vert', 1, pancarte(708, 114, 'MOINS DE', 'COLLE !', -1, 520)) + lutin(900, 396, .98, 'rouge', -1, pancarte(892, 170, 'PLUS DE', 'GOÛTERS !', -2, 414));
     // ── Deux étagères, cinq paquets, et le troisième lutin, qui a trop bien travaillé. ──
     for (const y of [812, 1112]) s += (y < 1000 ? C(K.r(-40, y + 28, 1130, 14, '#2a2140', 0, `${RIEN} opacity=".16"`)) : '') + Fq(-40, y, 1130, 30, c('bois'), 0);
     const P = [[213, 812], [525, 812], [837, 812], [213, 1112], [525, 1112]];
@@ -52,7 +52,7 @@ export default { nom: 'Emballer, déballer', reponse: 'OPALE', dur: 1, maths: ['
     function pancarte(x, y, a, b, r, l) { return K.g(x, y, Fq(-7, 40, 14, l, c('bois'), 4) + Fq(-94, -54, 188, 108, '#ffffff', 8, '#ffffff', 4.5) + K.decor(K.t(0, -22, a, 32, { F: 'chewy', f: nb ? '#111' : '#2a2140' }) + K.t(0, 21, b, 42, { F: 'chewy', f: nb ? '#111' : '#e4483d' })), 1, r); }
     /** Un lutin en colère, de la tête aux hanches ; u : le côté où il regarde ; le manche de sa pancarte passe devant le corps, derrière la tête. */
     function lutin(x, y, k, coul, u, manche) { const p = c('peau'), h = c(coul); let g = '';
-      g += F('M-52 44C-64 70 -70 110 -72 170H72C70 110 64 70 52 44Z', h) + D('M-72 132H72', 14, c('creme'), '#ffffff') + D('M-72 125H72M-72 139H72', 3) + Fq(-15, 116, 30, 32, c('jaune'), 5);
+      g += F('M-52 44C-64 70 -72 120 -74 190H74C72 120 64 70 52 44Z', h);
       g = K.g(x, y, g, k) + manche; const corps = g; g = '';
       g += F('M-54 46L-38 74L-20 52L0 80L20 52L38 74L54 46Q0 30 -54 46Z', c('creme'));
       g += F('M-46 -8L-100 -34Q-92 8 -48 18ZM46 -8L100 -34Q92 8 48 18Z', p) + Fv(0, 0, 58, 54, p);
@@ -60,8 +60,8 @@ export default { nom: 'Emballer, déballer', reponse: 'OPALE', dur: 1, maths: ['
       g += [-1, 1].map(d => cr.oeil(d * 20, -8, 13, u * .5, .2)).join('') + D('M-40 -28L-9 -18M40 -28L9 -18', 6) + D('M-5 8Q0 13 5 8', 3.4);
       g += F('M-18 22Q0 14 18 22Q16 46 0 46Q-16 46 -18 22Z', '#8c2f3a', '#333333', 3.4) + K.p('M-14 24Q0 18 14 24L12 29H-12Z', '#ffffff', RIEN);
       g += (u < 0 ? '<g transform="scale(-1 1)">' : '<g>') + F('M-60 -26C-52 -92 -20 -132 26 -134C70 -134 96 -112 104 -78C84 -98 66 -100 54 -94C60 -70 62 -46 60 -26Z', h) + D('M54 -94C48 -104 40 -108 30 -110', 3.4) + Fr(105, -68, 16, c('creme')) + F('M-66 -22Q-68 -46 -56 -44Q0 -62 56 -44Q68 -46 66 -22Q0 -42 -66 -22Z', c('creme')) + '</g>';
-      // Les poings serrés sur le manche.
-      g += T(`M${u * -44} 70C${u * -84} 84 ${u * -78} 116 ${u * -20} 104`, 24, h) + F(boucle([[u * -24, 88], [u * 2, 84], [u * 12, 102], [u * -2, 118], [u * -26, 114]]), p);
+      // Les deux poings l'un au-dessus de l'autre, de part et d'autre du manche, qui descend jusqu'au sol derrière les paquets.
+      g += [[1, 92], [-1, 128]].map(([d, Y]) => T(`M${d * 48} 74C${d * 92} ${Y - 6} ${d * 74} ${Y + 14} ${d * 26} ${Y}`, 22, h) + F(boucle([[d * 26, Y - 14], [d * 4, Y - 17], [d * -15, Y - 13], [d * -17, Y + 9], [d * 2, Y + 16], [d * 26, Y + 14]]), p) + D(`M${d * -16} ${Y - 5}H${d * 3}M${d * -16} ${Y + 4}H${d * 3}`, 2.8)).join('');
       return corps + K.g(x, y, g, k); }
     /** Le lutin emballé par erreur : une boîte, des tours de ruban, une tête qui dépasse et un nœud dessus. */
     function emballe(x, y) { const p = c('peau'); let g = Fq(-112, -128, 224, 128, c('jaune'), 8);

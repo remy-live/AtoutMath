@@ -50,4 +50,4 @@ export default { nom: 'Le robot barman', reponse: 'TENOR', dur: 2, maths: ['appl
       g += F(`M${X0 - 62} 342H${X0 + 62}Q${X0 + 62} 386 ${X0} 388Q${X0 - 62} 386 ${X0 - 62} 342Z`, c('creme'), '#ffffff', 4.4) + D(`M${X0 - 36} 342V378M${X0 - 12} 342V387M${X0 + 12} 342V387M${X0 + 36} 342V378`, 3.4);
       g += F(`M${X0} 446L${X0 - 50} 420V472ZM${X0} 446L${X0 + 50} 420V472Z`, c('jaune'), '#ffffff', 4.4) + Fr(X0, 446, 12, c('jaune'), '#ffffff', 4.4);
       return g; } },
-  etapes: ['R : −3 × 5 = −15, puis −21, puis 3. C : −9, −45, 5. E : 2, −4, −12. O : 6, 11, 33. T : −12, −3, 21. N : −7, 21, 20.', 'Les clients veulent 21, −12, 20, 33 et 3, donc T, E, N, O, R. O et E ont les mêmes pistons : l’ordre change tout. Au micro ce soir : un TÉNOR.'] };
+  etapes: ['Verre R : −3 × 5 = −15, puis −21, puis 3. Verre C : −9, −45, 5. Verre E : 2, −4, −12. Verre O : 6, 11, 33. Verre T : −12, −3, 21. Verre N : −7, 21, 20.', 'Les clients veulent 21, −12, 20, 33 et 3, donc T, E, N, O, R. O et E ont les mêmes pistons : l’ordre change tout. Au micro ce soir : un TÉNOR.'] };

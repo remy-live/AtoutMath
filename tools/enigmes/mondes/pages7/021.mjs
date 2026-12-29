@@ -31,7 +31,7 @@ export default { nom: 'Poids plume', reponse: 'USINE', dur: 1, maths: ['simplifi
     // ── Les cases, un numéro devant chacune. ──
     s += suite(5, i => Fr(93 + i * 187.5, 1420, 26, c('creme')) + K.t(93 + i * 187.5, 1422, i + 1, 40, { w: 800 })).join('') + casesA(K, suite(5, i => [128 + i * 187.5, 1366]), { cote: 106, rx: 12, z: 82, e: 5 });
     return s + K.pied({ z: 19.5, w: 600, f: nb ? '#111' : c('creme') }); },
-  etapes: [`On divise le numérateur et le dénominateur par un même nombre, tant qu’on peut. 1 : par 12, ${FR(24, 36)} = ${FR(2, 3)} (U). 2 : par 15, ${FR(45, 60)} = ${FR(3, 4)} (S). 3 : par 14, ${FR(42, 28)} = ${FR(3, 2)} (I).`, `4 : par 6, ${FR(30, 48)} = ${FR(5, 8)} (N). 5 : par 8, ${FR(40, 72)} = ${FR(5, 9)} (E).`, `${FR(4, 6)}, ${FR(9, 12)}, ${FR(6, 4)}… sont égales, mais encore trop lourdes : on peut les simplifier. Le mot est USINE.`] };
+  etapes: [`On divise le numérateur et le dénominateur par un même nombre, tant qu’on peut. 1 : par 12, ${FR(24, 36)} = ${FR(2, 3)} (U). 2 : par 15, ${FR(45, 60)} = ${FR(3, 4)} (S). 3 : par 14, ${FR(42, 28)} = ${FR(3, 2)} (I).`, `4 : par 6, ${FR(30, 48)} = ${FR(5, 8)} (N). 5 : par 8, ${FR(40, 72)} = ${FR(5, 9)} (E).`, `${FR(4, 6)}, ${FR(9, 12)} et ${FR(6, 4)} valent bien ${FR(2, 3)}, ${FR(3, 4)} et ${FR(3, 2)}, mais on peut encore les simplifier : trop lourdes. Le mot est USINE.`] };
 /** Un petit haltère pour la difficulté. */
 function haltere(K, x, y, p) { const f = p ? (K.nb ? '#444' : K.c('encre')) : '#ffffff', o = K.o(3); return K.p(`M${x - 12} ${y}h24`, 'none', K.o(7)) + K.r(x - 19, y - 13, 11, 26, f, 3, o) + K.r(x + 8, y - 13, 11, 26, f, 3, o); }
 /** Un kettlebell posé en (x, y), haut de 146. */

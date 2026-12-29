@@ -57,6 +57,6 @@ export default { nom: 'La chaîne de l’horloger', reponse: 'RECIF', dur: 2, ma
       g += Tb('M956 330C940 278 820 316 752 270', 32, c('bleu'), '#dddddd', 5) + [[680, 236], [744, 236]].map(([x, y]) => suite(3, i => Fq(x - 24 + i * 16, y - 20, 14, 34, L, 7, '#ffffff', 3.6)).join('')).join('');
       g += C(K.g(616, 176, note(), .8)); return g; }
     function note() { return D('M10 0V-40Q24 -34 26 -20', 6, '#fff4da') + K.ov(1, 2, 11, 8, '#fff4da', RIEN); } },
-  etapes: [`Chaque vitesse sert de départ à la suivante : 12 × ${FR(3, 2)} = 18 (R) ; 18 × ${FR(4, 9)} = 8 (E) ; 8 × ${FR(5, 2)} = 20 (C) ; 20 × ${FR(3, 4)} = 15 (I) ; 15 × ${FR(2, 3)} = 10 (F).`, 'Pour 18 × quatre neuvièmes, on divise d’abord : 18 : 9 = 2, puis 2 × 4 = 8. Une fraction plus grande que 1 accélère, une plus petite ralentit. Le mot est RÉCIF.'] };
+  etapes: [`Chaque vitesse sert de départ à la suivante : 12 × ${FR(3, 2)} = 18 (R) ; 18 × ${FR(4, 9)} = 8 (E) ; 8 × ${FR(5, 2)} = 20 (C) ; 20 × ${FR(3, 4)} = 15 (I) ; 15 × ${FR(2, 3)} = 10 (F).`, 'Pour 18 × quatre neuvièmes, on commence par diviser, 18 : 9 = 2, puis 2 × 4 = 8. Une fraction plus grande que 1 accélère, une plus petite ralentit. Le mot est RÉCIF.'] };
 // La rotation de chaque roue, de proche en proche : au contact, une dent entre dans un creux.
 const PHASE = DENTS.reduce((L, n, i) => { if (!i) return [0]; const p0 = 360 / DENTS[i - 1], p = 360 / n, d = DIR[i - 1], u = (((d - L[i - 1]) / p0) % 1 + 1) % 1; return [...L, d + 180 + (u - .5) * p]; }, []);

@@ -18389,3 +18389,15 @@ Un tiers du poids d'une page d'enfants ne servait à rien (389 dégradés défin
 **Le contrôle des solutions lit tous les exposants et les racines** : « 10⁴ » se lisait « 104 », et « √25 = 5 » se lisait « 25 = 5 ». Sur les sept livres, il refait plus de 1 200 égalités ; la seule fausse est un jeu d'allumettes, qui l'est exprès.
 
 **Une majuscule après un numéro** : « Manche 1 : toutes les parts » s'imprimait « Manche 1. toutes ». Corrigé dans `enClair`, épreuve vue tomber ; une inconnue (« 1 : x = 5 ») garde sa minuscule.
+
+## 300. La quatrième dessinée jusqu'au bout, et l'oreille qui suit du doigt — 29 décembre
+
+> « mets en pause », puis « Reprends »
+
+**« En quatrième »** : les vingt chapitres sont dessinés ou en train de l'être ; quatorze ont été résolus deux fois à l'aveugle et corrigés. Les solutions écrites des 130 premières énigmes ont été relues à côté des pages résolues : aucune réponse fausse, une phrase fausse (111 : « ils ont bien un plus grand côté », dit aussi d'un triangle isocèle), une quarantaine de phrases à reprendre. La plupart pour la même raison : un « : » suivi d'un nombre se lit comme une division (« = 17² : O », « 7 : 3 dormeurs », « En 2030 : 450 × 1,5 »).
+
+**Deux pages des « Nouveaux voyages » corrigées** (37 et 111) et les deux PDF renvoyés. Le tome 2 est reconverti : 80 pages sur 80, la lune des grenouilles est revenue.
+
+**L'oreille suit du doigt.** Les rangées, les colonnes et les biais ne suffisaient pas : les lecteurs lisaient encore, une fois par chapitre, un mot qui TOURNE dans un tableau de lettres (page 154 : C et O sur la rangée du bas, N juste au-dessus). `cheminer` va de chaque lettre à sa plus proche voisine dans les huit directions, en n'allant que vers la droite. Sans cette dernière règle, trente-huit pages sur deux cents sonnaient ; avec elle, douze, dont cinq vraies. `faire.mjs` le dit dès le dessin (« ♪ de proche en proche »). L'épreuve a été vue tomber.
+
+**Ce que les relecteurs attrapent et que rien ne calcule** : un codage qui se confond avec le trait qu'il code (136), des écrans dessinés plus larges que le meuble où ils doivent tenir (118), un mot qui se complète tout seul avant la question la plus riche (89, 139, 165), un personnage trop proche d'un héros connu (165), le nom d'un artiste dont les ayants droit sont stricts (148).

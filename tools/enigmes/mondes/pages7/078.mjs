@@ -2,9 +2,9 @@
 // Les pièges : 5x = 0 et 2x = x ont une solution, c'est 0 ; « 0 × x = 5 » n'en a pas ; 3(x + 1) = 3x + 3 est vraie pour tout le monde. Chaque porte a trois cases : un billet mal trié laisse un trou, ou déborde.
 // Unicité : verifier() réduit les deux membres de chaque équation DESSINÉE et exige trois, trois et trois. Tous les mauvais tris qui remplissent quand même les six cases ont été passés au dictionnaire : aucun autre mot.
 import { RIEN, boucle, casesA, crayon, dit, etoile, ex, exige, m, resous, signes, suite, titre } from '../outils-7-08.mjs';
-const VOLS = [['x + 3 = x', 'R'], ['5x = 0', 'C'], ['2x + x = 3x', 'O'], ['x − 1 = x + 1', 'A'], ['3(x + 1) = 3x + 3', 'I'], ['2x = x', 'M'], ['0 × x = 5', 'S'], ['x + x = 2', 'G'], ['x + 4 = 4 + x', 'R']];
+const VOLS = [['x + 3 = x', 'V'], ['5x = 0', 'D'], ['2x + x = 3x', 'L'], ['x − 1 = x + 1', 'A'], ['3(x + 1) = 3x + 3', 'O'], ['2x = x', 'B'], ['0 × x = 5', 'L'], ['x + x = 2', 'M'], ['x + 4 = 4 + x', 'N']];
 const porte = (q) => VOLS.filter(([e]) => resous(e) === q).map(v => v[1]).join(''), tri = () => { const a = porte('aucune'), t = porte('toutes'); exige(a.length === 3 && t.length === 3, 'il faut trois billets par porte'); return a + t; };
-export default { nom: 'Départ pour nulle part', reponse: 'RASOIR', dur: 2, maths: ['reconnaître une équation qui n’a aucune solution, ou que tous les nombres vérifient'], mecanisme: 'aucune, une seule ou toutes : trier', monde: 'un hall d’aéroport rouge, un tableau à volets et un dodo en partance pour les vacances', source: '4e, chapitre 8',
+export default { nom: 'Départ pour nulle part', reponse: 'VALLON', dur: 2, maths: ['reconnaître une équation qui n’a aucune solution, ou que tous les nombres vérifient'], mecanisme: 'aucune, une seule ou toutes : trier', monde: 'un hall d’aéroport rouge, un tableau à volets et un dodo en partance pour les vacances', source: '4e, chapitre 8',
   police: 'dm-sans', polices: ['abril-fatface'], C: { encre: '#1d1a26', rouge: '#d63f31', rouge2: '#c4372b', creme: '#fff4e0', tableau: '#2a2733', volet: '#fffaf0', or: '#ffc641', turq: '#36a9a4', dodo: '#8fa3b8', dodo2: '#c3d0dc', bec: '#f3b65e', sol: '#f7dfc0', sol2: '#e9c79c', corr: '#c4003a' },
   NB: { rouge: '#ffffff', rouge2: '#ffffff', creme: '#ffffff', tableau: '#ffffff', volet: '#ffffff', or: '#ffffff', turq: '#ffffff', dodo: '#ffffff', dodo2: '#ffffff', bec: '#ffffff', sol: '#ffffff', sol2: '#ffffff' },
   consigne: 'Combien de solutions a chaque équation ? Écris sa lettre au bon comptoir, dans l’ordre. Trois restent à quai. Le mot commence à NULLE PART et finit à PARTOUT.',
@@ -12,23 +12,23 @@ export default { nom: 'Départ pour nulle part', reponse: 'RASOIR', dur: 2, math
   verifier: () => tri(),
   feuille(K) { const nb = K.nb, c = K.c, E = K.encre, cr = crayon(K, 4), { A, F, Fr, Fv, Fq, T, D, O, C } = cr, CL = nb ? '#111' : c('creme');
     let s = K.fond(c('rouge')) + C(suite(14, i => K.p(`M${-200 + i * 110} -30L${-420 + i * 110} 1200H${-365 + i * 110}L${-145 + i * 110} -30Z`, c('rouge2'), RIEN)).join(''));
-    s += titre(K, 66, 106, 'Départ pour', 92, { F: 'abril-fatface', a: 'start', f: CL }) + titre(K, 66, 202, 'nulle part', 92, { F: 'abril-fatface', a: 'start', f: nb ? '#111' : c('or') });
+    s += titre(K, 66, 103, 'Départ pour', 86, { F: 'abril-fatface', a: 'start', f: CL }) + titre(K, 66, 193, 'nulle part', 86, { F: 'abril-fatface', a: 'start', f: nb ? '#111' : c('or') });
     // Le numéro sur une étiquette de bagage, trois avions pour la difficulté.
     s += K.g(886, 112, F('M-74 -52H52Q74 -52 74 -30V30Q74 52 52 52H-74L-98 22V-22Z', c('creme'), '#ffffff', 5) + Fr(-72, 0, 9, c('rouge'), '#ffffff', 4) + K.t(8, 3, K.n, 76, { F: 'abril-fatface', f: E }), 1, 7);
     s += signes(K, 800, 218, 66, (p) => F('M26 0C26 -5 20 -6 12 -6L-2 -24H-9L-3 -6H-14L-20 -13H-25L-21 0L-25 13H-20L-14 6H-3L-9 24H-2L12 6C20 6 26 5 26 0Z', p ? c('or') : nb ? '#ffffff' : c('rouge2'), p ? '#444444' : '#ffffff', 3.4));
-    s += K.consigne(66, 258, 918, 194, { z: 42, w: 600, lh: 1.14, f: CL });
+    s += K.consigne(66, 262, 918, 192, { z: 42, w: 600, lh: 1.12, f: CL });
     // ── Le sol, le dodo, le tableau. ──
     s += Fq(-40, 1120, 1130, 520, c('sol'), 0, '#ffffff', 5) + C(suite(4, j => suite(14, i => (i + j) % 2 ? '' : K.r(-40 + i * 84, 1122 + j * 84, 84, 84, c('sol2'), 0, RIEN)).join('')).join('')) + K.li(-40, 1120, 1090, 1120, 5);
     s += K.g(822, 1136, dodo(0, 0), .95) + tableau(66, 464);
-    s += comptoir(66, 'NULLE PART', 'aucune solution') + comptoir(537, 'PARTOUT', 'vraie pour tout x');
+    s += comptoir(66, 'NULLE PART', 'aucune solution') + comptoir(537, 'PARTOUT', 'tous les nombres');
     s += casesA(K, [0, 1, 2, 3, 4, 5].map(i => [(i < 3 ? 107 : 578) + (i % 3) * 126, 1362]), { cote: 113, rx: 10, z: 84, e: 4.5 });
     return s + K.pied({ w: 600, z: 21 });
     /** Le tableau des départs : neuf rangées de volets clairs (on peut y écrire), une lettre au bout de chacune. */
     function tableau(x, y) { const w = 532, h = 70.6; let g = C(K.r(x + 8, y + 12, w, 642, '#1d1a26', 14, `${RIEN} opacity=".25"`)) + Fq(x, y, w, 642, c('tableau'), 14, '#ffffff', 5);
-      VOLS.forEach(([e, l], i) => { const Y = y + 7 + i * h, k = resous(e); g += Fq(x + 9, Y, 432, 66, c('volet'), 6, '#ffffff', 3.4) + Fq(x + 449, Y, 74, 66, c('or'), 6, '#ffffff', 3.4) + C(D(`M${x + 449} ${Y + 33}h10M${x + 513} ${Y + 33}h10`, 3)) + ex(K, x + 34, Y + 34, e, 41, { w: 700, a: 'start' }) + K.t(x + 486, Y + 35, l, 48, { w: 800 });
+      VOLS.forEach(([e, l], i) => { const Y = y + 7 + i * h, k = resous(e); g += Fq(x + 9, Y, 432, 66, c('volet'), 6, '#ffffff', 3.4) + Fq(x + 449, Y, 74, 66, c('or'), 6, '#ffffff', 3.4) + ex(K, x + 34, Y + 34, e, 41, { w: 700, a: 'start' }) + K.t(x + 486, Y + 35, l, 48, { w: 800 });
         g += K.corr(k === 'aucune' || k === 'toutes' ? K.t(x + 434, Y + 35, k === 'aucune' ? 'aucune' : 'tous', 36, { w: 800, a: 'end', f: nb ? '#111' : K.ROUGE }) + K.r(x + 449, Y, 74, 66, 'none', 6, K.o(7, '', nb ? '#555' : K.ROUGE)) : K.t(x + 434, Y + 35, m('x = ' + dit(k)), 36, { w: 800, a: 'end', f: nb ? '#111' : K.ROUGE }) + K.p(`M${x + 456} ${Y + 60}L${x + 516} ${Y + 6}`, 'none', K.o(7, '', nb ? '#777' : K.ROUGE))); });
       return g; }
-    function comptoir(x, a, b) { return C(K.r(x + 8, 1194, 447, 300, '#1d1a26', 16, `${RIEN} opacity=".18"`)) + Fq(x, 1184, 447, 306, c('turq'), 16, '#ffffff', 5) + Fq(x + 14, 1198, 419, 148, c('tableau'), 10, '#ffffff', 4) + K.t(x + 223.5, 1238, a, 54, { F: 'abril-fatface', f: nb ? '#111' : c('or') }) + K.t(x + 223.5, 1305, b.endsWith(' x') ? b.replace(/x$/, '') + m('x') : b, 42, { w: 700, f: CL }); }
+    function comptoir(x, a, b) { return C(K.r(x + 8, 1194, 447, 300, '#1d1a26', 16, `${RIEN} opacity=".18"`)) + Fq(x, 1184, 447, 306, c('turq'), 16, '#ffffff', 5) + Fq(x + 14, 1198, 419, 148, c('tableau'), 10, '#ffffff', 4) + K.t(x + 223.5, 1238, a, 54, { F: 'abril-fatface', f: nb ? '#111' : c('or') }) + K.t(x + 223.5, 1305, b, 42, { w: 700, f: CL }); }
     /** Le dodo : un coussin de voyage au cou, des lunettes de soleil sur le front, une valise, et tout son temps. Les pieds en y. */
     function dodo(x, y) { let g = C(K.ov(x + 10, y + 4, 190, 18, '#1d1a26', `${RIEN} opacity=".18"`));
       // La queue en plumeau, le corps, l'aile.
@@ -46,4 +46,4 @@ export default { nom: 'Départ pour nulle part', reponse: 'RASOIR', dur: 2, math
       g += K.g(0, 12, T(`M${x + 38} ${y - 584}L${x + 34} ${y - 540}`, 5, E, '#111') + F(`M${x - 82} ${y - 604}L${x - 24} ${y - 616}Q${x - 18} ${y - 580} ${x - 48} ${y - 576}Q${x - 80} ${y - 574} ${x - 82} ${y - 604}ZM${x - 16} ${y - 618}L${x + 40} ${y - 606}Q${x + 36} ${y - 574} ${x + 8} ${y - 578}Q${x - 18} ${y - 582} ${x - 16} ${y - 618}Z`, nb ? '#555' : E, '#555555', 3.4) + O(`M${x - 72} ${y - 600}l14 -3l-6 18zM${x - 4} ${y - 610}l14 3l-8 16z`, '#7d86a0'));
       g += F(`M${x - 116} ${y - 372}C${x - 124} ${y - 420} ${x - 88} ${y - 436} ${x - 24} ${y - 434}C${x + 44} ${y - 434} ${x + 82} ${y - 416} ${x + 74} ${y - 370}C${x + 68} ${y - 336} ${x + 30} ${y - 336} ${x + 20} ${y - 362}C${x - 10} ${y - 378} ${x - 46} ${y - 378} ${x - 70} ${y - 362}C${x - 78} ${y - 336} ${x - 110} ${y - 340} ${x - 116} ${y - 372}Z`, c('turq'), '#ffffff', 4.6) + D(`M${x - 92} ${y - 412}Q${x - 24} ${y - 424} ${x + 48} ${y - 410}`, 3.4, '#ffffff', '#999999');
       return g; } },
-  etapes: ['Aucune solution : <i>x</i> + 3 = <i>x</i> (R), <i>x</i> − 1 = <i>x</i> + 1 (A) et 0 × <i>x</i> = 5 (S). Aucun nombre n’est égal à lui-même plus 3, et 0 fois un nombre donne toujours 0.', 'Tous les nombres : 2<i>x</i> + <i>x</i> = 3<i>x</i> (O), 3(<i>x</i> + 1) = 3<i>x</i> + 3 (I) et <i>x</i> + 4 = 4 + <i>x</i> (R) : les deux membres sont toujours égaux.', 'Une seule solution : 0 pour 5<i>x</i> = 0 et 2<i>x</i> = <i>x</i>, 1 pour <i>x</i> + <i>x</i> = 2. Le mot, de NULLE PART à PARTOUT : RASOIR.'] };
+  etapes: ['Aucune solution : <i>x</i> + 3 = <i>x</i> (V), <i>x</i> − 1 = <i>x</i> + 1 (A) et 0 × <i>x</i> = 5 (L). Aucun nombre n’est égal à lui-même plus 3, et 0 fois un nombre donne toujours 0.', 'Tous les nombres : 2<i>x</i> + <i>x</i> = 3<i>x</i> (L), 3(<i>x</i> + 1) = 3<i>x</i> + 3 (O) et <i>x</i> + 4 = 4 + <i>x</i> (N) : les deux membres sont toujours égaux.', 'Une seule solution : 0 pour 5<i>x</i> = 0 et 2<i>x</i> = <i>x</i>, 1 pour <i>x</i> + <i>x</i> = 2. Le mot, de NULLE PART à PARTOUT : VALLON.'] };
