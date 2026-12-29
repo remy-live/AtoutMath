@@ -18330,3 +18330,25 @@ Deux gardes en restent. `egalites()` refait chaque calcul écrit dans les soluti
 **Pas mesuré** : une vraie classe, une vraie photocopieuse.
 
 **La suite** : « tu me feras cela aussi pour le programme de 6ème et 4ème en math ». Le plan de la sixième est écrit (`PLAN6.md`, 20 chapitres, d'après le Bulletin officiel n° 16 du 17 avril 2025). Le nouveau programme de quatrième, lui, ne s'applique qu'à la rentrée 2027.
+
+## 298. Les livres en document modifiable, et la sixième bien avancée — 29 décembre
+
+> « est ce que après tu es capable de me donner toutes les pdf en .odt ? ou svg ? »
+>
+> « si c'est en odt il faut que ce soit vectoriel pas des aplats d'images »
+>
+> « Ok et tu me fais cela pour tous les livres pdf que l'on a fait ensemble »
+
+**Nos PDF contiennent des photos des pages ; les pages, elles, sont des dessins depuis le début.** On ressort donc les dessins, sans refaire les livres.
+
+- **`tools/enigmes/vecteur.mjs`** : une page de navigateur devient un dessin que LibreOffice sait lire. Chaque lettre est un tracé posé à sa place exacte (nos polices ne sont pas chez Rémy), les paragraphes HTML aussi, avec leurs fonds et leurs bordures ; une photo d'une autre page est remplacée par le dessin de cette page ; le grain et les halos s'en vont.
+- **`tools/enigmes/capter.mjs`** : sept livres, sept scripts. On se glisse au moment où chacun prend sa photo, et l'on dessine à la place : aucun des sept n'a changé.
+- **`tools/enigmes/mondes/vectoriel.mjs`** : pour les livres de classe, un document par chapitre, avec les consignes, les coups de pouce et les solutions en vrai texte, fractions en colonnes.
+
+**Comparé page contre page, pas à l'œil.** Un script ouvre chaque document dans LibreOffice, met chaque page à côté de l'original et montre les pires. C'est ce qui a trouvé : un « <br> » pris pour un « <b> », et deux chapitres entiers que LibreOffice refusait d'ouvrir ; les couleurs à demi transparentes, qui sortaient noires (la loupe de Lapatate) ; les quadrillages de brouillon, tout noirs ; le décor des 50 cadenas, qui débordait de son cadre.
+
+**Pas fini** : « Les dix clés de Mamie Jo » et les énigmes pour enfants sont trop longs à ouvrir, à cause de leurs dégradés. **Pas mesuré** : Word.
+
+**Une étiquette de trop, vue en relisant ces pages.** « Puis 35 : 7 = 5 » s'imprimait « Puis 35. 7 = 5 » (énigme 130 de cinquième, 29 des voyages) : un mot de liaison passait pour un numéro de question. Une épreuve y veille, et les PDF sont refaits.
+
+**« En sixième »** : dix-huit chapitres dessinés sur vingt, quinze lus à l'aveugle et corrigés. Ce que les lecteurs ont fait changer le plus souvent : un mot que le décor ou les lettres sans intrus donnaient sans calcul, un costume ou une tête sombre qui aurait fait caricature, un début de mot malheureux. La règle est écrite dans `CONSIGNE6.md`. Le plan de la quatrième est prêt (`PLAN7.md`).

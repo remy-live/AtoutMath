@@ -1,0 +1,48 @@
+// LE CŒUR DES BÊTES — un cabinet de cardiologie pour animaux. Derrière chaque rideau, un patient ; l'appareil a compté ses battements pendant 10 s, 15 s, 30 s ou 2 min. On ramène à une minute (6 fois 10 s, 4 fois 15 s, la moitié de 2 min), et l'affiche dit qui c'est.
+// Les pièges sont sur l'affiche : lire 280 sans voir « 2 min » mène à la poule ; prendre la moitié au lieu du double pour 30 s mène à la tortue. Tous les rideaux se ressemblent, et le tracé de l'écran est le même pour tous : il ne dit rien.
+// Unicité : verifier() ramène chaque compte à 60 s et exige un seul animal sur l'affiche. Les nombres de l'affiche sont des ordres de grandeur au repos (« environ »).
+import { crayon, donne, exige, n1, numero, pareil, pastille, RIEN, seul, signes, suite, titre } from '../outils-6-10.mjs';
+const AFFICHE = [['cat-face', 'chat', '140', 'M'], ['turtle', 'tortue', '10', 'U'], ['horse-face', 'cheval', '40', 'T'], ['mouse-face', 'souris', '600', 'Y'], ['elephant', 'éléphant', '30', 'R'], ['cow-face', 'vache', '60', 'S'], ['chicken', 'poule', '280', 'A'], ['dog-face', 'chien', '100', 'E'], ['rabbit-face', 'lapin', '200', 'H']];
+const PATIENTS = [['5', '10 s'], ['100', '10 s'], ['20', '30 s'], ['50', '15 s'], ['280', '2 min'], ['25', '15 s']];
+const secondes = (d) => { const [n, u] = d.split(' '); return String(u === 'min' ? n * 60 : +n); }, minute = ([n, d]) => donne([secondes(d), n], '60'), qui = (p) => seul(AFFICHE, a => pareil(a[2], minute(p)), 'animal à ' + minute(p));
+export default { nom: 'Le cœur des bêtes', reponse: 'RYTHME', dur: 2, maths: ['proportionnalité et durées : ramener à une minute'], mecanisme: 'deviner le patient à son pouls', monde: 'un cabinet de cardiologie vert d’eau, un zèbre docteur et six rideaux tirés', source: '6e, chapitre 10',
+  police: 'quicksand', polices: ['sniglet', 'barlow-condensed'], C: { encre: '#12353f', eau: '#cdeee4', eau2: '#b3e2d5', rose: '#f58ca0', rouge: '#e0405a', blanc: '#ffffff', vert: '#1f7768', corr: '#1d55c4' },
+  NB: { eau: '#ffffff', eau2: '#ffffff', rose: '#ffffff', rouge: '#dddddd', blanc: '#ffffff', vert: '#ffffff' },
+  consigne: 'Combien de battements de cœur en 1 minute ? Trouve chaque patient sur l’affiche et écris sa lettre.', pouce: 'Dans 1 minute, combien de fois 10 secondes ? Et combien de fois 15 secondes ?',
+  verifier: () => { exige(new Set(AFFICHE.map(a => a[2])).size === 9, 'neuf rythmes différents'); exige(PATIENTS.every(p => !pareil(p[0], minute(p))), 'recopier ne suffit jamais'); return PATIENTS.map(p => qui(p)[3]).join(''); },
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, { A, F, Fr, Fv, Fq, T, D, C } = crayon(K, 4), T1 = 'sniglet';
+    // ── Le mur vert d'eau, son grand tracé de cœur. ──
+    let s = K.fond(nb ? '#fff' : c('eau')) + C(K.p('M-40 250H250L290 170L330 330L370 90L420 300L450 250H1100', 'none', K.o(16, 'opacity=".55"', '#a9dccd')) + K.r(-40, 890, 1130, 800, '#a9dccd', 0, RIEN));
+    s += K.g(842, 430, docteur(K));
+    s += titre(K, 64, 108, 'Le cœur', 86, { F: T1, w: 800, a: 'start', f: c('rouge'), bord: '#ffffff', be: 14, ombre: '#8fcdbd' }) + titre(K, 64, 188, 'des bêtes', 80, { F: T1, w: 800, a: 'start', f: c('encre'), bord: '#ffffff', be: 14, ombre: '#8fcdbd' });
+    s += pastille(K, 520, 108, K.n, 40, { fond: '#ffffff', z: 46 }) + signes(K, 590, 186, 46, p => K.p('M0 18C-26 0 -24 -20 -11 -20C-4 -20 0 -14 0 -10C0 -14 4 -20 11 -20C24 -20 26 0 0 18Z', p ? (nb ? '#555' : c('rouge')) : '#ffffff', K.o(3.6)));
+    s += K.consigne(66, 236, 630, 204, { z: 43, w: 700, lh: 1.12, v: 'center' });
+    // ── L'affiche : neuf animaux, leur rythme, leur lettre. ──
+    s += C(K.r(52, 452, 962, 424, '#7cbcab', 14, 'stroke="none" opacity=".6"')) + Fq(44, 444, 962, 424, '#ffffff', 14) + K.t(525, 474, 'Battements en 1 minute, au repos (environ)', 38, { w: 700 });
+    s += AFFICHE.map(([ic, n, b, l], i) => { const x = 60 + (i % 3) * 313, y = 504 + (i / 3 | 0) * 118, ok = PATIENTS.findIndex(p => qui(p)[3] === l); return K.r(x, y, 304, 110, nb ? '#fff' : ['#e9f8f3', '#fdeef0'][i % 2], 12, K.o(3)) + K.ico(ic, x + 54, y + 55, 88, { cerne: E, ce: 3 }) + K.t(x + 108, y + 35, b, 46, { w: 700, a: 'start' }) + K.t(x + 108, y + 82, n, 38, { w: 700, a: 'start' }) + pastille(K, x + 264, y + 34, l, 28, { fond: '#ffffff', z: 42, w: 700 }) + (ok >= 0 ? K.corr(K.r(x - 2, y - 2, 308, 114, 'none', 14, K.o(7, '', K.ROUGE))) : ''); }).join('');
+    // ── Les six rideaux, le même pour tous. ──
+    const X = (i) => 134 + i * 156.4;
+    s += D('M20 906H1030', 13) + D('M20 906H1030', 6, '#f3c65f', '#ffffff');
+    s += PATIENTS.map(([n, d], i) => K.g(X(i), 906, rideau(K, i) + ecran(K, n, d)) + numero(K, X(i), 912, i + 1, 25, E, { z: 36 })).join('');
+    s += PATIENTS.map((p, i) => K.r(X(i) - 66, 1196, 132, 72, '#ffffff', 12, K.o(3.6)) + K.corr(K.t(X(i), 1233, minute(p), 46, { w: 700, f: K.ROUGE })) + K.p(`M${n1(X(i))} 1268v22`, 'none', K.o(4))).join('') + Fq(66, 1290, 918, 48, c('vert'), 24) + K.t(525, 1312, 'battements en 1 minute, puis la lettre', 36, { w: 700, f: nb ? '#111' : '#ffffff' });
+    return s + K.cases(1354, { cote: 106, jeu: 50.4, z: 82, dessin: (x, y, k) => K.r(x, y, k, k, '#fff', 16, K.o(5)) }) + K.pied({ z: 21, w: 700 }); },
+  etapes: ['Dans 1 minute, il y a 6 fois 10 s, 4 fois 15 s, 2 fois 30 s. 2 minutes, c’est 2 fois trop.', '1 : 6 × 5 = 30, l’éléphant (R). 2 : 6 × 100 = 600, la souris (Y). 3 : 2 × 20 = 40, le cheval (T).', '4 : 4 × 50 = 200, le lapin (H). 5 : la moitié de 280, donc 140, le chat (M). 6 : 4 × 25 = 100, le chien (E).', 'Chaque cœur a son RYTHME.'] };
+/** Un rideau tiré : on ne voit que des chaussons, les mêmes pour tous. */
+function rideau(K) { const nb = K.nb, { F, D } = crayon(K, 4); return [-24, 24].map(x => F(`M${x - 20} 276C${x - 22} 258 ${x + 18} 254 ${x + 20} 276Z`, '#f58ca0')).join('') + F('M-72 4H72C66 90 68 180 72 262Q54 272 36 262Q18 272 0 262Q-18 272 -36 262Q-54 272 -72 262C-68 180 -66 90 -72 4Z', '#4fb3a2', '#ffffff') + D('M-36 262C-32 180 -36 90 -40 6M0 262C2 180 -2 90 0 6M36 262C32 180 36 90 40 6', 3, '#2f8577', '#999999'); }
+/** L'écran accroché au rideau : tant de battements, en tant de temps. Le tracé est le même pour tous. */
+function ecran(K, n, d) { const nb = K.nb; return K.r(-69, 40, 138, 172, nb ? '#fff' : '#12353f', 12, K.o(4)) + K.r(-61, 48, 122, 156, '#ffffff', 7, RIEN) + K.p('M-54 176H-26L-18 160L-8 192L4 152L14 184L20 176H54', 'none', K.o(4, '', nb ? '#999' : '#e0405a')) + K.t(-15, 80, n, 47, { w: 700 }) + K.g(n.length * 13.5 + 5, 79, K.p('M0 18C-26 0 -24 -20 -11 -20C-4 -20 0 -14 0 -10C0 -14 4 -20 11 -20C24 -20 26 0 0 18Z', nb ? '#dddddd' : '#e0405a', K.o(4.4)), .5) + K.t(0, 127, 'en ' + d, 36.5, { F: 'barlow-condensed', w: 600 }); }
+/** Le docteur : un zèbre en blouse, son stéthoscope, sa fiche. */
+function docteur(K) { const nb = K.nb, E = K.encre, { F, Fr, Fv, Fq, D, C } = crayon(K, 4), W = '#ffffff', N = nb ? '#777' : '#2c3e50', bande = (d) => K.p(d, N, RIEN);
+  let s = F('M-126 0C-132 -92 -96 -136 -44 -146H44C96 -136 132 -92 126 0Z', W) + F('M-44 -146L0 -70L44 -146L30 -156H-30Z', '#8fd0e8', '#eeeeee') + D('M0 -70V0', 3.4) + D('M-44 -146C-50 -110 -40 -80 0 -62C40 -80 50 -110 44 -146', 4);
+  // Le stéthoscope, un cœur sur la blouse.
+  s += D('M-40 -150C-60 -90 -60 -60 -44 -44', 9) + D('M-40 -150C-60 -90 -60 -60 -44 -44', 3.4, '#e0405a', '#fff') + Fr(-40, -34, 15, '#c9d3da') + K.g(66, -58, K.p('M0 18C-26 0 -24 -20 -11 -20C-4 -20 0 -14 0 -10C0 -14 4 -20 11 -20C24 -20 26 0 0 18Z', nb ? '#ddd' : '#e0405a', K.o(3.4)), .95);
+  // Le cou rayé.
+  s += K.dans('cou', '<path d="M-36 -140C-44 -190 -40 -220 -40 -240H40C40 -220 44 -190 36 -140Q0 -118 -36 -140Z"/>', K.r(-60, -250, 120, 130, W, 0, RIEN) + suite(4, i => bande(`M-60 ${-226 + i * 26}Q0 ${-206 + i * 26} 60 ${-226 + i * 26}V${-214 + i * 26}Q0 ${-194 + i * 26} -60 ${-214 + i * 26}Z`)).join('')) + D('M-36 -140C-44 -190 -40 -220 -40 -240M40 -240C40 -220 44 -190 36 -140', 4);
+  // La crinière, les oreilles, la tête.
+  s += F('M-26 -338C-30 -372 -12 -384 0 -384S30 -372 26 -338Z', N, '#777777') + [-1, 1].map(g => F(`M${g * 34} -326C${g * 34} -366 ${g * 56} -384 ${g * 74} -386C${g * 82} -360 ${g * 74} -326 ${g * 52} -308Z`, W) + F(`M${g * 46} -328C${g * 48} -350 ${g * 58} -364 ${g * 68} -368C${g * 70} -348 ${g * 64} -328 ${g * 52} -318Z`, '#f7b8c2', '#dddddd', 3)).join('');
+  const tete = 'M-56 -290C-60 -330 -36 -350 0 -350S60 -330 56 -290C54 -250 50 -226 46 -204C42 -176 24 -164 0 -164S-42 -176 -46 -204C-50 -226 -54 -250 -56 -290Z';
+  s += K.dans('tz', `<path d="${tete}"/>`, K.r(-80, -360, 160, 210, W, 0, RIEN) + bande('M-7 -350H7L4 -286L0 -276L-4 -286Z') + [-1, 1].map(g => bande(`M${g * 18} -352L${g * 32} -350L${g * 20} -304L${g * 14} -300Z`) + bande(`M${g * 60} -330L${g * 34} -318L${g * 60} -314Z`) + bande(`M${g * 60} -268L${g * 30} -252L${g * 60} -252Z`) + bande(`M${g * 58} -240L${g * 28} -228L${g * 58} -226Z`)).join('') + K.p('M-60 -212Q0 -232 60 -212V-150H-60Z', nb ? '#ddd' : '#8ea0b0', RIEN)) + K.p(tete, 'none', K.o(4));
+  s += [-1, 1].map(g => Fv(g * 28, -284, 15, 17, W, W, 3.4) + K.ro(g * 28 - 5, -280, 7.4, E, RIEN) + K.ro(g * 28 - 7, -284, 2.6, '#fff', RIEN) + K.ov(g * 15, -196, 5, 7, E, RIEN)).join('') + D('M-20 -180Q0 -168 20 -180', 4);
+  // Le bras et la fiche.
+  s += F('M-122 -8C-128 -50 -118 -90 -96 -104L-72 -72C-84 -50 -82 -24 -84 0Z', W) + F('M96 -106C126 -96 150 -64 150 -36L118 -14C112 -34 104 -44 92 -52Z', W) + K.g(140, -66, Fq(-34, -44, 68, 88, '#f3c65f', 6) + Fq(-26, -32, 52, 68, W, 3, W, 3) + D('M-16 -14H16M-16 2H16M-16 18H4', 3.4) + Fq(-14, -52, 28, 14, '#c9d3da', 4), 1, 10) + F('M126 -20C116 -28 118 -44 130 -44C146 -42 150 -26 142 -16Z', N, '#777777');
+  return s; }

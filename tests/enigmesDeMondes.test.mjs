@@ -140,6 +140,8 @@ test('LES SOLUTIONS IMPRIMÉES : le numéro d’une question est en gras, une di
     assert.match(enClair('1 : 5 + 3 = 8. 2 : 4 + 4 = 8.'), /^<b class="nq">1\.<\/b> 5 .* <b class="nq">2\.<\/b> 4/); assert.match(enClair('Bloc 1 : 3 × 3 = 9. B : 4 sacs.'), /^<b class="nq">Bloc 1\.<\/b> 3 .* <b class="nq">B\.<\/b> 4/);
     // « 5³ = 125 : 225 cubes » se lit « 125 divisé par 225 » : vu trente fois par les relecteurs, dans les solutions de cinquième.
     for (const [titre, L] of CLASSES) for (const P of L) for (const m of enClair(P.etapes.join(' ')).replace(/<[^>]+>/g, '').matchAll(/= ?[\d\u00a0\u202f]*\d[ \u00a0]: \d+(?!\d|[^.;=]*[=×+−])/g)) assert.fail(`${nomC(P, titre)} : « ${m[0]} » se lit comme une division`);
+    // « Puis 35 : 7 = 5 » s'imprimait « Puis 35. 7 = 5 » : un mot de liaison n'est pas une étiquette (énigme 130 de cinquième, vue sur la page de texte).
+    assert.doesNotMatch(enClair('On a 7 cm. Puis 35 : 7 = 5, 20 : 5 = 4. Donc 12 : 4 = 3.'), /nq/);
     assert.doesNotMatch(enClair('On cherche. 24 : 6 × 2 se lit de gauche à droite. 4 : 4 + 4 : 4 = 2.'), /nq/);
 });
 

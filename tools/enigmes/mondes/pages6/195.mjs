@@ -1,0 +1,55 @@
+// RÉPÉTER 3 FOIS — cinq petits labyrinthes de haies, huit programmes à une répétition. Un seul programme conduit chaque tortue jusqu'à sa fleur sans qu'elle touche une haie.
+// Les pièges : l'instruction placée dans la répétition au lieu d'après (R au lieu de T, S au lieu de A), un tour de trop (N au lieu de U), et des tortues qui ne partent pas toutes vers le haut.
+// Unicité : verifier() déplie les huit programmes DESSINÉS et les fait marcher dans les cinq jardins DESSINÉS (quarante essais) ; dans chaque jardin, un seul arrive pile sur la fleur.
+import { RIEN, crayon, instruction, marche, n1, pas, pastille, seul, signes, suite } from '../outils-6-20.mjs';
+// Un programme : des répétitions [combien de fois, quoi] et des instructions simples.
+const PROG = { R: [[3, 'AD'], 'AA'], P: [[2, 'AAD'], 'AAA'], T: [[3, 'A'], 'DAA'], N: [[4, 'AAD']], E: [[2, 'ADAA']], S: [[3, 'ADA']], U: [[3, 'AAD'], 'A'], A: [[3, 'ADAG']] };
+// Un jardin : # une haie, . la pelouse, S la tortue (d : vers où elle regarde, 0 en haut, 1 à droite…), F sa fleur.
+const JARDINS = [{ d: 0, G: ['.###.', '..F..', '.###.', '...#.', 'S#...'] }, { d: 1, G: ['...##', 'S.#..', '#...#', '##...', '#..F#'] }, { d: 0, G: ['#.###', '#....', '..#.#', '#SF..', '#.#.#'] }, { d: 2, G: ['#F#..', '..#S#', '#.#..', '....#', '##.##'] }, { d: 3, G: ['#...F', '.#.##', '##.#.', '...S.', '#.#.#'] }];
+const ou = (j, s) => { for (let y = 0; y < 5; y++) { const x = j.G[y].indexOf(s); if (x >= 0) return [x, y]; } }, deplie = (P) => P.map(b => Array.isArray(b) ? b[1].repeat(b[0]) : b).join('');
+const court = (j, l) => marche(deplie(PROG[l]), { x: ou(j, 'S')[0], y: ou(j, 'S')[1], d: j.d }, (x, y, X, Y) => !!j.G[Y]?.[X] && j.G[Y][X] !== '#'), arrive = (j, l) => { const m = court(j, l); return !m.bute && String([m.x, m.y]) === String(ou(j, 'F')); };
+export default { nom: 'Répéter 3 fois', reponse: 'TAUPE', dur: 2, maths: ['lire un programme avec une répétition ; ce qui se répète, ce qui vient après'], mecanisme: 'essayer un programme dans un labyrinthe', monde: 'un labyrinthe de haies au grand soleil et une tortue qui sert de tondeuse', source: '6e, chapitre 20',
+  police: 'baloo-2', polices: ['chewy', 'barlow-condensed'], C: { encre: '#23331f', allee: '#fbe2b0', haie: '#3f9a57', haie2: '#2f7d45', gazon: '#d9f0a8', orange: '#ff9f3d', creme: '#fffaf0', ecaille: '#e2773c', peau: '#a8cf6a', ciel: '#8fd3e8', corr: '#c2126b' }, NB: { allee: '#ffffff', haie: '#c4c4c4', haie2: '#c4c4c4', gazon: '#ffffff', orange: '#dddddd', creme: '#ffffff', ecaille: '#ffffff', peau: '#ffffff', ciel: '#ffffff' },
+  consigne: 'Quel programme mène chaque tortue à sa fleur sans toucher les haies ? Écris sa lettre.', pouce: 'Suis le chemin du doigt. Qu’est-ce qui revient plusieurs fois ? Qu’est-ce qui vient après ?',
+  verifier: () => JARDINS.map((j, i) => seul(Object.keys(PROG), l => arrive(j, l), 'jardin ' + (i + 1))).join(''),
+  marque: (K, i) => pastille(K, 0, 0, i + 1, 24, 36, { f: K.encre, ft: '#ffffff' }),
+  feuille(K) { const nb = K.nb, c = K.c, E = K.encre, P = crayon(K, 4), T = 'chewy', U = 46, B = 15;
+    // L'allée de sable, une pelouse tondue en rayures sous les programmes.
+    let s = K.fond(c('allee')) + (nb ? '' : K.fond(K.motif('sable', 90, 90, '<g fill="#f0cd8d"><circle cx="14" cy="20" r="3"/><circle cx="60" cy="8" r="2.4"/><circle cx="76" cy="52" r="3"/><circle cx="34" cy="66" r="2.4"/></g>')) + K.p('M-40 924H1090V1640H-40Z', K.motif('tonte', 150, 100, '<rect width="75" height="100" fill="#8ccb6b"/><rect x="75" width="75" height="100" fill="#9fd77c"/>'), RIEN) + K.p('M-40 924H1090', 'none', K.o(4)));
+    s += K.t(66, 114, 'Répéter 3 fois', 98, { F: T, a: 'start', f: nb ? '#fff' : c('orange'), halo: E, he: nb ? 8 : 16 });
+    s += signes(K, 830, 108, 62, p => tortue(K, P, 0, 0, .92, 0, p)) + K.consigne(66, 172, 918, 116, { z: 42, w: 600, lh: 1.16, v: 'center' });
+    s += K.r(66, 294, 918, 58, nb ? '#fff' : c('creme'), 29, K.o(4)) + K.g(102, 323, instruction(K, 'A', 48)) + K.t(130, 325, 'avance d’une case', 37, { w: 600, a: 'start' }) + K.g(484, 323, instruction(K, 'G', 48)) + K.g(540, 323, instruction(K, 'D', 48)) + K.t(578, 325, 'quart de tour sur place', 37, { w: 600, a: 'start' });
+    // ── Les cinq jardins. ──
+    const L = 5 * U + 2 * B, coin = (i) => [66 + (i % 3) * 329, 370 + Math.floor(i / 3) * 278];
+    s += JARDINS.map((j, i) => { const [x, y] = coin(i), H = []; j.G.forEach((l, r) => [...l].forEach((q, k) => q === '#' && H.push([x + B + k * U, y + B + r * U, U, U]))); H.push([x, y, L, B], [x, y + L - B, L, B], [x, y, B, L], [x + L - B, y, B, L]);
+      let g = K.r(x, y, L, L, c('gazon'), 8, RIEN) + (nb ? '' : suite(5, r => suite(5, k => (r + k) % 2 ? K.r(x + B + k * U, y + B + r * U, U, U, '#cbe694', 0, RIEN) : '').join('')).join('')) + (nb ? suite(4, r => K.li(x + B, y + B + (r + 1) * U, x + L - B, y + B + (r + 1) * U, 1.4) + K.li(x + B + (r + 1) * U, y + B, x + B + (r + 1) * U, y + L - B, 1.4)).join('') : '');
+      g += H.map(([a, b, w, h]) => K.r(a - 1, b - 1, w + 2, h + 2, E, 10, K.o(6))).join('') + H.map(([a, b, w, h]) => K.r(a - 1, b - 1, w + 2, h + 2, nb ? c('haie') : K.motif('feuilles', 30, 30, '<rect width="30" height="30" fill="#3f9a57"/><path d="M3 10q5 -7 10 0M18 5q5 -7 10 0M10 24q5 -7 10 0M-5 24q5 -7 10 0M25 24q5 -7 10 0" fill="none" stroke="#72c47e" stroke-width="3" stroke-linecap="round"/>'), 9, RIEN)).join('');
+      const Q = (a, b) => [x + B + (a + .5) * U, y + B + (b + .5) * U], S = ou(j, 'S'), F = ou(j, 'F'), bon = K.sol ? Object.keys(PROG).find(l => arrive(j, l)) : null; g += K.g(...Q(...F), fleur(K, P), .92);
+      if (K.sol) g += K.p('M' + court(j, bon).cases.map(q => Q(...q).map(n1).join(' ')).join('L'), 'none', K.o(7, '', K.ROUGE));
+      return g + tortue(K, P, ...Q(...S), .86, j.d * 90) + pastille(K, x + 20, y + 20, i + 1, 24, 36, { f: E, ft: '#ffffff' }) + (K.sol ? K.t(x + L - 20, y + L - 20, bon, 46, { w: 800, f: K.ROUGE, halo: '#fff', he: 10 }) : ''); }).join('');
+    s += tondeuse(K, P, 858, 888);
+    // ── Les huit programmes, en blocs : la pince enveloppe ce qui se répète. ──
+    s += Object.entries(PROG).map(([l, p], i) => bloc(66 + (i % 4) * 232, 942 + Math.floor(i / 4) * 182, l, p)).join('');
+    s += K.cases(1382, { x: 552, cote: 104, jeu: 34, z: 78, marque: 28, dessin: (x, y, k) => K.r(x, y, k, k, '#ffffff', 14, K.o(5)) });
+    s += K.g(134, 1430, P.F('M-60 -36H52L70 0L52 36H-60Z', nb ? '#fff' : c('creme'), '#fff', 4.4) + K.t(-2, 3, K.n, 48, { F: T })) + K.p('M126 1468V1500', 'none', K.o(9));
+    return s + (nb ? '' : K.p('M-40 1502H1090V1640H-40Z', '#c9eba9', RIEN)) + K.pied({ z: 19, w: 600 });
+    /** Un programme sur sa fiche : la répétition en pince, le reste dessous. */
+    function bloc(x, y, l, p) { const w = 222, k = 44, f = nb ? '#d9d9d9' : c('orange'), [n, corps] = p[0], suiteP = p[1] ? pas(p[1]) : [], case1 = (q, X, Y) => K.r(X, Y, k, k, '#ffffff', 9, K.o(3)) + K.g(X + k / 2, Y + k / 2, instruction(K, q, k * .86));
+      let g = K.r(x, y, w, 172, nb ? '#fff' : c('creme'), 16, K.o(4)), a = x + 10, b = y + 10, W = 202, h1 = 44, h2 = 52, h3 = 14;
+      g += K.p(`M${a + 8} ${b}H${a + 194}Q${a + 202} ${b} ${a + 202} ${b + 8}V${b + h1 - 8}Q${a + 202} ${b + h1} ${a + 194} ${b + h1}H${a + 14}V${b + h1 + h2}H${a + 134}Q${a + 142} ${b + h1 + h2} ${a + 142} ${b + h1 + h2 + 7}Q${a + 142} ${b + h1 + h2 + h3} ${a + 134} ${b + h1 + h2 + h3}H${a + 8}Q${a} ${b + h1 + h2 + h3} ${a} ${b + h1 + h2 + h3 - 8}V${b + 8}Q${a} ${b} ${a + 8} ${b}Z`, f, K.o(3.6)) + K.t(a + 101, b + 23, `répéter ${n} fois`, 38, { F: 'barlow-condensed', w: 600 });
+      g += pas(corps).map((q, i) => case1(q, a + 18 + i * 46, b + h1 + 4)).join('') + suiteP.map((q, i) => case1(q, a + 2 + i * 46, b + h1 + h2 + h3 + 4 - 1)).join('');
+      const bon = JARDINS.findIndex(j => arrive(j, l)); return g + pastille(K, x + w - 36, y + 136, l, 29, 36, { w: 800, dy: 2 }) + (bon >= 0 ? K.corr(K.ro(x + w - 36, y + 136, 32, 'none', K.o(6, '', K.ROUGE)) + K.t(x + w - 12, y + 96, bon + 1, 36, { w: 800, f: K.ROUGE, halo: '#fff', he: 8 })) : ''); } },
+  etapes: ['On suit le chemin de la fleur, puis on cherche ce qui revient. 1 : trois pas, puis seulement on tourne et l’on avance de deux, T.', '2 : un escalier de trois marches identiques, A. 3 : trois côtés de deux cases avec leur virage, puis un seul pas, U.', '4 : deux côtés avec leur virage, puis trois pas, P. 5 : pas, virage, deux pas, le tout deux fois, E.', 'Pelouse impeccable… jusqu’à la visite de la TAUPE.'] };
+/** Une tortue vue du dessus, tête vers le haut ; a : son cap en degrés. plein : la carapace colorée (pour la difficulté). */
+function tortue(K, P, x, y, k, a = 0, plein = true) { const c = K.c, V = plein ? c('peau') : '#ffffff', f = plein ? c('ecaille') : '#ffffff', g = plein && a === 0 && k > .9 ? '#111111' : '#ffffff'; return K.g(x, y, [[-15, -11, -40], [15, -11, 40], [-14, 13, -130], [14, 13, 130]].map(([p, q, r]) => K.g(p, q, P.Fv(0, -5, 5.5, 8, V, '#ffffff', 3.4), 1, r)).join('') + P.Fv(0, -21, 8, 10, V, '#ffffff', 3.6) + P.Fv(0, 1, 17, 18, f, g, 4) + (plein && g !== '#111111' ? K.p('M0 -8L8 -3V6L0 11L-8 6V-3Z', 'none', K.o(2.6)) : '') + [-3.4, 3.4].map(v => K.ro(v, -24, 1.9, K.encre, RIEN)).join(''), k, a); }
+/** Une fleur vue du dessus. */
+function fleur(K, P) { return suite(6, i => K.g(0, 0, P.Fv(0, -13, 7.6, 10, '#ff7fa3', '#ffffff', 3.4), 1, i * 60)).join('') + P.Fr(0, 0, 8, '#ffe27a', '#ffffff', 3.4); }
+/** La tortue-tondeuse, de profil : guidon, lanceur, roues, et l'herbe qui vole. (x, y) : le sol sous elle. */
+function tondeuse(K, P, x, y) { const c = K.c, nb = K.nb, V = c('peau'); let s = '';
+  s += suite(11, i => K.g(-128 + (i * 29) % 62 - 6, -34 - (i * 37) % 96, K.p('M0 0Q6 -8 16 -8Q10 0 0 0Z', nb ? '#fff' : i % 2 ? '#6fbf5a' : '#9fd77c', K.o(2.6)), 1.1, (i * 67) % 360)).join('');
+  s += K.p('M-62 -66C-92 -104 -108 -140 -112 -176', 'none', K.o(13)) + K.p('M-62 -66C-92 -104 -108 -140 -112 -176', 'none', K.o(5.4, '', nb ? '#fff' : '#d4dde0')) + P.T('M-124 -170L-98 -184', 12, '#444a50', '#777', 3.4);
+  s += P.F('M56 -52C80 -62 92 -84 92 -104C88 -128 116 -140 132 -124C146 -108 138 -84 122 -80C112 -62 98 -36 70 -28Z', V, '#fff', 4.6) + K.ro(118, -112, 6, K.encre, RIEN) + K.ro(120, -114, 2, '#ffffff', RIEN) + K.p('M134 -98Q124 -90 114 -94', 'none', K.o(3.6)) + P.F('M88 -118C88 -146 130 -152 138 -126L158 -122Q160 -114 150 -114Q118 -116 88 -118Z', c('ciel'), '#fff', 4.4);
+  s += P.F('M-86 -30C-86 -98 -44 -128 -4 -128C40 -128 78 -98 78 -30Z', c('ecaille'), '#fff', 5) + K.p('M-46 -34L-32 -76L-52 -100M-32 -76H26L46 -102M26 -76L42 -34M-32 -76L-20 -122M26 -76L16 -124', 'none', K.o(3.6));
+  s += P.F('M-94 -36H88V-20H-94Z', '#d4dde0', '#ddd', 4.4) + P.F('M-14 -126V-146H12V-126Z', '#444a50', '#777', 4) + P.T('M-1 -146C2 -166 26 -168 30 -154', 4, c('orange'), '#fff', 3) + P.F('M22 -156L42 -160L42 -148L24 -146Z', c('orange'), '#fff', 3.4);
+  s += [[-60, 20], [54, 20]].map(([a, r]) => P.Fr(a, -r + 2, r, '#444a50', '#fff', 4.4) + P.Fr(a, -r + 2, r * .42, '#ffffff', '#fff', 3.4)).join('');
+  return K.ov(x - 4, y + 2, 118, 10, nb ? 'none' : '#e6bd76', RIEN) + K.g(x, y, s, 1); }

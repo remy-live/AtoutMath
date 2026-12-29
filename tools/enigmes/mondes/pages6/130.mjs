@@ -1,0 +1,70 @@
+// LA COURSE DES MARÉES — un passage submersible, une marée connue le samedi matin, une autre pour se contrôler le samedi après-midi. On ajoute 6 h 12 min de marée en marée, on franchit minuit, et l'on arrive à la deuxième basse mer du dimanche, 17 h 47 ; le gué est sec de 1 h 30 min avant à 1 h 30 min après la basse mer ; le dernier met 1 h 45 min : il faut partir au plus tard à 17 h 32.
+// Les pièges : 22 h 71 au lieu de 23 h 11, 29 h 23 au lieu de 5 h 23 le lendemain, 18 h 77 pour la fin du passage ; prendre la première basse mer du dimanche ; donner l'heure où le gué se couvre au lieu de l'heure du départ. La somme des chiffres (13) contrôle tout.
+// Unicité : verifier() refait la chaîne en minutes depuis la marée IMPRIMÉE, exige deux basses mers le dimanche, et que la marée de contrôle imprimée tombe juste. Aucune marée du dimanche n'est donnée : il faut passer minuit.
+import { H, RIEN, casesA, crayon, duree, exige, horaire, signes, suite } from '../outils-6-13.mjs';
+const PREMIERE = H(4, 35), PAS = H(6, 12), MARGE = H(1, 30), TRAJET = H(1, 45), CONTROLE = 2, SOMME = 13;
+const MAREES = suite(8, i => PREMIERE + i * PAS); // paires : basse mer ; impaires : pleine mer ; les quatre premières samedi, les autres dimanche
+const APRES = () => { const L = MAREES.filter((t, i) => i % 2 === 0 && t >= 1440 && t < 2880); exige(L.length === 2, 'deux basses mers le dimanche'); return L[1]; };
+const SEC = [APRES() - MARGE, APRES() + MARGE], DEPART = SEC[1] - TRAJET;
+export default { nom: 'La course des marées', reponse: '1732', dur: 3, maths: ['ajouter et retrancher des durées sur deux jours'], mecanisme: 'une table de marées, un cadenas', monde: 'un passage submersible, des bernard-l’ermite pressés dans des coquilles de fortune', source: '6e, chapitre 13',
+  police: 'fredoka', polices: ['londrina-solid', 'barlow-condensed'], C: { encre: '#14344a', ciel: '#cdeef0', mer: '#3fa3b5', mer2: '#2b8294', sable: '#f6deae', sable2: '#e2bd7e', corail: '#ee6a4d', citron: '#ffd256', pierre: '#c9c0b4', vert: '#6cae6a', corr: '#b3206c' },
+  NB: { ciel: '#ffffff', mer: '#ffffff', mer2: '#ffffff', sable: '#ffffff', sable2: '#dddddd', corail: '#ffffff', citron: '#ffffff', pierre: '#e2e2e2', vert: '#ffffff' },
+  consigne: 'Complète la table des marées. À la deuxième basse mer de dimanche, le dernier bernard-l’ermite veut passer à pied sec. À quelle heure doit-il partir, au plus tard ? Cette heure ouvre le cadenas du portillon.', pouce: 'Après la dernière heure de samedi, change de jour : à 24 h, on repart de 0 h.',
+  verifier: () => { exige(MAREES[CONTROLE] === H(16, 59) && MAREES.slice(0, 4).every(t => t < 1440) && MAREES.slice(4).every(t => t >= 1440 && t < 2880), 'les deux jours'); exige(DEPART >= SEC[0], 'le gué n’est pas encore ouvert'); const c = horaire(DEPART, true).replace(/\D/g, ''); exige([...c].reduce((a, b) => a + +b, 0) === SOMME, 'la somme des chiffres'); return c; },
+  feuille(K) { const nb = K.nb, c = K.c, E = K.encre, { F, Fr, Fv, Fq, D, C, T: Tube } = crayon(K, 4), T = 'londrina-solid', B = 'barlow-condensed', n1 = K.n1;
+    // ── Le ciel, la mer du large, le sable découvert. ──
+    let s = K.fond(nb ? '#fff' : c('ciel')) + C(K.ro(690, 380, 50, '#ffe9a0', RIEN) + [[70, 372, 130], [380, 366, 110], [560, 372, 90]].map(([x, y, w]) => K.p(`M${x} ${y}q${w * .1} -26 ${w * .35} -20q${w * .2} -20 ${w * .36} 2q${w * .26} -2 ${w * .29} 18z`, '#ffffff', 'stroke="none" opacity=".8"')).join(''));
+    s += F('M-40 392H1090V700H-40Z', c('mer')) + C(suite(16, i => K.p(`M${(i * 173) % 1000} ${408 + (i * 37) % 60}q12 -9 24 0t24 0`, 'none', K.o(3.4, '', '#8fd3dc'))).join(''));
+    s += ile(K) + F('M-40 548C120 512 250 500 420 512C600 524 760 498 1090 470V760H-40Z', c('sable')) + C(K.p('M-40 640C200 596 380 640 620 622S960 600 1090 616V760H-40Z', '#efcf94', RIEN) + suite(18, i => K.p(`M${40 + (i * 157) % 960} ${590 + (i * 53) % 60}q10 -6 20 0`, 'none', K.o(3, '', '#d9b173'))).join(''));
+    // ── Le gué : une chaussée de pavés, ses balises. ──
+    const g = (x) => 566 - 34 * Math.sin((x - 60) / 330) - (x - 60) * .045;
+    s += K.p('M' + suite(27, i => `${i * 42 - 40} ${n1(g(i * 42 - 40) - 20)}`).join('L') + 'L' + suite(27, i => `${(26 - i) * 42 - 40} ${n1(g((26 - i) * 42 - 40) + 28)}`).join('L') + 'Z', nb ? '#fff' : c('pierre'), K.o(4)) + K.p(suite(25, i => { const x = i * 42 - 18; return `M${x} ${n1(g(x) - 18)}L${x - 5} ${n1(g(x) + 4)}M${x + 18} ${n1(g(x) + 4)}L${x + 14} ${n1(g(x) + 26)}`; }).join('') + 'M' + suite(27, i => `${i * 42 - 40} ${n1(g(i * 42 - 40) + 4)}`).join('L'), 'none', K.o(2.6, '', nb ? '#999' : '#98897a'));
+    s += [442, 612, 782].map(x => D(`M${x} ${n1(g(x) - 18)}V${n1(g(x) - 120)}`, 8, '#7a4e33') + F(`M${x} ${n1(g(x) - 120)}L${x + 42} ${n1(g(x) - 106)}L${x} ${n1(g(x) - 92)}Z`, c('corail'), '#dddddd')).join('');
+    // ── La course : le premier est presque arrivé, la théière traîne. ──
+    s += [[868, 'spirale', .72], [706, 'boite', .8], [530, 'tasse', .86], [146, 'theiere', 1]].map(([x, q, k]) => K.g(x, g(x) + 6, bernard(K, q), k)).join('');
+    s += portillon(K, 340, g(340) + 16);
+    // ── Le titre, le numéro, la consigne. ──
+    s += K.t(66, 102, 'La course des marées', 92, { F: T, w: 900, a: 'start', f: nb ? '#fff' : c('corail'), q: `stroke="${nb ? E : '#ffffff'}" stroke-width="${nb ? 7 : 13}" stroke-linejoin="round" paint-order="stroke"` });
+    s += K.g(934, 96, Fr(0, 0, 47, c('citron')) + K.ro(0, 0, 38, 'none', K.o(3, 'stroke-dasharray="7 6"', E)) + K.t(0, 1, K.n, 43, { F: T, w: 900 })) + signes(K, 902, 182, 38, p => K.p('M-15 8C-15 -14 15 -14 15 8L6 14H-6ZM0 14L0 -8M-4 14L-9 -3M4 14L9 -3', p ? (nb ? '#111' : c('corail')) : '#ffffff', K.o(2.8, '', p && nb ? '#777' : E)));
+    s += K.consigne(66, 160, 806, 164, { z: 32, w: 600, lh: 1.24, v: 'center' });
+    // ── La table des marées. ──
+    s += F('M-40 650H1090V1640H-40Z', nb ? '#fff' : c('mer2')) + C(suite(26, i => K.p(`M${(i * 211) % 1040} ${1180 + (i * 67) % 290}q12 -9 24 0t24 0`, 'none', K.o(3.4, '', '#4fa9ba'))).join(''));
+    const X = (i) => 222 + i * 193, y0 = 694, h = 76;
+    s += Fq(36, 616, 978, 294, '#ffffff', 16, '#ffffff', 5) + Fq(52, 630, 946, 56, c('citron'), 8, '#ffffff', 3.4) + K.t(525, 660, `D’une marée à la suivante, toujours ${duree(PAS)}`, 40, { F: B, w: 700 });
+    s += suite(4, i => K.t(X(i) + 96, y0 + 22, i % 2 ? 'pleine mer' : 'basse mer', 35, { F: B, w: 600 })).join('');
+    s += ['samedi', 'dimanche'].map((j, k) => K.t(72, y0 + 42 + (k + .5) * h, j, 40, { F: B, w: 700, a: 'start' }) + suite(4, i => { const n = k * 4 + i, x = X(i), y = y0 + 42 + k * h, vu = n === 0 || n === CONTROLE; return K.r(x + 4, y + 4, 182, h - 10, vu ? (nb ? '#eee' : '#fdeec0') : '#ffffff', 8, K.o(3.4)) + (vu ? K.t(x + 95, y + 40, horaire(MAREES[n], true), 48, { F: B, w: 700 }) : (K.sol ? '' : K.t(x + 95, y + 40, 'h', 36, { F: B, w: 500, f: nb ? '#777' : '#6a7076' })) + K.corr(K.t(x + 95, y + 40, horaire(MAREES[n], true), 48, { F: B, w: 700, f: K.ROUGE }))); }).join('')).join('');
+    // ── Le règlement du passage, et le brouillon. ──
+    const vide = (x, y, t) => K.r(x, y - 30, 146, 60, '#ffffff', 8, K.o(3.4)) + (K.sol ? '' : K.t(x + 73, y + 2, 'h', 36, { F: B, w: 500, f: nb ? '#777' : '#6a7076' })) + K.corr(K.t(x + 73, y + 2, horaire(t, true), 44, { F: B, w: 700, f: K.ROUGE }));
+    s += Fq(36, 924, 690, 278, c('sable'), 12) + K.t(66, 953, `Passage sec : de ${duree(MARGE)} avant`, 38, { F: B, w: 700, a: 'start' }) + K.t(66, 993, `à ${duree(MARGE)} après la basse mer.`, 38, { F: B, w: 700, a: 'start' });
+    s += K.t(66, 1052, 'Dimanche, 2e basse mer', 36, { F: B, w: 600, a: 'start' }) + vide(394, 1050, SEC[0]) + K.t(555, 1052, 'à', 37, { F: B, w: 600 }) + vide(570, 1050, SEC[1]);
+    s += K.t(66, 1109, `Avec sa théière, le dernier met ${duree(TRAJET)}.`, 38, { F: B, w: 700, a: 'start' }) + K.t(66, 1163, 'Il part au plus tard à', 37, { F: B, w: 600, a: 'start' }) + vide(394, 1161, DEPART);
+    s += F('M746 930Q880 920 1010 928L1014 1198Q880 1206 742 1200Z', '#ffffff') + K.t(764, 956, 'brouillon', 30, { F: B, w: 500, a: 'start', f: nb ? '#777' : '#5f6d76' });
+    s += K.corr([['23 h 11 + 6 h 12 min', '= 29 h 23, donc 5 h 23'], ['17 h 47 + 1 h 30 min', '= 18 h 77 min = 19 h 17'], ['19 h 17 = 18 h 77 min', '18 h 77 min − 1 h 45 min', '= 17 h 32']].flat().map((t, i) => K.t(753, 990 + i * 30, t, 28, { F: B, w: 600, a: 'start', f: K.ROUGE })).join(''));
+    // ── Le cadenas du portillon. ──
+    s += K.p('M436 1300V1292C436 1212 614 1212 614 1292V1300', 'none', K.o(38)) + K.p('M436 1300V1292C436 1212 614 1212 614 1292V1300', 'none', K.o(28, '', nb ? '#ffffff' : '#dfe6ea')) + F('M214 1300Q214 1284 230 1284H820Q836 1284 836 1300V1468Q836 1486 818 1486H232Q214 1486 214 1468Z', c('citron'), '#ffffff', 5) + C(K.p('M230 1306H820', 'none', K.o(5, 'opacity=".7"', '#ffffff')));
+    s += casesA(K, [252, 362, 588, 698].map(x => [x, 1310]), { cote: 100, z: 78, F: B, dessin: (x, y, k) => K.r(x, y, k, k, '#ffffff', 10, K.o(4.6)) }) + K.t(525, 1362, 'h', 66, { F: B, w: 700 }) + K.t(525, 1448, `Somme des quatre chiffres : ${SOMME}`, 38, { F: B, w: 700 });
+    s += K.g(118, 1424, bernard(K, 'spirale'), 1, -6, -1) + K.g(934, 1424, etoileMer(K));
+    return s + Fq(-40, 1496, 1130, 130, nb ? '#fff' : '#14344a') + K.pied({ z: 20, w: 500, f: nb ? '#111' : '#ffffff' }); },
+  etapes: ['On ajoute 6 h 12 min à chaque marée. Samedi : 4 h 35, 10 h 47, 16 h 59 (c’est bon !), 23 h 11. On passe minuit. Dimanche : 5 h 23, 11 h 35, 17 h 47, 23 h 59.', 'Deuxième basse mer de dimanche, 17 h 47 : le passage est sec de 16 h 17 à 19 h 17.', 'On recule de 1 h 45 min depuis 19 h 17 : 1 h en arrière, 18 h 17, puis 45 min, 17 h 32.', 'Le code est 1732, et 1 + 7 + 3 + 2 = 13. Bon courage à la théière !'] };
+/** L'île, au bout du passage : une colline, un village. */
+function ile(K) { const nb = K.nb, c = K.c, { F, Fr, Fq, D, C } = crayon(K, 4), mur = nb ? '#fff' : '#fff8ea', toit = nb ? '#ddd' : '#4a6fa5';
+  let s = F('M812 500C826 428 880 400 930 396C990 392 1040 420 1090 430V540H812Z', c('vert'));
+  s += [[900, 440, 46], [958, 424, 52], [1016, 446, 44]].map(([x, y, w]) => Fq(x - w / 2, y - 26, w, 42, mur, 0, '#ffffff', 3.4) + F(`M${x - w / 2 - 6} ${y - 26}L${x} ${y - 52}L${x + w / 2 + 6} ${y - 26}Z`, toit, '#dddddd', 3.4) + K.r(x - 6, y - 6, 12, 22, nb ? '#999' : '#14344a', 3, RIEN)).join('');
+  return s + Fq(916, 360, 24, 66, mur, 0, '#ffffff', 3.4) + F('M910 360L928 322L946 360Z', toit, '#dddddd', 3.4) + K.ro(928, 378, 5, nb ? '#999' : '#14344a', RIEN) + C(K.p('M836 470q12 -8 24 0M860 490q12 -8 24 0', 'none', K.o(3.4, '', '#4c8a4e'))); }
+/** Le portillon et son cadenas. */
+function portillon(K, x, y) { const nb = K.nb, c = K.c, { F, Fq, Fr, D } = crayon(K, 4), b = nb ? '#fff' : '#b0713f'; return K.g(x, y, [-56, -28, 0, 28].map(d => F(`M${d - 11} 12V-104L${d} -118L${d + 11} -104V12Z`, b)).join('') + Fq(-72, -90, 116, 16, b, 3) + Fq(-72, -34, 116, 16, b, 3) + Fq(48, -136, 20, 156, nb ? '#ddd' : '#7a4e33', 4, '#dddddd') + D('M34 -60V-68C34 -80 54 -80 54 -68V-60', 5) + Fq(28, -60, 32, 28, c('citron'), 5) + K.ro(44, -47, 4, K.encre, RIEN)); }
+/** Une étoile de mer, contente d'avoir le temps. */
+function etoileMer(K) { const nb = K.nb, { F, D } = crayon(K, 4); return F('M0 -70C12 -40 18 -26 24 -22C36 -20 56 -22 70 -20C58 0 40 12 38 20C40 34 48 50 48 66C28 58 12 44 0 44C-12 44 -28 58 -48 66C-48 50 -40 34 -38 20C-40 12 -58 0 -70 -20C-56 -22 -36 -20 -24 -22C-18 -26 -12 -40 0 -70Z', nb ? '#fff' : '#f29a5c') + [-10, 10].map(x => K.ro(x, -4, 4.6, K.encre, RIEN)).join('') + D('M-9 10Q0 18 9 10', 3.4) + D('M0 -46h.1M-46 -10h.1M46 -10h.1M-30 46h.1M30 46h.1', 7, '#d9763a', '#999999'); }
+/** Un bernard-l'ermite qui court vers la droite ; le sol en y = 0. q : ce qui lui sert de coquille. */
+function bernard(K, q) { const nb = K.nb, c = K.c, E = K.encre, { F, Fr, Fv, Fq, D, C, T } = crayon(K, 4), r = c('corail'), g = '#ffffff';
+  // Les pattes, derrière.
+  let s = T('M-8 -16L-26 -6L-34 4', 8, r, g, 3.2) + T('M12 -14L4 0L-4 6', 8, r, g, 3.2) + T('M30 -16L36 -2L30 6', 8, r, g, 3.2) + T('M44 -18L58 -6L56 6', 8, r, g, 3.2);
+  // La coquille.
+  if (q === 'spirale') s += F('M20 -16C-20 0 -70 -8 -78 -44C-84 -80 -50 -104 -14 -96C20 -88 34 -50 20 -16Z', c('sable2'), '#dddddd') + D('M-4 -30C-28 -14 -56 -28 -54 -54C-50 -76 -20 -76 -16 -56C-14 -42 -32 -38 -34 -50', 4);
+  if (q === 'boite') s += K.g(-26, -46, F('M-46 -36C-54 -36 -54 36 -46 36H40V-36Z', nb ? '#fff' : '#cfdadf') + F('M-34 -36H26V36H-34Z', nb ? '#ddd' : '#3f7fb5', '#dddddd', 3.4) + F('M-20 0C-8 -14 10 -12 18 0C10 12 -8 14 -20 0ZM-18 0L-30 -10V10Z', '#ffffff', '#ffffff', 3) + K.ov(40, 0, 9, 36, nb ? '#fff' : '#eef3f5', K.o(4)), 1, -10);
+  if (q === 'tasse') s += K.g(-26, -44, F('M-40 -34C-34 26 -8 40 10 38C34 34 44 0 44 -34Z', nb ? '#fff' : '#ffffff') + D('M-38 -20C-66 -26 -66 12 -28 14', 8) + D('M-38 -20C-66 -26 -66 12 -28 14', 2.4, '#ffffff', '#ffffff') + C(D('M-34 -14Q4 -4 42 -14', 6, '#ffd256')) + K.ov(2, -34, 42, 10, nb ? '#ddd' : '#bfe3ea', K.o(4)), 1, 152);
+  if (q === 'theiere') s += K.g(-34, -58, F('M-46 -4C-76 -20 -84 -38 -92 -36C-98 -34 -84 -2 -52 22Z', nb ? '#fff' : '#6c9bd1') + D('M44 -16C84 -40 88 26 42 20', 13) + D('M44 -16C84 -40 88 26 42 20', 5, '#6c9bd1', '#ffffff') + F('M0 -46C44 -46 58 -16 56 6C52 38 30 48 0 48S-52 38 -56 6C-58 -16 -44 -46 0 -46Z', nb ? '#fff' : '#6c9bd1') + F('M-30 -42C-20 -58 20 -58 30 -42Q0 -34 -30 -42Z', nb ? '#fff' : '#8fb7e0') + Fr(0, -60, 8, c('citron')) + C(K.ro(-20, 4, 9, '#ffffff', RIEN) + K.ro(14, -4, 9, '#ffffff', RIEN) + K.ro(0, 26, 9, '#ffffff', RIEN)), 1, -14);
+  // Le corps, les pinces, les yeux au bout de leurs tiges.
+  s += F('M6 -14C4 -40 26 -52 46 -46C64 -40 66 -22 56 -12C44 -4 18 -4 6 -14Z', r) + T('M36 -44L34 -68', 5, r, g, 3) + T('M50 -42L56 -66', 5, r, g, 3) + [[34, -74], [57, -72]].map(([x, y]) => K.ro(x, y, 9.5, '#ffffff', K.o(3.2)) + K.ro(x + 3, y + 1, 4.6, E, RIEN)).join('');
+  s += D('M34 -20Q44 -14 52 -22', 3.2) + T('M58 -22C68 -20 74 -24 78 -30', 9, r, g, 3.2) + F('M74 -30C66 -48 78 -64 94 -62L88 -48L104 -52C108 -36 94 -20 74 -30Z', r);
+  return s; }

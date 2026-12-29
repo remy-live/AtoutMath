@@ -1,0 +1,40 @@
+// LE CHÂTEAU DE CARAMELS — sept tours de cubes sur un présentoir à deux étages ; il faut compter TOUS les caramels, ceux du dessous compris. Les fourmis portent les nombres de 5 à 14, chacune avec sa lettre.
+// Le piège : ne compter que les cubes visibles. La tour 6 en a 10 et n'en montre que 6, la tour 7 en a 11 et en montre 8 : ces nombres-là sont aussi sur le dos d'une fourmi, avec une autre lettre.
+// Unicité : lisible() repeint chaque tour point par point et exige que le dessus de chaque colonne se voie ; les sept totaux sont différents. Le mot des cubes visibles, NTRNROA, n'existe pas.
+import { RIEN, crayon, cubesV, doux, enCubes, exige, lisible, seul, signes, taille, unique, vus } from '../outils-6-18.mjs';
+const TOURS = [[[2, 2, 2], [1, 1, 1]], [[2, 2], [1, 1]], [[2, 2, 2], [2, 2, 2]], [[2, 2], [2, 2]], [[3, 3, 3], [2, 2, 1]], [[3, 2, 1], [2, 1, 0], [1, 0, 0]], [[3, 3], [2, 1], [1, 1]]];
+const FOURMIS = [...'TONAMRELSI'].map((l, i) => [i + 5, l]), total = (H) => lisible(H, {}, .3).total, qui = (n) => seul(FOURMIS, f => f[0] === n, 'fourmi ' + n);
+export default { nom: 'Le château de caramels', reponse: 'MOLAIRE', dur: 1, maths: ['dénombrer un assemblage de cubes, cubes cachés compris'], mecanisme: 'une tour, un nombre, une fourmi', monde: 'un présentoir à gâteaux, sept tours de caramels et des fourmis dockers', source: '6e, chapitre 18',
+  police: 'fredoka', polices: ['emilys-candy'], C: { encre: '#43190f', rose: '#f9cfc8', rose2: '#f3aeaa', creme: '#fff8ea', caramel: '#e0923f', miel: '#f7c076', brun: '#a95b20', teal: '#1f8f8c', fourmi: '#b8402f', corr: '#c4123a' }, NB: { rose: '#ffffff', rose2: '#ffffff', creme: '#ffffff', caramel: '#ffffff', miel: '#ffffff', brun: '#dcdcdc', teal: '#ffffff', fourmi: '#ffffff' },
+  consigne: 'Combien de caramels dans chaque tour ? Compte aussi ceux qu’on ne voit pas. Écris la lettre de la fourmi qui porte ce nombre.', pouce: 'Compte étage par étage : tout caramel posé en hauteur en a un autre sous lui.',
+  verifier: () => { const N = TOURS.map(total); unique(N, 'tour'); const V = TOURS.map(H => vus(enCubes(H))); V.forEach((v, i) => { exige(v < N[i], 'rien de caché dans la tour ' + (i + 1)); qui(v); }); return N.map(n => qui(n)[1]).join(''); },
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, n1 = K.n1, G = 'emilys-candy', { A, F, Fr, Fv, Fq, T, D, O, C, oeil } = crayon(K, 4), c0 = 56;
+    // La nappe vichy, le mur rose à pois.
+    let s = K.fond(c('rose')) + C(K.r(-30, -30, 1110, 1130, K.trame('pois', '#ffffff', { pas: 46, r: 5 }), 0, 'opacity=".6"'));
+    s += A('M-40 1010H1090V1640H-40Z', c('creme')) + C(K.r(-40, 1010, 1130, 640, K.vichy('nappe', '#e8736d', 74, .3), 0, RIEN)) + D('M-40 1010H1090', 5) + O('M-40 1484H1090V1640H-40Z', '#fff8ea');
+    s += K.t(66, 104, 'Le château', 100, { F: G, a: 'start', halo: nb ? '#111' : '#fff8ea', he: nb ? 9 : 13, f: nb ? '#fff' : '#a63a2c' }) + K.t(560, 116, 'de caramels', 72, { F: G, a: 'start', halo: nb ? '#111' : '#fff8ea', he: nb ? 8 : 12, f: nb ? '#fff' : '#a63a2c' });
+    s += K.consigne(66, 168, 740, 212, { z: 43, w: 500, lh: 1.19 });
+    // Le numéro, dans un caramel emballé.
+    s += K.g(916, 236, F('M-48 -6L-80 -28L-74 0L-80 28L-48 8ZM48 -6L80 -28L74 0L80 28L48 8Z', c('teal'), '#dddddd', 4) + Fr(0, 0, 50, c('miel'), '#ffffff', 4.4) + K.t(0, 1, K.n, 46, { w: 700 }), .84) + signes(K, 880, 308, 36, (p) => Fq(-12, -12, 24, 24, p ? c('caramel') : c('creme'), 5, p ? '#111111' : '#ffffff', 3.2));
+    // ── Le présentoir : deux plateaux de porcelaine, un pied. ──
+    const pied = F('M500 862V640H550V862Q525 872 500 862Z', c('creme'), '#ffffff', 5), plateau = (x0, x1, y) => { const n = Math.round((x1 - x0 - 40) / 58), p = (x1 - x0 - 40) / n; return F(`M${x0} ${y - 16}Q${x0 + 8} ${y - 94} ${x0 + 96} ${y - 94}H${x1 - 84}Q${x1 - 8} ${y - 94} ${x1} ${y - 16}Z`, '#f3e4d3', '#ffffff', 4) + (y > 800 ? pied : '') + F(`M${x0} ${y - 16}H${x1}Q${x1 + 6} ${y + 8} ${x1 - 20} ${y + 26}${K.suite(n, i => `q${n1(-p / 2)} 44 ${n1(-p)} 0`).join('')}Q${x0 - 6} ${y + 8} ${x0} ${y - 16}Z`, c('creme'), '#ffffff', 5) + D(`M${x0 + 8} ${y + 2}H${x1 - 8}`, 3, '#1f8f8c'); };
+    s += F('M474 1012Q506 960 498 930H552Q544 960 576 1012Z', c('creme'), '#ffffff', 5);
+    const rang = (I, x0, x1, y) => { const W = I.map(i => taille(enCubes(TOURS[i]))[0] * c0), j = (x1 - x0 - W.reduce((a, b) => a + b, 0)) / (I.length + 1); let x = x0; return I.map((i, k) => { x += j; const g = tour(i, x, y); x += W[k]; return g; }).join(''); };
+    s += plateau(28, 1022, 912) + rang([3, 4, 5, 6], 28, 1022, 900) + plateau(112, 938, 606) + rang([0, 1, 2], 112, 938, 594);
+    // ── Les fourmis dockers, à la queue leu leu, du plus petit nombre au plus grand. ──
+    const justes = TOURS.map(total); s += FOURMIS.map(([n, l], i) => fourmi(90 + i * 96, 1226, n, l, i)).join('');
+    return s + K.cases(1318, { cote: 112, jeu: 20, marque: 40, z: 88, dessin: (x, y, k) => F(doux([[x - 7, y - 7], [x + k + 7, y - 7], [x + k + 7, y + k + 7], [x - 7, y + k + 7]], 16), c('teal'), '#ffffff', 4) + K.r(x, y, k, k, '#fff', 10, K.o(4)) }) + K.pied({ z: 21, w: 600 });
+    /** Une tour et son numéro, dans le bord du plateau. (x, y) : le coin bas gauche de sa face avant. */
+    function tour(i, x, y) { const V = enCubes(TOURS[i]), w = TOURS[i][0].length * c0, R = TOURS[i].length;
+      const deco = nb ? null : (f, k) => { const [a, b, , d] = f.Q; return f.t === 'face' ? K.p(`M${n1(d[0] + 9)} ${n1(d[1] + 21)}v-7q0 -5 5 -5h12`, 'none', K.o(4, 'opacity=".7"', '#ffe2b0')) : f.t === 'dessus' ? K.p(`M${n1(a[0] + k * .5)} ${n1(a[1] - k * .3)}h${n1(k * .4)}`, 'none', K.o(4, 'opacity=".75"', '#fff1d3')) : ''; };
+      return C(K.p(`M${n1(x + 4)} ${y}H${n1(x + w + R * c0 * .42 + 16)}l-14 -12H${n1(x + 20)}Z`, '#a9554a', 'opacity=".28"')) + (i < 3 ? fanion(i, x, y) : '') + cubesV(K, x, y, c0, V, { f: c('caramel'), d: c('miel'), c: nb ? '#dcdcdc' : '#b7682a', e: 4, deco }) + K.g(x + w / 2, y + 26, numero(K, i + 1)) + K.corr(K.t(x + w / 2 + 66, y + 28, total(TOURS[i]), 46, { w: 700, f: K.ROUGE, halo: '#fff', he: 10 })); }
+    /** Le petit drapeau planté sur les tours du plateau du haut (en bas, il cacherait le bord de la porcelaine). */
+    function fanion(i, x, y) { const H = TOURS[i], h = Math.max(...H.flat()), r = H.findIndex(l => l.includes(h)), j = H[r].indexOf(h), z = H.length - 1 - r, X = x + (j + .5 + (z + .5) * .42) * c0, Y = y - (h + (z + .5) * .42) * c0; return F(`M${n1(X)} ${n1(Y - 62)}L${n1(X + 40)} ${n1(Y - 49)}L${n1(X)} ${n1(Y - 35)}Z`, c('teal'), '#dddddd', 3.4) + D(`M${n1(X)} ${n1(Y - 66)}V${n1(Y)}`, 5); }
+    /** Une fourmi : son caramel porte le nombre, son fanion la lettre. */
+    function fourmi(x, y, n, l, i) { const R = c('fourmi'), k = justes.indexOf(n); let g = D('M-22 -20L-36 0M-10 -20L-14 0M4 -20L6 0M14 -22L28 0', 5) + Fv(-23, -30, 21, 15, R, '#ffffff', 3.6) + Fv(3, -31, 11, 10, R, '#ffffff', 3.6) + D('M30 -56Q34 -66 42 -66', 3.4) + Fr(24, -40, 16, R, '#ffffff', 3.6) + oeil(29, -42, 6.5, .5, 0) + F('M8 -48Q12 -62 28 -58Q38 -54 38 -47Q24 -54 8 -48Z', c('teal'), '#dddddd', 3) + D('M-4 -36L-14 -62M8 -38L10 -62', 5);
+      g += F(doux([[-42, -118], [42, -118], [42, -60], [-42, -60]], 11), c('miel'), '#ffffff', 4) + K.t(0, -88, n, 50, { w: 700 }) + Fr(0, -149, 32, '#ffffff', '#ffffff', 4) + K.t(0, -148, l, 48, { w: 700 }) + (k < 0 ? '' : K.corr(K.ro(0, -149, 34, 'none', K.o(7, '', K.ROUGE)) + K.ro(i > 8 ? -32 : 32, -176, 22, '#fff', K.o(4, '', K.ROUGE)) + K.t(i > 8 ? -32 : 32, -175, k + 1, 36, { w: 700, f: K.ROUGE }))); return K.g(x, y, g); }
+  },
+  marque: (K, i) => numero(K, i + 1),
+  etapes: ['Étage par étage, en partant du sol. Tour 1 : 6 + 3 = 9, M. Tour 2 : 4 + 2 = 6, O. Tour 3 : 6 + 6 = 12, L. Tour 4 : 4 + 4 = 8, A.', 'Tour 5 : 6 + 5 + 3 = 14, I. Tour 6 : 6 + 3 + 1 = 10, R. Tour 7 : 6 + 3 + 2 = 11, E. La tour 6 cache 4 caramels : elle n’en montre que 6.', 'Et voilà qui colle le plus aux caramels : la MOLAIRE.'] };
+/** Un petit numéro dans un rond foncé : l'ordre des tours, et celui des cases. */
+function numero(K, n) { return K.ro(0, 0, 28, K.nb ? '#fff' : '#a5ddd5', K.o(4)) + K.t(0, 1, n, 38, { w: 700 }); }

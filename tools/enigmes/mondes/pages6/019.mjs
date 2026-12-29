@@ -1,0 +1,62 @@
+// LE BIBLIOTHÉCAIRE DE STEVIN — l'écriture de Simon Stevin (La Disme, 1585) : chaque chiffre est suivi d'un rond qui dit son rang, 0 pour les unités, 1 pour les dixièmes, 2 pour les centièmes, 3 pour les millièmes. Dix livres à déchiffrer, puis à ranger.
+// Les pièges : un rang absent est un zéro, comme dans le second exemple (3 unités et 7 millièmes : 3,007, pas 3,7) ; le premier rond n'est pas toujours un 0 ; 3,4 est plus petit que 3,407. Deux livres (34,7 et 0,347) n'ont pas leur place entre 3 et 4.
+// Unicité : verifier() recalcule les dix nombres depuis les ronds DESSINÉS, les veut tous différents, garde ceux de l'intervalle et les range. Les livres sont mélangés sur la barque.
+import { RIEN, crayon, distincts, dm, doux, ecrit, n1, suite } from '../outils-6-02.mjs';
+// La lettre, puis les couples [chiffres, rond].
+const LIVRES = [['L', [['3', 0], ['4', 1]]], ['E', [['3', 0], ['1', 2], ['4', 3]]], ['A', [['34', 0], ['7', 1]]], ['T', [['3', 0], ['1', 1], ['4', 3]]], ['E', [['3', 0], ['4', 1], ['7', 2]]], ['D', [['3', 0], ['7', 3]]], ['E', [['3', 0], ['1', 1], ['4', 2]]], ['N', [['3', 0], ['7', 2]]], ['S', [['3', 1], ['4', 2], ['7', 3]]], ['L', [['3', 0], ['4', 1], ['7', 3]]]];
+const valeur = ([, R]) => { if (R.some(([, r], i) => i && r <= R[i - 1][1])) throw new Error('ronds en désordre'); return R.reduce((s, [c, r]) => s + +c * 10 ** (4 - r), 0); };
+const range = () => { distincts(LIVRES.map(valeur), 'livres'); return LIVRES.filter(l => valeur(l) > dm('3') && valeur(l) < dm('4')).sort((a, b) => valeur(a) - valeur(b)); };
+export default { nom: 'Le bibliothécaire de Stevin', reponse: 'DENTELLE', dur: 3, maths: ['le rang des décimales, puis ranger des décimaux'], mecanisme: 'déchiffrer une écriture de 1585', monde: 'Bruges en 1585, une barque de livres sur le canal, un cygne à grande fraise blanche', source: '6e, chapitre 2',
+  police: 'stix-two-text', polices: ['grenze-gotisch'], C: { encre: '#1f2d3a', ciel: '#cfe0e4', eau: '#7fb0b0', brique: '#b9553c', ocre: '#e6b95c', bleu: '#3f6f8f', olive: '#7f8f4d', creme: '#fbf3df', noir: '#26303c', corr: '#c0156f' },
+  NB: { ciel: '#ffffff', eau: '#ffffff', brique: '#ffffff', ocre: '#ffffff', bleu: '#ffffff', olive: '#ffffff', creme: '#ffffff', noir: '#d2d2d2' },
+  consigne: 'En 1585, Simon Stevin, de Bruges, écrivait les décimaux avec des ronds. Écris chaque nombre avec une virgule. Garde les nombres compris entre 3 et 4, <span style="white-space:nowrap">range-les</span> du plus petit au plus grand : écris leurs lettres sur l’étagère.',
+  pouce: 'Dans 8,03, d’où vient le 0 ? Et s’il n’y a ni rond 1 ni rond 2, combien de zéros ?',
+  verifier: () => range().map(l => l[0]).join(''),
+  feuille(K) { const nb = K.nb, E = K.encre, c = K.c, P = crayon(K, 3.6), { A, F, Fr, Fv, Fq, T, D, O, C } = P, G = 'grenze-gotisch';
+    const ombre = K.hachures('hac', nb ? '#999999' : '#1f2d3a', { pas: 9, e: 1.5 });
+    // Un nombre à la Stevin, à partir de x : chaque chiffre, puis son rond.
+    const stevin = (x, y, R, z = 50) => { let X = x; return R.map(([n, r]) => { const w = n.length * z * .5, a = X + w / 2, b = X + w + z * .46; X = b + z * .52; return K.t(a, y + 2, n, z, { w: 700 }) + K.ro(b, y, z * .4, nb ? '#fff' : '#fffdf6', K.o(3)) + K.t(b, y + 1, r, Math.max(28, z * .58), { w: 700 }); }).join(''); };
+    let s = K.fond(nb ? '#fff' : K.degrade('ciel', [[0, '#b9d3dc'], [.35, '#f3e8cf']]));
+    s += C([[90, 150, 260], [560, 56, 300], [820, 190, 260]].map(([x, y, w]) => K.p(`M${x} ${y}q${w * .1} -26 ${w * .3} -16q${w * .16} -26 ${w * .36} -4q${w * .26} -10 ${w * .34} 20Z`, '#ffffff', 'stroke="none" opacity=".55"')).join(''));
+    // ── Les pignons à redans, et le beffroi. ──
+    const pignon = (x, w, y, f, n = 4) => { const h = 26, L = []; for (let i = 0; i < n; i++) L.push([x + i * w / (2 * n + 1), y + (n - i) * h], [x + i * w / (2 * n + 1), y + (n - i - 1) * h]); const R = L.map(([a, b]) => [2 * x + w - a, b]).reverse(), d = 'M' + [[x, 640], ...L, ...R, [x + w, 640]].map(q => n1(q[0]) + ' ' + n1(q[1])).join('L') + 'Z'; return F(d, f) + K.p(`M${x + w * .62} ${y + n * h}H${x + w}V640H${x + w * .62}Z`, ombre, 'stroke="none" opacity=".35"') + suite(4, r => suite(2, k => { const a = x + w * (k ? .6 : .2), b = y + n * h + 14 + r * 74; return F(`M${n1(a)} ${b + 44}V${b + 10}Q${n1(a + w * .1)} ${b - 4} ${n1(a + w * .2)} ${b + 10}V${b + 44}Z`, '#fbf3df', '#ffffff', 2.8) + D(`M${n1(a + w * .1)} ${b + 3}V${b + 44}M${n1(a)} ${b + 24}H${n1(a + w * .2)}`, 2); }).join('')).join(''); };
+    s += F('M604 640V232H616V208H632V170H640V148H652L660 128L668 148H680V170H688V208H704V232H716V640Z', '#d9a86a') + Fr(660, 252, 24, '#fbf3df', '#ffffff', 3) + D('M660 252V238M660 252L669 258', 3);
+    s += pignon(-34, 128, 180, c('brique')) + pignon(94, 120, 150, c('ocre')) + pignon(214, 132, 186, c('olive'), 3) + pignon(346, 126, 152, c('brique')) + pignon(472, 126, 184, c('ocre'), 3) + pignon(716, 120, 210, c('brique')) + pignon(836, 116, 176, c('ocre')) + pignon(952, 130, 214, c('olive'), 3);
+    // ── Le canal. ──
+    s += Fq(-40, 636, 1130, 620, '#7fb0b0', 0) + C(suite(26, i => K.p(`M${(i * 173) % 1040 - 20} ${660 + i * 22}q22 -9 44 0t44 0`, 'none', K.o(3.6, 'opacity=".55"', '#d8ece7'))).join('')) + (nb ? suite(5, i => K.p(`M${[8, 990, 6, 1000, 986][i]} ${700 + i * 110}q14 -8 28 0t28 0`, 'none', K.o(2.4, '', '#999'))).join('') : '');
+    // ── Le cygne bibliothécaire. ──
+    s += K.g(858, 664, cygne(K, P, ombre), 1);
+    // ── La page d'explication : la consigne, l'exemple. ──
+    s += O('M58 208H718V636H58Z', '#1f2d3a', 'opacity=".25"') + K.p('M50 196H710L706 310L712 440L707 626L560 622L380 628L200 622L52 627L55 490L48 330Z', nb ? '#fff' : c('creme'), K.o(4));
+    s += K.consigne(74, 204, 618, 236, { z: 32, w: 600, lh: 1.17, v: 'center' });
+    // Deux exemples : dans le second il manque un rond, et l'on voit d'où vient le 0. À droite, ce que disent les ronds.
+    s += K.p('M72 446H690', 'none', K.o(2.6, 'stroke-dasharray="3 9"')) + [[[['5', 0], ['2', 1], ['6', 2]], 494], [[['8', 0], ['3', 2]], 572]].map(([R, y]) => stevin(76, y, R, 50) + K.t(318, y + 1, '=', 46, { w: 700 }) + K.t(350, y + 2, ecrit(valeur(['', R])), 52, { w: 700, a: 'start' })).join('');
+    s += K.li(474, 464, 474, 610, 2.6, 'stroke-dasharray="3 9"') + ['unités', 'dixièmes', 'centièmes', 'millièmes'].map((t, r) => K.ro(508, 478 + r * 39, 17, nb ? '#fff' : '#fffdf6', K.o(2.6)) + K.t(508, 479 + r * 39, r, 28, { w: 700 }) + K.t(534, 478 + r * 39, t, 31, { w: 600, a: 'start', i: true })).join('');
+    // ── La barque, ses deux piles de livres. ──
+    const bx = [66, 535], by = (r) => 668 + r * 84, TON = ['brique', 'bleu', 'ocre', 'olive', 'brique', 'ocre', 'olive', 'brique', 'bleu', 'ocre'];
+    s += O('M20 1200Q520 1250 1030 1200L1010 1226Q520 1262 40 1226Z', '#4f8584', 'opacity=".6"');
+    s += LIVRES.map((l, i) => { const x = bx[Math.floor(i / 5)] + [0, 6, 2, 5, 0][i % 5], y = by(i % 5), w = 446 - 6, f = c(TON[i]), v = valeur(l), ok = range().includes(l); return Fq(x, y, w, 78, TON[i] && f, 9) + (nb ? '' : K.r(x + 4, y + 58, w - 8, 16, ombre, 5, 'stroke="none" opacity=".4"')) + D(`M${x + 13} ${y + 3}V${y + 75}M${x + w - 13} ${y + 3}V${y + 75}`, 3) + K.r(x + 22, y + 9, 222, 60, nb ? '#fff' : '#fbf3df', 6, K.o(3)) + stevin(x + 32, y + 39, l[1], 47) + K.r(x + 252, y + 9, 118, 60, '#ffffff', 4, K.o(3, 'stroke-dasharray="9 7"')) + K.corr(K.t(x + 311, y + 41, ecrit(v), 42, { w: 700, f: K.ROUGE })) + K.ro(x + 400, y + 39, 25, nb ? '#fff' : '#fffdf6', K.o(3.4)) + K.t(x + 400, y + 41, l[0], 38, { w: 700 }) + (ok ? '' : K.corr(K.p(`M${x + 378} ${y + 60}L${x + 422} ${y + 18}`, 'none', K.o(8, '', K.ROUGE)))); }).join('');
+    s += F('M-6 1086C60 1092 130 1094 200 1094H850C930 1094 1000 1090 1060 1078C1048 1150 1006 1204 930 1216H130C58 1206 10 1160 -6 1086Z', '#8a4a33') + D('M10 1126C140 1140 900 1140 1040 1122M34 1168C160 1178 880 1178 1014 1164', 3) + (nb ? '' : K.p('M34 1168C160 1178 880 1178 1014 1164C990 1196 960 1210 930 1216H130C90 1210 56 1194 34 1168Z', ombre, 'stroke="none" opacity=".5"'));
+    // ── Le quai, et l'étagère. ──
+    s += Fq(-40, 1240, 1130, 420, '#d8c7a4', 0) + C(suite(4, r => suite(9, k => K.r(-60 + k * 134 + (r % 2) * 67, 1244 + r * 64, 130, 60, ['#e2d3b3', '#d3c19b', '#dccba8'][(r + k) % 3], 6, RIEN)).join('')).join(''));
+    s += K.r(66, 1254, 250, 48, nb ? '#fff' : c('creme'), 8, K.o(3)) + K.t(191, 1279, 'le plus petit', 32, { w: 700 }) + K.r(734, 1254, 250, 48, nb ? '#fff' : c('creme'), 8, K.o(3)) + K.t(859, 1279, 'le plus grand', 32, { w: 700 }) + K.p('M336 1279H706M684 1263L710 1279L684 1295', 'none', K.o(5));
+    s += Fq(52, 1316, 946, 134, '#a9683f', 10) + K.p('M66 1330H984V1430H66Z', nb ? '#fff' : '#5b3220', K.o(3)) + Fq(38, 1440, 974, 22, '#a9683f', 5);
+    // ── Le titre, le sceau du numéro, la difficulté : trois petites maisons. ──
+    s += K.t(70, 100, 'Le bibliothécaire de Stevin', 76, { F: G, w: 800, a: 'start', f: E, halo: nb ? '#fff' : '#eef3ea', he: 12 });
+    s += K.points(481, 1160, { pas: 44, signe: (x, y, p) => K.p(`M${x - 15} ${y + 18}V${y - 6}H${x - 9}V${y - 13}H${x - 4}V${y - 20}H${x + 4}V${y - 13}H${x + 9}V${y - 6}H${x + 15}V${y + 18}Z`, p ? nb ? '#111' : '#e6b95c' : nb ? '#fff' : '#8a4a33', K.o(3, '', nb ? '#111' : '#fbf3df')) });
+    s += K.p(`${suite(14, i => { const a = i * Math.PI / 7, r = i % 2 ? 40 : 45; return `${i ? 'L' : 'M'}${n1(934 + r * Math.cos(a))} ${n1(86 + r * Math.sin(a))}`; }).join('')}Z`, nb ? '#fff' : c('brique'), K.o(3.6)) + K.ro(934, 86, 31, 'none', K.o(2.4, '', nb ? '#111' : '#fbe0cf')) + K.t(934, 89, K.n, 44, { w: 700, f: nb ? '#111' : '#ffffff' });
+    return s + K.cases(1336, { cote: 88, jeu: 24, z: 72, dessin: (x, y, k) => K.r(x, y, k, k, '#ffffff', 5, K.o(4)) }) + K.pied({ z: 21, w: 600 }); },
+  etapes: ['Comme pour 8,03, s’il manque un rond, on écrit 0 à ce rang. Pile de gauche : 3,4 ; 3,014 ; 34,7 ; 3,104 ; 3,47. Pile de droite : 3,007 ; 3,14 ; 3,07 ; 0,347 ; 3,407.', '34,7 est trop grand, 0,347 trop petit : A et S restent sur la barque.', 'On range : 3,007 ; 3,014 ; 3,07 ; 3,104 ; 3,14 ; 3,4 ; 3,407 ; 3,47. On lit DENTELLE : à Bruges, elle est célèbre, et le cygne en porte autour du cou.'] };
+/** Un cygne en pourpoint noir et grande fraise, comme sur un portrait flamand ; (0, 0) : le bas du buste. */
+function cygne(K, P, h) { const { F, Fr, Fv, D, T, C, oeil } = P, nb = K.nb, E = K.encre, N = nb ? '#d2d2d2' : '#26303c';
+  let s = F('M-108 4C-116 -110 -84 -176 -30 -186H46C98 -176 122 -110 112 4Z', '#26303c', '#d2d2d2') + D('M6 -176V0', 3, '#fbf3df', '#111111') + suite(5, i => Fr(18, -150 + i * 32, 5, '#e6b95c', '#ffffff', 2.4)).join('');
+  // Les ailes en guise de bras : l'une tient la plume, l'autre un petit livre.
+  s += F('M-82 -52C-78 -100 -62 -142 -22 -170C-6 -140 -20 -96 -70 -58Z', '#ffffff') + D('M-96 -30L-30 -154', 3) + F('M-104 -96C-136 -84 -150 -50 -128 -26C-104 -14 -64 -26 -44 -48C-60 -56 -84 -84 -104 -96Z', '#ffffff') + D('M-126 -48Q-104 -44 -84 -58M-116 -32Q-92 -30 -68 -44', 2.6);
+  s += F('M106 -92C134 -82 142 -48 120 -26C98 -14 66 -26 46 -46C62 -56 90 -80 106 -92Z', '#ffffff') + D('M118 -50Q98 -44 80 -56', 2.6) + K.g(66, -40, F('M-40 -26L30 -32L36 18L-34 24Z', '#b9553c') + D('M-30 -26L-24 23', 3), 1, 0);
+  // La fraise : deux rangs de plis en huit.
+  s += K.p('M-92 -196C-96 -230 100 -232 100 -196C100 -158 -92 -156 -92 -196Z', '#ffffff', K.o(4)) + suite(13, i => { const a = Math.PI * (i + .5) / 13, x = 4 - 88 * Math.cos(a), y = -194 + 24 * Math.sin(a); return K.ov(x, y, 9, 12, '#ffffff', K.o(2.8)); }).join('') + suite(9, i => { const a = Math.PI * (i + .5) / 9, x = 4 - 66 * Math.cos(a), y = -206 + 14 * Math.sin(a); return K.ov(x, y, 9, 8, '#ffffff', K.o(2.4)); }).join('');
+  // Le cou, la tête tournée vers les livres, le bec orange à base noire, les besicles.
+  s += F('M-30 -208C-34 -262 -18 -290 -24 -322C-34 -366 18 -394 50 -362C78 -330 50 -286 40 -254C36 -238 36 -222 38 -208Q4 -194 -30 -208Z', '#ffffff') + F('M-14 -352C-40 -350 -74 -330 -86 -308C-70 -300 -34 -306 -16 -318Z', '#ee8f3a', '#ffffff') + F('M-10 -356C-28 -358 -34 -340 -24 -330C-28 -322 -22 -314 -14 -314Z', '#26303c', '#555555', 3) + D('M-80 -309Q-50 -322 -26 -326', 2.8);
+  s += oeil(12, -346, 11, -.6, .3) + K.ro(12, -346, 19, 'none', K.o(3.6)) + D('M30 -350L56 -354', 3.4);
+  // Le chapeau haut, sa plume.
+  return s + F('M-40 -372C-10 -396 60 -396 84 -362C50 -374 0 -372 -40 -372Z', '#26303c', '#d2d2d2') + F('M-6 -380C-6 -420 0 -432 22 -434C46 -434 54 -414 56 -378Q24 -388 -6 -380Z', '#26303c', '#d2d2d2') + D('M-5 -386Q24 -394 56 -385', 6, '#b9553c', '#777777'); }

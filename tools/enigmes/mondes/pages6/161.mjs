@@ -1,0 +1,50 @@
+// PLIE ET REGARDE — cinq papillons à qui il manque l'aile droite. À gauche, l'aile gauche et le pli en pointillés ; à droite, trois ailes : une seule est le vrai reflet.
+// Les pièges : l'aile glissée (elle garde sa pointe du même côté), l'aile qui a fait un demi-tour, l'aile bien pliée dont les taches ont glissé.
+// Unicité : verifier() prend les points dessinés de chaque aile (contour, taches et leur forme), les plie le long du pointillé, et compare avec les trois ailes proposées : une seule doit tomber juste, point par point.
+import { RIEN, boucle, crayon, memes, pastille, pli, signes } from '../outils-6-17.mjs';
+// L'aile GAUCHE, attachée au corps en (0, 0). Taches : [x, y, forme, rayon]. S : de combien les taches glissent sur l'aile piégée, sans jamais en sortir.
+const AILES = [
+  { f: 'corail', d: [[0, -6], [-34, -48], [-84, -72], [-128, -62], [-138, -26], [-108, 0], [-122, 30], [-100, 62], [-62, 68], [-24, 34]], S: 150, t: [[-108, -27, 'rond', 15], [-51, 36, 'anneau', 12], [-89, 39, 'losange', 14], [-45, -27, 'barre', 13]] },
+  { f: 'laiton', d: [[0, -4], [-28, -52], [-70, -66], [-140, -74], [-122, -30], [-96, -6], [-92, 22], [-104, 54], [-78, 74], [-50, 50], [-18, 28]], S: 140, t: [[-41, -34, 'anneau', 13], [-98, -39, 'losange', 15], [-70, -3, 'barre', 12], [-75, 36, 'rond', 14]] },
+  { f: 'menthe', d: [[0, -8], [-40, -40], [-76, -74], [-116, -72], [-140, -40], [-124, -4], [-136, 26], [-112, 48], [-80, 40], [-52, 66], [-22, 40]], S: 140, t: [[-102, -15, 'anneau', 13], [-106, 21, 'losange', 14], [-56, -28, 'barre', 14], [-29, 17, 'rond', 12]] },
+  { f: 'mauve', d: [[0, -6], [-20, -56], [-62, -76], [-104, -64], [-142, -30], [-118, -8], [-90, 4], [-110, 36], [-128, 66], [-88, 72], [-44, 48]], S: 140, t: [[-26, -31, 'rond', 12], [-115, -30, 'anneau', 12], [-83, -45, 'barre', 13], [-79, 28, 'losange', 15]] },
+  { f: 'corail', d: [[0, -8], [-32, -62], [-72, -60], [-108, -76], [-140, -52], [-130, -20], [-114, 2], [-126, 28], [-100, 60], [-66, 52], [-34, 72], [-12, 36]], S: 140, t: [[-40, 34, 'barre', 14], [-29, -28, 'rond', 12], [-72, -32, 'losange', 14], [-109, -28, 'anneau', 14]] }];
+// Ce qu'on fait de l'aile gauche. L est sa largeur : une aile glissée se pose à côté du pointillé, comme les autres.
+const AILE = .93, L = 140, FAIT = { plie: ([x, y, ...r]) => [-x, y, ...r], glisse: ([x, y, ...r]) => [x + L, y, ...r], tourne: ([x, y, ...r]) => [-x, -y, ...r] };
+const LIGNES = [[['glisse', 'F'], ['plie', 'C'], ['tourne', 'D']], [['taches', 'U'], ['tourne', 'O'], ['plie', 'A']], [['plie', 'D'], ['glisse', 'L'], ['taches', 'E']], [['tourne', 'S'], ['taches', 'F'], ['plie', 'R']], [['taches', 'U'], ['plie', 'E'], ['glisse', 'I']]];
+/** Le dessin d'une proposition : contour, taches. « taches » : le contour est bien plié, les taches ont seulement glissé. */
+const pose = (A, q) => ({ d: A.d.map(FAIT[q === 'taches' ? 'plie' : q]), t: A.t.map(q === 'taches' ? ([x, y, ...r]) => [x + A.S, y, ...r] : FAIT[q]) });
+export default { nom: 'Plie et regarde', reponse: 'CADRE', dur: 1, maths: ['reconnaître le symétrique d’une figure'], mecanisme: 'une aile et trois faux jumeaux', monde: 'un salon bleu canard où des papillons à monocle rangent leurs vitrines', source: '6e, chapitre 17',
+  police: 'fraunces', polices: ['elsie-swash-caps'], C: { encre: '#1b2530', canard: '#11535c', creme: '#fdf3dc', laiton: '#e0a93f', corail: '#ef7159', menthe: '#7cc0a3', mauve: '#b58ac0', corr: '#d0125a' }, NB: { canard: '#ffffff', creme: '#ffffff', laiton: '#ffffff', corail: '#ffffff', menthe: '#ffffff', mauve: '#ffffff' },
+  consigne: 'Plie dans ta tête, le long des pointillés. Quelle aile est le vrai reflet de la première ? Écris sa lettre.', pouce: 'La pointe collée au pli reste collée au pli. Et la tache tout en haut, où va-t-elle ?',
+  verifier: () => LIGNES.map((l, i) => { const A = AILES[i], V = [...A.d, ...A.t].map(p => [...pli(p, [0, -9], [0, 9]), ...p.slice(2)]), R = l.filter(([q]) => { const B = pose(A, q); return memes(V, [...B.d, ...B.t]); }); if (R.length !== 1) throw new Error(`ligne ${i + 1} : ${R.length} vrais reflets`); return R[0][1]; }).join(''),
+  marque: (K, i) => K.ro(0, 0, 25, K.nb ? '#fff' : '#f0c266', K.o(3.6)) + K.t(0, 1, i + 1, 38, { w: 700 }),
+  feuille(K) { const nb = K.nb, c = K.c, E = K.encre, P = crayon(K, 4), T = 'elsie-swash-caps';
+    // Le papier peint : des losanges à fleurs de lis, bleu canard ; une cimaise de laiton en bas.
+    let s = K.fond(c('canard')) + (nb ? '' : K.fond(K.motif('damas', 84, 120, `<path d="M42 6C58 30 58 44 42 60C26 44 26 30 42 6ZM42 60C54 74 70 70 72 56C80 78 58 92 42 84C26 92 4 78 12 56C14 70 30 74 42 60ZM42 84V112" fill="none" stroke="#1d6a74" stroke-width="5" stroke-linecap="round"/>`)) + K.grain(.12, '#041d22'));
+    // Le collectionneur : un grand papillon en haut-de-forme, sa loupe et son monocle, posé au coin de la page.
+    s += collectionneur(K, P);
+    s += K.t(66, 112, 'Plie et regarde', 88, { F: T, w: 900, a: 'start', f: nb ? '#fff' : c('laiton'), halo: nb ? '#111' : '#0a333a', he: nb ? 9 : 12 });
+    s += K.consigne(66, 178, 630, 210, { z: 42, w: 600, lh: 1.18, v: 'center', f: nb ? E : c('creme') });
+    // Les cinq vitrines.
+    LIGNES.forEach((l, i) => { const A = AILES[i], y = 478 + i * 181, f = c(A.f), X = 276;
+      s += K.r(60, y - 86, 930, 172, nb ? '#fff' : c('laiton'), 16, K.o(4)) + K.r(72, y - 75, 906, 150, nb ? '#fff' : c('creme'), 8, K.o(3)) + (nb ? K.p(`M326 ${y - 75}V${y + 75}`, 'none', K.o(3)) : K.p(`M72 ${y - 67}Q72 ${y - 75} 80 ${y - 75}H326V${y + 75}H80Q72 ${y + 75} 72 ${y + 67}Z`, '#cfe3d8', K.o(3)));
+      s += K.ro(94, y - 50, 25, nb ? '#fff' : '#f0c266', K.o(3.6)) + K.t(94, y - 49, i + 1, 38, { w: 700 });
+      s += K.p(`M${X} ${y - 72}V${y + 72}`, 'none', `stroke="${E}" stroke-width="4" stroke-dasharray="11 9"`) + K.g(X - 6, y, aile(K, P, A, f), AILE) + corps(K, X, y);
+      l.forEach(([q, m], j) => { const x = 344 + j * 213, B = pose(A, q); s += K.g(x, y, aile(K, P, B, f), AILE) + pastille(K, x + 175, y + 42, m, 26, 41); if (q === 'plie') s += K.corr(K.ro(x + 175, y + 42, 32, 'none', K.o(8, '', K.ROUGE)) + K.p(`M${x} ${y - 70}V${y + 70}`, 'none', `stroke="${K.ROUGE}" stroke-width="5" stroke-dasharray="11 9"`)); });
+    });
+    s += nb ? '' : K.r(-40, 1504, 1130, 120, '#0b3a41', 0, RIEN);
+    // Le numéro sur sa plaque ; trois petits papillons pour la difficulté.
+    s += K.ov(122, 1440, 58, 40, nb ? '#fff' : '#f0c266', K.o(4)) + K.ov(122, 1440, 49, 31, 'none', K.o(2)) + K.t(122, 1441, K.n, 42, { F: T, w: 900 });
+    s += signes(K, 890, 1440, 42, p => K.p('M0 0C-6 -20 -20 -20 -17 -4C-16 2 -8 3 0 0C-10 4 -14 16 -6 17C-1 17 0 8 0 0C6 -20 20 -20 17 -4C16 2 8 3 0 0C10 4 14 16 6 17C1 17 0 8 0 0Z', p ? nb ? '#111' : c('corail') : nb ? '#fff' : '#0b3a41', K.o(3.4, '', nb ? E : '#fdf3dc')));
+    return s + K.cases(1390, { cote: 100, jeu: 34, z: 74, marque: 34, dessin: (x, y, k) => K.r(x - 8, y - 8, k + 16, k + 16, c('laiton'), 14, K.o(4)) + K.r(x, y, k, k, '#ffffff', 8, K.o(3.4)) }) + K.pied({ f: nb ? E : '#fdf3dc', z: 20, w: 600 }); },
+  etapes: ['Plier, ce n’est pas glisser : la pointe attachée au corps reste contre le pli, et ce qui est loin du pli reste loin, à la même hauteur.', 'On contrôle ensuite les taches une à une. Dans les vitrines 2, 3, 4 et 5, une aile a le bon contour, mais ses taches ont glissé.', 'Les cinq ailes sont retrouvées. Il ne manque plus qu’un joli CADRE.'] };
+/** Une aile : son contour cerné, un liseré, ses taches. */
+function aile(K, P, A, f) { const nb = K.nb, d = boucle(A.d); let s = K.p(d, nb ? '#fff' : f, K.o(5)); s += A.t.map(([x, y, q, r]) => q === 'rond' ? K.ro(x, y, r, K.encre, RIEN) : q === 'anneau' ? K.ro(x, y, r, '#fff', K.o(6)) : q === 'losange' ? K.p(`M${x} ${y - r}L${x + r * .8} ${y}L${x} ${y + r}L${x - r * .8} ${y}Z`, '#fff', K.o(4)) : K.p(`M${x} ${y - r}V${y + r}`, 'none', K.o(9))).join(''); return s; }
+function corps(K, x, y) { return K.p(`M${x} ${y - 40}C${x - 4} ${y - 58} ${x - 12} ${y - 62} ${x - 20} ${y - 60}M${x} ${y - 40}C${x + 4} ${y - 58} ${x + 12} ${y - 62} ${x + 20} ${y - 60}`, 'none', K.o(4)) + K.ov(x, y + 8, 7, 38, K.nb ? '#fff' : '#3d4a58', K.o(4)) + K.ro(x, y - 34, 10, K.nb ? '#fff' : '#3d4a58', K.o(4)); }
+/** Le vieux collectionneur, de face, ses ailes ouvertes ; il est lui-même parfaitement symétrique, sauf sa loupe. */
+function collectionneur(K, P) { const nb = K.nb, c = K.c, x = 858, y = 232, E = K.encre, deux = (s) => s + `<g transform="scale(-1 1)">${s}</g>`;
+  const ailes = deux(K.p(boucle([[-14, 6], [-50, -78], [-124, -122], [-168, -84], [-158, -20], [-120, 10], [-142, 52], [-112, 104], [-64, 98], [-22, 60]]), nb ? '#fff' : c('corail'), K.o(6)) + K.p(boucle([[-30, 0], [-58, -56], [-112, -88], [-138, -62], [-128, -20], [-88, 0]]), nb ? '#fff' : '#fbc15b', K.o(3)) + K.ro(-104, -48, 17, nb ? '#fff' : '#fdf3dc', K.o(4)) + K.ro(-104, -48, 7, E, RIEN) + K.p(boucle([[-34, 38], [-104, 30], [-116, 62], [-92, 84], [-54, 78]]), nb ? '#fff' : '#fbc15b', K.o(3)) + K.ro(-86, 58, 9, E, RIEN));
+  const buste = P.F('M-30 112C-34 66 -22 44 0 44C22 44 34 66 30 112Z', '#5b2f56') + P.F('M-11 46L0 74L11 46Z', '#fdf3dc', '#fff', 3) + P.F('M-9 58C-18 68 -14 88 -6 100L0 74L6 100C14 88 18 68 9 58Z', '#e0a93f', '#fff', 3.4) + [92].map(v => K.ro(0, v + 14, 3, E, RIEN)).join('');
+  const tete = K.p('M-16 -58C-22 -84 -40 -96 -58 -88C-66 -84 -62 -72 -54 -76M16 -58C22 -84 40 -96 58 -88C66 -84 62 -72 54 -76', 'none', K.o(5)) + P.Fr(0, 6, 42, '#a9d8ea', '#fff', 5) + K.ro(-15, 0, 9, '#fff', K.o(3)) + K.ro(16, 0, 15, nb ? '#fff' : '#e7f4ef', K.o(5, '', nb ? E : '#e0a93f')) + K.ro(-13, 2, 5, E, RIEN) + K.ro(15, 2, 5, E, RIEN) + K.p('M30 8C40 22 36 44 26 58', 'none', K.o(3, '', nb ? E : '#e0a93f')) + P.F('M0 20C-8 12 -24 14 -30 26C-22 30 -8 30 0 24C8 30 22 30 30 26C24 14 8 12 0 20Z', '#4a2350', '#555', 3.4) + P.F('M-26 -40L-30 -104Q0 -114 30 -104L26 -40Z', '#7a3f74', '#ddd') + P.F('M-28 -58L-27 -44H27L28 -58Z', '#ef7159', '#fff', 3) + P.F('M-48 -40Q0 -28 48 -40Q50 -30 40 -28Q0 -16 -40 -28Q-50 -30 -48 -40Z', '#7a3f74', '#ddd');
+  return K.g(x, y, ailes + buste + tete, .92); }

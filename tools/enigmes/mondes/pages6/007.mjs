@@ -1,0 +1,59 @@
+// LE TOUR DU CIEL — sept escales sur une carte, douze lignes : on part de l'agence, on va à la planète la plus proche, puis à la suivante, jusqu'à la plus lointaine. Chaque ligne suivie donne sa lettre.
+// Les distances sont écrites en milliers, en millions, en milliards ou en chiffres. Les pièges : 80 000 milliers a l'air énorme (c'est 80 millions), 3 milliards a l'air petit ; 1 100 000 000 dépasse 1 milliard.
+// Unicité : verifier() relit les distances écrites, les range, et exige une ligne tracée entre deux escales qui se suivent. Les dix-huit trajets possibles depuis l'agence ont été essayés au dictionnaire : un seul écrit un mot.
+import { RIEN, crayon, doux, enChiffres, etoile, lu, oval, semis, suite, tranches } from '../outils-6-01.mjs';
+// Une escale : x, y, la largeur de son étiquette, son nom, sa distance écrite.
+const E6 = { c: [165, 796, 190, 'l’agence', 'départ'], f: [280, 1092, 300, 'Zoupla', '80 000 milliers'], d: [506, 796, 270, 'Patatras', '900 millions'], a: [262, 500, 260, 'Bidule', '1 milliard'], b: [770, 500, 300, 'Flonflon', '1 100 000 000'], e: [838, 796, 292, 'Saperli', '2 500 millions'], g: [748, 1092, 260, 'Boum', '3 milliards'] };
+// Une ligne : ses deux bouts, sa lettre, la place de la lettre entre les deux.
+const LIGNES = [['cf', 'E', .67], ['fd', 'S', .31], ['da', 'C', .31], ['ab', 'A', .48], ['be', 'L', .67], ['eg', 'E', .67], ['cd', 'T', .44], ['ca', 'R', .33], ['bd', 'O', .7], ['de', 'I', .5], ['fg', 'N', .52], ['dg', 'U', .7]];
+const UNITE = { milliers: 1e3, millions: 1e6, milliard: 1e9, milliards: 1e9 }, km = (t) => { const m = t.match(/^([\d ]+?)(?: (milli\w+))?$/); return lu(m[1]) * (UNITE[m[2]] || 1); };
+const trajet = () => { const L = Object.entries(E6).filter(([k]) => k !== 'c').map(([k, v]) => [k, km(v[4])]).sort((p, q) => p[1] - q[1]); if (new Set(L.map(p => p[1])).size !== 6) throw new Error('deux distances égales'); return ['c', ...L.map(p => p[0])]; };
+const ligne = (x, y) => { const L = LIGNES.filter(([q]) => q === x + y || q === y + x); if (L.length !== 1) throw new Error(`pas de ligne ${x}${y}`); return L[0]; };
+export default { nom: 'Le tour du ciel', reponse: 'ESCALE', dur: 2, maths: ['comparer de très grands nombres : millions, milliards'], mecanisme: 'suivre une carte, du plus proche au plus loin', monde: 'la carte du ciel d’une agence de voyages, une comète en vacances', source: '6e, chapitre 1',
+  police: 'nunito', polices: ['righteous'], C: { encre: '#1a2150', nuit: '#232c6b', carte: '#e6edff', orange: '#ff8f45', corail: '#f2665f', turq: '#35b8a8', citron: '#ffd84d', lilas: '#a98fe6', corr: '#d3145a' }, NB: { nuit: '#ffffff', carte: '#ffffff', orange: '#ffffff', corail: '#ffffff', turq: '#ffffff', citron: '#ffffff', lilas: '#ffffff' },
+  consigne: 'Pars de l’agence. Visite les six planètes, de la plus proche à la plus lointaine. Écris les lettres du trajet.', pouce: 'Mets partout les zéros. Mille milliers, c’est un million. Et mille millions ?',
+  verifier: () => { const T = trajet(); return T.slice(1).map((k, i) => ligne(T[i], k)[1]).join(''); },
+  marque: (K, i) => K.t(0, 0, i + 1, 36, { w: 800, f: K.nb ? '#111' : '#ffffff' }),
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, { A, F, Fr, Fv, Fq, T, D, C } = crayon(K, 4), n1 = K.n1;
+    // Le ciel de nuit, ses étoiles ; la carte dépliée par-dessus, quatre volets.
+    let s = K.fond(nb ? '#fff' : c('nuit')) + semis(60, -10, -10, 1070, 420, 46, 8, [[330, 100, 330], [330, 270, 330]]).map(([x, y, q]) => K.p(etoile(x, y, 4 + q * 8, 4, .3), nb ? '#fff' : ['#ffd84d', '#ffffff', '#a98fe6'][Math.floor(q * 3)], nb ? K.o(2, '', '#999999') : RIEN)).join('') + C(semis(26, -10, 1320, 1070, 250, 60, 3).map(([x, y, q]) => K.p(etoile(x, y, 4 + q * 6, 4, .3), '#a98fe6', 'stroke="none" opacity=".6"')).join(''));
+    const V = [[34, 402], [281, 420], [525, 402], [769, 420], [1016, 402]], H = 906;
+    s += C(K.p(`M${V.map(([x, y]) => `${x + 8} ${y + 12}`).join('L')}${[...V].reverse().map(([x, y]) => `L${x + 8} ${y + H + 12}`).join('')}Z`, '#141a45', 'stroke="none" opacity=".6"'));
+    s += [0, 1, 2, 3].map(i => { const [a, b] = [V[i], V[i + 1]]; return K.p(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}V${b[1] + H}L${a[0]} ${a[1] + H}Z`, nb ? '#fff' : i % 2 ? '#d9e3fd' : c('carte'), RIEN); }).join('') + [1, 2, 3].map(i => K.li(V[i][0], V[i][1], V[i][0], V[i][1] + H, 2.4).replace(/stroke="#[^"]*"/, `stroke="${nb ? '#e2e2e2' : '#c6d3f6'}"`)).join('') + K.p(`M${V.map(p => p.join(' ')).join('L')}${[...V].reverse().map(([x, y]) => `L${x} ${y + H}`).join('')}Z`, 'none', K.o(3.6));
+    // Sur la carte, très pâles : des orbites et de petites étoiles.
+    s += C(K.dans('carte', `<path d="M36 420H1014V1306H36Z"/>`, [240, 420, 610, 800].map(r => K.ro(165, 800, r, 'none', K.o(2.6, 'stroke-dasharray="3 14"', '#a9b8e6'))).join('') + semis(26, 60, 430, 930, 860, 90, 4).map(([x, y, q]) => K.p(etoile(x, y, 6 + q * 5, 4, .3), '#b9c7ef', RIEN)).join('')));
+    // ── Le titre, la consigne, la comète. ──
+    s += K.t(66, 102, 'Le tour du ciel', 98, { F: 'righteous', a: 'start', f: nb ? '#111' : c('citron') });
+    s += K.consigne(68, 164, 610, 206, { z: 43, w: 700, lh: 1.14, v: 'center', f: nb ? '#111' : '#ffffff' });
+    s += comete(K, 838, 268);
+    // ── Les lignes, puis les escales, puis les lettres. ──
+    const T6 = trajet(), bon = (q) => T6.some((k, i) => i && (q === T6[i - 1] + k || q === k + T6[i - 1]));
+    s += LIGNES.map(([q]) => { const [P, Q] = [E6[q[0]], E6[q[1]]]; return K.li(P[0], P[1], Q[0], Q[1], 13).replace(/stroke="#[^"]*"/, `stroke="${nb ? '#cccccc' : '#ffffff'}"`) + K.li(P[0], P[1], Q[0], Q[1], 4.6, 'stroke-dasharray="14 11"') + (bon(q) ? K.corr(K.p(`M${P[0]} ${P[1]}L${Q[0]} ${Q[1]}`, 'none', K.o(10, '', nb ? '#555' : K.ROUGE))) : ''); }).join('');
+    s += Object.entries(E6).map(([k, [x, y, w, nom, d]]) => K.g(x, y, planete(K, k)) + K.r(x - w / 2, y + 66, w, 88, '#ffffff', 16, K.o(3.6)) + K.t(x, y + 90, nom, 36, { w: 700, f: nb ? '#111' : '#54609a' }) + (k === 'c' ? K.t(x, y + 131, d, 38, { w: 800 }) : etiquette(K, x, y + 131, d))).join('');
+    s += LIGNES.map(([q, l, t]) => { const [P, Q] = [E6[q[0]], E6[q[1]]], x = P[0] + t * (Q[0] - P[0]), y = P[1] + t * (Q[1] - P[1]); return K.ro(x, y, 30, nb ? '#fff' : '#fff3b8', K.o(4, '', bon(q) && K.sol ? (nb ? '#555' : K.ROUGE) : E)) + K.t(x, y + 2, l, 44, { w: 900 }); }).join('');
+    s += Fq(218, 1258, 614, 44, nb ? '#fff' : c('nuit'), 10, '#ffffff', 3) + K.t(525, 1281, 'distances depuis l’agence, en km', 36, { w: 700, f: nb ? '#111' : '#ffffff' });
+    // ── En bas : le numéro, la difficulté, les cases. ──
+    s += Fr(112, 1430, 45, c('orange')) + K.p('M52 1448C80 1470 150 1450 176 1408C190 1392 170 1392 154 1402', 'none', K.o(6, '', nb ? '#111' : '#ffd84d')) + K.t(112, 1432, K.n, 54, { F: 'righteous', f: nb ? '#111' : '#1a2150' });
+    s += K.points(900, 1432, { pas: 38, signe: (x, y, p) => K.p(etoile(x, y, 19, 5, .48), p ? (nb ? '#111' : c('citron')) : nb ? '#fff' : c('nuit'), K.o(3.4, '', nb ? '#111' : c('citron'))) });
+    s += C(K.grain(.07, '#1a2150'));
+    return s + K.cases(1384, { cote: 102, jeu: 14, x: 533, z: 80, marque: 25, dessin: (x, y, k) => K.r(x, y, k, k, '#fff', 14, K.o(5, '', nb ? '#111' : c('turq'))) }) + K.pied({ z: 20, w: 700, f: nb ? '#111' : '#ffffff' }); },
+  etapes: ['J’écris tout en millions. Zoupla : 80 000 milliers, c’est 80 millions. Patatras : 900. Bidule : 1 milliard, soit 1 000. Flonflon : 1 100. Saperli : 2 500. Boum : 3 milliards, soit 3 000.', 'Trajet : agence, Zoupla (E), Patatras (S), Bidule (C), Flonflon (A), Saperli (L), Boum (E). Tout le monde descend : ESCALE !'] };
+function etiquette(K, x, y, d) { const m = d.match(/^([\d ]+?)(?: (milli\w+))?$/); return K.t(x, y, m[1].split(' ').map((g, i) => i ? `<tspan dx="8">${g}</tspan>` : g).join('') + (m[2] ? `<tspan dx="11">${m[2]}</tspan>` : ''), 38, { w: 800 }); }
+/** Les six planètes et l'agence, de rayon 58. */
+function planete(K, k) { const nb = K.nb, E = K.encre, { F, Fr, Fv, Fq, D, C } = crayon(K, 4), rond = `<circle r="58"/>`, dans = (n, s) => K.dans('pl' + n, rond, s), boule = (f, s, n) => Fr(0, 0, 58, f) + dans(n, s) + C(K.p('M-40 -20A46 46 0 0 1 -8 -46', 'none', K.o(6, 'opacity=".7"', '#ffffff'))) + K.ro(0, 0, 58, 'none', K.o(4)), g = (h, q = '#ffffff') => nb ? q : h;
+  return { f: () => boule('#35b8a8', K.p('M-70 6Q-30 -14 0 4T70 -4V26Q30 40 0 24T-70 30Z', g('#a4e4d5', '#dddddd'), K.o(3)) + K.ro(22, -30, 9, g('#1d8f83'), K.o(3)) + K.ro(-16, 46, 7, g('#1d8f83'), K.o(3)), 'f'),
+    d: () => boule('#f2665f', [[-26, -14, 14], [18, 18, 18], [24, -28, 9], [-20, 30, 8], [-2, -40, 6]].map(([x, y, r]) => K.ro(x, y, r, g('#c9443f', '#dddddd'), K.o(3))).join(''), 'd'),
+    a: () => boule('#ffd84d', K.p('M-70 -30H70M-70 -8H70M-70 14H70M-70 36H70', 'none', K.o(11, '', g('#ff8f45', '#bbbbbb'))), 'a'),
+    b: () => K.p('M-52 -16C-104 4 -110 30 -78 32C-30 34 52 4 82 -22C104 -44 86 -52 46 -38', 'none', K.o(13)) + K.p('M-52 -16C-104 4 -110 30 -78 32C-30 34 52 4 82 -22C104 -44 86 -52 46 -38', 'none', K.o(6, '', g('#ffd84d'))) + boule('#a98fe6', K.p('M-70 -36Q0 -18 70 -40V-22Q0 -2 -70 -18Z', g('#c9b8f4', '#eeeeee'), K.o(3)), 'b') + K.p('M-66 32C-30 28 40 6 72 -14', 'none', K.o(13)) + K.p('M-70 32C-30 28 40 6 76 -16', 'none', K.o(6, '', g('#ffd84d'))),
+    e: () => boule('#4a8fe0', K.p('M-58 -20C-30 -40 -20 -10 -4 -24C8 -34 -10 -48 6 -60H-60ZM60 -30C30 -26 34 0 14 6C-4 12 12 34 30 30C44 26 50 40 64 20ZM-40 58C-50 34 -30 20 -18 30C-6 38 -14 60 -14 60Z', g('#8fd17a', '#dddddd'), K.o(3)), 'e'),
+    g: () => boule('#ff8f45', K.p('M-70 -30Q-20 -50 20 -36T70 -44V-70H-70Z', g('#ffc07f', '#eeeeee'), K.o(3)) + K.ro(-34, 40, 8, g('#e2702b', '#dddddd'), K.o(3)) + K.ro(38, 34, 6, g('#e2702b', '#dddddd'), K.o(3)) + K.p('M-34 6L-14 -6M34 6L14 -6', 'none', K.o(5)) + K.ro(-20, 10, 5, E, RIEN) + K.ro(20, 10, 5, E, RIEN) + K.p('M-14 34Q0 22 14 34', 'none', K.o(5)), 'g'),
+    c: () => Fv(0, 46, 78, 22, '#b9a3e8', '#dddddd') + Fq(-52, -28, 104, 74, '#ffffff', 4) + Fq(-14, 2, 28, 44, '#232c6b', 3, '#999999') + Fq(-44, 0, 22, 20, '#a9e0f2', 2) + Fq(22, 0, 22, 20, '#a9e0f2', 2) + suite(6, i => F(`M${-60 + i * 20} -46H${-40 + i * 20}V-24Q${-50 + i * 20} -12 ${-60 + i * 20} -24Z`, i % 2 ? '#ffffff' : '#f2665f', i % 2 ? '#ffffff' : '#cccccc', 3)).join('') + D('M-36 -46V-64', 4) + F(etoile(-36, -68, 14), '#ffd84d', '#ffffff', 3) }[k](); }
+/** La comète en vacances : lunettes noires, sourire, une valise d'une main, un cornet de l'autre… et sa grande queue. */
+function comete(K, x, y) { const nb = K.nb, E = K.encre, { F, Fr, Fq, D, C } = crayon(K, 4.4);
+  let s = [['M-10 -84C60 -130 90 -230 260 -300L300 -190C200 -170 130 -100 74 -20Z', '#ff8f45'], ['M20 -70C90 -110 130 -180 290 -230L300 -120C220 -110 150 -50 84 6Z', '#ffd84d'], ['M50 -46C110 -70 170 -120 300 -150V-50C220 -50 160 -10 80 40Z', '#f2665f']].map(([d, f]) => F(d, f, '#ffffff')).join('');
+  s += F('M-6 -90C50 -96 92 -52 92 0C92 52 50 88 0 88S-90 52 -90 0S-52 -86 -6 -90Z', '#fff3b8') + C(K.p('M92 0C92 52 50 88 0 88C-30 88 -56 76 -72 54C-10 74 60 50 66 -56C84 -40 92 -20 92 0Z', '#ffd98a', RIEN)) + K.p('M-6 -90C50 -96 92 -52 92 0C92 52 50 88 0 88S-90 52 -90 0S-52 -86 -6 -90Z', 'none', K.o(4.4));
+  // Les lunettes de soleil, le sourire, les joues.
+  s += F('M-74 -30H-8C-6 6 -20 18 -40 18S-76 6 -74 -30ZM6 -30H70C72 6 58 18 38 18S4 6 6 -30Z', E, '#222222') + D('M-10 -26H8M-82 -34L-74 -28M78 -38L70 -28', 6) + D('M-60 -20L-46 4M-44 -20L-34 -2M20 -20L34 4M36 -20L46 -2', 5, '#8fa0e8', '#ffffff') + D('M-30 40Q0 66 34 38', 5.4) + C(K.ro(-58, 34, 11, '#f2665f', 'stroke="none" opacity=".45"') + K.ro(62, 32, 11, '#f2665f', 'stroke="none" opacity=".45"'));
+  // La valise.
+  s += D('M-58 60C-80 72 -92 78 -100 92', 9) + K.g(-104, 74, D('M-18 22V8Q-18 2 -12 2H12Q18 2 18 8V22', 5) + Fq(-46, 20, 92, 40, '#35b8a8', 8) + D('M-26 20V60M26 20V60', 4) + Fr(0, 40, 9, '#ffd84d', '#ffffff', 3), 1, 8);
+  return K.g(x, y, s, .92); }

@@ -1,0 +1,69 @@
+// LE CHAMP DU PAYSAN — un champ de 18 m sur 12 m partagé en cinq parcelles ; trois aires et trois longueurs sont écrites, sept longueurs manquent. On les retrouve dans l'ordre : aire et côté donnent l'autre côté, un tout et une partie donnent l'autre partie.
+// Les pièges : diviser 30 par 6 sans voir que la vigne ne fait pas la largeur du blé ; oublier de retrancher (12 au lieu de 4, 11 au lieu de 5) ; lire une longueur sur la mauvaise parcelle.
+// Unicité : verifier() ne part que des nombres ÉCRITS et propage ; il exige que chaque longueur sorte dès que les précédentes sont connues, en nombre entier, et qu'elle soit celle du dessin, tracé à l'échelle.
+import { RIEN, casesEn, cote, crayon, distincts, enseigne, etoile, exige, seul, suite } from '../outils-6-12.mjs';
+// Parcelles [nom, x0, y0, x1, y1, aire écrite] ; longueurs écrites et cherchées : [axe, de, à, ordonnée ou abscisse où on la lit, décalage].
+const U = 40, X0 = 146, Y0 = 566, PARCELLES = [['blé', 0, 0, 6, 8, 48], ['vigne', 6, 0, 11, 6, 30], ['mare', 6, 6, 11, 8, null], ['terre', 0, 8, 11, 12, 44], ['verger', 11, 0, 18, 12, null]];
+const ECRITES = [['x', 0, 6, 0, -24], ['x', 0, 18, 0, -72], ['y', 0, 12, 18, 26]], CHERCHEES = [['y', 0, 8, 0, -28], ['y', 8, 12, 0, -28], ['x', 0, 11, 12, 30], ['x', 6, 11, 0, -24], ['y', 0, 6, 11, 30], ['y', 6, 8, 11, 30], ['x', 11, 18, 0, -24]];
+const FRISE = [...'TUIHRRECNOAS'].map((l, i) => [i + 1, l]);
+const resous = () => { const D = { x: new Map(), y: new Map() }, k2 = (a, b) => a + '|' + b, met = (ax, a, b, v) => { if (a > b) [a, b] = [b, a]; const k = k2(a, b); if (D[ax].has(k)) return exige(D[ax].get(k) === v, 'longueurs contraires') && false; exige(Number.isInteger(v) && v > 0, 'longueur non entière'); D[ax].set(k, v); return true; }; ECRITES.forEach(([ax, a, b]) => met(ax, a, b, b - a));
+  // Un pas : tout ce qui se déduit en une opération de ce que l'on sait déjà.
+  const pas = () => { const N = []; for (const [, x0, y0, x1, y1, A] of PARCELLES) if (A) { const w = D.x.get(k2(x0, x1)), h = D.y.get(k2(y0, y1)); if (w && !h) N.push(['y', y0, y1, A / w]); if (h && !w) N.push(['x', x0, x1, A / h]); } for (const ax of ['x', 'y']) for (const [p, v] of D[ax]) for (const [q, w] of D[ax]) { const [a, b] = p.split('|').map(Number), [c, d] = q.split('|').map(Number); if (a === c && d > b) N.push([ax, b, d, w - v]); if (b === d && c < a) N.push([ax, c, a, w - v]); } return N; };
+  return CHERCHEES.map(([ax, a, b], i) => { exige(pas().some(n => n[0] === ax && n[1] === a && n[2] === b), `la longueur ${i + 1} ne se déduit pas des précédentes`); for (const n of pas()) if (n[0] === ax && n[1] === a && n[2] === b) met(...n); const v = D[ax].get(k2(a, b)); exige(v === b - a, 'dessin faux'); return v; }); };
+export default { nom: 'Le champ du paysan', reponse: 'CHARRUE', dur: 3, maths: ['aire du rectangle : retrouver des longueurs de proche en proche'], mecanisme: 'sept longueurs, l’une après l’autre', monde: 'une enluminure du Moyen Âge, un bœuf lettré et le plan de ses cinq parcelles', source: '6e, chapitre 12',
+  police: 'stix-two-text', polices: ['medievalsharp'], C: { encre: '#2b1a10', velin: '#f5e6c3', azur: '#21439f', or: '#e9b53c', rouge: '#c5381f', pre: '#8fb457', corr: '#b3006b' }, NB: { velin: '#ffffff', azur: '#ffffff', or: '#ffffff', rouge: '#ffffff', pre: '#ffffff' },
+  consigne: 'Des taches cachent sept longueurs. Retrouve-les dans l’ordre des numéros, puis lis leurs lettres sur la frise. Toutes les parcelles sont des rectangles.',
+  pouce: '1 : le blé a une aire de 48 m² et un côté de 6 m. Quel est son autre côté ?',
+  verifier: () => { distincts(resous(), 'longueurs'); return resous().map(v => seul(FRISE, f => f[0] === v, 'lettre')[1]).join(''); },
+  feuille(K) { const nb = K.nb, c = K.c, P = crayon(K, 4), T = 'medievalsharp', V = resous();
+    let s = K.fond(nb ? '#fff' : c('velin')) + K.grain(.09, '#8a5a24');
+    // ── Les marges : un rinceau de lierre, des besants d'or. ──
+    s += [22, 1028].map((x, g) => K.p(`M${x} 560` + suite(13, i => `q${(i + g) % 2 ? 22 : -22} 38 0 76`).join(''), 'none', K.o(3.6, '', nb ? '#777' : '#2f6b3f')) + suite(13, i => { const y = 598 + i * 76, d = (i + g) % 2 ? 11 : -11; return K.g(x + d, y, P.F('M0 -16C10 -14 18 -4 14 8C6 6 4 12 0 16C-4 12 -6 6 -14 8C-18 -4 -10 -14 0 -16Z', i % 3 === 1 ? '#c5381f' : i % 3 ? '#3f8a4f' : '#21439f', '#ffffff', 2.8), .9, i * 40) + K.ro(x - d * .8, y + 32, 5, nb ? '#fff' : '#e9b53c', K.o(2.2)); }).join('')).join('');
+    // ── La miniature : le ciel d'azur à étoiles d'or, le château, les prés ; le bœuf lettré. ──
+    s += K.r(44, 34, 962, 432, nb ? '#fff' : c('or'), 10, K.o(4.6)) + K.r(58, 48, 934, 404, c('azur'), 4, K.o(4));
+    const ciel = nb ? '' : suite(26, i => { const x = 90 + (i % 9) * 106 + ((i / 9) | 0) % 2 * 52, y = 74 + ((i / 9) | 0) * 52; return x < 560 || Math.abs(x - 656) < 50 && y > 100 ? '' : K.p(etoile(x, y, 9, 3.6, 5), '#f3cf6a', RIEN); }).join('');
+    s += K.dans('mini', '<rect x="60" y="50" width="930" height="400" rx="3"/>', P.S(K.r(58, 48, 934, 404, K.degrade('azur', [[0, '#1c3a90'], [.7, '#4f79c9'], [1, '#b9d2ee']]), 0, RIEN)) + ciel + P.F('M40 380C200 330 330 352 470 340S760 300 1010 336V470H40Z', '#6f9d4b', '#ffffff', 4) + chateau(K, P, 668, 336) + P.F('M40 424C260 384 520 420 1010 384V470H40Z', '#8fb457', '#ffffff', 4) + K.g(858, 306, boeuf(K, P)));
+    s += K.r(58, 48, 934, 404, 'none', 4, K.o(4));
+    // ── Le titre sur sa banderole, la consigne sur un vélin posé. ──
+    s += enseigne(K, 86, 118, 'Le champ', 100, { F: T, a: 'start', f: '#f7d77a', bord: '#2b1a10', be: 13, nb: '#111' }) + enseigne(K, 86, 204, 'du paysan', 92, { F: T, a: 'start', f: '#ffffff', bord: '#2b1a10', be: 13, nb: '#111' });
+    s += K.r(78, 258, 524, 184, nb ? '#fff' : '#fdf5de', 6, K.o(4)) + K.consigne(94, 262, 496, 176, { z: 32, w: 600, lh: 1.06, v: 'center', ls: -.5 });
+    // ── Le plan : cinq parcelles à l'échelle. ──
+    const M = (x, y) => [X0 + x * U, Y0 + y * U];
+    s += PARCELLES.map(([nom, x0, y0, x1, y1, A]) => { const [x, y] = M(x0, y0), w = (x1 - x0) * U, h = (y1 - y0) * U; let g = K.r(x, y, w, h, nb ? '#fff' : { blé: '#f3d272', vigne: '#c9d98a', mare: '#8fc3d9', terre: '#c99a68', verger: '#a9c96c' }[nom], 0, RIEN); g += K.dans('par' + nom.replace('é', 'e'), `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`, culture(K, P, nom, x, y, w, h)); return g + K.r(x, y, w, h, 'none', 0, K.o(5.4)); }).join('');
+    // Le nom et l'aire, sur une étiquette de vélin.
+    s += PARCELLES.map(([nom, x0, y0, x1, y1, A]) => { const [x, y] = M((x0 + x1) / 2, (y0 + y1) / 2), dx = nom === 'verger' ? 34 : 0, w = nom === 'mare' ? 96 : 118, h = A ? 78 : 42; return K.r(x + dx - w / 2, y - h / 2, w, h, nb ? '#fff' : '#fdf5de', 6, K.o(3.2)) + (A ? K.t(x + dx, y - 17, nom, 32, { w: 500 }) + K.t(x + dx, y + 18, `${A} m²`, 34, { w: 700 }) : K.t(x + dx, y + 1, nom, 32, { w: 500 })); }).join('');
+    // ── Les longueurs : trois écrites, sept cachées sous une tache et un numéro. ──
+    const seg = ([ax, a, b, o]) => ax === 'x' ? [M(a, o), M(b, o)] : [M(o, b), M(o, a)], pose = ([ax, a, b, o, d], t, vide) => { const [A, B] = seg([ax, a, b, o]); return cote(K, A, B, t, { d: ax === 'x' ? d : d, z: 34, w: 700, rappel: true, h: 9, e: 3.2, vide }); };
+    s += ECRITES.map(q => q[0] === 'x' ? pose(q, `${q[2] - q[1]} m`, 78) : pose(q, '', 0) + K.t(...[M(q[3], (q[1] + q[2]) / 2)[0] + q[4] + 44, M(q[3], (q[1] + q[2]) / 2)[1]], `${q[2] - q[1]} m`, 34, { w: 700 })).join('');
+    s += CHERCHEES.map((q, i) => { const [A, B] = seg(q), d = q[4], m = q[0] === 'x' ? [(A[0] + B[0]) / 2, A[1] + d] : [A[0] + d, (A[1] + B[1]) / 2]; return pose(q, '', 0) + K.g(...m, medaille(K, i + 1)) + K.corr(K.t(m[0] + (q[0] === 'x' ? 52 : i === 4 || i === 5 ? 46 : 2), m[1] + (q[0] === 'x' ? 0 : i === 4 || i === 5 ? 0 : 42), V[i], 40, { w: 700, f: K.ROUGE, halo: '#ffffff', he: 10 })); }).join('');
+    // ── La frise : douze lettrines, un nombre de mètres et une lettre. ──
+    s += K.r(66, 1104, 918, 104, nb ? '#fff' : c('or'), 6, K.o(4.2)) + FRISE.map(([n, l], i) => { const x = 74 + i * 75.4, bon = V.includes(n); return K.r(x, 1112, 72, 88, nb ? '#fff' : i % 2 ? '#c5381f' : '#21439f', 3, K.o(3)) + K.t(x + 36, 1131, `${n} m`, 28, { w: 700, f: nb ? '#111' : '#ffffff', ls: -.5 }) + K.r(x + 11, 1149, 50, 46, '#ffffff', 3, K.o(2.6)) + K.t(x + 36, 1174, l, 40, { w: 700 }) + K.corr(bon ? K.r(x + 7, 1145, 58, 54, 'none', 5, K.o(6, '', nb ? '#555' : '#ff8ad0')) : ''); }).join('');
+    // ── Les réponses : le numéro, la longueur, la lettre. ──
+    const RX = (i) => 220 + i * 100;
+    s += K.t(196, 1289, 'longueur', 32, { w: 600, a: 'end' }) + K.t(196, 1322, 'en m', 30, { w: 600, a: 'end' }) + K.t(196, 1400, 'lettre', 32, { w: 600, a: 'end' });
+    s += V.map((v, i) => K.r(RX(i), 1276, 86, 62, '#ffffff', 4, K.o(3.8)) + K.g(RX(i) + 43, 1250, medaille(K, i + 1)) + K.corr(K.t(RX(i) + 43, 1311, v, 40, { w: 700, f: K.ROUGE }))).join('');
+    s += K.t(952, 1290, K.n, 42, { F: T }) + K.points(952, 1340, { signe: (x, y, p) => { const i = Math.round((x - 952) / 24); return K.g(952, 1340 + i * 46, K.p(etoile(0, 0, 20, 9, 5), p ? nb ? '#111' : c('or') : '#ffffff', K.o(3.2))); } });
+    return s + casesEn(K, V.map((v, i) => [RX(i), 1352]), 86, (x, y, k) => K.r(x, y, k, k, '#ffffff', 4, K.o(4.6)) + K.r(x + 6, y + 6, k - 12, k - 12, 'none', 2, K.o(2.2, '', nb ? '#aaa' : '#e9b53c')), { z: 62 }) + K.pied({ z: 20, w: 600 }); },
+  etapes: ['1 : 48 : 6 = 8 m, C. 2 : 12 − 8 = 4 m, H. 3 : 44 : 4 = 11 m, A. 4 : 11 − 6 = 5 m, R.', '5 : 30 : 5 = 6 m, R. 6 : la mare va jusqu’au bas du blé, 8 − 6 = 2 m, U. 7 : 18 − 11 = 7 m, E.', 'Chaque réponse sert à la suivante : une aire et un côté donnent l’autre côté, un tout et une partie donnent l’autre partie.', 'Le plan est complet. Le bœuf peut enfin tirer sa CHARRUE.'] };
+/** Une tache d'encre et son numéro. */
+function medaille(K, n) { return K.p('M0 -25C12 -28 18 -20 24 -12C32 -4 24 6 24 13C20 24 8 22 0 26C-10 24 -20 22 -23 12C-30 4 -24 -6 -22 -13C-16 -22 -10 -22 0 -25Z', K.nb ? '#111' : '#21439f', K.o(3, '', '#ffffff')) + K.t(0, 1, n, 34, { w: 700, f: '#ffffff' }); }
+/** Ce qui pousse sur chaque parcelle. */
+function culture(K, P, nom, x, y, w, h) { const nb = K.nb, G = (f) => nb ? '#b5b5b5' : f; let s = '';
+  if (nom === 'blé') for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) s += K.p(`M${x + 16 + i * 30 + (j % 2) * 14} ${y + 36 + j * 40}v-24m-6 4l6 7l6 -7m-12 9l6 7l6 -7`, 'none', K.o(2.6, '', G('#c08f1f')));
+  if (nom === 'vigne') for (let j = 0; j < 5; j++) s += K.p(`M${x} ${y + 34 + j * 48}H${x + w}`, 'none', K.o(2.4, '', G('#7a5a2a'))) + suite(6, i => K.p(`M${x + 20 + i * 36} ${y + 46 + j * 48}v-24`, 'none', K.o(3, '', G('#7a5a2a'))) + K.ro(x + 20 + i * 36, y + 18 + j * 48, 8, nb ? '#fff' : '#5f8f3e', K.o(2, '', G('#3f6b2a'))) + K.ro(x + 28 + i * 36, y + 32 + j * 48, 4, nb ? '#fff' : '#6b3a8a', K.o(1.6, '', G('#4a2560')))).join('');
+  if (nom === 'terre') for (let j = 0; j < 9; j++) s += K.p(`M${x} ${y + 12 + j * 18}` + suite(8, () => 'q14 -7 28 0t28 0').join(''), 'none', K.o(3, '', G('#9a6a3c')));
+  if (nom === 'mare') s += suite(8, i => K.p(`M${x + 8 + (i * 61) % 160} ${y + 16 + (i * 23) % 60}q10 -7 20 0t20 0`, 'none', K.o(2.8, '', G('#e8f5fa')))).join('');
+  if (nom === 'verger') s += [[204, 58], [232, 146], [216, 340], [120, 400], [226, 436], [116, 62], [146, 160]].map(([a, b]) => K.p(`M${x + a} ${y + b}v32`, 'none', K.o(6, '', nb ? '#777' : '#7a4a26')) + K.ro(x + a, y + b - 8, 26, nb ? '#fff' : '#4f8a3c', K.o(3)) + [[-9, -14], [8, -4], [-4, 6]].map(([p, q]) => K.ro(x + a + p, y + b - 8 + q, 4.6, nb ? '#fff' : '#d8402a', K.o(1.8))).join('')).join('');
+  return s; }
+/** Le château et son clocher, au loin. */
+function chateau(K, P, x, y) { const m = '#f1e6d2', t = '#c5381f', tour = (a, w, h, k) => P.F(`M${a} 10V${-h}H${a + w}V10Z`, m, '#ffffff', 3.6) + P.F(`M${a - 6} ${-h}L${a + w / 2} ${-h - k}L${a + w + 6} ${-h}Z`, t, '#dddddd', 3.6) + K.p(`M${a + w / 2} ${-h + 18}v14`, 'none', K.o(5)); return K.g(x, y, P.F('M-60 10V-44H-46V-34H-32V-44H-18V-34H-4V-44H10V-34H24V-44H38V10Z', m, '#ffffff', 3.6) + tour(-78, 28, 72, 34) + tour(32, 28, 72, 34) + tour(-28, 34, 104, 56) + K.p('M-11 -160v-18M-18 -171h14', 'none', K.o(3.4)) + P.F('M-22 10V-8Q-11 -22 0 -8V10Z', '#5a3a22', '#cccccc', 3.2)); }
+/** Le bœuf lettré : des bésicles, une plume sur l'oreille, le plan roulé sous le menton. (0, 0) : entre les yeux. */
+function boeuf(K, P) { const nb = K.nb, E = K.encre, f = '#f3e4cf', b = '#a5673a', o = 4.4; let s = '';
+  s += P.F('M-106 150C-112 90 -80 50 -46 40H46C80 50 112 90 106 150Z', b, '#dddddd', o);
+  s += [-1, 1].map(g => P.F(`M${g * 46} -74C${g * 82} -76 ${g * 104} -98 ${g * 96} -134C${g * 126} -100 ${g * 112} -52 ${g * 54} -44Z`, '#fff4d8', '#ffffff', o) + P.F(`M${g * 54} -36C${g * 84} -52 ${g * 116} -46 ${g * 122} -26C${g * 104} -6 ${g * 72} -10 ${g * 54} -16Z`, b, '#dddddd', o)).join('');
+  s += P.F('M0 -86C40 -86 62 -66 58 -30C56 4 46 40 44 64C42 92 22 104 0 104S-42 92 -44 64C-46 40 -56 4 -58 -30C-62 -66 -40 -86 0 -86Z', b, '#dddddd', o) + P.F('M-14 -84C-20 -40 -24 10 -40 46H40C24 10 20 -40 14 -84Z', f, '#ffffff', 3) + P.F('M-52 62C-54 36 -26 34 0 34S54 36 52 62C50 92 26 106 0 106S-50 92 -52 62Z', '#f2b9a4', '#ffffff', o);
+  s += K.ov(-20, 60, 7, 9, E, RIEN) + K.ov(20, 60, 7, 9, E, RIEN) + K.p('M-26 84Q0 96 26 84', 'none', K.o(4));
+  s += [-31, 31].map(x => K.ro(x, -20, 22, '#ffffff', K.o(5, '', nb ? '#111' : '#8a5a14')) + K.ro(x - 5, -16, 8, E, RIEN) + K.ro(x - 2, -19, 2.6, '#fff', RIEN)).join('') + K.p('M-9 -22Q0 -30 9 -22', 'none', K.o(5, '', nb ? '#111' : '#8a5a14'));
+  s += P.F('M-30 -88C-26 -104 -14 -98 -8 -108C0 -96 12 -106 18 -94C26 -98 32 -90 30 -80C14 -70 -14 -70 -30 -88Z', f, '#ffffff', 3.8);
+  s += P.F('M62 -40C82 -84 112 -120 142 -136C140 -100 114 -62 70 -32Z', '#ffffff', '#ffffff', 3.8) + K.p('M58 -28L128 -120M84 -62l20 -4M98 -82l20 -4', 'none', K.o(3));
+  return s; }

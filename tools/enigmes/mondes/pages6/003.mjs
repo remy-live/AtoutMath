@@ -1,0 +1,60 @@
+// UN KILOMÈTRE DE PLUS — six vieilles voitures, chacune son compteur ; chacune roule encore 1 km : on la relie, à la règle, au garage du nombre suivant. Le trait traverse une lettre.
+// Les pièges : tous les 9 qui tournent d'un coup (109 999, 100 999), le rang qui reçoit la retenue. Deux garages ne servent pas : 11 000 et 1 000 000, les réponses de qui se trompe d'un rang.
+// Unicité : verifier() relit les compteurs, ajoute 1, trouve LE garage, puis mesure sur le dessin : chaque trait passe au cœur d'une lettre, et à plus de 55 unités (5 mm sur la carte) de toutes les autres.
+import { RIEN, crayon, doux, lu, oval, seul, suite, tranches } from '../outils-6-01.mjs';
+const X = 412, U = 690, Y = (i) => 452 + i * 168, Z = (j) => 412 + j * 127;
+const VOITURES = [['9 999', 'tacot', '#d8452f'], ['109 999', 'berline', '#2f6fa8'], ['10 909', 'bulle', '#f4b63c'], ['99 999', 'ailerons', '#f08d7c'], ['100 999', 'course', '#3f9d6b'], ['199 999', 'camionnette', '#8a5aa8']];
+const GARAGES = ['10 000', '10 910', '11 000', '110 000', '101 000', '200 000', '1 000 000', '100 000'];
+const LETTRES = [['C', 500, 439], ['H', 611, 744], ['R', 608, 612], ['O', 626, 1221], ['M', 564, 1013], ['E', 475, 1236], ['A', 523, 538], ['T', 540, 868], ['S', 545, 1318]];
+const suivant = (i) => { const n = lu(VOITURES[i][0]) + 1; return GARAGES.indexOf(seul(GARAGES, g => lu(g) === n, 'le garage ' + n)); };
+const loin = ([, x, y], i, j) => { const u = [U - X, Z(j) - Y(i)]; return Math.abs((x - X) * u[1] - (y - Y(i)) * u[0]) / Math.hypot(...u); };
+const lettre = (i) => { const j = suivant(i), [l] = seul(LETTRES, p => loin(p, i, j) < 4, 'la lettre du trait ' + (i + 1)); if (LETTRES.some(p => p[0] !== l && loin(p, i, j) < 55)) throw new Error(`trait ${i + 1} : une lettre trop proche`); return l; };
+export default { nom: 'Un kilomètre de plus', reponse: 'CHROME', dur: 1, maths: ['le nombre suivant : quand les 9 tournent'], mecanisme: 'relier un nombre au suivant, à la règle', monde: 'un musée de vieilles voitures, leurs compteurs et un bouledogue pilote', source: '6e, chapitre 1',
+  police: 'overpass', polices: ['oleo-script', 'jost'], C: { encre: '#14302f', mur: '#14706a', sol: '#fdf5e1', creme: '#fff6df', rouge: '#d8452f', or: '#f4b63c', corr: '#d3145a' }, NB: { mur: '#ffffff', sol: '#ffffff', creme: '#ffffff', rouge: '#dddddd', or: '#ffffff' },
+  consigne: 'Encore 1 km ! Relie chaque voiture, à la règle, au garage du nouveau nombre. Écris la lettre traversée.', pouce: 'Un 9 qui avance devient 0 et pousse son voisin de gauche. Et si c’est un 9 aussi ?',
+  verifier: () => VOITURES.map((_, i) => lettre(i)).join(''),
+  feuille(K) { const E = K.encre, nb = K.nb, c = K.c, { A, F, Fr, Fv, Fq, T, D, C } = crayon(K, 3.8), O = 'overpass';
+    // Le sol du musée : de grands carreaux très pâles, pour que le crayon y marque ; le mur et sa cimaise.
+    let s = K.fond(nb ? '#fff' : c('sol')) + C(K.r(-40, 320, 1130, 1300, K.motif('dalles', 90, 90, '<path d="M45 0L90 45L45 90L0 45Z" fill="#f6ead0"/>'), 0, RIEN)) + Fq(-40, -40, 1130, 358, c('mur'), 0) + C(suite(16, i => K.p(`M${-10 + i * 72} -40V306`, 'none', K.o(3, '', '#0f5f5a'))).join('')) + Fq(-40, 306, 1130, 18, nb ? '#ddd' : '#0c4b47', 0);
+    // ── Le titre, en lettres de calandre ; la consigne sur le mur. ──
+    const tit = (x, y, t, z) => K.decor(K.t(x + 4, y + 6, t, z, { F: 'oleo-script', w: 700, a: 'start', f: nb ? '#bbbbbb' : '#0a3f3b' })) + K.t(x, y, t, z, { F: 'oleo-script', w: 700, a: 'start', f: nb ? '#111' : '#ffe9b4' });
+    s += tit(66, 91, 'Un kilomètre de plus', 73);
+    s += K.consigne(68, 138, 672, 156, { F: 'jost', z: 42, w: 500, lh: 1.18, v: 'center', f: nb ? '#111' : '#ffffff' });
+    s += pilote(K, 868, 196);
+    // ── Les garages, à droite. ──
+    s += GARAGES.map((g, j) => garage(K, 698, Z(j), g, j)).join('');
+    // ── Les voitures sur leurs estrades, le compteur dessous. ──
+    s += VOITURES.map(([n, q, f], i) => { const y = Y(i), G = n.split(' '), L = 33, W = n.replace(' ', '').length * L + 12, x0 = 250 - W / 2; let x = x0, r = '';
+      G.forEach((t, k) => { for (const ch of t) { r += K.r(x, y - 25, L, 50, nb ? '#fff' : '#ffffff', 3, K.o(3)) + C(K.r(x + 2, y - 23, L - 4, 8, '#d9d3c0', 0, RIEN) + K.r(x + 2, y + 15, L - 4, 8, '#d9d3c0', 0, RIEN)) + K.t(x + L / 2, y + 3, ch, 40, { w: 700 }); x += L; } if (!k) x += 12; });
+      return C(K.ov(230, y + 42, 178, 9, '#b9a77f', 'stroke="none" opacity=".5"')) + Fq(62, y - 34, 338, 72, nb ? '#fff' : '#e7d4a6', 8) + Fq(54, y - 44, 354, 16, c('creme'), 6) + K.g(232, y - 44, voiture(K, q, f)) + K.ro(94, y + 3, 23, E, RIEN) + K.t(94, y + 6, i + 1, 36, { w: 800, f: '#ffffff' }) + Fq(x0 - 8, y - 32, W + 16, 64, nb ? '#ccc' : '#5b6b6a', 8) + r + K.ro(X, y, 10, E, K.o(4, '', '#ffffff')) + K.ro(X, y, 10, E, RIEN); }).join('');
+    s += GARAGES.map((_, j) => K.ro(U, Z(j), 10, E, RIEN)).join('');
+    // Les lettres, en médaillons dans le sol, et les traits de la solution.
+    s += LETTRES.map(([l, x, y]) => K.ro(x, y, 32, '#ffffff', K.o(3.4)) + K.t(x, y + 3, l, 46, { w: 800 })).join('');
+    s += K.corr(VOITURES.map((_, i) => K.li(X, Y(i), U, Z(suivant(i)), 6).replace(/stroke="#[^"]*"/, `stroke="${nb ? '#555' : K.ROUGE}"`)).join(''));
+    // ── En bas : le numéro sur une plaque, la difficulté en phares, les cases. ──
+    s += Fq(66, 1400, 106, 70, c('or'), 12) + Fq(73, 1407, 92, 56, 'none', 8, 'none', 2.6) + K.t(119, 1438, K.n, 50, { w: 800 });
+    s += K.points(901, 1441, { pas: 34, signe: (x, y, p) => K.ro(x, y, 13, p ? (nb ? '#111' : c('or')) : '#ffffff', K.o(3.6)) + K.ro(x, y, 6, 'none', K.o(2.4, '', p && nb ? '#fff' : E)) });
+    s += C(K.grain(.07, '#14302f'));
+    return s + K.cases(1392, { cote: 100, jeu: 14, x: 540, z: 78, dessin: (x, y, k, i) => K.r(x, y, k, k, '#fff', 10, K.o(4)) + K.ro(x + 6, y + 2, 26, E, K.o(3, '', nb ? '#fff' : c('sol'))) + K.t(x + 6, y + 5, i + 1, 36, { w: 800, f: '#fff' }) }) + K.pied({ z: 20, w: 600 }); },
+  etapes: ['Quand un 9 avance, il retombe à 0 et fait avancer le chiffre de gauche. 1 : 9 999 devient 10 000. 2 : 109 999 devient 110 000. 3 : 10 909 devient 10 910, un seul 9 tourne.', '4 : 99 999 devient 100 000. 5 : 100 999 devient 101 000. 6 : 199 999 devient 200 000.', 'Les six traits passent sur C, H, R, O, M, E. Ça brille, c’est du CHROME !'] };
+/** Un garage : sa façade, sa porte à lames et son nombre. (x, y) : le milieu du bord gauche. */
+function garage(K, x, y, n, j) { const nb = K.nb, { F, Fq, D } = crayon(K, 3.6), f = nb ? '#ffffff' : ['#e8785f', '#f4b63c', '#7fb7c9', '#a9c77b', '#c79bcf', '#e8785f', '#7fb7c9', '#f4b63c'][j], w = 288;
+  const toit = [`M${x} ${y - 28}V${y - 42}L${x + w / 2} ${y - 60}L${x + w} ${y - 42}V${y - 28}Z`, `M${x} ${y - 28}V${y - 44}H${x + 70}V${y - 58}H${x + w - 70}V${y - 44}H${x + w}V${y - 28}Z`, `M${x} ${y - 28}V${y - 40}Q${x + w / 2} ${y - 76} ${x + w} ${y - 40}V${y - 28}Z`][j % 3];
+  return F(`M${x} ${y - 34}H${x + w}V${y + 56}H${x}Z`, f) + F(toit, nb ? '#eeeeee' : K.mele(f, '#14302f', .28)) + Fq(x + 24, y - 24, w - 48, 80, '#ffffff', 4) + D(`M${x + 24} ${y + 34}H${x + w - 24}M${x + 24} ${y + 45}H${x + w - 24}`, 2.6, '#9aa6a0', '#999999') + tranches(K, x + w / 2, y + 7, n, 44, { w: 800, e: .32 }) + D(`M${x - 4} ${y + 56}H${x + w + 2}`, 4); }
+/** Une voiture de profil, posée en (0, 0), large de 260, haute de 90. */
+function voiture(K, quoi, coul) { const nb = K.nb, E = K.encre, { F, Fr, Fq, D, T, C } = crayon(K, 3.6), f = nb ? '#ffffff' : coul, vit = nb ? '#ffffff' : '#cdeaf0', som = nb ? '#dddddd' : K.mele(coul, '#14302f', .3), cr = nb ? '#ffffff' : '#fff6df';
+  const roue = (x, r, ray) => K.ro(x, -r, r, nb ? '#fff' : '#26302f', K.o(3.6)) + K.ro(x, -r, r * .62, ray ? cr : nb ? '#fff' : '#e9e4d4', K.o(2.6)) + (ray ? suite(4, i => { const a = i * Math.PI / 4, u = r * .62 * Math.cos(a), v = r * .62 * Math.sin(a); return K.li(x - u, -r - v, x + u, -r + v, 2.2); }).join('') : K.ro(x, -r, r * .24, E, RIEN));
+  if (quoi === 'tacot') return D('M-112 -34H104', 8, E) + F('M-104 -40V-78Q-104 -84 -96 -84H-70Q-62 -60 -36 -58H28V-40Z', f) + F('M28 -40V-64H84Q98 -62 98 -40Z', f) + D('M44 -64V-40M58 -64V-40M72 -64V-40', 3) + D('M-90 -84V-100M-6 -58V-100', 3.6) + F('M-104 -96Q-50 -112 14 -98V-92H-104Z', nb ? '#ddd' : '#3a3f3d') + D('M30 -62L18 -84M8 -80L28 -90', 4.4) + Fr(112, -58, 9, nb ? '#fff' : '#f4b63c') + roue(-72, 29, 1) + roue(74, 29, 1);
+  if (quoi === 'berline') return F('M-124 -26C-126 -50 -112 -56 -92 -58C-84 -84 -66 -92 -40 -92H6C24 -90 32 -74 38 -58H100C118 -56 126 -42 124 -26Z', f) + F('M-76 -60C-70 -78 -60 -82 -44 -82H-26V-60ZM-16 -60V-82H2C14 -80 20 -70 24 -60Z', vit, '#ffffff', 3) + F('M36 -20C42 -52 66 -62 90 -50C106 -42 114 -28 128 -24V-16H36ZM-130 -16C-122 -48 -92 -60 -66 -46C-50 -38 -46 -24 -38 -16Z', som) + D('M-40 -16H40', 7) + Fr(118, -48, 8, cr) + D('M50 -58H94', 3) + roue(-84, 22) + roue(82, 22);
+  if (quoi === 'bulle') return F('M-86 -24C-92 -52 -76 -58 -58 -62C-46 -86 -22 -94 8 -94C46 -94 74 -66 80 -36Q82 -24 74 -20H-78Q-84 -20 -86 -24Z', f) + F('M-44 -60C-34 -78 -18 -84 -2 -84V-52H-48ZM10 -84C36 -82 54 -68 62 -52H10Z', vit, '#ffffff', 3) + D('M4 -90V-24M-20 -44H-8', 3) + Fr(74, -40, 8, cr) + D('M-86 -30H80', 3) + roue(-52, 19) + roue(46, 19);
+  if (quoi === 'ailerons') return F('M-130 -28L-136 -72L-84 -58H-60C-46 -80 -36 -88 -14 -88H22C38 -86 48 -72 56 -58L112 -54Q130 -50 130 -28Q130 -20 122 -20H-122Q-130 -20 -130 -28Z', f) + F('M-126 -40L-20 -40L40 -46L128 -42L130 -28Q130 -20 122 -20H-122Q-130 -20 -130 -28Z', cr, '#eeeeee', 3) + F('M-46 -60C-38 -74 -30 -79 -16 -79H-8V-60ZM2 -60V-79H20C30 -77 36 -70 42 -60Z', vit, '#ffffff', 3) + Fr(122, -44, 7, cr) + F('M-136 -66l-8 8l9 6Z', nb ? '#777' : '#d8452f', '#777777', 3) + roue(-82, 21) + roue(80, 21);
+  if (quoi === 'course') return F('M-134 -44C-110 -62 -80 -66 -48 -64L-40 -56H-4L6 -66C50 -68 104 -58 124 -36C126 -26 118 -20 108 -20H-96C-114 -22 -128 -30 -134 -44Z', f) + F('M-2 -58L8 -84L18 -64Z', vit, '#ffffff', 3) + K.p('M-44 -58C-44 -78 -30 -84 -22 -78', 'none', K.o(6)) + D('M30 -40C10 -40 0 -34 -20 -34H-104M46 -44v-8M58 -43v-8M70 -42v-8', 5) + roue(-78, 25, 1) + roue(78, 25, 1);
+  return F('M-116 -20V-76Q-116 -92 -98 -92H30Q44 -92 52 -78L64 -58L104 -52Q120 -48 120 -30V-20Z', f) + F('M4 -82H26Q36 -82 42 -72L48 -56H4Z', vit, '#ffffff', 3) + F('M-102 -78H-12V-46H-102Z', cr, '#ffffff', 3) + D('M-90 -62q8 -9 16 0t16 0t16 0t16 0', 3.6) + D('M-2 -90V-22M8 -44H20', 3) + Fr(112, -42, 8, cr) + D('M-116 -28H120', 3) + roue(-72, 21) + roue(72, 21); }
+/** Le bouledogue pilote : casque de cuir, grosses lunettes, écharpe au vent, derrière son volant. */
+function pilote(K, x, y) { const nb = K.nb, E = K.encre, { F, Fr, Fv, D, C } = crayon(K, 4), P = '#f1d3a8', cuir = '#8a4a2a', R = '#d8452f';
+  let s = F('M-60 70C-100 60 -120 86 -164 66C-160 90 -156 98 -170 112C-126 120 -104 100 -66 104Z', R, '#dddddd') + F('M-96 128C-96 84 -62 66 0 66S96 84 96 128Z', cuir, '#dddddd') + F('M-66 62C-40 84 40 84 66 62C80 78 76 94 62 100C30 112 -30 112 -62 100C-76 94 -80 78 -66 62Z', R, '#dddddd');
+  // La tête large, les oreilles du casque, les bajoues, le nez, deux dents du bas.
+  s += F('M-74 0C-78 -66 -44 -96 0 -96S78 -66 74 0C96 6 104 40 82 60C64 76 34 74 0 74S-64 76 -82 60C-104 40 -96 6 -74 0Z', P) + F('M-76 8C-86 -66 -48 -100 0 -100S86 -66 76 8C66 14 58 8 56 -4C52 -34 34 -44 0 -44S-52 -34 -56 -4C-58 8 -66 14 -76 8Z', cuir, '#cccccc') + D('M0 -100V-46M-70 -30Q-40 -58 0 -58T70 -30', 3);
+  s += F('M0 20C-18 4 -56 10 -66 34C-72 54 -54 66 -34 62C-18 60 -8 52 0 42C8 52 18 60 34 62C54 66 72 54 66 34C56 10 18 4 0 20Z', nb ? '#ffffff' : '#fff1d8') + F('M-19 10Q0 2 19 10Q22 24 0 32Q-22 24 -19 10Z', E, '#333333') + D('M0 32V42', 4) + K.p('M-26 60l5 -14l10 11ZM26 60l-5 -14l-10 11Z', '#fff', K.o(3)) + D('M-46 34h.1M-36 44h.1M-52 46h.1M46 34h.1M36 44h.1M52 46h.1', 5);
+  s += F('M-80 -36H80V-20H-80Z', '#3a3f3d', '#999999') + [-1, 1].map(g => Fr(g * 32, -26, 30, '#f4b63c') + K.ro(g * 32, -26, 22, nb ? '#fff' : '#dff4f5', K.o(3)) + K.ro(g * 32 - g * 3, -23, 11, E, RIEN) + K.ro(g * 32 - g * 3 + 4, -27, 3.6, '#fff', RIEN) + D(`M${g * 32 - 15} -28q1 -9 9 -12`, 3, '#8fc9cf', '#999999')).join('');
+  return K.g(x, y, s, .98); }

@@ -1,0 +1,49 @@
+// GONG ! — six gongs à l'échelle, un point au centre. Le trait fléché est un rayon, un diamètre, ou une simple corde : on trouve le diamètre, puis le périmètre sous la forme « 8 × π », et sa lettre.
+// Les pièges : prendre le rayon pour le diamètre (5 × π pour 10 × π), le doubler quand c'est déjà un diamètre (16 × π), prendre la corde qui rate le centre (7 × π). Deux gongs ont le même tour, l'un donné par son rayon, l'autre par son diamètre.
+// Unicité : verifier() relit chaque trait DESSINÉ : sa longueur, et s'il part du centre, le traverse ou le manque. Les 144 mélanges d'erreurs passés au dictionnaire n'écrivent aucun autre mot.
+import { PI, pi } from '../outils-5-13.mjs'; import { RIEN, casesEn, crayon, dist, distincts, enseigne, exige, fleche2, nb as fr, suite } from '../outils-6-11.mjs';
+const U = 24, rad = (a) => a * Math.PI / 180, au = (g, r, a) => [g.x + r * U * Math.cos(rad(a)), g.y - r * U * Math.sin(rad(a))];
+// Chaque trait : ses deux bouts, en (distance au centre en cm, angle) ; puis où poser le nombre, par rapport au centre du gong.
+const G = [{ x: 192, y: 604, d: 10, t: [[[0, 0], [5, 28], [-54, -28]]] }, { x: 506, y: 598, d: 8, t: [[[4, 158], [4, -22], [24, -36]]] }, { x: 838, y: 624, d: 12, t: [[[0, 0], [6, 205], [-26, 70]]] }, { x: 180, y: 922, d: 8, t: [[[0, 0], [4, -90], [0, -36]]] }, { x: 512, y: 922, d: 9, t: [[[4.5, 180], [4.5, 0], [0, -26]], [[4.5, 180 + 38.94], [4.5, -38.94], [0, 36]]] }, { x: 844, y: 922, d: 6, t: [[[0, 0], [3, 0], [0, 32]]] }];
+const TABLE = [[4, 'S'], [5, 'C'], [6, 'E'], [7, 'N'], [8, 'A'], [9, 'G'], [10, 'T'], [12, 'P'], [16, 'I'], [18, 'L']];
+const bouts = (g, t) => [au(g, ...t[0]), au(g, ...t[1])], long = (g, t) => +(dist(...bouts(g, t)) / U).toFixed(2);
+/** Ce que dit un trait : le diamètre s'il traverse le centre ou en part, rien si c'est une corde qui le manque. */
+const dit = (g, t) => { const [A, B] = bouts(g, t), O = [g.x, g.y], l = long(g, t); if (dist(A, O) < .01) return 2 * l; return dist([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], O) < .01 ? l : null; };
+const diam = (g) => { const v = [...new Set(g.t.map(t => dit(g, t)).filter(x => x !== null))]; exige(v.length === 1 && v[0] === g.d, 'le gong de ' + g.d + ' dit ' + v); return v[0]; }, lettre = (g) => { const L = TABLE.filter(([n]) => n === diam(g)); exige(L.length === 1, 'hors table'); return L[0][1]; };
+export default { nom: 'Gong !', reponse: 'TAPAGE', dur: 2, maths: ['rayon, diamètre, périmètre d’un disque en fonction de π'], mecanisme: 'rayon, diamètre ou corde ?', monde: 'une fabrique de gongs couleur prune, un mouton au casque antibruit', source: '6e, chapitre 11',
+  police: 'poppins', polices: ['bangers'], C: { encre: '#2a0f1f', prune: '#6b1f45', or: '#f3bd4d', clair: '#ffe39a', creme: '#fff6e0', rose: '#f58a9d', corr: '#0a6d8c' }, NB: { prune: '#ffffff', or: '#ffffff', clair: '#ffffff', creme: '#ffffff', rose: '#ffffff' },
+  consigne: `Le point est le centre du gong. Trouve le diamètre, puis le périmètre : ${PI}\u00a0×\u00a0diamètre. Écris la lettre de chaque gong.`, pouce: 'Le trait fléché part-il du centre, le traverse-t-il, ou passe-t-il à côté ?',
+  verifier: () => { distincts(TABLE.map(t => t[0]), 'nombres'); distincts(TABLE.map(t => t[1]), 'lettres'); G.forEach(g => g.t.forEach(t => exige(Number.isInteger(long(g, t)), 'longueur entière'))); return G.map(lettre).join(''); },
+  feuille(K) { const nb = K.nb, E = K.encre, c = K.c, o = K.o, q = crayon(K, 3.8), { F, Fr, Fq, D, S, O } = q, n1 = K.n1;
+    // ── L'atelier prune : la lumière qui tombe, les ondes du gong derrière le titre. ──
+    let s = K.fond(nb ? '#fff' : K.degrade('prune', [[0, '#8a2b57'], [.35, '#6b1f45'], [1, '#481231']]));
+    s += S(suite(9, i => K.ro(280, 118, 90 + i * 78, 'none', o(12 - i, `opacity="${n1(.9 - i * .08)}"`, K.degrade('onde', [[0, '#f58a9d', .42], [.48, '#f58a9d', .34], [.6, '#f58a9d', 0]])))).join(''));
+    s += enseigne(K, 74, 134, 'GONG !', 172, { F: 'bangers', a: 'start', f: c('clair'), ombre: '#2a0f1f', dx: 8, dy: 9, bord: '#c2410f', be: 16, nb: '#111', ls: 6 });
+    s += Fr(636, 92, 44, c('or'), '#ffffff', 4) + K.ro(636, 92, 35, 'none', o(2.4)) + K.t(636, 94, K.n, 36, { w: 700, ls: -1 }) + K.points(596, 174, { pas: 40, signe: (x, y, p) => K.ro(x, y, 14, p ? (nb ? '#111' : c('or')) : nb ? '#fff' : '#481231', o(3.4, '', nb ? '#111' : '#ffe39a')) + K.ro(x, y, 4.5, p && nb ? '#fff' : nb ? '#111' : p ? '#2a0f1f' : '#ffe39a', RIEN) });
+    s += K.consigne(66, 242, 640, 196, { z: 42, w: 600, lh: 1.13, v: 'center', f: nb ? '#111' : '#fff6e0', ls: -1 });
+    // ── Les rails, les cordes, les gongs. ──
+    const rail = (y) => Fq(-30, y, 1110, 18, '#c2410f', 0, '#ffffff', 4);
+    s += rail(446) + rail(784) + K.g(850, 446, mouton(K, q));
+    G.forEach((g, i) => { const R = g.d * U / 2, y0 = i < 3 ? 464 : 802, w = R * .62, k = Math.sqrt(R * R - w * w);
+      s += D(`M${n1(g.x - w)} ${y0}V${n1(g.y - k + 8)}M${n1(g.x + w)} ${y0}V${n1(g.y - k + 8)}`, 5, '#ffe39a', '#111');
+      s += S(K.ro(g.x + 7, g.y + 9, R, '#2a0f1f', `${RIEN} opacity=".45"`)) + K.ro(g.x, g.y, R, nb ? '#fff' : K.degrade('laiton', [[0, '#ffe79a'], [.3, '#f2c14a'], [.48, '#fff0b8'], [.62, '#f2c14a'], [1, '#d59a26']], 55), o(5)) + K.ro(g.x, g.y, R - 8, 'none', o(9, 'stroke-dasharray="3 9" opacity=".8"', nb ? '#bbb' : '#a86a12')) + K.ro(g.x, g.y, R - 16, 'none', o(2.4, '', nb ? '#aaa' : '#a86a12'));
+      const bon = diam(g);
+      s += g.t.map(t => { const [A, B] = bouts(g, t); return fleche2(K, A, B, 5, E, 13) + K.t(g.x + t[2][0], g.y + t[2][1] + 2, fr(long(g, t)) + ' cm', 38, { w: 700, ls: -1, halo: nb ? '#ffffff' : '#fbdc84', he: 9 }); }).join('') + K.ro(g.x, g.y, 9, E, RIEN);
+      const px = g.x - R * .74 - 22, py = g.y - R * .74 - 14; s += Fr(px, py, 27, c('creme'), '#ffffff', 3.8) + K.t(px, py + 2, i + 1, 40, { w: 700 });
+      s += K.corr(K.g(R < 80 ? 26 : 0, 0, K.r(g.x - 56, g.y - R - 22, 112, 48, '#ffffff', 10, o(3.4, '', K.ROUGE)) + K.t(g.x + 10, g.y - R + 3, `${bon} ×`, 36, { w: 700, f: K.ROUGE, a: 'end', ls: -1 }) + pi(K, g.x + 32, g.y - R + 3, 36, K.ROUGE))); });
+    // ── Le tarif des tours : dix périmètres, dix lettres. ──
+    const TY = 1056; s += Fq(66, TY, 918, 172, c('creme'), 12, '#ffffff', 4.4) + TABLE.map(([n, l], i) => { const x = 66 + (i % 5) * 183.6, y = TY + Math.floor(i / 5) * 86, bon = G.some(g => lettre(g) === l); return (i % 5 ? D(`M${n1(x)} ${y + 12}v62`, 3, '#c9a86a', '#aaa') : '') + K.t(x + 80, y + 45, `${n} ×`, 37, { w: 600, a: 'end', ls: -1.4 }) + pi(K, x + 101, y + 45, 37) + K.t(x + 151, y + 46, l, 48, { w: 700 }) + (bon ? K.corr(K.ro(x + 151, y + 43, 29, 'none', o(6, '', K.ROUGE))) : ''); }).join('') + D(`M80 ${TY + 86}H970`, 3, '#c9a86a', '#aaa');
+    // ── Les cases : six socles de laiton. ──
+    s += casesEn(K, suite(6, i => [122 + i * 140, 1332]), 106, (x, y, k) => K.r(x - 9, y - 9, k + 18, k + 18, nb ? '#fff' : c('or'), 14, o(4)) + K.r(x, y, k, k, '#ffffff', 8, o(3.6)), { z: 80 }) + suite(6, i => Fr(175 + i * 140, 1284, 26, c('creme'), '#ffffff', 3.8) + K.t(175 + i * 140, 1286, i + 1, 38, { w: 700 })).join('');
+    return s + S(K.p('M-40 1500H1090V1620H-40Z', '#38102a', RIEN)) + K.pied({ z: 20, w: 500, f: nb ? '#111' : '#ffe39a' }); },
+  etapes: ['Un trait du centre au bord, c’est un rayon : je double. Un trait d’un bord à l’autre qui passe par le centre, c’est un diamètre : je garde.', '1 : 5 × 2 = 10, T. 2 : déjà 8, A. 3 : 6 × 2 = 12, P. 4 : 4 × 2 = 8, A. 5 : déjà 9, G. 6 : 3 × 2 = 6, E.', `Sur le gong 5, le trait de 7 cm rate le centre : ce n’est qu’une corde. Il reste à multiplier par ${PI} : 10 × ${PI} pour le premier. Quel TAPAGE !`] };
+/** L'accordeur : un mouton au casque antibruit, un maillet à la patte, les yeux fermés. (0, 0) : le milieu du rail ; 270 × 370. */
+function mouton(K, { F, Fr, Fv, Fq, D, T, S }) { const o = K.o, E = K.encre, p = '#f0cda6', l = '#fffaf0', nuage = (B, f) => B.map(([x, y, r]) => K.ro(x, y, r, 'none', o(8))).join('') + B.map(([x, y, r]) => K.ro(x, y, r, K.nb ? '#fff' : f, RIEN)).join('');
+  let s = F('M58 -250C96 -262 112 -240 110 -224C94 -216 72 -222 56 -234Z', p, '#ffffff', 4) + nuage([[-70, -46, 46], [-88, -96, 42], [-50, -134, 44], [0, -146, 46], [50, -134, 44], [88, -96, 42], [70, -46, 46], [-30, -40, 46], [30, -40, 46], [0, -80, 60]], l) + D('M-70 -90q10 -10 20 0M-20 -60q10 -10 20 0M36 -100q10 -10 20 0M52 -52q10 -10 20 0M-58 -40q10 -10 20 0', 3.4, '#d8c8ae', '#aaa');
+  s += F('M-44 -92H44L62 2H-62Z', '#2b7f95', '#eeeeee', 4) + F('M-26 -56H26V-24Q0 -14 -26 -24Z', '#3f9ab1', '#ffffff', 3.4) + D('M-10 -56V-76M6 -56V-72', 6, '#f3bd4d', '#777');
+  // Le maillet, tenu bien droit.
+  s += T('M96 -76C124 -92 128 -124 118 -150', 26, p, '#ffffff', 4) + D('M122 -120L98 -262', 16) + D('M122 -120L98 -262', 8, '#c98a4a', '#ffffff') + K.g(94, -284, Fq(-24, -34, 48, 68, '#f58a9d', 16, '#ffffff', 4) + D('M-24 -12H24M-24 12H24', 3.4), 1, -10) + F('M104 -166C116 -174 132 -168 136 -156C136 -142 124 -134 112 -138C102 -142 98 -156 104 -166Z', '#8a6a55', '#cccccc', 4);
+  // La tête, le casque, l'air très concentré.
+  s += F('M-62 -250C-100 -262 -116 -238 -112 -222C-96 -214 -74 -220 -58 -232Z', p, '#ffffff', 4) + F('M0 -290C48 -290 62 -252 56 -214C50 -174 26 -146 0 -146C-26 -146 -50 -174 -56 -214C-62 -252 -48 -290 0 -290Z', p, '#ffffff', 4.2) + nuage([[-30, -288, 24], [0, -300, 28], [30, -288, 24], [0, -278, 26]], l);
+  s += K.p('M-58 -234C-66 -350 66 -350 58 -234', 'none', o(17)) + K.p('M-58 -234C-66 -350 66 -350 58 -234', 'none', o(9, '', K.nb ? '#fff' : '#2b7f95')) + F('M-76 -262C-52 -266 -44 -250 -44 -230C-44 -208 -54 -196 -76 -200C-88 -214 -88 -248 -76 -262ZM76 -262C52 -266 44 -250 44 -230C44 -208 54 -196 76 -200C88 -214 88 -248 76 -262Z', '#f3bd4d', '#ffffff', 4.2);
+  s += D('M-34 -226q11 12 22 0M12 -226q11 12 22 0', 5) + D('M-10 -186Q0 -178 10 -186M0 -182V-172M-14 -164Q0 -174 14 -164', 4.4) + D('M-38 -250l14 6M38 -250l-14 6', 4.4); return s; }

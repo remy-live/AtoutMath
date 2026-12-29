@@ -93,8 +93,8 @@ Le titre est à toi si tu trouves mieux. Le geste, lui, ne change pas sans une b
 **66. Le guide-âne** ●● — Un réseau de parallèles pour partager un segment en 5 ou en 7 : lire la fraction, tracer à la règle. *Un âne maître d'école, tableau à lignes.*
 **67. Entre deux entiers** ●● — 17/5 est entre 3 et 4 : ranger chaque fraction dans la bonne chambre. *Une auberge de montagne, chambres-tonneaux.*
 **68. Entier, décimal, ou ni l'un ni l'autre ?** ●● — 12/4 ; 7/2 ; 2/3 : trois passages sous la porte, un tri. *Une douane de péniches, écluses et canards.*
-**69. La corde à nœuds** ●●● — Une corde pliée, coupée, repliée : quelle fraction de la corde à chaque étape ? Placer les quatre longueurs sur une bande. *Des arpenteurs d'Égypte après la crue.*
-**70. La clef de voûte** ●●● — Une arche de pierres-fractions à remettre dans l'ordre de la droite graduée, avec entiers et nombres mixtes (2 + 1/3). *Le chantier d'un pont roman, tailleurs de pierre.*
+**69. La clef de voûte** ●●● — Une arche de pierres-fractions à remettre dans l'ordre de la droite graduée, avec entiers et nombres mixtes (2 + 1/3). *Le chantier d'un pont roman, tailleurs de pierre.*
+**70. La corde à nœuds** ●●● — Une corde pliée, coupée, repliée : quelle fraction de la corde à chaque étape ? Placer les quatre longueurs sur une bande. *Des arpenteurs d'Égypte après la crue.*
 
 ## 8. Comparer et ajouter des fractions (71 à 80)
 *Programme : égalités de fractions ; comparer, encadrer, ordonner ; additionner et soustraire ; multiplier une fraction par un entier. Pièges : 1/5 > 1/4 ; 2/3 = 4/5 ; ajouter les dénominateurs ; 3 × 2/5 = 6/15.*
@@ -246,7 +246,7 @@ Le titre est à toi si tu trouves mieux. Le geste, lui, ne change pas sans une b
 **183. Le bon filtre** ● — Un tableau d'animaux à adopter (poids, âge, poils) : lesquels ont moins de 5 kg ET plus de 2 ans ? *Un refuge joyeux, chats et cartons.*
 **184. La courbe du thermomètre** ●● — Lire une température, une heure, un maximum. *Une station météo d'ours polaires en vacances.*
 **185. Le disque des goûts** ●● — Un diagramme circulaire en quarts, huitièmes : combien d'élèves ? *Un glacier ambulant, cornets et guêpes.*
-**186. De 0 à 1** ●● — Placer des événements sur l'échelle des probabilités. *Un phare à barreaux, mouettes parieuses de bonbons.*
+**186. De 0 à 1** ●● — Placer des événements sur l'échelle des probabilités. *Un phare à barreaux, mouettes curieuses.*
 **187. Sur combien ?** ●● — Tirer un jeton dans un sac : 3 sur 8, pas 3 sur 5. *Un tirage de tombola chez des castors.*
 **188. Le dé sans mémoire** ●● — Vrai ou faux, sur des dés et des pièces ; les fausses croyances portent des lettres. *Un grenier de sorcier-taupe, dés géants.*
 **189. L'enquête de la cantine** ●●● — Un questionnaire dépouillé, un tableau à double entrée à trous, un diagramme à choisir. *Une cantine de marmottes, plateaux et files.*

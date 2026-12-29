@@ -1,0 +1,55 @@
+// LES FLÈCHES DU ROBOT — une bibliothèque vue du plafond : cinq fiches d'instructions (avance d'une case, quart de tour à droite, quart de tour à gauche). À la fin de chaque fiche, le robot s'arrête sur un livre : on lit sa lettre.
+// Les pièges : avancer en tournant (tourner se fait sur place), prendre sa droite pour celle du robot quand il descend, compter la case de départ comme un pas ; chacun mène à un autre livre.
+// Unicité : un programme n'a qu'une exécution ; verifier() fait marcher les fiches DESSINÉES, exige que le robot reste sur le tapis, hors des meubles, et que ses cinq arrêts portent une lettre.
+import { RIEN, crayon, doux, instruction, marche, n1, pas, pastille, signes, suite } from '../outils-6-20.mjs';
+const FICHES = ['GADA', 'DAAA', 'GAAAA', 'DAAAA', 'DAADAA'], DEP = { x: 1, y: 5, d: 0 }, NX = 8, NY = 6, X0 = 137, Y0 = 526, U = 97;
+const LIVRES = { R: [0, 4], O: [3, 4], M: [3, 0], A: [7, 0], N: [5, 2], T: [2, 4], U: [0, 3], E: [4, 4], I: [3, 1], S: [6, 0], L: [7, 2], C: [5, 1], P: [2, 2], G: [4, 2], V: [7, 4], F: [2, 5] };
+const MEUBLES = [[5, 4], [6, 4], [0, 0], [1, 0], [0, 1], [1, 1]];
+const suivre = () => { let e = DEP; return FICHES.map((f, i) => { const m = marche(f, e, (x, y, X, Y) => X >= 0 && Y >= 0 && X < NX && Y < NY && !MEUBLES.some(q => q[0] === X && q[1] === Y)); if (m.bute) throw new Error(`fiche ${i + 1} : le robot sort du tapis`); e = m; return m; }); };
+export default { nom: 'Les flèches du robot', reponse: 'ROMAN', dur: 1, maths: ['exécuter une séquence d’instructions sur un quadrillage'], mecanisme: 'cinq fiches, cinq livres', monde: 'une bibliothèque vue du plafond, un robot-rangeur et des souris qui lisent', source: '6e, chapitre 20',
+  police: 'zen-maru-gothic', polices: ['graduate'], C: { encre: '#1c2b2a', sapin: '#1f5a4c', tapis: '#fbeccb', tapis2: '#f3dcae', chene: '#c5854a', corail: '#ee6a4d', bleu: '#8fd0de', paille: '#ffd166', feuille: '#8cc79b', gris: '#c9c3d6', corr: '#c2185b' }, NB: { sapin: '#ffffff', tapis: '#ffffff', tapis2: '#ffffff', chene: '#ffffff', corail: '#ffffff', bleu: '#ffffff', paille: '#ffffff', feuille: '#ffffff', gris: '#ffffff' },
+  consigne: 'Le robot suit les fiches, de la 1 à la 5. À la fin de chaque fiche, écris la lettre de sa case.', pouce: 'Pose ta gomme sur le robot et fais-la tourner avec lui. Où est sa droite quand il descend ?',
+  verifier: () => suivre().map(m => { const L = Object.entries(LIVRES).filter(([, [x, y]]) => x === m.x && y === m.y); if (L.length !== 1) throw new Error('un arrêt sans livre'); return L[0][0]; }).join(''),
+  feuille(K) { const nb = K.nb, c = K.c, E = K.encre, P = crayon(K, 4), G = 'graduate', M = (x, y) => [X0 + (x + .5) * U, Y0 + (y + .5) * U];
+    let s = K.fond(c('sapin')) + (nb ? '' : K.fond(K.motif('lambris', 70, 1700, '<path d="M4 0V1700" stroke="#19493e" stroke-width="5"/><path d="M12 0V1700" stroke="#2b6b5b" stroke-width="3"/>')));
+    // Le titre ; la lectrice sur sa pile de livres, qui porte le numéro et la difficulté.
+    s += ['Les flèches', 'du robot'].map((t, i) => K.t(66, 104 + i * 92, t, 88, { F: G, a: 'start', f: nb ? '#fff' : c('paille'), halo: nb ? '#111' : '#12352d', he: nb ? 8 : 12 })).join('');
+    s += K.consigne(66, 238, 640, 160, { z: 42, w: 700, lh: 1.2, v: 'center', f: nb ? E : '#fff8e6' }) + lectrice(K, P, 852, 226);
+    // La légende.
+    const bout = (x, y, p, k = 54) => K.r(x - k / 2, y - k / 2, k, k, '#ffffff', 10, K.o(3)) + K.g(x, y, instruction(K, p, k * .86));
+    // ── La pièce : quatre rayonnages vus du dessus, et le tapis. ──
+    const W = NX * U, H = NY * U, fx = X0 - 46, fy = Y0 - 34; s += K.r(fx, fy, W + 92, H + 68, nb ? '#fff' : c('chene'), 8, K.o(5));
+    const dos = (x, y, w, h, i) => K.r(x, y, w, h, nb ? (i % 5 ? '#fff' : '#ddd') : ['#ee6a4d', '#8fd0de', '#ffd166', '#fbeccb', '#5d8f7e'][(i * 7) % 5], 2, K.o(2.4));
+    s += suite(56, i => dos(X0 + i * 14, Y0 - 28, 14, 20 - (i * 5) % 6, i) + dos(X0 + i * 14, Y0 + H + 8 + (i * 5) % 6, 14, 20 - (i * 5) % 6, i + 3)).join('') + suite(42, i => dos(X0 - 40, Y0 + i * 14, 30 - (i * 5) % 8, 14, i + 1) + dos(X0 + W + 10 + (i * 5) % 8, Y0 + i * 14, 30 - (i * 5) % 8, 14, i + 4)).join('');
+    s += K.r(X0, Y0, W, H, c('tapis'), 0, K.o(5)) + (nb ? '' : suite(NX * NY, i => (i % NX + Math.floor(i / NX)) % 2 ? K.r(X0 + (i % NX) * U, Y0 + Math.floor(i / NX) * U, U, U, c('tapis2'), 0, RIEN) : '').join('')) + suite(NX - 1, i => K.li(X0 + (i + 1) * U, Y0, X0 + (i + 1) * U, Y0 + H, 2.4)).join('') + suite(NY - 1, i => K.li(X0, Y0 + (i + 1) * U, X0 + W, Y0 + (i + 1) * U, 2.4)).join('') + K.r(X0, Y0, W, H, 'none', 0, K.o(5));
+    s += canape(K, P, X0 + U, Y0 + U) + table(K, P, X0 + 6 * U, Y0 + 4.5 * U);
+    // Le chemin du robot, à la solution.
+    if (K.sol) { let l = [M(DEP.x, DEP.y)]; suivre().forEach(m => { l = l.concat(m.cases.slice(1).map(q => M(...q))); }); s += K.p('M' + l.map(q => q.map(n1).join(' ')).join('L'), 'none', K.o(9, '', K.ROUGE)); }
+    s += Object.entries(LIVRES).map(([l, [x, y]], i) => { const [a, b] = M(x, y), f = ['corail', 'bleu', 'paille', 'feuille'][(i * 3 + (i >> 2)) % 4], t = [-9, 6, -4, 10, 3][i % 5]; return K.g(a, b, K.r(-34, -40, 68, 80, nb ? '#fff' : '#fffdf5', 5, K.o(3.6)) + K.r(-34, -40, 62, 80, c(f), 5, K.o(3.6)) + K.li(-25, -40, -25, 40, 2.6), 1, t) + pastille(K, a, b, l, 27, 39); }).join('');
+    const arr = K.sol ? suivre() : []; s += arr.map((m, i) => { const [a, b] = M(m.x, m.y); return K.ro(a, b, 31, 'none', K.o(6, '', K.ROUGE)) + K.t(a + 34, b - 32, i + 1, 36, { w: 900, f: K.ROUGE, halo: '#fff', he: 9 }); }).join('');
+    s += K.g(...M(DEP.x, DEP.y), robot(K, P));
+    // ── Les cinq fiches et, dessous, leurs cases. ──
+    const cx = (i) => 151 + i * 187;
+    s += FICHES.map((f, i) => { const x = cx(i), y = 1158, I = pas(f); return K.r(x - 86, y, 172, 176, nb ? '#fff' : '#fff8e6', 8, K.o(4)) + (nb ? '' : K.li(x - 84, y + 44, x + 84, y + 44, 3, 'style="stroke:#ee6a4d"')) + K.ro(x + 62, y + 22, 7, nb ? '#fff' : c('sapin'), K.o(3)) + K.t(x - 66, y + 23, 'fiche ' + (i + 1), 36, { w: 900, a: 'start' }) + I.map((p, j) => bout(x + (j % 3 - 1) * 55, y + 77 + Math.floor(j / 3) * 58, p, 50)).join(''); }).join('');
+    s += `<g class="cases">${FICHES.map((f, i) => K.r(cx(i) - 52, 1346, 104, 104, '#ffffff', 8, K.o(5)) + K.corr(K.t(cx(i), 1399, K.P.reponse[i], 78, { w: 900, f: K.ROUGE }))).join('')}</g>`;
+    s += K.r(66, 418, 918, 58, nb ? '#fff' : '#fff8e6', 29, K.o(4)) + K.g(100, 447, instruction(K, 'A', 48)) + K.t(128, 448, 'avance d’une case', 36, { w: 700, a: 'start' }) + K.g(478, 447, instruction(K, 'G', 48)) + K.g(530, 447, instruction(K, 'D', 48)) + K.t(566, 448, 'quart de tour sur place', 36, { w: 700, a: 'start' });
+    return s + (nb ? '' : K.p('M-40 1504H1090V1640H-40Z', '#153f35', RIEN)) + K.pied({ f: nb ? E : '#fff8e6', z: 20, w: 700 }); },
+  etapes: ['Le robot tourne toujours sur place : son quart de tour ne compte pas comme un pas. Fiche 1 : à gauche, un pas, à droite, un pas, il est sur R.', 'Fiche 2 : à droite, trois pas, O. Fiche 3 : à gauche, quatre pas, M. Fiche 4 : à droite, quatre pas, A.', 'Fiche 5 : il descend de deux cases ; sa droite est alors à ta gauche. Encore deux pas, N.', 'Il a fini son rangement : il s’assoit avec un bon ROMAN.'] };
+/** Le robot vu du dessus, tourné vers le haut : ses deux yeux et son triangle disent où est l'avant. */
+function robot(K, P) { const c = K.c, E = K.encre; return P.Fq(-43, -22, 14, 54, '#46606a', 6, '#ddd', 4) + P.Fq(29, -22, 14, 54, '#46606a', 6, '#ddd', 4) + K.r(-32, -30, 64, 70, c('bleu'), 16, K.o(4.4)) + K.p('M-15 -34L0 -47L15 -34Z', K.nb ? '#111' : c('corail'), K.o(3.4)) + K.r(-22, 6, 44, 26, K.nb ? '#fff' : c('paille'), 4, K.o(3.4)) + K.li(-22, 15, 22, 15, 2.4) + [-14, 14].map(x => K.ro(x, -14, 10, '#ffffff', K.o(3.4)) + K.ro(x, -18, 4.6, E, RIEN)).join(''); }
+/** Un canapé d'angle vu du dessus, sur quatre cases, et une souris qui s'y est endormie sous son livre. (x, y) : le centre des quatre cases. */
+function canape(K, P, x, y) { const c = K.c, G = c('gris'); return K.g(x, y, P.Fq(-90, -90, 180, 180, '#a9473a', 26, '#fff', 4.4) + P.Fq(-62, -62, 145, 145, c('corail'), 14, '#fff', 4) + K.li(10, -62, 10, 82, 3.4) + K.p('M-26 -4C-50 -2 -58 26 -44 46C-34 60 -10 56 -2 62C8 70 34 72 44 58', 'none', K.o(6, '', K.nb ? E0(K) : '#e79aa0')) + P.F('M-30 -20C-44 6 -40 44 -8 46C22 46 32 18 20 -12Z', G, '#fff', 4) + P.Fr(-34, -40, 16, G, '#fff', 4) + P.Fr(22, -40, 16, G, '#fff', 4) + P.Ar(-34, -40, 8, '#f2a7ad', '#ddd') + P.Ar(22, -40, 8, '#f2a7ad', '#ddd') + P.F('M-32 -28C-30 -48 18 -48 20 -28C20 -8 6 4 -6 6C-18 4 -32 -8 -32 -28Z', G, '#fff', 4) + K.g(-6, 12, K.p('M0 -20L-34 -28V16L0 24L34 16V-28Z', '#ffffff', K.o(3.6)) + K.li(0, -20, 0, 24, 3) + K.p('M-26 -14L-8 -10M-26 -3L-8 1M26 -14L8 -10M26 -3L8 1', 'none', K.o(2.6)), .84, 8), 1); }
+function E0(K) { return K.encre; }
+/** Une table de lecture ronde sur deux cases, sa lampe verte, un morceau de fromage. */
+function table(K, P, x, y) { const c = K.c; return K.g(x, y, K.r(-88, -40, 176, 80, nbc(K, '#a9683a'), 38, K.o(4.4)) + (K.nb ? '' : K.r(-78, -31, 156, 62, 'none', 30, K.o(3, '', '#c98b55'))) + P.Fr(-42, 0, 27, '#2f8a63', '#fff', 4) + P.Fr(-42, 0, 9, c('paille'), '#ddd', 3.4) + P.F('M10 18L62 -14L66 16L14 26Z', c('paille'), '#fff', 3.6) + P.Fr(38, 12, 5, '#e0a93f', '#ddd', 2.6) + P.Fr(54, 4, 4, '#e0a93f', '#ddd', 2.6)); }
+function nbc(K, h) { return K.nb ? '#ffffff' : h; }
+/** La souris bibliothécaire, lunettes au bout du nez, assise derrière son livre, sur une pile de trois gros volumes. */
+function lectrice(K, P, x, y) { const nb = K.nb, c = K.c, E = K.encre, G = c('gris'); let s = '';
+  s += P.T('M58 60C104 66 118 34 104 8C98 -4 112 -14 122 -8', 9, '#f2a7ad', '#fff', 3.6) + P.F('M-52 64C-58 10 -34 -30 0 -30C34 -30 58 10 52 64Z', c('corail'), '#fff', 4.4);
+  s += [-1, 1].map(m => P.Fr(m * 46, -124, 34, G, '#fff', 4.4) + P.Ar(m * 46, -122, 19, '#f2a7ad', '#e4e4e4')).join('') + P.F('M0 -146C40 -146 54 -116 48 -84C42 -54 16 -36 0 -32C-16 -36 -42 -54 -48 -84C-54 -116 -40 -146 0 -146Z', G, '#fff', 4.4);
+  s += [-1, 1].map(m => K.ro(m * 20, -88, 17, '#ffffff', K.o(4)) + K.ro(m * 18, -80, 6, E, RIEN) + K.p(`M${m * 14} -52L${m * 50} -60M${m * 14} -47L${m * 48} -44`, 'none', K.o(2.4))).join('') + K.p('M-4 -90Q0 -94 4 -90', 'none', K.o(4)) + P.F('M-9 -58Q0 -64 9 -58Q6 -48 0 -47Q-6 -48 -9 -58Z', '#ef8c94', '#ddd', 3) + K.p('M0 -47V-42', 'none', K.o(3));
+  s += K.p('M0 -20L-74 -34V42L0 58L74 42V-34Z', nb ? '#fff' : c('paille'), K.o(4.4)) + K.li(0, -20, 0, 58, 3.6) + P.F('M-54 0L-22 6V34L-54 27Z', '#fff8e6', '#fff', 3) + [[-80, 14], [80, 14]].map(([a, b]) => P.Fv(a, b, 11, 14, G, '#fff', 4)).join('');
+  // La pile : le numéro au dos du plus gros, trois signets pour la difficulté.
+  s += K.r(-96, 60, 190, 46, nb ? '#fff' : c('bleu'), 7, K.o(4.4)) + K.li(-76, 60, -76, 106, 3) + K.li(74, 60, 74, 106, 3) + K.t(-1, 84, K.n, 40, { F: 'graduate' });
+  s += K.r(-106, 106, 212, 50, nb ? '#fff' : c('corail'), 7, K.o(4.4)) + signes(K, -52, 131, 52, p => K.p('M-12 -17H12V17L0 7L-12 17Z', p ? nb ? '#111' : c('paille') : nb ? '#fff' : '#a9473a', K.o(3.6)));
+  return K.g(x, y, s); }

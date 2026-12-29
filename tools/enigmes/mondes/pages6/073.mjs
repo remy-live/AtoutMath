@@ -1,0 +1,42 @@
+// LES OTARIES JONGLEUSES — sept ballons en l'air, chacun porte une fraction et une lettre. La petite otarie garde les fractions plus petites que 1, la moyenne celles qui valent 1, la grande les autres. Dans les cases de chacune, les lettres de ses ballons, de gauche à droite.
+// Les pièges : neuf huitièmes et huit neuvièmes, qu'on lit trop vite ; douze douzièmes, « très grand » parce que 12 est grand. Une erreur se voit tout de suite : une otarie a trop de ballons pour ses cases.
+// Unicité : verifier() range chaque ballon DESSINÉ en comparant le haut et le bas, exige trois, deux et deux ballons, et lit de gauche à droite. Aucun autre partage en trois, deux et deux ne donne un mot (les 210 essayés au dictionnaire).
+import { casesA, crayon, etoile, exige, frac, pastille, RIEN, suite, titre } from '../outils-6-08.mjs';
+const BALLONS = [[9, 8, 'I'], [3, 4, 'A'], [8, 9, 'N'], [5, 5, 'H'], [5, 3, 'S'], [3, 5, 'C'], [12, 12, 'O']].map((b, i) => ({ f: b, x: 124 + 128 * i, y: [580, 718, 562, 736, 562, 718, 580][i] }));
+const CASES = [3, 2, 2], SORTE = ([a, b]) => a < b ? 0 : a === b ? 1 : 2, chez = (q) => BALLONS.filter(b => SORTE(b.f) === q).sort((a, b) => a.x - b.x).map(b => b.f[2]);
+// Le milieu et la largeur de chaque tabouret.
+const TAB = [[245, 346], [580, 236], [860, 236]], COTE = 104, HAUT = 1236;
+export default { nom: 'Les otaries jongleuses', reponse: 'ANCHOIS', dur: 1, maths: ['comparer une fraction à 1'], mecanisme: 'trois jongleuses, un tri', monde: 'un numéro de cirque en grand rond turquoise, trois otaries à collerette', source: '6e, chapitre 8',
+  police: 'rubik', polices: ['ribeye-marrow'], C: { encre: '#10263f', eau: '#19a5a0', eau2: '#0f8b8c', eau3: '#55c7bd', tomate: '#f1523a', creme: '#fff4dc', peau: '#4d6288', peau2: '#a9b9d6', or: '#ffc23f', corr: '#c4123f' },
+  NB: { eau: '#ffffff', eau2: '#ffffff', eau3: '#ffffff', tomate: '#cfcfcf', creme: '#ffffff', peau: '#e2e2e2', peau2: '#ffffff', or: '#ffffff' },
+  consigne: 'Trie les ballons : chaque otarie garde les siens. Écris leurs lettres dans ses cases, de gauche à droite.', pouce: 'En huitièmes, combien de parts faut-il pour faire un entier ?',
+  verifier: () => { CASES.forEach((n, q) => exige(chez(q).length === n, 'le nombre de ballons d’une otarie')); return [0, 1, 2].flatMap(chez).join(''); },
+  feuille(K) { const nb = K.nb, c = K.c, E = K.encre, G = 'ribeye-marrow', P = crayon(K, 4), { A, F, Fr, Fv, Fq, T, D, O, C } = P, n1 = K.n1;
+    // ── La piste : de grands ronds de lumière, des étoiles, un rebord rayé. ──
+    let s = K.fond(nb ? '#fff' : c('eau2')) + [860, 690, 530, 380].map((r, i) => nb ? K.ro(525, 640, r, 'none', K.o(3, '', '#d8d8d8')) : K.ro(525, 640, r, ['#149a97', '#23ada6', '#3cbab0', '#55c7bd'][i], RIEN)).join('');
+    s += C([[60, 330, 15], [990, 420, 18], [36, 760, 12], [1010, 820, 14], [70, 1010, 18], [992, 1080, 12], [525, 430, 0]].map(([x, y, r]) => r ? K.p(etoile(x, y, r, 5, .48), '#fff4dc', `${RIEN} opacity=".8"`) : '').join(''));
+    s += titre(K, 76, 106, 'Les otaries', 90, { F: G, a: 'start', f: c('creme'), bord: E, ombre: '#f1523a', be: 16, dx: 5, dy: 8 }) + titre(K, 84, 200, 'jongleuses', 90, { F: G, a: 'start', f: c('creme'), bord: E, ombre: '#f1523a', be: 16, dx: 5, dy: 8 });
+    s += F(etoile(880, 128, 92, 12, .84), c('tomate'), '#ffffff', 5) + Fr(880, 128, 62, c('creme')) + K.t(880, 114, K.n, 58, { w: 800 }) + K.points(852, 156, { pas: 28, signe: (x, y, p) => K.p(etoile(x, y, 13, 5, .5), p ? (nb ? '#111' : c('tomate')) : '#fff', K.o(2.6)) });
+    s += Fq(66, 278, 918, 168, c('creme'), 22) + K.consigne(92, 280, 866, 164, { z: 42, w: 500, lh: 1.2, v: 'center', a: 'center' });
+    // ── Les ballons et leurs trajectoires. ──
+    s += D(BALLONS.map((b, i) => i ? `Q${n1((b.x + BALLONS[i - 1].x) / 2)} ${Math.min(b.y, BALLONS[i - 1].y) - 40} ${b.x} ${b.y}` : `M${b.x} ${b.y}`).join(''), 5, '#fff4dc', '#bbbbbb', 'stroke-dasharray="1 15"');
+    s += BALLONS.map(({ f: [a, b, l], x, y }, i) => { const q = SORTE([a, b]), f = [c('tomate'), c('or'), '#7f9ff0'][i % 3], g = ['#d9d9d9', '#efefef', '#c9c9c9'][i % 3], R = 68; return K.g(x, y, K.ro(0, 0, R, '#ffffff', K.o(4)) + K.g(0, 0, F('M-68 0A68 68 0 0 1 0 -68C-18 -58 -50 -28 -68 0Z', f, g, 3.4) + F('M68 0A68 68 0 0 1 0 68C18 58 50 28 68 0Z', f, g, 3.4), 1, i * 24 - 60)) + C(K.p(`M${x - 38} ${y - 38}q8 -10 20 -13`, 'none', K.o(6, '', '#ffffff'))) + frac(K, x, y, a, b, 47, { w: 700 }) + pastille(K, x + 57, y + 57, l, 31, { w: 800, fond: c('creme'), z: 44 }) + K.corr(K.ro(x - 45, y + 60, 25, '#fff', K.o(4, '', nb ? '#555' : K.ROUGE)) + K.t(x - 45, y + 61, ['<', '=', '>'][q], 40, { w: 700, f: K.ROUGE })); }).join('');
+    // ── Les trois otaries, chacune sur son tabouret. ──
+    s += A('M-40 1420Q525 1380 1090 1420V1640H-40Z', '#0b6d72') + C(K.p('M-40 1420Q525 1380 1090 1420', 'none', K.o(6, '', '#fff4dc')));
+    s += K.g(TAB[0][0], HAUT, otarie(K, P, 0), .8) + K.g(TAB[1][0], HAUT, otarie(K, P, 1), .98) + K.g(TAB[2][0] + 6, HAUT, otarie(K, P, 2), 1.17, 0, -1.17);
+    s += TAB.map(([x, w], q) => { const mots = [['plus petits', 'que 1'], ['égaux', 'à 1'], ['plus grands', 'que 1']][q], l = w / 2; return F(`M${x - l - 6} ${HAUT + 20}H${x + l + 6}L${x + l + 6} 1488H${x - l - 6}Z`, c('creme')) + C(suite(Math.round((w + 12) / 24), i => i % 2 ? '' : K.r(x - l - 6 + i * 24, HAUT + 20, 24, 28, '#f1523a', 0, RIEN)).join('')) + Fq(x - l - 14, HAUT - 6, w + 28, 26, c('tomate'), 10) + D(`M${x - l - 6} ${HAUT + 48}H${x + l + 6}`, 3) + (q ? K.t(x, HAUT + 74, mots[0], 38, { w: 700 }) + K.t(x, HAUT + 114, mots[1], 38, { w: 700 }) : K.t(x, HAUT + 74, mots[0], 38, { w: 700 }) + K.t(x, HAUT + 114, mots[1], 38, { w: 700 })); }).join('');
+    s += casesA(K, TAB.flatMap(([x], q) => suite(CASES[q], i => [x + (i - CASES[q] / 2) * (COTE + 10) + 5, HAUT + 140])), { cote: COTE, z: 80, dessin: (x, y, k) => K.r(x, y, k, k, '#fff', 10, K.o(5)) });
+    return s + C(K.grain(.05, '#0b3440')) + K.pied({ z: 20, w: 500, f: nb ? '#111' : '#ffffff' }); },
+  etapes: [`On compare le haut et le bas. S’il y a moins de parts qu’il n’en faut pour faire un entier, la fraction est plus petite que 1 : A, N et C.`, 'Autant en haut qu’en bas, c’est exactement 1 : cinq cinquièmes (H) et douze douzièmes (O).', 'Plus en haut qu’en bas, c’est plus grand que 1 : neuf huitièmes (I) et cinq tiers (S).', 'Et le salaire des artistes, c’est un ANCHOIS.'] };
+/** Une otarie de profil, assise en (0, 0), le museau en l'air vers la droite. q : son rang ; il change la collerette et le regard. */
+function otarie(K, P, q) { const nb = K.nb, c = K.c, { F, Fr, Fv, T, D, O } = P, p = c('peau'), v = c('peau2'), col = [c('or'), c('tomate'), c('creme')][q], E = K.encre;
+  // La queue, le corps, le ventre clair.
+  let s = F('M-52 -4C-90 -30 -140 -44 -152 -26C-160 -12 -142 -8 -128 -8C-146 0 -146 14 -128 12C-100 10 -74 6 -52 0Z', p) + F('M-60 0C-104 -44 -84 -118 -50 -168C-30 -200 -30 -238 -22 -262C-10 -300 34 -308 66 -304L112 -300C122 -296 120 -282 108 -278C88 -270 66 -262 54 -250C50 -214 74 -158 82 -104C88 -60 78 -10 44 0Z', p);
+  s += K.dans('v' + q, '<path d="M-60 0C-104 -44 -84 -118 -50 -168C-30 -200 -30 -238 -22 -262C-10 -300 34 -308 66 -304L112 -300C122 -296 120 -282 108 -278C88 -270 66 -262 54 -250C50 -214 74 -158 82 -104C88 -60 78 -10 44 0Z"/>', K.p('M58 -252C20 -200 60 -120 34 0H110V-252Z', v, nb ? K.o(3) : RIEN)) + D('M54 -250C50 -214 74 -158 82 -104C88 -60 78 -10 44 0', 4);
+  // La nageoire de devant, l'autre posée.
+  s += F('M44 -96C70 -70 104 -34 122 -8C126 4 108 6 98 2C72 -4 36 -30 26 -58Z', p) + F('M-14 -118C-22 -66 -8 -26 18 -4C30 6 50 4 48 -8C46 -40 30 -84 18 -120Z', p) + D('M26 -8l-6 -14M38 -8l-6 -16', 3);
+  // La collerette.
+  s += F('M-54 -206Q-60 -222 -44 -228Q-42 -244 -24 -240Q-10 -252 4 -240Q20 -248 30 -234Q48 -236 50 -220Q64 -212 58 -198Q50 -184 36 -190Q24 -176 8 -186Q-8 -174 -20 -188Q-36 -180 -44 -194Q-52 -194 -54 -206Z', col, ['#ffffff', '#cfcfcf', '#ffffff'][q]) + D('M-44 -228L-26 -212M-24 -240L-12 -216M4 -240V-214M30 -234L16 -212M50 -220L28 -206', 3);
+  // La tête : l'oreille, l'œil, la truffe, les moustaches, le sourire.
+  s += F('M-12 -278C-26 -284 -30 -268 -20 -260C-12 -258 -8 -266 -12 -278Z', p, '#c4c4c4', 3.4) + Fr(40, -284, 10, E, '#111111', 2) + K.ro(43, -288, 3.6, '#ffffff', RIEN) + F('M104 -306C120 -308 126 -296 118 -288C108 -286 100 -296 104 -306Z', E, '#111111', 2) + D('M110 -284C96 -272 82 -274 72 -280', 3.4) + D('M88 -290L74 -318M96 -292L90 -322M80 -286L58 -308', 2.6) + O('M24 -266a9 7 0 1 0 18 0a9 7 0 1 0 -18 0Z', '#f1523a', 'opacity=".45"');
+  return s; }
