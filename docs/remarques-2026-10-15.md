@@ -18436,3 +18436,11 @@ Mesuré : 2 px de vide entre les deux moitiés dans les huit styles, la flèche 
 - **Traversé** au stylet simulé, sur quatre tailles d'écran (`tools/sondeBanc.mjs`). **Pas mesuré** : la vraie liseuse.
 
 **La page livres** n'est qu'une maquette (`livraison/maquette-livres/`, hors du dépôt) : Rémy relit d'abord. Elle attend les prix, les adresses d'achat et les mentions légales.
+
+## 304. Le Banc d'essai en un seul fichier pour l'ordinateur — 30 décembre
+
+> « Il me faudrait aussi la version html pour mon ordi »
+
+`node tools/bancEnUnFichier.mjs <sortie.html>` met bout à bout le dossier `banc/`, la police et pdf.js : 2,2 Mo, à double-cliquer. Traversé dans Chromium, réseau coupé, depuis le disque : un livre de 20 Mo s'ouvre, le calque s'écrit, l'avis est là après rechargement, le rapport se télécharge. L'identifiant d'un livre est le même que sur la liseuse : une sauvegarde passe donc de l'un à l'autre. **Pas mesuré** : Safari, Firefox.
+
+Il demande aussi si l'on peut vendre les livres dans une application. Rien n'est décidé, rien n'est construit.
