@@ -34,9 +34,21 @@ export const TROUVE = [{ id: 'seul', mot: 'Tout seul' }, { id: 'aide', mot: 'Ave
 /** Sur une liseuse, taper une phrase est long : les remarques qui reviennent se cochent. */
 export const ETIQUETTES = ['Très réussie', 'Consigne pas claire', 'Erreur', 'Dessin à revoir', 'Trop petit', 'Pas assez de place', 'Trop facile', 'Trop dur', 'Trop long', 'Déjà vue'];
 
-export const avisVide = (livre, page) => ({ cle: `${livre}/${page}`, livre, page, verdict: '', note: 0, difficulte: 0, trouve: '', etiquettes: [], remarque: '', secondes: 0, vu: false, dessins: {}, modifie: 0 });
+/** Ce qui se coche sur une ÉPINGLE : un endroit précis de la page, donc ce qu'il faut y faire. */
+export const GESTES_EPINGLE = ['Erreur', 'Pas clair', 'Trop petit', 'À déplacer', 'À redessiner', 'À enlever', 'J’aime'];
+
+export const avisVide = (livre, page) => ({ cle: `${livre}/${page}`, livre, page, verdict: '', note: 0, difficulte: 0, trouve: '', etiquettes: [], remarque: '', secondes: 0, vu: false, dessins: {}, reponse: '', epingles: [], modifie: 0, change: 0, envoye: 0 });
 /** Y a-t-il quelque chose à dire de cette page ? Une page seulement regardée n'a pas d'avis. */
-export const aUnAvis = (a) => !!a && !!(a.verdict || a.note || a.difficulte || a.trouve || (a.etiquettes || []).length || (a.remarque || '').trim() || (a.dessins || {}).remarque);
+export const aUnAvis = (a) => !!a && !!(a.verdict || a.note || a.difficulte || a.trouve || (a.reponse || '').trim() || (a.dessins || {}).reponse || aUneRemarque(a));
+/** Quelque chose est dit de la page : en cochant, au clavier, à la main, sur le calque « Pour Claude » ou par une épingle. Les avis d'avant la version 1.2 n'ont ni épingles ni calque. */
+export const aUneRemarque = (a) => !!a && !!((a.remarque || '').trim() || (a.etiquettes || []).length || (a.epingles || []).length || (a.dessins || {}).remarque || (a.dessins || {}).claude);
+/** Ce qui est écrit à la main POUR ÊTRE LU ne se copie pas en texte. (Les traits de la recherche ne sont pas un avis.) */
+export const estALaMain = (a) => { const d = a.dessins || {}; return !!(d.remarque || d.claude || d.reponse || (a.epingles || []).some(e => d['epingle-' + e.k])); };
+/**
+ * PAS ENCORE ENVOYÉ, ou changé depuis. « change » ne bouge que lorsque Rémy écrit ou coche ; « modifie » bouge dès qu'il regarde la page, et tout le livre serait redevenu neuf en le feuilletant.
+ * Une page vidée après l'envoi compte aussi : sinon l'ancienne remarque resterait valable pour celui qui corrige.
+ */
+export const estNouveau = (a) => !!a && (a.envoye ? (a.change || 0) > a.envoye : aUnAvis(a) || !!(a.dessins || {}).page);
 
 const TETE = '/AtoutMathCarte (';
 /**
@@ -63,13 +75,13 @@ export const pagesAJuger = (livre) => livre.carte && livre.carte.pages.size ? [.
 /** Où en est-on dans ce livre ? */
 export function bilan(livre, avis) {
     const p = pagesAJuger(livre), b = { total: p.length, juges: 0, garder: 0, revoir: 0, non: 0, remarques: 0 };
-    for (const n of p) { const a = avis.get(n); if (!a) continue; if (a.verdict) { b.juges++; b[a.verdict]++; } if ((a.remarque || '').trim() || (a.etiquettes || []).length || (a.dessins || {}).remarque) b.remarques++; }
+    for (const n of p) { const a = avis.get(n); if (!a) continue; if (a.verdict) { b.juges++; b[a.verdict]++; } if (aUneRemarque(a)) b.remarques++; }
     return b;
 }
 export const FILTRES = [
     { id: 'toutes', mot: 'Toutes', vaut: () => true }, { id: 'reste', mot: 'Sans avis', vaut: (a) => !a || !a.verdict },
     { id: 'garder', mot: 'On garde', vaut: (a) => !!a && a.verdict === 'garder' }, { id: 'revoir', mot: 'À revoir', vaut: (a) => !!a && a.verdict === 'revoir' }, { id: 'non', mot: 'On enlève', vaut: (a) => !!a && a.verdict === 'non' },
-    { id: 'mots', mot: 'Avec remarque', vaut: (a) => !!a && !!((a.remarque || '').trim() || (a.etiquettes || []).length || (a.dessins || {}).remarque) },
+    { id: 'mots', mot: 'Avec remarque', vaut: aUneRemarque },
 ];
 /** La prochaine page sans avis après celle-ci, en repartant du début s'il le faut ; 0 quand tout est jugé. */
 export function prochaineSansAvis(livre, avis, page) {
@@ -89,14 +101,17 @@ export function ligneDe(livre, a) {
     let s = '- ' + adresseDe(livre, a.page) + (b.length ? ' · ' + b.join(' · ') : '');
     if ((a.etiquettes || []).length) s += `\n    ${a.etiquettes.join(', ')}`;
     if ((a.remarque || '').trim()) s += `\n    « ${a.remarque.trim().replace(/\s*\n\s*/g, ' / ')} »`;
-    const d = a.dessins || {}; if (d.remarque) s += '\n    (remarque écrite à la main, dans le PDF du rapport)'; if (d.page) s += '\n    (la page est annotée, dans le PDF du rapport)';
+    const d = a.dessins || {}; if ((a.reponse || '').trim()) s += `\n    Sa réponse : ${a.reponse.trim()}`; if (d.reponse) s += '\n    (sa réponse écrite à la main, dans le PDF du rapport)';
+    for (const e of a.epingles || []) s += `\n    Épingle ${e.k}, à ${Math.round(e.x / 100)} % de la gauche et ${Math.round(e.y / (e.h || 1.5) / 100)} % du haut${(e.etiquettes || []).length ? ' : ' + e.etiquettes.join(', ') : ''}${(e.texte || '').trim() ? ` « ${e.texte.trim().replace(/\s*\n\s*/g, ' / ')} »` : ''}${d['epingle-' + e.k] ? ' (écrite à la main, dans le PDF du rapport)' : ''}`;
+    if (d.claude) s += '\n    (annotée pour Claude, dans le PDF du rapport)'; if (d.remarque) s += '\n    (remarque écrite à la main, dans le PDF du rapport)'; if (d.page) s += '\n    (la page est annotée, dans le PDF du rapport)';
+    if (a.envoye && !aUnAvis(a) && !d.page) s += '\n    (avis retiré depuis le dernier envoi)';
     return s;
 }
 /** Le rapport d'un livre, en texte simple : il se colle dans une conversation. */
-export function rapportDe(livre, avis, quand = new Date()) {
-    const b = bilan(livre, avis), tous = [...avis.values()].filter(aUnAvis).sort((x, y) => x.page - y.page), c = livre.carte, j = quand.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+export function rapportDe(livre, avis, quand = new Date(), neuf = false) {
+    const b = bilan(livre, avis), tous = [...avis.values()].filter(neuf ? estNouveau : aUnAvis).sort((x, y) => x.page - y.page), c = livre.carte, j = quand.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
     const L = [`RAPPORT DU BANC D'ESSAI — ${j}`, `Livre : ${(c && c.livre) || livre.nom}${c && c.version ? ` (${c.version})` : ''}`, `Fichier : ${livre.nom} · ${livre.pages} pages · ${livre.taille} octets · empreinte ${livre.empreinte}`,
-        `Avis : ${b.juges} sur ${b.total} · ${b.garder} gardée${b.garder > 1 ? 's' : ''} · ${b.revoir} à revoir · ${b.non} à enlever`];
+        ...(neuf ? [`SEULEMENT LE NOUVEAU depuis le dernier envoi : ${tous.length} page${tous.length > 1 ? 's' : ''}`] : []), `Avis : ${b.juges} sur ${b.total} · ${b.garder} gardée${b.garder > 1 ? 's' : ''} · ${b.revoir} à revoir · ${b.non} à enlever`];
     for (const v of VERDICTS) { const l = tous.filter(a => a.verdict === v.id); if (l.length) L.push('', `${v.titre} (${l.length})`, ...l.map(a => ligneDe(livre, a))); }
     const s = tous.filter(a => !a.verdict); if (s.length) L.push('', `SANS DÉCISION (${s.length})`, ...s.map(a => ligneDe(livre, a)));
     const p = pagesAJuger(livre), reste = p.filter(n => !(avis.get(n) || {}).verdict && !s.some(a => a.page === n)); if (reste.length && reste.length < p.length) L.push('', `Pas encore d’avis : p. ${intervalles(reste)}`);
@@ -111,7 +126,7 @@ export function tousLesAvis(liste, quand = new Date()) {
     const L = liste.slice().sort((x, y) => parNom(x.livre, y.livre)), avec = L.filter(x => [...x.avis.values()].some(aUnAvis)), sans = L.filter(x => !avec.includes(x)), tous = avec.flatMap(x => [...x.avis.values()].filter(aUnAvis));
     const texte = [`TOUS LES AVIS DU BANC D'ESSAI — ${quand.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`, `${avec.length} fichier${avec.length > 1 ? 's' : ''} avec des avis, sur ${L.length}`,
         ...avec.map(x => `\n=== ${x.livre.nom} ===\n` + rapportDe(x.livre, x.avis, quand).split('\n').slice(1).join('\n').trimEnd()), ...(sans.length ? [`\n=== Fichiers sans avis (${sans.length}) ===\n${sans.map(x => x.livre.nom).join('\n')}`] : [])].join('\n') + '\n';
-    return { texte, fichiers: avec.length, pages: tous.length, main: tous.filter(a => (a.dessins || {}).remarque).length };
+    return { texte, fichiers: avec.length, pages: tous.length, main: tous.filter(estALaMain).length };
 }
 /** « 3 à 7, 12, 20 à 41 » */
 export function intervalles(l) {
@@ -127,14 +142,22 @@ export function touche(p, x, y, r) {
 }
 
 /** Un PDF fait d'images, une par page (pt : sa largeur en points, celle d'une feuille A4 sinon) : le rapport se dessine à l'écran, et il n'y a besoin d'aucune bibliothèque pour l'écrire. */
-export function pdfDImages(pages) {
+/**
+ * LES TRAITS VOYAGENT DANS LE PDF, à côté des images : une flèche a donc sa position exacte, même si l'image est légère. En différences d'un point au suivant, un trait pèse moitié moins.
+ * tools/lireRapportBanc.mjs les ressort.
+ */
+export const serrer = (traits) => traits.map(t => ({ c: t.c, e: t.e, p: t.p.map((v, i) => i < 2 ? v : v - t.p[i - 2]) }));
+export const desserrer = (traits) => traits.map(t => { const p = []; t.p.forEach((v, i) => p.push(i < 2 ? v : v + p[i - 2])); return { c: t.c, e: t.e, p }; });
+
+export function pdfDImages(pages, cache = null) {
     const enc = new TextEncoder(), m = [], pos = []; let n = 0; const met = (x) => { const u = typeof x === 'string' ? enc.encode(x) : x; m.push(u); n += u.length; }, objet = (i, f) => { pos[i] = n; met(`${i} 0 obj\n`); f(); met('\nendobj\n'); };
     met('%PDF-1.4\n'); const K = pages.length;
-    objet(1, () => met('<</Type/Catalog/Pages 2 0 R>>')); objet(2, () => met(`<</Type/Pages/Count ${K}/Kids[${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`));
+    objet(1, () => met(`<</Type/Catalog/Pages 2 0 R${cache ? `/BancTraits ${3 + K * 3} 0 R` : ''}>>`)); objet(2, () => met(`<</Type/Pages/Count ${K}/Kids[${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`));
     pages.forEach((p, i) => { const a = 3 + i * 3, [w, h, x, y, l, k] = p.cadre || [p.pt || 595, Math.round((p.pt || 595) * p.h / p.w * 100) / 100, 0, 0, p.pt || 595, Math.round((p.pt || 595) * p.h / p.w * 100) / 100], t = `q ${l} 0 0 ${k} ${x} ${y} cm /I Do Q`;
         objet(a, () => met(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${w} ${h}]/Resources<</XObject<</I ${a + 1} 0 R>>>>/Contents ${a + 2} 0 R>>`));
         objet(a + 1, () => { met(`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.jpeg.length}>>stream\n`); met(p.jpeg); met('\nendstream'); });
         objet(a + 2, () => met(`<</Length ${t.length}>>stream\n${t}\nendstream`)); });
-    const x = n, T = 3 + K * 3; met(`xref\n0 ${T}\n0000000000 65535 f \n` + pos.slice(1).map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('') + `trailer\n<</Size ${T}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`);
+    if (cache) { const u = enc.encode(JSON.stringify(cache)); objet(3 + K * 3, () => { met(`<</BancEssai 1/Length ${u.length}>>stream\n`); met(u); met('\nendstream'); }); }
+    const x = n, T = 3 + K * 3 + (cache ? 1 : 0); met(`xref\n0 ${T}\n0000000000 65535 f \n` + pos.slice(1).map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('') + `trailer\n<</Size ${T}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF\n`);
     const r = new Uint8Array(n); let o = 0; for (const u of m) { r.set(u, o); o += u.length; } return r;
 }

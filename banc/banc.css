@@ -101,6 +101,18 @@ small { font-size: 14px; }
 .b.plein-de { position: relative; }
 .b.plein-de::after { content: ""; position: absolute; right: 3px; top: 3px; width: 11px; height: 11px; border-radius: 50%; background: #000; border: 2px solid #fff; }
 .b[aria-pressed="true"].plein-de::after { background: #fff; border-color: #000; }
+/* LES CALQUES : ma recherche, ou ce que je dis à Claude. Un seul des deux est plein. */
+.calques { display: flex; align-items: center; justify-content: space-between; padding: 4px 5px; flex: none; border-bottom: 2px solid #000; }
+.calques .deux { display: inline-flex; flex: 1 1 auto; max-width: 400px; margin-right: 4px; }
+.calques .g { min-height: 40px; padding: 2px 12px; margin: 0; white-space: nowrap; }
+.calques .deux .g { flex: 1; position: relative; }
+.calques .deux .g:first-child { border-radius: 12px 0 0 12px; border-right: 0; }
+.calques .deux .g:last-child { border-radius: 0 12px 12px 0; }
+.calques .b { height: 40px; margin: 0 2px; }
+.calques i { font-style: normal; }
+.g.plein-de { position: relative; }
+.g.plein-de::after { content: ""; position: absolute; right: 4px; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: #000; border: 2px solid #fff; }
+.g[aria-pressed="true"].plein-de::after { background: #fff; border-color: #000; }
 .corps { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .page { flex: 1; min-height: 0; min-width: 0; margin: 4px; }
 .feuille { position: relative; overflow: hidden; }
@@ -122,8 +134,8 @@ small { font-size: 14px; }
 .ligne > span:first-child { width: 6em; font-weight: 700; }
 .etq { margin-top: 10px; padding-top: 10px; border-top: 2px dotted #000; }
 .avis label { display: block; font-weight: 700; margin: 12px 0 4px; }
-.avis textarea { width: 100%; border: 2px solid #000; border-radius: 10px; padding: 8px 11px; resize: vertical; background: #fff; user-select: text; -webkit-user-select: text; }
-.avis textarea::placeholder { color: #333; opacity: 1; }
+.avis textarea, .avis input { width: 100%; border: 2px solid #000; border-radius: 10px; padding: 8px 11px; resize: vertical; background: #fff; user-select: text; -webkit-user-select: text; }
+.avis input::placeholder, .avis textarea::placeholder { color: #333; opacity: 1; }
 .avis .main { height: 240px; margin-top: 8px; border: 2px dashed #000; border-radius: 10px; }
 @media (min-width: 700px) { .bas .v { width: auto; padding: 0 12px 0 9px; } .v i { display: inline; } }
 @media (max-width: 500px) { .bas .etoiles { display: none; } .b { width: 42px; height: 44px; } .haut .b, .bas .b { margin: 0 1px; } .nav .g { font-size: 0; padding: 4px 9px; margin-left: 2px; } .nav .g svg { margin: 0; } .liste .trois { display: none; } }
@@ -132,6 +144,8 @@ small { font-size: 14px; }
 @media (max-height: 760px) { .nav .b, .nav .g, #curseur { height: 38px; min-height: 38px; } }
 @media (max-width: 430px) { .haut { flex-wrap: wrap; } .titre { flex: 1 0 78%; } .grandsv button { flex-direction: column; font-size: 16px; padding: 6px 2px; } .grandsv svg { margin: 0 0 2px; } }
 /* COUCHÉ, la page et le volet côte à côte : une page debout laisse justement la place à droite. */
+@media (max-width: 620px) { .calques .g { padding: 2px 6px; font-size: 15px; } .calques .deux { min-width: 0; } .calques .deux .g { min-width: 0; } .calques > * { flex-shrink: 0; } .calques i { display: none; } .calques .g > svg { margin: 0; } .calques .b { width: 38px; margin: 0 1px; } }
+@media (max-width: 370px) { .calques .g { padding: 2px 3px; font-size: 14px; } }
 @media (min-aspect-ratio: 1/1) and (min-width: 700px) { .corps { flex-direction: row; } .volet { height: auto; width: 44%; border-top: 0; border-left: 3px solid #000; } .grand .volet { width: 100%; height: auto; border-left: 0; } .avis .main { height: 300px; } }
 
 /* Toutes les pages */

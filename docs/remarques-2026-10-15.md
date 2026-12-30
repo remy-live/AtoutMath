@@ -18421,3 +18421,18 @@ Un tiers du poids d'une page d'enfants ne servait à rien (389 dégradés défin
 > « c'est bizarre le bouton donner à une classe avec la flèche et le bouton qui s'arrête d'un coup, non ? »
 
 Mesuré : 2 px de vide entre les deux moitiés dans les huit styles, la flèche arrondie des deux côtés dans cinq d'entre eux (la règle du style l'emportait sur la nôtre), et à 390 px la flèche passait seule à la ligne. Les deux moitiés vivent maintenant dans une même boîte (`.donner-duo`) : 0 px de vide partout, un trait fin entre elles, et elles restent ensemble au téléphone. Une épreuve y veille, vue tomber.
+
+## 303. La page livres en maquette, et le Banc d'essai 1.2 : deux calques, des épingles, un envoi léger — 30 décembre
+
+> « ce serait bien d avoir un bouton qui permet d'avoir un calque ou je fais des annotations pour toi »
+
+> « Est il mieux pour toi d exporter le pdf ou juste l écriture car ça va te faire un gros fichier »
+
+> « Oui tu laisses l existant (je peu. Tjs taper au clavier) »
+
+- **Deux calques** : « Ma recherche » et « Pour Claude », rouge, épais, bordé de blanc (sa liseuse est en couleur, et le rouge y pâlit). La gomme et l'annulation ne touchent que celui où l'on écrit ; l'œil cache l'autre.
+- **Des épingles numérotées** : on touche un endroit, on coche ou on écrit au stylet, le clavier reste possible. **Ma réponse** : le mot trouvé, pour repérer une deuxième solution.
+- **Le rapport** ne porte que les pages annotées, avec leur image allégée, et n'envoie que le nouveau (« Tout » reste). Mesuré : 100 à 200 Ko par image. Les traits exacts sont rangés à part dans le PDF : `tools/lireRapportBanc.mjs` les ressort.
+- **Traversé** au stylet simulé, sur quatre tailles d'écran (`tools/sondeBanc.mjs`). **Pas mesuré** : la vraie liseuse.
+
+**La page livres** n'est qu'une maquette (`livraison/maquette-livres/`, hors du dépôt) : Rémy relit d'abord. Elle attend les prix, les adresses d'achat et les mentions légales.
