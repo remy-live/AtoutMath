@@ -18444,3 +18444,25 @@ Mesuré : 2 px de vide entre les deux moitiés dans les huit styles, la flèche 
 `node tools/bancEnUnFichier.mjs <sortie.html>` met bout à bout le dossier `banc/`, la police et pdf.js : 2,2 Mo, à double-cliquer. Traversé dans Chromium, réseau coupé, depuis le disque : un livre de 20 Mo s'ouvre, le calque s'écrit, l'avis est là après rechargement, le rapport se télécharge. L'identifiant d'un livre est le même que sur la liseuse : une sauvegarde passe donc de l'un à l'autre. **Pas mesuré** : Safari, Firefox.
 
 Il demande aussi si l'on peut vendre les livres dans une application. Rien n'est décidé, rien n'est construit.
+
+## 305. La clé : de l'énigme à sa solution, et retour — 1er janvier
+
+> « pour les gros bouquins sur l apk je puisse aller rapidement à la solution et quand je vais dans la solution revenir sur la dernière page d énigme que je faisais »
+
+Le bouton existait, mais seulement dans les livres qui portent leur carte ; les livres de classe n'en ont pas, et il y était caché. Et le retour se perdait dès qu'on glissait la bande.
+
+Une première version demandait, pour un livre inconnu, où commençaient les solutions. Il l'a essayée aussitôt :
+
+> « pour de fil en aiguille ça ne va pas directement à la solution et je ne comprend pas je retiens la page je mettrai plutôt un bouton retenir la page […] idéalement pour le livre que tu as créé aller directement à la solution et revenir à la page de l énigme »
+>
+> « Il pourrait même afficher la solution dans un popup »
+>
+> « permet d écrire des commentaires globaux pour le livre »
+
+**Pourquoi « De fil en aiguille » échouait** : il lit ses copies HD, fabriquées avant la carte, semble-t-il (98 Mo, trop lourd pour être ouvert d'ici : déduit, pas vu).
+
+- **Tous nos livres** sont reconnus à leur nom et à leur nombre de pages, carte ou non : la table `LIVRES` de `banc/js/noyau.js`, que l'épreuve compare aux cartes et à ce qui a été relevé à l'œil sur les PDF. Lapatate, les 50 énigmes pour enfants et le fichier entier des « dix clés » viennent du calcul des fabricants, sans avoir été vus.
+- **La solution s'ouvre par-dessus l'énigme** : on ferme, on n'a pas bougé. Un toucher agrandit. « Aller à la page » reste, et là-bas le bouton dit « Énigme, p. 34 », même après avoir fermé l'appli.
+- **Livre inconnu** : on cherche dans la même fenêtre, et un vrai bouton dit « Retenir la page ».
+- **L'avis sur le livre entier** : note, clavier, stylet. C'est l'avis de la « page 0 » : il suit donc les sauvegardes, vient en tête du rapport et repart quand il change.
+- **Traversé** : `tools/sondeCle.mjs` (De fil en aiguille sans sa carte), `tools/sondeAvisLivre.mjs`, `tools/sondeBanc.mjs`, sur plusieurs tailles d'écran. **Pas mesuré** : la vraie liseuse.

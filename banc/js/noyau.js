@@ -69,6 +69,43 @@ export function lireCarte(octets) {
     } catch (e) { return null; }
 }
 
+/**
+ * OÙ EST LA SOLUTION DE CETTE PAGE ? La carte du PDF le dit, quand il en a une. Rémy : « pour de fil en aiguille ça ne va pas directement à la solution […] idéalement pour le
+ * livre que tu as créé aller directement à la solution et revenir à la page de l énigme ». Ses copies « HD », et les livres d'avant la carte, n'en ont pas : on les reconnaît à
+ * leur NOM et à leur NOMBRE DE PAGES ensemble (un nom seul confondrait la version couleur et celle à photocopier). Les dispositions ont été relevées sur ses PDF ou dans les fabricants.
+ *   [nom, pages, (i de l'énigme, à partir de 0) → [sa page, la page de sa solution], combien d'énigmes, l'autre livre où sont les solutions]
+ */
+const suivi = (deb, sol, par) => (i) => [deb + i, sol + Math.floor(i / par)], parLieu = (deb, sol) => (i) => [deb + 11 * Math.floor(i / 10) + i % 10, sol(Math.floor(i / 10), i % 10, i)], feuilles = (deb, n) => (i) => [deb + i, deb + n + i];
+const LIVRES = [
+    [/fil en aiguille/, 132, suivi(4, 105, 4), 100], [/fil en aiguille/, 125, suivi(1, 101, 4), 100], [/demi mot/, 0, suivi(4, 65, 4), 60], [/demi mot/, 75, suivi(1, 61, 4), 60],
+    [/page un monde/, 80, suivi(3, 64, 4), 60], [/page un monde/, 75, suivi(1, 61, 4), 60], [/page un monde/, 156, suivi(3, 124, 4), 120], [/page un monde/, 150, suivi(1, 121, 4), 120],
+    [/cent enigmes muettes/, 129, suivi(3, 104, 4), 100], [/cent enigmes muettes/, 125, suivi(1, 101, 4), 100], [/50 cadenas/, 74, suivi(5, 59, 4), 50], [/lapatate/, 44, suivi(4, 34, 3), 30],
+    [/huit cles/, 114, parLieu(5, (l, n, i) => 94 + Math.floor(i / 4)), 80], [/huit cles/, 45, (i) => [6 + 3 * Math.floor(i / 10) + Math.floor(i % 10 / 4), 32 + Math.floor(i / 6)], 80],
+    [/dix cles/, 158, parLieu(6, (l, n) => 127 + 3 * l + Math.floor(n / 4)), 100], [/dix cles.*enigmes/, 111, parLieu(2, (l, n) => 2 + 6 * l + Math.floor(n / 2)), 100, /dix cles.*solutions/],
+    [/26 jeux/, 40, suivi(1, 28, 2), 26], [/50 pages a mot cache/, 68, suivi(1, 52, 3), 50], [/50 enigmes pour enfants/, 69, suivi(1, 53, 3), 50], [/50 enigmes muettes/, 78, (i) => [1 + i, i < 10 ? 52 + Math.floor(i / 2) : 59 + Math.floor((i - 10) / 2)], 50],
+    // Les livres de classe : quatre énigmes par feuille, et le corrigé d'une feuille toujours autant de pages plus loin. En noir et blanc il n'y a pas de couverture (sauf les deux livres qui n'en ont jamais).
+    ...[['en sixieme', 7, 60], ['en cinquieme', 6, 57], ['en quatrieme', 7, 60], ['nouveaux voyages', 3, 30]].flatMap(([t, d, n]) => [[new RegExp(`^${t} a4.*noir et blanc`), 0, feuilles(d - 1, n), n], [new RegExp(`^${t} a4`), 0, feuilles(d, n), n]]), [/^premiers (voyages|pas) a4/, 0, feuilles(2, 15), 15]];
+/** Le nom tel qu'on le compare : sans accent, sans majuscule, sans « 1. », « HD » ni « (1) » qui gênent — ils restent, mais ne font plus barrage. */
+const simple = (nom) => nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const plans = new WeakMap();
+/** { pages : page d'énigme → page de solution, autre : le livre où sont les solutions, quand ce n'est pas celui-ci }, ou null pour un livre inconnu. */
+function plan(l) {
+    if (plans.has(l)) return plans.get(l); let r = null; const c = l.carte && [...l.carte.pages].filter(([, p]) => p.sol);
+    if (c && c.length) r = { pages: new Map(c.map(([n, p]) => [n, p.sol])) };
+    else { const nom = simple(l.nom), t = LIVRES.find(t => t[0].test(nom) && t[1] === l.pages) || LIVRES.find(t => !t[1] && t[0].test(nom)); if (t) { r = { pages: new Map(), autre: t[4] }; for (let i = 0; i < t[3]; i++) { const [n, s] = t[2](i); if (!r.pages.has(n)) r.pages.set(n, s); } } }
+    plans.set(l, r); return r;
+}
+export const livreConnu = (l) => !!plan(l);
+/** « Les dix clés - énigmes » a ses solutions dans un second fichier : lequel, sur l'étagère ? null s'il n'en faut pas, undefined s'il manque. */
+export function livreDesSolutions(l, tous) { const p = plan(l); return p && p.autre ? tous.find(x => p.autre.test(simple(x.nom))) : null; }
+/** C'est la PAGE qui dit de quel côté l'on est, pas le bouton par lequel on est venu : arrivé aux solutions en glissant la bande, on revient quand même à son énigme. */
+export function estSolution(l, n) { const p = plan(l); return p ? !p.autre && n >= Math.min(...p.pages.values()) : n === l.vueSol || Object.values(l.sols || {}).includes(n); }
+export const estEnigme = (l, n) => { const p = plan(l); return p ? p.pages.has(n) : !estSolution(l, n); };
+/** La page de la solution. Dans un livre inconnu : celle qu'il a retenue pour cette énigme, sinon la dernière retenue ; 0 s'il n'en a retenu aucune. */
+export function solutionDe(l, n) { const p = plan(l); if (!p) return (l.sols || {})[n] || l.vueSol || 0; if (p.pages.has(n)) return p.pages.get(n); const avant = [...p.pages.keys()].filter(k => k < n).pop(); return p.pages.get(avant) || Math.min(...p.pages.values()); }
+/** La dernière énigme qu'il regardait ; sinon celle que cette page corrige, ou la première du livre. */
+export function enigmeDe(l, n) { if (l.enigme) return l.enigme; const p = plan(l); if (!p) return +(Object.entries(l.sols || {}).find(([, s]) => s === n) || [1])[0]; return ([...p.pages].find(([, s]) => s === n) || [[...p.pages.keys()][0]])[0]; }
+
 /** Les pages qui attendent un avis : les énigmes si le livre a sa carte (ni la couverture, ni les solutions), sinon toutes. */
 export const pagesAJuger = (livre) => livre.carte && livre.carte.pages.size ? [...livre.carte.pages.keys()].sort((a, b) => a - b) : Array.from({ length: livre.pages }, (_, i) => i + 1);
 
@@ -93,6 +130,7 @@ export const poids = (o) => o >= 1048576 ? (o / 1048576).toFixed(1).replace('.',
 
 /** « p. 34 · n° 32 « Grenouilles et crapauds » [pages/094.mjs] » — tout ce qu'il faut pour retrouver la page. */
 export function adresseDe(livre, n) {
+    if (!n) return 'Le livre entier';
     const c = livre.carte && livre.carte.pages.get(n); return `p. ${n}` + (c ? ` · n° ${c.n} « ${c.titre} »${c.source ? ` [${c.source}]` : ''}` : '');
 }
 export function ligneDe(livre, a) {
@@ -107,13 +145,19 @@ export function ligneDe(livre, a) {
     if (a.envoye && !aUnAvis(a) && !d.page) s += '\n    (avis retiré depuis le dernier envoi)';
     return s;
 }
+/**
+ * L'AVIS SUR LE LIVRE ENTIER est l'avis de la page 0. Rémy : « permet d'écrire des commentaires globaux pour le livre ». Rangé comme les autres, il suit les sauvegardes, le rapport et « seul le nouveau » sans format à part.
+ * « 3 pages et le livre entier »
+ */
+export const combien = (l) => { const n = l.filter(a => a.page).length, e = l.length > n; return e && !n ? 'le livre entier' : `${n} page${n > 1 ? 's' : ''}${e ? ' et le livre entier' : ''}`; };
 /** Le rapport d'un livre, en texte simple : il se colle dans une conversation. */
 export function rapportDe(livre, avis, quand = new Date(), neuf = false) {
     const b = bilan(livre, avis), tous = [...avis.values()].filter(neuf ? estNouveau : aUnAvis).sort((x, y) => x.page - y.page), c = livre.carte, j = quand.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
     const L = [`RAPPORT DU BANC D'ESSAI — ${j}`, `Livre : ${(c && c.livre) || livre.nom}${c && c.version ? ` (${c.version})` : ''}`, `Fichier : ${livre.nom} · ${livre.pages} pages · ${livre.taille} octets · empreinte ${livre.empreinte}`,
-        ...(neuf ? [`SEULEMENT LE NOUVEAU depuis le dernier envoi : ${tous.length} page${tous.length > 1 ? 's' : ''}`] : []), `Avis : ${b.juges} sur ${b.total} · ${b.garder} gardée${b.garder > 1 ? 's' : ''} · ${b.revoir} à revoir · ${b.non} à enlever`];
+        ...(neuf ? [`SEULEMENT LE NOUVEAU depuis le dernier envoi : ${combien(tous)}`] : []), `Avis : ${b.juges} sur ${b.total} · ${b.garder} gardée${b.garder > 1 ? 's' : ''} · ${b.revoir} à revoir · ${b.non} à enlever`];
+    const entier = tous.find(a => !a.page); if (entier) L.push('', 'SUR LE LIVRE ENTIER', ligneDe(livre, entier));
     for (const v of VERDICTS) { const l = tous.filter(a => a.verdict === v.id); if (l.length) L.push('', `${v.titre} (${l.length})`, ...l.map(a => ligneDe(livre, a))); }
-    const s = tous.filter(a => !a.verdict); if (s.length) L.push('', `SANS DÉCISION (${s.length})`, ...s.map(a => ligneDe(livre, a)));
+    const s = tous.filter(a => a.page && !a.verdict); if (s.length) L.push('', `SANS DÉCISION (${s.length})`, ...s.map(a => ligneDe(livre, a)));
     const p = pagesAJuger(livre), reste = p.filter(n => !(avis.get(n) || {}).verdict && !s.some(a => a.page === n)); if (reste.length && reste.length < p.length) L.push('', `Pas encore d’avis : p. ${intervalles(reste)}`);
     return L.join('\n') + '\n';
 }

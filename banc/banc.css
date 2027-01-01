@@ -79,10 +79,15 @@ small { font-size: 14px; }
 .nav .g { min-height: 46px; padding: 4px 13px; margin: 0 2px 0 8px; flex: none; }
 .bas { justify-content: space-between; min-width: 0; }
 #curseur { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 46px; margin: 0 8px; background: transparent; touch-action: none; }
+.bande { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 46px; margin: 0 8px; background: transparent; touch-action: none; }
 #curseur::-webkit-slider-runnable-track { height: 12px; border: 2px solid #000; border-radius: 6px; background: linear-gradient(to right, #000 var(--fait, 0%), #fff var(--fait, 0%)); }
+.bande::-webkit-slider-runnable-track { height: 12px; border: 2px solid #000; border-radius: 6px; background: linear-gradient(to right, #000 var(--fait, 0%), #fff var(--fait, 0%)); }
 #curseur::-moz-range-track { height: 8px; border: 2px solid #000; border-radius: 6px; background: linear-gradient(to right, #000 var(--fait, 0%), #fff var(--fait, 0%)); }
+.bande::-moz-range-track { height: 8px; border: 2px solid #000; border-radius: 6px; background: linear-gradient(to right, #000 var(--fait, 0%), #fff var(--fait, 0%)); }
 #curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: #fff; border: 4px solid #000; }
+.bande::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: #fff; border: 4px solid #000; }
 #curseur::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 4px solid #000; }
+.bande::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 4px solid #000; }
 .apercu { position: absolute; bottom: 58px; transform: translateX(-50%); width: 176px; background: #fff; border: 3px solid #000; border-radius: 12px; padding: 8px; text-align: center; z-index: 4; pointer-events: none; }
 .apercu img { display: block; width: 100%; height: 222px; object-fit: contain; margin-bottom: 4px; }
 .apercu b, .apercu small { display: block; line-height: 1.2; }
@@ -109,7 +114,9 @@ small { font-size: 14px; }
 .calques .deux .g:first-child { border-radius: 12px 0 0 12px; border-right: 0; }
 .calques .deux .g:last-child { border-radius: 0 12px 12px 0; }
 .calques .b { height: 40px; margin: 0 2px; }
+.calques > .g { margin-left: 4px; }
 .calques i { font-style: normal; }
+.calques .g svg { margin-right: 7px; }
 .g.plein-de { position: relative; }
 .g.plein-de::after { content: ""; position: absolute; right: 4px; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: #000; border: 2px solid #fff; }
 .g[aria-pressed="true"].plein-de::after { background: #fff; border-color: #000; }
@@ -144,6 +151,7 @@ small { font-size: 14px; }
 @media (max-height: 760px) { .nav .b, .nav .g, #curseur { height: 38px; min-height: 38px; } }
 @media (max-width: 430px) { .haut { flex-wrap: wrap; } .titre { flex: 1 0 78%; } .grandsv button { flex-direction: column; font-size: 16px; padding: 6px 2px; } .grandsv svg { margin: 0 0 2px; } }
 /* COUCHÉ, la page et le volet côte à côte : une page debout laisse justement la place à droite. */
+@media (max-width: 760px) { .calques .g { padding: 2px 8px; } }
 @media (max-width: 620px) { .calques .g { padding: 2px 6px; font-size: 15px; } .calques .deux { min-width: 0; } .calques .deux .g { min-width: 0; } .calques > * { flex-shrink: 0; } .calques i { display: none; } .calques .g > svg { margin: 0; } .calques .b { width: 38px; margin: 0 1px; } }
 @media (max-width: 370px) { .calques .g { padding: 2px 3px; font-size: 14px; } }
 @media (min-aspect-ratio: 1/1) and (min-width: 700px) { .corps { flex-direction: row; } .volet { height: auto; width: 44%; border-top: 0; border-left: 3px solid #000; } .grand .volet { width: 100%; height: auto; border-left: 0; } .avis .main { height: 300px; } }
@@ -179,6 +187,29 @@ small { font-size: 14px; }
 .boite { background: #fff; border: 3px solid #000; border-radius: 18px; padding: 22px; max-width: 440px; width: 100%; }
 .boite p { margin: 8px 0 14px; }
 .boite .rang { justify-content: flex-end; }
+/* LA SOLUTION PAR-DESSUS L'ÉNIGME : presque tout l'écran, pour qu'elle se lise sans agrandir. */
+.de-sol { padding: 10px; }
+.sol { max-width: 1000px; height: 100%; padding: 6px; display: flex; flex-direction: column; }
+.sol header, .sol footer { display: flex; align-items: center; flex: none; }
+.sol header span { flex: 1; min-width: 0; padding-left: 8px; }
+.sol header b { display: block; font-size: 20px; line-height: 1.15; }
+.sol header small { display: block; }
+.sol p { margin: 4px 8px; flex: none; }
+.sol .vue { flex: 1; min-height: 0; margin: 6px 0; overflow: auto; display: flex; align-items: center; justify-content: center; }
+.sol .vue > * { display: block; max-width: 100%; max-height: 100%; cursor: pointer; }
+.sol .vue.gros { display: block; }
+.sol .vue.gros > * { width: 200%; max-width: none; max-height: none; }
+.entier { max-width: 720px; }
+.entier footer { justify-content: flex-end; padding: 6px; }
+.entier .outils { margin-top: 10px; justify-content: flex-start; }
+.entier .avis { display: flex; flex-direction: column; }
+.entier .avis > * { flex: none; }
+.entier .avis .main { flex: 1 0 240px; height: auto; }
+.sol footer .b { border-color: #000; margin-right: 6px; }
+.sol footer .g { margin-left: 6px; white-space: nowrap; flex: none; }
+.sol footer .g:last-child { margin-left: auto; }
+.sol footer .g + .g:last-child { margin-left: 6px; }
+@media (max-width: 560px) { .sol footer { flex-wrap: wrap; } .sol footer .g { flex: 1; margin: 6px 3px 0; padding: 4px 8px; } }
 .menu .choix { margin-bottom: 12px; }
 .menu .choix button { flex: 1; justify-content: center; min-height: 50px; }
 .voile.clair { background: transparent; align-items: flex-start; padding-top: 64px; }
